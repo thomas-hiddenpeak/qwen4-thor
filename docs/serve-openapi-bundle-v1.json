@@ -97407,29 +97407,22 @@
                 ]
               },
               "expires_after": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "anchor": {
-                        "const": "last_active_at"
-                      },
-                      "days": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 365
-                      }
-                    },
-                    "required": [
-                      "anchor",
-                      "days"
-                    ],
-                    "additionalProperties": false
+                "type": "object",
+                "properties": {
+                  "anchor": {
+                    "const": "last_active_at"
                   },
-                  {
-                    "type": "null"
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
                   }
-                ]
+                },
+                "required": [
+                  "anchor",
+                  "days"
+                ],
+                "additionalProperties": false
               },
               "file_ids": {
                 "type": "array",
@@ -97904,29 +97897,22 @@
                 ]
               },
               "expires_after": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "anchor": {
-                        "const": "last_active_at"
-                      },
-                      "days": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 365
-                      }
-                    },
-                    "required": [
-                      "anchor",
-                      "days"
-                    ],
-                    "additionalProperties": false
+                "type": "object",
+                "properties": {
+                  "anchor": {
+                    "const": "last_active_at"
                   },
-                  {
-                    "type": "null"
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
                   }
-                ]
+                },
+                "required": [
+                  "anchor",
+                  "days"
+                ],
+                "additionalProperties": false
               },
               "expires_at": {
                 "anyOf": [
@@ -97997,7 +97983,6 @@
               "name",
               "description",
               "metadata",
-              "expires_after",
               "expires_at",
               "file_counts",
               "status",

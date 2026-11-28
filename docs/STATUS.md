@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+48 条已发行向量库实机回执中，32 条把未配置的 expires_after 返回为 null。候选现在省略该字段，保留 expires_at 为 null。创建时显式传 null 返回 400，更新时仍可用 null 清除策略。两个官方 SDK 在同一原生对象库上完成 3 次前驱请求和 15 次候选请求，候选响应全部通过对应 OpenAPI 方法校验；3 项原生回归通过。下一步在分页候选交付后合并源码基线，验证真实入口并发行。 [CPU 与 SDK 回执](evidence/serve-vector-store-expiration-20261129/cpu.json)
+
 三组私有测试记录经原生 TLS 删除成功。官方 Python 3.42.1、3.55.1 和 Node 7.47.0 各自读回授权，并验证两种删除返回值；跨客户或删除后重访共 9 次返回 404，独立 Chat 回答 42。严格 GPU 租约下 1 次启动、19 次请求，35.798 秒后释放端口，已登记包及受保护文件摘要一致。候选仍待发行。 [实机回执](evidence/serve-voice-deletion-contract-20261129/device.json)
 
 自定义语音删除现返回 `audio.voice.deleted`，删除授权仍返回 `audio.voice_consent`。旧代码在持久注册表和请求处理入口的两项断言失败，修复后 24 项原生测试全过。Python 两版 SDK 的严格类型验证、47 项协议与恢复用例通过。新恢复回执校验修正后的类型，历史回执按生成时的合同复核。候选 TLS 业务短验与可回退发行待完成。 [CPU 对照](evidence/serve-voice-deletion-contract-20261129/cpu.json)

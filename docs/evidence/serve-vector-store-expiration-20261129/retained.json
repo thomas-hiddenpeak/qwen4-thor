@@ -1,0 +1,22 @@
+{
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "issued_capture_sha256": {
+    "fatal-business-vector-view-01/prepare-requests.json": "e0ebd6a5b0095ba304a2915fc2fff5f8cc3ae97a0525074ad95ee7d8fbf4a4f4",
+    "fatal-business-vector-view-01/restore-requests.json": "efa48d57fc2e8900abb00f480e087cb357242524b226a06c8ebf60047f9d5123",
+    "managed-vector-view-fallback-01/prepare-requests.json": "e4b745da4aa54b69653b3c5bf8bef3b7030531881701726863ef3556f1717802",
+    "managed-vector-view-fallback-01/restore-requests.json": "b51214a8f3e6a3926b1780d510685ed46c8417375c65b3fba31749ba38aff91c"
+  },
+  "requests": 48,
+  "results": {
+    "expires_after failed type": 16,
+    "data.0.expires_after failed type": 16,
+    "valid": 16
+  },
+  "affected_operations": {
+    "POST /vector_stores": 10,
+    "POST /vector_stores/{vector_store_id}": 2,
+    "GET /vector_stores/{vector_store_id}": 4,
+    "GET /vector_stores": 16
+  },
+  "scope": "Historical guarded model recovery and gateway takeover captures; omission-only replay validated for the 32 failures"
+}

@@ -34,8 +34,8 @@ def definitions():
         propertyNames=dict(type='string', maxLength=64),
         additionalProperties=dict(anyOf=[dict(type='string', maxLength=512),
                                         dict(type='number'), dict(type='boolean')])))
-    policy = nullable(obj(dict(anchor=dict(const='last_active_at'),
-        days=dict(type='integer', minimum=1, maximum=365)), ['anchor', 'days']))
+    policy = obj(dict(anchor=dict(const='last_active_at'),
+        days=dict(type='integer', minimum=1, maximum=365)), ['anchor', 'days'])
     static = obj(dict(type=dict(const='static'), static=obj(dict(
         max_chunk_size_tokens=dict(type='integer', minimum=100, maximum=4096),
         chunk_overlap_tokens=dict(type='integer', minimum=0, maximum=2048)),
@@ -45,7 +45,7 @@ def definitions():
     create = obj(dict(name=text, description=text, metadata=metadata,
         expires_after=policy, file_ids=dict(type='array', maxItems=500,
         uniqueItems=True, items=file_id), chunking_strategy=chunking))
-    update = obj(dict(name=nullable(text), metadata=metadata, expires_after=policy))
+    update = obj(dict(name=nullable(text), metadata=metadata, expires_after=nullable(policy)))
     attach = obj(dict(file_id=file_id, attributes=attributes,
                       chunking_strategy=chunking), ['file_id'])
     counts = obj({name:dict(type='integer', minimum=0, maximum=10000)
@@ -118,6 +118,7 @@ def definitions():
         content=dict(type='array', minItems=1, items=obj(dict(type=dict(const='text'),
             text=dict(type='string')), ['type', 'text']))),
         ['file_id', 'filename', 'score', 'attributes', 'content'])
+    required_store_fields = [key for key in store_fields if key != 'expires_after']
     return dict(vector_store_create=create, vector_store_update=update,
         vector_search_filter=filters, vector_search_request=search,
         vector_search_hit=hit, vector_search_page=obj(dict(
@@ -127,7 +128,7 @@ def definitions():
             data=dict(type='array', maxItems=50, items=ref('vector_search_hit')),
             has_more=dict(const=False), next_page=dict(type='null')),
             ['object', 'search_query', 'data', 'has_more', 'next_page']),
-        vector_store_resource=obj(store_fields, store_fields),
+        vector_store_resource=obj(store_fields, required_store_fields),
         vector_store_query=query, vector_store_list=page('vector_store_resource'),
         vector_store_deleted=deleted('vector_store'), vector_file_create=attach,
         vector_file_update=obj(dict(attributes=attributes), ['attributes']),
