@@ -10891,17 +10891,19 @@
         "delivery": "evidence/serve-memory-watchdog-stall-20261128/delivery.json"
       },
       "vector_ingestion_diagnostics_20261128": {
-        "status": "managed_accepted",
+        "status": "issued",
         "receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/cpu.json",
         "observed_successful_chunks_mislabeled": 15,
         "distinct_jobs": 5,
         "remaining": [
-          "default publication and main integration"
+          "main integration"
         ],
         "device": "evidence/serve-vector-ingestion-diagnostics-20261128/device.json",
         "capacity_business": "evidence/serve-vector-ingestion-diagnostics-20261128/capacity-business.json",
         "capacity_qualification": "evidence/serve-vector-ingestion-diagnostics-20261128/capacity.json",
-        "managed_receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/managed.json"
+        "managed_receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/managed.json",
+        "issued": true,
+        "delivery": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json"
       }
     },
     {
@@ -11478,10 +11480,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 610,
-        "receipt": "evidence/serve-previous-page-20261128/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-view-day-src/.q4t-work/cold610-01/plan.json",
-        "plan_sha256": "04f536341d6cd632d2747a2c29f810d36c5f29455ba9eeb122bfc8c5d52f04bd",
+        "revision": 612,
+        "receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src/.q4t-work/cold612-01/plan.json",
+        "plan_sha256": "14be338963a989eacbe8d4d5785ece3409d2f3e51ff35c2390a75de573283cb0",
         "model_starts": 0,
         "executed": false
       },
@@ -13457,7 +13459,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev610_delivered_remaining_deliveries",
+      "state": "rev612_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13507,13 +13509,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 610,
+        "revision": 612,
         "state": "STOPPED",
-        "primary_manifest_sha256": "9429e5d9630c8cf0d15ddd2996ef1238ebe1817ca84fc3120d80b988034f7c3c",
-        "fallback_manifest_sha256": "d3548dea38880c6e20c48603bb424f1a2dc90b0a1ed4cbd809ca7d349a1a2e18",
-        "binary_sha256": "61f0e5222d9c295bae29f8653b5d3fc31d47c5ad77e568041f368ea308bfe49d",
+        "primary_manifest_sha256": "def9a956c76508de6a8dd80fd02f3547db801eba5451ecea8d2c983151c592a5",
+        "fallback_manifest_sha256": "7833d90fc3332329f6e6ba31410d7eb8bb86ac2c1c758c9a92008e3579d18794",
+        "binary_sha256": "8a430b251c7a4a23aec01302750a06d08a0b1e6edfed635e8e26b2bf61250906",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-previous-page-20261128/delivery.json"
+        "evidence": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15042,6 +15044,15 @@
         "binary_sha256": "c20df32cdfbe9f2cd524580944d1b8e9ea20e892a45ab4f5163e734e98b2e969",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-completion-best-of-20261128/delivery.json"
+      },
+      "release_revision_610": {
+        "revision": 610,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "9429e5d9630c8cf0d15ddd2996ef1238ebe1817ca84fc3120d80b988034f7c3c",
+        "fallback_manifest_sha256": "d3548dea38880c6e20c48603bb424f1a2dc90b0a1ed4cbd809ca7d349a1a2e18",
+        "binary_sha256": "61f0e5222d9c295bae29f8653b5d3fc31d47c5ad77e568041f368ea308bfe49d",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-previous-page-20261128/delivery.json"
       }
     },
     {
@@ -15150,21 +15161,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-view-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "086e65ca87490d139d69113947b7f664df48ba060acc5ca71c981366683cecab",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-view-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "a66cb7e5e21ccde664a80562306d2126d93535db414c3c963e634bf37ebbb758",
-        "checked_at": "2026-11-28T16:43:00.147378+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "d749e7f1e8b8790b88ed6f4ef966da8f19364719fd0c5d34bde2312bc93e6bc2",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "81ad3b0e29eea070ead49d4ba6b2b5d22ab8a4edd76d3b8cf3fb39b06757b08e",
+        "checked_at": "2026-11-28T18:40:59.185253+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 610,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-view-day-src",
+        "revision": 612,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-view-client-primary-01/bundle",
-          "manifest_sha256": "9429e5d9630c8cf0d15ddd2996ef1238ebe1817ca84fc3120d80b988034f7c3c"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-client-primary-02/bundle",
+          "manifest_sha256": "def9a956c76508de6a8dd80fd02f3547db801eba5451ecea8d2c983151c592a5"
         },
-        "source_commit": "9a13279e668c858bcad988a3bf0e3e4e3f1510ee",
-        "handoff_sha256": "c38bbdc1562c51351de8835e4964e1b1f8e17d594109790171cbae031d2b4d66",
+        "source_commit": "831ace0e2b48adda1d8048175a1f019ef06d3041",
+        "handoff_sha256": "474c55f81d124f36edfc8cf92294ab223597302636cb656e90c465bbd40d94b7",
         "source_files": 705,
         "checked": true
       },
@@ -15574,9 +15585,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 610,
-        "receipt": "evidence/serve-previous-page-20261128/delivery.json",
-        "plan_sha256": "086e65ca87490d139d69113947b7f664df48ba060acc5ca71c981366683cecab",
+        "revision": 612,
+        "receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json",
+        "plan_sha256": "d749e7f1e8b8790b88ed6f4ef966da8f19364719fd0c5d34bde2312bc93e6bc2",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
