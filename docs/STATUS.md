@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+自定义语音删除现返回 `audio.voice.deleted`，删除授权仍返回 `audio.voice_consent`。旧代码在持久注册表和请求处理入口的两项断言失败，修复后 24 项原生测试全过。Python 两版 SDK 的严格类型验证、47 项协议与恢复用例通过。新恢复回执校验修正后的类型，历史回执按生成时的合同复核。候选 TLS 业务短验与可回退发行待完成。 [CPU 对照](evidence/serve-voice-deletion-contract-20261129/cpu.json)
+
 模型重建与网关切换后均读回故障前的索引及来源文件，新的索引任务在第二代模型完成。两代的原生结束日志与持久分块逐项相符，跨客户访问返回 404，独立 Chat 回答 42。下一步发布已验回退包。 [托管恢复回执](evidence/serve-vector-ingestion-diagnostics-20261128/managed.json)
 
 两份新容量记录可按摘要还原 rev610 原记录，索引诊断与主轻两档实测结束日志逐一对应。核对 CMake 改动仅新增一项测试文件后，更新来源摘要，40 项反例检查通过。下一步封包及验证托管恢复。 [登记回执](evidence/serve-vector-ingestion-diagnostics-20261128/capacity.json)

@@ -33,7 +33,8 @@ class ManagedVoice(unittest.TestCase):
 
     def stage(self,scenario='tool_version'):
         out=self.out/scenario;out.mkdir(exist_ok=True)
-        plan=dict(scenario=scenario,native_voice=contract.tts_binding(self.configured,base=True),
+        plan=dict(scenario=scenario,voice_delete_object='audio.voice.deleted',
+                  native_voice=contract.tts_binding(self.configured,base=True),
                   voice_clips=copy.deepcopy(self.clips))
         stage=SimpleNamespace(output=out,plan=plan,calls=[],stored={})
         def request(name,body=None,*,path,method,client,expected,model_work,content_type,raw_result):
@@ -45,8 +46,8 @@ class ManagedVoice(unittest.TestCase):
                 value=copy.deepcopy(self.value['consent'])
             elif name=='voice-create':value=copy.deepcopy(self.value['voice'])
             elif name in ('voice-revoke','voice-delete'):
-                item=self.value['consent' if name=='voice-revoke' else 'voice']
-                value=dict(id=item['id'],object=item['object'],deleted=True)
+                key = 'consent_deleted' if name=='voice-revoke' else 'voice_deleted'
+                value = copy.deepcopy(self.value['revocation'][key])
             elif name.endswith(('-stored-chat','-prior-chat')):
                 value=copy.deepcopy(stage.stored[path.rsplit('/',1)[1]])
             elif name.endswith('-speech-asr'):value=copy.deepcopy(self.value['speech_transcript'])
@@ -165,9 +166,12 @@ class ManagedVoice(unittest.TestCase):
 
     def test_revocation_must_retire_original_ids_and_both_generation_routes(self):
         stage,_=self.completed()
+        self.mutate(stage,'voice-delete.wire',lambda v:v.update(object='audio.voice'))
+        self.mutate(stage,'voice-revoke.wire',lambda v:v.update(object='audio.voice.deleted'))
         for name in ('voice-revoke.wire','voice-delete.wire'):
             self.mutate(stage,name,lambda v:v.update(id='other'))
             self.mutate(stage,name,lambda v:v.update(deleted=False))
+            self.mutate(stage,name,lambda v:v.update(deleted=1))
         for name in ('voice-revoked-speech','voice-revoked-chat','voice-revoked-consent'):
             self.mutate(stage,name+'-http.json',lambda v:v.update(status=200))
             self.mutate(stage,name+'.wire',lambda v:v.update(id='successful-object'))

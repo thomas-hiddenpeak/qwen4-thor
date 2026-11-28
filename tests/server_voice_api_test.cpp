@@ -101,11 +101,15 @@ Q4T_TEST(voice_api_sample_consent_lifecycle_persists_and_revokes) {
   reply = Call(objects, f, "GET", std::string(kConsent) + "?limit=1");
   Q4T_CHECK(reply.ok() && reply.value.GetArray("data") &&
             reply.value.GetArray("data")->array.size() == 1);
-  Q4T_CHECK(
-      Call(objects, f, "DELETE", std::string(kConsent) + "/" + consent).ok());
+  reply = Call(objects, f, "DELETE", std::string(kConsent) + "/" + consent);
+  Q4T_CHECK(reply.ok() && reply.value.GetBool("deleted") &&
+            reply.value.GetString("id") == consent &&
+            reply.value.GetString("object") == "audio.voice_consent");
   Q4T_CHECK(!registry.Resolve(voice, Access(), &binding).ok());
-  Q4T_CHECK(
-      Call(objects, f, "DELETE", std::string(kVoices) + "/" + voice).ok());
+  reply = Call(objects, f, "DELETE", std::string(kVoices) + "/" + voice);
+  Q4T_CHECK(reply.ok() && reply.value.GetBool("deleted") &&
+            reply.value.GetString("id") == voice &&
+            reply.value.GetString("object") == "audio.voice.deleted");
   Q4T_CHECK(f.calls == 2);
   return true;
 }

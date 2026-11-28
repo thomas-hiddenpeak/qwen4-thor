@@ -73,7 +73,7 @@ class VoiceSdk(unittest.TestCase):
                  dict(id='cons_actual', object='audio.voice_consent', deleted=True),
                  'DELETE', '/v1/audio/voice_consents/cons_actual'),
                 ('voice_delete', dict(voice_id='voice_actual'),
-                 dict(id='voice_actual', object='audio.voice', deleted=True),
+                 dict(id='voice_actual', object='audio.voice.deleted', deleted=True),
                  'DELETE', '/v1/audio/voices/voice_actual')):
             result, request = self.call(action, body, response)
             self.assertTrue(result['ok']); self.assertEqual((request.method, request.url.path),(method,path))

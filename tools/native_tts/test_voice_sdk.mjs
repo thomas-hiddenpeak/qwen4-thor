@@ -84,9 +84,9 @@ test('metadata uses original SDK IDs and verbs without automatic pagination', as
     ['consent_update', { consent_id: consent.id, name: 'renamed' },
       { ...consent, name: 'renamed' }, 'POST', '/audio/voice_consents/cons_actual'],
     ['consent_list', { limit: 1 }, list, 'GET', '/audio/voice_consents'],
-    ['consent_delete', { consent_id: consent.id }, { id: consent.id, deleted: true },
+    ['consent_delete', { consent_id: consent.id }, { id: consent.id, object: 'audio.voice_consent', deleted: true },
       'DELETE', '/audio/voice_consents/cons_actual'],
-    ['voice_delete', { voice_id: voice.id }, { id: voice.id, deleted: true },
+    ['voice_delete', { voice_id: voice.id }, { id: voice.id, object: 'audio.voice.deleted', deleted: true },
       'DELETE', '/audio/voices/voice_actual'],
   ]) {
     const output = await call(config(action, request), answer);

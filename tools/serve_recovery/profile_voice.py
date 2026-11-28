@@ -223,7 +223,7 @@ class Lifecycle:
             rows['transcription'], 'file', raw))
         require(chat_transcript.get('text') == evidence.VOICE_TARGETS[1],
                 'registered Chat independent transcription differs')
-        revoked = dict(consent_deleted=self.accepted(self.http('revoke',
+        revoked = dict(version=2, consent_deleted=self.accepted(self.http('revoke',
             CONSENTS+'/'+consent_id, method='DELETE')))
         revoked['speech'] = self.rejected(self.http('revoked-speech',
             '/v1/audio/speech', rows['speech']), 404)

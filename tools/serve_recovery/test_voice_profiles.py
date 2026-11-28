@@ -51,8 +51,8 @@ def cpu_record():
             different_speaker=rejected(400, 'voice_speaker_mismatch'),
             cross_consent=rejected(404), cross_voice=rejected(404),
             cross_speech=rejected(404), quota=rejected(429, 'client_tpm_exhausted')),
-        revocation=dict(consent_deleted=dict(id=consent['id'], object=consent['object'], deleted=True),
-            voice_deleted=dict(id=voice['id'], object=voice['object'], deleted=True),
+        revocation=dict(version=2, consent_deleted=dict(id=consent['id'], object=consent['object'], deleted=True),
+            voice_deleted=dict(id=voice['id'], object='audio.voice.deleted', deleted=True),
             speech=rejected(404), consent=rejected(404)),
         health=dict(base=health, condition=dict(health, model=health['model']+'-speaker')))
 
@@ -113,7 +113,16 @@ class VoiceProfiles(unittest.TestCase):
         value = cpu_record();evidence.voice_business(value, identity)
         with self.assertRaisesRegex(ValueError, 'lacks qualified'):
             evidence.voice_business(value, dict(native_tts_base=identity['native_tts_base']))
+        legacy = copy.deepcopy(value)
+        del legacy['revocation']['version']
+        with self.assertRaises(ValueError):
+            evidence.voice_business(legacy, identity)
+        legacy['revocation']['voice_deleted']['object'] = 'audio.voice'
+        evidence.voice_business(legacy, identity)
         changes = [
+            lambda d:d['revocation'].update(version=True),
+            lambda d:d['revocation']['consent_deleted'].update(object='audio.voice.deleted'),
+            lambda d:d['revocation']['voice_deleted'].update(object='audio.voice'),
             lambda d:d['requests']['speech'].update(voice='ryan'),
             lambda d:d['requests']['transcription'].update(prompt=evidence.VOICE_TARGETS[0]),
             lambda d:d['requests']['voice'].update(consent='cons_other'),

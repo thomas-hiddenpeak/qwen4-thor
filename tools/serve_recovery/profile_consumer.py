@@ -155,7 +155,7 @@ class Lifecycle(profile_voice.Lifecycle):
         speech = dict(audio_base64=base64.b64encode(audio).decode(), usage=usage['usage'])
         chat = self.accepted(self.http('chat', '/v1/chat/completions', rows['chat']))
         stored = self.accepted(self.http('stored-chat', '/v1/chat/completions/'+chat['id']))
-        revoked = dict(consent_deleted=self.accepted(self.http('revoke',
+        revoked = dict(version=2, consent_deleted=self.accepted(self.http('revoke',
             profile_voice.CONSENTS+'/'+consent_id, method='DELETE')))
         for key, path in (('speech', '/v1/audio/speech'),
                             ('chat', '/v1/chat/completions')):
