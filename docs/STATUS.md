@@ -14,6 +14,10 @@
 
 向量库文件成功建索引时，15 次分块嵌入的结束日志都误报 handler_error。执行入口现按真实返回值、取消原因或异常记录结果。CPU 从实际入口验证了四种结果及原有返回值和控制状态，候选待实机复验。 [原始对照与 CPU 回执](evidence/serve-vector-ingestion-diagnostics-20261128/cpu.json)
 
+rev610 已登记主包及独立回退包。相邻上一页与向量库名称清空合同均在真实原生 HTTPS 上通过，六版 SDK 的 72 次分页和 24 次名称请求符合预期。模型重建及网关切换后，原库 ID、来源摘要、空名称与前页仍可读取；两个场景中另一个客户端的查询均返回 404。发行期间启动模型零次，13 份受保护状态摘要一致。客户端矩阵收录本次 132 次候选业务请求及 48 次恢复 SDK 请求。 [发行回执](evidence/serve-previous-page-20261128/delivery.json)
+
+模型退出重建及主网关切换后，五份项目记录的库标识、来源摘要、空名称和相邻页均完整。另一客户端在两种场景恢复前后的查询均返回 404，删除完成后列表为空，独立 Chat 均回答 42。 [托管恢复记录](evidence/serve-previous-page-20261128/managed.json)
+
 向量库候选的主包与轻量容量记录已登记。两份 v105 记录均可按字节摘要还原 rev608 对应的容量来源。 [登记回执](evidence/serve-previous-page-20261128/capacity.json)
 
 主、轻两档均通过相邻页与名称清空短验。每档 18 次向量库请求，独立 Chat 均回答 42。 [容量回执](evidence/serve-previous-page-20261128/capacity-business.json)
@@ -25,6 +29,10 @@
 清空向量库名称时，更新、重新读取和列表现均返回空字符串。旧版在同样三个响应中直接返回 null；四版 Python、两版 Node 在原生 TLS 上完成了 24 次请求，实际 JSON 与 SDK 值一致。 [名称合同回执](evidence/serve-previous-page-20261128/name-cpu.json)
 
 翻到第三页后，存储对象和向量文件列表原先会跳过游标旁边的数据。两处读取路径现从游标向前取相邻项，再按请求顺序返回。六版正式 SDK 已在原生 TLS 与真实存储上完成 72 次分页请求；嵌入使用 CPU 夹具，尚待候选引擎验收。 [分页回执](evidence/serve-previous-page-20261128/cpu.json)
+
+rev608 已登记主包与独立回退包。传统补全执行显式 best_of 上限 20，独立 n=21 逐项返回。模型重建和主网关回退后仍可按相同输入生成 606，独立 Chat 均答 42。发行期间启动模型零次，13 份受保护状态的摘要一致。客户端矩阵收录了恢复前后的 16 次 SDK 补全，4 次普通 HTTP 能力查询单独计数。 [发行回执](evidence/serve-completion-best-of-20261128/delivery.json)
+
+模型退出重建和主网关故障接管后，正式客户端均观察到 best_of=21 返回 400、20 成功、独立 n=21 返回 21 项。前后四次种子补全均读回实际发行号 606，两个独立 Chat 均答 42。 [托管恢复记录](evidence/serve-completion-best-of-20261128/managed.json)
 
 传统补全上限修复的主、轻容量记录均已登记，可逐字节还原 rev606 的前驱记录。下一步生成主包与独立回退包。 [登记回执](evidence/serve-completion-best-of-20261128/capacity.json)
 
@@ -1652,13 +1660,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev606**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev606 发行回执](evidence/serve-response-include-projection-20261128/delivery.json)
+本机登记的发行版本为 **rev610**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev610 发行回执](evidence/serve-previous-page-20261128/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `68bc9ffaea1eed8d6b25c7d22f6c1445d51dfa86a5af3006a203dbc75df3f349` |
-| 回退服务包清单 | `2195faba6ddd28f884ebfcd5a0a0421474a80987449e4ecf565c8744559aa967` |
-| 默认引擎 | `a54d08cd7d23a5fb960f68be6dc8e3dc27531b806f58115888524ece2e2be9b0` |
+| 主服务包清单 | `9429e5d9630c8cf0d15ddd2996ef1238ebe1817ca84fc3120d80b988034f7c3c` |
+| 回退服务包清单 | `d3548dea38880c6e20c48603bb424f1a2dc90b0a1ed4cbd809ca7d349a1a2e18` |
+| 默认引擎 | `61f0e5222d9c295bae29f8653b5d3fc31d47c5ad77e568041f368ea308bfe49d` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
