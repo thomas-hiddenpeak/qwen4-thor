@@ -46,11 +46,11 @@ GET,/agents/sessions/{session_id}/turns/{turn_id}/items,,,,,,
 GET,/agents/{agent_id},,,,,,
 POST,/agents/{agent_id},,,,,,
 DELETE,/agents/{agent_id},,,,,,
-GET,/assistants,,,,,,
-POST,/assistants,,,,,,
-GET,/assistants/{assistant_id},,,,,,
-POST,/assistants/{assistant_id},,,,,,
-DELETE,/assistants/{assistant_id},,,,,,
+GET,/assistants,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+POST,/assistants,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+GET,/assistants/{assistant_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
+POST,/assistants/{assistant_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+DELETE,/assistants/{assistant_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
 POST,/audio/speech,,,,,,
 POST,/audio/transcriptions,speech-issued-python-2.8.1-json/200=1 speech-issued-python-2.8.1-sse/200=1,speech-issued-python-2.33.0-json/200=1 speech-issued-python-2.33.0-sse/200=1,speech-issued-python-3.42.1-json/200=1 speech-issued-python-3.42.1-sse/200=1,speech-capacity-light/200=1 speech-capacity-primary/200=1 speech-gateway-prepare/200=1 speech-gateway-restore/200=1 speech-issued-python-3.55.1-json/200=1 speech-issued-python-3.55.1-sse/200=1 speech-model-prepare/200=1 speech-model-restore/200=1 speech-tls/200=1,speech-issued-node-6.34.0-json/200=1 speech-issued-node-6.34.0-sse/200=1,speech-issued-node-7.47.0-json/200=1 speech-issued-node-7.47.0-sse/200=1
 POST,/audio/translations,,,,,,
@@ -66,7 +66,7 @@ GET,/batches,,,,,,batch-gateway-restore/200=2 batch-model-restore/200=2
 GET,/batches/{batch_id},,,,batch-gateway-checkpoint/200=2 batch-model-checkpoint/200=2,,batch-gateway-restore/200=2 batch-gateway-restore/404=1 batch-model-restore/200=2 batch-model-restore/404=1
 POST,/batches/{batch_id}/cancel,,,,batch-gateway-submit/200=2 batch-gateway-submit/404=1 batch-gateway-submit/429=1 batch-model-submit/200=2 batch-model-submit/404=1 batch-model-submit/429=1,,batch-gateway-restore/200=1 batch-gateway-restore/409=1 batch-model-restore/200=1 batch-model-restore/409=1
 GET,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
-POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1 speech-tls/200=1 vector-store-lifecycle/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
+POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,assistants-release-readback/200=1 chats/200=1 speech-tls/200=1 vector-store-lifecycle/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
 GET,/chat/completions/{completion_id},chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2
 POST,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
 DELETE,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
@@ -164,16 +164,16 @@ GET,/skills/{skill_id}/versions,,,,,,
 GET,/skills/{skill_id}/versions/{version},,,,,,
 DELETE,/skills/{skill_id}/versions/{version},,,,,,
 GET,/skills/{skill_id}/versions/{version}/content,,,,,,
-POST,/threads,,,,,,
+POST,/threads,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
 POST,/threads/runs,,,,,,
-GET,/threads/{thread_id},,,,,,
-POST,/threads/{thread_id},,,,,,
-DELETE,/threads/{thread_id},,,,,,
-GET,/threads/{thread_id}/messages,,,,,,
-POST,/threads/{thread_id}/messages,,,,,,
-GET,/threads/{thread_id}/messages/{message_id},,,,,,
-POST,/threads/{thread_id}/messages/{message_id},,,,,,
-DELETE,/threads/{thread_id}/messages/{message_id},,,,,,
+GET,/threads/{thread_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
+POST,/threads/{thread_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+DELETE,/threads/{thread_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+GET,/threads/{thread_id}/messages,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+POST,/threads/{thread_id}/messages,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+GET,/threads/{thread_id}/messages/{message_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
+POST,/threads/{thread_id}/messages/{message_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+DELETE,/threads/{thread_id}/messages/{message_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
 GET,/threads/{thread_id}/runs,,,,,,
 POST,/threads/{thread_id}/runs,,,,,,
 GET,/threads/{thread_id}/runs/{run_id},,,,,,

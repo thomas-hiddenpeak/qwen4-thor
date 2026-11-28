@@ -1,0 +1,147 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 612,
+    "version_revision": 235,
+    "profile_revision": 119,
+    "previous_profile_revision": 118,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "def9a956c76508de6a8dd80fd02f3547db801eba5451ecea8d2c983151c592a5",
+    "fallback": "7833d90fc3332329f6e6ba31410d7eb8bb86ac2c1c758c9a92008e3579d18794",
+    "engine": "8a430b251c7a4a23aec01302750a06d08a0b1e6edfed635e8e26b2bf61250906",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 610,
+  "short_receipt_sha256": "743173779cda8c3d41aa605d249af89b9550a7b1d26fe0f87c9815abb8db9590",
+  "capacity_receipt_sha256": "0825f0dd489a7156181a7832e86322a721f867df88e1692623c24f90f5050607",
+  "profile_transition": {
+    "from_revision": 118,
+    "to_revision": 119,
+    "request": "f5eee577-a938-4338-951f-d8ff683ec281",
+    "migration_request": "b2e16baf-bed4-5dab-8ae0-60f0878a5787",
+    "bound_registry": "5b419e89025182989833a29b3286e0ff53b4b6f4e7605f384c5c6134c9e6a995",
+    "policy": "1b19f14887e99b7cca43749ab517a9fde2d13b3a8406b72a31c6c363b07cbc0d",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "81ad3b0e29eea070ead49d4ba6b2b5d22ab8a4edd76d3b8cf3fb39b06757b08e",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "d749e7f1e8b8790b88ed6f4ef966da8f19364719fd0c5d34bde2312bc93e6bc2",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-28T18:40:59.185253+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "831ace0e2b48adda1d8048175a1f019ef06d3041",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-outcome-day-src/.q4t-work/cold612-01/plan.json",
+    "plan_sha256": "14be338963a989eacbe8d4d5785ece3409d2f3e51ff35c2390a75de573283cb0",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "maintenance_lease_sha256": "954f2eb1a7d0452615c28657c3796f8028b52a71990156033ee1e1e856db447a",
+  "publish_lease_sha256": "637fdd4814b37ab921fccdcf6952cdb93ff86281466399dd85b47c5659657c35",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "035679b620fd34dbecc727d0c5afefe5b5f2abea4ad29f224e5bbbe1a9ad9dcd"
+        ],
+        "sha256": "c872cd01012fae29199096e23352eb8f62c4e3789ec8875b69248599673d9910",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "98cea900-2f4c-419c-841a-1339c5b87efa"
+        ],
+        "sha256": "c2a3edc65fdc587e93b256c8846fa4baf18ecb549e39fdf78f7125bc7dc2c756",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "30ae27ad-64d6-4baf-acb0-a1340ab7fa09"
+        ],
+        "sha256": "a5b94070877e7bef2d815ad94e67926cce2bb9f728e761511aa4741d54f4be31",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "sdk_evidence": {
+    "cpu.json": "c748476dc8cb14b75e9c79bfc82bc7ce4d567d75ad202a472797525c7f876942",
+    "admission.json": "1f7366fbe82f0a248a6f681ccd392b2173d6bbd464b8b86db986d9c3f5f66426",
+    "capacity-cpu.json": "2ba280b9be016c652bd101301a8562ef2fd21da9d6acc37e521ac15a3e45941d",
+    "capacity-business.json": "1669d9f94a5dd3529756ed6ffbbcd27743951d59c85ce25ec65c72e53fb558bb",
+    "device.json": "e8f48fe8b9ea75e9716947bda1523b52f530941d1dd031448fd53381e069cfaa",
+    "device-wire.json": "2b53a7455018c3138a6d7b8f080ee21a8f6ca43e91ef435ff41febdaea104a95",
+    "capacity.json": "0825f0dd489a7156181a7832e86322a721f867df88e1692623c24f90f5050607",
+    "managed.json": "743173779cda8c3d41aa605d249af89b9550a7b1d26fe0f87c9815abb8db9590"
+  },
+  "input_recheck": {
+    "frozen_files": 79,
+    "frozen_sha256": "00f6e39af56373e59aea3abeecf9126ef3f7711c774a0783b1ef1cc240035517"
+  },
+  "signed_source": {
+    "head": "831ace0e2b48adda1d8048175a1f019ef06d3041",
+    "evidence": "0825f0dd489a7156181a7832e86322a721f867df88e1692623c24f90f5050607"
+  },
+  "main_ancestor": {
+    "number": 213,
+    "head": "5b51aa1e1689b91516ecb4b65182880f75504eb2",
+    "merge": "8adc339ea0fa7aa6aca46bbfaf8a8b2e0fefd646",
+    "tree": "aa9617559e2028f28959484f580e313e33dee77a",
+    "revision": 610
+  },
+  "managed_commit": "cd3a8de134c3a4ef945b52dbe64ad3826f505d61",
+  "operator_handoff_check_sha256": "3082dd61e088e20e05cba7f45e7f8634f9df2518ca42413d70565490b6577d84",
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "fallback": "aaf6cc8aff2b6c79028c61f9173e3bc5238a7f23e50092ac84bd8ce27b67f2d2",
+      "primary": "aaf6cc8aff2b6c79028c61f9173e3bc5238a7f23e50092ac84bd8ce27b67f2d2"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "previous_delivery": "../serve-previous-page-20261128/delivery.json"
+}

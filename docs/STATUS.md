@@ -4,6 +4,16 @@
 
 自定义语音删除现返回 `audio.voice.deleted`，删除授权仍返回 `audio.voice_consent`。旧代码在持久注册表和请求处理入口的两项断言失败，修复后 24 项原生测试全过。Python 两版 SDK 的严格类型验证、47 项协议与恢复用例通过。新恢复回执校验修正后的类型，历史回执按生成时的合同复核。候选 TLS 业务短验与可回退发行待完成。 [CPU 对照](evidence/serve-voice-deletion-contract-20261129/cpu.json)
 
+rev612 已登记向量索引诊断修复的主包和独立回退包。模型重建与网关切换后，两个场景均读回原索引，同一份项目文档形成新的索引任务。每个分块的结束原因和释放状态符合实测，独立 Chat 均答 42。发布启动模型 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json)
+
+已将登记版本 rev610 的 121 次真实请求纳入业务矩阵。当前 77 个方法有成功记录，覆盖 369 个方法与 SDK 组合。历史记录和此前未归属的请求均已逐项保留。 [实机回执](evidence/serve-assistants-crud-sdk-20261129-device/device.json)
+
+已在登记的 rev610 主包上，经原生 TLS 用六版正式 SDK 复验 Assistants、Threads 和 Messages。120 次请求中 84 次成功、36 次按预期拒绝。独立 Chat 从已回读的线程消息回答 610，模型正常退出，三个端口已释放。 [实机回执](evidence/serve-assistants-crud-sdk-20261129-device/device.json)
+
+按冻结的接口目录重放六版 SDK 的 120 条真实 CPU HTTP 记录，每条均能唯一归属，共覆盖 14 个方法和 84 个方法与客户端组合。已加入重复查询参数、来源摘要及 SDK 身份反例。发行矩阵仍以已登记包的实机请求为准，下一步复验线程回读与独立 Chat。 [回执](evidence/serve-assistants-crud-sdk-20261128/matrix-preview.json)
+
+四版 Python 和两版 Node 正式客户端通过本机原生 TLS、C++ 处理器和磁盘对象存储，完成 Assistants、Threads 和 Messages 的 14 个方法。120 次请求中 84 次成功、36 次按预期返回 404，覆盖跨客户隔离及删除后回读。内容来自 rev608 发行记录，12 种证据篡改均被拒绝。下一步在已登记发行包复验后计入实机兼容矩阵。 [CPU 回执](evidence/serve-assistants-crud-sdk-20261128/cpu.json)
+
 模型重建与网关切换后均读回故障前的索引及来源文件，新的索引任务在第二代模型完成。两代的原生结束日志与持久分块逐项相符，跨客户访问返回 404，独立 Chat 回答 42。下一步发布已验回退包。 [托管恢复回执](evidence/serve-vector-ingestion-diagnostics-20261128/managed.json)
 
 两份新容量记录可按摘要还原 rev610 原记录，索引诊断与主轻两档实测结束日志逐一对应。核对 CMake 改动仅新增一项测试文件后，更新来源摘要，40 项反例检查通过。下一步封包及验证托管恢复。 [登记回执](evidence/serve-vector-ingestion-diagnostics-20261128/capacity.json)
@@ -1664,13 +1674,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev610**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev610 发行回执](evidence/serve-previous-page-20261128/delivery.json)
+本机登记的发行版本为 **rev612**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev612 发行回执](evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `9429e5d9630c8cf0d15ddd2996ef1238ebe1817ca84fc3120d80b988034f7c3c` |
-| 回退服务包清单 | `d3548dea38880c6e20c48603bb424f1a2dc90b0a1ed4cbd809ca7d349a1a2e18` |
-| 默认引擎 | `61f0e5222d9c295bae29f8653b5d3fc31d47c5ad77e568041f368ea308bfe49d` |
+| 主服务包清单 | `def9a956c76508de6a8dd80fd02f3547db801eba5451ecea8d2c983151c592a5` |
+| 回退服务包清单 | `7833d90fc3332329f6e6ba31410d7eb8bb86ac2c1c758c9a92008e3579d18794` |
+| 默认引擎 | `8a430b251c7a4a23aec01302750a06d08a0b1e6edfed635e8e26b2bf61250906` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
