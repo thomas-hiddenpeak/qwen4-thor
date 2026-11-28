@@ -1,5 +1,13 @@
 # 当前状态（2026-11-29）
 
+已将登记版本 rev610 的 121 次真实请求纳入业务矩阵。当前 77 个方法有成功记录，覆盖 369 个方法与 SDK 组合。历史记录和此前未归属的请求均已逐项保留。 [实机回执](evidence/serve-assistants-crud-sdk-20261129-device/device.json)
+
+已在登记的 rev610 主包上，经原生 TLS 用六版正式 SDK 复验 Assistants、Threads 和 Messages。120 次请求中 84 次成功、36 次按预期拒绝。独立 Chat 从已回读的线程消息回答 610，模型正常退出，三个端口已释放。 [实机回执](evidence/serve-assistants-crud-sdk-20261129-device/device.json)
+
+按冻结的接口目录重放六版 SDK 的 120 条真实 CPU HTTP 记录，每条均能唯一归属，共覆盖 14 个方法和 84 个方法与客户端组合。已加入重复查询参数、来源摘要及 SDK 身份反例。发行矩阵仍以已登记包的实机请求为准，下一步复验线程回读与独立 Chat。 [回执](evidence/serve-assistants-crud-sdk-20261128/matrix-preview.json)
+
+四版 Python 和两版 Node 正式客户端通过本机原生 TLS、C++ 处理器和磁盘对象存储，完成 Assistants、Threads 和 Messages 的 14 个方法。120 次请求中 84 次成功、36 次按预期返回 404，覆盖跨客户隔离及删除后回读。内容来自 rev608 发行记录，12 种证据篡改均被拒绝。下一步在已登记发行包复验后计入实机兼容矩阵。 [CPU 回执](evidence/serve-assistants-crud-sdk-20261128/cpu.json)
+
 rev610 已登记主包及独立回退包。相邻上一页与向量库名称清空合同均在真实原生 HTTPS 上通过，六版 SDK 的 72 次分页和 24 次名称请求符合预期。模型重建及网关切换后，原库 ID、来源摘要、空名称与前页仍可读取；两个场景中另一个客户端的查询均返回 404。发行期间启动模型零次，13 份受保护状态摘要一致。客户端矩阵收录本次 132 次候选业务请求及 48 次恢复 SDK 请求。 [发行回执](evidence/serve-previous-page-20261128/delivery.json)
 
 模型退出重建及主网关切换后，五份项目记录的库标识、来源摘要、空名称和相邻页均完整。另一客户端在两种场景恢复前后的查询均返回 404，删除完成后列表为空，独立 Chat 均回答 42。 [托管恢复记录](evidence/serve-previous-page-20261128/managed.json)

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qsl
 
+from .assistant_crud_evidence import assistant_campaigns
 from .completion_recovery_evidence import completion_recovery_campaigns
 from .producer_sdk_evidence import issued_producer_campaigns
 from .model_inference_evidence import model_inference_campaigns
@@ -318,6 +319,10 @@ def render():
         suites.append((name, (source['revision'], packets, statuses)))
     for name, packets, statuses, source in vector_store_campaigns(
             EVIDENCE / 'serve-previous-page-20261128', CLIENTS):
+        sources[name] = source
+        suites.append((name, (source['revision'], packets, statuses)))
+    for name, packets, statuses, source in assistant_campaigns(
+            EVIDENCE / 'serve-assistants-crud-sdk-20261129-device', CLIENTS):
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)
