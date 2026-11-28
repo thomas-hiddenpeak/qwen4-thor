@@ -1,0 +1,58 @@
+{
+  "stage": "targeted_cpu_pass",
+  "official_snapshot_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "expected": {
+    "DELETE /v1/audio/voices/{voice_id}": {
+      "schema": "VoiceDeletedResource",
+      "object": "audio.voice.deleted"
+    },
+    "DELETE /v1/audio/voice_consents/{consent_id}": {
+      "schema": "VoiceConsentDeletedResource",
+      "object": "audio.voice_consent"
+    }
+  },
+  "changed_openapi": [
+    "docs/serve-openapi-v1.json",
+    "docs/serve-openapi-bundle-v1.json"
+  ],
+  "predecessor": "7cc7fbb1bbbb422d285a4a55783a6078bda6524b",
+  "runtime_sources": {
+    "src/server/voice_registry.cpp": "90a1a41dde4adc6b4c665350fad631a843156e13ba763d1c663c7c4069bdd5f1",
+    "tests/server_voice_registry_test.cpp": "4673cdca47db18f1f6a084a8e70d2108d1116d643f767e0cb9e0c2d914947b2b",
+    "tests/server_voice_api_test.cpp": "4c7c3748cf113e1aa5af2cbcfb4fb82895963941c3224f645b312e51b3db9768",
+    "tools/serve_protocol/voice_contract.py": "aa6030c41946cf87ab30c9b59f0b1041d0fe376d991157d3dba2898c2bd40d94"
+  },
+  "native": {
+    "cases": 24,
+    "prior_failures": [
+      "voice_registry_revocation_blocks_new_resolution_keeps_owned_snapshot",
+      "voice_api_sample_consent_lifecycle_persists_and_revokes"
+    ],
+    "candidate_passed": 24,
+    "candidate_skipped": 0,
+    "fixture": "Temporary native store and synthetic verification inputs. No acoustic model."
+  },
+  "sdk": {
+    "strict_python": {
+      "python-3.42.1": {
+        "accepted": 2,
+        "rejected_cross_or_old_kind": 2
+      },
+      "python-3.55.1": {
+        "accepted": 2,
+        "rejected_cross_or_old_kind": 2
+      }
+    },
+    "python_3_55_1_mock": 7,
+    "node_7_47_0_mock": 9
+  },
+  "protocol_and_recovery_cases": 47,
+  "source_inventory": {
+    "anchors": 1401,
+    "negative_controls": 40
+  },
+  "pending": [
+    "candidate HTTP deletion via native TLS",
+    "reversible package and operator handoff"
+  ]
+}
