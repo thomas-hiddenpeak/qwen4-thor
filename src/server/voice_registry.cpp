@@ -431,7 +431,7 @@ ObjectReply VoiceRegistry::Erase(ObjectKind kind, const std::string& id,
     result.value = Object({{"id", String(id)},
                            {"deleted", Boolean(true)},
                            {"object", String(kind == ObjectKind::kVoice
-                                                 ? "audio.voice"
+                                                 ? "audio.voice.deleted"
                                                  : "audio.voice_consent")}});
   Unknown(&result, id);
   return result;

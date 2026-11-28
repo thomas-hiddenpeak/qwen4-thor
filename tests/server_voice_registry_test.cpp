@@ -166,14 +166,19 @@ Q4T_TEST(voice_registry_revocation_blocks_new_resolution_keeps_owned_snapshot) {
   Q4T_CHECK(Ok(registry.Resolve(id, Access(), &snapshot)));
   const auto saved = snapshot.condition;
   const auto deleted = registry.DeleteConsent(consent, Access());
-  Q4T_CHECK(Ok(deleted) && deleted.value.GetBool("deleted"));
+  Q4T_CHECK(Ok(deleted) && deleted.value.GetBool("deleted") &&
+            deleted.value.GetString("id") == consent &&
+            deleted.value.GetString("object") == "audio.voice_consent");
   Q4T_CHECK(registry.Resolve(id, Access(), &snapshot).http_status == 404);
   Q4T_CHECK(snapshot.condition == saved);
   Q4T_CHECK(!registry
                  .CreateSampleVoice(r, Evidence(r.audio_sample.bytes), binding,
                                     Access())
                  .ok());
-  Q4T_CHECK(Ok(registry.DeleteVoice(id, Access())));
+  const auto retired = registry.DeleteVoice(id, Access());
+  Q4T_CHECK(Ok(retired) && retired.value.GetBool("deleted") &&
+            retired.value.GetString("id") == id &&
+            retired.value.GetString("object") == "audio.voice.deleted");
   Q4T_CHECK(registry.DeleteVoice(id, Access()).http_status == 404);
   return true;
 }

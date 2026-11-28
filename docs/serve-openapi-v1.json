@@ -20554,7 +20554,7 @@
                       "pattern": "^[A-Za-z0-9_-]{1,128}$"
                     },
                     "object": {
-                      "const": "audio.voice"
+                      "const": "audio.voice.deleted"
                     },
                     "deleted": {
                       "const": true

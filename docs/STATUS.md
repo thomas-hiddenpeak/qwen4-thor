@@ -1,5 +1,9 @@
 # 当前状态（2026-11-29）
 
+三组私有测试记录经原生 TLS 删除成功。官方 Python 3.42.1、3.55.1 和 Node 7.47.0 各自读回授权，并验证两种删除返回值；跨客户或删除后重访共 9 次返回 404，独立 Chat 回答 42。严格 GPU 租约下 1 次启动、19 次请求，35.798 秒后释放端口，已登记包及受保护文件摘要一致。候选仍待发行。 [实机回执](evidence/serve-voice-deletion-contract-20261129/device.json)
+
+自定义语音删除现返回 `audio.voice.deleted`，删除授权仍返回 `audio.voice_consent`。旧代码在持久注册表和请求处理入口的两项断言失败，修复后 24 项原生测试全过。Python 两版 SDK 的严格类型验证、47 项协议与恢复用例通过。新恢复回执校验修正后的类型，历史回执按生成时的合同复核。候选 TLS 业务短验与可回退发行待完成。 [CPU 对照](evidence/serve-voice-deletion-contract-20261129/cpu.json)
+
 rev612 已登记向量索引诊断修复的主包和独立回退包。模型重建与网关切换后，两个场景均读回原索引，同一份项目文档形成新的索引任务。每个分块的结束原因和释放状态符合实测，独立 Chat 均答 42。发布启动模型 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json)
 
 已将登记版本 rev610 的 121 次真实请求纳入业务矩阵。当前 77 个方法有成功记录，覆盖 369 个方法与 SDK 组合。历史记录和此前未归属的请求均已逐项保留。 [实机回执](evidence/serve-assistants-crud-sdk-20261129-device/device.json)

@@ -188,6 +188,26 @@ def voice_error(value, status, code=None):
         'qualified voice rejection differs')
 
 
+def voice_revocation(value, rejected):
+    revoked = value['revocation']
+    # Sealed records predating version 2 used the create discriminator on delete.
+    tags = dict(consent='audio.voice_consent', voice='audio.voice')
+    keys = ['consent_deleted', 'voice_deleted', *rejected]
+    if 'version' in revoked:
+        ledger.require(type(revoked['version']) is int and revoked['version'] == 2,
+                       'unknown voice revocation receipt version')
+        keys.append('version')
+        tags['voice'] = 'audio.voice.deleted'
+    ledger.keys(revoked, keys)
+    for key, tag in tags.items():
+        deleted = revoked[key+'_deleted']
+        ledger.keys(deleted, ('id', 'object', 'deleted'))
+        ledger.require(deleted['id'] == value[key]['id'] and deleted['object'] == tag and
+                       deleted['deleted'] is True, 'voice revocation differs from contract')
+    for key in rejected:
+        voice_error(revoked[key], 404)
+
+
 def voice_synthesis(value, fixed):
     """Shared complete output/content checks; callers bind IDs and requests."""
     profile_contract.tts_configuration(fixed, base=True)
@@ -270,15 +290,7 @@ def voice_consumer_business(value, identity):
     ledger.keys(value['negative'], negatives)
     for key, (status, code) in negatives.items():
         voice_error(value['negative'][key], status, code)
-    revoked = value['revocation']
-    ledger.keys(revoked, ('consent_deleted', 'voice_deleted', 'speech', 'chat', 'consent'))
-    for key in ('consent', 'voice'):
-        deleted = revoked[key+'_deleted']
-        ledger.keys(deleted, ('id', 'object', 'deleted'))
-        ledger.require(deleted['id'] == value[key]['id'] and
-            deleted['object'] == value[key]['object'] and deleted['deleted'] is True,
-            'consumer revocation did not retire the original ID')
-    for key in ('speech', 'chat', 'consent'):voice_error(revoked[key], 404)
+    voice_revocation(value, ('speech', 'chat', 'consent'))
     disabled = ('tts', 'asr', 'alignment', 'vad', 'speaker', 'separator')
     ledger.keys(value['health'], ('base', 'condition', *disabled))
     for key, health in value['health'].items():
@@ -427,15 +439,7 @@ def voice_business(value, identity, *, icl=False):
     ledger.keys(value['negative'], negatives)
     for key, (status, code) in negatives.items():
         voice_error(value['negative'][key], status, code)
-    revoked = value['revocation']
-    ledger.keys(revoked, ('consent_deleted', 'voice_deleted', 'speech', 'consent'))
-    for key in ('consent', 'voice'):
-        deleted = revoked[key+'_deleted']
-        ledger.keys(deleted, ('id', 'object', 'deleted'))
-        ledger.require(deleted['id'] == value[key]['id'] and
-            deleted['object'] == value[key]['object'] and deleted['deleted'] is True,
-            'qualified voice revocation did not retire the registered ID')
-    voice_error(revoked['speech'], 404);voice_error(revoked['consent'], 404)
+    voice_revocation(value, ('speech', 'consent'))
     ledger.keys(value['health'], ('base', 'condition'))
     condition_model = fixed['model']+('-reference' if icl else '-speaker')
     for key, model in [('base', fixed['model']), ('condition', condition_model)]:

@@ -103,7 +103,7 @@ def add_voice_routes(paths, response, error):
     operation('post',voices,json_result(voice),body={
         **content('multipart/form-data',dict(oneOf=[sample,prompt])),**content('application/json',prompt)},
         description='Sample voices require verified consent and audio. Prompt voice requests currently return 503 voice_design_not_configured.')
-    operation('delete',voices+'/{voice_id}',json_result(deleted('audio.voice')))
+    operation('delete',voices+'/{voice_id}',json_result(deleted('audio.voice.deleted')))
     upgrade = {'101':dict(description='Authenticated WebSocket upgrade',
         headers={'Upgrade':dict(schema=dict(const='websocket')),
                  'Sec-WebSocket-Accept':dict(schema=text)})}

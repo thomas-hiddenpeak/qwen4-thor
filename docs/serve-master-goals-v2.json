@@ -1100,6 +1100,11 @@
         "managed": "real_model_restart_and_gateway_takeover_passed",
         "issued": true,
         "delivery": "evidence/serve-previous-page-20261128/delivery.json"
+      },
+      "voice_deletion_contract_20261129": {
+        "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
+        "phase": "candidate_native_tls_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
       }
     },
     {
@@ -7395,6 +7400,11 @@
         "requests": 42,
         "sdk_versions": 6,
         "embedding_default_replay": "evidence/serve-model-inference-sdk-20261128/embedding-defaults.json"
+      },
+      "voice_deletion_contract_20261129": {
+        "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
+        "phase": "candidate_native_tls_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
       }
     },
     {
@@ -10159,6 +10169,11 @@
         "managed": "real_model_restart_and_gateway_takeover_passed",
         "issued": true,
         "delivery": "evidence/serve-previous-page-20261128/delivery.json"
+      },
+      "voice_deletion_contract_20261129": {
+        "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
+        "phase": "candidate_native_tls_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
       }
     },
     {

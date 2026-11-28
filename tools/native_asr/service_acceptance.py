@@ -200,6 +200,7 @@ def prepare(args):
         if profile_evidence.voice_icl_enabled(
                 manifest['recovery_profiles']['identity'], qualified['capabilities']):
             plan['voice_icl'] = True
+        plan['voice_delete_object'] = 'audio.voice.deleted'
         plan['voice_clips'] = profile_voice.fixtures(fixture)
         plan['sources'][str(fixture)] = engine.sha(fixture)
         for row in plan['voice_clips'].values():plan['sources'][row['path']] = row['sha256']

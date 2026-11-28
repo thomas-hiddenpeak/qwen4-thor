@@ -22,7 +22,7 @@ class VoiceContract(unittest.TestCase):
         side = self.paths['/v1/live/sessions/{session_id}/attach']['get']
         self.assertIn('101',side['responses'])
         self.assertEqual([p['name'] for p in side['parameters']],['session_id','graceful_close'])
-        self.assertEqual(set(ops['post']['responses']), {'201','default'})
+        self.assertEqual(set(ops['post']['responses']), {'201','401','default'})
         body = ops['post']['requestBody']['content']['application/json']['schema']
         reply = ops['post']['responses']['201']['content']['application/json']['schema']
 
@@ -69,8 +69,8 @@ class VoiceContract(unittest.TestCase):
         self.assertFalse(valid(body_call, {'type':'realtime', 'id':'sess_other'}))
         self.assertIn('call_id', {p['name'] for p in self.paths['/v1/realtime']['get']['parameters']})
         fork = self.paths['/v1/live/sessions/{session_id}/fork']
-        self.assertEqual(set(fork['get']['responses']), {'101','default'})
-        self.assertEqual(set(fork['post']['responses']), {'201','default'})
+        self.assertEqual(set(fork['get']['responses']), {'101','401','default'})
+        self.assertEqual(set(fork['post']['responses']), {'201','401','default'})
         fork_body = fork['post']['requestBody']['content']['application/json']['schema']
         self.assertTrue(valid(fork_body, dict(transport=transport)))
         self.assertTrue(valid(fork_body, dict(transport=transport,session={'store':False})))
@@ -148,6 +148,17 @@ class VoiceContract(unittest.TestCase):
         self.assertTrue(valid('created', {'session':session,'expires_at':1000,'value':'ek_test'}))
         self.assertFalse(valid('created', {'session':session,'value':'ek_test'}))
 
+    def test_deletion_types_for_voice_and_consent(self):
+        for path, tag, wrong in [
+                ('/v1/audio/voices/{voice_id}', 'audio.voice.deleted', 'audio.voice'),
+                ('/v1/audio/voice_consents/{consent_id}', 'audio.voice_consent', 'audio.voice.deleted')]:
+            schema = self.paths[path]['delete']['responses']['200']['content']['application/json']['schema']
+            validator = Draft202012Validator(schema)
+            value = dict(id='test-id', object=tag, deleted=True)
+            self.assertTrue(validator.is_valid(value))
+            self.assertFalse(validator.is_valid(dict(value, object=wrong)))
+            self.assertFalse(validator.is_valid(dict(value, deleted=False)))
+
     def test_decision_question_bounds_and_wire_results(self):
         def valid(value, name):
             return Draft202012Validator({'$ref':'#/$defs/decisions_'+name,
@@ -192,7 +203,7 @@ class VoiceContract(unittest.TestCase):
         self.assertEqual(recorded['parameters'][0]['name'],'session_id')
         self.assertEqual(set(recorded['responses']['200']['content']),{'audio/wav'})
         for path in ('/v1/realtime','/v1/live/sessions'):
-            self.assertEqual(set(self.paths[path]['get']['responses']),{'101','default'})
+            self.assertEqual(set(self.paths[path]['get']['responses']),{'101','401','default'})
         self.assertFalse(any('?' in p for p in self.paths))
 
     def test_shipped_contract_pair_and_option_are_current(self):

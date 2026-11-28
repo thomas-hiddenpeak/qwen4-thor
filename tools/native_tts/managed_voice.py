@@ -268,10 +268,15 @@ def check(out, plan, configured):
                 speech_input_tokens=value['speech']['usage']['input_tokens'],
                 chat_input_tokens=chat['usage']['q4t_audio_synthesis']['input_tokens'])
         previous=chat
-    for name,path,item in [('voice-revoke',profile_voice.CONSENTS+'/'+consent['id'],consent),
-                            ('voice-delete',profile_voice.VOICES+'/'+voice['id'],voice)]:
+    # Plans frozen before the deletion contract fix carry the original type.
+    voice_tag = plan.get('voice_delete_object', 'audio.voice')
+    require('voice_delete_object' not in plan or voice_tag == 'audio.voice.deleted',
+            'unknown managed voice deletion contract')
+    for name,path,item,tag in [
+            ('voice-revoke',profile_voice.CONSENTS+'/'+consent['id'],consent,'audio.voice_consent'),
+            ('voice-delete',profile_voice.VOICES+'/'+voice['id'],voice,voice_tag)]:
         request(name,path,method='DELETE');deleted=json_response(out,name)
-        require(deleted==dict(id=item['id'],object=item['object'],deleted=True),
+        require(deleted==dict(id=item['id'],object=tag,deleted=True) and deleted['deleted'] is True,
                 'managed voice deletion did not retire original ID')
     rejected('voice-revoked-speech','/v1/audio/speech',rows['speech'])
     rejected('voice-revoked-chat','/v1/chat/completions',rows['chat'])
