@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+主档、轻档用各自的记录验证了 12 次语音访问。两档各启动一次，严格租约内的独立 Chat 均回答 42。原包摘要一致，下一步将这两份回执登记为可回退包的容量证据。 [回执](evidence/serve-voice-deletion-contract-20261129/capacity-business.json)
+
 首次容量验收的存储标记继承了共享 umask。原生 CPU 冷读在 0664 时返回 503，在 0600 时读回同一授权对象。现在按私有权限创建标记和记录，并在断言前保留 HTTP 结果。首次失败回执保留，下一步重跑受影响的两档。 [原生对照](evidence/serve-voice-deletion-contract-20261129/capacity-fixture-mode.json)
 
 语音删除的主档、轻档发行验收已准备。每档使用独立的原生测试记录，核对所有者读回、两种删除类型和跨客户或重复访问；3 项 CPU 用例通过，其中 10 个反例逐项拒绝。两档实机与发行登记待完成。 [验收输入](evidence/serve-voice-deletion-contract-20261129/capacity-cpu.json)
