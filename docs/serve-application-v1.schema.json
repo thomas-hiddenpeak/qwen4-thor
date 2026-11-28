@@ -56036,7 +56036,7 @@
       "type": "object",
       "properties": {
         "object": {
-          "const": "list"
+          "const": "page"
         },
         "data": {
           "type": "array",

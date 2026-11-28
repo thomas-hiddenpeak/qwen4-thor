@@ -4366,7 +4366,7 @@
     "src/server/agent_environment_bindings.h": "cbc106ce72a628ca9f5727a397f2abf4f91bc2a7aa05b9aa47e560d5fef0cec8",
     "src/server/agent_environment_config.cpp": "d27979347355adc5bd22f057a034fafe29d4053353c36c956c0910a575f2fc51",
     "src/server/agent_environment_definition.cpp": "deb2989cc56c2ead96563c77c6f00256b71db343205f223f9934f67864121b3b",
-    "src/server/agent_environment_files.cpp": "81d05dd298a7e1bcc303feada0244b56b6efaa3f9653250d30032300aa798af5",
+    "src/server/agent_environment_files.cpp": "0fbdd77b8285fc9c1b960aa425c19cce7ea7131d86f59624c3ee7bdcd54acd03",
     "src/server/agent_environment_internal.h": "d44362655c442e298549d8445fb261745eb2cde13d2310c2fd05f328c8a694b5",
     "src/server/agent_environment_journal.h": "7df4a081f138f6a1cbd6769f53b861b4a02e765c6c957c394accdfc33dda30f5",
     "src/server/agent_environment_preparer.cpp": "b61dfd9ad6d43aecbb7542ad4444859ee59023f049dba36d0d702823737325a2",

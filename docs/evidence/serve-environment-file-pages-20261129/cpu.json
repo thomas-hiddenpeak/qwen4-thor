@@ -1,0 +1,82 @@
+{
+  "stage": "targeted_cpu_verified",
+  "base": "cc04e81b100448064287fd8e2b7f786779c4736c",
+  "method": "GET /v1/agents/environments/{environment_id}/files",
+  "official": {
+    "file_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "response": {
+      "$ref": "#/components/schemas/EnvironmentFileListResource"
+    },
+    "wrong_wire_examples_rejected": 8
+  },
+  "output_schema_changes": {
+    "docs/serve-application-v1.schema.json": [
+      [
+        [
+          "$defs",
+          "hosted_file_list",
+          "properties",
+          "object",
+          "const"
+        ],
+        "list",
+        "page"
+      ]
+    ],
+    "docs/serve-openapi-bundle-v1.json": [
+      [
+        [
+          "components",
+          "schemas",
+          "serve-application-v1.schema.json",
+          "$defs",
+          "hosted_file_list",
+          "properties",
+          "object",
+          "const"
+        ],
+        "list",
+        "page"
+      ]
+    ]
+  },
+  "native": {
+    "test": "hosted_workspace_session_turn_and_file_commit_share_revision",
+    "previous": "failed: empty page object",
+    "candidate": "passed",
+    "previous_log_sha256": "abecd2781c04c56a39d4a4de229cb198acf38a5a55209f286708ea4ac7c20e15",
+    "candidate_log_sha256": "a5c830eb8fd2b098601409087c983021409e0cb433077a5bc5553fa332f0faab"
+  },
+  "clients": {
+    "transport": "Local CPU TLS fixture forwarding to linked native workspace handlers. Native ingress and model are separate device acceptance.",
+    "model_starts": 0,
+    "requests": 16,
+    "setups": 1,
+    "file_reads": 15,
+    "success": 9,
+    "invalid_cursor": 3,
+    "foreign_scope": 3,
+    "python_strict": [
+      "3.42.1",
+      "3.55.1"
+    ],
+    "node": "7.47.0",
+    "wire": "cpu-requests.json",
+    "wire_sha256": "8f178985e0061463ea1d689ef669dc7da5b0e4021257faa131c9ba41edf6b7ac"
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1401,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "pending": [
+    "candidate native TLS on Thor",
+    "capacity and managed issuance"
+  ]
+}

@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+环境文件列表的空页、首页和末页现在按官方合同返回 `object: "page"`。旧处理器和旧声明均复现了类型错误。两版 Python SDK 与一版 Node SDK 通过 CPU TLS 夹具向原生处理器发送 16 个请求，覆盖翻页、无效游标和跨客户拒绝。下一步核验真实网关与模型。 [CPU 对照](evidence/serve-environment-file-pages-20261129/cpu.json)
+
 模型退出重建与主网关故障转入回退包的实机验收均通过。每项在故障后读回同一份授权，并确认故障前撤销的对象仍返回 404；新一代可以删除另一组对象，独立 Chat 回答 42。下一步登记发行。 [恢复回执](evidence/serve-voice-deletion-contract-20261129/managed.json)
 
 已登记主档和轻档的语音删除验收。两份 v107 容量记录均能按摘要还原各自的 rev612 原记录，40 项来源清单反例通过。下一步封装并核对主包与回退包。 [容量登记](evidence/serve-voice-deletion-contract-20261129/capacity.json)
