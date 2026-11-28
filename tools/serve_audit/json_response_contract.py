@@ -1,0 +1,128 @@
+"""Check captured SDK JSON responses against a local OpenAPI document."""
+import argparse
+import json
+from pathlib import Path
+from urllib.parse import quote, urlencode
+
+from jsonschema import Draft202012Validator
+from referencing import Registry
+from referencing.jsonschema import DRAFT202012
+
+from .render_sdk_matrix import CATALOG
+from .sdk_business_evidence import Catalog
+
+
+_DOCUMENT = "urn:q4t:captured-response-contract"
+
+
+def _pointer(*keys):
+    return "/" + "/".join(quote(key.replace("~", "~0").replace("/", "~1"), safe="~")
+                          for key in keys)
+
+
+class JsonResponseContract:
+    def __init__(self, document, catalog):
+        self.document = document
+        self.catalog = catalog
+        self.registry = Registry().with_resource(_DOCUMENT, DRAFT202012.create_resource(document))
+        self.validators = {}
+
+    def _validator(self, route, method, status):
+        path = route.partition("?")[0]
+        paths = self.document["paths"]
+        if path not in paths:
+            path = "/v1" + path
+        verb = method.lower()
+        if verb not in paths.get(path, {}):
+            raise ValueError(f"Missing operation for {method} {route}")
+        responses = paths[path][verb]["responses"]
+        key = next((key for key in (str(status), f"{status // 100}XX") if key in responses), None)
+        if key is None and status >= 400 and "default" in responses:
+            key = "default"
+        if key is not None:
+            pointer = _pointer("paths", path, verb, "responses", key)
+            response = responses[key]
+            references = set()
+            while "$ref" in response:
+                ref = response["$ref"]
+                if not ref.startswith("#/"):
+                    raise ValueError(f"Expected a local response reference for {method} {path}")
+                if ref in references:
+                    raise ValueError(f"Circular response reference for {method} {path}")
+                references.add(ref)
+                pointer = ref[1:]
+                response = self.registry.resolver(_DOCUMENT).lookup(ref).contents
+            media = response.get("content", {}).get("application/json", {})
+            if "schema" not in media:
+                raise ValueError(f"No JSON response schema for {method} {path} {status}")
+            pointer += _pointer("content", "application/json", "schema")
+            source = "default" if key == "default" else "operation"
+        elif status >= 400 and "ErrorResponse" in self.document.get("components", {}).get("schemas", {}):
+            pointer = _pointer("components", "schemas", "ErrorResponse")
+            source = "common_error"
+        else:
+            raise ValueError(f"No declared JSON response for {method} {path} {status}")
+        validator = Draft202012Validator({"$ref": _DOCUMENT + "#" + pointer},
+                                         registry=self.registry,
+                                         format_checker=Draft202012Validator.FORMAT_CHECKER)
+        return source, validator
+
+    def check(self, wire, body):
+        """Return the operation and schema source, or raise with a field and request ID."""
+        query = wire.get("query")
+        if isinstance(query, list):
+            if not all(isinstance(pair, (list, tuple)) and len(pair) == 2
+                       and all(isinstance(value, str) for value in pair) for pair in query):
+                raise ValueError("Expected ordered string pairs for the captured query")
+            wire = dict(wire, query=urlencode([tuple(pair) for pair in query]))
+        elif "query" in wire and not isinstance(query, str):
+            raise ValueError("Expected a query string or ordered string pairs")
+        status = wire["status"]
+        if type(status) is not int or not 100 <= status <= 599:
+            raise ValueError("Invalid captured HTTP status")
+        operation = self.catalog.match(wire)
+        if operation is None:
+            raise ValueError(f"Missing selector query for {wire['method']} {wire['path']}")
+        method, route = operation
+        key = method, route, status
+        if key not in self.validators:
+            self.validators[key] = self._validator(route, method, status)
+        source, validator = self.validators[key]
+        error = next(validator.iter_errors(body), None)
+        if error is not None:
+            field = ".".join(map(str, error.absolute_path)) or "<root>"
+            raise ValueError(f"{method} {route} HTTP {status}, request {wire.get('trace')}: "
+                             f"{field} failed {error.validator}")
+        return method, route, source
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--openapi", type=Path, required=True)
+    ap.add_argument("--capture", type=Path, required=True, help="File containing captured HTTP rows")
+    ap.add_argument("--rows-key", help="Top-level member holding the rows or a single exchange")
+    ap.add_argument("--body-key", required=True, help="Field containing the decoded response JSON")
+    args = ap.parse_args()
+    audit = JsonResponseContract(json.loads(args.openapi.read_bytes()),
+                                 Catalog(json.loads(CATALOG.read_bytes())["rows"]))
+    rows = json.loads(args.capture.read_bytes())
+    if args.rows_key is not None:
+        rows = rows[args.rows_key]
+        if isinstance(rows, dict):
+            rows = [rows]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Expected a nonempty array of captured responses")
+    seen, counts = set(), {}
+    for row in rows:
+        trace = row.get("trace")
+        if not isinstance(trace, str) or not trace or trace in seen:
+            raise ValueError("Missing or repeated captured request ID")
+        seen.add(trace)
+        method, route, source = audit.check(row, row[args.body_key])
+        label = f"{method} {route} {row['status']} {source}"
+        counts[label] = counts.get(label, 0) + 1
+    print(json.dumps(dict(requests=len(rows), responses=counts), indent=2))
+
+
+if __name__ == "__main__":
+    main()

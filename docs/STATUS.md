@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+新增面向已捕获 SDK 响应的 OpenAPI 校验工具。140 条历史实机请求中，95 个成功响应通过对应方法的验证；9 个错误有专用响应声明，另外 36 个通过通用错误结构验证。环境文件分页的 16 条 CPU 记录单列，已将同一校验接入后续实机验收。 [重放记录](evidence/serve-environment-file-pages-20261129/response-audit.json)
+
 环境文件列表的空页、首页和末页现在按官方合同返回 `object: "page"`。旧处理器和旧声明均复现了类型错误。两版 Python SDK 与一版 Node SDK 通过 CPU TLS 夹具向原生处理器发送 16 个请求，覆盖翻页、无效游标和跨客户拒绝。下一步核验真实网关与模型。 [CPU 对照](evidence/serve-environment-file-pages-20261129/cpu.json)
 
 模型退出重建与主网关故障转入回退包的实机验收均通过。每项在故障后读回同一份授权，并确认故障前撤销的对象仍返回 404；新一代可以删除另一组对象，独立 Chat 回答 42。下一步登记发行。 [恢复回执](evidence/serve-voice-deletion-contract-20261129/managed.json)
