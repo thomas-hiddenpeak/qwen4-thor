@@ -1,5 +1,8 @@
 """Targeted controls against the recorded candidate HTTPS responses."""
 import copy
+import os
+import stat
+import tempfile
 from pathlib import Path
 import unittest
 
@@ -19,6 +22,21 @@ class DeletionProfiles(unittest.TestCase):
         self.assertEqual(len(set(pairs['primary'] + pairs['light'])), 4)
         self.assertEqual(len(files), 8)
         self.assertTrue(all(Path(p).is_file() for p in files))
+
+    def test_installed_format_and_records_are_private_even_with_shared_umask(self):
+        with tempfile.TemporaryDirectory(dir=os.environ['Q4T_TEST_OUTPUT_DIR']) as tmp:
+            store = Path(tmp)/'store'
+            old = os.umask(0o002)
+            try:
+                voice.install_store(store, voice.fixture()[1])
+            finally:
+                os.umask(old)
+            self.assertEqual(stat.S_IMODE(store.stat().st_mode), 0o700)
+            self.assertEqual(len(list(store.iterdir())), 9)
+            for path in store.iterdir():
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600, path.name)
+            with self.assertRaises(FileExistsError):
+                voice.install_store(store, voice.fixture()[1])
 
     def test_success_read_and_rejections_match_the_original_wire_rows(self):
         voice.check(self.rows, self.pair)

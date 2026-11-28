@@ -1,5 +1,6 @@
 """Qualify the scoped consent and voice DELETE wire types on both capacities."""
 import hashlib
+import os
 from pathlib import Path
 import re
 
@@ -45,6 +46,16 @@ def fixture():
     return data['pairs'], files
 
 
+def install_store(store, files):
+    store.mkdir(mode=0o700)
+    entries = [('.q4t-format', b'q4t-native-object-store-v1\n')]
+    entries.extend((source.name, source.read_bytes()) for source in files)
+    for name, data in entries:
+        fd = os.open(store/name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'wb') as dest:
+            dest.write(data)
+
+
 def prepare(out, build, deployment):
     proof = package.read(PROOF)
     selected = deployment/'build/service'
@@ -56,14 +67,7 @@ def prepare(out, build, deployment):
                     'Candidate or selected voice-deletion evidence differs')
     lifecycle.prepare_from_manifest(out, build, deployment, release,
         history.VECTOR_INGESTION_REVIEWED, KEY, (Path(__file__), PROOF, FIXTURE, *files))
-    store = out/'state/application-objects'
-    store.mkdir(mode=0o700)
-    (store/'.q4t-format').write_bytes(b'q4t-native-object-store-v1\n')
-    for source in files:
-        target = store/source.name
-        with target.open('xb') as dest:
-            dest.write(source.read_bytes())
-        target.chmod(0o600)
+    install_store(out/'state/application-objects', files)
     for name, pair in pairs.items():
         path = out/name/'plan.json'
         plan = package.read(path)
@@ -85,7 +89,7 @@ def check(rows, pair):
     package.require(len(rows) == len(expected), 'Incomplete voice deletion sequence')
     for i, (row, step) in enumerate(zip(rows, expected)):
         package.require((row['client'], row['method'], row['path'], row['status']) == step,
-                        'Wrong voice route, client or HTTP status')
+                        f'Wrong response to {step[0]} {step[1]} {step[2]}: HTTP {row.get("status")}')
         value = row['body']
         if step[-1] == 404:
             error = value.get('error')
@@ -107,8 +111,8 @@ def business(stage):
     for client, method, path, _ in operations(pair):
         status, body = stage.api(method, path, client=client)
         rows.append(dict(client=client, method=method, path=path, status=status, body=body))
-    check(rows, pair)
     package.save(stage.out/RECEIPT, rows)
+    check(rows, pair)
     stage.same_model()
 
 

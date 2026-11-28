@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+首次容量验收的存储标记继承了共享 umask。原生 CPU 冷读在 0664 时返回 503，在 0600 时读回同一授权对象。现在按私有权限创建标记和记录，并在断言前保留 HTTP 结果。首次失败回执保留，下一步重跑受影响的两档。 [原生对照](evidence/serve-voice-deletion-contract-20261129/capacity-fixture-mode.json)
+
 语音删除的主档、轻档发行验收已准备。每档使用独立的原生测试记录，核对所有者读回、两种删除类型和跨客户或重复访问；3 项 CPU 用例通过，其中 10 个反例逐项拒绝。两档实机与发行登记待完成。 [验收输入](evidence/serve-voice-deletion-contract-20261129/capacity-cpu.json)
 
 三组私有测试记录经原生 TLS 删除成功。官方 Python 3.42.1、3.55.1 和 Node 7.47.0 各自读回授权，并验证两种删除返回值；跨客户或删除后重访共 9 次返回 404，独立 Chat 回答 42。严格 GPU 租约下 1 次启动、19 次请求，35.798 秒后释放端口，已登记包及受保护文件摘要一致。候选仍待发行。 [实机回执](evidence/serve-voice-deletion-contract-20261129/device.json)
