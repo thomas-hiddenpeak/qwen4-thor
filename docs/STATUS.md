@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+同一个工作区在第一个原生 CPU 进程创建并返回首页，第二个进程重开存储后用原游标读到末页。改变排序返回 400，跨客户读取返回 404，会话删除成功。主、轻配置的验收驱动已接入这七次请求，7 项针对性 CPU 测试通过。下一步在 rev614 登记后验证原生 TLS 和两种实际容量。 [原生 CPU 回执](evidence/serve-environment-file-pages-20261129/profile-cpu.json)
+
 新增面向已捕获 SDK 响应的 OpenAPI 校验工具。140 条历史实机请求中，95 个成功响应通过对应方法的验证；9 个错误有专用响应声明，另外 36 个通过通用错误结构验证。环境文件分页的 16 条 CPU 记录单列，已将同一校验接入后续实机验收。 [重放记录](evidence/serve-environment-file-pages-20261129/response-audit.json)
 
 环境文件列表的空页、首页和末页现在按官方合同返回 `object: "page"`。旧处理器和旧声明均复现了类型错误。两版 Python SDK 与一版 Node SDK 通过 CPU TLS 夹具向原生处理器发送 16 个请求，覆盖翻页、无效游标和跨客户拒绝。下一步核验真实网关与模型。 [CPU 对照](evidence/serve-environment-file-pages-20261129/cpu.json)
