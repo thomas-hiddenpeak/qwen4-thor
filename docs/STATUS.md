@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+四版 Python 与两版 Node SDK 轮流读取相同两份原生向量库记录。每个客户端都观察到上一客户端清除的策略，能设置并列出新的期限，显式空策略创建均返回字段级 400。36 次 CPU TLS 请求全部通过对应官方响应合同，末尾清理后列表为空。下一步在已登记的分页发行基线上短验。 [六客户端回执](evidence/serve-vector-store-expiration-20261129/six-clients.json)
+
 48 条已发行向量库实机回执中，32 条把未配置的 expires_after 返回为 null。候选现在省略该字段，保留 expires_at 为 null。创建时显式传 null 返回 400，更新时仍可用 null 清除策略。两个官方 SDK 在同一原生对象库上完成 3 次前驱请求和 15 次候选请求，候选响应全部通过对应 OpenAPI 方法校验；3 项原生回归通过。下一步在分页候选交付后合并源码基线，验证真实入口并发行。 [CPU 与 SDK 回执](evidence/serve-vector-store-expiration-20261129/cpu.json)
 
 三组私有测试记录经原生 TLS 删除成功。官方 Python 3.42.1、3.55.1 和 Node 7.47.0 各自读回授权，并验证两种删除返回值；跨客户或删除后重访共 9 次返回 404，独立 Chat 回答 42。严格 GPU 租约下 1 次启动、19 次请求，35.798 秒后释放端口，已登记包及受保护文件摘要一致。候选仍待发行。 [实机回执](evidence/serve-voice-deletion-contract-20261129/device.json)

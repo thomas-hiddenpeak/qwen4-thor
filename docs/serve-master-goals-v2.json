@@ -4351,7 +4351,8 @@
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
-        "registered": false
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
       }
     },
     {
@@ -4658,7 +4659,8 @@
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
-        "registered": false
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
       }
     },
     {
@@ -10188,7 +10190,8 @@
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
-        "registered": false
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
       }
     },
     {
@@ -15677,7 +15680,8 @@
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
-        "registered": false
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
       }
     }
   ],

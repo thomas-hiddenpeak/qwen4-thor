@@ -15,7 +15,7 @@ def exercise(config):
         raise ValueError('Expected a private acceptance endpoint')
     rows = []
     step = config['step']
-    limit = {'seed': 3, 'verify': 15}[step]
+    limit = {'seed': 3, 'verify': 15, 'client': 5, 'cleanup': 3}[step]
 
     def capture(owner):
         def hook(response):
@@ -41,6 +41,15 @@ def exercise(config):
             assert data['expires_at'] == data['last_active_at'] + days * 86400
         return data
 
+    def reject_null_create(stores):
+        try:
+            stores.create(expires_after=None)
+        except openai.BadRequestError as exc:
+            assert exc.status_code == rows[-1]['status'] == 400
+            assert rows[-1]['response']['error']['param'] == 'expires_after'
+        else:
+            raise ValueError('Create accepted an explicit null expiration policy')
+
     with ExitStack() as stack:
         def client(name):
             verify = ssl.create_default_context(cafile=config['ca']) if base.scheme == 'https' else True
@@ -61,6 +70,24 @@ def exercise(config):
             for key, days in [(first.id, None), (second.id, 3)]:
                 assert policy(by_id[key], days) in rows[-1]['response']['data']
             ids = [first.id, second.id]
+        elif step == 'cleanup':
+            ids = config['ids']
+            for store_id in ids:
+                assert stores.delete(store_id).deleted is True
+            assert stores.list(limit=10).data == []
+        elif step == 'client':
+            ids = config['ids']
+            first, second = ids
+            assert policy(stores.retrieve(first), None) == rows[-1]['response']
+            days = config['days']
+            active = stores.update(first, expires_after=dict(anchor='last_active_at', days=days))
+            assert policy(active, days) == rows[-1]['response']
+            entries = stores.list(limit=10)
+            assert {s.id for s in entries.data} == set(ids)
+            for store in entries.data:
+                assert policy(store, days if store.id == first else 3) in rows[-1]['response']['data']
+            assert policy(stores.update(first, expires_after=None), None) == rows[-1]['response']
+            reject_null_create(stores)
         else:
             ids = config['ids']
             first, second = ids
@@ -87,13 +114,7 @@ def exercise(config):
             created = stores.create(name='New project records')
             assert policy(created, None) == rows[-1]['response']
             assert stores.delete(created.id).deleted is True
-            try:
-                stores.create(expires_after=None)
-            except openai.BadRequestError as exc:
-                assert exc.status_code == rows[-1]['status'] == 400
-                assert rows[-1]['response']['error']['param'] == 'expires_after'
-            else:
-                raise ValueError('Create accepted an explicit null expiration policy')
+            reject_null_create(stores)
             assert stores.list(limit=10).data == []
     assert len(rows) == limit and len({r['trace'] for r in rows}) == limit
     return dict(step=step, ids=ids, sdk=openai.__version__, rows=rows)
