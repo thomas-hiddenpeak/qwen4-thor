@@ -1103,7 +1103,8 @@
       },
       "voice_deletion_contract_20261129": {
         "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
-        "phase": "targeted_cpu_pass_pending_device_and_delivery"
+        "phase": "candidate_native_tls_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
       }
     },
     {
@@ -7402,7 +7403,8 @@
       },
       "voice_deletion_contract_20261129": {
         "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
-        "phase": "targeted_cpu_pass_pending_device_and_delivery"
+        "phase": "candidate_native_tls_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
       }
     },
     {
@@ -10170,7 +10172,8 @@
       },
       "voice_deletion_contract_20261129": {
         "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
-        "phase": "targeted_cpu_pass_pending_device_and_delivery"
+        "phase": "candidate_native_tls_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
       }
     },
     {
