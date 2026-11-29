@@ -67,7 +67,7 @@ ObjectReply Public(const Json& stored) {
 }
 
 ObjectReply ParseListOptions(std::string_view raw, ListOptions* options) {
-  auto query = ParseApplicationQuery(raw, true);
+  auto query = ParseMetadataFilterQuery(raw, true);
   if (!query.ok()) return query;
   auto paging = Object(), filters = Object();
   bool active = true, archived = true;

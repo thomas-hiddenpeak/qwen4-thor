@@ -5,6 +5,7 @@ pid @PREFIX@/nginx.pid;
 error_log @PREFIX@/error.log notice;
 events { worker_connections 128; }
 http {
+  large_client_header_buffers 2 128k;
   log_format qualification '$request_method $uri $status $upstream_status $request_time';
   access_log @PREFIX@/access.log qualification;
   client_body_temp_path @PREFIX@/body;

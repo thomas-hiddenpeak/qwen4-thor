@@ -67,6 +67,11 @@ def observations(directory, accepted):
             evidence_sha256={p: package.sha(phase/p) for p in (
                 'configuration.wire', 'capabilities.json', 'core-after.wire',
                 'observation.json', 'result.json', 'cleanup.json', 'plan.json')})
+        if 'metadata_filter_handoff' in plan:
+            from tools.serve_responses import metadata_filter_profiles as filters
+            current = profiles[name]['evidence_sha256']
+            current.update(filters.verify(phase, plan, declared, current))
+            continue
         if 'chatkit_managed_ticket_handoff' in plan:
             from tools.serve_responses import chatkit_ticket_profiles as tickets
             current = profiles[name]['evidence_sha256']

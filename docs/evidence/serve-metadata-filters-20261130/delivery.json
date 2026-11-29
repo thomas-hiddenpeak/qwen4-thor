@@ -1,0 +1,178 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 626,
+    "version_revision": 242,
+    "profile_revision": 125,
+    "previous_profile_revision": 124,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "f410aa9196f6bd89c2f9ed6cd447eddd5fe7377837b18e8613b366abbe39a0a9",
+    "fallback": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7",
+    "engine": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 624,
+  "previous_delivery": "../serve-client-ticket-continuity-20261130/delivery.json",
+  "signed_source": "293af70db50eb986e0f2c663819b3bc07b8e708f",
+  "qualified_commit": "54ddb7c4027250bb6e96b32c7ef96852ece030a2",
+  "evidence_sha256": {
+    "capacity.json": "29f712a769e0e6e0160c810e2db75009654aecf2e7f07ea7e47adb54052a84f6",
+    "ci-inputs.json": "2fca1c789561b0660ca75622d822e2a097761cc98727f1cc6d914f89334a9681",
+    "cpu.json": "460aff65e41d2ff199ecd8ccc9801618fb2b993169c9abd212f1b4ff54e2a39e",
+    "native-tls.json": "b1fca5d33bb3178ac99bda4e09d70fe5438be0f47ee3f54d0aceea228563d3c5",
+    "managed.json": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "9e9f2c4aa2d7b84aedb681464ebcd4960e77a50c7f55a973935a7fd045ac952e",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "82e5d0041f1d9afe23ab110ae7235c6518efe530df7dbef50ffc00465d1d902b",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-29T22:09:34.693008+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "293af70db50eb986e0f2c663819b3bc07b8e708f",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src/.q4t-work/cold626-01/plan.json",
+    "plan_sha256": "9102a7d058a063a83a41c15f9bf7555263a6149a0c8598a3bbfece63de391299",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "221ee2e192df87d8eaa95c59c3ff24b1767b56e53abea93ea897990d2fb4d0a7"
+    },
+    "publish": {
+      "status": "COMPLETED",
+      "receipt_sha256": "e1075b14f1cc63c0b935f5771ac5213994eb3d10dbc1b0afadbb841b553ad17d"
+    }
+  },
+  "profile_migration": {
+    "from_revision": 124,
+    "to_revision": 125,
+    "request": "4458a004-9b90-4388-8f95-34f7dbffa6ff",
+    "migration_request": "9dd4dcc1-2ce7-51c0-b13d-9a75d0c2e4de",
+    "bound_registry": "8bc6f25ba0a352f14c8dc7cd1d15245af44feff9691931679d3b477208b6f0e0",
+    "policy": "7daaaf42cb8f0d3aa0eced7b3e155221bf992f19db4304d3005b5a8f0e5af851",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "44248f6a25122b79cbb0f4d953427d458fe69ee0bb2db82da4ab68c0574af3e7",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "80772fa47dbcfecf0a5de6001860d3aaedaf35a134e8d46212dcabf42ea44ef3"
+        ],
+        "sha256": "6fe8212255c6efa84d31eeac36faf89b4624a439f068cec31a4715d73a665a34",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "d01fb356-76d0-45ad-9381-52674064b840"
+        ],
+        "sha256": "a3ab720fe8c7645a2065287169c4819c6a6348a60561d4e83e3a83136ceca98e",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "f7d31d6f-17fb-4ac6-98dd-2a6b98c71c5d"
+        ],
+        "sha256": "35dfb2fe3cfb695e333945ea8981eff18c9cdf8bee7e720c328ed279b64da596",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba",
+      "fallback": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "managed_metadata_filters": {
+    "original_and_recovered_resources": [
+      "session",
+      "vault",
+      "credential",
+      "chat"
+    ],
+    "requests_per_scenario": 28,
+    "successful_model_starts": 4,
+    "first_attempt": {
+      "actor_before": "9fbfed92a5c0a7b64efe0af04e0b24ce92051301fe3b264c72619ae41e98eb42",
+      "actor_after": "613dfa68a37ca2336e6803344bb1bfc6b14f1ed950dd2b2edb23cb0e10f821f9",
+      "first_response": 400,
+      "requests": 4,
+      "model_starts": 1,
+      "reason": "400 This session requires initial input",
+      "official_input": "Initial input to submit when the session is created. A string is shorthand for a single user message. Required when `environment.type` is `none`, or when `stream` is `true` for an environment that is not `self_hosted`; optional for self-hosted and non-streaming execution environments.",
+      "records_created": [
+        "chat",
+        "vault",
+        "credential"
+      ],
+      "fault_injected": false,
+      "cleanup": {
+        "status": "FAIL",
+        "seconds": 168.03850181307644,
+        "model_starts": 1,
+        "stop_returncode": 0,
+        "supervisor_exit": 0,
+        "remaining": [],
+        "adopted_reaped": 0,
+        "ports_free": true,
+        "unchanged_default": true,
+        "receipt_sha256": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7"
+      },
+      "wire_sha256": "6d989f3a77254352a51e5848ffb1bf568397caad03053d2b46076f4a1a02f98a",
+      "lease_sha256": "a011c1086588f58ffe73bf55d661470d9d50103dfaad78dcb002a9a94fb3ac44"
+    },
+    "confidence_controls": 6,
+    "default_was_stopped": true,
+    "stored_and_independent_chat": "42"
+  }
+}

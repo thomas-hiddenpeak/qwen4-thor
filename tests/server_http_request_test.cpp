@@ -1,5 +1,6 @@
 #include "q4t/server/http_request.h"
 #include "q4t/server/application_routes.h"
+#include "q4t/server/application_query.h"
 #include "q4t/test.h"
 
 #include <sys/socket.h>
@@ -21,7 +22,8 @@
 namespace {
 
 bool Read(const std::string& wire, std::string* body,
-          q4t::server::HttpRequestHeaders* headers = nullptr) {
+          q4t::server::HttpRequestHeaders* headers = nullptr,
+          std::string* target = nullptr) {
   int fd[2];
   if (socketpair(AF_UNIX, SOCK_STREAM, 0, fd) != 0) return false;
   // A separate writer also exercises partial reads and requests > socket buf.
@@ -42,10 +44,81 @@ bool Read(const std::string& wire, std::string* body,
   writer.join();
   close(fd[0]);
   close(fd[1]);
+  if (ok && target) *target = std::move(path);
   return ok;
 }
 
+std::string FullMetadataQuery() {
+  // Distinct four-byte Unicode keys, 64 characters each. Every value has
+  // 512 four-byte characters. Percent-encode the field name as well.
+  std::string key, value, query;
+  for (int i = 0; i < 512; ++i) {
+    value += "%F0%9F%8C%B1";
+    if (i < 63) key += "%F0%9F%8C%B1";
+  }
+  for (char digit : std::string_view("0123456789ABCDEF")) {
+    if (!query.empty()) query += '&';
+    query += "%6D%65%74%61%64%61%74%61%5B%F0%9F%8C%8";
+    query += digit;
+    query += key + "%5D=" + value;
+  }
+  return query;
+}
+
 }  // namespace
+
+Q4T_TEST(application_metadata_query_matches_the_full_utf8_filter_contract) {
+  using namespace q4t::server;
+  const auto raw = FullMetadataQuery();
+  Q4T_CHECK(raw.size() + 1 == kEncodedMetadataFiltersBytes);
+  const auto page = ParseMetadataFilterQuery(raw + "&limit=20");
+  Q4T_CHECK(page.ok() && page.value.object.size() == 17 &&
+            page.value.GetInt("limit") == 20);
+  for (const auto& [key, value] : page.value.object) {
+    if (key == "limit") continue;
+    Q4T_CHECK(key.size() == 10 + 64 * 4 && value.str.size() == 512 * 4);
+  }
+  const auto lines = ParseMetadataFilterQuery("metadata%5Ba%09b%5D=x%0Ay%00");
+  Q4T_CHECK(lines.ok() && lines.value.GetString("metadata[a\tb]") ==
+                              std::string("x\ny\0", 4));
+  Q4T_CHECK(!ParseMetadataFilterQuery(raw + "&metadata[extra]=x").ok());
+  Q4T_CHECK(!ParseMetadataFilterQuery("metadata[a]=x&metadata%5Ba%5D=y").ok());
+  Q4T_CHECK(!ParseMetadataFilterQuery("other%0Akey=value").ok());
+  Q4T_CHECK(!ParseMetadataFilterQuery("order=asc%0A").ok());
+  Q4T_CHECK(!ParseMetadataFilterQuery("metadata[a]=x\ny").ok());
+  Q4T_CHECK(!ParseMetadataFilterQuery("metadata[a]=%FF").ok());
+  Q4T_CHECK(!ParseMetadataFilterQuery("metadata[a]=x&other=" +
+                                      std::string(8192, 'a')).ok());
+  Q4T_CHECK(!ParseApplicationQuery(raw).ok());
+  Q4T_CHECK(!ParseApplicationQuery("metadata[a]=line%0Abreak").ok());
+  return true;
+}
+
+Q4T_TEST(http_metadata_query_budget_is_specific_to_collection_reads) {
+  using namespace q4t::server;
+  const auto query = "?" + FullMetadataQuery();
+  const std::string end = " HTTP/1.1\r\nHost: local\r\n\r\n";
+  std::string body, parsed;
+  for (const auto* path : {"/v1/agents/sessions", "/v1/chat/completions",
+                           "/v1/vaults", "/v1/vaults/vault_xyz/credentials"}) {
+    const auto target = path + query;
+    Q4T_CHECK(Read("GET " + target + end, &body, nullptr, &parsed));
+    Q4T_CHECK(parsed == target && body.empty());
+  }
+  HttpRequestHeaders headers;
+  for (const auto* start : {"POST /v1/agents/sessions",
+                            "GET /v1/agents/sessions/agent_session_xyz",
+                            "GET /v1/vaults/vault_xyz/credentials/cred_xyz",
+                            "GET /v1/models"}) {
+    Q4T_CHECK(!Read(start + query + end, &body, &headers));
+    Q4T_CHECK(headers.failure == HttpReceiveFailure::kHeaderTooLarge);
+  }
+  const auto fields = " HTTP/1.1\r\nHost: local\r\nX-Note: " +
+                      std::string(64 * 1024, 'a') + "\r\n\r\n";
+  Q4T_CHECK(!Read("GET /v1/vaults" + query + fields, &body, &headers));
+  Q4T_CHECK(headers.failure == HttpReceiveFailure::kHeaderTooLarge);
+  return true;
+}
 
 Q4T_TEST(http_transcription_large_fixed_and_chunked_binary_bodies) {
   using namespace q4t::server;

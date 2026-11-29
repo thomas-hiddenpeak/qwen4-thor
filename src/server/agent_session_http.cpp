@@ -252,7 +252,7 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
   }
   if (route.kind == Kind::kCollection && method == "GET") {
     if (!body.empty()) return Invalid("Unexpected body", "body");
-    auto query = ParseApplicationQuery(
+    auto query = ParseMetadataFilterQuery(
         split == target.npos ? "" : target.substr(split + 1));
     return query.ok() ? ListAgentSessions(objects, query.value, access) : query;
   }
