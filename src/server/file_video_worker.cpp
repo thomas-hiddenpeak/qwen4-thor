@@ -154,15 +154,15 @@ class PngEncoder {
 };
 
 template <class Consume>
-Failure WithRgbSample(Runtime& api, GstSample* sample,
-                      const DisplayGeometry& shape, Consume consume) {
+Failure WithPixelSample(Runtime& api, GstSample* sample, uint32_t width,
+                        uint32_t height, bool alpha, Consume consume) {
   GstVideoInfo info{};
   auto* caps = api.gst_sample_get_caps_fn(sample);
   auto* buffer = api.gst_sample_get_buffer_fn(sample);
   if (!caps || !buffer || !api.gst_video_info_from_caps_fn(&info, caps) ||
-      GST_VIDEO_INFO_FORMAT(&info) != GST_VIDEO_FORMAT_RGB ||
-      info.width != int(shape.square_width) ||
-      info.height != int(shape.square_height))
+      GST_VIDEO_INFO_FORMAT(&info) !=
+          (alpha ? GST_VIDEO_FORMAT_RGBA : GST_VIDEO_FORMAT_RGB) ||
+      info.width != int(width) || info.height != int(height))
     return Failure::kInvalid;
   GstVideoFrame frame{};
   if (!api.gst_video_frame_map_fn(&frame, &info, buffer, GST_MAP_READ))
@@ -183,28 +183,30 @@ Failure TransformSample(Runtime& api, GstSample* sample,
                         const DisplayClips& clips, const DisplayGeometry& shape,
                         const FileVideoLimits& limits, PngEncoder* encoder,
                         std::string* png) {
-  return WithRgbSample(api, sample, shape, [&](auto view, size_t stride) {
-    TransformedSize dimensions;
-    std::vector<uint8_t> rgb;
-    Failure status;
-    if (!FractionalTrack(clips.track_size) && IsAffine(matrices.movie) &&
-        IsAffine(matrices.track)) {
-      AffineGeometry geometry;
-      status =
-          RenderAffineRgb(matrices, shape.square_width, shape.square_height,
-                          view, stride, limits, &geometry, &rgb, clips);
-      dimensions = {geometry.width, geometry.height};
-    } else {
-      ProjectiveGeometry geometry;
-      status =
-          RenderProjectiveRgb(matrices, shape.square_width, shape.square_height,
+  return WithPixelSample(
+      api, sample, shape.square_width, shape.square_height, false,
+      [&](auto view, size_t stride) {
+        TransformedSize dimensions;
+        std::vector<uint8_t> rgb;
+        Failure status;
+        if (!FractionalTrack(clips.track_size) && IsAffine(matrices.movie) &&
+            IsAffine(matrices.track)) {
+          AffineGeometry geometry;
+          status =
+              RenderAffineRgb(matrices, shape.square_width, shape.square_height,
                               view, stride, limits, &geometry, &rgb, clips);
-      dimensions = {geometry.width, geometry.height};
-    }
-    if (status != Failure::kNone) return status;
-    return encoder->Encode(dimensions.width, dimensions.height, rgb,
-                           limits.max_output_bytes, png);
-  });
+          dimensions = {geometry.width, geometry.height};
+        } else {
+          ProjectiveGeometry geometry;
+          status = RenderProjectiveRgb(matrices, shape.square_width,
+                                       shape.square_height, view, stride,
+                                       limits, &geometry, &rgb, clips);
+          dimensions = {geometry.width, geometry.height};
+        }
+        if (status != Failure::kNone) return status;
+        return encoder->Encode(dimensions.width, dimensions.height, rgb,
+                               limits.max_output_bytes, png);
+      });
 }
 
 struct Pipeline {
@@ -220,6 +222,7 @@ struct Pipeline {
   const DisplayMatrices* transform = nullptr;
   const DisplayClips* clips = nullptr;
   bool track_resized = false;
+  bool keep_alpha = false;
   size_t offset = 0;
   std::atomic<Failure> failure{Failure::kNone};
   bool video = false;
@@ -290,10 +293,16 @@ struct Pipeline {
       if (geometry != selected) failure = Failure::kInvalid;
       return geometry == selected;
     }
+    // Keep alpha at coded resolution. The final renderer interpolates in
+    // premultiplied space and applies the display extent and aspect ratio.
+    const std::string format = keep_alpha ? "RGBA" : "RGB";
     const auto description =
-        "video/x-raw,format=RGB,pixel-aspect-ratio=1/1,width=" +
-        std::to_string(selected.square_width) +
-        ",height=" + std::to_string(selected.square_height);
+        "video/x-raw,format=" + format + ",pixel-aspect-ratio=1/1,width=" +
+        std::to_string(keep_alpha ? selected.coded_width
+                                  : selected.square_width) +
+        ",height=" +
+        std::to_string(keep_alpha ? selected.coded_height
+                                  : selected.square_height);
     auto* target = api.gst_caps_from_string_fn(description.c_str());
     if (!target) {
       failure = Failure::kCapacity;
@@ -398,10 +407,16 @@ struct Pipeline {
       return;
     }
     const std::string_view type(mime);
-    const char* decoder = type == "video/x-h264"  ? "openh264dec"
-                          : type == "video/x-vp8" ? "vp8dec"
-                          : type == "video/x-vp9" ? "vp9dec"
-                                                  : nullptr;
+    GstVideoInfo raw_info{};
+    const bool raw_argb =
+        type == "video/x-raw" &&
+        api.gst_video_info_from_caps_fn(&raw_info, caps) &&
+        GST_VIDEO_INFO_FORMAT(&raw_info) == GST_VIDEO_FORMAT_ARGB;
+    const char* decoder = raw_argb                 ? "identity"
+                          : type == "video/x-h264" ? "openh264dec"
+                          : type == "video/x-vp8"  ? "vp8dec"
+                          : type == "video/x-vp9"  ? "vp9dec"
+                                                   : nullptr;
     if (!decoder) {
       failure = Failure::kDependency;
       return;
@@ -457,8 +472,8 @@ using LayerObserver = std::function<Failure(GstSample*, const DisplayGeometry&,
 Failure DecodeTrack(Runtime& api, const Request& request,
                     const std::string& source,
                     const MovieDisplay::SelectedTrack* track,
-                    FileVideoPixels* output,
-                    const LayerObserver& observe = {}) {
+                    FileVideoPixels* output, const LayerObserver& observe = {},
+                    bool keep_alpha = false) {
   const auto* matrices = track ? &track->matrices : nullptr;
   const auto direction = matrices ? matrices->Direction() : std::nullopt;
   const bool clipped = track && track->clips.Any();
@@ -487,6 +502,7 @@ Failure DecodeTrack(Runtime& api, const Request& request,
     elements.push_back(node);
   }
   Pipeline state{api, request, source};
+  state.keep_alpha = keep_alpha;
   state.has_alternates = track && track->has_alternates;
   state.clips = track ? &track->clips : nullptr;
   if (track && track->clips.track_size[0])
@@ -517,7 +533,8 @@ Failure DecodeTrack(Runtime& api, const Request& request,
                       : direction ? directions[static_cast<size_t>(*direction)]
                                   : GST_VIDEO_ORIENTATION_AUTO,
                       nullptr);
-  auto* caps = api.gst_caps_from_string_fn("video/x-raw,format=RGB");
+  auto* caps = api.gst_caps_from_string_fn(
+      keep_alpha ? "video/x-raw,format=RGBA" : "video/x-raw,format=RGB");
   if (!caps) return Failure::kCapacity;
   api.g_object_set_fn(elements[4], "caps", caps, nullptr);
   api.Mini(caps);
@@ -777,8 +794,8 @@ Failure DecodeMovie(Runtime& api, const Request& request,
     const auto flags = size_t(layers[i].header.data() - source.data()) + 3;
     bytes[flags] |= 1;
     FileVideoPixels scanned;
-    const auto result =
-        DecodeTrack(api, request, bytes, &tracks[i], &scanned, observe);
+    const auto result = DecodeTrack(api, request, bytes, &tracks[i], &scanned,
+                                    observe, transfers[i].UsesAlpha());
     bytes[flags] &= ~1;
     return result;
   };
@@ -854,6 +871,16 @@ Failure DecodeMovie(Runtime& api, const Request& request,
   for (size_t j = 0; j < schedule.samples.size(); ++j)
     images.emplace_back(size_t(area) * 3, 0);
   for (size_t i = 0; i < layers.size(); ++i) {
+    const bool alpha = transfers[i].UsesAlpha();
+    const auto width = alpha ? shapes[i].coded_width : shapes[i].square_width;
+    const auto height =
+        alpha ? shapes[i].coded_height : shapes[i].square_height;
+    // LayerSource was bound above. A missing tkhd size uses the natural
+    // display grid, including its pixel aspect ratio, for alpha sampling.
+    auto paint_clips = tracks[i].clips;
+    if (alpha && !paint_clips.track_size[0])
+      paint_clips.track_size = {shapes[i].square_width << 16,
+                                shapes[i].square_height << 16};
     size_t index = 0;
     status = scan(i, [&](GstSample* sample, const DisplayGeometry& shape,
                          LayerFrameTime time, uint64_t duration) {
@@ -868,13 +895,12 @@ Failure DecodeMovie(Runtime& api, const Request& request,
         if (schedule.samples[j].layer_frames[i] != index) continue;
         if (area > pixels_left) return Failure::kCapacity;
         pixels_left -= area;
-        const auto paint =
-            WithRgbSample(api, sample, shape, [&](auto view, size_t stride) {
+        const auto paint = WithPixelSample(
+            api, sample, width, height, alpha, [&](auto view, size_t stride) {
               ProjectiveGeometry geometry;
               return RenderProjectiveRgb(
-                  tracks[i].matrices, shape.square_width, shape.square_height,
-                  view, stride, limits, &geometry, &images[j], tracks[i].clips,
-                  &canvas, transfers[i]);
+                  tracks[i].matrices, width, height, view, stride, limits,
+                  &geometry, &images[j], paint_clips, &canvas, transfers[i]);
             });
         if (paint != Failure::kNone) return paint;
       }

@@ -209,7 +209,8 @@ Q4T_TEST(chat_capabilities_native_video_separates_model_and_codec_readiness) {
                 layers->GetString("frozen_conversion") ==
                     "q4t.cpu_video_png.v9");
       const auto* modes = layers->GetArray("graphics_modes");
-      Q4T_CHECK(modes && modes->array.size() == 5 &&
+      Q4T_CHECK(modes && modes->array.size() == 9 &&
+                modes->array.back().str == "straightAlphaBlend" &&
                 layers->GetString("graphics_conversion") ==
                     "q4t.cpu_video_png.v10");
       const auto* grid = video->Find("track_display_size");
@@ -234,7 +235,9 @@ Q4T_TEST(chat_capabilities_native_video_separates_model_and_codec_readiness) {
         Q4T_CHECK(!video->GetBool(key, true));
       Q4T_CHECK(video->GetString("input_type") == "input_file");
       Q4T_CHECK(video->GetArray("containers")->array.size() == 2 &&
-                video->GetArray("codecs")->array.size() == 3);
+                video->GetArray("codecs")->array.size() == 4 &&
+                video->GetArray("codecs")->array.back().str ==
+                    "quicktime-raw-argb");
 #ifdef Q4T_HAVE_GSTREAMER_HEADERS
       Q4T_CHECK(video->GetBool("decoder_compiled"));
 #else

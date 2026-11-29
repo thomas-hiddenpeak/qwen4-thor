@@ -1,0 +1,192 @@
+{
+  "stage": "CPU_PASS",
+  "issued": false,
+  "source_reference_decoders": [
+    "FFmpeg",
+    "GStreamer"
+  ],
+  "device_access": "PrivateDevices=yes",
+  "network_access": "PrivateNetwork=yes",
+  "independent_source_validation": {
+    "png": {
+      "demux_caps": "image/png, width=(int)32, height=(int)32, framerate=(fraction)2/1, pixel-aspect-ratio=(fraction)1/1",
+      "source_sha256": "15aeb5d7ba3d5bffdcf69ce48cca1fd69f2133d748206abe896ba70a4b3d4205",
+      "rgba_sha256": "62902a0f9341d7bc2eb9acad2aba3d10465f209da04896596c8217dd946090fd",
+      "frames": 4,
+      "alpha_counts": {
+        "0": 816,
+        "43": 800,
+        "128": 816,
+        "211": 832,
+        "255": 832
+      },
+      "both_decoders_exact": true
+    },
+    "argb": {
+      "demux_caps": "video/x-raw, format=(string)ARGB, width=(int)32, height=(int)32, interlace-mode=(string)progressive, pixel-aspect-ratio=(fraction)1/1, colorimetry=(string)sRGB, framerate=(fraction)2/1",
+      "source_sha256": "462890a342bcaa1f0ec0332b3c49190699f051ff68b9699569f42f6616223c3d",
+      "rgba_sha256": "62902a0f9341d7bc2eb9acad2aba3d10465f209da04896596c8217dd946090fd",
+      "frames": 4,
+      "alpha_counts": {
+        "0": 816,
+        "43": 800,
+        "128": 816,
+        "211": 832,
+        "255": 832
+      },
+      "both_decoders_exact": true
+    }
+  },
+  "native_lossless_codec": "QuickTime raw ARGB",
+  "native_source_fixture_sha256": "044b0c6cb101e851c24b2b575de5474c6419c41782f972dd8b4e529835e5a807",
+  "oracle_sha256": "8fea371d702ff10f3cb00cf4a46b18d1f9ed5becec008ea7fffee4dc8d4a3094",
+  "native_alpha_checks": {
+    "frames": 48,
+    "cases": {
+      "mode-256-layers-1-scale-0": {
+        "source_sha256": "0e7e02de11824400ff5bc7392a37d8d866c0fcb9c9c50ea70fac59785bfd5cd7",
+        "frame_sha256": [
+          "e7088cfc608e4be3621ca39c39476d7470376d6011693f8d697994aa65c5939e",
+          "467888d79fa82dd8a37f9656095ab9b5e9fbe49f223fd0f3d997ad1129e92c72",
+          "5f88e6727ad65fb071a992fdc68e1547aaaaf365e997f7db093596216a96f569",
+          "e6e8aa3933d12b56e3f70f240d2c6141ddd52e01f90324eafabd86c30b71a05a"
+        ]
+      },
+      "mode-256-layers-2-scale-0": {
+        "source_sha256": "220e07f8bf29af8efbc66eb4192dce29ce72fab8f7a208477cf6f87c78a54379",
+        "frame_sha256": [
+          "fadf76c9b8f7642176bb70ad61750453f32fe49d6e885ba251b62337cbbdf92f",
+          "434f862e944fda9bc14b31766f129ba044cfd44db5fa257112dfa7fed2a68ee9",
+          "a62356ca3bd556bd9e3d76843d83d7826ba689fd5e833c10b8c14bf64d295149",
+          "31514543f77febff2ca97cd8327c343a5afc9217466afb52d53bb5bc7d7cc195"
+        ]
+      },
+      "mode-256-layers-2-scale-1": {
+        "source_sha256": "ed7a13c51091498a31a970ef5db512010105be6998d3889c1672a21b83d08d58",
+        "frame_sha256": [
+          "b2ca458f1a4b7f3928efdf1eeb07a568a890ac83a179854bd9e7175228bfe612",
+          "3827c4c6e36b694e58f068faceb6f60723f1335b5c01e1e37b7c0d1d7cdbc5b2",
+          "32c8588a63527844087231d41035f7a7e9f392e2f2149859d6473b079f26a2a2",
+          "f7edad6e5167ccedeb874949b7ff76b37aec556acb405c58503beaa589f6db46"
+        ]
+      },
+      "mode-257-layers-1-scale-0": {
+        "source_sha256": "a484cffce1e9624be641f23bf006ae8e995db5c0676776216397d22fd50385f3",
+        "frame_sha256": [
+          "e7088cfc608e4be3621ca39c39476d7470376d6011693f8d697994aa65c5939e",
+          "467888d79fa82dd8a37f9656095ab9b5e9fbe49f223fd0f3d997ad1129e92c72",
+          "5f88e6727ad65fb071a992fdc68e1547aaaaf365e997f7db093596216a96f569",
+          "e6e8aa3933d12b56e3f70f240d2c6141ddd52e01f90324eafabd86c30b71a05a"
+        ]
+      },
+      "mode-257-layers-2-scale-0": {
+        "source_sha256": "24d459d0aa5904884f36e252356cba77d18972f08260c0f2b194e85b69f631df",
+        "frame_sha256": [
+          "271ef49b9fd464454531c019ef4d653a56fb6e0b0bd6063111f30cf49752794b",
+          "c1d88840a8022020c6102f607b4fc3df838cea601321ca4be0bec195e0b843d5",
+          "6b25f0fafe04ddbba2e5c47a4d290e034d5b12749dea5aae4a1050567cb1d24c",
+          "46fb998e1f9a83cc3c657d15fc8482a72e1739daf8d197dc8390bcaface86bf6"
+        ]
+      },
+      "mode-257-layers-2-scale-1": {
+        "source_sha256": "11e18efcb95ff75feecd40c7d3f1a1320f2608565de5154e7f83531cc318718a",
+        "frame_sha256": [
+          "7738d5e66ef7c54a73dd91d55a1ba957ed936653650c3910c6f5a50b5032a81e",
+          "0bf705f1ae8a93ae326394ede4cd92334d61b43640ee696adb3f2e9e84af5216",
+          "df8f55b44e197450ba0d8383aa527ffa997e1bac69b920c085365d3e51f773b2",
+          "ac3b9edfcf731a6794bdd620ff786d9d3f6ad85f73e7f5d2bca319705137ed75"
+        ]
+      },
+      "mode-258-layers-1-scale-0": {
+        "source_sha256": "daee015d08a1f6a7636f1b4f23bf89b70451062637bdb9a9142cc99815debaf4",
+        "frame_sha256": [
+          "e7088cfc608e4be3621ca39c39476d7470376d6011693f8d697994aa65c5939e",
+          "467888d79fa82dd8a37f9656095ab9b5e9fbe49f223fd0f3d997ad1129e92c72",
+          "5f88e6727ad65fb071a992fdc68e1547aaaaf365e997f7db093596216a96f569",
+          "e6e8aa3933d12b56e3f70f240d2c6141ddd52e01f90324eafabd86c30b71a05a"
+        ]
+      },
+      "mode-258-layers-2-scale-0": {
+        "source_sha256": "dfc63c10b5cbd79b77275a83dfd0393af8bf86421ec2b10ac9ac941829a3ad2f",
+        "frame_sha256": [
+          "271ef49b9fd464454531c019ef4d653a56fb6e0b0bd6063111f30cf49752794b",
+          "c1d88840a8022020c6102f607b4fc3df838cea601321ca4be0bec195e0b843d5",
+          "6b25f0fafe04ddbba2e5c47a4d290e034d5b12749dea5aae4a1050567cb1d24c",
+          "46fb998e1f9a83cc3c657d15fc8482a72e1739daf8d197dc8390bcaface86bf6"
+        ]
+      },
+      "mode-258-layers-2-scale-1": {
+        "source_sha256": "c528bfba5492d36c7a49c3f3be283891c24992c4bbbb0b3140d8ca04355b4f22",
+        "frame_sha256": [
+          "7738d5e66ef7c54a73dd91d55a1ba957ed936653650c3910c6f5a50b5032a81e",
+          "0bf705f1ae8a93ae326394ede4cd92334d61b43640ee696adb3f2e9e84af5216",
+          "df8f55b44e197450ba0d8383aa527ffa997e1bac69b920c085365d3e51f773b2",
+          "ac3b9edfcf731a6794bdd620ff786d9d3f6ad85f73e7f5d2bca319705137ed75"
+        ]
+      },
+      "mode-260-layers-1-scale-0": {
+        "source_sha256": "b923cdb1cbc98c233bf7634254bb8015ced29f605dcb66863d4f3787e568197e",
+        "frame_sha256": [
+          "e7c1292f048ae1b641df37937952d6fd387e5f44b7cd31def5b0a8cec9c11cc5",
+          "bf015a35fe652e58249fd526c8d6cd288621497a14ce0e808a86dc506d9e8754",
+          "1eab1b2a69e8d1465b5fa1560b337990f2f286e801623b50c37ec5c0116884c9",
+          "a840edd93d8cbcb84b50aad26a4aa89629c9f38e99060148cbd1a63284fb50c1"
+        ]
+      },
+      "mode-260-layers-2-scale-0": {
+        "source_sha256": "f4439877c1afb6fbb729dd53e6adaafdec3f99d2834150ad2e0a71e0d22de585",
+        "frame_sha256": [
+          "f75e4ddee38ec170e1c2777dd221b80b6b431b23e56a352ba2f0ba23d9feb838",
+          "1972c8486342de9e3a5fbfdfb85e392ff6a880564a89f582cb6a1505cfe20693",
+          "1924c6be9b408abdbd2d60c36f2f0001877652da815c75bb9b2e6a7f256a76d8",
+          "a3a7c5bfda92c83e38f4e4d1ed8497c49b32df39d7021cd33f9397483fbe0aa1"
+        ]
+      },
+      "mode-260-layers-2-scale-1": {
+        "source_sha256": "044b0c6cb101e851c24b2b575de5474c6419c41782f972dd8b4e529835e5a807",
+        "frame_sha256": [
+          "a786eb55fcd42fea4258c3da89e7daa337b05f85b2795c8286fff3b22646a71f",
+          "4c31c0c93d0e5a226101191a190239c52bbf2462d7732d2bc0e6120c0fce9b09",
+          "2d90cbdc19efc51d92af4c215da1cc1cdd3624ffaf697d54303ea5426cdc6636",
+          "bd034f74164c90b940fdd2cd373d49b349f1a78b27da71c1c9fb0ee2f209a747"
+        ]
+      }
+    },
+    "source_alpha_counts": {
+      "0": 816,
+      "43": 800,
+      "128": 816,
+      "211": 832,
+      "255": 832
+    },
+    "probe_sha256": "b1e28b96c7d266e78820262c7e16fc5310f95d713588d775652553da88474a3f"
+  },
+  "rgb_control": {
+    "frames": 66,
+    "containers": 11,
+    "identical_to_prior_rgb_pixels_and_timestamps": true,
+    "reference_probe_sha256": "e8099067bd579e7dec647058fccf1111b754ddafe9d160ab4e56cc20fac114c7",
+    "evidence_sha256": "df434503d8b4fe51ad4766437300cf19eaf77c13abb35d8f6474736059d06e23"
+  },
+  "native_contracts": [
+    "file_video_actual_h264_mp4_preserves_colors_order_and_pts",
+    "file_video_actual_vp8_webm_preserves_colors_order_and_pts",
+    "file_video_alternate_track_selection_keeps_pixels_and_timeline",
+    "file_video_layered_track_budget_binding_and_alternates",
+    "file_video_graphics_mode_uses_bound_source_and_rounded_rgb",
+    "file_video_frozen_metadata_rejects_source_pts_and_frame_tampering",
+    "file_video_graphics_transfer_matches_each_channel_and_exact_key",
+    "chat_capabilities_native_video_separates_model_and_codec_readiness",
+    "file_snapshot_video_composed_layers_offline_replay_and_work_limits",
+    "file_snapshot_video_graphics_offline_replay_and_work_limits",
+    "file_snapshot_raw_argb_alpha_replays_without_original_or_decoder"
+  ],
+  "native_contracts_sha256": "4028619fd4ca8dcd3cf9a91ccf233a6c565a9298cc53cfe3bac389c13fe87377",
+  "prior_observations": [
+    "Reference probe with a four-frame selection had a different sample schedule. The verified eight-frame reference was reused for the RGB comparison.",
+    "A nonstandard RGBA fourcc is opaque to the host qtdemux. The native fixture uses its recognized raw ARGB format."
+  ],
+  "remaining": [
+    "Real native TLS file and inline video questions, recovery replay and package delivery."
+  ]
+}
