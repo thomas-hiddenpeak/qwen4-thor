@@ -1,0 +1,32 @@
+{
+  "reviewed_commit": "244ee6088a86bf32b20a66bf6004f40446623a2f",
+  "parent_inventory_sha256": "8d6dedfb3e62fc5db4cf64886c8d240a718a01e32dddc1c1b81207f585fa649e",
+  "inventory_sha256": "b373f691c965ffac0aa56f873f74372dc98b3c1c082d69e8571258334126fd50",
+  "reviewed_source_changes": {
+    "src/server/agent_vault.cpp": {
+      "before": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8",
+      "after": "ec5edd905ce042806bc2c3847f7f333dbdf7bba2fa160f9972877d122f5734aa"
+    },
+    "src/server/vault_credential.cpp": {
+      "before": "e235e6c663d39302ebc8a4ab281142609e1a1fb5babcaa2fd0bad4458c29be54",
+      "after": "6570dddb925991374525752e2e5b03ba264941ea599a305a487262e50aa02909"
+    },
+    "src/server/vault_credential_internal.h": {
+      "before": "1dc03e11cbbb3f145cdb9378f58c85a01833d8976317badefe891811ceecf470",
+      "after": "b9554c3d4b56cffdf048a74098a6795326e78917d57760a0f9a42f191ab4a6ec"
+    }
+  },
+  "native_build_sha256": "ca3221824bf9828687b86d0f7a19f39f231aad55dc48e048a634845c808aa7e7",
+  "cpu_sha256": "1deb944266d5e8d2023320c7b26ef09ecea413d3c2b82afbf44912472c057016",
+  "checks": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1404,
+    "mutation_checks": 40,
+    "errors": []
+  }
+}
