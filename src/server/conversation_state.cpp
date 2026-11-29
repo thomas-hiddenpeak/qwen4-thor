@@ -37,19 +37,6 @@ size_t Characters(std::string_view value) {
     return (byte & 0xc0) != 0x80;
   });
 }
-ObjectReply Metadata(const Json& metadata) {
-  if (metadata.IsNull()) return Result(Object());
-  if (!metadata.IsObject() || metadata.object.size() > 16)
-    return Invalid("metadata requires at most 16 entries", "metadata");
-  std::unordered_set<std::string> seen;
-  for (const auto& [key, value] : metadata.object) {
-    if (Characters(key) > 64 || !value.IsString() ||
-        Characters(value.str) > 512 || !seen.insert(key).second)
-      return Invalid("metadata keys/values require at most 64/512 characters",
-                     InputParamPath("metadata", key));
-  }
-  return Result(metadata);
-}
 ObjectReply ValidateItems(const Json& items) {
   if (!items.IsArray() || items.array.size() > 20)
     return Invalid("At most 20 items may be added at a time", "items");
@@ -110,8 +97,30 @@ Json Page(Json items, bool more) {
 }
 }  // namespace
 
+ObjectReply NormalizeObjectMetadata(const Json& metadata,
+                                    ObjectMetadataLimits limits) {
+  if (metadata.IsNull()) return Result(Object());
+  if (!metadata.IsObject() || metadata.object.size() > limits.entries)
+    return Invalid("metadata requires at most " +
+                       std::to_string(limits.entries) + " entries",
+                   "metadata");
+  std::unordered_set<std::string> seen;
+  for (const auto& [key, value] : metadata.object) {
+    if (Characters(key) > limits.key_characters || !value.IsString() ||
+        Characters(value.str) > limits.value_characters ||
+        !seen.insert(key).second)
+      return Invalid("metadata keys/values require at most " +
+                         std::to_string(limits.key_characters) + "/" +
+                         std::to_string(limits.value_characters) +
+                         " characters",
+                     InputParamPath("metadata", key));
+  }
+  return Result(metadata);
+}
+
 ObjectReply NormalizeConversationMetadata(const Json& metadata) {
-  return Metadata(metadata);
+  return NormalizeObjectMetadata(
+      metadata, {.entries = 16, .key_characters = 64, .value_characters = 512});
 }
 
 Status ParseItemViewOptions(const Json& query, ItemViewOptions* options,
@@ -344,7 +353,7 @@ ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
   if (!ValidScope(access))
     return Error(503, "object_scope_unavailable",
                  "Authenticated scope unavailable");
-  auto normalized = Metadata(metadata);
+  auto normalized = NormalizeConversationMetadata(metadata);
   if (!normalized.ok()) return normalized;
   auto valid = ValidateItems(items);
   if (!valid.ok()) return valid;
@@ -380,7 +389,7 @@ ObjectReply ConversationState::Retrieve(const std::string& id,
 ObjectReply ConversationState::Update(const std::string& id,
                                       const Json& metadata,
                                       const StateAccess& access) {
-  auto normalized = Metadata(metadata);
+  auto normalized = NormalizeConversationMetadata(metadata);
   if (!normalized.ok()) return normalized;
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;

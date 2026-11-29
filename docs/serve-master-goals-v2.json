@@ -67,7 +67,8 @@
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-metadata-filters-20261130/cpu.json",
         "evidence/serve-metadata-filters-20261130/native-tls.json",
-        "evidence/serve-metadata-filters-20261130/capacity.json"
+        "evidence/serve-metadata-filters-20261130/capacity.json",
+        "evidence/serve-vault-create-metadata-20261130/cpu.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3593,7 +3594,8 @@
         "evidence/serve-evals-20261125/stored-sources.json",
         "evidence/serve-metadata-filters-20261130/cpu.json",
         "evidence/serve-metadata-filters-20261130/native-tls.json",
-        "evidence/serve-metadata-filters-20261130/capacity.json"
+        "evidence/serve-metadata-filters-20261130/capacity.json",
+        "evidence/serve-vault-create-metadata-20261130/cpu.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -8594,7 +8596,8 @@
         "evidence/serve-agent-environments-20261124/delivery.json",
         "evidence/serve-evals-20261125/stored-sources.json",
         "evidence/serve-metadata-filters-20261130/cpu.json",
-        "evidence/serve-metadata-filters-20261130/native-tls.json"
+        "evidence/serve-metadata-filters-20261130/native-tls.json",
+        "evidence/serve-vault-create-metadata-20261130/cpu.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15309,7 +15312,8 @@
         "evidence/serve-chatkit-20261125/delivery.json",
         "evidence/serve-metadata-filters-20261130/cpu.json",
         "evidence/serve-metadata-filters-20261130/native-tls.json",
-        "evidence/serve-metadata-filters-20261130/capacity.json"
+        "evidence/serve-metadata-filters-20261130/capacity.json",
+        "evidence/serve-vault-create-metadata-20261130/cpu.json"
       ],
       "release": null,
       "surface_prose_audit": {
