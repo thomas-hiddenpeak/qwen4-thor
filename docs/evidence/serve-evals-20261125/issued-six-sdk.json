@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "revision": 618,
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 2904202,
+    "model_exit": 0,
+    "private_config_reads": 0,
+    "requests": 121,
+    "seconds": 52.703
+  },
+  "manifest": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+  "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "issued_release_sha256": "e6e06502779f00b3a4c109a2d5a4011c5c845aa238edef5cb8be5c951e662825",
+  "source_commit": "9871479948f235d3927bcda567d4988ace6b958e",
+  "scope_sha256": "fc3b565348f7b32b0faf42a10f6c399e0434ffdff82dd79624f71e978575f5b5",
+  "protected_files": 20,
+  "protected_before_sha256": "e3ad5c4f6c7a0204c6e9c151ab90f0f65a4f74151fd73e5d021a672da80982d2",
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "child_returncode": 0,
+    "inherited": true,
+    "samples": 51,
+    "sha256": "26a72c26afcbf6aa2c45192fd55148ad2e86cced6917afbdbbefd70aa99763c6",
+    "samples_sha256": "fb5bb10f6d78361a9bc9f863258f1ac0aa731cce792c3ba77f7ed1d053e920e0"
+  },
+  "wire_sha256": "8a273c953b5cfdb09bfa25779d66b5584ec65abf8894a1a9af0ca1841f7502eb",
+  "schema": {
+    "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "schemas": {
+      "operation": 120
+    },
+    "methods": 12,
+    "requests": 120,
+    "cancel_paths": {
+      "python-2.8.1": "/v1/evals/eval_6266ebeabc7f4cc263c1d1cc3d6dff17/runs/evalrun_5b9e02f6de0b791bc5b9a44e5a18caf7",
+      "python-2.33.0": "/v1/evals/eval_434d03aa610c396cefbe59dc9783efca/runs/evalrun_73e9dfa7261aa3e92bed55a4b6f7d5ff",
+      "python-3.42.1": "/v1/evals/eval_ef1b3db8926da72a1f7f8e22f6164c4a/runs/evalrun_743f036e489131f9a1826906719e6c89/cancel",
+      "python-3.55.1": "/v1/evals/eval_bf0e7ef5a36a48fcebea70bac75db720/runs/evalrun_73546d43b99e895ce8582920a86fec82/cancel",
+      "node-6.34.0": "/v1/evals/eval_1237bc1f8258ed7e9a56a70b7faf417d/runs/evalrun_f9361a3da80295d1e4e51d5078610ccf",
+      "node-7.47.0": "/v1/evals/eval_f02a2f4b3e8f60307d0b3cdbd62e6188/runs/evalrun_9b4869686c2d67c7fa0e0742f07208e1/cancel"
+    }
+  },
+  "companion_chat_schema": "operation",
+  "statuses": {
+    "201": 18,
+    "200": 79,
+    "404": 24
+  }
+}

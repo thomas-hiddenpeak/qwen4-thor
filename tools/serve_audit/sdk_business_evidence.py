@@ -13,6 +13,7 @@ from .completion_recovery_evidence import completion_recovery_campaigns
 from .producer_sdk_evidence import issued_producer_campaigns
 from .model_inference_evidence import model_inference_campaigns
 from .projection_sdk_evidence import projection_campaigns
+from .eval_sdk_evidence import eval_campaign
 from .container_receipt import verify as verify_container
 from .render_sdk_matrix import CATALOG, VERSIONS, sha
 from .response_handoff_receipt import verify as verify_response_handoff
@@ -364,6 +365,9 @@ def render():
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = skills_campaign(EVIDENCE / 'serve-skills-20261124', CLIENTS)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = eval_campaign(EVIDENCE / 'serve-evals-20261125', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)
