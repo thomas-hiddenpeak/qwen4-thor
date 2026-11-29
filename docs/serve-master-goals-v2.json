@@ -65,7 +65,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-metadata-filters-20261130/cpu.json",
-        "evidence/serve-metadata-filters-20261130/native-tls.json"
+        "evidence/serve-metadata-filters-20261130/native-tls.json",
+        "evidence/serve-metadata-filters-20261130/capacity.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3589,7 +3590,8 @@
         "evidence/serve-agent-workspaces-20261124/subagent-lifecycle.json",
         "evidence/serve-evals-20261125/stored-sources.json",
         "evidence/serve-metadata-filters-20261130/cpu.json",
-        "evidence/serve-metadata-filters-20261130/native-tls.json"
+        "evidence/serve-metadata-filters-20261130/native-tls.json",
+        "evidence/serve-metadata-filters-20261130/capacity.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10301,7 +10303,8 @@
         "evidence/serve-native-access-20261108/delivery-01/result.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-metadata-filters-20261130/cpu.json",
-        "evidence/serve-metadata-filters-20261130/native-tls.json"
+        "evidence/serve-metadata-filters-20261130/native-tls.json",
+        "evidence/serve-metadata-filters-20261130/capacity.json"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -11182,7 +11185,8 @@
         "evidence/serve-adaptive-profile-qualification-20261111/acceptance.json",
         "evidence/serve-adaptive-profile-managed-20261111/acceptance-final.json",
         "evidence/serve-adaptive-profile-delivery-20261111/result.json",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-metadata-filters-20261130/capacity.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -15298,7 +15302,8 @@
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
         "evidence/serve-chatkit-20261125/delivery.json",
         "evidence/serve-metadata-filters-20261130/cpu.json",
-        "evidence/serve-metadata-filters-20261130/native-tls.json"
+        "evidence/serve-metadata-filters-20261130/native-tls.json",
+        "evidence/serve-metadata-filters-20261130/capacity.json"
       ],
       "release": null,
       "surface_prose_audit": {

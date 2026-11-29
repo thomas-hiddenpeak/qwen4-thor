@@ -1,0 +1,557 @@
+{
+  "status": "ACCEPT_METADATA_FILTER_PRIMARY_LIGHT",
+  "published": false,
+  "base_revision": 624,
+  "predecessor": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
+  "candidate": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
+  "ingress": "184668ecd23f8403484823d04430b684962682a0e08052bf5326a00618c32236",
+  "protocol": "09f21b5d46ff1ab38524c1d16707c8a8071063bec6d14d42ad4cbaa3c184248e",
+  "roles": {
+    "primary": {
+      "wire": {
+        "sdk": "7.47.0",
+        "ids": {
+          "chat": "chatcmpl-auto-706a9bbe60560bf750be7e9ad779a714",
+          "vault": "vault_d0031fd56f8be14bbd98ad4ad26cc258",
+          "credential": "cred_9221aa6fd08a6df4641dc74cd846dc9b",
+          "session": "agent_session_53e70391828658143f64a093f4c498dd"
+        },
+        "answer": "42",
+        "records": 4,
+        "action": "prepare",
+        "requests": [
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-7a23ea42308bab5cd66775870d0cde5d",
+            "filter_count": 0,
+            "target_bytes": 20,
+            "target_sha256": "2e3b96fc129d494b171c50c85551ee22c27344965d3231728851ed232d91c898"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "trace": "req-d99826e2f8c6347d14cefd884b3aa734",
+            "filter_count": 0,
+            "target_bytes": 10,
+            "target_sha256": "cb735bf3fcd8eeed65809ede705807bd6836919eef813de8280d453ce878949a"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 201,
+            "trace": "req-f261eb74f6095aab6d697ac0b7884cec",
+            "filter_count": 0,
+            "target_bytes": 61,
+            "target_sha256": "9ed3dcd71fcf2bbd010d73844b82b6a4e0457b68610b62eaecb2e1a6488aeea8"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/agents/sessions",
+            "status": 201,
+            "trace": "req-6a7f74aa2e4b9fd83748ae16abfce4d2",
+            "filter_count": 0,
+            "target_bytes": 19,
+            "target_sha256": "0439de6ef35a9d265c8d7be42bd973ca0b4abc50f780bda0cc9ed4d60638595f"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-127b92756613068e9b988633da0201f3",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "0e93856a122e9d2eb98881bbc5e1aa88e3352dd797a627897dfa5389cef4bb17"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-b8cdfd9c81baeaa2b2e3da9753d3a795",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "3598f38ef826f047b11330cdbda4d021c44a8a2527aba4f35ba6f0ac6507493f"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-21f4324479a5e96be84cfe726b45b75a",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "0e93856a122e9d2eb98881bbc5e1aa88e3352dd797a627897dfa5389cef4bb17"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-3412b7917bb134f609d32328a4aeac4c",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "cd2af6b7dd495614e5b3407599b9153419d18998f4c42729a964d58c7e533b97"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-cd8e56f0bc56252246912e9b346db1f6",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "8e1631ea5cf8b550537749890463c833884f5fd7258d748c82d07eb394c0bc4e"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-660bcf2263b9042b5f184dab7a5f4c88",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "cd2af6b7dd495614e5b3407599b9153419d18998f4c42729a964d58c7e533b97"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 200,
+            "trace": "req-f1c7c3942d4ae759eb1b1ba0a6bbe962",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "5220c43aca34efc804aa1e83549e0a1e446f827f681ea74250f123ad392fa441"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 200,
+            "trace": "req-776d05f4efcb2ec79e2bcaa062827f04",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "04d38f59c5567b0c02ac05153a52c411659837013e09af1f2e62c5981f8e0a10"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 404,
+            "trace": "req-3c96b1cd5d81a871a99c094df2edf867",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "5220c43aca34efc804aa1e83549e0a1e446f827f681ea74250f123ad392fa441"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-c0dd2455976d3aeee9e2028cb2e955be",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "ca9cd02ddedb7b68a91579559e61f1a3fd9c77845be508638307d48c305f4fc8"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-baaedb247fc77cfd371b48d260ab752e",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "2630dbb180fbe32c620e85d96badce42c88a5384798a18e8338ab4f2660d0ce9"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-8eee97be7871c0f1d9c6bbbfcd6fd3f9",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "ca9cd02ddedb7b68a91579559e61f1a3fd9c77845be508638307d48c305f4fc8"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 400,
+            "trace": "req-ec912de2c5d07b365c6ff13832c44b6f",
+            "filter_count": 1,
+            "target_bytes": 36,
+            "target_sha256": "95a9baaa35f23bc8d2cdbb75775d04f9b067f5c3d045fc487e950da7b76af3e4"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_53e70391828658143f64a093f4c498dd",
+            "status": 200,
+            "trace": "req-1d596c8d6a79145e73952dfbe55c56bc",
+            "filter_count": 0,
+            "target_bytes": 66,
+            "target_sha256": "875adc853198c921045d0211337a7a7ee840dd339b0cd4ed18496f1d42aead78"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_53e70391828658143f64a093f4c498dd",
+            "status": 200,
+            "trace": "req-b6bc32736b8c3375f73a6326aa8adf18",
+            "filter_count": 0,
+            "target_bytes": 66,
+            "target_sha256": "875adc853198c921045d0211337a7a7ee840dd339b0cd4ed18496f1d42aead78"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_53e70391828658143f64a093f4c498dd/items",
+            "status": 200,
+            "trace": "req-5a27f1415584496d6aea00b85ad26732",
+            "filter_count": 0,
+            "target_bytes": 82,
+            "target_sha256": "a26cd2596b49fb3cc8a602f4ec73dd432a0da2d2b4d7fb0fa4d2ec54142b598d"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-230d455d13bfc42a5e41f85d7ebd9ed8",
+            "filter_count": 0,
+            "target_bytes": 20,
+            "target_sha256": "2e3b96fc129d494b171c50c85551ee22c27344965d3231728851ed232d91c898"
+          }
+        ]
+      },
+      "wire_sha256": "9d24397095108c68f973edbf4ee4733f68af3ce6d0968aa76df272dd53e982af",
+      "outcome": "d4148ec997ff88bab0699dbcd8e42d3dfb33dd791cd384ac47134afc9f9ab106",
+      "cleanup": "580e3e22f021248097e2f08b36b3e8a568e8ab4f279423e5f8758b9b9de43aa7",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 77,
+        "metadata_filter_handoff": 21
+      },
+      "seconds": 46.099,
+      "mtp_enabled": true,
+      "independent_chat": "42",
+      "restored_predecessor": "b0d1f3417391d29b1945f92477e9b42817a455adb0975045a663965b4ad199b6",
+      "reviewed_record": "091112d135e034241113006933c20fb5747d82a0ca6abf4f87ceb34492db9729",
+      "ports_released": true
+    },
+    "light": {
+      "wire": {
+        "sdk": "7.47.0",
+        "ids": {
+          "chat": "chatcmpl-auto-706a9bbe60560bf750be7e9ad779a714",
+          "vault": "vault_d0031fd56f8be14bbd98ad4ad26cc258",
+          "credential": "cred_9221aa6fd08a6df4641dc74cd846dc9b",
+          "session": "agent_session_53e70391828658143f64a093f4c498dd"
+        },
+        "answer": "42",
+        "records": 4,
+        "action": "restore",
+        "requests": [
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-5ad71d463e080fba78b7d2203bd39c91",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "0e93856a122e9d2eb98881bbc5e1aa88e3352dd797a627897dfa5389cef4bb17"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-a915159e9a71f02aaafbdb997fd8cb2a",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "3598f38ef826f047b11330cdbda4d021c44a8a2527aba4f35ba6f0ac6507493f"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-7c61a26ed4b9e290ab357a138ab76e8c",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "0e93856a122e9d2eb98881bbc5e1aa88e3352dd797a627897dfa5389cef4bb17"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-9dcb0f65246599bc9f87b59366ba05e9",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "cd2af6b7dd495614e5b3407599b9153419d18998f4c42729a964d58c7e533b97"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-525de50da94888dd9807dd030f7c2edc",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "8e1631ea5cf8b550537749890463c833884f5fd7258d748c82d07eb394c0bc4e"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-193b33be7ce45ec0768edf8fedad255c",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "cd2af6b7dd495614e5b3407599b9153419d18998f4c42729a964d58c7e533b97"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 200,
+            "trace": "req-14553795cc4a1bbb5f5a9c20419d082f",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "5220c43aca34efc804aa1e83549e0a1e446f827f681ea74250f123ad392fa441"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 200,
+            "trace": "req-1757a1601238ec5ec60756274d3691b1",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "04d38f59c5567b0c02ac05153a52c411659837013e09af1f2e62c5981f8e0a10"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 404,
+            "trace": "req-8d30b37ef65385e8c24dddf8a86ad453",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "5220c43aca34efc804aa1e83549e0a1e446f827f681ea74250f123ad392fa441"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-7691f124326b649735e526ba28d1b5e4",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "ca9cd02ddedb7b68a91579559e61f1a3fd9c77845be508638307d48c305f4fc8"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-eb648cccf5e6d14330d46fb517b5c1c0",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "2630dbb180fbe32c620e85d96badce42c88a5384798a18e8338ab4f2660d0ce9"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-c6411e21a05504a2488ca9572dd41770",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "ca9cd02ddedb7b68a91579559e61f1a3fd9c77845be508638307d48c305f4fc8"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 400,
+            "trace": "req-d5fb57515deaea3438b443f19b79bc35",
+            "filter_count": 1,
+            "target_bytes": 36,
+            "target_sha256": "95a9baaa35f23bc8d2cdbb75775d04f9b067f5c3d045fc487e950da7b76af3e4"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_53e70391828658143f64a093f4c498dd",
+            "status": 200,
+            "trace": "req-b2a2bcc702a1c54fb80d04c131f76769",
+            "filter_count": 0,
+            "target_bytes": 66,
+            "target_sha256": "875adc853198c921045d0211337a7a7ee840dd339b0cd4ed18496f1d42aead78"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_53e70391828658143f64a093f4c498dd/items",
+            "status": 200,
+            "trace": "req-0d7b271bf4c83063af53105ae430c396",
+            "filter_count": 0,
+            "target_bytes": 82,
+            "target_sha256": "a26cd2596b49fb3cc8a602f4ec73dd432a0da2d2b4d7fb0fa4d2ec54142b598d"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials/cred_9221aa6fd08a6df4641dc74cd846dc9b",
+            "status": 200,
+            "trace": "req-c022aaf034378be31ea9390687f5deb1",
+            "filter_count": 0,
+            "target_bytes": 99,
+            "target_sha256": "90dfb92fc22e54a55e0c65ccf545563283517ce0456d015f6dc1bddc151ce36c"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258",
+            "status": 200,
+            "trace": "req-4d023792c7d29d775660bcfd6efe962c",
+            "filter_count": 0,
+            "target_bytes": 49,
+            "target_sha256": "a5649a0749bf5ff5c72eeede6e6474a59555c16be408dbe38015906ad1c28422"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/agents/sessions/agent_session_53e70391828658143f64a093f4c498dd",
+            "status": 200,
+            "trace": "req-cbfef7a018d41e82893c504ec2ac8e02",
+            "filter_count": 0,
+            "target_bytes": 66,
+            "target_sha256": "875adc853198c921045d0211337a7a7ee840dd339b0cd4ed18496f1d42aead78"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/chat/completions/chatcmpl-auto-706a9bbe60560bf750be7e9ad779a714",
+            "status": 200,
+            "trace": "req-53eef7b44f763ae5d7b5b3e4f0036778",
+            "filter_count": 0,
+            "target_bytes": 67,
+            "target_sha256": "0921fa836a6d3a17f3b49ad8bd6759ab15ce228b64f4fe7be826bf0f6f6bce4e"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-1f852749cf47dc4e65ae83b874cb7a2f",
+            "filter_count": 16,
+            "target_bytes": 110731,
+            "target_sha256": "0e93856a122e9d2eb98881bbc5e1aa88e3352dd797a627897dfa5389cef4bb17"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-bbc59884ecdccc68a07f07d5ec98b423",
+            "filter_count": 16,
+            "target_bytes": 110736,
+            "target_sha256": "cd2af6b7dd495614e5b3407599b9153419d18998f4c42729a964d58c7e533b97"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_d0031fd56f8be14bbd98ad4ad26cc258/credentials",
+            "status": 200,
+            "trace": "req-488c1f21392e1e1b1b52278ae7d1b6a8",
+            "filter_count": 16,
+            "target_bytes": 110787,
+            "target_sha256": "5220c43aca34efc804aa1e83549e0a1e446f827f681ea74250f123ad392fa441"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-8fc7403a24657b26fa59f6db02d3d896",
+            "filter_count": 16,
+            "target_bytes": 110732,
+            "target_sha256": "ca9cd02ddedb7b68a91579559e61f1a3fd9c77845be508638307d48c305f4fc8"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-a1be1f1c2063728a7822dbb0a8365c3f",
+            "filter_count": 0,
+            "target_bytes": 20,
+            "target_sha256": "2e3b96fc129d494b171c50c85551ee22c27344965d3231728851ed232d91c898"
+          }
+        ]
+      },
+      "wire_sha256": "9260a1a112a429874f539f43e72a4a3635d364dfd7885cd772a92c6f35e2c802",
+      "outcome": "5325a48156a472f5dc8a77084b0dcd62951ede3971198dddd40f8cc2565731e3",
+      "cleanup": "fc4c6036f9b9989a9a4af895394c9af6634333ee2f94364eda10c3708a7f610c",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 74,
+        "metadata_filter_handoff": 24
+      },
+      "seconds": 37.555,
+      "mtp_enabled": false,
+      "independent_chat": "42",
+      "restored_predecessor": "68467020376d41221a251a7dd4b7e413b411c55172dc327a52d180a7abcc6990",
+      "reviewed_record": "316e6202e596addacab27cea3b4593b3a3360c14a99353124df80b66411d1958",
+      "ports_released": true
+    }
+  },
+  "registry": "ea5f3c6d16efff63c05a554ddac07fb24efaeb5ad5071a1b7a1f25a9ed2fb5b8",
+  "migration_permit": "83aa9f537019922ea30fb7ce5972b3fb8e004bea37d9ab8fd91b69baab29e0e6",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 79,
+    "cleanup_complete": true,
+    "lease_result_sha256": "438d50909b03b601bfaa626fc2803b9fb3c5906d86995b85a483c89374c1cbe7"
+  },
+  "real_model_starts": 2,
+  "registration_starts": 0,
+  "lease_sha256": "438d50909b03b601bfaa626fc2803b9fb3c5906d86995b85a483c89374c1cbe7",
+  "acceptance": "a4eaa61dc2e5bf03a5bde08f63e58bd279c32344155ae1925e40c8d5538c32bb",
+  "profile_recording": "e0584fee816afda15dd347cd4607e152795324adb9ecac6ead3e3218d6925091",
+  "registered_qualification": "406fdd75dfe0301d3b2620430927ac86def7959aa4709bc5c3bf3de58e869464",
+  "cpu_tests": 6,
+  "cpu_log_sha256": "379c2e9d60515814a4cf91d44e4263b1e47ae2daeeb269f21f145de04c9efba6",
+  "prepare_attempts": [
+    {
+      "model_starts": 0,
+      "result": "First sparse checkout lacked the tracked Live worker fixture; supplied the original file before the run.",
+      "log_sha256": "95f47cd7896c003b86b619a8b74ad9301da7760d48720395455d1639bbcf639e"
+    }
+  ],
+  "remaining": [
+    "independent packages",
+    "managed model recovery and gateway fallback",
+    "registered release"
+  ]
+}
