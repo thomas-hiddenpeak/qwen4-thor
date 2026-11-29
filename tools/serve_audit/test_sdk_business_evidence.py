@@ -35,6 +35,33 @@ class BusinessEvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.catalog.match(self.wire('POST', '/v1/agents/automations'))
 
+    def test_legacy_eval_cancel_is_versioned_and_retains_the_wire_route(self):
+        catalog = Catalog.published()
+        path = '/v1/evals/eval_example/runs/evalrun_one'
+        operation = ('POST', '/evals/{eval_id}/runs/{run_id}/cancel')
+        legacy = {'python-2.8.1', 'python-2.33.0', 'node-6.34.0'}
+        packets = []
+        for sdk in CLIENTS:
+            wire = self.wire('POST', path, query='')
+            if sdk in legacy:
+                self.assertEqual(catalog.match(wire, client=sdk), operation)
+                for change in ({'query': 'unexpected=1'}, {'path': path + '/'},
+                               {'path': path.replace('/runs/', '/jobs/')}):
+                    with self.assertRaises(ValueError):
+                        catalog.match(wire | change, client=sdk)
+            else:
+                with self.assertRaises(ValueError):
+                    catalog.match(wire, client=sdk)
+                wire['path'] += '/cancel'
+            packets.append((sdk, wire | {'trace': sdk}))
+        counts, missing = index(catalog, [('evals', (618, packets, {'200': 6}))])
+        self.assertEqual(missing, [])
+        for sdk, wire in packets:
+            tag = 'evals@legacy-path' if sdk in legacy else 'evals'
+            self.assertEqual(counts[operation, sdk], {(tag, 200): 1})
+            self.assertEqual(catalog.match(wire | {'method':'GET', 'path':path}, client=sdk),
+                             ('GET', '/evals/{eval_id}/runs/{run_id}'))
+
     def test_ambiguous_parameter_shapes_rejected(self):
         for patterns in [('/things/{one}', '/things/{two}'), ('/{name}/1', '/things/{id}')]:
             with self.subTest(patterns=patterns), self.assertRaisesRegex(ValueError, 'ambiguous'):

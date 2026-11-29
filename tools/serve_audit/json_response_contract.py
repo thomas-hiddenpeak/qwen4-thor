@@ -67,7 +67,7 @@ class JsonResponseContract:
                                          format_checker=Draft202012Validator.FORMAT_CHECKER)
         return source, validator
 
-    def check(self, wire, body):
+    def check(self, wire, body, *, client=None):
         """Return the operation and schema source, or raise with a field and request ID."""
         query = wire.get("query")
         if isinstance(query, list):
@@ -80,7 +80,7 @@ class JsonResponseContract:
         status = wire["status"]
         if type(status) is not int or not 100 <= status <= 599:
             raise ValueError("Invalid captured HTTP status")
-        operation = self.catalog.match(wire)
+        operation = self.catalog.match(wire, client=client)
         if operation is None:
             raise ValueError(f"Missing selector query for {wire['method']} {wire['path']}")
         method, route = operation

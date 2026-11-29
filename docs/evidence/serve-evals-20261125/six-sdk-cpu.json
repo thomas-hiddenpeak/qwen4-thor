@@ -1,0 +1,36 @@
+{
+  "stage": "CPU native TLS with issued ingress, native EvalDispatcher and private object store",
+  "model_starts": 0,
+  "statuses": {
+    "201": 18,
+    "200": 78,
+    "404": 24
+  },
+  "wire_sha256": "c9ec16c6e521c105ed578fe2eb35ee4ef42ccc9a6db65ee3c86b008b6b662e55",
+  "schema": {
+    "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "schemas": {
+      "operation": 120
+    },
+    "methods": 12,
+    "requests": 120,
+    "cancel_paths": {
+      "python-2.8.1": "/v1/evals/eval_648c8733a762eed49d73602a036acd0b/runs/evalrun_f34c85146a79f4f044780a31762b892d",
+      "python-2.33.0": "/v1/evals/eval_37a72f42efe82b811254118f5da91206/runs/evalrun_2ff6b6d871c728711cf31142c9e761bb",
+      "python-3.42.1": "/v1/evals/eval_b60027442f3f79e9e29bc3cc99691bef/runs/evalrun_bb0d83f7cfdeee8472a3fa7e60a13bb9/cancel",
+      "python-3.55.1": "/v1/evals/eval_2a2b49a71880aee7c3867334a5e605d6/runs/evalrun_d801910474d455aac42e47275cee0297/cancel",
+      "node-6.34.0": "/v1/evals/eval_adf8aa0b9184511c78f13fe0b23a5516/runs/evalrun_159ab654fcb1c023abc4589f3f42e12e",
+      "node-7.47.0": "/v1/evals/eval_fb555a8bc5ad8115ee87b2c6d25e96ed/runs/evalrun_a186af1d788e5efd52f42da921de67a8/cancel"
+    }
+  },
+  "sdk_requests": {
+    "python-2.8.1": 20,
+    "python-2.33.0": 20,
+    "python-3.42.1": 20,
+    "python-3.55.1": 20,
+    "node-6.34.0": 20,
+    "node-7.47.0": 20
+  },
+  "scope": "docs/evidence/serve-scope-decision-20261120/decision.json",
+  "previous_attempt": "Four Python actors passed. Node 6.34 exposes first_id and last_id in the page body; the original fixture accessed undefined top-level properties. The corrected actor also follows the SDK next-page iterator."
+}
