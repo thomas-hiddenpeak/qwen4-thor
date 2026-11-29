@@ -3563,6 +3563,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/capacity.json",
         "evidence/serve-client-ticket-continuity-20261130/native-tls.json",
         "evidence/serve-client-ticket-continuity-20261130/cpu.json",
@@ -11151,6 +11152,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/capacity.json",
         "evidence/serve-client-ticket-continuity-20261130/native-tls.json",
         "evidence/serve-client-ticket-continuity-20261130/cpu.json",
@@ -15231,6 +15233,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/capacity.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-stability-handoff-20261123/README.md",
