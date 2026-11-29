@@ -54,13 +54,20 @@ def main():
                         agents = api.beta.agents
                         resource = cmd.get('resource', 'agents')
                         target = {'agents': agents, 'sessions': agents.sessions,
-                                  'vaults': agents.vaults, 'credentials': agents.vaults.credentials}[resource]
+                                  'vaults': agents.vaults, 'credentials': agents.vaults.credentials,
+                                  'automations': agents.automations, 'invocations': agents.automations.invocations,
+                                  'turns': agents.sessions.turns, 'turn_items': agents.sessions.turns.items}[resource]
                         args = [cmd['ident']] if cmd['ident'] else []
-                        if resource == 'credentials':
+                        if resource in ('credentials', 'invocations', 'turns'):
+                            parent = {'credentials': 'vault_id', 'invocations': 'automation_id',
+                                      'turns': 'session_id'}[resource]
                             if op in ('create', 'list'):
-                                args = [cmd['vault_id']]
+                                args = [cmd[parent]]
                             else:
-                                fields = dict(fields, vault_id=cmd['vault_id'])
+                                fields = dict(fields, **{parent: cmd[parent]})
+                        elif resource == 'turn_items':
+                            args = [cmd['turn_id']]
+                            fields = dict(fields, session_id=cmd['session_id'])
                         result = getattr(target, op)(*args, **fields)
                     if op == 'list':
                         previous = result
@@ -69,7 +76,7 @@ def main():
                     opts = {'headers': {'OpenAI-Beta': 'agents=v1'}}
                     if cmd['verb'] == 'GET':
                         opts['params'] = fields
-                    kwargs = {'body': fields} if cmd['verb'] == 'POST' else {}
+                    kwargs = {'body': fields} if cmd['verb'] == 'POST' and not cmd.get('bodyless') else {}
                     parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=dict[str, Any],
                                                                options=opts, **kwargs)
             except openai.NotFoundError:
