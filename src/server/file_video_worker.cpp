@@ -755,6 +755,14 @@ Failure DecodeMovie(Runtime& api, const Request& request,
   const auto& limits = request.limits;
   const auto layers = reader.PlaybackLayers(presentation);
   if (layers.size() > limits.max_scanned_frames / 2) return Failure::kCapacity;
+  std::vector<GraphicsTransfer> transfers;
+  bool graphics = false;
+  for (const auto& layer : layers) {
+    const auto transfer = reader.Transfer(layer);
+    if (!transfer.Supported()) return Failure::kInvalid;
+    transfers.push_back(transfer);
+    graphics = graphics || transfer.mode != GraphicsTransfer::kCopy;
+  }
   std::string bytes = source;
   for (const auto& layer : presentation.enabled)
     bytes[size_t(layer.header.data() - source.data()) + 3] &= ~1;
@@ -784,8 +792,6 @@ Failure DecodeMovie(Runtime& api, const Request& request,
     return true;
   };
   for (size_t i = 0; i < layers.size(); ++i) {
-    // Other transfer modes have a different pixel contract.
-    if (reader.GraphicsMode(layers[i]) != 0) return Failure::kInvalid;
     tracks.push_back(reader.DescribeLayer(presentation, layers[i]));
     auto& timeline = timelines[i];
     auto status = scan(i, [&](GstSample*, const DisplayGeometry& geometry,
@@ -811,7 +817,8 @@ Failure DecodeMovie(Runtime& api, const Request& request,
     status = canvas.Include(projected, limits);
     if (status != Failure::kNone) return status;
     records.array.push_back(Object({
-        {"source", LayerSource(layers[i], track)},
+        {"source",
+         LayerSource(layers[i], track, graphics ? &transfers[i] : nullptr)},
         {"coded_width", Number(shape.coded_width)},
         {"coded_height", Number(shape.coded_height)},
         {"pixel_aspect_num", Number(shape.pixel_aspect_num)},
@@ -864,10 +871,10 @@ Failure DecodeMovie(Runtime& api, const Request& request,
         const auto paint =
             WithRgbSample(api, sample, shape, [&](auto view, size_t stride) {
               ProjectiveGeometry geometry;
-              return RenderProjectiveRgb(tracks[i].matrices, shape.square_width,
-                                         shape.square_height, view, stride,
-                                         limits, &geometry, &images[j],
-                                         tracks[i].clips, &canvas);
+              return RenderProjectiveRgb(
+                  tracks[i].matrices, shape.square_width, shape.square_height,
+                  view, stride, limits, &geometry, &images[j], tracks[i].clips,
+                  &canvas, transfers[i]);
             });
         if (paint != Failure::kNone) return paint;
       }
@@ -900,7 +907,8 @@ Failure DecodeMovie(Runtime& api, const Request& request,
   output->duration_ns = schedule.duration;
   output->scanned_frames = schedule.presentation_frames;
   output->conversion = Object({
-      {"format", String("q4t.cpu_video_png.v9")},
+      {"format",
+       String(graphics ? kVideoGraphicsFormat : "q4t.cpu_video_png.v9")},
       {"source_sha256", String(Digest(source))},
       {"source_bytes", Number(source.size())},
       {"sampling", String("uniform-presentation-time-with-endpoints")},
@@ -910,7 +918,9 @@ Failure DecodeMovie(Runtime& api, const Request& request,
       {"scanned_frames", Number(schedule.presentation_frames)},
       {"display_geometry",
        Object({
-           {"policy", String("quicktime-active-layers-copy-bilinear16")},
+           {"policy",
+            String(graphics ? "quicktime-active-layers-transfer-bilinear16"
+                            : "quicktime-active-layers-copy-bilinear16")},
            {"layers", std::move(records)},
            {"decoded_pixels", Number(limits.max_decoded_pixels - pixels_left)},
            {"decoded_frames", Number(limits.max_scanned_frames - frames_left)},
@@ -925,7 +935,9 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
                FileVideoPixels* output) {
   MovieDisplay reader;
   const auto presentation = reader.ReadPresentation(source);
-  if (presentation && presentation->enabled.size() > 1)
+  if (presentation &&
+      (presentation->enabled.size() > 1 ||
+       !reader.Transfer(presentation->enabled.front()).CopiesRgb()))
     return DecodeMovie(api, request, source, reader, *presentation, output);
   if (!presentation) return DecodeTrack(api, request, source, nullptr, output);
   auto track =

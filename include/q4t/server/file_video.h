@@ -1,10 +1,17 @@
 // Native container decoding is confined to an owned, bounded CPU worker.
 #pragma once
 
+#include <string_view>
+
 #include "q4t/server/file_input.h"
 #include "q4t/server/grammar_process.h"
 
 namespace q4t::server {
+inline constexpr char kVideoGraphicsFormat[] = "q4t.cpu_video_png.v10";
+inline bool IsLayeredVideoFormat(std::string_view format) {
+  return format == "q4t.cpu_video_png.v9" || format == kVideoGraphicsFormat;
+}
+
 struct FileVideoLimits {
   uint64_t max_source_bytes = 32ULL << 20;
   uint64_t max_frame_pixels = 4096ULL * 2160;

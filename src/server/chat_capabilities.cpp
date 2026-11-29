@@ -507,6 +507,8 @@ std::string ChatCapabilitiesJson(
          R"("encoding":"quickdraw-inversion-points",)"
          R"("frozen_conversion":"q4t.cpu_video_png.v7"},)"
          R"("active_track_composition":{"graphics_mode":"copy",)"
+         R"("graphics_modes":["copy","ditherCopy","composition","blend","transparent"],)"
+         R"("graphics_conversion":"q4t.cpu_video_png.v10",)"
          R"("layer_order":"lower-in-front","alternate_group":"lowest-enabled-id",)"
          R"("timeline":"movie","background":"black",)"
          R"("frozen_conversion":"q4t.cpu_video_png.v9"},)"

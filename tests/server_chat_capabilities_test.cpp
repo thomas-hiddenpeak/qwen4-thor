@@ -208,6 +208,10 @@ Q4T_TEST(chat_capabilities_native_video_separates_model_and_codec_readiness) {
                 layers->GetString("background") == "black" &&
                 layers->GetString("frozen_conversion") ==
                     "q4t.cpu_video_png.v9");
+      const auto* modes = layers->GetArray("graphics_modes");
+      Q4T_CHECK(modes && modes->array.size() == 5 &&
+                layers->GetString("graphics_conversion") ==
+                    "q4t.cpu_video_png.v10");
       const auto* grid = video->Find("track_display_size");
       const auto* regions = video->Find("region_clipping");
       Q4T_CHECK(grid && grid->GetString("source") == "quicktime-tkhd-fixed16" &&

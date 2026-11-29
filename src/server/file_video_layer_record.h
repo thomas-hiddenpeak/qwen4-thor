@@ -8,7 +8,8 @@ namespace q4t::server::video_detail {
 // to the same source track. RGB and presentation timestamps are bound per
 // frame.
 inline io::Json LayerSource(const MovieDisplay::VideoLayer& layer,
-                            const MovieDisplay::SelectedTrack& selected) {
+                            const MovieDisplay::SelectedTrack& selected,
+                            const GraphicsTransfer* transfer = nullptr) {
   using namespace object_detail;
   auto matrix = [](const DisplayMatrix& cells) {
     auto array = Array();
@@ -20,7 +21,7 @@ inline io::Json LayerSource(const MovieDisplay::VideoLayer& layer,
     return Array({Number(bounds->top), Number(bounds->left),
                   Number(bounds->bottom), Number(bounds->right)});
   };
-  return Object({
+  auto source = Object({
       {"track_id", Number(layer.track_id)},
       {"layer", Number(layer.layer)},
       {"alternate_group", Number(layer.alternate_group)},
@@ -36,5 +37,13 @@ inline io::Json LayerSource(const MovieDisplay::VideoLayer& layer,
       {"track_matrix", matrix(selected.matrices.track)},
       {"movie_matrix", matrix(selected.matrices.movie)},
   });
+  if (transfer) {
+    Set(&source, "graphics_mode", Number(transfer->mode));
+    auto colors = Array();
+    for (auto component : transfer->color)
+      colors.array.push_back(Number(component));
+    Set(&source, "opcolor", std::move(colors));
+  }
+  return source;
 }
 }  // namespace q4t::server::video_detail

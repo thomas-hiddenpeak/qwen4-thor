@@ -105,9 +105,13 @@ ObjectReply ValidateMovieLayers(const FileVideoLimits& limits,
   using namespace video_detail;
   const auto* geometry = pixels.conversion.Find("display_geometry");
   const auto* layers = geometry ? geometry->GetArray("layers") : nullptr;
+  const bool graphics =
+      pixels.conversion.GetString("format") == kVideoGraphicsFormat;
+  bool has_transfer = false;
   if (!layers || layers->array.empty() || geometry->object.size() != 4 ||
       geometry->GetString("policy") !=
-          "quicktime-active-layers-copy-bilinear16")
+          (graphics ? "quicktime-active-layers-transfer-bilinear16"
+                    : "quicktime-active-layers-copy-bilinear16"))
     return Invalid();
   std::set<uint32_t> ids;
   std::set<uint16_t> groups;
@@ -130,7 +134,8 @@ ObjectReply ValidateMovieLayers(const FileVideoLimits& limits,
   MovieCanvas canvas;
   for (const auto& row : layers->array) {
     const auto* source = row.Find("source");
-    if (!source || row.object.size() != 8 || source->object.size() != 10 ||
+    if (!source || row.object.size() != 8 ||
+        source->object.size() != (graphics ? 12U : 10U) ||
         !Integer(source->Find("track_id"), 1, UINT32_MAX) ||
         !Integer(source->Find("layer"), INT16_MIN, previous_layer) ||
         !Integer(source->Find("alternate_group"), 0, UINT16_MAX) ||
@@ -139,6 +144,18 @@ ObjectReply ValidateMovieLayers(const FileVideoLimits& limits,
         !Integer(row.Find("duration_ns"), 1, pixels.duration_ns) ||
         !Integer(row.Find("scanned_frames"), 1, limits.max_scanned_frames))
       return Invalid();
+    if (graphics) {
+      const auto* colors = source->GetArray("opcolor");
+      if (!Integer(source->Find("graphics_mode"), 0, UINT16_MAX) || !colors ||
+          colors->array.size() != 3)
+        return Invalid();
+      GraphicsTransfer transfer;
+      transfer.mode = uint16_t(source->GetInt("graphics_mode"));
+      if (!transfer.Supported()) return Invalid();
+      has_transfer = has_transfer || transfer.mode != GraphicsTransfer::kCopy;
+      for (const auto& c : colors->array)
+        if (!Integer(&c, 0, UINT16_MAX)) return Invalid();
+    }
     previous_layer = source->GetInt("layer");
     const auto group = source->GetInt("alternate_group");
     if (!ids.insert(source->GetInt("track_id")).second ||
@@ -234,8 +251,8 @@ ObjectReply ValidateMovieLayers(const FileVideoLimits& limits,
   if (area > (limits.max_decoded_pixels - decoded_pixels) / canvases)
     return Capacity();
   decoded_pixels += area * canvases;
-  if (canvas.width != pixels.width || canvas.height != pixels.height ||
-      max_duration != pixels.duration_ns ||
+  if (graphics != has_transfer || canvas.width != pixels.width ||
+      canvas.height != pixels.height || max_duration != pixels.duration_ns ||
       !Integer(geometry->Find("decoded_pixels"), decoded_pixels,
                decoded_pixels) ||
       !Integer(geometry->Find("decoded_frames"), decoded_frames,
@@ -334,7 +351,7 @@ bool ContainerLengths(std::string_view bytes) {
 }
 }  // namespace
 FileVideoWorkBudget FileVideoPixels::Work() const {
-  if (conversion.GetString("format") == "q4t.cpu_video_png.v9") {
+  if (IsLayeredVideoFormat(conversion.GetString("format"))) {
     const auto* display = conversion.Find("display_geometry");
     if (!display) return {UINT64_MAX, UINT64_MAX};
     return {uint64_t(display->GetInt("decoded_frames", -1)),
@@ -371,30 +388,39 @@ ObjectReply ValidateVideoPixels(std::string_view source,
           static_cast<int64_t>(source.size()))
     return Invalid();
   const auto format = pixels.conversion.GetString("format");
-  if (format == "q4t.cpu_video_png.v1" || format == "q4t.cpu_video_png.v2" ||
-      format == "q4t.cpu_video_png.v3") {
+  if (!IsLayeredVideoFormat(format)) {
     try {
-      const auto movie = video_detail::MovieDisplay().ReadPresentation(source);
-      if (movie && movie->enabled.size() > 1) return Invalid();
+      video_detail::MovieDisplay reader;
+      const auto movie = reader.ReadPresentation(source);
+      if (movie && (movie->enabled.size() != 1 ||
+                    !reader.Transfer(movie->enabled.front()).CopiesRgb()))
+        return Invalid();
     } catch (...) {
       return Invalid();
     }
   }
-  if (format == "q4t.cpu_video_png.v9") {
+  if (IsLayeredVideoFormat(format)) {
+    const bool graphics = format == kVideoGraphicsFormat;
     try {
       video_detail::MovieDisplay reader;
       const auto presentation = reader.ReadPresentation(source);
       const auto* display = pixels.conversion.Find("display_geometry");
       const auto* recorded = display ? display->GetArray("layers") : nullptr;
-      if (!presentation || presentation->enabled.size() < 2 || !recorded)
+      if (!presentation || (!graphics && presentation->enabled.size() < 2) ||
+          !recorded)
         return Invalid();
       const auto actual = reader.PlaybackLayers(*presentation);
       if (recorded->array.size() != actual.size()) return Invalid();
       for (size_t i = 0; i < actual.size(); ++i) {
         const auto* binding = recorded->array[i].Find("source");
-        if (!binding || reader.GraphicsMode(actual[i]) != 0) return Invalid();
+        const auto transfer = reader.Transfer(actual[i]);
+        if (!binding || !transfer.Supported() ||
+            (!graphics &&
+             transfer.mode != video_detail::GraphicsTransfer::kCopy))
+          return Invalid();
         const auto expected = video_detail::LayerSource(
-            actual[i], reader.DescribeLayer(*presentation, actual[i]));
+            actual[i], reader.DescribeLayer(*presentation, actual[i]),
+            graphics ? &transfer : nullptr);
         // Each source field is a scalar or an ordered array.
         if (binding->object.size() != expected.object.size()) return Invalid();
         for (const auto& [key, value] : expected.object) {
@@ -459,7 +485,7 @@ ObjectReply ValidateVideoSnapshot(std::string_view source_sha256,
       source_bytes->number <= 0)
     return Invalid();
   const bool layers =
-      pixels.conversion.GetString("format") == "q4t.cpu_video_png.v9";
+      IsLayeredVideoFormat(pixels.conversion.GetString("format"));
   if (source_bytes->number > limits.max_source_bytes ||
       pixels.width > limits.max_edge || pixels.height > limits.max_edge ||
       uint64_t{pixels.width} * pixels.height > limits.max_frame_pixels ||
@@ -790,7 +816,7 @@ ObjectReply DecodeVideoContainer(std::string_view source,
   if (!process->CollectOutput(&trailing, 0, deadline, cancelled))
     return Failed(process->Failure());
   const auto format = next.conversion.GetString("format");
-  if (format != "q4t.cpu_video_png.v8" && format != "q4t.cpu_video_png.v9") {
+  if (format != "q4t.cpu_video_png.v8" && !IsLayeredVideoFormat(format)) {
     try {
       const auto selected = video_detail::MovieDisplay().SelectTrack(source);
       if (selected) {

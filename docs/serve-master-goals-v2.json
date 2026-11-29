@@ -4886,7 +4886,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Multiple video tracks, presentation canvas/clipping and remaining format combinations",
+        "Finish QuickTime track transfer modes and remaining format combinations. Copy-mode layer composition, canvas, track grids and clipping have issued evidence. RGB transfer modes have CPU pixel evidence; live qualification, delivery and alpha modes remain.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
         "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
@@ -7443,6 +7443,17 @@
         "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json",
         "revision": 614,
         "delivery": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
+      },
+      "quicktime_graphics_20261129": {
+        "stage": "rgb_cpu_verified",
+        "issued": false,
+        "baseline": "evidence/serve-video-graphics-modes-20261129/baseline.json",
+        "receipt": "evidence/serve-video-graphics-modes-20261129/cpu.json",
+        "pixels": "evidence/serve-video-graphics-modes-20261129/pixels.json",
+        "remaining": [
+          "Real native TLS, file and inline business, frozen replay across restart, release and rollback",
+          "Alpha transfer modes with an independently decoded source alpha plane and measured compositing"
+        ]
       }
     },
     {

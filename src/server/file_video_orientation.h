@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "file_video_region.h"
+#include "file_video_transfer.h"
 
 namespace q4t::server::video_detail {
 enum class DisplayDirection {
@@ -188,11 +189,15 @@ class MovieDisplay {
     return layers;
   }
 
-  uint16_t GraphicsMode(const VideoLayer& layer) {
+  GraphicsTransfer Transfer(const VideoLayer& layer) {
     const auto info = Find(Find(layer.track_atom, "mdia"), "minf");
     const auto header = Find(info, "vmhd");
     Require(header.size() >= 12 && header[0] == 0);
-    return uint16_t(Big(header.substr(4, 2)));
+    GraphicsTransfer transfer;
+    transfer.mode = uint16_t(Big(header.substr(4, 2)));
+    for (size_t i = 0; i < transfer.color.size(); ++i)
+      transfer.color[i] = uint16_t(Big(header.substr(6 + 2 * i, 2)));
+    return transfer;
   }
 
   std::optional<SelectedTrack> SelectTrack(std::string_view bytes,
