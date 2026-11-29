@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+rev616 已登记环境文件分页修复。模型退出、主网关故障切换后，客户端都用原会话和原游标读到了第二个文件。更改排序返回 400，跨客户读取返回 404，独立 Chat 均回答 42。登记时模型启动 0 次，13 份受保护状态摘要一致。此次 CI 同步采用已在两个托管任务通过的 Ubuntu 签名镜像回退。 [发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
+
 模型异常退出和主网关故障切换后，官方 SDK 均按原会话及原游标取得第二个文件，拒绝错序和跨客户读取，随后删除原会话。每种故障各启动两代模型，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-environment-file-pages-20261129/managed.json)
 
 主、轻配置的分页能力已登记，两份 v108 记录都能逐字节还原其 v107 前驱。来源清单及 40 项变更反例通过。下一步验证主包与独立回退包的进程切换。 [登记回执](evidence/serve-environment-file-pages-20261129/capacity.json)
@@ -1702,13 +1704,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev614**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev614 发行回执](evidence/serve-voice-deletion-contract-20261129/delivery.json)
+本机登记的发行版本为 **rev616**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev616 发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30` |
-| 回退服务包清单 | `02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8` |
-| 默认引擎 | `fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725` |
+| 主服务包清单 | `490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0` |
+| 回退服务包清单 | `230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83` |
+| 默认引擎 | `ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
