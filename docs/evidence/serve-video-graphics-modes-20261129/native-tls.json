@@ -1,0 +1,171 @@
+{
+  "stage": "NATIVE_TLS_BUSINESS_AND_OFFLINE_PIXELS_VERIFIED",
+  "issued": false,
+  "revision_predecessor": 620,
+  "candidate": {
+    "candidate_protocol": "2e53ec1dc773d6e55377211165d08bf2fbbbb016da1b3239821b179e05d26c4f",
+    "generated_manifest_sha256": "0e56e0f5796b8b0fb522db35e0e51ddfaa2ac67b56bb909337dc1b3cf042087f",
+    "compiled_identity_consumers": [
+      "src/server/chat_capabilities.cpp",
+      "src/server/chat_plan.cpp",
+      "src/server/responses_compaction.cpp",
+      "src/server/responses_crypto.cpp",
+      "src/server/responses_mcp_state.cpp",
+      "src/server/responses_program.cpp"
+    ],
+    "candidate_head": "c7a36229ed9e9c2ea907508740144b32b950bdc8",
+    "predecessor": "e26169fd20b0cc982630227bf3d76c57634495fe",
+    "reproduced_issued_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+    "revision": 620,
+    "archive_sha256": "53765e47cf1e07784523cedea07be42f0b205a8006f0a309521d296355cb3e26",
+    "source_diff": [
+      "cmake/ChatProtocolIdentity.cmake",
+      "include/q4t/server/file_video.h",
+      "src/server/chat_capabilities.cpp",
+      "src/server/file_snapshot.cpp",
+      "src/server/file_video.cpp",
+      "src/server/file_video_layer_record.h",
+      "src/server/file_video_orientation.h",
+      "src/server/file_video_projective.h",
+      "src/server/file_video_transfer.h",
+      "src/server/file_video_worker.cpp"
+    ],
+    "changed_objects": {
+      "chat_capabilities.cpp.o": "3b585291dc3cc59a351630ee63fcd2cf80b8173c487751348436a9904520471b",
+      "chat_plan.cpp.o": "8d57a928d2e8ff8f1887aec0d1c528520c1ca5a463da6846a33cc14fd289f93c",
+      "file_snapshot.cpp.o": "de0f19888d8d722deb321fcf9e1c0f6f50b02d821973878d5bf79d1a8c81e21f",
+      "file_video.cpp.o": "6c7b432a25e34f9715f18d770828f44b2b4ec41e63d4ca1006af998d171a7a73",
+      "file_video_worker.cpp.o": "04318b9f432c22decd834641ab72732a866b13a510ef6c4778465692261b8b7d",
+      "responses_compaction.cpp.o": "fbe9a800f2cd6492a37b38b2b05dcf97f9e39fbd2ccb76cd1b9f19c2fd4a85f6",
+      "responses_crypto.cpp.o": "43eee073ab6f9babb0989618aecc3e00f05a4ec12aed1732bf14ecf4a0d24726",
+      "responses_mcp_state.cpp.o": "a49ccfc05449572c1174150541d5c865f7105e4e4b714876ffc780c253a49b80",
+      "responses_program.cpp.o": "1350890f476c4581e13118d8a5d1e414d4232bd9f59474ddeabad1802ce8523c"
+    },
+    "candidate_engine_sha256": "322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3",
+    "ingress_sha256": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+    "model_starts": 0
+  },
+  "starts": 1,
+  "seconds": 55.18,
+  "sdk": "3.55.1",
+  "business": {
+    "colors": {
+      "uploaded": {
+        "top_left": "red"
+      },
+      "inline": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "blue",
+        "bottom_right": "yellow"
+      },
+      "replay": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      }
+    },
+    "independent_chat": "42",
+    "deleted_before_replay": true,
+    "foreign": 404,
+    "malformed": 400,
+    "saved_get": 200,
+    "input_tokens_counted": 912,
+    "sse_events": {
+      "inline": 36,
+      "replay": 36
+    }
+  },
+  "frozen": {
+    "videos": {
+      "uploaded": {
+        "source_sha256": "683b3492d6b58c764085ca3035325e1ea00b854cf4d91034ec070db3bcb39074",
+        "format": "q4t.cpu_video_png.v10",
+        "frames": [
+          {
+            "sha256": "3e43377334ed985b1e51c3c8cd4473a7676aea8737d016175fa5745eb569c27b",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "3e43377334ed985b1e51c3c8cd4473a7676aea8737d016175fa5745eb569c27b",
+            "timestamp_ns": 500000000,
+            "duration_ns": 500000000,
+            "source_index": 1
+          },
+          {
+            "sha256": "3e43377334ed985b1e51c3c8cd4473a7676aea8737d016175fa5745eb569c27b",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "3e43377334ed985b1e51c3c8cd4473a7676aea8737d016175fa5745eb569c27b",
+            "timestamp_ns": 1500000000,
+            "duration_ns": 500000000,
+            "source_index": 3
+          }
+        ]
+      },
+      "inline": {
+        "source_sha256": "40361a74b1a927ebded291f88a4da6ec60c913b8c23b7b42f711adfb47b967fe",
+        "format": "q4t.cpu_video_png.v10",
+        "frames": [
+          {
+            "sha256": "98615d0318251ceb3f16e3949e0cbd47256019045da77ee00f15be784d29bfde",
+            "timestamp_ns": 0,
+            "duration_ns": 500000000,
+            "source_index": 0
+          },
+          {
+            "sha256": "98615d0318251ceb3f16e3949e0cbd47256019045da77ee00f15be784d29bfde",
+            "timestamp_ns": 500000000,
+            "duration_ns": 500000000,
+            "source_index": 1
+          },
+          {
+            "sha256": "98615d0318251ceb3f16e3949e0cbd47256019045da77ee00f15be784d29bfde",
+            "timestamp_ns": 1000000000,
+            "duration_ns": 500000000,
+            "source_index": 2
+          },
+          {
+            "sha256": "98615d0318251ceb3f16e3949e0cbd47256019045da77ee00f15be784d29bfde",
+            "timestamp_ns": 1500000000,
+            "duration_ns": 500000000,
+            "source_index": 3
+          }
+        ]
+      }
+    },
+    "verified_application_strings": 1
+  },
+  "negative_control": "Replacing the inline frame hash with the uploaded frame hash failed verification.",
+  "protection": {
+    "nvml_queries_ok": 53,
+    "monitor_samples": 52,
+    "sampled_conflicts": 0,
+    "default_files_unchanged": 4,
+    "shutdown_inflight": 0
+  },
+  "guard_status": "COMMAND_FAILED",
+  "initial_result": "FAIL",
+  "initial_failure": "The video-only historical checker indexed videos on a q4t.application_string.v1 snapshot after model shutdown. The updated checker verifies that typed string and all eight video frames from the same immutable device attempt.",
+  "raw_sha256": {
+    "sdk_result": "239aeee0300ad686cd754820c33f7b2a5e58f02091531f61b11c018cbf055ec9",
+    "result": "e65807c60754f27f917a664730a051c6f45892f9aabeb5dda8de7535b48231e7",
+    "plan": "eba76c744b7fcfc58e194cda1b472dc9455fa163a8d3c869dac0b2f2097df350",
+    "lease": "734394d8c27ed570f005d4fecb1138ff6cfcdc91130b2ca418ef7f1d429f3beb",
+    "events": "549fdb32f13f5770ed38178dc9196653f519baa37125c6c934ab2d707b9dadfb",
+    "nvml": "75f720a1b6b3edac1cee8e72406a673cc3eb5b54b50323273390a88a65f69235",
+    "model_log": "1e652743fad56da2f55dc1739f1eedede16ad3cb88a08c223be321cddd186900",
+    "controls": "4166847ecee4a3544b2608a92ac6aa8e836bb4eae136969406ec5394eae6514f",
+    "snapshot_checker": "be22188384dc952f409ac183bfa9fa168ee1e04b0187ec0b3da96703f6bb7412",
+    "original_failure": "f02434e070868dd1b3dca4843638431683cb59a5969ad233710ed6f58d5fe1dc"
+  },
+  "remaining": [
+    "Profile migration, gateway and model recovery, packaging, independent rollback and main."
+  ]
+}

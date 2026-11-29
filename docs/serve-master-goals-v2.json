@@ -4886,7 +4886,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify and deliver QuickTime RGB and alpha transfer modes on native TLS. Copy-mode layers, canvas, track grids and clipping have issued evidence. Other format combinations remain.",
+        "Qualify profile migration and recovery, then deliver tested QuickTime track transfer modes. Additional format combinations remain.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
         "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
@@ -7445,15 +7445,16 @@
         "delivery": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
       },
       "quicktime_graphics_20261129": {
-        "stage": "rgb_and_alpha_cpu_verified",
+        "stage": "native_tls_and_frozen_pixels_verified",
         "issued": false,
         "baseline": "evidence/serve-video-graphics-modes-20261129/baseline.json",
         "receipt": "evidence/serve-video-graphics-modes-20261129/cpu.json",
         "pixels": "evidence/serve-video-graphics-modes-20261129/pixels.json",
         "remaining": [
-          "Real native TLS file and inline video questions, recovery replay and package delivery."
+          "Profile migration, gateway and model recovery, packaging, independent rollback and main."
         ],
-        "alpha_receipt": "evidence/serve-video-graphics-modes-20261129/alpha-cpu.json"
+        "alpha_receipt": "evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
+        "native": "evidence/serve-video-graphics-modes-20261129/native-tls.json"
       }
     },
     {
