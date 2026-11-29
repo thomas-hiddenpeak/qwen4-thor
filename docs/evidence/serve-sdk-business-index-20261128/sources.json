@@ -1337,14 +1337,24 @@
       "receipt_sha256": "a9eebc7e480c4633baaf5729f6697e614b8b59eee26fa2f6ca6a419f5b7e86d0",
       "wire": "serve-webhooks-20261124/issued-six-sdk-wire.json",
       "wire_sha256": "29b8213bc3b8585e64d18879a1134589fed77480851489b95dac7b5d24911cca"
+    },
+    "chatkit": {
+      "revision": 620,
+      "manifest": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+      "requests": 61,
+      "transport": "native TLS, issued engine and ingress, two private tenants",
+      "wire": "serve-chatkit-sdk-20261129/issued-six-sdk-wire.json",
+      "wire_sha256": "00daa7d3a04b521320082897d3e45840e98c53804770ffeca86d31adf82297d6",
+      "receipt": "serve-chatkit-sdk-20261129/issued-six-sdk.json",
+      "receipt_sha256": "9f2aa70b8c2a662e6615b7de1218eaff4f43c56547107b1133121d8d3a841c8e"
     }
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 1269,
-  "assigned_requests": 1268,
-  "methods_with_success": 114,
-  "method_sdk_pairs_with_success": 569,
+  "source_requests": 1330,
+  "assigned_requests": 1329,
+  "methods_with_success": 120,
+  "method_sdk_pairs_with_success": 605,
   "unassigned": [
     {
       "suite": "uploads",
