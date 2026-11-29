@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const cfg = JSON.parse(readFileSync(0, 'utf8'));
+const root = resolve(process.argv[2]);
+const {name, version} = JSON.parse(readFileSync(resolve(root, 'package.json')));
+assert.equal(name, 'openai');
+assert.equal(version, cfg.version);
+const {default: OpenAI, toFile} = await import(pathToFileURL(resolve(root, 'index.mjs')));
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const archives = cfg.archives.map(path => readFileSync(path));
+assert.deepEqual(archives.map(hash), cfg.digests);
+const base = new URL(cfg.base);
+assert.equal(base.protocol, 'https:');
+assert.equal(base.hostname, '127.0.0.1');
+const requests = [];
+async function observe(input, init) {
+  const req = new Request(input, init);
+  const url = new URL(req.url);
+  if (url.href === 'data:,' && req.method === 'GET') return fetch(req);
+  assert.equal(url.origin, base.origin);
+  assert.ok(requests.length < 16);
+  const response = await fetch(req);
+  const mime = response.headers.get('content-type').split(';')[0];
+  const row = {method:req.method, path:url.pathname, query:url.search.slice(1),
+    status:response.status, trace:response.headers.get('x-request-id'), mime};
+  assert.ok(row.trace);
+  const copy = response.clone();
+  if (mime === 'application/json') row.reply = await copy.json();
+  else {
+    assert.equal(mime,'application/zip');
+    const bytes = Buffer.from(await copy.arrayBuffer());
+    Object.assign(row, {bytes:bytes.length, sha256:hash(bytes)});
+  }
+  requests.push(row);
+  return response;
+}
+const client = apiKey => new OpenAI({apiKey,baseURL:cfg.base,fetch:observe,maxRetries:0,timeout:30000});
+const api = client(cfg.key).skills;
+const peer = client(cfg.peer).skills;
+const missing = async task => {
+  await assert.rejects(task, e => e instanceof OpenAI.NotFoundError && e.status === 404);
+  assert.equal(requests.at(-1).reply.error.code, 'object_not_found');
+};
+const file = i => toFile(archives[i], 'records.zip', {type:'application/zip'});
+const first = await api.create({files:await file(0)});
+const sid = first.id;
+assert.equal(first.object, 'skill');
+assert.equal(first.default_version, '1');
+assert.deepEqual(await api.retrieve(sid), first);
+assert.ok((await api.list({limit:100})).data.some(s => s.id === sid));
+assert.deepEqual(Buffer.from(await (await api.content.retrieve(sid)).arrayBuffer()), archives[0]);
+const second = await api.versions.create(sid, {files:await file(1)});
+assert.equal(second.skill_id, sid);
+assert.equal(second.version, '2');
+const firstPage = await api.versions.list(sid, {order:'asc', limit:1});
+assert.deepEqual(firstPage.data.map(row => row.version), ['1']);
+assert.equal(firstPage.hasNextPage(), true);
+const next = await firstPage.getNextPage();
+assert.deepEqual(next.data.map(row => row.id), [second.id]);
+assert.equal(next.hasNextPage(), false);
+const parent = {skill_id:sid};
+assert.deepEqual(await api.versions.retrieve('2', parent), second);
+const encoded = await api.versions.content.retrieve('2', parent, {headers:{Accept:'application/json'}});
+assert.deepEqual(Buffer.from(await encoded.json(), 'base64'), archives[1]);
+await missing(peer.retrieve(sid));
+const changed = await api.update(sid, {default_version:'2'});
+assert.deepEqual([changed.latest_version,changed.default_version], ['2','2']);
+assert.deepEqual(Buffer.from(await (await api.content.retrieve(sid)).arrayBuffer()), archives[1]);
+const removed = await api.versions.delete('1',parent);
+assert.equal(removed.deleted, true);
+assert.equal(removed.version, '1');
+await missing(api.versions.retrieve('1',parent));
+assert.deepEqual(await api.delete(sid), {id:sid,object:'skill.deleted',deleted:true});
+await missing(api.retrieve(sid));
+assert.equal(requests.length,16);
+assert.equal(new Set(requests.map(r => r.trace)).size,16);
+process.stdout.write(JSON.stringify({sdk:'node-'+version,mode:'resource',skill:sid,version:second.id,requests})+'\n');
