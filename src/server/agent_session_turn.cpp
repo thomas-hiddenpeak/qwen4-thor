@@ -639,7 +639,8 @@ ObjectReply ListAgentSessions(ObjectStore& objects, const Json& query,
       if (!value.IsString() || !ValidId(value.str))
         return Error(400, "invalid_request", "Invalid agent filter");
       agent_id = value.str;
-    } else if (key.starts_with("metadata[") && key.ends_with(']')) {
+    } else if (key.starts_with("metadata[") && key.ends_with(']') &&
+               key.size() > 10) {
       Set(&filters, key.substr(9, key.size() - 10), value);
     } else if (key == "limit" || key == "after" || key == "order") {
       Set(&paging, key, value);

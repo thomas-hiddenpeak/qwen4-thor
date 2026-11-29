@@ -146,7 +146,8 @@ http {{
   server_tokens off;
   default_type application/json;
   client_header_buffer_size 4k;
-  large_client_header_buffers 4 16k;
+  # The native reader enforces the separate query and header budgets.
+  large_client_header_buffers 2 128k;
   client_header_timeout 10s;
   client_body_timeout 15s;
   send_timeout 15s;

@@ -816,7 +816,8 @@ http {{
   server_tokens off;
   default_type application/json;
   client_header_buffer_size 4k;
-  large_client_header_buffers 4 16k;
+  # An SDK metadata list query can use over 108 KiB of percent-encoded UTF-8.
+  large_client_header_buffers 2 128k;
   client_header_timeout 10s;
   client_body_timeout 15s;
   send_timeout 15s;

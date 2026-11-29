@@ -9,4 +9,7 @@ namespace q4t::server {
 // Semantic field allowlists are applied by each endpoint after decoding.
 ObjectReply ParseApplicationQuery(std::string_view query,
                                   bool allow_status_list = false);
+// Collection filters use metadata[key]=value with percent-encoded UTF-8.
+ObjectReply ParseMetadataFilterQuery(std::string_view query,
+                                    bool allow_status_list = false);
 }  // namespace q4t::server

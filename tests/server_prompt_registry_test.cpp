@@ -2454,6 +2454,8 @@ Q4T_TEST(agent_session_settings_use_cas_filtered_pages_and_immutable_step_settin
               snapshot->Find("metadata")->GetString("team") == "unfiltered");
   }
   auto query = Parse(R"({"metadata[team]":"records","limit":1,"order":"asc"})");
+  Q4T_CHECK(ListAgentSessions(store, Parse(R"({"metadata[]":"records"})"),
+                              Access()).http_status == 400);
   auto page = ListAgentSessions(store, query, Access());
   Q4T_CHECK(Ok(page) && page.value.GetBool("has_more") &&
             page.value.GetArray("data")->array.size() == 1);

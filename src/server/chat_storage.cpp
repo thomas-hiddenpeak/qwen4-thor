@@ -463,8 +463,9 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   }
   if (method != "POST" && !body.empty())
     return Invalid("Body is not allowed", "body");
-  auto query = ParseApplicationQuery(
-      separator == target.npos ? "" : target.substr(separator + 1));
+  const auto raw = separator == target.npos ? "" : target.substr(separator + 1);
+  auto query =
+      collection ? ParseMetadataFilterQuery(raw) : ParseApplicationQuery(raw);
   if (!query.ok()) return query;
   ChatListOptions options;
   if (collection || messages) {
