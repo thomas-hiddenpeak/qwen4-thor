@@ -4358,10 +4358,12 @@
         "delivery": "evidence/serve-previous-page-20261128/delivery.json"
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_cpu",
+        "phase": "candidate_native_tls",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
-        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
       }
     },
     {
@@ -4666,10 +4668,12 @@
         "stage": "issued_engine_and_native_embedding_verified"
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_cpu",
+        "phase": "candidate_native_tls",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
-        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
       }
     },
     {
@@ -10216,10 +10220,12 @@
         "issued": false
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_cpu",
+        "phase": "candidate_native_tls",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
-        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
       }
     },
     {
@@ -15714,10 +15720,12 @@
         "issued": false
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_cpu",
+        "phase": "candidate_native_tls",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
-        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json"
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
       }
     }
   ],
