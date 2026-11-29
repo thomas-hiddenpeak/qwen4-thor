@@ -31,6 +31,27 @@ def parse_response(client, route, resource):
     return page
 
 
+def replay_targets(observed):
+    # Anchor every derived request to the IDs issued by the two create calls.
+    collection = '/evals/{eval_id}/runs'
+    detail = collection + '/{run_id}'
+    routes = [('/evals', 'post', 201), (collection, 'post', 201),
+              (detail, 'get', 200), (detail + '/output_items', 'get', 200)]
+    if [(r['path'], r['method'], r['status']) for r in observed] != routes:
+        raise ValueError('Expected the four ordered Evals HTTP envelopes')
+    eid = observed[0]['value']['id']
+    run = observed[1]['value']
+    rid = run['id']
+    terminal = observed[2]['value']
+    rows = observed[3]['value']['data']
+    if (not eid.startswith('eval_') or not rid.startswith('evalrun_') or
+            run['eval_id'] != eid or (terminal['eval_id'], terminal['id']) != (eid, rid)
+            or len(rows) != 2 or len({r['id'] for r in rows}) != 2
+            or any((r['eval_id'], r['run_id']) != (eid, rid) for r in rows)):
+        raise ValueError('Captured evaluation, run or output rows disagree')
+    return ['/v1' + path.format(eval_id=eid, run_id=rid) for path, _, _ in routes]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('capture', type=Path)
@@ -39,13 +60,18 @@ def main():
     args = parser.parse_args()
     raw = args.capture.read_bytes()
     observed = json.loads(raw)['wire']
-    assert len(observed) == 4
     results = []
-    for envelope in observed:
+    for envelope, target in zip(observed, replay_targets(observed), strict=True):
         resource = envelope['value']
 
+        requests = []
+
         def reply(request):
-            assert request.method == envelope['method'].upper()
+            actual = (request.method, request.url.raw_path)
+            expected = (envelope['method'].upper(), target.encode())
+            if requests or actual != expected:
+                raise ValueError(f'Unexpected replay request {actual}, expected {expected}')
+            requests.append(target)
             return httpx.Response(envelope['status'], json=resource)
 
         with httpx.Client(transport=httpx.MockTransport(reply), trust_env=False) as transport:
@@ -61,6 +87,9 @@ def main():
             except openai.APIResponseValidationError as exc:
                 row['issues'] = [{'field': issue['loc'], 'type': issue['type']}
                                  for issue in exc.__cause__.errors()]
+            if requests != [target]:
+                raise ValueError('SDK did not send the captured request')
+            row['request_target'] = target
             results.append(row)
     print(json.dumps(dict(version=openai.__version__, strict=args.strict, cases=results,
                           capture_sha256=hashlib.sha256(raw).hexdigest())))

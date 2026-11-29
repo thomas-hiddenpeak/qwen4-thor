@@ -3,8 +3,10 @@
 Only the parent admission decision is a synthetic Guardian peer. No mock file
 results, model outputs, installed credentials, GPU or shared default state.
 """
+import base64
 import copy
 import http.client
+import io
 import json
 import os
 from pathlib import Path
@@ -16,6 +18,7 @@ import threading
 import time
 import unittest
 import uuid
+import zipfile
 
 from tools.serve_gateway import gateway
 from tools.serve_recovery import journal, native_ingress
@@ -34,7 +37,7 @@ class Stack:
     def __init__(self, directory, certs, *, native=True, tls=True,
                  core_limit=LIMIT, edge_limit=LIMIT, legacy_core=False,
                  legacy_edge=False, prefix='', json_limit=1024, batch_fixture=False,
-                 vector_fixture=False, assistant_fixture=False):
+                 vector_fixture=False, assistant_fixture=False, eval_fixture=False):
         self.directory = directory
         directory.mkdir(mode=0o700)
         self.logs = []
@@ -55,7 +58,8 @@ class Stack:
         (directory/'policy.json').chmod(0o600)
         try:
             log = (directory/'backend.log').open('xb');self.logs.append(log)
-            fixture = ('--assistant-api-fixture' if assistant_fixture else
+            fixture = ('--eval-api-fixture' if eval_fixture else
+                       '--assistant-api-fixture' if assistant_fixture else
                        '--vector-api-fixture' if vector_fixture else
                        '--batch-api-fixture' if batch_fixture else '--files-api-fixture')
             self.backend = subprocess.Popen([str(HOST), fixture, str(directory)],
@@ -200,6 +204,59 @@ class FilesTransportTests(unittest.TestCase):
             self.assertEqual(status, expected, body)
             self.assertEqual({row['lane'] for row in server.admissions[before:]},
                              {'control'})
+
+    def test_eval_cancel_aliases_share_state_and_public_report_origin(self):
+        server = self.stack(eval_fixture=True, prefix='/q4t', json_limit=65536)
+        headers = {'Content-Type': 'application/json'}
+
+        def post(path, body, status):
+            code, raw = server.request('POST', path, json.dumps(body), headers)
+            self.assertEqual(code, status, raw)
+            return json.loads(raw)
+
+        definition = post('/v1/evals', {
+            'name': 'Published scope',
+            'data_source_config': {'type':'custom', 'item_schema':{
+                'type':'object', 'properties':{'count':{'type':'integer'}}, 'required':['count']}},
+            'testing_criteria': [{'type':'string_check', 'name':'Count', 'operation':'eq',
+                                  'input':'{{sample.output_text}}', 'reference':'{{item.count}}'}]}, 201)
+        runs = '/v1/evals/' + definition['id'] + '/runs'
+        rows = [{'item':{'count':157}, 'sample':{'output_text':'157'}}] * 128
+        created = post(runs, {'data_source':{'type':'jsonl', 'source':{
+            'type':'file_content', 'content':rows}}}, 201)
+        detail = runs + '/' + created['id']
+        self.assertEqual(created['report_url'], f'https://127.0.0.1:{server.port}/q4t'+detail+'/report')
+        canceled = post(detail, {}, 200)
+        self.assertEqual(canceled['status'], 'canceled')
+        self.assertEqual(post(detail+'/cancel', {}, 200), canceled)
+        status, raw = server.request('GET', detail, headers={'Authorization':'Bearer '+server.other_key})
+        self.assertEqual((status, json.loads(raw)['error']['code']), (404, 'object_not_found'))
+
+    def test_skill_metadata_lane_and_download_negotiation(self):
+        server = self.stack(json_limit=4096)
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, 'w') as package:
+            package.writestr('records/SKILL.md', '---\nname: records\ndescription: Read release records.\n---\nRead release records.\n')
+        encoded = base64.b64encode(archive.getvalue()).decode('ascii')
+        status, body = server.request('POST', '/v1/skills', json.dumps({'files': encoded}),
+                                      {'Content-Type': 'application/json'})
+        self.assertEqual(status, 200, body)
+        path = '/v1/skills/' + json.loads(body)['id']
+        before = len(server.admissions)
+        status, body = server.request('GET', path)
+        self.assertEqual(status, 200, body)
+        self.assertEqual(json.loads(body)['name'], 'records')
+        self.assertEqual({row['lane'] for row in server.admissions[before:]}, {'control'})
+        for content in (path + '/content', path + '/versions/1/content'):
+            with self.subTest(path=content):
+                self.assertEqual(server.request('GET', content, headers={'Accept': 'application/zip'}),
+                                 (200, archive.getvalue()))
+                status, body = server.request('GET', content, headers={'Accept': 'application/json'})
+                self.assertEqual(status, 200, body)
+                self.assertEqual(json.loads(body), encoded)
+                status, body = server.request('GET', content, headers={'Accept': 'image/png'})
+                self.assertEqual(status, 406, body)
+                self.assertEqual(json.loads(body)['error']['code'], 'not_acceptable')
 
     def test_malformed_chunk_trailer_never_publishes_complete_multipart(self):
         server = self.stack()

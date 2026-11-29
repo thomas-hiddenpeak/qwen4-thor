@@ -1,285 +1,44 @@
 {
   "stage": "actual_native_http_envelopes_replayed_through_official_python_clients",
   "native_evidence": "model-graders.json",
-  "default": "All four captures parsed on each of three client versions, including both per-row scores.",
+  "default": "All four real envelopes parsed with public defaults on all four Python releases. Every invocation targets the captured parent and run, and both row scores match.",
   "strict": "Private _strict_response_validation rejects nullable values on three routes in every inspected release. Successful runs and samples carry error:null, as allowed by the published wire schema. A response that reports an imaginary error cannot be used as a compatibility fix.",
   "source": "tools/serve_responses/eval_python_sdk_contract.py",
-  "source_sha256": "9e28030e57e4160692915c44fffda823ca259470088d3c2d5cbe237587533b7b",
+  "source_sha256": "aabeef97120e245cc9aafe613b58fa2f07dbc8db607596a2b8bbb301046a6624",
   "checked_versions": [
     "2.8.1",
+    "2.33.0",
     "3.42.1",
     "3.55.1"
   ],
   "matrix": [
     {
-      "version": "3.42.1",
-      "strict": false,
-      "cases": [
-        {
-          "path": "/evals",
-          "status": 201,
-          "parsed": "EvalCreateResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs",
-          "status": 201,
-          "parsed": "RunCreateResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}",
-          "status": 200,
-          "parsed": "RunRetrieveResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
-          "status": 200,
-          "parsed": "SyncCursorPage[OutputItemListResponse]"
-        }
-      ],
-      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
-    },
-    {
-      "version": "3.42.1",
-      "strict": true,
-      "cases": [
-        {
-          "path": "/evals",
-          "status": 201,
-          "parsed": "EvalCreateResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs",
-          "status": 201,
-          "issues": [
-            {
-              "field": [
-                "error"
-              ],
-              "type": "model_type"
-            },
-            {
-              "field": [
-                "model"
-              ],
-              "type": "string_type"
-            },
-            {
-              "field": [
-                "name"
-              ],
-              "type": "string_type"
-            },
-            {
-              "field": [
-                "per_model_usage"
-              ],
-              "type": "list_type"
-            },
-            {
-              "field": [
-                "per_testing_criteria_results"
-              ],
-              "type": "list_type"
-            }
-          ]
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}",
-          "status": 200,
-          "issues": [
-            {
-              "field": [
-                "error"
-              ],
-              "type": "model_type"
-            },
-            {
-              "field": [
-                "model"
-              ],
-              "type": "string_type"
-            },
-            {
-              "field": [
-                "name"
-              ],
-              "type": "string_type"
-            }
-          ]
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
-          "status": 200,
-          "issues": [
-            {
-              "field": [
-                "data",
-                0,
-                "sample",
-                "error"
-              ],
-              "type": "model_type"
-            },
-            {
-              "field": [
-                "data",
-                1,
-                "sample",
-                "error"
-              ],
-              "type": "model_type"
-            }
-          ]
-        }
-      ],
-      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
-    },
-    {
-      "version": "3.55.1",
-      "strict": false,
-      "cases": [
-        {
-          "path": "/evals",
-          "status": 201,
-          "parsed": "EvalCreateResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs",
-          "status": 201,
-          "parsed": "RunCreateResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}",
-          "status": 200,
-          "parsed": "RunRetrieveResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
-          "status": 200,
-          "parsed": "SyncCursorPage[OutputItemListResponse]"
-        }
-      ],
-      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
-    },
-    {
-      "version": "3.55.1",
-      "strict": true,
-      "cases": [
-        {
-          "path": "/evals",
-          "status": 201,
-          "parsed": "EvalCreateResponse"
-        },
-        {
-          "path": "/evals/{eval_id}/runs",
-          "status": 201,
-          "issues": [
-            {
-              "field": [
-                "error"
-              ],
-              "type": "model_type"
-            },
-            {
-              "field": [
-                "model"
-              ],
-              "type": "string_type"
-            },
-            {
-              "field": [
-                "name"
-              ],
-              "type": "string_type"
-            },
-            {
-              "field": [
-                "per_model_usage"
-              ],
-              "type": "list_type"
-            },
-            {
-              "field": [
-                "per_testing_criteria_results"
-              ],
-              "type": "list_type"
-            }
-          ]
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}",
-          "status": 200,
-          "issues": [
-            {
-              "field": [
-                "error"
-              ],
-              "type": "model_type"
-            },
-            {
-              "field": [
-                "model"
-              ],
-              "type": "string_type"
-            },
-            {
-              "field": [
-                "name"
-              ],
-              "type": "string_type"
-            }
-          ]
-        },
-        {
-          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
-          "status": 200,
-          "issues": [
-            {
-              "field": [
-                "data",
-                0,
-                "sample",
-                "error"
-              ],
-              "type": "model_type"
-            },
-            {
-              "field": [
-                "data",
-                1,
-                "sample",
-                "error"
-              ],
-              "type": "model_type"
-            }
-          ]
-        }
-      ],
-      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
-    },
-    {
       "version": "2.8.1",
       "strict": false,
       "cases": [
         {
           "path": "/evals",
           "status": 201,
-          "parsed": "EvalCreateResponse"
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
         },
         {
           "path": "/evals/{eval_id}/runs",
           "status": 201,
-          "parsed": "RunCreateResponse"
+          "parsed": "RunCreateResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
         },
         {
           "path": "/evals/{eval_id}/runs/{run_id}",
           "status": 200,
-          "parsed": "RunRetrieveResponse"
+          "parsed": "RunRetrieveResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
         },
         {
           "path": "/evals/{eval_id}/runs/{run_id}/output_items",
           "status": 200,
-          "parsed": "SyncCursorPage[OutputItemListResponse]"
+          "parsed": "SyncCursorPage[OutputItemListResponse]",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
         }
       ],
       "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
@@ -291,7 +50,8 @@
         {
           "path": "/evals",
           "status": 201,
-          "parsed": "EvalCreateResponse"
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
         },
         {
           "path": "/evals/{eval_id}/runs",
@@ -327,7 +87,8 @@
               ],
               "type": "list_type"
             }
-          ]
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
         },
         {
           "path": "/evals/{eval_id}/runs/{run_id}",
@@ -351,7 +112,8 @@
               ],
               "type": "string_type"
             }
-          ]
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
         },
         {
           "path": "/evals/{eval_id}/runs/{run_id}/output_items",
@@ -375,7 +137,401 @@
               ],
               "type": "model_type"
             }
-          ]
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
+        }
+      ],
+      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
+    },
+    {
+      "version": "2.33.0",
+      "strict": false,
+      "cases": [
+        {
+          "path": "/evals",
+          "status": 201,
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
+        },
+        {
+          "path": "/evals/{eval_id}/runs",
+          "status": 201,
+          "parsed": "RunCreateResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}",
+          "status": 200,
+          "parsed": "RunRetrieveResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
+          "status": 200,
+          "parsed": "SyncCursorPage[OutputItemListResponse]",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
+        }
+      ],
+      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
+    },
+    {
+      "version": "2.33.0",
+      "strict": true,
+      "cases": [
+        {
+          "path": "/evals",
+          "status": 201,
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
+        },
+        {
+          "path": "/evals/{eval_id}/runs",
+          "status": 201,
+          "issues": [
+            {
+              "field": [
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "model"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "name"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "per_model_usage"
+              ],
+              "type": "list_type"
+            },
+            {
+              "field": [
+                "per_testing_criteria_results"
+              ],
+              "type": "list_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}",
+          "status": 200,
+          "issues": [
+            {
+              "field": [
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "model"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "name"
+              ],
+              "type": "string_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
+          "status": 200,
+          "issues": [
+            {
+              "field": [
+                "data",
+                0,
+                "sample",
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "data",
+                1,
+                "sample",
+                "error"
+              ],
+              "type": "model_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
+        }
+      ],
+      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
+    },
+    {
+      "version": "3.42.1",
+      "strict": false,
+      "cases": [
+        {
+          "path": "/evals",
+          "status": 201,
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
+        },
+        {
+          "path": "/evals/{eval_id}/runs",
+          "status": 201,
+          "parsed": "RunCreateResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}",
+          "status": 200,
+          "parsed": "RunRetrieveResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
+          "status": 200,
+          "parsed": "SyncCursorPage[OutputItemListResponse]",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
+        }
+      ],
+      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
+    },
+    {
+      "version": "3.42.1",
+      "strict": true,
+      "cases": [
+        {
+          "path": "/evals",
+          "status": 201,
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
+        },
+        {
+          "path": "/evals/{eval_id}/runs",
+          "status": 201,
+          "issues": [
+            {
+              "field": [
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "model"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "name"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "per_model_usage"
+              ],
+              "type": "list_type"
+            },
+            {
+              "field": [
+                "per_testing_criteria_results"
+              ],
+              "type": "list_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}",
+          "status": 200,
+          "issues": [
+            {
+              "field": [
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "model"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "name"
+              ],
+              "type": "string_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
+          "status": 200,
+          "issues": [
+            {
+              "field": [
+                "data",
+                0,
+                "sample",
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "data",
+                1,
+                "sample",
+                "error"
+              ],
+              "type": "model_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
+        }
+      ],
+      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
+    },
+    {
+      "version": "3.55.1",
+      "strict": false,
+      "cases": [
+        {
+          "path": "/evals",
+          "status": 201,
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
+        },
+        {
+          "path": "/evals/{eval_id}/runs",
+          "status": 201,
+          "parsed": "RunCreateResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}",
+          "status": 200,
+          "parsed": "RunRetrieveResponse",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
+          "status": 200,
+          "parsed": "SyncCursorPage[OutputItemListResponse]",
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
+        }
+      ],
+      "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"
+    },
+    {
+      "version": "3.55.1",
+      "strict": true,
+      "cases": [
+        {
+          "path": "/evals",
+          "status": 201,
+          "parsed": "EvalCreateResponse",
+          "request_target": "/v1/evals"
+        },
+        {
+          "path": "/evals/{eval_id}/runs",
+          "status": 201,
+          "issues": [
+            {
+              "field": [
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "model"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "name"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "per_model_usage"
+              ],
+              "type": "list_type"
+            },
+            {
+              "field": [
+                "per_testing_criteria_results"
+              ],
+              "type": "list_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}",
+          "status": 200,
+          "issues": [
+            {
+              "field": [
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "model"
+              ],
+              "type": "string_type"
+            },
+            {
+              "field": [
+                "name"
+              ],
+              "type": "string_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f"
+        },
+        {
+          "path": "/evals/{eval_id}/runs/{run_id}/output_items",
+          "status": 200,
+          "issues": [
+            {
+              "field": [
+                "data",
+                0,
+                "sample",
+                "error"
+              ],
+              "type": "model_type"
+            },
+            {
+              "field": [
+                "data",
+                1,
+                "sample",
+                "error"
+              ],
+              "type": "model_type"
+            }
+          ],
+          "request_target": "/v1/evals/eval_1f7d1355788920ffd8cca9793d08a7f0/runs/evalrun_02d5c9d11bbe1463aae7708c46a9850f/output_items"
         }
       ],
       "capture_sha256": "44ec51a8280ee117417878ddf0c8cf59940e21d86ff5d8c3e538fde5cfab1333"

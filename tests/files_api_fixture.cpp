@@ -13,6 +13,7 @@
 #include "q4t/server/client_request.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/assistant_registry.h"
+#include "q4t/server/eval_dispatcher.h"
 #include "q4t/server/files_http.h"
 #include "q4t/server/batch_api.h"
 #include "q4t/server/vector_store_api.h"
@@ -39,6 +40,7 @@ std::string Read(const fs::path& path) {
 int FilesApiFixture(int argc, char** argv) {
   if (argc != 3 || (std::string_view(argv[1]) != "--files-api-fixture" &&
                     std::string_view(argv[1]) != "--batch-api-fixture" &&
+                    std::string_view(argv[1]) != "--eval-api-fixture" &&
                     std::string_view(argv[1]) != "--assistant-api-fixture" &&
                     std::string_view(argv[1]) != "--vector-api-fixture"))
     return -1;
@@ -59,6 +61,13 @@ int FilesApiFixture(int argc, char** argv) {
     options.max_client_bytes = 256ULL << 20;
     options.max_total_bytes = 512ULL << 20;
     ObjectStore objects(options);
+    std::unique_ptr<EvalDispatcher> evals;
+    if (std::string_view(argv[1]) == "--eval-api-fixture") {
+      ChatPlanConfig config;
+      config.model = "qwen3.8-flash-next";
+      evals = std::make_unique<EvalDispatcher>(objects, clients, config,
+                                               [] { return nullptr; });
+    }
     std::unique_ptr<VectorJobs> vectors;
     if (vector_fixture) {
       VectorJobsOptions jobs;
@@ -174,9 +183,11 @@ int FilesApiFixture(int argc, char** argv) {
       stopping.store(true);
       if (batches) batches->RequestStop();
       if (vectors) vectors->RequestStop();
+      if (evals) evals->RequestStop();
       for (auto& worker : workers) worker.join();
       if (batches) batches->Join();
       if (vectors) vectors->Join();
+      if (evals) evals->Join();
     });
     const auto end = Clock::now() + 120s;
     for (int count = 0; count < 256 && Clock::now() < end;) {
@@ -226,6 +237,10 @@ int FilesApiFixture(int argc, char** argv) {
               }
               if (operations && !IsFileMetadata(method, target) &&
                   !IsContainerObservation(method, target) &&
+                  !IsSkillObservation(method, target) &&
+                  !(evals && (IsEvalObservation(method, target) ||
+                              EvalOperation(method, target).kind ==
+                                  EvalRouteKind::kCancel)) &&
                   !(assistant_fixture && IsAssistantObservation(method, target)) &&
                   !IsUploadCancellation(method, target) &&
                   !(vector_fixture &&
@@ -246,14 +261,15 @@ int FilesApiFixture(int argc, char** argv) {
                    ParseAssistantThreadRoute(target).kind !=
                        AssistantThreadRouteKind::kNone))
                 return true;
+              if (evals && IsEvalTarget(target)) return true;
               if (batch_fixture && IsBatchTarget(target)) return true;
               if (vector_fixture && IsVectorStoreTarget(target)) return true;
               BinaryAccess access{"client:" + std::string(identity.Id()),
                                   Clock::now() + 30s,
                                   [&] { return stopping.load(); }};
               file = std::make_unique<FileHttpRequest>(objects, access);
-              preparation =
-                  file->Prepare(method, target, headers.content_type, &stream);
+              preparation = file->Prepare(method, target, headers.content_type,
+                                          &stream, headers.accept);
               if (!preparation.ok()) {
                 failure = preparation.http_status;
                 return false;
@@ -282,7 +298,30 @@ int FilesApiFixture(int argc, char** argv) {
               file->Serve(fd);
             } else {
               ObjectReply reply;
-              if (assistant_fixture) {
+              if (evals && IsEvalTarget(target)) {
+                const StateAccess access{"client:" + std::string(identity.Id()),
+                                         Clock::now() + 30s,
+                                         [&] { return stopping.load(); }};
+                const auto base = EvalReportBase(headers, identity.Scoped(),
+                                                 headers.host, {});
+                reply = HandleEval(objects, access, method, target, body,
+                                   nullptr, base);
+                const auto kind = EvalOperation(method, target).kind;
+                if (method == "POST" && kind == EvalRouteKind::kRuns &&
+                    (reply.ok() || reply.commit_unknown))
+                  evals->Wake();
+                if (reply.ok() && kind == EvalRouteKind::kReport) {
+                  detail::SendSimple(fd, 200, "OK", reply.value.str,
+                                     "text/html; charset=utf-8");
+                  return;
+                }
+                if (reply.ok()) {
+                  detail::SendSimple(fd, reply.http_status,
+                                     reply.http_status == 201 ? "Created" : "OK",
+                                     OutputJson(reply.value), "application/json");
+                  return;
+                }
+              } else if (assistant_fixture) {
                 if (!headers.assistants_beta) {
                   detail::SendError(fd, 400,
                                     "Assistants require OpenAI-Beta assistants=v2",

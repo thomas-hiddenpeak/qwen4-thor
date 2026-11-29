@@ -1,0 +1,25 @@
+{
+  "phase": "device",
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "catalog_sha256": "29d308c67660c3657714426669a9df3127b40ef0743088423fe7ec697b28f8ba",
+  "counts": {
+    "operation": 85,
+    "operation_zip": 12
+  },
+  "operations": {
+    "DELETE /skills/{skill_id}": 6,
+    "DELETE /skills/{skill_id}/versions/{version}": 6,
+    "GET /skills": 6,
+    "GET /skills/{skill_id}": 18,
+    "GET /skills/{skill_id}/content": 12,
+    "GET /skills/{skill_id}/versions": 12,
+    "GET /skills/{skill_id}/versions/{version}": 12,
+    "GET /skills/{skill_id}/versions/{version}/content": 6,
+    "POST /chat/completions": 1,
+    "POST /skills": 6,
+    "POST /skills/{skill_id}": 6,
+    "POST /skills/{skill_id}/versions": 6
+  },
+  "distinct_requests": 97,
+  "wire_sha256": "de0c9f7f30a1ba92874e3f0df7d61aa0142db02fcfa9ed6850f3079a25aa0a42"
+}

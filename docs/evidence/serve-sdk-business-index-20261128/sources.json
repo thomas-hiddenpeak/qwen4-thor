@@ -1306,14 +1306,34 @@
       "transport": "authenticated native loopback HTTP",
       "receipt": "serve-environment-file-pages-20261129/managed.json",
       "receipt_sha256": "5461d7529f6b30752b47df033a03ba1d73cd70091f61f04d67d88462efe7f97d"
+    },
+    "skills": {
+      "revision": 618,
+      "manifest": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+      "transport": "native TLS, issued engine and ingress, two private tenants",
+      "requests": 97,
+      "receipt": "serve-skills-20261124/issued-six-sdk.json",
+      "receipt_sha256": "17eb533969286e4d435e1e98f1c167f85607208aa30ad67f97332a0b219b972a",
+      "wire": "serve-skills-20261124/issued-six-sdk-wire.json",
+      "wire_sha256": "de0c9f7f30a1ba92874e3f0df7d61aa0142db02fcfa9ed6850f3079a25aa0a42"
+    },
+    "evals": {
+      "revision": 618,
+      "manifest": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+      "transport": "native TLS, issued engine and ingress, two private tenants",
+      "requests": 121,
+      "wire": "serve-evals-20261125/issued-six-sdk-wire.json",
+      "wire_sha256": "8a273c953b5cfdb09bfa25779d66b5584ec65abf8894a1a9af0ca1841f7502eb",
+      "receipt": "serve-evals-20261125/issued-six-sdk.json",
+      "receipt_sha256": "988bebfed54aef47a51634fa4eb0c95aedf3f3819cf4836cbd11f6bc3966b314"
     }
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 930,
-  "assigned_requests": 929,
-  "methods_with_success": 83,
-  "method_sdk_pairs_with_success": 383,
+  "source_requests": 1148,
+  "assigned_requests": 1147,
+  "methods_with_success": 106,
+  "method_sdk_pairs_with_success": 521,
   "unassigned": [
     {
       "suite": "uploads",

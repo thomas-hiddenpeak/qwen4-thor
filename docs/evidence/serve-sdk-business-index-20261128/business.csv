@@ -66,7 +66,7 @@ GET,/batches,,,,,,batch-gateway-restore/200=2 batch-model-restore/200=2
 GET,/batches/{batch_id},,,,batch-gateway-checkpoint/200=2 batch-model-checkpoint/200=2,,batch-gateway-restore/200=2 batch-gateway-restore/404=1 batch-model-restore/200=2 batch-model-restore/404=1
 POST,/batches/{batch_id}/cancel,,,,batch-gateway-submit/200=2 batch-gateway-submit/404=1 batch-gateway-submit/429=1 batch-model-submit/200=2 batch-model-submit/404=1 batch-model-submit/429=1,,batch-gateway-restore/200=1 batch-gateway-restore/409=1 batch-model-restore/200=1 batch-model-restore/409=1
 GET,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
-POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,assistants-release-readback/200=1 chats/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
+POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,assistants-release-readback/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
 GET,/chat/completions/{completion_id},chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2
 POST,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
 DELETE,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
@@ -98,18 +98,18 @@ GET,/conversations/{conversation_id}/items/{item_id},conversations/200=1 convers
 DELETE,/conversations/{conversation_id}/items/{item_id},conversations/200=1,conversations/200=1,conversations/200=1,conversations/200=1,conversations/200=1,conversations/200=1
 POST,/decisions,,,,,,
 POST,/embeddings,inference-issued-python-2.8.1/200=2,inference-issued-python-2.33.0/200=2,inference-issued-python-3.42.1/200=2,inference-issued-python-3.55.1/200=2,inference-issued-node-6.34.0/200=2,inference-issued-node-7.47.0/200=2
-GET,/evals,,,,,,
-POST,/evals,,,,,,
-GET,/evals/{eval_id},,,,,,
-POST,/evals/{eval_id},,,,,,
-DELETE,/evals/{eval_id},,,,,,
-GET,/evals/{eval_id}/runs,,,,,,
-POST,/evals/{eval_id}/runs,,,,,,
-GET,/evals/{eval_id}/runs/{run_id},,,,,,
-DELETE,/evals/{eval_id}/runs/{run_id},,,,,,
-POST,/evals/{eval_id}/runs/{run_id}/cancel,,,,,,
-GET,/evals/{eval_id}/runs/{run_id}/output_items,,,,,,
-GET,/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id},,,,,,
+GET,/evals,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
+POST,/evals,evals/201=1,evals/201=1,evals/201=1,evals/201=1,evals/201=1,evals/201=1
+GET,/evals/{eval_id},evals/200=1 evals/404=2,evals/200=1 evals/404=2,evals/200=1 evals/404=2,evals/200=1 evals/404=2,evals/200=1 evals/404=2,evals/200=1 evals/404=2
+POST,/evals/{eval_id},evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
+DELETE,/evals/{eval_id},evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
+GET,/evals/{eval_id}/runs,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
+POST,/evals/{eval_id}/runs,evals/201=2,evals/201=2,evals/201=2,evals/201=2,evals/201=2,evals/201=2
+GET,/evals/{eval_id}/runs/{run_id},evals/200=3 evals/404=2,evals/200=3 evals/404=2,evals/200=3 evals/404=2,evals/200=3 evals/404=2,evals/200=3 evals/404=2,evals/200=3 evals/404=2
+DELETE,/evals/{eval_id}/runs/{run_id},evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
+POST,/evals/{eval_id}/runs/{run_id}/cancel,evals@legacy-path/200=1,evals@legacy-path/200=1,evals/200=1,evals/200=1,evals@legacy-path/200=1,evals/200=1
+GET,/evals/{eval_id}/runs/{run_id}/output_items,evals/200=2,evals/200=2,evals/200=2,evals/200=2,evals/200=2,evals/200=2
+GET,/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id},evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
 GET,/files,,uploads/200=1 vectors/200=1,,uploads/200=1 vector-store-lifecycle/200=1 vectors/200=1,,
 POST,/files,uploads/200=1 vectors/200=2,,,batch-gateway-submit/200=2 batch-model-submit/200=2 vector-store-lifecycle/200=5,,vectors/200=2
 DELETE,/files/{file_id},uploads/200=1,uploads/200=1 vectors/200=2,uploads/200=1,vector-store-lifecycle/200=5 vectors/200=2,,batch-gateway-restore/200=3 batch-model-restore/200=3
@@ -153,17 +153,17 @@ DELETE,/responses/{response_id}?beta=true,,,responses/200=1,responses/200=1,,res
 POST,/responses?beta=true,,,responses/200=1,responses/200=2,,responses/200=2
 GET,/safety/alerts/{id},,,,,,
 GET,/safety/cases/{id},,,,,,
-POST,/skills,,,,,,
-GET,/skills,,,,,,
-DELETE,/skills/{skill_id},,,,,,
-GET,/skills/{skill_id},,,,,,
-POST,/skills/{skill_id},,,,,,
-GET,/skills/{skill_id}/content,,,,,,
-POST,/skills/{skill_id}/versions,,,,,,
-GET,/skills/{skill_id}/versions,,,,,,
-GET,/skills/{skill_id}/versions/{version},,,,,,
-DELETE,/skills/{skill_id}/versions/{version},,,,,,
-GET,/skills/{skill_id}/versions/{version}/content,,,,,,
+POST,/skills,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
+GET,/skills,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
+DELETE,/skills/{skill_id},skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
+GET,/skills/{skill_id},skills/200=1 skills/404=2,skills/200=1 skills/404=2,skills/200=1 skills/404=2,skills/200=1 skills/404=2,skills/200=1 skills/404=2,skills/200=1 skills/404=2
+POST,/skills/{skill_id},skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
+GET,/skills/{skill_id}/content,skills/200=2,skills/200=2,skills/200=2,skills/200=2,skills/200=2,skills/200=2
+POST,/skills/{skill_id}/versions,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
+GET,/skills/{skill_id}/versions,skills/200=2,skills/200=2,skills/200=2,skills/200=2,skills/200=2,skills/200=2
+GET,/skills/{skill_id}/versions/{version},skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1
+DELETE,/skills/{skill_id}/versions/{version},skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
+GET,/skills/{skill_id}/versions/{version}/content,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
 POST,/threads,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
 POST,/threads/runs,,,,,,
 GET,/threads/{thread_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
