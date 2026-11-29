@@ -350,9 +350,11 @@ jobs:
         run: |
           python3 -B -m unittest -v \
             tools.serve_service.test_memory \
+            tools.serve_recovery.test_production.JobTests \
             tools.serve_recovery.test_profile_memory \
             tools.serve_recovery.test_guardian_memory \
             tools.serve_recovery.test_production.ControllerTests.test_fresh_launch_gate_precedes_grant_when_memory_changes \
+            tools.serve_recovery.test_runtime.ProductionRuntimeTests.test_oversize_monitor_reply_keeps_same_backend_serving \
             tools.serve_recovery.test_runtime.ProductionRuntimeTests.test_stalled_launch_memory_keeps_guardian_responsive_without_a_grant \
             tools.serve_recovery.test_runtime.ProductionRuntimeTests.test_observer_loss_after_grant_allows_first_generation_to_become_ready \
             tools.serve_recovery.test_runtime.ProductionRuntimeTests.test_stalled_runtime_memory_degrades_and_recovers_in_same_generation \

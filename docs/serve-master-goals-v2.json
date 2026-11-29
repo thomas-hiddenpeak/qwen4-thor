@@ -11526,6 +11526,11 @@
         "disabled": true,
         "normal_nvml_after_stop": true,
         "cold_test_executed": false
+      },
+      "collector_output_limit_20261129": {
+        "stage": "cpu_verified",
+        "evidence": "evidence/serve-resource-observer-replies-20261129/cpu.json",
+        "issued": false
       }
     },
     {
@@ -11706,6 +11711,11 @@
         "chats": 5,
         "revision": 600,
         "delivery": "evidence/serve-memory-watchdog-stall-20261128/delivery.json"
+      },
+      "collector_output_limit_20261129": {
+        "stage": "cpu_verified",
+        "evidence": "evidence/serve-resource-observer-replies-20261129/cpu.json",
+        "issued": false
       }
     },
     {

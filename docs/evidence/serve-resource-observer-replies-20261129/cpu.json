@@ -1,0 +1,100 @@
+{
+  "stage": "cpu_candidate",
+  "base_commit": "74eac5b96082b91d18cbe154c4a1dc28cc3290f9",
+  "packaged_sources": {
+    "tools/serve_recovery/jobs.py": {
+      "before": "31dc2bf5a1e6d91cbfa1ce04a7726c72e5b0cf70a8dec3b12d9e71de3ce96d25",
+      "after": "e361ddf4465dff1eaa70cb911a06295216aa42f67903694054033dce09452151"
+    },
+    "tools/serve_recovery/monitor.py": {
+      "before": "5fb9f01cee45b7d008cde26fea3d9986a030a8a8a06ac435bc86932a0706aed9",
+      "after": "a66b25a59271f74d2b6b38bbfeae8685a62f8050ad2a5722e4e9688654747ece"
+    }
+  },
+  "previous_exited_child": {
+    "complete": {
+      "returncode": 0,
+      "reason": null,
+      "prefix": "17\n",
+      "emitted": 3,
+      "limit": 3,
+      "process_reaped": true
+    },
+    "extra": {
+      "returncode": 0,
+      "reason": null,
+      "prefix": "17\n",
+      "emitted": 6,
+      "limit": 3,
+      "process_reaped": true
+    }
+  },
+  "controls": {
+    "previous_consumer_failures": 3,
+    "completed_writer_returncode": 0,
+    "exact_limit": "accepted",
+    "oversized_prefix": "output_limit",
+    "nvml_oversized_ok": "UNKNOWN / PROTOCOL_ERROR / suspend observation",
+    "nvml_complete_device_loss_event": "DEVICE_FAILURE / fatal / NVML 15",
+    "resource_oversized": "unknown",
+    "resource_retry_seconds": 5,
+    "verified_sample_after_retry": true
+  },
+  "targeted_cpu": {
+    "contracts": 35,
+    "real_kernel_domain": 2,
+    "guardian_same_process": 1,
+    "existing_guardian_timeout_then_actual_cpu_child_loss": 1
+  },
+  "guardian_http": {
+    "transport": "loopback HTTP to CPU backend under native Guardian and real Controller",
+    "before": "strict JSON, ok true",
+    "during": "strict JSON, ok true",
+    "before_state": "READY",
+    "during_state": "READY_DEGRADED",
+    "reason": "protocol_error",
+    "business_ready": true,
+    "identity": {
+      "model_pid": 2822475,
+      "model_start_ticks": 413455909,
+      "model_generation": 1,
+      "gateway_pid": 2822466,
+      "controller_pid": 2822470
+    },
+    "cleanup_confirmed": true,
+    "private_lease_released": true,
+    "observations_sha256": "37d933c08d8c69115cc8b951c41c5ffde5f7b6bd0228325da91dbf2ae8b115ce"
+  },
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1401,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "previously_issued_rev614_manifest_sha256": {
+    "primary": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30",
+    "fallback": "02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8"
+  },
+  "logs_sha256": {
+    "old-tree.log": "109650c578cbcea32edfc3fc5a474d4c9d1262eaecf35d7067895a08fdb580c8",
+    "observers-08.log": "21481e4a166bb067c219762a2dae7952c98e7964457a125fd0236d8eef86296b",
+    "kernel-01.log": "d420e1de817d7244e95aa10ec3040f2b54b7a2bad0ef08055997d1750a96fccc",
+    "guardian-01.log": "4024761d8677e1d3ec70d482d4f742f0a687ed8953666de6ee2e865539ab7fca",
+    "guardian-02.log": "8c5e44142835aa5de454031422514cfa12444b97c7560e448e5c8ecfbf68fef3",
+    "audit-03.log": "103b1d6d723bfdfa9120e4a24b687d01a2eb9fb34ae5458463a50810d2ee50f4"
+  },
+  "test_setup": [
+    "Sparse checkout originally omitted imports and historical profile fixtures. Tests rerun after restoring matching Git objects.",
+    "The initial monitor test expected retry on protocol corruption. Existing policy suspends the collector. Resource sampler retries.",
+    "Previous code classified a capped reply as a generic query error once output_limit was recorded. The decoder now reports protocol corruption and retains a complete device-lost event.",
+    "Initial CPU HTTP fixture looked for the backend marker in the package. Controller places it next to the generation-specific client policy."
+  ],
+  "real_model_starts": 0,
+  "physical_nvml_unavailable_cold_test": false,
+  "issued": false
+}

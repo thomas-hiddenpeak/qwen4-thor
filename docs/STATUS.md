@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+采集进程正常退出后，管道中超长回包曾被截成有效前缀，NVML 会误报设备空闲，内存采集会误收样本。现将超长回包判为失败，仍保留显式设备丢失。39 项针对性 CPU 检查通过；原生 Guardian 下同一 CPU 后端在降级前和降级中均完成 HTTP Chat。此修复待封包与实机短验。[对照与受影响范围](evidence/serve-resource-observer-replies-20261129/cpu.json)
+
 rev614 已登记语音删除修复的主包和独立回退包。两个托管故障场景均在恢复后读回原授权，已撤销对象仍返回 404，另一组删除结果符合官方类型。独立 Chat 均答 42。登记期间模型启动 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-voice-deletion-contract-20261129/delivery.json)
 
 模型退出重建与主网关故障转入回退包的实机验收均通过。每项在故障后读回同一份授权，并确认故障前撤销的对象仍返回 404；新一代可以删除另一组对象，独立 Chat 回答 42。下一步登记发行。 [恢复回执](evidence/serve-voice-deletion-contract-20261129/managed.json)
