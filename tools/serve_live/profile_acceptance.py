@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'vector_store_expiration' in plan:
+            from tools.serve_audit import vector_expiration_profiles as expiry
+            self.limits = dict(self.limits, vector_store_expiration=expiry.CALLS)
         if 'environment_file_pages' in plan:
             from tools.serve_responses import environment_file_page_profiles as pages
             self.limits = dict(self.limits, environment_file_pages=pages.CALLS)
@@ -183,6 +186,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'vector_store_expiration' in self.plan:
+            from tools.serve_audit import vector_expiration_profiles
+            vector_expiration_profiles.business(self)
         if 'environment_file_pages' in self.plan:
             from tools.serve_responses import environment_file_page_profiles
             environment_file_page_profiles.business(self)
