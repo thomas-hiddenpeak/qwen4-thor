@@ -2,6 +2,7 @@
 
 #include <ctime>
 
+#include "agent_definition_cipher.h"
 #include "chatkit_credentials.h"
 #include "chatkit_actions.h"
 #include "object_protocol.h"
@@ -116,15 +117,13 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
        {"max_requests_per_1_minute", Number(rpm)},
        {"chatkit_configuration",
         Features(Child(input, "chatkit_configuration"))}});
-  StateCipher cipher(objects);
   // Pin the deployed version, including private tool settings. Only
   // authenticated state can recover it. The public workflow carries
   // client-visible fields.
-  std::string private_definition = OutputJson(definition), snapshot;
-  auto saved = cipher.Seal(private_definition,
-                           {"q4t.chatkit", "workflow", "snapshot", session.id},
-                           access, &snapshot);
-  CryptoWipe(&private_definition);
+  Json snapshot;
+  auto saved = agent_detail::SealDefinition(
+      objects, access, agent_detail::DefinitionKind::kChatKitWorkflow,
+      session.id, definition, &snapshot);
   if (!saved.ok()) {
     CryptoWipe(&token);
     return saved;
@@ -132,7 +131,7 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   session.data = Object({{"session", resource},
                          {"sealed_token", String(sealed)},
                          {"token_sha256", String(Digest(token))},
-                         {"workflow_snapshot", String(std::move(snapshot))},
+                         {"workflow_snapshot", std::move(snapshot)},
                          {"workflow_revision", Number(revision)}});
   auto credentials = Array();
   if (const auto* tools = definition.GetArray("tools")) {

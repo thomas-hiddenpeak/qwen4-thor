@@ -9,6 +9,7 @@
 #include "q4t/io/base64.h"
 #include "q4t/server/file_image.h"
 #include "q4t/server/lifetime.h"
+#include "q4t/server/native_crypto.h"
 #include "q4t/vision/processor.h"
 #include "q4t/server/files.h"
 #include "q4t/server/files_http.h"
@@ -128,6 +129,18 @@ Q4T_TEST(chatkit_session_survives_reopen_and_revokes_its_original_client) {
       chatkit_detail::Redeem(objects, Access(), token, now, &grant).ok() &&
       grant.session == id);
   Q4T_CHECK(chatkit_detail::Redeem(objects, Access(), token, now, &grant).ok());
+  const auto* snapshot = grant.data.Find("workflow_snapshot");
+  Q4T_CHECK(snapshot && snapshot->IsString());
+  // An existing single-envelope reader can still decrypt a new small grant.
+  std::string legacy_plain;
+  Q4T_CHECK(StateCipher(objects)
+                .Open(snapshot->str, {"q4t.chatkit", "workflow", "snapshot", id},
+                      Access(), &legacy_plain)
+                .ok());
+  io::Json restored;
+  Q4T_CHECK(chatkit_detail::OpenWorkflow(objects, Access(), grant, &restored)
+                .ok() && OutputJson(restored) == legacy_plain);
+  CryptoWipe(&legacy_plain);
   Q4T_CHECK(chatkit_detail::Redeem(objects, Access(), token, now, &grant)
                 .http_status == 429);
   Q4T_CHECK(
@@ -144,6 +157,73 @@ Q4T_TEST(chatkit_session_survives_reopen_and_revokes_its_original_client) {
   }
   Q4T_CHECK(chatkit_detail::Redeem(objects, Access(), token, now, &grant)
                 .http_status == 401);
+  return true;
+}
+
+Q4T_TEST(chatkit_large_workflow_snapshot_preserves_the_registered_definition) {
+  Fixture fixture;
+  ChatPlanConfig config;
+  config.model = "model-cpu";
+  // The Agent contract permits 1,048,576 Unicode scalars. The serialized
+  // definition also includes its model, tools and server-generated fields.
+  std::string instructions;
+  instructions.reserve(kCryptoPlaintextLimit);
+  for (size_t i = 0; i < 1048576; ++i) instructions += "\U0001f4d8";
+  std::string id, token;
+  {
+    ObjectStore objects(fixture.options);
+    const auto agent = HandleAgentRegistration(
+        objects, "POST", "/v1/agents",
+        OutputJson(Object({{"model", String(config.model)},
+                           {"instructions", String(instructions)}})),
+        config, Access());
+    Q4T_CHECK(agent.http_status == 201 && agent.ok());
+    Q4T_CHECK(OutputJson(agent.value).size() > kCryptoPlaintextLimit);
+    id = agent.value.GetString("id");
+    auto session = HandleChatKit(
+        objects, Access(), "POST", "/v1/chatkit/sessions",
+        OutputJson(Object({{"workflow", Object({{"id", String(id)}})},
+                           {"user", String("reader")}})),
+        {kBinding, kIssuer});
+    if (!session.ok())
+      std::fprintf(stderr, "ChatKit workflow signing returned HTTP %d %s\n",
+                   session.http_status, session.code.c_str());
+    Q4T_CHECK(session.ok());
+    token = session.value.GetString("client_secret");
+    Q4T_CHECK(!token.empty());
+    Q4T_CHECK(HandleAgentRegistration(objects, "POST", "/v1/agents/" + id,
+                                      R"({"instructions":"Updated workflow"})",
+                                      config, Access()).ok());
+  }
+  ObjectStore objects(fixture.options);
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(chatkit_detail::Redeem(objects, Access(), token, std::time(nullptr),
+                                  &grant).ok());
+  io::Json opened;
+  Q4T_CHECK(chatkit_detail::OpenWorkflow(objects, Access(), grant, &opened)
+                .ok());
+  Q4T_CHECK(opened.GetString("id") == id &&
+            opened.GetString("instructions") == instructions);
+  Q4T_CHECK(!chatkit_detail::OpenWorkflow(objects, Access("client:beta"),
+                                         grant, &opened).ok());
+  auto& snapshot = Field(grant.data, "workflow_snapshot");
+  Q4T_CHECK(snapshot.GetString("format") == "q4t.chatkit.workflow.v1");
+  Q4T_CHECK(OutputJson(snapshot).find("\U0001f4d8") == std::string::npos);
+  std::string legacy_plain;
+  Q4T_CHECK(StateCipher(objects)
+                .Open(grant.data.GetString("workflow_snapshot"),
+                      {"q4t.chatkit", "workflow", "snapshot", grant.session},
+                      Access(), &legacy_plain)
+                .code == "invalid_encrypted_content");
+  auto& parts = Field(snapshot, "parts").array;
+  Q4T_CHECK(parts.size() == 2);
+  std::swap(parts.front(), parts.back());
+  Q4T_CHECK(chatkit_detail::OpenWorkflow(objects, Access(), grant, &opened)
+                .code == "workflow_record_invalid");
+  std::swap(parts.front(), parts.back());
+  grant.session += "_other";
+  Q4T_CHECK(chatkit_detail::OpenWorkflow(objects, Access(), grant, &opened)
+                .code == "workflow_record_invalid");
   return true;
 }
 
