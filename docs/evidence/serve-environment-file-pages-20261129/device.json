@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "phase": "candidate_native_tls",
+  "source": "4832feb747a272be22f79cc407e6c29be0c32b17",
+  "predecessor_revision": 614,
+  "predecessor_manifest": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30",
+  "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "official_snapshot": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "cpu_sha256": "b717de3cfc48bd4cc0e95ed2bd9041ae62a5592ea78f51005e08b64fefebfa13",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 2761280,
+    "model_exit": 0,
+    "private_config_reads": 0,
+    "requests": 18,
+    "seconds": 51.058
+  },
+  "strict_gpu": {
+    "status": "COMPLETED",
+    "queries": 46,
+    "sha256": "1524ddc848688bade52aa4ede34a443733b45b238200e60ea17e87044e5cb438"
+  },
+  "sdk_files": {
+    "python_strict": [
+      "3.42.1",
+      "3.55.1"
+    ],
+    "node": "7.47.0",
+    "correct_pages": 9,
+    "rejected_cursors": 3,
+    "denied_scopes": 3,
+    "cleanup": true,
+    "chat": "42"
+  },
+  "requests_sha256": "14061de37c01c6f263ce34c12b1ad2e309a12746f85bca857d501e67cd25da2f",
+  "response_schemas": {
+    "operation": 18
+  },
+  "protected_files": 20
+}
