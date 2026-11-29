@@ -16,6 +16,8 @@
 
 环境文件列表的空页、首页和末页现在按官方合同返回 `object: "page"`。旧处理器和旧声明均复现了类型错误。两版 Python SDK 与一版 Node SDK 通过 CPU TLS 夹具向原生处理器发送 16 个请求，覆盖翻页、无效游标和跨客户拒绝。下一步核验真实网关与模型。 [CPU 对照](evidence/serve-environment-file-pages-20261129/cpu.json)
 
+rev614 已登记语音删除修复的主包和独立回退包。两个托管故障场景均在恢复后读回原授权，已撤销对象仍返回 404，另一组删除结果符合官方类型。独立 Chat 均答 42。登记期间模型启动 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-voice-deletion-contract-20261129/delivery.json)
+
 模型退出重建与主网关故障转入回退包的实机验收均通过。每项在故障后读回同一份授权，并确认故障前撤销的对象仍返回 404；新一代可以删除另一组对象，独立 Chat 回答 42。下一步登记发行。 [恢复回执](evidence/serve-voice-deletion-contract-20261129/managed.json)
 
 已登记主档和轻档的语音删除验收。两份 v107 容量记录均能按摘要还原各自的 rev612 原记录，40 项来源清单反例通过。下一步封装并核对主包与回退包。 [容量登记](evidence/serve-voice-deletion-contract-20261129/capacity.json)
@@ -1700,13 +1702,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev612**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev612 发行回执](evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json)
+本机登记的发行版本为 **rev614**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev614 发行回执](evidence/serve-voice-deletion-contract-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `def9a956c76508de6a8dd80fd02f3547db801eba5451ecea8d2c983151c592a5` |
-| 回退服务包清单 | `7833d90fc3332329f6e6ba31410d7eb8bb86ac2c1c758c9a92008e3579d18794` |
-| 默认引擎 | `8a430b251c7a4a23aec01302750a06d08a0b1e6edfed635e8e26b2bf61250906` |
+| 主服务包清单 | `1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30` |
+| 回退服务包清单 | `02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8` |
+| 默认引擎 | `fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
