@@ -2,6 +2,9 @@
 from collections import Counter
 from copy import deepcopy
 import json
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from .render_sdk_matrix import CATALOG
@@ -16,6 +19,16 @@ def read(name):
 
 
 class VoiceSdkEvidenceTest(unittest.TestCase):
+    def test_offline_campaigns_use_only_the_standard_library(self):
+        root = Path(__file__).resolve().parents[2]
+        code = (
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "from tools.serve_audit.voice_sdk_evidence import voice_campaigns; "
+            "assert len(list(voice_campaigns(Path(sys.argv[2])))) == 7"
+        )
+        subprocess.run([sys.executable, '-I', '-S', '-B', '-c', code,
+                        str(root), str(DIRECTORY)], check=True, timeout=30)
+
     def test_sdk_attribution_and_non_sdk_controls(self):
         campaigns = list(voice_campaigns(DIRECTORY))
         self.assertEqual(len(campaigns), 7)

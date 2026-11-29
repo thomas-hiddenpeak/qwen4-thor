@@ -5,10 +5,9 @@ from pathlib import Path
 import re
 
 from tools.serve_recovery import profile_live_reuse as history, profile_record
-from tools.serve_responses import environment_lifecycle_profiles as lifecycle
 from tools.serve_service import package
 
-ROOT = lifecycle.ROOT
+ROOT = Path(__file__).resolve().parents[2]
 KEY = 'voice_deletion'
 RECEIPT = 'voice-deletion.json'
 DIRECTORY = ROOT/'docs/evidence/serve-voice-deletion-contract-20261129'
@@ -57,6 +56,8 @@ def install_store(store, files):
 
 
 def prepare(out, build, deployment):
+    from tools.serve_responses import environment_lifecycle_profiles as lifecycle
+
     proof = package.read(PROOF)
     selected = deployment/'build/service'
     pairs, files = fixture()
