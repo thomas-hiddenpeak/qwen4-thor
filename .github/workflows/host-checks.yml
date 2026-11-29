@@ -194,10 +194,11 @@ jobs:
           tools.serve_audit.test_workspace_sdk_evidence
           tools.serve_audit.test_skills_receipt
           tools.serve_audit.test_eval_sdk_receipt
+          tools.serve_audit.test_webhook_receipt
           tools.serve_audit.test_model_inference_receipt
           tools.serve_audit.test_release_handoff
           tools.serve_audit.test_operator_handoff
-      - name: Check Skills metadata and Evals cancellation across native listeners
+      - name: Check Skills, Evals and Webhook contracts across native listeners
         timeout-minutes: 2
         env:
           Q4T_FILES_HOST: ${{ github.workspace }}/build/public-host/q4t_host_tests
@@ -207,6 +208,7 @@ jobs:
           python3 -B -m unittest
           tools.serve_responses.test_files_transport.FilesTransportTests.test_skill_metadata_lane_and_download_negotiation
           tools.serve_responses.test_files_transport.FilesTransportTests.test_eval_cancel_aliases_share_state_and_public_report_origin
+          tools.serve_responses.test_files_transport.FilesTransportTests.test_webhook_rotation_changes_signatures_and_preserves_subscriber_status
       - name: Check native recovery wait and root migration preservation
         timeout-minutes: 2
         env:
