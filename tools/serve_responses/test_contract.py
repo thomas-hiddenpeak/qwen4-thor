@@ -89,6 +89,18 @@ def wire_values(root):
 
 
 class ApplicationContract(unittest.TestCase):
+
+    def test_environment_file_pages(self):
+        file = dict(object='agent.environment.file', environment_id='env_1',
+                    path='/workspace/report.txt', size_bytes=17)
+        for data, cursor in (([file], 'opaque'), ([file], None), ([], None)):
+            page = dict(object='page', data=data, next=cursor, has_more=bool(cursor))
+            self.assertFalse(errors(page, 'hosted_file_list'))
+            self.assertTrue(errors(dict(page, object='list'), 'hosted_file_list'))
+            for required in page:
+                self.assertTrue(errors({k: v for k, v in page.items() if k != required},
+                                       'hosted_file_list'), required)
+
     def test_empty_batch_and_vector_list_cursor_contracts(self):
         page = dict(object='list', data=[], has_more=False)
         for name in ('batch_list', 'vector_store_list', 'vector_file_list'):

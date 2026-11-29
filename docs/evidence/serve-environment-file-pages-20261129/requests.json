@@ -1,0 +1,540 @@
+{
+  "setup": [
+    {
+      "method": "POST",
+      "path": "/v1/agents/sessions",
+      "query": [],
+      "status": 201,
+      "trace": "req-bf30f3189ba7dcae68f5700692ab35e9",
+      "reply": {
+        "id": "agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+        "object": "agent.session",
+        "agent": {
+          "id": "agent_59d647fb415b2012ea1bb2fc61817bc4",
+          "model": "qwen3.8-flash-next",
+          "reasoning": {
+            "effort": "none",
+            "summary": null
+          },
+          "instructions": null,
+          "name": null,
+          "service_tier": "auto",
+          "text": {
+            "verbosity": "medium",
+            "format": {
+              "type": "text"
+            }
+          },
+          "multi_agent": {
+            "enabled": false,
+            "max_concurrent_subagents": null
+          },
+          "experimental": {
+            "time_awareness": false
+          },
+          "compaction": {
+            "async": true
+          },
+          "tools": []
+        },
+        "environment": {
+          "type": "openai_hosted",
+          "id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+          "files": [
+            {
+              "type": "inline",
+              "id": "file_03ee3552e01e4f2e764baf7614bd8025",
+              "path": "/workspace/records/license.txt",
+              "size_bytes": 17
+            },
+            {
+              "type": "inline",
+              "id": "file_623172f21d279d27a0f12bb1302426de",
+              "path": "/workspace/records/readme.txt",
+              "size_bytes": 25
+            }
+          ],
+          "network": {
+            "access": "disabled",
+            "allowed_domains": []
+          },
+          "packages": {
+            "npm": [],
+            "python": [],
+            "system": []
+          },
+          "skills": [],
+          "plugins": [],
+          "capability_directories": [],
+          "desktop": {
+            "enabled": false
+          }
+        },
+        "created_at": 1795938027,
+        "last_active_at": 1795938027,
+        "error": null,
+        "usage": null,
+        "metadata": {},
+        "required_actions": [],
+        "status": "idle",
+        "vault_ids": [],
+        "review": "none"
+      }
+    }
+  ],
+  "python-3.42.1": [
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "order",
+          "asc"
+        ],
+        [
+          "path",
+          "/workspace/records"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-18d14dbeaba0fca4caef37e062004a61",
+      "reply": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+            "path": "/workspace/records/license.txt",
+            "size_bytes": 17
+          }
+        ],
+        "has_more": true,
+        "next": "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "order",
+          "asc"
+        ],
+        [
+          "path",
+          "/workspace/records"
+        ],
+        [
+          "page",
+          "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-3a18c4d81c855b080e63fd6f9966a7b1",
+      "reply": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+            "path": "/workspace/records/readme.txt",
+            "size_bytes": 25
+          }
+        ],
+        "has_more": false,
+        "next": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "path",
+          "/workspace/empty"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-7c8b59399ba783d6307b4b98b2474578",
+      "reply": {
+        "object": "page",
+        "data": [],
+        "has_more": false,
+        "next": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "order",
+          "desc"
+        ],
+        [
+          "page",
+          "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+        ],
+        [
+          "path",
+          "/workspace/records"
+        ]
+      ],
+      "status": 400,
+      "trace": "req-f739b6b101ab64fb486e8f25a11fbbb0",
+      "reply": {
+        "error": {
+          "message": "Invalid environment file page",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "page"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [],
+      "status": 404,
+      "trace": "req-6b8912371eb5426fc8ecc7e10c849410",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      }
+    }
+  ],
+  "python-3.55.1": [
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "order",
+          "asc"
+        ],
+        [
+          "path",
+          "/workspace/records"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-06fd6d193149753fdfbd346b42301e09",
+      "reply": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+            "path": "/workspace/records/license.txt",
+            "size_bytes": 17
+          }
+        ],
+        "has_more": true,
+        "next": "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "order",
+          "asc"
+        ],
+        [
+          "path",
+          "/workspace/records"
+        ],
+        [
+          "page",
+          "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-f36e3b8b32848d67165eeac536169860",
+      "reply": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+            "path": "/workspace/records/readme.txt",
+            "size_bytes": 25
+          }
+        ],
+        "has_more": false,
+        "next": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "path",
+          "/workspace/empty"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-3540513137290c46f3dcd60e2518d8b5",
+      "reply": {
+        "object": "page",
+        "data": [],
+        "has_more": false,
+        "next": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "order",
+          "desc"
+        ],
+        [
+          "page",
+          "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+        ],
+        [
+          "path",
+          "/workspace/records"
+        ]
+      ],
+      "status": 400,
+      "trace": "req-6bc61d15d1cf951d76eb7d5257ac992b",
+      "reply": {
+        "error": {
+          "message": "Invalid environment file page",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "page"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [],
+      "status": 404,
+      "trace": "req-0d38fe46443c86e6c7985667740f812c",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      }
+    }
+  ],
+  "node-7.47.0": [
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "path",
+          "/workspace/records"
+        ],
+        [
+          "order",
+          "asc"
+        ],
+        [
+          "limit",
+          "1"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-84767fd8228d266c66c0f7f7d2aa78bf",
+      "reply": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+            "path": "/workspace/records/license.txt",
+            "size_bytes": 17
+          }
+        ],
+        "has_more": true,
+        "next": "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "path",
+          "/workspace/records"
+        ],
+        [
+          "order",
+          "asc"
+        ],
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "page",
+          "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-cbef2994ab80e5c2ed48bd2b9f8c94a5",
+      "reply": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+            "path": "/workspace/records/readme.txt",
+            "size_bytes": 25
+          }
+        ],
+        "has_more": false,
+        "next": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "path",
+          "/workspace/empty"
+        ]
+      ],
+      "status": 200,
+      "trace": "req-46820c58f366ce9c9f9c765f901c349d",
+      "reply": {
+        "object": "page",
+        "data": [],
+        "has_more": false,
+        "next": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [
+        [
+          "path",
+          "/workspace/records"
+        ],
+        [
+          "order",
+          "desc"
+        ],
+        [
+          "limit",
+          "1"
+        ],
+        [
+          "page",
+          "62c3db8aba2374e8bbce872f41bed394a32aff24a32f03bc499d8f2b92ab728c"
+        ]
+      ],
+      "status": 400,
+      "trace": "req-a989fa2b9b452e92623227bdd7f2984b",
+      "reply": {
+        "error": {
+          "message": "Invalid environment file page",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "page"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_e6e1f83a311b2e01b3ea08faaa8f94ab/files",
+      "query": [],
+      "status": 404,
+      "trace": "req-ef23968ab5531a71e21e2d2a84ca9445",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      }
+    }
+  ],
+  "finish": [
+    {
+      "method": "DELETE",
+      "path": "/v1/agents/sessions/agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+      "query": [],
+      "status": 200,
+      "trace": "req-481829e8a71e7db394871e73be7e5332",
+      "reply": {
+        "id": "agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+        "object": "agent.session.deleted",
+        "deleted": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": [],
+      "status": 200,
+      "trace": "req-3304f3f35dfc8bedb94407464abccd79",
+      "reply": {
+        "id": "chatcmpl-auto-18608fd14969d97bd5955c92d42a3c8a",
+        "object": "chat.completion",
+        "created": 1795938030,
+        "model": "qwen3.8-flash-next",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "42"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "service_tier": "default",
+        "usage": {
+          "prompt_tokens": 108,
+          "completion_tokens": 3,
+          "total_tokens": 111
+        }
+      }
+    }
+  ]
+}
