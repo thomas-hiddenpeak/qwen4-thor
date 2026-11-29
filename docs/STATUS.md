@@ -8,6 +8,26 @@ SDK 离线回执核查在无 GstWebRTC 的 CI 主机上导入失败。媒体测�
 
 语音授权读取、授权删除和声音删除的实机结果已补入逐方法 SDK 矩阵。三版 SDK 的 19 次 TLS 请求和两次故障恢复前后的 28 次 SDK 请求均可按请求 ID 追溯。矩阵共 898 次请求，80 个方法有成功回包，覆盖 378 个方法与版本组合。下一步接入有发行回执的环境分页和向量库期限记录。 [业务矩阵](evidence/serve-sdk-business-index-20261128/business.csv)
 
+rev618 已登记向量库期限修复。模型退出与主网关故障切换后，客户端均读回原有向量库和绝对到期时间，可修改或清除策略。两项独立 Chat 各答 42。登记时模型启动 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-vector-store-expiration-20261129/delivery.json)
+
+模型异常退出和主网关故障切换后，官方 SDK 均读回原有两个向量库及原始到期时间；策略修改、清除、越权拒绝和删除均已复核。两次故障各覆盖 18 次 SDK 请求，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-vector-store-expiration-20261129/managed.json)
+
+已登记主、轻两档实测的向量库过期策略记录，逐字节还原各自的分页前驱记录。下一步封包验证托管进程切换后的到期时间及清除行为。 [登记回执](evidence/serve-vector-store-expiration-20261129/capacity.json)
+
+主档和轻档各启动一次模型，各用 11 次请求验证已配置的到期时间、清除后的列表与详情、跨客户拒绝及删除。两档使用不同的真实向量库，独立 Chat 均答 42。下一步核对主包和回退包。 [容量回执](evidence/serve-vector-store-expiration-20261129/capacity-business.json)
+
+两代原生处理器分别由官方 Python 3.55.1 驱动。第一代写入的两个向量库在进程组强制退出后按原 ID 读回，第二个库的绝对到期时间相同；修改、清除、越权和删除也通过。共 18 次 CPU HTTP 请求及 5 项针对性测试，模型启动 0 次。下一步核对封包进程切换的同一组合同。 [CPU 恢复回执](evidence/serve-vector-store-expiration-20261129/handoff-cpu.json)
+
+向量库过期策略修复已通过实机原生 TLS 验证。第一次模型启动留下两个向量库和三条成功响应后，验收进程因找不到 Node 退出。固定 Node 后用原始存储记录继续剩余 15 次请求。三版 SDK 使用同一对向量库，完成设置、清除、翻读列表和删除。创建时显式传 null 返回 400，另一客户读取返回 404，独立 Chat 回答 42。18 条响应均已按对应接口的官方声明复核。 [实机回执](evidence/serve-vector-store-expiration-20261129/device.json)
+
+向量库设置过期策略并提交后，终止了原生处理器和对象存储工作进程。新进程按原 ID 读回相同到期时间，清除策略后列表和详情均省略 expires_after。共 11 次原生请求，另有 8 项针对性测试通过。该流程已接入主、轻配置的验收入口。 [CPU 交接回执](evidence/serve-vector-store-expiration-20261129/profile-cpu.json)
+
+向量库候选已接入环境文件分页的源码基线。两项修复都在本分支，接下来按同一原生接口做业务短验。
+
+四版 Python 与两版 Node SDK 轮流读取相同两份原生向量库记录。每个客户端都观察到上一客户端清除的策略，能设置并列出新的期限，显式空策略创建均返回字段级 400。36 次 CPU TLS 请求全部通过对应官方响应合同，末尾清理后列表为空。下一步在已登记的分页发行基线上短验。 [六客户端回执](evidence/serve-vector-store-expiration-20261129/six-clients.json)
+
+48 条已发行向量库实机回执中，32 条把未配置的 expires_after 返回为 null。候选现在省略该字段，保留 expires_at 为 null。创建时显式传 null 返回 400，更新时仍可用 null 清除策略。两个官方 SDK 在同一原生对象库上完成 3 次前驱请求和 15 次候选请求，候选响应全部通过对应 OpenAPI 方法校验；3 项原生回归通过。下一步在分页候选交付后合并源码基线，验证真实入口并发行。 [CPU 与 SDK 回执](evidence/serve-vector-store-expiration-20261129/cpu.json)
+
 rev616 已登记环境文件分页修复。模型退出、主网关故障切换后，客户端都用原会话和原游标读到了第二个文件。更改排序返回 400，跨客户读取返回 404，独立 Chat 均回答 42。登记时模型启动 0 次，13 份受保护状态摘要一致。此次 CI 同步采用已在两个托管任务通过的 Ubuntu 签名镜像回退。 [发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
 
 模型异常退出和主网关故障切换后，官方 SDK 均按原会话及原游标取得第二个文件，拒绝错序和跨客户读取，随后删除原会话。每种故障各启动两代模型，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-environment-file-pages-20261129/managed.json)
@@ -1712,13 +1732,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev616**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev616 发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
+本机登记的发行版本为 **rev618**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev618 发行回执](evidence/serve-vector-store-expiration-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0` |
-| 回退服务包清单 | `230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83` |
-| 默认引擎 | `ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac` |
+| 主服务包清单 | `69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76` |
+| 回退服务包清单 | `21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9` |
+| 默认引擎 | `ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

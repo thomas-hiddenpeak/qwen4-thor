@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "model_starts": 0,
+  "saved": {
+    "id": "vs_7e5452e02d58b9c8a517cdd24c5af894",
+    "created_at": 1795939343,
+    "expires_at": 1796198543
+  },
+  "processes": [
+    2784242,
+    2784245
+  ],
+  "original_group": "SIGKILL",
+  "receipts": 11,
+  "remaining_processes": 0,
+  "native_sha256": "55cf1ec420634f3d3e00bcd8d276543f62fc9932bec460a306ca6c9b5d72e62a",
+  "wire_sha256": "6ad9068b26fae877a5fabe477cd1ba1f9a268e14a110ceebb9d3e516aba5ae9b",
+  "stage": "CPU native process loss",
+  "build_commit": "bc26ba75a",
+  "tests": 8,
+  "source": {
+    "tools/serve_audit/vector_expiration_profiles.py": "620b2215c6df189b3388acd1b7fc76a92d15421b1f35482589aae708b0055f13",
+    "tools/serve_audit/test_vector_expiration_profiles.py": "59b2fb90f52dc43bce6cc27bbe68a9ff42a37d2736a7bf4e6b617b12ed5ccbca",
+    "tools/serve_live/profile_acceptance.py": "94209c7e87f76577806b70411fc8370124afb130ccbdf9d9cf8e1479685eb361",
+    "tools/serve_live/profile_qualification.py": "68b52d588ddbc17b3a271a991f8233239087044774648a14ffda21aa9e6a84a3"
+  },
+  "units_sha256": "c7f0d20b9f13891363f17181e82bc43bc1db2c3f912f06aedc783e82c4a962d7",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1401,
+    "mutation_checks": 40,
+    "errors": []
+  }
+}

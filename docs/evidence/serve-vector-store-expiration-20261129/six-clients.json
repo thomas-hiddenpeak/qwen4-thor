@@ -1,0 +1,54 @@
+{
+  "status": "PASS_CPU_TLS_SDK_MATRIX",
+  "model_starts": 0,
+  "shared_scoped_store_count": 2,
+  "clients": {
+    "python-2.8.1": {
+      "rows": 5,
+      "active_days": 4
+    },
+    "python-2.33.0": {
+      "rows": 5,
+      "active_days": 5
+    },
+    "python-3.42.1": {
+      "rows": 5,
+      "active_days": 6
+    },
+    "python-3.55.1": {
+      "rows": 5,
+      "active_days": 7
+    },
+    "node-6.34.0": {
+      "rows": 5,
+      "active_days": 8
+    },
+    "node-7.47.0": {
+      "rows": 5,
+      "active_days": 9
+    }
+  },
+  "http_statuses": {
+    "200": 30,
+    "400": 6
+  },
+  "official_operations": {
+    "POST /vector_stores 200": 2,
+    "GET /vector_stores 200": 8,
+    "GET /vector_stores/{vector_store_id} 200": 6,
+    "POST /vector_stores/{vector_store_id} 200": 12,
+    "POST /vector_stores 400": 6,
+    "DELETE /vector_stores/{vector_store_id} 200": 2
+  },
+  "requests": 36,
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "catalog_sha256": "29d308c67660c3657714426669a9df3127b40ef0743088423fe7ec697b28f8ba",
+  "cpu_source_commit": "c40191870470054c6e4c7993ac4ec530c318eee7",
+  "wire_sha256": "1ee4c6ff64fb30660ac85c7263dd59ac61f7a0d2a327393dce0f5a3256b6a9d1",
+  "native_reader_sha256": "55cf1ec420634f3d3e00bcd8d276543f62fc9932bec460a306ca6c9b5d72e62a",
+  "driver_sha256": {
+    "vector_store_expiration_sdk.py": "8a94afd5946d3282476f671c82e2bcc7218a8a18872db4301467192e4876d05e",
+    "vector_store_expiration_sdk.mjs": "463daac8c7f81e35730d3bf735b4b410959eb21ec02f0faa3056994e3a2a0b2e"
+  },
+  "scope": "Six stock SDKs against TLS CPU fixture and linked production handlers, shared pair of stores, new policy per client, stored then cleared before next client; both deleted at end"
+}
