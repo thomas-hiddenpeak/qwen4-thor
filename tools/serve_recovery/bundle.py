@@ -102,7 +102,7 @@ SOURCES_BY_VERSION = (
     V22_SOURCES, V23_SOURCES, V24_SOURCES, V25_SOURCES, V26_SOURCES, V27_SOURCES, SOURCES)
 LEGACY_EXECUTABLES = ('q4t-guardian', 'q4t-cuda-probe', 'nginx')
 EXECUTABLES = ('q4t-guardian', 'q4t-cuda-probe', 'q4t-ingress')
-NATIVE_SOURCES = frozenset(('CMakeLists.txt', 'tests/host/CMakeLists.txt',
+LEGACY_NATIVE_SOURCES = frozenset(('CMakeLists.txt', 'tests/host/CMakeLists.txt',
     'cmake/GuardianProcess.cmake', 'cmake/RecoveryProbe.cmake',
     'cmake/ServiceCLI.cmake', 'include/q4t/service/service_cli.h',
     'src/service/service_cli.cpp', 'tests/service_cli_fixture.cpp',
@@ -138,6 +138,16 @@ NATIVE_SOURCES = frozenset(('CMakeLists.txt', 'tests/host/CMakeLists.txt',
         'http_observation', 'http_connection', 'model_catalog',
         'client_identity', 'serve_fault', 'application_routes', 'file_limits',
         'request_limits'))))
+
+# Include the ingress target's tenant-ticket verifier and its transitive project
+# headers. Already sealed parents authenticate their original source inventory.
+NATIVE_SOURCES = LEGACY_NATIVE_SOURCES | frozenset({
+    'src/service/ingress_realtime.cpp', 'src/server/realtime_client_ticket.cpp',
+    'src/server/managed_chatkit_key.cpp', 'src/server/managed_chatkit_key.h',
+    *('include/q4t/server/' + name + '.h' for name in
+      ('binary_store', 'file_input', 'file_video', 'grammar_process', 'object_store',
+       'realtime_client_ticket', 'worker_io_budget')),
+})
 
 
 def file_identity(path):
@@ -304,9 +314,13 @@ def prepare(binary, release, model, guardian, cuda_probe, nginx, policy_path,
         ingress.certificate_check(certificate, key, policy['server_name'])
     native_bytes = ingress.read_file(native_receipt, maximum=2 * 1024**2)
     build = engine.decode_metadata(native_bytes.decode('utf-8'))
+    native_sources = NATIVE_SOURCES
+    if (parent_native_sources is not None and
+            parent_native_sources.keys() == LEGACY_NATIVE_SOURCES):
+        native_sources = LEGACY_NATIVE_SOURCES
     ledger.require(type(build) is dict and type(build.get('version')) is int and build['version'] == 1 and
         type(build.get('source_files')) is dict and
-        build['source_files'].keys() == NATIVE_SOURCES and
+        build['source_files'].keys() == native_sources and
         build.get('guardian_sha256') == engine.sha(guardian) and
         build.get('cuda_probe_sha256') == engine.sha(cuda_probe) and
         (not native or build.get('ingress_sha256') == engine.sha(native_ingress)) and

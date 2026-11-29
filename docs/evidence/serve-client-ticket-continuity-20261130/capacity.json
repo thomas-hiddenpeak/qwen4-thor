@@ -1,0 +1,166 @@
+{
+  "status": "ACCEPT_CHATKIT_TICKET_PRIMARY_LIGHT",
+  "published": false,
+  "base_revision": 622,
+  "predecessor": "c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59",
+  "candidate": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+  "ingress": "30a468600b931d949722a4fb0df00c4c029da430096cc671f6cb7199e58fc942",
+  "protocol": "9607d06c420f9195fccb5e8d5464a24a9ae1d85c35ef412c17eb44efbfe9af22",
+  "registry": "b230d866377fcc876c615c64a1962fbbcec12422a73e979f1f46cb51f3da866d",
+  "migration_permit": "a157118ff729be9075ff00c243b6595079f611ee37cf62a33f9810cba0566a6d",
+  "role_restoration": "Both reconstructed rev622 profile files exactly.",
+  "roles": {
+    "primary": {
+      "evidence_sha256": "b0d1f3417391d29b1945f92477e9b42817a455adb0975045a663965b4ad199b6",
+      "previous_sha256": "c7dff4b80ff168a19bf9b61cf207c10d6e35fc08078cfbef86be1d48198f0718",
+      "wire_sha256": "7ade9f38aa3d4726c025d5a13831f1ed0e3a100b14fb629e21bed5f185171720",
+      "plan_sha256": "9de2f0b018873107daef11cb8a0dbe218b9172344203064f1d3926322a5992b8",
+      "result_sha256": "504d131d73702d896ef475c7bd67353cca801408ac4c78bdfbab1b8167613d41",
+      "cleanup_sha256": "9ec3241c9f9de6ee39eb6b5f509ca49f18035f44e0221f9750972570902cd639",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 80,
+        "chatkit_managed_ticket_handoff": 10
+      },
+      "seconds": 48.204,
+      "mtp_enabled": true,
+      "independent_chat": "42",
+      "wire": {
+        "version": "7.47.0",
+        "traces": [
+          {
+            "status": 200,
+            "trace": "req-99a36c77c1dd71f21f024379b5dd8cf2"
+          },
+          {
+            "status": 201,
+            "trace": "req-58f904bfc1367272a7658946198b8dfc"
+          },
+          {
+            "status": 200,
+            "trace": "req-56efac22151241ce6a41d4de9d76fce8"
+          },
+          {
+            "status": 200,
+            "trace": "req-085b0f2928b531ef8b88f9015fc7c6c3"
+          },
+          {
+            "status": 200,
+            "trace": "req-8ff112bba71ffd5a33c261325ce11dc6"
+          },
+          {
+            "status": 200,
+            "trace": "req-616f3dfe64f31f09888dc760a51c8378"
+          },
+          {
+            "status": 200,
+            "trace": "req-fbd9617c9f53482df3e65f81160e376c"
+          },
+          {
+            "status": 201,
+            "trace": "req-5f0f8d24277071209cd7e4c72589f314"
+          },
+          {
+            "status": 200,
+            "trace": "req-7488383abbed9fe8db6d44e84e1d25a4"
+          },
+          {
+            "status": 200,
+            "trace": "req-7870d0c2284927f5c216fbe45e538c7f"
+          }
+        ],
+        "answer": "5",
+        "bytes": 4194304,
+        "profile": "primary",
+        "browser_state_sha256": "e5febf1d1c66f111b12729b462dd1982287446343260ef3e3da34b6b8df38c67",
+        "forwarding_sha256": "d7b04b9939daf9df46110d209418b32eac58cb549ed99d061aa60cad922c53ef",
+        "owner_issuer_sha256": "a04e08931f31423704d920302beb6e4f4ba623c044fff02b5a5a4a6b739969ed",
+        "peer_issuer_sha256": "540b615725057b5dfaa8630553174f07ae436c2265e1f937f760300fcc06a027"
+      },
+      "model_exit": 0,
+      "ports_released": true,
+      "children_remaining": 0
+    },
+    "light": {
+      "evidence_sha256": "68467020376d41221a251a7dd4b7e413b411c55172dc327a52d180a7abcc6990",
+      "previous_sha256": "bbe58f6a017b4c43bf4c2d1dd1b16c799d83d0a00e096a6d12c7d7a2fa5eaa93",
+      "wire_sha256": "c183aaef275e50d8404fe50cf0126eadc133fb69cf9a662bb04cc2c36675393b",
+      "plan_sha256": "bd6ac46b72c17b7a540550859c60f23912900723a5c619ee4c605724b4f75d3d",
+      "result_sha256": "3ed254caf961ef1b59f919b0f4360402d6e1224a2674d6f1da7302c136adf98d",
+      "cleanup_sha256": "29453cfed5ab1f11747c664772514e594390e531cdfb82a15e962172f0616a6a",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 73,
+        "chatkit_managed_ticket_handoff": 5
+      },
+      "seconds": 38.058,
+      "mtp_enabled": false,
+      "independent_chat": "42",
+      "wire": {
+        "version": "7.47.0",
+        "traces": [
+          {
+            "status": 200,
+            "trace": "req-74f2e2e34e58aecd168e154f29641429"
+          },
+          {
+            "status": 401,
+            "trace": "req-3a0d2d8d51513a26f028b9cc823a9608"
+          },
+          {
+            "status": 200,
+            "trace": "req-8cf59b9a3a39fabe7b4e75e041993089"
+          },
+          {
+            "status": 401,
+            "trace": "req-a9eb2b5c6571d3d98124c7440e663f92"
+          },
+          {
+            "status": 200,
+            "trace": "req-57f259680df90b9dad3bc0daf5e439f5"
+          }
+        ],
+        "action": "issued 622",
+        "answer": "42",
+        "profile": "light",
+        "browser_state_sha256": "e5febf1d1c66f111b12729b462dd1982287446343260ef3e3da34b6b8df38c67",
+        "forwarding_sha256": "f9eec77b2906c0c664380a7b9c47b20c74b10633baa392082fa7500d7cc96e08",
+        "owner_issuer_sha256": "a04e08931f31423704d920302beb6e4f4ba623c044fff02b5a5a4a6b739969ed",
+        "peer_issuer_sha256": "f9e53e55bfa5bb8ab186ee3f1850ba9e6deaa2904a38bb8583904f4121b44ed5"
+      },
+      "model_exit": 0,
+      "ports_released": true,
+      "children_remaining": 0
+    }
+  },
+  "model_starts": 2,
+  "additional_registration_starts": 0,
+  "fixture_alpha_body_bytes": 8388608,
+  "issued_alpha_body_bytes": 1048576,
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 80,
+    "cleanup_complete": true,
+    "lease_result_sha256": "08105f597410171c62a1a1c8744a24c554e6886a370f32fcab263facf7c3de5e"
+  },
+  "lease_sha256": "08105f597410171c62a1a1c8744a24c554e6886a370f32fcab263facf7c3de5e",
+  "acceptance_sha256": "f3f0c2f3427d2a85ab395efaa055f17509f25617dfeb27ed2c43bb0f727111dd",
+  "observations_sha256": "f53ca85d819d679b142a5691ed90335a34a62fac99091c1f207d756f899423bc",
+  "registry_receipt_sha256": "75223b1215882ef3841396c2f6a2d0359c97464c146092168226d0ac93520bde",
+  "reported_by": "OpenAI Node SDK 7.47.0; native TLS and registered primary/light capacities",
+  "cpu": {
+    "tests": 46,
+    "log_sha256": "248992f41dc70c10c9242e32a6722cb9d2ec5c6c11f94dbd6329d93a971c2c0f"
+  },
+  "remaining": [
+    "Managed failure injection, fallback and recoverable release"
+  ]
+}
