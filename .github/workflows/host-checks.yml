@@ -193,6 +193,7 @@ jobs:
           tools.serve_audit.test_voice_sdk_evidence
           tools.serve_audit.test_workspace_sdk_evidence
           tools.serve_audit.test_skills_receipt
+          tools.serve_audit.test_eval_sdk_receipt
           tools.serve_audit.test_model_inference_receipt
           tools.serve_audit.test_release_handoff
           tools.serve_audit.test_operator_handoff

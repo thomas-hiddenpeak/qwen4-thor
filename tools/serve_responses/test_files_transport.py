@@ -37,7 +37,7 @@ class Stack:
     def __init__(self, directory, certs, *, native=True, tls=True,
                  core_limit=LIMIT, edge_limit=LIMIT, legacy_core=False,
                  legacy_edge=False, prefix='', json_limit=1024, batch_fixture=False,
-                 vector_fixture=False, assistant_fixture=False):
+                 vector_fixture=False, assistant_fixture=False, eval_fixture=False):
         self.directory = directory
         directory.mkdir(mode=0o700)
         self.logs = []
@@ -58,7 +58,8 @@ class Stack:
         (directory/'policy.json').chmod(0o600)
         try:
             log = (directory/'backend.log').open('xb');self.logs.append(log)
-            fixture = ('--assistant-api-fixture' if assistant_fixture else
+            fixture = ('--eval-api-fixture' if eval_fixture else
+                       '--assistant-api-fixture' if assistant_fixture else
                        '--vector-api-fixture' if vector_fixture else
                        '--batch-api-fixture' if batch_fixture else '--files-api-fixture')
             self.backend = subprocess.Popen([str(HOST), fixture, str(directory)],

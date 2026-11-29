@@ -38,7 +38,26 @@ def read(path):
 
 
 class Catalog:
+    @classmethod
+    def published(cls):
+        data = read(CATALOG)
+        catalog = cls(data['rows'])
+        directory = EVIDENCE / 'serve-sdk-method-matrix-20261127'
+        measured = directory / 'methods.csv'
+        summary = read(directory / 'matrix.json')
+        require(sha(measured) == summary['csv_sha256'] and
+                sha(CATALOG) == summary['catalog_sha256'], 'SDK method matrix differs')
+        legacy = data['legacy_cancel_path']
+        cancel = ('POST', legacy + '/cancel')
+        require(legacy == '/evals/{eval_id}/runs/{run_id}' and cancel in catalog.methods,
+                'Unexpected legacy Evals operation')
+        with measured.open(newline='') as source:
+            row, = (r for r in csv.DictReader(source) if (r['method'], r['path']) == cancel)
+        catalog.legacy_cancel_clients = {client for client in CLIENTS if row[client] == 'legacy_cancel'}
+        return catalog
+
     def __init__(self, rows):
+        self.legacy_cancel_clients = set()
         self.methods = []
         self.paths = defaultdict(dict)
         for verb, route, *_ in rows:
@@ -50,10 +69,17 @@ class Catalog:
             choices[selector] = route
             self.methods.append((verb, route))
 
-    def match(self, wire):
+    def is_legacy_cancel(self, wire, client):
+        return (client in self.legacy_cancel_clients and wire['method'] == 'POST'
+                and re.fullmatch(r'/v1/evals/[^/?#]+/runs/[^/?#]+', wire['path']) is not None)
+
+    def match(self, wire, *, client=None):
         verb, path = wire['method'], wire['path']
         require(path.startswith('/v1/') and not any(c in path for c in '?#'),
                 f'invalid capture target: {verb} {path}')
+        if self.is_legacy_cancel(wire, client):
+            require(wire.get('query') == '', 'Unexpected or missing legacy cancel query')
+            return 'POST', '/evals/{eval_id}/runs/{run_id}/cancel'
         parts = path[4:].split('/')
         require(all(parts), f'empty path segment: {path}')
         candidates = []
@@ -228,13 +254,14 @@ def index(catalog, suites):
                     'missing or repeated HTTP request ID')
             traces.add(trace)
             codes[str(code)] += 1
-            method = catalog.match(wire)
+            method = catalog.match(wire, client=client)
             if method is None:
                 unassigned.append(dict(suite=name, revision=revision, sdk=client,
                                        trace=trace, method=wire['method'], path=wire['path'],
                                        status=code, reason='query not present in wire receipt'))
             else:
-                counts[method, client][name, code] += 1
+                label = name + '@legacy-path' if catalog.is_legacy_cancel(wire, client) else name
+                counts[method, client][label, code] += 1
         require(codes == expected, f'{name}: HTTP status counts differ from device receipt')
     return counts, unassigned
 
@@ -281,7 +308,7 @@ def recovered_batches(sources, suites):
 
 
 def render():
-    catalog = Catalog(read(CATALOG)['rows'])
+    catalog = Catalog.published()
     sources, suites = {}, []
     for name, directory, digest_key, unpack in SUITES:
         folder = EVIDENCE / directory
