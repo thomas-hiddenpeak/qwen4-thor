@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'video_graphics_handoff' in plan:
+            from tools.serve_responses import video_graphics_profiles as graphics
+            self.limits = dict(self.limits, video_graphics_handoff=graphics.CALLS)
         if 'vector_store_expiration' in plan:
             from tools.serve_audit import vector_expiration_profiles as expiry
             self.limits = dict(self.limits, vector_store_expiration=expiry.CALLS)
@@ -186,6 +189,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'video_graphics_handoff' in self.plan:
+            from tools.serve_responses import video_graphics_profiles as graphics
+            graphics.business(self)
         if 'vector_store_expiration' in self.plan:
             from tools.serve_audit import vector_expiration_profiles
             vector_expiration_profiles.business(self)

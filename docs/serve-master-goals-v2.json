@@ -7445,16 +7445,17 @@
         "delivery": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
       },
       "quicktime_graphics_20261129": {
-        "stage": "native_tls_and_frozen_pixels_verified",
+        "stage": "primary_light_qualified",
         "issued": false,
         "baseline": "evidence/serve-video-graphics-modes-20261129/baseline.json",
         "receipt": "evidence/serve-video-graphics-modes-20261129/cpu.json",
         "pixels": "evidence/serve-video-graphics-modes-20261129/pixels.json",
         "remaining": [
-          "Profile migration, gateway and model recovery, packaging, independent rollback and main."
+          "Gateway and model fault recovery, packaging, independent rollback and main."
         ],
         "alpha_receipt": "evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
-        "native": "evidence/serve-video-graphics-modes-20261129/native-tls.json"
+        "native": "evidence/serve-video-graphics-modes-20261129/native-tls.json",
+        "capacity": "evidence/serve-video-graphics-modes-20261129/capacity.json"
       }
     },
     {

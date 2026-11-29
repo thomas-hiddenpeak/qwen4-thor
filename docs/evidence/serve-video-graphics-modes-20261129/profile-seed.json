@@ -1,0 +1,387 @@
+{
+  "records": {
+    ".q4t-format": "476afe567926b5f212c1cda4e7034d439e54c4680cd25c105bbe71b5a647e72b",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.input_snapshot.input_snapshot_250c6f20448029e7e2039fbee8ca27f8.json": "32eef0356a905480d7c2385541b566e77e62b3dc0adfdb99b3a2d1a6f0776aaa",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.input_snapshot.input_snapshot_426c8a6039cf83d865ec41d1682f7d5e.json": "ecac3fa84d6d1fa83ce431dace200411f4749797cef94a8de6bc7d13e4e828b4",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.input_snapshot.input_snapshot_630797eb163c32b59e2468e15be9fad1.json": "d005c458c004ec989ee8ebdfc199ab7431770cb5881f0217b9507b2a7ac237ad",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.item_1e5a6bc7b4ecbab02fe02b2639eb9eec.json": "fdf4456266878f1c5f04995b82843348214f01db27818a2c6b5278f720b66066",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.item_4312da84326c5470461e3ac54dba0f98.json": "02ece891213ff66f933cb4fc0b6505df25df5335116fe5df035743b8b2e7e058",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.item_f5b0178fbcd15b66185929114a441217.json": "ecb8f5929fd5f02a63dca2a51329e7ccaee47f874a7dc1c1317014339c98b0ee",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.msg_24631b20a080c01470003f41f74feb3f.json": "7f0312cec26394c14faadfb14c336ba11421dbd18f398058e13ea5a030c73a56",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.msg_63d26d8c09c79f75dd98dc4718d1f013.json": "361b303dcd2a8e51fdf36a5baf43a23c574c965aa1ea652f5fc6029926fe8d57",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.msg_7afb2b53c5e999e458ee043caeb5cccd.json": "554dccebc33bfc6f462f68a03be8411702e2112fbed5155f9579f69a85aec37c",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.response.resp_2a10900d515d1b7062d0d2b9ab0274dc.json": "fc8465e8c6a61e72071c1272479f5b9b30758e23553895a340a8c6def885f6b5",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.response.resp_89c7250337312a7b6f4e63866e9bb19a.json": "f6ee96b0289d7541475d1c56956276a242f6bff485b223630bb8b637e95ff1ee",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.response.resp_dc59d86a629d4b1be5c839a4986e0ed6.json": "7d5f1031554482bd24e6cbee1755871f9ec88bb6b7f529677309514cefd78735",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_08832e31bb180c957273aa210f043c31.json": "13273319b92cea0bc776c1377a69e40afa501d92ea0f1043f08fa849cf1d5c7f",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_08dc5aedb982c3be992b2bc8bdd00bdc.json": "c2ea9e94430cecce4581aa9a8f58cff0b4c8af3e859089888ce6f103c1ae4c07",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_13ab14214a451f6db4a6a4af32d847a6.json": "093369abaf529e85f6871013bc1aae6aa99f9f29b9f0240a4392b1e600ca932c",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_1b555127a786703d282120c8a42d147b.json": "c3c9e391a1a06486c86023170dffba9cd771b9ce597257c63c18343df54590d0",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_24e31e6d7ae80abb9d19939d8a48b5f9.json": "9ae56d127b745e02f590847bcbfafb7aa5ed0a027833a75e46d15b247d799745",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_3c14912529b11dad2efd8a2f694a7bbe.json": "f30d03fd151a9fd700e393f9cb4f329ff92f646152b53cce55c9349d75b8709d",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_44c65213f6aebf257e46eed576caec29.json": "4397c180b4d6f98a4f49c26c04df86e3b2ed0247b8ee97bd8c82ae7b47a5ea5b",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_7e144db6ea9334a22426d9dee19ca5f1.json": "55a77b6b39ddb20799522d51c704c972e23c7df20c5c2727cb4f310311f5d034",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_9bae75be86aed0bb323a3d6f1b2da7c1.json": "21e88c90dda6c93e7688b299e0d7cf7c0ec73482e3871d03f721dcc45512d9af",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_aded5f1a4fb2658f110a8a2088d2b40f.json": "184664d2921e6f33ba9b6e7ba6df5897eb6a022bf717ee4908875d8106aeef6e",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_e1c7b60541c0f27e6a0b27fe72233b69.json": "07cf5a2d76bd4f503bb8ffd598f69f6581474dc9f55894f7efc8304e71ccd8f9",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_fc0e1c339df2ce13f017ed2c019b8b18.json": "3349083a2bcab83e85baa9a1fd744d021cb7bde8ffbc4b824cf4234b48edc6b4",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_fcaa44357ae88c155a4faeb85d7cb917.json": "4afc7d3d6216444e52a3a0265a2628e1eb7056fdc520b47240b0dfe3e922fc35",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_fdd2b789dc1d6180e3f22cc52e15eac1.json": "6b18e4af672027c2fb450b8ae29cf4544d671c261c766c2e20d4e4103dafc627"
+  },
+  "source_bytes": 1245931,
+  "saved": {
+    "response": "resp_89c7250337312a7b6f4e63866e9bb19a",
+    "file": "file_debfc8980bf0d82d982961de6abf9488",
+    "resource_sha256": "de2e8b440dcf4e73e7cc78159330e9e0ef018e5e5b2848aa1a12999c0c2e787b",
+    "get": 200,
+    "foreign": 404,
+    "deleted": 404
+  },
+  "responses": {
+    "uploaded": {
+      "id": "resp_89c7250337312a7b6f4e63866e9bb19a",
+      "colors": {
+        "top_left": "red"
+      }
+    },
+    "inline": {
+      "id": "resp_2a10900d515d1b7062d0d2b9ab0274dc",
+      "colors": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "blue",
+        "bottom_right": "yellow"
+      }
+    },
+    "replay": {
+      "id": "resp_dc59d86a629d4b1be5c839a4986e0ed6",
+      "colors": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      }
+    }
+  },
+  "sources": [
+    "683b3492d6b58c764085ca3035325e1ea00b854cf4d91034ec070db3bcb39074",
+    "40361a74b1a927ebded291f88a4da6ec60c913b8c23b7b42f711adfb47b967fe"
+  ],
+  "baseline_resources": [
+    {
+      "id": "resp_89c7250337312a7b6f4e63866e9bb19a",
+      "object": "response",
+      "created_at": 1795960556,
+      "completed_at": 1795960561,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_7afb2b53c5e999e458ee043caeb5cccd",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"top_left\": \"red\"}",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 912,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 8,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 920
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "json_schema",
+          "name": "corner",
+          "strict": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "top_left": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "green",
+                  "blue",
+                  "yellow",
+                  "black",
+                  "white",
+                  "cyan",
+                  "magenta"
+                ]
+              }
+            },
+            "required": [
+              "top_left"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": false,
+      "max_output_tokens": 192,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    },
+    {
+      "id": "resp_2a10900d515d1b7062d0d2b9ab0274dc",
+      "object": "response",
+      "created_at": 1795960561,
+      "completed_at": 1795960566,
+      "status": "completed",
+      "error": null,
+      "incomplete_details": null,
+      "output": [
+        {
+          "id": "msg_24631b20a080c01470003f41f74feb3f",
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"top_left\": \"red\", \"top_right\": \"green\", \"bottom_left\": \"blue\", \"bottom_right\": \"yellow\"}",
+              "annotations": [],
+              "logprobs": []
+            }
+          ],
+          "role": "assistant",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 1028,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 29,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1057
+      },
+      "model": "qwen3.8-flash-next",
+      "instructions": null,
+      "metadata": {},
+      "temperature": 0,
+      "top_p": 1,
+      "parallel_tool_calls": true,
+      "tools": [],
+      "tool_choice": "auto",
+      "text": {
+        "format": {
+          "type": "json_schema",
+          "name": "frame_colors",
+          "strict": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "top_left": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "green",
+                  "blue",
+                  "yellow",
+                  "black",
+                  "white",
+                  "cyan",
+                  "magenta"
+                ]
+              },
+              "top_right": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "green",
+                  "blue",
+                  "yellow",
+                  "black",
+                  "white",
+                  "cyan",
+                  "magenta"
+                ]
+              },
+              "bottom_left": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "green",
+                  "blue",
+                  "yellow",
+                  "black",
+                  "white",
+                  "cyan",
+                  "magenta"
+                ]
+              },
+              "bottom_right": {
+                "type": "string",
+                "enum": [
+                  "red",
+                  "green",
+                  "blue",
+                  "yellow",
+                  "black",
+                  "white",
+                  "cyan",
+                  "magenta"
+                ]
+              }
+            },
+            "required": [
+              "top_left",
+              "top_right",
+              "bottom_left",
+              "bottom_right"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "verbosity": "medium"
+      },
+      "reasoning": {
+        "effort": "none",
+        "context": "all_turns",
+        "mode": "standard",
+        "summary": null
+      },
+      "store": true,
+      "background": false,
+      "max_output_tokens": 192,
+      "max_tool_calls": null,
+      "previous_response_id": null,
+      "prompt_cache_options": {
+        "mode": "implicit",
+        "ttl": "30m"
+      },
+      "prompt_cache_retention": "in_memory",
+      "service_tier": "default",
+      "truncation": "disabled",
+      "top_logprobs": 0,
+      "access_programs": null
+    }
+  ],
+  "sdk_sha256": "239aeee0300ad686cd754820c33f7b2a5e58f02091531f61b11c018cbf055ec9",
+  "reference_request": {
+    "model": "qwen3.8-flash-next",
+    "input": "For the earlier video: Use the first displayed frame at time zero. Inspect the video. Name the color at the center of each quadrant. Return lowercase English color names for top_left, top_right, bottom_left and bottom_right. Return only the requested object.",
+    "max_output_tokens": 192,
+    "previous_response_id": "resp_89c7250337312a7b6f4e63866e9bb19a",
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": true,
+    "temperature": 0,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "frame_colors",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "top_left": {
+              "type": "string",
+              "enum": [
+                "red",
+                "green",
+                "blue",
+                "yellow",
+                "black",
+                "white",
+                "cyan",
+                "magenta"
+              ]
+            },
+            "top_right": {
+              "type": "string",
+              "enum": [
+                "red",
+                "green",
+                "blue",
+                "yellow",
+                "black",
+                "white",
+                "cyan",
+                "magenta"
+              ]
+            },
+            "bottom_left": {
+              "type": "string",
+              "enum": [
+                "red",
+                "green",
+                "blue",
+                "yellow",
+                "black",
+                "white",
+                "cyan",
+                "magenta"
+              ]
+            },
+            "bottom_right": {
+              "type": "string",
+              "enum": [
+                "red",
+                "green",
+                "blue",
+                "yellow",
+                "black",
+                "white",
+                "cyan",
+                "magenta"
+              ]
+            }
+          },
+          "required": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

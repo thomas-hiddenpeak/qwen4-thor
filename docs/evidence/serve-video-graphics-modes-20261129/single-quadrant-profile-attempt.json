@@ -1,0 +1,158 @@
+{
+  "accepted": false,
+  "expected": {
+    "bottom_left": "red"
+  },
+  "actual": {
+    "bottom_left": "yellow"
+  },
+  "profile": "primary",
+  "model_starts": 1,
+  "case": "single-quadrant question after opening the retained object store",
+  "model_input": {
+    "model": "qwen3.8-flash-next",
+    "previous_response_id": "resp_89c7250337312a7b6f4e63866e9bb19a",
+    "input": "Inspect the first frame of the earlier video at time zero. Name the color at the center of the bottom left quadrant.",
+    "temperature": 0,
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": true,
+    "max_output_tokens": 128,
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "quadrant",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "bottom_left": {
+              "type": "string",
+              "enum": [
+                "red",
+                "green",
+                "blue",
+                "yellow",
+                "black",
+                "white",
+                "cyan",
+                "magenta"
+              ]
+            }
+          },
+          "required": [
+            "bottom_left"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "response": {
+    "id": "resp_946de3bf012d9e1abc227126185ef53c",
+    "object": "response",
+    "created_at": 1795961721,
+    "completed_at": 1795961726,
+    "status": "completed",
+    "error": null,
+    "incomplete_details": null,
+    "output": [
+      {
+        "id": "msg_3a2f6f23e14ca2a4820e226cf8bcd826",
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"bottom_left\": \"yellow\"}",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "role": "assistant",
+        "status": "completed"
+      }
+    ],
+    "usage": {
+      "input_tokens": 959,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 8,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 967
+    },
+    "model": "qwen3.8-flash-next",
+    "instructions": null,
+    "metadata": {},
+    "temperature": 0,
+    "top_p": 1,
+    "parallel_tool_calls": true,
+    "tools": [],
+    "tool_choice": "auto",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "quadrant",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "bottom_left": {
+              "type": "string",
+              "enum": [
+                "red",
+                "green",
+                "blue",
+                "yellow",
+                "black",
+                "white",
+                "cyan",
+                "magenta"
+              ]
+            }
+          },
+          "required": [
+            "bottom_left"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "verbosity": "medium"
+    },
+    "reasoning": {
+      "effort": "none",
+      "context": "all_turns",
+      "mode": "standard",
+      "summary": null
+    },
+    "store": true,
+    "background": false,
+    "max_output_tokens": 128,
+    "max_tool_calls": null,
+    "previous_response_id": "resp_89c7250337312a7b6f4e63866e9bb19a",
+    "prompt_cache_options": {
+      "mode": "implicit",
+      "ttl": "30m"
+    },
+    "prompt_cache_retention": "in_memory",
+    "service_tier": "default",
+    "truncation": "disabled",
+    "top_logprobs": 0,
+    "access_programs": null
+  },
+  "other_statuses": [
+    200,
+    404,
+    404,
+    200
+  ],
+  "raw_receipt_sha256": "46575fbee0c75715a89e8ec91ae7426306f6686f473e5ef1984718ec100947ab",
+  "lease_sha256": "19f90feb46a1788500dd6f3da458217f377d9676a84da556e3bf4540c20ba630",
+  "lease_status": "COMMAND_FAILED",
+  "source_sha256": "683b3492d6b58c764085ca3035325e1ea00b854cf4d91034ec070db3bcb39074",
+  "cleanup_sha256": "073e2cdac5ec4bc1f950ec61016d1fb4226bb18df353f779310f39b774506e1f"
+}
