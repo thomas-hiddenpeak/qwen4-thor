@@ -1106,6 +1106,14 @@
         "phase": "candidate_both_capacities_pass_pending_delivery",
         "device": "evidence/serve-voice-deletion-contract-20261129/device.json",
         "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json"
+      },
+      "environment_file_pages_20261129": {
+        "phase": "candidate_native_tls",
+        "receipt": "evidence/serve-environment-file-pages-20261129/device.json",
+        "predecessor_revision": 614,
+        "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "requests": 18,
+        "issued": false
       }
     },
     {
@@ -10199,6 +10207,14 @@
         "common_error_envelopes": 36,
         "additional_cpu_exchanges": 16
       },
+      "environment_file_pages_20261129": {
+        "phase": "candidate_native_tls",
+        "receipt": "evidence/serve-environment-file-pages-20261129/device.json",
+        "predecessor_revision": 614,
+        "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "requests": 18,
+        "issued": false
+      },
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
@@ -15688,6 +15704,14 @@
         "methods_with_success": 77,
         "scope": "Original trace-linked authenticated SDK exchanges for Conversations, Uploads, vector batch polling and stored Chat on releases 588 and 590. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt.",
         "assigned_requests": 850
+      },
+      "environment_file_pages_20261129": {
+        "phase": "candidate_native_tls",
+        "receipt": "evidence/serve-environment-file-pages-20261129/device.json",
+        "predecessor_revision": 614,
+        "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "requests": 18,
+        "issued": false
       },
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",

@@ -1,0 +1,35 @@
+{
+  "status": "PASS_CAPACITY",
+  "history": "ACCEPT_ENVIRONMENT_FILE_PAGE_PRIMARY_LIGHT",
+  "engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "pins": {
+    "primary": "ce9ab5230a13f4828ae14baba0faef5927be66eec1446e462816dd74932460f2",
+    "light": "c93d5965a7784b7ec46cfbdf923b5b2e1aca25f4309e7d846d3e3674b116e14d"
+  },
+  "receipts": {
+    "primary": "734eb1419c197e8ea9eba0196500b2e7fc5559dd6f3efd7be7c74879d8915cb9",
+    "light": "336c37398bd17d9d96dc222cf716c7de8206601435a501f12b1554fad3e4dbd6"
+  },
+  "qualification": "e170d200cdb104412d1afdc4188f8b2bc2e91a5a8efd9c637d284d17dc8f380f",
+  "observations": "ae235eb37581fbea9204546c4b8b6bae20e9785f10413867a44e673d608b4ab5",
+  "previous": {
+    "primary": "7a999d7fe9081514139d1472c54e6b6858133dc55192cab604c88c7c34b88e3e",
+    "light": "138775424e53d000a14bbaf606b8fe73d261cc833d2c8cb7b92aa362d3b97d3f"
+  },
+  "environment_lease": "1b7b6fc0984e03ff75290cbad9c4c4f389454de8e8b16c50196cae2c37839064",
+  "model_starts": 2,
+  "original_device": "6ab9b3fd9c10bd66439eedbc09fd48f46233011ccd6e437ccceae9fa6df6ba5d",
+  "role_business": "a40c4c2974a7f0172b49576c780f95328e0bbf8ac44225de6c99cf377094a0b4",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1401,
+    "mutation_checks": 40,
+    "errors": []
+  }
+}
