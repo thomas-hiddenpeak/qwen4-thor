@@ -4360,8 +4360,8 @@
     "src/server/agent_automation_tool.cpp": "224c2318727b65fc5cf553855c7ec7fff3a85ce700cc13db763a58f031531e23",
     "src/server/agent_automation_tool.h": "eac268d824162995b16764071f1c76ad4ceb3e2c717a421f031e2a0261eef33f",
     "src/server/agent_cron.cpp": "679458f53bd0e96ae28e0b8bcca13aa84f146f4a15e9f20a87fc25db08dab30d",
-    "src/server/agent_definition_cipher.cpp": "e5a1c5c12b4ba1fa4bf01f369972ee9740e95e56fb0365c5890b0e0d6a6521c3",
-    "src/server/agent_definition_cipher.h": "c5531d747c27d6409ef6400a39a4bb5a6289769b1790ccfc3acb406bc59b558b",
+    "src/server/agent_definition_cipher.cpp": "c51e845c6e2e4a5d30bc63638b1397e76f6a25cfec49edc219bf5c092e813b31",
+    "src/server/agent_definition_cipher.h": "bd2bd6bb621605e14d82f5fcbf6fa2ca0a1c10194eccbb099a5c04a6b9ecc8fe",
     "src/server/agent_environment.cpp": "e84898dedad32b62743b3a7f2b7df23edbc93e8e94725b5432f3d1e9664df24d",
     "src/server/agent_environment_bindings.h": "cbc106ce72a628ca9f5727a397f2abf4f91bc2a7aa05b9aa47e560d5fef0cec8",
     "src/server/agent_environment_config.cpp": "d27979347355adc5bd22f057a034fafe29d4053353c36c956c0910a575f2fc51",
@@ -4500,7 +4500,7 @@
     "src/server/chat_voice_execution.cpp": "c320fcf36617c571f144fae0e658edf3c4cc5ec410f673ab203ed6c4c3331037",
     "src/server/chat_voices.cpp": "285c0e993868fbbec87499677aa1485d5a445639691b29c8bb1a806dc4bf3732",
     "src/server/chat_web_search.cpp": "93f2f40aa60902df2fc90e37818d6257d5a9548e16d2df44e08016b079106906",
-    "src/server/chatkit_actions.cpp": "db35612024501c34f0324a86af771133ed0ae5184cfd727ad92126d88bfbd164",
+    "src/server/chatkit_actions.cpp": "d6c7615cf456743f9c30b8e2b5fe0a2d0d2daded44eaa79362b37f4559334b42",
     "src/server/chatkit_actions.h": "0a1179d7d47df0598e99c5ff35d9ed2e664f4236e84eb82058314264c72c5d3d",
     "src/server/chatkit_attachments.cpp": "15fe0a96280621e9c6c98e685062b1b3c442f6a6a119f9b4d1566f9ea3ffae6f",
     "src/server/chatkit_attachments.h": "6bc5c0753874f8aaa90265f12771fb09aa3653cea2d09d49e13cfe991688d449",
@@ -4510,7 +4510,7 @@
     "src/server/chatkit_generation_stream.h": "2c5918b9928cb6f2d20b52b2393e1848de8672ead09e3b902df3cd79eed5e355",
     "src/server/chatkit_retry.cpp": "aceda66da8b4afd3a364e1e5c63646b44816c0a827f2b4b8535ef310182c83b0",
     "src/server/chatkit_retry.h": "38201c377fb3a54bc0100218591304915c799e9d41ff4f912c6a3a8fe730cef5",
-    "src/server/chatkit_sessions.cpp": "6634ff67329bfc0b146ef7529faeda2c4e157c8e4e41396c92ac7701114b4968",
+    "src/server/chatkit_sessions.cpp": "d7286651eadc70430ad1c9dfa799946210bd0d106be796d86c9da96077aefb20",
     "src/server/chatkit_structured.cpp": "f8b104ce151f3c66c969a0b25bd634fbd4f06643def7c67782b5a60de78ef0fa",
     "src/server/chatkit_structured.h": "e760610b96560c1de2090750cf5f6ee45c9616c97202939ae1cac3b6abb62fc5",
     "src/server/chatkit_thread_state.cpp": "193b8cd39b5724f6b9e57ae8f9d502d933d369dbbc285ab8066a662c19ba33be",
@@ -13844,6 +13844,12 @@
       "docs/evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
       "docs/evidence/serve-video-graphics-modes-20261129/native-tls.json",
       "docs/evidence/serve-video-graphics-modes-20261129/capacity.json"
+    ]
+  },
+  "chatkit_workflow_snapshot_review_20261130": {
+    "review": "Encrypted chunked workflow snapshots pin the complete deployed action and instructions to each session and preserve the legacy reader.",
+    "evidence": [
+      "docs/evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json"
     ]
   }
 }
