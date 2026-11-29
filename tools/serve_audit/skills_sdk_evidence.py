@@ -44,6 +44,9 @@ def skills_campaign(directory, clients):
             and run['starts'] == 1 and run['model_exit'] == 0 and run['ports_free']
             and run['unchanged_default'] and proof['protected_files'] == 20,
             'Skills qualification requires a completed issued-service run')
+    issued_path = directory.parent / 'serve-vector-store-expiration-20261129/delivery.json'
+    release = json.loads(issued_path.read_bytes())['publication']
+    require(registration == release, 'Skills qualification and issued vector release differ')
     source_path = directory.parent / 'serve-environment-file-pages-20261129/delivery.json'
     source = capture(source_path, proof['source_publication_sha256'])['publication']
     require(sha(directory/'sdk-archives.json') == proof['archives_sha256'], 'Source ZIP digest differs')

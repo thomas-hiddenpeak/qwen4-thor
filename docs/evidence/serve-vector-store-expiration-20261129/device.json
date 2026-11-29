@@ -1,0 +1,98 @@
+{
+  "status": "PASS_NATIVE_TLS_VECTOR_EXPIRATION",
+  "source": "7f9828a68d9ebd0a3f97d800aaa67c6fe7e18dae",
+  "registered_during_run": {
+    "revision": 614,
+    "manifest": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30"
+  },
+  "predecessor_manifest": "490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0",
+  "candidate": {
+    "previous": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+    "candidate": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+    "sources": 1108,
+    "changed": [
+      "src/server/vector_stores_internal.cpp"
+    ],
+    "warnings": 0
+  },
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "catalog_sha256": "29d308c67660c3657714426669a9df3127b40ef0743088423fe7ec697b28f8ba",
+  "cpu_sha256": "6c74f32a8b96751a40cd6d7c372627a6e3f36e14d493b4b3c19c4f079ddf7016",
+  "six_client_cpu_sha256": "67a605c1288345592103396a92849ab9ef91672ef36431d283766499985a511d",
+  "wire_sha256": "51df3144f368d91c06645511e52e2cc045f62c1d72b485575c6a29486b239977",
+  "business": {
+    "starts": 2,
+    "requests": 18,
+    "ports_free": true,
+    "unchanged_default": true,
+    "seconds": 70.499,
+    "model_exit_codes": [
+      0,
+      0
+    ],
+    "first_attempt": {
+      "result": {
+        "status": "FAIL",
+        "starts": 1,
+        "ports_free": true,
+        "unchanged_default": true,
+        "model_pid": 2788091,
+        "model_exit": 0,
+        "private_config_reads": 0,
+        "requests": 0,
+        "seconds": 34.134
+      },
+      "captured_sdk_requests": 3,
+      "failure": "Node executable absent from the test service PATH",
+      "registered_revision": 614,
+      "lease": "2338b60eb0290c797453d24c86082641c30af5544c102f56f19775a7295378ec",
+      "traceback": "fa06877d2e89ea08720da2587789f44720e4f5a696eb43811b800b904013b2b9"
+    },
+    "continuation": {
+      "result": {
+        "status": "PASS",
+        "starts": 1,
+        "ports_free": true,
+        "unchanged_default": true,
+        "model_pid": 2789712,
+        "model_exit": 0,
+        "private_config_reads": 0,
+        "requests": 15,
+        "seconds": 36.365
+      },
+      "verified_node_inputs": {
+        "/home/rm01/.nvm/versions/node/v24.18.0/bin/node": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-realtime-20261119/profile-sdk-01/node_modules/openai/package.json": "74cc41a9572343007d6fc1450225778ed7ccdae68ba79fbbcc674e450b9d765b",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-realtime-20261119/profile-sdk-01/node_modules/openai/index.mjs": "17cdb2c28d43e69bad6688cbefcf206674d15efaff37481923eef2991a239e11"
+      },
+      "original_ids": [
+        "vs_8242eb913b44bcd99c9156b86f0c4b88",
+        "vs_d808579d1a90179a88b9fa8dbb405451"
+      ],
+      "original_store_sha256": {
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-output-src/build/vector-expiration/business-01/objects/.q4t-format": "476afe567926b5f212c1cda4e7034d439e54c4680cd25c105bbe71b5a647e72b",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-output-src/build/vector-expiration/business-01/objects/f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.vector_store.vs_8242eb913b44bcd99c9156b86f0c4b88.json": "f18a2f752f17680fbde578a86ed0a651a8207fde4333128e93546a2bc818992b",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-output-src/build/vector-expiration/business-01/objects/f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.vector_store.vs_d808579d1a90179a88b9fa8dbb405451.json": "b825af17630cb104595de357c9efafcec3a317c7a217aca67d52ea269d1d5f0c"
+      }
+    }
+  },
+  "clients": [
+    "Python 3.42.1",
+    "Node 7.47.0",
+    "Python 3.55.1"
+  ],
+  "response_schemas": {
+    "operation": 18
+  },
+  "statuses": {
+    "200": 15,
+    "400": 2,
+    "404": 1
+  },
+  "strict_gpu": {
+    "lease": "ab39bc30bb7a0fc9a62938a598acac695cf54d2e1195b0d5b65220e969e27cd6",
+    "queries": 36
+  },
+  "protected_files": 20
+}

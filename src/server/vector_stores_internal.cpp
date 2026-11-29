@@ -32,8 +32,8 @@ ObjectReply Metadata(const Json& value) {
                      InputParamPath("metadata", key));
   return {};
 }
-ObjectReply Policy(const Json& value) {
-  if (value.IsNull()) return {};
+ObjectReply Policy(const Json& value, bool nullable) {
+  if (nullable && value.IsNull()) return {};
   if (!InputFields(value, {"anchor", "days"}) ||
       value.GetString("anchor") != "last_active_at" || !value.Find("days") ||
       !IsInputInteger(*value.Find("days")) || value.GetInt("days") < 1 ||
@@ -124,6 +124,10 @@ Json PublicStore(const Json& data) {
   auto result = *data.Find("vector_store");
   // A nullable update clears the name. Older records store that reset as null.
   if (result.Find("name")->IsNull()) Set(&result, "name", String(""));
+  // The stored null clears the policy. Its public field is optional.
+  std::erase_if(result.object, [](const auto& entry) {
+    return entry.first == "expires_after" && entry.second.IsNull();
+  });
   if (!Live(data)) {
     Set(&result, "status", String("expired"));
     Set(&result, "usage_bytes", Number(0));
@@ -154,7 +158,7 @@ ObjectReply Fields(const Json& request, bool creating) {
     if (!result.ok()) return result;
   }
   if (const auto* value = request.Find("expires_after")) {
-    auto result = Policy(*value);
+    auto result = Policy(*value, !creating);
     if (!result.ok()) return result;
   }
   ChatPlanError error;
@@ -205,7 +209,7 @@ bool ValidateStore(const Json& record) {
           std::numeric_limits<int64_t>::max() - 365 * 86400 ||
       !store->Find("metadata") || !Metadata(*store->Find("metadata")).ok() ||
       !store->Find("expires_after") ||
-      !Policy(*store->Find("expires_after")).ok())
+      !Policy(*store->Find("expires_after"), true).ok())
     return false;
   const auto days = store->Find("expires_after")->GetInt("days");
   if (store->GetInt("expires_at") !=
