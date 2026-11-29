@@ -1,0 +1,107 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 620,
+    "version_revision": 239,
+    "profile_revision": 122,
+    "previous_profile_revision": 122,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+    "fallback": "fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686",
+    "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 618,
+  "previous_delivery": "../serve-vector-store-expiration-20261129/delivery.json",
+  "signed_source": "a25261e50d1a4c0f186ccc4dc99d99469b6688c4",
+  "evidence_sha256": {
+    "business.json": "df7ceb3bc35bc18ebac7154c4922d7eece9efdde6d35d8b19d90bf95f958331f",
+    "cpu.json": "76f1f155dc7e4702917dfada59ff295b5d5383a2ecd84d76a31cf0648c6f7766"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "6da3a2801a23784e82d57c008cde290b258a5e58b40502e12606a0649f65cc44",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "6664b8cb504ea5c53d4de7f918c1639d3b6ae3b71d993f1538df6660c5512e53",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-29T13:33:06.060042+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "a25261e50d1a4c0f186ccc4dc99d99469b6688c4",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src/.q4t-work/cold620-01/plan.json",
+    "plan_sha256": "ef48e7b56de15f525c345b88dd90157b1ced3acbfcbc544838ca44b54ec920e4",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": "b98237247f4f6dd501b62d992db40d6dded587a23a2c5c3a1eee7040a73c0db7",
+    "publish": "01a35c2e1a2d2a9a4a2d4bf5b7d774920a389afeaf169e10e3e0fbbeabbef6d0"
+  },
+  "profile_selection_unchanged_sha256": "83aaee6bc296dce5094860209c79a02ccc9d12cd47e2561734d465b300d6bb70",
+  "inspection_inputs_sha256": "69f27ea64440b273350a857ee657e3bf8709a8b950addbe695727200f0087106",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "742b9700500313b6715ec209d140c4c1d07b5ab84440b81b3cd5c529663b2480"
+        ],
+        "sha256": "b6a556dbbe6ece48710ec72639e6e62e95ec4df350e0b18a80bd8f8fefb56de1",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "130af104-6210-42e8-b4c7-13de288ae891"
+        ],
+        "sha256": "94ddd1442ac7dd78d1c2046c7cd0669dddcec0fdcdd95bd1b7754a21a72c6424",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "da83e88b-9952-4e56-8fc7-a8159c684391"
+        ],
+        "sha256": "60ad52a92a9061e8baaa3af5ad673a2fb858622d91a9b8bfdf758dcbd9155109",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba",
+      "fallback": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  }
+}

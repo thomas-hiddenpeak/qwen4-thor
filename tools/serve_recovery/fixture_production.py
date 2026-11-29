@@ -77,7 +77,7 @@ def cpu_backend(args):
     for server in servers:
         server.daemon_threads = True
         threading.Thread(target=server.serve_forever, daemon=True).start()
-    (args.client_policy_file.parent/'cpu-started.json').write_text(json.dumps(dict(pid=os.getpid())))
+    (args.client_policy_file.parent/'cpu-started.json').write_text(json.dumps(dict(pid=os.getpid(), port=args.port)))
     publisher = None
     if 'Q4T_PROGRESS_FD' in os.environ:
         publisher = socket.socket(fileno=int(os.environ['Q4T_PROGRESS_FD']))
@@ -166,6 +166,14 @@ def run_controller(directory):
         result = dict(event='result', request_id=request, device_count=1, pids=[] if not failed else None,
                       status='ERROR' if failed else 'OK', error=dict(type='NVMLError',
                       message='CPU injected timeout', nvml_code=10) if failed else None)
+        if (directory/'monitor.oversize').exists():
+            raw = json.dumps(result).encode()+b'\n'
+            kwargs['maximum'] = len(raw)
+            # An exited worker can still have unread bytes in the pipe.
+            worker = jobs.Job([sys.executable, '-B', '-c',
+                'import os; os.write(1, '+repr(raw+b'\n')+')'], **kwargs)
+            worker.process.wait(timeout=3)
+            return worker
         code = 'import sys; print('+repr(json.dumps(result))+',flush=True); sys.exit('+('1' if failed else '0')+')'
         return jobs.Job([sys.executable, '-B', '-c', code], **kwargs)
     controller.monitor.Monitor = lambda fd: original_monitor(fd, factory=factory)

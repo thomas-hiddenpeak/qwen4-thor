@@ -18,6 +18,7 @@
 
 #include "../src/server/object_protocol.h"
 #include "q4t/server/files.h"
+#include "q4t/server/grammar_process.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/server/responses_owner.h"
 #include "q4t/test.h"
@@ -28,9 +29,23 @@ using namespace q4t::server::object_detail;
 using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
 namespace fs = std::filesystem;
+void AwaitPriorObjectWorker() {
+  const auto deadline = Clock::now() + 2s;
+  while (detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects)) {
+    if (Clock::now() >= deadline)
+      throw std::runtime_error("previous Batch fixture worker was not reaped");
+    std::this_thread::sleep_for(1ms);
+  }
+}
 struct Fixture {
   ObjectStoreOptions options;
+  const ObjectStoreOptions& OpenOptions() const {
+    AwaitPriorObjectWorker();
+    return options;
+  }
   Fixture() {
+    // A forked fixture cannot reap the parent process's previous child.
+    AwaitPriorObjectWorker();
     const auto* output = std::getenv("Q4T_TEST_OUTPUT_DIR");
     auto root = fs::absolute(output ? output : ".q4t-work/batch-results-cpu");
     fs::create_directories(root);
@@ -46,7 +61,7 @@ struct Fixture {
 };
 ObjectStoreOptions LostAckOptions(const Fixture& fixture,
                                   int timeout_ms = 250) {
-  auto options = fixture.options;
+  auto options = fixture.OpenOptions();
   options.io_timeout_ms = timeout_ms;
   return options;
 }
@@ -275,7 +290,7 @@ Q4T_TEST(batch_usage_atomic_success_error_and_final_files_keep_actual_totals) {
   Fixture fixture;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 2);
     const auto first = Start(batches, ready, 0, 200, UsageBody());
@@ -289,7 +304,7 @@ Q4T_TEST(batch_usage_atomic_success_error_and_final_files_keep_actual_totals) {
             .FinishRow(Access(), ready.id, 1, ready.rows[1].custom_id, second)
             .http_status == 409);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(Ok(batches.BeginFinalization(Access(), ready.id, "completed")));
   const auto final = batches.Finalize(Access(), ready.id);
@@ -311,7 +326,7 @@ Q4T_TEST(batch_usage_atomic_success_error_and_final_files_keep_actual_totals) {
 
 Q4T_TEST(batch_usage_unknown_running_result_never_becomes_zero) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 2);
   auto result = Start(batches, ready, 0);
@@ -346,7 +361,7 @@ Q4T_TEST(batch_usage_unknown_running_result_never_becomes_zero) {
 Q4T_TEST(
     batch_usage_exact_integer_overflow_and_corruption_never_publish_false_total) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 2);
   for (size_t i = 0; i < 2; ++i) {
@@ -377,7 +392,7 @@ Q4T_TEST(
   ReadyBatch ready;
   std::array<std::string, 2> original;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 2);
     for (size_t i = 0; i < 2; ++i) {
@@ -396,7 +411,7 @@ Q4T_TEST(
     Q4T_CHECK(Ok(root) && BatchUsageRows(*root.value.Find("data")) == 1 &&
               !root.value.Find("data")->Find("batch")->Has("usage"));
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(Ok(batches.RecountUsage(Access(), ready.id)));
   const auto before = batches.Load(Access(), ready.id);
@@ -420,7 +435,7 @@ Q4T_TEST(batch_usage_actual_lost_recount_receipt_never_doubles_prefix) {
   Fixture fixture;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 2);
     for (size_t i = 0; i < 2; ++i) {
@@ -438,7 +453,7 @@ Q4T_TEST(batch_usage_actual_lost_recount_receipt_never_doubles_prefix) {
     Q4T_CHECK(!missing.ok() && missing.commit_unknown);
     Drain(objects);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto recovered = batches.Load(Access(), ready.id);
   Q4T_CHECK(Ok(recovered) &&
@@ -450,17 +465,45 @@ Q4T_TEST(batch_usage_actual_lost_recount_receipt_never_doubles_prefix) {
   return true;
 }
 
+Q4T_TEST(batch_results_new_store_waits_for_previous_worker_reap) {
+  Fixture fixture;
+  struct RestoreReaping {
+    ~RestoreReaping() { detail::DeferGrammarReapingForTesting(false); }
+  } restore;
+  {
+    ObjectStore objects(fixture.OpenOptions());
+    Ready(objects, 1);
+    detail::DeferGrammarReapingForTesting(true);
+  }
+  const auto deadline = Clock::now() + 1s;
+  while (!detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects) &&
+         Clock::now() < deadline)
+    std::this_thread::sleep_for(1ms);
+  Q4T_CHECK(detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects));
+  std::promise<void> started;
+  auto opening = std::async(std::launch::async, [&] {
+    started.set_value();
+    ObjectStore objects(fixture.OpenOptions());
+    return !Ready(objects, 1).id.empty();
+  });
+  started.get_future().wait();
+  const auto pending = opening.wait_for(25ms);
+  detail::DeferGrammarReapingForTesting(false);
+  Q4T_CHECK(pending == std::future_status::timeout && opening.get());
+  return true;
+}
+
 Q4T_TEST(
     batch_results_read_original_rows_across_actual_chunks_after_file_delete) {
   Fixture fixture;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     ready = Ready(objects, 3, 2 * kBinaryChunkBytes + 17);
     Q4T_CHECK(Ok(Files(objects).Erase(Access(), ready.file)) &&
               Ok(Collect(objects)));
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   for (size_t i = 0; i < ready.rows.size(); ++i) {
     BatchInputRow row;
@@ -488,7 +531,7 @@ Q4T_TEST(
 Q4T_TEST(
     batch_results_one_durable_start_ticket_and_atomic_full_endpoint_output) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 2);
   Q4T_CHECK(
@@ -541,7 +584,7 @@ Q4T_TEST(
 
 Q4T_TEST(batch_results_concurrent_start_has_exactly_one_execution_owner) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 1);
   std::barrier barrier(2);
@@ -565,7 +608,7 @@ Q4T_TEST(
   Fixture fixture;
   std::string id, output, error, page_id, original_chunk;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     const auto ready = Ready(objects, 3);
     id = ready.id;
@@ -616,7 +659,7 @@ Q4T_TEST(
                              Access().deadline)
                     .http_status == 404);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   auto completed = BatchState(objects).Retrieve(Access(), id);
   Q4T_CHECK(Ok(completed) &&
             completed.value.GetString("status") == "completed");
@@ -633,7 +676,7 @@ Q4T_TEST(
 
 Q4T_TEST(batch_results_final_files_coalesce_large_rows_and_page_boundaries) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, kBatchPageRows + 1);
   for (size_t i = 0; i < ready.rows.size(); ++i) {
@@ -672,7 +715,7 @@ Q4T_TEST(batch_results_final_files_coalesce_large_rows_and_page_boundaries) {
 Q4T_TEST(
     batch_results_cancellation_keeps_finished_and_records_unstarted_without_execution) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 3);
   auto result = Start(batches, ready, 0);
@@ -715,7 +758,7 @@ Q4T_TEST(
 Q4T_TEST(
     batch_results_invalid_endpoint_json_and_ticket_do_not_complete_or_publish) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 1);
   auto result = Start(batches, ready, 0);
@@ -747,7 +790,7 @@ Q4T_TEST(batch_results_actual_unknown_start_never_grants_duplicate_execution) {
   Fixture fixture;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     ready = Ready(objects, 1);
   }
   Injection injection("--q4t-object-worker-application-lost-ack");
@@ -770,7 +813,7 @@ Q4T_TEST(batch_results_actual_unknown_finish_commits_result_and_counts_once) {
   ReadyBatch ready;
   BatchRowResult result;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 1);
     result = Start(batches, ready, 0, 200, UsageBody());
@@ -802,7 +845,7 @@ Q4T_TEST(batch_results_actual_unknown_finish_commits_result_and_counts_once) {
                                 result)
                       .http_status == 409);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(Ok(batches.BeginFinalization(Access(), ready.id, "completed")));
   auto final = batches.Finalize(Access(), ready.id);
@@ -818,7 +861,7 @@ Q4T_TEST(
   Fixture fixture;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 2);
     for (size_t i = 0; i < 2; ++i) {
@@ -839,7 +882,7 @@ Q4T_TEST(
     Drain(objects);
   }
   // Verify the durable result with ordinary worker startup/I/O deadlines.
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   auto retrieved = batches.Retrieve(Access(), ready.id);
   Q4T_CHECK(Ok(retrieved) &&
@@ -864,7 +907,7 @@ Q4T_TEST(
     try {
       std::string id;
       {
-        ObjectStore objects(fixture.options);
+        ObjectStore objects(fixture.OpenOptions());
         BatchState batches(objects);
         auto ready = Ready(objects, 2);
         id = ready.id;
@@ -887,7 +930,7 @@ Q4T_TEST(
   Q4T_CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) &&
             WEXITSTATUS(status) == 0 && n > 0);
   const std::string id(bytes, n);
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(batches.StartRow(Access(), id, 0).code == "batch_owner_changed");
   const auto before = batches.Retrieve(Access(), id);
@@ -929,7 +972,7 @@ Q4T_TEST(
 Q4T_TEST(
     batch_results_expired_immutable_deadline_produces_errors_without_start) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   auto ready = Ready(objects, 2);
   Q4T_CHECK(
@@ -988,7 +1031,7 @@ Q4T_TEST(
   BatchRowResult result;
   int64_t count = 0;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 1);
     result = Start(
@@ -999,7 +1042,7 @@ Q4T_TEST(
     health.operation = ObjectOperation::kHealth;
     count = objects.Execute(health, Access().deadline).value.GetInt("objects");
   }
-  auto limited = fixture.options;
+  auto limited = fixture.OpenOptions();
   limited.max_client_objects = count + 1;
   {
     ObjectStore objects(limited);
@@ -1016,7 +1059,7 @@ Q4T_TEST(
               loaded.value.Find("data")->GetInt("next_row") == 0 &&
               batches.StartRow(Access(), ready.id, 0).http_status == 409);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   // Re-persist the already available result; this is not a model retry.
   Q4T_CHECK(Ok(batches.FinishRow(Access(), ready.id, 0, ready.rows[0].custom_id,
@@ -1029,7 +1072,7 @@ Q4T_TEST(batch_results_finalization_quota_never_exposes_partial_files) {
   ReadyBatch ready;
   int64_t count = 0;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 2);
     for (size_t i = 0; i < 2; ++i) {
@@ -1042,7 +1085,7 @@ Q4T_TEST(batch_results_finalization_quota_never_exposes_partial_files) {
     health.operation = ObjectOperation::kHealth;
     count = objects.Execute(health, Access().deadline).value.GetInt("objects");
   }
-  auto limited = fixture.options;
+  auto limited = fixture.OpenOptions();
   limited.max_client_objects = count + 1;
   {
     ObjectStore objects(limited);
@@ -1056,7 +1099,7 @@ Q4T_TEST(batch_results_finalization_quota_never_exposes_partial_files) {
               root.value.Find("error_file_id")->IsNull() && Ok(files) &&
               files.value.GetArray("data")->array.size() == 1);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(Ok(batches.Finalize(Access(), ready.id)));
   return true;
@@ -1064,7 +1107,7 @@ Q4T_TEST(batch_results_finalization_quota_never_exposes_partial_files) {
 
 Q4T_TEST(batch_results_historical_receipt_does_not_pin_expired_output_bytes) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 1);
   const auto result = Start(batches, ready, 0);
@@ -1109,7 +1152,7 @@ Q4T_TEST(batch_results_historical_receipt_does_not_pin_expired_output_bytes) {
 
 Q4T_TEST(batch_results_corrupt_page_blocks_reads_and_start_transactionally) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 1);
   auto root = batches.Load(Access(), ready.id);
@@ -1130,7 +1173,7 @@ Q4T_TEST(batch_results_corrupt_page_blocks_reads_and_start_transactionally) {
 
 Q4T_TEST(batch_inline_result_page_immutability_and_exact_number_retention) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   auto ready = Ready(objects, 1, 0, true);
   auto result = Start(batches, ready, 0, 200, "{\"exact\":1e-999}");
@@ -1176,7 +1219,7 @@ Q4T_TEST(batch_finalization_row_budget_and_checkpoint_restart) {
   ReadyBatch ready;
   int64_t expires = 0;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, kBatchPageRows + 1, 0, true);
     for (size_t i = 0; i < ready.rows.size(); ++i) {
@@ -1199,7 +1242,7 @@ Q4T_TEST(batch_finalization_row_budget_and_checkpoint_restart) {
     auto files = Files(objects).List(Access(), Object());
     Q4T_CHECK(Ok(files) && files.value.GetArray("data")->array.empty());
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(batches.Load(Access(), ready.id).value.GetInt("expires_at") ==
             expires);
@@ -1222,7 +1265,7 @@ Q4T_TEST(batch_finalization_large_row_lost_checkpoint_resumes_original_bytes) {
       Object({{"large",
                String(std::string(9 * kBinaryChunkBytes + 17, 'x') + "42")}}));
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 1);
     auto result = Start(batches, ready, 0, 200, body);
@@ -1253,7 +1296,7 @@ Q4T_TEST(batch_finalization_large_row_lost_checkpoint_resumes_original_bytes) {
               progress->Find("output")->GetInt("bytes") ==
                   4 * kBinaryChunkBytes);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(Ok(Collect(objects)));
   auto step = batches.Finalize(Access(), ready.id);
@@ -1283,7 +1326,7 @@ Q4T_TEST(batch_finalization_actual_dead_process_keeps_committed_prefix) {
     try {
       std::string id;
       {
-        ObjectStore objects(fixture.options);
+        ObjectStore objects(fixture.OpenOptions());
         BatchState batches(objects);
         auto ready = Ready(objects, 129, 0, true);
         id = ready.id;
@@ -1314,7 +1357,7 @@ Q4T_TEST(batch_finalization_actual_dead_process_keeps_committed_prefix) {
   Q4T_CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) &&
             WEXITSTATUS(status) == 0 && n > 0);
   const std::string id(bytes, n);
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto before = batches.Load(Access(), id);
   Q4T_CHECK(
@@ -1375,7 +1418,7 @@ Q4T_TEST(batch_capacity_actual_fifty_thousand_frozen_rows_and_outputs) {
   // Keep all 50K rows/391 turns on shared CI disks; lost-ack timeout and
   // reconciliation are verified separately above at their original bounds.
   fixture.options.io_timeout_ms = 10000;
-  auto objects = std::make_unique<ObjectStore>(fixture.options);
+  auto objects = std::make_unique<ObjectStore>(fixture.OpenOptions());
   auto ready = Ready(*objects, kBatchRequests, 0, true);
   auto loaded = BatchState(*objects).Load(Access(), ready.id);
   Q4T_CHECK(Ok(loaded));
@@ -1447,7 +1490,7 @@ Q4T_TEST(batch_capacity_actual_fifty_thousand_frozen_rows_and_outputs) {
   for (size_t turn = 0; turn < kBatchPages; ++turn) {
     if (turn == 10) {
       objects.reset();
-      objects = std::make_unique<ObjectStore>(fixture.options);
+      objects = std::make_unique<ObjectStore>(fixture.OpenOptions());
     }
     final = BatchState(*objects).Finalize(Access(), ready.id);
     Q4T_CHECK(Ok(final));
@@ -1478,7 +1521,7 @@ Q4T_TEST(batch_captured_usage_survives_inline_binary_recount_and_restart) {
   ReadyBatch ready;
   std::array<std::string, 3> original;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 3);
     for (size_t i = 0; i < 3; ++i) {
@@ -1505,7 +1548,7 @@ Q4T_TEST(batch_captured_usage_survives_inline_binary_recount_and_restart) {
     Q4T_CHECK(Ok(LegacyUsage(objects, ready.id)));
     Q4T_CHECK(Ok(batches.RecountUsage(Access(), ready.id)));
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(Ok(batches.RecountUsage(Access(), ready.id)) &&
             Ok(batches.RecountUsage(Access(), ready.id)));
@@ -1528,7 +1571,7 @@ Q4T_TEST(batch_captured_usage_survives_inline_binary_recount_and_restart) {
 
 Q4T_TEST(batch_captured_usage_is_immutable_and_not_client_input) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   const auto ready = Ready(objects, 1);
   auto result =
@@ -1567,7 +1610,7 @@ Q4T_TEST(batch_captured_usage_is_immutable_and_not_client_input) {
 
 Q4T_TEST(batch_captured_usage_does_not_override_reported_or_invalid_usage) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   for (const int mode : {0, 1, 2}) {
     const auto ready = Ready(objects, 1);
@@ -1594,7 +1637,7 @@ Q4T_TEST(batch_captured_usage_actual_lost_finish_ack_never_recharges) {
   ReadyBatch ready;
   BatchRowResult result;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 1);
     result = Start(batches, ready, 0, 500, "{\"error\":{\"code\":\"failed\"}}");
@@ -1609,7 +1652,7 @@ Q4T_TEST(batch_captured_usage_actual_lost_finish_ack_never_recharges) {
     Q4T_CHECK(!missing.ok() && missing.commit_unknown);
     Drain(objects);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects);
   Q4T_CHECK(
       batches.StartRow(Access(), ready.id, 0).http_status == 409 &&
@@ -1641,7 +1684,7 @@ ObjectReply FinishOutput(BatchState& batches, const std::string& id,
 
 Q4T_TEST(batch_output_byte_failure_publishes_whole_dual_lane_prefix_and_usage) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects, {2048, kBinaryMaxChunks});
   const auto ready = Ready(objects, 3);
   std::array<std::string, 3> originals;
@@ -1684,7 +1727,7 @@ Q4T_TEST(batch_output_chunk_failure_rebuilds_committed_whole_page_prefix) {
   Fixture fixture;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects, {kBinaryMaxBytes, 1});
     ready = Ready(objects, kBatchPageRows + 1);
     for (size_t i = 0; i < ready.rows.size(); ++i) {
@@ -1705,7 +1748,7 @@ Q4T_TEST(batch_output_chunk_failure_rebuilds_committed_whole_page_prefix) {
                       ->GetInt("row_stop") == kBatchPageRows &&
               !stopped.value.Find("data")->Has("finalization"));
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects, {kBinaryMaxBytes, 1});
   const auto final = FinishOutput(batches, ready.id);
   Q4T_CHECK(Ok(final) && final.value.GetString("status") == "failed");
@@ -1728,7 +1771,7 @@ Q4T_TEST(
   fixture.options.max_total_bytes = 512ULL << 20;
   ReadyBatch ready;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects);
     ready = Ready(objects, 2);
     for (size_t i = 0; i < 2; ++i) {
@@ -1744,7 +1787,7 @@ Q4T_TEST(
     Q4T_CHECK(progress && progress->GetInt("next_row") == 1 &&
               progress->GetInt("source_chunk") > 0);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState limited(objects, {4ULL << 20, kBinaryMaxChunks});
   const auto final = FinishOutput(limited, ready.id);
   Q4T_CHECK(Ok(final) && final.value.GetString("status") == "failed");
@@ -1762,7 +1805,7 @@ Q4T_TEST(batch_output_failure_lost_checkpoint_and_terminal_receipts_reconcile) {
     Fixture fixture;
     ReadyBatch ready;
     {
-      ObjectStore objects(fixture.options);
+      ObjectStore objects(fixture.OpenOptions());
       BatchState batches(objects, {2048, kBinaryMaxChunks});
       ready = Ready(objects, 2);
       for (size_t i = 0; i < 2; ++i) {
@@ -1782,7 +1825,7 @@ Q4T_TEST(batch_output_failure_lost_checkpoint_and_terminal_receipts_reconcile) {
       Q4T_CHECK(!missing.ok() && missing.commit_unknown);
       Drain(objects);
     }
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BatchState batches(objects, {2048, kBinaryMaxChunks});
     auto final = batches.Retrieve(Access(), ready.id);
     Q4T_CHECK(Ok(final));
@@ -1805,7 +1848,7 @@ Q4T_TEST(batch_output_failure_lost_checkpoint_and_terminal_receipts_reconcile) {
 
 Q4T_TEST(batch_output_failure_original_results_have_real_finite_retention) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects, {1, kBinaryMaxChunks});
   const auto ready = Ready(objects, 1);
   const auto result =
@@ -1864,7 +1907,7 @@ Q4T_TEST(batch_output_failure_original_results_have_real_finite_retention) {
 
 Q4T_TEST(batch_output_failure_checkpoint_cannot_expand_or_fake_a_terminal) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects, {1, kBinaryMaxChunks});
   const auto ready = Ready(objects, 2);
   for (size_t i = 0; i < 2; ++i) {
@@ -1910,7 +1953,7 @@ Q4T_TEST(batch_output_failure_actual_dead_owner_resumes_original_results) {
     try {
       std::string id;
       {
-        ObjectStore objects(fixture.options);
+        ObjectStore objects(fixture.OpenOptions());
         BatchState batches(objects, {2048, kBinaryMaxChunks});
         const auto ready = Ready(objects, 2);
         id = ready.id;
@@ -1942,7 +1985,7 @@ Q4T_TEST(batch_output_failure_actual_dead_owner_resumes_original_results) {
   Q4T_CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) &&
             WEXITSTATUS(status) == 0 && size > 0);
   const std::string id(buffer, size);
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BatchState batches(objects, {2048, kBinaryMaxChunks});
   Q4T_CHECK(batches.Finalize(Access(), id).code == "batch_owner_changed" &&
             Ok(batches.ClaimAbandoned(Access(), id)));

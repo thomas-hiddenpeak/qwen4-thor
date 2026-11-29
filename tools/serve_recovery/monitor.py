@@ -32,6 +32,8 @@ def decode(raw, request_id, returncode, reason=None, unreaped=False):
                   message='invalid NVML worker result', nvml_code=None))
     if unreaped:
         result = dict(status='CLEANUP_FAILED')
+    elif reason == 'output_limit':
+        result = dict(status='PROTOCOL_ERROR')
     elif reason == 'timeout':
         result = dict(status='TIMEOUT')
     elif reason is None:

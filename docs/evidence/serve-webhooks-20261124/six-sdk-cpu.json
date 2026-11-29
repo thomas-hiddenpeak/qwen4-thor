@@ -1,0 +1,27 @@
+{
+ "stage": "native loopback TLS, real application store, signed delivery to private TLS subscriber; CPU only",
+ "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+ "schema_source": "All 120 real HTTP responses checked against operation before removing any signing secret",
+ "model_starts": 0,
+ "requests": 120,
+ "methods": 8,
+ "statuses": {
+  "200": 96,
+  "404": 24
+ },
+ "signed_deliveries": 18,
+ "rotated_responses": 12,
+ "secret_bearing_responses": 24,
+ "sdk_versions": [
+  "python-2.8.1",
+  "python-2.33.0",
+  "python-3.42.1",
+  "python-3.55.1",
+  "node-6.34.0",
+  "node-7.47.0"
+ ],
+ "wire_sha256": "0896e90de87eb521bfea81fcbe6a32792acc204c81b2a36327be1018bf109b9b",
+ "catalogue_source": "serve-sdk-method-matrix-20261127/foreground.json",
+ "historical_catalogue_sha256": "77ab8964ecc4cbd76387f7dbbc2071a0ef5248c0c4e7d9d38e41a6f57620ae58",
+ "original_failure": "Python 2.8.1 generic GET with cast_to=dict received the catalogue and failed decoding with ValueError. The typed dict[str, Any] works. A separate fixture attempt incorrectly used options.query instead of options.params and detected the missing limit on the wire."
+}
