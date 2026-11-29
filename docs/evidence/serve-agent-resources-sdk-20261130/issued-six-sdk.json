@@ -1,0 +1,39 @@
+{
+  "revision": 626,
+  "engine": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
+  "manifest": "f410aa9196f6bd89c2f9ed6cd447eddd5fe7377837b18e8613b366abbe39a0a9",
+  "ingress": "184668ecd23f8403484823d04430b684962682a0e08052bf5326a00618c32236",
+  "release_sha256": "cb3da9d012f880bbeb12f335bd37b2bdbc67bd42dc38a1fb4c7c28c7e2cf9b4d",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3201640,
+    "model_exit": 0,
+    "requests": 187,
+    "seconds": 46.404
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "samples": 46,
+    "samples_sha256": "ce4b3b06dee6c8693c6106cc0cb93e3d1698d99340ef3958c76941674ff30ad1",
+    "receipt_sha256": "ebbce7d888c56934fed54f3790d41dc88b348727e7fc70bd46b8e7fd3822aaa6"
+  },
+  "protected_files": 20,
+  "statuses": {
+    "201": 18,
+    "200": 139,
+    "404": 30
+  },
+  "schema_validated_responses": 187,
+  "wire_sha256": "9b19a1094d9c780530bf4ef6f33cc4e2ecd174d92d82d98cedc13b6ffa2ca719",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "cpu_receipt_sha256": "e5bef6f994e36d720834d2e15e5c9646f399c1b1a2dd65bf7a8b1f329c6ee3bf",
+  "frozen_plan_sha256": "f2151381a255dbc2d975d15b02aaf6a32cc3c1b8812d1e0259209b64f12930b5",
+  "source_commit": "0940980b561caa824b2595932d2600c9c1af0e30",
+  "request_private_values": "New random write-only bearer values were compared in memory and replaced by distinct create/rotation labels before storage."
+}
