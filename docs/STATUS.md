@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+rev620 已登记监控回包隔离修复及回退包。主包在采集器超限后保留原模型、控制器和网关，真实 Chat 连续回答 42、37；回退包独立回答 42。登记期间模型启动 0 次，13 份保护记录和容量策略通过核对。 [发行回执](evidence/serve-resource-observer-replies-20261129/delivery.json)
+
 两个采集器候选包通过真实 HTTP Chat。主包在首次回答后收到已退出测试采集器写入的 65,537 字节回包，标记协议错误；同一模型、控制器和网关继续回答 37。回退包通过原生入口独立启动并回答 42。两次启动、三条 Chat 均在严格租约中完成，20 份默认状态和发行绑定保持一致。下一步登记带回退的发行。 [实机回执](evidence/serve-resource-observer-replies-20261129/business.json)
 
 采集进程正常退出后，管道中超长回包曾被截成有效前缀，NVML 会误报设备空闲，内存采集会误收样本。现将超长回包判为失败，仍保留显式设备丢失。39 项针对性 CPU 检查通过；原生 Guardian 下同一 CPU 后端在降级前和降级中均完成 HTTP Chat。此修复待封包与实机短验。[对照与受影响范围](evidence/serve-resource-observer-replies-20261129/cpu.json)
@@ -1736,12 +1738,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev618**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev618 发行回执](evidence/serve-vector-store-expiration-20261129/delivery.json)
+本机登记的发行版本为 **rev620**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev620 发行回执](evidence/serve-resource-observer-replies-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76` |
-| 回退服务包清单 | `21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9` |
+| 主服务包清单 | `a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb` |
+| 回退服务包清单 | `fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686` |
 | 默认引擎 | `ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
