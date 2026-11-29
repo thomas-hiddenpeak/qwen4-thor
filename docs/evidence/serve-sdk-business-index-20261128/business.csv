@@ -66,7 +66,7 @@ GET,/batches,,,,,,batch-gateway-restore/200=2 batch-model-restore/200=2
 GET,/batches/{batch_id},,,,batch-gateway-checkpoint/200=2 batch-model-checkpoint/200=2,,batch-gateway-restore/200=2 batch-gateway-restore/404=1 batch-model-restore/200=2 batch-model-restore/404=1
 POST,/batches/{batch_id}/cancel,,,,batch-gateway-submit/200=2 batch-gateway-submit/404=1 batch-gateway-submit/429=1 batch-model-submit/200=2 batch-model-submit/404=1 batch-model-submit/429=1,,batch-gateway-restore/200=1 batch-gateway-restore/409=1 batch-model-restore/200=1 batch-model-restore/409=1
 GET,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
-POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,assistants-release-readback/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
+POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,assistants-release-readback/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
 GET,/chat/completions/{completion_id},chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2
 POST,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
 DELETE,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
@@ -222,11 +222,11 @@ GET,/videos/{video_id},,,,,,
 DELETE,/videos/{video_id},,,,,,
 GET,/videos/{video_id}/content,,,,,,
 POST,/videos/{video_id}/remix,,,,,,
-GET,/webhook_endpoints,,,,,,
-POST,/webhook_endpoints,,,,,,
-GET,/webhook_endpoints/{webhook_endpoint_id},,,,,,
-POST,/webhook_endpoints/{webhook_endpoint_id},,,,,,
-DELETE,/webhook_endpoints/{webhook_endpoint_id},,,,,,
-POST,/webhook_endpoints/{webhook_endpoint_id}/rotate_secret,,,,,,
-POST,/webhook_endpoints/{webhook_endpoint_id}/test,,,,,,
-GET,/webhook_event_types,,,,,,
+GET,/webhook_endpoints,webhooks/200=4,webhooks/200=4,webhooks/200=4,webhooks/200=4,webhooks/200=4,webhooks/200=4
+POST,/webhook_endpoints,webhooks/200=2,webhooks/200=2,webhooks/200=2,webhooks/200=2,webhooks/200=2,webhooks/200=2
+GET,/webhook_endpoints/{webhook_endpoint_id},webhooks/200=1 webhooks/404=3,webhooks/200=1 webhooks/404=3,webhooks/200=1 webhooks/404=3,webhooks/200=1 webhooks/404=3,webhooks/200=1 webhooks/404=3,webhooks/200=1 webhooks/404=3
+POST,/webhook_endpoints/{webhook_endpoint_id},webhooks/200=1,webhooks/200=1,webhooks/200=1,webhooks/200=1,webhooks/200=1,webhooks/200=1
+DELETE,/webhook_endpoints/{webhook_endpoint_id},webhooks/200=2 webhooks/404=1,webhooks/200=2 webhooks/404=1,webhooks/200=2 webhooks/404=1,webhooks/200=2 webhooks/404=1,webhooks/200=2 webhooks/404=1,webhooks/200=2 webhooks/404=1
+POST,/webhook_endpoints/{webhook_endpoint_id}/rotate_secret,webhooks/200=2,webhooks/200=2,webhooks/200=2,webhooks/200=2,webhooks/200=2,webhooks/200=2
+POST,/webhook_endpoints/{webhook_endpoint_id}/test,webhooks/200=3,webhooks/200=3,webhooks/200=3,webhooks/200=3,webhooks/200=3,webhooks/200=3
+GET,/webhook_event_types,webhooks/200=1,webhooks/200=1,webhooks/200=1,webhooks/200=1,webhooks/200=1,webhooks/200=1
