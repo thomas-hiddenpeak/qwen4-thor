@@ -1,0 +1,103 @@
+{
+  "mode": "prepare",
+  "sdk": "3.55.1",
+  "rows": [
+    {
+      "client": "alpha",
+      "path": "/v1/audio/voice_consents/cons_3e94c5468c56ec088f1d3c00a355a46b",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "id": "cons_3e94c5468c56ec088f1d3c00a355a46b",
+        "object": "audio.voice_consent",
+        "created_at": 1795891339,
+        "name": "Owner",
+        "language": "en-US"
+      },
+      "trace": "req-43628f2a11574f1402896d5fdd8f3a80"
+    },
+    {
+      "client": "beta",
+      "path": "/v1/audio/voices/voice_06f875b5088685e13f1fc614ef7033c1",
+      "method": "DELETE",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "trace": "req-4f1dae513fbcbc793c9b2cd7afc659d2"
+    },
+    {
+      "client": "alpha",
+      "path": "/v1/audio/voice_consents/cons_3e94c5468c56ec088f1d3c00a355a46b",
+      "method": "DELETE",
+      "status": 200,
+      "body": {
+        "id": "cons_3e94c5468c56ec088f1d3c00a355a46b",
+        "deleted": true,
+        "object": "audio.voice_consent"
+      },
+      "trace": "req-3867c2a6813094537969b2dc38bba5ee"
+    },
+    {
+      "client": "alpha",
+      "path": "/v1/audio/voices/voice_06f875b5088685e13f1fc614ef7033c1",
+      "method": "DELETE",
+      "status": 200,
+      "body": {
+        "id": "voice_06f875b5088685e13f1fc614ef7033c1",
+        "deleted": true,
+        "object": "audio.voice.deleted"
+      },
+      "trace": "req-5f6ae307b044a7ecea80137808cfea9f"
+    },
+    {
+      "client": "alpha",
+      "path": "/v1/audio/voices/voice_06f875b5088685e13f1fc614ef7033c1",
+      "method": "DELETE",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "trace": "req-39e3e8a9b71a3abda137e66e178df0fb"
+    },
+    {
+      "client": "alpha",
+      "path": "/v1/audio/voice_consents/cons_3e94c5468c56ec088f1d3c00a355a46b",
+      "method": "GET",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "trace": "req-1b6c8dfe1879a47d3602ee43ffe04882"
+    },
+    {
+      "client": "alpha",
+      "path": "/v1/audio/voice_consents/cons_9013e706454daa28798b5d02d148beb3",
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "id": "cons_9013e706454daa28798b5d02d148beb3",
+        "object": "audio.voice_consent",
+        "created_at": 1795891339,
+        "name": "Owner",
+        "language": "en-US"
+      },
+      "trace": "req-2b4716db417b862090822268794994be"
+    }
+  ]
+}

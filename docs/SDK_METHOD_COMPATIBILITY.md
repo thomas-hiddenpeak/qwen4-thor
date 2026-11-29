@@ -21,6 +21,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
+Python 3.42.1、3.55.1 和 Node 7.47.0 都读到了已有语音授权，并各自成功删除授权与声音。删除声音返回 `audio.voice.deleted`，删除授权返回 `audio.voice_consent`。Python 3.55.1 还在模型重建和主网关切到回退包后读回另一条授权，已撤销对象返回 404。矩阵收录这三版客户端的 19 次 TLS 请求，以及故障前后的 28 次 SDK 请求。四次普通 HTTP 能力查询单独计数。 [实机回包与发行记录](evidence/serve-voice-deletion-contract-20261129/delivery.json)
+
 业务矩阵按 231 个公开方法和六版 SDK 列出实机回包。例如 `stream-gateway-restore/200=1` 表示该版本客户端在网关切换后，用原响应 ID 请求成功一次。空白表示所收录的原始记录未覆盖该组合。各组的发行身份、传输方式、故障阶段和原始凭据可从来源清单核对。[业务矩阵](evidence/serve-sdk-business-index-20261128/business.csv) · [来源清单](evidence/serve-sdk-business-index-20261128/sources.json)
 
 来源清单的 `methods_with_success` 和 `method_sdk_pairs_with_success` 分别给出有成功回包的方法数、方法与版本组合数。每组请求数记录在 `sources` 下。旧上传记录中缺少查询串的请求保留在 `unassigned`。Responses 流式短验的七次原生 TLS SDK 请求和六次托管恢复 SDK 请求均可追溯到原始请求 ID；两次直接 HTTP 对照单独记录。可以用 `python3 -B -m tools.serve_audit.sdk_business_evidence build/sdk-business` 重建清单。
