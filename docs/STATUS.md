@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+主、轻配置的分页能力已登记，两份 v108 记录都能逐字节还原其 v107 前驱。来源清单及 40 项变更反例通过。下一步验证主包与独立回退包的进程切换。 [登记回执](evidence/serve-environment-file-pages-20261129/capacity.json)
+
 主、轻配置各通过七次工作区请求。两档分别用原游标读到第二个文件，拒绝排序变化和其他客户读取，删除了各自的会话。各启动一次模型，独立 Chat 均答 42。下一步登记容量证据，并验证封包恢复。 [容量回执](evidence/serve-environment-file-pages-20261129/capacity-business.json)
 
 候选版已通过原生 TLS 实机短验。三版 SDK 在同一工作区完成翻页、空目录、游标错用和客户隔离检查，模型根据所读的两项文件大小回答 42。18 次请求使用同一 GPU 租约，模型正常退出，端口已释放。下一步验证容量档位与托管恢复。 [实机回执](evidence/serve-environment-file-pages-20261129/device.json)
