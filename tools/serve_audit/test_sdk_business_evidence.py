@@ -185,10 +185,12 @@ class BusinessEvidenceTest(unittest.TestCase):
         self.assertEqual((directory/'business.csv').read_bytes(), table.encode())
         self.assertEqual(json.loads((directory/'sources.json').read_bytes()), manifest)
         goals = json.loads((directory.parents[1] / 'serve-master-goals-v2.json').read_bytes())
-        published = next(t for t in goals['tasks'] if t['id'] == 'A12')['sdk_business_evidence_20261128']
-        for key in ('source_requests', 'assigned_requests', 'methods_with_success', 'method_sdk_pairs_with_success'):
-            self.assertEqual(published[key], manifest[key], key)
-        self.assertEqual(published['unassigned'], len(manifest['unassigned']))
+        for task_id in ('A12', 'Q03'):
+            published = next(t for t in goals['tasks'] if t['id'] == task_id)['sdk_business_evidence_20261128']
+            with self.subTest(task=task_id):
+                for key in ('source_requests', 'assigned_requests', 'methods_with_success', 'method_sdk_pairs_with_success'):
+                    self.assertEqual(published[key], manifest[key], key)
+                self.assertEqual(published['unassigned'], len(manifest['unassigned']))
 
 
     def test_batch_recovery_keeps_the_writer_and_reader_on_their_original_sides(self):

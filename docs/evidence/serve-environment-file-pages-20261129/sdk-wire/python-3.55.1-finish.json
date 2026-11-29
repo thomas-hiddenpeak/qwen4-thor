@@ -1,0 +1,47 @@
+{
+  "sdk": "3.55.1",
+  "wire": [
+    {
+      "method": "DELETE",
+      "path": "/v1/agents/sessions/agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+      "query": [],
+      "status": 200,
+      "trace": "req-481829e8a71e7db394871e73be7e5332",
+      "reply": {
+        "id": "agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+        "object": "agent.session.deleted",
+        "deleted": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": [],
+      "status": 200,
+      "trace": "req-3304f3f35dfc8bedb94407464abccd79",
+      "reply": {
+        "id": "chatcmpl-auto-18608fd14969d97bd5955c92d42a3c8a",
+        "object": "chat.completion",
+        "created": 1795938030,
+        "model": "qwen3.8-flash-next",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "42"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "service_tier": "default",
+        "usage": {
+          "prompt_tokens": 108,
+          "completion_tokens": 3,
+          "total_tokens": 111
+        }
+      }
+    }
+  ]
+}
