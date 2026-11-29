@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "revision": 618,
+  "registration": {
+    "status": "PASS",
+    "publication_revision": 618,
+    "version_revision": 238,
+    "profile_revision": 122,
+    "previous_profile_revision": 121,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+    "fallback": "21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9",
+    "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "manifest": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+  "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 2891268,
+    "model_exit": 0,
+    "private_config_reads": 0,
+    "requests": 97,
+    "seconds": 61.585
+  },
+  "protected_files": 20,
+  "protected_before_sha256": "e3ad5c4f6c7a0204c6e9c151ab90f0f65a4f74151fd73e5d021a672da80982d2",
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "samples": 54,
+    "sha256": "8fb3c3bd67f0faf086685588ea701656f5c989df31454330a62df8d8fc994537",
+    "samples_sha256": "aa1963d89acb583a8f39b572508001e42fe61c1a490e9d4fcfce11b198d97d12"
+  },
+  "source_publication_sha256": "8937866e0ccda88f863d4f726c71992793957da6004bb38eeb46ba7c98e9cbc0",
+  "archives_sha256": "0f95645ca6d6ac9a280cd39f3e9fc7c3c8dc5dbe398e3368a38712ecdbd5db3d",
+  "qualification_source": "bff1e59ba9ae7abdc2e5e90fb9620c2413e14c9a",
+  "wire_sha256": "de0c9f7f30a1ba92874e3f0df7d61aa0142db02fcfa9ed6850f3079a25aa0a42",
+  "statuses": {
+    "200": 79,
+    "404": 18
+  }
+}

@@ -226,6 +226,7 @@ int FilesApiFixture(int argc, char** argv) {
               }
               if (operations && !IsFileMetadata(method, target) &&
                   !IsContainerObservation(method, target) &&
+                  !IsSkillObservation(method, target) &&
                   !(assistant_fixture && IsAssistantObservation(method, target)) &&
                   !IsUploadCancellation(method, target) &&
                   !(vector_fixture &&
@@ -252,8 +253,8 @@ int FilesApiFixture(int argc, char** argv) {
                                   Clock::now() + 30s,
                                   [&] { return stopping.load(); }};
               file = std::make_unique<FileHttpRequest>(objects, access);
-              preparation =
-                  file->Prepare(method, target, headers.content_type, &stream);
+              preparation = file->Prepare(method, target, headers.content_type,
+                                          &stream, headers.accept);
               if (!preparation.ok()) {
                 failure = preparation.http_status;
                 return false;

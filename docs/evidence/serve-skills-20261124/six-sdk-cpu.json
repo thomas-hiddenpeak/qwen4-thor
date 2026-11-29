@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "environment": "Thor CPU, native TLS ingress and Files API fixture; synthetic admission peer, private object store",
+  "model_starts": 0,
+  "sdk_requests": 96,
+  "methods": 11,
+  "method_sdk_pairs": 66,
+  "status_counts": {
+    "200": 78,
+    "404": 18
+  },
+  "wire": "six-sdk-cpu-wire.json",
+  "wire_sha256": "9d116f1576aea49e2c0b75a043ef935678b207ce416ce15565486cd570a830e2",
+  "fixture_sha256": "2a66e87c4428834a481e8ac3f327e74d2c15ad267c06b146c3061dcff724c8ea",
+  "native_ingress_sha256": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "clients": {
+    "python-2.8.1": "generic",
+    "python-2.33.0": "resource",
+    "python-3.42.1": "resource",
+    "python-3.55.1": "resource",
+    "node-6.34.0": "resource",
+    "node-7.47.0": "resource"
+  },
+  "limitations": [
+    "The first Python 2.33 attempt supplied a bare three-element file tuple. This SDK serialized it as application/json {} and the service returned 400. A one-element files list transports the archive; the six passing runs use the documented multipart form.",
+    "CPU-only evidence pending issued-server qualification."
+  ]
+}
