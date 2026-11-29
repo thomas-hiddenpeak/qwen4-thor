@@ -1,0 +1,72 @@
+{
+  "status": "PASS_CPU",
+  "model_starts": 0,
+  "scope": "Two TLS SDK clients driving the real native vector request dispatcher and persistent object store through a CPU-only transport fixture",
+  "source_base": "7ddf9d0998ef49408d890973aacc572eba83fd6d",
+  "retained_sha256": "9d0b9e0aab8c363c16640d809d1e21093d193deefcc42152349c4498da4b170b",
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "catalog_sha256": "29d308c67660c3657714426669a9df3127b40ef0743088423fe7ec697b28f8ba",
+  "wire_sha256": "ef20e462fbefe2398c8a85d67d9031c9eec18e9014ae7ead22f9ab9ca8d3834f",
+  "driver_sha256": "f179cbbc645534fb6a3f4d61e869f65c4f01d6ca668aefd16875fda7d2fa5e6d",
+  "native_source_sha256": "ba76ceae9d10b584e78c264109c881451def834ed1ed1a0473d4e04580091250",
+  "reader_sha256": {
+    "previous": "a04b61074d040bcc9eed2fcd8ba14b4b1c2e761186010a48c8de47cf7f0356a2",
+    "candidate": "55cf1ec420634f3d3e00bcd8d276543f62fc9932bec460a306ca6c9b5d72e62a"
+  },
+  "sdk_transitions": {
+    "seed_requests": 3,
+    "candidate_requests": 15,
+    "same_store_ids": 2,
+    "validation": {
+      "old_expected_mismatch": 2,
+      "before_operation": 1,
+      "after_operation": 15
+    },
+    "statuses": {
+      "200": 13,
+      "404": 1,
+      "400": 1
+    }
+  },
+  "native_checks": {
+    "baseline_output": [
+      "[PASS] vector_stores_create_contract_scope_and_atomic_source_validation",
+      "  CHECK failed: Ok(created) && !created.value.Has(\"expires_after\") && created.value.Find(\"expires_at\")->IsNull() (line 417)",
+      "[FAIL] vector_stores_expiration_policy_public_projection",
+      "[PASS] vector_stores_expiry_releases_dependencies_without_resurrection",
+      "3 tests, 2 passed, 1 failed, 0 skipped"
+    ],
+    "baseline_input": [
+      "[PASS] vector_stores_create_contract_scope_and_atomic_source_validation",
+      "  CHECK failed: invalid.http_status == 400 && invalid.value.GetString(\"param\") == \"expires_after\" (line 422)",
+      "[FAIL] vector_stores_expiration_policy_public_projection",
+      "[PASS] vector_stores_expiry_releases_dependencies_without_resurrection",
+      "3 tests, 2 passed, 1 failed, 0 skipped"
+    ],
+    "candidate": [
+      "[PASS] vector_stores_create_contract_scope_and_atomic_source_validation",
+      "[PASS] vector_stores_expiration_policy_public_projection",
+      "[PASS] vector_stores_expiry_releases_dependencies_without_resurrection",
+      "3 tests, 3 passed, 0 failed, 0 skipped"
+    ],
+    "compiler_warnings": 0
+  },
+  "input_behavior": "Omit on create for no policy; explicit null on create returns 400; explicit null on update clears. Existing persisted null is readable.",
+  "declaration_changes": [
+    "create expires_after is optional and non-null",
+    "response expires_after is optional and non-null"
+  ],
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1401,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "fixture_diagnostics": "Initial CPU HTTP attempt returned 503 until the fixture supplied the authenticated ClientIdentity required by the production dispatcher.",
+  "deployed": false
+}

@@ -50,17 +50,26 @@ jobs:
           /usr/bin/python3 -c 'import numpy' || packages+=(python3-numpy)
           /usr/bin/python3 -c 'import ensurepip' || packages+=(python3-venv)
           if ((${#packages[@]})); then
-            # This job consumes Ubuntu packages. Hosted images also ship
-            # third-party repositories with independent availability.
             source_file="$RUNNER_TEMP/q4t-ubuntu.sources"
-            printf '%s\n' 'Types: deb' 'URIs: https://archive.ubuntu.com/ubuntu/' \
-              'Suites: noble noble-updates noble-security' \
-              'Components: main restricted universe multiverse' \
-              'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' > "$source_file"
             apt_options=(-o "Dir::Etc::sourcelist=$source_file" -o Dir::Etc::sourceparts=-
-              -o Acquire::Retries=2 -o Acquire::https::Timeout=20)
-            sudo apt-get "${apt_options[@]}" update
-            sudo apt-get "${apt_options[@]}" install -y --no-install-recommends "${packages[@]}"
+              -o APT::Update::Error-Mode=any -o Acquire::Retries=1 -o Acquire::https::Timeout=20)
+            fetched=false
+            for mirror in azure.archive.ubuntu.com archive.ubuntu.com; do
+              printf '%s\n' 'Types: deb' "URIs: https://$mirror/ubuntu/" \
+                'Suites: noble noble-updates noble-security' \
+                'Components: main restricted universe multiverse' \
+                'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' > "$source_file"
+              if sudo apt-get "${apt_options[@]}" update &&
+                  sudo apt-get "${apt_options[@]}" --download-only install -y --no-install-recommends "${packages[@]}"; then
+                fetched=true
+                break
+              fi
+            done
+            if [[ $fetched != true ]]; then
+              echo 'Could not fetch all host contract dependencies from either signed Ubuntu mirror.' >&2
+              exit 1
+            fi
+            sudo apt-get "${apt_options[@]}" --no-download install -y --no-install-recommends "${packages[@]}"
           fi
           g++-14 --version
           cmake --version
@@ -181,6 +190,8 @@ jobs:
           tools.serve_audit.test_stored_chat_receipt
           tools.serve_audit.test_response_handoff_receipt
           tools.serve_audit.test_sdk_business_evidence
+          tools.serve_audit.test_voice_sdk_evidence
+          tools.serve_audit.test_workspace_sdk_evidence
           tools.serve_audit.test_model_inference_receipt
           tools.serve_audit.test_release_handoff
           tools.serve_audit.test_operator_handoff

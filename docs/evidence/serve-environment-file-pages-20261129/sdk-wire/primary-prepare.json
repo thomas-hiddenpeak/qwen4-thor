@@ -1,0 +1,136 @@
+{
+  "mode": "prepare",
+  "sdk": "3.55.1",
+  "saved": {
+    "session": "agent_session_8fd2673f86f146868362388b8f3ba46c",
+    "environment": "environment_82ebcebdb03c6dea9f3733935f8dde7d",
+    "cursor": "49efd210c23c712b5dc9a04212ae829fdf9d7eb3934a00e91b23496bf26107b9"
+  },
+  "rows": [
+    {
+      "client": "alpha",
+      "method": "POST",
+      "path": "/v1/agents/sessions",
+      "body": {
+        "environment": {
+          "type": "openai_hosted",
+          "files": [
+            {
+              "type": "inline",
+              "path": "/workspace/records/license.txt",
+              "data": "TUlUIExpY2Vuc2UKCkNvcHk="
+            },
+            {
+              "type": "inline",
+              "path": "/workspace/records/readme.txt",
+              "data": "IyBRd2VuNC1UaG9yCgrlnKggTlZJRElBIA=="
+            }
+          ]
+        },
+        "agent": {
+          "model": "qwen3.8-flash-next",
+          "reasoning": {
+            "effort": "none"
+          }
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": "agent_session_8fd2673f86f146868362388b8f3ba46c",
+        "object": "agent.session",
+        "agent": {
+          "id": "agent_79c664f5256a42b5377faef4d74a71cc",
+          "model": "qwen3.8-flash-next",
+          "reasoning": {
+            "effort": "none",
+            "summary": null
+          },
+          "instructions": null,
+          "name": null,
+          "service_tier": "auto",
+          "text": {
+            "verbosity": "medium",
+            "format": {
+              "type": "text"
+            }
+          },
+          "multi_agent": {
+            "enabled": false,
+            "max_concurrent_subagents": null
+          },
+          "experimental": {
+            "time_awareness": false
+          },
+          "compaction": {
+            "async": true
+          },
+          "tools": []
+        },
+        "environment": {
+          "type": "openai_hosted",
+          "id": "environment_82ebcebdb03c6dea9f3733935f8dde7d",
+          "files": [
+            {
+              "type": "inline",
+              "id": "file_643b73b6aa9183154e0d88dcfa3a7e9a",
+              "path": "/workspace/records/license.txt",
+              "size_bytes": 17
+            },
+            {
+              "type": "inline",
+              "id": "file_2800d694871fb66b220c404942b17df1",
+              "path": "/workspace/records/readme.txt",
+              "size_bytes": 25
+            }
+          ],
+          "network": {
+            "access": "disabled",
+            "allowed_domains": []
+          },
+          "packages": {
+            "npm": [],
+            "python": [],
+            "system": []
+          },
+          "skills": [],
+          "plugins": [],
+          "capability_directories": [],
+          "desktop": {
+            "enabled": false
+          }
+        },
+        "created_at": 1795939129,
+        "last_active_at": 1795939129,
+        "error": null,
+        "usage": null,
+        "metadata": {},
+        "required_actions": [],
+        "status": "idle",
+        "vault_ids": [],
+        "review": "none"
+      },
+      "trace": "req-e9157c5309a2a92074a219990af5be46"
+    },
+    {
+      "client": "alpha",
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_82ebcebdb03c6dea9f3733935f8dde7d/files?limit=1&order=asc&path=%2Fworkspace%2Frecords",
+      "body": null,
+      "status": 200,
+      "response": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_82ebcebdb03c6dea9f3733935f8dde7d",
+            "path": "/workspace/records/license.txt",
+            "size_bytes": 17
+          }
+        ],
+        "has_more": true,
+        "next": "49efd210c23c712b5dc9a04212ae829fdf9d7eb3934a00e91b23496bf26107b9"
+      },
+      "trace": "req-3e5e24dc5840d427ef4d27ddc47a05bc"
+    }
+  ]
+}

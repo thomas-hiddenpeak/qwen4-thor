@@ -405,6 +405,61 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(vector_stores_expiration_policy_public_projection) {
+  Fixture fixture;
+  auto without_policy = [](const Json& value) {
+    const auto* expires_at = value.Find("expires_at");
+    return !value.Has("expires_after") && expires_at && expires_at->IsNull();
+  };
+  std::string id;
+  const auto policy =
+      Object({{"anchor", String("last_active_at")}, {"days", Number(3)}});
+  {
+    ObjectStore objects(fixture.options);
+    VectorStores stores(objects);
+    const auto invalid =
+        stores.Create(Access(), Object({{"expires_after", Json()}}));
+    Q4T_CHECK(invalid.http_status == 400 &&
+              invalid.value.GetString("param") == "expires_after");
+    const auto created = stores.Create(Access(), Object());
+    Q4T_CHECK(Ok(created) && without_policy(created.value));
+    id = created.value.GetString("id");
+    const auto updated =
+        stores.Update(Access(), id, Object({{"expires_after", policy}}));
+    Q4T_CHECK(Ok(updated) &&
+              updated.value.Has("expires_after") &&
+              updated.value.Find("expires_after")->GetInt("days") == 3 &&
+              updated.value.GetInt("expires_at") ==
+                  updated.value.GetInt("last_active_at") + 3 * 86400);
+  }
+  {
+    ObjectStore objects(fixture.options);
+    VectorStores stores(objects);
+    const auto fetched = stores.Retrieve(Access(), id);
+    Q4T_CHECK(Ok(fetched) &&
+              fetched.value.Has("expires_after") &&
+              fetched.value.Find("expires_after")->GetString("anchor") ==
+                  "last_active_at");
+    const auto cleared =
+        stores.Update(Access(), id, Object({{"expires_after", Json()}}));
+    Q4T_CHECK(Ok(cleared) && without_policy(cleared.value));
+    auto persisted = Raw(objects, ObjectKind::kVectorStore, id);
+    Q4T_CHECK(Ok(persisted) &&
+              Field(Field(persisted.value, "data"), "vector_store")
+                  .Find("expires_after")->IsNull());
+  }
+  ObjectStore reopened(fixture.options);
+  VectorStores stores(reopened);
+  const auto fetched = stores.Retrieve(Access(), id);
+  Q4T_CHECK(Ok(fetched) && !fetched.value.Has("expires_after"));
+  const auto listed = stores.List(Access(), {});
+  Q4T_CHECK(Ok(listed));
+  const auto& records = listed.value.GetArray("data")->array;
+  Q4T_CHECK(records.size() == 1 && records.front().GetString("id") == id &&
+            without_policy(records.front()));
+  return true;
+}
+
 Q4T_TEST(vector_stores_expiry_releases_dependencies_without_resurrection) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

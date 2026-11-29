@@ -458,7 +458,7 @@ def schema(graph):
     definitions.update(environment_types)
     definitions['hosted_environment_list'] = copy.deepcopy(definitions['agents_list'])
     definitions['hosted_environment_list']['properties']['data']['items'] = ref('hosted_environment_resource')
-    file_page = dict(object=dict(const='list'), data=dict(type='array', items=ref('hosted_file_resource')),
+    file_page = dict(object=dict(const='page'), data=dict(type='array', items=ref('hosted_file_resource')),
                      next=nullable(dict(type='string')), has_more=dict(type='boolean'))
     definitions['hosted_file_list'] = obj(file_page, file_page)
     definitions['hosted_template_list'] = copy.deepcopy(definitions['agents_list'])

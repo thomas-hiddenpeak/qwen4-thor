@@ -1108,6 +1108,16 @@
         "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json",
         "revision": 614,
         "delivery": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
+      },
+      "environment_file_pages_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-environment-file-pages-20261129/device.json",
+        "predecessor_revision": 614,
+        "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "requests": 18,
+        "issued": true,
+        "revision": 616,
+        "delivery": "evidence/serve-environment-file-pages-20261129/delivery.json"
       }
     },
     {
@@ -4350,6 +4360,17 @@
         "managed": "real_model_restart_and_gateway_takeover_passed",
         "issued": true,
         "delivery": "evidence/serve-previous-page-20261128/delivery.json"
+      },
+      "vector_store_expiration_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     },
     {
@@ -4652,6 +4673,17 @@
         "release": 590,
         "model_starts": 1,
         "stage": "issued_engine_and_native_embedding_verified"
+      },
+      "vector_store_expiration_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     },
     {
@@ -10041,12 +10073,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 851,
+        "source_requests": 930,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 369,
-        "methods_with_success": 77,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt.",
-        "assigned_requests": 850
+        "method_sdk_pairs_with_success": 383,
+        "methods_with_success": 83,
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded.",
+        "assigned_requests": 929
       },
       "stored_chat_sdk_handoff_20261128": {
         "evidence": "evidence/serve-stored-chat-sdk-20261128/business.json",
@@ -10183,6 +10215,36 @@
         "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json",
         "revision": 614,
         "delivery": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
+      },
+      "sdk_json_response_replay_20261129": {
+        "evidence": "evidence/serve-environment-file-pages-20261129/response-audit.json",
+        "existing_device_exchanges": 140,
+        "success_methods": 18,
+        "checked_successes": 95,
+        "operation_specific_errors": 9,
+        "common_error_envelopes": 36,
+        "additional_cpu_exchanges": 16
+      },
+      "environment_file_pages_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-environment-file-pages-20261129/device.json",
+        "predecessor_revision": 614,
+        "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "requests": 18,
+        "issued": true,
+        "revision": 616,
+        "delivery": "evidence/serve-environment-file-pages-20261129/delivery.json"
+      },
+      "vector_store_expiration_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     },
     {
@@ -11504,10 +11566,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 614,
-        "receipt": "evidence/serve-voice-deletion-contract-20261129/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src/.q4t-work/cold614-02/plan.json",
-        "plan_sha256": "a4da3de71c1e48f99c2b0ba29f93e1df02380c3d4a3355a839cbfe5e3d6c2dbc",
+        "revision": 618,
+        "receipt": "evidence/serve-vector-store-expiration-20261129/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/cold618-01/plan.json",
+        "plan_sha256": "0fcc38532c0a076208f5f17a7ddcf27c7ff4de572c55b5215cf742df0fbca2f8",
         "model_starts": 0,
         "executed": false
       },
@@ -13499,7 +13561,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev614_delivered_remaining_deliveries",
+      "state": "rev618_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13549,13 +13611,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 614,
+        "revision": 618,
         "state": "STOPPED",
-        "primary_manifest_sha256": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30",
-        "fallback_manifest_sha256": "02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8",
-        "binary_sha256": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
+        "primary_manifest_sha256": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+        "fallback_manifest_sha256": "21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9",
+        "binary_sha256": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
+        "evidence": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15102,6 +15164,24 @@
         "binary_sha256": "8a430b251c7a4a23aec01302750a06d08a0b1e6edfed635e8e26b2bf61250906",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json"
+      },
+      "release_revision_614": {
+        "revision": 614,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30",
+        "fallback_manifest_sha256": "02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8",
+        "binary_sha256": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
+      },
+      "release_revision_616": {
+        "revision": 616,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0",
+        "fallback_manifest_sha256": "230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83",
+        "binary_sha256": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-environment-file-pages-20261129/delivery.json"
       }
     },
     {
@@ -15210,21 +15290,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "b8ee50b797bdd8557de20871f8f3f617ae289fef934fc6620c20981be13f8703",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "6d99a208f95bbf6227b44ccb093c1fe35646e3350ff4b4e0f998086259ac06e4",
-        "checked_at": "2026-11-28T20:50:40.410877+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "11067b65c6ea9e062a911f7f1c42df36a5a58ff867b623892bf32c354e3688b7",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "93a1d50167b1f7019fabc345a1b801291d1fe66631aea07f3aeaf410b377ed25",
+        "checked_at": "2026-11-29T11:34:51.208565+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 614,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src",
+        "revision": 618,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-client-primary-01/bundle",
-          "manifest_sha256": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-client-primary-01/bundle",
+          "manifest_sha256": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76"
         },
-        "source_commit": "476406b2c5c2a079590f9971e520d8e7b82b86e8",
-        "handoff_sha256": "78636f02f55c2fd6198f39b7d42b28066d2361ec4f26c44fc4ec49ae53270ef8",
+        "source_commit": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+        "handoff_sha256": "2e5cb0d5974980efc6fb3a958b9b6d61c55602e72f73173adf0490cad039d0b8",
         "source_files": 705,
         "checked": true
       },
@@ -15634,9 +15714,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 614,
-        "receipt": "evidence/serve-voice-deletion-contract-20261129/delivery.json",
-        "plan_sha256": "b8ee50b797bdd8557de20871f8f3f617ae289fef934fc6620c20981be13f8703",
+        "revision": 618,
+        "receipt": "evidence/serve-vector-store-expiration-20261129/delivery.json",
+        "plan_sha256": "11067b65c6ea9e062a911f7f1c42df36a5a58ff867b623892bf32c354e3688b7",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -15686,12 +15766,33 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 851,
+        "source_requests": 930,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 369,
-        "methods_with_success": 77,
-        "scope": "Original trace-linked authenticated SDK exchanges for Conversations, Uploads, vector batch polling and stored Chat on releases 588 and 590. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt.",
-        "assigned_requests": 850
+        "method_sdk_pairs_with_success": 383,
+        "methods_with_success": 83,
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded.",
+        "assigned_requests": 929
+      },
+      "environment_file_pages_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-environment-file-pages-20261129/device.json",
+        "predecessor_revision": 614,
+        "candidate_engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "requests": 18,
+        "issued": true,
+        "revision": 616,
+        "delivery": "evidence/serve-environment-file-pages-20261129/delivery.json"
+      },
+      "vector_store_expiration_20261129": {
+        "phase": "issued",
+        "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
+        "registered": false,
+        "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
+        "device": "evidence/serve-vector-store-expiration-20261129/device.json",
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     }
   ],
