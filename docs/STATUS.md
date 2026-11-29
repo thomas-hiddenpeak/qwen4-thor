@@ -1,5 +1,7 @@
 # 当前状态（2026-11-30）
 
+rev624 已登记两个独立的 ChatKit 服务包。模型故障恢复和主网关切换后，旧浏览器仍可执行签发时固定的工作流；密钥轮换和会话取消后的请求均返回 401。默认服务登记时处于 STOPPED，模型启动 0 次，13 份受保护状态和容量预算通过复核。24 小时长稳计划和 NVML 冷启动方案均已做预检。 冷启动手册已纠正旧的恢复步骤，现场相机及 jtop 都已停用，维护收尾按各单元入场状态处理。 [发行回执](evidence/serve-client-ticket-continuity-20261130/delivery.json)
+
 Guardian 已在两个独立发行包上完成真实故障接管。回退包中的模型被终止后由原 Guardian 恢复；主网关故障时选择了已验回退包。两个场景都用故障前签发的同一浏览器凭据读回已删除动作源的工作流，密钥轮换和取消后的凭据均返回 401，独立 Chat 返回 42。共启动四次模型，两个租约内各有 15 次 ChatKit 请求。下一步通过已停止的默认服务登记发行与回退。 [故障接管回执](evidence/serve-client-ticket-continuity-20261130/managed.json)
 
 原生 TLS 主、轻两档容量各启动一次真实模型，官方 Node 客户端完成 15 次 ChatKit 请求。主配置保存了 4 MiB 工作流，轻配置使用原浏览器凭据从已删除动作源的工作流读回 issued 622；同伴密钥轮换和会话取消均使旧凭据返回 401。两档常规 Chat 均回答 42。两份新记录可逐字节还原 rev622 容量记录。验收租户临时选用 8 MiB 请求上限，发行包仍为 1 MiB。原生网关构建回执现覆盖其票据源文件及传递头文件，旧发行包的离线重打包也经过验证。下一步验证 Guardian 故障接管与成对发行。 [容量与恢复记录](evidence/serve-client-ticket-continuity-20261130/capacity.json)
@@ -1792,13 +1794,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev622**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev622 发行回执](evidence/serve-video-graphics-modes-20261129/delivery.json)
+本机登记的发行版本为 **rev624**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev624 发行回执](evidence/serve-client-ticket-continuity-20261130/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59` |
-| 回退服务包清单 | `aac585fcb1fe6ce06df870e0a8ce542caf4669d00a7d345cb1be31f5ef753c61` |
-| 默认引擎 | `322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3` |
+| 主服务包清单 | `379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97` |
+| 回退服务包清单 | `a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f` |
+| 默认引擎 | `f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
