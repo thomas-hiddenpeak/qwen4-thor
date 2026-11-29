@@ -1,0 +1,98 @@
+{
+  "mode": "CPU TLS replay of recorded native shapes with synthetic browser events",
+  "result": {
+    "python-2.8.1": {
+      "sdk_requests": 10,
+      "browser_requests": 4,
+      "counterexamples": [
+        "page-duplicates",
+        "tool-revision",
+        "secret-leak",
+        "peer-scope",
+        "repeat-trace",
+        "revoked-browser"
+      ]
+    },
+    "python-2.33.0": {
+      "sdk_requests": 10,
+      "browser_requests": 4,
+      "counterexamples": [
+        "page-duplicates",
+        "tool-revision",
+        "secret-leak",
+        "peer-scope",
+        "repeat-trace",
+        "revoked-browser"
+      ]
+    },
+    "python-3.42.1": {
+      "sdk_requests": 10,
+      "browser_requests": 4,
+      "counterexamples": [
+        "page-duplicates",
+        "tool-revision",
+        "secret-leak",
+        "peer-scope",
+        "repeat-trace",
+        "revoked-browser"
+      ]
+    },
+    "python-3.55.1": {
+      "sdk_requests": 10,
+      "browser_requests": 4,
+      "counterexamples": [
+        "page-duplicates",
+        "tool-revision",
+        "secret-leak",
+        "peer-scope",
+        "repeat-trace",
+        "revoked-browser"
+      ]
+    },
+    "node-6.34.0": {
+      "sdk_requests": 10,
+      "browser_requests": 4,
+      "counterexamples": [
+        "page-duplicates",
+        "tool-revision",
+        "secret-leak",
+        "peer-scope",
+        "repeat-trace",
+        "revoked-browser"
+      ]
+    },
+    "node-7.47.0": {
+      "sdk_requests": 10,
+      "browser_requests": 4,
+      "counterexamples": [
+        "page-duplicates",
+        "tool-revision",
+        "secret-leak",
+        "peer-scope",
+        "repeat-trace",
+        "revoked-browser"
+      ]
+    }
+  },
+  "gpu": false,
+  "source_sha256": {
+    "chatkit_business.py": "9279286689e7040d42659ec46138504fd60f572ce39bf08585e825d887eceee7",
+    "chatkit_reader.mjs": "659cea0ee38f0a7fb44161f7450d6ab21d05809eedecd9112572fdf36ac2a890",
+    "chatkit_reader.py": "063d61ac65ef5b84dc0f48f81f7e7dff9a78920f8475c390919705a7e4a464eb",
+    "chatkit_sdk_receipt.py": "f0f185072ed5ee5f4d9b6582ec70343cf02822daf076de43814faad9b255719f"
+  },
+  "prior_wire_sha256": "fa706dfca89d31153ab4a18bc1ea1413f36dbf4a8bf25a4ef8e0e22dc2a49037",
+  "official_schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "gpu_model_starts": 0,
+  "management_requests": 60,
+  "synthetic_browser_requests": 24,
+  "negative_mutations": 36,
+  "capture_sha256": {
+    "python-2.8.1": "ddd6984b395d8f322aa4e0c3b41681f6bf48b8e20afbb4f1caa9d47508d6b21a",
+    "node-6.34.0": "774aefd54ebf931d9ec7622602c157b7c8aae074c6a4d5543dda1ceae5cfec51",
+    "python-2.33.0": "10818f6379b2649f3ce1fa2ae0c29dfa98c1c805ecd24d3fb0f6302d37a0f951",
+    "python-3.55.1": "eab59f1e806ff05a4621c6b07f25d0cc5265101dc1fcdee76945b2d5dc88baec",
+    "node-7.47.0": "6e6c33baa31d33b27104b01ddb11cf76d97a12d9350b52fe8b670b719e4b854f",
+    "python-3.42.1": "2c02bef3d8bc14620727b96b1052fb075b6100f7d4924f9c3c4e6a436d65d9bf"
+  }
+}
