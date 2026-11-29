@@ -1,0 +1,88 @@
+{
+  "sdk": "3.55.1",
+  "wire": [
+    {
+      "method": "POST",
+      "path": "/v1/agents/sessions",
+      "query": [],
+      "status": 201,
+      "trace": "req-bf30f3189ba7dcae68f5700692ab35e9",
+      "reply": {
+        "id": "agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+        "object": "agent.session",
+        "agent": {
+          "id": "agent_59d647fb415b2012ea1bb2fc61817bc4",
+          "model": "qwen3.8-flash-next",
+          "reasoning": {
+            "effort": "none",
+            "summary": null
+          },
+          "instructions": null,
+          "name": null,
+          "service_tier": "auto",
+          "text": {
+            "verbosity": "medium",
+            "format": {
+              "type": "text"
+            }
+          },
+          "multi_agent": {
+            "enabled": false,
+            "max_concurrent_subagents": null
+          },
+          "experimental": {
+            "time_awareness": false
+          },
+          "compaction": {
+            "async": true
+          },
+          "tools": []
+        },
+        "environment": {
+          "type": "openai_hosted",
+          "id": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab",
+          "files": [
+            {
+              "type": "inline",
+              "id": "file_03ee3552e01e4f2e764baf7614bd8025",
+              "path": "/workspace/records/license.txt",
+              "size_bytes": 17
+            },
+            {
+              "type": "inline",
+              "id": "file_623172f21d279d27a0f12bb1302426de",
+              "path": "/workspace/records/readme.txt",
+              "size_bytes": 25
+            }
+          ],
+          "network": {
+            "access": "disabled",
+            "allowed_domains": []
+          },
+          "packages": {
+            "npm": [],
+            "python": [],
+            "system": []
+          },
+          "skills": [],
+          "plugins": [],
+          "capability_directories": [],
+          "desktop": {
+            "enabled": false
+          }
+        },
+        "created_at": 1795938027,
+        "last_active_at": 1795938027,
+        "error": null,
+        "usage": null,
+        "metadata": {},
+        "required_actions": [],
+        "status": "idle",
+        "vault_ids": [],
+        "review": "none"
+      }
+    }
+  ],
+  "session": "agent_session_d95f644854c0bd4de39ba1a9e81e1e59",
+  "environment": "environment_e6e1f83a311b2e01b3ea08faaa8f94ab"
+}

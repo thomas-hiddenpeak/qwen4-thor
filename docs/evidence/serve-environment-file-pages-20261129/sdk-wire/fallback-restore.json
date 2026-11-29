@@ -1,0 +1,91 @@
+{
+  "mode": "restore",
+  "sdk": "3.55.1",
+  "saved": {
+    "session": "agent_session_709f36bc21470bbc4a75e589bc04595b",
+    "environment": "environment_67bb65da90ed3f21f881df89a3e80c6c",
+    "cursor": "e9287c867b2730449daef5501725f1fd788b5dbf16c4066ffdd57ecaed89628b"
+  },
+  "rows": [
+    {
+      "client": "alpha",
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_67bb65da90ed3f21f881df89a3e80c6c/files?limit=1&order=asc&page=e9287c867b2730449daef5501725f1fd788b5dbf16c4066ffdd57ecaed89628b&path=%2Fworkspace%2Frecords",
+      "body": null,
+      "status": 200,
+      "response": {
+        "object": "page",
+        "data": [
+          {
+            "object": "agent.environment.file",
+            "environment_id": "environment_67bb65da90ed3f21f881df89a3e80c6c",
+            "path": "/workspace/records/readme.txt",
+            "size_bytes": 25
+          }
+        ],
+        "has_more": false,
+        "next": null
+      },
+      "trace": "req-9465b094f7567b3ad987d6ef35f991a3"
+    },
+    {
+      "client": "alpha",
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_67bb65da90ed3f21f881df89a3e80c6c/files?path=%2Fworkspace%2Fempty",
+      "body": null,
+      "status": 200,
+      "response": {
+        "object": "page",
+        "data": [],
+        "has_more": false,
+        "next": null
+      },
+      "trace": "req-c64d91286b69c2a722d537041af8c18a"
+    },
+    {
+      "client": "alpha",
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_67bb65da90ed3f21f881df89a3e80c6c/files?limit=1&order=desc&page=e9287c867b2730449daef5501725f1fd788b5dbf16c4066ffdd57ecaed89628b&path=%2Fworkspace%2Frecords",
+      "body": null,
+      "status": 400,
+      "response": {
+        "error": {
+          "message": "Invalid environment file page",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "page"
+        }
+      },
+      "trace": "req-d079d1cf9cd99cbf733a4f107f4053cd"
+    },
+    {
+      "client": "beta",
+      "method": "GET",
+      "path": "/v1/agents/environments/environment_67bb65da90ed3f21f881df89a3e80c6c/files",
+      "body": null,
+      "status": 404,
+      "response": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "trace": "req-0437acb02b394ac6ebdc52074964ef3a"
+    },
+    {
+      "client": "alpha",
+      "method": "DELETE",
+      "path": "/v1/agents/sessions/agent_session_709f36bc21470bbc4a75e589bc04595b",
+      "body": null,
+      "status": 200,
+      "response": {
+        "id": "agent_session_709f36bc21470bbc4a75e589bc04595b",
+        "object": "agent.session.deleted",
+        "deleted": true
+      },
+      "trace": "req-1166c576a10717a41749f9ffca49e84b"
+    }
+  ]
+}

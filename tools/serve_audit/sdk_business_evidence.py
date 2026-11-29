@@ -20,6 +20,7 @@ from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
 from .vector_store_sdk_evidence import vector_store_campaigns
 from .voice_sdk_evidence import voice_campaigns
+from .workspace_sdk_evidence import workspace_campaigns
 from .transcription_sdk_evidence import issued_transcription_campaigns, transcription_campaigns
 
 EVIDENCE = CATALOG.parents[1]
@@ -328,6 +329,10 @@ def render():
         suites.append((name, (source['revision'], packets, statuses)))
     for name, packets, statuses, source in voice_campaigns(
             EVIDENCE / 'serve-voice-deletion-contract-20261129'):
+        sources[name] = source
+        suites.append((name, (source['revision'], packets, statuses)))
+    for name, packets, statuses, source in workspace_campaigns(
+            EVIDENCE / 'serve-environment-file-pages-20261129'):
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)

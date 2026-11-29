@@ -21,6 +21,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
+Python 3.42.1、3.55.1 和 Node 7.47.0 均通过原生 TLS 翻到工作区的第二个文件，读取空目录，更改游标排序返回 400，跨客户读取返回 404。Python 3.55.1 还在模型重建和主网关切换后用原会话和原游标续读、删除会话。矩阵分别计入 18 次 TLS 调用和 14 次托管 SDK 调用，另外四次直接 HTTP 能力查询单独记录。32 份响应都通过冻结版 OpenAPI 对应操作的响应校验。 [合同复核](evidence/serve-environment-file-pages-20261129/sdk-response-audit.json) · [分页回包](evidence/serve-environment-file-pages-20261129/requests.json) · [恢复回包](evidence/serve-environment-file-pages-20261129/sdk-wire)
+
 Python 3.42.1、3.55.1 和 Node 7.47.0 都读到了已有语音授权，并各自成功删除授权与声音。删除声音返回 `audio.voice.deleted`，删除授权返回 `audio.voice_consent`。Python 3.55.1 还在模型重建和主网关切到回退包后读回另一条授权，已撤销对象返回 404。矩阵收录这三版客户端的 19 次 TLS 请求，以及故障前后的 28 次 SDK 请求。四次普通 HTTP 能力查询单独计数。 [实机回包与发行记录](evidence/serve-voice-deletion-contract-20261129/delivery.json)
 
 业务矩阵按 231 个公开方法和六版 SDK 列出实机回包。例如 `stream-gateway-restore/200=1` 表示该版本客户端在网关切换后，用原响应 ID 请求成功一次。空白表示所收录的原始记录未覆盖该组合。各组的发行身份、传输方式、故障阶段和原始凭据可从来源清单核对。[业务矩阵](evidence/serve-sdk-business-index-20261128/business.csv) · [来源清单](evidence/serve-sdk-business-index-20261128/sources.json)
