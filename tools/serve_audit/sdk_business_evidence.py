@@ -16,6 +16,7 @@ from .projection_sdk_evidence import projection_campaigns
 from .container_receipt import verify as verify_container
 from .render_sdk_matrix import CATALOG, VERSIONS, sha
 from .response_handoff_receipt import verify as verify_response_handoff
+from .skills_sdk_evidence import skills_campaign
 from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
 from .vector_store_sdk_evidence import vector_store_campaigns
@@ -335,6 +336,9 @@ def render():
             EVIDENCE / 'serve-environment-file-pages-20261129'):
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = skills_campaign(EVIDENCE / 'serve-skills-20261124', CLIENTS)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, lineterminator='\n')
