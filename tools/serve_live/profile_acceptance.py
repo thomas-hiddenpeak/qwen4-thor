@@ -125,6 +125,8 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'voice_deletion' in plan:
+            self.limits = dict(self.limits, voice_deletion=1)
         if 'vector_ingestion_outcomes' in plan:
             self.limits = dict(self.limits, vector_ingestion_outcomes=1)
         if 'vector_store_views' in plan:
@@ -177,6 +179,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'voice_deletion' in self.plan:
+            from tools.native_tts import voice_deletion_profiles
+            voice_deletion_profiles.business(self)
         if 'vector_ingestion_outcomes' in self.plan:
             from tools.serve_audit import vector_ingestion_profiles
             vector_ingestion_profiles.business(self)

@@ -1,0 +1,24 @@
+{
+  "status": "PASS_CAPACITY",
+  "history": "ACCEPT_VOICE_DELETION_PRIMARY_LIGHT",
+  "engine": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "pins": {
+    "primary": "7a999d7fe9081514139d1472c54e6b6858133dc55192cab604c88c7c34b88e3e",
+    "light": "138775424e53d000a14bbaf606b8fe73d261cc833d2c8cb7b92aa362d3b97d3f"
+  },
+  "receipts": {
+    "primary": "02f3dff7f5f3c9bb3bea9dadb7b4538fa565f1c9094dadbcf53800aaca33f058",
+    "light": "4735578bcd525d40a7f934325b431efdb07e9859e6205adea6672cec0613d30a"
+  },
+  "qualification": "54c9ac8c98a0563844223ca6631c96b02874f498439012fcad93c6c4715d0561",
+  "observations": "acbcc76f4e9345419b718afbca227db69ece7f416472d18d87648d4184bb2538",
+  "previous": {
+    "primary": "d03406afdb3a6ea3f326b9b5e07b9fdfff2d1bd852eb88cbc91d0878a762aa18",
+    "light": "0b12978ebe24a7d265ab2d4b4ac447f4eaf47a260a61cb4a3a8f5709e6365290"
+  },
+  "environment_lease": "306f5082192816acb3e0a4dcad04c259488f46fd93007a27d1d0a68b0ee6525b",
+  "model_starts": 2,
+  "original_device": "7cd064fd8620fdc8824c976b0061eb4b2c7fcdc5169d625e75c419f31a4a4a78",
+  "role_business": "fa10f0423d64540e5494d90accd3937c84a9b4d0f9c746938bb9aa7de0509afd"
+}

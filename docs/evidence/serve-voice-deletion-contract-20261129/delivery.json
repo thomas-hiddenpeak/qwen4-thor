@@ -1,0 +1,147 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 614,
+    "version_revision": 236,
+    "profile_revision": 120,
+    "previous_profile_revision": 119,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30",
+    "fallback": "02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8",
+    "engine": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 612,
+  "short_receipt_sha256": "5edd1609f973a9263c16ff37f9670946abed97846047618d5643381ff484ea1c",
+  "capacity_receipt_sha256": "5a83f0686c491b82a393523ef33bd1b3205b3007e4f00594d6eae106cf3ccd7d",
+  "profile_transition": {
+    "from_revision": 119,
+    "to_revision": 120,
+    "request": "f9635d9b-51c3-4992-8728-a06fb4375f96",
+    "migration_request": "c245ddea-49ba-5de1-a81c-43c39e295b93",
+    "bound_registry": "d7676ea05a7296b12e00e2e017573c20efce5f398f82ecc14ace666c65c3c35c",
+    "policy": "6dd50b762f548ad385d7a2631b56f6099b20227393dbe9447891f2757522515b",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "6d99a208f95bbf6227b44ccb093c1fe35646e3350ff4b4e0f998086259ac06e4",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "b8ee50b797bdd8557de20871f8f3f617ae289fef934fc6620c20981be13f8703",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-28T20:50:40.410877+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "476406b2c5c2a079590f9971e520d8e7b82b86e8",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/voice-output-day-src/.q4t-work/cold614-02/plan.json",
+    "plan_sha256": "a4da3de71c1e48f99c2b0ba29f93e1df02380c3d4a3355a839cbfe5e3d6c2dbc",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "maintenance_lease_sha256": "bbdd92987042c3ce9ed92447dffaded65281822c03c53c221ec50d1b84540d57",
+  "publish_lease_sha256": "d0c6b6c460997e36b9773b4ae32acd02d6f6eef365ff702e9442c5e98a38bda4",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "de7513445e0f4bca5eb1d5e2ed4bf8e228932b5d7962a2ad8741f734dc3fac6b"
+        ],
+        "sha256": "df73984abfce42f2cfbad2752eb7cda38639a4a48056d4345a06ebc2e29649b4",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "ddad4357-e036-4616-920f-177919f56d41"
+        ],
+        "sha256": "87a51d08cf8101c778c07d8a673db60b7f7bfc47d2cbcc23552ddcbe7a7a0219",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "2ce31006-19da-4c7e-b40b-ecd4cc7a4631"
+        ],
+        "sha256": "3369a641cf09291f7e72a111d26837598431b3a99d01ef3cd03491c682eed5bf",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "sdk_evidence": {
+    "cpu.json": "45262f84ba83afa3217ffa58f11f95654df570f27d3c9c86c754b09505153989",
+    "capacity-fixture-mode.json": "6fd82072316164892c09d411f7b1659f2f7395531e3c029e86518b4f63aaa675",
+    "capacity-cpu.json": "e179ba5b8b5cabdf44338217b6a89297502f22b0012e7a5f0d3bdd4b155ed78b",
+    "capacity-business.json": "fa10f0423d64540e5494d90accd3937c84a9b4d0f9c746938bb9aa7de0509afd",
+    "device.json": "7cd064fd8620fdc8824c976b0061eb4b2c7fcdc5169d625e75c419f31a4a4a78",
+    "requests.json": "b6d69bb82fa99269bb0f07c4a3ff18683552dd1ef6e83e0120d158b08de92a60",
+    "capacity.json": "5a83f0686c491b82a393523ef33bd1b3205b3007e4f00594d6eae106cf3ccd7d",
+    "managed.json": "5edd1609f973a9263c16ff37f9670946abed97846047618d5643381ff484ea1c"
+  },
+  "input_recheck": {
+    "frozen_files": 76,
+    "frozen_sha256": "cd8420ca943f7dd7d59dd78a1c8fd84acaf335ef5265645218da7957916fa397"
+  },
+  "signed_source": {
+    "head": "476406b2c5c2a079590f9971e520d8e7b82b86e8",
+    "qualification": "fdcdd75951785527b5e343e0cc5752cb0ff2ace6c2d98ec006dc21e70bf189ca"
+  },
+  "main_ancestor": {
+    "number": 214,
+    "head": "1c64a075444eb796c80595a84bb464a963eaaee4",
+    "merge": "0386816f3cdba3c478aa896ee2941e032bc8a87d",
+    "tree": "913bf17ade1ab16f0f5a91557a19baee70af8174",
+    "revision": 612
+  },
+  "managed_commit": "bd7848449c15fc5806ee6e03b6069fc5e1172e23",
+  "operator_handoff_check_sha256": "5a1e9ab3bac161dd73ccfff16e4a4600b9ffd9b3fd0c14fdf60b809855a526ae",
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "ad1163cbdc9d70ecc71d2b4e8854506241f1fa72de159608c405976d9274ca08",
+      "fallback": "ad1163cbdc9d70ecc71d2b4e8854506241f1fa72de159608c405976d9274ca08"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "previous_delivery": "../serve-vector-ingestion-diagnostics-20261128/delivery.json"
+}

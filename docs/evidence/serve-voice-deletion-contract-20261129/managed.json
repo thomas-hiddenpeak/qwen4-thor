@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "source": {
+    "head": "476406b2c5c2a079590f9971e520d8e7b82b86e8",
+    "qualification": "fdcdd75951785527b5e343e0cc5752cb0ff2ace6c2d98ec006dc21e70bf189ca"
+  },
+  "packages": {
+    "primary": {
+      "directory": "voice-output-client-primary-01",
+      "manifest": "1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30",
+      "source_commit": "476406b2c5c2a079590f9971e520d8e7b82b86e8",
+      "engine": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
+      "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+      "guardian": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83"
+    },
+    "fallback": {
+      "directory": "voice-output-client-fallback-01",
+      "manifest": "02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8",
+      "source_commit": "476406b2c5c2a079590f9971e520d8e7b82b86e8",
+      "engine": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
+      "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+      "guardian": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83"
+    }
+  },
+  "roles": {
+    "fallback": {
+      "before": {
+        "traces": [
+          "req-6846cc91cf62fc73b708c405453a6056",
+          "req-43628f2a11574f1402896d5fdd8f3a80",
+          "req-4f1dae513fbcbc793c9b2cd7afc659d2",
+          "req-3867c2a6813094537969b2dc38bba5ee",
+          "req-5f6ae307b044a7ecea80137808cfea9f",
+          "req-39e3e8a9b71a3abda137e66e178df0fb",
+          "req-1b6c8dfe1879a47d3602ee43ffe04882",
+          "req-2b4716db417b862090822268794994be"
+        ],
+        "profile": "7a999d7fe9081514139d1472c54e6b6858133dc55192cab604c88c7c34b88e3e",
+        "mode": "prepare",
+        "consent": "cons_3e94c5468c56ec088f1d3c00a355a46b",
+        "voice": "voice_06f875b5088685e13f1fc614ef7033c1",
+        "survivor": "cons_9013e706454daa28798b5d02d148beb3",
+        "actor_sha256": "2fcb1051dc8016769e43c85ba7ef4598b3021e6e044d7e5428c5e393aa4c1d0c"
+      },
+      "after": {
+        "traces": [
+          "req-271e8e33cd6fefd07863a4ce2af9c9e9",
+          "req-c7678722b38c94a05f02efe2ce64d6d6",
+          "req-1aca7f881d287aebe9776035274db845",
+          "req-d218e6c999f4cddf2b31fb607eac26cf",
+          "req-d38efa2ae278b076298bc3b9dc91293e",
+          "req-78a15b23a6e629b9e1577476ad81f7af",
+          "req-09ca1509db086caf4f46ca74aa92c650",
+          "req-2649bc41e208bd862c7b626cd155bb90"
+        ],
+        "profile": "7a999d7fe9081514139d1472c54e6b6858133dc55192cab604c88c7c34b88e3e",
+        "mode": "restore",
+        "consent": "cons_9013e706454daa28798b5d02d148beb3",
+        "voice": "voice_75e3fd10b9d9d12c957c80d4e863fbf7",
+        "survivor": "cons_3e94c5468c56ec088f1d3c00a355a46b",
+        "actor_sha256": "24ee0ce2a5ec65fd0fc64cab826556132edcd1f313efcf3a73c7743ec860fee6"
+      },
+      "survivor_sha256": "de5b59437ae4b801a1ef8adf62ec22ba4addc4d97da7fe0aae416f77d1b39f70",
+      "preserved_first_revocation": true,
+      "independent_chat": "42",
+      "traces": 16,
+      "origin_sha256": "c5ee8bab34259e2d1100d9eaa7188efa95947853fa7bf6e25bf6f6c13249813b",
+      "generations": [
+        1,
+        2
+      ],
+      "work": {
+        "starts": 2,
+        "seconds": 219.59354118071496,
+        "default_unchanged": true,
+        "ports_free": true,
+        "all_owned_processes_gone": true
+      },
+      "result": "23a8f5b54d1d656e4c5ed25661888f07af47eaea17dfba30516ac8b35f5628c3",
+      "lease": "7418384a063909df4257e7642c9537b1b80d0706bf4eb38053874edb34b364a3"
+    },
+    "primary": {
+      "before": {
+        "traces": [
+          "req-be5b5af0260230bb8e98f66ac8c723eb",
+          "req-8a159b72b301f8a534eaf738a68d462d",
+          "req-6ba6e3c08d9ddc682c3f9d51000e2aa0",
+          "req-416b76ca5a9bdde76bdb0e1fc42ed378",
+          "req-472626d37bb5babad797b9a5e41b1308",
+          "req-1140db8cfda8709ac3ccb71e918d42be",
+          "req-6ea1a9f40edc0095bd6446af6d2948e9",
+          "req-8c89c73657dd4a51b3a8ce544985244f"
+        ],
+        "profile": "7a999d7fe9081514139d1472c54e6b6858133dc55192cab604c88c7c34b88e3e",
+        "mode": "prepare",
+        "consent": "cons_3e94c5468c56ec088f1d3c00a355a46b",
+        "voice": "voice_06f875b5088685e13f1fc614ef7033c1",
+        "survivor": "cons_9013e706454daa28798b5d02d148beb3",
+        "actor_sha256": "868f0ee64046d4ab439ac1572c62e7a4b726b63df23d77d82e12df2bf3a71980"
+      },
+      "after": {
+        "traces": [
+          "req-4544804468723f42e61821603370bb9e",
+          "req-909c5d4ad5dfebb23592717a1763c003",
+          "req-92708e30cf012ca352f6f65e9a73056f",
+          "req-c4740893577d598e413791af4e77adbc",
+          "req-a7d119335683faf452f06ab52849e007",
+          "req-3cb6b895402c83f8d48339073a96606b",
+          "req-e332dc8153c7f356b3d10ed7c7a28f2e",
+          "req-7afa2548b2d535d92368e1b9ba2abdfe"
+        ],
+        "profile": "7a999d7fe9081514139d1472c54e6b6858133dc55192cab604c88c7c34b88e3e",
+        "mode": "restore",
+        "consent": "cons_9013e706454daa28798b5d02d148beb3",
+        "voice": "voice_75e3fd10b9d9d12c957c80d4e863fbf7",
+        "survivor": "cons_3e94c5468c56ec088f1d3c00a355a46b",
+        "actor_sha256": "2add6c1ad32846d46ff87a96a0ef86423642b3188a605057b03a45844f0ec72d"
+      },
+      "survivor_sha256": "de5b59437ae4b801a1ef8adf62ec22ba4addc4d97da7fe0aae416f77d1b39f70",
+      "preserved_first_revocation": true,
+      "independent_chat": "42",
+      "traces": 16,
+      "origin_sha256": "e27b8b90c8d8ba1850fbad3b7d47ae9dc7b0d225d71872ddea14ed2730f64443",
+      "generations": [
+        1,
+        2
+      ],
+      "work": {
+        "starts": 2,
+        "seconds": 405.9957388988696,
+        "default_unchanged": true,
+        "ports_free": true,
+        "all_owned_processes_gone": true
+      },
+      "result": "29f4d97254a24e23604116b5014e9fde26ee89104cd2d5937c297d62a500c103",
+      "lease": "184fa6b935bf5a4ef70ba5c3bdd0ae53bb7c3570b0a0d849c3fe7ed7fbf3ceeb",
+      "fallback_manifest": "02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8"
+    }
+  },
+  "managed_driver_cpu": "e2a7e6e80c6e93428480b828e89c50aa4fe383a89519bed6b4b98734140bf9c5",
+  "scope": "Scoped persisted voice deletion and consent recovery across native model exit and package failover"
+}

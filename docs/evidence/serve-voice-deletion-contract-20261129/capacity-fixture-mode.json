@@ -1,0 +1,32 @@
+{
+  "status": "FIXTURE_REPAIR_CPU_PASS",
+  "first_run": {
+    "status": "FAIL",
+    "reason": "Native object worker rejected non-private .q4t-format",
+    "guard": "COMMAND_FAILED",
+    "counts": {
+      "starts": 1,
+      "ingress_starts": 1,
+      "sdk_posts": 0,
+      "chats": 0,
+      "controls": 30,
+      "voice_deletion": 1
+    },
+    "default_unchanged": true,
+    "result_sha256": "0b5640b9f10e5c57913830c2e54664959e68cf502cd7c6c88cc4c3ff44f2e417",
+    "guard_sha256": "6376d99b7846a4e73ca149c3f18575f9197fe48348d5d682cb6e155aceb3e7f1"
+  },
+  "native_read_comparison": {
+    "0664": {
+      "status": 503,
+      "code": "object_io_error"
+    },
+    "0600": {
+      "status": 200,
+      "object": "audio.voice_consent"
+    }
+  },
+  "test_cases": 4,
+  "negative_controls": 10,
+  "repaired_source": "ae2e268c3343d257fd301c535a0023e8f02e741d2e7a7718ddb1bf54ac08a89c"
+}
