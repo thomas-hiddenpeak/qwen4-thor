@@ -11528,9 +11528,12 @@
         "cold_test_executed": false
       },
       "collector_output_limit_20261129": {
-        "stage": "cpu_verified",
+        "stage": "candidate_gpu_verified",
         "evidence": "evidence/serve-resource-observer-replies-20261129/cpu.json",
-        "issued": false
+        "issued": false,
+        "business": "evidence/serve-resource-observer-replies-20261129/business.json",
+        "real_starts": 2,
+        "authenticated_chats": 3
       }
     },
     {
@@ -11713,9 +11716,12 @@
         "delivery": "evidence/serve-memory-watchdog-stall-20261128/delivery.json"
       },
       "collector_output_limit_20261129": {
-        "stage": "cpu_verified",
+        "stage": "candidate_gpu_verified",
         "evidence": "evidence/serve-resource-observer-replies-20261129/cpu.json",
-        "issued": false
+        "issued": false,
+        "business": "evidence/serve-resource-observer-replies-20261129/business.json",
+        "real_starts": 2,
+        "authenticated_chats": 3
       }
     },
     {
