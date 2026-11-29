@@ -162,7 +162,6 @@ Q4T_TEST(chatkit_session_survives_reopen_and_revokes_its_original_client) {
 
 Q4T_TEST(chatkit_large_workflow_snapshot_preserves_the_registered_definition) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
   ChatPlanConfig config;
   config.model = "model-cpu";
   // The Agent contract permits 1,048,576 Unicode scalars. The serialized
@@ -170,28 +169,33 @@ Q4T_TEST(chatkit_large_workflow_snapshot_preserves_the_registered_definition) {
   std::string instructions;
   instructions.reserve(kCryptoPlaintextLimit);
   for (size_t i = 0; i < 1048576; ++i) instructions += "\U0001f4d8";
-  const auto agent = HandleAgentRegistration(
-      objects, "POST", "/v1/agents",
-      OutputJson(Object({{"model", String(config.model)},
-                         {"instructions", String(instructions)}})),
-      config, Access());
-  Q4T_CHECK(agent.http_status == 201 && agent.ok());
-  Q4T_CHECK(OutputJson(agent.value).size() > kCryptoPlaintextLimit);
-  const auto id = agent.value.GetString("id");
-  auto session = HandleChatKit(
-      objects, Access(), "POST", "/v1/chatkit/sessions",
-      OutputJson(Object({{"workflow", Object({{"id", String(id)}})},
-                         {"user", String("reader")}})),
-      {kBinding, kIssuer});
-  if (!session.ok())
-    std::fprintf(stderr, "ChatKit workflow signing returned HTTP %d %s\n",
-                 session.http_status, session.code.c_str());
-  Q4T_CHECK(session.ok());
-  const auto token = session.value.GetString("client_secret");
-  Q4T_CHECK(!token.empty());
-  Q4T_CHECK(HandleAgentRegistration(objects, "POST", "/v1/agents/" + id,
-                                    R"({"instructions":"Updated workflow"})",
-                                    config, Access()).ok());
+  std::string id, token;
+  {
+    ObjectStore objects(fixture.options);
+    const auto agent = HandleAgentRegistration(
+        objects, "POST", "/v1/agents",
+        OutputJson(Object({{"model", String(config.model)},
+                           {"instructions", String(instructions)}})),
+        config, Access());
+    Q4T_CHECK(agent.http_status == 201 && agent.ok());
+    Q4T_CHECK(OutputJson(agent.value).size() > kCryptoPlaintextLimit);
+    id = agent.value.GetString("id");
+    auto session = HandleChatKit(
+        objects, Access(), "POST", "/v1/chatkit/sessions",
+        OutputJson(Object({{"workflow", Object({{"id", String(id)}})},
+                           {"user", String("reader")}})),
+        {kBinding, kIssuer});
+    if (!session.ok())
+      std::fprintf(stderr, "ChatKit workflow signing returned HTTP %d %s\n",
+                   session.http_status, session.code.c_str());
+    Q4T_CHECK(session.ok());
+    token = session.value.GetString("client_secret");
+    Q4T_CHECK(!token.empty());
+    Q4T_CHECK(HandleAgentRegistration(objects, "POST", "/v1/agents/" + id,
+                                      R"({"instructions":"Updated workflow"})",
+                                      config, Access()).ok());
+  }
+  ObjectStore objects(fixture.options);
   chatkit_detail::Grant grant;
   Q4T_CHECK(chatkit_detail::Redeem(objects, Access(), token, std::time(nullptr),
                                   &grant).ok());
@@ -205,6 +209,12 @@ Q4T_TEST(chatkit_large_workflow_snapshot_preserves_the_registered_definition) {
   auto& snapshot = Field(grant.data, "workflow_snapshot");
   Q4T_CHECK(snapshot.GetString("format") == "q4t.chatkit.workflow.v1");
   Q4T_CHECK(OutputJson(snapshot).find("\U0001f4d8") == std::string::npos);
+  std::string legacy_plain;
+  Q4T_CHECK(StateCipher(objects)
+                .Open(grant.data.GetString("workflow_snapshot"),
+                      {"q4t.chatkit", "workflow", "snapshot", grant.session},
+                      Access(), &legacy_plain)
+                .code == "invalid_encrypted_content");
   auto& parts = Field(snapshot, "parts").array;
   Q4T_CHECK(parts.size() == 2);
   std::swap(parts.front(), parts.back());

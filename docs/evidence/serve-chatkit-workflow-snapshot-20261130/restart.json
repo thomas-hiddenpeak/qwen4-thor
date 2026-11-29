@@ -1,0 +1,14 @@
+{
+  "scope": "Issued a real large grant, closed the object store, reopened its original directory, and redeemed the grant",
+  "runtime_source": "7b6148fc99017f00496011144fabb9ce86a743bf",
+  "test_source_sha256": "74a84bbfa15e2eb8a4cd0cd407af6d454475723c146131b197242d0eeb56e8d0",
+  "test_binary_sha256": "9880839877628bb85eabecda53170981d382b9e12f8ae1e307337b7e4d3c90ba",
+  "original_workflow_bytes_preserved": true,
+  "legacy_single_envelope_reader_on_segmented_grant": "invalid_encrypted_content",
+  "normal_single_envelope_read": "cpu.json",
+  "targeted_result": [
+    "[PASS] chatkit_large_workflow_snapshot_preserves_the_registered_definition",
+    "1 tests, 1 passed, 0 failed, 0 skipped"
+  ],
+  "model_starts": 0
+}
