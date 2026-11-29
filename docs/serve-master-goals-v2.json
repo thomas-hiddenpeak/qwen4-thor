@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/managed.json",
         "SERVE_CHAT_INPUT_2026-11-08.md",
         "evidence/serve-chat-input-20261108/README.md",
@@ -1122,6 +1123,13 @@
         "issued": true,
         "revision": 616,
         "delivery": "evidence/serve-environment-file-pages-20261129/delivery.json"
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     },
     {
@@ -3567,6 +3575,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
@@ -4395,6 +4404,13 @@
         "scope": "Session snapshots and original browser tickets across managed model or gateway faults",
         "managed_source_sha256": "eef9a5e49462fa7534fd98fd7508bc3268c77f52ab02872b543730c80b8420be",
         "main_pull_request": 230
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     },
     {
@@ -8574,6 +8590,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json",
@@ -10291,6 +10308,13 @@
         "issued": true,
         "revision": 618,
         "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     },
     {
@@ -10301,6 +10325,7 @@
       "acceptance": "不安装/不启动nginx也能从客户端用TLS完整调用；绑定、证书名及来源限制真实生效",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "SERVE_NATIVE_ACCESS_2026-11-08.md",
         "evidence/serve-native-access-20261108/audit.json",
         "evidence/serve-native-access-20261108/delivery-01/result.json",
@@ -10337,6 +10362,13 @@
         "default_contains_change": false,
         "hosted_model_tool_execution": "pending",
         "native_workspace_unicode_snapshot": "cpu_verified"
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     },
     {
@@ -11179,6 +11211,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
@@ -11264,6 +11297,13 @@
         "scope": "Session snapshots and original browser tickets across managed model or gateway faults",
         "managed_source_sha256": "eef9a5e49462fa7534fd98fd7508bc3268c77f52ab02872b543730c80b8420be",
         "main_pull_request": 230
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     },
     {
@@ -11630,10 +11670,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 624,
-        "receipt": "evidence/serve-client-ticket-continuity-20261130/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src/.q4t-work/cold624-01/plan.json",
-        "plan_sha256": "c6099a987ee64b58524c64f5bd0b8f31c4f1db2112d3641886dda0f2078e6de0",
+        "revision": 626,
+        "receipt": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src/.q4t-work/cold626-01/plan.json",
+        "plan_sha256": "9102a7d058a063a83a41c15f9bf7555263a6149a0c8598a3bbfece63de391299",
         "model_starts": 0,
         "executed": false
       },
@@ -12259,6 +12299,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-retrieval-managed-business-20261112/README.md",
@@ -13627,12 +13668,19 @@
         "requests": 42,
         "sdk_versions": 6,
         "embedding_default_replay": "evidence/serve-model-inference-sdk-20261128/embedding-defaults.json"
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev624_delivered_remaining_deliveries",
+      "state": "rev626_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13682,13 +13730,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 624,
+        "revision": 626,
         "state": "STOPPED",
-        "primary_manifest_sha256": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
-        "fallback_manifest_sha256": "a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f",
-        "binary_sha256": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+        "primary_manifest_sha256": "f410aa9196f6bd89c2f9ed6cd447eddd5fe7377837b18e8613b366abbe39a0a9",
+        "fallback_manifest_sha256": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7",
+        "binary_sha256": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-client-ticket-continuity-20261130/delivery.json"
+        "evidence": "evidence/serve-metadata-filters-20261130/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15280,6 +15328,15 @@
         "binary_sha256": "322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-video-graphics-modes-20261129/delivery.json"
+      },
+      "release_revision_624": {
+        "revision": 624,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
+        "fallback_manifest_sha256": "a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f",
+        "binary_sha256": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-client-ticket-continuity-20261130/delivery.json"
       }
     },
     {
@@ -15292,6 +15349,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
@@ -15397,21 +15455,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "2dd044557743697d6cbfa31a635ce15539cd3cc894e834cb49ce9e756ec60c96",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "741b3f08bc81a304753b1462397ab44c750e679bcabc185e483524c39e8cedb4",
-        "checked_at": "2026-11-29T19:35:23.681098+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "82e5d0041f1d9afe23ab110ae7235c6518efe530df7dbef50ffc00465d1d902b",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "9e9f2c4aa2d7b84aedb681464ebcd4960e77a50c7f55a973935a7fd045ac952e",
+        "checked_at": "2026-11-29T22:09:34.693008+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 624,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src",
+        "revision": 626,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-primary-01/bundle",
-          "manifest_sha256": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/metadata-filter-primary-02/bundle",
+          "manifest_sha256": "f410aa9196f6bd89c2f9ed6cd447eddd5fe7377837b18e8613b366abbe39a0a9"
         },
-        "source_commit": "5c9409776d072c61f63083d899a606b9361d76ba",
-        "handoff_sha256": "3d5232df186290f3cc0dd7457d935ebab24b66dbe1a8571b78e8e85280951685",
+        "source_commit": "293af70db50eb986e0f2c663819b3bc07b8e708f",
+        "handoff_sha256": "a1240e43761454c15331b5dea1901d5de505bfd7cfb399830437c8f26d68178b",
         "source_files": 716,
         "checked": true
       },
@@ -15821,9 +15879,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 624,
-        "receipt": "evidence/serve-client-ticket-continuity-20261130/delivery.json",
-        "plan_sha256": "2dd044557743697d6cbfa31a635ce15539cd3cc894e834cb49ce9e756ec60c96",
+        "revision": 626,
+        "receipt": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "plan_sha256": "82e5d0041f1d9afe23ab110ae7235c6518efe530df7dbef50ffc00465d1d902b",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -15907,6 +15965,13 @@
         "scope": "Session snapshots and original browser tickets across managed model or gateway faults",
         "managed_source_sha256": "eef9a5e49462fa7534fd98fd7508bc3268c77f52ab02872b543730c80b8420be",
         "main_pull_request": 230
+      },
+      "issued_metadata_filters_20261130": {
+        "publication": 626,
+        "delivery": "evidence/serve-metadata-filters-20261130/delivery.json",
+        "coverage": "Original session, vault, credential, stored Chat and metadata queries survive both model and gateway faults",
+        "managed_source_sha256": "38348af59667666e47511c6452e3a3ddf5aa264e91c64e3f76e3cf9e0dea1d32",
+        "main_pull_request": 232
       }
     }
   ],
