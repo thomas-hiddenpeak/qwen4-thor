@@ -1,0 +1,423 @@
+{
+  "status": "PASS",
+  "published": false,
+  "previous_revision": 626,
+  "source": "2ab6a92d9faafecebbbebe9eb87ae0713f56eab3",
+  "package_sources": 1489,
+  "source_map": "aa4fd43518880ed287621dc2b9e4c8ac6435b563ddcafe7347c788f5234fa47f",
+  "packages": {
+    "fallback": {
+      "manifest": "1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3",
+      "origin_sha256": "87dfb465068f32dfe0a513e79ffb9d063477f355831f9535ef625fd4a659268d",
+      "fault": "owned model SIGKILL",
+      "guardian_same": true,
+      "model_generations": [
+        1,
+        2
+      ],
+      "model_starts": 2,
+      "seconds": 227.345,
+      "normal_chat": "42",
+      "metadata_http_requests": 17,
+      "before": {
+        "role": "primary",
+        "sdk": "7.47.0",
+        "id": "vault_322159f1b960083ad7f5b4d6a6a2a842",
+        "marker": "3f480394beb4399107d02efa880e28c3",
+        "metadata_sha256": "7e4cb4edd9cbe1ec741bdc2014ad10180bf6afc3a3e3e70e69ba9b7dccb7a2bb",
+        "fields": 1024,
+        "answer": "42",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "tenant": "owner",
+            "trace": "req-303d1ed2911c9d9fa8d6627f4edaf806",
+            "sent_bytes": 47780
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-4120f953c5f2d82c3326cec14081a33d",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-790537cf99b538ba69d5a11f08d9aa30",
+            "sent_bytes": 34
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-149f1aee598fc19886d75560a97e9e1a",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-c5934ce5b2d59017d6fed6f2d32c7a13",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-cb74d0c6a78e591f8a698593e9d2c1f2",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "after": {
+        "role": "light",
+        "sdk": "7.47.0",
+        "id": "vault_322159f1b960083ad7f5b4d6a6a2a842",
+        "marker": "3f480394beb4399107d02efa880e28c3",
+        "metadata_sha256": "7e4cb4edd9cbe1ec741bdc2014ad10180bf6afc3a3e3e70e69ba9b7dccb7a2bb",
+        "fields": 1024,
+        "answer": "42",
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-3954c9da4c43e856764ead7bf559a9e8",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-981774161c9b9af704a864db1fc52e47",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 400,
+            "tenant": "owner",
+            "trace": "req-730032fef82600ee5af346a7c9656f97",
+            "sent_bytes": 225
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-a13bf70620f5c1b3f835d2060e950c44",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-5886997231fcc27c5629b4c6a39309fa",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-49a2118066412b4cad142dc9dd85b076",
+            "sent_bytes": 68
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-7abacc0176b18c763175efb302af30d7",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-72640b614461b16dec912d0fd10bec8a",
+            "sent_bytes": 0
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_322159f1b960083ad7f5b4d6a6a2a842",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-9ee5890f15bf7d2afbd6710aab0a8155",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-919728eb431de6ad5c4e7775edb3c0ef",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-b3aea016c70c2164f96bec801e8a6a8e",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "original_vault": "vault_322159f1b960083ad7f5b4d6a6a2a842",
+      "preserved_metadata_sha256": "7e4cb4edd9cbe1ec741bdc2014ad10180bf6afc3a3e3e70e69ba9b7dccb7a2bb",
+      "fields": 1024,
+      "tenant_limits": {
+        "revision": 1,
+        "policy": "d1dce16e62ba4a70232e404f98a21ac3b071739e2fce968114574cece3e470dc",
+        "beta_rpm": 2
+      },
+      "accepted_lease_sha256": "1099500484a3f726b874bd3c2e8f8edaaa009a24ea5eb29c958808e1ab6574d6",
+      "nvml_samples": 212,
+      "ports_free": true,
+      "remaining_processes": 0,
+      "result_sha256": "7ca25d86535e9ccf8712737f4356cb2fa0afdfaca56e70677499c7ee8d9b4411",
+      "fault_receipt_sha256": "77d0381b9cb713764c3ca45655b3023b322dd1439b677376694092d8404c5db0",
+      "client_transport": "Registered native HTTP listener on private loopback"
+    },
+    "primary": {
+      "manifest": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
+      "origin_sha256": "1e86417048aafd1692bba6ec7b5d263481b46eaf6cb96b8a2601c706dc63a50b",
+      "fault": "fatal primary gateway",
+      "guardian_same": true,
+      "model_generations": [
+        1,
+        2
+      ],
+      "model_starts": 2,
+      "seconds": 425.244,
+      "normal_chat": "42",
+      "metadata_http_requests": 17,
+      "before": {
+        "role": "primary",
+        "sdk": "7.47.0",
+        "id": "vault_4c67f65a960dde514bb398d7a6e6cc52",
+        "marker": "b599fac2c046447617b9ab6caf0b2d28",
+        "metadata_sha256": "245e2831b15b9d354cd250a7887e9d083a06c48c81e21af84d00f42949fb4386",
+        "fields": 1024,
+        "answer": "42",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "tenant": "owner",
+            "trace": "req-de2291b2c3dac611946f0693f869c423",
+            "sent_bytes": 47780
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-76489e9044ff35e7cd49edc9102db164",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-e9d12fb60a3d630781c060e3413e8e9b",
+            "sent_bytes": 34
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-25f3d7b5e67370559821064ee95113db",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-278ef856d0adff8f939b660de147bc59",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-f283a5ee70e4b4b7b441f66b01c36902",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "after": {
+        "role": "light",
+        "sdk": "7.47.0",
+        "id": "vault_4c67f65a960dde514bb398d7a6e6cc52",
+        "marker": "b599fac2c046447617b9ab6caf0b2d28",
+        "metadata_sha256": "245e2831b15b9d354cd250a7887e9d083a06c48c81e21af84d00f42949fb4386",
+        "fields": 1024,
+        "answer": "42",
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-669e1303e1c43d13394172a613d4ab4b",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-406e1feaf9b8af558de622bde8a14c99",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 400,
+            "tenant": "owner",
+            "trace": "req-7a02b91f67240c0b99399410dc68733a",
+            "sent_bytes": 225
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-fda0b4a76e0727db145c09e716f396ef",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-1f11bcbbbbf376c0afe841509dd37da8",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-d78a7019449c09bcb6a74ec59f52c47c",
+            "sent_bytes": 68
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-099831a190a4db79b0454dfb217b0bcf",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-9c0ab24f2d19001e72d937ea4e8f60e3",
+            "sent_bytes": 0
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_4c67f65a960dde514bb398d7a6e6cc52",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-7b8930bd5207bdd035687f398190c14a",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-9945d277c6cd75c3392838fc72d493cb",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-b272cc7cca08e4b2bc2338576d669323",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "original_vault": "vault_4c67f65a960dde514bb398d7a6e6cc52",
+      "preserved_metadata_sha256": "245e2831b15b9d354cd250a7887e9d083a06c48c81e21af84d00f42949fb4386",
+      "fields": 1024,
+      "tenant_limits": {
+        "revision": 1,
+        "policy": "d1dce16e62ba4a70232e404f98a21ac3b071739e2fce968114574cece3e470dc",
+        "beta_rpm": 2
+      },
+      "accepted_lease_sha256": "a12a2b8ac553437362cb03757ab9f125b7cd86573bbadf77a48585d28a529958",
+      "nvml_samples": 394,
+      "ports_free": true,
+      "remaining_processes": 0,
+      "result_sha256": "31c3c559672b02662028a7d5695e85894bb0b34214133877927f16846c69fdb1",
+      "fault_receipt_sha256": "d44515c2f2fec69b841dbc8a4a3aab61f5efc76341ef387c443136e1b6de696e",
+      "client_transport": "Registered native HTTP listener on private loopback",
+      "selected_fallback": "1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3"
+    }
+  },
+  "protected_files": 20,
+  "actor": {
+    "qualified_actor": "150b3b0edc9d1f011df27104014b1ca8e200c57ded1ada70cf1691b83b833e1d",
+    "private_loopback_actor": "dfbba585d519c05820bf4d6702f0a13d85377b94fad2ef3a0998a97bfc943a89",
+    "sdk_loader": "b91fbfdb9763abda12908184736e51de4beaa9c5d406e465db1942a78dfd7fec",
+    "difference": {
+      "original": "assert.equal(base.protocol, 'https:');",
+      "managed": "assert.equal(base.protocol, 'http:');"
+    },
+    "transport": "The two managed packages serve native HTTP on loopback; the original SDK actions, scoped keys, content digests and outcomes are otherwise byte-identical."
+  },
+  "client_source": "tools/serve_responses/vault_metadata_handoff_sdk.mjs",
+  "cpu_loopback": {
+    "scope": "CPU private-loopback HTTP fixture, separate servers and reopened object state",
+    "status": "PASS",
+    "sdk": "7.47.0",
+    "checked_exchanges": 17,
+    "primary": 6,
+    "light": 11,
+    "create_bytes": 47780,
+    "metadata_fields": 1024,
+    "preserved_digest": "82b0b5ef32b206c81bb4c4e14363ad9dacd22392aa8717d12395981738ca65a2",
+    "private_cross_tenant_404": true,
+    "rejected_mutations": 11,
+    "model_starts": 0
+  },
+  "rejected_mutated_receipts": [
+    "wrong_id",
+    "wrong_digest",
+    "missing_archive",
+    "repeated_trace",
+    "missing_peer_denial",
+    "accepted_invalid_replacement",
+    "missing_chat",
+    "wrong_profile"
+  ],
+  "independent_scenarios": 2,
+  "remaining": "Register the accepted payloads, preserve rollback and hand over operator plans."
+}
