@@ -1,0 +1,199 @@
+{
+  "status": "PASS",
+  "candidate_commit": "32451bba595a7edf697786e5ed581496cbe4ac85",
+  "engine_source_commit": "007ae8f55279b6e0790de885dafba58a8bc59340",
+  "registered_revision": 626,
+  "issued": false,
+  "engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "protocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+  "actor_sha256": "3713c5d9ab1a4d1a8e2f70c790de46ddebf93ee5f4a2980dc7aeb1befcf0937b",
+  "sdk": "7.47.0",
+  "metadata_fields": 1024,
+  "metadata_sha256": "4e21d4bf9959a95384fca9efb5a74d81821a154059024eec9755b6204925125a",
+  "created_id": "vault_71d11f34dbf09a8b3a4c4993529aad24",
+  "create_bytes": 20986515,
+  "peer_rejection_bytes": 1200032,
+  "ingress_body_bytes": 25165824,
+  "owner_body_bytes": 25165824,
+  "peer_body_bytes": 1048576,
+  "independent_chat": "42",
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 201,
+      "trace": "req-8cc2028564e3bdf2dadcf3ba89ec4a67",
+      "sentBytes": 20986515,
+      "responseLength": "20986602"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-7ae681255f132bc87316f1330c67156c",
+      "sentBytes": null,
+      "responseLength": "20986602"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-20bd9a08912f02f17d4f0208ee21b49c",
+      "sentBytes": 18,
+      "responseLength": "20986596"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "owner",
+      "status": 400,
+      "trace": "req-7a3befe81d9a3ab4d9d55f2d5379fa3a",
+      "sentBytes": 174,
+      "responseLength": "135"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-974b90f5bcb0e0836032090d933ebe45",
+      "sentBytes": null,
+      "responseLength": "20986596"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "peer",
+      "status": 404,
+      "trace": "req-eee86896161dcce5e857c1748ff23768",
+      "sentBytes": null,
+      "responseLength": "110"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "tenant": "peer",
+      "status": 200,
+      "trace": "req-699bfd0b1ba96f55e7f870921c7fead8",
+      "sentBytes": null,
+      "responseLength": "75"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-6376e3373328741d54a8f3a8c5f9f775",
+      "sentBytes": null,
+      "responseLength": "20986743"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-97163ef031f5f9f83cb1e708c49a7479",
+      "sentBytes": null,
+      "responseLength": "75"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 400,
+      "trace": "req-ffce304baa68b2c90938f8158028c17f",
+      "sentBytes": null,
+      "responseLength": "132"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 400,
+      "trace": "req-37cfbf662e9068970dd625e191600fd6",
+      "sentBytes": 11204,
+      "responseLength": "137"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults",
+      "tenant": "peer",
+      "status": 413,
+      "trace": "req-32c0f3acc2f46dd4539e9029084bef6a",
+      "sentBytes": 1200032,
+      "responseLength": "121"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-6e6348a24bfd44def80c04f819ad4348",
+      "sentBytes": 29,
+      "responseLength": "133"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-4a737fbda0182ba184716dca72fc5cc9",
+      "sentBytes": null,
+      "responseLength": "75"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/vaults/vault_71d11f34dbf09a8b3a4c4993529aad24",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-b35f1f8946d0b8afebdb124281fe2154",
+      "sentBytes": null,
+      "responseLength": "87"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-9db6b318fc9dd465623dfe946f6fbd62",
+      "sentBytes": null,
+      "responseLength": "75"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "tenant": "owner",
+      "status": 200,
+      "trace": "req-45e790e5dab881f41dedc06f672e1750",
+      "sentBytes": 183,
+      "responseLength": "335"
+    }
+  ],
+  "model_starts": 1,
+  "seconds": 44.684,
+  "protected_files": 20,
+  "protected_unchanged": true,
+  "private_ports_released": true,
+  "lease": {
+    "status": "COMPLETED",
+    "inherited": true,
+    "backend": "nvml",
+    "sample_rows": 44
+  },
+  "raw_sha256": {
+    "device02/sdk.json": "e14b29109e22961c6bfeb87d5401c0ef77f1df521293e43bc2931c242510219e",
+    "device02/result.json": "d819023d89e892689816e2f54559ed7d621ecf5417cbd14b0b019efcf9831d93",
+    "device02/protected-before.json": "8fa3f4e411ddb58cd74ea80d360931ba10a2b1d4949658251516687974e68ae3",
+    "device02-lease/exit.json": "bb079c6b08eaa9a6f1cb60a91e225e26d8f6989d99f8b3bce21af206e271710a",
+    "device02-lease/nvml-queries.jsonl": "a01929ce7772b7fb81142ac3187b95d5a36ebd8458671c6b3dbff894b381a83b",
+    "device02-qualified.json": "27356ff5a0786b8cd8b516577f2d7e18aaf5049e726f3d7a5548a882498a35c7",
+    "device02-plan.json": "4591591e77f1f179325b18a7b4cdd33d0ae91f83acac10e63bafd128942eba71",
+    "device.py": "6ee01a7d416355507fdcf825c3aa8556d20a99b938214164b3041aefbf07e870",
+    "run.py": "03d1990dd50213c053ce7103847b466c2488df3d8e812eb2d8bde32eb09044be"
+  },
+  "next": "Attach this accepted input and explicit errors to the capacity and managed delivery handoff."
+}

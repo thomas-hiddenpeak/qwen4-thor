@@ -1,0 +1,37 @@
+{
+  "parent_issued": "081c788966e265a2b4c8921faebbc8478743b518",
+  "candidate": "32451bba595a7edf697786e5ed581496cbe4ac85",
+  "anchors": {
+    "include/q4t/server/conversation_state.h": {
+      "before": "2de776a53941c38b3222f939685bbd73702442072e945b11fd263fff322b9ae1",
+      "after": "336ed21d91e55c1e038d68131b2e6f7b986f565839774ba7b4b81b2abb1c4b3c"
+    },
+    "src/server/agent_vault.cpp": {
+      "before": "33a82d071aee8c7819e7a634d7edfc0197e9abf026525ca342e1ee47da2dd1b1",
+      "after": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8"
+    },
+    "src/server/conversation_state.cpp": {
+      "before": "b5c1512843ce38cf7343c5aa7779530821121150af2726686789880d690914ae",
+      "after": "dfeded16d6a0a489cb32dabf13e3a3f1312c56b398b0e6a06a4a02326a7c6a50"
+    },
+    "src/service/ingress_main.cpp": {
+      "before": "6e1183fdfe1d2eae23e4abf797e57d6b02e4d01ea530e79ac2cc0d63f1c4c903",
+      "after": "1d0098910c2e377a45e7500a510f00996c6d9a027d3f1b17879fbb04b14f94a6"
+    }
+  },
+  "inherited_review_sha256": "8127faf9e5775f99500746751434e8c319f95682c0dcbc4a1e9dcced8df8a85a",
+  "reviewed_inventory_sha256": "4329dd18dd8122c073c9f9db631458e8c7701f3e3aa265dd97216e2225a6a030",
+  "checks": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1404,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "generated_protocol_current": true,
+  "device_receipt_sha256": "09b60e6ae4a51c32ab58c0fdf6c263a6f92b967f90f0ac380b7f6e2a7454356c"
+}
