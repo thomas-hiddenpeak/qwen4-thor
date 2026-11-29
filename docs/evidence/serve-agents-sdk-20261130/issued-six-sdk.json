@@ -1,0 +1,38 @@
+{
+  "revision": 624,
+  "engine": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+  "manifest": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
+  "ingress": "30a468600b931d949722a4fb0df00c4c029da430096cc671f6cb7199e58fc942",
+  "release_sha256": "d8de7723a9f649c4b09094c448769c5b7b6f73d5f025018386bcea5cb68f0634",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3126627,
+    "model_exit": 0,
+    "requests": 97,
+    "seconds": 48.513
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "samples": 46,
+    "samples_sha256": "955febbd9ee8c192873fc437f3b322afe9a18a5b56e7fe111cdf77ccfe956333",
+    "receipt_sha256": "50f4b1356fd635dc15bb218f244e304141740100cfc4ff03e20ab6dda7f3bba8"
+  },
+  "protected_files": 20,
+  "statuses": {
+    "201": 12,
+    "200": 61,
+    "404": 24
+  },
+  "schema_validated_responses": 97,
+  "wire_sha256": "5d4a57d697203a9fe47ba95fe8ac9a10d57db3065f5952bafde408460074185f",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "cpu_receipt_sha256": "bc2aa887f4f33fe08f6af42ebdb56aeab165510d277ca635ccc5b79d4b2a5dd8",
+  "frozen_plan_sha256": "c20e783a5c100a185e21c0b67d9bcdabec0741b96405699b2623270697bb1dd1",
+  "source_commit": "210506acde82d83f03e124f8ff99ad750524ceaf"
+}

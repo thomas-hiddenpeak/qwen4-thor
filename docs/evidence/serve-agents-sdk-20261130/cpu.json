@@ -1,0 +1,116 @@
+{
+  "status": "PASS_TARGETED_CPU",
+  "sdk_requests": 96,
+  "rejected_counterexamples": 48,
+  "fixture_mode": "CPU TLS replay using historical native resource defaults",
+  "source_sha256": {
+    "agent_registry_business.py": "3da504ce7d7026349e6b39880c44877e58414df3b3ce3ebfac6814949ddef9c7",
+    "agent_registry_reader.py": "366094b85d1ee7ea6963f59303fadb5befc1710149727d57b75c10c64540a8ab",
+    "agent_registry_reader.mjs": "7af21a24ffde8f6fcec93aa39da0d0e46dc1ac2eb589cd054cf8b054268d73d7"
+  },
+  "gpu_starts": 0,
+  "historical_record_sha256": "bb91d87585694ccab44a8d5335df06128efb4aac36531af87cefe341583ffdf2",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "sdk_results": {
+    "python-2.8.1": {
+      "mode": "generic",
+      "requests": 16,
+      "rejected": [
+        "peer-updates-owner",
+        "beta-selector-changed",
+        "repeated-trace",
+        "wrong-cursor",
+        "parsed-projection",
+        "duplicate-page",
+        "changed-readback",
+        "wrong-accessor-mode"
+      ]
+    },
+    "python-2.33.0": {
+      "mode": "generic",
+      "requests": 16,
+      "rejected": [
+        "peer-updates-owner",
+        "beta-selector-changed",
+        "repeated-trace",
+        "wrong-cursor",
+        "parsed-projection",
+        "duplicate-page",
+        "changed-readback",
+        "wrong-accessor-mode"
+      ]
+    },
+    "python-3.42.1": {
+      "mode": "resource",
+      "requests": 16,
+      "rejected": [
+        "peer-updates-owner",
+        "beta-selector-changed",
+        "repeated-trace",
+        "wrong-cursor",
+        "parsed-projection",
+        "duplicate-page",
+        "changed-readback",
+        "wrong-accessor-mode"
+      ]
+    },
+    "python-3.55.1": {
+      "mode": "resource",
+      "requests": 16,
+      "rejected": [
+        "peer-updates-owner",
+        "beta-selector-changed",
+        "repeated-trace",
+        "wrong-cursor",
+        "parsed-projection",
+        "duplicate-page",
+        "changed-readback",
+        "wrong-accessor-mode"
+      ]
+    },
+    "node-6.34.0": {
+      "mode": "generic",
+      "requests": 16,
+      "rejected": [
+        "peer-updates-owner",
+        "beta-selector-changed",
+        "repeated-trace",
+        "wrong-cursor",
+        "parsed-projection",
+        "duplicate-page",
+        "changed-readback",
+        "wrong-accessor-mode"
+      ]
+    },
+    "node-7.47.0": {
+      "mode": "resource",
+      "requests": 16,
+      "rejected": [
+        "peer-updates-owner",
+        "beta-selector-changed",
+        "repeated-trace",
+        "wrong-cursor",
+        "parsed-projection",
+        "duplicate-page",
+        "changed-readback",
+        "wrong-accessor-mode"
+      ]
+    }
+  },
+  "replay_sha256": {
+    "python-2.8.1": "85c83322dfdb5ca310a70c3cdc0a7f69a3870346f4413e713ba12963bec911e9",
+    "python-2.33.0": "113d5747720a5bf351e98140ebf5965a34193d010054e4d960fa98c7af21af9e",
+    "python-3.42.1": "94cb1691b1c7b81813d2d80d1c12d252b8f851f04b413152d6e49a37a165932e",
+    "python-3.55.1": "badea873cb7411373d55b5ded92a13447fcb947a5a38efeace7c19f5972ad096",
+    "node-6.34.0": "368cd4cf688c34dbdc86c2692bf5c0c355842dbbc38ac6da118883110573eb0e",
+    "node-7.47.0": "1ffaa30568d4816085cd5fca9bc6129b23d12ae5c21a8c07c77843089b9fdcfb"
+  },
+  "initial_failure": {
+    "sdk": "python-3.42.1",
+    "field": "compaction.async",
+    "sdk_attribute": "async_",
+    "resolution": "Serialize the resource by its public field aliases and retain exact JSON equality.",
+    "initial_log_sha256": "d736eaefa94bd043d825e8c4bab8f6f58e0afaac8d565d30db5d5ce6367fec3a"
+  },
+  "live_registration": "pending"
+}

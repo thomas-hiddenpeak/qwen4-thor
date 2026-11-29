@@ -1,0 +1,213 @@
+{
+  "revision": 624,
+  "release_sha256": "d8de7723a9f649c4b09094c448769c5b7b6f73d5f025018386bcea5cb68f0634",
+  "manifests": {
+    "primary": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
+    "fallback": "a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f"
+  },
+  "transport": "Issued loopback HTTP service in a private Guardian state. CPU ingress replacement used native HTTPS.",
+  "source_sha256": {
+    "chatkit_attachment_recovery_sdk.mjs": "bb6c755be7816481b5995513fb04701c1f3ad178c10052bc7313f37d54fc3937",
+    "test_chatkit_attachment_continuity.py": "a3c23713ba5806d1c08fdf1ad5af6633430bc8c6d042e9892f5836590b9fd2bb"
+  },
+  "limits": {
+    "model_starts": 2,
+    "seconds": 600,
+    "attachment_workflow": 16,
+    "other_public_reads": 1,
+    "independent_chats": 1
+  },
+  "runtime": {
+    "status": "PASS",
+    "seconds": 427.93037682026625,
+    "model_starts": 2,
+    "stop_returncode": 0,
+    "supervisor_exit": 0,
+    "remaining": [],
+    "adopted_reaped": 0,
+    "ports_free": true,
+    "unchanged_default": true,
+    "receipt_sha256": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97"
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "samples": 395,
+    "inherited": true,
+    "receipt_sha256": "c1f12011dd49e86c09c75761a0a0d59974eb47425b54b45777e0429e7ca672d2"
+  },
+  "incident": {
+    "kind": "owned primary gateway fatal signal",
+    "signal": 6,
+    "guardian_same": true,
+    "selected": "fallback",
+    "fallback_consumed": true,
+    "cuda_probes": 1,
+    "receipt_sha256": "fda78e7f3ca1f9ff5af1f60ee4cd28b542b5eda5ad818cfe4dad956999279a45"
+  },
+  "owner_file_bytes": 123,
+  "ordinary_chat": "42",
+  "prepare": {
+    "version": "7.47.0",
+    "traces": [
+      {
+        "method": "POST",
+        "path": "/v1/agents",
+        "status": 201,
+        "trace": "req-03ffa60fa13fdc5451286aa6eb7bb777"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit/sessions",
+        "status": 200,
+        "trace": "req-048b8742f94668c6719a9b5ced20ca51"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 200,
+        "trace": "req-7672a096b0a8fca9eeb3d1fdfb3859ba"
+      },
+      {
+        "method": "PUT",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_659f970c4a05de734143bb32865c4a98",
+        "status": 200,
+        "trace": "req-81cda6c49ca774d32aa68a81ed23871d"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_659f970c4a05de734143bb32865c4a98/preview",
+        "status": 200,
+        "trace": "req-3278f490c656a990b36b03aacf80bbd7"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 200,
+        "trace": "req-7c9b98dffe66f28f01d9a05996bd72e8"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_22d3534261f183f1a6d2ee033f236b58/preview",
+        "status": 404,
+        "trace": "req-2dc4e8d068b7afbc396bace2fdfc1526"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/files/file_659f970c4a05de734143bb32865c4a98",
+        "status": 404,
+        "trace": "req-a432b03da5757540a2287f88191e9a12"
+      }
+    ],
+    "published": "file_659f970c4a05de734143bb32865c4a98",
+    "pending": "file_22d3534261f183f1a6d2ee033f236b58",
+    "preview_sha256": "6c6c1364d2bcfea834e80eb828db25c1a913b7a1aa9ecae843bbd8c7204ef55f",
+    "source_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+    "retained_sha256": "e8f749083ecd04d4e7583a66582caf7bfcc98e5406daf6af0784dc1f0e6fcfc0",
+    "forwarding_sha256": "4d74e76db207962f30be394ac6f211a32f44725223209b8553dd205cb7cf7b77",
+    "pid": 3129669
+  },
+  "restore": {
+    "version": "7.47.0",
+    "traces": [
+      {
+        "method": "GET",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_659f970c4a05de734143bb32865c4a98/preview",
+        "status": 200,
+        "trace": "req-d11f2c153e154cd48a0cbf2c52e69668"
+      },
+      {
+        "method": "PUT",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_22d3534261f183f1a6d2ee033f236b58",
+        "status": 200,
+        "trace": "req-449c2cd78127b18fb911babdc68316bc"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_22d3534261f183f1a6d2ee033f236b58/preview",
+        "status": 200,
+        "trace": "req-dc54bbace3c3cd2f62bafbc30cb0080c"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/files/file_22d3534261f183f1a6d2ee033f236b58/content",
+        "status": 200,
+        "trace": "req-fc6f0b5d8484ec675db7f3b099093e2a"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/files/file_22d3534261f183f1a6d2ee033f236b58",
+        "status": 404,
+        "trace": "req-b14369c0b7726248471483bdd5559906"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit/sessions/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/cancel",
+        "status": 200,
+        "trace": "req-55b748155fda1267493b4590bdf65076"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_659f970c4a05de734143bb32865c4a98/preview",
+        "status": 401,
+        "trace": "req-7c8af7ec0691037d9ed8598779ad09de"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chatkit/attachments/cksess_c387ce9ff1b682c3b9147aefeff98c5d18d50f4370318f60d617fe65ed8481ab/file_22d3534261f183f1a6d2ee033f236b58/preview",
+        "status": 401,
+        "trace": "req-345574bd90bbdf93b643a679d0174e5e"
+      }
+    ],
+    "published": "file_659f970c4a05de734143bb32865c4a98",
+    "pending": "file_22d3534261f183f1a6d2ee033f236b58",
+    "preview_sha256": "6c6c1364d2bcfea834e80eb828db25c1a913b7a1aa9ecae843bbd8c7204ef55f",
+    "source_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+    "revoked": 2,
+    "retained_sha256": "e8f749083ecd04d4e7583a66582caf7bfcc98e5406daf6af0784dc1f0e6fcfc0",
+    "forwarding_sha256": "4153f904c1049221c7a0c8b2ba11ef410e0756500ac32b279d3c0714f16a44ab",
+    "pid": 3131321
+  },
+  "original_wire_sha256": {
+    "prepare": "c28ec2027d2bc727da918ba312af75ea7f3c8754e4652926ba5ed8529b1189ea",
+    "restore": "00373c7c2e4417c42cb18569b52ba161a360b07ce381baabbeb0d5c595d77440"
+  },
+  "protected_files": 20,
+  "retained_credentials": "Only a digest crosses into evidence. No browser credential, upload authorization or preview query is retained.",
+  "cpu": {
+    "https_processes": 3,
+    "https_requests": 9,
+    "verified_forwarded": 7,
+    "rotated_denials": 2,
+    "asset_protocol_fixture": {
+      "mode": "CPU protocol fixture",
+      "actual_sdk": "node-7.47.0",
+      "requests": 16,
+      "statuses": {
+        "prepare": [
+          201,
+          200,
+          200,
+          200,
+          200,
+          200,
+          404,
+          404
+        ],
+        "restore": [
+          200,
+          200,
+          200,
+          200,
+          404,
+          200,
+          401,
+          401
+        ]
+      }
+    },
+    "original_fixture_failure": "The mock upstream initially ignored chunked request bodies. Preserved failure, corrected receiver and compared exact PNG bytes.",
+    "original_failure_sha256": "71a53f6c176cf27ec693fb1a522838bfc5bd192d99f333e57836705e303734d0",
+    "pass_sha256": "af793779fa67246e141efc84bae1047dce8bfb39135b73ef2d5af651f6b388c5"
+  }
+}

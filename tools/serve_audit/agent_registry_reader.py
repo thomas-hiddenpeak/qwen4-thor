@@ -1,0 +1,73 @@
+"""Drive an installed OpenAI Python SDK and observe the Agent registry wire exchange."""
+from contextlib import ExitStack
+import json
+import ssl
+import sys
+from typing import Any
+from urllib.parse import urlsplit
+
+import openai
+
+
+def send(value):
+    print(json.dumps(value), flush=True)
+
+
+def main():
+    cfg = json.loads(sys.stdin.readline())
+    origin = urlsplit(cfg['base'])
+    assert (origin.scheme, origin.hostname, origin.path) == ('https', '127.0.0.1', '/v1')
+    assert openai.__version__ == cfg['version'] and cfg['owner'] != cfg['peer']
+    roles = {'Bearer ' + cfg[role]: role for role in ('owner', 'peer')}
+    observed = []
+
+    def capture(response):
+        req = response.request
+        assert (req.url.scheme, req.url.host, req.url.port) == (origin.scheme, origin.hostname, origin.port)
+        observed.append(dict(method=req.method, path=req.url.path, query=req.url.query.decode('ascii'),
+                             beta=req.headers.get('openai-beta'), role=roles[req.headers['authorization']],
+                             body=json.loads(req.content) if req.content else None,
+                             status=response.status_code, trace=response.headers['x-request-id'],
+                             mime=response.headers['content-type'].split(';')[0], reply=json.loads(response.read())))
+
+    context = ssl.create_default_context(cafile=cfg['certificate'])
+    with ExitStack() as stack:
+        clients = {}
+        for role in ('owner', 'peer'):
+            http = openai.DefaultHttpxClient(verify=context, trust_env=False, follow_redirects=False,
+                                             event_hooks={'response': [capture]})
+            clients[role] = stack.enter_context(openai.OpenAI(api_key=cfg[role], base_url=cfg['base'],
+                                                              http_client=http, max_retries=0, timeout=20))
+        native = hasattr(clients['owner'].beta, 'agents')
+        send(dict(version=openai.__version__, mode='resource' if native else 'generic'))
+        previous = None
+        for line in sys.stdin:
+            cmd = json.loads(line)
+            api = clients[cmd['role']]
+            op, fields = cmd['op'], cmd['fields']
+            try:
+                if native:
+                    if op == 'next_page':
+                        assert previous.has_next_page()
+                        result = previous.get_next_page()
+                    else:
+                        args = [cmd['ident']] if cmd['ident'] else []
+                        result = getattr(api.beta.agents, op)(*args, **fields)
+                    if op == 'list':
+                        previous = result
+                    parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+                else:
+                    opts = {'headers': {'OpenAI-Beta': 'agents=v1'}}
+                    if cmd['verb'] == 'GET':
+                        opts['params'] = fields
+                    kwargs = {'body': fields} if cmd['verb'] == 'POST' else {}
+                    parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=dict[str, Any],
+                                                               options=opts, **kwargs)
+            except openai.NotFoundError:
+                parsed = None
+            assert len(observed) == 1
+            send(dict(parsed=parsed, wire=observed.pop()))
+
+
+if __name__ == '__main__':
+    main()

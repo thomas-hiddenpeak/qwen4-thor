@@ -1,0 +1,72 @@
+// Run the Agent registry calls with the Node package selected by the matrix.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {createInterface} from 'node:readline';
+import {pathToFileURL} from 'node:url';
+
+const root = resolve(process.argv[2]);
+const {name, version} = JSON.parse(readFileSync(resolve(root, 'package.json')));
+assert.equal(name, 'openai');
+const {default: OpenAI} = await import(pathToFileURL(resolve(root, 'index.mjs')));
+const lines = createInterface({input: process.stdin, crlfDelay: Infinity})[Symbol.asyncIterator]();
+const cfg = JSON.parse((await lines.next()).value);
+const base = new URL(cfg.base);
+assert.deepEqual([base.protocol, base.hostname, base.pathname], ['https:', '127.0.0.1', '/v1']);
+assert.equal(version, cfg.version);
+assert.notEqual(cfg.owner, cfg.peer);
+const roles = new Map(['owner', 'peer'].map(role => ['Bearer ' + cfg[role], role]));
+let wire;
+async function capture(input, init) {
+  const req = new Request(input, init);
+  const url = new URL(req.url);
+  if (url.href === 'data:,' && req.method === 'GET') return fetch(req);
+  assert.equal(url.origin, base.origin);
+  assert.equal(wire, undefined);
+  const role = roles.get(req.headers.get('authorization'));
+  assert.ok(role);
+  const body = await req.clone().text();
+  const res = await fetch(req, {redirect: 'error'});
+  wire = {method: req.method, path: url.pathname, query: url.search.slice(1), role,
+          beta: req.headers.get('openai-beta'), body: body ? JSON.parse(body) : null,
+          status: res.status, trace: res.headers.get('x-request-id'),
+          mime: res.headers.get('content-type').split(';')[0], reply: await res.clone().json()};
+  return res;
+}
+const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
+  apiKey: cfg[role], baseURL: cfg.base, fetch: capture, timeout: 20000, maxRetries: 0,
+})]));
+const native = typeof clients.owner.beta?.agents?.create === 'function';
+const send = value => process.stdout.write(JSON.stringify(value) + '\n');
+send({version, mode: native ? 'resource' : 'generic'});
+let previous;
+for await (const line of lines) {
+  const c = JSON.parse(line);
+  const api = clients[c.role];
+  wire = undefined;
+  let parsed;
+  try {
+    if (native) {
+      let result;
+      if (c.op === 'next_page') {
+        assert.equal(previous.hasNextPage(), true);
+        result = await previous.getNextPage();
+      } else {
+        const args = c.ident ? [c.ident] : [];
+        result = await api.beta.agents[c.op](...args, c.fields);
+      }
+      if (c.op === 'list') previous = result;
+      parsed = ['list', 'next_page'].includes(c.op) ? {...result.body, data: result.data} : result;
+    } else {
+      const options = {headers: {'OpenAI-Beta': 'agents=v1'}};
+      if (c.verb === 'GET') options.query = c.fields;
+      if (c.verb === 'POST') options.body = c.fields;
+      parsed = await api[c.verb.toLowerCase()](c.path, options);
+    }
+  } catch (error) {
+    if (!(error instanceof OpenAI.NotFoundError)) throw error;
+    parsed = null;
+  }
+  assert.ok(wire?.trace);
+  send({wire, parsed});
+}
