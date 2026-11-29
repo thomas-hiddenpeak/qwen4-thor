@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+已登记主、轻两档实测的向量库过期策略记录，逐字节还原各自的分页前驱记录。下一步封包验证托管进程切换后的到期时间及清除行为。 [登记回执](evidence/serve-vector-store-expiration-20261129/capacity.json)
+
 主档和轻档各启动一次模型，各用 11 次请求验证已配置的到期时间、清除后的列表与详情、跨客户拒绝及删除。两档使用不同的真实向量库，独立 Chat 均答 42。下一步核对主包和回退包。 [容量回执](evidence/serve-vector-store-expiration-20261129/capacity-business.json)
 
 两代原生处理器分别由官方 Python 3.55.1 驱动。第一代写入的两个向量库在进程组强制退出后按原 ID 读回，第二个库的绝对到期时间相同；修改、清除、越权和删除也通过。共 18 次 CPU HTTP 请求及 5 项针对性测试，模型启动 0 次。下一步核对封包进程切换的同一组合同。 [CPU 恢复回执](evidence/serve-vector-store-expiration-20261129/handoff-cpu.json)

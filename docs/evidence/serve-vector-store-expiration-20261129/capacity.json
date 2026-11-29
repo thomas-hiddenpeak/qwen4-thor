@@ -1,0 +1,35 @@
+{
+  "status": "PASS_CAPACITY",
+  "history": "ACCEPT_VECTOR_EXPIRATION_PRIMARY_LIGHT",
+  "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "pins": {
+    "primary": "f8cd1da48dfbeb5f23d36dae47890027fbb0bc6ff25309ad030c111126ad6c58",
+    "light": "6c6c8309db3a88edcaf0ee6698de110340ba9fc769d1175df055d54f6e0d8f57"
+  },
+  "receipts": {
+    "primary": "dbfa09fcd9635d2c4fa1cff13da1795d43d7eb4abf01592f4248d280d9ff34a7",
+    "light": "1b06645dd71af77e1fedd3d1a729a138a1359e124435d0062ab3c0fd15778821"
+  },
+  "qualification": "451fdc643a587ec4326df25cf6a84796db5d4d9a0e2892a31f737b2eccc23a9a",
+  "observations": "cece35e0dcda8361f001824103ce90336a80f49d79bdb11b33015465dd669f1a",
+  "previous": {
+    "primary": "ce9ab5230a13f4828ae14baba0faef5927be66eec1446e462816dd74932460f2",
+    "light": "c93d5965a7784b7ec46cfbdf923b5b2e1aca25f4309e7d846d3e3674b116e14d"
+  },
+  "environment_lease": "774aad87f1fb4427c85da8efba2fb5a60a6a9b64f6a7a4683aa5b48a3e638cea",
+  "model_starts": 2,
+  "original_device": "52cc8383b2a0717f6488263f818ae922cbfc4571bd975940adc28e9f80549ffc",
+  "role_business": "2fddb7f3c53fc2ba6d81d2373ca3fc23e56fa9b93d9914c974a977145dab6b33",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1401,
+    "mutation_checks": 40,
+    "errors": []
+  }
+}
