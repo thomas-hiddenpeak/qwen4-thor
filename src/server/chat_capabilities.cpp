@@ -480,7 +480,7 @@ std::string ChatCapabilitiesJson(
          R"("input_tokens":true,"preflight":true,"frozen_replay":true,)"
          R"("core_readiness_dependency":false,"native_video":{)"
          R"("profile":"q4t-native-video-input-v1","input_type":"input_file",)"
-         R"("containers":["mp4","webm"],"codecs":["h264","vp8","vp9"],)"
+         R"("containers":["mp4","webm"],"codecs":["h264","vp8","vp9","quicktime-raw-argb"],)"
          R"("decoder_compiled":)" +
          (video_decoder ? "true" : "false") + R"(,"model_media_enabled":)" +
          (allow_media ? "true" : "false") +
@@ -507,6 +507,9 @@ std::string ChatCapabilitiesJson(
          R"("encoding":"quickdraw-inversion-points",)"
          R"("frozen_conversion":"q4t.cpu_video_png.v7"},)"
          R"("active_track_composition":{"graphics_mode":"copy",)"
+         R"("graphics_modes":["copy","ditherCopy","composition","blend","transparent",)"
+         R"("straightAlpha","premulWhiteAlpha","premulBlackAlpha","straightAlphaBlend"],)"
+         R"("graphics_conversion":"q4t.cpu_video_png.v10",)"
          R"("layer_order":"lower-in-front","alternate_group":"lowest-enabled-id",)"
          R"("timeline":"movie","background":"black",)"
          R"("frozen_conversion":"q4t.cpu_video_png.v9"},)"

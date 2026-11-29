@@ -1,0 +1,141 @@
+{
+  "status": "PASS",
+  "packages": {
+    "fallback": {
+      "manifest": "aac585fcb1fe6ce06df870e0a8ce542caf4669d00a7d345cb1be31f5ef753c61",
+      "origin_sha256": "480d3b34858853507943d751cd547bcc15bdc083fa645ec30e9bba288a8aed35",
+      "seconds": 235.77109249029309,
+      "model_starts": 2,
+      "video_http_requests": 12,
+      "original_parent": "resp_89c7250337312a7b6f4e63866e9bb19a",
+      "answered_before": "resp_d98d7579f05987356346f6fc8590c630",
+      "restored_prior": "resp_d98d7579f05987356346f6fc8590c630",
+      "answered_after": "resp_a3f9d91ae6900feebbff399fdbde516b",
+      "colors_before": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      },
+      "colors_after": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      },
+      "chat": "42",
+      "generations": [
+        1,
+        2
+      ],
+      "traces": [
+        "req-16d1786bacd1216faac4b1b9ffadf565",
+        "req-98f7f245a53ba3036f20a0131302fdc4",
+        "req-ce6576b6ddb949b969e86ef79119522d",
+        "req-4960c21f1175d6563b279f335a32406a",
+        "req-adb4650e310adc2083607aa8c20f7dcc",
+        "req-47ecd96e4f9b9e7e819535f3bc43c900",
+        "req-d62e379d4b5a4282f8ae2b808b7d1204",
+        "req-f21e01eeb999686e6421527b13e0174d",
+        "req-0f8256ea1b132d8f4dc6d1a8e5a27dea",
+        "req-c91d8fc971b4ee61ed8e2f398e1db9aa",
+        "req-02a6a3d185ed445c6ee7baf45eba44ff",
+        "req-6da6cd9bfb7e468d99d257c338f4e7f5"
+      ],
+      "guardian_same": true,
+      "lease_sha256": "784229d0b78a3b7e1c0d9a3a7c736f6ae0d3dbbc6eede04d62088664867c3959",
+      "environment": "COMPLETED",
+      "pre_wire": "1aca410dae5b5aee71b188379ff462879d62ffa9d1ec6e0b58abed684a765905",
+      "post_wire": "d3cb21f86474bfd9aa4f5aa8dc0cdbe87cf21fa65a0d9ca6bf13050c8205521b",
+      "cleanup": {
+        "ports_free": true,
+        "remaining": [],
+        "supervisor_exit": 0,
+        "stop_exit": 0
+      },
+      "interruption": "2fba980b727a290088a32392582a5ef1a296376dd8703ae977caf695333efed7",
+      "result_sha256": "d1517e019d9f4491c485456e28615981c07450e9a8ebec9728c5217e8aa6a6d3",
+      "model_fault": {
+        "signal": 9,
+        "model_replaced": true
+      }
+    },
+    "primary": {
+      "manifest": "c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59",
+      "origin_sha256": "f33f7f42b45c0eb0ff1cf4c111e5e562d7758bee21184b61ea9e361b72a36719",
+      "seconds": 429.13414384098724,
+      "model_starts": 2,
+      "video_http_requests": 12,
+      "original_parent": "resp_89c7250337312a7b6f4e63866e9bb19a",
+      "answered_before": "resp_b2c12cb476c3364da8acdede85d18e00",
+      "restored_prior": "resp_b2c12cb476c3364da8acdede85d18e00",
+      "answered_after": "resp_f7169cd347ff5a008985244823071d42",
+      "colors_before": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      },
+      "colors_after": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      },
+      "chat": "42",
+      "generations": [
+        1,
+        2
+      ],
+      "traces": [
+        "req-b1fe5cf0dcabd367b3fe720b7377878f",
+        "req-ed9cfdd922a15b4dd7b702375bd9ba3a",
+        "req-4882b846e0c8baa9004bd4815a034eb6",
+        "req-dc9416cf325d82fb53cbac09da9b0205",
+        "req-d990475673d4fc77319ed1eee756bf7d",
+        "req-2d4c7ae3ac0c7be6fa70acfae9b6f6f2",
+        "req-890b30654b08dada04b59cb67b8a0bbf",
+        "req-d623551a86959eb299ab86ddd7274c88",
+        "req-14637370db15ded24ff1067d794c03a8",
+        "req-37d09c7a78e762d2561c78b4b8d3c666",
+        "req-d3e68a85dfff81f09e4e2ac4d00bb497",
+        "req-709a50c69a49dd8d3dfb650d6a10c034"
+      ],
+      "guardian_same": true,
+      "lease_sha256": "6be9747d10b2a03dc57940245fd5038f429b7fd856be26177e39ab08a242d411",
+      "environment": "COMPLETED",
+      "pre_wire": "4f96ebc84db78fbf01352e8f521ae649e6b58cf945afda4398eac108d6d68656",
+      "post_wire": "057ef0197e9dc5480458e7a8a4106b9bdc1edc818de53a81c81f3add9748da4a",
+      "cleanup": {
+        "ports_free": true,
+        "remaining": [],
+        "supervisor_exit": 0,
+        "stop_exit": 0
+      },
+      "interruption": "03b01f68af9c1f7138200a6feec7886ee591ca3097fcbfad9822cac02d536e9a",
+      "result_sha256": "75b685ba16302eaa2a085733606c2652d7e2ddf8dc4c2e23e90023db070797d8",
+      "gateway_fault": {
+        "signal": 6,
+        "rolled_to": "aac585fcb1fe6ce06df870e0a8ce542caf4669d00a7d345cb1be31f5ef753c61",
+        "takeover_sha256": "81d47c58c11a8e6f340fd12e730e32fd30c44bc334e3c179ab33ec25f2f615b7"
+      }
+    }
+  },
+  "source": "8d453a76e5a672610bfddd1b41c951cdd29dcc26",
+  "source_map": "29d95790ba599f8529560191baded49b1d2bd11265910230b3e2efeb28812562",
+  "package_sources": 1487,
+  "inputs_sha256": {
+    "video-graphics-modes-src/build/graphics/run-managed.py": "8734d56cb91ba418097ae50554415e3e2298a73593667bbb05ad5fbd567a2697",
+    "video_graphics_managed_handoff.py": "843b9f262233e82f16f34f5f78b8fc53d6b642eac3f90e153471793ff25c5524",
+    "video-graphics-modes-src/tools/serve_responses/video_graphics_profiles.py": "03e72f6566afe5902741affbe5e099d7d69b8a9af464e726791c0bc3ec5b3726",
+    "video-graphics-modes-src/tools/serve_responses/approval_identifiers_profiles.py": "619d9d110e49a92316f2dda0e810f310e098f425a849922589778a01daf5a66f",
+    "video-graphics-modes-src/docs/evidence/serve-video-graphics-modes-20261129/profile-seed.json": "450751a6913f16d42c0148f40fd442331c216d66604226f8f03bbb058277005d",
+    "video-graphics-modes-src/docs/evidence/serve-video-graphics-modes-20261129/native-tls.json": "9c23ad5cf0bcc6b3fa221bf5661b1d6f645de1d228dd0e271df328150b236ce9",
+    "video-graphics-modes-src/docs/evidence/serve-video-graphics-modes-20261129/capacity.json": "dc7421a95aebdfe2de04c2e7d1dfc893a06fc03dd4990d58541064894f7c8750",
+    "managed_video_graphics_primary.py": "c4accea2472e8855ab3f64ffe5285daa0229c4cd557af0071ba33d5a89463b46",
+    "managed_video_graphics_fallback.py": "7106f6e7c5d0ffd4121724e120ad8639d90ed2d556821128cbdeac09873252e2",
+    "accept_managed_video_graphics.py": "8b049b52b23d2f91a40767b847bb1d72ddb82290cd249ac56484e3d455fe329b"
+  },
+  "default_revision": 620,
+  "issued": false
+}

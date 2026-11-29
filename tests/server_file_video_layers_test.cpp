@@ -198,3 +198,22 @@ Q4T_TEST(file_video_shared_time_keeps_gaps_and_bounds_combined_decode) {
             timeline.samples.size() == std::size(expected));
   return true;
 }
+
+Q4T_TEST(file_video_graphics_transfer_matches_each_channel_and_exact_key) {
+  using q4t::server::video_detail::GraphicsTransfer;
+  const std::array<uint8_t, 3> source{190, 8, 45};
+  const std::array<uint8_t, 3> background{20, 167, 96};
+  auto dest = background;
+  GraphicsTransfer blend{GraphicsTransfer::kBlend, {0, 65535, 32768}};
+  blend.Paint(source, dest.data());
+  Q4T_CHECK(dest[0] == 20 && dest[1] == 8 && dest[2] == 70);
+  GraphicsTransfer key{GraphicsTransfer::kTransparent,
+                       {190 * 257, 8 * 257, 45 * 257}};
+  dest = background;
+  key.Paint(source, dest.data());
+  Q4T_CHECK(dest == background);
+  ++key.color[1];
+  key.Paint(source, dest.data());
+  Q4T_CHECK(dest == source);
+  return true;
+}

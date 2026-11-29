@@ -53,3 +53,9 @@ ffmpeg -nostdin -v error -i h264.mp4 -i rotate-90.mp4 -map 0:v:0 -map 1:v:0 \
 ## QuickTime 矩形裁剪
 
 `rect-clips.mov` 使用 `geometry.mp4` 的原始 H.264 码流。在轨道和影片各放入一个短 QuickDraw 矩形，测试可以独立改变两组坐标。运行 `python3 generate_rect_clips.py --output /tmp/rect-clips.mov` 可用 FFmpeg 流复制重建此夹具。
+
+`alpha-layers.mov` contains two lossless raw ARGB QuickTime tracks. The upper
+track uses straight alpha with separate channel weights and a doubled display
+width. `verify_alpha.py` generates this fixture and checks four alpha modes
+on single, layered and magnified timelines against the original pixel arrays.
+FFmpeg is used only to mux the test tracks.

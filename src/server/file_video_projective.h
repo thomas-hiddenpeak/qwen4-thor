@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <utility>
 #include <vector>
@@ -159,10 +160,13 @@ inline Failure RenderProjectiveRgb(const DisplayMatrices& matrices,
                                    ProjectiveGeometry* geometry,
                                    std::vector<uint8_t>* rgb,
                                    const DisplayClips& clips = {},
-                                   const MovieCanvas* canvas = nullptr) {
-  const uint64_t row_bytes = uint64_t(width) * 3;
-  if (!rgb || !geometry || !width || !height || stride < row_bytes ||
-      source.size() < row_bytes ||
+                                   const MovieCanvas* canvas = nullptr,
+                                   const GraphicsTransfer& transfer = {}) {
+  const bool alpha = transfer.UsesAlpha();
+  const uint32_t channels = alpha ? 4 : 3;
+  const uint64_t row_bytes = uint64_t(width) * channels;
+  if (!transfer.Supported() || !rgb || !geometry || !width || !height ||
+      stride < row_bytes || source.size() < row_bytes ||
       height - 1 > (source.size() - row_bytes) / stride)
     return Failure::kInvalid;
   const bool scaled =
@@ -231,14 +235,38 @@ inline Failure RenderProjectiveRgb(const DisplayMatrices& matrices,
                  sy = sample(ny, height, extent[1]);
       const uint64_t wx[] = {65536 - sx[2], sx[2]};
       const uint64_t wy[] = {65536 - sy[2], sy[2]};
+      auto* dest = rgb->data() + (size_t(y) * target.width + x) * 3;
+      if (alpha) {
+        // Blend before interpolation so fully transparent colored texels
+        // cannot tint their neighbors. Round once after both operations.
+        constexpr uint64_t divisor =
+            uint64_t(GraphicsTransfer::kAlphaDenominator) << 32;
+        static_assert(divisor <= std::numeric_limits<uint64_t>::max() / 256);
+        for (size_t channel = 0; channel < 3; ++channel) {
+          uint64_t sum = divisor / 2;
+          for (size_t j = 0; j < 2; ++j) {
+            for (size_t i = 0; i < 2; ++i) {
+              const auto* p =
+                  source.data() + size_t(sy[j]) * stride + sx[i] * 4;
+              sum +=
+                  uint64_t(transfer.AlphaNumerator(p, dest[channel], channel)) *
+                  wx[i] * wy[j];
+            }
+          }
+          dest[channel] = sum / divisor;
+        }
+        continue;
+      }
+      std::array<uint8_t, 3> pixel;
       for (size_t channel = 0; channel < 3; ++channel) {
         uint64_t value = 1ULL << 31;
         for (size_t j = 0; j < 2; ++j)
           for (size_t i = 0; i < 2; ++i)
             value += source[size_t(sy[j]) * stride + sx[i] * 3 + channel] *
                      wx[i] * wy[j];
-        (*rgb)[(size_t(y) * target.width + x) * 3 + channel] = value >> 32;
+        pixel[channel] = value >> 32;
       }
+      transfer.Paint(pixel, dest);
     }
     for (size_t i = 0; i < 3; ++i) row[i] = row[i] + step_y[i];
   }

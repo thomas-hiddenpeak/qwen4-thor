@@ -408,6 +408,50 @@ Q4T_TEST(file_video_layered_track_budget_binding_and_alternates) {
   Q4T_CHECK(!ValidateVideoPixels(movie, {}, single).ok());
   return true;
 }
+Q4T_TEST(file_video_graphics_mode_uses_bound_source_and_rounded_rgb) {
+  auto movie = Bytes("h264.mp4");
+  const auto vmhd = movie.find("vmhd");
+  Q4T_CHECK(vmhd != movie.npos && vmhd + 16 <= movie.size());
+  FileVideoPixels copy;
+  Q4T_CHECK(Ok(DecodeVideoContainer(movie, {}, Access(), &copy)));
+  movie[vmhd + 9] = 0x40;
+  FileVideoPixels dither;
+  Q4T_CHECK(Ok(DecodeVideoContainer(movie, {}, Access(), &dither)) &&
+            dither.frames.size() == copy.frames.size());
+  for (size_t i = 0; i < copy.frames.size(); ++i)
+    Q4T_CHECK(copy.frames[i].png == dither.frames[i].png &&
+              copy.frames[i].timestamp_ns == dither.frames[i].timestamp_ns);
+
+  movie[vmhd + 9] = 0x20;
+  for (size_t i = 0; i < 3; ++i) movie[vmhd + 10 + 2 * i] = char(0x80);
+  FileVideoPixels blended;
+  Q4T_CHECK(Ok(DecodeVideoContainer(movie, {}, Access(), &blended)) &&
+            blended.conversion.GetString("format") == kVideoGraphicsFormat &&
+            blended.frames.front().png != copy.frames.front().png);
+  const auto& layers =
+      Field(Field(blended.conversion, "display_geometry"), "layers").array;
+  Q4T_CHECK(layers.size() == 1 &&
+            layers[0].Find("source")->GetInt("graphics_mode") == 0x20);
+  auto changed = blended;
+  auto& layer = Field(Field(changed.conversion, "display_geometry"), "layers")
+                    .array.front();
+  auto& color = Field(Field(layer, "source"), "opcolor").array.front();
+  color = Number(32769);
+  Q4T_CHECK(!ValidateVideoPixels(movie, {}, changed).ok());
+  color = Number(65536);
+  Q4T_CHECK(!ValidateVideoSnapshot(Digest(movie), {}, changed).ok());
+  Set(&copy.conversion, "source_sha256", String(Digest(movie)));
+  Q4T_CHECK(!ValidateVideoPixels(movie, {}, copy).ok());
+
+  movie[vmhd + 8] = char(0xff);
+  movie[vmhd + 9] = char(0xff);
+  FileVideoPixels empty;
+  Q4T_CHECK(DecodeVideoContainer(movie, {}, Access(), &empty).http_status ==
+                400 &&
+            empty.frames.empty());
+  return true;
+}
+
 Q4T_TEST(file_video_display_matrix_bounds_versions_and_composition) {
   using namespace video_detail;
   Q4T_CHECK(!MovieDisplay().Read(Bytes("vp8.webm")));

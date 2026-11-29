@@ -86,21 +86,37 @@ std::string Upload(ObjectStore& objects, std::string_view bytes) {
   if (!result.ok()) throw std::runtime_error(result.message);
   return result.value.GetString("id");
 }
-}  // namespace
 
-Q4T_TEST(file_snapshot_video_composed_layers_offline_replay_and_work_limits) {
+enum class LayerFixture { kCopy, kBlend, kAlpha };
+
+bool CheckComposedVideoReplay(LayerFixture fixture) {
   Fixture f;
-  auto source = f.Extract("file_video", "alternate-tracks.mp4");
+  const bool alpha = fixture == LayerFixture::kAlpha;
+  auto source = f.Extract("file_video",
+                          alpha ? "alpha-layers.mov" : "alternate-tracks.mp4");
   auto& content = source.source.content;
-  const auto first = content.bytes.find("tkhd");
-  const auto second = content.bytes.find("tkhd", first + 4);
-  Q4T_CHECK(first != content.bytes.npos && second != content.bytes.npos);
-  content.bytes[second + 7] |= 1;
-  content.sha256 = Digest(content.bytes);
-  Q4T_CHECK(Ok(ExtractFileDocument(content, f.extraction, false, source.detail,
-                                   Access(), &source.document, f.control)));
+  if (!alpha) {
+    const auto first = content.bytes.find("tkhd");
+    const auto second = content.bytes.find("tkhd", first + 4);
+    Q4T_CHECK(first != content.bytes.npos && second != content.bytes.npos);
+    content.bytes[second + 7] |= 1;
+    if (fixture == LayerFixture::kBlend) {
+      const auto vmhd = content.bytes.find("vmhd");
+      Q4T_CHECK(vmhd != content.bytes.npos &&
+                vmhd + 16 <= content.bytes.size());
+      content.bytes[vmhd + 9] = 0x20;
+      for (size_t i = 0; i < 3; ++i)
+        content.bytes[vmhd + 10 + 2 * i] = char(0x80);
+    }
+    content.sha256 = Digest(content.bytes);
+    Q4T_CHECK(
+        Ok(ExtractFileDocument(content, f.extraction, false, source.detail,
+                               Access(), &source.document, f.control)));
+  }
   const auto& original = source.document.videos.at(0).pixels;
-  Q4T_CHECK(original.conversion.GetString("format") == "q4t.cpu_video_png.v9");
+  Q4T_CHECK(original.conversion.GetString("format") ==
+            (fixture == LayerFixture::kCopy ? "q4t.cpu_video_png.v9"
+                                            : kVideoGraphicsFormat));
   ObjectStore objects(f.options);
   InputSnapshotStore store(objects);
   InputSnapshotRef reference;
@@ -129,6 +145,17 @@ Q4T_TEST(file_snapshot_video_composed_layers_offline_replay_and_work_limits) {
   Q4T_CHECK(Read(store, f, reference, &rejected).http_status == 413 &&
             Empty(rejected) && f.control.counters->started == started);
   return true;
+}
+}  // namespace
+
+Q4T_TEST(file_snapshot_video_composed_layers_offline_replay_and_work_limits) {
+  return CheckComposedVideoReplay(LayerFixture::kCopy);
+}
+Q4T_TEST(file_snapshot_video_graphics_offline_replay_and_work_limits) {
+  return CheckComposedVideoReplay(LayerFixture::kBlend);
+}
+Q4T_TEST(file_snapshot_raw_argb_alpha_replays_without_original_or_decoder) {
+  return CheckComposedVideoReplay(LayerFixture::kAlpha);
 }
 Q4T_TEST(file_snapshot_video_projective_v5_offline_replay_and_tampering) {
   Fixture f;

@@ -566,6 +566,21 @@ def explicit_extension(previous, target):
     old_history = old_tools.get('history', {})
     new_history = new_tools.get('history', {})
     from tools.serve_recovery import profile_live_reuse as live
+    old_file = previous.get('file_inputs', {})
+    new_file = target.get('file_inputs', {})
+    old_video = old_file.get('native_video', {})
+    new_video = new_file.get('native_video', {})
+    if ('graphics_modes' in new_video.get('active_track_composition', {})
+            and 'graphics_modes' not in old_video.get('active_track_composition', {})):
+        if 'active_track_composition' not in old_video or 'codecs' not in old_video:
+            return False
+        try:
+            upgraded = live.graphics_file_inputs(old_file)
+        except ledger.LedgerError:
+            return False
+        if not package.same_json(upgraded, new_file):
+            return False
+        previous = dict(previous, file_inputs=upgraded)
     if 'video_characters' in target and 'video_characters' not in previous:
         if (not package.same_json(target['video_characters'], live.CHARACTER_CAPABILITY)
                 or 'input_transcribe' not in previous.get('chatkit', {})):

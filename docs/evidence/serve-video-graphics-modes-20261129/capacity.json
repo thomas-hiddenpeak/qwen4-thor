@@ -1,0 +1,179 @@
+{
+  "status": "ACCEPT_VIDEO_GRAPHICS_PRIMARY_LIGHT",
+  "issued": false,
+  "base_revision": 620,
+  "base_manifest": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+  "candidate": "322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "registry": "6e8c0e90fc203265047a9f1939a09f7ab1f5facf73697007e826d3392078a4bb",
+  "actual_model_starts": 2,
+  "video_requests": 12,
+  "roles": {
+    "primary": {
+      "profile_sha256": "c7dff4b80ff168a19bf9b61cf207c10d6e35fc08078cfbef86be1d48198f0718",
+      "previous_sha256": "f8cd1da48dfbeb5f23d36dae47890027fbb0bc6ff25309ad030c111126ad6c58",
+      "plan_sha256": "a343a7023db4b6d1f7655216482f9a94cb33d76427993daab7a9e01a008fd962",
+      "wire_sha256": "b1251d4082cadd62a4c8fbb9218b4f6ed63901f1a9a3da24c8748f706284ced8",
+      "result_sha256": "c710f92c60330ae1cfa6d64a0aaf358c01683163d1f8edb16305d9bdc32ab414",
+      "cleanup_sha256": "779e83d5477b7705781d8014b81226aa6529862ebd4decb2479c6ce89c575ee3",
+      "mtp_enabled": true,
+      "seconds": 47.179,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 73,
+        "video_graphics_handoff": 6
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_89c7250337312a7b6f4e63866e9bb19a",
+          "client": "alpha",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_89c7250337312a7b6f4e63866e9bb19a",
+          "client": "beta",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "/v1/files/file_debfc8980bf0d82d982961de6abf9488",
+          "client": "alpha",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_2a10900d515d1b7062d0d2b9ab0274dc",
+          "client": "alpha",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "client": "alpha",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_166092fd195de500a535bdbda1eb1529",
+          "client": "alpha",
+          "status": 200
+        }
+      ],
+      "stored_answer": "resp_166092fd195de500a535bdbda1eb1529",
+      "parent": "resp_89c7250337312a7b6f4e63866e9bb19a",
+      "prior_answer_read": "resp_2a10900d515d1b7062d0d2b9ab0274dc",
+      "colors": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      },
+      "chat": "42",
+      "ports_released": true,
+      "child_exit": 0,
+      "remaining_owned": []
+    },
+    "light": {
+      "profile_sha256": "bbe58f6a017b4c43bf4c2d1dd1b16c799d83d0a00e096a6d12c7d7a2fa5eaa93",
+      "previous_sha256": "6c6c8309db3a88edcaf0ee6698de110340ba9fc769d1175df055d54f6e0d8f57",
+      "plan_sha256": "28951c207ae515fb138e83f43a828fd81feb2c142ddb05d8d92fbf7c4b9f2427",
+      "wire_sha256": "9055690fad0aa1d1c0573014a23fa8f383aee8a8b464e983279643c0b47d44b8",
+      "result_sha256": "7c7570d4cd5caa3577ac78e2dc26d5e89c5a9dbe59ab2cb94e37e31788cffd8c",
+      "cleanup_sha256": "419885228628e86cd641637c9ecf51d6045bfbc9bf8c85b3de8cf7e8ba5c993e",
+      "mtp_enabled": false,
+      "seconds": 39.47,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 74,
+        "video_graphics_handoff": 6
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_89c7250337312a7b6f4e63866e9bb19a",
+          "client": "alpha",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_89c7250337312a7b6f4e63866e9bb19a",
+          "client": "beta",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "/v1/files/file_debfc8980bf0d82d982961de6abf9488",
+          "client": "alpha",
+          "status": 404
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_166092fd195de500a535bdbda1eb1529",
+          "client": "alpha",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "client": "alpha",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_5cee222412b96665293b6e05f16c3407",
+          "client": "alpha",
+          "status": 200
+        }
+      ],
+      "stored_answer": "resp_5cee222412b96665293b6e05f16c3407",
+      "parent": "resp_89c7250337312a7b6f4e63866e9bb19a",
+      "prior_answer_read": "resp_166092fd195de500a535bdbda1eb1529",
+      "colors": {
+        "top_left": "red",
+        "top_right": "green",
+        "bottom_left": "red",
+        "bottom_right": "yellow"
+      },
+      "chat": "42",
+      "ports_released": true,
+      "child_exit": 0,
+      "remaining_owned": []
+    }
+  },
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 82,
+    "cleanup_complete": true,
+    "lease_result_sha256": "de2a07d388eca9b245d6c0d64348eddad60cb04fea13908c80de46e3ffe96153"
+  },
+  "migration_permit": "713d537c9077c8427573acade7f77fc9ba60c1e762d5539ba610236be7d1242e",
+  "acceptance_sha256": "131fec204d842af43844d6d3ef57812804de87edb639e8ef3654a9967c09e383",
+  "observation_sha256": "6fdbf1c69c1bd0bf28c45c5d84502ee1f316f53a7820ec04855894ddd7c74ce1",
+  "registry_receipt_sha256": "088c4af5b638a3076e51d84d472a0ca03992ef7f99dd628ca0b9015180a69fde",
+  "retained_fixture_files": 27,
+  "fixture_sha256": "450751a6913f16d42c0148f40fd442331c216d66604226f8f03bbb058277005d",
+  "profile_cpu": {
+    "tests": 13,
+    "log_sha256": "20ead410a5913d9da0e3b3c63c9eb2fca0ec5d02486df57cf46e77388eec0f89"
+  },
+  "source_audit": {
+    "anchors": 1402,
+    "mutation_checks": 40
+  },
+  "first_semantic_attempt": {
+    "accepted": false,
+    "evidence": "single-quadrant-profile-attempt.json",
+    "sha256": "7cf193f91bb9c3d6722d5757a2742218e44dae4acaf03aadf95574c2b97d1bcd"
+  },
+  "scope": "Real primary to light handoff and exact v109 history reconstruction. Model and gateway fault recovery, fallback and publication follow separately."
+}
