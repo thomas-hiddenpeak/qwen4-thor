@@ -85738,7 +85738,16 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/credential_1"
               },
               "metadata": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/credential_26"
+                "type": "object",
+                "maxProperties": 16,
+                "propertyNames": {
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 512
+                }
               },
               "name": {
                 "type": "string",

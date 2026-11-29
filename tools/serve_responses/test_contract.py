@@ -253,6 +253,21 @@ class ApplicationContract(unittest.TestCase):
         self.assertFalse(errors(delta, 'response_event'))
         self.assertTrue(errors(dict(delta, obfuscation=1), 'response_event'))
 
+    def test_credential_metadata_limits_on_write_and_read(self):
+        cases = [('empty', {}, True), ('null', None, False),
+                 ('16 keys', {str(k): 'x' for k in range(16)}, True),
+                 ('17 keys', {str(k): 'x' for k in range(17)}, False),
+                 ('Unicode boundary', {'界' * 64: '🗃' * 512}, True),
+                 ('long key', {'界' * 65: 'v'}, False),
+                 ('long value', {'key': '🗃' * 513}, False), ('empty key', {'': 'v'}, False)]
+        for root in ('credential_create', 'credential_update', 'credential_resource'):
+            field = resolve(SCHEMA['$defs'][root])['properties']['metadata']
+            validator = Draft202012Validator(dict(field, **{'$defs': SCHEMA['$defs']}))
+            for label, value, writable in cases:
+                with self.subTest(root=root, example=label):
+                    self.assertEqual(validator.is_valid(value),
+                                     isinstance(value, dict) if root == 'credential_resource' else writable)
+
     def test_vault_names_count_unicode_before_trimming(self):
         limit = 1048576
         padded = ' ' * (limit - 2) + '\u3000界'

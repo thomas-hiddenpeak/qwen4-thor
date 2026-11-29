@@ -429,7 +429,7 @@ def schema(graph):
     assert credential['profile'] == 'q4t-openai-vault-credential-types-v1'
     credential_types = graph_definitions(credential, 'credential_')
     create_fields = credential_types['credential_' + str(credential['roots']['create'])]['properties']
-    create_fields['name'] = vault_name
+    create_fields.update(name=vault_name, metadata=vault_meta)
     for definition in credential_types.values():
         for name, field in definition.get('properties', {}).items():
             if name in {'token', 'access_token', 'refresh_token', 'client_secret', 'secret_value'}:
