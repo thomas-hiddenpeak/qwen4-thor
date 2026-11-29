@@ -1,0 +1,76 @@
+{
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "catalog_sha256": "29d308c67660c3657714426669a9df3127b40ef0743088423fe7ec697b28f8ba",
+  "validator_sha256": "361d08eeed65c06819371bda37b7e8e5e6c98a3d47c6780a79cb85aa53606677",
+  "counts": {
+    "operation": 32
+  },
+  "campaigns": {
+    "workspace-tls-python-3.42.1": {
+      "checked": 5,
+      "wire_sha256": "14061de37c01c6f263ce34c12b1ad2e309a12746f85bca857d501e67cd25da2f",
+      "operations": {
+        "GET /agents/environments/{environment_id}/files 200 operation": 3,
+        "GET /agents/environments/{environment_id}/files 400 operation": 1,
+        "GET /agents/environments/{environment_id}/files 404 operation": 1
+      }
+    },
+    "workspace-tls-python-3.55.1": {
+      "checked": 8,
+      "wire_sha256": "14061de37c01c6f263ce34c12b1ad2e309a12746f85bca857d501e67cd25da2f",
+      "operations": {
+        "DELETE /agents/sessions/{session_id} 200 operation": 1,
+        "GET /agents/environments/{environment_id}/files 200 operation": 3,
+        "GET /agents/environments/{environment_id}/files 400 operation": 1,
+        "GET /agents/environments/{environment_id}/files 404 operation": 1,
+        "POST /agents/sessions 201 operation": 1,
+        "POST /chat/completions 200 operation": 1
+      }
+    },
+    "workspace-tls-node-7.47.0": {
+      "checked": 5,
+      "wire_sha256": "14061de37c01c6f263ce34c12b1ad2e309a12746f85bca857d501e67cd25da2f",
+      "operations": {
+        "GET /agents/environments/{environment_id}/files 200 operation": 3,
+        "GET /agents/environments/{environment_id}/files 400 operation": 1,
+        "GET /agents/environments/{environment_id}/files 404 operation": 1
+      }
+    },
+    "workspace-primary-prepare": {
+      "checked": 2,
+      "wire_sha256": "273a0b4b7fe6c6590b83ac842a8df9e611ceeebba764293b902076c2e566beaf",
+      "operations": {
+        "GET /agents/environments/{environment_id}/files 200 operation": 1,
+        "POST /agents/sessions 201 operation": 1
+      }
+    },
+    "workspace-primary-restore": {
+      "checked": 5,
+      "wire_sha256": "f3c94c742245cc379f5091ada4a07b3207b825bba920e6a39161d52074094af7",
+      "operations": {
+        "DELETE /agents/sessions/{session_id} 200 operation": 1,
+        "GET /agents/environments/{environment_id}/files 200 operation": 2,
+        "GET /agents/environments/{environment_id}/files 400 operation": 1,
+        "GET /agents/environments/{environment_id}/files 404 operation": 1
+      }
+    },
+    "workspace-fallback-prepare": {
+      "checked": 2,
+      "wire_sha256": "a48ce08acbd8379fa704f6f35d4430cb5454959a1788bf6f9f16bf21a700c713",
+      "operations": {
+        "GET /agents/environments/{environment_id}/files 200 operation": 1,
+        "POST /agents/sessions 201 operation": 1
+      }
+    },
+    "workspace-fallback-restore": {
+      "checked": 5,
+      "wire_sha256": "df158057704976dd1e33ee243d9a36311d79a0c3c124331ab977aefffb0927ca",
+      "operations": {
+        "DELETE /agents/sessions/{session_id} 200 operation": 1,
+        "GET /agents/environments/{environment_id}/files 200 operation": 2,
+        "GET /agents/environments/{environment_id}/files 400 operation": 1,
+        "GET /agents/environments/{environment_id}/files 404 operation": 1
+      }
+    }
+  }
+}
