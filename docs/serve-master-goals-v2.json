@@ -10437,7 +10437,8 @@
         "evidence/serve-access-checkpoint-20261109/decision.json",
         "evidence/serve-access-business-20261109/decision.json",
         "evidence/serve-access-delivery-20261109/decision.json",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json"
       ],
       "release": {
         "manifest_sha256": "61a6b2e3a1e134f8a310ddde51a78014a376afed1934d17f4b72926ec3ba4473",
@@ -10503,7 +10504,8 @@
         "evidence/serve-http-business-20261109/decision.json",
         "evidence/serve-http-delivery-20261109/decision.json",
         "evidence/serve-cache-route-delivery-20261112/README.md",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12284,7 +12286,8 @@
         "evidence/serve-agent-workspaces-20261124/subagent-lifecycle.json",
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
         "evidence/serve-evals-20261125/stored-sources.json",
-        "evidence/serve-metadata-filters-20261130/native-tls.json"
+        "evidence/serve-metadata-filters-20261130/native-tls.json",
+        "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15313,7 +15316,8 @@
         "evidence/serve-metadata-filters-20261130/cpu.json",
         "evidence/serve-metadata-filters-20261130/native-tls.json",
         "evidence/serve-metadata-filters-20261130/capacity.json",
-        "evidence/serve-vault-create-metadata-20261130/cpu.json"
+        "evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json"
       ],
       "release": null,
       "surface_prose_audit": {

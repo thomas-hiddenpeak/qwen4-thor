@@ -1,0 +1,107 @@
+{
+  "stage": "CPU / native TLS upload error propagation",
+  "parent_commit": "007ae8f55279b6e0790de885dafba58a8bc59340",
+  "engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+  "build": {
+    "old": "184668ecd23f8403484823d04430b684962682a0e08052bf5326a00618c32236",
+    "new": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "unchanged_objects": 21,
+    "identical_archives": 3,
+    "reconstructed_predecessor": true,
+    "changed_object": "ingress_main.cpp.o",
+    "prior_object_sha256": "09acdfb31b7e956aa5a26a0814f46a644bb52347a55f736f130c2a77e4656451",
+    "fixed_object_sha256": "717b42babb26f1f3b3d590cb2d53796fcb9b94126dc9ca3037453532d4df8b12",
+    "input_file": "src/service/ingress_main.cpp",
+    "input_sha256": "1d0098910c2e377a45e7500a510f00996c6d9a027d3f1b17879fbb04b14f94a6",
+    "previous_source_sha256": "6e1183fdfe1d2eae23e4abf797e57d6b02e4d01ea530e79ac2cc0d63f1c4c903"
+  },
+  "official_sdk": "7.47.0",
+  "gateway_oversize_before": "APIConnectionError / write EPIPE",
+  "upstream_per_client_before": "503 service_binding_unavailable instead of the received 413",
+  "gateway_traffic": {
+    "version": "7.47.0",
+    "rows": [
+      {
+        "bytes": 20971574,
+        "sha256": "e3208980dc22962a9e63a0dd4cbc5a662a6bd8d6654b15845874419b0e4d3188",
+        "status": 201
+      },
+      {
+        "bytes": 29360198,
+        "sha256": "e1ff2ed0d7b0e53ed476695a27053a3c5a87af73fa64249fc113766099aec43f",
+        "status": 413
+      },
+      {
+        "bytes": 26,
+        "sha256": "1964f1309eb34ec199acfe9f2af6dbe1cbe23dad3096616c69faa0823703c863",
+        "status": 201
+      }
+    ],
+    "status": "PASS",
+    "boundary": 25165824,
+    "observed_forwarded": [
+      {
+        "bytes": 20971574,
+        "sha256": "e3208980dc22962a9e63a0dd4cbc5a662a6bd8d6654b15845874419b0e4d3188"
+      },
+      {
+        "bytes": 26,
+        "sha256": "1964f1309eb34ec199acfe9f2af6dbe1cbe23dad3096616c69faa0823703c863"
+      }
+    ],
+    "ingress_sha256": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "model_starts": 0,
+    "backend": "loopback byte-verifying HTTP fixture"
+  },
+  "upstream_rejection": {
+    "version": "7.47.0",
+    "rows": [
+      {
+        "bytes": 20971574,
+        "sha256": "e3208980dc22962a9e63a0dd4cbc5a662a6bd8d6654b15845874419b0e4d3188",
+        "status": 413
+      }
+    ],
+    "status": "PASS",
+    "received_headers": [
+      20971574
+    ],
+    "ingress_sha256": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "model_starts": 0,
+    "backend": "header-time per-client 413 with unread body"
+  },
+  "upstream_error_code": "client_body_limit_exceeded",
+  "host_tests": [
+    "synchronous_upload_receives_the_body_limit_error",
+    "buffered_upload_relays_only_a_final_upstream_error",
+    "header_body_limit_rejects_without_consuming_large_body",
+    "authentication_precedes_body_reads_and_recovery_error",
+    "malformed_response_is_rejected_without_replaying_post",
+    "rejected_slow_upload_has_a_bounded_connection_lifetime"
+  ],
+  "guards": {
+    "final_error_sent_before_discard": true,
+    "discard_buffer_bytes": 16384,
+    "discard_max_bytes": 100663296,
+    "discard_max_ms": 500,
+    "discard_idle_ms": 50,
+    "expect_100_waiting_sender_skips_discard": true,
+    "premature_upstream_200_before_full_request": 503,
+    "upstream_replay": false
+  },
+  "logs_sha256": {
+    "proxy01/actor.stderr": "614f7dc20d9520865b576aa67409a50d18d2deaca2b363cb7564ffbd9766e775",
+    "upstream01/actor.stderr": "df575e4339e7012d63d2a59a94d11fe5d11d6d8e92864d4fabd1d0c23f533235",
+    "proxy03/result.json": "2181c5d16a119619bf2c5323fa6f2c0d3fe062bb85b824e5c6d33f923c492954",
+    "upstream02/result.json": "ef5e0cd5c35f7b78e4e3649627cdbf9bd6719d7beaca8e2704804182f2fd1102",
+    "host-ingress-old/check.log": "f7c06e75467fb5464a26856671ace3c8427e0cf3232923418f9f3cef43a0bcdf",
+    "host-ingress-old02/check.log": "9af085d4378df16352649ddba3b303caee47368c745a04ae7df6b2d99927711b",
+    "host-ingress-fixed02/check.log": "9ca99e5b678302fef95104eecf6d88d410f2e04eb97570370840462f0cdf65a9",
+    "host-ingress-slow/check.log": "050aea76fe05513002e58ee5a20bc9c99c109702b82ec5fbb719a1a236afa2b7",
+    "host-ingress-slow02/check.log": "48059fc8883f64b587f8df3831318082182b759196ed8ce4879314b8410f40b2"
+  },
+  "fixture_correction": "The first slow-client fixture used an unconfigured Host and correctly received 400. Re-run used the configured host.",
+  "model_starts": 0,
+  "registered_default_changed": false,
+  "next": "Exact candidate SDK lifecycle over native TLS and scoped client body budget on Thor."
+}

@@ -468,6 +468,23 @@ bool Route(const std::string& method, const std::string& path, bool* control) {
   return false;
 }
 
+// Some HTTP/1.1 clients finish the upload before reading the response. Give
+// an authenticated caller a bounded chance to receive the final 413 before
+// TLS close_notify. Discard directly from the connection without forwarding
+// or reserving application storage.
+void DiscardRejectedUpload(Connection& client, size_t declared,
+                           Clock::time_point request_deadline) {
+  const auto deadline = std::min(request_deadline, Clock::now() + 500ms);
+  size_t remaining = std::min(declared, server::kChatBodyBytes);
+  char buffer[16384];
+  while (remaining > 0 && Clock::now() < deadline) {
+    const auto count = client.Read(buffer, std::min(remaining, sizeof(buffer)),
+                                   std::min(deadline, Clock::now() + 50ms));
+    if (count <= 0) break;
+    remaining -= static_cast<size_t>(count);
+  }
+}
+
 bool Handle(Connection& client, const Config& config, Capacity& capacity,
             ClientAccess& access, server::HttpBodyBudget& budget,
             server::HttpBodyBudget& cancel_budget,
@@ -723,8 +740,12 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
     if (server::IsVoiceTarget(path))
       headers.body_limit =
           std::min(headers.body_limit, server::kVoiceFormBytes);
-    if (headers.content_length > headers.body_limit)
-      return reject(413, "gateway_body_too_large");
+    if (headers.content_length > headers.body_limit) {
+      reject(413, "gateway_body_too_large");
+      if (*started && !headers.expect_continue)
+        DiscardRejectedUpload(client, headers.content_length, request_deadline);
+      return false;
+    }
     if (method == "GET" && headers.content_length)
       return reject(400, "gateway_bad_request");
     lease.cancel = server::IsCancellationRequest(method, path);
@@ -864,9 +885,16 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
   const auto deadline = Clock::now() + 15s;
   if (!Write(upstream.Get(),
              head("Content-Length: " + std::to_string(body.size())), deadline,
-             &client, forward_marker()) ||
-      !Write(upstream.Get(), body, deadline, &client)) {
+             &client, forward_marker())) {
     Error(client, 503, "service_binding_unavailable", request_id, started);
+    return false;
+  }
+  if (!WriteUpload(upstream.Get(), body, deadline, client)) {
+    // The core may reject a scoped client from the headers alone. Preserve
+    // its final error even when the unsent upload exceeds the socket buffer.
+    client.keep_alive = false;
+    Relay(upstream.Get(), client, std::min(config.idle_seconds, 2), request_id,
+          started, true);
     return false;
   }
   if (lease.websocket) {
