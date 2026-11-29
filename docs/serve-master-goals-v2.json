@@ -64,7 +64,8 @@
         "evidence/serve-chat-input-20261108/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
-        "evidence/serve-metadata-filters-20261130/cpu.json"
+        "evidence/serve-metadata-filters-20261130/cpu.json",
+        "evidence/serve-metadata-filters-20261130/native-tls.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3587,7 +3588,8 @@
         "evidence/serve-agent-workspaces-20261124/subagent-stream.json",
         "evidence/serve-agent-workspaces-20261124/subagent-lifecycle.json",
         "evidence/serve-evals-20261125/stored-sources.json",
-        "evidence/serve-metadata-filters-20261130/cpu.json"
+        "evidence/serve-metadata-filters-20261130/cpu.json",
+        "evidence/serve-metadata-filters-20261130/native-tls.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -8586,7 +8588,8 @@
         "evidence/serve-agent-environments-20261124/templates.json",
         "evidence/serve-agent-environments-20261124/delivery.json",
         "evidence/serve-evals-20261125/stored-sources.json",
-        "evidence/serve-metadata-filters-20261130/cpu.json"
+        "evidence/serve-metadata-filters-20261130/cpu.json",
+        "evidence/serve-metadata-filters-20261130/native-tls.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -10297,7 +10300,8 @@
         "evidence/serve-native-access-20261108/audit.json",
         "evidence/serve-native-access-20261108/delivery-01/result.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-metadata-filters-20261130/cpu.json"
+        "evidence/serve-metadata-filters-20261130/cpu.json",
+        "evidence/serve-metadata-filters-20261130/native-tls.json"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -12267,7 +12271,8 @@
         "evidence/serve-agent-workspaces-20261124/subagent-stream.json",
         "evidence/serve-agent-workspaces-20261124/subagent-lifecycle.json",
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
-        "evidence/serve-evals-20261125/stored-sources.json"
+        "evidence/serve-evals-20261125/stored-sources.json",
+        "evidence/serve-metadata-filters-20261130/native-tls.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15292,7 +15297,8 @@
         "evidence/serve-agent-environments-20261124/delivery.json",
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
         "evidence/serve-chatkit-20261125/delivery.json",
-        "evidence/serve-metadata-filters-20261130/cpu.json"
+        "evidence/serve-metadata-filters-20261130/cpu.json",
+        "evidence/serve-metadata-filters-20261130/native-tls.json"
       ],
       "release": null,
       "surface_prose_audit": {
