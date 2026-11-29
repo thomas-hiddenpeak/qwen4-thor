@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+模型异常退出和主网关故障切换后，官方 SDK 均按原会话及原游标取得第二个文件，拒绝错序和跨客户读取，随后删除原会话。每种故障各启动两代模型，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-environment-file-pages-20261129/managed.json)
+
 主、轻配置的分页能力已登记，两份 v108 记录都能逐字节还原其 v107 前驱。来源清单及 40 项变更反例通过。下一步验证主包与独立回退包的进程切换。 [登记回执](evidence/serve-environment-file-pages-20261129/capacity.json)
 
 主、轻配置各通过七次工作区请求。两档分别用原游标读到第二个文件，拒绝排序变化和其他客户读取，删除了各自的会话。各启动一次模型，独立 Chat 均答 42。下一步登记容量证据，并验证封包恢复。 [容量回执](evidence/serve-environment-file-pages-20261129/capacity-business.json)
