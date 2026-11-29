@@ -1,0 +1,790 @@
+{
+  "status": "PASS",
+  "published": false,
+  "source": "293af70db50eb986e0f2c663819b3bc07b8e708f",
+  "package_sources": 1489,
+  "source_map": "8a8c9d5f7825d373253f3b4538e480836b71f1753ca8ec6eda2c1f304becd182",
+  "previous_revision": 624,
+  "packages": {
+    "fallback": {
+      "manifest": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7",
+      "origin_sha256": "eccb6c1de825024592fc51850c811623faa54f802f6e62fc72b1c301b417c108",
+      "fault": "owned model SIGKILL",
+      "guardian_same": true,
+      "model_generations": [
+        1,
+        2
+      ],
+      "model_starts": 2,
+      "seconds": 236.324,
+      "stored_chat": "42",
+      "normal_chat": "42",
+      "metadata_http_requests": 28,
+      "before": {
+        "sdk": "7.47.0",
+        "phase": "prepare",
+        "seed": 140136,
+        "ids": {
+          "chat": "chatcmpl-auto-0e27d03915a31c206973f46cc6efe20e",
+          "vault": "vault_5ef51d669b67637a838522c6cbcc7ad6",
+          "credential": "cred_b7402adb1b8328ee3f8cea6d8fc36944",
+          "session": "agent_session_8ff0a08c0c841d8ef07a803a865d211b"
+        },
+        "matches": {
+          "session": {
+            "id": "agent_session_8ff0a08c0c841d8ef07a803a865d211b",
+            "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          },
+          "vault": {
+            "id": "vault_5ef51d669b67637a838522c6cbcc7ad6",
+            "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          },
+          "credential": {
+            "id": "cred_b7402adb1b8328ee3f8cea6d8fc36944",
+            "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          },
+          "chat": {
+            "id": "chatcmpl-auto-0e27d03915a31c206973f46cc6efe20e",
+            "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          }
+        },
+        "saved_answer": "42",
+        "rows": [
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-d398eaeea01653a5cc9ab35e89308abb",
+            "bytes": 20,
+            "target_sha256": "2e3b96fc129d494b171c50c85551ee22c27344965d3231728851ed232d91c898"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "trace": "req-b311235ac8c254c27061c84e4afb3d5b",
+            "bytes": 10,
+            "target_sha256": "cb735bf3fcd8eeed65809ede705807bd6836919eef813de8280d453ce878949a"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials",
+            "status": 201,
+            "trace": "req-f9f70f8579b54d81835cfa6dc9f3699f",
+            "bytes": 61,
+            "target_sha256": "361a4090023a3f499b2b12f978558bdc926fc81b5af2f2a38d2ab670073fa67c"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/agents/sessions",
+            "status": 201,
+            "trace": "req-3a8e41a3759647a0ef826f0ed193d000",
+            "bytes": 19,
+            "target_sha256": "0439de6ef35a9d265c8d7be42bd973ca0b4abc50f780bda0cc9ed4d60638595f"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-6a654798c8638943548e59e5b5f09041",
+            "bytes": 110731,
+            "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-ba35aa6c71a8d80e5ebd66308ee4cb86",
+            "bytes": 110736,
+            "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials",
+            "status": 200,
+            "trace": "req-3811822fa0687e0d9781d742289ec9f5",
+            "bytes": 110787,
+            "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-4ef1b1213db72aaf7d9a52b97edce7e3",
+            "bytes": 110732,
+            "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410"
+          }
+        ]
+      },
+      "after": {
+        "sdk": "7.47.0",
+        "phase": "restore",
+        "seed": 140136,
+        "ids": {
+          "chat": "chatcmpl-auto-0e27d03915a31c206973f46cc6efe20e",
+          "vault": "vault_5ef51d669b67637a838522c6cbcc7ad6",
+          "credential": "cred_b7402adb1b8328ee3f8cea6d8fc36944",
+          "session": "agent_session_8ff0a08c0c841d8ef07a803a865d211b"
+        },
+        "matches": {
+          "session": {
+            "id": "agent_session_8ff0a08c0c841d8ef07a803a865d211b",
+            "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          },
+          "vault": {
+            "id": "vault_5ef51d669b67637a838522c6cbcc7ad6",
+            "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          },
+          "credential": {
+            "id": "cred_b7402adb1b8328ee3f8cea6d8fc36944",
+            "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          },
+          "chat": {
+            "id": "chatcmpl-auto-0e27d03915a31c206973f46cc6efe20e",
+            "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410",
+            "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+          }
+        },
+        "saved_answer": "42",
+        "rows": [
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-1c90748d15511458ce00e8db78b352b0",
+            "bytes": 110731,
+            "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-c9c75e4472d6da490f18dc9968d195b9",
+            "bytes": 110731,
+            "target_sha256": "0d11732dbac523388e13c72366365d854d7f1af077a39b6fdc14edfa8e99ceb9"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-ad9d87c34058b08a65e14c9a16364649",
+            "bytes": 110731,
+            "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-b4f5b6feec13420b1d57de0dc46517e5",
+            "bytes": 110736,
+            "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-b979ae8762036f547007e69660612238",
+            "bytes": 110736,
+            "target_sha256": "3d0cdd3f01967688c7959a91c1d13dfa74521d79346dc33febaa5a345b44dcdc"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-f81a6746d9e3fb56a408f2245fd28835",
+            "bytes": 110736,
+            "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials",
+            "status": 200,
+            "trace": "req-24a6b5571d3b68d1d6a9ac1fd8355950",
+            "bytes": 110787,
+            "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials",
+            "status": 200,
+            "trace": "req-58e19fce7bb96b5577237d74eef6588e",
+            "bytes": 110787,
+            "target_sha256": "83fdc350100bd410902180295cfad97b863069d5fa392c5cffa3897c7588c44f"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials",
+            "status": 404,
+            "trace": "req-9f9afef22cc7f343ff83de2df25f41b0",
+            "bytes": 110787,
+            "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-db6d346a158b3f6dc7624b6910f435ba",
+            "bytes": 110732,
+            "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-b9523fb1a47de2192b2567421e78eb00",
+            "bytes": 110732,
+            "target_sha256": "320955a59e0922e5896e5d78458d5b1589034c99ad8992a4da828cd2cc8132dc"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-51a76d08d53bb48a4497c44157bbb12e",
+            "bytes": 110732,
+            "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials/cred_b7402adb1b8328ee3f8cea6d8fc36944",
+            "status": 200,
+            "trace": "req-5d9d723cd6df780c733b4d6b3d019775",
+            "bytes": 99,
+            "target_sha256": "522fafc0c1c951116fce96d531f069faf338ec1a9c495b746876f517cc0d0106"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6",
+            "status": 200,
+            "trace": "req-4aa6c8f9396f551ea204028f6d655674",
+            "bytes": 49,
+            "target_sha256": "adde1706841f02f7ab7a711d035bc3f734c0a8e25626a7f1d5bbbd9f1855ac83"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/agents/sessions/agent_session_8ff0a08c0c841d8ef07a803a865d211b",
+            "status": 200,
+            "trace": "req-1632e05c4327340c5a7031bdb2baed52",
+            "bytes": 66,
+            "target_sha256": "796568a2415e9d50a39d31390512b39829b577117c88b8a5f8f2532087e8b6a4"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/chat/completions/chatcmpl-auto-0e27d03915a31c206973f46cc6efe20e",
+            "status": 200,
+            "trace": "req-8eb43f5e061af8b27a1ec62fb121e2b6",
+            "bytes": 67,
+            "target_sha256": "b8a281a610dccf14096b488afd98ab093d3e67aaaf70e311371ed681f569a1eb"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-68e7191837c9732dddd7afb77944fc29",
+            "bytes": 110731,
+            "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-93b80d88dea7f04c78c527ca38665d6d",
+            "bytes": 110736,
+            "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_5ef51d669b67637a838522c6cbcc7ad6/credentials",
+            "status": 200,
+            "trace": "req-c30e5044cc12d1fac167aac3a5afc8c5",
+            "bytes": 110787,
+            "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-e9f64aa800126e5e16166d6cfaa6962d",
+            "bytes": 110732,
+            "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410"
+          }
+        ]
+      },
+      "read_after_fault": {
+        "session": {
+          "id": "agent_session_8ff0a08c0c841d8ef07a803a865d211b",
+          "target_sha256": "0fa8751ab28113723ec663264deaee8d46373aedd74fe3a0f45970fabccba2ed",
+          "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+        },
+        "vault": {
+          "id": "vault_5ef51d669b67637a838522c6cbcc7ad6",
+          "target_sha256": "f4aa83b4ccd966b0ed97eb563c6ba6cf5f485c2e51243bab6148138db13d6d98",
+          "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+        },
+        "credential": {
+          "id": "cred_b7402adb1b8328ee3f8cea6d8fc36944",
+          "target_sha256": "7e2ab37652d80b45f66e90fc54b42b15095aebfc2128ed61971776129347aa65",
+          "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+        },
+        "chat": {
+          "id": "chatcmpl-auto-0e27d03915a31c206973f46cc6efe20e",
+          "target_sha256": "f83f48478e2fc4e648120212421d9575eac0fbeb1c75fb943993d92ec5622410",
+          "metadata_sha256": "1eac5d7d40a76121854ebea1214d223cc4ab429ccdaf1aa0605143d8f5c3a3ef"
+        }
+      },
+      "tenant_limits": {
+        "revision": 1,
+        "policy": "32cbfc27914f4fa5fef4d02d4494519e6c4c3cacfffa26452f28478a090f6c80",
+        "beta_rpm": 8
+      },
+      "accepted_lease_sha256": "96cff87167687d3d13dcc8304881a923f61fa77a049bb281d0eca0cec570d0b5",
+      "nvml_samples": 219,
+      "ports_free": true,
+      "remaining_processes": 0,
+      "result_sha256": "9cd6d176fc05c8dfb13b9d1e6c105f762110ad760c8a9b318ac00723fb1fef25",
+      "fault_receipt_sha256": "3828ddde6f3565129b72086f69679e82492d0a8e3f1b6a3c9976d4b322d43fef",
+      "client_transport": "Registered native HTTP listener on private loopback"
+    },
+    "primary": {
+      "manifest": "f410aa9196f6bd89c2f9ed6cd447eddd5fe7377837b18e8613b366abbe39a0a9",
+      "origin_sha256": "7c9240ad05a33be3d5cd39f69cac016959927d5de2e50e0deb31f2ecef415727",
+      "fault": "fatal primary gateway",
+      "guardian_same": true,
+      "model_generations": [
+        1,
+        2
+      ],
+      "model_starts": 2,
+      "seconds": 426.269,
+      "stored_chat": "42",
+      "normal_chat": "42",
+      "metadata_http_requests": 28,
+      "before": {
+        "sdk": "7.47.0",
+        "phase": "prepare",
+        "seed": 135540,
+        "ids": {
+          "chat": "chatcmpl-auto-0ef47b174fdade78a44d19b4575ffcc2",
+          "vault": "vault_eedda2857a96f45db907b35b40e56fc2",
+          "credential": "cred_19b2538e572df303bcf2cc4c7a8a5de2",
+          "session": "agent_session_eb922092d864d685257fda3e4b0d205b"
+        },
+        "matches": {
+          "session": {
+            "id": "agent_session_eb922092d864d685257fda3e4b0d205b",
+            "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          },
+          "vault": {
+            "id": "vault_eedda2857a96f45db907b35b40e56fc2",
+            "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          },
+          "credential": {
+            "id": "cred_19b2538e572df303bcf2cc4c7a8a5de2",
+            "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          },
+          "chat": {
+            "id": "chatcmpl-auto-0ef47b174fdade78a44d19b4575ffcc2",
+            "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          }
+        },
+        "saved_answer": "42",
+        "rows": [
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-5a4de9e4469af730aa5cfb0e05ffb902",
+            "bytes": 20,
+            "target_sha256": "2e3b96fc129d494b171c50c85551ee22c27344965d3231728851ed232d91c898"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "trace": "req-ec79c9c5323b06c533f11520d8893340",
+            "bytes": 10,
+            "target_sha256": "cb735bf3fcd8eeed65809ede705807bd6836919eef813de8280d453ce878949a"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials",
+            "status": 201,
+            "trace": "req-0ca2ca9e5fc6cdf83b72438b8f646eca",
+            "bytes": 61,
+            "target_sha256": "562a3435b53c8022742865b6c6cfcc3fd772ed1a3514cef83492eb12cfb4aa46"
+          },
+          {
+            "tenant": "owner",
+            "method": "POST",
+            "path": "/v1/agents/sessions",
+            "status": 201,
+            "trace": "req-4fca74e80f038f405df5c2467b6e4798",
+            "bytes": 19,
+            "target_sha256": "0439de6ef35a9d265c8d7be42bd973ca0b4abc50f780bda0cc9ed4d60638595f"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-0d80c7431054ae021fb7cb6768625d88",
+            "bytes": 110731,
+            "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-0ae64b05038cc5c241511c9829b65b3c",
+            "bytes": 110736,
+            "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials",
+            "status": 200,
+            "trace": "req-4cd443d1587d3cdb99249a39c2c12eb1",
+            "bytes": 110787,
+            "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-96e98105bd414460cbfa33e8891e295a",
+            "bytes": 110732,
+            "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495"
+          }
+        ]
+      },
+      "after": {
+        "sdk": "7.47.0",
+        "phase": "restore",
+        "seed": 135540,
+        "ids": {
+          "chat": "chatcmpl-auto-0ef47b174fdade78a44d19b4575ffcc2",
+          "vault": "vault_eedda2857a96f45db907b35b40e56fc2",
+          "credential": "cred_19b2538e572df303bcf2cc4c7a8a5de2",
+          "session": "agent_session_eb922092d864d685257fda3e4b0d205b"
+        },
+        "matches": {
+          "session": {
+            "id": "agent_session_eb922092d864d685257fda3e4b0d205b",
+            "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          },
+          "vault": {
+            "id": "vault_eedda2857a96f45db907b35b40e56fc2",
+            "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          },
+          "credential": {
+            "id": "cred_19b2538e572df303bcf2cc4c7a8a5de2",
+            "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          },
+          "chat": {
+            "id": "chatcmpl-auto-0ef47b174fdade78a44d19b4575ffcc2",
+            "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495",
+            "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+          }
+        },
+        "saved_answer": "42",
+        "rows": [
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-2d5360eaa1680bbea516ec57c8de68b6",
+            "bytes": 110731,
+            "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-d3d4d2a4e154904da6c3e71534092928",
+            "bytes": 110731,
+            "target_sha256": "bf7ecd25c0a48b7f9cdea45ac2c806e779a625e4429edf5347870babafe961d6"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-62f0fd388730124142a3375cb8604fae",
+            "bytes": 110731,
+            "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-3d7d921d59094079f00581fce0781703",
+            "bytes": 110736,
+            "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-b0cd32c31fa71ebf475831fca3b8522d",
+            "bytes": 110736,
+            "target_sha256": "6715bb99ed2b24d7be928213a22cb6a9daf7faf13a133e1e23d355cc6a31413b"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-0d16bade29f3ba2dad93a950828e4a15",
+            "bytes": 110736,
+            "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials",
+            "status": 200,
+            "trace": "req-70d2037552a1436376bf8015c587ebc1",
+            "bytes": 110787,
+            "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials",
+            "status": 200,
+            "trace": "req-034752c7528f547d4891f38fe0815c61",
+            "bytes": 110787,
+            "target_sha256": "b3a40c6c0b05f5e3c86d7514d9b74024c4047ac76430348f3f252bda4a6b75e6"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials",
+            "status": 404,
+            "trace": "req-ff1c7bfc3abc47eb6b3ae8ab6af6e7bc",
+            "bytes": 110787,
+            "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-5af19cacbcf06f9ca66b5b565f35ba2c",
+            "bytes": 110732,
+            "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-d2556d55f8cd2af57ac6589a8203110b",
+            "bytes": 110732,
+            "target_sha256": "4755555170de469692d5ebcd7b3e027be37900cd85d59891a2d9676e44b0e446"
+          },
+          {
+            "tenant": "peer",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-2868b855fefd2a0f7b8403d572289789",
+            "bytes": 110732,
+            "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials/cred_19b2538e572df303bcf2cc4c7a8a5de2",
+            "status": 200,
+            "trace": "req-d082389549538b65263e21847d3194d6",
+            "bytes": 99,
+            "target_sha256": "7b80cfddd2f89d2efe1e19f800fcedb22a10a918d559363cac714c43d10b4f67"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2",
+            "status": 200,
+            "trace": "req-f2b207ea215efb3756f3436688fdc264",
+            "bytes": 49,
+            "target_sha256": "d68b32c6c10db98be9f7b594ed283aded48347b5f02cdbc09258c0427c578f40"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/agents/sessions/agent_session_eb922092d864d685257fda3e4b0d205b",
+            "status": 200,
+            "trace": "req-9093456dd275cf9faecebc191c45ab81",
+            "bytes": 66,
+            "target_sha256": "a123ac2a4c1aabc77c9d82e277a707000cbb62dc969625ec23122d20e4d07d14"
+          },
+          {
+            "tenant": "owner",
+            "method": "DELETE",
+            "path": "/v1/chat/completions/chatcmpl-auto-0ef47b174fdade78a44d19b4575ffcc2",
+            "status": 200,
+            "trace": "req-ff0d0775dbe0ce2fa335a67945cf70d2",
+            "bytes": 67,
+            "target_sha256": "c88e4454c9b39d6c0ee1f686572596959c63b63d404997671da3faa5bb38bc10"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/agents/sessions",
+            "status": 200,
+            "trace": "req-55aad6e33687c1f8367a031b3a56411f",
+            "bytes": 110731,
+            "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "trace": "req-aee1544cc0240985c248bceac0983a7f",
+            "bytes": 110736,
+            "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/vaults/vault_eedda2857a96f45db907b35b40e56fc2/credentials",
+            "status": 200,
+            "trace": "req-655300a1c943f4cda17b47a960be7c92",
+            "bytes": 110787,
+            "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517"
+          },
+          {
+            "tenant": "owner",
+            "method": "GET",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "trace": "req-4f52247894f42d386109fb5f9551ffaa",
+            "bytes": 110732,
+            "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495"
+          }
+        ]
+      },
+      "read_after_fault": {
+        "session": {
+          "id": "agent_session_eb922092d864d685257fda3e4b0d205b",
+          "target_sha256": "b9b47505f29b9f5bf452fb58f8ed2d411de96ed37b18003d38ffe4af1c588433",
+          "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+        },
+        "vault": {
+          "id": "vault_eedda2857a96f45db907b35b40e56fc2",
+          "target_sha256": "66d1d5e83c383a99544289f722076cb28499cb6c8e79d2a8188749e5c85ab8a6",
+          "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+        },
+        "credential": {
+          "id": "cred_19b2538e572df303bcf2cc4c7a8a5de2",
+          "target_sha256": "3b8378c2d2f5afc890a7e76cc9fa39e1001812760f7be292f2b6517c573a9517",
+          "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+        },
+        "chat": {
+          "id": "chatcmpl-auto-0ef47b174fdade78a44d19b4575ffcc2",
+          "target_sha256": "ec6a24ed28a7b769b0629f9203034481896e22af7b163d4d0894220642c53495",
+          "metadata_sha256": "3f60768b2f2cfaa118e20029d26a9e67fdbb97a3252479ad368a96e4e7be1fe9"
+        }
+      },
+      "tenant_limits": {
+        "revision": 1,
+        "policy": "32cbfc27914f4fa5fef4d02d4494519e6c4c3cacfffa26452f28478a090f6c80",
+        "beta_rpm": 8
+      },
+      "accepted_lease_sha256": "18718e6150fea0ac1f5fbaec7551dc135761f18e9e620359e3921e861004c55e",
+      "nvml_samples": 395,
+      "ports_free": true,
+      "remaining_processes": 0,
+      "result_sha256": "87bcf86185b1003a334e45f32d4e6a8b47f766bdc915d7890e36a79c6bd6578d",
+      "fault_receipt_sha256": "39ff00a21b5f198f7004ffe1ccea32a24a310ecdb07a6bd409d931004f39fea1",
+      "client_transport": "Registered native HTTP listener on private loopback",
+      "selected_fallback": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7"
+    }
+  },
+  "protected_files": 20,
+  "actor_sha256": "613dfa68a37ca2336e6803344bb1bfc6b14f1ed950dd2b2edb23cb0e10f821f9",
+  "rejected_mutated_receipts": 6,
+  "first_attempt": {
+    "actor_before": "9fbfed92a5c0a7b64efe0af04e0b24ce92051301fe3b264c72619ae41e98eb42",
+    "actor_after": "613dfa68a37ca2336e6803344bb1bfc6b14f1ed950dd2b2edb23cb0e10f821f9",
+    "first_response": 400,
+    "requests": 4,
+    "model_starts": 1,
+    "reason": "400 This session requires initial input",
+    "official_input": "Initial input to submit when the session is created. A string is shorthand for a single user message. Required when `environment.type` is `none`, or when `stream` is `true` for an environment that is not `self_hosted`; optional for self-hosted and non-streaming execution environments.",
+    "records_created": [
+      "chat",
+      "vault",
+      "credential"
+    ],
+    "fault_injected": false,
+    "cleanup": {
+      "status": "FAIL",
+      "seconds": 168.03850181307644,
+      "model_starts": 1,
+      "stop_returncode": 0,
+      "supervisor_exit": 0,
+      "remaining": [],
+      "adopted_reaped": 0,
+      "ports_free": true,
+      "unchanged_default": true,
+      "receipt_sha256": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7"
+    },
+    "wire_sha256": "6d989f3a77254352a51e5848ffb1bf568397caad03053d2b46076f4a1a02f98a",
+    "lease_sha256": "a011c1086588f58ffe73bf55d661470d9d50103dfaad78dcb002a9a94fb3ac44"
+  },
+  "remaining": "Register the two accepted packages and hand over the retained rollback and operator plans."
+}

@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/managed.json",
         "SERVE_CHAT_INPUT_2026-11-08.md",
         "evidence/serve-chat-input-20261108/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
@@ -3566,6 +3567,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
@@ -8572,6 +8574,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json",
         "evidence/serve-chatkit-workflow-snapshot-20261130/cpu.json",
@@ -11176,6 +11179,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
         "evidence/serve-client-ticket-continuity-20261130/managed.json",
@@ -12255,6 +12259,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-retrieval-managed-business-20261112/README.md",
         "evidence/serve-managed-vision-delivery-20261116/README.md",
@@ -15287,6 +15292,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-metadata-filters-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
