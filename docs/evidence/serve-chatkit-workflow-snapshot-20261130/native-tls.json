@@ -1,0 +1,170 @@
+{
+  "candidate": {
+    "head": "7b6148fc99017f00496011144fabb9ce86a743bf",
+    "baseline_revision_source": "1e5bfd71fa9bd8c9a2488e4c34279f01894c0de4",
+    "baseline_engine_sha256": "322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3",
+    "candidate_engine_sha256": "c79c0cbd877771f0336ba96b16097f23b5bfd68b58338aad0db7bcbcb72e46d8",
+    "protocol": "626dece0380e035519ab94e731844955f3953ce81ab5fc51f151988a29302230",
+    "changed_objects": {
+      "agent_automation_delivery.cpp.o": "e6deafc217e1e64773ce56d77bff4b7123a4b711c289f51c2b4c55e3d60623c8",
+      "agent_automation_registry.cpp.o": "7dd01246a0775966fdbb2eee0166786925b38755f38c645e50bade80679579c7",
+      "agent_definition_cipher.cpp.o": "451b15160c37188bd7d01f43c848a9fc7e05b1cfdfb2840f21c295db44873090",
+      "agent_environment_definition.cpp.o": "6e76373b4b26eee47f2adbf7b18a9b49e7a7b4f697491c4cc3d820411a3561e5",
+      "chat_capabilities.cpp.o": "2720ef06866fe5aa18059674f34facaae0da0833633b556f00f67188e2869374",
+      "chat_plan.cpp.o": "23063bbedc677f5459f95df3b3aed9af6377af95f0fe675368ed889e8edac542",
+      "chatkit_actions.cpp.o": "7f2b96aa08a3bd3d9c37b83623fe2b60f8e10ec4f1b68baba08ce4785e6dae8e",
+      "chatkit_sessions.cpp.o": "d8e659418d47f479461f514cdfcd6ebf66481dc01b14968fb1ad413228c0e643",
+      "responses_compaction.cpp.o": "fbe9a800f2cd6492a37b38b2b05dcf97f9e39fbd2ccb76cd1b9f19c2fd4a85f6",
+      "responses_crypto.cpp.o": "43eee073ab6f9babb0989618aecc3e00f05a4ec12aed1732bf14ecf4a0d24726",
+      "responses_mcp_state.cpp.o": "a49ccfc05449572c1174150541d5c865f7105e4e4b714876ffc780c253a49b80",
+      "responses_program.cpp.o": "1350890f476c4581e13118d8a5d1e414d4232bd9f59474ddeabad1802ce8523c"
+    },
+    "source_diff": [
+      "src/server/agent_definition_cipher.cpp",
+      "src/server/agent_definition_cipher.h",
+      "src/server/chatkit_actions.cpp",
+      "src/server/chatkit_sessions.cpp"
+    ],
+    "archive_sha256": "53765e47cf1e07784523cedea07be42f0b205a8006f0a309521d296355cb3e26",
+    "models_started": 0
+  },
+  "default_revision": 622,
+  "default_manifest": "c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59",
+  "sdk": "7.47.0",
+  "instruction_utf8_bytes": 4194304,
+  "registered_bytes": 4194820,
+  "operations": [
+    "Registered small workflow and created a real browser thread",
+    "Redeployed legal maximum-length instructions and signed a grant",
+    "Redeployed a replacement action and deleted the original file",
+    "Original large grant and current grant returned their respective values",
+    "Foreign Agent retrieval returned 404; a cancelled grant returned 401"
+  ],
+  "browser_answer": "5",
+  "independent_chat_answer": "42",
+  "business_http": [
+    {
+      "trace": "req-e9a0d822914e0e3f4fd0152da0f2408d",
+      "status": 200
+    },
+    {
+      "trace": "req-0349203132624b355e25b92748f2656d",
+      "status": 201
+    },
+    {
+      "trace": "req-3258d7a80a5cd44a5fa95ba3fdd137be",
+      "status": 200
+    },
+    {
+      "trace": "req-e40f76cacad4db09f784b7743961e9e8",
+      "status": 200
+    },
+    {
+      "trace": "req-19bb298c9d7cf6893200396d00b530a6",
+      "status": 200
+    },
+    {
+      "trace": "req-b5188d7ce65ad34f364266747e4321f6",
+      "status": 200
+    },
+    {
+      "trace": "req-156a63c3552958856cbcdf097e81be37",
+      "status": 200
+    },
+    {
+      "trace": "req-c0a23373d1ede5e536b6d3aa066b71cb",
+      "status": 200
+    },
+    {
+      "trace": "req-bac7008b4fda8bbf09e15f16d61413c1",
+      "status": 200
+    },
+    {
+      "trace": "req-0161b38e3ef300ca8475bd1bf1f77f43",
+      "status": 200
+    },
+    {
+      "trace": "req-fc289f9c84322296bb2b6f4a918dca62",
+      "status": 200
+    },
+    {
+      "trace": "req-e7ce50c1ea5aada75f5416ffbdfddfd1",
+      "status": 200
+    },
+    {
+      "trace": "req-84e3cef32ac915d9a37fa6e6240f73ca",
+      "status": 404
+    },
+    {
+      "trace": "req-55017b09ccbf91b112a5333b031f7bab",
+      "status": 200
+    },
+    {
+      "trace": "req-44e9bc84edd3a98c77cba136d79e6b8a",
+      "status": 401
+    },
+    {
+      "trace": "req-7427f55b798f377375eb29fd20d48e39",
+      "status": 200
+    }
+  ],
+  "declaration_gets": {
+    "configuration": {
+      "status": 200,
+      "trace": "req-7de38cb6df5a6d91e8533dad63942de6",
+      "protocol": "626dece0380e035519ab94e731844955f3953ce81ab5fc51f151988a29302230"
+    },
+    "capabilities": {
+      "status": 200,
+      "trace": "req-25c2b937254a3a5ca296606730577d6e",
+      "protocol": "626dece0380e035519ab94e731844955f3953ce81ab5fc51f151988a29302230"
+    }
+  },
+  "seconds": 45.438,
+  "model_starts": 1,
+  "model_exit": 0,
+  "nvml_queries": 43,
+  "lease_status": "COMPLETED",
+  "sealed_default_files_unchanged": 20,
+  "all_private_ports_released": true,
+  "source_sdk_sha256": "0a18abb9555a36d987a8fda48ab62fe76a6f08a351a61a937e3c20ae58742251",
+  "raw_sha256": {
+    "business.json": "59e5fad95459eaad9828542378da94da5fb4d664535143a625c9761dc3eb56bb",
+    "result.json": "296d8535a5e8750bf15a02e17fffe9202bb0d5b480bfb98df1508aedc99b5052",
+    "declaration-reads.json": "4fcdb6e613877939cacf844feecb19366bc7d1fa5ab0d5b6b099b5dd733226e3",
+    "configuration.wire": "28036a0215f0082a3f948da033523a953cf4ae88445f2a5b86424110799d70c1",
+    "capabilities.wire": "8b8a7026c5bfbe8e3dd9a646aaee8e296f0ab15e5b07537167b5aff62ce0b276",
+    "exit.json": "826531ff93a57b39541b348ed0ca21218b3551017a5807de2bc3609b1fbb3103",
+    "nvml-queries.jsonl": "524df887bdf1e51fa0d69e7c243bbd85a6b3f8a89cff7948792427a657f2cddd"
+  },
+  "issued": false,
+  "earlier_attempts": [
+    {
+      "stage": "01",
+      "result": {
+        "status": "FAIL",
+        "starts": 1,
+        "ports_free": true,
+        "unchanged_default": true,
+        "model_pid": 3065468,
+        "model_exit": 0,
+        "requests": 0,
+        "seconds": 41.182
+      },
+      "lease": "COMMAND_FAILED",
+      "failure": "Node executable absent from the user unit search path after two successful declarations",
+      "repair": "Preflight the SDK actor, pin the absolute Node runtime and its SHA-256 before requesting the GPU lease",
+      "runtime_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812"
+    },
+    {
+      "status": "FAIL",
+      "starts": 1,
+      "gateway_business_requests": 15,
+      "in_process_local_probes": 1,
+      "declaration_gets": 2,
+      "last_business": 401,
+      "independent_chat": "blocked by observer before HTTP",
+      "ports_released": true
+    }
+  ]
+}
