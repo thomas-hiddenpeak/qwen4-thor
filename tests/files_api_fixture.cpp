@@ -8,6 +8,7 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <thread>
 
 #include "q4t/server/client_request.h"
@@ -19,6 +20,7 @@
 #include "q4t/server/vector_store_api.h"
 #include "q4t/server/vector_jobs.h"
 #include "q4t/server/vector_search_api.h"
+#include "q4t/server/webhook.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/lifetime.h"
@@ -41,6 +43,7 @@ int FilesApiFixture(int argc, char** argv) {
   if (argc != 3 || (std::string_view(argv[1]) != "--files-api-fixture" &&
                     std::string_view(argv[1]) != "--batch-api-fixture" &&
                     std::string_view(argv[1]) != "--eval-api-fixture" &&
+                    std::string_view(argv[1]) != "--webhook-api-fixture" &&
                     std::string_view(argv[1]) != "--assistant-api-fixture" &&
                     std::string_view(argv[1]) != "--vector-api-fixture"))
     return -1;
@@ -61,6 +64,12 @@ int FilesApiFixture(int argc, char** argv) {
     options.max_client_bytes = 256ULL << 20;
     options.max_total_bytes = 512ULL << 20;
     ObjectStore objects(options);
+    std::optional<FileFetchOptions> webhook;
+    if (std::string_view(argv[1]) == "--webhook-api-fixture") {
+      webhook.emplace();
+      if (!LoadWebhookPolicy(directory / "webhook.json", &*webhook).ok())
+        return 1;
+    }
     std::unique_ptr<EvalDispatcher> evals;
     if (std::string_view(argv[1]) == "--eval-api-fixture") {
       ChatPlanConfig config;
@@ -238,6 +247,8 @@ int FilesApiFixture(int argc, char** argv) {
               if (operations && !IsFileMetadata(method, target) &&
                   !IsContainerObservation(method, target) &&
                   !IsSkillObservation(method, target) &&
+                  !(webhook && IsWebhookTarget(target) &&
+                    IsApplicationObservation(method, target)) &&
                   !(evals && (IsEvalObservation(method, target) ||
                               EvalOperation(method, target).kind ==
                                   EvalRouteKind::kCancel)) &&
@@ -261,6 +272,7 @@ int FilesApiFixture(int argc, char** argv) {
                    ParseAssistantThreadRoute(target).kind !=
                        AssistantThreadRouteKind::kNone))
                 return true;
+              if (webhook && IsWebhookTarget(target)) return true;
               if (evals && IsEvalTarget(target)) return true;
               if (batch_fixture && IsBatchTarget(target)) return true;
               if (vector_fixture && IsVectorStoreTarget(target)) return true;
@@ -321,6 +333,12 @@ int FilesApiFixture(int argc, char** argv) {
                                      OutputJson(reply.value), "application/json");
                   return;
                 }
+              } else if (webhook && IsWebhookTarget(target)) {
+                const StateAccess access{"client:" + std::string(identity.Id()),
+                                         Clock::now() + 30s,
+                                         [&] { return stopping.load(); }};
+                reply = HandleWebhook(objects, access, &*webhook, method,
+                                      target, body);
               } else if (assistant_fixture) {
                 if (!headers.assistants_beta) {
                   detail::SendError(fd, 400,

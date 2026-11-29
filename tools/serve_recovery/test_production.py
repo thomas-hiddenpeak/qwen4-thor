@@ -194,6 +194,81 @@ class JobTests(unittest.TestCase):
         self.assertEqual(result['reason'], 'output_limit')
         self.assertEqual(len(result['output']), 4096)
 
+    def test_completed_writer_still_has_to_respect_the_output_limit(self):
+        for reply, reason in ((b'17\n', None), (b'17\n18\n', 'output_limit')):
+            with self.subTest(reply=reply):
+                self.start('import os; os.write(1, '+repr(reply)+')', maximum=3)
+                self.assertEqual(self.job.process.wait(timeout=3), 0)
+                with mock.patch.object(jobs.signal, 'pidfd_send_signal') as signal_child:
+                    result = self.finish()
+                self.assertEqual(result, dict(returncode=0, reason=reason, output=b'17\n'))
+                signal_child.assert_not_called()
+
+    def start_reply(self, encoded, extra, **kwargs):
+        kwargs['maximum'] = len(encoded)
+        self.job = jobs.Job([sys.executable, '-B', '-c',
+                             'import os; os.write(1, '+repr(encoded+extra)+')'], **kwargs)
+        return self.job
+
+    def drain_exited_worker(self, observer):
+        observer.tick()
+        self.assertEqual(self.job.process.wait(timeout=3), 0)
+        observer.tick(allow_query=False)
+        observer.tick(allow_query=False)
+        self.assertIsNone(observer.job)
+        self.assertIsNone(self.job.fd)
+        self.job = None
+
+    def test_monitor_classifies_completed_oversize_replies(self):
+        for fatal in (False, True):
+            with self.subTest(fatal=fatal):
+                def worker(command, **kwargs):
+                    if fatal:
+                        result = dict(event='failure', error=dict(
+                            type='NVMLError', message='device lost', nvml_code=15))
+                    else:
+                        result = dict(event='result', status='OK', device_count=1,
+                                      pids=[], error=None, shutdown_error=None)
+                    result['request_id'] = command[-1]
+                    return self.start_reply(ledger.canonical(result)+b'\n', b'\n', **kwargs)
+
+                observer = monitor.Monitor(self.fd, factory=worker, clock=Clock())
+                self.drain_exited_worker(observer)
+                self.assertEqual(observer.visibility, 'UNKNOWN')
+                self.assertIsNone(observer.pids)
+                self.assertEqual(observer.successes, 0)
+                self.assertFalse(observer.can_start())
+                self.assertEqual(observer.fatal, fatal)
+                self.assertEqual(observer.category, 'DEVICE_FAILURE' if fatal else 'PROTOCOL_ERROR')
+
+    def test_resource_sample_retries_after_completed_oversize_reply(self):
+        from tools.serve_recovery import resource_client
+        from tools.serve_recovery.test_resource_memory import observed
+        clock = Clock()
+        binding = dict(directory=self.temp.name, publication=dict(phase='ready',
+            admission_enabled=True, device_authorized=False, model_actions=False,
+            service_id=str(uuid.uuid4()), domain_id=str(uuid.uuid4()), runtime_uid=1000))
+        extra = b'\n'
+
+        def worker(command, **kwargs):
+            self.assertEqual(json.loads(command[-1]), binding)
+            sample = observed(int(clock()), binding_sha256=ledger.digest(binding))
+            return self.start_reply(ledger.canonical(sample), extra, **kwargs)
+
+        observer = resource_client.Observer(binding, self.fd,
+            worker=dict(path='/cpu-collector', sha256='a'*64), factory=worker, clock=clock)
+        self.drain_exited_worker(observer)
+        self.assertEqual(observer.reason, 'resource_observation_unavailable')
+        self.assertIsNone(observer.snapshot())
+        clock.now += 4
+        observer.tick()
+        self.assertIsNone(observer.job)
+        clock.now += 1
+        extra = b''
+        self.drain_exited_worker(observer)
+        self.assertIsNone(observer.reason)
+        self.assertEqual(observer.snapshot(), observed(int(clock()), binding_sha256=ledger.digest(binding)))
+
     def test_pin_failure_retains_worker_slot_until_actual_reap(self):
         with mock.patch.object(jobs.os, 'pidfd_open', side_effect=OSError('pin unavailable')):
             self.start('import time; time.sleep(20)')
