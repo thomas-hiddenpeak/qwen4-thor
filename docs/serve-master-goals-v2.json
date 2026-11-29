@@ -3563,6 +3563,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-workflow-snapshot-20261130/cpu.json",
         "evidence/serve-retention-cpu-20261110/README.md",
         "evidence/serve-retention-followup-20261110/README.md",
         "evidence/serve-retention-business-20261110/README.md",
@@ -8548,6 +8549,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-workflow-snapshot-20261130/cpu.json",
         "evidence/serve-managed-vision-delivery-20261116/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-speech-http-20261118/README.md",

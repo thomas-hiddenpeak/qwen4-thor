@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <ctime>
 
+#include "agent_definition_cipher.h"
 #include "chatkit_thread_state.h"
 #include "chatkit_widget_stream.h"
 #include "object_protocol.h"
@@ -109,18 +110,16 @@ ObjectReply PrepareEvents(const Json& result, bool streaming, Json* events) {
 
 ObjectReply OpenWorkflow(ObjectStore& objects, const StateAccess& access,
                          const Grant& grant, Json* definition) {
-  StateCipher cipher(objects);
-  std::string plain;
-  auto opened = cipher.Open(
-      grant.data.GetString("workflow_snapshot"),
-      {"q4t.chatkit", "workflow", "snapshot", grant.session}, access, &plain);
-  if (!opened.ok()) return opened;
-  auto parsed = io::ParseJson(plain, definition, true, kApplicationJsonLimits);
-  CryptoWipe(&plain);
+  const auto* snapshot = grant.data.Find("workflow_snapshot");
   const auto* session = grant.data.Find("session");
   const auto* workflow = session ? session->Find("workflow") : nullptr;
-  if (!parsed || !workflow ||
-      definition->GetString("id") != workflow->GetString("id"))
+  if (!snapshot || !workflow)
+    return Error(503, "workflow_record_invalid", "Invalid workflow snapshot");
+  auto opened = agent_detail::OpenDefinition(
+      objects, access, agent_detail::DefinitionKind::kChatKitWorkflow,
+      grant.session, *snapshot, definition);
+  if (!opened.ok()) return opened;
+  if (definition->GetString("id") != workflow->GetString("id"))
     return Error(503, "workflow_record_invalid", "Invalid workflow snapshot");
   return {};
 }

@@ -1,0 +1,47 @@
+{
+  "scope": "Thor CPU application handlers and real durable object workers",
+  "parent_source": "1e5bfd71fa9bd8c9a2488e4c34279f01894c0de4",
+  "openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "max_instruction_scalars": 1048576,
+  "instruction_utf8_bytes": 4194304,
+  "old_protocol": "2e53ec1dc773d6e55377211165d08bf2fbbbb016da1b3239821b179e05d26c4f",
+  "candidate_protocol": "626dece0380e035519ab94e731844955f3953ce81ab5fc51f151988a29302230",
+  "generated_source_manifest_sha256": "3df0e255bf8a605b5d8b57775c814679513ccb3298e2ecfbca0539fc9956c2b9",
+  "protocol_files_verified": 1109,
+  "changed_protocol_inputs": [
+    "src/server/agent_definition_cipher.cpp",
+    "src/server/agent_definition_cipher.h",
+    "src/server/chatkit_actions.cpp",
+    "src/server/chatkit_sessions.cpp"
+  ],
+  "warning_flags": [
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "baseline_binary_sha256": "29cf216b7de0657a19c1087e6842ef555a63e188f75b48736b17bb2534120536",
+  "session_test_binary_sha256": "5b7bd72c1f4ca062ca98c7cd8e02cc63e5ed28ebec037be91be82170e6592bac",
+  "cipher_test_binary_sha256": "eb5139e052afbdb402d6d85d5e12c4d0d2e5531ed05fb813aabf2390e2eabcf2",
+  "checks": {
+    "pre_repair": [
+      "ChatKit workflow signing returned HTTP 400 encrypted_content_limit",
+      "  CHECK failed: session.ok() (line 177)",
+      "[FAIL] chatkit_large_workflow_snapshot_preserves_the_registered_definition",
+      "1 tests, 0 passed, 1 failed, 0 skipped"
+    ],
+    "sessions": [
+      "[PASS] chatkit_session_survives_reopen_and_revokes_its_original_client",
+      "[PASS] chatkit_large_workflow_snapshot_preserves_the_registered_definition",
+      "[PASS] chatkit_session_body_and_read_routes_obey_sdk_and_http_bounds",
+      "[PASS] chatkit_actions_bind_owner_and_commit_state_with_widget",
+      "4 tests, 4 passed, 0 failed, 0 skipped"
+    ],
+    "shared_cipher": [
+      "[PASS] state_cipher_restart_and_authenticated_bindings",
+      "[PASS] state_cipher_deadline_and_cancel_do_not_publish_ciphertext",
+      "[PASS] automation_target_cipher_keeps_legacy_templates_and_binds_purpose",
+      "3 tests, 3 passed, 0 failed, 0 skipped"
+    ]
+  },
+  "model_starts": 0
+}

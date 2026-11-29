@@ -9,7 +9,13 @@
 namespace q4t::server::agent_detail {
 namespace {
 using namespace object_detail;
+struct Plaintext {
+  std::string bytes;
+  ~Plaintext() { CryptoWipe(&bytes); }
+};
+
 struct DefinitionContract {
+  const char* service;
   const char* domain;
   const char* purpose;
   const char* format;
@@ -21,6 +27,7 @@ struct DefinitionContract {
 
 const DefinitionContract& Contract(DefinitionKind kind) {
   static constexpr DefinitionContract environment{
+      "q4t.agents",
       "environment",
       "template_definition",
       "q4t.environment.definition.v1",
@@ -29,6 +36,7 @@ const DefinitionContract& Contract(DefinitionKind kind) {
       "environment_definition_limit",
       "Environment definition exceeds the application byte budget"};
   static constexpr DefinitionContract automation{
+      "q4t.agents",
       "automation",
       "automation_target",
       "q4t.automation.target.v1",
@@ -36,6 +44,16 @@ const DefinitionContract& Contract(DefinitionKind kind) {
       "Invalid stored automation target",
       "automation_target_limit",
       "Automation target exceeds the application byte budget"};
+  static constexpr DefinitionContract workflow{
+      "q4t.chatkit",
+      "workflow",
+      "snapshot",
+      "q4t.chatkit.workflow.v1",
+      "workflow_record_invalid",
+      "Invalid workflow snapshot",
+      "workflow_snapshot_limit",
+      "Workflow snapshot exceeds the application byte budget"};
+  if (kind == DefinitionKind::kChatKitWorkflow) return workflow;
   return kind == DefinitionKind::kEnvironmentTemplate ? environment
                                                       : automation;
 }
@@ -53,10 +71,10 @@ StateCipherBinding Binding(const DefinitionContract& spec,
                            std::string_view suffix = {}) {
   std::string purpose(spec.purpose);
   purpose += suffix;
-  return {"q4t.agents", spec.domain, std::move(purpose), id};
+  return {spec.service, spec.domain, std::move(purpose), id};
 }
 
-// Keep the historical template binding bytes. Each encrypted part is tied to
+// Keep each historical single-record binding. Each encrypted part is tied to
 // the tenant, resource, plaintext digest and position in the verified index.
 StateCipherBinding Part(const DefinitionContract& spec, const std::string& id,
                         const std::string& digest, size_t index) {
@@ -69,19 +87,19 @@ ObjectReply SealDefinition(ObjectStore& objects, const StateAccess& access,
                            DefinitionKind kind, const std::string& id,
                            const Json& definition, Json* sealed) {
   const auto& spec = Contract(kind);
-  const auto raw = OutputJson(definition);
+  Plaintext raw{OutputJson(definition)};
+  const std::string_view bytes(raw.bytes);
   StateCipher cipher(objects);
   std::string opaque;
-  if (raw.size() <= kCryptoPlaintextLimit) {
-    auto result = cipher.Seal(raw, Binding(spec, id), access, &opaque);
+  if (bytes.size() <= kCryptoPlaintextLimit) {
+    auto result = cipher.Seal(bytes, Binding(spec, id), access, &opaque);
     if (result.ok()) *sealed = String(std::move(opaque));
     return result;
   }
-  if (raw.size() > kChatBodyBytes)
+  if (bytes.size() > kChatBodyBytes)
     return Error(413, spec.limit, spec.limit_message);
-  const auto digest = Digest(raw);
+  const auto digest = Digest(bytes);
   auto parts = Array();
-  const std::string_view bytes(raw);
   for (size_t offset = 0; offset < bytes.size();
        offset += kCryptoPlaintextLimit) {
     auto part = cipher.Seal(bytes.substr(offset, kCryptoPlaintextLimit),
@@ -106,22 +124,27 @@ ObjectReply OpenDefinition(ObjectStore& objects, const StateAccess& access,
                            const Json& sealed, Json* definition) {
   const auto& spec = Contract(kind);
   StateCipher cipher(objects);
-  std::string raw;
+  Plaintext raw;
   if (sealed.IsString()) {
-    auto result = cipher.Open(sealed.str, Binding(spec, id), access, &raw);
-    if (!result.ok()) return StoredFailure(spec, std::move(result));
+    auto result = cipher.Open(sealed.str, Binding(spec, id), access, &raw.bytes);
+    if (!result.ok()) {
+      // Older ChatKit sessions surface the cipher's original error to callers.
+      if (kind == DefinitionKind::kChatKitWorkflow) return result;
+      return StoredFailure(spec, std::move(result));
+    }
   } else {
     const auto* parts = sealed.GetArray("parts");
     const auto* index = sealed.Find("index");
     if (sealed.GetString("format") != spec.format || !parts || !index ||
         !index->IsString())
       return Invalid(spec);
-    std::string decoded;
-    auto result =
-        cipher.Open(index->str, Binding(spec, id, "_index"), access, &decoded);
+    Plaintext decoded_index;
+    auto result = cipher.Open(index->str, Binding(spec, id, "_index"), access,
+                              &decoded_index.bytes);
     if (!result.ok()) return StoredFailure(spec, std::move(result));
     Json manifest;
-    if (!io::ParseJson(decoded, &manifest, true)) return Invalid(spec);
+    if (!io::ParseJson(decoded_index.bytes, &manifest, true))
+      return Invalid(spec);
     const auto bytes = manifest.GetInt("bytes");
     const auto digest = manifest.GetString("sha256");
     if (bytes <= static_cast<int64_t>(kCryptoPlaintextLimit) ||
@@ -130,20 +153,22 @@ ObjectReply OpenDefinition(ObjectStore& objects, const StateAccess& access,
     const size_t size = static_cast<size_t>(bytes);
     if (parts->array.size() != (size - 1) / kCryptoPlaintextLimit + 1)
       return Invalid(spec);
-    raw.reserve(size);
+    raw.bytes.reserve(size);
     for (size_t i = 0; i < parts->array.size(); ++i) {
       const auto& part = parts->array[i];
       if (!part.IsString()) return Invalid(spec);
-      result =
-          cipher.Open(part.str, Part(spec, id, digest, i), access, &decoded);
+      Plaintext decoded;
+      result = cipher.Open(part.str, Part(spec, id, digest, i), access,
+                           &decoded.bytes);
       if (!result.ok()) return StoredFailure(spec, std::move(result));
-      if (decoded.size() != std::min(size - raw.size(), kCryptoPlaintextLimit))
+      if (decoded.bytes.size() !=
+          std::min(size - raw.bytes.size(), kCryptoPlaintextLimit))
         return Invalid(spec);
-      raw.append(decoded);
+      raw.bytes.append(decoded.bytes);
     }
-    if (Digest(raw) != digest) return Invalid(spec);
+    if (Digest(raw.bytes) != digest) return Invalid(spec);
   }
-  if (!io::ParseJson(raw, definition, true, kApplicationJsonLimits))
+  if (!io::ParseJson(raw.bytes, definition, true, kApplicationJsonLimits))
     return Invalid(spec);
   return {};
 }
