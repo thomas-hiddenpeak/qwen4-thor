@@ -9,6 +9,7 @@ import re
 from urllib.parse import parse_qsl
 
 from .assistant_crud_evidence import assistant_campaigns
+from .chatkit_sdk_evidence import chatkit_campaign
 from .completion_recovery_evidence import completion_recovery_campaigns
 from .producer_sdk_evidence import issued_producer_campaigns
 from .model_inference_evidence import model_inference_campaigns
@@ -372,6 +373,9 @@ def render():
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = webhook_campaign(EVIDENCE / 'serve-webhooks-20261124', CLIENTS)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = chatkit_campaign(EVIDENCE / 'serve-chatkit-sdk-20261129', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)
