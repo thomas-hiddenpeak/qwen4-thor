@@ -1,0 +1,144 @@
+{
+  "stage": "candidate_real_gpu_verified",
+  "source": "0d1b0b1fb8a20408f316783fd837282c0bbe01ef",
+  "parent": "ce9ee494fad8f6d0aaf8474ccb391f9d2cc3ef49",
+  "registered_revision": 616,
+  "model_starts": 2,
+  "authenticated_chats": 3,
+  "protected_files": 20,
+  "roles": {
+    "fallback": {
+      "manifest": "fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686",
+      "previous": "21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9",
+      "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+      "guardian": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83",
+      "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+      "engine_manifest": "f2c69b1af73d5b9e3dd643fabf2a4d2e2042dbe6a300b1725a5aeff57ba3b53a",
+      "changed": [
+        "bin/q4t",
+        "manifest.json",
+        "source/tools/serve_recovery/jobs.py",
+        "source/tools/serve_recovery/monitor.py"
+      ],
+      "compared_files": 262,
+      "previous_source": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+      "candidate_source": "0d1b0b1fb8a20408f316783fd837282c0bbe01ef",
+      "wire": [
+        {
+          "http": 200,
+          "id": "chatcmpl-auto-905bddf96df57144c717523fc5d3d6cd",
+          "answer": "42",
+          "sha256": "454de74467195c4e4a683f8a20c9f4f0f9892da780d272943165c9300e4bfbce",
+          "label": "first"
+        }
+      ],
+      "before": "READY",
+      "after": "READY",
+      "process": {
+        "guardian_pid": 2850744,
+        "controller_pid": 2850778,
+        "gateway_pid": 2850747,
+        "model_pid": 2851101,
+        "model_generation": 1,
+        "model_start_ticks": 413670637
+      },
+      "collector": null,
+      "cleanup": true,
+      "ports_free": true,
+      "service_release": "2aab1fff9c5617a6737a6d42fd5951e8bf35a2c671cfbc2edff98a3c96aed460",
+      "service_acceptance": "c471e60bf89698c9d8f814a3fc7665907f680742b7c637695936ffd7052f273a"
+    },
+    "primary": {
+      "manifest": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+      "previous": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+      "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+      "guardian": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83",
+      "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+      "engine_manifest": "02c51ca2a24ad9096fe483012a20fbc834a7ddfee5faada45a41bf66e765cb2a",
+      "changed": [
+        "bin/q4t",
+        "manifest.json",
+        "source/tools/serve_recovery/jobs.py",
+        "source/tools/serve_recovery/monitor.py"
+      ],
+      "compared_files": 262,
+      "previous_source": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+      "candidate_source": "0d1b0b1fb8a20408f316783fd837282c0bbe01ef",
+      "wire": [
+        {
+          "http": 200,
+          "id": "chatcmpl-auto-21c99d69c43e9f1095a82304c2449212",
+          "answer": "42",
+          "sha256": "c1ad582e8970777119fd2730e52d119fdbcae6696f2086cb0be2787c6b3bd8b1",
+          "label": "first"
+        },
+        {
+          "http": 200,
+          "id": "chatcmpl-auto-85081fcb496793592fa839426f153146",
+          "answer": "37",
+          "sha256": "28b7b06aec4a9e2a37c3835e18f2ed715378524bfa933fa74e898ebc20cd831b",
+          "label": "degraded"
+        }
+      ],
+      "before": "READY",
+      "after": "READY_DEGRADED",
+      "process": {
+        "guardian_pid": 2848048,
+        "controller_pid": 2848054,
+        "gateway_pid": 2848051,
+        "model_pid": 2848409,
+        "model_generation": 1,
+        "model_start_ticks": 413660051
+      },
+      "collector": {
+        "pid": 2850138,
+        "returncode": 0,
+        "production_limit": 65536,
+        "bytes_written": 65537,
+        "before_first_read": true
+      },
+      "cleanup": true,
+      "ports_free": true,
+      "service_release": "fe367126338248c1a7473e083ace8f8f43555c45c792a876d39453236114c1b4",
+      "service_acceptance": "9b01996bbf9b3da17723d164fce4973818fbd96736f394804748778090ac7401"
+    }
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "sha256": "9e099e91bf9d5638df606d19212dffde998f1e90a7a3072db07b86c01df238a2",
+    "nvml_successes": 194,
+    "inherited": true
+  },
+  "source_alignment": {
+    "base": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+    "overrides": {
+      "tools/serve_recovery/jobs.py": "0d1b0b1fb8a20408f316783fd837282c0bbe01ef",
+      "tools/serve_recovery/monitor.py": "0d1b0b1fb8a20408f316783fd837282c0bbe01ef"
+    },
+    "packages": {
+      "primary": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+      "fallback": "fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686"
+    },
+    "counts": {
+      "primary": {
+        "native_engine": 1313,
+        "native_service": 75,
+        "copied_sources": 170
+      },
+      "fallback": {
+        "native_engine": 1313,
+        "native_service": 75,
+        "copied_sources": 170
+      }
+    },
+    "unique": 1486,
+    "source_map_sha256": "c2f37ffdc16108fe415e5f5941ff6bf4c2a0073e005399ce04d65ec424560675"
+  },
+  "measured_reply": {
+    "maximum": 65536,
+    "bytes_written": 65537,
+    "worker_exit_before_read": true
+  },
+  "physical_driver_outage_exercised": false,
+  "default_issued": false
+}
