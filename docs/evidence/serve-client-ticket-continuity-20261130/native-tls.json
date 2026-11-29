@@ -1,0 +1,153 @@
+{
+  "stage": "Thor native TLS two-generation ChatKit browser handoff",
+  "runtime_source": "3ebf09a3c14dc74b6ab388f593774a2e92cc327d",
+  "published_baseline_revision": 622,
+  "qualified_ancestor_elf": "c79c0cbd877771f0336ba96b16097f23b5bfd68b58338aad0db7bcbcb72e46d8",
+  "model_elf_sha256": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+  "ingress_elf_sha256": "30a468600b931d949722a4fb0df00c4c029da430096cc671f6cb7199e58fc942",
+  "protocol": "9607d06c420f9195fccb5e8d5464a24a9ae1d85c35ef412c17eb44efbfe9af22",
+  "model_starts": 2,
+  "gateway_starts": 2,
+  "real_model": true,
+  "recovery_driver": "Explicit clean stop and new process with rotated internal forwarding token and the same private deployment state",
+  "shared_browser_secret": "Original client_secret retained only by the client between generations; no reissuance or stable forwarding token",
+  "sdk": "OpenAI Node 7.47.0",
+  "instruction_utf8_bytes": 4194304,
+  "registered_action_file": "deleted before model shutdown",
+  "first_browser_answer": "5",
+  "restored_action_value": "issued 622",
+  "independent_new_api_key_chat": "42",
+  "elapsed_seconds": 74.978,
+  "prefill_tokens": [
+    2048,
+    1024
+  ],
+  "wire": {
+    "issue": [
+      {
+        "method": "POST",
+        "path": "/v1/files",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-df0421473c503127afd813b73efb8e5c"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents",
+        "status": 201,
+        "type": "application/json",
+        "trace": "req-8adf56925a7819aa2f4687d0a5c465d0"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit/sessions",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-ea984c5c402fca96f97d356e3c66a260"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 200,
+        "type": "text/event-stream",
+        "trace": "req-64c657bbf708b12b7b3da6ce90e493bd"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/agent_a7a8aa049812a21818c0bfc1bb875b76",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-e763ac1facb40d80a1816376845bc5cf"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit/sessions",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-3a82f52b99ac4b9000bd54c02393f535"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/files/file_5233ec634b8f2e94b605a3c08095bf8f",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-4ba54cc3ddf0fc28ea8c5e1b224a4122"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents",
+        "status": 201,
+        "type": "application/json",
+        "trace": "req-28a07a04f9e8aaaee03406090c38cb33"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit/sessions",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-8098b05c84c17132f4785ef3d313fd08"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-d4485f3328ec1918712cd11185340dc9"
+      }
+    ],
+    "recover": [
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-706181b0b0025964c24ad0c26125f576"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 401,
+        "type": "application/json",
+        "trace": "req-b3f2216e92d0a020f40361f0a2845fb0"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit/sessions/cksess_ff020676e95610de580d4af9808164de76440e7595743299fe82df8c4fdacf71/cancel",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-d7c66d7436a8aee446eaae9a7198d47e"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chatkit",
+        "status": 401,
+        "type": "application/json",
+        "trace": "req-0bbe899850a2af8cafe2ffd079eb59a4"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "status": 200,
+        "type": "application/json",
+        "trace": "req-422939c3e7a53ad30ac80daf4a955e07"
+      }
+    ]
+  },
+  "operations_config_gets": 2,
+  "protected_default_files_unchanged": 20,
+  "model_exits": [
+    0,
+    0
+  ],
+  "ports_released": true,
+  "lease": "COMPLETED",
+  "actor_sha256": "f5e21e479efea25050d07cbfe4c924ef862903c80cc6167eeeb78deb71b95298",
+  "device_receipt_sha256": "c35474b9b7d881e87c81f875128e7dd912b0aed20443f7dc41c31ffcd3636a06",
+  "lease_receipt_sha256": "a1915df2cea1e416d7670c1ffe2e58a077d5eb389cf159a7830d77cd30a2e189",
+  "nvml_observations_sha256": "52ab20d9f59db0fa0a3ce253f3f5af2d7a0c90bf8914d2bfe3363545402e8b48",
+  "issued": false,
+  "remaining": [
+    "Prepare separately verified primary and fallback packages with the same credential contract",
+    "Managed Guardian failover and recoverable publication"
+  ]
+}

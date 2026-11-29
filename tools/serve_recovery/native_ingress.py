@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.serve_gateway import gateway as files
 from tools.serve_recovery import control, gateway_config, journal, ledger, tls_control
-from tools.serve_recovery import access_control, access_io
+from tools.serve_recovery import access_control, access_io, binding
 from tools.serve_recovery.gateway import Admission, listener
 
 
@@ -165,6 +165,9 @@ def run(config, channel):
             '--parent-start', str(journal.process_start(os.getpid())), '--',
             binary, '--config', str(runtime/'ingress.json')],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=binding.chatkit_environment(
+                config['access']['state_directory'] if managed_access else None,
+                channel.service_id),
             start_new_session=True, close_fds=True)
         end = time.monotonic()+10
         while not tick():

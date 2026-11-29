@@ -67,6 +67,11 @@ def observations(directory, accepted):
             evidence_sha256={p: package.sha(phase/p) for p in (
                 'configuration.wire', 'capabilities.json', 'core-after.wire',
                 'observation.json', 'result.json', 'cleanup.json', 'plan.json')})
+        if 'chatkit_managed_ticket_handoff' in plan:
+            from tools.serve_responses import chatkit_ticket_profiles as tickets
+            current = profiles[name]['evidence_sha256']
+            current.update(tickets.verify(phase, plan, declared, current))
+            continue
         if 'video_graphics_handoff' in plan:
             from tools.serve_responses import video_graphics_profiles as graphics
             current = profiles[name]['evidence_sha256']

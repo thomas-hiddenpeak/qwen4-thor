@@ -3836,13 +3836,13 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "ad24f08118a6d2a4a7b1ea3b983a708f7e741e2395a1e2d3ae393b7b1dd8b127",
-    "cmake/ChatProtocolIdentity.cmake": "fb9cee9e920c3dacbbd5b39206e84b33c8ba22f83a5c3d0289225ff7508f011d",
+    "CMakeLists.txt": "a6ac751a4395fea8ea9bdd1eea4b21cbb4710cd41d1baf0ee2570fe1c1faec64",
+    "cmake/ChatProtocolIdentity.cmake": "ede0069e50cd69343c35fb742302e53a06461db540ba1017b8f0723025c1e6eb",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
     "cmake/NativeCrypto.cmake": "82af5af4ef0582fda71290a906c8d19994827a238072c6d9e3dd2ca8fcd602a2",
     "cmake/NativeDocuments.cmake": "699beca8d0e39d872cd4e591eec63610e5a884971ebab4a9dc49acc5cd9b7f72",
-    "cmake/NativeIngress.cmake": "2ba586bec94444ef73dba490c1465c075a132c558a96127d5cc29780533ea510",
+    "cmake/NativeIngress.cmake": "df2f6127d09d88702e9e55e8d653652858f34a9ae6ea1b4f394df0564e814570",
     "cmake/NativeSip.cmake": "232c8a4f54b48019cc918371749ff5264be01a33e7a1ac49f321695597cd9203",
     "cmake/NativeVideo.cmake": "61e107a022bf88c8d2a22a95d8047b66e18e460cff49feff22a04038ad6af423",
     "cmake/NativeWebRTC.cmake": "99b6a81be19c83ad5297ee7b34048f9e8753412cad650a145018ccbfdb657d46",
@@ -4103,7 +4103,7 @@
     "include/q4t/server/realtime_chat_execution.h": "badc3dde61d2f2dba6ac2bd039c2030f2c7dbbbdc27b5356965a42e71e436ad9",
     "include/q4t/server/realtime_chat_plan.h": "b2c3c6423c3f1d05d51555729530709351fec12a01db3598465256c1aa9f1890",
     "include/q4t/server/realtime_client_secrets.h": "ca5d8e6784d79444c1d8c10addd93f985809bf6af16577258e2f62528ca29cc3",
-    "include/q4t/server/realtime_client_ticket.h": "a226eec841a325b6ebdddbd370393e7bc1b337b1267bdcc203b3357173ffd9ee",
+    "include/q4t/server/realtime_client_ticket.h": "513416bc2cd2b2aef6ed96695b72bb12fc41cf60d033499b1d06398672c3afb4",
     "include/q4t/server/realtime_conversation.h": "254a9f8846e4c17007ad732df4cd1b5e02569f94245d8333bb51108b9fd0f745",
     "include/q4t/server/realtime_conversation_input.h": "8e7b5cd2ab77caf2bf214b22e7d45a9b1ac0e83f954aeeb7c0755bcdf837adab",
     "include/q4t/server/realtime_conversation_pump.h": "c42ec7a485cbfa67f71e4f8848a36ca0c8e15a840055b2ff061c1c04b5e5f9ce",
@@ -4756,7 +4756,7 @@
     "src/server/realtime_chat_execution.cpp": "9482e32920c8aa0c245b079628aea45e67e386ecf6be70e1aa274865e53dcaf7",
     "src/server/realtime_chat_plan.cpp": "fa91c9f19275da5f425845aa7634f9c0ecce2f9dd3e6a89086bb06569a3c2901",
     "src/server/realtime_client_secrets.cpp": "a026ff8a3f3d76682384721d3442ba155768a919565571a80a60fb13c95f5490",
-    "src/server/realtime_client_ticket.cpp": "077632835d68a9b9ab24abc409d43ce1dfb82176387b8e4d286f25d63729997e",
+    "src/server/realtime_client_ticket.cpp": "5ec3aa3ceb378ca03aa66c169612f5a273a8cebd11f1bea6d7de0a4a251a8884",
     "src/server/realtime_conversation.cpp": "609c0e98d415b3df6f5bec849a5702da730e988b9d9fef8aedf204de72e18be8",
     "src/server/realtime_conversation_input.cpp": "6e9f6c6eea012b9cb6a8b9573bafdf440e2f5ba0811b364d984375e1b021f490",
     "src/server/realtime_conversation_pump.cpp": "b84b174650a0b38b9e08ad903aedf83dafcacdb23456744eaa4d90b469ff2f2d",
@@ -5030,9 +5030,9 @@
     "tools/serve_recovery/access_manager.py": "337d6848235ba35d63b603e72c055343472360d00060b5fe80417025553b238d",
     "tools/serve_recovery/access_policy.py": "b0e57efefdd193a60fc50f09f8b5202d2333e73bcde2f8009a2bd3ff8fd79bd0",
     "tools/serve_recovery/access_store.py": "fe2b32d8c9127955c40693053e2576012d64b89b747702e56cd98e55b3fa2753",
-    "tools/serve_recovery/binding.py": "c1eaa8b87838e55ea4b3e4489c39c7d93933891155c17f42b095864913796a6a",
+    "tools/serve_recovery/binding.py": "8dd7c9045b2ee14ac16157a28e99521f60dbf3719d52cead0295270cc8b5ade2",
     "tools/serve_recovery/build_tools.py": "01719007624aadaa2837f71854e6dc1f9de912a80a8036d79629f5e9ed1c22cc",
-    "tools/serve_recovery/bundle.py": "2b102732fd88dcff2a59b3ef9bc4467a66a24646de1a1ff9d2875a5e9d907cca",
+    "tools/serve_recovery/bundle.py": "7d5b3f764ae76a511ef42b88c9f97d2cf731406ee7c534452ee38e44c9255ed6",
     "tools/serve_recovery/child.py": "2e2f579ec0df2497892532e71a9d585eefb5a92323ac3d7697bd4ff9919e3fda",
     "tools/serve_recovery/cold_acceptance.py": "1ff54a437fc8b757ee9559dbe1770419723dea5cb3ca810173a09ba340179c82",
     "tools/serve_recovery/cold_admission.py": "f5d449ee8b45963906de91a3cdee8c7c168243dbac8b8393185feb5d86b8ee72",
@@ -5049,7 +5049,7 @@
     "tools/serve_recovery/cold_watch.py": "b2a611dd90e0c82e0f1d4becc2fb48b61203722ebb6834d24c057495dca8d692",
     "tools/serve_recovery/cold_watch_policy.py": "df5ae447d238ff4dfc7da1681637b22d4483962cf5fe327690894f7032663e1a",
     "tools/serve_recovery/control.py": "24c6cc09bf2442637b23963dc061e966a5050ca4ee24652cd178cc2093961e90",
-    "tools/serve_recovery/controller.py": "3afa7df7d65b7851c0c83b1cc22fd874109e17e38700b1165e4fd341e8ba268f",
+    "tools/serve_recovery/controller.py": "c9e14d949a3c86fe07005ab058b03e993be7ad863998f0e5b40c579c77999fe1",
     "tools/serve_recovery/core_http.py": "91ed363e9aa38b14b643aab9b21dcd7d5bb5f3b5ef91cc6750d873f288d42c4c",
     "tools/serve_recovery/cpu_exec.py": "6815ad563afb569fa7eb662d48b240066b69bc7da5ff44742a413f25045acfd1",
     "tools/serve_recovery/deployment.py": "60173e88027c608dee20ca26d2dcaee1ecbc829dfb9d31271e2e93f763491817",
@@ -5082,7 +5082,7 @@
     "tools/serve_recovery/model_admin.py": "ec2780d8cad6a5c7e423c6c15d27fda9394815e5182637077a6ad0bcf17c4542",
     "tools/serve_recovery/model_content.py": "6e4f6bf02cfc6d972acda7798610be66ce8c27ec2e8554b710728801d490073e",
     "tools/serve_recovery/monitor.py": "a66b25a59271f74d2b6b38bbfeae8685a62f8050ad2a5722e4e9688654747ece",
-    "tools/serve_recovery/native_ingress.py": "99bdfa02800e38215e58d189d2ad91fe440a94ef582bf6ac4b69bb17ff4cb4cc",
+    "tools/serve_recovery/native_ingress.py": "485e06a25f1faaf8a049a751194a998b936ae2e5a950e188b1f9c7f7d13f8e27",
     "tools/serve_recovery/observation_io.py": "e49138b50462d1acf1a5ef6b648f8bc5d00655de04ec86f25648385fdab4d772",
     "tools/serve_recovery/outer_acceptance.py": "74f5879f4ef647a745a5cc540ee954b96f5720d8388028a5c26cc26a1e0a1f6d",
     "tools/serve_recovery/outer_control.py": "b490729dac4c8e2cfe05505a04ef3002a3c6b5ce720391c3843abeca1f9cf94d",
@@ -5118,7 +5118,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "0b15f1b771c3d35bd01a7be4668daeb0f6e82a5fe5b34461e691b60ffa317f38",
+    "tools/serve_recovery/profile_live_reuse.py": "a97bdf66f600fc546ba5ff1cb66a1ccc5deaa5461174c58dba2aca413b99fca4",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -5237,7 +5237,9 @@
     "tools/serve_soak/native_contract.py": "53f1f1a256f8621a746a97e673d1700ceb50aa256fa414e77575513357ca30c2",
     "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
     "tools/serve_soak/native_report.py": "db8e62faaa5ef6178ce62737e551435cda7b86d892d7eae7e11db3ac4b594c3c",
-    "tools/serve_soak/native_stage.py": "13391d90185c760014c047bc7788dc7a58397280a0a39791537fe2b501cfa1eb"
+    "tools/serve_soak/native_stage.py": "13391d90185c760014c047bc7788dc7a58397280a0a39791537fe2b501cfa1eb",
+    "src/server/managed_chatkit_key.cpp": "e9bc86f9bb691137670ea6addc5d2bfdcee662bb14a902b8d6005dc45697b152",
+    "src/server/managed_chatkit_key.h": "0f3460f2bcd0a109aee370339e5f8bd239e198dd4b610d2bc4cd5b4b8bd78958"
   },
   "input_contract_review": "docs/SERVE_INPUT_CONTRACT_2026-11-02.md",
   "resource_review": "docs/SERVE_RESOURCE_BOUNDARIES_2026-11-02.md",
@@ -13850,6 +13852,14 @@
     "review": "Encrypted chunked workflow snapshots pin the complete deployed action and instructions to each session and preserve the legacy reader.",
     "evidence": [
       "docs/evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json"
+    ]
+  },
+  "managed_chatkit_ticket_review_20261130": {
+    "review": "Encrypted workflow revisions survive deletion and redeployment. The persistent per-deployment ChatKit signer authenticates browser sessions at ingress and the model. Live issuer rotation and cancellation invalidate an old grant. Ingress sources are bound to the new native package, and the two profiles reconstruct their rev622 predecessors.",
+    "evidence": [
+      "docs/evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json",
+      "docs/evidence/serve-client-ticket-continuity-20261130/native-tls.json",
+      "docs/evidence/serve-client-ticket-continuity-20261130/capacity.json"
     ]
   }
 }

@@ -1,5 +1,7 @@
 """Immutable model-generation binding and per-process gateway credentials."""
 import hashlib
+import os
+from pathlib import Path
 
 from tools.serve_gateway import client_policy as cp
 from tools.serve_recovery import ledger
@@ -7,6 +9,18 @@ from tools.serve_recovery import ledger
 
 FIELDS = ('port', 'operations_port', 'gateway_token', 'client_policy_sha256',
           'binary_sha256', 'protocol_sha256')
+
+
+def chatkit_environment(state, service_id):
+    """Derive only the private path. Never inherit a caller-selected signer."""
+    env = os.environ.copy()
+    name = 'Q4T_MANAGED_CLIENT_TICKET_KEY_FILE'
+    env.pop(name, None)
+    if state is not None:
+        ledger.require(ledger.identifier(service_id) and Path(state).is_absolute(),
+                       'invalid ChatKit service binding')
+        env[name] = str(Path(state) / f'chatkit-signing-{service_id}.key')
+    return env
 
 
 def policy_bytes(base, token):

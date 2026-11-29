@@ -122,6 +122,7 @@ def prepare(args):
 
 
 class Stage(lifecycle.Stage):
+    ingress_options = {}
     limits = LIMITS
 
     def __init__(self, plan):
@@ -190,7 +191,8 @@ class Stage(lifecycle.Stage):
         self.budget('ingress_starts')
         self.ingress = NativeIngress(self.out/'ingress', self.plan['ingress'],
             self.plan['public_port'], self.plan['port'], self.plan['operations_port'],
-            self.token, self.keys, self.plan['tls'], lambda:self.model.poll() is None)
+            self.token, self.keys, self.plan['tls'], lambda:self.model.poll() is None,
+            **self.ingress_options)
         self.history[self.ingress.process.pid] = lifecycle.guard.processes()[self.ingress.process.pid]
 
     def extra_model_args(self):

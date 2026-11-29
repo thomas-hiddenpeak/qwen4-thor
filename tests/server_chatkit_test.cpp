@@ -4,6 +4,7 @@
 #include "q4t/server/http_response.h"
 #include "../src/server/chatkit_structured.h"
 #include "../src/server/chatkit_credentials.h"
+#include "../src/server/managed_chatkit_key.h"
 #include "../src/server/chatkit_retry.h"
 #include "../src/server/chatkit_attachments.h"
 #include "q4t/io/base64.h"
@@ -29,6 +30,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 
 namespace q4t::server {
 namespace {
@@ -89,6 +91,138 @@ Q4T_TEST(chatkit_forwarded_ticket_binds_current_gateway_key_owner_and_expiry) {
   const auto rotated = "Q4T-ChatKit " + std::string(64, 'd') + " Bearer " + token;
   Q4T_CHECK(!ResolveForwardedChatKit(rotated, "alpha", kBinding, 119, &bearer));
   Q4T_CHECK(!ResolveForwardedChatKit(auth, "alpha", std::string(64, 'f'), 119, &bearer));
+  return true;
+}
+
+class ScopedChatKitSigner {
+ public:
+  ScopedChatKitSigner() {
+    if (const auto* value = std::getenv(kManagedChatKitKeyFile)) saved_ = value;
+    unsetenv(kManagedChatKitKeyFile);
+  }
+  ~ScopedChatKitSigner() {
+    if (saved_) {
+      setenv(kManagedChatKitKeyFile, saved_->c_str(), 1);
+    } else {
+      unsetenv(kManagedChatKitKeyFile);
+    }
+  }
+  void Set(const std::filesystem::path& path) {
+    if (setenv(kManagedChatKitKeyFile, path.c_str(), 1) != 0)
+      throw std::runtime_error("ChatKit test environment");
+  }
+
+ private:
+  std::optional<std::string> saved_;
+};
+
+Q4T_TEST(chatkit_managed_tickets_keep_their_audience_issuer_and_expiry) {
+  Fixture fixture;
+  ScopedChatKitSigner environment;
+  using Audience = ClientTicketAudience;
+  const std::string next(64, 'b'), nonce(64, 'e');
+  std::string legacy;
+  Q4T_CHECK(SignRealtimeTicket(kBinding, kIssuer, "alpha", "cksec_" + nonce,
+                               120, &legacy, Audience::kChatKit));
+  const auto path = fixture.directory / "signer";
+  environment.Set(path);
+  RealtimeClientTicket old;
+  Q4T_CHECK(ReadRealtimeTicket(legacy, &old, Audience::kChatKit));
+  Q4T_CHECK(!old.managed_chatkit &&
+            VerifyRealtimeTicket(old, kBinding, kIssuer, 119));
+  Q4T_CHECK(!VerifyRealtimeTicket(old, next, kIssuer, 119));
+  for (const auto& [audience, prefix] :
+       {std::pair{Audience::kChatKit, "cksec_"},
+        std::pair{Audience::kChatKitUpload, "ckup_"},
+        std::pair{Audience::kChatKitPreview, "ckpv_"},
+        std::pair{Audience::kRealtime, "ek_"}}) {
+    std::string token;
+    Q4T_CHECK(SignRealtimeTicket(kBinding, kIssuer, "alpha", prefix + nonce,
+                                 120, &token, audience));
+    RealtimeClientTicket ticket;
+    Q4T_CHECK(ReadRealtimeTicket(token, &ticket, audience));
+    Q4T_CHECK(VerifyRealtimeTicket(ticket, kBinding, kIssuer, 119));
+    const bool managed = audience != Audience::kRealtime;
+    Q4T_CHECK(ticket.managed_chatkit == managed);
+    Q4T_CHECK(VerifyRealtimeTicket(ticket, next, kIssuer, 119) == managed);
+    Q4T_CHECK(!VerifyRealtimeTicket(ticket, kBinding, next, 119));
+    Q4T_CHECK(!VerifyRealtimeTicket(ticket, kBinding, kIssuer, 120));
+    Q4T_CHECK(!ReadRealtimeTicket(token, &ticket,
+                                  audience == Audience::kChatKit
+                                      ? Audience::kChatKitUpload
+                                      : Audience::kChatKit));
+    ticket.owner = "beta";
+    Q4T_CHECK(!VerifyRealtimeTicket(ticket, kBinding, kIssuer, 119));
+  }
+  return true;
+}
+
+Q4T_TEST(chatkit_managed_grant_reopens_under_new_binding_and_cancels) {
+  Fixture fixture;
+  ScopedChatKitSigner environment;
+  environment.Set(fixture.directory / "signer");
+  std::string token, id;
+  {
+    ObjectStore objects(fixture.options);
+    const auto issued = Create(objects, Access(), 12);
+    Q4T_CHECK(issued.ok());
+    token = issued.value.GetString("client_secret");
+    id = issued.value.GetString("id");
+  }
+  ObjectStore reopened(fixture.options);
+  const auto now = std::time(nullptr);
+  std::string bearer;
+  Q4T_CHECK(
+      ResolveForwardedChatKit("Q4T-ChatKit " + kIssuer + " Bearer " + token,
+                              "alpha", std::string(64, 'b'), now, &bearer));
+  Q4T_CHECK(bearer == "Bearer " + token);
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(
+      chatkit_detail::Redeem(reopened, Access(), token, now, &grant).ok());
+  Q4T_CHECK(grant.session == id);
+  Q4T_CHECK(HandleChatKit(reopened, Access(), "POST",
+                          "/v1/chatkit/sessions/" + id + "/cancel", "")
+                .ok());
+  Q4T_CHECK(chatkit_detail::Redeem(reopened, Access(), token, now, &grant)
+                .http_status == 401);
+  return true;
+}
+
+Q4T_TEST(chatkit_managed_signer_faults_do_not_issue_generation_bound_grants) {
+  Fixture fixture;
+  ScopedChatKitSigner environment;
+  const auto path = fixture.directory / "signer";
+  environment.Set(path);
+  const auto opaque = "cksec_" + std::string(64, 'b');
+  auto issue = [&](std::string* token) {
+    return SignRealtimeTicket(kBinding, kIssuer, "alpha", opaque, 120, token,
+                              ClientTicketAudience::kChatKit);
+  };
+  {
+    std::ofstream output(path);
+    output << "too short";
+  }
+  std::filesystem::permissions(path, std::filesystem::perms::owner_read |
+                                         std::filesystem::perms::owner_write);
+  std::string token = "untouched";
+  Q4T_CHECK(!issue(&token) && token == "untouched");
+  Q4T_CHECK(std::filesystem::file_size(path) == 9);
+  std::filesystem::remove(path);
+  const auto target = fixture.directory / "other";
+  {
+    std::ofstream output(target);
+    output << std::string(32, 'x');
+  }
+  std::filesystem::create_symlink(target, path);
+  Q4T_CHECK(!issue(&token) && token == "untouched");
+  std::filesystem::remove(path);
+  Q4T_CHECK(issue(&token) && token.starts_with("cksec_q4t2."));
+  Q4T_CHECK(std::filesystem::file_size(path) == 32);
+  RealtimeClientTicket ticket;
+  Q4T_CHECK(ReadRealtimeTicket(token, &ticket, ClientTicketAudience::kChatKit));
+  environment.Set(fixture.directory / "other-deployment");
+  Q4T_CHECK(!VerifyRealtimeTicket(ticket, kBinding, kIssuer, 119));
+  Q4T_CHECK(!std::filesystem::exists(fixture.directory / "other-deployment"));
   return true;
 }
 

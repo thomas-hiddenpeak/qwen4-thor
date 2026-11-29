@@ -1,0 +1,182 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 624,
+    "version_revision": 241,
+    "profile_revision": 124,
+    "previous_profile_revision": 123,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
+    "fallback": "a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f",
+    "engine": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 622,
+  "previous_delivery": "../serve-video-graphics-modes-20261129/delivery.json",
+  "signed_source": "5c9409776d072c61f63083d899a606b9361d76ba",
+  "qualified_commit": "4d69ee59536c577f0941553ec71d9fb1026815f4",
+  "evidence_sha256": {
+    "capacity.json": "431fcbf211da53400dc0344e7862cf27ff04d0b77ce4b5f6c92d5df6dfe892f0",
+    "cpu.json": "205f48ffb09c769ee075acde65122bfd3735a1a5d151c380d6457e06b991ec83",
+    "native-tls.json": "5b25455779297b9dabddf7b6fd6db8334d6448b678950213f33a0ce86158f262",
+    "managed.json": "eef9a5e49462fa7534fd98fd7508bc3268c77f52ab02872b543730c80b8420be"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "741b3f08bc81a304753b1462397ab44c750e679bcabc185e483524c39e8cedb4",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "2dd044557743697d6cbfa31a635ce15539cd3cc894e834cb49ce9e756ec60c96",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-29T19:35:23.681098+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "5c9409776d072c61f63083d899a606b9361d76ba",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-ticket-day-src/.q4t-work/cold624-01/plan.json",
+    "plan_sha256": "c6099a987ee64b58524c64f5bd0b8f31c4f1db2112d3641886dda0f2078e6de0",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "c049983a97fdb47ac083188f472c15b0d4d33cc6cb47a5b56e323eefcb16044c"
+    },
+    "publish": {
+      "status": "COMPLETED",
+      "receipt_sha256": "9d4cf884b637f113b9f531fa2ef0f837637546091143bcbbcc9187e728c66da7"
+    }
+  },
+  "profile_migration": {
+    "from_revision": 123,
+    "to_revision": 124,
+    "request": "5ac6d46d-295d-4959-bbe2-5fe36c5c8b3a",
+    "migration_request": "fbed386c-8795-5e07-a6bd-dbfb396babc5",
+    "bound_registry": "04eb29ba90de4e9ff3516f94967dcf89ded08d3e8a76f7d1335c104ddfb290cd",
+    "policy": "9c8c0cd3c821ead5858b7fac09b7b52e00adc8869dac38656f92de3df17b048c",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "d5410ef7ce083542e9b9b368d870b788035c1e7830866ede3f578c78cb8f2b71",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "45c033e910c55041485f16e649aa4ad805427949a9cd9855c3d6ec0227d8e3f2"
+        ],
+        "sha256": "748584b9b86177508fd7666b44475e83ca01dd6b3318196a8e7f4ac5412924e7",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "e8efdc0b-6570-486c-83d3-d1afaf7169f1"
+        ],
+        "sha256": "342341b4c8e209401ba1aae90593dbded46b3f91cbb5579bfd5389c9feb46e57",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "41e51d3c-a624-4de0-83d3-55603cee2617"
+        ],
+        "sha256": "8762bc8ec5e32220c77944e300692110b878fa7e19277b4ab0d579e14f0e7f32",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba",
+      "fallback": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "host_service_followup": {
+    "observed_at": "2026-11-30T02:58:08+08:00",
+    "units": [
+      {
+        "unit": "jtop.service",
+        "active": "inactive",
+        "boot": "disabled",
+        "pid": 0,
+        "substate": "dead",
+        "restart": "on-failure",
+        "triggered_by": [],
+        "triggers": []
+      },
+      {
+        "unit": "nvargus-daemon.service",
+        "active": "inactive",
+        "boot": "disabled",
+        "pid": 0,
+        "substate": "dead",
+        "restart": "on-failure",
+        "triggered_by": [],
+        "triggers": []
+      }
+    ],
+    "fan_control": {
+      "unit": "nvfancontrol.service",
+      "active": "active",
+      "pid": 1849
+    },
+    "source": {
+      "jtop": "jetson-stats 7.2.1",
+      "argus": "nvidia-l4t-camera"
+    },
+    "previous_cleanup": {
+      "path": "docs/evidence/serve-local-shell-20261126/delivery.json",
+      "sha256": "c941c5fb3c4d0ebc15ab45bb87cf3fcbf6b142d97165b78d966dccc97053b4da",
+      "at": "2026-11-26T21:52:57.254385+08:00"
+    },
+    "nvml": {
+      "successes": 2162,
+      "compute_clients": 0,
+      "samples_sha256": "211b31dab480b9da1cc9485ed4f2b596c56857e7d0df9f93ad5d58787be864c5"
+    },
+    "cold_window": "deferred",
+    "model_starts": 0,
+    "unit_mutations": 0
+  }
+}

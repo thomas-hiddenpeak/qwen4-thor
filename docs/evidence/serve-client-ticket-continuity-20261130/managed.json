@@ -1,0 +1,265 @@
+{
+  "status": "PASS",
+  "source": "5c9409776d072c61f63083d899a606b9361d76ba",
+  "package_sources": 1489,
+  "source_map": "2543ce19a5b3f920342cb3ee133179b487bebc3424ea37f7aeea6e4863c7e1ef",
+  "previous_revision": 622,
+  "packages": {
+    "fallback": {
+      "manifest": "a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f",
+      "origin_sha256": "f4a738cab4b7b81660154cb1254e650916033323ad4e17e9a3d72a5b5577332c",
+      "fault": "model SIGKILL",
+      "guardian_same": true,
+      "generations": [
+        1,
+        2
+      ],
+      "model_starts": 2,
+      "elapsed_seconds": 231.4,
+      "chatkit_http_requests": 15,
+      "original_workflow": "issued 622",
+      "fresh_peer_chat": "42",
+      "normal_chat": "42",
+      "before": {
+        "version": "7.47.0",
+        "traces": [
+          {
+            "status": 200,
+            "trace": "req-7656a42f018fb879fa967b807e3110ac"
+          },
+          {
+            "status": 201,
+            "trace": "req-36ec440b1d404e465821ab41b9a6d3d6"
+          },
+          {
+            "status": 200,
+            "trace": "req-4ceaf17bd25f1b596f15867b70c0b20f"
+          },
+          {
+            "status": 200,
+            "trace": "req-e4716f323687b2b49cd79a33205b0129"
+          },
+          {
+            "status": 200,
+            "trace": "req-54827a8eb981c2405526c8bf80c53411"
+          },
+          {
+            "status": 200,
+            "trace": "req-5a6c7eacf26aab3b866117b86d92dc0d"
+          },
+          {
+            "status": 200,
+            "trace": "req-c8f1b91454453b7e64190eab0f53b77f"
+          },
+          {
+            "status": 201,
+            "trace": "req-37d2632d4a8caf67bf3368fed82eadc4"
+          },
+          {
+            "status": 200,
+            "trace": "req-8f686babe83eb59b17be706116f32f1a"
+          },
+          {
+            "status": 200,
+            "trace": "req-fb24f22d90c9c64a77cdaac9aac338cd"
+          }
+        ],
+        "answer": "5",
+        "bytes": 4194304,
+        "profile": "primary",
+        "browser_state_sha256": "5599481de8f5258a26d4019f9a25c141be5f7799bc611cf5a754f43354e0211a",
+        "forwarding_sha256": "0ac9a79926418eb281de8d71ca92f9f1c6b72db14eac653210873ba3be284947",
+        "owner_issuer_sha256": "3c1fd13e5e36b8253326099bfa5c39a540275300c0ed24ae4ec8730e9823b45a",
+        "peer_issuer_sha256": "f0345e6273c85add54c7f415f4be822b517f8dab0190ee7fe10bc39302e065de"
+      },
+      "after": {
+        "version": "7.47.0",
+        "traces": [
+          {
+            "status": 200,
+            "trace": "req-85d93406bc83537ad1ff6262099ee8b8"
+          },
+          {
+            "status": 401,
+            "trace": "req-3a5ee21c0246a0ec2a298afce2a6dba3"
+          },
+          {
+            "status": 200,
+            "trace": "req-30223d10a93e3d4133f3a97cb4d8a533"
+          },
+          {
+            "status": 401,
+            "trace": "req-cc17b55ecd715d9260eae6616c35c667"
+          },
+          {
+            "status": 200,
+            "trace": "req-6ae55b0a10f2a2ef119af12502f8cf75"
+          }
+        ],
+        "action": "issued 622",
+        "answer": "42",
+        "profile": "light",
+        "browser_state_sha256": "5599481de8f5258a26d4019f9a25c141be5f7799bc611cf5a754f43354e0211a",
+        "forwarding_sha256": "84fa2d809058c722188d3cf5d890333e61530906cb6ff10b036421adb7c1b016",
+        "owner_issuer_sha256": "3c1fd13e5e36b8253326099bfa5c39a540275300c0ed24ae4ec8730e9823b45a",
+        "peer_issuer_sha256": "c6c7b9ad526831b99fd1c5ad80124414b5b9a510f0a025152b4a1f4261035220"
+      },
+      "rotation": {
+        "revision": 1,
+        "live_applied": true,
+        "sha256": "d986407f4e08e19eb9a0dcf1be67eb67f8c6188a09c5706639aed92f4218116a",
+        "old_peer": "f0345e6273c85add54c7f415f4be822b517f8dab0190ee7fe10bc39302e065de",
+        "new_peer": "c6c7b9ad526831b99fd1c5ad80124414b5b9a510f0a025152b4a1f4261035220",
+        "owner": "3c1fd13e5e36b8253326099bfa5c39a540275300c0ed24ae4ec8730e9823b45a"
+      },
+      "tenant_limits": {
+        "revision": 1,
+        "sha256": "cb2c679694bfaf9e56a66dfebe97f0bf2e022b4d10c1db300e046a9f838534fe",
+        "alpha_body": 8388608,
+        "beta_rpm": 30
+      },
+      "lease_receipt_sha256": "7e9fb8917e1ff09b6c00dc552a223b3f1029c68be6e667a1b0a6a48d1f42d04d",
+      "nvml_samples": 215,
+      "interruption_sha256": "2cbebaa790c92291ad1fc46df2a8a55fc746b97679ba317dd5cc41fd7e340df8",
+      "result_sha256": "9fdce7fc2f6203a08ce33a39fcc87f4f686425cddde2dcbe67864ec193477bff",
+      "ports_free": true,
+      "processes_remaining": 0
+    },
+    "primary": {
+      "manifest": "379957167d9eae5b069e63a2c89d1393ba9c655d6acc03a0272d4e90a4889d97",
+      "origin_sha256": "956d17c5c6b58d2435efdde594c72bbab0f66435a93d6c1e09173af5ff3aa7ae",
+      "fault": "fatal gateway with automatic version fallback",
+      "guardian_same": true,
+      "generations": [
+        1,
+        2
+      ],
+      "model_starts": 2,
+      "elapsed_seconds": 434.18,
+      "chatkit_http_requests": 15,
+      "original_workflow": "issued 622",
+      "fresh_peer_chat": "42",
+      "normal_chat": "42",
+      "before": {
+        "version": "7.47.0",
+        "traces": [
+          {
+            "status": 200,
+            "trace": "req-c0d624afd997c533f9584eef76c060cc"
+          },
+          {
+            "status": 201,
+            "trace": "req-54a566a78a7f2ebbc76b0fe73b8a64bf"
+          },
+          {
+            "status": 200,
+            "trace": "req-7719fe5c641e50e4a140a6f6c2b59c97"
+          },
+          {
+            "status": 200,
+            "trace": "req-2363a26e175d69704576d266486dc318"
+          },
+          {
+            "status": 200,
+            "trace": "req-bb792c09ed995439cf4865b0eee3c712"
+          },
+          {
+            "status": 200,
+            "trace": "req-6a0ae6214e6b774410e070c4d93266c2"
+          },
+          {
+            "status": 200,
+            "trace": "req-7bc8821c1be572ac4869445af11f1c03"
+          },
+          {
+            "status": 201,
+            "trace": "req-e5d82d7b158aecfc72a53e1d80bf00f4"
+          },
+          {
+            "status": 200,
+            "trace": "req-23bb7407d899a786d86dbe47c1171d1a"
+          },
+          {
+            "status": 200,
+            "trace": "req-efc0a0478c2b2ac9d12d7fc0de71f207"
+          }
+        ],
+        "answer": "5",
+        "bytes": 4194304,
+        "profile": "primary",
+        "browser_state_sha256": "c381ef665ce2aa6dc634ebf7a6af3f25d5bb08579f6d8b1153df4bbc6f1c98c3",
+        "forwarding_sha256": "c380e451a00740206f5d9b903c57b7ca5230099dafc4c2ab60bfb30cfe0c6b4f",
+        "owner_issuer_sha256": "3c1fd13e5e36b8253326099bfa5c39a540275300c0ed24ae4ec8730e9823b45a",
+        "peer_issuer_sha256": "f0345e6273c85add54c7f415f4be822b517f8dab0190ee7fe10bc39302e065de"
+      },
+      "after": {
+        "version": "7.47.0",
+        "traces": [
+          {
+            "status": 200,
+            "trace": "req-74747e44b0fb05674f61c00bad43b93e"
+          },
+          {
+            "status": 401,
+            "trace": "req-91a9255acbfbd6e52010b5abd224f9d0"
+          },
+          {
+            "status": 200,
+            "trace": "req-b0a26bb228874534cf1d60a100894967"
+          },
+          {
+            "status": 401,
+            "trace": "req-51eb18a2807df4e71d6ceb1ea5d1f102"
+          },
+          {
+            "status": 200,
+            "trace": "req-45b445ca5cde4ba13ffb624477ee6e41"
+          }
+        ],
+        "action": "issued 622",
+        "answer": "42",
+        "profile": "light",
+        "browser_state_sha256": "c381ef665ce2aa6dc634ebf7a6af3f25d5bb08579f6d8b1153df4bbc6f1c98c3",
+        "forwarding_sha256": "d2ea4f368450de4b9284b613c1d3989f806c8817a2824746bdbfab4c9901aa7f",
+        "owner_issuer_sha256": "3c1fd13e5e36b8253326099bfa5c39a540275300c0ed24ae4ec8730e9823b45a",
+        "peer_issuer_sha256": "c0015481ff56f9f1e1c3bc0735662dd57e5485f51f0a56abcaecc9c128ad963f"
+      },
+      "rotation": {
+        "revision": 1,
+        "live_applied": true,
+        "sha256": "99da2dd696bdf98013fbf5dc653c13c1b3120111bb712195f8217720d7418765",
+        "old_peer": "f0345e6273c85add54c7f415f4be822b517f8dab0190ee7fe10bc39302e065de",
+        "new_peer": "c0015481ff56f9f1e1c3bc0735662dd57e5485f51f0a56abcaecc9c128ad963f",
+        "owner": "3c1fd13e5e36b8253326099bfa5c39a540275300c0ed24ae4ec8730e9823b45a"
+      },
+      "tenant_limits": {
+        "revision": 1,
+        "sha256": "cb2c679694bfaf9e56a66dfebe97f0bf2e022b4d10c1db300e046a9f838534fe",
+        "alpha_body": 8388608,
+        "beta_rpm": 30
+      },
+      "lease_receipt_sha256": "67bccd39bd206319b8029e44c66ac515983a6ef5f798eada19a4275203dea8bf",
+      "nvml_samples": 400,
+      "interruption_sha256": "9034608e117286cba0ae5261033f02da681ca00e79c13a81309e57f99d3d9a57",
+      "result_sha256": "d05493b70c41aaf216d1aad5a8fc32556ee71817f212fa070b4f708ee3023caa",
+      "ports_free": true,
+      "processes_remaining": 0,
+      "selected_fallback": "a6efca970eea23f5de35931b03db2aa7cb811103d706ec3f31d7a10dd95bc11f",
+      "gateway_signal": 6
+    }
+  },
+  "protected_files": 20,
+  "published": false,
+  "initial_fixture_attempt": {
+    "status": "FAIL",
+    "reason": "The caller requested a 12-second credential acknowledgment; the administrative API accepts at most 10 seconds.",
+    "model_starts": 1,
+    "completed_issue_requests": 10,
+    "fault_injected": false,
+    "cleanup": "c1990d6ecd76bdb317aca8a8222fbcd6845b7270a8a5ca511df2e57f09d0a9a1",
+    "lease_result": "20e0ac9a8ed1bd72100d20ebee6fe4accacd3f7d5c655544ef72b41ab51f938f",
+    "retry": "fallback attempt 02 with 10-second acknowledgment"
+  },
+  "setup_cpu_sha256": "b93888b66050e630795f974888d4fd80cd478351a79e12961b780544be28aaa2",
+  "next": "Register the two accepted packages and the rollback through the stopped default."
+}

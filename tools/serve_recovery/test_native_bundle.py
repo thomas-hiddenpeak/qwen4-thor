@@ -92,6 +92,19 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(cfg['version'], 2)
         self.assertNotIn('nginx', cfg)
 
+    def test_sealed_legacy_native_inventory_is_required_for_offline_repackaging(self):
+        original = json.loads(self.build.read_text())
+        legacy = {n: original['source_files'][n] for n in bundle.LEGACY_NATIVE_SOURCES}
+        self.save(self.build, dict(original, source_files=legacy))
+        with self.assertRaisesRegex(ValueError, 'native build receipt mismatch'):
+            self.prepare()
+        changed = dict(legacy, **{'cmake/NativeIngress.cmake': '0'*64})
+        with self.assertRaisesRegex(ValueError, 'native source changed since build'):
+            self.prepare(parent_native_sources=changed)
+        result = self.prepare(parent_native_sources=legacy)
+        manifest = bundle.verify(result['package'], result['manifest_sha256'])
+        self.assertEqual(bundle.verified_native_sources(result['package'], manifest), legacy)
+
     def test_realtime_native_sources_cannot_be_omitted_or_changed_in_build_receipt(self):
         original = json.loads(self.build.read_text())
         names = ('cmake/NativeCrypto.cmake', 'include/q4t/io/base64.h',
@@ -101,7 +114,7 @@ class BundleTests(unittest.TestCase):
             'src/server/websocket.cpp',
             'include/q4t/service/ingress_duplex.h', 'src/service/ingress_duplex.cpp',
             'include/q4t/service/ingress_websocket.h', 'src/service/ingress_websocket.cpp')
-        for name in names:
+        for name in (*names, *sorted(bundle.NATIVE_SOURCES - bundle.LEGACY_NATIVE_SOURCES)):
             self.assertIn(name, bundle.NATIVE_SOURCES)
             missing = json.loads(json.dumps(original))
             missing['source_files'].pop(name)
