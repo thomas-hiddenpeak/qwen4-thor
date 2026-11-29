@@ -1,5 +1,23 @@
 # 当前状态（2026-11-29）
 
+rev616 已登记环境文件分页修复。模型退出、主网关故障切换后，客户端都用原会话和原游标读到了第二个文件。更改排序返回 400，跨客户读取返回 404，独立 Chat 均回答 42。登记时模型启动 0 次，13 份受保护状态摘要一致。此次 CI 同步采用已在两个托管任务通过的 Ubuntu 签名镜像回退。 [发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
+
+模型异常退出和主网关故障切换后，官方 SDK 均按原会话及原游标取得第二个文件，拒绝错序和跨客户读取，随后删除原会话。每种故障各启动两代模型，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-environment-file-pages-20261129/managed.json)
+
+主、轻配置的分页能力已登记，两份 v108 记录都能逐字节还原其 v107 前驱。来源清单及 40 项变更反例通过。下一步验证主包与独立回退包的进程切换。 [登记回执](evidence/serve-environment-file-pages-20261129/capacity.json)
+
+主、轻配置各通过七次工作区请求。两档分别用原游标读到第二个文件，拒绝排序变化和其他客户读取，删除了各自的会话。各启动一次模型，独立 Chat 均答 42。下一步登记容量证据，并验证封包恢复。 [容量回执](evidence/serve-environment-file-pages-20261129/capacity-business.json)
+
+候选版已通过原生 TLS 实机短验。三版 SDK 在同一工作区完成翻页、空目录、游标错用和客户隔离检查，模型根据所读的两项文件大小回答 42。18 次请求使用同一 GPU 租约，模型正常退出，端口已释放。下一步验证容量档位与托管恢复。 [实机回执](evidence/serve-environment-file-pages-20261129/device.json)
+
+两次 CPU 验证均在首页返回后终止本任务的原生读进程及其工作子进程。新进程重开同一份存储后，官方 Python SDK 以原会话和游标取回末页、拒绝越权、删除原会话。一次使用同版客户端，另一次从 3.42.1 切换至 3.55.1。共 14 次 HTTP 请求，新增 6 项针对性测试通过。实际模型与网关切换留待封包后验证。 [恢复回执](evidence/serve-environment-file-pages-20261129/recovery-cpu.json)
+
+同一个工作区在第一个原生 CPU 进程创建并返回首页，第二个进程重开存储后用原游标读到末页。改变排序返回 400，跨客户读取返回 404，会话删除成功。主、轻配置的验收驱动已接入这七次请求，7 项针对性 CPU 测试通过。下一步在 rev614 登记后验证原生 TLS 和两种实际容量。 [原生 CPU 回执](evidence/serve-environment-file-pages-20261129/profile-cpu.json)
+
+新增面向已捕获 SDK 响应的 OpenAPI 校验工具。140 条历史实机请求中，95 个成功响应通过对应方法的验证；9 个错误有专用响应声明，另外 36 个通过通用错误结构验证。环境文件分页的 16 条 CPU 记录单列，已将同一校验接入后续实机验收。 [重放记录](evidence/serve-environment-file-pages-20261129/response-audit.json)
+
+环境文件列表的空页、首页和末页现在按官方合同返回 `object: "page"`。旧处理器和旧声明均复现了类型错误。两版 Python SDK 与一版 Node SDK 通过 CPU TLS 夹具向原生处理器发送 16 个请求，覆盖翻页、无效游标和跨客户拒绝。下一步核验真实网关与模型。 [CPU 对照](evidence/serve-environment-file-pages-20261129/cpu.json)
+
 rev614 已登记语音删除修复的主包和独立回退包。两个托管故障场景均在恢复后读回原授权，已撤销对象仍返回 404，另一组删除结果符合官方类型。独立 Chat 均答 42。登记期间模型启动 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-voice-deletion-contract-20261129/delivery.json)
 
 模型退出重建与主网关故障转入回退包的实机验收均通过。每项在故障后读回同一份授权，并确认故障前撤销的对象仍返回 404；新一代可以删除另一组对象，独立 Chat 回答 42。下一步登记发行。 [恢复回执](evidence/serve-voice-deletion-contract-20261129/managed.json)
@@ -1686,13 +1704,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev614**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev614 发行回执](evidence/serve-voice-deletion-contract-20261129/delivery.json)
+本机登记的发行版本为 **rev616**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev616 发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `1ab1edd04cdc8e1aed702b7d21b9b8e7630dcfd3c9c3d27bc68ff807f20c5c30` |
-| 回退服务包清单 | `02f5aa30f0cf1342496d42af8e2dd0bec2db684f3d286c5dfe0cd01d39f3faf8` |
-| 默认引擎 | `fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725` |
+| 主服务包清单 | `490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0` |
+| 回退服务包清单 | `230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83` |
+| 默认引擎 | `ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

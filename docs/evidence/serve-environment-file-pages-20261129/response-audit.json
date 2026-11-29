@@ -1,0 +1,105 @@
+{
+  "stage": "operation_matched_offline_replay",
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "catalog_sha256": "29d308c67660c3657714426669a9df3127b40ef0743088423fe7ec697b28f8ba",
+  "bodies": "Recorded decoded JSON; original status, method, URL and selected SDK are preserved.",
+  "sources": {
+    "serve-assistants-crud-sdk-20261129-device/device.json": "8ff63e9bd8d9ed43aef2e5a8a523cb38dce37864dffd8dbd68b36682480b36cf",
+    "serve-voice-deletion-contract-20261129/device.json": "7cd064fd8620fdc8824c976b0061eb4b2c7fcdc5169d625e75c419f31a4a4a78",
+    "serve-environment-file-pages-20261129/cpu.json": "b717de3cfc48bd4cc0e95ed2bd9041ae62a5592ea78f51005e08b64fefebfa13"
+  },
+  "device": {
+    "requests": 140,
+    "valid": 95,
+    "http_errors": 45,
+    "common_error_schema": 36,
+    "operation_error_schema": 9
+  },
+  "success_methods": [
+    "DELETE /assistants/{assistant_id}",
+    "DELETE /audio/voice_consents/{consent_id}",
+    "DELETE /audio/voices/{voice_id}",
+    "DELETE /threads/{thread_id}",
+    "DELETE /threads/{thread_id}/messages/{message_id}",
+    "GET /assistants",
+    "GET /assistants/{assistant_id}",
+    "GET /audio/voice_consents/{consent_id}",
+    "GET /threads/{thread_id}",
+    "GET /threads/{thread_id}/messages",
+    "GET /threads/{thread_id}/messages/{message_id}",
+    "POST /assistants",
+    "POST /assistants/{assistant_id}",
+    "POST /chat/completions",
+    "POST /threads",
+    "POST /threads/{thread_id}",
+    "POST /threads/{thread_id}/messages",
+    "POST /threads/{thread_id}/messages/{message_id}"
+  ],
+  "cpu_fixture": {
+    "200 operation": 9,
+    "201 operation": 1,
+    "400 operation": 3,
+    "404 operation": 3
+  },
+  "verifier_sha256": "361d08eeed65c06819371bda37b7e8e5e6c98a3d47c6780a79cb85aa53606677",
+  "captures": [
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/chat.json",
+      "sha256": "095774fcbbd641590201b8e575b2c09028209bea5443a0c465bf82958c361f86",
+      "rows_key": "request",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/node-6.34.0.json",
+      "sha256": "e84ead9b580b88be8fec022b36e4c2e1e5edef1b910860406d57053197ca5e55",
+      "rows_key": "requests",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/node-7.47.0.json",
+      "sha256": "ed9deb538cd8c961c287d01d9a628657dcc5f58c9bcf56adc85b9362cd996731",
+      "rows_key": "requests",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/python-2.33.0.json",
+      "sha256": "f2f100f9bab9769fed52d5a0102c376216f3caa8aae98d7eb67e5f067d428d77",
+      "rows_key": "requests",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/python-2.8.1.json",
+      "sha256": "60e05de7b3441e01635e968067a4a5a0b40fef261f49eddb99fa266215f80e7d",
+      "rows_key": "requests",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/python-3.42.1.json",
+      "sha256": "c0df01f335f1ce2691182a12202dc7d5c8eaaba51d9b9e87c72913fa36c7d4fc",
+      "rows_key": "requests",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-assistants-crud-sdk-20261129-device/device-wire/python-3.55.1.json",
+      "sha256": "88d184a4cf98238e5b3c46a944d0742273dc06eec3d13fd4cc64c9bbc1b49f68",
+      "rows_key": "requests",
+      "body_key": "response"
+    },
+    {
+      "file": "evidence/serve-voice-deletion-contract-20261129/requests.json",
+      "sha256": "b6d69bb82fa99269bb0f07c4a3ff18683552dd1ef6e83e0120d158b08de92a60",
+      "body_key": "reply"
+    }
+  ],
+  "cpu_capture": {
+    "file": "evidence/serve-environment-file-pages-20261129/cpu-requests.json",
+    "sha256": "8f178985e0061463ea1d689ef669dc7da5b0e4021257faa131c9ba41edf6b7ac",
+    "rows_keys": [
+      "setup",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-7.47.0"
+    ],
+    "body_key": "reply"
+  }
+}
