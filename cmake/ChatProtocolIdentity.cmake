@@ -751,6 +751,8 @@ set(protocol_inputs
   src/server/realtime_media_call.cpp
   src/server/translation_media_call.cpp
   src/server/realtime_client_ticket.cpp
+  src/server/managed_chatkit_key.cpp
+  src/server/managed_chatkit_key.h
   src/server/realtime_client_secrets.cpp
   src/server/realtime_webrtc_request.cpp
   src/server/realtime_call_pcm.cpp

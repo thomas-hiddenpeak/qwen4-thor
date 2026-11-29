@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'chatkit_managed_ticket_handoff' in plan:
+            from tools.serve_responses import chatkit_ticket_profiles as tickets
+            self.limits = dict(self.limits, **{tickets.KEY: len(tickets.STATUSES[plan['name']])})
         if 'video_graphics_handoff' in plan:
             from tools.serve_responses import video_graphics_profiles as graphics
             self.limits = dict(self.limits, video_graphics_handoff=graphics.CALLS)
@@ -189,6 +192,8 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'chatkit_managed_ticket_handoff' in self.plan:
+            self.ticket_handoff.business(self)
         if 'video_graphics_handoff' in self.plan:
             from tools.serve_responses import video_graphics_profiles as graphics
             graphics.business(self)
@@ -423,6 +428,11 @@ def main():
                 from tools.serve_responses.webhook_profiles import Subscriber
                 pkg.require(all('webhook_handoff' in p for p in plans), 'incomplete webhook handoff')
                 subscriber = Subscriber()
+            tickets = None
+            if any('chatkit_managed_ticket_handoff' in p for p in plans):
+                from tools.serve_responses import chatkit_ticket_profiles
+                pkg.require(all(chatkit_ticket_profiles.KEY in p for p in plans), 'ticket profile pair required')
+                tickets = chatkit_ticket_profiles.Handoff(out/'state')
             for plan in plans:
                 if 'agent_interruption' in plan:
                     from tools.serve_responses import interruption_profile_acceptance
@@ -433,7 +443,10 @@ def main():
                 stage = Stage(plan)
                 if subscriber:
                     stage.webhook_subscriber = subscriber
-                stage.run()
+                if tickets is None:
+                    stage.run()
+                else:
+                    tickets.run(stage)
         return
     # Development-only release validation. Neither the model nor its guardian
     # imports the schema validator.
