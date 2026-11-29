@@ -19,8 +19,15 @@ import subprocess
 import sys
 import time
 
-import nvml_process_query
-from bounded_log import open_log
+if __package__:
+    from . import nvml_process_query
+    from .bounded_log import open_log
+else:
+    # Isolated Python omits the script directory, including these two helpers.
+    if __name__ == '__main__' and sys.flags.safe_path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import nvml_process_query
+    from bounded_log import open_log
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_COMPUTE_BACKEND = 'nvml'
