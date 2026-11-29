@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+模型异常退出和主网关故障切换后，官方 SDK 均读回原有两个向量库及原始到期时间；策略修改、清除、越权拒绝和删除均已复核。两次故障各覆盖 18 次 SDK 请求，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-vector-store-expiration-20261129/managed.json)
+
 已登记主、轻两档实测的向量库过期策略记录，逐字节还原各自的分页前驱记录。下一步封包验证托管进程切换后的到期时间及清除行为。 [登记回执](evidence/serve-vector-store-expiration-20261129/capacity.json)
 
 主档和轻档各启动一次模型，各用 11 次请求验证已配置的到期时间、清除后的列表与详情、跨客户拒绝及删除。两档使用不同的真实向量库，独立 Chat 均答 42。下一步核对主包和回退包。 [容量回执](evidence/serve-vector-store-expiration-20261129/capacity-business.json)
