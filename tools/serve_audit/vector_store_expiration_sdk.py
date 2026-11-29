@@ -3,6 +3,7 @@ from contextlib import ExitStack
 import json
 import ssl
 import sys
+import time
 from urllib.parse import urlsplit
 
 import openai
@@ -13,6 +14,9 @@ def exercise(config):
     if (base.scheme not in ('http', 'https') or base.hostname != '127.0.0.1' or base.path != '/v1'
             or base.port is None or base.username or base.password or base.fragment or base.query):
         raise ValueError('Expected a private acceptance endpoint')
+    interval = config.get('request_interval', 0)
+    if type(interval) not in (int, float) or not 0 <= interval <= 1:
+        raise ValueError('Invalid acceptance request interval')
     rows = []
     step = config['step']
     limit = {'seed': 3, 'verify': 15, 'client': 5, 'cleanup': 3}[step]
@@ -26,6 +30,8 @@ def exercise(config):
                              body=json.loads(req.content) if req.content else None, owner=owner,
                              status=response.status_code, trace=response.headers['x-request-id'],
                              response=json.loads(response.read())))
+            if interval:
+                time.sleep(interval)
         return hook
 
     def policy(store, days):

@@ -1,0 +1,560 @@
+{
+  "prepare": {
+    "step": "seed",
+    "ids": [
+      "vs_0dad1c9e4715a86ed52d12fedef4c581",
+      "vs_d5d7f99ea5d2794bfa01a490bf5d2722"
+    ],
+    "sdk": "3.55.1",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores",
+        "query": [],
+        "body": {
+          "name": "Project acceptance records"
+        },
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-04f5384f091a446381730ede856d860b",
+        "response": {
+          "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project acceptance records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores",
+        "query": [],
+        "body": {
+          "expires_after": {
+            "anchor": "last_active_at",
+            "days": 3
+          },
+          "name": "Project release records"
+        },
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-30b27f54b14d4d3886412bc7df667740",
+        "response": {
+          "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project release records",
+          "description": "",
+          "metadata": {},
+          "expires_after": {
+            "anchor": "last_active_at",
+            "days": 3
+          },
+          "expires_at": 1796199687,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores",
+        "query": [
+          [
+            "limit",
+            "10"
+          ]
+        ],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-2ce78dad529042e2802e1201868418f3",
+        "response": {
+          "object": "list",
+          "data": [
+            {
+              "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+              "object": "vector_store",
+              "created_at": 1795940487,
+              "last_active_at": 1795940487,
+              "name": "Project release records",
+              "description": "",
+              "metadata": {},
+              "expires_after": {
+                "anchor": "last_active_at",
+                "days": 3
+              },
+              "expires_at": 1796199687,
+              "status": "completed",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 0
+              },
+              "usage_bytes": 0
+            },
+            {
+              "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+              "object": "vector_store",
+              "created_at": 1795940487,
+              "last_active_at": 1795940487,
+              "name": "Project acceptance records",
+              "description": "",
+              "metadata": {},
+              "expires_at": null,
+              "status": "completed",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 0
+              },
+              "usage_bytes": 0
+            }
+          ],
+          "first_id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "last_id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "has_more": false
+        }
+      }
+    ]
+  },
+  "restore": {
+    "step": "verify",
+    "ids": [
+      "vs_0dad1c9e4715a86ed52d12fedef4c581",
+      "vs_d5d7f99ea5d2794bfa01a490bf5d2722"
+    ],
+    "sdk": "3.55.1",
+    "rows": [
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores/vs_0dad1c9e4715a86ed52d12fedef4c581",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-0947ffd05252478687442b2b2132a546",
+        "response": {
+          "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project acceptance records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores/vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-603cac30da014d8bafd29963ff54b41a",
+        "response": {
+          "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project release records",
+          "description": "",
+          "metadata": {},
+          "expires_after": {
+            "anchor": "last_active_at",
+            "days": 3
+          },
+          "expires_at": 1796199687,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores/vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+        "query": [],
+        "body": {
+          "expires_after": null
+        },
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-b28ead408e9c47a9b5158c1bc38227c0",
+        "response": {
+          "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project release records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores/vs_0dad1c9e4715a86ed52d12fedef4c581",
+        "query": [],
+        "body": {
+          "expires_after": {
+            "anchor": "last_active_at",
+            "days": 1
+          }
+        },
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-11f36832bf8744258159dab77a02103b",
+        "response": {
+          "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project acceptance records",
+          "description": "",
+          "metadata": {},
+          "expires_after": {
+            "anchor": "last_active_at",
+            "days": 1
+          },
+          "expires_at": 1796026887,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores",
+        "query": [
+          [
+            "limit",
+            "10"
+          ]
+        ],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-199cd8d8c9e14e3eb34b79cf516b43f2",
+        "response": {
+          "object": "list",
+          "data": [
+            {
+              "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+              "object": "vector_store",
+              "created_at": 1795940487,
+              "last_active_at": 1795940487,
+              "name": "Project release records",
+              "description": "",
+              "metadata": {},
+              "expires_at": null,
+              "status": "completed",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 0
+              },
+              "usage_bytes": 0
+            },
+            {
+              "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+              "object": "vector_store",
+              "created_at": 1795940487,
+              "last_active_at": 1795940487,
+              "name": "Project acceptance records",
+              "description": "",
+              "metadata": {},
+              "expires_after": {
+                "anchor": "last_active_at",
+                "days": 1
+              },
+              "expires_at": 1796026887,
+              "status": "completed",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 0
+              },
+              "usage_bytes": 0
+            }
+          ],
+          "first_id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "last_id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "has_more": false
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores/vs_0dad1c9e4715a86ed52d12fedef4c581",
+        "query": [],
+        "body": {
+          "expires_after": null
+        },
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-cffa1da953fb4909a46be0e02c5f7313",
+        "response": {
+          "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project acceptance records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores/vs_0dad1c9e4715a86ed52d12fedef4c581",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-e7190da79e6249be8d23d24e58ba8652",
+        "response": {
+          "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project acceptance records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores/vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-ae0eb72cf557479fab8984870b109769",
+        "response": {
+          "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "object": "vector_store",
+          "created_at": 1795940487,
+          "last_active_at": 1795940487,
+          "name": "Project release records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores/vs_0dad1c9e4715a86ed52d12fedef4c581",
+        "query": [],
+        "body": null,
+        "owner": "beta",
+        "status": 404,
+        "trace": "req-346cb30a523e42a78c9b34ba8186c1ca",
+        "response": {
+          "error": {
+            "message": "Object not found",
+            "type": "invalid_request_error",
+            "code": "object_not_found",
+            "param": null
+          }
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/vector_stores/vs_0dad1c9e4715a86ed52d12fedef4c581",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-7d6cb23b8c9b426ebc8494011b382e33",
+        "response": {
+          "id": "vs_0dad1c9e4715a86ed52d12fedef4c581",
+          "object": "vector_store.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/vector_stores/vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-ff040f719b8e4b18982cb9e7937e1d2d",
+        "response": {
+          "id": "vs_d5d7f99ea5d2794bfa01a490bf5d2722",
+          "object": "vector_store.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores",
+        "query": [],
+        "body": {
+          "name": "New project records"
+        },
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-0d4d438077d54173b9fd0c8dc491ff09",
+        "response": {
+          "id": "vs_9d434bb1a418350a30be54bfdc344fc7",
+          "object": "vector_store",
+          "created_at": 1795940490,
+          "last_active_at": 1795940490,
+          "name": "New project records",
+          "description": "",
+          "metadata": {},
+          "expires_at": null,
+          "status": "completed",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 0,
+            "total": 0
+          },
+          "usage_bytes": 0
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/vector_stores/vs_9d434bb1a418350a30be54bfdc344fc7",
+        "query": [],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-a0c418c31c1c43a69565a5cfd7fa3292",
+        "response": {
+          "id": "vs_9d434bb1a418350a30be54bfdc344fc7",
+          "object": "vector_store.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/vector_stores",
+        "query": [],
+        "body": {
+          "expires_after": null
+        },
+        "owner": "alpha",
+        "status": 400,
+        "trace": "req-3d8021395cc9446d866932cc41e30054",
+        "response": {
+          "error": {
+            "message": "expires_after requires last_active_at and 1..365 days",
+            "type": "invalid_request_error",
+            "code": "invalid_request",
+            "param": "expires_after"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/v1/vector_stores",
+        "query": [
+          [
+            "limit",
+            "10"
+          ]
+        ],
+        "body": null,
+        "owner": "alpha",
+        "status": 200,
+        "trace": "req-bc7379627ab648c186bf733bd1668849",
+        "response": {
+          "object": "list",
+          "data": [],
+          "first_id": "",
+          "last_id": "",
+          "has_more": false
+        }
+      }
+    ]
+  }
+}

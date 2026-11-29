@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "sdk": "3.55.1",
+  "saved": {
+    "ids": [
+      "vs_0dad1c9e4715a86ed52d12fedef4c581",
+      "vs_d5d7f99ea5d2794bfa01a490bf5d2722"
+    ],
+    "creation": [
+      1795940487,
+      1795940487
+    ],
+    "deadline": 1796199687
+  },
+  "calls": [
+    3,
+    15
+  ],
+  "writer": "SIGKILL",
+  "model_starts": 0,
+  "reader_pids": [
+    2795232,
+    2795240
+  ],
+  "remaining_readers": 0,
+  "native_sha256": "55cf1ec420634f3d3e00bcd8d276543f62fc9932bec460a306ca6c9b5d72e62a",
+  "actors": {
+    "vector_expiration_handoff.py": "d9aa536fa6d9b701a43930c10ae829859d8672bf4303fa5f32cbbf63e78d5a0a",
+    "vector_store_expiration_sdk.py": "84d1cf3469f6ab63d1b3a0ffaa0f145f9cbb331e13c7b44766e56b325a44f510"
+  },
+  "receipts": {
+    "prepare": "1af73e2805df819f8b47b8f03e91805196ef01b2b409ea35bb6a00ac1ae8eee0",
+    "restore": "3fb6593752f2e09331e907ff961e926853e41aab829b919f0907866f387701b6"
+  },
+  "stage": "CPU SDK process recovery",
+  "wire": "48da8a108cb952d54003797b2a6e5220c08da2275b9254402db128f023a492cb",
+  "focused_tests": 5,
+  "unit_log": "e59f8d2f87f4b4a51b1bf327519f78400e1b99bfdde35f524603e295693155c3"
+}
