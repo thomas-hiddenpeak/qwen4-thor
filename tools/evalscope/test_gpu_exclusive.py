@@ -20,6 +20,27 @@ WORK = guard.ROOT / '.q4t-work/gpu-exclusive-tests'
 
 
 class ExclusiveTests(unittest.TestCase):
+    def test_isolated_package_import_resolves_the_shared_lock(self):
+        script = """
+from pathlib import Path
+import sys
+sys.path.insert(0, sys.argv[1])
+from tools.evalscope import gpu_exclusive as guard
+assert Path(guard.nvml_process_query.__file__).parent == Path(guard.__file__).parent
+assert guard.open_log.__module__ == 'tools.evalscope.bounded_log'
+print(guard.common_lock())
+"""
+        result = subprocess.run(
+            [sys.executable, '-I', '-B', '-c', script, str(guard.ROOT)],
+            capture_output=True, text=True, check=True, timeout=10)
+        self.assertEqual(Path(result.stdout.strip()), guard.common_lock())
+
+    def test_isolated_guard_script_loads_its_helpers(self):
+        result = subprocess.run(
+            [sys.executable, '-I', '-B', guard.__file__, '--help'],
+            capture_output=True, text=True, check=True, timeout=10)
+        self.assertIn('--inherit-lease', result.stdout)
+
     def test_cli_retention_is_opt_in_and_preserves_the_child_arguments(self):
         for flags, expected in (([], None), (['--log-max-bytes', '4194304'], 4194304)):
             argv = ['guard', '--output', str(WORK/'cli'), *flags,
