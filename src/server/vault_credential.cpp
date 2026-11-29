@@ -89,9 +89,9 @@ ObjectReply ReadInput(const std::string& body, bool create, Json* input) {
     ChatPlanError error;
     if (!ValidateCredential(*input, CredentialShape::kCreate, &error))
       return Invalid("body");
-    const auto name = TrimName(input->Find("name")->str);
-    if (name.empty() || name.size() > 256) return Invalid("name");
-    Set(input, "name", String(std::string(name)));
+    const auto name = NormalizeName(input->Find("name")->str);
+    if (!name) return Invalid("name");
+    Set(input, "name", String(std::string(*name)));
   } else {
     std::string param;
     if (!InputFields(*input, {"metadata", "auth"}, &param))
