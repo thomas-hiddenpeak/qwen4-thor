@@ -4,7 +4,7 @@ import re
 from urllib.parse import parse_qsl
 
 from .chatkit_business import LOOKUP, QUESTION
-from .sdk_business_evidence import require
+from .producer_sdk_evidence import require
 
 
 def verify_actor(record, sdk, revision, catalog):
