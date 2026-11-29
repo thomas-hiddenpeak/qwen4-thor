@@ -1,0 +1,19 @@
+{
+  "status": "PASS_CPU",
+  "driver_sha256": "e11f3b8b83c59ab4ebc6eb5350216b251890b1f0d4ca430b29ecf1cac06751f2",
+  "fixture_sha256": "c90c4e3cbc2760a4899e30fb44623526e5bf7f8f8e186625ef760068c9497de2",
+  "native_objects": 8,
+  "clients": [
+    "alpha",
+    "beta"
+  ],
+  "targeted_unittests": 3,
+  "negative_controls": 10,
+  "roles": [
+    "primary",
+    "light"
+  ],
+  "inputs": "Native records with literal test strings and synthetic numeric vectors",
+  "targeted_operations_per_role": 6,
+  "model_starts": 0
+}

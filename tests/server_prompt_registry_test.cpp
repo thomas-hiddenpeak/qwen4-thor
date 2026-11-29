@@ -488,14 +488,22 @@ Q4T_TEST(hosted_workspace_session_turn_and_file_commit_share_revision) {
   auto page = [&](std::string query) {
     return HandleHostedEnvironment(store, "GET", files + query, "", Access(), "");
   };
+  auto empty = page("?path=/workspace/absent");
+  Q4T_CHECK(Ok(empty) && empty.value.GetString("object") == "page" &&
+            empty.value.GetArray("data")->array.empty() &&
+            !empty.value.GetBool("has_more") && empty.value.Find("next")->IsNull());
   auto first = page("?order=asc&limit=2");
-  Q4T_CHECK(Ok(first) && first.value.GetBool("has_more"));
+  Q4T_CHECK(Ok(first) && first.value.GetString("object") == "page" &&
+            first.value.GetBool("has_more"));
   auto rows = first.value.GetArray("data");
-  Q4T_CHECK(rows->array.at(0).GetString("path") == "/workspace/a/b" &&
+  Q4T_CHECK(rows->array.at(0).GetString("object") == "agent.environment.file" &&
+            rows->array.at(0).GetString("environment_id") == env &&
+            rows->array.at(0).GetString("path") == "/workspace/a/b" &&
             rows->array.at(1).GetString("path") == "/workspace/a/z");
   auto token = first.value.GetString("next");
   auto next = page("?order=asc&limit=2&page=" + token);
-  Q4T_CHECK(Ok(next) && !next.value.GetBool("has_more") &&
+  Q4T_CHECK(Ok(next) && next.value.GetString("object") == "page" &&
+            !next.value.GetBool("has_more") && next.value.Find("next")->IsNull() &&
             next.value.GetArray("data")->array.at(0).GetString("path") == "/workspace/a.x");
   Q4T_CHECK(page("?limit=2&page=" + token).http_status == 400);
   const auto message = Parse(R"({"events":[{"type":"agent.session.input.message",

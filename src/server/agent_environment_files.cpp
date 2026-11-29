@@ -65,7 +65,7 @@ ObjectReply FilesPage(const std::string& id, const Json& files,
   const bool more = pos < items.size();
   ObjectReply result;
   result.value =
-      Object({{"object", String("list")},
+      Object({{"object", String("page")},
               {"data", std::move(data)},
               {"has_more", Boolean(more)},
               {"next", more ? String(cursor(*items[pos - 1])) : Json{}}});

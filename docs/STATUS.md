@@ -1,8 +1,28 @@
 # 当前状态（2026-11-29）
 
+向量库候选已接入环境文件分页的源码基线。两项修复都在本分支，接下来按同一原生接口做业务短验。
+
 四版 Python 与两版 Node SDK 轮流读取相同两份原生向量库记录。每个客户端都观察到上一客户端清除的策略，能设置并列出新的期限，显式空策略创建均返回字段级 400。36 次 CPU TLS 请求全部通过对应官方响应合同，末尾清理后列表为空。下一步在已登记的分页发行基线上短验。 [六客户端回执](evidence/serve-vector-store-expiration-20261129/six-clients.json)
 
 48 条已发行向量库实机回执中，32 条把未配置的 expires_after 返回为 null。候选现在省略该字段，保留 expires_at 为 null。创建时显式传 null 返回 400，更新时仍可用 null 清除策略。两个官方 SDK 在同一原生对象库上完成 3 次前驱请求和 15 次候选请求，候选响应全部通过对应 OpenAPI 方法校验；3 项原生回归通过。下一步在分页候选交付后合并源码基线，验证真实入口并发行。 [CPU 与 SDK 回执](evidence/serve-vector-store-expiration-20261129/cpu.json)
+
+两次 CPU 验证均在首页返回后终止本任务的原生读进程及其工作子进程。新进程重开同一份存储后，官方 Python SDK 以原会话和游标取回末页、拒绝越权、删除原会话。一次使用同版客户端，另一次从 3.42.1 切换至 3.55.1。共 14 次 HTTP 请求，新增 6 项针对性测试通过。实际模型与网关切换留待封包后验证。 [恢复回执](evidence/serve-environment-file-pages-20261129/recovery-cpu.json)
+
+同一个工作区在第一个原生 CPU 进程创建并返回首页，第二个进程重开存储后用原游标读到末页。改变排序返回 400，跨客户读取返回 404，会话删除成功。主、轻配置的验收驱动已接入这七次请求，7 项针对性 CPU 测试通过。下一步在 rev614 登记后验证原生 TLS 和两种实际容量。 [原生 CPU 回执](evidence/serve-environment-file-pages-20261129/profile-cpu.json)
+
+新增面向已捕获 SDK 响应的 OpenAPI 校验工具。140 条历史实机请求中，95 个成功响应通过对应方法的验证；9 个错误有专用响应声明，另外 36 个通过通用错误结构验证。环境文件分页的 16 条 CPU 记录单列，已将同一校验接入后续实机验收。 [重放记录](evidence/serve-environment-file-pages-20261129/response-audit.json)
+
+环境文件列表的空页、首页和末页现在按官方合同返回 `object: "page"`。旧处理器和旧声明均复现了类型错误。两版 Python SDK 与一版 Node SDK 通过 CPU TLS 夹具向原生处理器发送 16 个请求，覆盖翻页、无效游标和跨客户拒绝。下一步核验真实网关与模型。 [CPU 对照](evidence/serve-environment-file-pages-20261129/cpu.json)
+
+模型退出重建与主网关故障转入回退包的实机验收均通过。每项在故障后读回同一份授权，并确认故障前撤销的对象仍返回 404；新一代可以删除另一组对象，独立 Chat 回答 42。下一步登记发行。 [恢复回执](evidence/serve-voice-deletion-contract-20261129/managed.json)
+
+已登记主档和轻档的语音删除验收。两份 v107 容量记录均能按摘要还原各自的 rev612 原记录，40 项来源清单反例通过。下一步封装并核对主包与回退包。 [容量登记](evidence/serve-voice-deletion-contract-20261129/capacity.json)
+
+主档、轻档用各自的记录验证了 12 次语音访问。两档各启动一次，严格租约内的独立 Chat 均回答 42。原包摘要一致，下一步将这两份回执登记为可回退包的容量证据。 [回执](evidence/serve-voice-deletion-contract-20261129/capacity-business.json)
+
+首次容量验收的存储标记继承了共享 umask。原生 CPU 冷读在 0664 时返回 503，在 0600 时读回同一授权对象。现在按私有权限创建标记和记录，并在断言前保留 HTTP 结果。首次失败回执保留，下一步重跑受影响的两档。 [原生对照](evidence/serve-voice-deletion-contract-20261129/capacity-fixture-mode.json)
+
+语音删除的主档、轻档发行验收已准备。每档使用独立的原生测试记录，核对所有者读回、两种删除类型和跨客户或重复访问；3 项 CPU 用例通过，其中 10 个反例逐项拒绝。两档实机与发行登记待完成。 [验收输入](evidence/serve-voice-deletion-contract-20261129/capacity-cpu.json)
 
 三组私有测试记录经原生 TLS 删除成功。官方 Python 3.42.1、3.55.1 和 Node 7.47.0 各自读回授权，并验证两种删除返回值；跨客户或删除后重访共 9 次返回 404，独立 Chat 回答 42。严格 GPU 租约下 1 次启动、19 次请求，35.798 秒后释放端口，已登记包及受保护文件摘要一致。候选仍待发行。 [实机回执](evidence/serve-voice-deletion-contract-20261129/device.json)
 

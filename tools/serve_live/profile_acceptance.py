@@ -125,6 +125,11 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'environment_file_pages' in plan:
+            from tools.serve_responses import environment_file_page_profiles as pages
+            self.limits = dict(self.limits, environment_file_pages=pages.CALLS)
+        if 'voice_deletion' in plan:
+            self.limits = dict(self.limits, voice_deletion=1)
         if 'vector_ingestion_outcomes' in plan:
             self.limits = dict(self.limits, vector_ingestion_outcomes=1)
         if 'vector_store_views' in plan:
@@ -146,15 +151,16 @@ class Stage(workers.ice.Stage):
                     'client policy drift')
         return self.plan['command']
 
-    def api(self, method, path, *, client='alpha', body=None, agent_beta=False, timeout=None):
+    def api(self, method, path, *, client='alpha', body=None, agent_beta=False, timeout=None,
+            openai_beta=None):
         ctx = ssl.create_default_context(cafile=self.plan['tls']['certificate'])
         conn = http.client.HTTPSConnection('127.0.0.1', self.plan['public_port'],
                                            context=ctx, timeout=timeout if timeout is not None
-                                           else (45 if agent_beta else 10))
+                                           else (45 if openai_beta or agent_beta else 10))
         try:
             headers = {'Authorization':'Bearer '+self.keys[client], 'Content-Type':'application/json'}
-            if agent_beta:
-                headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
+            if openai_beta or agent_beta:
+                headers['OpenAI-Beta'] = openai_beta or 'responses_multi_agent=v1'
             conn.request(method, path, None if body is None else json.dumps(body),
                          headers)
             response = conn.getresponse()
@@ -177,6 +183,12 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'environment_file_pages' in self.plan:
+            from tools.serve_responses import environment_file_page_profiles
+            environment_file_page_profiles.business(self)
+        if 'voice_deletion' in self.plan:
+            from tools.native_tts import voice_deletion_profiles
+            voice_deletion_profiles.business(self)
         if 'vector_ingestion_outcomes' in self.plan:
             from tools.serve_audit import vector_ingestion_profiles
             vector_ingestion_profiles.business(self)

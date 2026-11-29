@@ -1103,8 +1103,9 @@
       },
       "voice_deletion_contract_20261129": {
         "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
-        "phase": "candidate_native_tls_pass_pending_delivery",
-        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
+        "phase": "candidate_both_capacities_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json",
+        "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json"
       }
     },
     {
@@ -7415,8 +7416,9 @@
       },
       "voice_deletion_contract_20261129": {
         "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
-        "phase": "candidate_native_tls_pass_pending_delivery",
-        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
+        "phase": "candidate_both_capacities_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json",
+        "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json"
       }
     },
     {
@@ -10184,8 +10186,18 @@
       },
       "voice_deletion_contract_20261129": {
         "cpu": "evidence/serve-voice-deletion-contract-20261129/cpu.json",
-        "phase": "candidate_native_tls_pass_pending_delivery",
-        "device": "evidence/serve-voice-deletion-contract-20261129/device.json"
+        "phase": "candidate_both_capacities_pass_pending_delivery",
+        "device": "evidence/serve-voice-deletion-contract-20261129/device.json",
+        "capacity": "evidence/serve-voice-deletion-contract-20261129/capacity-business.json"
+      },
+      "sdk_json_response_replay_20261129": {
+        "evidence": "evidence/serve-environment-file-pages-20261129/response-audit.json",
+        "existing_device_exchanges": 140,
+        "success_methods": 18,
+        "checked_successes": 95,
+        "operation_specific_errors": 9,
+        "common_error_envelopes": 36,
+        "additional_cpu_exchanges": 16
       },
       "vector_store_expiration_20261129": {
         "phase": "candidate_native_cpu",
