@@ -7451,18 +7451,20 @@
         "delivery": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
       },
       "quicktime_graphics_20261129": {
-        "stage": "managed_faults_qualified",
-        "issued": false,
+        "stage": "issued",
+        "issued": true,
         "baseline": "evidence/serve-video-graphics-modes-20261129/baseline.json",
         "receipt": "evidence/serve-video-graphics-modes-20261129/cpu.json",
         "pixels": "evidence/serve-video-graphics-modes-20261129/pixels.json",
         "remaining": [
-          "Stopped publication, operator handoffs and main."
+          "Confirm this change on main."
         ],
         "alpha_receipt": "evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
         "native": "evidence/serve-video-graphics-modes-20261129/native-tls.json",
         "capacity": "evidence/serve-video-graphics-modes-20261129/capacity.json",
-        "managed": "evidence/serve-video-graphics-modes-20261129/managed.json"
+        "managed": "evidence/serve-video-graphics-modes-20261129/managed.json",
+        "revision": 622,
+        "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
       }
     },
     {
@@ -10095,12 +10097,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 1148,
+        "source_requests": 1330,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 521,
-        "methods_with_success": 106,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts.",
-        "assigned_requests": 1147
+        "method_sdk_pairs_with_success": 605,
+        "methods_with_success": 120,
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation.",
+        "assigned_requests": 1329
       },
       "stored_chat_sdk_handoff_20261128": {
         "evidence": "evidence/serve-stored-chat-sdk-20261128/business.json",
@@ -11592,10 +11594,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 620,
-        "receipt": "evidence/serve-resource-observer-replies-20261129/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src/.q4t-work/cold620-01/plan.json",
-        "plan_sha256": "ef48e7b56de15f525c345b88dd90157b1ced3acbfcbc544838ca44b54ec920e4",
+        "revision": 622,
+        "receipt": "evidence/serve-video-graphics-modes-20261129/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src/.q4t-work/cold622-01/plan.json",
+        "plan_sha256": "1bd87cf6820d02018aa7c9bf94b6540d6557d33a62bc6676d8a39bcbf9983bb6",
         "model_starts": 0,
         "executed": false
       },
@@ -13591,7 +13593,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev620_delivered_remaining_deliveries",
+      "state": "rev622_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13641,13 +13643,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 620,
+        "revision": 622,
         "state": "STOPPED",
-        "primary_manifest_sha256": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
-        "fallback_manifest_sha256": "fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686",
-        "binary_sha256": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "primary_manifest_sha256": "c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59",
+        "fallback_manifest_sha256": "aac585fcb1fe6ce06df870e0a8ce542caf4669d00a7d345cb1be31f5ef753c61",
+        "binary_sha256": "322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-resource-observer-replies-20261129/delivery.json"
+        "evidence": "evidence/serve-video-graphics-modes-20261129/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15221,6 +15223,15 @@
         "binary_sha256": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-vector-store-expiration-20261129/delivery.json"
+      },
+      "release_revision_620": {
+        "revision": 620,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+        "fallback_manifest_sha256": "fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686",
+        "binary_sha256": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-resource-observer-replies-20261129/delivery.json"
       }
     },
     {
@@ -15331,21 +15342,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "6664b8cb504ea5c53d4de7f918c1639d3b6ae3b71d993f1538df6660c5512e53",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "6da3a2801a23784e82d57c008cde290b258a5e58b40502e12606a0649f65cc44",
-        "checked_at": "2026-11-29T13:33:06.060042+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "f1de6a66bd20c2db35e6e5444da3e26ef87d203afd4c167e3f934c15d558a169",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "8cdec1c5eb3f3b74e5482d598907122a97b1887f2d7cb93179108d953c8de0b9",
+        "checked_at": "2026-11-29T16:58:56.848254+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 620,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observer-reply-day-src",
+        "revision": 622,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/resource-observer-replies-src/.q4t-work/observer-reply-bundles-01/primary",
-          "manifest_sha256": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-primary-01/bundle",
+          "manifest_sha256": "c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59"
         },
-        "source_commit": "a25261e50d1a4c0f186ccc4dc99d99469b6688c4",
-        "handoff_sha256": "84261630171f73f6c904271a789b90477ec4a241031c2f18d58383c5c7db4494",
+        "source_commit": "8d453a76e5a672610bfddd1b41c951cdd29dcc26",
+        "handoff_sha256": "1056b024342e80e8a76629eb838e999df0a4feb67c0dd12840909c718e198e33",
         "source_files": 705,
         "checked": true
       },
@@ -15755,9 +15766,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 620,
-        "receipt": "evidence/serve-resource-observer-replies-20261129/delivery.json",
-        "plan_sha256": "6664b8cb504ea5c53d4de7f918c1639d3b6ae3b71d993f1538df6660c5512e53",
+        "revision": 622,
+        "receipt": "evidence/serve-video-graphics-modes-20261129/delivery.json",
+        "plan_sha256": "f1de6a66bd20c2db35e6e5444da3e26ef87d203afd4c167e3f934c15d558a169",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -15807,12 +15818,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 1148,
+        "source_requests": 1330,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 521,
-        "methods_with_success": 106,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts.",
-        "assigned_requests": 1147
+        "method_sdk_pairs_with_success": 605,
+        "methods_with_success": 120,
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation.",
+        "assigned_requests": 1329
       },
       "environment_file_pages_20261129": {
         "phase": "issued",

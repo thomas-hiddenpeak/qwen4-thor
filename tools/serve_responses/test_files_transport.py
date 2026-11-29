@@ -37,7 +37,7 @@ class Stack:
     def __init__(self, directory, certs, *, native=True, tls=True,
                  core_limit=LIMIT, edge_limit=LIMIT, legacy_core=False,
                  legacy_edge=False, prefix='', json_limit=1024, batch_fixture=False,
-                 vector_fixture=False, assistant_fixture=False, eval_fixture=False):
+                 vector_fixture=False, assistant_fixture=False, eval_fixture=False, webhook_policy=None):
         self.directory = directory
         directory.mkdir(mode=0o700)
         self.logs = []
@@ -58,7 +58,12 @@ class Stack:
         (directory/'policy.json').chmod(0o600)
         try:
             log = (directory/'backend.log').open('xb');self.logs.append(log)
-            fixture = ('--eval-api-fixture' if eval_fixture else
+            if webhook_policy is not None:
+                path = directory/'webhook.json'
+                with open(path, 'x', opener=lambda p, f: os.open(p, f, 0o600)) as stream:
+                    json.dump(webhook_policy, stream)
+            fixture = ('--webhook-api-fixture' if webhook_policy is not None else
+                       '--eval-api-fixture' if eval_fixture else
                        '--assistant-api-fixture' if assistant_fixture else
                        '--vector-api-fixture' if vector_fixture else
                        '--batch-api-fixture' if batch_fixture else '--files-api-fixture')
@@ -231,6 +236,44 @@ class FilesTransportTests(unittest.TestCase):
         self.assertEqual(post(detail+'/cancel', {}, 200), canceled)
         status, raw = server.request('GET', detail, headers={'Authorization':'Bearer '+server.other_key})
         self.assertEqual((status, json.loads(raw)['error']['code']), (404, 'object_not_found'))
+
+    def test_webhook_rotation_changes_signatures_and_preserves_subscriber_status(self):
+        import hmac
+        from tools.serve_audit.webhook_business import subscriber
+
+        with subscriber(self.certs/'server.pem', self.certs/'server.key') as (receiver, received):
+            url = f'https://127.0.0.1:{receiver.server_port}/events/fixture'
+            policy = {'version':1,'network':{'allowed_hosts':['127.0.0.1'],
+                'allowed_networks':['127.0.0.1/32'],'public_networks':False,'allow_http':False,
+                'ports':[receiver.server_port],'ca_file':str(self.certs/'ca.pem'),
+                'timeout_ms':3500,'max_redirects':0}}
+            server = self.stack(webhook_policy=policy, json_limit=65536)
+
+            def post(path, body):
+                code, raw = server.request('POST',path,json.dumps(body),{'Content-Type':'application/json'})
+                self.assertEqual(code,200)
+                return json.loads(raw)
+
+            endpoints = '/v1/webhook_endpoints'
+            first = post(endpoints, {'name':'Project status','url':url,'event_types':['response.completed']})
+            detail = endpoints+'/'+first['id']
+            original = first['signing_secret']
+            second = post(detail+'/rotate_secret', {'keep_old_secret_active_for_24_hours':True})
+            receiver.reply_status = 429
+            result = post(detail+'/test', {'event_type':'response.completed'})
+            self.assertEqual((result['success'], result['status_code']), (True,429))
+            path, raw, headers = received.get(timeout=4)
+            self.assertEqual(path, '/events/fixture')
+            signed = (headers['webhook-id']+'.'+headers['webhook-timestamp']+'.'+raw).encode()
+            expected = set()
+            for key in (original,second['signing_secret']):
+                mac = hmac.digest(base64.b64decode(key[6:],validate=True), signed, 'sha256')
+                expected.add('v1,' + base64.b64encode(mac).decode())
+            self.assertEqual(len(expected), 2)
+            self.assertEqual(set(headers['webhook-signature'].split()),expected)
+            code, raw = server.request('GET',detail)
+            self.assertEqual(code,200)
+            self.assertNotIn('signing_secret',json.loads(raw))
 
     def test_skill_metadata_lane_and_download_negotiation(self):
         server = self.stack(json_limit=4096)

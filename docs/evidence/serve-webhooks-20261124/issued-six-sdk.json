@@ -1,0 +1,56 @@
+{
+  "revision": 620,
+  "source_commit": "e1e93d2822b3e249f3b8da72491dfac33dc37065",
+  "manifest": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+  "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 2957767,
+    "model_exit": 0,
+    "private_config_reads": 0,
+    "requests": 121,
+    "seconds": 52.384
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "sha256": "9f161b5cdce8a65dbd4ec53af5b73142d237b30a1df3ffd4149ba7813645fc97",
+    "samples": 51,
+    "samples_sha256": "91756c11df4c9293c55dae1aead9816282afd774cdfede1c22024582f81eb46e"
+  },
+  "protected_files": 20,
+  "protected_before_sha256": "f4bd557d0ba2da14c56a5b67a710370bfbf14e160f0ef270fc0daa75d9ff5d72",
+  "subscriber_policy": {
+    "public_networks": false,
+    "allow_http": false,
+    "allowed_hosts": [
+      "127.0.0.1"
+    ],
+    "allowed_networks": [
+      "127.0.0.1/32"
+    ],
+    "ports": [
+      33931
+    ],
+    "timeout_ms": 3500,
+    "max_redirects": 0
+  },
+  "subscriber_ca_sha256": "96de5a8772c58f85070128c7e2ee8c53f7dc12c20c8e35cf7f65f29514199455",
+  "statuses": {
+    "200": 97,
+    "404": 24
+  },
+  "wire_sha256": "29b8213bc3b8585e64d18879a1134589fed77480851489b95dac7b5d24911cca",
+  "historical_catalogue_sha256": "77ab8964ecc4cbd76387f7dbbc2071a0ef5248c0c4e7d9d38e41a6f57620ae58",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "live_operation_replies": 121,
+  "full_portable_json_replays": 97,
+  "one_time_secret_replies": 24,
+  "issued_release_sha256": "ed1ce2cae49e1fed05891ed9311e6cffa5c336f2452b0b56af03f54953592eb4"
+}

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+透明 QuickTime 视频合成已随 rev622 登记，主包和独立回退包均可用。模型替换和网关故障接管均读回同一回答，删除源视频后的四象限颜色续问一致。登记保持 STOPPED，模型启动 0 次，13 份受保护状态与容量预算通过复核。用户 24 小时计划和 NVML 冷启动计划已通过预检。 [发行回执](evidence/serve-video-graphics-modes-20261129/delivery.json)
+
 rev620 已登记监控回包隔离修复及回退包。主包在采集器超限后保留原模型、控制器和网关，真实 Chat 连续回答 42、37；回退包独立回答 42。登记期间模型启动 0 次，13 份保护记录和容量策略通过核对。 [发行回执](evidence/serve-resource-observer-replies-20261129/delivery.json)
 
 rev618 已登记向量库期限修复。模型退出与主网关故障切换后，客户端均读回原有向量库和绝对到期时间，可修改或清除策略。两项独立 Chat 各答 42。登记时模型启动 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-vector-store-expiration-20261129/delivery.json)

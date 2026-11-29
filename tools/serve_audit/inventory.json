@@ -4677,8 +4677,6 @@
     "src/server/live_session.cpp": "1d523d7e62c0949dd569ce653893e7c327e36859d2b0d1b8328bc2f7466783b5",
     "src/server/live_session_pump.cpp": "05237a65bd191f950ff094e6ec77dfe03d2898d9ed67db46b7fca63398938d71",
     "src/server/live_sideband.cpp": "531a7f30f2768fd68628e640c5a3b2aefb78cce545ed9eeafc6943df1a3daf6d",
-    "src/server/managed_chatkit_key.cpp": "e9bc86f9bb691137670ea6addc5d2bfdcee662bb14a902b8d6005dc45697b152",
-    "src/server/managed_chatkit_key.h": "0f3460f2bcd0a109aee370339e5f8bd239e198dd4b610d2bc4cd5b4b8bd78958",
     "src/server/mcp_content.cpp": "421599723f7af3d2c805e407803e44926777c666c77b372f9920343f211d3965",
     "src/server/mcp_http.cpp": "042a535ebeb4320223411f2e271e34d98ced1105e6e2cdf81bd25ca305d8a5ac",
     "src/server/mcp_policy.cpp": "4f3485e0055f89fe0bbf1c8b77656697431017bec1740ef137e8a6ed0fbbe467",
@@ -5239,7 +5237,9 @@
     "tools/serve_soak/native_contract.py": "53f1f1a256f8621a746a97e673d1700ceb50aa256fa414e77575513357ca30c2",
     "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
     "tools/serve_soak/native_report.py": "db8e62faaa5ef6178ce62737e551435cda7b86d892d7eae7e11db3ac4b594c3c",
-    "tools/serve_soak/native_stage.py": "13391d90185c760014c047bc7788dc7a58397280a0a39791537fe2b501cfa1eb"
+    "tools/serve_soak/native_stage.py": "13391d90185c760014c047bc7788dc7a58397280a0a39791537fe2b501cfa1eb",
+    "src/server/managed_chatkit_key.cpp": "e9bc86f9bb691137670ea6addc5d2bfdcee662bb14a902b8d6005dc45697b152",
+    "src/server/managed_chatkit_key.h": "0f3460f2bcd0a109aee370339e5f8bd239e198dd4b610d2bc4cd5b4b8bd78958"
   },
   "input_contract_review": "docs/SERVE_INPUT_CONTRACT_2026-11-02.md",
   "resource_review": "docs/SERVE_RESOURCE_BOUNDARIES_2026-11-02.md",
@@ -13846,6 +13846,12 @@
       "docs/evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
       "docs/evidence/serve-video-graphics-modes-20261129/native-tls.json",
       "docs/evidence/serve-video-graphics-modes-20261129/capacity.json"
+    ]
+  },
+  "chatkit_workflow_snapshot_review_20261130": {
+    "review": "Encrypted chunked workflow snapshots pin the complete deployed action and instructions to each session and preserve the legacy reader.",
+    "evidence": [
+      "docs/evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json"
     ]
   },
   "managed_chatkit_ticket_review_20261130": {
