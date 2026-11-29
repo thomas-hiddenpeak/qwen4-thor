@@ -1,0 +1,253 @@
+{
+  "status": "ACCEPT_VAULT_METADATA_PRIMARY_LIGHT",
+  "published": false,
+  "base_revision": 626,
+  "candidate_commit": "b2cb7282a771a82f65c7b15bec548edfe1209a8f",
+  "candidate": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "protocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+  "roles": {
+    "primary": {
+      "sdk": {
+        "role": "primary",
+        "sdk": "7.47.0",
+        "id": "vault_e74abd1185bb426c40a0db216f0bbcfa",
+        "marker": "cb8f21e6b3b8ae0dc3fc0dc7de1cc22b",
+        "metadata_sha256": "232ce9f9a28d80393629f455c9ca1619a2b39ab245739560280acfc4f5779259",
+        "fields": 1024,
+        "answer": "42",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "tenant": "owner",
+            "trace": "req-5508655d8696de6e0d2349fe478f86a5",
+            "sent_bytes": 47780
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-c579f0709c4a96156163a73084f1734b",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-d14cb76ab59be34af53dc717b95ed0f3",
+            "sent_bytes": 34
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-1edced5352140a7a2800a3d6198d3ec9",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-1a7b6bfee9ef57dc8e4370347645ffc1",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-7b4f26aefa92380c96ea60233a2ec947",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "sdk_sha256": "b0a89abfeb15ed10e10014124c7d2394f2a143cc0086199a4abd72efbee245b8",
+      "previous_sha256": "091112d135e034241113006933c20fb5747d82a0ca6abf4f87ceb34492db9729",
+      "reviewed_sha256": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 73,
+        "vault_metadata_handoff": 6
+      },
+      "seconds": 39.669,
+      "mtp": true,
+      "independent_chat": "42",
+      "outcome": "05563bd4aeb814be4ea8f7fc5ff32bde7e0726ee6f532ca5e0180d4d88cd0108",
+      "cleanup": "89d47fc68e9f1d72e2a9afa8089726a123cb4d9abfdd358df5686c96eb9aad35"
+    },
+    "light": {
+      "sdk": {
+        "role": "light",
+        "sdk": "7.47.0",
+        "id": "vault_e74abd1185bb426c40a0db216f0bbcfa",
+        "marker": "cb8f21e6b3b8ae0dc3fc0dc7de1cc22b",
+        "metadata_sha256": "232ce9f9a28d80393629f455c9ca1619a2b39ab245739560280acfc4f5779259",
+        "fields": 1024,
+        "answer": "42",
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-d5bc8ded73a7f2aebd97c65d166ccb0b",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-57bedae58c07ba0658f3589d29b3f71b",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 400,
+            "tenant": "owner",
+            "trace": "req-3efa5fd557402f10f75823f80bb86f43",
+            "sent_bytes": 225
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-390079d2c394119bf42f0beead7f1981",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-c0fad04ef12c0e03dcfdf0668b5e14bc",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-b50136fa6712b11d6fd3af1d8c72b18b",
+            "sent_bytes": 68
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-d633426a3001af42bb5ef814919d10e2",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-9551a5684651ab65653a40295ddf038a",
+            "sent_bytes": 0
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_e74abd1185bb426c40a0db216f0bbcfa",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-a0165c909f0d46511c2fe0c6e8452b05",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-1f1d64f33d6500660686b8bc0ecf78f8",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-d6bd35f7e9ac971eb3300339d3916e38",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "sdk_sha256": "7a3c2c072b78bdb95156b38726caeb033ce3b2efcfbbf3bdd9488846d2d42296",
+      "previous_sha256": "316e6202e596addacab27cea3b4593b3a3360c14a99353124df80b66411d1958",
+      "reviewed_sha256": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 71,
+        "vault_metadata_handoff": 11
+      },
+      "seconds": 35.317,
+      "mtp": false,
+      "independent_chat": "42",
+      "outcome": "4f2cbd6e05a7dadcf719b88f8ba98b9ab2c0a819d006ca0b36ec634119e7399b",
+      "cleanup": "3b0823a8efbedc4931ba9e44c2b13944e3be75ad11b27c803a508729724c10d2"
+    }
+  },
+  "cpu_fixture": {
+    "scope": "CPU TLS fixture, separate servers and reopened object state",
+    "status": "PASS",
+    "sdk": "7.47.0",
+    "checked_exchanges": 17,
+    "primary": 6,
+    "light": 11,
+    "create_bytes": 47780,
+    "metadata_fields": 1024,
+    "preserved_digest": "69889255fa2a942f5c31412ddcc396b807f881df849d9d7c183f3a32557715dd",
+    "private_cross_tenant_404": true,
+    "rejected_mutations": 11,
+    "model_starts": 0
+  },
+  "registry_sha256": "d2b4814f7d4ea354efc1d9c9026826ca3cfe9b1369ba9fdc0bf8699cea646595",
+  "migration_permit_sha256": "f29f1f204bfec07de0794d1a0541a53ce34fa18fcd269d94eee667c48f4cb512",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 72,
+    "cleanup_complete": true,
+    "lease_result_sha256": "776ae6c87859f508d36c378d53fe57025a9b1631fe1b2a3c70bde1bbde5f1e1c"
+  },
+  "real_starts": 2,
+  "qualification_starts": 0,
+  "acceptance_sha256": "fb99e74c5ced18229bdd0c75657aab5a05e24b3a213c0e5842de0978d07f9ebf",
+  "observation_sha256": "97784492cfd039b37b5f21590dd3db5252fa2fb19d2e854f10a535731f2211ee",
+  "registered_qualification_sha256": "71ae13db25f9a4b9ddd121e16dbdf33fa04181c07f4b7aac6cdc34ae535246ca",
+  "lease_sha256": "776ae6c87859f508d36c378d53fe57025a9b1631fe1b2a3c70bde1bbde5f1e1c",
+  "preparatory_failures": [
+    {
+      "log_sha256": "95f4011e313aa1c1497070075068c934525c94e44e3dce7480e9055d250e6d9f",
+      "starts": 0,
+      "reason": "Guard refused a sibling checkout output. Used the identical guard from the candidate checkout under the shared Git lease."
+    },
+    {
+      "log_sha256": "e7dbb054ba616bce150f87682fd9123a8e8d4edc5cc740533b1d392191094fe0",
+      "starts": 0,
+      "reason": "Materialized the tracked worker install evidence in the sparse checkout."
+    },
+    {
+      "log_sha256": "3a7cac787ced48a60fe3132c51d2cadab9abb1f5bcdb55f75c43236848267c09",
+      "starts": 0,
+      "reason": "The generic metadata reader rejected a multi-MiB historical profile. The profile-specific reader verified the unstarted frozen inputs."
+    }
+  ],
+  "next": "Independent managed primary and fallback packages and stopped issuance."
+}

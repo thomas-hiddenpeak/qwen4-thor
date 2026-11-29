@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'vault_metadata_handoff' in plan:
+            from tools.serve_responses import vault_metadata_profiles as vaults
+            self.limits = dict(self.limits, **{vaults.KEY: vaults.LIMIT[plan['name']]})
         if 'metadata_filter_handoff' in plan:
             from tools.serve_responses import metadata_filter_profiles as filters
             self.limits = dict(self.limits, **{filters.KEY: filters.LIMIT[plan['name']]})
@@ -195,6 +198,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'vault_metadata_handoff' in self.plan:
+            from tools.serve_responses import vault_metadata_profiles
+            vault_metadata_profiles.business(self)
         if 'metadata_filter_handoff' in self.plan:
             from tools.serve_responses import metadata_filter_profiles
             metadata_filter_profiles.business(self)
