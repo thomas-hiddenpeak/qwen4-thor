@@ -21,6 +21,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
+Agent 注册五个方法已通过六版 SDK 的真实业务验证。Python 3.42.1、3.55.1 和 Node 7.47.0 调用命名资源，Python 2.8.1、2.33.0 和 Node 6.34.0 用公开通用 HTTP 方法发送 Agents Beta 选择头。 [实机回执](evidence/serve-agents-sdk-20261130/issued-six-sdk.json)
+
 ChatKit 的六个方法通过六版 SDK 的会话签发、真实浏览器工具回填、项目端翻页、撤销和删除验证。一次性凭据在响应 schema 验证后仅保存摘要。 [实机回执](evidence/serve-chatkit-sdk-20261129/issued-six-sdk.json)
 
 已登记 rev620 的六版 SDK 均通过端点、目录、翻页、轮换和签名回调。在签名测试回包中可读取订阅端的实际 HTTP 状态；创建与轮换返回的一次性密钥仅以摘要进入便携回执。 [实机回执](evidence/serve-webhooks-20261124/issued-six-sdk.json)
