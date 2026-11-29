@@ -1,0 +1,19 @@
+{
+  "source_files": 1109,
+  "new_member": "src/server/file_video_transfer.h",
+  "changed_sources": [
+    "include/q4t/server/file_video.h",
+    "src/server/chat_capabilities.cpp",
+    "src/server/file_snapshot.cpp",
+    "src/server/file_video.cpp",
+    "src/server/file_video_layer_record.h",
+    "src/server/file_video_orientation.h",
+    "src/server/file_video_projective.h",
+    "src/server/file_video_worker.cpp"
+  ],
+  "issued_identity": "a69ea8e9416effcd9d24f9f75c7a923b7e7b0abdf312311382f3f9a8372bc4f8",
+  "candidate_identity": "2e53ec1dc773d6e55377211165d08bf2fbbbb016da1b3239821b179e05d26c4f",
+  "generated_manifest_sha256": "0e56e0f5796b8b0fb522db35e0e51ddfaa2ac67b56bb909337dc1b3cf042087f",
+  "changed_transfer_header_changes_identity": true,
+  "issued": false
+}
