@@ -4362,12 +4362,15 @@
         "delivery": "evidence/serve-previous-page-20261128/delivery.json"
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_tls",
+        "phase": "issued",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
         "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
         "device": "evidence/serve-vector-store-expiration-20261129/device.json",
-        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     },
     {
@@ -4672,12 +4675,15 @@
         "stage": "issued_engine_and_native_embedding_verified"
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_tls",
+        "phase": "issued",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
         "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
         "device": "evidence/serve-vector-store-expiration-20261129/device.json",
-        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     },
     {
@@ -10230,12 +10236,15 @@
         "delivery": "evidence/serve-environment-file-pages-20261129/delivery.json"
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_tls",
+        "phase": "issued",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
         "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
         "device": "evidence/serve-vector-store-expiration-20261129/device.json",
-        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     },
     {
@@ -11557,10 +11566,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 616,
-        "receipt": "evidence/serve-environment-file-pages-20261129/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-page-day-src/.q4t-work/cold616-01/plan.json",
-        "plan_sha256": "662e1867187711d77be4ba620c1787f692ab2e2ef4d2bcad54461fb6031ec06c",
+        "revision": 618,
+        "receipt": "evidence/serve-vector-store-expiration-20261129/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/cold618-01/plan.json",
+        "plan_sha256": "0fcc38532c0a076208f5f17a7ddcf27c7ff4de572c55b5215cf742df0fbca2f8",
         "model_starts": 0,
         "executed": false
       },
@@ -13536,7 +13545,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev616_delivered_remaining_deliveries",
+      "state": "rev618_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13586,13 +13595,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 616,
+        "revision": 618,
         "state": "STOPPED",
-        "primary_manifest_sha256": "490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0",
-        "fallback_manifest_sha256": "230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83",
-        "binary_sha256": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "primary_manifest_sha256": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+        "fallback_manifest_sha256": "21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9",
+        "binary_sha256": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-environment-file-pages-20261129/delivery.json"
+        "evidence": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15148,6 +15157,15 @@
         "binary_sha256": "fa1774b5f9e3e90b72086f29e1934cfc82fbb15a50b3ec9a455e7c02b5ff6725",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-voice-deletion-contract-20261129/delivery.json"
+      },
+      "release_revision_616": {
+        "revision": 616,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0",
+        "fallback_manifest_sha256": "230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83",
+        "binary_sha256": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-environment-file-pages-20261129/delivery.json"
       }
     },
     {
@@ -15256,21 +15274,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-page-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "7a42abde8e3db3ad6bb31f1bf1465ba97a1a575ad9b1f4c010af94df6eabe457",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-page-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "2dd29706e17fad5139b78fe4ce9ea49918a61d409221fe1f3ae3f74eb92ee8a0",
-        "checked_at": "2026-11-29T09:34:32.389247+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "11067b65c6ea9e062a911f7f1c42df36a5a58ff867b623892bf32c354e3688b7",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "93a1d50167b1f7019fabc345a1b801291d1fe66631aea07f3aeaf410b377ed25",
+        "checked_at": "2026-11-29T11:34:51.208565+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 616,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-page-day-src",
+        "revision": 618,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-page-client-primary-01/bundle",
-          "manifest_sha256": "490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-client-primary-01/bundle",
+          "manifest_sha256": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76"
         },
-        "source_commit": "265d1ac21393b89046b03978512d9e0b9993e743",
-        "handoff_sha256": "22d496b88f0069c06b7040a03ce53bfa7bebb53dec6c96112b8f3110e8f27530",
+        "source_commit": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+        "handoff_sha256": "2e5cb0d5974980efc6fb3a958b9b6d61c55602e72f73173adf0490cad039d0b8",
         "source_files": 705,
         "checked": true
       },
@@ -15680,9 +15698,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 616,
-        "receipt": "evidence/serve-environment-file-pages-20261129/delivery.json",
-        "plan_sha256": "7a42abde8e3db3ad6bb31f1bf1465ba97a1a575ad9b1f4c010af94df6eabe457",
+        "revision": 618,
+        "receipt": "evidence/serve-vector-store-expiration-20261129/delivery.json",
+        "plan_sha256": "11067b65c6ea9e062a911f7f1c42df36a5a58ff867b623892bf32c354e3688b7",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -15750,12 +15768,15 @@
         "delivery": "evidence/serve-environment-file-pages-20261129/delivery.json"
       },
       "vector_store_expiration_20261129": {
-        "phase": "candidate_native_tls",
+        "phase": "issued",
         "receipt": "evidence/serve-vector-store-expiration-20261129/cpu.json",
         "registered": false,
         "six_client_cpu": "evidence/serve-vector-store-expiration-20261129/six-clients.json",
         "device": "evidence/serve-vector-store-expiration-20261129/device.json",
-        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7"
+        "candidate_engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+        "issued": true,
+        "revision": 618,
+        "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       }
     }
   ],

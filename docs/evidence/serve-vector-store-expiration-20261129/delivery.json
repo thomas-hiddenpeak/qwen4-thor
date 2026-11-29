@@ -1,0 +1,154 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 618,
+    "version_revision": 238,
+    "profile_revision": 122,
+    "previous_profile_revision": 121,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76",
+    "fallback": "21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9",
+    "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 616,
+  "short_receipt_sha256": "eec4fa9853fdf24eeaaa6fd25acd6617d366e1e7553e46c581bf331c4664c711",
+  "capacity_receipt_sha256": "66719254953c1d99b3405b91a4a73ce1bc6a644d01f19b850cd93fd95699dcfa",
+  "profile_transition": {
+    "from_revision": 121,
+    "to_revision": 122,
+    "request": "660e784f-959f-4cf7-a516-21a52495b7e9",
+    "migration_request": "9237e800-c623-5147-aab6-20a2e23b3362",
+    "bound_registry": "e835cfb2060cdeb23f4ce28103c91fefc34938c3c3b832f271906c130ba93422",
+    "policy": "aedc2b74c6573f30f6f414c406935ba4465d3517605ec30c9edc9215813215cf",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "93a1d50167b1f7019fabc345a1b801291d1fe66631aea07f3aeaf410b377ed25",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "11067b65c6ea9e062a911f7f1c42df36a5a58ff867b623892bf32c354e3688b7",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-29T11:34:51.208565+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-expiration-day-src/.q4t-work/cold618-01/plan.json",
+    "plan_sha256": "0fcc38532c0a076208f5f17a7ddcf27c7ff4de572c55b5215cf742df0fbca2f8",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "maintenance_lease_sha256": "718281a98a66725bc907e677edca2fc06368aed42d48304f8a2108ca80355157",
+  "publish_lease_sha256": "773907d4f9ab0518befe23836a9c020d0a3f5e24187107e5f5685061100d6a46",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "11dff30541d154919267021e895aa0727bd7e968d85e7c6ab6cb7193507189e6"
+        ],
+        "sha256": "5ad4e764125102770d3519d115a45b8c6c19fe588fe959d9c2e52024c254c3fa",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "f2ca7afa-3f45-4cb9-bed4-30522a48693d"
+        ],
+        "sha256": "b4c3b248a6144cacee4f6d5d804ad7cbd7a358b9baabd92c098447c8565732dd",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "ed269d05-b922-493d-8408-4a629a528dfe"
+        ],
+        "sha256": "75a9afbf917349cfce17f7cd2a2c9f24a41aa556e5339f8e0777f72e2598cfbe",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "sdk_evidence": {
+    "cpu.json": "6c74f32a8b96751a40cd6d7c372627a6e3f36e14d493b4b3c19c4f079ddf7016",
+    "sdk-requests.json": "ef20e462fbefe2398c8a85d67d9031c9eec18e9014ae7ead22f9ab9ca8d3834f",
+    "six-clients.json": "67a605c1288345592103396a92849ab9ef91672ef36431d283766499985a511d",
+    "six-client-requests.json": "1ee4c6ff64fb30660ac85c7263dd59ac61f7a0d2a327393dce0f5a3256b6a9d1",
+    "retained.json": "9d0b9e0aab8c363c16640d809d1e21093d193deefcc42152349c4498da4b170b",
+    "profile-cpu.json": "a25bf3482a482d18293e7b3edc5c45ba05d1ff05aa1c40162f85d4b622a6076a",
+    "profile-cpu-requests.json": "6ad9068b26fae877a5fabe477cd1ba1f9a268e14a110ceebb9d3e516aba5ae9b",
+    "handoff-cpu.json": "739adf3e76271c2466ddb57eb8e676b8dc330ead732442db105dd6532bf98d56",
+    "handoff-cpu-requests.json": "48da8a108cb952d54003797b2a6e5220c08da2275b9254402db128f023a492cb",
+    "device.json": "52cc8383b2a0717f6488263f818ae922cbfc4571bd975940adc28e9f80549ffc",
+    "device-requests.json": "51df3144f368d91c06645511e52e2cc045f62c1d72b485575c6a29486b239977",
+    "capacity-business.json": "2fddb7f3c53fc2ba6d81d2373ca3fc23e56fa9b93d9914c974a977145dab6b33",
+    "capacity.json": "66719254953c1d99b3405b91a4a73ce1bc6a644d01f19b850cd93fd95699dcfa",
+    "managed.json": "eec4fa9853fdf24eeaaa6fd25acd6617d366e1e7553e46c581bf331c4664c711"
+  },
+  "input_recheck": {
+    "frozen_files": 76,
+    "frozen_sha256": "ef13f05e03e6dd8b75946d227d9ff1056f393a01e01348484fbbd6969c348c62"
+  },
+  "signed_source": {
+    "head": "3e68a71d92715bd19309d74fc7f5dd0ae6979532",
+    "qualification": "2a4c972d39001f684079d6c52e97a28e371a5a591e34e6304f57127c430ad6cf",
+    "packages": "d7ee55c3286eaf676af0843ef5e2a7d408fde901ca4ffaf45ddc12ea2045c256"
+  },
+  "main_ancestor": {
+    "number": 218,
+    "head": "e1abb23237a521d452ca0586ff3b11184691a600",
+    "merge": "305a39df54156b692fa5b5c1f908e1fd25352c5b",
+    "tree": "8550cc43c639d8338abbc19923cd4584ea1af43c",
+    "revision": 616
+  },
+  "managed_commit": "ce9ee494fad8f6d0aaf8474ccb391f9d2cc3ef49",
+  "operator_handoff_check_sha256": "c0d688294b3674255e47995eca4dbbbd88823849c3b0e1e5ce0341a02f129009",
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba",
+      "fallback": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "previous_delivery": "../serve-environment-file-pages-20261129/delivery.json"
+}

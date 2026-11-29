@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+rev618 已登记向量库期限修复。模型退出与主网关故障切换后，客户端均读回原有向量库和绝对到期时间，可修改或清除策略。两项独立 Chat 各答 42。登记时模型启动 0 次，13 份受保护状态摘要一致。 [发行回执](evidence/serve-vector-store-expiration-20261129/delivery.json)
+
 模型异常退出和主网关故障切换后，官方 SDK 均读回原有两个向量库及原始到期时间；策略修改、清除、越权拒绝和删除均已复核。两次故障各覆盖 18 次 SDK 请求，独立 Chat 均答 42。下一步登记发行。 [托管回执](evidence/serve-vector-store-expiration-20261129/managed.json)
 
 已登记主、轻两档实测的向量库过期策略记录，逐字节还原各自的分页前驱记录。下一步封包验证托管进程切换后的到期时间及清除行为。 [登记回执](evidence/serve-vector-store-expiration-20261129/capacity.json)
@@ -1722,13 +1724,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev616**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev616 发行回执](evidence/serve-environment-file-pages-20261129/delivery.json)
+本机登记的发行版本为 **rev618**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev618 发行回执](evidence/serve-vector-store-expiration-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `490291f068fbd26049b9408c94532642c6cb233111bc446d30bc95640f0e8fa0` |
-| 回退服务包清单 | `230366cf0b44032e6fcf14161be39dfdabe3a5cd49b9d24a2605f1c75bc71a83` |
-| 默认引擎 | `ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac` |
+| 主服务包清单 | `69995cf7803c953849d2bc42bd3ee8fadac645c40dedc7166493157b5cabce76` |
+| 回退服务包清单 | `21dc553cc931285acd8ff376d18c6e8a939fd0feb7970ba479b26573f1f7eff9` |
+| 默认引擎 | `ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
