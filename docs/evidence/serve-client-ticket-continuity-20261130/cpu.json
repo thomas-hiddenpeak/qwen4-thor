@@ -1,0 +1,67 @@
+{
+  "stage": "CPU source and native TLS ingress qualified",
+  "source_parent": "c39365fca1e84b9d1349023f65743d76285315c3",
+  "baseline": {
+    "minted": 1,
+    "parsed": 1,
+    "before_recovery": 1,
+    "after_recovery": 0,
+    "changed_issuer": 0,
+    "expired": 0
+  },
+  "old_protocol": "626dece0380e035519ab94e731844955f3953ce81ab5fc51f151988a29302230",
+  "candidate_protocol": "9607d06c420f9195fccb5e8d5464a24a9ae1d85c35ef412c17eb44efbfe9af22",
+  "changed_protocol_inputs": [
+    "include/q4t/server/realtime_client_ticket.h",
+    "src/server/managed_chatkit_key.cpp",
+    "src/server/managed_chatkit_key.h",
+    "src/server/realtime_client_ticket.cpp"
+  ],
+  "protocol_files_verified": 1111,
+  "native_unit_checks": [
+    "chatkit_forwarded_ticket_binds_current_gateway_key_owner_and_expiry",
+    "chatkit_managed_tickets_keep_their_audience_issuer_and_expiry",
+    "chatkit_managed_grant_reopens_under_new_binding_and_cancels",
+    "chatkit_managed_signer_faults_do_not_issue_generation_bound_grants",
+    "chatkit_session_survives_reopen_and_revokes_its_original_client"
+  ],
+  "python_checks": [
+    "test_launch_path_is_service_scoped_and_clears_inherited_overrides",
+    "test_retained_browser_ticket_and_live_key_rotation_over_tls",
+    "test_rotating_credentials_preserves_all_quota_and_fairness_fields",
+    "test_new_generation_verifies_policy_and_elf_without_metrics"
+  ],
+  "cross_process_first_use": {
+    "independent_issuer_processes": 8,
+    "published_keys": 1,
+    "private_mode": "0600",
+    "key_bytes": 32,
+    "mac_reference": "Python standard library HMAC-SHA256",
+    "all_tokens_equal": true,
+    "wrong_permissions_rejected": true,
+    "repaired_key_reused": true
+  },
+  "gateway_processes": 4,
+  "http_requests": 8,
+  "forwarded_to_cpu_peer": 6,
+  "prevented_before_peer": 2,
+  "assertions": [
+    "Same original session crosses two TLS gateway processes with distinct model forwarding tokens",
+    "Removing the issuing API key rejects the original ticket before the backend",
+    "Missing deployment signer affects the browser only; ordinary API requests still reach the peer",
+    "Upload, preview, browser and Realtime audiences retain distinct signatures and expiry semantics",
+    "Original managed grant can be redeemed against a reopened ObjectStore; cancelling it then denies redemption"
+  ],
+  "artifacts": {
+    "native_tls_ingress": "30a468600b931d949722a4fb0df00c4c029da430096cc671f6cb7199e58fc942",
+    "focused_host_tests": "5d5edad9109f96afaee8030ef72e0995a55544bbdaf3e7ef24a88abce770ff3d",
+    "generated_manifest": "92d85af7dcd803169958f046c9cf5fdbbb7422a15bed420a5e36ed67f9791476"
+  },
+  "model_starts": 0,
+  "issued": false,
+  "remaining": [
+    "Actual model generation switch with the same browser credential",
+    "Matched primary and fallback bundles",
+    "Device publication and mainline"
+  ]
+}

@@ -713,6 +713,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/realtime_media_call.cpp
   src/server/translation_media_call.cpp
   src/server/realtime_client_ticket.cpp
+  src/server/managed_chatkit_key.cpp
   src/server/realtime_client_secrets.cpp
   src/server/realtime_webrtc_request.cpp
   src/server/realtime_call_pcm.cpp
@@ -1198,6 +1199,7 @@ if(Q4T_BUILD_TESTS)
   src/server/realtime_media_call.cpp
   src/server/translation_media_call.cpp
   src/server/realtime_client_ticket.cpp
+  src/server/managed_chatkit_key.cpp
   src/server/realtime_client_secrets.cpp
   src/server/realtime_translation.cpp
   src/server/realtime_translation_session.cpp

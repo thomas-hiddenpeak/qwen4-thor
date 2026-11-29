@@ -17,6 +17,7 @@ struct RealtimeClientTicket {
   std::string_view owner, nonce, signature;
   int64_t expires_at = 0;
   ClientTicketAudience audience = ClientTicketAudience::kRealtime;
+  bool managed_chatkit = false;
 };
 inline constexpr std::string_view kRealtimeTicketPrefix = "ek_q4t1.";
 inline constexpr std::string_view kChatKitTicketPrefix = "cksec_q4t1.";

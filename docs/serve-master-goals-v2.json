@@ -3563,6 +3563,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/cpu.json",
         "evidence/serve-chatkit-workflow-snapshot-20261130/native-tls.json",
         "evidence/serve-chatkit-workflow-snapshot-20261130/cpu.json",
         "evidence/serve-retention-cpu-20261110/README.md",
@@ -11148,6 +11149,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/cpu.json",
         "evidence/serve-adaptive-profile-qualification-20261111/acceptance.json",
         "evidence/serve-adaptive-profile-managed-20261111/acceptance-final.json",
         "evidence/serve-adaptive-profile-delivery-20261111/result.json",

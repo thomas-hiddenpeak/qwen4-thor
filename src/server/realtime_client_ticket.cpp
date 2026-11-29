@@ -1,6 +1,9 @@
 #include "q4t/server/realtime_client_ticket.h"
 
 #include <charconv>
+#include <cstdlib>
+
+#include "managed_chatkit_key.h"
 
 #include "q4t/server/client_identity.h"
 #include "q4t/server/application_routes.h"
@@ -12,24 +15,50 @@ bool Hex64(std::string_view value) {
   return value.size() == 64 &&
          value.find_first_not_of("0123456789abcdef") == value.npos;
 }
-std::string_view Prefix(ClientTicketAudience audience) {
-  if (audience == ClientTicketAudience::kChatKitPreview) return "ckpv_q4t1.";
-  if (audience == ClientTicketAudience::kChatKitUpload) return "ckup_q4t1.";
-  return audience == ClientTicketAudience::kChatKit ? kChatKitTicketPrefix
-                                                   : kRealtimeTicketPrefix;
+std::string_view Prefix(ClientTicketAudience audience, bool managed) {
+  switch (audience) {
+    case ClientTicketAudience::kChatKit:
+      return managed ? "cksec_q4t2." : kChatKitTicketPrefix;
+    case ClientTicketAudience::kChatKitUpload:
+      return managed ? "ckup_q4t2." : "ckup_q4t1.";
+    case ClientTicketAudience::kChatKitPreview:
+      return managed ? "ckpv_q4t2." : "ckpv_q4t1.";
+    case ClientTicketAudience::kRealtime:
+      return kRealtimeTicketPrefix;
+  }
+  return {};
 }
-std::string Payload(ClientTicketAudience audience, std::string_view owner, std::string_view nonce,
+std::string Payload(ClientTicketAudience audience, bool managed,
+                    std::string_view owner, std::string_view nonce,
                     int64_t expiry) {
-  return std::string(Prefix(audience)) + std::string(owner) + "." +
+  return std::string(Prefix(audience, managed)) + std::string(owner) + "." +
          std::to_string(expiry) + "." + std::string(nonce);
 }
 bool Sign(std::string_view binding, std::string_view issuer,
-          std::string_view payload, std::string* signature) {
+          std::string_view payload, bool managed, bool issue,
+          std::string* signature) {
   if (!Hex64(binding) || !Hex64(issuer)) return false;
-  const std::string message = "q4t.realtime.client_secret.v1/" +
-                              std::string(issuer) + "/" + std::string(payload);
-  if (CryptoHmacSha256(binding, message, signature) != CryptoResult::kOk ||
-      signature->size() != 44 || signature->back() != '=')
+  const auto domain = managed ? "q4t.chatkit.client_secret.v2/"
+                              : "q4t.realtime.client_secret.v1/";
+  const std::string message = domain + std::string(issuer) + "/" +
+                              std::string(payload);
+  CryptoResult result;
+  if (managed) {
+    struct Secret {
+      CryptoKey bytes{};
+      ~Secret() { CryptoWipe(bytes); }
+    } key;
+    if (!LoadManagedChatKitKey(std::getenv(kManagedChatKitKeyFile), issue,
+                               &key.bytes))
+      return false;
+    const std::string_view secret(
+        reinterpret_cast<const char*>(key.bytes.data()), key.bytes.size());
+    result = CryptoHmacSha256(secret, message, signature);
+  } else {
+    result = CryptoHmacSha256(binding, message, signature);
+  }
+  if (result != CryptoResult::kOk || signature->size() != 44 ||
+      signature->back() != '=')
     return false;
   signature->pop_back();
   for (auto& c : *signature) {
@@ -78,7 +107,9 @@ bool RealtimeGrantTarget(std::string_view method, std::string_view path) {
 
 bool ReadRealtimeTicket(std::string_view token, RealtimeClientTicket* result,
                         ClientTicketAudience audience) {
-  const auto prefix = Prefix(audience);
+  const bool managed = audience != ClientTicketAudience::kRealtime &&
+                       token.starts_with(Prefix(audience, true));
+  const auto prefix = Prefix(audience, managed);
   if (!token.starts_with(prefix) || token.size() > 176 + prefix.size() - kRealtimeTicketPrefix.size())
     return false;
   token.remove_prefix(prefix.size());
@@ -102,7 +133,7 @@ bool ReadRealtimeTicket(std::string_view token, RealtimeClientTicket* result,
   if (parsed.ec != std::errc{} || parsed.ptr != end || expiry < 1 ||
       expiry > 9007199254740991LL)
     return false;
-  *result = {owner, nonce, token, expiry, audience};
+  *result = {owner, nonce, token, expiry, audience, managed};
   return true;
 }
 
@@ -110,15 +141,17 @@ bool SignRealtimeTicket(std::string_view binding, std::string_view issuer,
                         std::string_view owner, std::string_view opaque,
                         int64_t expiry, std::string* token,
                         ClientTicketAudience audience) {
-  const auto signed_prefix = Prefix(audience);
+  const bool managed = audience != ClientTicketAudience::kRealtime &&
+                       std::getenv(kManagedChatKitKeyFile) != nullptr;
+  const auto signed_prefix = Prefix(audience, managed);
   const auto prefix =
-      signed_prefix.substr(0, signed_prefix.size() - 5);  // drop "q4t1."
+      signed_prefix.substr(0, signed_prefix.size() - 5);  // drop the wire version
   if (!ValidClientId(owner) || !opaque.starts_with(prefix) ||
       !Hex64(opaque.substr(prefix.size())) || expiry < 1 || expiry > 9007199254740991LL)
     return false;
-  auto payload = Payload(audience, owner, opaque.substr(prefix.size()), expiry);
+  auto payload = Payload(audience, managed, owner, opaque.substr(prefix.size()), expiry);
   std::string signature;
-  if (!Sign(binding, issuer, payload, &signature)) return false;
+  if (!Sign(binding, issuer, payload, managed, true, &signature)) return false;
   *token = std::move(payload) + "." + signature;
   return true;
 }
@@ -130,8 +163,12 @@ bool VerifyRealtimeTicket(const RealtimeClientTicket& ticket,
       !ValidClientId(ticket.owner) || !Hex64(ticket.nonce))
     return false;
   std::string expected;
-  if (!Sign(binding, issuer,
-            Payload(ticket.audience, ticket.owner, ticket.nonce, ticket.expires_at), &expected))
+  if ((ticket.managed_chatkit &&
+       ticket.audience == ClientTicketAudience::kRealtime) ||
+      !Sign(binding, issuer,
+            Payload(ticket.audience, ticket.managed_chatkit, ticket.owner,
+                    ticket.nonce, ticket.expires_at),
+            ticket.managed_chatkit, false, &expected))
     return false;
   unsigned difference = 0;
   for (size_t i = 0; i < expected.size(); ++i)

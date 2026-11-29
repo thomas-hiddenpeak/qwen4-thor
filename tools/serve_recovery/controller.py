@@ -421,6 +421,9 @@ class Controller:
             progress_args = ([] if publisher is None else
                 ['--progress-fd', str(publisher.fileno())])
             progress_fds = () if publisher is None else (publisher.fileno(),)
+            ticket_state = (self.config.get('state_directory')
+                if self.manifest.get('ingress_mode') == 'native' and
+                   self.manifest['version'] >= 7 else None)
             self.model = subprocess.Popen([sys.executable, '-I', '-B',
                 str(ROOT/'tools/serve_recovery/child.py'), '--fd', str(endpoint.fileno()),
                 '--parent-pid', str(os.getpid()), '--parent-start', str(journal.process_start(os.getpid())),
@@ -429,6 +432,7 @@ class Controller:
                 '--service-id', self.channel.service_id,
                 *progress_args, '--', *command],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                env=binding.chatkit_environment(ticket_state, self.channel.service_id),
                 pass_fds=(endpoint.fileno(), self.lease_fd, *progress_fds),
                 start_new_session=True)
             endpoint.close()
