@@ -1,0 +1,141 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 622,
+    "version_revision": 240,
+    "profile_revision": 123,
+    "previous_profile_revision": 122,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59",
+    "fallback": "aac585fcb1fe6ce06df870e0a8ce542caf4669d00a7d345cb1be31f5ef753c61",
+    "engine": "322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 620,
+  "previous_delivery": "../serve-resource-observer-replies-20261129/delivery.json",
+  "signed_source": "8d453a76e5a672610bfddd1b41c951cdd29dcc26",
+  "qualified_commit": "1e5bfd71fa9bd8c9a2488e4c34279f01894c0de4",
+  "evidence_sha256": {
+    "single-quadrant-profile-attempt.json": "7cf193f91bb9c3d6722d5757a2742218e44dae4acaf03aadf95574c2b97d1bcd",
+    "source-identity.json": "d07b777a4f650f80451b01c6a62d0bec2f01e0cf7d892af625eb520117d823b2",
+    "capacity.json": "dc7421a95aebdfe2de04c2e7d1dfc893a06fc03dd4990d58541064894f7c8750",
+    "pixels.json": "e5866b97ffbd73ded29c76f3ab5aa231c9f10ada1a8dbdbdd743704dfd748cf0",
+    "alpha-cpu.json": "54592b24d6eb6e03d80f74a3ce3cb89e5bd0abadb0a3df7311c1caa17bd22df3",
+    "profile-seed.json": "450751a6913f16d42c0148f40fd442331c216d66604226f8f03bbb058277005d",
+    "cpu.json": "e314356bff6e29b9437311e92e5be83d29183c9a9ad0286a261afdc310b672f0",
+    "baseline.json": "0a0f668706ba77d73d3b2c71aeea3a40e8b882fad419dd099a8a6ae16d818507",
+    "native-tls.json": "9c23ad5cf0bcc6b3fa221bf5661b1d6f645de1d228dd0e271df328150b236ce9",
+    "managed.json": "33a58ccf7e9b0e5b40ab96d2a211f8f590de7555250f3f798d86dd22463030aa"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "8cdec1c5eb3f3b74e5482d598907122a97b1887f2d7cb93179108d953c8de0b9",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "f1de6a66bd20c2db35e6e5444da3e26ef87d203afd4c167e3f934c15d558a169",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-29T16:58:56.848254+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "8d453a76e5a672610bfddd1b41c951cdd29dcc26",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/video-graphics-day-src/.q4t-work/cold622-01/plan.json",
+    "plan_sha256": "1bd87cf6820d02018aa7c9bf94b6540d6557d33a62bc6676d8a39bcbf9983bb6",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "2a830210244f81c053f0b97863e0270dfe38914bae56567f19dfd1711aa8635f"
+    },
+    "publish": {
+      "status": "COMPLETED",
+      "receipt_sha256": "45211b3ca14776d5d906f6e738039c1a285e7dd26effe11b13d5dd55d9718678"
+    }
+  },
+  "profile_migration": {
+    "from_revision": 122,
+    "to_revision": 123,
+    "request": "86c91884-f529-4d01-8cc8-2227f00c4416",
+    "migration_request": "0308e8b3-3d95-525c-9747-7b4bbab86ab5",
+    "bound_registry": "0e6c57f84ede8a07a305d4b1f818de0759b7498ad50e29939160ea639177bb56",
+    "policy": "d6954e0580cc8811cb758c63df6a9f2cf917a793e94afba4b7a8896d682a1791",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "d09d04adf2aa467e1e628d14328fd20429766f4fd34a1ef92294a48a78252b9f",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "8c9f5b9231078fd7a31dc951115195297a774d8a39643ddd004d51d4535ffa16"
+        ],
+        "sha256": "ff06d1b1d381766158b7fe098b97e331568178dda8aeefde9e0d5d90676e5e10",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "3b9c19c0-8cb3-4c1d-91cd-40abe75d3ddd"
+        ],
+        "sha256": "c2839aac6910150b796d82563185c02b6e08b1337c800b63df60a03501b78d48",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "6ee42cf7-f38f-4542-b670-e27c14fc2e19"
+        ],
+        "sha256": "fa3d157042fbcd7bfe28a524e4432bcc8d6408d456448b79355fb59f1ca6bf94",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba",
+      "fallback": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  }
+}

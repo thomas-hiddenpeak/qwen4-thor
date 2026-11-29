@@ -1,5 +1,7 @@
 # 当前状态（2026-11-29）
 
+透明 QuickTime 视频合成已随 rev622 登记，主包和独立回退包均可用。模型替换和网关故障接管均读回同一回答，删除源视频后的四象限颜色续问一致。登记保持 STOPPED，模型启动 0 次，13 份受保护状态与容量预算通过复核。用户 24 小时计划和 NVML 冷启动计划已通过预检。 [发行回执](evidence/serve-video-graphics-modes-20261129/delivery.json)
+
 托管模型被终止后同一监护进程拉起了新模型；主网关收到致命信号后，服务切换到独立回退包。两个场景都从已删除原片的同一视频回答续问，读回切换前的回答，四个颜色均正确，独立 Chat 均答 42。两次故障合计 4 次模型启动、24 条视频 API 请求，端口和自有进程全部清理。默认仍为 rev620，下一步登记候选并核对主线。 [托管故障回执](evidence/serve-video-graphics-modes-20261129/managed.json)
 
 公开主机上的 Batch 用例在前一个对象工作进程尚待回收时立即打开新存储，首个读取收到 503，后续夹具连续失败。测试现在在开启存储和派生子进程前等待确认回收，上限 2 秒。Thor 上复核了原 18 项失败和 1 项强制延迟回收的反例；删除等待后可复现同一 503。rev620 的发行内容未变化。 [CPU 回执](evidence/serve-resource-observer-replies-20261129/batch-worker-reap.json)
@@ -1764,13 +1766,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev620**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev620 发行回执](evidence/serve-resource-observer-replies-20261129/delivery.json)
+本机登记的发行版本为 **rev622**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev622 发行回执](evidence/serve-video-graphics-modes-20261129/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb` |
-| 回退服务包清单 | `fc2c867d309506322a238893beb997cebeaf758b6965cd009dc71518611a0686` |
-| 默认引擎 | `ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7` |
+| 主服务包清单 | `c312ebbc9251740b15463dde77356c579b68dd7a05a5ba5ee39f8219d114fd59` |
+| 回退服务包清单 | `aac585fcb1fe6ce06df870e0a8ce542caf4669d00a7d345cb1be31f5ef753c61` |
+| 默认引擎 | `322b2789ff85ff069db6efba8c7815dd84735d76211d24c4a6d9ac9d33cdaca3` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
