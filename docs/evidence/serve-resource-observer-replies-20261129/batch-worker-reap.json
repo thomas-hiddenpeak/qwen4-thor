@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "cases": [
+    "batch_results_new_store_waits_for_previous_worker_reap",
+    "batch_results_read_original_rows_across_actual_chunks_after_file_delete",
+    "batch_results_one_durable_start_ticket_and_atomic_full_endpoint_output",
+    "batch_results_concurrent_start_has_exactly_one_execution_owner",
+    "batch_results_mixed_files_restart_and_terminal_private_resource_reclamation",
+    "batch_results_final_files_coalesce_large_rows_and_page_boundaries",
+    "batch_results_cancellation_keeps_finished_and_records_unstarted_without_execution",
+    "batch_results_invalid_endpoint_json_and_ticket_do_not_complete_or_publish",
+    "batch_results_actual_unknown_start_never_grants_duplicate_execution",
+    "batch_results_actual_unknown_finish_commits_result_and_counts_once",
+    "batch_results_actual_unknown_finalization_publishes_both_files_and_terminal_atomically",
+    "batch_results_actual_dead_owner_started_row_is_interrupted_then_pending_can_continue",
+    "batch_results_expired_immutable_deadline_produces_errors_without_start",
+    "batch_results_storage_quota_rejects_result_without_releasing_started_owner",
+    "batch_results_finalization_quota_never_exposes_partial_files",
+    "batch_results_historical_receipt_does_not_pin_expired_output_bytes",
+    "batch_results_corrupt_page_blocks_reads_and_start_transactionally",
+    "batch_inline_result_page_immutability_and_exact_number_retention",
+    "batch_finalization_row_budget_and_checkpoint_restart"
+  ],
+  "seconds": 24.15,
+  "failed_host_job": 141366418008,
+  "binary": "9ba718cddd74064636be8e0396f4817cf652e179be4939df2eebe925401b40fc",
+  "source": "ba053118fe8e05c0312d8bf2a4fcb1c0799f05512530b08fcffa2cc307cbb8aa",
+  "original_log": "3401185e9fd4c09386b5e5246b24a1fe4fda83d80fa89d9bb6a1c4090af66390",
+  "log": "365fe18e6bcadbd48896407eb9d79901ac4278f3b28b9612be32cea003920fc7",
+  "models": 0,
+  "control": {
+    "reaping_wait_removed": true,
+    "status": "EXPECTED_FAILURE",
+    "http": 503,
+    "code": "object_cleanup_pending",
+    "log": "3c7dc497d605453c3dd824407df222543a017ec636f210174a33eff23653bce9"
+  },
+  "role": "Batch fixture handoff only",
+  "release_revision": 620,
+  "release_change": false
+}

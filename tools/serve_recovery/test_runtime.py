@@ -921,6 +921,25 @@ class ProductionRuntimeTests(GuardianFixture):
         self.assertTrue(service.stop()['cleanup_confirmed'])
         service.assert_lease_free()
 
+    def test_oversize_monitor_reply_keeps_same_backend_serving(self):
+        from tools.serve_recovery import core_http
+        service = self.launch(production=True, gateway=True)
+        first = service.wait(lambda s: s['business_ready'], timeout=15)
+        engine = service.directory/'controller-1/model-1'
+        port = json.loads((engine/'cpu-started.json').read_bytes())['port']
+        policy = json.loads((engine/'client-policy.json').read_bytes())
+        credentials = dict(client=core_http.self_check_client(policy), token=policy['gateway_token'])
+        self.assertTrue(core_http.self_check(port, credentials)['strict_json'])
+        (service.directory/'monitor.oversize').touch()
+        degraded = service.wait(lambda s: s['state'] == 'READY_DEGRADED' and
+            s['controller_health']['reason'] == 'protocol_error', timeout=15)
+        self.assertTrue(degraded['business_ready'])
+        for field in ('controller_pid', 'gateway_pid', 'model_pid', 'model_start_ticks', 'model_generation'):
+            self.assertEqual(degraded[field], first[field])
+        self.assertTrue(core_http.self_check(port, credentials)['strict_json'])
+        self.assertTrue(service.stop()['cleanup_confirmed'])
+        service.assert_lease_free()
+
     def test_production_monitor_failure_keeps_model_then_uses_single_cpu_probe(self):
         service = self.launch(production=True, gateway=True)
         first = service.wait(lambda s: s['business_ready'], timeout=15)

@@ -1733,11 +1733,14 @@ Q4T_TEST(batch_background_actual_ttl_retains_until_result_copy_then_collects) {
   request.operation = ObjectOperation::kPut;
   request.expected_revision = stored.value.GetInt("revision");
   request.created_at = stored.value.GetInt("created_at");
-  request.expires_at = std::time(nullptr) + 1;
+  // Let the worker start the short fixture TTL when it processes the write.
+  request.ttl_seconds = 1;
   request.data = *stored.value.Find("data");
-  // CPU clock fixture: production ephemeral polling still lasts 600 seconds.
-  Q4T_CHECK(Ok(objects.Execute(request, Access().deadline)) &&
-            Wait([&] { return std::time(nullptr) >= request.expires_at; }));
+  const auto updated = objects.Execute(request, Access().deadline);
+  Q4T_CHECK(Ok(updated));
+  const auto expires = updated.value.GetInt("expires_at");
+  Q4T_CHECK(expires > request.created_at &&
+            Wait([&] { return std::time(nullptr) >= expires; }));
   const auto retained = ResponsesState(objects).Retrieve(bound.link.response_id,
                                                          ResponseAccess());
   Q4T_CHECK(Ok(retained) && retained.value.GetString("status") == "completed" &&
