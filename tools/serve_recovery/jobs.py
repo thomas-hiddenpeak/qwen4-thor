@@ -63,7 +63,10 @@ class Job:
                 room = max(0, self.maximum-len(self.output))
                 self.output.extend(part[:room])
                 if len(part) > room:
-                    self.kill('output_limit')
+                    # Pipe data can outlive its writer. Record the failure even
+                    # when the child has already exited and needs no signal.
+                    self.reason = self.reason or 'output_limit'
+                    self.kill(self.reason)
                     break
         if self.clock() >= self.deadline:
             self.kill('timeout')
