@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'metadata_filter_handoff' in plan:
+            from tools.serve_responses import metadata_filter_profiles as filters
+            self.limits = dict(self.limits, **{filters.KEY: filters.LIMIT[plan['name']]})
         if 'chatkit_managed_ticket_handoff' in plan:
             from tools.serve_responses import chatkit_ticket_profiles as tickets
             self.limits = dict(self.limits, **{tickets.KEY: len(tickets.STATUSES[plan['name']])})
@@ -192,6 +195,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'metadata_filter_handoff' in self.plan:
+            from tools.serve_responses import metadata_filter_profiles
+            metadata_filter_profiles.business(self)
         if 'chatkit_managed_ticket_handoff' in self.plan:
             self.ticket_handoff.business(self)
         if 'video_graphics_handoff' in self.plan:

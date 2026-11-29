@@ -1,0 +1,319 @@
+{
+  "stage": "metadata filter inputs and HTTP ingress",
+  "baseline_commit": "eba0f8c3e3c1f0386dd58529dee3f13c261bd1a9",
+  "baseline_revision": 624,
+  "baseline_engine": "f21d595d1cc1cf0e4c7a236373575b842ab76dd173c5453f14e2b37c072fcc5d",
+  "baseline_protocol": "9607d06c420f9195fccb5e8d5464a24a9ae1d85c35ef412c17eb44efbfe9af22",
+  "candidate_protocol": "09f21b5d46ff1ab38524c1d16707c8a8071063bec6d14d42ad4cbaa3c184248e",
+  "old_sources_sha256": {
+    "include/q4t/server/application_query.h": "27512bc784496d711c453e5beff34e52ad85d08d5c2e393fbf423cb069219786",
+    "include/q4t/server/request_limits.h": "8d18fe37312d7bb75a7ef9411dabae7fa6ffd6d23ccbb010c4af2a5b1ad8e905",
+    "src/server/agent_session_http.cpp": "6634cce6e8aba1c0277f0c41747e0c5a99de7bce31cd8ef17a8e6c4f4032d806",
+    "src/server/agent_session_turn.cpp": "00cedb7351621fa7d9496f26c2367e58dc42956c895cbf1dfda6ee5f09d22e34",
+    "src/server/agent_vault.cpp": "b87ce82b04798721c6137540cac7d47a8bc54b1453e619dc5eca8b2e8761bc8a",
+    "src/server/application_query.cpp": "050f0430ca352e01ed65fb611ce047ebcb177b32310d32aa885c46d7dc014a57",
+    "src/server/chat_storage.cpp": "0cf50c6a5583c231d73514ac2558bcbed65e9022ae75e18712c5ad7b711c085f",
+    "src/server/http_request.cpp": "3d85b2609320261bca6776f52f104815d9d1efa2d09adbb9acbe27ff002a7fee",
+    "tests/server_http_request_test.cpp": "997bc775596964588081fc26145256a963b334d0296acec9bb3276aee4b06483",
+    "tests/server_prompt_registry_test.cpp": "07d1d6602f91d3f3f8bb777a5bb376ecc2d3ee169db414d0a1e32369dd0c3f8d",
+    "tools/deploy/nginx/q4t-data.conf.in": "9cdd37f2a01146707ef3382fc5dd444b0c5f661f2be420ab28fa7580c84ceaa1",
+    "tools/deploy/nginx/q4t.conf.in": "aeafa6be233cae7da6d7897bffbc8c8b0f0a485fcbe3d9b82978679678d1423e",
+    "tools/serve_gateway/gateway.py": "738379e1457aa75689d06ca15bd485183e3c0cc313ce124e9d148c4a7e78c10e",
+    "tools/serve_recovery/gateway_config.py": "52261ae09017ac10d60f8276047ff99311770f3ebbfd2ab7b2c768c396eb599e"
+  },
+  "candidate_sources_sha256": {
+    "include/q4t/server/application_query.h": "46fce887a5e38b3d59f105965592620a174fd81de8635d9b69b82358afa3bf40",
+    "include/q4t/server/request_limits.h": "b844bb3f98754f74e22ec74f5e1c5f78662e6f170eaa679fb567767fca01eadb",
+    "src/server/agent_session_http.cpp": "e7d211b4b9355d1896c95e424b30ed0f8a7e8452c260fb6d38efa033d3b68e08",
+    "src/server/agent_session_turn.cpp": "8288660aa925d951c6bbeed94652326591b4e38c973a3e823c7d8826a5b535f9",
+    "src/server/agent_vault.cpp": "33a82d071aee8c7819e7a634d7edfc0197e9abf026525ca342e1ee47da2dd1b1",
+    "src/server/application_query.cpp": "e89038b005b5a975a042ab8c20a202f61ab4769fe2342a5feefff7c423784187",
+    "src/server/chat_storage.cpp": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e",
+    "src/server/http_request.cpp": "039d4eebe2e79415567427dd0eb4edabeef97383767c6f50e2b5761c1e3b1921",
+    "tests/server_http_request_test.cpp": "50c7ecd1caac77940f698488ae8ce751c7729d364ef43f764ef70fa03fb15683",
+    "tests/server_prompt_registry_test.cpp": "9329045815399d75cd91cf2b9f86b7b4a535bb5c471272df31cad2412528f1c0",
+    "tools/deploy/nginx/q4t-data.conf.in": "8f6624f90f186272733f4dd5de75b61c3606273ea0d14760dc7ee879c704bb59",
+    "tools/deploy/nginx/q4t.conf.in": "eed9604445c0b08feb488a2770f7eb00c8ab23585a20f0e60687b2ac544139e3",
+    "tools/serve_gateway/gateway.py": "a3a300ab88c80b35bf334ebdc0ef2409940b133285a994c39da0d8ff1df7e8b5",
+    "tools/serve_recovery/gateway_config.py": "cb65e3b55dbaa8801a24a43573f370d5422c0dde7de929a66bbcd37424516cb7"
+  },
+  "openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "filter_forms": {
+    "/agents/sessions": {
+      "operation": "listAgentSessions",
+      "style": "deepObject",
+      "schema": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512
+        },
+        "propertyNames": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minProperties": 0,
+        "maxProperties": 16
+      }
+    },
+    "/vaults": {
+      "operation": "listVaults",
+      "style": "deepObject",
+      "schema": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512
+        },
+        "propertyNames": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minProperties": 0,
+        "maxProperties": 16
+      }
+    },
+    "/vaults/{vault_id}/credentials": {
+      "operation": "listVaultCredentials",
+      "style": "deepObject",
+      "schema": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512
+        },
+        "propertyNames": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minProperties": 0,
+        "maxProperties": 16
+      }
+    },
+    "/chat/completions": {
+      "operation": "listChatCompletions",
+      "style": null,
+      "schema": {
+        "$ref": "#/components/schemas/Metadata"
+      }
+    }
+  },
+  "reproduced_parser": [
+    "multilingual 12321 400 invalid_request",
+    "multiline 33 400 invalid_request",
+    "ordinary 27 200 "
+  ],
+  "tests": [
+    "application_metadata_query_matches_the_full_utf8_filter_contract",
+    "http_metadata_query_budget_is_specific_to_collection_reads",
+    "http_beta_header_matches_complete_case_sensitive_selection",
+    "http_body_capacity_and_trailing_bytes",
+    "http_header_identity_and_pre_body_admission",
+    "agent_session_settings_use_cas_filtered_pages_and_immutable_step_settings",
+    "vault_credentials_cipher_binding_rotation_scope_and_cascade",
+    "chat_storage_options_nullable_metadata_and_unicode_limits",
+    "chat_storage_filtered_pagination_crosses_nonmatching_pages",
+    "chat_storage_api_query_filters_update_and_delete",
+    "chat_storage_query_utf8_and_nullable_metadata"
+  ],
+  "failed": 0,
+  "skipped": 0,
+  "compile_options": [
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "before": {
+    "phase": "baseline",
+    "observed": {
+      "native": [
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 110723,
+          "status": 400,
+          "forwarded": false,
+          "target_sha256": "db6b21fcbc1810164b3c366941ab3aa53d95646e76c57804deac4dbdade18f4d"
+        },
+        {
+          "route": "/v1/vaults",
+          "bytes": 110714,
+          "status": 400,
+          "forwarded": false,
+          "target_sha256": "b9ec7a852c2db6a28848645b34e550c0282933bb3cb47b1d9e98f157e0b449f6"
+        },
+        {
+          "route": "/v1/vaults/vault_xyz/credentials",
+          "bytes": 110736,
+          "status": 400,
+          "forwarded": false,
+          "target_sha256": "5ac2498a146b030f7680de0370fca3507b73c53266907e57f7116380a533b91f"
+        },
+        {
+          "route": "/v1/chat/completions",
+          "bytes": 110724,
+          "status": 400,
+          "forwarded": false,
+          "target_sha256": "24182bb1e8eb3e8386608b7e780fddbb1baa75f51e8c4aa25f398fcc1335057d"
+        },
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 47,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "e660f424f916463e6409e2ffb76291ee5f820ea7390cd032c7ae8ce15f36c88a"
+        }
+      ],
+      "nginx": [
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 110723,
+          "status": 500,
+          "forwarded": false,
+          "target_sha256": "db6b21fcbc1810164b3c366941ab3aa53d95646e76c57804deac4dbdade18f4d"
+        },
+        {
+          "route": "/v1/vaults",
+          "bytes": 110714,
+          "status": 500,
+          "forwarded": false,
+          "target_sha256": "b9ec7a852c2db6a28848645b34e550c0282933bb3cb47b1d9e98f157e0b449f6"
+        },
+        {
+          "route": "/v1/vaults/vault_xyz/credentials",
+          "bytes": 110736,
+          "status": 500,
+          "forwarded": false,
+          "target_sha256": "5ac2498a146b030f7680de0370fca3507b73c53266907e57f7116380a533b91f"
+        },
+        {
+          "route": "/v1/chat/completions",
+          "bytes": 110724,
+          "status": 500,
+          "forwarded": false,
+          "target_sha256": "24182bb1e8eb3e8386608b7e780fddbb1baa75f51e8c4aa25f398fcc1335057d"
+        },
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 47,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "e660f424f916463e6409e2ffb76291ee5f820ea7390cd032c7ae8ce15f36c88a"
+        }
+      ]
+    },
+    "front_ports_free": true,
+    "model_starts": 0,
+    "nginx_sha256": "4ee482fc6ae62657bc80e1ef52a3b6c9c4d553f40e066e48a1b119fb2a97fc37",
+    "ingress_sha256": "30a468600b931d949722a4fb0df00c4c029da430096cc671f6cb7199e58fc942"
+  },
+  "after": {
+    "phase": "candidate",
+    "observed": {
+      "native": [
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 110723,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "db6b21fcbc1810164b3c366941ab3aa53d95646e76c57804deac4dbdade18f4d"
+        },
+        {
+          "route": "/v1/vaults",
+          "bytes": 110714,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "b9ec7a852c2db6a28848645b34e550c0282933bb3cb47b1d9e98f157e0b449f6"
+        },
+        {
+          "route": "/v1/vaults/vault_xyz/credentials",
+          "bytes": 110736,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "5ac2498a146b030f7680de0370fca3507b73c53266907e57f7116380a533b91f"
+        },
+        {
+          "route": "/v1/chat/completions",
+          "bytes": 110724,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "24182bb1e8eb3e8386608b7e780fddbb1baa75f51e8c4aa25f398fcc1335057d"
+        },
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 47,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "e660f424f916463e6409e2ffb76291ee5f820ea7390cd032c7ae8ce15f36c88a"
+        }
+      ],
+      "nginx": [
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 110723,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "db6b21fcbc1810164b3c366941ab3aa53d95646e76c57804deac4dbdade18f4d"
+        },
+        {
+          "route": "/v1/vaults",
+          "bytes": 110714,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "b9ec7a852c2db6a28848645b34e550c0282933bb3cb47b1d9e98f157e0b449f6"
+        },
+        {
+          "route": "/v1/vaults/vault_xyz/credentials",
+          "bytes": 110736,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "5ac2498a146b030f7680de0370fca3507b73c53266907e57f7116380a533b91f"
+        },
+        {
+          "route": "/v1/chat/completions",
+          "bytes": 110724,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "24182bb1e8eb3e8386608b7e780fddbb1baa75f51e8c4aa25f398fcc1335057d"
+        },
+        {
+          "route": "/v1/agents/sessions",
+          "bytes": 47,
+          "status": 200,
+          "forwarded": true,
+          "target_sha256": "e660f424f916463e6409e2ffb76291ee5f820ea7390cd032c7ae8ce15f36c88a"
+        }
+      ]
+    },
+    "front_ports_free": true,
+    "model_starts": 0,
+    "nginx_sha256": "4ee482fc6ae62657bc80e1ef52a3b6c9c4d553f40e066e48a1b119fb2a97fc37",
+    "ingress_sha256": "184668ecd23f8403484823d04430b684962682a0e08052bf5326a00618c32236"
+  },
+  "fixture_retries": {
+    "private_tls_permissions": {
+      "result": "rejected group-writable test certificate before traffic; used 0644 public certificate",
+      "log_sha256": "fd04e024054c22aad1e02807289a749559c45f74a3c2978a6966eb131829fcfe"
+    },
+    "prior_nginx_http_status": {
+      "result": "recorded the observed 500 from the issued nginx configuration; the upstream received no long query",
+      "log_sha256": "29cf405ecd19bbe49141e414b1ba4038b68c78c87791894553a7e804b1224bbc"
+    }
+  },
+  "build_evidence": {
+    "baseline": "ca16e83a0e3e8b89ae85d7dffd3ed84960e2f2b5f08aa2483bfc0fe74dd265fd",
+    "baseline.cpp": "9f48aab11e006561b63c9eda00c3d078861997bbae22a2e4d90f9158c360c4c5",
+    "contracts": "7869baeed41b001c38920c23f79c10a834f09a25d98b81806a1f1c5f7fc880fa",
+    "contracts.py": "9ae11725e27dbc9c576dae9a8881f1ed4ea59b3f29b06651eb9eb6c6122f6c20",
+    "contracts-02.log": "6bee6274830d6cb71a5dc0e67ed7ff023f3ee0cabdfdb48319b01a5f23006829",
+    "proxy-check.py": "e9284fcbcfc70c0eed44e1e9a9b2db961aafc97daf872a1f8a3c19aac21908e2"
+  },
+  "model_starts": 0,
+  "real_sdk_and_model": "pending",
+  "registered_default_revision": 624
+}

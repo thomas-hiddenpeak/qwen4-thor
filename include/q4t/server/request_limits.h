@@ -4,6 +4,13 @@
 #include <cstddef>
 
 namespace q4t::server {
+inline constexpr size_t kApplicationQueryBytes = 8192;
+// One percent-encoded metadata[key]=value field and its separator. UTF-8
+// characters may require four bytes, and each byte may use three URI bytes.
+inline constexpr size_t kEncodedMetadataFieldBytes =
+    3 * (10 + 4 * (64 + 512)) + 2;
+inline constexpr size_t kEncodedMetadataFiltersBytes =
+    16 * kEncodedMetadataFieldBytes;
 // A permitted 50,000,000-byte input file needs 66,666,668 base64 bytes, plus
 // the data-URI and JSON envelope. Keep one bounded ceiling across these layers.
 inline constexpr size_t kChatBodyBytes = 96ULL << 20;

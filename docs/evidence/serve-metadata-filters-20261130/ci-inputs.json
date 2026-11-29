@@ -1,0 +1,111 @@
+{
+  "review_head": "54ddb7c4027250bb6e96b32c7ef96852ece030a2",
+  "baseline_commit": "f7ec419bda83863ddb954919663f4a10e4333f70",
+  "failed_checks": {
+    "push_run": 46308760841,
+    "pull_request_run": 46308765473,
+    "check": "Check serve surface inventory freshness",
+    "public_host_passed": 65,
+    "native_contracts_passed": 4032
+  },
+  "reviewed_sources": {
+    "include/q4t/server/application_query.h": {
+      "previous": "27512bc784496d711c453e5beff34e52ad85d08d5c2e393fbf423cb069219786",
+      "current": "46fce887a5e38b3d59f105965592620a174fd81de8635d9b69b82358afa3bf40"
+    },
+    "include/q4t/server/request_limits.h": {
+      "previous": "8d18fe37312d7bb75a7ef9411dabae7fa6ffd6d23ccbb010c4af2a5b1ad8e905",
+      "current": "b844bb3f98754f74e22ec74f5e1c5f78662e6f170eaa679fb567767fca01eadb"
+    },
+    "src/server/agent_session_http.cpp": {
+      "previous": "6634cce6e8aba1c0277f0c41747e0c5a99de7bce31cd8ef17a8e6c4f4032d806",
+      "current": "e7d211b4b9355d1896c95e424b30ed0f8a7e8452c260fb6d38efa033d3b68e08"
+    },
+    "src/server/agent_session_turn.cpp": {
+      "previous": "00cedb7351621fa7d9496f26c2367e58dc42956c895cbf1dfda6ee5f09d22e34",
+      "current": "8288660aa925d951c6bbeed94652326591b4e38c973a3e823c7d8826a5b535f9"
+    },
+    "src/server/agent_vault.cpp": {
+      "previous": "b87ce82b04798721c6137540cac7d47a8bc54b1453e619dc5eca8b2e8761bc8a",
+      "current": "33a82d071aee8c7819e7a634d7edfc0197e9abf026525ca342e1ee47da2dd1b1"
+    },
+    "src/server/application_query.cpp": {
+      "previous": "050f0430ca352e01ed65fb611ce047ebcb177b32310d32aa885c46d7dc014a57",
+      "current": "e89038b005b5a975a042ab8c20a202f61ab4769fe2342a5feefff7c423784187"
+    },
+    "src/server/chat_storage.cpp": {
+      "previous": "0cf50c6a5583c231d73514ac2558bcbed65e9022ae75e18712c5ad7b711c085f",
+      "current": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e"
+    },
+    "src/server/http_request.cpp": {
+      "previous": "3d85b2609320261bca6776f52f104815d9d1efa2d09adbb9acbe27ff002a7fee",
+      "current": "039d4eebe2e79415567427dd0eb4edabeef97383767c6f50e2b5761c1e3b1921"
+    },
+    "tools/serve_gateway/gateway.py": {
+      "previous": "738379e1457aa75689d06ca15bd485183e3c0cc313ce124e9d148c4a7e78c10e",
+      "current": "a3a300ab88c80b35bf334ebdc0ef2409940b133285a994c39da0d8ff1df7e8b5"
+    },
+    "tools/serve_recovery/gateway_config.py": {
+      "previous": "52261ae09017ac10d60f8276047ff99311770f3ebbfd2ab7b2c768c396eb599e",
+      "current": "cb65e3b55dbaa8801a24a43573f370d5422c0dde7de929a66bbcd37424516cb7"
+    },
+    "tools/serve_recovery/profile_live_reuse.py": {
+      "previous": "a97bdf66f600fc546ba5ff1cb66a1ccc5deaa5461174c58dba2aca413b99fca4",
+      "current": "aa05e934350f4b80534eb519ce4dcb3421dca5fcf865ae4c441d870a0eb02047"
+    }
+  },
+  "generated_input_source_changes": [
+    "include/q4t/server/request_limits.h",
+    "src/server/application_query.cpp",
+    "src/server/chat_storage.cpp",
+    "src/server/http_request.cpp"
+  ],
+  "route_entries": [
+    "GET /v1/agents/sessions",
+    "GET /v1/vaults",
+    "GET /v1/vaults/{vault_id}/credentials",
+    "GET /v1/chat/completions"
+  ],
+  "reviewed_source_anchors": 1404,
+  "mutation_checks": 40,
+  "profiles": {
+    "primary": {
+      "current": "091112d135e034241113006933c20fb5747d82a0ca6abf4f87ceb34492db9729",
+      "reconstructs_previous": "b0d1f3417391d29b1945f92477e9b42817a455adb0975045a663965b4ad199b6"
+    },
+    "light": {
+      "current": "316e6202e596addacab27cea3b4593b3a3360c14a99353124df80b66411d1958",
+      "reconstructs_previous": "68467020376d41221a251a7dd4b7e413b411c55172dc327a52d180a7abcc6990"
+    }
+  },
+  "manifests": {
+    "primary": {
+      "directory": "metadata-filter-primary-02",
+      "source_commit": "293af70db50eb986e0f2c663819b3bc07b8e708f",
+      "engine": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
+      "ingress": "184668ecd23f8403484823d04430b684962682a0e08052bf5326a00618c32236",
+      "manifest": "f410aa9196f6bd89c2f9ed6cd447eddd5fe7377837b18e8613b366abbe39a0a9",
+      "guardian": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83"
+    },
+    "fallback": {
+      "directory": "metadata-filter-fallback-01",
+      "source_commit": "293af70db50eb986e0f2c663819b3bc07b8e708f",
+      "engine": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
+      "ingress": "184668ecd23f8403484823d04430b684962682a0e08052bf5326a00618c32236",
+      "manifest": "3937764019016e9b447b82db7faa8c3215dedf7e5d8333743d886170cfafb3b7",
+      "guardian": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83"
+    }
+  },
+  "local_predecessor_failure": [
+    "sources_sha256 requires renewed review: ['include/q4t/server/application_query.h', 'include/q4t/server/request_limits.h', 'src/server/agent_session_http.cpp', 'src/server/agent_session_turn.cpp', 'src/server/agent_vault.cpp', 'src/server/application_query.cpp', 'src/server/chat_storage.cpp', 'src/server/http_request.cpp', 'tools/serve_gateway/gateway.py', 'tools/serve_recovery/gateway_config.py', 'tools/serve_recovery/profile_live_reuse.py']"
+  ],
+  "implementation_evidence": [
+    "docs/evidence/serve-metadata-filters-20261130/cpu.json",
+    "docs/evidence/serve-metadata-filters-20261130/native-tls.json",
+    "docs/evidence/serve-metadata-filters-20261130/capacity.json",
+    "docs/evidence/serve-metadata-filters-20261130/managed.json"
+  ],
+  "new_inventory_sha256": "8127faf9e5775f99500746751434e8c319f95682c0dcbc4a1e9dcced8df8a85a",
+  "new_semantics_sha256": "0979636f95dcf15b480f5b0f1363398f97c3767f4dd9c1a72735e809403a2917",
+  "runtime_changed": false
+}

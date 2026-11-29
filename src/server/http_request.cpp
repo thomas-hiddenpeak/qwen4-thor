@@ -24,6 +24,30 @@ namespace {
 using http::IsToken;
 using http::Trim;
 
+constexpr size_t kMaxHeader = 64 * 1024;
+
+// Keep the existing header budget for ordinary requests. Only the encoded
+// query of a metadata-filtered collection can grow beyond its usual 8 KiB.
+size_t HeaderBudget(std::string_view bytes) {
+  if (!bytes.starts_with("GET ")) return kMaxHeader;
+  bytes.remove_prefix(4);
+  const auto query = bytes.find_first_of("? \r\n");
+  if (query == bytes.npos || bytes[query] != '?') return kMaxHeader;
+  const auto path = bytes.substr(0, query);
+  const auto vault = ParseVaultRoute(path).kind;
+  if (path != "/v1/chat/completions" && path != "/v1/agents/sessions" &&
+      vault != VaultRouteKind::kCollection &&
+      vault != VaultRouteKind::kCredentials)
+    return kMaxHeader;
+  bytes.remove_prefix(query + 1);
+  const auto end = bytes.find_first_of(" \r\n");
+  // A partial request line may still grow. Charge the actual query length
+  // once its end is known, before accepting headers or admitting the request.
+  if (end <= kApplicationQueryBytes) return kMaxHeader;
+  return kMaxHeader +
+         std::min(end - kApplicationQueryBytes, kEncodedMetadataFiltersBytes);
+}
+
 ResponsesSdkView WireTypes(ResponsesSdkLanguage language, unsigned major,
                            unsigned minor) {
   using View = ResponsesSdkView;
@@ -196,22 +220,27 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       return n;
     }
   };
-  constexpr size_t kMaxHeader = 64 * 1024;
+  size_t header_limit = kMaxHeader;
   std::string buf = state ? std::move(state->pending) : std::string();
   if (state) state->pending.clear();
   char tmp[4096];
   size_t header_end = std::string::npos;
-  while ((header_end = buf.find("\r\n\r\n")) == std::string::npos) {
-    if (buf.size() >= kMaxHeader) {
+  size_t search_from = 0;
+  while ((header_end = buf.find("\r\n\r\n", search_from)) == buf.npos) {
+    search_from = buf.size() > 3 ? buf.size() - 3 : 0;
+    if (buf.size() >= header_limit) header_limit = HeaderBudget(buf);
+    if (buf.size() >= header_limit) {
       headers->failure = HttpReceiveFailure::kHeaderTooLarge;
       return false;
     }
-    const ssize_t n = read_some(tmp, std::min(sizeof(tmp), kMaxHeader - buf.size()));
+    const auto n =
+        read_some(tmp, std::min(sizeof(tmp), header_limit - buf.size()));
     if (n <= 0) return false;
     buf.append(tmp, static_cast<size_t>(n));
   }
   const size_t head_len = header_end + 4;
-  if (head_len > kMaxHeader) {
+  if (head_len > kMaxHeader &&
+      head_len > HeaderBudget(std::string_view(buf).substr(0, head_len))) {
     headers->failure = HttpReceiveFailure::kHeaderTooLarge;
     return false;
   }
