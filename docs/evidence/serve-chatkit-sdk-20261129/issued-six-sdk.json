@@ -1,0 +1,62 @@
+{
+  "revision": 620,
+  "engine": "ef77785d4b8b09b2048d661a78f8cac42033372cbdfa24e320ef9ed29ace60e7",
+  "manifest": "a3329607aaa2ab2dba737f612be7852dc7236354471426ba15d641aa163967eb",
+  "ingress": "42bda0632fc4416bd7b6425732e59c9daff62ef0c242f11d8ef05b71399d00b4",
+  "release": "serve-resource-observer-replies-20261129/delivery.json",
+  "release_sha256": "ed1ce2cae49e1fed05891ed9311e6cffa5c336f2452b0b56af03f54953592eb4",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3018265,
+    "model_exit": 0,
+    "requests": 86,
+    "seconds": 57.676
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "samples": 56,
+    "samples_sha256": "703a3f1f31e6849364af0bcfe6b6a0fec2e039f0ec6273f60c4a1712c37457f1",
+    "receipt_sha256": "4a4c1ef87b0f3b4e1e3f434ee368aaa9f95ee84af1254a65f834a400fbd69146"
+  },
+  "sdk_statuses": {
+    "200": 43,
+    "404": 18
+  },
+  "wire_sha256": "00daa7d3a04b521320082897d3e45840e98c53804770ffeca86d31adf82297d6",
+  "schema_validation": {
+    "live_sdk_replies": 61,
+    "secret_bearing": 12,
+    "unchanged_replayed": 49,
+    "validated_before_secret_redaction": true
+  },
+  "sdk_methods": 6,
+  "method_sdk_pairs": 36,
+  "browser_requests": 24,
+  "workflow_provisioning_requests": 1,
+  "independent_chat_requests": 1,
+  "model_turns": 13,
+  "protected_files": 20,
+  "protected_before_sha256": "f4bd557d0ba2da14c56a5b67a710370bfbf14e160f0ef270fc0daa75d9ff5d72",
+  "business_source_commit": "28122f6fc2863a3b842c19f09b79d58b2e084346",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "frozen_plan_sha256": "27efe755a0c522578f2f9f5079bc3080e90e858fb79bcdf0473876d676d6fab1",
+  "source_sha256": {
+    "chatkit_business.py": "9279286689e7040d42659ec46138504fd60f572ce39bf08585e825d887eceee7",
+    "chatkit_reader.mjs": "659cea0ee38f0a7fb44161f7450d6ab21d05809eedecd9112572fdf36ac2a890",
+    "chatkit_reader.py": "063d61ac65ef5b84dc0f48f81f7e7dff9a78920f8475c390919705a7e4a464eb",
+    "chatkit_sdk_receipt.py": "f0f185072ed5ee5f4d9b6582ec70343cf02822daf076de43814faad9b255719f"
+  },
+  "retained_browser_evidence": "Response byte hashes, HTTP statuses and request IDs. Exact SSE/tool/delta semantics were verified in memory, then read back from the management API.",
+  "preflight": {
+    "first_guard_exit": 2,
+    "model_starts": 0,
+    "scope": "Output belonged to the adjacent checkout. The retry used the guard in its own checkout.",
+    "log_sha256": "1dfcb7d011ee914ae60416c9ac26402313332be17507163959bdbf445abf91db"
+  }
+}
