@@ -3563,6 +3563,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
         "evidence/serve-client-ticket-continuity-20261130/managed.json",
@@ -11164,6 +11165,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
         "evidence/serve-client-ticket-continuity-20261130/managed.json",
         "evidence/serve-client-ticket-continuity-20261130/capacity.json",
@@ -12241,6 +12243,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-retrieval-managed-business-20261112/README.md",
         "evidence/serve-managed-vision-delivery-20261116/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
@@ -15271,6 +15274,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-client-ticket-continuity-20261130/issued-attachment-descriptors.json",
         "evidence/serve-agents-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-client-ticket-continuity-20261130/delivery.json",
         "evidence/serve-client-ticket-continuity-20261130/managed.json",
