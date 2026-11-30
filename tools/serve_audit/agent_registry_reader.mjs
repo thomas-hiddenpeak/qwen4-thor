@@ -39,17 +39,28 @@ const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new Open
   apiKey: cfg[role], baseURL: cfg.base, fetch: capture, timeout: 20000, maxRetries: 0,
 })]));
 const assistants = cfg.family === 'assistants';
+const review = cfg.family === 'project-review';
 const native = assistants || typeof clients.owner.beta?.agents?.create === 'function';
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
-send({version, mode: native ? 'resource' : 'generic'});
+send({version, mode: review ? 'per-method' : (native ? 'resource' : 'generic')});
 let previous;
 for await (const line of lines) {
   const c = JSON.parse(line);
   const api = clients[c.role];
   wire = undefined;
   let parsed;
+  let accessor;
   try {
-    if (native) {
+    if (review) {
+      const resource = c.resource_path.reduce((parent, name) => parent?.[name], api);
+      accessor = typeof resource?.[c.op] === 'function' ? 'resource' : 'generic';
+      if (accessor === 'resource') {
+        parsed = c.ident ? await resource[c.op](c.ident) : await resource[c.op](c.fields);
+      } else {
+        const options = c.verb === 'POST' ? {body: c.fields} : {};
+        parsed = await api[c.verb.toLowerCase()](c.path, options);
+      }
+    } else if (native) {
       let result;
       if (assistants) {
         const threads = api.beta.threads;
@@ -104,5 +115,5 @@ for await (const line of lines) {
   }
   if (c.resource === 'events' && c.op === 'create' && wire?.status === 202 && parsed === undefined) parsed = null;
   assert.ok(wire?.trace);
-  send({wire, parsed});
+  send(review ? {wire, parsed, accessor} : {wire, parsed});
 }

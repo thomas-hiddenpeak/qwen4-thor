@@ -1,5 +1,13 @@
 # 当前状态（2026-11-30）
 
+公共主机重建 SDK 回执时，读取旧版缓存期限的版本表触发了缺少 referencing 的导入错误。已将版本表放回 SDK 矩阵模块。系统 Python 在未安装 referencing 的条件下通过 17 项矩阵和 3 项 Evals 检查，完整校验环境另通过 7 项合同检查。73 条实机回执继续使用。 [主机复核](evidence/serve-project-review-sdk-20261130/host-import.json)
+
+六版官方 SDK 已用 rev634 完成项目复核。原告警、复核单和源回答 72 按 ID 读回，18 次跨客户读取均返回 404。六次 Decisions 均选出登记版本 rev634，六次 Moderations 均完成告警原文分类，独立 Chat 回答 42。两次启动合计 73 条真实 TLS 请求、13 次模型推理。首轮 3 条原始回复经版本校验直接复用，续验发送 70 条。业务矩阵累计 186/231 个方法、1039 个方法与 SDK 版本组合。 [业务回执](evidence/serve-project-review-sdk-20261130/issued-six-sdk.json)
+
+rev634 实机的第三个请求读回了原回答 72。首次验收把 Python 2.8.1 的缓存期限拼写按新版 OpenAPI 校验而失败。已核对六版 SDK 声明，Python 2.8.1、Node 6.34.0 使用 in-memory，其余四版使用 in_memory。两种回复完整内容只差该字段。版本专属校验保留原始字节，42 项正反例复核通过，首轮 3 条真实请求将按其请求 ID 复用。 [复核记录](evidence/serve-project-review-sdk-20261130/client-contract.json)
+
+六版官方 SDK 在本机 TLS 回放中分别解析了五种已有实机回复。三版旧客户端通过 SDK 通用方法读取 Safety 和调用 Decisions，六版都使用专用方法读取 Responses 和调用 Moderations。原始告警、复核单和模型回答 72 与旧运行回执一致。本次 30 个请求用于核对客户端解析，模型启动 0 次。下一步在已登记发行包验证客户隔离与两项实时分类。 [回放记录](evidence/serve-project-review-sdk-20261130/cpu.json)
+
 六版官方 SDK 在已登记的 rev634 上通过八个接口读回旧模型生成的子代理历史。两轮回答为 576 和 577，按游标读取的父回合追踪、子回合及消息均匹配原记录。48 次跨客户请求和 12 次错绑父回合请求均返回 404。本轮 145 条 TLS 请求、一次模型启动，独立客户的新 Chat 回答 42。业务矩阵累计 182/231 个方法、1015 个方法与 SDK 版本组合。 [业务回执](evidence/serve-session-history-sdk-20261130/issued-six-sdk.json)
 
 在公共主机检查中，链接器找不到 5 个技能读取符号。已在公共构建和 Thor 主机测试共用的源文件清单加入 agent_session_tool.cpp。本机按独立测试目标启用警告即错误编译，通过符号和链接命令核对。rev634 的模型、原生入口和协议仍对应实际业务验收的字节。 [主机构建记录](evidence/serve-hosted-skill-archives-20261130/host-build.json)

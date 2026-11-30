@@ -42,15 +42,32 @@ def main():
             clients[role] = stack.enter_context(openai.OpenAI(api_key=cfg[role], base_url=cfg['base'],
                                                               http_client=http, max_retries=0, timeout=20))
         assistants = cfg.get('family') == 'assistants'
+        review = cfg.get('family') == 'project-review'
         native = assistants or hasattr(clients['owner'].beta, 'agents')
-        send(dict(version=openai.__version__, mode='resource' if native else 'generic'))
+        mode = 'resource' if native else 'generic'
+        send(dict(version=openai.__version__, mode='per-method' if review else mode))
         previous = None
         for line in sys.stdin:
             cmd = json.loads(line)
             api = clients[cmd['role']]
             op, fields = cmd['op'], cmd['fields']
+            accessor = None
             try:
-                if native:
+                if review:
+                    target = api
+                    for segment in cmd['resource_path']:
+                        target = getattr(target, segment, None)
+                    method = getattr(target, op, None)
+                    accessor = 'resource' if callable(method) else 'generic'
+                    if callable(method):
+                        args = [cmd['ident']] if cmd['ident'] else []
+                        result = method(*args, **fields)
+                        parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+                    else:
+                        options = {'body': fields} if cmd['verb'] == 'POST' else {}
+                        parsed = getattr(api, cmd['verb'].lower())(
+                            cmd['path'], cast_to=dict[str, Any], **options)
+                elif native:
                     if assistants:
                         threads = api.beta.threads
                         target = {'assistants': api.beta.assistants, 'threads': threads, 'runs': threads.runs,
@@ -110,7 +127,10 @@ def main():
                     raise
                 parsed = None
             assert len(observed) == 1
-            send(dict(parsed=parsed, wire=observed.pop()))
+            packet = dict(parsed=parsed, wire=observed.pop())
+            if review:
+                packet['accessor'] = accessor
+            send(packet)
 
 
 if __name__ == '__main__':

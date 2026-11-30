@@ -51,6 +51,8 @@ Agents 工作区在三版新版 SDK 使用资源方法，另三版使用官方�
 
 会话追踪、父回合与六个子代理读取方法已用同一份历史模型输出逐项对照。四版 Python、两版 Node 均核对父子归属、分页、消息和跨租户拒绝。 [实机回执](evidence/serve-session-history-sdk-20261130/issued-six-sdk.json)
 
+项目告警、复核单、决策和内容分类已取得六版 SDK 的实机回执。两版旧客户端的 Responses 缓存期限拼写按其发行声明校验，所有客户端均读回同一份历史回答。 [实机回执](evidence/serve-project-review-sdk-20261130/issued-six-sdk.json)
+
 来源清单的 `methods_with_success` 和 `method_sdk_pairs_with_success` 分别给出有成功回包的方法数、方法与版本组合数。每组请求数记录在 `sources` 下。旧上传记录中缺少查询串的请求保留在 `unassigned`。Responses 流式短验的七次原生 TLS SDK 请求和六次托管恢复 SDK 请求均可追溯到原始请求 ID；两次直接 HTTP 对照单独记录。可以用 `python3 -B -m tools.serve_audit.sdk_business_evidence build/sdk-business` 重建清单。
 
 双人转录的实机记录覆盖原生 TLS、主轻两档容量、模型重启和主网关切换。候选的七次转录和一次 Chat 以及发行后六版官方 SDK 的十二次转录均可追溯至原始请求 ID。发行后每版各读取一次 JSON 与 SSE，核对两位说话人、结束事件和计量。 [转录验收](evidence/serve-transcription-discovery-20261128/delivery.json)

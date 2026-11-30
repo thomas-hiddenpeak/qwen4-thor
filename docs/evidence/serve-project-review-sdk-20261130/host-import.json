@@ -1,0 +1,26 @@
+{
+  "reproduced_head": "705109ec86cf15f1cbe57064a93a9a95f5039dfa",
+  "missing_import": "referencing",
+  "original_step": "Verify recorded SDK business exchanges and published coverage",
+  "hosted": {
+    "pull_request": {
+      "run": 46397167057,
+      "failure_log_sha256": "0cfa431951c6ff6e9c9b80ac8e51f2cecd7ae9dae21bc6f5fa34a9ea0d2455c1"
+    },
+    "push": {
+      "run": 46397040259,
+      "failure_log_sha256": "5c14df5c55bc41b1d6596eef9e642c2607f6aa8e538e0cd875ad3dfea877fdcf"
+    }
+  },
+  "local": {
+    "system_python": "Ubuntu 24.04 CPython 3.12 with isolated mode and jsonschema 4.10.3",
+    "installed_referencing": false,
+    "matrix_checks": 17,
+    "eval_receipt_checks": 3,
+    "schema_and_project_review_checks": 7,
+    "first_sparse_run": "17 passed; missing local Evals fixture in temporary sparse checkout",
+    "first_fixture_retry": "Evals wire fixture was also sparse; both original Git blobs restored in the validation checkout"
+  },
+  "model_starts": 0,
+  "official_sdk_exchanges_reused": 73
+}

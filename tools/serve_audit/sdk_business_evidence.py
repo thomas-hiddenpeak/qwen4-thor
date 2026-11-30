@@ -16,6 +16,7 @@ from .chatkit_sdk_evidence import chatkit_campaign
 from .completion_recovery_evidence import completion_recovery_campaigns
 from .producer_sdk_evidence import issued_producer_campaigns
 from .model_inference_evidence import model_inference_campaigns
+from .project_review_evidence import project_review_campaign
 from .projection_sdk_evidence import projection_campaigns
 from .environment_sdk_evidence import environment_campaign
 from .eval_sdk_evidence import eval_campaign
@@ -406,6 +407,10 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = session_history_campaign(
         EVIDENCE / 'serve-session-history-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = project_review_campaign(
+        EVIDENCE / 'serve-project-review-sdk-20261130', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)
