@@ -4,6 +4,10 @@
 
 2026-11-26 21:52，设备管理员在确认相机和监控均无业务客户端后，停止了 `nvargus-daemon.service` 与 `jtop.service`，并取消两者的开机自启。11 月 30 日复核时，两项均为 `inactive/disabled`，主 PID 均为 0，风扇控制服务仍在运行。正常 NVML 采样和 q4t 文件媒体业务可继续使用。 [停用记录](evidence/serve-local-shell-20261126/delivery.json) · [现场复核](evidence/serve-client-ticket-continuity-20261130/delivery.json)
 
+Argus 随 Jetson 相机包安装，本次于 10 月 12 日 20:58 主机启动时由 systemd 拉起。11 月 4 日 20:22 的 sudo 日志记录了 “jtop --install-service”，同秒 systemd 启动监控服务。该安装入口会启用并启动单元。开机至停用的相机日志中，68 次连接来自 GStreamer 插件扫描器，1 次来自 gst-launch-1.0，69 次均在相机初始化失败后关闭。停用后 /dev/media0 无占用。 [启动及现场记录](evidence/serve-vault-name-bounds-20261130/delivery.json)
+
+jtop 曾在服务启动时执行 jetson_clocks。11 月 30 日复核时功耗模式为 MAXN，七组 CPU 策略的频率上下限均为 2.601 GHz，GPU GPC 的上下限均为 1.575 GHz，nvfancontrol 仍在运行。下次整机重启后，性能对照前可用 “sudo nvpmodel -q” 和 “sudo jetson_clocks --show” 核对当次模式和频率。 [时钟记录](evidence/serve-vault-name-bounds-20261130/delivery.json)
+
 设备失能冷启动实测仍待维护窗口。执行前从 R07 的 `current_cold_preflight` 读取当前发行的计划和摘要，用 `systemctl show` 记录相关单元的 `ActiveState`、`UnitFileState` 与 `MainPID`。窗口结束时按入场记录核对，仅恢复本窗口临时停下的单元。如果窗口开始时仍是本次复核的状态，相机和 jtop 在收尾后均应保持停用。 [R07 当前计划](serve-master-goals-v2.json)
 
 ## 历次发行的预检记录

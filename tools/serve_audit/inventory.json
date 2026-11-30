@@ -2106,26 +2106,36 @@
     },
     "POST /v1/vaults": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 创建接受空值或最多 1024 项元数据，非空键最长 256 个 Unicode 字符，字符串值最长 1,048,576 个字符。入口和租户的请求体限额继续生效。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 创建接受空值或最多 1024 项元数据，非空键最长 256 个 Unicode 字符，字符串值最长 1,048,576 个字符。入口和租户的请求体限额继续生效。 原始名称最多 1,048,576 个 Unicode 字符，去除首尾空白后的名称为 1 至 256 个 UTF-8 字节。",
       "evidence": [
         "src/server/agent_vault.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 只改名称会保留原元数据。显式替换最多 16 项，非空键最长 64 个 Unicode 字符，值最长 512 个字符；替换失败时保留已存记录。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 只改名称会保留原元数据。显式替换最多 16 项，非空键最长 64 个 Unicode 字符，值最长 512 个字符；替换失败时保留已存记录。 原始名称最多 1,048,576 个 Unicode 字符，去除首尾空白后的名称为 1 至 256 个 UTF-8 字节。 省略保留旧名，传 null 清空，拒绝后可读回原名。",
       "evidence": [
         "src/server/agent_vault.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "DELETE /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -2159,11 +2169,16 @@
     },
     "POST /v1/vaults/{vault_id}/credentials": {
       "semantics": "客户隔离的凭据创建、轮换、元数据读取、筛选与归档。",
-      "boundary": "公开资源仅返回配置；静态、OAuth 与环境凭据的实际执行单独验收。",
+      "boundary": "公开资源仅返回配置；静态、OAuth 与环境凭据的实际执行单独验收。 原始名称最多 1,048,576 个 Unicode 字符，去除首尾空白后的名称为 1 至 256 个 UTF-8 字节。 凭据创建元数据最多 16 项，键最多 64 个 Unicode 字符，值最多 512 个。",
       "evidence": [
         "src/server/vault_credential.cpp",
         "src/server/vault_credential_auth.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -3861,7 +3876,7 @@
   },
   "sources_sha256": {
     "CMakeLists.txt": "a6ac751a4395fea8ea9bdd1eea4b21cbb4710cd41d1baf0ee2570fe1c1faec64",
-    "cmake/ChatProtocolIdentity.cmake": "ede0069e50cd69343c35fb742302e53a06461db540ba1017b8f0723025c1e6eb",
+    "cmake/ChatProtocolIdentity.cmake": "7dddb80d499af9e09cf42309a12f37a2488d8fe8b6e3f23172b4a1c275b5412b",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
     "cmake/NativeCrypto.cmake": "82af5af4ef0582fda71290a906c8d19994827a238072c6d9e3dd2ca8fcd602a2",
@@ -4408,7 +4423,7 @@
     "src/server/agent_session_turn.cpp": "8288660aa925d951c6bbeed94652326591b4e38c973a3e823c7d8826a5b535f9",
     "src/server/agent_subagent.cpp": "eeec727298d6c754812bb394b6217af68c328888a55fd6f80c5676ae7a76897e",
     "src/server/agent_subagent_internal.h": "f9f8c6a915e92a6612a0e17fdd5f6f2af312aa3057cefd39d8a80395942b2d0e",
-    "src/server/agent_vault.cpp": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8",
+    "src/server/agent_vault.cpp": "ec5edd905ce042806bc2c3847f7f333dbdf7bba2fa160f9972877d122f5734aa",
     "src/server/agent_workspace_copy.cpp": "f124cbb72346c3d01743e94df1299ee00ace3ee875294b84a793058b2a406d80",
     "src/server/agent_workspace_copy.h": "8887417e0dbd149ed887bf79b660e628daa1f7ab1336361d9db15b9ffa737839",
     "src/server/aligner_assets.cpp": "80fdb6af8262fe6d1ef86318915941cc319a507eb1a33c37db86bd16b3df1a9b",
@@ -4944,9 +4959,9 @@
     "src/server/tts_upload.cpp": "2e6134b5607f814f1ec1dc2fda179169ec3e2a7c5415052a067aa5a505436ba4",
     "src/server/uploads.cpp": "fb613555a81eefbeea0a7b0151208ee516e08eee27483b70c59df0619b6477f9",
     "src/server/vad_assets.cpp": "33e06d9f82f6155ecfac7b193f9559514ba1af354f73c44bb1e9515066e15471",
-    "src/server/vault_credential.cpp": "e235e6c663d39302ebc8a4ab281142609e1a1fb5babcaa2fd0bad4458c29be54",
+    "src/server/vault_credential.cpp": "6570dddb925991374525752e2e5b03ba264941ea599a305a487262e50aa02909",
     "src/server/vault_credential_auth.cpp": "5be915b498ee73be026997a5fc7519feb967b51d8a01f751d855983255211649",
-    "src/server/vault_credential_internal.h": "1dc03e11cbbb3f145cdb9378f58c85a01833d8976317badefe891811ceecf470",
+    "src/server/vault_credential_internal.h": "b9554c3d4b56cffdf048a74098a6795326e78917d57760a0f9a42f191ab4a6ec",
     "src/server/vault_oauth.cpp": "321f2cd0b2d5eb563f3f0da5308b55b3e5ca74709264dd203d5f77bf34880d36",
     "src/server/vector_embedding_execution.cpp": "ed03247ac90022d8f421e3cfdbba594d29e33bc48296486fd217aad0db5e05bf",
     "src/server/vector_file_page.cpp": "8b297224dadafc5104121b083e30e16fff1477fcdc1f085ccc388bb44b5a9271",
@@ -5142,7 +5157,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "deb550f3aa9d8ece466fe5a982f576932d314cb33d70a5fdf2eb2967cd222804",
+    "tools/serve_recovery/profile_live_reuse.py": "9dd2f954a10347a53280f0e3bca04012442065cec2fe5ec26d43337bf7659c3c",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -7953,26 +7968,36 @@
     },
     "POST /v1/vaults": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 创建接受空值或最多 1024 项元数据，非空键最长 256 个 Unicode 字符，字符串值最长 1,048,576 个字符。入口和租户的请求体限额继续生效。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 创建接受空值或最多 1024 项元数据，非空键最长 256 个 Unicode 字符，字符串值最长 1,048,576 个字符。入口和租户的请求体限额继续生效。 原始名称最多 1,048,576 个 Unicode 字符，去除首尾空白后的名称为 1 至 256 个 UTF-8 字节。",
       "evidence": [
         "src/server/agent_vault.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 只改名称会保留原元数据。显式替换最多 16 项，非空键最长 64 个 Unicode 字符，值最长 512 个字符；替换失败时保留已存记录。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 只改名称会保留原元数据。显式替换最多 16 项，非空键最长 64 个 Unicode 字符，值最长 512 个字符；替换失败时保留已存记录。 原始名称最多 1,048,576 个 Unicode 字符，去除首尾空白后的名称为 1 至 256 个 UTF-8 字节。 省略保留旧名，传 null 清空，拒绝后可读回原名。",
       "evidence": [
         "src/server/agent_vault.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "DELETE /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -8026,11 +8051,16 @@
     },
     "POST /v1/vaults/{vault_id}/credentials": {
       "semantics": "客户隔离的凭据创建、轮换、元数据读取、筛选与归档。",
-      "boundary": "公开资源仅返回配置；静态、OAuth 与环境凭据的实际执行单独验收。",
+      "boundary": "公开资源仅返回配置；静态、OAuth 与环境凭据的实际执行单独验收。 原始名称最多 1,048,576 个 Unicode 字符，去除首尾空白后的名称为 1 至 256 个 UTF-8 字节。 凭据创建元数据最多 16 项，键最多 64 个 Unicode 字符，值最多 512 个。",
       "evidence": [
         "src/server/vault_credential.cpp",
         "src/server/vault_credential_auth.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -13949,6 +13979,37 @@
       "current": {
         "primary": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
         "light": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb"
+      }
+    }
+  },
+  "vault_names_review_20261130": {
+    "routes": [
+      "POST /v1/vaults",
+      "POST /v1/vaults/{vault_id}",
+      "POST /v1/vaults/{vault_id}/credentials"
+    ],
+    "sources": [
+      "src/server/agent_vault.cpp",
+      "src/server/vault_credential.cpp",
+      "src/server/vault_credential_internal.h"
+    ],
+    "evidence": [
+      "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
+    ],
+    "capacity_review": {
+      "primary": 6,
+      "light": 10,
+      "predecessor": {
+        "primary": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
+        "light": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb"
+      },
+      "current": {
+        "primary": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+        "light": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506"
       }
     }
   }

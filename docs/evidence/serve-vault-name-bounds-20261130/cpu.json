@@ -1,0 +1,198 @@
+{
+  "stage": "Vault and credential input names / targeted Thor CPU",
+  "parent_commit": "a89ba00863bae97417b6a13030ce1193d1351857",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "operations": [
+    "POST /vaults",
+    "POST /vaults/{vault_id}",
+    "POST /vaults/{vault_id}/credentials"
+  ],
+  "raw_unicode_character_limit": 1048576,
+  "trimmed_utf8_byte_range": [
+    1,
+    256
+  ],
+  "nullable_update_clears": true,
+  "returned_names_checked_separately": true,
+  "pre_fix": {
+    "binary_sha256": "19367afec71b20e52ebbe213e92de693fe36daf9d39d41f63ecf23882929d8f3",
+    "cases": {
+      "vault_create_checks_name_before_and_after_trimming": "  CHECK failed: over.http_status == 400 && over.value.GetString(\"param\") == \"name\" (line 2883)",
+      "vault_rename_keeps_the_original_name_on_rejection": "  CHECK failed: rename(VaultNameBody(large + \" \")).http_status == 400 (line 2906)",
+      "vault_credential_uses_the_same_limits_before_storage": "  CHECK failed: over.http_status == 400 && over.value.GetString(\"param\") == \"name\" (line 2935)"
+    },
+    "logs": {
+      "vault_create_checks_name_before_and_after_trimming": "c21b7c7fc9c8230594422389574a66eea956bc60727f2450018865a7efa49067",
+      "vault_rename_keeps_the_original_name_on_rejection": "6696e664d3a802fe953e3ffb1e235a1f1b6956261540a6f0148ab0f31d8afe08",
+      "vault_credential_uses_the_same_limits_before_storage": "71617d16e132f75182ba05aba9787e32b66b19a9b19b3c960219a5433d1187ff"
+    }
+  },
+  "native": {
+    "source": {
+      "tests/server_prompt_registry_test.cpp": "78c7648a7bfb689c8a0711c8f9c6d4e8c8c770bf275a7916f5080c0e40dc29fd",
+      "src/server/agent_vault.cpp": "ec5edd905ce042806bc2c3847f7f333dbdf7bba2fa160f9972877d122f5734aa",
+      "src/server/vault_credential.cpp": "6570dddb925991374525752e2e5b03ba264941ea599a305a487262e50aa02909"
+    },
+    "binary_sha256": "b0e4b70a1dff2bcd11c35d8bcb4dfa51545b720a84f28c9b5a390d1f42c9413f",
+    "tests": {
+      "vault_create_checks_name_before_and_after_trimming": 0,
+      "vault_rename_keeps_the_original_name_on_rejection": 0,
+      "vault_credential_uses_the_same_limits_before_storage": 0,
+      "vault_create_metadata_checks_counts_unicode_and_nullable_fields": 0,
+      "agent_vault_sdk_fields_owner_archive_and_session_binding": 0,
+      "vault_credentials_cipher_binding_rotation_scope_and_cascade": 0
+    },
+    "logs": {
+      "vault_create_checks_name_before_and_after_trimming": "d9bc5b810c977ab8dc4e8fb840a6c6eb17de58361d63c84561d7e561456abbbd",
+      "vault_rename_keeps_the_original_name_on_rejection": "787ea35acd0d09dbe713425ff003621067938f6e96083a06a4c91aeb2c44a0db",
+      "vault_credential_uses_the_same_limits_before_storage": "451baf40ce5fbe9c8791fe2a6ab58b7237650f41cfc52d651882dd705cad8985",
+      "vault_create_metadata_checks_counts_unicode_and_nullable_fields": "2c5f1c2dcdf54a76fd37fd8cbd1d32659292f123b8e792736c9de7a211e86040",
+      "agent_vault_sdk_fields_owner_archive_and_session_binding": "3a6226a6355056f22133791291af820b57633945a07456ba0825bc6f38867c21",
+      "vault_credentials_cipher_binding_rotation_scope_and_cascade": "62e203466e3ad8d346637867ac41a6e0ef5a1efa683a0c69a2cca8037256bf1d"
+    }
+  },
+  "comparison": {
+    "examples": 55,
+    "by_operation": {
+      "vault creation": {
+        "matches_official": {
+          "empty": false,
+          "null": false,
+          "ordinary": true,
+          "integer": false,
+          "spaces": true,
+          "256_utf8_bytes": true,
+          "257_utf8_bytes": true,
+          "ascii_at_limit": true,
+          "ascii_over": false,
+          "mixed_at_limit": true,
+          "mixed_over": false
+        },
+        "old_disagreements": [
+          "empty",
+          "ascii_over",
+          "mixed_over"
+        ]
+      },
+      "vault rename": {
+        "matches_official": {
+          "empty": false,
+          "null": true,
+          "ordinary": true,
+          "integer": false,
+          "spaces": true,
+          "256_utf8_bytes": true,
+          "257_utf8_bytes": true,
+          "ascii_at_limit": true,
+          "ascii_over": false,
+          "mixed_at_limit": true,
+          "mixed_over": false
+        },
+        "old_disagreements": [
+          "empty",
+          "ascii_over",
+          "mixed_over"
+        ]
+      },
+      "credential creation": {
+        "matches_official": {
+          "empty": false,
+          "null": false,
+          "ordinary": true,
+          "integer": false,
+          "spaces": true,
+          "256_utf8_bytes": true,
+          "257_utf8_bytes": true,
+          "ascii_at_limit": true,
+          "ascii_over": false,
+          "mixed_at_limit": true,
+          "mixed_over": false
+        },
+        "old_disagreements": [
+          "empty",
+          "ascii_over",
+          "mixed_over"
+        ]
+      },
+      "vault read": {
+        "matches_official": {
+          "empty": true,
+          "null": true,
+          "ordinary": true,
+          "integer": false,
+          "spaces": true,
+          "256_utf8_bytes": true,
+          "257_utf8_bytes": true,
+          "ascii_at_limit": true,
+          "ascii_over": true,
+          "mixed_at_limit": true,
+          "mixed_over": true
+        },
+        "old_disagreements": []
+      },
+      "credential read": {
+        "matches_official": {
+          "empty": true,
+          "null": false,
+          "ordinary": true,
+          "integer": false,
+          "spaces": true,
+          "256_utf8_bytes": true,
+          "257_utf8_bytes": true,
+          "ascii_at_limit": true,
+          "ascii_over": true,
+          "mixed_at_limit": true,
+          "mixed_over": true
+        },
+        "old_disagreements": []
+      }
+    },
+    "changed_definitions": [
+      "credential_0",
+      "vault",
+      "vault_create",
+      "vault_update"
+    ],
+    "declaration_tests_passed": 2,
+    "original_declaration_case_failed_for": 3,
+    "declarations_log_sha256": "dcc833fd357ef1ab2fd554d01c83dafa8c09ead6deeac06481f369190b8b0ae5"
+  },
+  "source_digests": {
+    "src/server/agent_vault.cpp": {
+      "before": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8",
+      "after": "ec5edd905ce042806bc2c3847f7f333dbdf7bba2fa160f9972877d122f5734aa"
+    },
+    "src/server/vault_credential.cpp": {
+      "before": "e235e6c663d39302ebc8a4ab281142609e1a1fb5babcaa2fd0bad4458c29be54",
+      "after": "6570dddb925991374525752e2e5b03ba264941ea599a305a487262e50aa02909"
+    },
+    "src/server/vault_credential_internal.h": {
+      "before": "1dc03e11cbbb3f145cdb9378f58c85a01833d8976317badefe891811ceecf470",
+      "after": "b9554c3d4b56cffdf048a74098a6795326e78917d57760a0f9a42f191ab4a6ec"
+    },
+    "tools/serve_responses/build_contract.py": {
+      "before": "acf0fe174df59835a9b822d161045a27037cd2b4600b9c46ec30c9542051554a",
+      "after": "958fd9be0a41270be9ca43d9045b5b5acfa1c7d8d7b2afdffb5142e715b880e4"
+    },
+    "tools/serve_responses/test_contract.py": {
+      "before": "24d5f5fa173df3e03db3b796ae01ae98f166defcdd7f2a7e4f9c22f4270e8f1e",
+      "after": "5691109d0cd0b85f93ea22414c38c06cc22631f6aed783ac29bf72c6e92f9f1e"
+    },
+    "tests/server_prompt_registry_test.cpp": {
+      "before": "b0071f997f4efff320d4256824044e7ab71a3ba7f4ee46c7c320939e990e443d",
+      "after": "78c7648a7bfb689c8a0711c8f9c6d4e8c8c770bf275a7916f5080c0e40dc29fd"
+    },
+    "docs/serve-application-v1.schema.json": {
+      "before": "233783a4cdb4908e15b43aef40323f49a0b84bc2850571d1b9d457b9f9be0aff",
+      "after": "6bed7122177acbaf9d5ac4e149285565c0f7e0f803e92cf5ab37ac3e50eee687"
+    },
+    "docs/serve-openapi-bundle-v1.json": {
+      "before": "c031a9af7dd7ca42a6611139ce7805233d64d9109e705ac1d65228ece72341db",
+      "after": "7826ee2e8d6fd93a3d4c751449a7aa1846b418923694f5fc8b0ebcb0d659472e"
+    }
+  },
+  "compiler": "Thor g++-14 -Wall -Wextra -Werror",
+  "model_starts": 0,
+  "installed": false,
+  "next": "Check valid multibyte padding, oversize rejections, preservation of the original record, and an independent Chat through native HTTP."
+}

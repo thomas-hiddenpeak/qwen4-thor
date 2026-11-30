@@ -60,6 +60,10 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
+        "evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
@@ -74,7 +78,11 @@
         "evidence/serve-metadata-filters-20261130/capacity.json",
         "evidence/serve-vault-create-metadata-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1143,6 +1151,13 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     },
     {
@@ -3588,6 +3603,10 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
+        "evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -3623,7 +3642,10 @@
         "evidence/serve-metadata-filters-20261130/capacity.json",
         "evidence/serve-vault-create-metadata-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -4439,6 +4461,13 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     },
     {
@@ -8618,6 +8647,10 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
+        "evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -8646,7 +8679,11 @@
         "evidence/serve-metadata-filters-20261130/cpu.json",
         "evidence/serve-metadata-filters-20261130/native-tls.json",
         "evidence/serve-vault-create-metadata-20261130/cpu.json",
-        "evidence/serve-vault-create-metadata-20261130/native-tls.json"
+        "evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -10357,6 +10394,13 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     },
     {
@@ -10367,6 +10411,7 @@
       "acceptance": "不安装/不启动nginx也能从客户端用TLS完整调用；绑定、证书名及来源限制真实生效",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/delivery.json",
         "SERVE_NATIVE_ACCESS_2026-11-08.md",
@@ -10419,6 +10464,13 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     },
     {
@@ -10519,7 +10571,10 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": {
         "manifest_sha256": "61a6b2e3a1e134f8a310ddde51a78014a376afed1934d17f4b72926ec3ba4473",
@@ -10588,7 +10643,10 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -11267,6 +11325,8 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
         "evidence/serve-metadata-filters-20261130/delivery.json",
@@ -11282,7 +11342,8 @@
         "evidence/serve-adaptive-profile-delivery-20261111/result.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-metadata-filters-20261130/capacity.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -11370,6 +11431,13 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     },
     {
@@ -11736,10 +11804,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 628,
-        "receipt": "evidence/serve-vault-create-metadata-20261130/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-metadata-day-src/.q4t-work/cold628-01/plan.json",
-        "plan_sha256": "070dc48115f4ae4afd20a931ace1412eb7dd1c551086ae6cf0a3b32a19c0f6fe",
+        "revision": 630,
+        "receipt": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/cold630-01/plan.json",
+        "plan_sha256": "3b10f7f5c78a725a9d0c0effb8c6eadc96851b8442788cf42a0f9635e21fd6dd",
         "model_starts": 0,
         "executed": false
       },
@@ -12365,6 +12433,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -12396,7 +12466,10 @@
         "evidence/serve-metadata-filters-20261130/native-tls.json",
         "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -13756,12 +13829,19 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev628_delivered_remaining_deliveries",
+      "state": "rev630_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13811,13 +13891,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 628,
+        "revision": 630,
         "state": "STOPPED",
-        "primary_manifest_sha256": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
-        "fallback_manifest_sha256": "1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3",
-        "binary_sha256": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+        "primary_manifest_sha256": "c2b87f90497b66a84b0c228ee5225128d51560c8c5acdeff3247cc26398463ba",
+        "fallback_manifest_sha256": "1cce19bba1e0637aa970c1d1ee28ff2f66033afdf84a611067d0bc038cb1b35f",
+        "binary_sha256": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-vault-create-metadata-20261130/delivery.json"
+        "evidence": "evidence/serve-vault-name-bounds-20261130/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15427,6 +15507,15 @@
         "binary_sha256": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-metadata-filters-20261130/delivery.json"
+      },
+      "release_revision_628": {
+        "revision": 628,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
+        "fallback_manifest_sha256": "1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3",
+        "binary_sha256": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-vault-create-metadata-20261130/delivery.json"
       }
     },
     {
@@ -15439,6 +15528,10 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
+        "evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -15466,7 +15559,11 @@
         "evidence/serve-vault-create-metadata-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-create-metadata-20261130/capacity.json"
+        "evidence/serve-vault-create-metadata-20261130/capacity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "evidence/serve-vault-name-bounds-20261130/capacity.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -15554,21 +15651,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-metadata-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "9ffa19cb23cefe629da9101bfa3b486c73518cc1381ff640b8ff599be7400123",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-metadata-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "6f7e0315512de4c664d5aecd6a4bcc319a08d9b1b7613a35ee94433227ab0d25",
-        "checked_at": "2026-11-30T00:21:23.770503+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "15455fce2942d8d9e09bed6108d5b596ca73827d4709590cef243609f2c6f4c7",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "9717b5e70958b811b4faa99ff72048b5fd76f68d842fe756fe7ae7ac6feab52e",
+        "checked_at": "2026-11-30T02:33:54.190123+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 628,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-metadata-day-src",
+        "revision": 630,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-metadata-primary-01/bundle",
-          "manifest_sha256": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-primary-02/bundle",
+          "manifest_sha256": "c2b87f90497b66a84b0c228ee5225128d51560c8c5acdeff3247cc26398463ba"
         },
-        "source_commit": "2ab6a92d9faafecebbbebe9eb87ae0713f56eab3",
-        "handoff_sha256": "41e4dbbe5d2dd53b1c5b208a6777abb9afe42da8a39955134f3219c8229f4dd1",
+        "source_commit": "f9afef09cdc7cdccd693331b1c8396a3b92f21ea",
+        "handoff_sha256": "e22096ee75191b09176d713ea6d3ae3025e46ff208f6ff928d88e628da5aae25",
         "source_files": 716,
         "checked": true
       },
@@ -15978,9 +16075,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 628,
-        "receipt": "evidence/serve-vault-create-metadata-20261130/delivery.json",
-        "plan_sha256": "9ffa19cb23cefe629da9101bfa3b486c73518cc1381ff640b8ff599be7400123",
+        "revision": 630,
+        "receipt": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "plan_sha256": "15455fce2942d8d9e09bed6108d5b596ca73827d4709590cef243609f2c6f4c7",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -16078,6 +16175,13 @@
         "coverage": "Original wide vault metadata survives model restart and primary gateway takeover, including scoped retrieval, replacement and archive",
         "managed_source_sha256": "d09c247a1d8bad92c1e361d8eff2c792f1f7227175b2ca5cf8ce84a188789b98",
         "main_pull_request": 234
+      },
+      "issued_vault_names_20261130": {
+        "publication": 630,
+        "delivery": "evidence/serve-vault-name-bounds-20261130/delivery.json",
+        "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
+        "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
+        "main_pull_request": 236
       }
     }
   ],

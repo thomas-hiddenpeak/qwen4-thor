@@ -342,12 +342,13 @@ def schema(graph):
     vault_meta = dict(type='object', maxProperties=16,
                       propertyNames=dict(minLength=1, maxLength=64),
                       additionalProperties=dict(type='string', maxLength=512))
-    vault_name = dict(type='string', description='Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes.')
+    vault_name = dict(type='string', minLength=1, maxLength=1048576,
+                      description='Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes.')
     vault_create_meta = dict(type='object', maxProperties=1024,
                              propertyNames=dict(minLength=1, maxLength=256),
                              additionalProperties=dict(type='string', maxLength=1048576))
     vault = dict(id=dict(type='string'), object=dict(const='vault'),
-                 created_at=dict(type='integer'), name=nullable(vault_name),
+                 created_at=dict(type='integer'), name=nullable(dict(type='string', minLength=0)),
                  metadata=dict(type='object', additionalProperties=dict(type='string')))
     definitions['vault'] = obj(vault, vault.keys())
     definitions['vault_create'] = obj(dict(name=vault_name, metadata=nullable(vault_create_meta)))
@@ -427,6 +428,8 @@ def schema(graph):
     credential = json.loads((ROOT/'src/server/contracts/openai_vault_credential_types_v1.json').read_text())
     assert credential['profile'] == 'q4t-openai-vault-credential-types-v1'
     credential_types = graph_definitions(credential, 'credential_')
+    create_fields = credential_types['credential_' + str(credential['roots']['create'])]['properties']
+    create_fields.update(name=vault_name, metadata=vault_meta)
     for definition in credential_types.values():
         for name, field in definition.get('properties', {}).items():
             if name in {'token', 'access_token', 'refresh_token', 'client_secret', 'secret_value'}:

@@ -1,0 +1,135 @@
+{
+  "stage": "Thor production engine and credential request declarations",
+  "cpu_commit": "b189a1d15384d08658d2593657a85218548556ae",
+  "cpu_receipt_sha256": "1deb944266d5e8d2023320c7b26ef09ecea413d3c2b82afbf44912472c057016",
+  "native": {
+    "head": "b189a1d15384d08658d2593657a85218548556ae",
+    "baseline": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+    "candidate": "66dbc1014599681b66bbce40dd96e5aa901ddfad69b01be9bff442eca80757f9",
+    "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "protocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "previous_protocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+    "archive": "53765e47cf1e07784523cedea07be42f0b205a8006f0a309521d296355cb3e26",
+    "reference_reproduced": true,
+    "recompiled": {
+      "agent_session_mcp.cpp.o": "324451999245d085a053e07e1fb2d4548882aef85e1aec6e7cfa91fa6b787c37",
+      "agent_vault.cpp.o": "ad8b4228979336d7798523dc47ad8e7f23de82789ed1b4ceb6b79c3629885890",
+      "chat_capabilities.cpp.o": "3582576df90eaf68bb8f4f9006a990c4aaa902479ec84983c2b0724b205dee8c",
+      "chat_plan.cpp.o": "f5e40e10b873c89e76a88e05e2faf3a39faa9cf3b362242382456702b0e8b81d",
+      "responses_compaction.cpp.o": "111727fc91909d2a034a5b3dff0f99f8300476458fc2fdf09f035caacda132e4",
+      "responses_crypto.cpp.o": "7dcf5a1b164de9ae81c7398092109532207c71221cd4f0d8f84c8007f7dfba87",
+      "responses_item_shape.cpp.o": "5f79f718a3040655254158702c16c6cba10007ed79eceb086f58b7cd55684efb",
+      "responses_mcp_state.cpp.o": "f9fd70fd35d21905f115e996663d1e961cca69d60bce2322857812f6ae81f805",
+      "responses_program.cpp.o": "e3639379e82e642b592217ac25f4ffb045498bcccb8af110498153f39996906b",
+      "vault_credential.cpp.o": "6c832dac1f774e0e2fa549df2663dd67a7386d6204b39518df586260cbe3d052",
+      "vault_credential_auth.cpp.o": "5c104d4eae039c15bf5c50e949530187ed4204ff2ab0d1c68488c29a6cb960f4"
+    },
+    "header_consumers": [
+      "src/server/agent_session_mcp.cpp",
+      "src/server/agent_vault.cpp",
+      "src/server/responses_item_shape.cpp",
+      "src/server/vault_credential.cpp",
+      "src/server/vault_credential_auth.cpp"
+    ],
+    "identity_consumers": [
+      "src/server/chat_capabilities.cpp",
+      "src/server/chat_plan.cpp",
+      "src/server/responses_compaction.cpp",
+      "src/server/responses_crypto.cpp",
+      "src/server/responses_mcp_state.cpp",
+      "src/server/responses_program.cpp"
+    ],
+    "models_started": 0
+  },
+  "protocol": {
+    "parent_protocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+    "candidate_protocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "parent_engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+    "source_count": 1111,
+    "differences": {
+      "src/server/agent_vault.cpp": {
+        "before": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8",
+        "after": "ec5edd905ce042806bc2c3847f7f333dbdf7bba2fa160f9972877d122f5734aa"
+      },
+      "src/server/vault_credential.cpp": {
+        "before": "e235e6c663d39302ebc8a4ab281142609e1a1fb5babcaa2fd0bad4458c29be54",
+        "after": "6570dddb925991374525752e2e5b03ba264941ea599a305a487262e50aa02909"
+      },
+      "src/server/vault_credential_internal.h": {
+        "before": "1dc03e11cbbb3f145cdb9378f58c85a01833d8976317badefe891811ceecf470",
+        "after": "b9554c3d4b56cffdf048a74098a6795326e78917d57760a0f9a42f191ab4a6ec"
+      }
+    },
+    "source_manifest_sha256": "2d840ccb9fd6526bede1c98355fd78c354ef5ffaec1cc287013e40f04e4e5f0b"
+  },
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "metadata_comparisons": {
+    "CreateVaultCredentialParams": {
+      "official": {
+        "empty": true,
+        "null": false,
+        "16 keys": true,
+        "17 keys": false,
+        "unicode boundary": true,
+        "long key": false,
+        "long value": false,
+        "empty key": false
+      },
+      "prior_disagreements": [
+        "17 keys",
+        "long key",
+        "long value",
+        "empty key"
+      ]
+    },
+    "RotateVaultCredentialParams": {
+      "official": {
+        "empty": true,
+        "null": false,
+        "16 keys": true,
+        "17 keys": false,
+        "unicode boundary": true,
+        "long key": false,
+        "long value": false,
+        "empty key": false
+      },
+      "prior_disagreements": []
+    },
+    "VaultCredentialResource": {
+      "official": {
+        "empty": true,
+        "null": false,
+        "16 keys": true,
+        "17 keys": true,
+        "unicode boundary": true,
+        "long key": true,
+        "long value": true,
+        "empty key": true
+      },
+      "prior_disagreements": []
+    }
+  },
+  "examples": 24,
+  "local_definitions": 4755,
+  "prior_declaration_test_failures": 4,
+  "targeted_declaration_tests_passed": 4,
+  "failed_tests_sha256": "44993fbbad35629dddd8e53f7ea6eff654f907966bfbfb9fb1a6cbbcc45e7197",
+  "passed_tests_sha256": "2c3fa7fa223fef2a40572beec7270c5a0fae9754e0c013d319ee4f8e2c64764a",
+  "generated": {
+    "docs/serve-application-v1.schema.json": {
+      "before": "6bed7122177acbaf9d5ac4e149285565c0f7e0f803e92cf5ab37ac3e50eee687",
+      "after": "67e683f4c899ebe96c03d7bdba471b654a1d0acb9dc6dfd59c86b186c44f8c25"
+    },
+    "docs/serve-openapi-bundle-v1.json": {
+      "before": "7826ee2e8d6fd93a3d4c751449a7aa1846b418923694f5fc8b0ebcb0d659472e",
+      "after": "af8d5657bd088af516353c1c98fa5eed82ed2f76ffd65ed268ac792d1c9882b0"
+    }
+  },
+  "checked_generators": [
+    "serve_responses",
+    "serve_protocol"
+  ],
+  "actor_sha256": "5d505f1976273714b9d7f8aea4b3caf43e789c28f38f27ca56ba60230344d744",
+  "gpu_requests": 0,
+  "installed": false
+}

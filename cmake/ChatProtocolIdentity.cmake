@@ -1135,9 +1135,25 @@ file(SHA256 "${Q4T_PROTOCOL_ROOT}/src/server/chat_tool_history.cpp"
 set(fixture "${Q4T_PROTOCOL_ROOT}/tools/evalscope/fixtures/chat_template_cases")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${fixture}.jsonl" "${fixture}.metadata.json")
+if(NOT EXISTS "${fixture}.metadata.json" OR NOT EXISTS "${fixture}.jsonl")
+  message(FATAL_ERROR "Missing chat template fixtures or their metadata at ${fixture}")
+endif()
 file(READ "${fixture}.metadata.json" metadata)
-string(JSON Q4T_TEMPLATE_REFERENCE_SHA256 GET "${metadata}" template_sha256)
+string(JSON Q4T_TEMPLATE_REFERENCE_SHA256 ERROR_VARIABLE reference_error
+  GET "${metadata}" template_sha256)
+string(JSON expected_fixture ERROR_VARIABLE fixture_error
+  GET "${metadata}" fixtures_sha256)
+string(LENGTH "${Q4T_TEMPLATE_REFERENCE_SHA256}" reference_length)
+if(NOT reference_error STREQUAL "NOTFOUND" OR
+   NOT fixture_error STREQUAL "NOTFOUND" OR
+   NOT reference_length EQUAL 64 OR
+   NOT Q4T_TEMPLATE_REFERENCE_SHA256 MATCHES "^[0-9a-f]+$")
+  message(FATAL_ERROR "Invalid chat template digest metadata at ${fixture}")
+endif()
 file(SHA256 "${fixture}.jsonl" Q4T_TEMPLATE_FIXTURE_SHA256)
+if(NOT Q4T_TEMPLATE_FIXTURE_SHA256 STREQUAL expected_fixture)
+  message(FATAL_ERROR "Chat template fixtures differ from their recorded SHA256 at ${fixture}")
+endif()
 set(Q4T_CHAT_PROTOCOL_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 configure_file("${CMAKE_CURRENT_LIST_DIR}/chat_protocol_identity.h.in"
   "${Q4T_CHAT_PROTOCOL_INCLUDE_DIR}/q4t/server/chat_protocol_identity.h" @ONLY)

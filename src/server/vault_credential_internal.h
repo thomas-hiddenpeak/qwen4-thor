@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "q4t/server/agent_vault.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/conversation_state.h"
@@ -15,7 +17,7 @@ struct ListOptions {
 };
 ObjectReply ParseListOptions(std::string_view raw, ListOptions* options);
 ObjectReply ListPage(io::Json rows, bool more);
-std::string_view TrimName(std::string_view name);
+std::optional<std::string_view> NormalizeName(std::string_view raw);
 ObjectReply CredentialRequest(ObjectStore& store, const VaultRoute& route,
                               std::string_view method, std::string_view query,
                               const std::string& body,

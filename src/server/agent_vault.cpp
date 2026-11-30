@@ -6,6 +6,7 @@
 #include "object_protocol.h"
 #include "vault_credential_internal.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/completion_response.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/request_json.h"
@@ -24,7 +25,11 @@ ObjectReply Invalid(std::string message, std::string param) {
 }
 
 // Input is validated UTF-8. Match Unicode White_Space at the two edges.
-std::string_view TrimName(std::string_view raw) {
+std::optional<std::string_view> NormalizeName(std::string_view raw) {
+  constexpr size_t kMaxInputCharacters = 1048576;
+  if (raw.size() > kMaxInputCharacters &&
+      Utf8Characters(raw) > kMaxInputCharacters)
+    return std::nullopt;
   constexpr std::string_view spaces[] = {
       "\u0085", "\u00a0", "\u1680", "\u2000", "\u2001", "\u2002", "\u2003",
       "\u2004", "\u2005", "\u2006", "\u2007", "\u2008", "\u2009", "\u200a",
@@ -48,6 +53,7 @@ std::string_view TrimName(std::string_view raw) {
     if (found == std::end(spaces)) break;
     raw.remove_suffix(found->size());
   }
+  if (raw.empty() || raw.size() > 256) return std::nullopt;
   return raw;
 }
 
@@ -271,11 +277,13 @@ ObjectReply HandleAgentVault(ObjectStore& store, std::string_view method,
     if (name->IsNull() && !create)
       Set(&row, "name", {});
     else {
-      const auto trimmed = TrimName(name->str);
-      if (!name->IsString() || trimmed.empty() || trimmed.size() > 256)
-        return Invalid("Name must contain 1 to 256 UTF-8 bytes after trimming",
+      const auto normalized =
+          name->IsString() ? NormalizeName(name->str) : std::nullopt;
+      if (!normalized)
+        return Invalid("Name must be at most 1048576 characters and contain "
+                       "1 to 256 UTF-8 bytes after trimming",
                        "name");
-      Set(&row, "name", String(std::string(trimmed)));
+      Set(&row, "name", String(std::string(*normalized)));
     }
   }
   if (const auto* meta = input.Find("metadata")) {

@@ -1,0 +1,94 @@
+{
+  "status": "REJECT_CANDIDATE_TEMPLATE_IDENTITY",
+  "registered_revision": 628,
+  "proposed_engine": "66dbc1014599681b66bbce40dd96e5aa901ddfad69b01be9bff442eca80757f9",
+  "previous_engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+  "candidate_issued": false,
+  "observed_profiles": {
+    "primary": {
+      "capabilities_sha256": "f1b03b467b07dc2fa65dd28b6a8ef52d700cad35a0b07d1869caa6377f519e87",
+      "controls": 70,
+      "handoff_requests": 6,
+      "sdk_sha256": "f6a7a8a937ecb152d3a6ed2c6966d5c88b1a24dc3076ad7c358415d3f05e914a"
+    },
+    "light": {
+      "capabilities_sha256": "818e374c28790314f8e219617687235c036d80d8f4bdda29d72f0946fcdcf731",
+      "controls": 73,
+      "handoff_requests": 10,
+      "sdk_sha256": "6c9cc44e4d4dcee0be58cd3f46ab6869df2337a1392edec83cb324c18a07551f"
+    }
+  },
+  "request_receipt_sha256": "6f3400168f1b848f05acef0de5098ad6395558a9cfca66954f82404308ab0a52",
+  "original": {
+    "kProtocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+    "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+    "kTemplateReference": "NOTFOUND",
+    "kTemplateFixture": ""
+  },
+  "expected": {
+    "kProtocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+    "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+    "kTemplateReference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "kTemplateFixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+  },
+  "cmake_validation": {
+    "issued": {
+      "kProtocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+      "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+      "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "kTemplateReference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "kTemplateFixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    },
+    "rejected_header": {
+      "kProtocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+      "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+      "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "kTemplateReference": "NOTFOUND",
+      "kTemplateFixture": ""
+    },
+    "corrected": {
+      "kProtocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+      "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+      "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "kTemplateReference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "kTemplateFixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    },
+    "positive": 1,
+    "negative": 4,
+    "cmake_sha256": "7dddb80d499af9e09cf42309a12f37a2488d8fe8b6e3f23172b4a1c275b5412b",
+    "metadata_sha256": "583f4bf8a88594cf436f3c9462deaf855a6a448eaffa3444894b5003e69ab22f",
+    "fixture_sha256": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c",
+    "original_configure_log_sha256": "c8068c9b0ba97981a45967d0a0c18baa485f64578a8a20e1b62c1d5e8ae796a0",
+    "actual_header_sha256": "35913c5f4648b0674338e215014c2c67fea058af94a17f59524baeb714d1cb76"
+  },
+  "handoff_fixture": {
+    "scope": "Two local TLS servers with reopened fixture state",
+    "status": "PASS",
+    "sdk": "7.47.0",
+    "checked_exchanges": 16,
+    "primary": 6,
+    "light": 10,
+    "normalized_bytes": 256,
+    "private_cross_tenant_404": true,
+    "rejected_mutations": 12,
+    "model_starts": 0
+  },
+  "fixture_schema_checks": {
+    "scope": "two predecessor and candidate types with four malformed histories rejected",
+    "profiles": {
+      "primary": {
+        "predecessor": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
+        "checks": 4
+      },
+      "light": {
+        "predecessor": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb",
+        "checks": 4
+      }
+    },
+    "model_starts": 0
+  },
+  "original_check_sha256": "143336974d28143178a552f2f1cb753dd1fd4799a2c3723453af76382049a62f",
+  "guard_sha256": "8e4b1903fe474e0d5b6c5965458c22ed5b9da3155425e35429c59e74d4a5ad61"
+}

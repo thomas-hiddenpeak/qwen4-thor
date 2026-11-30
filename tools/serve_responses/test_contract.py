@@ -253,6 +253,39 @@ class ApplicationContract(unittest.TestCase):
         self.assertFalse(errors(delta, 'response_event'))
         self.assertTrue(errors(dict(delta, obfuscation=1), 'response_event'))
 
+    def test_credential_metadata_limits_on_write_and_read(self):
+        cases = [('empty', {}, True), ('null', None, False),
+                 ('16 keys', {str(k): 'x' for k in range(16)}, True),
+                 ('17 keys', {str(k): 'x' for k in range(17)}, False),
+                 ('Unicode boundary', {'界' * 64: '🗃' * 512}, True),
+                 ('long key', {'界' * 65: 'v'}, False),
+                 ('long value', {'key': '🗃' * 513}, False), ('empty key', {'': 'v'}, False)]
+        for root in ('credential_create', 'credential_update', 'credential_resource'):
+            field = resolve(SCHEMA['$defs'][root])['properties']['metadata']
+            validator = Draft202012Validator(dict(field, **{'$defs': SCHEMA['$defs']}))
+            for label, value, writable in cases:
+                with self.subTest(root=root, example=label):
+                    self.assertEqual(validator.is_valid(value),
+                                     isinstance(value, dict) if root == 'credential_resource' else writable)
+
+    def test_vault_names_count_unicode_before_trimming(self):
+        limit = 1048576
+        padded = ' ' * (limit - 2) + '\u3000界'
+        for root, nullable in [('vault_create', False), ('vault_update', True),
+                               ('credential_create', False)]:
+            with self.subTest(root=root):
+                field = resolve(SCHEMA['$defs'][root])['properties']['name']
+                validator = Draft202012Validator(dict(field, **{'$defs': SCHEMA['$defs']}))
+                self.assertTrue(validator.is_valid(padded))
+                self.assertFalse(validator.is_valid(padded + ' '))
+                self.assertFalse(validator.is_valid(''))
+                self.assertEqual(validator.is_valid(None), nullable)
+        for root in ('vault', 'credential_resource'):
+            field = resolve(SCHEMA['$defs'][root])['properties']['name']
+            validator = Draft202012Validator(dict(field, **{'$defs': SCHEMA['$defs']}))
+            self.assertTrue(validator.is_valid(''))
+            self.assertEqual(validator.is_valid(None), root == 'vault')
+
     def test_vault_metadata_bounds_for_create_update_read_and_filter(self):
         spec = json.loads((ROOT/'docs/serve-openapi-bundle-v1.json').read_bytes())
         collection = spec['paths']['/v1/vaults']

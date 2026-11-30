@@ -45510,7 +45510,7 @@
           "anyOf": [
             {
               "type": "string",
-              "description": "Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes."
+              "minLength": 0
             },
             {
               "type": "null"
@@ -45538,6 +45538,8 @@
       "properties": {
         "name": {
           "type": "string",
+          "minLength": 1,
+          "maxLength": 1048576,
           "description": "Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes."
         },
         "metadata": {
@@ -45570,6 +45572,8 @@
           "anyOf": [
             {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 1048576,
               "description": "Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes."
             },
             {
@@ -53506,10 +53510,22 @@
           "$ref": "#/$defs/credential_1"
         },
         "metadata": {
-          "$ref": "#/$defs/credential_26"
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 512
+          }
         },
         "name": {
-          "$ref": "#/$defs/credential_3"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1048576,
+          "description": "Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes."
         }
       },
       "required": [

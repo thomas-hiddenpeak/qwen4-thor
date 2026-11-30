@@ -2851,6 +2851,97 @@ Q4T_TEST(vault_credentials_oauth_environment_projection_and_negative_inputs) {
   return true;
 }
 
+namespace {
+// Padding changes the number of UTF-8 bytes without changing the stored name.
+std::string PaddedVaultName() {
+  return std::string(1048574, ' ') + "\u3000界";
+}
+
+std::string VaultNameBody(const std::string& name, bool credential = false) {
+  constexpr auto auth =
+      R"({"auth":{"type":"static_bearer","token":"fixture",)"
+      R"("mcp_server_url":"https://records.example.test/mcp"}})";
+  auto input = Parse(credential ? auth : "{}");
+  auto label = Parse(R"("")");
+  label.str = name;
+  Set(&input, "name", std::move(label));
+  return OutputJson(input);
+}
+}  // namespace
+
+Q4T_TEST(vault_create_checks_name_before_and_after_trimming) {
+  Fixture f;
+  ObjectStore store(f.options);
+  auto create = [&](const std::string& name) {
+    return HandleAgentVault(store, "POST", "/v1/vaults", VaultNameBody(name),
+                            Access());
+  };
+  const auto large = PaddedVaultName();
+  const auto created = create(large);
+  Q4T_CHECK(Ok(created) && created.http_status == 201 &&
+            created.value.GetString("name") == "界");
+  const auto over = create(large + " ");
+  Q4T_CHECK(over.http_status == 400 && over.value.GetString("param") == "name");
+  std::string wide;
+  for (int i = 0; i < 85; ++i) wide += "界";
+  wide += ".";
+  Q4T_CHECK(create(wide).value.GetString("name") == wide);
+  Q4T_CHECK(create(wide + ".").http_status == 400);
+  Q4T_CHECK(create("\u3000\t").http_status == 400);
+  Q4T_CHECK(HandleAgentVault(store, "POST", "/v1/vaults", R"({"name":null})",
+                             Access()).http_status == 400);
+  return true;
+}
+
+Q4T_TEST(vault_rename_keeps_the_original_name_on_rejection) {
+  Fixture f;
+  ObjectStore store(f.options);
+  const auto vault = HandleAgentVault(store, "POST", "/v1/vaults",
+                                      R"({"name":"original"})", Access());
+  Q4T_CHECK(Ok(vault));
+  const auto path = "/v1/vaults/" + vault.value.GetString("id");
+  auto rename = [&](const std::string& body) {
+    return HandleAgentVault(store, "POST", path, body, Access());
+  };
+  const auto large = PaddedVaultName();
+  Q4T_CHECK(rename(VaultNameBody(large + " ")).http_status == 400);
+  auto get = [&] { return HandleAgentVault(store, "GET", path, "", Access()); };
+  Q4T_CHECK(get().value.GetString("name") == "original");
+  Q4T_CHECK(rename(VaultNameBody(large)).value.GetString("name") == "界");
+  Q4T_CHECK(rename("{}").value.GetString("name") == "界");
+  const auto cleared = rename(R"({"name":null})");
+  Q4T_CHECK(Ok(cleared) && cleared.value.Has("name") &&
+            cleared.value.Find("name")->IsNull());
+  const auto read_back = get();
+  Q4T_CHECK(Ok(read_back) && read_back.value.Has("name") &&
+            read_back.value.Find("name")->IsNull());
+  return true;
+}
+
+Q4T_TEST(vault_credential_uses_the_same_limits_before_storage) {
+  Fixture f;
+  ObjectStore store(f.options);
+  const auto vault =
+      HandleAgentVault(store, "POST", "/v1/vaults", "{}", Access());
+  Q4T_CHECK(Ok(vault));
+  const auto path =
+      "/v1/vaults/" + vault.value.GetString("id") + "/credentials";
+  auto create = [&](const std::string& name) {
+    return HandleAgentVault(store, "POST", path, VaultNameBody(name, true),
+                            Access());
+  };
+  const auto large = PaddedVaultName();
+  const auto created = create(large);
+  Q4T_CHECK(Ok(created) && created.http_status == 201 &&
+            created.value.GetString("name") == "界");
+  const auto over = create(large + " ");
+  Q4T_CHECK(over.http_status == 400 && over.value.GetString("param") == "name");
+  const auto listed = HandleAgentVault(store, "GET", path, "", Access());
+  const auto* entries = listed.value.GetArray("data");
+  Q4T_CHECK(Ok(listed) && entries && entries->array.size() == 1);
+  return true;
+}
+
 Q4T_TEST(vault_create_metadata_preserves_creation_fields_across_lifecycle) {
   Fixture f;
   ObjectStore store(f.options);
