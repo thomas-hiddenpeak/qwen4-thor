@@ -9,11 +9,10 @@ from jsonschema import Draft202012Validator
 from referencing import Registry
 from referencing.jsonschema import DRAFT202012
 
-from .render_sdk_matrix import CATALOG
+from .render_sdk_matrix import CATALOG, HYPHENATED_RETENTION_CLIENTS
 
 
 _DOCUMENT = "urn:q4t:captured-response-contract"
-HYPHENATED_RETENTION_CLIENTS = frozenset({"python-2.8.1", "node-6.34.0"})
 
 
 def _pointer(*keys):

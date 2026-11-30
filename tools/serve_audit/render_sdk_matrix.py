@@ -12,6 +12,7 @@ CATALOG = Path(__file__).resolve().parents[2] / 'docs/evidence/serve-sdk-routes-
 VERSIONS = [('python', v) for v in ('2.8.1', '2.33.0', '3.42.1', '3.55.1')] + [
     ('node', v) for v in ('6.34.0', '7.47.0')]
 MODES = ('resource', 'legacy_cancel', 'generic')
+HYPHENATED_RETENTION_CLIENTS = frozenset({'python-2.8.1', 'node-6.34.0'})
 
 
 def sha(path):

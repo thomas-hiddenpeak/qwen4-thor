@@ -1,5 +1,7 @@
 # 当前状态（2026-11-30）
 
+公共主机重建 SDK 回执时，读取旧版缓存期限的版本表触发了缺少 referencing 的导入错误。已将版本表放回 SDK 矩阵模块。系统 Python 在未安装 referencing 的条件下通过 17 项矩阵和 3 项 Evals 检查，完整校验环境另通过 7 项合同检查。73 条实机回执继续使用。 [主机复核](evidence/serve-project-review-sdk-20261130/host-import.json)
+
 六版官方 SDK 已用 rev634 完成项目复核。原告警、复核单和源回答 72 按 ID 读回，18 次跨客户读取均返回 404。六次 Decisions 均选出登记版本 rev634，六次 Moderations 均完成告警原文分类，独立 Chat 回答 42。两次启动合计 73 条真实 TLS 请求、13 次模型推理。首轮 3 条原始回复经版本校验直接复用，续验发送 70 条。业务矩阵累计 186/231 个方法、1039 个方法与 SDK 版本组合。 [业务回执](evidence/serve-project-review-sdk-20261130/issued-six-sdk.json)
 
 rev634 实机的第三个请求读回了原回答 72。首次验收把 Python 2.8.1 的缓存期限拼写按新版 OpenAPI 校验而失败。已核对六版 SDK 声明，Python 2.8.1、Node 6.34.0 使用 in-memory，其余四版使用 in_memory。两种回复完整内容只差该字段。版本专属校验保留原始字节，42 项正反例复核通过，首轮 3 条真实请求将按其请求 ID 复用。 [复核记录](evidence/serve-project-review-sdk-20261130/client-contract.json)

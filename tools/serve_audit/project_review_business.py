@@ -5,8 +5,8 @@ import math
 from tools.serve_responses.moderations_contract import CATEGORIES
 
 from .agent_registry_business import GENERIC, MODEL, projection, reader
-from .json_response_contract import HYPHENATED_RETENTION_CLIENTS
 from .producer_sdk_evidence import require
+from .render_sdk_matrix import HYPHENATED_RETENTION_CLIENTS
 
 ALERT = '/safety/alerts/{id}'
 CASE = '/safety/cases/{id}'
