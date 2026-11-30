@@ -54,13 +54,19 @@ for await (const line of lines) {
       } else {
         const agents = api.beta.agents;
         const targets = {agents, sessions: agents.sessions, vaults: agents.vaults,
-                         credentials: agents.vaults.credentials};
+                         credentials: agents.vaults.credentials, automations: agents.automations,
+                         invocations: agents.automations.invocations, turns: agents.sessions.turns,
+                         turn_items: agents.sessions.turns.items};
         const resource = c.resource ?? 'agents';
         const args = c.ident ? [c.ident] : [];
         let fields = c.fields;
-        if (resource === 'credentials') {
-          if (['create', 'list'].includes(c.op)) args.push(c.vault_id);
-          else fields = {...fields, vault_id: c.vault_id};
+        const parent = {credentials: 'vault_id', invocations: 'automation_id', turns: 'session_id'}[resource];
+        if (parent) {
+          if (['create', 'list'].includes(c.op)) args.push(c[parent]);
+          else fields = {...fields, [parent]: c[parent]};
+        } else if (resource === 'turn_items') {
+          args.push(c.turn_id);
+          fields = {...fields, session_id: c.session_id};
         }
         result = await targets[resource][c.op](...args, fields);
       }
@@ -69,7 +75,7 @@ for await (const line of lines) {
     } else {
       const options = {headers: {'OpenAI-Beta': 'agents=v1'}};
       if (c.verb === 'GET') options.query = c.fields;
-      if (c.verb === 'POST') options.body = c.fields;
+      if (c.verb === 'POST' && !c.bodyless) options.body = c.fields;
       parsed = await api[c.verb.toLowerCase()](c.path, options);
     }
   } catch (error) {

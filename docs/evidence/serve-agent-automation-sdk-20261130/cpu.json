@@ -1,0 +1,174 @@
+{
+  "status": "PASS",
+  "scope": "Six stock clients with a local scripted TLS server",
+  "model_starts": 0,
+  "baseline": "07ffd90d97026f8d620e518c60e98601e447e394",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "clients": {
+    "python-2.8.1": {
+      "mode": "generic",
+      "exchanges": 32,
+      "record_sha256": "9bfb348e1d9b71da4ee7faf197a48979b503a6c428d696d903c25594251bd971",
+      "statuses": {
+        "201": 3,
+        "200": 24,
+        "404": 5
+      }
+    },
+    "python-2.33.0": {
+      "mode": "generic",
+      "exchanges": 32,
+      "record_sha256": "e930a4fe525a737a0bc756e1b7f7bf63266f7aa13526ff74df145b2f9c680fb1",
+      "statuses": {
+        "201": 3,
+        "200": 24,
+        "404": 5
+      }
+    },
+    "python-3.42.1": {
+      "mode": "resource",
+      "exchanges": 32,
+      "record_sha256": "67a1a7fadc65bbe620426df02d07055fd3fd3ce92c4aa49e10607477e2b94c0d",
+      "statuses": {
+        "201": 3,
+        "200": 24,
+        "404": 5
+      }
+    },
+    "python-3.55.1": {
+      "mode": "resource",
+      "exchanges": 32,
+      "record_sha256": "d37420d683fe6adffe3ecdf508804e4526a26ca04332249b52a410627773ea7e",
+      "statuses": {
+        "201": 3,
+        "200": 24,
+        "404": 5
+      }
+    },
+    "node-6.34.0": {
+      "mode": "generic",
+      "exchanges": 32,
+      "record_sha256": "399a8880c9b8d57dda433211843f3721084305215950192423b267b791093ffc",
+      "statuses": {
+        "201": 3,
+        "200": 24,
+        "404": 5
+      }
+    },
+    "node-7.47.0": {
+      "mode": "resource",
+      "exchanges": 32,
+      "record_sha256": "f6b3db63544b6250ebebe6e643415e9e5a0d34bb2830d2af9eb3f5e0e725f0ec",
+      "statuses": {
+        "201": 3,
+        "200": 24,
+        "404": 5
+      }
+    }
+  },
+  "requests": 192,
+  "controls": {
+    "python-2.8.1": [
+      "changed_answer",
+      "wrong_parent",
+      "source_was_manual",
+      "changed_period",
+      "same_trace",
+      "foreign_lookup_succeeded",
+      "wrong_due_time",
+      "extra_action_body",
+      "reused_turn",
+      "incomplete_cleanup",
+      "skipped_pending_turn",
+      "replaced_pending_turn"
+    ],
+    "python-2.33.0": [
+      "changed_answer",
+      "wrong_parent",
+      "source_was_manual",
+      "changed_period",
+      "same_trace",
+      "foreign_lookup_succeeded",
+      "wrong_due_time",
+      "extra_action_body",
+      "reused_turn",
+      "incomplete_cleanup",
+      "skipped_pending_turn",
+      "replaced_pending_turn"
+    ],
+    "python-3.42.1": [
+      "changed_answer",
+      "wrong_parent",
+      "source_was_manual",
+      "changed_period",
+      "same_trace",
+      "foreign_lookup_succeeded",
+      "wrong_due_time",
+      "extra_action_body",
+      "reused_turn",
+      "incomplete_cleanup",
+      "skipped_pending_turn",
+      "replaced_pending_turn"
+    ],
+    "python-3.55.1": [
+      "changed_answer",
+      "wrong_parent",
+      "source_was_manual",
+      "changed_period",
+      "same_trace",
+      "foreign_lookup_succeeded",
+      "wrong_due_time",
+      "extra_action_body",
+      "reused_turn",
+      "incomplete_cleanup",
+      "skipped_pending_turn",
+      "replaced_pending_turn"
+    ],
+    "node-6.34.0": [
+      "changed_answer",
+      "wrong_parent",
+      "source_was_manual",
+      "changed_period",
+      "same_trace",
+      "foreign_lookup_succeeded",
+      "wrong_due_time",
+      "extra_action_body",
+      "reused_turn",
+      "incomplete_cleanup",
+      "skipped_pending_turn",
+      "replaced_pending_turn"
+    ],
+    "node-7.47.0": [
+      "changed_answer",
+      "wrong_parent",
+      "source_was_manual",
+      "changed_period",
+      "same_trace",
+      "foreign_lookup_succeeded",
+      "wrong_due_time",
+      "extra_action_body",
+      "reused_turn",
+      "incomplete_cleanup",
+      "skipped_pending_turn",
+      "replaced_pending_turn"
+    ]
+  },
+  "negative_controls": 72,
+  "source_sha256": {
+    "agent_registry_reader.py": "3db53701ad1f5b1352c5ebfa35ff4efb487a6411cc5994cfcf6a9c2c54f3f00f",
+    "agent_registry_reader.mjs": "13c4b842a0acf80f246c6c30e9925f7a7d17968dff81028ccac2cdec014c3853",
+    "automation_sdk_business.py": "2269c36a16efc40d57c093ba46e5dde29c5be0533e909f36b01c72094a6d2c1f"
+  },
+  "fixture_publication": 628,
+  "historical_response_template_sha256": "65df0178b0f92e25dd196b16341f1f3430de42ae93e2054577abd2718c38f1a9",
+  "fixture_source_sha256": "22891c5f3449d643d98aa901e5d2ffe093c0aa32c70360d6abfa72bf5311198b",
+  "controls_source_sha256": "f3785d2243fa3cd52fc33381d68935c4244d8aa6434975a50697bd42005b4e38",
+  "prior_preparatory_failure": "The first CPU fixture omitted required reasoning response defaults. The official schema rejected it before any model or device operation.",
+  "job_completion": "The invocation can finish before the new turn is visible. Each SDK handled an empty page, an in-progress turn and a later final response.",
+  "reader_regression": {
+    "requests": 186,
+    "summary_sha256": "7edc3eccda0fa6ed687e6b843dd2c87cae7b7e756c493d76f664b3f3b3d37238",
+    "targeted_tests": 11
+  },
+  "actual_service": "pending"
+}
