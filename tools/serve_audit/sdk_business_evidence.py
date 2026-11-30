@@ -36,6 +36,7 @@ from .webhook_sdk_evidence import webhook_campaign
 from .transcription_sdk_evidence import issued_transcription_campaigns, transcription_campaigns
 from .translation_sdk_evidence import translation_campaign
 from .compact_sdk_evidence import compact_campaign
+from .response_cancel_evidence import cancel_campaign
 
 EVIDENCE = CATALOG.parents[1]
 CLIENTS = tuple(f'{language}-{version}' for language, version in VERSIONS)
@@ -379,6 +380,9 @@ def render():
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = compact_campaign(EVIDENCE, CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = cancel_campaign(EVIDENCE, CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     for name, packets, statuses, source in workspace_campaigns(

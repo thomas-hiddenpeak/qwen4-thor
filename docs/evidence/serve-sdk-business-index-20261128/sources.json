@@ -1254,6 +1254,13 @@
       "requests": 25,
       "method": "signed compact windows and owner continuations on the issued package"
     },
+    "background-cancel-issued": {
+      "revision": 634,
+      "proof_sha256": "b6906b7a2bdd3f4900ae007214aa2805dfd4e75b8f68d14a5cc25d77363c6c3e",
+      "requests_sha256": "d599ecd6459fcfbccb1ed64fa1c91ee63d24e113da917f459a04ed4581073e85",
+      "requests": 81,
+      "method": "live background cancellation, cursor resumption and persisted partial usage"
+    },
     "workspace-tls-python-3.42.1": {
       "revision": 616,
       "engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
@@ -1519,10 +1526,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2591,
-  "assigned_requests": 2590,
-  "methods_with_success": 194,
-  "method_sdk_pairs_with_success": 1062,
+  "source_requests": 2672,
+  "assigned_requests": 2671,
+  "methods_with_success": 196,
+  "method_sdk_pairs_with_success": 1077,
   "unassigned": [
     {
       "suite": "uploads",

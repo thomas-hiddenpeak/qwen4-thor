@@ -30,6 +30,8 @@ def main():
                              body=json.loads(req.content) if req.content else None,
                              status=response.status_code, trace=response.headers['x-request-id'],
                              mime=response.headers['content-type'].split(';')[0], reply=json.loads(payload) if payload else None))
+        if cfg.get('capture_request_size'):
+            observed[-1]['request_body_bytes'] = len(req.content)
         if response.status_code == 202:
             observed[-1]['body_bytes'] = len(payload)
 
@@ -65,7 +67,7 @@ def main():
                         result = method(*args, **fields)
                         parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)
                     else:
-                        options = {'body': fields} if cmd['verb'] == 'POST' else {}
+                        options = {'body': fields} if cmd['verb'] == 'POST' and not cmd.get('bodyless') else {}
                         parsed = getattr(api, cmd['verb'].lower())(
                             cmd['path'], cast_to=dict[str, Any], **options)
                 elif native:
@@ -123,8 +125,8 @@ def main():
                     parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=result_type,
                                                                options=opts, **kwargs)
             except openai.APIStatusError as error:
-                if not isinstance(error, openai.NotFoundError) and not (
-                        error.status_code == cmd.get('expected_error')):
+                if not (per_method and cfg.get('capture_http_errors')) and not isinstance(
+                        error, openai.NotFoundError) and error.status_code != cmd.get('expected_error'):
                     raise
                 parsed = None
             assert len(observed) == 1

@@ -32,6 +32,7 @@ async function capture(input, init) {
           beta: req.headers.get('openai-beta'), body: body ? JSON.parse(body) : null,
           status: res.status, trace: res.headers.get('x-request-id'),
           mime: res.headers.get('content-type').split(';')[0], reply: payload.length ? JSON.parse(payload.toString()) : null};
+  if (cfg.capture_request_size) wire.request_body_bytes = Buffer.byteLength(body);
   if (res.status === 202) wire.body_bytes = payload.length;
   return res;
 }
@@ -57,7 +58,7 @@ for await (const line of lines) {
       if (accessor === 'resource') {
         parsed = c.ident ? await resource[c.op](c.ident) : await resource[c.op](c.fields);
       } else {
-        const options = c.verb === 'POST' ? {body: c.fields} : {};
+        const options = c.verb === 'POST' && !c.bodyless ? {body: c.fields} : {};
         parsed = await api[c.verb.toLowerCase()](c.path, options);
       }
     } else if (native) {
@@ -109,8 +110,8 @@ for await (const line of lines) {
       parsed = await api[c.verb.toLowerCase()](c.path, options);
     }
   } catch (error) {
-    if (!(error instanceof OpenAI.NotFoundError) &&
-        !(error instanceof OpenAI.APIError && error.status === c.expected_error)) throw error;
+    if (!(error instanceof OpenAI.NotFoundError) && !(error instanceof OpenAI.APIError &&
+        (error.status === c.expected_error || (perMethod && cfg.capture_http_errors && wire)))) throw error;
     parsed = null;
   }
   if (c.resource === 'events' && c.op === 'create' && wire?.status === 202 && parsed === undefined) parsed = null;
