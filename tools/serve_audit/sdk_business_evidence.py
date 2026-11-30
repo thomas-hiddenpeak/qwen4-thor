@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qsl
 
+from .archived_voice_evidence import archived_voice_campaign
 from .assistant_tool_sdk_evidence import assistant_tool_campaign
 from .agent_registry_sdk_evidence import (agent_automation_campaign, agent_registry_campaign,
                                           agent_resource_campaign)
@@ -33,6 +34,7 @@ from .voice_sdk_evidence import voice_campaigns
 from .workspace_sdk_evidence import workspace_campaigns
 from .webhook_sdk_evidence import webhook_campaign
 from .transcription_sdk_evidence import issued_transcription_campaigns, transcription_campaigns
+from .translation_sdk_evidence import translation_campaign
 
 EVIDENCE = CATALOG.parents[1]
 CLIENTS = tuple(f'{language}-{version}' for language, version in VERSIONS)
@@ -369,6 +371,12 @@ def render():
             EVIDENCE / 'serve-voice-deletion-contract-20261129'):
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = archived_voice_campaign(EVIDENCE, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = translation_campaign(EVIDENCE, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
     for name, packets, statuses, source in workspace_campaigns(
             EVIDENCE / 'serve-environment-file-pages-20261129'):
         sources[name] = source

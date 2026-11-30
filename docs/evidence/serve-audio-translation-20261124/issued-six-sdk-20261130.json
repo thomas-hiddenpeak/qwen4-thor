@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "revision": 634,
+  "manifest": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+  "engine": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "release_sha256": "63fd986a2b50c88f264130624d117e1e997b2e9f23d9c8c3b5da97c05bc725e3",
+  "original_business_sha256": "8486a4a6f7f572a86b7f6e798bbc2f09af2db2173c51d7d066424ca026521492",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "audio": {
+    "bytes": 138284,
+    "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+  },
+  "sdk_reader_sha256": {
+    "translation_reader.py": "b509d965350f5433888162ef49dc249db2a894666ce5b08709ebe38eff710beb",
+    "translation_reader.mjs": "09b52c3c7887fbecd82b88c4f8197346f10fe656d8db0304965614fcfabede76"
+  },
+  "cpu_replayed": {
+    "status": "PASS",
+    "sdk": [
+      "python-2.8.1",
+      "python-2.33.0",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-6.34.0",
+      "node-7.47.0"
+    ],
+    "requests": 12,
+    "replayed_success": 6,
+    "local_negative": 6,
+    "audio_sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282",
+    "reference_sha256": "8486a4a6f7f572a86b7f6e798bbc2f09af2db2173c51d7d066424ca026521492",
+    "issued_request_ids": 0,
+    "starts": 0
+  },
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3479188,
+    "model_exit": 0,
+    "recorded_requests": 13,
+    "requests": 13,
+    "seconds": 53.332
+  },
+  "protected_files": 20,
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "returncode": 0,
+    "inherited": true,
+    "samples": 52,
+    "receipt_sha256": "6111de9c10ce8ef2d4f5174235f635c0f11e18714ef7eee0be94bc78d74568c4",
+    "samples_sha256": "2d18b9c0489fb936beadebc794f3503ed3c517fa7237b92497213743a982491b"
+  },
+  "model_log_sha256": "d0c7b8e408a70dd6067909fdd655c559d576620fc4a0be706e430502363f93bd",
+  "server_outcomes": {
+    "req-8a463ab5a9d3e7ad785bc2f7d6389c88": "model_not_found",
+    "req-aaffdf942f5a3afa06c1f216c9a00e14": "translation_completed",
+    "req-6b9fde4ade91c0f1ed5c6bfd039a79d7": "model_not_found",
+    "req-ca8fa87e794df9824d15dab1223fbd68": "translation_completed",
+    "req-98c611119c9e907e99c604f8cd65dcb6": "model_not_found",
+    "req-baa48032694185b84420b5b579c512b6": "translation_completed",
+    "req-88869432da354862054f09d2e0e51965": "model_not_found",
+    "req-884f8dd07cb34b71c4e6418b0143196b": "translation_completed",
+    "req-da103635aa3ab4888d80ba2694f6c01f": "model_not_found",
+    "req-2500aea9f67e43570fb4ba622b7f5db6": "translation_completed",
+    "req-523f90ba8b7499dc28970357cf5f3828": "model_not_found",
+    "req-fafc60c3daa3b3cc0281d5231dfa5bf2": "translation_completed",
+    "req-ec1f3b16588647bc6f44e8a77afa3fe4": "chat_completed"
+  },
+  "schema_and_formats": {
+    "common_error": 6,
+    "request_json": 2,
+    "text": 1,
+    "request_verbose_json": 1,
+    "srt": 1,
+    "vtt": 1,
+    "operation": 1
+  },
+  "wire_sha256": "2cf97daf87994dd8074a31617b81da67390903047c1cf411e72715b14391b14b",
+  "source_duration_seconds": 2.88,
+  "subtitle_interval_seconds": [
+    0.64,
+    2.8
+  ],
+  "submitted_answer_or_transcript": false,
+  "independent_chat": "42"
+}

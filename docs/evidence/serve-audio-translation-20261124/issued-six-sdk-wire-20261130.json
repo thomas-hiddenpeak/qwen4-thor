@@ -1,0 +1,328 @@
+{
+  "python-2.8.1": {
+    "sdk": "python-2.8.1",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "missing-q4t-translation-model",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 404,
+        "trace": "req-8a463ab5a9d3e7ad785bc2f7d6389c88",
+        "content_type": "application/json",
+        "response": "{\"error\":{\"message\":\"Transcription model is not configured\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}",
+        "reply_sha256": "b70ae02e68683e9112756bdb00a1a911661d41e12f8e18e1240d826d1e7e99d5",
+        "error": {
+          "status": 404,
+          "code": "model_not_found"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "whisper-1",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 200,
+        "trace": "req-aaffdf942f5a3afa06c1f216c9a00e14",
+        "content_type": "application/json",
+        "response": "{\"text\":\"Please check the current project version number.\"}",
+        "reply_sha256": "0d937a111558e8e2a7a0941f2d1a0a3ca9dfc18efd6c34aa99944ee389042bd7",
+        "parsed": {
+          "text": "Please check the current project version number."
+        }
+      }
+    ]
+  },
+  "python-2.33.0": {
+    "sdk": "python-2.33.0",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "missing-q4t-translation-model",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 404,
+        "trace": "req-6b9fde4ade91c0f1ed5c6bfd039a79d7",
+        "content_type": "application/json",
+        "response": "{\"error\":{\"message\":\"Transcription model is not configured\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}",
+        "reply_sha256": "b70ae02e68683e9112756bdb00a1a911661d41e12f8e18e1240d826d1e7e99d5",
+        "error": {
+          "status": 404,
+          "code": "model_not_found"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "whisper-1",
+          "response_format": "text",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 200,
+        "trace": "req-ca8fa87e794df9824d15dab1223fbd68",
+        "content_type": "text/plain; charset=utf-8",
+        "response": "Please check the current project version number.",
+        "reply_sha256": "642ccab5b2c604b5f3c10ad8b24358c3f67e9eb25bce206e7c90fc56268906cd",
+        "parsed": "Please check the current project version number."
+      }
+    ]
+  },
+  "python-3.42.1": {
+    "sdk": "python-3.42.1",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "missing-q4t-translation-model",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 404,
+        "trace": "req-98c611119c9e907e99c604f8cd65dcb6",
+        "content_type": "application/json",
+        "response": "{\"error\":{\"message\":\"Transcription model is not configured\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}",
+        "reply_sha256": "b70ae02e68683e9112756bdb00a1a911661d41e12f8e18e1240d826d1e7e99d5",
+        "error": {
+          "status": 404,
+          "code": "model_not_found"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "whisper-1",
+          "response_format": "verbose_json",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 200,
+        "trace": "req-baa48032694185b84420b5b579c512b6",
+        "content_type": "application/json",
+        "response": "{\"text\":\"Please check the current project version number.\",\"language\":\"english\",\"duration\":2.8799999999999999}",
+        "reply_sha256": "2ace0a1d7f760fe0203cc46375c082f71242342c5f13994a1e4f6ecc44bd4c34",
+        "parsed": {
+          "duration": 2.88,
+          "language": "english",
+          "text": "Please check the current project version number."
+        }
+      }
+    ]
+  },
+  "python-3.55.1": {
+    "sdk": "python-3.55.1",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "missing-q4t-translation-model",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 404,
+        "trace": "req-88869432da354862054f09d2e0e51965",
+        "content_type": "application/json",
+        "response": "{\"error\":{\"message\":\"Transcription model is not configured\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}",
+        "reply_sha256": "b70ae02e68683e9112756bdb00a1a911661d41e12f8e18e1240d826d1e7e99d5",
+        "error": {
+          "status": 404,
+          "code": "model_not_found"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "whisper-1",
+          "response_format": "srt",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 200,
+        "trace": "req-884f8dd07cb34b71c4e6418b0143196b",
+        "content_type": "application/x-subrip; charset=utf-8",
+        "response": "1\n00:00:00,640 --> 00:00:02,800\nPlease check the current project version number.\n\n",
+        "reply_sha256": "91184248fb78f69e8832dbab24401096e5c96378cf81d79201e44e95b42ebc73",
+        "parsed": "1\n00:00:00,640 --> 00:00:02,800\nPlease check the current project version number.\n\n"
+      }
+    ]
+  },
+  "node-6.34.0": {
+    "sdk": "node-6.34.0",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "missing-q4t-translation-model",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 404,
+        "trace": "req-da103635aa3ab4888d80ba2694f6c01f",
+        "content_type": "application/json",
+        "response": "{\"error\":{\"message\":\"Transcription model is not configured\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}",
+        "reply_sha256": "b70ae02e68683e9112756bdb00a1a911661d41e12f8e18e1240d826d1e7e99d5",
+        "error": {
+          "status": 404,
+          "code": "model_not_found"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "whisper-1",
+          "temperature": "0",
+          "response_format": "vtt",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 200,
+        "trace": "req-2500aea9f67e43570fb4ba622b7f5db6",
+        "content_type": "text/vtt; charset=utf-8",
+        "response": "WEBVTT\n\n1\n00:00:00.640 --> 00:00:02.800\nPlease check the current project version number.\n\n",
+        "reply_sha256": "99f7752e1e277caa3b8682001b05fef5914b370350c259910e0c7b44fb39bd90",
+        "parsed": "WEBVTT\n\n1\n00:00:00.640 --> 00:00:02.800\nPlease check the current project version number.\n\n"
+      }
+    ]
+  },
+  "node-7.47.0": {
+    "sdk": "node-7.47.0",
+    "rows": [
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "missing-q4t-translation-model",
+          "temperature": "0",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 404,
+        "trace": "req-523f90ba8b7499dc28970357cf5f3828",
+        "content_type": "application/json",
+        "response": "{\"error\":{\"message\":\"Transcription model is not configured\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}",
+        "reply_sha256": "b70ae02e68683e9112756bdb00a1a911661d41e12f8e18e1240d826d1e7e99d5",
+        "error": {
+          "status": 404,
+          "code": "model_not_found"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/audio/translations",
+        "query": "",
+        "form": {
+          "model": "whisper-1",
+          "temperature": "0",
+          "response_format": "json",
+          "file": {
+            "bytes": 138284,
+            "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+          }
+        },
+        "status": 200,
+        "trace": "req-fafc60c3daa3b3cc0281d5231dfa5bf2",
+        "content_type": "application/json",
+        "response": "{\"text\":\"Please check the current project version number.\"}",
+        "reply_sha256": "0d937a111558e8e2a7a0941f2d1a0a3ca9dfc18efd6c34aa99944ee389042bd7",
+        "parsed": {
+          "text": "Please check the current project version number."
+        }
+      }
+    ]
+  },
+  "independent-chat": {
+    "sdk": "python-3.55.1",
+    "mode": "resource",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "query": "",
+        "mime": "application/json",
+        "status": 200,
+        "trace": "req-ec1f3b16588647bc6f44e8a77afa3fe4",
+        "reply": {
+          "id": "chatcmpl-auto-323577fbf997b9d1a7ebd601b68f0ec9",
+          "object": "chat.completion",
+          "created": 1796035561,
+          "model": "qwen3.8-flash-next",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "42"
+              },
+              "finish_reason": "stop",
+              "logprobs": null
+            }
+          ],
+          "service_tier": "default",
+          "usage": {
+            "prompt_tokens": 108,
+            "completion_tokens": 3,
+            "total_tokens": 111
+          }
+        }
+      }
+    ]
+  }
+}

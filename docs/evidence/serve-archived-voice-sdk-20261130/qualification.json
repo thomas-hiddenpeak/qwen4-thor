@@ -1,0 +1,233 @@
+{
+  "sdk": "python-3.55.1",
+  "registered": {
+    "revision": 326,
+    "manifest": "cee2c0be1d130c4fd2d106d2f52ed1171be8c08ce39e8722cf1053224a98f9e1",
+    "engine": "943964c4208b1b802ca04562155e203e797d891196978881031e36e588e71ab9",
+    "ingress": "37400ff86f00b7f0ecc7345d768e020057acd1e7fce70ed07370a05f15e14211",
+    "package_archive_sha256": "6bed932a670cb45577129836e4f4464f229ecfc048d519d210289703d11a6eb8",
+    "delivery": "serve-voice-delivery-20261119/acceptance.json",
+    "delivery_sha256": "cc167655f1e504cc17a2724174a6a1b32a15d2a796da315165746660f6c79a70"
+  },
+  "archive_sha256": "5818dde830a7f04b44aaba6d4acc5da2f9da5ab1a077dcb77aae426b2d5c4992",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "original_http": 19,
+  "indexed_http": 18,
+  "indexed_status": {
+    "400": 2,
+    "200": 10,
+    "404": 5,
+    "429": 1
+  },
+  "schema_counts": {
+    "operation": 13,
+    "common_error": 3,
+    "stream": 2,
+    "rejected_object_enum": 1
+  },
+  "checks": [
+    {
+      "case": "negated",
+      "method": "POST",
+      "route": "/audio/voice_consents",
+      "status": 400,
+      "trace": "req-cdcd132f529382ccdb40616151d14e04",
+      "request_sha256": "d10cd7e4a3c36cdbfbb26c4f254290d886cdf3d4103b1a8e961593e20297859d",
+      "reply_sha256": "2088195093b292cc87340761d05c70e6ad4d73771c9b1fcc65bbce87121f74d7",
+      "check": "operation"
+    },
+    {
+      "case": "consent",
+      "method": "POST",
+      "route": "/audio/voice_consents",
+      "status": 200,
+      "trace": "req-b77af4ec1985f8bbbeaacb1cd5dcf223",
+      "request_sha256": "d6c3455f6a1be4fafc90b45ecdbaef3e2404956ff9d79035c1132abd01e4882a",
+      "reply_sha256": "ddd1d96785c8ace535ee1592a744afa4d1f50de87dd0dcd4ad5ffecd3ed191f5",
+      "check": "operation"
+    },
+    {
+      "case": "rename",
+      "method": "POST",
+      "route": "/audio/voice_consents/{consent_id}",
+      "status": 200,
+      "trace": "req-67d2e73e98f099a02229ba66a6f7d0b2",
+      "request_sha256": "e0965395be03ecee0981beb3f7a7b0e44500e6d3d442789b111fb38f0194119f",
+      "reply_sha256": "ebe13972fc873ff02746b3e5f73620c8e11be7d978c7caefb072514a2715e12b",
+      "check": "operation"
+    },
+    {
+      "case": "consent-other",
+      "method": "GET",
+      "route": "/audio/voice_consents/{consent_id}",
+      "status": 404,
+      "trace": "req-bb9e7a5a984551f146b6aae7b9359696",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "check": "operation"
+    },
+    {
+      "case": "consent-list",
+      "method": "GET",
+      "route": "/audio/voice_consents",
+      "status": 200,
+      "trace": "req-eed937f309b9ae7ca517334b9072e576",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "a729caeeec16d93b6678f023c559c6bd729c8410432a5df38090676ac686b301",
+      "check": "operation"
+    },
+    {
+      "case": "quota",
+      "method": "POST",
+      "route": "/audio/voice_consents",
+      "status": 429,
+      "trace": "req-ecfa7919edd95b9d0dc4426959efeaa3",
+      "request_sha256": "f284262be0e86e8f5cac96bbbb74b9d3dab579e37466d581270d8b5fd3b6ba36",
+      "reply_sha256": "076c91c8a7e8976a4edb38d258a1aed95d1a2b1a77c87f8a9a6df4b8e03a0701",
+      "check": "common_error"
+    },
+    {
+      "case": "consent-after-entry-restart",
+      "method": "GET",
+      "route": "/audio/voice_consents/{consent_id}",
+      "status": 200,
+      "trace": "req-f998b045aa05b35f2787eee5236a44d6",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "ebe13972fc873ff02746b3e5f73620c8e11be7d978c7caefb072514a2715e12b",
+      "check": "operation"
+    },
+    {
+      "case": "voice-other",
+      "method": "POST",
+      "route": "/audio/voices",
+      "status": 404,
+      "trace": "req-d4ad12195cf118620758ea07c5dc23b6",
+      "request_sha256": "33b85116213fe507edbdb3d43a446c719721d0670a6a2716e6cdc4af3ab1bf40",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "check": "operation"
+    },
+    {
+      "case": "voice-mismatch",
+      "method": "POST",
+      "route": "/audio/voices",
+      "status": 400,
+      "trace": "req-7a7c042b917cdba2c5ee5f6c8fd9a793",
+      "request_sha256": "24aa503e0975194be376f8af1a3ceed743681f91c754f271e746cbf881320566",
+      "reply_sha256": "6c02b146eb91db8d0736467848d9231eba0bdc61aa50da4013cde75a10e39ee3",
+      "check": "operation"
+    },
+    {
+      "case": "voice",
+      "method": "POST",
+      "route": "/audio/voices",
+      "status": 200,
+      "trace": "req-9db0de51eb1382cc486c259243bcde19",
+      "request_sha256": "9b98d8c1bc12042f653d3f91714fe1777292a6d86f25e8de9575016bbc5cc522",
+      "reply_sha256": "cc82f4c127bd2a10b487895b9f3f52f912481019a7146011946a20f80122ea71",
+      "check": "operation"
+    },
+    {
+      "case": "speech-other",
+      "method": "POST",
+      "route": "/audio/speech",
+      "status": 404,
+      "trace": "req-51976fbc914cb45f8347c3d73c572700",
+      "request_sha256": "5f252a9d916f7f24760b3078e6fd1277a5cb0e957864c29c06422b4a52cfa4dd",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "check": "common_error"
+    },
+    {
+      "case": "speech",
+      "method": "POST",
+      "route": "/audio/speech",
+      "status": 200,
+      "trace": "req-a8563ffdad9fa22945e6cc42d5d00050",
+      "request_sha256": "5f252a9d916f7f24760b3078e6fd1277a5cb0e957864c29c06422b4a52cfa4dd",
+      "reply_sha256": "5b0fb23e37ad35ff1c014cee511d921cfecf4d391ec4566078ec985daa3e7072",
+      "check": "stream"
+    },
+    {
+      "case": "retained-consent",
+      "method": "GET",
+      "route": "/audio/voice_consents/{consent_id}",
+      "status": 200,
+      "trace": "req-a3a81798fbc6adbff0a05473587bcfaa",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "ebe13972fc873ff02746b3e5f73620c8e11be7d978c7caefb072514a2715e12b",
+      "check": "operation"
+    },
+    {
+      "case": "chat",
+      "method": "POST",
+      "route": "/chat/completions",
+      "status": 200,
+      "trace": "req-f6455376265b20ab875a91ab1f80aa16",
+      "request_sha256": "066d646d1c4fac4dda76d980b712998254b6dbdc97a1224bb394e7cbe41525db",
+      "reply_sha256": "ad69a5686adb3aa1b3564d97f5d51ca3e979e7bc56c8302fecf6babf8dfeefb5",
+      "check": "stream"
+    },
+    {
+      "case": "chat-history",
+      "method": "GET",
+      "route": "/chat/completions/{completion_id}",
+      "status": 200,
+      "trace": "req-d77d60094a4e618fbbd208faa246ecd2",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "f505e92a46624678c42047602cd8c9a484eb3bb342b96bb42ddc7adfa3d8596d",
+      "check": "operation"
+    },
+    {
+      "case": "revoke",
+      "method": "DELETE",
+      "route": "/audio/voice_consents/{consent_id}",
+      "status": 200,
+      "trace": "req-dc1a47cea195c5e959ec6d28dd22316f",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "f38871ed8344e8ab3c49020dedef080a508b0b23aac4fb1b6e8173fde3913727",
+      "check": "operation"
+    },
+    {
+      "case": "revoked-speech",
+      "method": "POST",
+      "route": "/audio/speech",
+      "status": 404,
+      "trace": "req-c166fdf148386f25243e93f53ade20b2",
+      "request_sha256": "5f252a9d916f7f24760b3078e6fd1277a5cb0e957864c29c06422b4a52cfa4dd",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "check": "common_error"
+    },
+    {
+      "case": "revoked-chat",
+      "method": "POST",
+      "route": "/chat/completions",
+      "status": 404,
+      "trace": "req-6f9264c324f35067be0dc78bad5eba90",
+      "request_sha256": "c1c6be567202d5df72efb227cc634b472cda0b578efd678b573250649fa512ec",
+      "reply_sha256": "ace6807230d5837a4215f2335f67962bdcd57b42f51f174265daa3ce309c1068",
+      "check": "operation"
+    },
+    {
+      "case": "delete-voice",
+      "method": "DELETE",
+      "route": "/audio/voices/{voice_id}",
+      "status": 200,
+      "trace": "req-96b78e4653d7a1bc5c88afa0b06e07bc",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "ef69c36dfcfec55b9781d3d3573788b0e4808acdc7b12091c85995496680efac",
+      "check": "rejected_object_enum"
+    }
+  ],
+  "generated_speech": {
+    "sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+    "bytes": 111404,
+    "transcript": "The blue train arrives at noon."
+  },
+  "generated_chat_audio": {
+    "sha256": "15324b851c3ebca829b9d73b3848d590a3a657cc46e49c0277e7cef473b0fe0f",
+    "bytes": 76844,
+    "transcript": "Please close the window."
+  },
+  "non_sdk_asr_controls": 2,
+  "local_failures_without_http": 1,
+  "listening": "PENDING"
+}
