@@ -45,23 +45,33 @@ ObjectReply ValidateInlineSkills(const Json& skills,
     const auto& skill = skills.array[i];
     if (skill.GetString("type") != "inline") continue;
     SkillPackage package;
-    auto read = ReadInlineSkillPackage(skill, owner, &budget, false, &package);
-    const auto field = "skills[" + std::to_string(i) + "]";
-    if (!read.ok()) {
-      if (read.http_status == 400)
-        read.value = Object({{"param", String(field + ".source")}});
-      return read;
-    }
-    if (skill.GetString("name") != package.name)
-      return Invalid("Skill name differs from SKILL.md", field + ".name");
-    if (skill.GetString("description") != package.description)
-      return Invalid("Skill description differs from SKILL.md",
-                     field + ".description");
+    auto read = environment_detail::ReadHostedInlineSkill(
+        skill, owner, &budget, "skills[" + std::to_string(i) + "]", &package);
+    if (!read.ok()) return read;
   }
   return {};
 }
 
 }  // namespace
+
+ObjectReply environment_detail::ReadHostedInlineSkill(const Json& skill,
+                                                      const BinaryAccess& owner,
+                                                      FileInputBudget* budget,
+                                                      const std::string& field,
+                                                      SkillPackage* package) {
+  auto read = ReadInlineSkillPackage(skill, owner, budget, false, package);
+  if (!read.ok()) {
+    if (read.http_status == 400)
+      read.value = Object({{"param", String(field + ".source")}});
+    return read;
+  }
+  if (skill.GetString("name") != package->name)
+    return Invalid("Skill name differs from SKILL.md", field + ".name");
+  if (skill.GetString("description") != package->description)
+    return Invalid("Skill description differs from SKILL.md",
+                   field + ".description");
+  return {};
+}
 
 bool environment_detail::ValidWorkspaceFile(std::string_view path) {
   if (!path.starts_with("/workspace/") || path.ends_with('/') ||

@@ -609,6 +609,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/agent_automation_clock.cpp
   src/server/agent_automation_http.cpp
   src/server/agent_automation_tool.cpp
+  src/server/agent_session_tool.cpp
   src/server/agent_automation_dispatcher.cpp
   src/server/agent_automation_delivery.cpp
   src/server/agent_automation_queue.cpp

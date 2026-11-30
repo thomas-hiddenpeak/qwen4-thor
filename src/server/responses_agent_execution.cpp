@@ -1,3 +1,4 @@
+#include "agent_session_tool.h"
 #include "agent_automation_tool.h"
 #include "q4t/server/responses_execution.h"
 
@@ -20,7 +21,7 @@ Status ResponsesOutput::AppendAgentItem(const io::Json& item,
   const auto* agent = item.Find("agent");
   const auto type = item.GetString("type");
   const bool managed = agent_detail::IsManagedAgentOperation(item) ||
-                       automation_detail::IsToolItem(item);
+                       agent_detail::IsManagedSessionToolItem(item);
   if (!started_ || terminal_ ||
       response_.GetString("status") != "in_progress" ||
       Items().array.size() >= kMaxItems ||
@@ -78,17 +79,21 @@ Status ResponsesExecution::AppendAgent(const ResponseDelta& delta,
   *handled = false;
   if (delta.kind != ResponseDelta::Kind::kTool) return {};
   const auto& call = delta.call;
-  const bool wakeup =
+  const bool session_call =
       delta.tool_start
-          ? session_automations_ && call.name == automation_detail::kToolName
-          : automation_pending_.contains(call.index);
+          ? (session_automations_ &&
+             call.name == automation_detail::kToolName) ||
+                (skill_reader_ &&
+                 call.name == agent_detail::SkillReaderName(skill_reader_))
+          : session_calls_.contains(call.index);
   if (delta.tool_start && (agent_pending_.contains(call.index) ||
-                           automation_pending_.contains(call.index)))
+                           session_calls_.contains(call.index)))
     return Status::Fail("Duplicate hosted agent call index");
-  auto& pending = wakeup ? automation_pending_ : agent_pending_;
-  auto& bytes = wakeup ? automation_argument_bytes_ : agent_argument_bytes_;
+  auto& pending = session_call ? session_calls_ : agent_pending_;
+  auto& bytes =
+      session_call ? session_call_argument_bytes_ : agent_argument_bytes_;
   auto found = pending.find(call.index);
-  if (delta.tool_start && !wakeup &&
+  if (delta.tool_start && !session_call &&
       (!agents_ ||
        ResponsesAgentTree::ActionName(call.name, !agent_session_id_.empty())
            .empty()))
@@ -102,8 +107,7 @@ Status ResponsesExecution::AppendAgent(const ResponseDelta& delta,
   if (delta.tool_start) {
     if (found != pending.end() || call.id.empty() ||
         call.arguments.size() > ChatResponseParser::kMaxToolBytes ||
-        automation_pending_.size() + agent_pending_.size() >=
-            kMaxNativeToolCalls)
+        session_calls_.size() + agent_pending_.size() >= kMaxNativeToolCalls)
       return Status::Fail("Invalid agent call");
     pending.emplace(call.index, call);
   } else {

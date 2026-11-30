@@ -1,3 +1,4 @@
+#include "agent_session_tool.h"
 #include "q4t/server/agent_session.h"
 #include "q4t/server/agent_registration.h"
 
@@ -95,6 +96,9 @@ ObjectReply NativeRequest(const Json& session, Json input, bool tool_search) {
                    "Session tool executor is unavailable");
     tools.array.push_back(tool);
   }
+  const auto reader = agent_detail::SkillReaderVariant(session);
+  if (reader)
+    tools.array.push_back(agent_detail::SkillReaderTool(session, reader));
   auto result = ObjectReply{};
   result.value = Object({{"background", Boolean(true)},
                          {"store", Boolean(true)},
@@ -374,7 +378,7 @@ ObjectReply ProjectStep(const Json& session, const Json& link,
         continue;
       }
       if (source == response.GetArray("output") &&
-          automation_detail::IsToolItem(entry)) {
+          agent_detail::IsManagedSessionToolItem(entry)) {
         auto projected =
             ProjectItem(entry, token, &result.items, &actions, false);
         if (!projected.ok()) return projected;

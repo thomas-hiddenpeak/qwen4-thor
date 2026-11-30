@@ -5,6 +5,10 @@
 #include "q4t/server/agent_environment.h"
 #include "q4t/server/file_input.h"
 
+namespace q4t::server {
+struct FileInputBudget;
+}  // namespace q4t::server
+
 namespace q4t::server::environment_detail {
 // Called before publishing a hosted workspace. Only the caller-owned template
 // is opened. Secret configuration stays in the private definition.
@@ -29,6 +33,17 @@ ObjectReply ResolveDefinition(ObjectStore& objects, const StateAccess& access,
                               io::Json* definition);
 ObjectReply PublicTemplate(const io::Json& config, const std::string& id,
                            int64_t created, int64_t updated);
+ObjectReply ReadHostedInlineSkill(const io::Json& skill,
+                                  const BinaryAccess& owner,
+                                  FileInputBudget* budget,
+                                  const std::string& field,
+                                  SkillPackage* package);
+ObjectReply InstallSkills(ObjectStore& objects, const StateAccess& access,
+                          const io::Json& skills, WorkspaceCopies& copies,
+                          io::Json* installed);
+ObjectReply ReadHostedSkill(ObjectStore& objects, const StateAccess& access,
+                            const std::string& workspace, size_t index,
+                            SkillPackage* package);
 bool ValidWorkspaceFile(std::string_view path);
 ObjectReply WorkspaceFiles(ObjectStore& objects, const StateAccess& access,
                            std::string_view method, std::string_view target,
@@ -41,7 +56,7 @@ ObjectReply CheckWorkspaceSettings(const io::Json& definition,
                                    const io::Json& settings);
 io::Json EnvironmentResource(const std::string& id, const char* status);
 ObjectReply InstallWorkspace(const std::string& id, io::Json* definition,
-                             WorkspaceCopies& copies);
+                             WorkspaceCopies& copies, const io::Json& skills);
 ObjectReply SealDefinition(ObjectStore& objects, const StateAccess& access,
                            const std::string& id, const io::Json& definition,
                            io::Json* sealed);

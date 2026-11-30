@@ -1,0 +1,224 @@
+{
+  "stage": "Thor native CPU and TLS; controlled decoder events for managed tool dispatch",
+  "models_started": 0,
+  "parent": "38a60d02cc52d754fdf54608a9260940c939334b",
+  "runtime_evidence_credited": false,
+  "source_sha256": {
+    "CMakeLists.txt": "ffc4987c9d859dea512afab2d9b5164f3f78b96a05c7133823403fa59b2f7158",
+    "cmake/ChatProtocolIdentity.cmake": "a77468dfa7ca9a569c095b94c9254f7f6178d3d11a11fe857dfad77b1763c482",
+    "include/q4t/server/responses_execution.h": "113f93e260cf75315512f866bc11665f113a924b5cefd463458bd4eecdd14acf",
+    "include/q4t/server/responses_plan.h": "2db706a36196323b25e3fe4ba1c89ad58fa2d7ebe9a2d77f82865a1b4ad6ffff",
+    "src/server/agent_environment.cpp": "c27b0120df5021a224a944ddce9a16662b4bd070f5798c5a91c793834f90e2a3",
+    "src/server/agent_environment_files.cpp": "dcb64d0aa8cceba0016098277709f37c588f83f00f74627842afd11a524368c0",
+    "src/server/agent_environment_internal.h": "c531a3feb5fc31b4c0acdf1b03a4c6a4bfa8ae760bde48e8c9eb1733e7e016f3",
+    "src/server/agent_environment_preparer.cpp": "4bc6934fb8749f741747dde0846801808edcc862ad500e7e401373b10bac9e7a",
+    "src/server/agent_environment_template.cpp": "8a9f9f3fdb99bc1ed8a1ce062b1ec2c9e25a211266781e614037d12df998884c",
+    "src/server/agent_environment_workspace.cpp": "11a07025152a7710317e2094fc263852944d40304416a96b379a0d5bfbe0e1d2",
+    "src/server/agent_session_events.cpp": "4d2e0fa02e117bd561323092f14a59812af71f1da19a65cae4e08b291a6a0411",
+    "src/server/agent_session_mcp.cpp": "20187ced0b6ad5e021767b4675c3c74058196197846bb5e2542eff6a1ebfb882",
+    "src/server/agent_session_tool.cpp": "c0f0ac4551bc78e9878b5e1e6978f42bd4366e0b53acdd8ad21dbfe96f225207",
+    "src/server/agent_session_tool.h": "3813217ed49ac0401c158083e9572496033977dc93c3f9f03e8cc8d59f49ad3b",
+    "src/server/agent_session_turn.cpp": "268aa4022de0f867e6778a5af198b0a45a5a8839ac39c78d051309515aaf8fab",
+    "src/server/agent_workspace_copy.cpp": "487a0dcff802ef9d5fa993a841f44d8679d0b378125b4e5ed8c4623e66279b3e",
+    "src/server/agent_workspace_copy.h": "5d86b184f535255822fbe10ef728e2b0a9feab978e8bc8eb9e6670fe4c546b99",
+    "src/server/chat_generation.cpp": "215436c6081e33879d049ddd0bb42a2999a5eeb12237524c4579307e341f17e0",
+    "src/server/object_retention.cpp": "914a9455196e2b653bf71d16eb6e0ae61780ee8d70e796796fda72657f83d175",
+    "src/server/object_worker.cpp": "a75aebaf8ef616a12c416aed98183a0a2f4c89dd7efa8e4cdcd3666beca19a06",
+    "src/server/responses_agent_execution.cpp": "03991bd27e8b459054fbb2d540b2181691d273017299fa143a48435b4784f5b1",
+    "src/server/responses_automation_execution.cpp": "0d583208665bc9b7e0fae0d0dba5a1d925c07c5fa14fc93a833051cb3a1911cf",
+    "src/server/responses_execution.cpp": "ce0cf142b755517fed1ed88e5540eff59d204c80dff881bc9f7f9fb4c028a32f",
+    "src/server/responses_file_search_execution.cpp": "3b457ee408a3f313c6eba29bf4f39586cf8c6fe62d5ff43c55394ae3f21fdb44",
+    "src/server/responses_plan.cpp": "8ce0e5ae9bd9b12c7e31a0e942af3f51f302f769334b1717bb81a76bc2b36c75",
+    "tests/server_skill_worker_test.cpp": "ad5eeac56546df6977dadbb9c76fffe6107d0b03965380d5a3835a8f240aa03d"
+  },
+  "previous_fixture_sha256": "0340f06079306f05a731c703f4d1aff6a90ee76b62f8921cbe87953495280a11",
+  "candidate_fixture_sha256": "ce015194c095f1bf3f12ef2ef3838385c23bcc475e3006b81ef850cfc5600273",
+  "baseline": {
+    "status": "REPRODUCED",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/skills",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/skills/skill_ed41fd4baec6a3cf933fd1dbfbe401fb/versions",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 503,
+        "role": "owner",
+        "code": "environment_executor_unavailable"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 503,
+        "role": "owner",
+        "code": "environment_executor_unavailable"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 503,
+        "role": "owner",
+        "code": "environment_executor_unavailable"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 503,
+        "role": "owner",
+        "code": "environment_executor_unavailable"
+      }
+    ],
+    "model_starts": 0
+  },
+  "candidate": {
+    "status": "PASS",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/skills",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/skills/skill_aec3e3c49f9513efef53df889071f692/versions",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates",
+        "status": 201,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 201,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/environment_5a98b6b576faf95aa1f504bd19d32440",
+        "status": 404,
+        "role": "peer",
+        "code": "object_not_found"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 404,
+        "role": "peer",
+        "code": "object_not_found"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 400,
+        "role": "owner",
+        "code": "invalid_request"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/agents/environments/templates/environment_template_9357db91e962f4e2d7ce941588e7f5c8",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/skills/skill_aec3e3c49f9513efef53df889071f692",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/environment_5a98b6b576faf95aa1f504bd19d32440",
+        "status": 200,
+        "role": "owner",
+        "code": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments",
+        "status": 404,
+        "role": "owner",
+        "code": "object_not_found"
+      }
+    ],
+    "model_starts": 0
+  },
+  "installed": [
+    {
+      "type": "inline",
+      "name": "release-reader",
+      "description": "Read the inline release."
+    },
+    {
+      "type": "skill_reference",
+      "skill_id": "skill_aec3e3c49f9513efef53df889071f692",
+      "version": "1",
+      "name": "release-reader",
+      "description": "Read the project release from the first package."
+    },
+    {
+      "type": "skill_reference",
+      "skill_id": "skill_aec3e3c49f9513efef53df889071f692",
+      "version": "2",
+      "name": "release-reader",
+      "description": "Read the project release from the second package."
+    },
+    {
+      "type": "skill_reference",
+      "skill_id": "skill_aec3e3c49f9513efef53df889071f692",
+      "version": "1",
+      "name": "release-reader",
+      "description": "Read the project release from the first package."
+    }
+  ],
+  "native_regressions": [
+    "environment_template_validates_inline_skill_before_commit",
+    "hosted_skill_snapshot_keeps_exact_bytes_and_version_after_deletion",
+    "pending_workspace_keeps_its_skill_through_preparation_and_restart",
+    "hosted_skill_reader_dispatch_uses_workspace_bytes_and_shared_budget",
+    "container_skill_mount_survives_source_deletion_and_owner_restart",
+    "container_legacy_skill_options_bind_once_and_preserve_domain_secrets",
+    "agent_automation_tool_durable_roundtrip_and_client_name_isolation",
+    "hosted_workspace_prewarms_once_and_installs_private_bytes",
+    "hosted_workspace_pending_files_survive_deletion_and_worker_reopen",
+    "hosted_workspace_expired_preparation_releases_valid_source_pins"
+  ],
+  "contract_output_sha256": "cc9fda03894dd54ff897fce6fe574ec513f78c9ffc2b25fa23cf84e11155a187",
+  "checked": [
+    "Owner-scoped inline, default, latest and explicit version installation",
+    "Exact encrypted workspace bytes after source deletion, including a ZIP larger than 1 MiB",
+    "Pending two-File preparation transfers its installed skill across store reopen",
+    "Native session tool manifest discovery, execution, tool result replay, UTF-8/binary pages and offsets",
+    "Managed tool/client naming collision, shared call exhaustion, session ownership and stream projection",
+    "Existing automation round trip, no-skill workspace, expired pins and legacy container mounts"
+  ],
+  "fixture_notes": [
+    "A CPU fixture link containing device-only decoder symbols did not link; the device translation unit compiled separately and the CPU targets link their production handlers.",
+    "An invocation supplied --required-list to the positional fixture entry and selected zero tests. The exact ten required test names were then supplied positionally."
+  ],
+  "pending": [
+    "Real model initiated read of the installed file on the candidate engine",
+    "Recovery and a usable package for this runtime change"
+  ]
+}

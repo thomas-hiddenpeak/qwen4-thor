@@ -2,7 +2,7 @@
 #include "webhook_events.h"
 #include "agent_session_internal.h"
 #include "agent_environment_bindings.h"
-#include "agent_automation_tool.h"
+#include "agent_session_tool.h"
 #include "q4t/server/batch_checkpoint.h"
 #include "q4t/server/batch_quota.h"
 #include "q4t/server/batch_state.h"
@@ -221,7 +221,7 @@ void IndexWebhookState(Metadata* metadata, const Json& data) {
           std::ranges::any_of(output->array, [](const Json& item) {
             return item.GetString("type") == "function_call" &&
                    item.GetString("status") == "completed" &&
-                   !automation_detail::IsToolItem(item);
+                   !agent_detail::IsManagedSessionToolItem(item);
           });
     }
   }

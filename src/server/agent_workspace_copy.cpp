@@ -7,6 +7,7 @@
 #include "q4t/io/base64.h"
 #include "q4t/server/files.h"
 #include "q4t/server/lifetime.h"
+#include "q4t/server/skill_worker.h"
 #include "q4t/server/state_cipher.h"
 
 namespace q4t::server::environment_detail {
@@ -20,6 +21,10 @@ constexpr std::string_view kFormat = "q4t.workspace_file.v1";
 ObjectReply Corrupt() {
   return Error(503, "environment_file_state_invalid",
                "Invalid stored workspace file");
+}
+ObjectReply InvalidStoredSkill() {
+  return Error(503, "environment_skill_state_invalid",
+               "Invalid stored workspace skill");
 }
 BinaryAccess Binary(const StateAccess& access) {
   return {access.scope, access.deadline, access.cancelled};
@@ -35,6 +40,18 @@ std::string Binding(const std::string& workspace, const std::string& path,
       OutputJson(Array({String(std::string(kFormat)), String(workspace),
                         String(path), String(installed)})));
 }
+// This key is private to the immutable mount. Public file paths start with
+// /workspace/ and cannot replace a skill when a user writes another file.
+Json SkillFile(size_t index, const Json& skill, uint64_t bytes) {
+  const auto identity = Array(
+      {String(skill.GetString("type")), String(skill.GetString("skill_id")),
+       String(skill.GetString("version")), String(skill.GetString("name")),
+       String(skill.GetString("description"))});
+  return Object({{"path", String("skills/" + std::to_string(index))},
+                 {"id", String(Digest(OutputJson(identity)))},
+                 {"size_bytes", Number(bytes)}});
+}
+
 StateCipherBinding Part(const std::string& binding, size_t index) {
   return {"q4t.agents", "workspace", "file_part",
           Digest(binding + "/" + std::to_string(index))};
@@ -221,20 +238,52 @@ ObjectReply WorkspaceCopies::CopyFile(const Json& source,
     result = flush();
     if (!result.ok()) return result;
   }
+  auto saved = SaveParts(path, binding, *size, sealed);
+  if (saved.ok()) *content = source;
+  return saved;
+}
+
+ObjectReply WorkspaceCopies::SaveParts(const std::string& path,
+                                       const std::string& binding,
+                                       uint64_t size,
+                                       const std::vector<std::string>& sealed) {
   std::vector<std::string_view> parts(sealed.begin(), sealed.end());
   InputSnapshotRef reference;
   auto& hold = holds_.emplace_back();
   auto metadata = Object(
-      {{"format", String(std::string(kFormat))}, {"bytes", Number(*size)}});
-  result = InputSnapshotStore(objects_).Save(access, binding, metadata, parts,
-                                             kStorage, 600, &reference, &hold);
+      {{"format", String(std::string(kFormat))}, {"bytes", Number(size)}});
+  auto result = InputSnapshotStore(objects_).Save(Binary(access_), binding,
+                                                  metadata, parts, kStorage,
+                                                  600, &reference, &hold);
   if (!result.ok()) return result;
   references_.push_back(
       Object({{"path", String(path)},
               {"binding_sha256", String(binding)},
               {"snapshot", InputSnapshotReference(reference)}}));
-  *content = source;
   return {};
+}
+
+ObjectReply WorkspaceCopies::StoreSkill(size_t index, const Json& installed,
+                                        std::string_view archive) {
+  const auto bytes = archive.size();
+  if (!bytes || bytes > kSourceBytes) return Corrupt();
+  const auto file = SkillFile(index, installed, bytes);
+  const auto path = file.GetString("path");
+  const auto binding = Binding(workspace_, path, file.GetString("id"));
+  StateCipher cipher(objects_);
+  std::vector<std::string> sealed;
+  while (!archive.empty()) {
+    const auto chunk = archive.substr(0, kBinaryChunkBytes);
+    std::string part;
+    auto result =
+        cipher.Seal(chunk, Part(binding, sealed.size()), access_, &part);
+    if (!result.ok()) return result;
+    sealed.push_back(std::move(part));
+    archive.remove_prefix(chunk.size());
+  }
+  auto saved = SaveParts(path, binding, bytes, sealed);
+  if (saved.ok()) Set(&references_.back(), "size_bytes", Number(bytes));
+  return saved;
 }
 
 ObjectReply ReadWorkspaceCopy(
@@ -277,6 +326,50 @@ ObjectReply ReadWorkspaceCopy(
     if (!result.ok()) return result;
     remaining -= plain.size();
   }
+  return {};
+}
+ObjectReply OpenInstalledSkill(ObjectStore& objects, const StateAccess& access,
+                               const std::string& workspace, const Json& record,
+                               size_t index, SkillPackage* package) {
+  const auto* resource = record.Find("resource");
+  const auto* skills = resource ? resource->GetArray("skills") : nullptr;
+  if (!package || !skills || resource->GetString("id") != workspace)
+    return InvalidStoredSkill();
+  if (index >= skills->array.size())
+    return Error(404, "object_not_found", "Installed skill not found");
+  const auto& skill = skills->array[index];
+  auto file = SkillFile(index, skill, 0);
+  const auto path = file.GetString("path");
+  const auto* refs = record.GetArray("input_snapshots");
+  if (!refs) return InvalidStoredSkill();
+  auto ref = std::ranges::find_if(refs->array, [&](const Json& item) {
+    return item.GetString("path") == path;
+  });
+  if (ref == refs->array.end()) return InvalidStoredSkill();
+  const auto size = ref->GetInt("size_bytes", -1);
+  if (size <= 0 || static_cast<uint64_t>(size) > kSourceBytes)
+    return InvalidStoredSkill();
+  Set(&file, "size_bytes", Number(size));
+  SkillPackage packed;
+  packed.archive.reserve(size);
+  auto opened = ReadWorkspaceCopy(objects, access, workspace, record, file,
+                                  [&](std::string_view part) {
+                                    packed.archive.append(part);
+                                    return ObjectReply{};
+                                  });
+  if (!opened.ok())
+    return opened.code == "environment_file_state_invalid"
+               ? InvalidStoredSkill()
+               : opened;
+  SkillPackage expanded;
+  auto decoded =
+      ProcessSkillPackage(std::move(packed), true, Binary(access), &expanded);
+  if (!decoded.ok())
+    return decoded.http_status == 400 ? InvalidStoredSkill() : decoded;
+  if (expanded.name != skill.GetString("name") ||
+      expanded.description != skill.GetString("description"))
+    return InvalidStoredSkill();
+  *package = std::move(expanded);
   return {};
 }
 }  // namespace q4t::server::environment_detail

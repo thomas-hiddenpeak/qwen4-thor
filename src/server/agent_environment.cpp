@@ -111,6 +111,16 @@ ObjectReply PrepareRecord(ObjectStore& objects, const StateAccess& access,
   auto valid = CheckWorkspaceSettings(config, settings.value);
   if (!valid.ok()) return valid;
   *copies = std::make_shared<WorkspaceCopies>(objects, access, resource.id);
+  auto installed = Array();
+  if (const auto* skills = config.GetArray("skills")) {
+    auto imported =
+        InstallSkills(objects, access, *skills, **copies, &installed);
+    if (!imported.ok()) return imported;
+  }
+  // Installed archives now belong to this workspace. Never resolve the
+  // template selector again or retain a second copy of the inline ZIP.
+  std::erase_if(config.object,
+                [](const auto& entry) { return entry.first == "skills"; });
   const auto* files = config.GetArray("files");
   // Fan-out copies are performed by the worker. Pin all Files inputs before
   // acknowledging the job so client deletion cannot alter the result.
@@ -125,8 +135,13 @@ ObjectReply PrepareRecord(ObjectStore& objects, const StateAccess& access,
     auto pinned = (*copies)->PinSources(*files, &pins, &prepare_before);
     if (!pinned.ok()) return pinned;
     prepared.value = EnvironmentResource(resource.id, "pending");
+    Set(&prepared.value, "skills", std::move(installed));
+    ChatPlanError error;
+    if (!ValidateEnvironment(prepared.value, EnvironmentShape::kResource,
+                             &error))
+      return Corrupt();
   } else {
-    prepared = InstallWorkspace(resource.id, &config, **copies);
+    prepared = InstallWorkspace(resource.id, &config, **copies, installed);
     if (!prepared.ok()) return prepared;
   }
   auto secure = SealDefinition(objects, access, resource.id, config, &sealed);
@@ -281,6 +296,22 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access, Json query) {
 }
 }  // namespace
 
+ObjectReply environment_detail::ReadHostedSkill(ObjectStore& objects,
+                                                const StateAccess& access,
+                                                const std::string& workspace,
+                                                size_t index,
+                                                SkillPackage* package) {
+  auto row = Read(objects, access, ObjectKind::kEnvironment, workspace);
+  if (!row.ok()) return row;
+  const auto& data = Field(row.value, "data");
+  auto resource = Resource(data, workspace);
+  if (!resource.ok()) return resource;
+  const auto status = resource.value.GetString("status");
+  if (status != "ready" && status != "connected")
+    return Error(409, "environment_not_ready", "Workspace is unavailable");
+  return OpenInstalledSkill(objects, access, workspace, data, index, package);
+}
+
 ObjectReply environment_detail::PrepareWorkspaceActivity(
     ObjectStore& objects, const StateAccess& access, const Json& stored,
     ObjectRequest* change, const std::string& session,
@@ -393,8 +424,9 @@ ObjectReply environment_detail::PrepareAttachment(
   Json session = Object({{"type", String("openai_hosted")},
                          {"id", String(req.id)},
                          {"files", *resource.Find("files")}});
-  for (const auto* key : {"network", "packages", "skills", "plugins",
-                          "capability_directories", "desktop"})
+  Set(&session, "skills", *resource.Find("skills"));
+  for (const auto* key :
+       {"network", "packages", "plugins", "capability_directories", "desktop"})
     Set(&session, key, *settings.value.Find(key));
   const auto previous_status = resource.GetString("status");
   if (previous_status != "pending") Set(&resource, "status", String("connected"));
