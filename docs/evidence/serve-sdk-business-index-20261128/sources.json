@@ -1168,6 +1168,85 @@
       "receipt": "serve-voice-deletion-contract-20261129/managed.json",
       "receipt_sha256": "5edd1609f973a9263c16ff37f9670946abed97846047618d5643381ff484ea1c"
     },
+    "voice-sdk-rev326": {
+      "revision": 326,
+      "manifest": "cee2c0be1d130c4fd2d106d2f52ed1171be8c08ce39e8722cf1053224a98f9e1",
+      "engine": "943964c4208b1b802ca04562155e203e797d891196978881031e36e588e71ab9",
+      "ingress": "37400ff86f00b7f0ecc7345d768e020057acd1e7fce70ed07370a05f15e14211",
+      "package_archive_sha256": "6bed932a670cb45577129836e4f4464f229ecfc048d519d210289703d11a6eb8",
+      "delivery": "serve-voice-delivery-20261119/acceptance.json",
+      "delivery_sha256": "cc167655f1e504cc17a2724174a6a1b32a15d2a796da315165746660f6c79a70",
+      "sdk": "python-3.55.1",
+      "requests": 18,
+      "transport": "authenticated native TLS with private path prefix",
+      "observed": "candidate requests matched to subsequently issued rev326 engine and ingress",
+      "receipt": "serve-voice-sdk-tls-20261119/result.json",
+      "receipt_sha256": "fd2c3e8ce9fe74c84a76cd920c0b2380cf582c3c830ed99db31ee41132766af3",
+      "wire": "serve-voice-sdk-tls-20261119/records.tar.gz",
+      "wire_sha256": "5818dde830a7f04b44aaba6d4acc5da2f9da5ab1a077dcb77aae426b2d5c4992",
+      "stages": [
+        {
+          "status": "COMMAND_FAILED",
+          "requests": 12,
+          "samples": 83,
+          "seconds": 88.03810355113819
+        },
+        {
+          "status": "COMPLETED",
+          "requests": 7,
+          "samples": 63,
+          "seconds": 66.21508520795032
+        }
+      ],
+      "unindexed_schema_failure": {
+        "method": "DELETE",
+        "path": "/v1/audio/voices/voice_d91ef0c25a252f9ae75a631901960d90",
+        "query": "",
+        "trace": "req-96b78e4653d7a1bc5c88afa0b06e07bc",
+        "status": 200,
+        "mime": "application/json",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply_sha256": "ef69c36dfcfec55b9781d3d3573788b0e4808acdc7b12091c85995496680efac"
+      },
+      "local_failures_without_http": 1,
+      "speech_content": {
+        "sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+        "bytes": 111404,
+        "transcript": "The blue train arrives at noon."
+      },
+      "chat_content": {
+        "sha256": "15324b851c3ebca829b9d73b3848d590a3a657cc46e49c0277e7cef473b0fe0f",
+        "bytes": 76844,
+        "transcript": "Please close the window."
+      },
+      "qualification": "serve-archived-voice-sdk-20261130/qualification.json",
+      "qualification_sha256": "b4f538a38942968ecad868c979689d443078650286ce4c36f44cf5d1d4b73e19"
+    },
+    "translation-issued": {
+      "revision": 634,
+      "engine": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+      "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+      "manifest": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+      "requests": 13,
+      "transport": "authenticated native TLS",
+      "observed": "registered package with native ASR and aligner assets",
+      "audio": {
+        "bytes": 138284,
+        "sha256": "3195ed0fec2e4ec7867d6c4b7528f390b390d4ff9d82af76a8e9ac40939c0282"
+      },
+      "requests_by_sdk": {
+        "python-2.8.1": 2,
+        "python-2.33.0": 2,
+        "python-3.42.1": 2,
+        "python-3.55.1": 3,
+        "node-6.34.0": 2,
+        "node-7.47.0": 2
+      },
+      "receipt": "serve-audio-translation-20261124/issued-six-sdk-20261130.json",
+      "receipt_sha256": "2ab4b4898d5bf99d30e9fe1df8f377e2ae046e6698276118e08368bf2412743b",
+      "wire": "serve-audio-translation-20261124/issued-six-sdk-wire-20261130.json",
+      "wire_sha256": "2cf97daf87994dd8074a31617b81da67390903047c1cf411e72715b14391b14b"
+    },
     "workspace-tls-python-3.42.1": {
       "revision": 616,
       "engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
@@ -1433,10 +1512,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2535,
-  "assigned_requests": 2534,
-  "methods_with_success": 186,
-  "method_sdk_pairs_with_success": 1039,
+  "source_requests": 2566,
+  "assigned_requests": 2565,
+  "methods_with_success": 192,
+  "method_sdk_pairs_with_success": 1050,
   "unassigned": [
     {
       "suite": "uploads",

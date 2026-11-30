@@ -13,6 +13,8 @@ from .render_sdk_matrix import CATALOG, HYPHENATED_RETENTION_CLIENTS
 
 
 _DOCUMENT = "urn:q4t:captured-response-contract"
+TRANSLATION_JSON = {"json": "CreateTranslationResponseJson",
+                    "verbose_json": "CreateTranslationResponseVerboseJson"}
 
 
 def _pointer(*keys):
@@ -48,7 +50,7 @@ class JsonResponseContract:
         method, route, _ = self.legacy_retention_contract.check(wire, body, client=client)
         return method, route, "sdk_retention"
 
-    def _validator(self, route, method, status):
+    def _validator(self, route, method, status, translation_format):
         path = route.partition("?")[0]
         paths = self.document["paths"]
         if path not in paths:
@@ -78,6 +80,17 @@ class JsonResponseContract:
                 raise ValueError(f"No JSON response schema for {method} {path} {status}")
             pointer += _pointer("content", "application/json", "schema")
             source = "default" if key == "default" else "operation"
+            if translation_format is not None:
+                # Both branches accept a verbose object. The multipart request
+                # identifies the branch without modifying the upstream schema.
+                variants = media["schema"].get("oneOf")
+                refs = [{"$ref": "#/components/schemas/" + name} for name in TRANSLATION_JSON.values()]
+                if (set(media["schema"]) != {"oneOf"} or not isinstance(variants, list) or
+                        len(variants) != len(refs) or any(ref not in variants for ref in refs)):
+                    raise ValueError("Unrecognized translation response union")
+                selected = {"$ref": "#/components/schemas/" + TRANSLATION_JSON[translation_format]}
+                pointer += _pointer("oneOf", str(variants.index(selected)))
+                source = "request_" + translation_format
         elif status >= 400 and "ErrorResponse" in self.document.get("components", {}).get("schemas", {}):
             pointer = _pointer("components", "schemas", "ErrorResponse")
             source = "common_error"
@@ -88,7 +101,7 @@ class JsonResponseContract:
                                          format_checker=Draft202012Validator.FORMAT_CHECKER)
         return source, validator
 
-    def check(self, wire, body, *, client=None):
+    def check(self, wire, body, *, client=None, translation_form=None):
         """Return the operation and schema source, or raise with a field and request ID."""
         query = wire.get("query")
         if isinstance(query, list):
@@ -105,9 +118,17 @@ class JsonResponseContract:
         if operation is None:
             raise ValueError(f"Missing selector query for {wire['method']} {wire['path']}")
         method, route = operation
-        key = method, route, status
+        translation_format = None
+        if translation_form is not None:
+            if operation != ("POST", "/audio/translations") or not isinstance(translation_form, dict):
+                raise ValueError("Expected the captured audio translation form")
+            if status == 200:
+                translation_format = translation_form.get("response_format", "json")
+                if not isinstance(translation_format, str) or translation_format not in TRANSLATION_JSON:
+                    raise ValueError("Expected a JSON translation response format")
+        key = method, route, status, translation_format
         if key not in self.validators:
-            self.validators[key] = self._validator(route, method, status)
+            self.validators[key] = self._validator(route, method, status, translation_format)
         source, validator = self.validators[key]
         error = next(validator.iter_errors(body), None)
         if error is not None:
@@ -125,6 +146,7 @@ def main():
     ap.add_argument("--capture", type=Path, required=True, help="File containing captured HTTP rows")
     ap.add_argument("--rows-key", help="Top-level member holding the rows or a single exchange")
     ap.add_argument("--body-key", required=True, help="Field containing the decoded response JSON")
+    ap.add_argument("--translation-form-key", help="Field containing the captured audio translation form fields")
     args = ap.parse_args()
     audit = JsonResponseContract(json.loads(args.openapi.read_bytes()),
                                  Catalog(json.loads(CATALOG.read_bytes())["rows"]))
@@ -141,7 +163,10 @@ def main():
         if not isinstance(trace, str) or not trace or trace in seen:
             raise ValueError("Missing or repeated captured request ID")
         seen.add(trace)
-        method, route, source = audit.check(row, row[args.body_key])
+        form = row[args.translation_form_key] if args.translation_form_key is not None else None
+        if args.translation_form_key is not None and not isinstance(form, dict):
+            raise ValueError("Expected captured multipart form fields")
+        method, route, source = audit.check(row, row[args.body_key], translation_form=form)
         label = f"{method} {route} {row['status']} {source}"
         counts[label] = counts.get(label, 0) + 1
     print(json.dumps(dict(requests=len(rows), responses=counts), indent=2))

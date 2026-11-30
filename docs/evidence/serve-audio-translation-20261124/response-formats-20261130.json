@@ -1,0 +1,55 @@
+{
+  "status": "PASS_REQUEST_SELECTED_TRANSLATION_JSON",
+  "sdk": "node-7.47.0",
+  "registered_revision": 460,
+  "engine": "c1c4b359c063d68a0d17e8c13c97a72ea47da0fc5a84af22a4beefe72bf41873",
+  "ingress": "458b028f02d936beb055a4ffe1d4c6a55bc7766082c039339d3c2b4b05bc6919",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "sources": {
+    "docs/evidence/serve-audio-translation-20261124/business.json": "8486a4a6f7f572a86b7f6e798bbc2f09af2db2173c51d7d066424ca026521492",
+    "docs/evidence/serve-audio-translation-20261124/profiles.json": "6922c02f2345d196f79bbe4ac803f98f66c10dd79e4766a9768998d6c112552b",
+    "docs/evidence/serve-audio-translation-20261124/delivery.json": "c4ab8696bad304fa31e43234139760100b07917507d515f2fb6fac3b507eda65",
+    "tools/native_asr/translation_sdk.mjs": "08c296ac0732756c63675b918c0704dd5153cb8c34439d3c32ba8c0e80ffa913"
+  },
+  "formats": {
+    "json": {
+      "captured_bytes": 59,
+      "response_sha256": "0d937a111558e8e2a7a0941f2d1a0a3ca9dfc18efd6c34aa99944ee389042bd7",
+      "requested_fields": {
+        "model": "whisper-1",
+        "response_format": "json",
+        "temperature": 0
+      },
+      "original_generic_validation": "operation",
+      "request_selected_validation": "request_json"
+    },
+    "verbose_json": {
+      "captured_bytes": 110,
+      "response_sha256": "2ace0a1d7f760fe0203cc46375c082f71242342c5f13994a1e4f6ecc44bd4c34",
+      "requested_fields": {
+        "model": "whisper-1",
+        "response_format": "verbose_json",
+        "temperature": 0
+      },
+      "original_generic_validation": "<root> failed oneOf",
+      "request_selected_validation": "request_verbose_json"
+    }
+  },
+  "rejected": {
+    "missing_text": "<root> failed required",
+    "missing_duration": "<root> failed required",
+    "missing_language": "<root> failed required",
+    "wrong_text": "text failed type",
+    "wrong_duration": "duration failed type",
+    "wrong_language": "language failed type",
+    "wrong_segments": "segments failed type",
+    "not_json_text": "Expected a JSON translation response format",
+    "not_json_srt": "Expected a JSON translation response format",
+    "not_json_vtt": "Expected a JSON translation response format",
+    "not_json_unknown": "Expected a JSON translation response format"
+  },
+  "new_model_starts": 0,
+  "new_http_requests": 0,
+  "indexed_sdk_requests": 0,
+  "scope": "Original response bodies and request formats are preserved; the original SDK capture did not retain request IDs."
+}

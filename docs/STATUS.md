@@ -1,5 +1,11 @@
 # 当前状态（2026-11-30）
 
+六版官方 SDK 在已登记的 rev634 原生 TLS 入口上传同一段 2.88 秒的中文录音，均译为 “Please check the current project version number.”。五种输出格式已覆盖，SRT 与 VTT 的语音区间均为 0.640–2.800 秒。六次未知模型请求返回 404，另一客户的 Chat 回答 42。共 13 条真实请求，一次模型启动，整轮短验 53.332 秒，52 次 NVML 采样正常，端口与 GPU 租约已释放。SDK 业务矩阵累计 192/231 个方法、1050 个方法与版本组合有成功回包。 [实机回执](evidence/serve-audio-translation-20261124/issued-six-sdk-20261130.json)
+
+复核 rev460 的真实语音翻译回复时，发现官方 OpenAPI 的两个 JSON 分支都接受带时长和语言的对象，默认 oneOf 校验因此拒绝合法的 verbose_json。验收器现在可以按上传表单里的 response_format 选择官方分支。原始 JSON 与 verbose_json、11 个反例及 8 项针对性 CPU 测试已复核。历史回执未保存请求 ID，此处按内容复核记录。 [格式复核](evidence/serve-audio-translation-20261124/response-formats-20261130.json)
+
+复核了与 rev326 发行引擎和原生 TLS 入口相同的 19 条 Python 3.55.1 实机语音请求。18 条计入 SDK 矩阵，新增授权创建、改名、列表、建声和语音合成五个方法。两段流式输出均由独立 ASR 在无提示词条件下读回预期句子。历史删声回复的类型错误已单列，rev614 有修复后的回包。累计 191/231 个方法、1044 个方法与版本组合有成功记录；本次离线复核新增模型启动 0 次，原声听感仍待验。 [复核记录](evidence/serve-archived-voice-sdk-20261130/qualification.json)
+
 公共主机重建 SDK 回执时，读取旧版缓存期限的版本表触发了缺少 referencing 的导入错误。已将版本表放回 SDK 矩阵模块。系统 Python 在未安装 referencing 的条件下通过 17 项矩阵和 3 项 Evals 检查，完整校验环境另通过 7 项合同检查。73 条实机回执继续使用。 [主机复核](evidence/serve-project-review-sdk-20261130/host-import.json)
 
 六版官方 SDK 已用 rev634 完成项目复核。原告警、复核单和源回答 72 按 ID 读回，18 次跨客户读取均返回 404。六次 Decisions 均选出登记版本 rev634，六次 Moderations 均完成告警原文分类，独立 Chat 回答 42。两次启动合计 73 条真实 TLS 请求、13 次模型推理。首轮 3 条原始回复经版本校验直接复用，续验发送 70 条。业务矩阵累计 186/231 个方法、1039 个方法与 SDK 版本组合。 [业务回执](evidence/serve-project-review-sdk-20261130/issued-six-sdk.json)
