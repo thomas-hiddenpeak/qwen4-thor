@@ -14,6 +14,7 @@
 #include "q4t/server/client_request.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/assistant_registry.h"
+#include "q4t/server/agent_environment.h"
 #include "q4t/server/eval_dispatcher.h"
 #include "q4t/server/files_http.h"
 #include "q4t/server/batch_api.h"
@@ -32,6 +33,11 @@ using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 namespace fs = std::filesystem;
 
+bool IsWorkspaceTarget(std::string_view target) {
+  return IsEnvironmentTemplateTarget(target) ||
+         ParseHostedRoute(target).kind != HostedRouteKind::kNone;
+}
+
 std::string Read(const fs::path& path) {
   std::ifstream input(path);
   if (!input) throw std::runtime_error("fixture configuration missing");
@@ -45,8 +51,11 @@ int FilesApiFixture(int argc, char** argv) {
                     std::string_view(argv[1]) != "--eval-api-fixture" &&
                     std::string_view(argv[1]) != "--webhook-api-fixture" &&
                     std::string_view(argv[1]) != "--assistant-api-fixture" &&
+                    std::string_view(argv[1]) != "--environment-api-fixture" &&
                     std::string_view(argv[1]) != "--vector-api-fixture"))
     return -1;
+  const bool environment_fixture =
+      std::string_view(argv[1]) == "--environment-api-fixture";
   const bool assistant_fixture =
       std::string_view(argv[1]) == "--assistant-api-fixture";
   const bool batch_fixture = std::string_view(argv[1]) == "--batch-api-fixture";
@@ -252,6 +261,8 @@ int FilesApiFixture(int argc, char** argv) {
                   !(evals && (IsEvalObservation(method, target) ||
                               EvalOperation(method, target).kind ==
                                   EvalRouteKind::kCancel)) &&
+                  !(environment_fixture && IsWorkspaceTarget(target) &&
+                    IsApplicationObservation(method, target)) &&
                   !(assistant_fixture && IsAssistantObservation(method, target)) &&
                   !IsUploadCancellation(method, target) &&
                   !(vector_fixture &&
@@ -267,6 +278,8 @@ int FilesApiFixture(int argc, char** argv) {
                 return false;
               if (IsCancellationRequest(method, target))
                 body_lease.SelectBudget(cancel_budget);
+              if (environment_fixture && IsWorkspaceTarget(target))
+                return true;
               if (assistant_fixture &&
                   (IsAssistantTarget(target) ||
                    ParseAssistantThreadRoute(target).kind !=
@@ -339,6 +352,32 @@ int FilesApiFixture(int argc, char** argv) {
                                          [&] { return stopping.load(); }};
                 reply = HandleWebhook(objects, access, &*webhook, method,
                                       target, body);
+              } else if (environment_fixture) {
+                if (!headers.agents_beta) {
+                  detail::SendError(fd, 400,
+                                    "Agents require OpenAI-Beta agents=v1", {},
+                                    "beta_required", "OpenAI-Beta");
+                  return;
+                }
+                const StateAccess access{"client:" + std::string(identity.Id()),
+                                         Clock::now() + 30s,
+                                         [&] { return stopping.load(); }};
+                if (IsEnvironmentTemplateTarget(target)) {
+                  reply = HandleEnvironmentTemplate(objects, method, target,
+                                                    body, access);
+                } else {
+                  reply = HandleHostedEnvironment(
+                      objects, method, target, body, access,
+                      headers.agent_event_key, false);
+                }
+                if (reply.ok()) {
+                  const auto reason =
+                      reply.http_status == 201 ? "Created" : "OK";
+                  detail::SendSimple(fd, reply.http_status, reason,
+                                     OutputJson(reply.value),
+                                     "application/json");
+                  return;
+                }
               } else if (assistant_fixture) {
                 if (!headers.assistants_beta) {
                   detail::SendError(fd, 400,
