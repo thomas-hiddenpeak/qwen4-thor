@@ -206,7 +206,9 @@ void Stream(int fd, ObjectStore& objects, const std::string& id, bool follow,
         continue;
       }
       if (Clock::now() >= heartbeat) {
-        if (!detail::WriteAll(fd, ": keepalive\r\n\r\n", {access.deadline}))
+        // Keep the comment on its own line. A blank line here makes SDK
+        // readers redispatch the preceding event ID with an empty payload.
+        if (!detail::WriteAll(fd, ": keepalive\r\n", {access.deadline}))
           return;
         heartbeat = Clock::now() + std::chrono::seconds(5);
       }

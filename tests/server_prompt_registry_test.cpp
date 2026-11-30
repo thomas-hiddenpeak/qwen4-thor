@@ -35,6 +35,8 @@
 #include <thread>
 
 #include "q4t/server/chat_prompt.h"
+#include "q4t/server/client_policy.h"
+#include "q4t/server/http_response.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/http_connection.h"
@@ -439,6 +441,47 @@ Q4T_TEST(hosted_workspace_large_files_copy_survives_source_deletion_and_collecti
   Q4T_CHECK(private_copy.parts.size() == 2 &&
             private_copy.parts[0].starts_with("q4t1:") &&
             private_copy.parts[0].find(std::string(80,'w')) == std::string::npos);
+  return true;
+}
+
+Q4T_TEST(agent_session_heartbeat_preserves_the_next_event_boundary) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ResponsesExecution idle(objects);
+  const auto request =
+      Parse(R"({"agent":{"model":"cpu"},"environment":{"type":"openai_hosted"}})");
+  auto opened = PrepareAgentSessionExecution(objects, request, Config(), Access(),
+                                             std::time(nullptr), idle);
+  Q4T_CHECK(Ok(opened));
+  const auto path =
+      "/v1/agents/sessions/" + opened.value.GetString("id") + "/events";
+  int sockets[2];
+  Q4T_CHECK(::socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == 0);
+  ClientAdmission clients;
+  auto access = Access();
+  access.deadline = Clock::now() + 15s;
+  access.cancelled = [&] {
+    char pending[4096];
+    const auto size =
+        ::recv(sockets[1], pending, sizeof(pending), MSG_PEEK | MSG_DONTWAIT);
+    return size > 0 &&
+           std::string_view(pending, size).contains(": keepalive\r\n");
+  };
+  {
+    detail::HttpResponseContext http(sockets[0]);
+    ServeAgentSession(sockets[0], objects, clients, nullptr, "GET", path, "",
+                      Config(), access);
+  }
+  ::close(sockets[0]);
+  char buffer[1024];
+  std::string wire;
+  ssize_t count;
+  while ((count = ::read(sockets[1], buffer, sizeof(buffer))) > 0)
+    wire.append(buffer, static_cast<size_t>(count));
+  ::close(sockets[1]);
+  Q4T_CHECK(count == 0 && wire.starts_with("HTTP/1.1 200 "));
+  Q4T_CHECK(wire.contains(": keepalive\r\n"));
+  Q4T_CHECK(!wire.contains(": keepalive\r\n\r\n"));
   return true;
 }
 

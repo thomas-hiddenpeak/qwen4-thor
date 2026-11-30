@@ -1,0 +1,114 @@
+{
+  "previous_source": "fe7056cf388cdedc4e2ae9d3ce49f76d871f3346",
+  "candidate_engine": "9b3d6ca2b31f6be27d9d30bb16359d1db448f838a681892f8ac7cc217067c8e2",
+  "first_device": {
+    "status": "FAIL",
+    "elapsed": 40.238,
+    "model_starts": 1,
+    "actual_requests": 12,
+    "observed_events": [
+      "agent.session.turn.created",
+      "agent.session.in_progress",
+      "agent.session.turn.in_progress"
+    ],
+    "client_error": "JSONDecodeError on the next SSE message",
+    "model_exit": 0,
+    "ports_free": true,
+    "unchanged_default": true,
+    "lease_status": "COMMAND_FAILED",
+    "raw_client_error_sha256": "bd32c3ecccdde5c1f24b0cf09e55c4bdf1949edfb3144f22337740344336fdbe",
+    "lease_sha256": "2081298d905dfe287162ff6304fd0329f6ef4d12ef97d8c803d637c3f5edd8ca"
+  },
+  "native_socket_test": {
+    "old": {
+      "http_sha256": "e7d211b4b9355d1896c95e424b30ed0f8a7e8452c260fb6d38efa033d3b68e08",
+      "test_sha256": "37213563ed6d38eac89eda188e59b05869affb1c54f1b63936c46b020d681154",
+      "exe_sha256": "21d48b80281eec60c225a105d41d8564e08f6fdb281f8bbe486a87500943d8e3",
+      "output": "CHECK failed: !wire.contains(\": keepalive\\r\\n\\r\\n\") (line 484)\n[FAIL] agent_session_heartbeat_preserves_the_next_event_boundary\n1 tests, 0 passed, 1 failed, 0 skipped"
+    },
+    "fixed": {
+      "http_sha256": "c891d2018112bf33b08114a331cf3793a9648d2ea75c56206723e710de9b7d19",
+      "test_sha256": "37213563ed6d38eac89eda188e59b05869affb1c54f1b63936c46b020d681154",
+      "exe_sha256": "5936709f4014e5d7bb77cbd2af86e53f0be15461f513848f4914728ed4dc3df0",
+      "output": "[PASS] agent_session_heartbeat_preserves_the_next_event_boundary\n1 tests, 1 passed, 0 failed, 0 skipped"
+    }
+  },
+  "official_sdk_replay": {
+    "sdk_results": {
+      "old": {
+        "python-2.8.1": {
+          "exit": 1,
+          "all_events_and_wire_exact": false,
+          "stderr_sha256": "4c9409cad624635c9014534f599046aef17ffebca79db792c559a4b0fdda57e8"
+        },
+        "python-2.33.0": {
+          "exit": 1,
+          "all_events_and_wire_exact": false,
+          "stderr_sha256": "b8930e246036f668b0eda144d373a87477ee820a9073255976b5ab084836def0"
+        },
+        "python-3.42.1": {
+          "exit": 1,
+          "all_events_and_wire_exact": false,
+          "stderr_sha256": "7198ddf2d1fcc121863a3af90b0812bb649834372ff2401454f69c718aedaa6d"
+        },
+        "python-3.55.1": {
+          "exit": 1,
+          "all_events_and_wire_exact": false,
+          "stderr_sha256": "a3aab738d081662f36e43e88873a51d21eddeb86a6a20b771d03587522062381"
+        },
+        "node-6.34.0": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "node-7.47.0": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "fixed": {
+        "python-2.8.1": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "python-2.33.0": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "python-3.42.1": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "python-3.55.1": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "node-6.34.0": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "node-7.47.0": {
+          "exit": 0,
+          "all_events_and_wire_exact": true,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    "event_count": 13,
+    "event_wire_sha256": "a5a7205f818aad724178ab577f22b3b8be2e9120c996bb55dc28151ebdda28b4",
+    "old_heartbeat_hex": "3a206b656570616c6976650d0a0d0a",
+    "fixed_heartbeat_hex": "3a206b656570616c6976650d0a",
+    "models_started": 0
+  },
+  "sources": {
+    "src/server/agent_session_http.cpp": "c891d2018112bf33b08114a331cf3793a9648d2ea75c56206723e710de9b7d19",
+    "tests/server_prompt_registry_test.cpp": "37213563ed6d38eac89eda188e59b05869affb1c54f1b63936c46b020d681154"
+  },
+  "pending": "Repeat the installed-file model query on the repaired engine."
+}
