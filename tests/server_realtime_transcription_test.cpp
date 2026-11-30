@@ -129,6 +129,38 @@ const Json& Content(const Json& event) {
 }
 }  // namespace
 
+Q4T_TEST(transcription_credentials_and_websockets_preserve_manual_turns) {
+  RealtimeTranscriptionSettings settings;
+  settings.request.language = "zh";
+  const auto legacy = RealtimeTranscriptionSettingsJson(settings, true);
+  const auto ga = RealtimeTranscriptionSettingsJson(settings, false);
+  const auto& input = *ga.Find("audio")->Find("input");
+  Q4T_CHECK(input.Find("turn_detection")->IsNull());
+  Q4T_CHECK(legacy.Find("turn_detection")->IsNull());
+  Q4T_CHECK(!input.Find("transcription")->Has("languages"));
+  const auto issued = LegacyTranscriptionCredentialResource(legacy);
+  Q4T_CHECK(!issued.Has("turn_detection"));
+  Q4T_CHECK(!issued.Find("input_audio_transcription")->Has("languages"));
+  Q4T_CHECK(issued.Find("input_audio_transcription")->GetString("language") ==
+            "zh");
+  Q4T_CHECK(OutputJson(*issued.Find("modalities")) == R"(["text"])");
+
+  settings.request.languages = {"zh", "en"};
+  settings.request.keywords = {"Thor"};
+  using Turn = RealtimeTranscriptionSettings::Turn;
+  for (const auto turn : {Turn::kServerVad, Turn::kSemanticVad}) {
+    settings.turn = turn;
+    const auto event = RealtimeTranscriptionSettingsJson(settings, true);
+    const auto resource = LegacyTranscriptionCredentialResource(event);
+    Q4T_CHECK(OutputJson(*resource.Find("turn_detection")) ==
+              OutputJson(*event.Find("turn_detection")));
+    const auto& transcript = *resource.Find("input_audio_transcription");
+    Q4T_CHECK(OutputJson(*transcript.Find("languages")) == R"(["zh","en"])");
+    Q4T_CHECK(OutputJson(*transcript.Find("keywords")) == R"(["Thor"])");
+  }
+  return true;
+}
+
 Q4T_TEST(legacy_transcription_ticket_roundtrip_keeps_only_supplied_settings) {
   Json grant;
   const auto legacy = Parse(R"({"input_audio_format":"g711_alaw","turn_detection":null,"input_audio_transcription":{"language":"en"},"include":[]})");

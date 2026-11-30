@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'realtime_transcription_handoff' in plan:
+            from tools.serve_responses import realtime_credential_profiles as credential_profiles
+            self.limits = dict(self.limits, **{credential_profiles.KEY: credential_profiles.LIMIT[plan['name']]})
         if 'vector_batch_handoff' in plan:
             from tools.serve_responses import vector_batch_profiles as vector_batches
             self.limits = dict(self.limits, **{vector_batches.KEY: vector_batches.LIMIT[plan['name']]})
@@ -210,6 +213,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'realtime_transcription_handoff' in self.plan:
+            from tools.serve_responses import realtime_credential_profiles
+            realtime_credential_profiles.business(self)
         if 'vector_batch_handoff' in self.plan:
             from tools.serve_responses import vector_batch_profiles
             vector_batch_profiles.business(self)

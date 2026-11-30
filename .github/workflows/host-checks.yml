@@ -195,6 +195,9 @@ jobs:
           tools.serve_audit.test_session_artifact_evidence
           tools.serve_audit.test_vector_batch_sdk_evidence
           tools.serve_responses.test_vector_batch_handoff
+          tools.serve_audit.test_realtime_credential_evidence
+          tools.serve_audit.test_issued_realtime_credentials
+          tools.serve_responses.test_realtime_credential_profiles
           tools.serve_audit.test_voice_sdk_evidence
           tools.serve_audit.test_workspace_sdk_evidence
           tools.serve_audit.test_skills_receipt

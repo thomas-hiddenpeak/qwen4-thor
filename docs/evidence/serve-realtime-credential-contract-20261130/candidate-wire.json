@@ -1,0 +1,3694 @@
+{
+  "issued": {
+    "python-2.8.1": {
+      "standard": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+              "output_modalities": [
+                "text"
+              ]
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "status": 200,
+          "trace": "req-dd09155129e12ced2163d7c2bd839f57",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056682,
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+              "max_output_tokens": "inf",
+              "output_modalities": [
+                "text"
+              ],
+              "audio": {
+                "output": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "voice": "vivian",
+                  "speed": 1
+                },
+                "input": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "transcription": null,
+                  "turn_detection": {
+                    "type": "server_vad"
+                  }
+                }
+              },
+              "tools": [],
+              "tool_choice": "auto",
+              "truncation": "auto",
+              "id": "sess_d2edf52fafbb50c9bd2aec06a159fa46",
+              "object": "realtime.session"
+            }
+          },
+          "wire_sha256": "0668167da3ff4550cd7adf4a1d32dcc48c166c8be05521e65fcf49801062c28d"
+        },
+        "parsed": {
+          "expires_at": 1796056682,
+          "session": {
+            "type": "realtime",
+            "audio": {
+              "input": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "transcription": null,
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              },
+              "output": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "speed": 1.0,
+                "voice": "vivian"
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+            "max_output_tokens": "inf",
+            "model": "qwen3.8-flash-next",
+            "output_modalities": [
+              "text"
+            ],
+            "tool_choice": "auto",
+            "tools": [],
+            "truncation": "auto",
+            "id": "sess_d2edf52fafbb50c9bd2aec06a159fa46",
+            "object": "realtime.session"
+          },
+          "value": "[redacted client secret]"
+        },
+        "accessor": "resource",
+        "since": 1796056502,
+        "until": 1796056502,
+        "role": "alpha",
+        "kind": "standard",
+        "sdk": "python-2.8.1",
+        "secret_sha256": "77a1c8df1df79a6b80413e8cfedfd3e4c7af33658da2d99d0b2e1a36fb7e8f3d",
+        "secret_bytes": 133
+      },
+      "legacy": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_after": {
+                "seconds": 180
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+            "max_response_output_tokens": 64,
+            "modalities": [
+              "text"
+            ],
+            "model": "qwen3.8-flash-next",
+            "temperature": 0.75,
+            "turn_detection": null
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "status": 200,
+          "trace": "req-ac5afadb33317c49d4019f5bc5576568",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "id": "sess_e08267a534f7919b305c35d76c76a6b5",
+            "object": "realtime.session",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "max_response_output_tokens": 64,
+            "temperature": 0.75,
+            "modalities": [
+              "text"
+            ],
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": null,
+            "turn_detection": null,
+            "output_audio_format": "pcm16",
+            "voice": "vivian",
+            "speed": 1,
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056683
+            }
+          },
+          "wire_sha256": "008238d4004f0ccd75ae01b9d1ce2317d6372c3dd49b351eb1cf09bc7d82d3e2"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056683,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+          "max_response_output_tokens": 64,
+          "modalities": [
+            "text"
+          ],
+          "output_audio_format": "pcm16",
+          "speed": 1.0,
+          "temperature": 0.75,
+          "tool_choice": "auto",
+          "tools": [],
+          "turn_detection": null,
+          "voice": "vivian",
+          "id": "sess_e08267a534f7919b305c35d76c76a6b5",
+          "object": "realtime.session",
+          "model": "qwen3.8-flash-next",
+          "truncation": "auto"
+        },
+        "accessor": "resource",
+        "since": 1796056503,
+        "until": 1796056503,
+        "role": "alpha",
+        "kind": "legacy",
+        "sdk": "python-2.8.1",
+        "secret_sha256": "f67f46cb3cba82de0f2a61430c66d6151e04c5534055bff92482f5d6d5ce4d6f",
+        "secret_bytes": 133
+      },
+      "transcription": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/transcription_sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_at": {
+                "anchor": "created_at",
+                "seconds": 180
+              }
+            },
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh"
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "status": 200,
+          "trace": "req-ec5122ff33f88cc30c77ab1d78734962",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh",
+              "prompt": "",
+              "keywords": []
+            },
+            "input_audio_noise_reduction": null,
+            "include": [],
+            "id": "sess_22a27b832bd3905abe2154bcc1b660a1",
+            "object": "realtime.transcription_session",
+            "modalities": [
+              "text"
+            ],
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056683
+            }
+          },
+          "wire_sha256": "1b91293c6e313e978821a8e9b7116f3ff60c4473aecc68fbcaf25c2ee62547d6"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056683,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "language": "zh",
+            "model": "qwen3-asr-0.6b",
+            "prompt": "",
+            "keywords": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "input_audio_noise_reduction": null,
+          "include": [],
+          "id": "sess_22a27b832bd3905abe2154bcc1b660a1",
+          "object": "realtime.transcription_session"
+        },
+        "accessor": "resource",
+        "since": 1796056503,
+        "until": 1796056503,
+        "role": "alpha",
+        "kind": "transcription",
+        "sdk": "python-2.8.1",
+        "secret_sha256": "93c4947d0fe0c1dbad65fedf8bf443356d07e3a8acc27c935254e6fa937d1054",
+        "secret_bytes": 133
+      },
+      "translation": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/translations/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "model": "gpt-realtime-translate",
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  }
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "status": 200,
+          "trace": "req-c4240d70057075f6f7848c2932b1336d",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056683,
+            "session": {
+              "type": "translation",
+              "id": "sess_7b46eb58d279e86f27c60477bb391a70",
+              "model": "gpt-realtime-translate",
+              "expires_at": 1796060103,
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  },
+                  "noise_reduction": null
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "wire_sha256": "97b422bd5898f45eba086e96f9537414d7d510c364a31a9b72ab616e185cf2dd"
+        },
+        "parsed": {
+          "value": "[redacted client secret]",
+          "expires_at": 1796056683,
+          "session": {
+            "type": "translation",
+            "id": "sess_7b46eb58d279e86f27c60477bb391a70",
+            "model": "gpt-realtime-translate",
+            "expires_at": 1796060103,
+            "audio": {
+              "input": {
+                "transcription": {
+                  "model": "gpt-realtime-whisper"
+                },
+                "noise_reduction": null
+              },
+              "output": {
+                "language": "en"
+              }
+            }
+          }
+        },
+        "accessor": "generic",
+        "since": 1796056503,
+        "until": 1796056503,
+        "role": "alpha",
+        "kind": "translation",
+        "sdk": "python-2.8.1",
+        "secret_sha256": "969f901f992abad39ef963942118769abaa30a7a611881dc3aaa2ea1cfe61d1c",
+        "secret_bytes": 133
+      }
+    },
+    "python-2.33.0": {
+      "standard": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+              "output_modalities": [
+                "text"
+              ]
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "status": 200,
+          "trace": "req-701c2162d6f30f0e86f0f6b396073615",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056684,
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+              "max_output_tokens": "inf",
+              "output_modalities": [
+                "text"
+              ],
+              "audio": {
+                "output": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "voice": "vivian",
+                  "speed": 1
+                },
+                "input": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "transcription": null,
+                  "turn_detection": {
+                    "type": "server_vad"
+                  }
+                }
+              },
+              "tools": [],
+              "tool_choice": "auto",
+              "truncation": "auto",
+              "id": "sess_91a11ab14457eeca1cdb9dd9d504a2c1",
+              "object": "realtime.session"
+            }
+          },
+          "wire_sha256": "107596014c14df443154f680c9b8bd52e373f2f9fd848208ebd08e50bc9a0722"
+        },
+        "parsed": {
+          "expires_at": 1796056684,
+          "session": {
+            "type": "realtime",
+            "audio": {
+              "input": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "transcription": null,
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              },
+              "output": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "speed": 1.0,
+                "voice": "vivian"
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+            "max_output_tokens": "inf",
+            "model": "qwen3.8-flash-next",
+            "output_modalities": [
+              "text"
+            ],
+            "tool_choice": "auto",
+            "tools": [],
+            "truncation": "auto",
+            "id": "sess_91a11ab14457eeca1cdb9dd9d504a2c1",
+            "object": "realtime.session"
+          },
+          "value": "[redacted client secret]"
+        },
+        "accessor": "resource",
+        "since": 1796056504,
+        "until": 1796056504,
+        "role": "beta",
+        "kind": "standard",
+        "sdk": "python-2.33.0",
+        "secret_sha256": "c20113f0522087d13d7d609c2ad2a380ff22da63d614235e1446d2c62ec0f444",
+        "secret_bytes": 132
+      },
+      "legacy": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_after": {
+                "seconds": 180
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+            "max_response_output_tokens": 64,
+            "modalities": [
+              "text"
+            ],
+            "model": "qwen3.8-flash-next",
+            "temperature": 0.75,
+            "turn_detection": null
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "status": 200,
+          "trace": "req-8b002bf2076f05f14eb90cdc7b80b57a",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "id": "sess_a25b805b15b34c1035dfac563668e946",
+            "object": "realtime.session",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "max_response_output_tokens": 64,
+            "temperature": 0.75,
+            "modalities": [
+              "text"
+            ],
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": null,
+            "turn_detection": null,
+            "output_audio_format": "pcm16",
+            "voice": "vivian",
+            "speed": 1,
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056684
+            }
+          },
+          "wire_sha256": "69ae860f565764c63eb74ea6634b421f8c8d5040a68d5ec0af6f514f09b0e572"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056684,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+          "max_response_output_tokens": 64,
+          "modalities": [
+            "text"
+          ],
+          "output_audio_format": "pcm16",
+          "speed": 1.0,
+          "temperature": 0.75,
+          "tool_choice": "auto",
+          "tools": [],
+          "turn_detection": null,
+          "voice": "vivian",
+          "id": "sess_a25b805b15b34c1035dfac563668e946",
+          "object": "realtime.session",
+          "model": "qwen3.8-flash-next",
+          "truncation": "auto"
+        },
+        "accessor": "resource",
+        "since": 1796056504,
+        "until": 1796056504,
+        "role": "beta",
+        "kind": "legacy",
+        "sdk": "python-2.33.0",
+        "secret_sha256": "b4acc61fb23c3cfa131dc6c3c5a3f1f2c55f82d0cad5037859058a6d0856f1b0",
+        "secret_bytes": 132
+      },
+      "transcription": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/transcription_sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_at": {
+                "anchor": "created_at",
+                "seconds": 180
+              }
+            },
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh"
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "status": 200,
+          "trace": "req-e8e69e0dec888b16046cbaefcd5cc92f",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh",
+              "prompt": "",
+              "keywords": []
+            },
+            "input_audio_noise_reduction": null,
+            "include": [],
+            "id": "sess_3af88ef30280fe06d2175b314d8a080f",
+            "object": "realtime.transcription_session",
+            "modalities": [
+              "text"
+            ],
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056684
+            }
+          },
+          "wire_sha256": "42d782f2d59d3c51a686f098acbe67f7632c0f4fff5d1cfebc4fbb088493d008"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056684,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "language": "zh",
+            "model": "qwen3-asr-0.6b",
+            "prompt": "",
+            "keywords": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "input_audio_noise_reduction": null,
+          "include": [],
+          "id": "sess_3af88ef30280fe06d2175b314d8a080f",
+          "object": "realtime.transcription_session"
+        },
+        "accessor": "resource",
+        "since": 1796056504,
+        "until": 1796056504,
+        "role": "beta",
+        "kind": "transcription",
+        "sdk": "python-2.33.0",
+        "secret_sha256": "37b1499299413a415a2cea8882ea02425a12cbe286c4d90f81c0d69a24e06d7a",
+        "secret_bytes": 132
+      },
+      "translation": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/translations/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "model": "gpt-realtime-translate",
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  }
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "status": 200,
+          "trace": "req-47005c9eb2bc1a072b72b4e2557c8168",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056684,
+            "session": {
+              "type": "translation",
+              "id": "sess_8aaefd511d6c422b9750baefc9783734",
+              "model": "gpt-realtime-translate",
+              "expires_at": 1796060104,
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  },
+                  "noise_reduction": null
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "wire_sha256": "c12f34a4f3166d2de7f5eb4ad7982a7badd84a5b5bfb41932da40b996ac2267e"
+        },
+        "parsed": {
+          "value": "[redacted client secret]",
+          "expires_at": 1796056684,
+          "session": {
+            "type": "translation",
+            "id": "sess_8aaefd511d6c422b9750baefc9783734",
+            "model": "gpt-realtime-translate",
+            "expires_at": 1796060104,
+            "audio": {
+              "input": {
+                "transcription": {
+                  "model": "gpt-realtime-whisper"
+                },
+                "noise_reduction": null
+              },
+              "output": {
+                "language": "en"
+              }
+            }
+          }
+        },
+        "accessor": "generic",
+        "since": 1796056504,
+        "until": 1796056504,
+        "role": "beta",
+        "kind": "translation",
+        "sdk": "python-2.33.0",
+        "secret_sha256": "29c80b26f058ddff3b63ed7ea5a84888f15cf8d21960da47e86f16f24c34e837",
+        "secret_bytes": 132
+      }
+    },
+    "python-3.42.1": {
+      "standard": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+              "output_modalities": [
+                "text"
+              ]
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "status": 200,
+          "trace": "req-1a74555451b9a5c12064cd867466adbd",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056686,
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+              "max_output_tokens": "inf",
+              "output_modalities": [
+                "text"
+              ],
+              "audio": {
+                "output": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "voice": "vivian",
+                  "speed": 1
+                },
+                "input": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "transcription": null,
+                  "turn_detection": {
+                    "type": "server_vad"
+                  }
+                }
+              },
+              "tools": [],
+              "tool_choice": "auto",
+              "truncation": "auto",
+              "id": "sess_093b8a21edcff71ca67cb2a0bb8bd86c",
+              "object": "realtime.session"
+            }
+          },
+          "wire_sha256": "915a983cc55cca296b5b89cc6f365b1dde249cde7209bb0db88bf52bd558895b"
+        },
+        "parsed": {
+          "expires_at": 1796056686,
+          "session": {
+            "id": "sess_093b8a21edcff71ca67cb2a0bb8bd86c",
+            "object": "realtime.session",
+            "type": "realtime",
+            "audio": {
+              "input": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "transcription": null,
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              },
+              "output": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "speed": 1.0,
+                "voice": "vivian"
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+            "max_output_tokens": "inf",
+            "model": "qwen3.8-flash-next",
+            "output_modalities": [
+              "text"
+            ],
+            "tool_choice": "auto",
+            "tools": [],
+            "truncation": "auto"
+          },
+          "value": "[redacted client secret]"
+        },
+        "accessor": "resource",
+        "since": 1796056505,
+        "until": 1796056506,
+        "role": "alpha",
+        "kind": "standard",
+        "sdk": "python-3.42.1",
+        "secret_sha256": "4181db9bc598d1d55012d06a5146af21aa40a1bff74d560521026d7ee29288c5",
+        "secret_bytes": 133
+      },
+      "legacy": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_after": {
+                "seconds": 180
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+            "max_response_output_tokens": 64,
+            "modalities": [
+              "text"
+            ],
+            "model": "qwen3.8-flash-next",
+            "temperature": 0.75,
+            "turn_detection": null
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "status": 200,
+          "trace": "req-8b24c092230334ba602e007b7804a840",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "id": "sess_dc52db8dc2e780362b4f528c018ae265",
+            "object": "realtime.session",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "max_response_output_tokens": 64,
+            "temperature": 0.75,
+            "modalities": [
+              "text"
+            ],
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": null,
+            "turn_detection": null,
+            "output_audio_format": "pcm16",
+            "voice": "vivian",
+            "speed": 1,
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056686
+            }
+          },
+          "wire_sha256": "a352d625ebe6c141768d78ea6424f38e67be4a8def02a692a1f3ae1ad847c939"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056686,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+          "max_response_output_tokens": 64,
+          "modalities": [
+            "text"
+          ],
+          "output_audio_format": "pcm16",
+          "speed": 1.0,
+          "temperature": 0.75,
+          "tool_choice": "auto",
+          "tools": [],
+          "turn_detection": null,
+          "voice": "vivian",
+          "id": "sess_dc52db8dc2e780362b4f528c018ae265",
+          "object": "realtime.session",
+          "model": "qwen3.8-flash-next",
+          "truncation": "auto"
+        },
+        "accessor": "resource",
+        "since": 1796056506,
+        "until": 1796056506,
+        "role": "alpha",
+        "kind": "legacy",
+        "sdk": "python-3.42.1",
+        "secret_sha256": "03a70067caacb2f4ae9223e7a57fe5c922aa359e01193a9a2626b45e28bc375e",
+        "secret_bytes": 133
+      },
+      "transcription": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/transcription_sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_at": {
+                "anchor": "created_at",
+                "seconds": 180
+              }
+            },
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh"
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "status": 200,
+          "trace": "req-3b769bc522456ac6c3d8eee52ce204d2",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh",
+              "prompt": "",
+              "keywords": []
+            },
+            "input_audio_noise_reduction": null,
+            "include": [],
+            "id": "sess_4bd41c539e3739009c2cc68268b966ca",
+            "object": "realtime.transcription_session",
+            "modalities": [
+              "text"
+            ],
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056686
+            }
+          },
+          "wire_sha256": "2161057365ad96e0e2ac26bf3b6fbaa7fa6089bb3b09fa8a2136f0906d699b8d"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056686,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "language": "zh",
+            "model": "qwen3-asr-0.6b",
+            "prompt": "",
+            "keywords": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "input_audio_noise_reduction": null,
+          "include": [],
+          "id": "sess_4bd41c539e3739009c2cc68268b966ca",
+          "object": "realtime.transcription_session"
+        },
+        "accessor": "resource",
+        "since": 1796056506,
+        "until": 1796056506,
+        "role": "alpha",
+        "kind": "transcription",
+        "sdk": "python-3.42.1",
+        "secret_sha256": "077a5e75c3182b392d3f1b1758a9d8629f853126e837f377b43d0f278637886f",
+        "secret_bytes": 133
+      },
+      "translation": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/translations/client_secrets",
+          "query": "",
+          "body": {
+            "session": {
+              "model": "gpt-realtime-translate",
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  }
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            },
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "status": 200,
+          "trace": "req-4f02c357e929126e37d59358e9a05424",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056686,
+            "session": {
+              "type": "translation",
+              "id": "sess_53eefdac4a688e081ccb26cff4ae077f",
+              "model": "gpt-realtime-translate",
+              "expires_at": 1796060106,
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  },
+                  "noise_reduction": null
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "wire_sha256": "013e6e1811d04986ff3c0ab220a068b9c9fb6e190d32f779cbb072caec30cf2c"
+        },
+        "parsed": {
+          "expires_at": 1796056686,
+          "session": {
+            "id": "sess_53eefdac4a688e081ccb26cff4ae077f",
+            "audio": {
+              "input": {
+                "noise_reduction": null,
+                "transcription": {
+                  "model": "gpt-realtime-whisper"
+                }
+              },
+              "output": {
+                "language": "en"
+              }
+            },
+            "expires_at": 1796060106,
+            "model": "gpt-realtime-translate",
+            "type": "translation"
+          },
+          "value": "[redacted client secret]"
+        },
+        "accessor": "resource",
+        "since": 1796056506,
+        "until": 1796056506,
+        "role": "alpha",
+        "kind": "translation",
+        "sdk": "python-3.42.1",
+        "secret_sha256": "61927f03b008713deaf7762cbd468962aa875092bbe797eb7f63dd0819fac993",
+        "secret_bytes": 133
+      }
+    },
+    "python-3.55.1": {
+      "standard": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+              "output_modalities": [
+                "text"
+              ]
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "status": 200,
+          "trace": "req-6b8e2bc0ed88f7a6e7d77ac4c71b0751",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056687,
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+              "max_output_tokens": "inf",
+              "output_modalities": [
+                "text"
+              ],
+              "audio": {
+                "output": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "voice": "vivian",
+                  "speed": 1
+                },
+                "input": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "transcription": null,
+                  "turn_detection": {
+                    "type": "server_vad"
+                  }
+                }
+              },
+              "tools": [],
+              "tool_choice": "auto",
+              "truncation": "auto",
+              "id": "sess_701a09e90fcf71fd96e29d1efa941b5b",
+              "object": "realtime.session"
+            }
+          },
+          "wire_sha256": "2e6536dfb3f04fb27109b065b60c47ea97fb4ee4a186a676a8da90b47b51c570"
+        },
+        "parsed": {
+          "expires_at": 1796056687,
+          "session": {
+            "id": "sess_701a09e90fcf71fd96e29d1efa941b5b",
+            "object": "realtime.session",
+            "type": "realtime",
+            "audio": {
+              "input": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "transcription": null,
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              },
+              "output": {
+                "format": {
+                  "rate": 24000,
+                  "type": "audio/pcm"
+                },
+                "speed": 1.0,
+                "voice": "vivian"
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+            "max_output_tokens": "inf",
+            "model": "qwen3.8-flash-next",
+            "output_modalities": [
+              "text"
+            ],
+            "tool_choice": "auto",
+            "tools": [],
+            "truncation": "auto"
+          },
+          "value": "[redacted client secret]"
+        },
+        "accessor": "resource",
+        "since": 1796056507,
+        "until": 1796056507,
+        "role": "beta",
+        "kind": "standard",
+        "sdk": "python-3.55.1",
+        "secret_sha256": "f9cb0ac7cace16c25e31504a6984a50d498310df38d9bb8573c7a0989bdd375d",
+        "secret_bytes": 132
+      },
+      "legacy": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_after": {
+                "seconds": 180
+              }
+            },
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+            "max_response_output_tokens": 64,
+            "modalities": [
+              "text"
+            ],
+            "model": "qwen3.8-flash-next",
+            "temperature": 0.75,
+            "turn_detection": null
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "status": 200,
+          "trace": "req-c70625941121b69c7c717c35c6cedc90",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "id": "sess_55298d0c2aeb0167f8dd269bb9e1abbd",
+            "object": "realtime.session",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "max_response_output_tokens": 64,
+            "temperature": 0.75,
+            "modalities": [
+              "text"
+            ],
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": null,
+            "turn_detection": null,
+            "output_audio_format": "pcm16",
+            "voice": "vivian",
+            "speed": 1,
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056688
+            }
+          },
+          "wire_sha256": "8985fe1dc4987742fa5ace88bbc7b918b80f5f3e8c3a71c345687d2c93a75bba"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056688,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+          "max_response_output_tokens": 64,
+          "modalities": [
+            "text"
+          ],
+          "output_audio_format": "pcm16",
+          "speed": 1.0,
+          "temperature": 0.75,
+          "tool_choice": "auto",
+          "tools": [],
+          "turn_detection": null,
+          "voice": "vivian",
+          "id": "sess_55298d0c2aeb0167f8dd269bb9e1abbd",
+          "object": "realtime.session",
+          "model": "qwen3.8-flash-next",
+          "truncation": "auto"
+        },
+        "accessor": "resource",
+        "since": 1796056508,
+        "until": 1796056508,
+        "role": "beta",
+        "kind": "legacy",
+        "sdk": "python-3.55.1",
+        "secret_sha256": "9a3f23fd5e067b937ebec05bffeada6708013a8e0526fca7393580242f63e936",
+        "secret_bytes": 132
+      },
+      "transcription": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/transcription_sessions",
+          "query": "",
+          "body": {
+            "client_secret": {
+              "expires_at": {
+                "anchor": "created_at",
+                "seconds": 180
+              }
+            },
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh"
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "status": 200,
+          "trace": "req-3ebb368320c79812c5d0a45f39dacd95",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh",
+              "prompt": "",
+              "keywords": []
+            },
+            "input_audio_noise_reduction": null,
+            "include": [],
+            "id": "sess_08d954770ba76bfe4d14cbb77b18d9bc",
+            "object": "realtime.transcription_session",
+            "modalities": [
+              "text"
+            ],
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056689
+            }
+          },
+          "wire_sha256": "4059482c51ccafc8bfed9ad8d1832c33e08e32061e2545e179b4f51697bc2e6b"
+        },
+        "parsed": {
+          "client_secret": {
+            "expires_at": 1796056689,
+            "value": "[redacted client secret]"
+          },
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "language": "zh",
+            "model": "qwen3-asr-0.6b",
+            "prompt": "",
+            "keywords": []
+          },
+          "modalities": [
+            "text"
+          ],
+          "input_audio_noise_reduction": null,
+          "include": [],
+          "id": "sess_08d954770ba76bfe4d14cbb77b18d9bc",
+          "object": "realtime.transcription_session"
+        },
+        "accessor": "resource",
+        "since": 1796056509,
+        "until": 1796056509,
+        "role": "beta",
+        "kind": "transcription",
+        "sdk": "python-3.55.1",
+        "secret_sha256": "afe36df7e17145cfb9743407e688b363e98d7b804d8cae1171a284a7801af016",
+        "secret_bytes": 132
+      },
+      "translation": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/translations/client_secrets",
+          "query": "",
+          "body": {
+            "session": {
+              "model": "gpt-realtime-translate",
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  }
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            },
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            }
+          },
+          "beta": null,
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "status": 200,
+          "trace": "req-cddb985f7fb628958fa5b37a8ded4c86",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056694,
+            "session": {
+              "type": "translation",
+              "id": "sess_809cd7e3a617ddd5238cae59d4594f53",
+              "model": "gpt-realtime-translate",
+              "expires_at": 1796060114,
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  },
+                  "noise_reduction": null
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "wire_sha256": "6eaf4eaba20643d9ae92732a9cc26414028ec22377df8614c4a56f256f9e31b9"
+        },
+        "parsed": {
+          "expires_at": 1796056694,
+          "session": {
+            "id": "sess_809cd7e3a617ddd5238cae59d4594f53",
+            "audio": {
+              "input": {
+                "noise_reduction": null,
+                "transcription": {
+                  "model": "gpt-realtime-whisper"
+                }
+              },
+              "output": {
+                "language": "en"
+              }
+            },
+            "expires_at": 1796060114,
+            "model": "gpt-realtime-translate",
+            "type": "translation"
+          },
+          "value": "[redacted client secret]"
+        },
+        "accessor": "resource",
+        "since": 1796056514,
+        "until": 1796056514,
+        "role": "beta",
+        "kind": "translation",
+        "sdk": "python-3.55.1",
+        "secret_sha256": "365b5ff3c8a86ca3f0bd3f2a860431ed2dd7d2875ce982b174d99671b536a351",
+        "secret_bytes": 132
+      }
+    },
+    "node-6.34.0": {
+      "standard": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+              "output_modalities": [
+                "text"
+              ]
+            }
+          },
+          "beta": null,
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "status": 200,
+          "trace": "req-e456f17a2566c417ab9992a235d2ece3",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056720,
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+              "max_output_tokens": "inf",
+              "output_modalities": [
+                "text"
+              ],
+              "audio": {
+                "output": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "voice": "vivian",
+                  "speed": 1
+                },
+                "input": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "transcription": null,
+                  "turn_detection": {
+                    "type": "server_vad"
+                  }
+                }
+              },
+              "tools": [],
+              "tool_choice": "auto",
+              "truncation": "auto",
+              "id": "sess_b56a3da1e675145d14ea8f8bca735180",
+              "object": "realtime.session"
+            }
+          },
+          "wire_sha256": "ad4b0f64e8afbf6dee79bdbee3ef0da17fac7929123209d4be9a1dcb9c78a97d"
+        },
+        "parsed": {
+          "value": "[redacted client secret]",
+          "expires_at": 1796056720,
+          "session": {
+            "type": "realtime",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+            "max_output_tokens": "inf",
+            "output_modalities": [
+              "text"
+            ],
+            "audio": {
+              "output": {
+                "format": {
+                  "type": "audio/pcm",
+                  "rate": 24000
+                },
+                "voice": "vivian",
+                "speed": 1
+              },
+              "input": {
+                "format": {
+                  "type": "audio/pcm",
+                  "rate": 24000
+                },
+                "transcription": null,
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              }
+            },
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "id": "sess_b56a3da1e675145d14ea8f8bca735180",
+            "object": "realtime.session"
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056540,
+        "until": 1796056540,
+        "role": "alpha",
+        "kind": "standard",
+        "sdk": "node-6.34.0",
+        "secret_sha256": "c18e1f08ce82d98dbe2f9319eb428f4927c073ca72662b68eab660a82e975ea5",
+        "secret_bytes": 133
+      },
+      "legacy": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/sessions",
+          "query": "",
+          "body": {
+            "model": "qwen3.8-flash-next",
+            "modalities": [
+              "text"
+            ],
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+            "temperature": 0.75,
+            "turn_detection": null,
+            "max_response_output_tokens": 64,
+            "client_secret": {
+              "expires_after": {
+                "seconds": 180
+              }
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "status": 200,
+          "trace": "req-870681b3e0e17f4ca1197e69504ae078",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "id": "sess_25c0b30582316f95756fa964788fce9f",
+            "object": "realtime.session",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "max_response_output_tokens": 64,
+            "temperature": 0.75,
+            "modalities": [
+              "text"
+            ],
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": null,
+            "turn_detection": null,
+            "output_audio_format": "pcm16",
+            "voice": "vivian",
+            "speed": 1,
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056720
+            }
+          },
+          "wire_sha256": "0d8797733f6a89a1298a06257040d93c488104d090dc131b738b4024b92979a8"
+        },
+        "parsed": {
+          "id": "sess_25c0b30582316f95756fa964788fce9f",
+          "object": "realtime.session",
+          "model": "qwen3.8-flash-next",
+          "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+          "tools": [],
+          "tool_choice": "auto",
+          "truncation": "auto",
+          "max_response_output_tokens": 64,
+          "temperature": 0.75,
+          "modalities": [
+            "text"
+          ],
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "turn_detection": null,
+          "output_audio_format": "pcm16",
+          "voice": "vivian",
+          "speed": 1,
+          "client_secret": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056720
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056540,
+        "until": 1796056540,
+        "role": "alpha",
+        "kind": "legacy",
+        "sdk": "node-6.34.0",
+        "secret_sha256": "1408a1d4431edbef278320cf428f59b6855aec25d748935e0d2418bf203a9552",
+        "secret_bytes": 133
+      },
+      "transcription": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/transcription_sessions",
+          "query": "",
+          "body": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh"
+            },
+            "client_secret": {
+              "expires_at": {
+                "anchor": "created_at",
+                "seconds": 180
+              }
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "status": 200,
+          "trace": "req-8536b7b51c794532f9855407c16dd711",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh",
+              "prompt": "",
+              "keywords": []
+            },
+            "input_audio_noise_reduction": null,
+            "include": [],
+            "id": "sess_b99eab4b41f1eb33ad2e51582da76941",
+            "object": "realtime.transcription_session",
+            "modalities": [
+              "text"
+            ],
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056720
+            }
+          },
+          "wire_sha256": "5811ec35cc9563499c8aca150c8de4bb25c4b5b47e78f0543fe0f6b9ef68c531"
+        },
+        "parsed": {
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "model": "qwen3-asr-0.6b",
+            "language": "zh",
+            "prompt": "",
+            "keywords": []
+          },
+          "input_audio_noise_reduction": null,
+          "include": [],
+          "id": "sess_b99eab4b41f1eb33ad2e51582da76941",
+          "object": "realtime.transcription_session",
+          "modalities": [
+            "text"
+          ],
+          "client_secret": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056720
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056540,
+        "until": 1796056540,
+        "role": "alpha",
+        "kind": "transcription",
+        "sdk": "node-6.34.0",
+        "secret_sha256": "9f50e22471a2f25c9b663f7cc13f241ba8f2a2bba322fe323aee6551e85653a0",
+        "secret_bytes": 133
+      },
+      "translation": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/translations/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "model": "gpt-realtime-translate",
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  }
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "beta": null,
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "status": 200,
+          "trace": "req-4b1717063374b64029fc18d335686d3c",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056720,
+            "session": {
+              "type": "translation",
+              "id": "sess_e39559142f01232119ae768d3a4b41c6",
+              "model": "gpt-realtime-translate",
+              "expires_at": 1796060140,
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  },
+                  "noise_reduction": null
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "wire_sha256": "91b242f729f4272e61316c4b1e1047b59ec4a1bca524104d1f124cf862900eed"
+        },
+        "parsed": {
+          "value": "[redacted client secret]",
+          "expires_at": 1796056720,
+          "session": {
+            "type": "translation",
+            "id": "sess_e39559142f01232119ae768d3a4b41c6",
+            "model": "gpt-realtime-translate",
+            "expires_at": 1796060140,
+            "audio": {
+              "input": {
+                "transcription": {
+                  "model": "gpt-realtime-whisper"
+                },
+                "noise_reduction": null
+              },
+              "output": {
+                "language": "en"
+              }
+            }
+          }
+        },
+        "accessor": "generic",
+        "since": 1796056540,
+        "until": 1796056540,
+        "role": "alpha",
+        "kind": "translation",
+        "sdk": "node-6.34.0",
+        "secret_sha256": "5bf4024f1ea218090a57fba1011e9d195594add01b304e75bf2031bab5580778",
+        "secret_bytes": 133
+      }
+    },
+    "node-7.47.0": {
+      "standard": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+              "output_modalities": [
+                "text"
+              ]
+            }
+          },
+          "beta": null,
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "status": 200,
+          "trace": "req-12df4395ad9cd59e6489e52abdb53eac",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056721,
+            "session": {
+              "type": "realtime",
+              "model": "qwen3.8-flash-next",
+              "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+              "max_output_tokens": "inf",
+              "output_modalities": [
+                "text"
+              ],
+              "audio": {
+                "output": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "voice": "vivian",
+                  "speed": 1
+                },
+                "input": {
+                  "format": {
+                    "type": "audio/pcm",
+                    "rate": 24000
+                  },
+                  "transcription": null,
+                  "turn_detection": {
+                    "type": "server_vad"
+                  }
+                }
+              },
+              "tools": [],
+              "tool_choice": "auto",
+              "truncation": "auto",
+              "id": "sess_c8c5475edd20dbb66715048b73fe18f9",
+              "object": "realtime.session"
+            }
+          },
+          "wire_sha256": "150117267e4da0327f8f74aa18360735581e1c6827a574d3804876da89a57b33"
+        },
+        "parsed": {
+          "value": "[redacted client secret]",
+          "expires_at": 1796056721,
+          "session": {
+            "type": "realtime",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+            "max_output_tokens": "inf",
+            "output_modalities": [
+              "text"
+            ],
+            "audio": {
+              "output": {
+                "format": {
+                  "type": "audio/pcm",
+                  "rate": 24000
+                },
+                "voice": "vivian",
+                "speed": 1
+              },
+              "input": {
+                "format": {
+                  "type": "audio/pcm",
+                  "rate": 24000
+                },
+                "transcription": null,
+                "turn_detection": {
+                  "type": "server_vad"
+                }
+              }
+            },
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "id": "sess_c8c5475edd20dbb66715048b73fe18f9",
+            "object": "realtime.session"
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056541,
+        "until": 1796056541,
+        "role": "beta",
+        "kind": "standard",
+        "sdk": "node-7.47.0",
+        "secret_sha256": "baccc7c086d0e8e0d6dafb0d90b8c45a191471044facb400d6da53be813e3118",
+        "secret_bytes": 132
+      },
+      "legacy": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/sessions",
+          "query": "",
+          "body": {
+            "model": "qwen3.8-flash-next",
+            "modalities": [
+              "text"
+            ],
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+            "temperature": 0.75,
+            "turn_detection": null,
+            "max_response_output_tokens": 64,
+            "client_secret": {
+              "expires_after": {
+                "seconds": 180
+              }
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "status": 200,
+          "trace": "req-878a52cdabd14d953de4e9595c0ddfe1",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "id": "sess_f75ced4109d2c19b55344ca7fa50bf88",
+            "object": "realtime.session",
+            "model": "qwen3.8-flash-next",
+            "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+            "tools": [],
+            "tool_choice": "auto",
+            "truncation": "auto",
+            "max_response_output_tokens": 64,
+            "temperature": 0.75,
+            "modalities": [
+              "text"
+            ],
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": null,
+            "turn_detection": null,
+            "output_audio_format": "pcm16",
+            "voice": "vivian",
+            "speed": 1,
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056721
+            }
+          },
+          "wire_sha256": "910f93ee060e54c4360213c74624e92f47f5b296d41c67ade3b95b8650dffde5"
+        },
+        "parsed": {
+          "id": "sess_f75ced4109d2c19b55344ca7fa50bf88",
+          "object": "realtime.session",
+          "model": "qwen3.8-flash-next",
+          "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+          "tools": [],
+          "tool_choice": "auto",
+          "truncation": "auto",
+          "max_response_output_tokens": 64,
+          "temperature": 0.75,
+          "modalities": [
+            "text"
+          ],
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": null,
+          "turn_detection": null,
+          "output_audio_format": "pcm16",
+          "voice": "vivian",
+          "speed": 1,
+          "client_secret": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056721
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056541,
+        "until": 1796056541,
+        "role": "beta",
+        "kind": "legacy",
+        "sdk": "node-7.47.0",
+        "secret_sha256": "c06fb868bc81f9cfd39eed97384107e36c5a319c743f7c67e78293b2f81d5112",
+        "secret_bytes": 132
+      },
+      "transcription": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/transcription_sessions",
+          "query": "",
+          "body": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh"
+            },
+            "client_secret": {
+              "expires_at": {
+                "anchor": "created_at",
+                "seconds": 180
+              }
+            }
+          },
+          "beta": "assistants=v2",
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "status": 200,
+          "trace": "req-ebe510d0be7ff666444e6c767070b8e0",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "qwen3-asr-0.6b",
+              "language": "zh",
+              "prompt": "",
+              "keywords": []
+            },
+            "input_audio_noise_reduction": null,
+            "include": [],
+            "id": "sess_f713d3a5f34801e56a11da64d4ead577",
+            "object": "realtime.transcription_session",
+            "modalities": [
+              "text"
+            ],
+            "client_secret": {
+              "value": "[redacted client secret]",
+              "expires_at": 1796056721
+            }
+          },
+          "wire_sha256": "aebda3c98d52bbb73832b40637493843981c53322b1a26ebef219839f4013a7d"
+        },
+        "parsed": {
+          "input_audio_format": "pcm16",
+          "input_audio_transcription": {
+            "model": "qwen3-asr-0.6b",
+            "language": "zh",
+            "prompt": "",
+            "keywords": []
+          },
+          "input_audio_noise_reduction": null,
+          "include": [],
+          "id": "sess_f713d3a5f34801e56a11da64d4ead577",
+          "object": "realtime.transcription_session",
+          "modalities": [
+            "text"
+          ],
+          "client_secret": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056721
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056541,
+        "until": 1796056541,
+        "role": "beta",
+        "kind": "transcription",
+        "sdk": "node-7.47.0",
+        "secret_sha256": "0a848827f70367afdbe55cc0b43ad2e7ca287f536d38fd533a57f5f3210a4855",
+        "secret_bytes": 132
+      },
+      "translation": {
+        "wire": {
+          "method": "POST",
+          "path": "/v1/realtime/translations/client_secrets",
+          "query": "",
+          "body": {
+            "expires_after": {
+              "anchor": "created_at",
+              "seconds": 180
+            },
+            "session": {
+              "model": "gpt-realtime-translate",
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  }
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "beta": null,
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "status": 200,
+          "trace": "req-5295e22aca3f422927dfef3ed7ad4964",
+          "cache": "no-store",
+          "mime": "application/json",
+          "reply": {
+            "value": "[redacted client secret]",
+            "expires_at": 1796056722,
+            "session": {
+              "type": "translation",
+              "id": "sess_64853e848a628215394131cf8d69ce7e",
+              "model": "gpt-realtime-translate",
+              "expires_at": 1796060142,
+              "audio": {
+                "input": {
+                  "transcription": {
+                    "model": "gpt-realtime-whisper"
+                  },
+                  "noise_reduction": null
+                },
+                "output": {
+                  "language": "en"
+                }
+              }
+            }
+          },
+          "wire_sha256": "296c28cc75b3503cb978517bf500c03169c9be99a11fec08199160d12b5a0134"
+        },
+        "parsed": {
+          "value": "[redacted client secret]",
+          "expires_at": 1796056722,
+          "session": {
+            "type": "translation",
+            "id": "sess_64853e848a628215394131cf8d69ce7e",
+            "model": "gpt-realtime-translate",
+            "expires_at": 1796060142,
+            "audio": {
+              "input": {
+                "transcription": {
+                  "model": "gpt-realtime-whisper"
+                },
+                "noise_reduction": null
+              },
+              "output": {
+                "language": "en"
+              }
+            }
+          }
+        },
+        "accessor": "resource",
+        "since": 1796056542,
+        "until": 1796056542,
+        "role": "beta",
+        "kind": "translation",
+        "sdk": "node-7.47.0",
+        "secret_sha256": "42b40703333cbaaddac1fd194adf479eea9f5446757109782e69e8fab702c43e",
+        "secret_bytes": 132
+      }
+    }
+  },
+  "redeemed": {
+    "python-2.8.1": {
+      "standard": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.8.1",
+        "kind": "standard",
+        "session": "sess_86c32d8258fffb5f7e51aaf0595b2061",
+        "secret_sha256": "77a1c8df1df79a6b80413e8cfedfd3e4c7af33658da2d99d0b2e1a36fb7e8f3d",
+        "business": false,
+        "instructions_sha256": "c288c41e3bb9dee65a56ca128073688ef1d3c18ad5e0e6c1284133b91a7fa44b",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_4b07391a768309a5f73d4b03012f2007"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_affbb457cecf58c0e863e03d3aff4ce3"
+          }
+        ]
+      },
+      "legacy": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.8.1",
+        "kind": "legacy",
+        "session": "sess_2f49838720b08c8c3184586867e6ce1c",
+        "secret_sha256": "f67f46cb3cba82de0f2a61430c66d6151e04c5534055bff92482f5d6d5ce4d6f",
+        "business": false,
+        "instructions_sha256": "c288c41e3bb9dee65a56ca128073688ef1d3c18ad5e0e6c1284133b91a7fa44b",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_893f2b1ada5d1857a8088951600a701d"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_f00820fb3a54796beec1c407b8f97eb2"
+          }
+        ]
+      },
+      "transcription": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.8.1",
+        "kind": "transcription",
+        "session": "sess_99a789e13cd2e9f89ea7a6a2723868e0",
+        "secret_sha256": "93c4947d0fe0c1dbad65fedf8bf443356d07e3a8acc27c935254e6fa937d1054",
+        "business": false,
+        "language": "zh",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_efd4064301a28052d68119ec273c9d2c"
+          }
+        ]
+      },
+      "translation": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.8.1",
+        "kind": "translation",
+        "session": "sess_a45067204c34dc965ec25169e3c79c9d",
+        "secret_sha256": "969f901f992abad39ef963942118769abaa30a7a611881dc3aaa2ea1cfe61d1c",
+        "business": false,
+        "language": "en",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_2352079dfd4ea1268b6e0cdb8bd39b54"
+          },
+          {
+            "type": "session.closed",
+            "id": "event_9006c6d6a2faa195be5b1948f238bdd7"
+          }
+        ]
+      }
+    },
+    "python-2.33.0": {
+      "standard": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.33.0",
+        "kind": "standard",
+        "session": "sess_87c52790a1c31c0166a9edeeceb6314c",
+        "secret_sha256": "c20113f0522087d13d7d609c2ad2a380ff22da63d614235e1446d2c62ec0f444",
+        "business": false,
+        "instructions_sha256": "e30e21e94a9b0bb17ff9c8b7851244edf6fb7eab99d48fbc095a585f44b29819",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_83d4ec7ff9c7f8f0d2789c020a5a10c0"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_f8c582b863c2e9f6d0dd53f9f870db25"
+          }
+        ]
+      },
+      "legacy": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.33.0",
+        "kind": "legacy",
+        "session": "sess_e4b7215044282c0b87be0890d92545ee",
+        "secret_sha256": "b4acc61fb23c3cfa131dc6c3c5a3f1f2c55f82d0cad5037859058a6d0856f1b0",
+        "business": false,
+        "instructions_sha256": "e30e21e94a9b0bb17ff9c8b7851244edf6fb7eab99d48fbc095a585f44b29819",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_e1bd3c235c0a0b94220c8aadc8d48d5d"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_4b54b8d2534366f56a499f2f967dc587"
+          }
+        ]
+      },
+      "transcription": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.33.0",
+        "kind": "transcription",
+        "session": "sess_28c9ca9a9fe3da63e643d9e95ed96855",
+        "secret_sha256": "37b1499299413a415a2cea8882ea02425a12cbe286c4d90f81c0d69a24e06d7a",
+        "business": false,
+        "language": "zh",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_fb7a757afca2a8e414a25688811ef3ab"
+          }
+        ]
+      },
+      "translation": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-2.33.0",
+        "kind": "translation",
+        "session": "sess_7e1ffba772a22b28130da78cf24484dc",
+        "secret_sha256": "29c80b26f058ddff3b63ed7ea5a84888f15cf8d21960da47e86f16f24c34e837",
+        "business": false,
+        "language": "en",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_6db8f2701aa093095e8eb275ca43e58f"
+          },
+          {
+            "type": "session.closed",
+            "id": "event_90ee170aca405b49f2c9161c64bbcfeb"
+          }
+        ]
+      }
+    },
+    "python-3.42.1": {
+      "standard": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.42.1",
+        "kind": "standard",
+        "session": "sess_4d5b0692cd9a41a00d16abc041673a16",
+        "secret_sha256": "4181db9bc598d1d55012d06a5146af21aa40a1bff74d560521026d7ee29288c5",
+        "business": false,
+        "instructions_sha256": "4a1082b7d69e3243411bb311186e647ea1d60ea3057d68eb7232d0b90bdf291b",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_cbf3cd5879b5a163491a4975d73b1466"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_3078803873103d99b0103e5bf8edac0e"
+          }
+        ]
+      },
+      "legacy": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.42.1",
+        "kind": "legacy",
+        "session": "sess_b36970fc480103d46d63a8aaf2b49324",
+        "secret_sha256": "03a70067caacb2f4ae9223e7a57fe5c922aa359e01193a9a2626b45e28bc375e",
+        "business": false,
+        "instructions_sha256": "4a1082b7d69e3243411bb311186e647ea1d60ea3057d68eb7232d0b90bdf291b",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_f5fe5ab2e5490450ad1b454b424e7dfc"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_b16e5f644c7d0a79e9aa52a31fed7993"
+          }
+        ]
+      },
+      "transcription": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.42.1",
+        "kind": "transcription",
+        "session": "sess_4df9220b4d1fbb4c927ae76c1f13c325",
+        "secret_sha256": "077a5e75c3182b392d3f1b1758a9d8629f853126e837f377b43d0f278637886f",
+        "business": false,
+        "language": "zh",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_1883569d7d04f00d9f5f112a075ca1e7"
+          }
+        ]
+      },
+      "translation": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.42.1",
+        "kind": "translation",
+        "session": "sess_7ab68aad64a3be107e415d245d1fda61",
+        "secret_sha256": "61927f03b008713deaf7762cbd468962aa875092bbe797eb7f63dd0819fac993",
+        "business": false,
+        "language": "en",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_225632bb8b5fe1fae5d54c21dfe84229"
+          },
+          {
+            "type": "session.closed",
+            "id": "event_029849fcd2473c6198bb9a9a1744585c"
+          }
+        ]
+      }
+    },
+    "python-3.55.1": {
+      "standard": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.55.1",
+        "kind": "standard",
+        "session": "sess_a69dcf2887237caad21fa72aa7a1c8a1",
+        "secret_sha256": "f9cb0ac7cace16c25e31504a6984a50d498310df38d9bb8573c7a0989bdd375d",
+        "business": true,
+        "instructions_sha256": "de45b3d03a9cf43db7079d67f0c1e60a652434ec11d0bee9b926668721420125",
+        "answer": "42",
+        "response": "resp_989aa71f1cce3303c08ef6618ff683af",
+        "usage_tokens": 122,
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_f549bd48be2d57c82e2b759df5663091"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_74d1b92609ed11d09584ba979527e9d8"
+          },
+          {
+            "type": "conversation.item.added",
+            "id": "event_cf403379974692eb65b7b165dae7b78e"
+          },
+          {
+            "type": "conversation.item.done",
+            "id": "event_8637f21b58a80255ab146994a4243526"
+          },
+          {
+            "type": "response.created",
+            "id": "event_f95628ab23f68a503ef3f25bd4c527ad"
+          },
+          {
+            "type": "response.output_item.added",
+            "id": "event_deed84f22fb202831292b259cf3b227b"
+          },
+          {
+            "type": "conversation.item.added",
+            "id": "event_14162dfef2428902ed12a2f6795091b7"
+          },
+          {
+            "type": "response.content_part.added",
+            "id": "event_ecfafac05ee49669769c50b1d05a2989"
+          },
+          {
+            "type": "response.output_text.delta",
+            "id": "event_678dee2e388ed29605dd4dae83b12730"
+          },
+          {
+            "type": "response.output_text.delta",
+            "id": "event_7219c34c79038085061fa30d693fe4d8"
+          },
+          {
+            "type": "response.output_text.done",
+            "id": "event_e569f285668cb386f0223f9dfe6b9bc5"
+          },
+          {
+            "type": "response.content_part.done",
+            "id": "event_fc6ba81f882c2accaacadd5f2d1336ed"
+          },
+          {
+            "type": "response.output_item.done",
+            "id": "event_1e6e17d87ad63f8ec5c6c396958b01b0"
+          },
+          {
+            "type": "conversation.item.done",
+            "id": "event_22e19f4bc0125019c2211993e1508c43"
+          },
+          {
+            "type": "response.done",
+            "id": "event_a30e06ae2d77c3fa5e41acd874028bcf"
+          }
+        ]
+      },
+      "legacy": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.55.1",
+        "kind": "legacy",
+        "session": "sess_227434f13ba0c7714c8bd4b4b951a0bb",
+        "secret_sha256": "9a3f23fd5e067b937ebec05bffeada6708013a8e0526fca7393580242f63e936",
+        "business": true,
+        "instructions_sha256": "de45b3d03a9cf43db7079d67f0c1e60a652434ec11d0bee9b926668721420125",
+        "answer": "42",
+        "response": "resp_e94792d7a83978dc716a7e3b648cfdf9",
+        "usage_tokens": 122,
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_c1e21fdb0228393156697dabea9759bf"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_648efc1d358a8d06d627b3c8587f2ca8"
+          },
+          {
+            "type": "conversation.item.created",
+            "id": "event_53030ee9fdcfc8507a1f9c68b7146ed9"
+          },
+          {
+            "type": "response.created",
+            "id": "event_7120e17135e584af65ec0eb3b1c3d7ff"
+          },
+          {
+            "type": "response.output_item.added",
+            "id": "event_fc658180dc580d26c79aafcba067ac43"
+          },
+          {
+            "type": "conversation.item.created",
+            "id": "event_3194be88da1176d549ea878a6374984a"
+          },
+          {
+            "type": "response.content_part.added",
+            "id": "event_d738ef34be708cc87243e37793d48568"
+          },
+          {
+            "type": "response.text.delta",
+            "id": "event_fb7990fe48d1ca33108a3f5ef5b0e5a3"
+          },
+          {
+            "type": "response.text.delta",
+            "id": "event_2306acff93c9bd1b17d7865de742272c"
+          },
+          {
+            "type": "response.text.done",
+            "id": "event_9de620dbf9e3c60d665eb6ed63e6534f"
+          },
+          {
+            "type": "response.content_part.done",
+            "id": "event_6701e19a8c61dde15b6b60ae45929f75"
+          },
+          {
+            "type": "response.output_item.done",
+            "id": "event_9da6ebfd4db34a8e0c7ccecb4e309e04"
+          },
+          {
+            "type": "response.done",
+            "id": "event_025175faa3f8944d3dc2d4a775acc9a5"
+          }
+        ]
+      },
+      "transcription": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.55.1",
+        "kind": "transcription",
+        "session": "sess_085a8c510ffc9cbcb5ca5348acacc9fb",
+        "secret_sha256": "afe36df7e17145cfb9743407e688b363e98d7b804d8cae1171a284a7801af016",
+        "business": true,
+        "language": "zh",
+        "transcript": "\u8bf7\u67e5\u8be2\u5f53\u524d\u9879\u76ee\u7248\u672c\u53f7\u3002",
+        "item": "item_3cc58f4518dda686831cf44ee400c84c",
+        "clip_sha256": "b0e25b48845225acd325f9647b347538fe085a74dd8b58826e9c9c951ab04483",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_2aa68acc1c8d2510c65d182bc6257fb4"
+          },
+          {
+            "type": "input_audio_buffer.committed",
+            "id": "event_0909f0d92ada22c4188956d35105c4e0"
+          },
+          {
+            "type": "conversation.item.created",
+            "id": "event_66046148c5f6198c46730c3ac3666209"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_4e3b92d0e1f1f22757e7c670aa8e0293"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_a84db1775b0b46e4990860da7a19f3d9"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_1b975024c7658fefa403453d6088ed75"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_51a28b6ff3b67f1e032c585dbad88d78"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_cc74a8384e150931a474358b2ca91d32"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_07375c856dae90f441f94fef7efb0078"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.delta",
+            "id": "event_f1afaff4bea208d12e47cbb470d3633c"
+          },
+          {
+            "type": "conversation.item.input_audio_transcription.completed",
+            "id": "event_6aa41b15a2f0be81b43878c950d0ab23"
+          }
+        ]
+      },
+      "translation": {
+        "sdk": "node-7.47.0",
+        "issuer": "python-3.55.1",
+        "kind": "translation",
+        "session": "sess_040473883192c0f97f0ac728d1054765",
+        "secret_sha256": "365b5ff3c8a86ca3f0bd3f2a860431ed2dd7d2875ce982b174d99671b536a351",
+        "business": true,
+        "language": "en",
+        "source": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "english": "There have even been instances where trading has nearly come to a standstill.",
+        "spoken": "There have even been instances where trading has nearly come to a standstill.",
+        "pcm_bytes": 322560,
+        "wav_sha256": "a09dccd4acfdd5de9c2c0aedf036a32d368f24efde7001ff84c11914fbf4eefb",
+        "clip_sha256": "1a14e32fabaa9602179352659aabfd65ba85ff0e2daab337389cb04ec8d95fbc",
+        "events_before_finish": 24,
+        "asr_trace": "req-c482f723e9b03527c3e9065f237e8a42",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_9d1c3c8ffe2feee5ff942e604e3fd075"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_e5024a88612c032955df6a6af7ff8e7e"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_692132794d51a5db31ccf5e8e5ebfc42"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_577f197af000e07c259b34893803ce6a"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_9d69a9ef34b277d3c8cb078e3aaebbec"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_7cdbe4b90d06f5f0af6abefd050ca932"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_8249145449539a0cb5d8df83d7ce8ef8"
+          },
+          {
+            "type": "session.input_transcript.delta",
+            "id": "event_4a308aae1151ce17239409786c6691a7"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_5040edad5d08c0e68d4dc0f76fba5625"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_55edfd02dc1aba46d9ed4b799d6492ac"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_81c2dbae8798513e4393be89de6db042"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_59cc19bdc2334ddb2ceabffbf77da6ff"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_0b1b2a839b9d040d4180bafb8f7db222"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_ad80c4cdbdd4847974e3b80271420f6b"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_6b59c5bcc80ba6f73404508daa75d7f5"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_0a9c53d7ba4ed60d4948e73e212f0404"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_e5ded1a56b000936d52280e44631c074"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_0b8252086172f95a447246d4a1d7a4ff"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_0fc2429d2a139ec3d75431e24ec21b2e"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_7a2289ed8764e8c2dafe4ad7e3f2296f"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_60a461f71cb24f4cc154460c593d2cfa"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_521d8826123446626421558ab08d7556"
+          },
+          {
+            "type": "session.output_transcript.delta",
+            "id": "event_ac5f206bffd005564d8e9053987c75c2"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_428934af466fc09ca222bd51ace9253c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_82988d72dc908fc3f3dc65a874c50749"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_6124089dafe0c360b4eae02076cf14c1"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_2e881145a77e1bf483a9c05d17204cd4"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_4bde12a9b2492258c21578b3dfcb1124"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b58750a2b39eed361de0b45baca42b99"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_46febb9df72315c58b7d7e99b528e021"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b93a6b66dd78d588d3a863b8d22109db"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_1270489bfc3705c11c3b14bac525f081"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_868e8414932093e1effb0c582e38dd1a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_870df264624e141657b6d86dcf2a4cbe"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_c0da747f0a7670bf1b6cd1df0d56f0c8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_97a5c1376c79deaee2115b98dbf106b8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_ad55055a050a39c5ef0fe5fb71857f84"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_686aea4af783feb630207e7a02779bc1"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8ec845ed18735aee5a42388da7b8d50e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_44dbd260acebb6f8f0521693f08d5a24"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_98531de0c8e3948384756832dada3888"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_01fcad56a04eaad767a14c5362b02abc"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_6f5ccaabe7b8f55c9d66b011db07f1eb"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a064d138d4e0e5e4547915e99eef0a15"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_de393a6ea5304ee79ddac54fa50237c9"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_4a69cc9a39aaad9cce476aa58f48793f"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_fc9c655cb6e70db19e15e9e21d2a7c66"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_08a6559663301b05f1de695091238b7d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_5d94a5f6832043d4552340d9aa0897cd"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_da13395d23daff705b5f9dcfffec1988"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a0c93361ccbde4f0c86bfb4f377a0e79"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_523d3d53cd3de1ac63ae405ba5d18103"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_262b1e4d94286978eacc6bf69497b3f2"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_aa5b410e5d9016a1f971d7cf926bc6ae"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_381cbb67a80cd60ff1c495854c55ab37"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b4862a2da19d28f1cb07f241d538f2b7"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a6cf1e8121cd571816d3216eb6741f3b"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_36277ad64aeeb3fb96be03401073f0cb"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_88c16571f1d84908fb87956e48902489"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_159451764e626db6ca8bf6ac90419567"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_d5a6488576d8f9f7f7d588a0b0e4b9fa"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_c352fbb1dfa14fe801d3af2e41841b30"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_1b27ef70581cb92d7d4059955c2aeeb2"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_1a47aff78a2442094ed05e1b98ccdd17"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_1b778ffcc3a2329839556aac9f9244ad"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_fee2b0cb3b561a571c72d9ec8ba4e4c4"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3677f66a7062395cfa92ba1a68d7d966"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_2c1ceb45591eb62467471f5dde7a897d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b6c5f09e53f12655e64104f26d6a8437"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3abf4cc1666078ec683f7fda1e092bd8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_694e5f9911106903f9df218e5ba3f5a8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_106920d55e791a448257746a0cfecf84"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8f86bbd731c52cefcc975d6117912cd1"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3069bcf53969bbde16653695d1e1516e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a2c4f940dc0f98acd4cac8a9fc44a362"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8e88c8ef841b87bc858c09f4a7cf8b62"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b7bdf4039958b136a5b6669f92e84bc0"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a074abe1f7e6919257995def88591564"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_be1d2dcdae88a4bfe48eb6378c71ff3d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_57a68e0a638a7bcbe30e39429ccff07e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_c6a0418f1a9da2a5dd703696fca078db"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_6b16c5405207bd4a143e8c0bf8d06a30"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_6aa7b6d689bb311712116a459542720a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_73130b92f330513d8402b7e2371f780d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_51d505c9246324625bcd5d858f5fe4bb"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_36cbf3f80bbc47cfaf9f0f0f7bc62954"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_2f550ca5ac5ec300d142cab5d0b8af3a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_fcf3427f3d661aba6d32d5b19739f21f"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_97651dd339ce06d57646c3942e50481a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_685db042a9b0857e029a77c473959802"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_03b19dcece3eb60d7d694a308d7b60e6"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_740e339af581aabea782ae7e85cb25d5"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_08613244a0dfcbb2c6693985d79ade4a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_429233c90a874e655f6969d23d446b18"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b9f9a7a8fadc6a33f9bbe0298ff31901"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_720913b8d0e852c9d8c29c317cb6f9b0"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_05bf7c4500fb057b4c1d19287d6db886"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_09810a09ae86420b3f0b553b8eaec606"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_37ff77e62f0dfa5ca5bd24293850c8d2"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a4ebac6a4ad1811cd2931a860436f4d4"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_fe3dbe5a5a85831e549c0d4db55a51b4"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_025cb63d94d1faf0207f36cc3e589aa3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_ee34073ca50027fc7f48f69de7d75875"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_69bcec2bfe6eb908bf1e37280c41a278"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_2ba2cf6aba37a7e3034ba79552d88dc0"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_ba39dbaecbd31348d96580745c40e2b3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b05a3c984cc0b8b831ebffd45c229508"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8cbe380300c86be16fc0c701c7e6ec1f"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_f4dc09d09227ce7e2ee2b91bdd9e868a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_ba6d9f6f0205ed8133b5c352dfe82f19"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_cf748e52cc767cb49f478c986d03f337"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_2f3f4f07e9fe68914f422ddeec76e92c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_61e10f2b354b2dcb36e3704c6ba66247"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_246f8c98a1111792dda5e808734f092d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_9983a1feda862f835b7f8b3d04c4e8bd"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_615604a54f73d92145289c649d61ff05"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_406a8a5c0e95416ccbd0a2bda98216a8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_782bb3d4ee021d038a41b8ad0e02f51a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_0e8f057adca5bc562f3be1d2900fc123"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8cdcb85f17ff76c3516441c5512a0ec6"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_9d79198b04cb5b8ff02f4739f50aaf87"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_02d59faf9792143186f6c21d0b766ab0"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_965a6f591632dc4d0bc6e620fd97793c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_e8a4201617b45ee262349f8b0617d7de"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_114fb2e495b89ab3d4609d738def206f"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_f482a6543d67596e947b8788bf86dbd1"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_f12c8f942a2972e8edd9906adaf145a5"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_1d7379c98e2950d2794124995da1e2d9"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_6baf0e8dfe5ac82adb202cc263d84fea"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_0a57845f97f2442f827146138ae3f45b"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_e4ef37fed0e6be9f9c02f38a46933d66"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_facb137c86f86954acfe4f63741dd5d5"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_266494c0436e5334b1ee7095d1f6f1d5"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_7377658c4a6257609f8b09074f248852"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_d7c1e79b5c36a6c1983928629f280a0e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a7cea28aea7c06c743739917b5ec29b3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_39430de063761db2953218de11a8eb92"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8ba7ad556de06f316ccd0b4e0d93eef2"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_0af7e19266d62501fb9ae8382e905676"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_7e41464bfc5c93e0b75f3aba20014671"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_0ffb693ba86a72a5128d92608ca64f8d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_58d7be755081e34e8fd5b57a9d1ba44d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_77cd35d3766b2f84ff3c19b0c53283ac"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_5a52529975884fe3ce198c744ed1e064"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_69bb59aabf90441a5cc83a82d9f270c9"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_20a2b0ce806495e716496ab27e8eb542"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_982c48884331e09ce4384994afd86433"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_4f481c68f276840651e7923d4d6f8dff"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_396354b79e1bfc13401cee37fd0c9cc8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_5ca52e065825e0b72cf68360f1349cba"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_9a61b5a66df635f16380221afd5f2298"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b356c3c93c1598e6b82d513fb50028fc"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_90bbc838d8b8ea4fc07e67b933ea9b33"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_5f60fc7e4ca33b4203ba0c6c999d5e43"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a3d1d9256d97885d7d30af8623f96fdd"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_4e4f14153446d9f0bc05d3d97ac5a21a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_2af722594d4a1223aefc4ab39137d11c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_acf03dd9c7c081b1b3fc9c66fc605c63"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a02f563b0b1b6cf832c128ab0e098f4c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_00dc4205a3cce1676af4a2e86b573542"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_ac5abcfed99f09ddd57c2a33fbfd5b3b"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_097bcb54b85ea0697ead102fe5f701e3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_efa77c5dbf9c9af84d49f21c78011aef"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_99f54708abf1a76adcc2d6443e27fb97"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_cff484f27f812792c7258c4a3919cdd9"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8b8b541735a2e6057eceea0884d91d47"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a0863d88b2137216f17a16c5b115e19b"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b38dd4518b62c836bd5170686e0abae7"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_826f8b0ddfcfe0de619b87c797fc1d3a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_e250762ac4a3d664bf6049d0fb07e04e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_725533e8f6d269a0e2e25f02c241a89d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_28d2483cae9ff9e5368910130a81966e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_33c6a62bf8c25d7752b70dcde1b3e1fd"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_7f361050c70e5b1ac9ded8584df12964"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_841677bd344be5eb13b4fc432815d1f3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_7601393938aa5ff6b57989eed0a0b64c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_9279a9eeb65f5e9a1c68d5db77f9b350"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_f2437a6073ad774ec62b7bf3284b2ff2"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_847ee261a191e88393cd99cac0f0903d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_22a7c93604ba563b71cee915626ea8a5"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_67d9c8350256502bec9225280279c00b"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a1c3af0cd0784264ba420f6832a02289"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_63bca183924c6eae89cf37543afd483d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_26ff0a1fae65b33f2fa09344c78ac06e"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3f0b4dbfc00be15946e89f6c8723e2db"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_af6ee506337cde68ba8914845c144746"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_899468198a62c43c2421b38ee78f3d1d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_d95a8f6a079bda372123b39ca1c5f86c"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_c3fd37d3a8eefdbe17d9b39819b36d59"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_94f9d815685d41fc3b38a0fcfa2f094b"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_f6831ffbe1ed4d420222aec500a265ab"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_5b04da03bbd6b06095332901a8cce1c8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_5cb128102359e2f5b4caac951d9c7a30"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_dd45265baa20740c0f4616cc91d7c1cd"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_d1a90a95233151594460043680063a9d"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3c54bb78fb1ecd2ebce062ba067e3058"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_ab659c1e7fc29934003cea5223287ab3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_19ce28b067a724235119a701626afc3a"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_b1ae20eebbc4686bb4436ea4561817aa"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_980f8a852db3ac3287c3cf212d79182f"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_50380da974201dd094c3667823af1bf3"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_a511f96a2f91e369ea8e2efc2cdd7d74"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_979c3f31a53f2346195de22a95f83166"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_8ad3c617bf8bf7d9eabb1a9771aa6247"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_fdb1ea2d2a33d764fb86550bbb46f9b8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_cf805b02768c385791c832bf2a05aa66"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3af6dba7d9a8cc28bbdd62c596cf1699"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_0cf2accd2024fddc32a0a8c3aad271c8"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_3bba9941c03dfb589543d19fa11c9bc7"
+          },
+          {
+            "type": "session.output_audio.delta",
+            "id": "event_d82ae4bf75216e0dcc18dd42f7eefbe8"
+          },
+          {
+            "type": "session.closed",
+            "id": "event_f1cea19bf86d4bf768e27e62ac315960"
+          }
+        ]
+      }
+    },
+    "node-6.34.0": {
+      "standard": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-6.34.0",
+        "kind": "standard",
+        "session": "sess_1f785eacc09daf5c4c6125f836de80fb",
+        "secret_sha256": "c18e1f08ce82d98dbe2f9319eb428f4927c073ca72662b68eab660a82e975ea5",
+        "business": false,
+        "instructions_sha256": "944e2bb8529bc736e4578fe8016809ee2311210bd29533d4ccf5dd082ae304cf",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_6c21db9b9946a614f60aaf0ba989cb54"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_250fb2161f5ef1822e593907868f71e4"
+          }
+        ]
+      },
+      "legacy": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-6.34.0",
+        "kind": "legacy",
+        "session": "sess_8d65d7e5a5d1ff15e07da952376cc43b",
+        "secret_sha256": "1408a1d4431edbef278320cf428f59b6855aec25d748935e0d2418bf203a9552",
+        "business": false,
+        "instructions_sha256": "944e2bb8529bc736e4578fe8016809ee2311210bd29533d4ccf5dd082ae304cf",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_8863f305074b4d5da9af1caba9b06d1c"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_23007ab137f6130391be970805941649"
+          }
+        ]
+      },
+      "transcription": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-6.34.0",
+        "kind": "transcription",
+        "session": "sess_3080c24b8c8040004cce7c1cb54bec74",
+        "secret_sha256": "9f50e22471a2f25c9b663f7cc13f241ba8f2a2bba322fe323aee6551e85653a0",
+        "business": false,
+        "language": "zh",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_b5fea9703870b0e32e64a6d7c2b8c12b"
+          }
+        ]
+      },
+      "translation": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-6.34.0",
+        "kind": "translation",
+        "session": "sess_94a3283736d6e7a25ba22f5b675c1685",
+        "secret_sha256": "5bf4024f1ea218090a57fba1011e9d195594add01b304e75bf2031bab5580778",
+        "business": false,
+        "language": "en",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_bf26b51b20b4c84519f1290ac6d73ff6"
+          },
+          {
+            "type": "session.closed",
+            "id": "event_753b8059962abc922b6cb86c9b0663ad"
+          }
+        ]
+      }
+    },
+    "node-7.47.0": {
+      "standard": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-7.47.0",
+        "kind": "standard",
+        "session": "sess_610d853b71afc38ab63c4b3f1db56ac3",
+        "secret_sha256": "baccc7c086d0e8e0d6dafb0d90b8c45a191471044facb400d6da53be813e3118",
+        "business": false,
+        "instructions_sha256": "e42fb1559e15947d5854952f9456781bf1ed0ab7e453c1c0b08b44066e6e21b2",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_24782eac457649d1a85e46899aac7bc2"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_867e1b8a391e878893b2cc70da0bc8ba"
+          }
+        ]
+      },
+      "legacy": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-7.47.0",
+        "kind": "legacy",
+        "session": "sess_fddcf8eb5c5a8d27d6d5b2e3adf706eb",
+        "secret_sha256": "c06fb868bc81f9cfd39eed97384107e36c5a319c743f7c67e78293b2f81d5112",
+        "business": false,
+        "instructions_sha256": "e42fb1559e15947d5854952f9456781bf1ed0ab7e453c1c0b08b44066e6e21b2",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_a568f12fc61a81437ced157f9392f6b5"
+          },
+          {
+            "type": "conversation.created",
+            "id": "event_68db1ae4b24812ae87ecf3b158cb4205"
+          }
+        ]
+      },
+      "transcription": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-7.47.0",
+        "kind": "transcription",
+        "session": "sess_633aa67147b993b1dd9503df8c863632",
+        "secret_sha256": "0a848827f70367afdbe55cc0b43ad2e7ca287f536d38fd533a57f5f3210a4855",
+        "business": false,
+        "language": "zh",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_ffb1fc68ce310f55c5e33db0f50fecba"
+          }
+        ]
+      },
+      "translation": {
+        "sdk": "node-7.47.0",
+        "issuer": "node-7.47.0",
+        "kind": "translation",
+        "session": "sess_c9ce833687ce575649c3a1451ed9d8ae",
+        "secret_sha256": "42b40703333cbaaddac1fd194adf479eea9f5446757109782e69e8fab702c43e",
+        "business": false,
+        "language": "en",
+        "close_code": 1000,
+        "events": [
+          {
+            "type": "session.created",
+            "id": "event_13ddd19f3eeb5ca210c4b61bcd82d75c"
+          },
+          {
+            "type": "session.closed",
+            "id": "event_5081d2906b2471d38ded00755d8ae429"
+          }
+        ]
+      }
+    }
+  },
+  "side_traffic": {
+    "ordinary_scope_checks": [
+      {
+        "trace": "req-05c00788398dc7fce047c3bb2719206b",
+        "method": "GET",
+        "path": "/v1/models",
+        "query": "",
+        "status": 401,
+        "mime": "application/json",
+        "code": "gateway_unauthorized",
+        "scope": "restricted bearer"
+      },
+      {
+        "trace": "req-1b9f8acb28142300eef4f247d359c006",
+        "method": "POST",
+        "path": "/v1/realtime/client_secrets",
+        "query": "",
+        "status": 401,
+        "mime": "application/json",
+        "code": "gateway_unauthorized",
+        "scope": "restricted bearer"
+      }
+    ],
+    "independent_asr": {
+      "trace": "req-c482f723e9b03527c3e9065f237e8a42",
+      "method": "POST",
+      "path": "/v1/audio/transcriptions",
+      "status": 200,
+      "kind": "independent output audio transcription",
+      "text": "There have even been instances where trading has nearly come to a standstill.",
+      "sdk": "node-7.47.0",
+      "wav_sha256": "a09dccd4acfdd5de9c2c0aedf036a32d368f24efde7001ff84c11914fbf4eefb"
+    },
+    "independent_chat": {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "mime": "application/json",
+      "status": 200,
+      "trace": "req-6af4fdb6dd18fca6bb2c4af285561d0a",
+      "reply": {
+        "id": "chatcmpl-auto-f47ed4f9ca01f08630ec315715c66921",
+        "object": "chat.completion",
+        "created": 1796056542,
+        "model": "qwen3.8-flash-next",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "42"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "service_tier": "default",
+        "usage": {
+          "prompt_tokens": 108,
+          "completion_tokens": 3,
+          "total_tokens": 111
+        }
+      }
+    }
+  }
+}

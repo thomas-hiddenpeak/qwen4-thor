@@ -123,7 +123,9 @@ void ChatServer::IssueRealtimeSecret(int fd, const HttpRequestHeaders& headers,
       reply = preview.Configure(settings);
       if (reply.ok()) {
         resource = preview.SessionResource();
-        if (api == RealtimeCredentialApi::kTranscription) legacy_resource = preview.SessionResource(true);
+        if (api == RealtimeCredentialApi::kTranscription)
+          legacy_resource = LegacyTranscriptionCredentialResource(
+              preview.SessionResource(true));
       }
     }
   } else {
@@ -147,8 +149,6 @@ void ChatServer::IssueRealtimeSecret(int fd, const HttpRequestHeaders& headers,
     return;
   }
   if (api != RealtimeCredentialApi::kClientSecret) {
-    if (api == RealtimeCredentialApi::kTranscription)
-      Set(&legacy_resource, "modalities", Array({String("text")}));
     Set(&legacy_resource, "client_secret",
         Object({{"value", Field(reply.value, "value")},
                 {"expires_at", Field(reply.value, "expires_at")}}));

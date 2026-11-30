@@ -1,5 +1,15 @@
 # 当前状态（2026-12-01）
 
+PR #249 的内存保护用例现给进程创建和归属登记独立的启动时间。Thor 在子进程身份读取处暂停 160 毫秒，复现了主机 CI 中的 100 毫秒启动超时。修正后，同一复现及 55 项内存和期限检查全部通过。用例仍要求压力生效后 1 秒内终止真实子进程，重启次数为零且清理完成。 [主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46496160634/job/142121510442)
+
+主线合入录音和视频 SDK 证据后，与 rev638 的四项实时凭据记录逐项去重。合计 208/231 个方法、1154 个方法与 SDK 版本组合有真实成功响应。
+
+rev638 的四项实时凭据签发方法均已通过六版 SDK 的真实业务核对。24 份凭据各自兑换了不同的 WebSocket 会话。21 次签发使用 SDK 命名资源方法，3 次翻译凭据签发使用旧版 SDK 的通用请求方法。四条辅助 HTTP 请求单列。累计 205/231 个方法、1136 个方法与版本组合有真实成功记录。 [业务签发与兑换](evidence/serve-realtime-credential-contract-20261130/candidate-wire.json) · [发行](evidence/serve-realtime-credential-contract-20261130/delivery.json)
+
+rev638 已登记主包和独立回退包。六版 SDK 的 24 份实时凭据均已兑换，主、轻容量分别完成真实录音转写。模型退出以及入口故障切换后，旧凭据在到期前返回 401，恢复后的新凭据再次识别出原句，各自的独立 Chat 均答 42。停止态登记期间模型启动 0 次，13 份受保护状态一致。24 小时长稳和 NVML 失能冷启动的操作计划已预检。 [发行回执](evidence/serve-realtime-credential-contract-20261130/delivery.json)
+
+在独立回退包上终止模型进程、在主包上触发入口故障后，监护进程均接手并重新就绪。两次都用同一客户的未到期旧凭据取得 401，再用新凭据转写原录音，独立 Chat 均答 42。四份凭据和四个会话均不同。 下一步通过停止态发布流程登记主包与回退包。 [恢复回执](evidence/serve-realtime-credential-contract-20261130/managed.json)
+
 已核对 rev574 在主、轻两套容量下的 12 次 Live 通话录音下载。六版 SDK 各有两份独立响应，请求 ID、录音 ID 和 2,620,472 字节 WAV 的摘要均可复核。HTTP 方法与路径按原始会话及实际 SDK 调用还原。业务成功矩阵现覆盖 204/231 个方法、1130 个方法与版本组合。 [来源与请求身份](evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json)
 
 六版官方 SDK 在已登记的 rev636 上传并读取同一段项目原创机器人视频。六份引用各自保留原始 4468 字节，六次跨客户读取返回 404，四次同客户跨版本读取成功。模型按 ID 调用 get_video_character，工具回填后返回登记名称，另一客户的 Chat 答 42。28 条真实请求将 SDK 成功矩阵扩至 203/231 个方法、1124 个方法与版本组合。 [实机验收](evidence/serve-video-character-sdk-20261201/issued.json) · [SDK 请求](evidence/serve-video-character-sdk-20261201/sdk-wire.json)
@@ -7,6 +17,10 @@
 批次状态正确性测试现使用发行对象存储的单次 I/O 时限。此前 PR #247 的主机检查在重启后追加批次行时返回 504，该分页用例继承了人为缩短到 500 ms 的时限。Thor 已通过全部 29 项批次状态测试，包括跨页重启、丢失回执和并发追加。[主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46469761590/job/142028125105)
 
 PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)
+
+主配置开启 MTP，轻配置关闭 MTP。两个独立客户通过官方 Python SDK 签发转写凭据，再用 Node SDK 经 WebSocket 发送同一段真实录音，两次均识别为“请查询当前项目版本号。”。各自凭据访问普通模型列表均返回 401，独立 Chat 均答 42。两次模型启动的业务短验分别用时 45.165 和 39.942 秒，81 次 NVML 采样成功。两份容量记录已登记，默认发行仍为 rev636。 下一步验证服务接手后重新签发的凭据与独立回退包。 [容量回执](evidence/serve-realtime-credential-contract-20261130/capacity.json)
+
+六版官方 SDK 在实时凭据候选上签发了 24 份会话凭据，全部通过对应 WebSocket 完成兑换。真实录音转写为“请查询当前项目版本号。”，中文交易录音译为英文，输出语音由独立 ASR 复核。两个对话入口和独立客户的 Chat 均答 42，两次越权请求返回 401。本轮隔离实例关闭 MTP，预填充上限 2048，严格租约记录了 68 次正常 NVML 采样。首次开启 MTP、预填充上限 4096 的试验在 NVML 初始化时中止。该时段驱动记录了 128 条显存分配错误；15 份已签发、14 次已兑换的部分结果保留为诊断记录。两次均释放了测试资源，默认发行仍为 rev636。下一步验收主包、回退包与恢复后的凭据业务。 [候选实测](evidence/serve-realtime-credential-contract-20261130/candidate.json) · [原始中止记录](evidence/serve-realtime-credential-contract-20261130/monitor-abort.json)
 
 rev636 的 SDK 业务矩阵新增了活动向量文件批次取消。六版官方 SDK 各自在工作进程认领后取消批次、核对终态并读回原文件。87 条 SDK 请求中 74 条成功，13 条租户或父资源隔离检查返回 404。四条普通 HTTP 请求单独核对。创建、取回与取消合计新增 11 个方法与版本组合，累计 201/231 个方法、1112 个组合有真实成功记录。 [发行与恢复](evidence/serve-vector-batch-presentation-20261130/delivery.json) · [原始请求](evidence/serve-vector-batch-presentation-20261130/sdk-wire.json)
 
@@ -17,6 +31,8 @@ rev636 已登记原生向量文件批次修复的主包和独立回退包。六�
 主容量在索引期间取消项目资料批次，轻量容量重开同一批次，仍可用普通 HTTP 和 Node SDK 分别读取标准与兼容的对象类型。两个原文件的字节摘要一致，跨客户访问返回 404，两个容量下的独立 Chat 均答 42。两次模型启动分别完成 13、10 条专项请求，另有 78 次正常 NVML 采样。候选已取得容量资格，当前设备登记仍为 rev634。 [容量回执](evidence/serve-vector-batch-presentation-20261130/capacity.json)
 
 原生向量文件批次的创建、读取和取消现在按客户端选择回包。普通 HTTP 返回上游 OpenAPI 声明的 `vector_store.file_batch`，六版官方 SDK 收到其类型声明要求的 `vector_store.files_batch`。同一历史批次可用两种方式读取，存储中的 ID、终态和文件计数均保留。可选 nginx 的独立与自监护配置共享同一转发规则。 Thor 候选在 52.751 秒内完成 91 个不同请求。六个 SDK 都在工作进程认领后取消了批次，12 个文件均已取消。后续独立批次成功索引发行记录，模型经 file_search 答出 634，另一客户通过 Chat 得到 42。登记的默认仍为 rev634，本次候选回执尚未计入发行矩阵。 [实机回执](evidence/serve-vector-batch-presentation-20261130/candidate.json) · [历史批次与 CPU 检查](evidence/serve-vector-batch-presentation-20261130/cpu.json)
+
+实时转写凭据签发现在省略未配置的候选语言列表，手动提交音频时也省略 HTTP 回包中的断句器。WebSocket 仍用显式 null 表示手动提交，已配置的语言提示、服务端及语义断句参数按原值返回。原生候选通过 7 项注册测试，9 种签发响应通过冻结的上游 schema 校验，另核对 18 种 WebSocket 会话表示。六版 SDK 在本机 TLS 夹具上完成 24 次签发。已用最终候选 `3eafc59d4096` 复核同一组 7 项原生测试。下一步用候选程序兑现真实凭据并验证对话、转写和翻译。 [CPU 回执](evidence/serve-realtime-credential-contract-20261130/cpu.json)
 
 六版 SDK 经 rev634 原生 TLS 读取了同一 Agent 工具回合发布的六份发行记录。模型先调用 read_release_record，回填后回答 634。各客户端列出产物、读取元数据、核对下载字节并删除各自的副本，六份工作区源文件仍可列出。24 次跨客户请求、6 次错绑会话下载和 18 次删除后访问均返回 404，独立 Chat 回答 42。100 条实机请求使成功回包覆盖增至 200/231 个方法、1101 个方法与 SDK 版本组合。 [实机回执](evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json)
 
@@ -1928,13 +1944,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev636**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev636 发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json)
+本机登记的发行版本为 **rev638**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev638 发行回执](evidence/serve-realtime-credential-contract-20261130/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37` |
-| 回退服务包清单 | `8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b` |
-| 默认引擎 | `c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44` |
+| 主服务包清单 | `18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6` |
+| 回退服务包清单 | `bd69c741b3d64a47ff5eb96c97fc72c9f1e2e4dcb53e20c2ab5500f609ae8f0a` |
+| 默认引擎 | `3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
