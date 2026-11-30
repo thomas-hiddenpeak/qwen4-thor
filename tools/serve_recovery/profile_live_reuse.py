@@ -27,7 +27,10 @@ MANAGED_TOOL_FORMAT = 'q4t-managed-session-tools-source-v1'
 VAULT_NAME_RECORD = 'q4t-profile-business-v114'
 VAULT_NAME_FORMAT = 'q4t-vault-name-source-v1'
 VAULT_NAME_RECEIPT = 'vault-name-handoff.json'
-VAULT_NAME_REVIEWED = {}
+VAULT_NAME_REVIEWED = {
+    'primary': 'ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c',
+    'light': 'a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506',
+}
 
 VAULT_METADATA_RECORD = 'q4t-profile-business-v113'
 VAULT_METADATA_FORMAT = 'q4t-vault-metadata-source-v1'
@@ -969,6 +972,8 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    '06dd31b55df8ba01e168a06fe53cdd4f2f3a2a41a07027e67328ebac81a279ff':
+        'd64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a',
     'fb99e74c5ced18229bdd0c75657aab5a05e24b3a213c0e5842de0978d07f9ebf':
         'd64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a',
     'a4eaa61dc2e5bf03a5bde08f63e58bd279c32344155ae1925e40c8d5538c32bb':

@@ -1,0 +1,238 @@
+{
+  "status": "ACCEPT_VAULT_NAME_PRIMARY_LIGHT",
+  "published": false,
+  "base_revision": 628,
+  "candidate_commit": "880a783155eff0b210624e62da2a0064c650fb2e",
+  "candidate": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "protocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+  "roles": {
+    "primary": {
+      "sdk": {
+        "role": "primary",
+        "sdk": "7.47.0",
+        "vault": "vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+        "credential": "cred_33cf606d31ed8a22374690be8e2dfc3c",
+        "marker": "7dfe7cf1ea3798f3033124b7d2d15955",
+        "vault_name_sha256": "b077516aa9351fad7a592ec0ee1dbc1572a8f40ed1e59c0d40e8f086e75e5a79",
+        "credential_name_sha256": "a00777055eba2c5164e529af8eae8f9b3444246ba3d4ab0c136e1f9476220df0",
+        "answer": "42",
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/vaults",
+            "status": 201,
+            "tenant": "owner",
+            "trace": "req-2b0680a9d116a4230c4820a72731dd20",
+            "sent_bytes": 334
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3/credentials",
+            "status": 201,
+            "tenant": "owner",
+            "trace": "req-f3a036b5b3cd8566fb7744693f7a380d",
+            "sent_bytes": 493
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3/credentials/cred_33cf606d31ed8a22374690be8e2dfc3c",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-5ea98817ba1711d0d7a6508e664869d8",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+            "status": 400,
+            "tenant": "owner",
+            "trace": "req-24343b5f352d4e078fceedbfc28c627e",
+            "sent_bytes": 268
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-4e89f3b112c146911fde7f80cafa9df6",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-fe4119908c419069e27bad7779b8c47a",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "sdk_sha256": "5fb9ea41d47ce12cfbdf6fb89211114b7dd6f926c9eebd9e64648aa1c09bd5a8",
+      "previous_sha256": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
+      "reviewed_sha256": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 65,
+        "vault_name_handoff": 6
+      },
+      "seconds": 41.188,
+      "mtp": true,
+      "independent_chat": "42",
+      "outcome": "eed7bb15509802bccf73cc6de67b41889825720efc19e7e33ab022e0b3101602",
+      "cleanup": "0d7181ade07669e954b06a9aebadcf3576afd85dc487bcb80d1623f67723e82f",
+      "template_reference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "template_fixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    },
+    "light": {
+      "sdk": {
+        "role": "light",
+        "sdk": "7.47.0",
+        "vault": "vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+        "credential": "cred_33cf606d31ed8a22374690be8e2dfc3c",
+        "marker": "7dfe7cf1ea3798f3033124b7d2d15955",
+        "vault_name_sha256": "b077516aa9351fad7a592ec0ee1dbc1572a8f40ed1e59c0d40e8f086e75e5a79",
+        "credential_name_sha256": "a00777055eba2c5164e529af8eae8f9b3444246ba3d4ab0c136e1f9476220df0",
+        "answer": "42",
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-c5603956923b416ca8f35337a82c436b",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3/credentials/cred_33cf606d31ed8a22374690be8e2dfc3c",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-a01f2c2a8571680826ea5c32106786a7",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3/credentials/cred_33cf606d31ed8a22374690be8e2dfc3c",
+            "status": 404,
+            "tenant": "peer",
+            "trace": "req-2324b6d465c02b2e2ecac110166b45cf",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3/credentials",
+            "status": 400,
+            "tenant": "owner",
+            "trace": "req-44b2476f98268fff7c3895970f2f2243",
+            "sent_bytes": 382
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-4690fde76b42c61b4bc19e2c5dc5f381",
+            "sent_bytes": 13
+          },
+          {
+            "method": "POST",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-e381d2eb91d4a3f91684f2cedb840ef3",
+            "sent_bytes": 2
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3/credentials/cred_33cf606d31ed8a22374690be8e2dfc3c",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-01fc00d2ca9c1fbb528634039a9952b7",
+            "sent_bytes": 0
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/vaults/vault_911dd7e6f3506c25f90d5d6cb06a6fa3",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-3568979d17a3b98ae53e8e6200b93b86",
+            "sent_bytes": 0
+          },
+          {
+            "method": "GET",
+            "path": "/v1/vaults",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-983fc9e457b644d4b8ed747eea7ef76d",
+            "sent_bytes": 0
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200,
+            "tenant": "owner",
+            "trace": "req-18784176e6e0c599bcba8ac746d219ff",
+            "sent_bytes": 183
+          }
+        ]
+      },
+      "sdk_sha256": "70b924700b9cf6afdf671d19d970a7507b3d06b837cc2c061ab4ea7c30c6797a",
+      "previous_sha256": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb",
+      "reviewed_sha256": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 71,
+        "vault_name_handoff": 10
+      },
+      "seconds": 36.673,
+      "mtp": false,
+      "independent_chat": "42",
+      "outcome": "052b4a3c44bcd0afb210cdf0b1b2c63b8c12455d81bccaa38f1714d7ff2ce603",
+      "cleanup": "d4bf3ab4fed6eef670480e42bad9dc328b6b36a0a95d6ec4a5b9e44f2914a242",
+      "template_reference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "template_fixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    }
+  },
+  "cpu_fixture": {
+    "scope": "Two local TLS servers with reopened fixture state",
+    "status": "PASS",
+    "sdk": "7.47.0",
+    "checked_exchanges": 16,
+    "primary": 6,
+    "light": 10,
+    "normalized_bytes": 256,
+    "private_cross_tenant_404": true,
+    "rejected_mutations": 12,
+    "model_starts": 0
+  },
+  "registry_sha256": "03a6fc6808141fd3092559b954e08ae0bc47b8b6bb9451c8083d1948e83064a7",
+  "migration_permit_sha256": "c61348d7c31187912f6a1418b7d073ce137483efe3b4b96b0de404597266d44f",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 74,
+    "cleanup_complete": true,
+    "lease_result_sha256": "f61aab16d075c9be02088dbdbc7a05c87cd79a923c81e12c74411ed869f7d469"
+  },
+  "real_starts": 2,
+  "qualification_starts": 0,
+  "acceptance_sha256": "06dd31b55df8ba01e168a06fe53cdd4f2f3a2a41a07027e67328ebac81a279ff",
+  "observation_sha256": "87a41baed475f059758211eda734f194d2279438ab3aeb7aa22f4c576259b9c0",
+  "registered_qualification_sha256": "eb3c6d8d9e1b64b091a1c121fa6645416725ae5db186ae4eb89a3e6d60eb9899",
+  "lease_sha256": "f61aab16d075c9be02088dbdbc7a05c87cd79a923c81e12c74411ed869f7d469",
+  "original_rejection_sha256": "dc4bbe7b5de7af28bd1db6584cc1f3b8b229a9f26be4a76273ede34001f717e8",
+  "corrected_business_sha256": "ef712c60b5b59dd468c24797377f7adbf051fc9e06ba7c8e2c4e06872ab5150e",
+  "inventory_sources": [
+    "cmake/ChatProtocolIdentity.cmake",
+    "tools/serve_recovery/profile_live_reuse.py"
+  ],
+  "next": "Independent primary and fallback packages and stopped publication."
+}

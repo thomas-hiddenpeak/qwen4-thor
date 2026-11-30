@@ -30,7 +30,8 @@ def prepare(out, build, deployment):
                     and proof['actor_sha256'] == package.sha(ROOT/'tools/serve_responses/vault_name_bounds_sdk.mjs')
                     and proof['limits'] == dict(raw_unicode_scalars=1048576,trimmed_utf8_bytes=256,credential_metadata_entries=16),
                     'Vault name boundary receipt does not qualify this candidate')
-    template = package.read(deployment/'build/service/profile-primary.json')['capabilities']['template']
+    registered = profile_record.read(deployment/'build/service/profile-primary.json')
+    template = registered['capabilities']['template']
     package.require(proof['capabilities']['status'] == 200 and
                     proof['capabilities']['protocol'] == proof['protocol'] and
                     package.same_json(proof['capabilities']['template'], template),

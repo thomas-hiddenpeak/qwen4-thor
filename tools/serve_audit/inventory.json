@@ -2115,7 +2115,10 @@
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
         "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
         "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}": {
@@ -2129,7 +2132,10 @@
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
         "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
         "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "DELETE /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -2169,7 +2175,10 @@
         "src/server/vault_credential_auth.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -3867,7 +3876,7 @@
   },
   "sources_sha256": {
     "CMakeLists.txt": "a6ac751a4395fea8ea9bdd1eea4b21cbb4710cd41d1baf0ee2570fe1c1faec64",
-    "cmake/ChatProtocolIdentity.cmake": "ede0069e50cd69343c35fb742302e53a06461db540ba1017b8f0723025c1e6eb",
+    "cmake/ChatProtocolIdentity.cmake": "7dddb80d499af9e09cf42309a12f37a2488d8fe8b6e3f23172b4a1c275b5412b",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
     "cmake/NativeCrypto.cmake": "82af5af4ef0582fda71290a906c8d19994827a238072c6d9e3dd2ca8fcd602a2",
@@ -5148,7 +5157,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "deb550f3aa9d8ece466fe5a982f576932d314cb33d70a5fdf2eb2967cd222804",
+    "tools/serve_recovery/profile_live_reuse.py": "9dd2f954a10347a53280f0e3bca04012442065cec2fe5ec26d43337bf7659c3c",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -7968,7 +7977,10 @@
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
         "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
         "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}": {
@@ -7982,7 +7994,10 @@
         "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
         "docs/evidence/serve-vault-create-metadata-20261130/capacity.json",
         "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "DELETE /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -8042,7 +8057,10 @@
         "src/server/vault_credential_auth.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
+        "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+        "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -13977,7 +13995,22 @@
     ],
     "evidence": [
       "docs/evidence/serve-vault-name-bounds-20261130/cpu.json",
-      "docs/evidence/serve-vault-name-bounds-20261130/native-build.json"
-    ]
+      "docs/evidence/serve-vault-name-bounds-20261130/native-build.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/template-identity.json",
+      "docs/evidence/serve-vault-name-bounds-20261130/capacity.json"
+    ],
+    "capacity_review": {
+      "primary": 6,
+      "light": 10,
+      "predecessor": {
+        "primary": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
+        "light": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb"
+      },
+      "current": {
+        "primary": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+        "light": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506"
+      }
+    }
   }
 }
