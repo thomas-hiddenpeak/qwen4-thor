@@ -75,14 +75,15 @@ def business(stage):
     stage.same_model()
 
 
-def verify_call(row, owner, previous=None, *, recording=True):
+def verify_call(row, owner, previous=None, *, recording=True, secure_ingress=True):
     session = row['session_id']
     require = package.require
     require(owner in actor.TONES and owner == row['owner'] and re.fullmatch(r'live_[a-f0-9]{32}',session),
             'Outgoing session or owner differs')
     other = 'beta' if owner == 'alpha' else 'alpha'
     path = '/v1/live/sessions/'+session
-    expected = [(owner,'POST','/v1/live/sessions',201), (owner,'WSS',path+'/attach',101),
+    upgrade = 'WSS' if secure_ingress else 'WS'
+    expected = [(owner,'POST','/v1/live/sessions',201), (owner,upgrade,path+'/attach',101),
                 (owner,'POST',path+'/hangup',200), (other,'GET',path+'/content',404),
                 (owner,'GET',path+'/content',200 if recording else 404)]
     if not recording:
@@ -106,7 +107,7 @@ def verify_call(row, owner, previous=None, *, recording=True):
     rows = row['requests']
     require([(r['client'],r['method'],r['path'],r['status']) for r in rows] == expected and
             row['previous'] == restored, 'Scoped requests or restored recording differ')
-    ids = [r['request_id'] for r in rows if r['method'] != 'WSS']
+    ids = [r['request_id'] for r in rows if r['method'] != upgrade]
     require(len(set(ids)) == len(ids) and all(re.fullmatch(r'req-[a-f0-9]{32}', s) for s in ids),
             'Distinct HTTP receipts required')
     events = row['events']

@@ -67,6 +67,14 @@ class OutboundReceipt(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Scoped requests'):
             profiles.verify_call(row, 'beta', first, recording=False)
 
+    def test_upgrade_receipt_matches_the_deployed_ingress(self):
+        with self.assertRaisesRegex(RuntimeError, 'Scoped requests'):
+            profiles.verify_call(self.primary, 'alpha', secure_ingress=False)
+        self.primary['requests'][1]['method'] = 'WS'
+        profiles.verify_call(self.primary, 'alpha', secure_ingress=False)
+        with self.assertRaisesRegex(RuntimeError, 'Scoped requests'):
+            profiles.verify_call(self.primary, 'alpha', secure_ingress=True)
+
     def test_stale_recording_or_different_owner_is_rejected(self):
         for key, value in [('session_id',self.light['session_id']),('sha256','0'*64),('size',44)]:
             row = copy.deepcopy(self.light)

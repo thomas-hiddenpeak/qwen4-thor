@@ -130,7 +130,7 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None,
             http_no_proxy=['127.0.0.1'], sslopt=dict(ca_certs=ca, cert_reqs=ssl.CERT_REQUIRED) if ctx else {})
         stack.callback(ws.close, timeout=1)
         require(ws.getstatus() == 101, 'Scoped WebSocket upgrade')
-        requests.append(dict(client=owner, method='WSS', path=path+'/attach', status=101))
+        requests.append(dict(client=owner, method=scheme.upper(), path=path+'/attach', status=101))
 
         def read_until(kind, consume=None):
             end = time.monotonic()+8

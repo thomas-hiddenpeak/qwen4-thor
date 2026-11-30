@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+主包与回退包自带的服务命令均已在 Thor 成功开启录音。两份派生包逐项保留各自原包的模型、媒体程序、客户端和容量记录，设置只有 `application_state.live_recordings` 发生变化。默认策略关闭录音。下一步在托管服务验证两种策略的双向通话和故障恢复。 [运行记录](evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json)
+
 从托管候选包执行 `q4t service prepare --live-recordings` 时，原包在服务目录顶层查找 Responses 客户端，实机返回 FileNotFoundError。打包器现按服务清单校验内层引擎和两个客户端的摘要，再打包时复核实际复制的字节。13 项 CPU 检查通过。原容量短验显式允许录音，默认发行策略关闭录音。下一步从两个修复后的封包分别配置录音，再验证两种策略的实际通话与故障恢复。 [复现与修复](evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json)
 
 外呼主包和独立回退候选包已构建。两份包都绑定已验引擎、三个媒体程序和各自的前序发行，1120 份协议源码已与编译清单核对。可选的 arm64 媒体包已解包核对三个可执行文件。当前默认仍是 rev638、STOPPED。候选的自监护程序与 CUDA 探针已重新构建，待实机验证模型重建和网关故障切换。 [候选包记录](evidence/serve-live-outbound-sip-20261201/packages.json)

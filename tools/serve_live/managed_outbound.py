@@ -19,7 +19,7 @@ def check(out, mode, profile, recording):
     owner = 'alpha' if mode == 'prepare' else 'beta'
     prior = None if mode == 'prepare' else package.read(out/'prepare-call.json')
     row = package.read(out/(mode+'-call.json'))
-    profiles.verify_call(row, owner, prior, recording=recording)
+    profiles.verify_call(row, owner, prior, recording=recording, secure_ingress=False)
     proof = package.read(out/(mode+'-runtime.json'))
     package.require(proof['recording_enabled'] is recording and proof['model_pid'] > 0 and
                     proof['model_binary_sha256'] == profile['identity']['binary_sha256'] and
@@ -37,7 +37,7 @@ def check(out, mode, profile, recording):
     return dict(session=row['session_id'], owner=owner, stored_metadata=proof['stored_metadata'],
                 previous=row['previous'], recording=recording, receipt_sha256=package.sha(out/(mode+'-call.json')),
                 runtime_sha256=package.sha(out/(mode+'-runtime.json')),
-                traces=[r['request_id'] for r in row['requests'] if r['method'] != 'WSS'])
+                traces=[r['request_id'] for r in row['requests'] if r['method'] != 'WS'])
 
 
 def execute(policy, out, port, mode, engine, model_pid, carrier, carrier_pins, recording, previous=None):
