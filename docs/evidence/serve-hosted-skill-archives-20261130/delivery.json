@@ -1,0 +1,194 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 634,
+    "version_revision": 246,
+    "profile_revision": 129,
+    "previous_profile_revision": 128,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+    "fallback": "9a0cbbf8c0d5ac2e86788c4df6d8ea45cdc84390ced3631e73356f24707805e8",
+    "engine": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 632,
+  "previous_delivery": "../serve-vector-file-filters-20261130/delivery.json",
+  "signed_source": "e321a255189c42af5ca5793ae4db8810da663023",
+  "qualified_commit": "8cf47253b8518b9156b270b29a5685a2981de04e",
+  "evidence_sha256": {
+    "agent-sse-heartbeat.json": "610ec247f2a75b2696c3d805ec77e85a38cc27ce3634d315bb6e999cd65c8a40",
+    "capacity.json": "74066f88cc150b7eb65a21b54bbadcb7e7b9a526ad87628b5c16005f2175d08e",
+    "cpu.json": "c960388015b6e8dec5c5b88e742a67b3c0169bdbff20f51a36636ceb4f71dd1e",
+    "managed.json": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
+    "mounts-cpu.json": "cdbcd20fb3269ed1d2025c7f404a337353b84bee4486ac7a5be0064fd845e9bb",
+    "native-tool-call.json": "5abf5bc42cd2047cbd680a6e2ab0896c3228edbae67727d9b392a72588e899ee"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "4a31fda27c0ebf460239395dff7f8279fd24be73fb4cfa654ee27302727e197f",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "534ce0989624f2b4efaeb0b96d8fe17bed1220a0f60785eae64f2731da0851eb",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-30T08:40:56.086171+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "e321a255189c42af5ca5793ae4db8810da663023",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src/.q4t-work/cold634-01/plan.json",
+    "plan_sha256": "fd45d8082e5a67e64bb32afceb1e4a399755581c78939cce8111b69c80e1570a",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "a5689a5eef5e438f70230374a22ca36e8e0aa880fdbc79045f650ff7c9546f5d"
+    },
+    "publish": {
+      "status": "COMPLETED",
+      "receipt_sha256": "8b92916663bb2dfbd0f840d52bdf938cce57e7a5c64282a25628a53927bd60c9"
+    }
+  },
+  "profile_migration": {
+    "from_revision": 128,
+    "to_revision": 129,
+    "request": "80f55a6b-bfc4-4c35-953a-79ef1e22a200",
+    "migration_request": "495a1ea9-5639-50be-9438-f226317e1bde",
+    "bound_registry": "6d070d9604645b51cfbe34422f4f6feb47a3d78e98380c0d2ef8fe4c94dfb8c9",
+    "policy": "90205eeda04cd42a4c8058320985fb42d96f8329b4a232e82a8c73109857bbde",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "a8b316a9a8de1a09a342fbde02fe7b06a1fbf108904b13d35005270126a261e4",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "28e9b8f984c68e8905f5634155392b695ca01c518ef02d8b7e8a728c84c689a2"
+        ],
+        "sha256": "8fd2ff45ae134841269a475e22b914dc2e436d04cc4d12313cda19e9c31dd069",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "5407f9db-9cbf-421f-860e-1ba610b0e450"
+        ],
+        "sha256": "eae281a7fd87966be2d4c162aadbc6de2aac28ef7bdc9d54a6cd7ce0e789f68e",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "6780e3bd-3317-4d55-90b5-5608c73596c6"
+        ],
+        "sha256": "cc7db83d080b8b13d6d4067ecc662d4d9e2af313ab738a959eee28b691a418f3",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "c8d501d02574a7378c14993b7f90f6b1491dbe65d48ac8921852f379c1461d31",
+      "fallback": "c8d501d02574a7378c14993b7f90f6b1491dbe65d48ac8921852f379c1461d31"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "hosted_skills": {
+    "engine_source": "1a137ec7807cd7c8e70b273aad2933eaa061cb1d",
+    "protocol": "ac22f4d3e0e7c7be6638fb1e30579908fa20a26c33f0a3c10029b5a95ed44e53",
+    "native_sdk": "python-3.55.1",
+    "native_tls_requests": 20,
+    "first_answer": "628",
+    "second_answer": "632",
+    "document_sha256": {
+      "primary": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+      "light": "75b820a98a43e6059e46163f99dd2aa8eb4435b259771d1e3323aa33bdece9ae"
+    },
+    "capacity_requests": {
+      "primary": 14,
+      "light": 11
+    },
+    "recovery_requests": {
+      "fallback": 25,
+      "primary": 25
+    },
+    "accepted_managed_starts": 4,
+    "total_managed_starts": 4
+  },
+  "optional_units": {
+    "nvargus-daemon.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    },
+    "jtop.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    }
+  },
+  "prepublication_retry": {
+    "first_failure": "b5690bb076278821e256167a3cba7b6959576dfa33d180317427201149b0f086",
+    "original_inputs": "a8b316a9a8de1a09a342fbde02fe7b06a1fbf108904b13d35005270126a261e4",
+    "checked_inputs": 94,
+    "maintenance": "aa8d9d694cdbb8290e613e2853175cde579d1b3f8791652e4c127d4cb03c7d4b",
+    "lease": "a5689a5eef5e438f70230374a22ca36e8e0aa880fdbc79045f650ff7c9546f5d",
+    "previous_revision": 632,
+    "skipped_completed_operations": [
+      "archive-generations",
+      "archive-versions",
+      "archive-intents"
+    ],
+    "stage": "post-maintenance source recheck before promotion",
+    "cause": "Three tracked verification inputs were absent from the sparse worktree.",
+    "restored_files": [
+      "tools/serve_audit/hosted_skill_handoff.py",
+      "tools/serve_audit/hosted_skill_registry.mjs",
+      "tools/serve_responses/hosted_skill_profiles.py"
+    ],
+    "published_on_first_attempt": false
+  }
+}
