@@ -225,6 +225,7 @@ void ChatServer::HandleSipControl(int fd, std::string_view id,
         (io::ParseJson(body, &empty, true, {8, 32, 4096, true}) &&
          empty.IsObject() && empty.object.empty());
     bool closing = false;
+    bool outbound_sip = false;
     std::shared_future<bool> completion;
     {
       std::lock_guard lock(live_media_mu_);
@@ -234,18 +235,37 @@ void ChatServer::HandleSipControl(int fd, std::string_view id,
             slot.client != http->Client().Id())
           continue;
         if (valid) closing = slot.hangup.exchange(true);
+        outbound_sip = !slot.webrtc_call;
         completion = slot.completion;
         break;
       }
     }
     if (completion.valid()) {
-      if (!valid)
+      if (!valid) {
         detail::SendError(fd, 400, "Hangup accepts no parameters", {}, "invalid_request");
-      else if (closing)
+        return;
+      }
+      if (closing) {
         detail::SendError(fd, 409, "Call is already closing", {}, "call_closing");
-      else if (completion.wait_for(5s) != std::future_status::ready)
-        detail::SendError(fd, 504, "Call close timed out", {}, "call_close_timeout");
-      else if (!completion.get())
+        return;
+      }
+      // Finalizing a voiced call can still be transcribing its last samples
+      // and committing the recording after the carrier acknowledged BYE.
+      const auto until = Clock::now() + MediaHangupTimeout(
+          outbound_sip, std::chrono::milliseconds(request_deadline_ms_));
+      while (completion.wait_until(std::min(until, Clock::now() + 100ms)) !=
+             std::future_status::ready) {
+        if (detail::ClientConnectionFailed(fd)) return;
+        if (stop_requested_.load()) {
+          detail::SendError(fd, 503, "Server is stopping", {}, "server_stopping");
+          return;
+        }
+        if (Clock::now() >= until) {
+          detail::SendError(fd, 504, "Call close timed out", {}, "call_close_timeout");
+          return;
+        }
+      }
+      if (!completion.get())
         detail::SendError(fd, 502, "Media drain was not confirmed", {}, "call_close_failed");
       else
         detail::SendSimple(fd, 200, "OK", "", "application/json");
@@ -435,7 +455,7 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
   limits.message_bytes = message_bytes;
   limits.outbound_sip = outbound;
   limits.lifetime = outbound ? kSipConnectedLifetime + kSipRingTimeout : 3540s;
-  limits.drain = 45s;
+  limits.drain = kLiveMediaBackendDrain;
   const auto expires = std::chrono::duration_cast<std::chrono::seconds>(
                            (std::chrono::system_clock::now() + limits.lifetime)
                                .time_since_epoch())

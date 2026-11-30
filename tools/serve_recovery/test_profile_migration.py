@@ -28,6 +28,25 @@ def bind_records(registry, records):
     return evidence
 
 
+class OutboundSipHistoryTests(unittest.TestCase):
+    def test_outgoing_sip_requires_reviewed_durations_trunks_and_receipt(self):
+        from tools.serve_recovery import profile_live_reuse as live
+        contract = dict(sip_inbound_trunks='configured_file',
+                        sip_outbound=live.OUTBOUND_SIP_CAPABILITY)
+        receipt = {live.OUTBOUND_SIP_RECEIPT: 'a' * 64}
+        for fields, evidence in (
+                (contract, {}),
+                (contract, {live.OUTBOUND_SIP_RECEIPT: 'invalid'}),
+                (dict(contract, sip_inbound_trunks='automatic'), receipt),
+                (dict(contract, sip_outbound=dict(live.OUTBOUND_SIP_CAPABILITY,
+                                                 connected_timeout_seconds=3600)), receipt),
+                (dict(sip_outbound=live.OUTBOUND_SIP_CAPABILITY), receipt),
+                (contract, receipt)):
+            with self.subTest(contract=fields, evidence=evidence), self.assertRaisesRegex(
+                    ledger.LedgerError, 'outgoing SIP'):
+                live.format_for(dict(live=fields), evidence)
+
+
 class MigrationTests(unittest.TestCase):
     def test_environment_templates_and_traces_require_a_complete_owned_handoff(self):
         from tools.serve_recovery import profile_live_reuse as live

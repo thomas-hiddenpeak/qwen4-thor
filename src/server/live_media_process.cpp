@@ -98,7 +98,7 @@ bool LiveMediaProcess::ActivateSip(const std::function<bool()>& cancelled) {
 }
 
 bool LiveMediaProcess::Drain(std::stop_token stop) {
-  const auto deadline = Clock::now() + std::chrono::seconds(3);
+  const auto deadline = Clock::now() + kDrainTimeout;
   bool requested = false;
   while (!stop.stop_requested() && Clock::now() < deadline) {
     if (!requested) requested = Send('X', {});

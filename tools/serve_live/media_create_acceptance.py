@@ -36,7 +36,7 @@ class Stage(live.Stage):
                     **operation)
         env = dict(os.environ, Q4T_NODE_SDK_DIR=self.plan['sdk_directory'],
                    NODE_EXTRA_CA_CERTS=self.plan['tls']['certificate'])
-        child = subprocess.run(['node', ROOT/'tools/serve_live/media_create_sdk.mjs'],
+        child = subprocess.run([live.sdk_node(self.plan), ROOT/'tools/serve_live/media_create_sdk.mjs'],
             input=json.dumps(args), text=True, capture_output=True, timeout=25, env=env, check=False)
         require(child.returncode == 0 and len(child.stdout) < 131072,
                 'SDK did not return a bounded response: '+child.stderr[-1200:])

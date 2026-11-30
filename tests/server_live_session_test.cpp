@@ -494,6 +494,25 @@ Q4T_TEST(live_responses_backpressure_before_commit_and_close_drains_checker) {
   return true;
 }
 
+Q4T_TEST(live_outbound_hangup_allows_backend_drain_after_carrier_ack) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.drain = kLiveMediaBackendDrain;
+  LiveMediaCall call("live_slow_close", 1795200000, false, f.callbacks,
+                     f.limits, [](char, auto) { return true; });
+  Q4T_CHECK(call.Start(Parse(R"({"model":"native"})")).ok() &&
+            call.Receive('V', {}) && call.EndTransport());
+  f.now += 6s;
+  Q4T_CHECK(call.Tick(f.now) && !call.Finished() && f.backend.closes == 1);
+  Q4T_CHECK(MediaHangupTimeout(true, 3min) > kLiveMediaBackendDrain);
+  Q4T_CHECK(MediaHangupTimeout(false, 3min) < MediaHangupTimeout(true, 3min));
+  Q4T_CHECK(MediaHangupTimeout(true, 1250ms) == 1250ms);
+  f.backend.drained = true;
+  Q4T_CHECK(call.Tick(f.now) && call.Finished() && call.Succeeded());
+  return true;
+}
+
 Q4T_TEST(live_outbound_drains_late_carrier_packets_until_the_bye_receipt) {
   Fixture f;
   f.callbacks.configuration.transport = LiveTransport::kSip;

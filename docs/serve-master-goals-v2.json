@@ -107,7 +107,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
-        "evidence/serve-live-outbound-sip-20261201/native-http.json"
+        "evidence/serve-live-outbound-sip-20261201/native-http.json",
+        "evidence/serve-live-outbound-sip-20261201/profiles.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1209,11 +1210,12 @@
         "managed_source_sha256": "46541731692efda44b90f2cdaf91d12dba1cffff1d3bba1b673742753b1ccbc9"
       },
       "live_outbound_sip_20261201": {
-        "state": "candidate_connected_audio_verified",
+        "state": "registered_capacities_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Managed primary/fallback qualification and production issuance of outgoing SIP"
+          "Managed model recovery and gateway fallback business acceptance",
+          "Issue both packages and update the operator handoff"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
@@ -1221,7 +1223,11 @@
         "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "verified_outbound_sdk_versions": 6,
         "connected_audio_evidence": "evidence/serve-live-outbound-sip-20261201/connected-audio.json",
-        "verified_connected_audio_seconds_with_controlled_clock": 7200
+        "verified_connected_audio_seconds_with_controlled_clock": 7200,
+        "capacity_evidence": "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "verified_capacity_calls": 2,
+        "previous_recording_verified_bytes": 537016,
+        "managed_recovery_verified": false
       }
     },
     {
@@ -4919,7 +4925,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
-        "evidence/serve-live-outbound-sip-20261201/native-http.json"
+        "evidence/serve-live-outbound-sip-20261201/native-http.json",
+        "evidence/serve-live-outbound-sip-20261201/profiles.json"
       ],
       "release": null,
       "findings": [
@@ -7675,11 +7682,12 @@
         "managed_source_sha256": "46541731692efda44b90f2cdaf91d12dba1cffff1d3bba1b673742753b1ccbc9"
       },
       "live_outbound_sip_20261201": {
-        "state": "candidate_connected_audio_verified",
+        "state": "registered_capacities_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Managed primary/fallback qualification and production issuance of outgoing SIP"
+          "Managed model recovery and gateway fallback business acceptance",
+          "Issue both packages and update the operator handoff"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
@@ -7687,7 +7695,11 @@
         "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "verified_outbound_sdk_versions": 6,
         "connected_audio_evidence": "evidence/serve-live-outbound-sip-20261201/connected-audio.json",
-        "verified_connected_audio_seconds_with_controlled_clock": 7200
+        "verified_connected_audio_seconds_with_controlled_clock": 7200,
+        "capacity_evidence": "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "verified_capacity_calls": 2,
+        "previous_recording_verified_bytes": 537016,
+        "managed_recovery_verified": false
       }
     },
     {
@@ -8880,7 +8892,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
-        "evidence/serve-live-outbound-sip-20261201/native-http.json"
+        "evidence/serve-live-outbound-sip-20261201/native-http.json",
+        "evidence/serve-live-outbound-sip-20261201/profiles.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -10624,11 +10637,12 @@
         "managed_source_sha256": "46541731692efda44b90f2cdaf91d12dba1cffff1d3bba1b673742753b1ccbc9"
       },
       "live_outbound_sip_20261201": {
-        "state": "candidate_connected_audio_verified",
+        "state": "registered_capacities_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Managed primary/fallback qualification and production issuance of outgoing SIP"
+          "Managed model recovery and gateway fallback business acceptance",
+          "Issue both packages and update the operator handoff"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
@@ -10636,7 +10650,11 @@
         "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "verified_outbound_sdk_versions": 6,
         "connected_audio_evidence": "evidence/serve-live-outbound-sip-20261201/connected-audio.json",
-        "verified_connected_audio_seconds_with_controlled_clock": 7200
+        "verified_connected_audio_seconds_with_controlled_clock": 7200,
+        "capacity_evidence": "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "verified_capacity_calls": 2,
+        "previous_recording_verified_bytes": 537016,
+        "managed_recovery_verified": false
       }
     },
     {

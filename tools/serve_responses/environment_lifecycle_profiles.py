@@ -45,7 +45,8 @@ def prepare_candidate(out, build, deployment, release_path, reviewed, key, drive
                           reviewed, key, drivers)
 
 
-def prepare_from_manifest(out, build, deployment, manifest_sha256, reviewed, key, drivers):
+def prepare_from_manifest(out, build, deployment, manifest_sha256, reviewed, key, drivers,
+                          *, live_workers=None, worker_directory=None):
     source = deployment/'build/service'
     manifest = bundle.verify(source, manifest_sha256)
     engine = pkg.verify(source/'engine', manifest['engine_manifest_sha256'])
@@ -56,9 +57,14 @@ def prepare_from_manifest(out, build, deployment, manifest_sha256, reviewed, key
     protected = {str(deployment/'build'/n):pkg.sha(deployment/'build'/n)
                  for n in ('q4t','q4t.release.json','service/manifest.json',
                            'service.release.json','service-native-state/ledger.json')}
-    profile_acceptance.prepare_profiles(out, manifest, engine,
-        dict(engine['live_workers'], engine_sha256=candidate['binary']), candidate['ingress'],
-        build=build, protected=protected, installed_workers=source/'engine',
+    pkg.require((live_workers is None) == (worker_directory is None),
+                'qualified media workers and their directory must be supplied together')
+    if live_workers is None:
+        live_workers = dict(engine['live_workers'], engine_sha256=candidate['binary'])
+        worker_directory = source/'engine'
+    pkg.accepted_live_workers({'live_workers': live_workers}, candidate['binary'])
+    profile_acceptance.prepare_profiles(out, manifest, engine, live_workers, candidate['ingress'],
+        build=build, protected=protected, installed_workers=worker_directory,
         selected_manifest=source/'manifest.json',
         previous_fixture=deployment/'.q4t-work/serve-live-20261121/fixture-business-01')
     for name in profile_acceptance.PROFILES:

@@ -4,7 +4,9 @@
 
 #include "object_protocol.h"
 #include "q4t/io/base64.h"
+#include "q4t/server/live_media_process.h"
 #include "q4t/server/realtime_transcription_protocol.h"
+#include "q4t/server/sip_call_limits.h"
 
 namespace q4t::server {
 namespace {
@@ -12,6 +14,14 @@ using namespace object_detail;
 constexpr size_t kPacketBytes = 65535, kPcmPacket = 960;
 constexpr size_t kDataBytes = 4ULL << 20;
 }  // namespace
+
+std::chrono::milliseconds MediaHangupTimeout(
+    bool outbound_sip, std::chrono::milliseconds request_timeout) {
+  auto timeout = kLiveMediaBackendDrain + LiveMediaProcess::kDrainTimeout;
+  if (outbound_sip) timeout += kSipByeTimeout;
+  return std::min(request_timeout,
+                  std::chrono::duration_cast<std::chrono::milliseconds>(timeout));
+}
 
 LiveMediaCall::LiveMediaCall(std::string id, uint64_t expires_at,
                              bool expect_channel,

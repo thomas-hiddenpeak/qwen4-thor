@@ -1032,6 +1032,8 @@ WebRTC、NICE 与对应编解码插件。ICE 默认绑定回环，受控内网�
 
 工作分支的 SIP 来电信令进程 `q4t-live-sip` 使用可选的 Sofia-SIP（LGPL-2.1-or-later）。电话媒体进程 `q4t-sip-media` 使用系统 libSRTP2 和 GStreamer。真实通话已覆盖接听、工具回填、版本播报和挂断。[电话验收](docs/evidence/serve-tool-enum-padding-20261123/README.md)
 
+外呼候选在 `GET /v1/capabilities` 的 `live.sip_outbound` 中声明拨号方式和期限。发起通话时，客户端在 `POST /v1/live/sessions` 的 `transport.trunk` 中提供 `sips:` 中继。来电使用部署时配置的中继文件。振铃最多 180 秒，接通后最多 7200 秒。 [外呼与录音验收](docs/evidence/serve-live-outbound-sip-20261201/connected-audio.json)
+
 从源码准备发行目录时，编译启用的媒体目标后，运行
 `cmake --install build --component q4t-live-workers --prefix /absolute/path/to/staging`。
 该组件只安装本次构建生成的 q4t 媒体程序。将其与引擎置于同一目录，由部署环境为启用的功能提供相应运行库和插件。[迁移验证](docs/evidence/serve-live-worker-install-20261123/README.md)

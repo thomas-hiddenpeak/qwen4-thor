@@ -3,6 +3,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <functional>
 #include <stop_token>
 #include <string_view>
@@ -12,6 +13,7 @@
 namespace q4t::server {
 class LiveMediaProcess {
  public:
+  static constexpr auto kDrainTimeout = std::chrono::seconds(3);
   LiveMediaProcess() = default;
   ~LiveMediaProcess();
   LiveMediaProcess(const LiveMediaProcess&) = delete;

@@ -1,11 +1,17 @@
 // One owner maps a negotiated WebRTC carrier to the native Live session.
 #pragma once
 
+#include <chrono>
+
 #include "q4t/server/live_media_policy.h"
 #include "q4t/server/live_session.h"
 #include "q4t/server/live_sideband.h"
 
 namespace q4t::server {
+inline constexpr auto kLiveMediaBackendDrain = std::chrono::seconds(45);
+std::chrono::milliseconds MediaHangupTimeout(
+    bool outbound_sip, std::chrono::milliseconds request_timeout);
+
 class IMediaCall {
  public:
   using Clock = std::chrono::steady_clock;
