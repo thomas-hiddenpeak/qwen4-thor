@@ -1,5 +1,7 @@
 #include "file_fetch_internal.h"
 
+#include "q4t/service/public_address.h"
+
 #include <algorithm>
 #include <charconv>
 #include <cstring>
@@ -32,10 +34,6 @@ bool Host(std::string_view host) {
     host.remove_prefix(dot + 1);
   }
   return false;
-}
-bool In(const Address& address, const char* cidr) {
-  Network network;
-  return network.Parse(cidr) && network.Contains(address);
 }
 std::string RemoveDots(std::string path) {
   // RFC 3986 path normalization, only for resolving a redirect reference.
@@ -162,33 +160,13 @@ bool Redirect(const Url& from, std::string_view location, Url* out) {
   return !from.tls || out->tls;
 }
 bool AllowedAddress(const Address& raw, const FileFetchOptions& options) {
-  auto address = raw;
-  const unsigned char mapped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255};
-  if (address.family == AF_INET6 &&
-      std::memcmp(address.bytes.data(), mapped, 12) == 0) {
-    std::memmove(address.bytes.data(), address.bytes.data() + 12, 4);
-    address.family = AF_INET;
-  }
+  const auto address = service::CanonicalNetworkAddress(raw);
   if (address.family != AF_INET && address.family != AF_INET6) return false;
   for (const auto& cidr : options.allowed_networks) {
     Network network;
     if (network.Parse(cidr) && network.Contains(address)) return true;
   }
-  if (!options.public_networks) return false;
-  if (address.family == AF_INET) {
-    for (const auto* cidr :
-         {"0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
-          "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24",
-          "192.88.99.0/24", "192.168.0.0/16", "198.18.0.0/15",
-          "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4"})
-      if (In(address, cidr)) return false;
-    return true;
-  }
-  // Conservative global unicast, excluding special/transition/documentation
-  // ranges. Administrators can explicitly grant a required special network.
-  return In(address, "2000::/3") && !In(address, "2001::/23") &&
-         !In(address, "2001:db8::/32") && !In(address, "2002::/16") &&
-         !In(address, "3fff::/20");
+  return options.public_networks && service::PublicNetworkAddress(address);
 }
 bool AllowedUrl(const Url& url, const FileFetchOptions& options) {
   if ((!url.tls && !options.allow_http) ||

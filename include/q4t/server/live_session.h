@@ -58,6 +58,7 @@ struct LiveSessionLimits {
   size_t deferred_events = 256;
   std::chrono::milliseconds startup{30000}, lifetime{3600000}, drain{30000},
       output{15000}, usage_interval{1000};
+  bool outbound_sip = false;
 };
 
 class LiveSession {

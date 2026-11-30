@@ -65,9 +65,9 @@ bool LiveSession::AdvanceClock() {
 }
 bool LiveSession::Start() {
   if (state_ != State::kCreated || !ValidApplicationId(id_) || !expires_at_ ||
-      expires_at_ > 9007199254740991ULL || !output_.message_bytes || !output_.closed || !output_.try_push ||
-      output_.closed() || !callbacks_.create ||
-      !callbacks_.configuration.count_text ||
+      expires_at_ > 9007199254740991ULL || !output_.message_bytes ||
+      !output_.closed || !output_.try_push || output_.closed() ||
+      !callbacks_.create || !callbacks_.configuration.count_text ||
       !callbacks_.configuration.count_history ||
       !callbacks_.configuration.validate ||
       callbacks_.configuration.default_voice.IsNull() ||
@@ -76,7 +76,9 @@ bool LiveSession::Start() {
       !limits_.deferred_bytes || limits_.deferred_bytes > (32ULL << 20) ||
       !limits_.deferred_events || limits_.deferred_events > 1024 ||
       limits_.startup.count() <= 0 || limits_.startup.count() > 60000 ||
-      limits_.lifetime.count() <= 0 || limits_.lifetime.count() > 3600000 ||
+      limits_.lifetime.count() <= 0 ||
+      limits_.lifetime > (limits_.outbound_sip ? std::chrono::minutes(123)
+                                               : std::chrono::minutes(60)) ||
       limits_.drain.count() <= 0 || limits_.drain.count() > 60000 ||
       limits_.output.count() <= 0 || limits_.output.count() > 60000 ||
       limits_.usage_interval.count() < 100 || !AdvanceClock())
@@ -185,7 +187,8 @@ ObjectReply LiveSession::StartMedia(const Json& configuration,
       state_ != State::kWaiting || !AdvanceClock())
     return Invalid("live_startup_unavailable", "Media session cannot start", {}, 503);
   auto request = Object({{"session", configuration}});
-  if (callbacks_.configuration.transport == LiveTransport::kSip) {
+  if (callbacks_.configuration.transport == LiveTransport::kSip &&
+      !limits_.outbound_sip) {
     ChatPlanError error;
     const auto valid =
         ValidateLiveWireShape(request, LiveShape::kSessionAccept, &error);

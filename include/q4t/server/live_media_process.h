@@ -20,7 +20,8 @@ class LiveMediaProcess {
                         const std::function<bool()>& cancelled,
                         std::string* answer,
                         const std::string* sip_peer = nullptr,
-                        const std::string& worker_sha256 = {});
+                        const std::string& worker_sha256 = {},
+                        bool outbound = false);
   bool Send(char type, std::string_view payload);
   bool Drain(std::stop_token stop);
   bool ActivateSip(const std::function<bool()>& cancelled);

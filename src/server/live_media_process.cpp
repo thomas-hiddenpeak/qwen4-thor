@@ -139,7 +139,8 @@ ObjectReply LiveMediaProcess::Negotiate(std::string_view offer,
                                         const std::function<bool()>& cancelled,
                                         std::string* answer,
                                         const std::string* sip_peer,
-                                        const std::string& worker_sha256) {
+                                        const std::string& worker_sha256,
+                                        bool outbound) {
   if (offer.empty() || offer.size() >= buffer_.size() ||
       offer.find('\0') != offer.npos)
     return Error(400, "live_invalid_sdp", "Invalid media session description");
@@ -180,7 +181,10 @@ ObjectReply LiveMediaProcess::Negotiate(std::string_view offer,
     arguments = {engine.string(), "--live-worker-exec", name, worker_sha256};
   }
   arguments.insert(arguments.end(), {"3", address});
-  if (sip_peer) arguments.push_back(*sip_peer);
+  if (sip_peer) {
+    arguments.push_back(*sip_peer);
+    if (outbound) arguments.emplace_back("outbound");
+  }
   std::vector<char*> argv;
   for (auto& arg : arguments) argv.push_back(arg.data());
   argv.push_back(nullptr);

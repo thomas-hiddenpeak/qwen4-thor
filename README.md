@@ -1048,6 +1048,14 @@ python3 tools/serve_live/package_workers.py --workers "$WORKER_DIR" \
 sudo apt install --no-install-recommends ./q4t-live-workers.deb
 ```
 
+部署 SIP 时可以先检查已签名组件在本机能否加载。命令只检查选中的组件，
+输出缺失的共享库名称。入呼拒接验收在启动模型之前执行同一检查。
+
+```bash
+python3 -m tools.serve_live.worker_runtime --engine "$ENGINE_DIR" \
+  --worker q4t-live-sip --worker q4t-sip-media
+```
+
 
 Live 工作分支提供按会话录制。启动 `q4t serve` 或托管 `prepare` 时使用
 `--live-recordings` 开放权限，具名客户端在 `session.start` 中传入

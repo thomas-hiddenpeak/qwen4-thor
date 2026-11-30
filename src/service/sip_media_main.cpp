@@ -118,7 +118,7 @@ int Bind(Fd* fd, Address local, int port) {
 class Carrier {
  public:
   explicit Carrier(int owner) : owner_(owner) {}
-  bool Run(const char* local_ip, const char* remote_ip) {
+  bool Run(const char* local_ip, const char* remote_ip, bool outbound) {
     Address local, remote;
     if (!local.Parse(local_ip) || !remote.Parse(remote_ip) ||
         local.addr.ss_family != remote.addr.ss_family)
@@ -191,7 +191,8 @@ class Carrier {
     explicit_bzero(answer.data(), answer.size());
     if (!ready) return false;
     const auto start = Clock::now();
-    while (Clock::now() - start < std::chrono::hours(1) && audio_->Healthy()) {
+    const auto lifetime = std::chrono::hours(outbound ? 2 : 1);
+    while (Clock::now() - start < lifetime && audio_->Healthy()) {
       pollfd fds[] = {{owner_, POLLIN, 0},
                       {rtp_.fd, POLLIN, 0},
                       {rtcp_.fd, POLLIN, 0},
@@ -386,7 +387,8 @@ class Carrier {
 }  // namespace
 }  // namespace q4t::service
 int main(int argc, char** argv) {
-  if (argc != 4) return 2;
+  if (argc != 4 && !(argc == 5 && std::string_view(argv[4]) == "outbound"))
+    return 2;
   int fd = -1, type = 0;
   const auto* end = argv[1] + strlen(argv[1]);
   const auto parsed = std::from_chars(argv[1], end, fd);
@@ -403,7 +405,7 @@ int main(int argc, char** argv) {
   bool ok = false;
   {
     q4t::service::Carrier carrier(fd);
-    ok = carrier.Run(argv[2], argv[3]);
+    ok = carrier.Run(argv[2], argv[3], argc == 5);
   }
   q4t::service::Send(fd, ok ? 'X' : 'E');
   srtp_shutdown();

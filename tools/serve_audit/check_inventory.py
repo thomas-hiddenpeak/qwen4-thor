@@ -169,7 +169,7 @@ def current_surface(root):
             'owner->call = std::make_unique<TranslationMediaCall>(' not in media or
             'slot->attachable.store(!sip && !translation);' not in media or
             'ParseRealtimeWebRtcOffer(*offer_type, body, &offer, translation)' not in media or
-            'slot.session != id || slot.client != http->Client().Id()' not in media or
+            'slot.session != id || slot.client != http->Client().Id()' not in ' '.join(media.split()) or
             'RealtimeCarrier::kWebRtcData' not in media):
         raise ValueError('review SDP negotiation, data channel and call ownership')
     issuer = (root / 'src/server/chat_realtime_secrets.cpp').read_text()

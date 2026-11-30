@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
@@ -1195,10 +1196,17 @@
         "main_pull_request": 247
       },
       "live_outbound_sip_20261201": {
-        "state": "input_and_response_contract_only",
+        "state": "candidate_http_and_native_worker_short_checks_passed",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
-        "accepted_outbound_calls": 0,
-        "pending": "Asynchronous native TLS/Digest dialing, scoped sideband progress, SRTP media and actual SDK calls"
+        "accepted_outbound_calls": 2,
+        "pending": [
+          "Offer in the initial INVITE for early-offer-only carriers",
+          "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
+          "Additional authenticated in-dialog challenges and carrier compatibility",
+          "Official SDK outward call, managed primary/fallback qualification and release"
+        ],
+        "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
+        "production_registration": false
       }
     },
     {
@@ -4869,6 +4877,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-native-embedding-foundation-20261111/README.md",
         "evidence/serve-native-embedding-core-cpu-20261111/README.md",
         "evidence/serve-native-embedding-numerical-20261111/README.md",
@@ -7638,10 +7647,17 @@
         "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
       },
       "live_outbound_sip_20261201": {
-        "state": "input_and_response_contract_only",
+        "state": "candidate_http_and_native_worker_short_checks_passed",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
-        "accepted_outbound_calls": 0,
-        "pending": "Asynchronous native TLS/Digest dialing, scoped sideband progress, SRTP media and actual SDK calls"
+        "accepted_outbound_calls": 2,
+        "pending": [
+          "Offer in the initial INVITE for early-offer-only carriers",
+          "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
+          "Additional authenticated in-dialog challenges and carrier compatibility",
+          "Official SDK outward call, managed primary/fallback qualification and release"
+        ],
+        "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
+        "production_registration": false
       }
     },
     {
@@ -8764,6 +8780,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
@@ -10563,10 +10580,17 @@
         "main_pull_request": 247
       },
       "live_outbound_sip_20261201": {
-        "state": "input_and_response_contract_only",
+        "state": "candidate_http_and_native_worker_short_checks_passed",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
-        "accepted_outbound_calls": 0,
-        "pending": "Asynchronous native TLS/Digest dialing, scoped sideband progress, SRTP media and actual SDK calls"
+        "accepted_outbound_calls": 2,
+        "pending": [
+          "Offer in the initial INVITE for early-offer-only carriers",
+          "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
+          "Additional authenticated in-dialog challenges and carrier compatibility",
+          "Official SDK outward call, managed primary/fallback qualification and release"
+        ],
+        "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
+        "production_registration": false
       }
     },
     {

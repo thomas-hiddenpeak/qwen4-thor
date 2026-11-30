@@ -1,0 +1,263 @@
+{
+  "state": "candidate_http_and_native_worker_short_checks_passed",
+  "reference": "input-contract.json",
+  "parent": "1dca1b0ba1e8a0d9453b6e3852c8bf298f53a780",
+  "production_registration": false,
+  "engine": "5d28314cb50c823ece989bfa2835059b31c77cb8d1e3032a6f14b4df6bd9b6ca",
+  "workers": {
+    "q4t-live-webrtc": "e99de572b2986c2ee41c3af386570f4923e7131142606d66602a663475c534de",
+    "q4t-live-sip": "641548537ddb46a6e430c1082547942f752901a153b39b01076a7b4727026857",
+    "q4t-sip-media": "ecee2c057f40a37f8bdd6af244e9e5575997de5fcb9d63d2418a1cf7fe949121"
+  },
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "network": "Private network and mount namespaces, single loopback interface, no default route. Certificate trust confined to test processes.",
+  "live": {
+    "status": "PASS",
+    "sessions": 2,
+    "created_before_callee_reply": true,
+    "foreign_attach": 404,
+    "calls": [
+      "486/ACK",
+      "200/SDES-ACK/REFER/NOTIFY/BYE"
+    ],
+    "live_replay": true,
+    "core": "42",
+    "http": [
+      {
+        "path": "/v1/live/sessions",
+        "status": 201,
+        "trace": "req-f79a1710cbb7f6c246b24b6e68e36d4b",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 85
+      },
+      {
+        "path": "/v1/live/sessions",
+        "status": 201,
+        "trace": "req-8420ee5351c41035a740aedbd770fa0e",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 85
+      },
+      {
+        "path": "/v1/live/sessions/live_436dd61dcbf6d475620bcbc78548dbef/refer",
+        "status": 200,
+        "trace": "req-51e4904f1c5aa782c179e5659d3ca499",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 0
+      },
+      {
+        "path": "/v1/live/sessions/live_436dd61dcbf6d475620bcbc78548dbef/hangup",
+        "status": 200,
+        "trace": "req-34ed842f353522dd2703cef3b3be9d88",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 0
+      }
+    ],
+    "events": [
+      {
+        "session": "live_4354b06c601c0497c02b9792012fcb01",
+        "type": "transport.ringing",
+        "event": "event_7e22771a0d1e6719c04acc374026d06f",
+        "error": null
+      },
+      {
+        "session": "live_4354b06c601c0497c02b9792012fcb01",
+        "type": "transport.failed",
+        "event": "event_bf4f9d251c6c6181ee36bcedd5b7a9ef",
+        "error": "sip_busy"
+      },
+      {
+        "session": "live_4354b06c601c0497c02b9792012fcb01",
+        "type": "transport.ringing",
+        "event": "event_7e22771a0d1e6719c04acc374026d06f",
+        "error": null
+      },
+      {
+        "session": "live_4354b06c601c0497c02b9792012fcb01",
+        "type": "transport.failed",
+        "event": "event_bf4f9d251c6c6181ee36bcedd5b7a9ef",
+        "error": "sip_busy"
+      },
+      {
+        "session": "live_436dd61dcbf6d475620bcbc78548dbef",
+        "type": "transport.ringing",
+        "event": "event_f49adaaa440d272cea742e2ff3fc12aa",
+        "error": null
+      },
+      {
+        "session": "live_436dd61dcbf6d475620bcbc78548dbef",
+        "type": "transport.answered",
+        "event": "event_eb65c76940c2abcd6ce904b7bddd11c7",
+        "error": null
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "stage": "http-01",
+      "status": "FAIL",
+      "model": "f0dc4e9e903aa52ef66a6a1da71e63ea92adae267ae91028bc3be719f60a0b61",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "public_requests": 1,
+        "attachments": 0,
+        "controls": 31,
+        "chats": 0
+      },
+      "elapsed_seconds": 35.45090965926647,
+      "http": [
+        400
+      ],
+      "http_sha256": "d94741f0c9c0c37663f9dc402af609a71a33cd3b33e77787ecec8db011d27f86",
+      "outcome_sha256": "62318fe0675a0d5ac8a5c9a0d6bbc3c23f2e5d27b7f88920d936bf787c470c23",
+      "lease_sha256": "564cd59566891dc1bfef9abb575538a1801209bddaeb83d6f876255b90af5529",
+      "healthy_nvml_samples": 35,
+      "ports_released": true,
+      "owned_processes_remaining": 0,
+      "diagnosis": "Session creation was incorrectly validated as inbound acceptance."
+    },
+    {
+      "stage": "http-02",
+      "status": "FAIL",
+      "model": "f4056469783c64500d7969e203d5bfc4d312620732155c792975f6369222781b",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "public_requests": 1,
+        "attachments": 1,
+        "controls": 36,
+        "chats": 0
+      },
+      "elapsed_seconds": 41.49698446597904,
+      "http": [
+        201
+      ],
+      "http_sha256": "f5b45d39b85ffd3e05f5baa5b308248ad93d09af3432873786713b75c5b963cb",
+      "outcome_sha256": "9cb516a5213cc6005657c32b700ee2784f60e7256b3ad139d7a690a3e0a432d8",
+      "lease_sha256": "44bf8b79587d44446a6a194401430854a284198f3522a97e5d11560c5d7b82fe",
+      "healthy_nvml_samples": 41,
+      "ports_released": true,
+      "owned_processes_remaining": 0,
+      "diagnosis": "Client supplied a browser Origin to a server-to-server attachment; native TLS ingress returned 403 cors_origin_denied."
+    },
+    {
+      "stage": "http-03",
+      "status": "PASS",
+      "model": "f4056469783c64500d7969e203d5bfc4d312620732155c792975f6369222781b",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 2,
+        "public_requests": 4,
+        "attachments": 4,
+        "controls": 32,
+        "chats": 1
+      },
+      "elapsed_seconds": 36.34416101500392,
+      "http": [
+        201,
+        201,
+        200,
+        200
+      ],
+      "http_sha256": "ca5ff87acc92288322c27f951fd6d951a00c77b7f5df64e559e6250685634b08",
+      "outcome_sha256": "b40120ae7f27d75d6eb09e9985825c3cae063d3f95ee463b8afefe1fd98e1c47",
+      "lease_sha256": "2a7bff71cdb5784458408e1bfa390a8460de993920b4b0af665f5387181fc35d",
+      "healthy_nvml_samples": 36,
+      "ports_released": true,
+      "owned_processes_remaining": 0,
+      "wire_sha256": "bc784536c6104248d5de1b3ef609de71239e42a3f3377aec1e5e124d1a884b21"
+    },
+    {
+      "stage": "http-04",
+      "status": "PASS",
+      "model": "5d28314cb50c823ece989bfa2835059b31c77cb8d1e3032a6f14b4df6bd9b6ca",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 2,
+        "public_requests": 4,
+        "attachments": 4,
+        "controls": 32,
+        "chats": 1
+      },
+      "elapsed_seconds": 36.15515666175634,
+      "http": [
+        201,
+        201,
+        200,
+        200
+      ],
+      "http_sha256": "7197d08d7cb9430f532d271c2934aa404198d5ff3c1ecb64685d139f185956fe",
+      "outcome_sha256": "5e2c7163f6ea97521ef563b587059470ed934ef869364c9b615fbf93fa87dc56",
+      "lease_sha256": "9e0e5ff033614f175a3de84ed600cd88e61a405f43d7c2001bc92fcaf0c89f34",
+      "healthy_nvml_samples": 36,
+      "ports_released": true,
+      "owned_processes_remaining": 0,
+      "wire_sha256": "46cdfc912597d7c96a4a100e2116d1d64771186c71cc567163d26d102769fbe4"
+    }
+  ],
+  "source_files_sha256": {
+    "CMakeLists.txt": "95b2617fe64d54b01f58f70911466f964e8ac5277c63d1babe8cda268eaf881e",
+    "cmake/ChatProtocolIdentity.cmake": "e7ee4fbd8b782c37c4f167e640c26828ad915b86013af3c6e3d53d5e2cddcaba",
+    "cmake/HostTestSources.cmake": "d9ef2c7d24787047c024e121281273563713cc7a181950e07d4b8cd585d521fe",
+    "cmake/NativeSip.cmake": "f8c6f914f59186e44d45462981effb562bba3c25c8a2793cc5eaed0d0d241c3f",
+    "include/q4t/server/chat_server.h": "cf13c2187bbaa422c52ca739396f26477e11e0e71fc025eb6f1a3c08e1952de1",
+    "include/q4t/server/live_media_process.h": "65b7c4d921dfb7056fed63a9f01d9fbfb8275dfbf2e95dbe4a89bc1378bf5eef",
+    "include/q4t/server/live_session.h": "41a21b2dce356a1362d7df97cd776f236ddf0bc263f3d815d1d75bab64fce99f",
+    "include/q4t/server/live_sideband.h": "dc1933404c00e8afac47f9cc8d7f4883c180f1ee33ab03a899167bfe7f2cea5b",
+    "include/q4t/service/public_address.h": "7505c8ac392bfb7b008d46961f661d1ed07a25744c953a8ee7b22b19027090b3",
+    "src/server/chat_live_media.cpp": "cb023ced404c7d5a462c08663d713119a0f50114ca5aa1af68f15d223315b7ae",
+    "src/server/chat_live_sideband.cpp": "b017735a802cd8f03b135f5ef6f8cf4f1fd209c19efc93c47b997ef7ce3d5aed",
+    "src/server/file_fetch_policy.cpp": "26f7c2732f5ba57c9819d4fc8833d67972babaeda1d2e015796081157c18ad42",
+    "src/server/live_media_process.cpp": "c580452e7787e1863e7abe784e50f15dfec16fa04bcc2c9fe70fbd90a6483e6b",
+    "src/server/live_session.cpp": "70bc8e189fbb1793844a5d71bd97974dc15d23b2e057bbc9098490db12c3231f",
+    "src/server/live_sideband.cpp": "daa6b12f1eedc0eec186e609c06b1d92ac95b4967d533e78c7379a2ca0366b45",
+    "src/server/sip_outbound_call.cpp": "ba274058534cf93c550a455a2575a6ce25d4ed7760a72977a1ac5cf373d0921b",
+    "src/server/sip_outbound_call.h": "4962446f202690a8fd71fee32fdc8f2c27ac4ff342e4dedc4393512a3832309a",
+    "src/service/live_sip_dial.cpp": "0a61315782bd4588fd0a1ad81972f7dfae0709edc5b3d0b3e55416df38172d70",
+    "src/service/live_sip_dial.h": "54a152304aab8551258c07d026eba5fc6d28fc9af1cc3e3b9f3c43211b6c95f2",
+    "src/service/live_sip_digest.cpp": "b1435d6270997a8a592faac6394627d9324e6f8b41325da52c57c874eb70788d",
+    "src/service/live_sip_digest.h": "c3f83def0f1d00d6222dd7fcf197a7bc40e0ac23dd312cbaa74d4aebdaf34a83",
+    "src/service/live_sip_main.cpp": "b60cd68b619fe61cc2a590b9ef67033923609e3c5c6ec9618cfe420ebea99a5a",
+    "src/service/live_sip_tls.cpp": "852254aeeeafc7b92c702c713a6badf21cc63f35c0c17ce7e4ab07a440fd51a3",
+    "src/service/live_sip_tls.h": "70bfa372801f8ab079b537d5a0339df79e19dbb1036d55048b1ddd5c09bab56a",
+    "src/service/sip_media_main.cpp": "acba4f99ec4b1acc2458eb52829480ae317985eee971e33bdf0c046a25ae0ada",
+    "tests/server_live_session_test.cpp": "cf73b36c9ce1556fa652342a0487a8e7ec51e1c2d07a3dc746f2f7bf8b88cddd",
+    "tools/serve_live/sip_reject_acceptance.py": "7c39df7e2b96aa9e7715059ac1585fe370c70c09af0d4367a5f4af6adfbc58a0",
+    "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4",
+    "tools/serve_live/test_sip_outbound.py": "f98813b3cc950515f62191615e2e5135b0dfe572ff2274829476a58611913de0",
+    "tools/serve_live/test_worker_runtime.py": "3139eee50f4b1e23c1719124d105e2ab7ab5336a859c72059e9afb9b3f0301ba",
+    "tools/serve_live/worker_runtime.py": "fc987a1bd6c6e9ae97cc28a21eb47104225c07b19c3a692cafbfdc7d2f8d310d",
+    "tools/serve_service/package.py": "f647a0ed75dc19cdca503f00cfe8f2d8820ebbcea83563779cfe598d86f62237"
+  },
+  "targeted_cpu": {
+    "isolated-cmake-final.log": "9f884c5169117e493847659b4e0a6394c9670bac27d6fccda3000866429e0124",
+    "session-final.log": "c4ef312da785b7b4fb6a6b6fb58e82b60ccc6159d5c9ef4bc30e8e4d596881f6",
+    "input-final-02.log": "51576e26d8a770332681126f17ec558850938bbd4bb095841be8b9607705f6a5",
+    "preflight-cpu.log": "0b7b4534bb9f12901c35833cdb74a903789319e987cbc46fe12dcbcf9d98e296",
+    "session-before-fix-replay.log": "2492b02d2aeeffc61892c25e816686cc63bf14357224a22845ff06b0b83155aa"
+  },
+  "media_worker_tests": 5,
+  "session_tests": 5,
+  "input_and_network_tests": 9,
+  "runtime_loader_tests": 1,
+  "issued_rev638_optional_worker_loader_checks": 3,
+  "runtime_loader_impact": "Enabling a selected SIP acceptance checks its dynamic libraries before model start; the text supervisor runs independently.",
+  "remaining": [
+    "Offer in the initial INVITE for early-offer-only carriers",
+    "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
+    "Additional authenticated in-dialog challenges and carrier compatibility",
+    "Official SDK outward call, managed primary/fallback qualification and release"
+  ]
+}

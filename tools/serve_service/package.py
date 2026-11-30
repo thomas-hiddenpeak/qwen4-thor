@@ -692,13 +692,17 @@ def accepted_live_workers(decision, binary_sha256):
 def read_live_worker(path, expected):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
     with os.fdopen(fd, 'rb') as stream:
-        info = os.fstat(fd)
-        require(stat.S_ISREG(info.st_mode) and info.st_mode & stat.S_IXUSR and
-                4 <= info.st_size <= MAX_WORKER_BYTES, 'invalid media executable')
-        raw = stream.read(info.st_size + 1)
-        require(len(raw) == info.st_size and raw.startswith(b'\x7fELF') and
-                hashlib.sha256(raw).hexdigest() == expected, 'media executable identity differs')
-        return raw
+        return verify_live_worker(stream, expected)
+
+
+def verify_live_worker(stream, expected):
+    info = os.fstat(stream.fileno())
+    require(stat.S_ISREG(info.st_mode) and info.st_mode & stat.S_IXUSR and
+            4 <= info.st_size <= MAX_WORKER_BYTES, 'invalid media executable')
+    raw = stream.read(info.st_size + 1)
+    require(len(raw) == info.st_size and raw.startswith(b'\x7fELF') and
+            hashlib.sha256(raw).hexdigest() == expected, 'media executable identity differs')
+    return raw
 
 
 def live_worker_health(directory, manifest):

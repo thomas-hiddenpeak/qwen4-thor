@@ -16,7 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.serve_gateway import tls_fixture
-from tools.serve_live import responses_acceptance as live
+from tools.serve_live import responses_acceptance as live, worker_runtime
 from tools.serve_live.test_sip_trunk import PEER, Peer
 from tools.serve_realtime import transcription_acceptance as base
 from tools.serve_recovery import profile_acceptance as qualify
@@ -44,6 +44,7 @@ class Stage(base.Stage):
         return msg
 
     def start(self):
+        worker_runtime.check(Path(self.plan['sip_binary']), self.plan['sip_sha256'])
         pki = self.out/'trunk-pki'
         pki.mkdir(mode=0o700)
         self.ca = tls_fixture.ca(pki/'ca')

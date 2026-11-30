@@ -22,6 +22,9 @@ void LiveSideband::DropFront() {
   events_.pop_front();
 }
 void LiveSideband::Expire(Clock::time_point now) {
+  // The separate transport history contains only the small public call-progress
+  // events. A client can attach after a fast carrier rejection.
+  if (transport_history_) return;
   while (!events_.empty() && now - events_.front().at > kReplay) DropFront();
 }
 void LiveSideband::Lost(Clock::time_point now, bool session_changed) noexcept {
@@ -47,7 +50,9 @@ void LiveSideband::Publish(std::string_view text,
                         ? nullptr
                         : std::make_shared<const std::string>(realtime_session);
     std::lock_guard lock(mutex_);
-    if (finished_) return;
+    if (finished_ ||
+        (transport_history_ && (text.size() > 1024 || events_.size() >= 3)))
+      return;
     Expire(now);
     while (events_.size() >= kEvents || text.size() > kReplayBytes - bytes_) {
       incomplete_until_ =
@@ -95,7 +100,8 @@ void LiveSideband::InputAudio(std::string_view base64) noexcept {
 }
 ObjectReply LiveSideband::Attach(uint64_t* next, Clock::time_point now) {
   std::lock_guard lock(mutex_);
-  if (!next || finished_)
+  if (!next || (finished_ && (!transport_history_ || !graceful_ ||
+                              now - finished_at_ > std::chrono::seconds(60))))
     return Error(404, "object_not_found", "Live session not found");
   Expire(now);
   if (now <= incomplete_until_)
@@ -129,18 +135,20 @@ void LiveSideband::Finish(bool graceful) noexcept {
   std::lock_guard lock(mutex_);
   if (finished_) return;
   finished_ = true;
+  finished_at_ = Clock::now();
   graceful_ = graceful;
   commands_.clear();
   command_bytes_ = 0;
 }
 bool LiveSideband::HasSpace(size_t size) const {
   std::lock_guard lock(mutex_);
-  return !finished_ && size <= kCommandBytes - command_bytes_ &&
-         commands_.size() < kCommands;
+  return !transport_history_ && !finished_ &&
+         size <= kCommandBytes - command_bytes_ && commands_.size() < kCommands;
 }
 bool LiveSideband::Enqueue(WebSocketOpcode opcode, std::string_view message) {
   std::lock_guard lock(mutex_);
-  if (finished_ || message.size() > kCommandBytes - command_bytes_ ||
+  if (transport_history_ || finished_ ||
+      message.size() > kCommandBytes - command_bytes_ ||
       commands_.size() >= kCommands)
     return false;
   commands_.push_back({opcode, std::string(message)});

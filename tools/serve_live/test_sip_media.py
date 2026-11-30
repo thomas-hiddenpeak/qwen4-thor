@@ -82,20 +82,24 @@ class Codec:
 
 
 class MediaFixture:
+    carrier_ip = '127.0.0.1'
+
     def setUp(self):
         self.stack=contextlib.ExitStack()
         self.addCleanup(self.stack.close)
         self.key=secrets.token_bytes(30)
         self.rtp=self.stack.enter_context(socket.socket(socket.AF_INET,socket.SOCK_DGRAM))
         self.rtcp=self.stack.enter_context(socket.socket(socket.AF_INET,socket.SOCK_DGRAM))
-        for s in (self.rtp,self.rtcp): s.bind(('127.0.0.1',0))
+        for s in (self.rtp,self.rtcp): s.bind((self.carrier_ip,0))
 
-    def start(self, env=None, ip='127.0.0.1', peer='127.0.0.1'):
+    def start(self, env=None, ip='127.0.0.1', peer='127.0.0.1', outbound=False):
         owner, child=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
         self.owner=self.stack.enter_context(owner)
         self.owner.settimeout(4)
         with child:
-            self.proc=subprocess.Popen([WORKER,str(child.fileno()),ip,peer],pass_fds=(child.fileno(),),env=env)
+            args = [WORKER, str(child.fileno()), ip, peer]
+            if outbound: args.append('outbound')
+            self.proc=subprocess.Popen(args, pass_fds=(child.fileno(),),env=env)
         def stop(proc=self.proc):
             if proc.poll() is None:
                 proc.kill()
@@ -106,8 +110,8 @@ class MediaFixture:
         key=base64.b64encode(self.key).decode()
         pt={'PCMU':0,'PCMA':8,'OPUS':111}[codec]
         media=f'm=audio {self.rtp.getsockname()[1]} RTP/SAVP {pt}\r\n'
-        control='a=rtcp-mux\r\n' if mux else f'a=rtcp:{self.rtcp.getsockname()[1]} IN IP4 127.0.0.1\r\n'
-        return ('v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=carrier\r\nc=IN IP4 127.0.0.1\r\nt=0 0\r\n'+
+        control='a=rtcp-mux\r\n' if mux else f'a=rtcp:{self.rtcp.getsockname()[1]} IN IP4 {self.carrier_ip}\r\n'
+        return (f'v=0\r\no=- 1 1 IN IP4 {self.carrier_ip}\r\ns=carrier\r\nc=IN IP4 {self.carrier_ip}\r\nt=0 0\r\n'+
                 media+f'a=rtpmap:{pt} {codec}/'+('48000/2' if codec=='OPUS' else '8000')+
                 '\r\n'+control+f'a=crypto:7 {SUITE} inline:{key}\r\n')
 
@@ -124,8 +128,8 @@ class MediaFixture:
         self.assertTrue(('a=rtcp-mux' if mux else 'a=rtcp:') in s, 'RTCP endpoint missing')
         key=base64.b64decode(re.search(r'a=crypto:7 '+SUITE+r' inline:([^\r]+)',s)[1],validate=True)
         self.assertTrue(len(key)==30 and key!=self.key, 'fresh directional key')
-        self.target=('127.0.0.1',port)
-        self.control_target=('127.0.0.1',control)
+        self.target=(self.carrier_ip,port)
+        self.control_target=(self.carrier_ip,control)
         self.receive=session(key,True)
         self.send=session(self.key,False)
         return s
