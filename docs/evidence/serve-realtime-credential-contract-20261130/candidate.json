@@ -1,0 +1,220 @@
+{
+  "status": "PASS",
+  "stage": "candidate, prior to issuance",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3597171,
+    "model_exit": 0,
+    "recorded_requests": 28,
+    "requests": 28,
+    "seconds": 71.226
+  },
+  "preceding_publication": 636,
+  "preceding_engine": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
+  "candidate": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "run": "device-02",
+  "model_configuration": {
+    "mtp": false,
+    "max_prefill": 2048,
+    "max_len": 8192,
+    "max_tokens": 4096,
+    "purpose": "Credential business verification with lower memory residency after an NVML init stall"
+  },
+  "fix_commit": "89f71b9d2338b9dbeba9e355a536c96044829aec",
+  "source_parent": "3c0fc1b33e9f0ec31f5921b956ea21b11b0becb9",
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "transport": "native TLS HTTP and WebSocket, six stock SDK issuers, two isolated tenants",
+  "source_audio": {
+    "sha256": "b0e25b48845225acd325f9647b347538fe085a74dd8b58826e9c9c951ab04483",
+    "expected_transcript": "\u8bf7\u67e5\u8be2\u5f53\u524d\u9879\u76ee\u7248\u672c\u53f7\u3002"
+  },
+  "translation_audio": {
+    "sha256": "1a14e32fabaa9602179352659aabfd65ba85ff0e2daab337389cb04ec8d95fbc"
+  },
+  "issuers": {
+    "python-2.8.1": "alpha",
+    "python-2.33.0": "beta",
+    "python-3.42.1": "alpha",
+    "python-3.55.1": "beta",
+    "node-6.34.0": "alpha",
+    "node-7.47.0": "beta"
+  },
+  "grant_requests": 24,
+  "discrete_websockets": 24,
+  "corroborating_http": 4,
+  "validated_native_json_before_redaction": 24,
+  "corroborated": [
+    [
+      "HTTP 401",
+      "/v1/models"
+    ],
+    [
+      "HTTP 401",
+      "/v1/realtime/client_secrets"
+    ]
+  ],
+  "independent_chat": "42",
+  "translations": {
+    "original": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+    "translated": "There have even been instances where trading has nearly come to a standstill.",
+    "spoken": "There have even been instances where trading has nearly come to a standstill.",
+    "pcm_bytes": 322560,
+    "output_wav_sha256": "a09dccd4acfdd5de9c2c0aedf036a32d368f24efde7001ff84c11914fbf4eefb"
+  },
+  "project_transcript": "\u8bf7\u67e5\u8be2\u5f53\u524d\u9879\u76ee\u7248\u672c\u53f7\u3002",
+  "arithmetic": {
+    "standard": "42",
+    "legacy": "42"
+  },
+  "accessors": {
+    "resource": 21,
+    "generic": 3
+  },
+  "guard": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "released": true,
+    "nvml_ok": 68,
+    "exit_sha256": "092d500682a0374cf03990464949f44594899e04fe5939c00d841abaa73e4ed3"
+  },
+  "protected_paths_verified": 20,
+  "captures_sha256": {
+    "node-6.34.0-observed.jsonl": "170fa7797727193f469be889cd7994e17d1e5ef72313c046f38ceed62a90df19",
+    "node-7.47.0-observed.jsonl": "a577c51762efbfeb8068629ad49b88e5d63fd80fb28e3951eb2a909b62150c8b",
+    "peer-chat-observed.jsonl": "7db5d448ef32e684320aa38f65d240404126d59185314e81bf9768b0d5729233",
+    "python-2.33.0-observed.jsonl": "be7caec8e19eeaa60559e5e5fd6c8a6ca93838c765ed74e6fc9c35d7df996d02",
+    "python-2.8.1-observed.jsonl": "6fd4784bb2a9d2198339cd31c1d9637b12d630c1a3568773289624725aab53fe",
+    "python-3.42.1-observed.jsonl": "d8fe5ca8b940bb0ff344060634fb0317b45359166d4ff06aff1b84ae271f8c05",
+    "python-3.55.1-observed.jsonl": "eb3be18c0272aeae92b339c5b24cdcc753ec448f6ecd5f7258eccde911f61f34",
+    "raw-scope-observed.jsonl": "75320704ae85eedd0fdcd1ea17e3c20fe65bfde965c26a616f08ef309463a0fb",
+    "translated-asr-observed.jsonl": "e5f8951d507fc34eec51e7aee39fcd0eb51e7b87230ab5090089b2a90f93d207"
+  },
+  "pair_sha256": {
+    "python-2.8.1/standard": {
+      "issued": "59ee6b20993136bcea824ba420d874c85c73d637c1a645bfd47bd9cf6ed2dcdb",
+      "receipt": "fc04267a4b9fdc7c4ff207a4416a0b5d69f7dc042eae4cdfd8ac70cf8578990e",
+      "redemption": "9e4c6b183eb39028aa42238c3ecacb4483347480fa0bfcd9e475013a9173e4ab"
+    },
+    "python-2.8.1/legacy": {
+      "issued": "0c57555d5355e4d8506a60d37075fac7fe229aabd241132e89939306be0d1461",
+      "receipt": "9d990a2279cfc0087a2a45f278efbc1d79f698f7181f5d81e65d5d0ebef52785",
+      "redemption": "5ae1a7e35183b931e239458330034a0c65862e9c4c2f3fb7a80404eb0078c948"
+    },
+    "python-2.8.1/transcription": {
+      "issued": "013daab9dca266c5dc865c051ae3a69c0291ced7cd133e7b1683faa7a6aab8b1",
+      "receipt": "d638867f2fd4d99de1ee120492a07710a5a3ee6f73357039984902e657aa9cd7",
+      "redemption": "fcd406bc1bf4dabd72dd19cc012d946be2fe13e2a09ba0d88073b41dcf89934e"
+    },
+    "python-2.8.1/translation": {
+      "issued": "8dfab9b169842335f64834f81b2255c3fef0eeaec2256e66b809f3efa83bce25",
+      "receipt": "235217e06d00c545b788a3cc9097e919f59a517ac28bb26e9f442f8a3b665ac2",
+      "redemption": "7de3a9037feb55ee47d6cdbead45d67bd487507ac6474eef67754bad66243c0b"
+    },
+    "python-2.33.0/standard": {
+      "issued": "7c8fbbd096cc1a67a3a3e2ea9de2d511dd1c01e6579e6de4842a4a1e8c94a922",
+      "receipt": "f827cda36d6782acc4072a7d3703e902b640341787b2cfeda58dfc80f6e3807c",
+      "redemption": "f58c9b9a93bc82c4e1dcf0481bcc72768413e0e05b7b0cf2f991d437d18a34b9"
+    },
+    "python-2.33.0/legacy": {
+      "issued": "fc5b368dd2798bddc7065d9e903adf5452f0bbb0709c02158d3f300615c2cbbc",
+      "receipt": "b6c8d033c08172993405782427d035e841eb9c2212c778adde84eadb0285ff42",
+      "redemption": "d168379c85e4519a8b739c21577f79adf953b6a8630b26c7ad223ca0fadefb40"
+    },
+    "python-2.33.0/transcription": {
+      "issued": "058690782aafb0c98fbdb836621ab248daa1f8467e047ba056c0fb6f43caa07a",
+      "receipt": "dd8e2b745fc74c9f4c0a7509408c3853194807106aa3a7bb9c0ff61bdb97b849",
+      "redemption": "a1e3338f47df5a871bff73ed96e2e0d82e778c02a4d1dd7c2a173405f8359ff0"
+    },
+    "python-2.33.0/translation": {
+      "issued": "47c65fd9a272a5fa775b050a034395a3eee2f5993fb6b9f9c3a397dc4b3c2a43",
+      "receipt": "10f8c54357cea3970aee90b1901b2b5a36d3993b19366af47482c1e31067fd9d",
+      "redemption": "12770fa8198d02822257b34c5ffd6e8cdbf5ffffab98a90170bd8480d2b13e7e"
+    },
+    "python-3.42.1/standard": {
+      "issued": "bc8eede548f6b73750240a70cad957d9c072450d7125b4c5025335c77c9879e5",
+      "receipt": "c93e6fd110be59e2ce318859931c33a375fbc70a85cfc944edaea476d1a3d553",
+      "redemption": "62f31b7d4b08a4f95887dc1377e09e33499a229c6290d31b514e8f872b2fbec3"
+    },
+    "python-3.42.1/legacy": {
+      "issued": "3e5d7363836e3fcd90294cfdeefb8dcb95dc2ef486fddeda2df5c9eeb470edbe",
+      "receipt": "452151e4a9e34e554b03f5c5b16b9db6960260a54f5f89845c9b995aad6c0340",
+      "redemption": "761574fb689b4111d2f49c371d8b03d3dcf71363ccd83fd2e111e21f6079c8ca"
+    },
+    "python-3.42.1/transcription": {
+      "issued": "efa8c8148d24c8046f41e30cb65b1730385fd2fe158afee4c0ccea50ac973ea3",
+      "receipt": "fb4492ce3161a549d9ba0009e9fa48e3b02118b37b1966ab160cce4279d67415",
+      "redemption": "fa08e1ad228d2d72c0eb52b67935dbfe7eb8456e2be3198db358f74764a4336c"
+    },
+    "python-3.42.1/translation": {
+      "issued": "1c5c5ef11aea737e26a81963e2e46d26ee09751847b2b9220bf4284cbd3a5372",
+      "receipt": "c0617448fa7daa7ad40dfb6f6760b1cc26b37b098caa3095a6c88190438a125d",
+      "redemption": "c2abb82132e694c6cddad0f7c44f0e57e239ee736751f051d2561a2c4cb1e5d7"
+    },
+    "python-3.55.1/standard": {
+      "issued": "fbf394121ecb149b1289a52e53f0fba5dddb50d67aff042719f8268b11db8a4e",
+      "receipt": "41b7362287cd20b3515222f4ad402d9eb9d7d1a91540e024e13ae76332a29477",
+      "redemption": "a57999d576a975d23ea5da8559142ae05adf0885682ce1d6cb0722865dfc7303"
+    },
+    "python-3.55.1/legacy": {
+      "issued": "a40e7ef2a20549e2397224310bfaf133c7b9fb51ba126ed3275147c609702343",
+      "receipt": "e39960ec5f25131e86e48e6cc44a9d0841e6cfc4c5e265460b9e9279e7e5b867",
+      "redemption": "d28d8262a4623ef2a43c0c99e60cf0655ace355538ee15ff845824094096f6d1"
+    },
+    "python-3.55.1/transcription": {
+      "issued": "6d9ed3def3843973fdb324aebf6b04d0556dd8e6ada2bcbc529d408e39d42404",
+      "receipt": "53734c9c02c147535f8a63e60d5411d1dd18a14340cd122c9100acd6ba3dd871",
+      "redemption": "7290497df2cc051ba7e34853902a92c6153e55351a8156cafe360cf482216feb"
+    },
+    "python-3.55.1/translation": {
+      "issued": "77b402baa2fc57c7807252d776db5377eed2027b38ac813bbc01db466bbf37f7",
+      "receipt": "244d229cc69909e244c0bf4c1a87d855f4eb38d17b883b919248085ffe41da1b",
+      "redemption": "313afbc577cb9196625f4133197e584bb39865d9e3965a60ffa284d2cd8a36d8"
+    },
+    "node-6.34.0/standard": {
+      "issued": "a6d9e42be6e8dab3146aa7edf64f187009147326cc4b82142d3ce94050fe60ef",
+      "receipt": "a4275c4cd578d6e84357c80a76226445b55347980cd9a898c8329371935487a1",
+      "redemption": "06aa21e3916ac1d2576d72273537c6bda63c64244a2201aec630e013b27decf9"
+    },
+    "node-6.34.0/legacy": {
+      "issued": "4ff9dd4332b92b14af18e2019002da7ffcbfb08e18490f8bb9f7cc48a2e7a06a",
+      "receipt": "896163b16cdb39d5d8d9d68d8bf6c2da067965c77125558ed5849ef7bea1fd56",
+      "redemption": "849fc6a6060dd5d7ea2320e53e8878cfd2f3271db5d38afc97a2e82ae0d8c942"
+    },
+    "node-6.34.0/transcription": {
+      "issued": "b38d3cfd2f63b8e3aa338d8d5fd771b16901ae76eedc0f264441d0517e668d22",
+      "receipt": "6e5a629c135094ecbae3ad458baee16bab22fc655c3374c7c3064eac530dc417",
+      "redemption": "56d0aa9284dc690c131e6c627e1e9b4acd339dcfedaecd43784a03f838601b52"
+    },
+    "node-6.34.0/translation": {
+      "issued": "277b3fb957a4fa4e3a229a1ee1933424023f77c3ce6ce51de75de4bb61dde91a",
+      "receipt": "9f8d5b0a5bfefcbcede1363d452e01642a07176ccd88163bba32f1d8c8b08672",
+      "redemption": "4999451c3e8a909332aec4afe0ecf062363cb6df54d2798bb43e1fe0e5357ea1"
+    },
+    "node-7.47.0/standard": {
+      "issued": "44ae011dba448e37ea2d82d92827a4550db6efa858a62a818db84cef36153e71",
+      "receipt": "701835e24a57a9e32811ed1c8dffd78230a45680b1d9a28b5f57213ded07bae5",
+      "redemption": "42d73db2e4f94e7368e4e1cacf26cc073c612dbe70e02de34ec958f66d2dfeb4"
+    },
+    "node-7.47.0/legacy": {
+      "issued": "dced34bb120c5859b1ff829197a720a3c25cccf1bcd2e700c6f8fb2355eb30c0",
+      "receipt": "5933f91d83a6cafd2bf62d5bdfb3260e87b7719e6753e06ea44db190b98c8172",
+      "redemption": "10e3add40ea6ecd67b417776694392537ec5cc66292d9780156e9645529ecac6"
+    },
+    "node-7.47.0/transcription": {
+      "issued": "8d8809f3e6a41a9da33be7721ddc8e4f42128b0d27e4dfb8b8ca9c40cd184767",
+      "receipt": "69620344e6ab9ebdf2fa9edd9cfd36a1ec3bd03a18b383558bdc69f8627b8ba4",
+      "redemption": "c5310d943ec2272ecb90f89507dab31a72daf4af8ef7051332b9c5637c049268"
+    },
+    "node-7.47.0/translation": {
+      "issued": "6c81e4541cf4dab3e36a7577908766aedbe068aff0dc9633e9ee9154c124b564",
+      "receipt": "78bc52313ffd1e54a278d1b1f9ee43acc55d9ce4b81576b0e0a813957da149a8",
+      "redemption": "1ca2c3af023fd3e248a3329b4d868ffc0ce99e09ecefbd0906d170b87bab4d26"
+    }
+  },
+  "wire_sha256": "9c418831c1798c3ea4a90eff81230a3ce27fa9683508fb64bb6a9ae4288db006"
+}

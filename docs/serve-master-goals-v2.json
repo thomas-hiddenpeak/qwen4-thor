@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
@@ -4862,6 +4863,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-native-embedding-foundation-20261111/README.md",
         "evidence/serve-native-embedding-core-cpu-20261111/README.md",
         "evidence/serve-native-embedding-numerical-20261111/README.md",
@@ -8750,6 +8752,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
@@ -11903,6 +11906,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-realtime-credential-contract-20261130/monitor-abort.json",
         "evidence/serve-device-filter-cpu-20261112/README.md",
         "evidence/serve-device-custody-cpu-20261112/README.md",
         "evidence/serve-device-inventory-cpu-20261112/README.md",
@@ -12630,6 +12634,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",

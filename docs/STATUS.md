@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+六版官方 SDK 在实时凭据候选上签发了 24 份会话凭据，全部通过对应 WebSocket 完成兑换。真实录音转写为“请查询当前项目版本号。”，中文交易录音译为英文，输出语音由独立 ASR 复核。两个对话入口和独立客户的 Chat 均答 42，两次越权请求返回 401。本轮隔离实例关闭 MTP，预填充上限 2048，严格租约记录了 68 次正常 NVML 采样。首次开启 MTP、预填充上限 4096 的试验在 NVML 初始化时中止。该时段驱动记录了 128 条显存分配错误；15 份已签发、14 次已兑换的部分结果保留为诊断记录。两次均释放了测试资源，默认发行仍为 rev636。下一步验收主包、回退包与恢复后的凭据业务。 [候选实测](evidence/serve-realtime-credential-contract-20261130/candidate.json) · [原始中止记录](evidence/serve-realtime-credential-contract-20261130/monitor-abort.json)
+
 rev636 的 SDK 业务矩阵新增了活动向量文件批次取消。六版官方 SDK 各自在工作进程认领后取消批次、核对终态并读回原文件。87 条 SDK 请求中 74 条成功，13 条租户或父资源隔离检查返回 404。四条普通 HTTP 请求单独核对。创建、取回与取消合计新增 11 个方法与版本组合，累计 201/231 个方法、1112 个组合有真实成功记录。 [发行与恢复](evidence/serve-vector-batch-presentation-20261130/delivery.json) · [原始请求](evidence/serve-vector-batch-presentation-20261130/sdk-wire.json)
 
 rev636 已登记原生向量文件批次修复的主包和独立回退包。六版 SDK 均在索引运行时取消批次，12 个文件进入已取消终态，普通 HTTP 与各 SDK 分别取得其声明要求的类型。模型另行检索到发行号 634，另一客户的 Chat 答 42。同一批次和原文件在主容量、轻量容量、模型重启和原生入口切换后均可取回。停止态登记期间模型启动 0 次，13 份受保护状态一致。24 小时长稳和 NVML 失能冷启动的操作计划已预检。 [发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json)

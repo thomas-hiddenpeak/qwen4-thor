@@ -1,0 +1,42 @@
+{
+  "status": "ENV_ABORT",
+  "profile": {
+    "mtp": true,
+    "max_prefill": 4096,
+    "max_len": 8192
+  },
+  "started_utc": "2026-11-30T16:27:48.613243+00:00",
+  "finished_utc": "2026-11-30T16:28:58.412283+00:00",
+  "recorded_http": 17,
+  "responses": {
+    "200": 15,
+    "401": 2
+  },
+  "issued": 15,
+  "redeemed_with_clean_close": 14,
+  "completed_sdk_groups": 3,
+  "model_actions": 1,
+  "model_exit": 0,
+  "seconds": 68.908,
+  "ports_free": true,
+  "protected_files": 20,
+  "unchanged_default": true,
+  "conflicts_observed": 0,
+  "lease_released": true,
+  "ordinary_nvml_ok": 52,
+  "failed_nvml_api": "nvmlInit",
+  "failed_worker_status": "CLEANUP_FAILED",
+  "failed_worker_seconds": 6.006678840145469,
+  "failed_worker_reaped_during_grace": false,
+  "failed_worker_still_present_on_followup": false,
+  "last_reported_model_memory": 87763673088,
+  "driver_memory_messages_in_stage": 128,
+  "driver_memory_signature": "NV_ERR_NO_MEMORY, _memdescAllocInternal",
+  "inference": "Allocation errors overlapped the run. The record does not establish why the NVML initialization stalled.",
+  "scope": "Partial traffic preserved for diagnosis. Excluded from qualified SDK successes.",
+  "source_sha256": {
+    "events.jsonl": "aa425429d9a6109334ec9c1c0f316d3c5a25648fc561c41bdc786429fa2b3ead",
+    "exit.json": "f53eaf424e75f4672f50210106f519d8bb229898fefa439480a2c8f7906e1330",
+    "nvml-queries.jsonl": "bf91f1aa31b068fe6907989501056405528d45267ac2cf934f06cf5205f35520"
+  }
+}
