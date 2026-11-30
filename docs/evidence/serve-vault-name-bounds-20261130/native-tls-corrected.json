@@ -1,0 +1,744 @@
+{
+  "status": "PASS",
+  "sdk": "node-7.47.0",
+  "registered_revision": 628,
+  "candidate_issued": false,
+  "candidate_commit": "dfd989b616b49bdd5af2e6f2f0d5e006e93085bd",
+  "engine_source_commit": "dfd989b616b49bdd5af2e6f2f0d5e006e93085bd",
+  "engine": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "actor_sha256": "5d505f1976273714b9d7f8aea4b3caf43e789c28f38f27ca56ba60230344d744",
+  "protocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+  "template_identity": {
+    "kProtocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+    "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+    "kTemplateReference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "kTemplateFixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+  },
+  "capabilities": {
+    "trace": "req-7633cd70d2a5f69337f205c9e6ba4b11",
+    "status": 200,
+    "template": {
+      "id": "qwen4_exp-openai-v3",
+      "message_profile": "qwen3.8-openai-v4",
+      "roles": [
+        "system",
+        "developer",
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "instruction_slot": "ordered_system_chatml_messages",
+      "developer_mapping": "system",
+      "mixed_instruction_roles": true,
+      "message_name": "json_quoted_participant",
+      "name_max_bytes": 4096,
+      "refusal_history": true,
+      "user_message_required": false,
+      "annotation_history": {
+        "types": [
+          "url_citation"
+        ],
+        "offsets": "original_content_unicode_characters",
+        "stored_message_round_trip": true,
+        "automatic_fetch": false
+      },
+      "instruction_media": false,
+      "reference_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "renderer_source_sha256": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+      "tool_history_source_sha256": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "fixture_sha256": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c",
+      "options": [
+        "enable_thinking",
+        "preserve_thinking",
+        "reasoning_effort",
+        "add_vision_id"
+      ],
+      "reasoning_effort": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "reasoning_effort_default": "medium",
+      "effort_adaptation": "native_guidance",
+      "none_disables_thinking": true
+    },
+    "protocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "response_sha256": "493ac5709a76675ed4a8191acf6b288e414573b8c182ab0f8c461adc42a9a8c1"
+  },
+  "openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "checked_schema": "operation",
+  "model_starts": 1,
+  "requests": 24,
+  "supplementary_capabilities_reads": 1,
+  "total_http_requests": 25,
+  "http_status_counts": {
+    "201": 2,
+    "200": 15,
+    "400": 5,
+    "404": 2
+  },
+  "independent_chat": "42",
+  "private_ports_released": true,
+  "protected_files": 20,
+  "protected_unchanged": true,
+  "seconds": 35.807,
+  "lease": {
+    "backend": "nvml",
+    "status": "COMPLETED",
+    "inherited": true,
+    "samples": 36
+  },
+  "limits": {
+    "raw_unicode_scalars": 1048576,
+    "trimmed_utf8_bytes": 256,
+    "credential_metadata_entries": 16
+  },
+  "observations": [
+    {
+      "method": "POST",
+      "path": "/v1/vaults",
+      "query": "",
+      "status": 201,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-1b2cbd343fdb35e8c184fef292982879",
+      "sent_bytes": 1048632,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": "界",
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "name": {
+        "characters": 1048576,
+        "bytes": 1048580,
+        "sha256": "92b6e4cded5469d4db6e504de5b706aac8f9ac6c6e4e818b6ec3274dcc11d682"
+      },
+      "metadata_entries": 1,
+      "schema": "/vaults"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-8d8c98f3d29961b7fced997ea5da5353",
+      "sent_bytes": 0,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": "界",
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults",
+      "query": "",
+      "status": 400,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-784481e5001b83ea9d49338b2b804862",
+      "sent_bytes": 1048633,
+      "reply": {
+        "error": {
+          "message": "Name must be at most 1048576 characters and contain 1 to 256 UTF-8 bytes after trimming",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "name"
+        }
+      },
+      "name": {
+        "characters": 1048577,
+        "bytes": 1048581,
+        "sha256": "95b0196c84921249542b7344607210dc26dc14293a135b80b0cd1f6d5a3101ea"
+      },
+      "metadata_entries": 1,
+      "schema": "/vaults"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "query": "status=active&metadata%5Bproject%5D=q4t-name-limits&limit=2",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-8cbf33cd8913c1cab2ffcf320c544275",
+      "sent_bytes": 0,
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "vault_e264ab396520d91cd163890c4a0762e5",
+            "object": "vault",
+            "created_at": 1795999341,
+            "name": "界",
+            "metadata": {
+              "project": "q4t-name-limits"
+            }
+          }
+        ],
+        "has_more": false,
+        "first_id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "last_id": "vault_e264ab396520d91cd163890c4a0762e5"
+      },
+      "schema": "/vaults"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-b42926f13250b3a95ce064a883e46eb2",
+      "sent_bytes": 1048591,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": "修",
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "name": {
+        "characters": 1048576,
+        "bytes": 1048580,
+        "sha256": "adac518e96032b8bf2b45fd449189c84062de4b3da453969a008161f5c1c474b"
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 400,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-343614687aed7093c4fe8ecee761bee2",
+      "sent_bytes": 1048592,
+      "reply": {
+        "error": {
+          "message": "Name must be at most 1048576 characters and contain 1 to 256 UTF-8 bytes after trimming",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "name"
+        }
+      },
+      "name": {
+        "characters": 1048577,
+        "bytes": 1048581,
+        "sha256": "3ea5c352973c87d6e75179c8f4d31579a6d8d244341b8998ee576fc2413dead1"
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-4b2d0095140b212d35c5c581d15618fc",
+      "sent_bytes": 0,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": "修",
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-1e923356bc37fce3151a53a1c5f5bec5",
+      "sent_bytes": 267,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界.",
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "name": {
+        "characters": 86,
+        "bytes": 256,
+        "sha256": "b077516aa9351fad7a592ec0ee1dbc1572a8f40ed1e59c0d40e8f086e75e5a79"
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 400,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-3eb316f5c4852dd51e9dfd12890b1165",
+      "sent_bytes": 268,
+      "reply": {
+        "error": {
+          "message": "Name must be at most 1048576 characters and contain 1 to 256 UTF-8 bytes after trimming",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "name"
+        }
+      },
+      "name": {
+        "characters": 87,
+        "bytes": 257,
+        "sha256": "3a15e969120f932783b4ca4d3445c0483f12c3b86d3dd3b0cfcd91201c01cc0c"
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-7a68367c8f1828ad5c1958a6432f4c33",
+      "sent_bytes": 2,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": "界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界界.",
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-0c9e5b08f767f4916c8204c3641ef286",
+      "sent_bytes": 13,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": null,
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "name": null,
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-a7a78e6f041963a70470152a0978c954",
+      "sent_bytes": 0,
+      "reply": {
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "object": "vault",
+        "created_at": 1795999341,
+        "name": null,
+        "metadata": {
+          "project": "q4t-name-limits"
+        }
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 404,
+      "mime": "application/json",
+      "tenant": "peer",
+      "trace": "req-02c49623bd95f6b655970a2bf165eada",
+      "sent_bytes": 0,
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials",
+      "query": "",
+      "status": 201,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-fce2078cb0221871ca33071342baab47",
+      "sent_bytes": 1048791,
+      "reply": {
+        "id": "cred_39af44fedee36f7514fc396f76a2e838",
+        "object": "vault.credential",
+        "vault_id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "name": "钥",
+        "created_at": 1795999341,
+        "metadata": {
+          "project": "q4t-name-limits"
+        },
+        "auth": {
+          "type": "static_bearer",
+          "mcp_server_url": "https://records.example.test/mcp"
+        },
+        "updated_at": 1795999341
+      },
+      "name": {
+        "characters": 1048576,
+        "bytes": 1048580,
+        "sha256": "42eb0130bb6e49de424d400e4f6201c0f22d90f8e57f03c980dc0ca677553872"
+      },
+      "metadata_entries": 1,
+      "schema": "/vaults/{vault_id}/credentials"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials",
+      "query": "",
+      "status": 400,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-2a341bda2d52517699107b1d7528b077",
+      "sent_bytes": 1048751,
+      "reply": {
+        "error": {
+          "message": "Invalid credential request",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "name"
+        }
+      },
+      "name": {
+        "characters": 1048577,
+        "bytes": 1048581,
+        "sha256": "44a3877cd395846c5d7954490cb20d5965de7948434a8e82e360f3fc9b4462cc"
+      },
+      "schema": "/vaults/{vault_id}/credentials"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials",
+      "query": "",
+      "status": 400,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-76df3ea56821893e188d95a65cc37147",
+      "sent_bytes": 348,
+      "reply": {
+        "error": {
+          "message": "metadata requires at most 16 entries",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "metadata"
+        }
+      },
+      "name": {
+        "characters": 5,
+        "bytes": 5,
+        "sha256": "c8dee78f8c7b466c881847accc196998bad00e2b96c5ef913dfbe454d3807c96"
+      },
+      "metadata_entries": 17,
+      "schema": "/vaults/{vault_id}/credentials"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials",
+      "query": "status=active&limit=2",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-7bdb996608365764ac1d9750697b7a69",
+      "sent_bytes": 0,
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "cred_39af44fedee36f7514fc396f76a2e838",
+            "object": "vault.credential",
+            "vault_id": "vault_e264ab396520d91cd163890c4a0762e5",
+            "name": "钥",
+            "created_at": 1795999341,
+            "metadata": {
+              "project": "q4t-name-limits"
+            },
+            "auth": {
+              "type": "static_bearer",
+              "mcp_server_url": "https://records.example.test/mcp"
+            },
+            "updated_at": 1795999341
+          }
+        ],
+        "has_more": false,
+        "first_id": "cred_39af44fedee36f7514fc396f76a2e838",
+        "last_id": "cred_39af44fedee36f7514fc396f76a2e838"
+      },
+      "schema": "/vaults/{vault_id}/credentials"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials/cred_39af44fedee36f7514fc396f76a2e838",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-9d16ba5fa8857f36b589a8388f115a33",
+      "sent_bytes": 0,
+      "reply": {
+        "id": "cred_39af44fedee36f7514fc396f76a2e838",
+        "object": "vault.credential",
+        "vault_id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "name": "钥",
+        "created_at": 1795999341,
+        "metadata": {
+          "project": "q4t-name-limits"
+        },
+        "auth": {
+          "type": "static_bearer",
+          "mcp_server_url": "https://records.example.test/mcp"
+        },
+        "updated_at": 1795999341
+      },
+      "schema": "/vaults/{vault_id}/credentials/{credential_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials/cred_39af44fedee36f7514fc396f76a2e838",
+      "query": "",
+      "status": 404,
+      "mime": "application/json",
+      "tenant": "peer",
+      "trace": "req-af6156340dcb4508138e56f9130e3cc8",
+      "sent_bytes": 0,
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "schema": "/vaults/{vault_id}/credentials/{credential_id}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials/cred_39af44fedee36f7514fc396f76a2e838",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-f04e0bb03d3b52183ba37ef74fb57371",
+      "sent_bytes": 0,
+      "reply": {
+        "id": "cred_39af44fedee36f7514fc396f76a2e838",
+        "object": "vault.credential.deleted",
+        "deleted": true
+      },
+      "schema": "/vaults/{vault_id}/credentials/{credential_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5/credentials",
+      "query": "status=archived",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-c7b95b48f0b5317ef2402e3bd3bd37b4",
+      "sent_bytes": 0,
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "cred_39af44fedee36f7514fc396f76a2e838",
+            "object": "vault.credential",
+            "vault_id": "vault_e264ab396520d91cd163890c4a0762e5",
+            "name": "钥",
+            "created_at": 1795999341,
+            "metadata": {
+              "project": "q4t-name-limits"
+            },
+            "auth": {
+              "type": "static_bearer",
+              "mcp_server_url": "https://records.example.test/mcp"
+            },
+            "updated_at": 1795999341
+          }
+        ],
+        "has_more": false,
+        "first_id": "cred_39af44fedee36f7514fc396f76a2e838",
+        "last_id": "cred_39af44fedee36f7514fc396f76a2e838"
+      },
+      "schema": "/vaults/{vault_id}/credentials"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/vaults/vault_e264ab396520d91cd163890c4a0762e5",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-da52aa08761ba7def1631faa10900e3c",
+      "sent_bytes": 0,
+      "reply": {
+        "object": "vault.deleted",
+        "id": "vault_e264ab396520d91cd163890c4a0762e5",
+        "deleted": true
+      },
+      "schema": "/vaults/{vault_id}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vaults",
+      "query": "status=active&metadata%5Bproject%5D=q4t-name-limits&limit=2",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-4a24d5c53534c458a5d93ae33f6f0003",
+      "sent_bytes": 0,
+      "reply": {
+        "object": "list",
+        "data": [],
+        "has_more": false,
+        "first_id": null,
+        "last_id": null
+      },
+      "schema": "/vaults"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "status": 200,
+      "mime": "application/json",
+      "tenant": "owner",
+      "trace": "req-9ccfe22a6438db13841e9033aa4eec07",
+      "sent_bytes": 183,
+      "reply": {
+        "id": "chatcmpl-auto-bc317d0ed84d6e3f466f57625960992e",
+        "object": "chat.completion",
+        "created": 1795999341,
+        "model": "qwen3.8-flash-next",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "42"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "service_tier": "default",
+        "usage": {
+          "prompt_tokens": 92,
+          "completion_tokens": 3,
+          "total_tokens": 95
+        }
+      },
+      "schema": "/chat/completions"
+    }
+  ],
+  "native_build": {
+    "head": "dfd989b616b49bdd5af2e6f2f0d5e006e93085bd",
+    "template_identity": {
+      "kProtocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+      "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+      "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "kTemplateReference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "kTemplateFixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    },
+    "prior_rejected": "66dbc1014599681b66bbce40dd96e5aa901ddfad69b01be9bff442eca80757f9",
+    "baseline": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+    "candidate": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+    "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "protocol": "dcc605d4c52ee23da509a011bfce61b758bfb147520465037ab9f0da7263f8a1",
+    "previous_protocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+    "archive": "53765e47cf1e07784523cedea07be42f0b205a8006f0a309521d296355cb3e26",
+    "reference_reproduced": true,
+    "recompiled": {
+      "agent_session_mcp.cpp.o": "324451999245d085a053e07e1fb2d4548882aef85e1aec6e7cfa91fa6b787c37",
+      "agent_vault.cpp.o": "ad8b4228979336d7798523dc47ad8e7f23de82789ed1b4ceb6b79c3629885890",
+      "chat_capabilities.cpp.o": "7634b6d72782cbcbb31f630197f1685d6c57926f2d7a4081bcd05c64984426ee",
+      "chat_plan.cpp.o": "f5e40e10b873c89e76a88e05e2faf3a39faa9cf3b362242382456702b0e8b81d",
+      "responses_compaction.cpp.o": "fbe9a800f2cd6492a37b38b2b05dcf97f9e39fbd2ccb76cd1b9f19c2fd4a85f6",
+      "responses_crypto.cpp.o": "43eee073ab6f9babb0989618aecc3e00f05a4ec12aed1732bf14ecf4a0d24726",
+      "responses_item_shape.cpp.o": "5f79f718a3040655254158702c16c6cba10007ed79eceb086f58b7cd55684efb",
+      "responses_mcp_state.cpp.o": "a49ccfc05449572c1174150541d5c865f7105e4e4b714876ffc780c253a49b80",
+      "responses_program.cpp.o": "1350890f476c4581e13118d8a5d1e414d4232bd9f59474ddeabad1802ce8523c",
+      "vault_credential.cpp.o": "6c832dac1f774e0e2fa549df2663dd67a7386d6204b39518df586260cbe3d052",
+      "vault_credential_auth.cpp.o": "5c104d4eae039c15bf5c50e949530187ed4204ff2ab0d1c68488c29a6cb960f4"
+    },
+    "header_consumers": [
+      "src/server/agent_session_mcp.cpp",
+      "src/server/agent_vault.cpp",
+      "src/server/responses_item_shape.cpp",
+      "src/server/vault_credential.cpp",
+      "src/server/vault_credential_auth.cpp"
+    ],
+    "identity_consumers": [
+      "src/server/chat_capabilities.cpp",
+      "src/server/chat_plan.cpp",
+      "src/server/responses_compaction.cpp",
+      "src/server/responses_crypto.cpp",
+      "src/server/responses_mcp_state.cpp",
+      "src/server/responses_program.cpp"
+    ],
+    "models_started": 0
+  },
+  "previous_rejection_sha256": "dc4bbe7b5de7af28bd1db6584cc1f3b8b229a9f26be4a76273ede34001f717e8",
+  "raw_sha256": {
+    "http03/result.json": "129c7f1f1982054a38979f9c7cf73e36af29ece23aa826172f48b108ef4caad9",
+    "http03/protected-before.json": "8c18c87e90e6e232888c49e8eccd971614e3d853231832850f5842d574b08c7c",
+    "http03/sdk.json": "7b54f9c334c7bc00a5487037127ec70c95e3cbdc05506bf65c170436fa3bf3aa",
+    "http03/checked.json": "eca4967b189db7429770d0f6c1042039f7113a863f6941b940d0131c5467df00",
+    "http03/observations.jsonl": "b55e221e743408c260784a35b087134afb63b8333646abc413251dce3f3dd567",
+    "http03/template-identity.json": "576a8657d6d265361b465d57652cbd72be88efa92bb03db3a03562e7e23d2fbd",
+    "http03-lease/exit.json": "6a03ef084d507dd4498a07bd946b4f1bac78e9394b588eae24429e36a1bfbfcd",
+    "http03-lease/nvml-queries.jsonl": "8f30411b206d72aae54dbba6264df3312afc6719ab70e41d32bcd8939502b1f4",
+    "http03-qualified.json": "bbef4c0965632584b597e32fdcf123703b4dd2ed221b35c4ca97f2cd044c96a6",
+    "http03-plan.json": "6c53a618d4dd83fcea82234da35d1761b75a93c9e18b46cf4333fdf83e2145eb",
+    "device03.py": "f42fa510ea97532d071c2daf6df84697ad3ee086c7f2a0ad7e51bac450199784",
+    "run-corrected.py": "b78cb6fa01e915d972ab7fac846e8df666ed19d7461f62d3873fda340ef5b8a1",
+    "native02/result.json": "f245e066981cb7402c482e43d5f5af149bc9e5e3375a2dd22abbbd1e64f7d0ac",
+    "identity-verified.json": "143b82916f4b3486acf4f3d3cca234c257765bb8dbac5c757b5ec7d0ce86c527",
+    "precheck03.json": "072b9c5e9580789062ed9381dbd9b2456261fbadef3fef5c6487ed228970c491"
+  }
+}

@@ -1,4 +1,4 @@
-"""Verify normalized vault and credential names survives the transition between reviewed native capacities."""
+"""Verify normalized vault and credential names survive the transition between reviewed native capacities."""
 import hashlib
 import json
 import os
@@ -14,7 +14,7 @@ ROOT = lifecycle.ROOT
 KEY = 'vault_name_handoff'
 RECEIPT = 'vault-name-handoff.json'
 ACTOR = Path(__file__).with_name('vault_name_handoff_sdk.mjs')
-PROOF = ROOT/'docs/evidence/serve-vault-name-bounds-20261130/native-tls.json'
+PROOF = ROOT/'docs/evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json'
 LIMIT = {'primary': 6, 'light': 10}
 SOURCES = (Path(__file__), ACTOR, PROOF, ROOT/'tools/serve_protocol/sdk.mjs',
            ROOT/'tools/serve_responses/vault_name_bounds_sdk.mjs',
@@ -30,6 +30,11 @@ def prepare(out, build, deployment):
                     and proof['actor_sha256'] == package.sha(ROOT/'tools/serve_responses/vault_name_bounds_sdk.mjs')
                     and proof['limits'] == dict(raw_unicode_scalars=1048576,trimmed_utf8_bytes=256,credential_metadata_entries=16),
                     'Vault name boundary receipt does not qualify this candidate')
+    template = package.read(deployment/'build/service/profile-primary.json')['capabilities']['template']
+    package.require(proof['capabilities']['status'] == 200 and
+                    proof['capabilities']['protocol'] == proof['protocol'] and
+                    package.same_json(proof['capabilities']['template'], template),
+                    'Candidate and registered chat template identities differ')
     lifecycle.prepare_from_manifest(out, build, deployment,
         package.sha(deployment/'build/service/manifest.json'), history.VAULT_METADATA_REVIEWED,
         KEY, SOURCES)
