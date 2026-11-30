@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+六版官方 SDK 在已登记的 rev636 上传并读取同一段项目原创机器人视频。六份引用各自保留原始 4468 字节，六次跨客户读取返回 404，四次同客户跨版本读取成功。模型按 ID 调用 get_video_character，工具回填后返回登记名称，另一客户的 Chat 答 42。28 条真实请求将 SDK 成功矩阵扩至 203/231 个方法、1124 个方法与版本组合。 [实机验收](evidence/serve-video-character-sdk-20261201/issued.json) · [SDK 请求](evidence/serve-video-character-sdk-20261201/sdk-wire.json)
+
 批次状态正确性测试现使用发行对象存储的单次 I/O 时限。此前 PR #247 的主机检查在重启后追加批次行时返回 504，该分页用例继承了人为缩短到 500 ms 的时限。Thor 已通过全部 29 项批次状态测试，包括跨页重启、丢失回执和并发追加。[主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46469761590/job/142028125105)
 
 PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)

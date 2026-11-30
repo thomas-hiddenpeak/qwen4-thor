@@ -1,0 +1,138 @@
+{
+  "status": "PASS",
+  "issued_revision": 636,
+  "engine": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "real_sdk_http_requests": 28,
+  "registered_characters": 6,
+  "cross_owner_404": 6,
+  "negative_uploads": 2,
+  "cross_version_rereads": 4,
+  "genuine_tool": "get_video_character",
+  "independent_chat": "42",
+  "original_video_sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+  "stored_references": {
+    "char_af03be0c735f1ceafd0406a75006df6e": {
+      "scope": "alpha",
+      "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+      "bytes": 4468,
+      "chunks": 1,
+      "width": 128,
+      "height": 96,
+      "duration_ns": 2000000000
+    },
+    "char_d088c2bf7e32d5ac02e7627f94d25679": {
+      "scope": "alpha",
+      "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+      "bytes": 4468,
+      "chunks": 1,
+      "width": 128,
+      "height": 96,
+      "duration_ns": 2000000000
+    },
+    "char_7c8b6d006ba0a7deb36fde0ad550e50a": {
+      "scope": "beta",
+      "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+      "bytes": 4468,
+      "chunks": 1,
+      "width": 128,
+      "height": 96,
+      "duration_ns": 2000000000
+    },
+    "char_7b7e08fc376e95f4806ffc8c6a4e117a": {
+      "scope": "beta",
+      "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+      "bytes": 4468,
+      "chunks": 1,
+      "width": 128,
+      "height": 96,
+      "duration_ns": 2000000000
+    },
+    "char_dc5a515660be8fd8118df818a32633d1": {
+      "scope": "beta",
+      "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+      "bytes": 4468,
+      "chunks": 1,
+      "width": 128,
+      "height": 96,
+      "duration_ns": 2000000000
+    },
+    "char_b72a37d5155eee248828da9db6c57baa": {
+      "scope": "alpha",
+      "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+      "bytes": 4468,
+      "chunks": 1,
+      "width": 128,
+      "height": 96,
+      "duration_ns": 2000000000
+    }
+  },
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3598554,
+    "model_exit": 0,
+    "recorded_requests": 28,
+    "requests": 28,
+    "seconds": 46.448
+  },
+  "healthy_nvml_samples": 46,
+  "protected_paths": 20,
+  "guard_sha256": "668ba1b058c4ebabb1280c843dcaa31cb40be65f68c885fb28763ce60f626474",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 636,
+    "version_revision": 247,
+    "profile_revision": 130,
+    "previous_profile_revision": 129,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37",
+    "fallback": "8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b",
+    "engine": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "control_asset": "char_b72a37d5155eee248828da9db6c57baa",
+  "clip_bytes": 4468,
+  "wire_sha256": "7fa8d67c67bbec05ec5514a320617f4d8bd57b2e4cc2498f5182c8fe39a99168",
+  "statuses": {
+    "200": 20,
+    "404": 6,
+    "400": 2
+  },
+  "request_files": {
+    "python-2.8.1": "982bb4bcecee3f5ced770474f74beaf8c5af9ec3141d18550e665dd2f569fe7b",
+    "python-2.33.0": "b0dd9087aa0892d4e3d9a30bdc8c4da80dd3189f5402a716f0c2f3c7d3ddb9b9",
+    "python-3.42.1": "07550d80eb0afe0b757e3fb502ffabbbdb934f25339f8873ebc1816f6fba5615",
+    "python-3.55.1": "19fc1f3758f5b47d92f402af53463deb4ca6701df9849686b030d32532962c2b",
+    "node-6.34.0": "1ca343fd64eeb56ab88f0d403dd6256c0f0c1e63db5f066ad6e0af162c7b3f67",
+    "node-7.47.0": "76f6a90cab568bad6c08f39f53303f7c47bf00a028809dc726c7b15951d33462",
+    "model-tool": "408b99d43769541b910d00d9300f9ea4b6454a9468544143c5062d539c75be07"
+  },
+  "source_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "source_commit": "e0046ea3e1af7d43a12b6bd262e82761fcb9633b",
+  "declared_capacity": {
+    "mtp": true,
+    "max_prefill": 2048,
+    "max_len": 8192
+  },
+  "guard": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "released": true,
+    "returncode": 0,
+    "samples": 46
+  }
+}

@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+六版官方 SDK 在已登记的 rev636 上传并读取同一段项目原创机器人视频。六份引用各自保留原始 4468 字节，六次跨客户读取返回 404，四次同客户跨版本读取成功。模型按 ID 调用 get_video_character，工具回填后返回登记名称，另一客户的 Chat 答 42。28 条真实请求将 SDK 成功矩阵扩至 203/231 个方法、1124 个方法与版本组合。 Python 2.8.1 使用 SDK 的通用请求方法，其余五版使用命名资源方法。 [视频验收](evidence/serve-video-character-sdk-20261201/issued.json)
+
 rev636 在向量文件批次的创建、取回和取消接口按客户端返回对象类型。普通 HTTP 返回 `vector_store.file_batch`，声明语言与版本的 Python（截至 3.55.1）和 Node（截至 7.47.0）SDK 收到 `vector_store.files_batch`。响应的 `Vary` 包含 `X-Stainless-Lang` 和 `X-Stainless-Package-Version`。可直接发起空体取消，首次回包可能仍有文件正在处理，按原 ID 取回即可观察终态和文件计数。六版 SDK 均已实测。 [发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json) · [SDK 请求](evidence/serve-vector-batch-presentation-20261130/sdk-wire.json)
 
 rev632 的 SDK 业务矩阵新增文件挂接、按 ID 读取挂接记录及解除挂接三项。六版 SDK 的 126 条请求在候选引擎上实测，随后按发行引擎、接入程序和两份包的摘要核对归属。另一次原生能力探测单列。范围内 231 个方法已有 162 个观察到真实成功，方法与 SDK 版本组合从 849 增至 892。 [发行回执](evidence/serve-vector-file-filters-20261130/delivery.json)
