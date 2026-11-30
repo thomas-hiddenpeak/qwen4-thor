@@ -1980,7 +1980,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}": {
@@ -1989,7 +1990,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/items": {
@@ -1998,7 +2000,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/turns": {
@@ -2007,7 +2010,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/traces": {
@@ -2043,7 +2047,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/sessions/{session_id}/events": {
@@ -2054,7 +2059,8 @@
         "tools/serve_responses/agent_session_tools_sdk.mjs",
         "src/server/agent_session_cancel.cpp",
         "tools/serve_responses/agent_session_cancel_sdk.mjs",
-        "tests/server_client_policy_test.cpp"
+        "tests/server_client_policy_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/events": {
@@ -2063,7 +2069,8 @@
       "evidence": [
         "src/server/agent_session_events.cpp",
         "tools/serve_responses/agent_session_stream_sdk.mjs",
-        "tests/server_client_policy_test.cpp"
+        "tests/server_client_policy_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/sessions/{session_id}": {
@@ -2213,7 +2220,8 @@
       "boundary": "环境变量、设置命令和内联文件内容只保存在绑定调用者与模板的加密定义中。",
       "evidence": [
         "src/server/agent_environment_template.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/environments/templates": {
@@ -2237,7 +2245,8 @@
       "boundary": "环境变量、设置命令和内联文件内容只保存在绑定调用者与模板的加密定义中。",
       "evidence": [
         "src/server/agent_environment_template.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/environments/templates/{environment_template_id}": {
@@ -2263,7 +2272,8 @@
       "evidence": [
         "src/server/agent_environment.cpp",
         "src/server/agent_environment_files.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/environments/{environment_id}/files": {
@@ -2281,7 +2291,8 @@
       "evidence": [
         "src/server/agent_environment.cpp",
         "src/server/agent_environment_files.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/environments/{environment_id}/files": {
@@ -2731,7 +2742,8 @@
         "src/server/skills.cpp",
         "src/server/files_http.cpp",
         "src/server/skill_worker.cpp",
-        "tests/server_skill_worker_test.cpp"
+        "tests/server_skill_worker_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "DELETE /v1/skills/{skill_id}/versions/{version}": {
@@ -2761,7 +2773,8 @@
         "src/server/skills.cpp",
         "src/server/files_http.cpp",
         "src/server/skill_worker.cpp",
-        "tests/server_skill_worker_test.cpp"
+        "tests/server_skill_worker_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/skills/{skill_id}/content": {
@@ -2811,7 +2824,8 @@
         "src/server/skills.cpp",
         "src/server/files_http.cpp",
         "src/server/skill_worker.cpp",
-        "tests/server_skill_worker_test.cpp"
+        "tests/server_skill_worker_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/skills/{skill_id}": {
@@ -3893,8 +3907,8 @@
     ]
   },
   "sources_sha256": {
-    "CMakeLists.txt": "a6ac751a4395fea8ea9bdd1eea4b21cbb4710cd41d1baf0ee2570fe1c1faec64",
-    "cmake/ChatProtocolIdentity.cmake": "7dddb80d499af9e09cf42309a12f37a2488d8fe8b6e3f23172b4a1c275b5412b",
+    "CMakeLists.txt": "ffc4987c9d859dea512afab2d9b5164f3f78b96a05c7133823403fa59b2f7158",
+    "cmake/ChatProtocolIdentity.cmake": "a77468dfa7ca9a569c095b94c9254f7f6178d3d11a11fe857dfad77b1763c482",
     "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
     "cmake/GuardianProcess.cmake": "d6820d5e3dd50c13546a0a6dc942f680f143e1e696abdbe14e1c3f23284f6058",
     "cmake/NativeCrypto.cmake": "82af5af4ef0582fda71290a906c8d19994827a238072c6d9e3dd2ca8fcd602a2",
@@ -4212,7 +4226,7 @@
     "include/q4t/server/responses_api.h": "d8e3a8d4f8f25e3cbd3e5ff06c0bd5f19812488c60396d34e8b60689a664021d",
     "include/q4t/server/responses_compaction.h": "c2c7689541b2552bca9d8b6d4b69696ee058fff1c813352defa94b6c5cbb3add",
     "include/q4t/server/responses_crypto.h": "14cefa29363e4de0aded3d48bb23480261fa16064c09556961257d80e81065a1",
-    "include/q4t/server/responses_execution.h": "0f4a46a65032219b372015c6f4c74d1cd8d999a47c319c35dc543c8ae074602b",
+    "include/q4t/server/responses_execution.h": "113f93e260cf75315512f866bc11665f113a924b5cefd463458bd4eecdd14acf",
     "include/q4t/server/responses_file_search.h": "ea8d3d44355934fe5e70cefb431225c5b79f6c2eb780be202d6030a39b6ab03c",
     "include/q4t/server/responses_input.h": "b6f0210d4ff68541209b011972fc9366f986c2f53cb47692465dcfec6617ba26",
     "include/q4t/server/responses_item_shape.h": "38f38f01aaad6212eb543c1f556e0cbe03d36ed469a16c9770b3828b300e4336",
@@ -4223,7 +4237,7 @@
     "include/q4t/server/responses_mcp_state.h": "aeaf5e0ff66e98fde9e3676c5793a3fb9629889abe67a4ee8db6a9643abb94b8",
     "include/q4t/server/responses_output.h": "1e00bcff8ab56232e23e9977ac3b7a3cf8bd355c1ada2dd88a6f40992d7455c8",
     "include/q4t/server/responses_owner.h": "de775f0874ff24fef05e56049b879e2c3bd953a1fed5701307933e14d2e9b699",
-    "include/q4t/server/responses_plan.h": "5f2e809e0712faa1927a5241cee86d728093370221d990f4e37c2bbab163dc95",
+    "include/q4t/server/responses_plan.h": "2db706a36196323b25e3fe4ba1c89ad58fa2d7ebe9a2d77f82865a1b4ad6ffff",
     "include/q4t/server/responses_program.h": "a9ac9c495b17151c155e5d8631e17bae131ad79fa3b6aeae05485ff237d659e8",
     "include/q4t/server/responses_python.h": "95807fef9a4b39311cd9208aa3f97abf2ee691e079894dfe5e86ffb42f29cb45",
     "include/q4t/server/responses_reasoning.h": "d15d08e23a6734189b1241584f1e04200db5ecbbeef167f603da8c512281a5c7",
@@ -4254,7 +4268,7 @@
     "include/q4t/server/sip_webhook.h": "12a903f3fb0c8659b22ae7a320ecbf8b43c4896071a3396111bc473b5d7d87f1",
     "include/q4t/server/skill_upload.h": "99bf61fea0f74b8a49651764cfe5985f000c1c5b3d5fd052bf30a5a82c603704",
     "include/q4t/server/skill_worker.h": "575387337b611fdca31955390a693f1b0c514a9e97efbc553dd6dfe7670ecde1",
-    "include/q4t/server/skills.h": "0280dd8cd55a733c321fd467f2936bd2021ca34e28c5e06a1fb2f3faa280c4e7",
+    "include/q4t/server/skills.h": "c8cdabb23fb6ef7e402be2519990789f0b61b2ff21f81ba708d5cacfd0ae6640",
     "include/q4t/server/speaker_assets.h": "b4c66b4b6fe5ded56d155717cfe481664fa2ae856e375410c71a192c9557162b",
     "include/q4t/server/speaker_reference.h": "d0640a3f84dd671923f74ae62fede74f4b28f08c844e0b6232e1b0868287203b",
     "include/q4t/server/speaker_service.h": "8dd4b05457095100f58df2d62f8cdd061f213fe169d002b4264de145102183c9",
@@ -4419,31 +4433,31 @@
     "src/server/agent_cron.cpp": "679458f53bd0e96ae28e0b8bcca13aa84f146f4a15e9f20a87fc25db08dab30d",
     "src/server/agent_definition_cipher.cpp": "c51e845c6e2e4a5d30bc63638b1397e76f6a25cfec49edc219bf5c092e813b31",
     "src/server/agent_definition_cipher.h": "bd2bd6bb621605e14d82f5fcbf6fa2ca0a1c10194eccbb099a5c04a6b9ecc8fe",
-    "src/server/agent_environment.cpp": "e84898dedad32b62743b3a7f2b7df23edbc93e8e94725b5432f3d1e9664df24d",
+    "src/server/agent_environment.cpp": "c27b0120df5021a224a944ddce9a16662b4bd070f5798c5a91c793834f90e2a3",
     "src/server/agent_environment_bindings.h": "cbc106ce72a628ca9f5727a397f2abf4f91bc2a7aa05b9aa47e560d5fef0cec8",
     "src/server/agent_environment_config.cpp": "d27979347355adc5bd22f057a034fafe29d4053353c36c956c0910a575f2fc51",
     "src/server/agent_environment_definition.cpp": "deb2989cc56c2ead96563c77c6f00256b71db343205f223f9934f67864121b3b",
-    "src/server/agent_environment_files.cpp": "0fbdd77b8285fc9c1b960aa425c19cce7ea7131d86f59624c3ee7bdcd54acd03",
-    "src/server/agent_environment_internal.h": "d44362655c442e298549d8445fb261745eb2cde13d2310c2fd05f328c8a694b5",
+    "src/server/agent_environment_files.cpp": "dcb64d0aa8cceba0016098277709f37c588f83f00f74627842afd11a524368c0",
+    "src/server/agent_environment_internal.h": "c531a3feb5fc31b4c0acdf1b03a4c6a4bfa8ae760bde48e8c9eb1733e7e016f3",
     "src/server/agent_environment_journal.h": "7df4a081f138f6a1cbd6769f53b861b4a02e765c6c957c394accdfc33dda30f5",
-    "src/server/agent_environment_preparer.cpp": "b61dfd9ad6d43aecbb7542ad4444859ee59023f049dba36d0d702823737325a2",
-    "src/server/agent_environment_template.cpp": "342e15634891bdfff3479c18a39ab26270e9ec984d96d95c5f4e54e3201d504f",
-    "src/server/agent_environment_workspace.cpp": "7ee7b03b7ed4c344c959cb6d2bdaeb72ce25c76bcaafbfef2e45dd70ec40dd2d",
+    "src/server/agent_environment_preparer.cpp": "4bc6934fb8749f741747dde0846801808edcc862ad500e7e401373b10bac9e7a",
+    "src/server/agent_environment_template.cpp": "8a9f9f3fdb99bc1ed8a1ce062b1ec2c9e25a211266781e614037d12df998884c",
+    "src/server/agent_environment_workspace.cpp": "11a07025152a7710317e2094fc263852944d40304416a96b379a0d5bfbe0e1d2",
     "src/server/agent_registration.cpp": "3205c10f914655c30913b279c9e9575be37b1fe8a6d11e66993b9548497761a1",
     "src/server/agent_session.cpp": "abe2b8aa4634bb26b12c73959db4e6365145c6d85ee1a27b651260d788dc2482",
     "src/server/agent_session_cancel.cpp": "8b14afccadc2f06ff9feb70c400ec73b54e789aeb581c530920ea5ffbddaba5e",
-    "src/server/agent_session_events.cpp": "61020544c4bc51990e6e97bab973033bd1002fa070fa167a98de04396a77a7f1",
-    "src/server/agent_session_http.cpp": "e7d211b4b9355d1896c95e424b30ed0f8a7e8452c260fb6d38efa033d3b68e08",
+    "src/server/agent_session_events.cpp": "4d2e0fa02e117bd561323092f14a59812af71f1da19a65cae4e08b291a6a0411",
+    "src/server/agent_session_http.cpp": "c891d2018112bf33b08114a331cf3793a9648d2ea75c56206723e710de9b7d19",
     "src/server/agent_session_internal.h": "7d43cba829e891f93d49056ea83e6b1d49c3f3fde47d14e9b95de26ea8ab3ecd",
-    "src/server/agent_session_mcp.cpp": "b6ccf100c0e1d819556c21b4b2f572e24e27fb02f02c8a68e1ef0de29dcbbb74",
+    "src/server/agent_session_mcp.cpp": "20187ced0b6ad5e021767b4675c3c74058196197846bb5e2542eff6a1ebfb882",
     "src/server/agent_session_settings.cpp": "d83bb49c66b37c160b68e9d562c722d96b33f4b871fcbfb80ccf2d50fd729ce9",
     "src/server/agent_session_traces.cpp": "a9a660892710ee4a91b532e00078d2052e4ded32a08d8488d34c7eb518a078c8",
-    "src/server/agent_session_turn.cpp": "8288660aa925d951c6bbeed94652326591b4e38c973a3e823c7d8826a5b535f9",
+    "src/server/agent_session_turn.cpp": "268aa4022de0f867e6778a5af198b0a45a5a8839ac39c78d051309515aaf8fab",
     "src/server/agent_subagent.cpp": "eeec727298d6c754812bb394b6217af68c328888a55fd6f80c5676ae7a76897e",
     "src/server/agent_subagent_internal.h": "f9f8c6a915e92a6612a0e17fdd5f6f2af312aa3057cefd39d8a80395942b2d0e",
     "src/server/agent_vault.cpp": "ec5edd905ce042806bc2c3847f7f333dbdf7bba2fa160f9972877d122f5734aa",
-    "src/server/agent_workspace_copy.cpp": "f124cbb72346c3d01743e94df1299ee00ace3ee875294b84a793058b2a406d80",
-    "src/server/agent_workspace_copy.h": "8887417e0dbd149ed887bf79b660e628daa1f7ab1336361d9db15b9ffa737839",
+    "src/server/agent_workspace_copy.cpp": "487a0dcff802ef9d5fa993a841f44d8679d0b378125b4e5ed8c4623e66279b3e",
+    "src/server/agent_workspace_copy.h": "5d86b184f535255822fbe10ef728e2b0a9feab978e8bc8eb9e6670fe4c546b99",
     "src/server/aligner_assets.cpp": "80fdb6af8262fe6d1ef86318915941cc319a507eb1a33c37db86bd16b3df1a9b",
     "src/server/aligner_service.cpp": "5f971cb849b343934b620d7966994807484d765b0ba2bdcc8402e55bd7c56bba",
     "src/server/application_owner.cpp": "15796bb55a96ae0f74e7b271d21f3e734e5d251903fd00d5f3155294ba8cfdf1",
@@ -4509,7 +4523,7 @@
     "src/server/chat_embedding_backend.cpp": "4b2eb26755abee7b46fb4e49d37749e54bc5889f76560a00e14b1fcc30b849d9",
     "src/server/chat_embeddings.cpp": "2210c8e0d5429bf2ff0a8ca05bacc425af220a13ac61c383bf0f86fcc9630a69",
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
-    "src/server/chat_generation.cpp": "a17f0e390c48705ee5bedf0ebcc04e0d78fea81817eb4ae6e5d17fea94da249f",
+    "src/server/chat_generation.cpp": "215436c6081e33879d049ddd0bb42a2999a5eeb12237524c4579307e341f17e0",
     "src/server/chat_health.cpp": "2380e984879a0daaff9a0582664be5ac7e3f02d3b21b7ac6489eb0cc1caeb7f7",
     "src/server/chat_http.cpp": "1a96a273fce34353aab72291ee17cda5dc5d5f40f9a1a9c3df4a0d7acbd85f6c",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
@@ -4586,7 +4600,7 @@
     "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
     "src/server/container_execution.cpp": "0929782c4e1d506a9f18bf06cea18fa0f8c3bae6715fced9b23c9f6ae6045db6",
     "src/server/container_files.cpp": "e442730a05aa9f27c82d57fb5d07425aafdc40952b4300f19b543bd125b7c1a4",
-    "src/server/container_skills.cpp": "cb1ae238e97040b3c6326281ddd435e5e120d4487f8aecd6720d94e4c7b35bc6",
+    "src/server/container_skills.cpp": "2cf9f6a7818a7ac59f361d72f4fafbdc2368fb3d5f26a53a345cb9e1221385e2",
     "src/server/containers.cpp": "1a9ddadb06da95335da2f03f14e8be8f325ed0ed6612674be8f7e5c9129444bd",
     "src/server/containers_internal.h": "010803c591e9075ea45cb285655929b207a619920802fb083ee42ee32d60d4f3",
     "src/server/contracts/openai_agent_registration_types_v1.json": "3b22b6a509b2d9e5fe2d1c5721668c2a8f4a7b25e34d0b090f8219e28fe061d0",
@@ -4786,10 +4800,10 @@
     "src/server/native_python.h": "adc82bd7d129a59ac7e75da0bcde623e37670d28d9e1e3552da1198bcd9c11c6",
     "src/server/native_responses_stream.cpp": "03e8de5a66592106ddf3fe82765652f9a1d1d96ae3a7c9da73e08c29714abff1",
     "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
-    "src/server/object_retention.cpp": "b97fbac118850d72be3552e741024e145fea09e76a7991ecdcd77a1dc0fcacf8",
+    "src/server/object_retention.cpp": "914a9455196e2b653bf71d16eb6e0ae61780ee8d70e796796fda72657f83d175",
     "src/server/object_store.cpp": "21be1c598287e4f21c712ffa3c76ba1ce8b7dc0de8f67fcce99174ac59e72423",
     "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
-    "src/server/object_worker.cpp": "a4d33a11098c1b2a45fa933abac760fddd116e88c8377c51689c1dd49a5358d1",
+    "src/server/object_worker.cpp": "a75aebaf8ef616a12c416aed98183a0a2f4c89dd7efa8e4cdcd3666beca19a06",
     "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
     "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
     "src/server/overlapping_output.cpp": "bbc75868fc9be368ced28d5000404e86ee9391b071e4f90465b6c681540a9302",
@@ -4863,13 +4877,13 @@
     "src/server/regex_syntax/lib.rs": "538729c7a0f1ac6c1772e54db6ac33d08502b9e26a45cd11a1dab53eb16eb91f",
     "src/server/regex_syntax/schema_regex.rs": "ad5ecc2fc961a9426068c50452e830da2229c40273088b56f8c6218c26f27fbf",
     "src/server/remote_http_internal.h": "f175925e0da25d7303c1732bacf9831c2afcc4ff5e0376b2055f3d3c4a4bd193",
-    "src/server/responses_agent_execution.cpp": "e4a84297259d06236c7580a2f4e9834ffc1865b5a5152bc75a55fc731896b147",
+    "src/server/responses_agent_execution.cpp": "03991bd27e8b459054fbb2d540b2181691d273017299fa143a48435b4784f5b1",
     "src/server/responses_agent_tree.cpp": "543eebf1088d6b680596a9db2455d77d9f07c097821336a4d1ea8325fe820fca",
     "src/server/responses_api.cpp": "feb8f4ed2db2b5e3f5c5aef664d2b3e12a82d2ddb404f7eba79f78082bc0a048",
-    "src/server/responses_automation_execution.cpp": "393e823e629960008920b0107fed6d8250e47bb2c2aae61ca4077e8d7aacb07e",
+    "src/server/responses_automation_execution.cpp": "0d583208665bc9b7e0fae0d0dba5a1d925c07c5fa14fc93a833051cb3a1911cf",
     "src/server/responses_compaction.cpp": "1ab9d6613fe783371b6d31dd6f59da821885264ef54b0f4167432f8961cc1b92",
     "src/server/responses_crypto.cpp": "d9d06614d92b5b6015e58791809375fc4cf7c293b3e361043e014e949c28e609",
-    "src/server/responses_execution.cpp": "0bd310075f4a53d6cc0c315b28532fa3d5ae4e1db43bc39d5f7a8d806c0e685f",
+    "src/server/responses_execution.cpp": "ce0cf142b755517fed1ed88e5540eff59d204c80dff881bc9f7f9fb4c028a32f",
     "src/server/responses_execution_compaction.cpp": "abc07109c2fa41fbea081090f83602b83d484a2f0a475bc536ce9fd336a5be34",
     "src/server/responses_execution_files.cpp": "8e2030adeb168b3d8672fee4ad58410f5a21989563d7f788f43ab9b7662ad33b",
     "src/server/responses_execution_inputs.cpp": "c163dd2db6f672d9e18cd6f05f8a219c4f527bb5bbbab45432eaad0dbcb0c885",
@@ -4877,7 +4891,7 @@
     "src/server/responses_execution_moderation.cpp": "6b235c9d2956f752d8c5ddb76aa9bc16f152ad6bdf90a1ecbf5a874f5fa86732",
     "src/server/responses_file_citations.cpp": "530ee3d39c8edd80cdb3df83331a7d07212c5912ead1cf3052422189ca31ffed",
     "src/server/responses_file_search.cpp": "aa1eabfb6655c692378123ac3dd5886a0f43e4c046b92ae6c5076087498d104a",
-    "src/server/responses_file_search_execution.cpp": "ccc359e1b2d83434ef813f109bfc32b91d809bc099d847d299d0ad3de3e7a7cc",
+    "src/server/responses_file_search_execution.cpp": "3b457ee408a3f313c6eba29bf4f39586cf8c6fe62d5ff43c55394ae3f21fdb44",
     "src/server/responses_file_search_output.cpp": "70734679d62a5c624ab52ff89f78e9fe857c309a6ae35656972fc87610a376c1",
     "src/server/responses_file_search_view.cpp": "3bd215f7a10b6dd32440702190803dbacd8df1c98610320187fa9b61328620c0",
     "src/server/responses_input.cpp": "508dab26a298d6595246f923ee37e101a9fbbd3ce907c5fc9edb4f5201bb6283",
@@ -4893,7 +4907,7 @@
     "src/server/responses_mcp_state.cpp": "0e577492a50f96a6c75eb43d566ceeca1f1a4028743292dec079a39e714ce693",
     "src/server/responses_output.cpp": "77f162152ee57a07281a19ee58a3b7bc7d8e4c1dc482231d3228fa1613538b22",
     "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",
-    "src/server/responses_plan.cpp": "a47e747a1ade6ce52d97bb89d6fc43e4542168dea9694a180351e764946b9834",
+    "src/server/responses_plan.cpp": "8ce0e5ae9bd9b12c7e31a0e942af3f51f302f769334b1717bb81a76bc2b36c75",
     "src/server/responses_program.cpp": "e9ea7abe86136131aa6d66d884258f877ce0d133fb046b21e03093ec69c930d2",
     "src/server/responses_program_execution.cpp": "b5b203abaf19ebfe415a916fb134cba672173821e7739db4aa8e87dd51954232",
     "src/server/responses_program_output.cpp": "59adeb23b98d112a9075769d4d5cd4e5c3c74e0beacc710f28baf05898b604c5",
@@ -4948,7 +4962,7 @@
     "src/server/skill_manifest.h": "67930fd0609bc6252fe31d0287ce9129b9f4d1738e3269a36e34167f15f6fbba",
     "src/server/skill_upload.cpp": "38cc99c54b3ec6de3ed8d177e563dfac1f9ce794e220adadc11dbdb789f338a7",
     "src/server/skill_worker.cpp": "6f1ace8f6aaabb9abc3ca056d40d4a9098e323853a695092ed00e46ae6abff29",
-    "src/server/skills.cpp": "45d64ba4ba210036790d4e7c49aacdaa7c3430c93e2ce2bc733f0494034e7a0c",
+    "src/server/skills.cpp": "01d1f092fd5a103453f8197a502aa39d8588119f2b3263e422e7c5ffc1856b7b",
     "src/server/speaker_assets.cpp": "9048808d7bfe756a6ed27760d9ae4d7390c49f79d7e2dab3f07e7455d790d42c",
     "src/server/speaker_reference.cpp": "60ed09ac7c0f4ebfb8d6a1b7ce69900967c6392a008ccbcf21a682b2539040dd",
     "src/server/speaker_service.cpp": "aa7564970ef8db5837fbe6af9cf126c62b69c59a5557864939d21a2c7f3d8f36",
@@ -5175,7 +5189,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "05a9f35738d5b9326dfa380b90dbcfaf034d6a5615a5e166bb6b3089efceb0d6",
+    "tools/serve_recovery/profile_live_reuse.py": "ba50bcd2a23073cda2fbd14f05b2db8be916e48d04d33e793faa0cee79c72600",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -5296,7 +5310,9 @@
     "tools/serve_soak/native_report.py": "db8e62faaa5ef6178ce62737e551435cda7b86d892d7eae7e11db3ac4b594c3c",
     "tools/serve_soak/native_stage.py": "13391d90185c760014c047bc7788dc7a58397280a0a39791537fe2b501cfa1eb",
     "src/server/managed_chatkit_key.cpp": "e9bc86f9bb691137670ea6addc5d2bfdcee662bb14a902b8d6005dc45697b152",
-    "src/server/managed_chatkit_key.h": "0f3460f2bcd0a109aee370339e5f8bd239e198dd4b610d2bc4cd5b4b8bd78958"
+    "src/server/managed_chatkit_key.h": "0f3460f2bcd0a109aee370339e5f8bd239e198dd4b610d2bc4cd5b4b8bd78958",
+    "src/server/agent_session_tool.h": "3813217ed49ac0401c158083e9572496033977dc93c3f9f03e8cc8d59f49ad3b",
+    "src/server/agent_session_tool.cpp": "c0f0ac4551bc78e9878b5e1e6978f42bd4366e0b53acdd8ad21dbfe96f225207"
   },
   "input_contract_review": "docs/SERVE_INPUT_CONTRACT_2026-11-02.md",
   "resource_review": "docs/SERVE_RESOURCE_BOUNDARIES_2026-11-02.md",
@@ -7769,7 +7785,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}": {
@@ -7778,7 +7795,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/items": {
@@ -7787,7 +7805,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/turns": {
@@ -7796,7 +7815,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/traces": {
@@ -7895,7 +7915,8 @@
       "evidence": [
         "src/server/agent_session_http.cpp",
         "src/server/agent_session_turn.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "OPTIONS /v1/agents/sessions/{session_id}/events": {
@@ -7914,7 +7935,8 @@
         "tools/serve_responses/agent_session_tools_sdk.mjs",
         "src/server/agent_session_cancel.cpp",
         "tools/serve_responses/agent_session_cancel_sdk.mjs",
-        "tests/server_client_policy_test.cpp"
+        "tests/server_client_policy_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/sessions/{session_id}/events": {
@@ -7923,7 +7945,8 @@
       "evidence": [
         "src/server/agent_session_events.cpp",
         "tools/serve_responses/agent_session_stream_sdk.mjs",
-        "tests/server_client_policy_test.cpp"
+        "tests/server_client_policy_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/sessions/{session_id}": {
@@ -8113,7 +8136,8 @@
       "boundary": "环境变量、设置命令和内联文件内容只保存在绑定调用者与模板的加密定义中。",
       "evidence": [
         "src/server/agent_environment_template.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/environments/templates": {
@@ -8153,7 +8177,8 @@
       "boundary": "环境变量、设置命令和内联文件内容只保存在绑定调用者与模板的加密定义中。",
       "evidence": [
         "src/server/agent_environment_template.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/environments/templates/{environment_template_id}": {
@@ -8179,7 +8204,8 @@
       "evidence": [
         "src/server/agent_environment.cpp",
         "src/server/agent_environment_files.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/agents/environments/{environment_id}/files": {
@@ -8197,7 +8223,8 @@
       "evidence": [
         "src/server/agent_environment.cpp",
         "src/server/agent_environment_files.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/agents/environments/{environment_id}/files": {
@@ -8969,7 +8996,8 @@
         "src/server/skills.cpp",
         "src/server/files_http.cpp",
         "src/server/skill_worker.cpp",
-        "tests/server_skill_worker_test.cpp"
+        "tests/server_skill_worker_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "DELETE /v1/skills/{skill_id}/versions/{version}": {
@@ -8999,7 +9027,8 @@
         "src/server/skills.cpp",
         "src/server/files_http.cpp",
         "src/server/skill_worker.cpp",
-        "tests/server_skill_worker_test.cpp"
+        "tests/server_skill_worker_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "GET /v1/skills/{skill_id}/content": {
@@ -9109,7 +9138,8 @@
         "src/server/skills.cpp",
         "src/server/files_http.cpp",
         "src/server/skill_worker.cpp",
-        "tests/server_skill_worker_test.cpp"
+        "tests/server_skill_worker_test.cpp",
+        "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
       ]
     },
     "POST /v1/skills/{skill_id}": {
@@ -14081,6 +14111,70 @@
       "current": {
         "primary": "e4e162290446719d670f64e8d57d3f291043ec91f481e660ad8b57c58654b874",
         "light": "f2f5f53a15230b6d8d79e8fc8efdaa4154a317bf2aa812acb11332d54d4e1783"
+      }
+    }
+  },
+  "hosted_skill_handoff_20261130": {
+    "routes": [
+      "DELETE /v1/agents/environments/templates/{environment_template_id}",
+      "DELETE /v1/agents/sessions/{session_id}",
+      "DELETE /v1/skills/{skill_id}",
+      "GET /v1/agents/environments/{environment_id}",
+      "GET /v1/agents/sessions/{session_id}",
+      "GET /v1/agents/sessions/{session_id}/events",
+      "GET /v1/agents/sessions/{session_id}/items",
+      "GET /v1/agents/sessions/{session_id}/turns",
+      "GET /v1/skills/{skill_id}",
+      "POST /v1/agents/environments",
+      "POST /v1/agents/environments/templates",
+      "POST /v1/agents/sessions",
+      "POST /v1/agents/sessions/{session_id}/events",
+      "POST /v1/skills"
+    ],
+    "sources": [
+      "CMakeLists.txt",
+      "cmake/ChatProtocolIdentity.cmake",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_plan.h",
+      "include/q4t/server/skills.h",
+      "src/server/agent_environment.cpp",
+      "src/server/agent_environment_files.cpp",
+      "src/server/agent_environment_internal.h",
+      "src/server/agent_environment_preparer.cpp",
+      "src/server/agent_environment_template.cpp",
+      "src/server/agent_environment_workspace.cpp",
+      "src/server/agent_session_events.cpp",
+      "src/server/agent_session_http.cpp",
+      "src/server/agent_session_mcp.cpp",
+      "src/server/agent_session_tool.cpp",
+      "src/server/agent_session_tool.h",
+      "src/server/agent_session_turn.cpp",
+      "src/server/agent_workspace_copy.cpp",
+      "src/server/agent_workspace_copy.h",
+      "src/server/chat_generation.cpp",
+      "src/server/container_skills.cpp",
+      "src/server/object_retention.cpp",
+      "src/server/object_worker.cpp",
+      "src/server/responses_agent_execution.cpp",
+      "src/server/responses_automation_execution.cpp",
+      "src/server/responses_execution.cpp",
+      "src/server/responses_file_search_execution.cpp",
+      "src/server/responses_plan.cpp",
+      "src/server/skills.cpp",
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "evidence": [
+      "docs/evidence/serve-hosted-skill-archives-20261130/native-tool-call.json",
+      "docs/evidence/serve-hosted-skill-archives-20261130/capacity.json"
+    ],
+    "capacity_review": {
+      "predecessor": {
+        "primary": "e4e162290446719d670f64e8d57d3f291043ec91f481e660ad8b57c58654b874",
+        "light": "f2f5f53a15230b6d8d79e8fc8efdaa4154a317bf2aa812acb11332d54d4e1783"
+      },
+      "current": {
+        "primary": "4d5b5f3bfe019e18162a8f668c9fe7bb2ecd9771ad8069132d85bed6d25a7782",
+        "light": "70b914b89bce092510a28cd55f5bbbc6cb73f121c504f0e8df05ff62c0ba54ad"
       }
     }
   }
