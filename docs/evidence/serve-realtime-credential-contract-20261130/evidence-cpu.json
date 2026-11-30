@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "scope": "redacted responses from six stock SDKs over the CPU TLS fixture and synthetic redemption records",
+  "fixture_only": true,
+  "model_starts": 0,
+  "issued_runtime_traffic": 0,
+  "redacted_grants": 24,
+  "native_http_schema_checks": 6,
+  "negative_controls": [
+    "unredacted",
+    "parsed differs",
+    "wrong SDK header",
+    "wrong beta",
+    "lost no-store",
+    "invalid expiry",
+    "changed caller",
+    "missing route",
+    "grant from another session",
+    "socket reused",
+    "trace reused",
+    "generic fallback falsely typed",
+    "wrong arithmetic",
+    "wrong recording",
+    "empty audio",
+    "different English meaning",
+    "missing translation terminal",
+    "duplicate created event",
+    "incorrect native manual turn",
+    "lost request ID"
+  ],
+  "source_sha256": "f65b933673d9c1da991c5702d13a84212de038ff33fd9d24cdd2017a8e72db47"
+}

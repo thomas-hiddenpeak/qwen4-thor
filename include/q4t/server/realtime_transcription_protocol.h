@@ -59,4 +59,5 @@ ObjectReply LegacyTranscriptionCredential(const io::Json& body,
                                          io::Json* request);
 io::Json RealtimeTranscriptionSettingsJson(
     const RealtimeTranscriptionSettings& settings, bool legacy);
+io::Json LegacyTranscriptionCredentialResource(io::Json session);
 }  // namespace q4t::server

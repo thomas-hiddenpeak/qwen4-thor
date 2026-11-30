@@ -425,12 +425,12 @@ io::Json RealtimeTranscriptionSettingsJson(
   auto transcript = Object({{"model", String(s.request.model)},
                             {"language", String(s.request.language)},
                             {"prompt", String(s.request.prompt)}});
-  for (const auto name : {"languages", "keywords"}) {
+  for (const std::string_view name : {"languages", "keywords"}) {
+    const auto& hints = name == "languages" ? s.request.languages
+                                             : s.request.keywords;
+    if (name == "languages" && hints.empty()) continue;
     auto values = Array();
-    for (const auto& text : std::string_view(name) == "languages"
-                                ? s.request.languages
-                                : s.request.keywords)
-      values.array.push_back(String(text));
+    for (const auto& hint : hints) values.array.push_back(String(hint));
     Set(&transcript, name, std::move(values));
   }
   if (!s.delay.empty()) Set(&transcript, "delay", String(s.delay));
@@ -476,5 +476,15 @@ io::Json RealtimeTranscriptionSettingsJson(
                                            {"transcription", transcript},
                                            {"noise_reduction", noise},
                                            {"turn_detection", turn}})}})}});
+}
+
+io::Json LegacyTranscriptionCredentialResource(io::Json session) {
+  // The HTTP response allows a turn detector object when configured. On the
+  // WebSocket the explicit null signals that the caller commits audio turns.
+  std::erase_if(session.object, [](const auto& member) {
+    return member.first == "turn_detection" && member.second.IsNull();
+  });
+  Set(&session, "modalities", Array({String("text")}));
+  return session;
 }
 }  // namespace q4t::server

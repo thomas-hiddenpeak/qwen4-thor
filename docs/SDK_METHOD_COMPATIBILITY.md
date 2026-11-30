@@ -1,5 +1,15 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+rev638 上六版 SDK 用 12 通独立 TLS 入呼验证了 Live 与 Realtime 拒接。运营商确认收到 486 并回送 ACK 后，归属客户端成功 12 次，跨客户和释放后查询各返回 12 次 404。随后 Chat 返回 42。累计 210/231 个方法、1166 个方法与 SDK 版本组合有真实成功响应。 [入呼、SDK 与清理回执](evidence/serve-sip-disposition-sdk-20261201/issued.json)
+
+主线合入录音和视频 SDK 证据后，与 rev638 的四项实时凭据记录逐项去重。合计 208/231 个方法、1154 个方法与 SDK 版本组合有真实成功响应。
+
+rev638 的四项实时凭据签发方法均已通过六版 SDK 的真实业务核对。24 份凭据各自兑换了不同的 WebSocket 会话。21 次签发使用 SDK 命名资源方法，3 次翻译凭据签发使用旧版 SDK 的通用请求方法。四条辅助 HTTP 请求单列。累计 205/231 个方法、1136 个方法与版本组合有真实成功记录。 [业务签发与兑换](evidence/serve-realtime-credential-contract-20261130/candidate-wire.json) · [发行](evidence/serve-realtime-credential-contract-20261130/delivery.json)
+
+已核对 rev574 在主、轻两套容量下的 12 次 Live 通话录音下载。六版 SDK 各有两份独立响应，请求 ID、录音 ID 和 2,620,472 字节 WAV 的摘要均可复核。HTTP 方法与路径按原始会话及实际 SDK 调用还原。业务成功矩阵现覆盖 204/231 个方法、1130 个方法与版本组合。 [来源与请求身份](evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json)
+
+六版官方 SDK 在已登记的 rev636 上传并读取同一段项目原创机器人视频。六份引用各自保留原始 4468 字节，六次跨客户读取返回 404，四次同客户跨版本读取成功。模型按 ID 调用 get_video_character，工具回填后返回登记名称，另一客户的 Chat 答 42。28 条真实请求将 SDK 成功矩阵扩至 203/231 个方法、1124 个方法与版本组合。 Python 2.8.1 使用 SDK 的通用请求方法，其余五版使用命名资源方法。 [视频验收](evidence/serve-video-character-sdk-20261201/issued.json)
+
 rev636 在向量文件批次的创建、取回和取消接口按客户端返回对象类型。普通 HTTP 返回 `vector_store.file_batch`，声明语言与版本的 Python（截至 3.55.1）和 Node（截至 7.47.0）SDK 收到 `vector_store.files_batch`。响应的 `Vary` 包含 `X-Stainless-Lang` 和 `X-Stainless-Package-Version`。可直接发起空体取消，首次回包可能仍有文件正在处理，按原 ID 取回即可观察终态和文件计数。六版 SDK 均已实测。 [发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json) · [SDK 请求](evidence/serve-vector-batch-presentation-20261130/sdk-wire.json)
 
 rev632 的 SDK 业务矩阵新增文件挂接、按 ID 读取挂接记录及解除挂接三项。六版 SDK 的 126 条请求在候选引擎上实测，随后按发行引擎、接入程序和两份包的摘要核对归属。另一次原生能力探测单列。范围内 231 个方法已有 162 个观察到真实成功，方法与 SDK 版本组合从 849 增至 892。 [发行回执](evidence/serve-vector-file-filters-20261130/delivery.json)

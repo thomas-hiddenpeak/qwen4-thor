@@ -1,0 +1,1032 @@
+{
+  "actors": {
+    "python-2.8.1": {
+      "sdk": "python-2.8.1",
+      "asset": {
+        "id": "char_b72a37d5155eee248828da9db6c57baa",
+        "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+        "created_at": 1796056582
+      },
+      "rows": [
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "form": {
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "request_bytes": 4759,
+          "request_sha256": "01dd25ebe6c8f918d60c70d67a597a2dae6ea9a71d4fe5298b4e3d89e90fca71",
+          "status": 200,
+          "trace": "req-7c47e57a4fd33765973d8d0ecd113b89",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_b72a37d5155eee248828da9db6c57baa",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+            "created_at": 1796056582
+          },
+          "reply_sha256": "198c1b7635aee4f550366d06da9470dc57108580f67663c058db5ace9ef9feeb",
+          "accessor": "generic",
+          "parsed": {
+            "id": "char_b72a37d5155eee248828da9db6c57baa",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+            "created_at": 1796056582
+          }
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_b72a37d5155eee248828da9db6c57baa",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "trace": "req-3ff103dc34b9f35f73d7c3e1aeff28a9",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_b72a37d5155eee248828da9db6c57baa",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+            "created_at": 1796056582
+          },
+          "reply_sha256": "198c1b7635aee4f550366d06da9470dc57108580f67663c058db5ace9ef9feeb",
+          "accessor": "generic",
+          "parsed": {
+            "id": "char_b72a37d5155eee248828da9db6c57baa",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+            "created_at": 1796056582
+          }
+        },
+        {
+          "role": "peer",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_b72a37d5155eee248828da9db6c57baa",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "2.8.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 404,
+          "trace": "req-2ace355f1fd2537dae4b51585987f277",
+          "mime": "application/json",
+          "reply": {
+            "error": {
+              "message": "Object not found",
+              "type": "invalid_request_error",
+              "code": "object_not_found",
+              "param": null
+            }
+          },
+          "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "accessor": "generic",
+          "error_status": 404,
+          "error_code": "object_not_found"
+        }
+      ]
+    },
+    "python-2.33.0": {
+      "sdk": "python-2.33.0",
+      "asset": {
+        "id": "char_dc5a515660be8fd8118df818a32633d1",
+        "created_at": 1796056583,
+        "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0"
+      },
+      "rows": [
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "form": {
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "request_bytes": 4760,
+          "request_sha256": "ba0c975a6e7c5903ec7c1aaccbc2e991f49004f3008654d52f2782e813c71c15",
+          "status": 200,
+          "trace": "req-997ebf1118c157bcbf31309754924f2b",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_dc5a515660be8fd8118df818a32633d1",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0",
+            "created_at": 1796056583
+          },
+          "reply_sha256": "f58b829faaf58c02540b0bbb66bfb90a925019ff68e687c798a32f86ebc02b7d",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_dc5a515660be8fd8118df818a32633d1",
+            "created_at": 1796056583,
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0"
+          }
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_dc5a515660be8fd8118df818a32633d1",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "trace": "req-e847ab83468f5555dedab8471f780aa6",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_dc5a515660be8fd8118df818a32633d1",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0",
+            "created_at": 1796056583
+          },
+          "reply_sha256": "f58b829faaf58c02540b0bbb66bfb90a925019ff68e687c798a32f86ebc02b7d",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_dc5a515660be8fd8118df818a32633d1",
+            "created_at": 1796056583,
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0"
+          }
+        },
+        {
+          "role": "peer",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_dc5a515660be8fd8118df818a32633d1",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "2.33.0",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 404,
+          "trace": "req-14ce366913f4c1b97398de1c5c5eb99d",
+          "mime": "application/json",
+          "reply": {
+            "error": {
+              "message": "Object not found",
+              "type": "invalid_request_error",
+              "code": "object_not_found",
+              "param": null
+            }
+          },
+          "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "accessor": "resource",
+          "error_status": 404,
+          "error_code": "object_not_found"
+        }
+      ]
+    },
+    "python-3.42.1": {
+      "sdk": "python-3.42.1",
+      "asset": {
+        "id": "char_af03be0c735f1ceafd0406a75006df6e",
+        "created_at": 1796056584,
+        "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1"
+      },
+      "rows": [
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "form": {
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "request_bytes": 4760,
+          "request_sha256": "2d8a7634463248a1620051f06c740204fe189de9578b2c5bf06599347dda5ef3",
+          "status": 200,
+          "trace": "req-82520620f6ff5133489c34425a846d3b",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_af03be0c735f1ceafd0406a75006df6e",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1",
+            "created_at": 1796056584
+          },
+          "reply_sha256": "9b7c1181872b9b6787501dfc9467252016a5b657150aa00bdf432bdac76860f7",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_af03be0c735f1ceafd0406a75006df6e",
+            "created_at": 1796056584,
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1"
+          }
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_af03be0c735f1ceafd0406a75006df6e",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "trace": "req-df128098c0c32954c5f3ea6f77d4db90",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_af03be0c735f1ceafd0406a75006df6e",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1",
+            "created_at": 1796056584
+          },
+          "reply_sha256": "9b7c1181872b9b6787501dfc9467252016a5b657150aa00bdf432bdac76860f7",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_af03be0c735f1ceafd0406a75006df6e",
+            "created_at": 1796056584,
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1"
+          }
+        },
+        {
+          "role": "peer",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_af03be0c735f1ceafd0406a75006df6e",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 404,
+          "trace": "req-c6bb6b25d3657c0aeb1c514588f5a9b4",
+          "mime": "application/json",
+          "reply": {
+            "error": {
+              "message": "Object not found",
+              "type": "invalid_request_error",
+              "code": "object_not_found",
+              "param": null
+            }
+          },
+          "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "accessor": "resource",
+          "error_status": 404,
+          "error_code": "object_not_found"
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_b72a37d5155eee248828da9db6c57baa",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.42.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "trace": "req-9a3d6349b53fc7069e5e847d2cf0a382",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_b72a37d5155eee248828da9db6c57baa",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+            "created_at": 1796056582
+          },
+          "reply_sha256": "198c1b7635aee4f550366d06da9470dc57108580f67663c058db5ace9ef9feeb",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_b72a37d5155eee248828da9db6c57baa",
+            "created_at": 1796056582,
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1"
+          }
+        }
+      ]
+    },
+    "python-3.55.1": {
+      "sdk": "python-3.55.1",
+      "asset": {
+        "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+        "created_at": 1796056585,
+        "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def"
+      },
+      "rows": [
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "form": {
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "request_bytes": 4968,
+          "request_sha256": "002355ca5f511afc646873ef55b8628a133c7fd28743214537d3e0531c6b4b24",
+          "status": 200,
+          "trace": "req-5f30cb9221acfb32814a25adb5ba0f2c",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "3d524d8b559875aae31c1dcf6880a06c0324c0db7e4c647855931748de1440ac",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+            "created_at": 1796056585,
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def"
+          }
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_7b7e08fc376e95f4806ffc8c6a4e117a",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "trace": "req-783a4d60e08c88cda0adc5ab8d769ad1",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "3d524d8b559875aae31c1dcf6880a06c0324c0db7e4c647855931748de1440ac",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+            "created_at": 1796056585,
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def"
+          }
+        },
+        {
+          "role": "peer",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_7b7e08fc376e95f4806ffc8c6a4e117a",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 404,
+          "trace": "req-7a9acf863d87aaf565d6fa33a3c3b55c",
+          "mime": "application/json",
+          "reply": {
+            "error": {
+              "message": "Object not found",
+              "type": "invalid_request_error",
+              "code": "object_not_found",
+              "param": null
+            }
+          },
+          "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "accessor": "resource",
+          "error_status": 404,
+          "error_code": "object_not_found"
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_dc5a515660be8fd8118df818a32633d1",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "form": null,
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "trace": "req-20384c2314279dfbda9e3f3e34bf6c91",
+          "mime": "application/json",
+          "reply": {
+            "id": "char_dc5a515660be8fd8118df818a32633d1",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0",
+            "created_at": 1796056583
+          },
+          "reply_sha256": "f58b829faaf58c02540b0bbb66bfb90a925019ff68e687c798a32f86ebc02b7d",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_dc5a515660be8fd8118df818a32633d1",
+            "created_at": 1796056583,
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.33.0"
+          }
+        },
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "form": {
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "request_bytes": 4971,
+          "request_sha256": "3c16138d04b7c6705d2cf66f42aa2a807deeda90f4ad0e19803dc76523cf45e5",
+          "status": 400,
+          "trace": "req-c1b4a0aeaf71dc2ee04c64fca1f9f8e2",
+          "mime": "application/json",
+          "reply": {
+            "error": {
+              "message": "Expected a video and a name of 1 to 80 characters",
+              "type": "invalid_request_error",
+              "code": "invalid_request",
+              "param": null
+            }
+          },
+          "reply_sha256": "5ba0857d8865bba1afed9a0efd55c5bd36f99fab603a1821e7c10736f91d6d0f",
+          "accessor": "resource",
+          "error_status": 400,
+          "error_code": "invalid_request"
+        },
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "sdk_language": "python",
+          "sdk_version": "3.55.1",
+          "form": {
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 10,
+              "sha256": "c34150e95d1c00fdbdc2b8293cd8da3c4f5e6c0cc8ff53c1240322441fc60607"
+            }
+          },
+          "request_bytes": 510,
+          "request_sha256": "d292e83f231a792dbb9a22af8749a4a643cf431897ff69c2269cb88e42d1d60e",
+          "status": 400,
+          "trace": "req-3f6abdfe23b074a72c7af853441db455",
+          "mime": "application/json",
+          "reply": {
+            "error": {
+              "message": "Invalid video container or frames",
+              "type": "invalid_request_error",
+              "code": "invalid_file_video",
+              "param": null
+            }
+          },
+          "reply_sha256": "446869a96ff8c009e4450ebc1f97f7f896e5143fb0fd21894fc01a4ee054e4d8",
+          "accessor": "resource",
+          "error_status": 400,
+          "error_code": "invalid_file_video"
+        }
+      ]
+    },
+    "node-6.34.0": {
+      "sdk": "node-6.34.0",
+      "asset": {
+        "id": "char_d088c2bf7e32d5ac02e7627f94d25679",
+        "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-6.34.0",
+        "created_at": 1796056585
+      },
+      "rows": [
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "form": {
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-6.34.0",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "request_bytes": 4758,
+          "request_sha256": "e310e1dac75b8540fae2ace770d6dd172c1e56611f3fd9d85a400fabc4e09ddc",
+          "status": 200,
+          "mime": "application/json",
+          "trace": "req-a38b91440f6bdb88fadc2de6dc72a06d",
+          "reply": {
+            "id": "char_d088c2bf7e32d5ac02e7627f94d25679",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-6.34.0",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "fa06edbf74e3572cfe4ccfbb62231c11f244c7683ba40a56c5415ac0c2ef9b65",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_d088c2bf7e32d5ac02e7627f94d25679",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-6.34.0",
+            "created_at": 1796056585
+          }
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_d088c2bf7e32d5ac02e7627f94d25679",
+          "query": "",
+          "form": null,
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "mime": "application/json",
+          "trace": "req-1b87ea570c4b981dd6c9042150efe04b",
+          "reply": {
+            "id": "char_d088c2bf7e32d5ac02e7627f94d25679",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-6.34.0",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "fa06edbf74e3572cfe4ccfbb62231c11f244c7683ba40a56c5415ac0c2ef9b65",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_d088c2bf7e32d5ac02e7627f94d25679",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-6.34.0",
+            "created_at": 1796056585
+          }
+        },
+        {
+          "role": "peer",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_d088c2bf7e32d5ac02e7627f94d25679",
+          "query": "",
+          "form": null,
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 404,
+          "mime": "application/json",
+          "trace": "req-c59844002ca4fbb56210bf92ac3cf736",
+          "reply": {
+            "error": {
+              "message": "Object not found",
+              "type": "invalid_request_error",
+              "code": "object_not_found",
+              "param": null
+            }
+          },
+          "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "accessor": "resource",
+          "error_status": 404,
+          "error_code": "object_not_found"
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_af03be0c735f1ceafd0406a75006df6e",
+          "query": "",
+          "form": null,
+          "sdk_language": "js",
+          "sdk_version": "6.34.0",
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "mime": "application/json",
+          "trace": "req-0aae1f1031f345aa4e3622f4bbb118ce",
+          "reply": {
+            "id": "char_af03be0c735f1ceafd0406a75006df6e",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1",
+            "created_at": 1796056584
+          },
+          "reply_sha256": "9b7c1181872b9b6787501dfc9467252016a5b657150aa00bdf432bdac76860f7",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_af03be0c735f1ceafd0406a75006df6e",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-3.42.1",
+            "created_at": 1796056584
+          }
+        }
+      ]
+    },
+    "node-7.47.0": {
+      "sdk": "node-7.47.0",
+      "asset": {
+        "id": "char_7c8b6d006ba0a7deb36fde0ad550e50a",
+        "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-7.47.0",
+        "created_at": 1796056585
+      },
+      "rows": [
+        {
+          "role": "owner",
+          "method": "POST",
+          "path": "/v1/videos/characters",
+          "query": "",
+          "form": {
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-7.47.0",
+            "video": {
+              "filename": "reference.mp4",
+              "mime": "video/mp4",
+              "bytes": 4468,
+              "sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7"
+            }
+          },
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "request_bytes": 4758,
+          "request_sha256": "b0040d0585f76b1575e5fdf96055cd9d0e8dde2607ace62242f7b46f6d00b07d",
+          "status": 200,
+          "mime": "application/json",
+          "trace": "req-827e1355be9cae4f77692ecd34b2303a",
+          "reply": {
+            "id": "char_7c8b6d006ba0a7deb36fde0ad550e50a",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-7.47.0",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "ca9f9696468f1fff0515fc2cf4f80e4b57ecd014e6c960651b102574f6814f7d",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_7c8b6d006ba0a7deb36fde0ad550e50a",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-7.47.0",
+            "created_at": 1796056585
+          }
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_7c8b6d006ba0a7deb36fde0ad550e50a",
+          "query": "",
+          "form": null,
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "mime": "application/json",
+          "trace": "req-0df7bafffd9f3e2840b93389ada5e681",
+          "reply": {
+            "id": "char_7c8b6d006ba0a7deb36fde0ad550e50a",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-7.47.0",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "ca9f9696468f1fff0515fc2cf4f80e4b57ecd014e6c960651b102574f6814f7d",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_7c8b6d006ba0a7deb36fde0ad550e50a",
+            "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 node-7.47.0",
+            "created_at": 1796056585
+          }
+        },
+        {
+          "role": "peer",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_7c8b6d006ba0a7deb36fde0ad550e50a",
+          "query": "",
+          "form": null,
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 404,
+          "mime": "application/json",
+          "trace": "req-40b950ba6baca001d6881ee02599e28a",
+          "reply": {
+            "error": {
+              "message": "Object not found",
+              "type": "invalid_request_error",
+              "code": "object_not_found",
+              "param": null
+            }
+          },
+          "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "accessor": "resource",
+          "error_status": 404,
+          "error_code": "object_not_found"
+        },
+        {
+          "role": "owner",
+          "method": "GET",
+          "path": "/v1/videos/characters/char_7b7e08fc376e95f4806ffc8c6a4e117a",
+          "query": "",
+          "form": null,
+          "sdk_language": "js",
+          "sdk_version": "7.47.0",
+          "request_bytes": 0,
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "status": 200,
+          "mime": "application/json",
+          "trace": "req-164ab33e38e1b4b8daabb5208b1e6a17",
+          "reply": {
+            "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def",
+            "created_at": 1796056585
+          },
+          "reply_sha256": "3d524d8b559875aae31c1dcf6880a06c0324c0db7e4c647855931748de1440ac",
+          "accessor": "resource",
+          "parsed": {
+            "id": "char_7b7e08fc376e95f4806ffc8c6a4e117a",
+            "name": "\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u5f71\u8def",
+            "created_at": 1796056585
+          }
+        }
+      ]
+    }
+  },
+  "tool": {
+    "sdk": "python-3.55.1",
+    "rows": [
+      {
+        "role": "owner",
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "query": "",
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Look up reference char_b72a37d5155eee248828da9db6c57baa. Return its saved display name exactly in the name field."
+            }
+          ],
+          "max_completion_tokens": 128,
+          "reasoning_effort": "none",
+          "temperature": 0,
+          "tool_choice": {
+            "type": "function",
+            "function": {
+              "name": "get_video_character"
+            }
+          },
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_video_character",
+                "strict": true,
+                "description": "Look up the saved reference character by its ID.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "char_b72a37d5155eee248828da9db6c57baa"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "sdk_language": "python",
+        "sdk_version": "3.55.1",
+        "status": 200,
+        "trace": "req-6a310547eb548d8bf000ee860b8ce513",
+        "mime": "application/json",
+        "reply_sha256": "e340c31f0dd2535904b77487336ca6e980c036110284ce79f2c33c7d874a4c52",
+        "reply": {
+          "id": "chatcmpl-auto-b383dc1065da108dbc84751659644a34",
+          "object": "chat.completion",
+          "created": 1796056586,
+          "model": "qwen3.8-flash-next",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_chatcmpl-auto-b383dc1065da108dbc84751659644a34_0",
+                    "type": "function",
+                    "function": {
+                      "name": "get_video_character",
+                      "arguments": "{\"id\":\"char_b72a37d5155eee248828da9db6c57baa\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls",
+              "logprobs": null
+            }
+          ],
+          "service_tier": "default",
+          "usage": {
+            "prompt_tokens": 427,
+            "completion_tokens": 53,
+            "total_tokens": 480
+          }
+        }
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "path": "/v1/videos/characters/char_b72a37d5155eee248828da9db6c57baa",
+        "query": "",
+        "request": null,
+        "sdk_language": "python",
+        "sdk_version": "3.55.1",
+        "status": 200,
+        "trace": "req-2e6c3f79c69c00ec9524357599ae788d",
+        "mime": "application/json",
+        "reply_sha256": "198c1b7635aee4f550366d06da9470dc57108580f67663c058db5ace9ef9feeb",
+        "reply": {
+          "id": "char_b72a37d5155eee248828da9db6c57baa",
+          "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1",
+          "created_at": 1796056582
+        }
+      },
+      {
+        "role": "owner",
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "query": "",
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Look up reference char_b72a37d5155eee248828da9db6c57baa. Return its saved display name exactly in the name field."
+            },
+            {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_chatcmpl-auto-b383dc1065da108dbc84751659644a34_0",
+                  "function": {
+                    "arguments": "{\"id\":\"char_b72a37d5155eee248828da9db6c57baa\"}",
+                    "name": "get_video_character"
+                  },
+                  "type": "function"
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_chatcmpl-auto-b383dc1065da108dbc84751659644a34_0",
+              "content": "{\"id\": \"char_b72a37d5155eee248828da9db6c57baa\", \"created_at\": 1796056582, \"name\": \"\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1\"}"
+            }
+          ],
+          "max_completion_tokens": 128,
+          "reasoning_effort": "none",
+          "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+              "name": "video_reference_name",
+              "strict": true,
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "temperature": 0,
+          "tool_choice": "none",
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "get_video_character",
+                "strict": true,
+                "description": "Look up the saved reference character by its ID.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "enum": [
+                        "char_b72a37d5155eee248828da9db6c57baa"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "sdk_language": "python",
+        "sdk_version": "3.55.1",
+        "status": 200,
+        "trace": "req-062c7caa7e72ce9dcc3d10238ec256b5",
+        "mime": "application/json",
+        "reply_sha256": "326f983a6dce3677fa5842be4e1ea2f3029a2f82681a599338f0af51e0fe964f",
+        "reply": {
+          "id": "chatcmpl-auto-f9fd31d83b24b6d779178c2e35c03174",
+          "object": "chat.completion",
+          "created": 1796056590,
+          "model": "qwen3.8-flash-next",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"name\":\"\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1\"}"
+              },
+              "finish_reason": "stop",
+              "logprobs": null
+            }
+          ],
+          "service_tier": "default",
+          "usage": {
+            "prompt_tokens": 364,
+            "completion_tokens": 15,
+            "total_tokens": 379
+          }
+        }
+      },
+      {
+        "role": "peer",
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "query": "",
+        "request": {
+          "model": "qwen3.8-flash-next",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Return just the integer product of 6 and 7."
+            }
+          ],
+          "max_tokens": 32,
+          "reasoning_effort": "none",
+          "temperature": 0
+        },
+        "sdk_language": "python",
+        "sdk_version": "3.55.1",
+        "status": 200,
+        "trace": "req-62392827522b84aeae1ef3acbbf9156e",
+        "mime": "application/json",
+        "reply_sha256": "eab1938e852a518f8ad09449f15b9724f446ccdacf323832b7c623fa0bc484b3",
+        "reply": {
+          "id": "chatcmpl-auto-7dbaf4d07fb8915d49f49f3cfdf299b2",
+          "object": "chat.completion",
+          "created": 1796056591,
+          "model": "qwen3.8-flash-next",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "42"
+              },
+              "finish_reason": "stop",
+              "logprobs": null
+            }
+          ],
+          "service_tier": "default",
+          "usage": {
+            "prompt_tokens": 95,
+            "completion_tokens": 3,
+            "total_tokens": 98
+          }
+        }
+      }
+    ],
+    "resource": {
+      "id": "char_b72a37d5155eee248828da9db6c57baa",
+      "created_at": 1796056582,
+      "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1"
+    },
+    "function": "get_video_character",
+    "argument_id": "char_b72a37d5155eee248828da9db6c57baa",
+    "resolved": {
+      "name": "\u9879\u76ee\u673a\u5668\u4eba \u00b7 python-2.8.1"
+    },
+    "independent": "42"
+  }
+}
