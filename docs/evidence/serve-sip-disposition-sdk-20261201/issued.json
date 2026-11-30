@@ -1,0 +1,75 @@
+{
+  "revision": 638,
+  "manifest": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
+  "engine": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4",
+  "verification": {
+    "status": "PASS",
+    "issued": 638,
+    "starts": 1,
+    "chats": 1,
+    "requests": 36,
+    "calls": 12,
+    "physical_disposition": 486,
+    "healthy_nvml_samples": 42,
+    "wire_sha256": "4d24c75b8c88e2ca117907346eeac3b43c43fe583b3916c6f4ba5033667d08d3",
+    "environment_sha256": "6bbe23e0b6704f96f9cc87ddd45fc009eb3cf8779e194d34737f507cf6c26e59",
+    "ports_free": true
+  },
+  "runtime": {
+    "status": "PASS",
+    "default_unchanged": true,
+    "counts": {
+      "starts": 1,
+      "ingress_starts": 1,
+      "calls": 12,
+      "sdk_requests": 36,
+      "chats": 1,
+      "controls": 34
+    },
+    "seconds": 41.934351060539484,
+    "binary_sha256": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4"
+  },
+  "cleanup": {
+    "remaining": [],
+    "model_exit": 0,
+    "ports_released": true,
+    "lease_continuously_held": true
+  },
+  "actors": {
+    "device-sequence-03.py": "44e2f9c6db6bfaaf6e41f9b520fc642afb67f776f3a1c88cff0978343776c755",
+    "sip_reject_reader.mjs": "db8ad22dbaf23b06d0e809fd36e834f82d34a18b3cfd5fcb99cb3304884e3a5a",
+    "sip_reject_reader.py": "3142f1a4b1b5433c4c8be1c4639dae90163f939b43ca88b6bfb3012df07464a4",
+    "sip_reject_sdk.py": "66bc7cd2ab3fabb0a64c88a4845f7d3d354a0c1fb0805021dbcc3de84baa5e67",
+    "sip_reject_service_03.py": "d75e8584bfca81f4cbb53754b315e3a54d10a84f635cbf9583550fe5f9d314f7"
+  },
+  "earlier_attempts": [
+    {
+      "stage": "missing optional Sofia library",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 0,
+        "sdk_requests": 0,
+        "chats": 0,
+        "controls": 31
+      }
+    },
+    {
+      "stage": "carrier ACK was delayed by the first acceptance driver",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "sdk_requests": 3,
+        "chats": 0,
+        "controls": 33
+      }
+    }
+  ],
+  "cpu": {
+    "loader": "resolved",
+    "signed_worker_ready": true,
+    "ack_tests": 2,
+    "retained_failures": true
+  }
+}

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+rev638 上六版 SDK 用 12 通独立 TLS 入呼验证了 Live 与 Realtime 拒接。运营商确认收到 486 并回送 ACK 后，归属客户端成功 12 次，跨客户和释放后查询各返回 12 次 404。随后 Chat 返回 42。累计 210/231 个方法、1166 个方法与 SDK 版本组合有真实成功响应。 [入呼、SDK 与清理回执](evidence/serve-sip-disposition-sdk-20261201/issued.json)
+
 主线合入录音和视频 SDK 证据后，与 rev638 的四项实时凭据记录逐项去重。合计 208/231 个方法、1154 个方法与 SDK 版本组合有真实成功响应。
 
 rev638 的四项实时凭据签发方法均已通过六版 SDK 的真实业务核对。24 份凭据各自兑换了不同的 WebSocket 会话。21 次签发使用 SDK 命名资源方法，3 次翻译凭据签发使用旧版 SDK 的通用请求方法。四条辅助 HTTP 请求单列。累计 205/231 个方法、1136 个方法与版本组合有真实成功记录。 [业务签发与兑换](evidence/serve-realtime-credential-contract-20261130/candidate-wire.json) · [发行](evidence/serve-realtime-credential-contract-20261130/delivery.json)
