@@ -17,15 +17,17 @@ uint32_t RealtimeSemanticMaximumWaitMs(std::string_view eagerness) {
   return 0;
 }
 RealtimeSemanticVad::RealtimeSemanticVad(std::string_view eagerness,
-                                         uint32_t minimum_silence_ms)
+                                         uint32_t minimum_silence_ms,
+                                         AudioSessionDuration duration)
     : maximum_ms_(RealtimeSemanticMaximumWaitMs(eagerness)),
       minimum_ms_(minimum_silence_ms),
+      limit_ticks_(AudioSessionTicks(duration)),
       valid_(maximum_ms_ != 0 && minimum_ms_ != 0 &&
              minimum_ms_ <= maximum_ms_) {}
 
 bool RealtimeSemanticVad::Begin(uint64_t turn, uint64_t begin_ticks) {
   if (!valid_ || active_ || turn == 0 || turn <= turn_ ||
-      begin_ticks < cursor_ || begin_ticks > kRealtimeSessionTicks)
+      begin_ticks < cursor_ || begin_ticks > limit_ticks_)
     return false;
   turn_ = turn;
   cursor_ = speech_end_ = begin_ticks;
@@ -35,8 +37,7 @@ bool RealtimeSemanticVad::Begin(uint64_t turn, uint64_t begin_ticks) {
   return true;
 }
 bool RealtimeSemanticVad::Observe(uint64_t end_ticks, bool speech) {
-  if (!valid_ || !active_ || end_ticks <= cursor_ ||
-      end_ticks > kRealtimeSessionTicks ||
+  if (!valid_ || !active_ || end_ticks <= cursor_ || end_ticks > limit_ticks_ ||
       (!speech && heard_speech_ && !quiet_ &&
        quiet_epoch_ == std::numeric_limits<uint64_t>::max()))
     return false;

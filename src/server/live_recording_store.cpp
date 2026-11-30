@@ -22,13 +22,14 @@ ObjectReply Capacity() {
 LiveRecordingCapture::LiveRecordingCapture(
     ObjectStore& objects, std::string scope, std::string id,
     RealtimeAudioFormat format, std::function<bool()> revoked,
-    std::unique_ptr<HttpBodyLease> memory)
+    std::unique_ptr<HttpBodyLease> memory, AudioSessionDuration duration)
     : memory_(std::move(memory)),
       objects_(objects),
       binary_(objects),
       scope_(std::move(scope)),
       id_(std::move(id)),
       format_(format),
+      duration_(duration),
       revoked_(std::move(revoked)) {
   try {
     worker_ = std::thread(&LiveRecordingCapture::Run, this);
@@ -110,12 +111,18 @@ BinaryAccess LiveRecordingCapture::Access() {
           [this] { return stopped_.load() || (revoked_ && revoked_()); }};
 }
 ObjectReply LiveRecordingCapture::Store(BinaryStage* stage) {
-  auto result =
-      binary_.Begin(Access(), uint64_t(format_.rate) * 4 * 3600, 3600, stage);
+  const auto bytes = AudioSessionSeconds(duration_) * format_.rate * 4;
+  auto result = duration_ == AudioSessionDuration::kOutboundSip
+                    ? binary_.BeginOutboundRecording(Access(), bytes, stage)
+                    : binary_.Begin(Access(), bytes,
+                                    AudioSessionSeconds(duration_), stage);
   if (!result.ok()) return result;
-  LiveRecordingWriter writer(format_, [&](std::string_view bytes) {
-    return binary_.Append(Access(), stage, bytes);
-  });
+  LiveRecordingWriter writer(
+      format_,
+      [&](std::string_view bytes) {
+        return binary_.Append(Access(), stage, bytes);
+      },
+      duration_);
   uint64_t end = 0;
   for (;;) {
     Block block;

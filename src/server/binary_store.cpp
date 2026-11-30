@@ -1,4 +1,5 @@
 #include "q4t/server/binary_store.h"
+#include "q4t/server/sip_call_limits.h"
 
 #include <algorithm>
 #include <array>
@@ -146,10 +147,21 @@ bool ParseBinaryManifest(const Json& value, BinaryManifest* manifest) {
 
 ObjectReply BinaryStore::Begin(const BinaryAccess& access, uint64_t max_bytes,
                                int lifetime_seconds, BinaryStage* stage) {
+  return BeginStage(access, max_bytes, lifetime_seconds, 3600, stage);
+}
+ObjectReply BinaryStore::BeginOutboundRecording(const BinaryAccess& access,
+                                                uint64_t max_bytes,
+                                                BinaryStage* stage) {
+  return BeginStage(access, max_bytes, kSipRecordingStageLifetime.count(),
+                    kSipRecordingStageLifetime.count(), stage);
+}
+ObjectReply BinaryStore::BeginStage(const BinaryAccess& access,
+                                    uint64_t max_bytes, int lifetime_seconds,
+                                    int maximum_seconds, BinaryStage* stage) {
   auto checked = Access(access);
   if (!checked.ok()) return checked;
   if (!stage || !stage->id.empty() || max_bytes > kBinaryMaxBytes ||
-      lifetime_seconds < 1 || lifetime_seconds > 3600)
+      lifetime_seconds < 1 || lifetime_seconds > maximum_seconds)
     return Invalid("Invalid binary staging capacity or lifetime");
   BinaryStage next;
   next.scope = access.scope;

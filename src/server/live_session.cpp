@@ -1,5 +1,6 @@
 #include "q4t/server/live_session.h"
 #include "q4t/server/live_media_policy.h"
+#include "q4t/server/sip_call_limits.h"
 #include "q4t/server/live_responses_settings.h"
 #include "q4t/server/realtime_conversation.h"
 
@@ -77,13 +78,15 @@ bool LiveSession::Start() {
       !limits_.deferred_events || limits_.deferred_events > 1024 ||
       limits_.startup.count() <= 0 || limits_.startup.count() > 60000 ||
       limits_.lifetime.count() <= 0 ||
-      limits_.lifetime > (limits_.outbound_sip ? std::chrono::minutes(123)
-                                               : std::chrono::minutes(60)) ||
+      limits_.lifetime > (limits_.outbound_sip
+                              ? kSipRingTimeout + kSipConnectedLifetime
+                              : std::chrono::minutes(60)) ||
       limits_.drain.count() <= 0 || limits_.drain.count() > 60000 ||
       limits_.output.count() <= 0 || limits_.output.count() > 60000 ||
       limits_.usage_interval.count() < 100 || !AdvanceClock())
     return false;
   born_ = now_;
+  deadline_ = born_ + limits_.lifetime;
   state_ = State::kWaiting;
   return true;
 }
@@ -258,8 +261,7 @@ bool LiveSession::StartSession(const Json& event, ObjectReply* failure,
   backend_ = std::move(backend);
   configuration_ = std::move(configuration);
   if (!AdvanceClock()) return false;
-  if (now_ - born_ >= limits_.startup || now_ - born_ >= limits_.lifetime)
-    return Fail();
+  if (now_ - born_ >= limits_.startup || now_ >= deadline_) return Fail();
   started_ = last_usage_ = now_;
   state_ = State::kActive;
   auto response = Object(
@@ -372,6 +374,18 @@ bool LiveSession::MediaDtmf(char receipt, char key) {
   return Emit(std::move(event));
 }
 
+bool LiveSession::ConfirmOutboundSip() {
+  if (!limits_.outbound_sip ||
+      callbacks_.configuration.transport != LiveTransport::kSip ||
+      outbound_connected_ || state_ != State::kActive || !AdvanceClock() ||
+      now_ >= deadline_)
+    return false;
+  outbound_connected_ = true;
+  deadline_ =
+      now_ + std::min<Clock::duration>(limits_.lifetime, kSipConnectedLifetime);
+  return true;
+}
+
 bool LiveSession::CloseMedia() {
   return state_ == State::kDraining || state_ == State::kClosed ||
          (state_ == State::kActive && BeginClose("close_requested", {}));
@@ -448,7 +462,7 @@ bool LiveSession::HandleMessage(WebSocketOpcode opcode, std::string_view message
     if (state_ == State::kDraining)
       return Error(Invalid("session_closing", "Live session is closing"),
                    client_event);
-    if (now_ - born_ >= limits_.lifetime) {
+    if (now_ >= deadline_) {
       if (!BeginClose("expired", {})) return false;
       return Error(Invalid("session_closing", "Live session has expired"),
                    client_event);
@@ -549,7 +563,7 @@ bool LiveSession::Tick() {
     return now_ - born_ < limits_.startup || Fail();
   try {
     if (state_ == State::kActive && !PumpDtmf()) return false;
-    if (state_ == State::kActive && now_ - born_ >= limits_.lifetime &&
+    if (state_ == State::kActive && now_ >= deadline_ &&
         !BeginClose("expired", {}))
       return false;
     if (auto result = validation_.Poll(); result && state_ == State::kActive) {

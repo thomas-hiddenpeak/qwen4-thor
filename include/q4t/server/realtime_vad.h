@@ -24,7 +24,8 @@ class RealtimeVad {
   using Step =
       std::function<Status(std::span<const float>, audio::VadState*, float*)>;
   RealtimeVad(RealtimeAudioFormat format, uint64_t begin_ticks,
-              RealtimeVadOptions options, Step step);
+              RealtimeVadOptions options, Step step,
+              AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   Status Advance(const RealtimeAudioQueue& queue, RealtimeVadProgress* out);
   bool Active() const { return active_; }
@@ -38,7 +39,7 @@ class RealtimeVad {
 
  private:
   const RealtimeAudioFormat format_;
-  const uint64_t origin_;
+  const uint64_t origin_, limit_ticks_;
   const RealtimeVadOptions options_;
   const Step step_;
   audio::AsrStreamResampler resampler_;

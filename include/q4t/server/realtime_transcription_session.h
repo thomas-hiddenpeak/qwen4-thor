@@ -95,11 +95,12 @@ enum class RealtimeInputTail { kAnalyzing, kSilence, kMayContainSpeech };
 
 class RealtimeTranscriptionSession {
  public:
-  RealtimeTranscriptionSession(std::string id, WebSocketOutput& output,
-                               RealtimeTranscriptionCallbacks callbacks,
-                               uint32_t max_audio_seconds,
-                               size_t message_bytes = kWebSocketMessageLimit,
-                               uint64_t lifetime_ticks = kRealtimeSessionTicks);
+  RealtimeTranscriptionSession(
+      std::string id, WebSocketOutput& output,
+      RealtimeTranscriptionCallbacks callbacks, uint32_t max_audio_seconds,
+      size_t message_bytes = kWebSocketMessageLimit,
+      uint64_t lifetime_ticks = kRealtimeSessionTicks,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   ~RealtimeTranscriptionSession();
   bool Start();
   ObjectReply StartConfigured(const io::Json& configuration);
@@ -186,11 +187,12 @@ class RealtimeTranscriptionSession {
   const RealtimeTranscriptionCallbacks callbacks_;
   const uint64_t max_item_ticks_;
   const uint64_t lifetime_ticks_;
+  const AudioSessionDuration duration_;
   const size_t message_bytes_;
   RealtimeTranscriptHistory history_;
   RealtimeAudioHistory audio_history_;
   RealtimeTranscriptionSettings settings_;
-  RealtimeAudioQueue queue_{1};
+  RealtimeAudioQueue queue_;
   std::unique_ptr<RealtimeNoiseInput> noise_input_;
   std::shared_ptr<AsrStreamInput> live_input_;
   std::unique_ptr<RealtimeNoiseInput> stream_processor_;

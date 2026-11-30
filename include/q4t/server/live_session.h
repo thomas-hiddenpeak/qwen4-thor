@@ -83,7 +83,11 @@ class LiveSession {
   void Join() noexcept;
   // The sole cross-thread observation. True means actual backend drain plus
   // session.closed queued into the output mailbox, not received by the peer.
+  bool ConfirmOutboundSip();
   bool CloseMedia();
+  bool ClosingMedia() const {
+    return state_ == State::kDraining || state_ == State::kClosed;
+  }
   bool MediaDtmf(char receipt, char key);
   bool Finalized() const { return finalized_.load(); }
   size_t DeferredBytes() const { return deferred_bytes_; }
@@ -145,7 +149,8 @@ class LiveSession {
   size_t responses_command_bytes_ = 0;
   size_t deferred_bytes_ = 0;
   uint64_t sequence_ = 0;
-  Clock::time_point now_, born_, started_, closing_, last_usage_;
+  Clock::time_point now_, born_, started_, closing_, last_usage_, deadline_;
+  bool outbound_connected_ = false;
   std::string close_reason_, close_event_;
   State state_ = State::kCreated;
   bool backend_cancelled_ = false, joined_ = false, backend_fault_ = false;

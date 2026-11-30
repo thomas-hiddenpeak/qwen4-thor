@@ -1198,18 +1198,19 @@
         "main_pull_request": 247
       },
       "live_outbound_sip_20261201": {
-        "state": "candidate_six_sdk_dial_control_verified",
+        "state": "candidate_connected_audio_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Verified two-hour outgoing audio timeline beyond the inherited 60-minute frontend limit",
           "Managed primary/fallback qualification and production issuance of outgoing SIP"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
         "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
-        "verified_outbound_sdk_versions": 6
+        "verified_outbound_sdk_versions": 6,
+        "connected_audio_evidence": "evidence/serve-live-outbound-sip-20261201/connected-audio.json",
+        "verified_connected_audio_seconds_with_controlled_clock": 7200
       }
     },
     {
@@ -7652,18 +7653,19 @@
         "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
       },
       "live_outbound_sip_20261201": {
-        "state": "candidate_six_sdk_dial_control_verified",
+        "state": "candidate_connected_audio_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Verified two-hour outgoing audio timeline beyond the inherited 60-minute frontend limit",
           "Managed primary/fallback qualification and production issuance of outgoing SIP"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
         "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
-        "verified_outbound_sdk_versions": 6
+        "verified_outbound_sdk_versions": 6,
+        "connected_audio_evidence": "evidence/serve-live-outbound-sip-20261201/connected-audio.json",
+        "verified_connected_audio_seconds_with_controlled_clock": 7200
       }
     },
     {
@@ -10588,18 +10590,19 @@
         "main_pull_request": 247
       },
       "live_outbound_sip_20261201": {
-        "state": "candidate_six_sdk_dial_control_verified",
+        "state": "candidate_connected_audio_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Verified two-hour outgoing audio timeline beyond the inherited 60-minute frontend limit",
           "Managed primary/fallback qualification and production issuance of outgoing SIP"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
         "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
-        "verified_outbound_sdk_versions": 6
+        "verified_outbound_sdk_versions": 6,
+        "connected_audio_evidence": "evidence/serve-live-outbound-sip-20261201/connected-audio.json",
+        "verified_connected_audio_seconds_with_controlled_clock": 7200
       }
     },
     {

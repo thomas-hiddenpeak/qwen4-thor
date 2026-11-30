@@ -494,6 +494,53 @@ Q4T_TEST(live_responses_backpressure_before_commit_and_close_drains_checker) {
   return true;
 }
 
+Q4T_TEST(live_outbound_drains_late_carrier_packets_until_the_bye_receipt) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.lifetime = 123min;
+  LiveMediaCall call("live_late_packets", 1795200000, false, f.callbacks,
+                     f.limits, [](char, auto) { return true; });
+  Q4T_CHECK(call.Start(Parse(R"({"model":"native"})")).ok() &&
+            call.Receive('V', {}));
+  f.now += 2h;
+  Q4T_CHECK(call.Tick(f.now) && !call.Finished() && f.backend.closes == 1);
+  Q4T_CHECK(call.Receive('P', "aa") && call.Receive('K', "3"));
+  Q4T_CHECK(f.backend.commands.empty() && !call.Receive('P', "a"));
+  f.backend.drained = true;
+  Q4T_CHECK(call.Tick(f.now) && call.Finished());
+  Q4T_CHECK(call.Receive('P', "bb") && call.Receive('T', "3") &&
+            call.EndTransport());
+  Q4T_CHECK(f.backend.commands.empty() && !call.Receive('E', {}));
+  return true;
+}
+
+Q4T_TEST(live_outbound_sip_keeps_two_connected_hours_after_ringing) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.lifetime = 123min;
+  Q4T_CHECK(f.Start() &&
+            f.session->StartMedia(Parse(R"({"model":"native"})")).ok());
+  f.now += 179s;
+  Q4T_CHECK(f.Tick() && f.session->ConfirmOutboundSip());
+  f.now += 1h;
+  Q4T_CHECK(f.Tick() && !f.session->ConfirmOutboundSip() && !f.backend.closes);
+  f.now += 1h - 1ms;
+  Q4T_CHECK(f.Tick() && !f.backend.closes);
+  f.backend.drained = true;
+  f.now += 1ms;
+  Q4T_CHECK(f.Tick() && f.backend.closes == 1 && f.session->Finalized());
+  Q4T_CHECK(f.Last("session.closed").GetString("reason") == "expired");
+
+  Fixture standard;
+  Q4T_CHECK(standard.Begin() && !standard.session->ConfirmOutboundSip());
+  standard.backend.drained = true;
+  standard.now += 1h;
+  Q4T_CHECK(standard.Tick() && standard.session->Finalized());
+  return true;
+}
+
 Q4T_TEST(live_outbound_sip_uses_the_create_session_configuration) {
   Fixture f;
   f.callbacks.configuration.transport = LiveTransport::kSip;

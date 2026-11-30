@@ -53,12 +53,14 @@ RealtimeConversationInput::RealtimeConversationInput(
     std::string id, RealtimeConversation& history,
     RealtimeTranscriptionCallbacks native,
     RealtimeConversationInputCallbacks callbacks, uint32_t max_audio_seconds,
-    size_t message_bytes)
+    size_t message_bytes, AudioSessionDuration duration)
     : history_(history),
       callbacks_(std::move(callbacks)),
       message_bytes_(message_bytes),
+      duration_(duration),
       processor_(std::move(id), output_, Bind(std::move(native)),
-                 max_audio_seconds, message_bytes) {}
+                 max_audio_seconds, message_bytes, AudioSessionTicks(duration),
+                 duration) {}
 RealtimeConversationInput::~RealtimeConversationInput() {
   Cancel();
   Join();
@@ -162,7 +164,8 @@ bool RealtimeConversationInput::Tick(bool allow_work) {
 }
 void RealtimeConversationInput::ResponseFinished(uint64_t playback_ticks) {
   CancelIdle();
-  if (failed_ || cancelled_ || playback_ticks > kRealtimeSessionTicks) return;
+  if (failed_ || cancelled_ || playback_ticks > AudioSessionTicks(duration_))
+    return;
   playback_end_ = Now() + std::chrono::microseconds(
                               (playback_ticks * 1000000 + 47999) / 48000);
   ArmIdle();

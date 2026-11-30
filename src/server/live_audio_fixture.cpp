@@ -26,8 +26,10 @@ ObjectReply Inactive() {
 LiveAudioFixture::LiveAudioFixture(RealtimeAudioFormat format,
                                    LiveEventSink emit,
                                    std::function<Clock::time_point()> now,
-                                   LiveRecordSink record)
+                                   LiveRecordSink record,
+                                   AudioSessionDuration duration)
     : format_(format),
+      limit_ticks_(AudioSessionTicks(duration)),
       emit_(std::move(emit)),
       record_(std::move(record)),
       now_(std::move(now)),
@@ -109,8 +111,7 @@ ObjectReply LiveAudioFixture::Tick(uint64_t timeline) {
   try {
     const auto now = now_ ? now_() : Clock::now();
     if (!started_clock_) {
-      if (timeline > kRealtimeSessionTicks ||
-          input_bytes_ > kRealtimeSessionTicks - timeline)
+      if (timeline > limit_ticks_ || input_bytes_ > limit_ticks_ - timeline)
         return Fail(Invalid("Fixture exceeds the session timeline"));
       started_clock_ = true;
       started_ = observed_ = now;

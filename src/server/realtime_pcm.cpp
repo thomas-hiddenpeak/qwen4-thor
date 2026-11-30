@@ -43,7 +43,8 @@ float DecodeRealtimeSample(RealtimeAudioEncoding encoding, uint8_t first,
 Status DecodeRealtimePcm(const RealtimeAudioItem& item,
                          const std::array<std::span<const uint8_t>, 2>& bytes,
                          size_t max_output_samples, std::vector<float>* output,
-                         const std::function<bool()>& cancelled) {
+                         const std::function<bool()>& cancelled,
+                         AudioSessionDuration duration) {
   const auto format = item.format;
   const bool pcm16 = format.encoding == RealtimeAudioEncoding::kPcm16;
   const bool f32 = format.encoding == RealtimeAudioEncoding::kFloat32;
@@ -60,7 +61,7 @@ Status DecodeRealtimePcm(const RealtimeAudioItem& item,
       item.bytes != item.samples * sample_bytes ||
       bytes[0].size() > item.bytes ||
       bytes[1].size() != item.bytes - bytes[0].size() ||
-      item.end_ticks > kRealtimeSessionTicks ||
+      item.end_ticks > AudioSessionTicks(duration) ||
       item.begin_ticks > item.end_ticks ||
       item.end_ticks - item.begin_ticks !=
           item.samples * (kRealtimeTicksPerSecond / format.rate) ||

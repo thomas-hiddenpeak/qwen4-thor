@@ -16,9 +16,11 @@ LiveAudioOutput::LiveAudioOutput(RealtimeAudioFormat format,
                                  uint64_t begin_ticks, LiveEventSink emit,
                                  std::function<bool()> cancelled,
                                  std::string client_event,
-                                 LiveRecordSink record)
+                                 LiveRecordSink record,
+                                 AudioSessionDuration duration)
     : format_(format),
       begin_ticks_(begin_ticks),
+      limit_ticks_(AudioSessionTicks(duration)),
       emit_(std::move(emit)),
       record_(std::move(record)),
       interrupted_(std::move(cancelled)),
@@ -26,7 +28,7 @@ LiveAudioOutput::LiveAudioOutput(RealtimeAudioFormat format,
       encoder_(format, kSourceBytes / 2, kRealtimeAudioBytes, [this] {
         return cancelled_ || (interrupted_ && interrupted_());
       }) {
-  valid_ = emit_ && encoder_.Valid() && begin_ticks_ < kRealtimeSessionTicks &&
+  valid_ = emit_ && encoder_.Valid() && begin_ticks_ < limit_ticks_ &&
            client_event_.size() <= 256;
 }
 ObjectReply LiveAudioOutput::Fail(std::string_view message) {
@@ -54,7 +56,7 @@ ObjectReply LiveAudioOutput::Write(std::string_view bytes) {
       bytes.size() > kRealtimeAudioBytes - output_bytes_)
     return Fail("Converted audio exceeds its sample or byte limit");
   const uint64_t ticks = bytes.size() / width * (48000 / format_.rate);
-  if (ticks > kRealtimeSessionTicks - begin_ticks_ - output_ticks_)
+  if (ticks > limit_ticks_ - begin_ticks_ - output_ticks_)
     return Fail("Converted audio exceeds the session timeline");
   std::string encoded;
   if (!io::EncodeBase64(bytes, kWebSocketMessageLimit, &encoded))

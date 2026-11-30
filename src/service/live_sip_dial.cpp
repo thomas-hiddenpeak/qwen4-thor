@@ -23,6 +23,7 @@
 #include "live_sip_tls.h"
 #include "q4t/server/http_framing.h"
 #include "q4t/server/sip_refer_target.h"
+#include "q4t/server/sip_call_limits.h"
 #include "q4t/service/public_address.h"
 
 namespace q4t::service {
@@ -191,9 +192,17 @@ class Dial {
     from_ =
         "<sips:" + std::string(fields[3]) + "@" + authority + ">;tag=" + tag;
     tag_ = tag;
-    deadline_ = Clock::now() + 180s;
+    deadline_ = Clock::now() + server::kSipRingTimeout;
     if (!Send(owner_, "L" + tls_.LocalAddress())) return false;
-    while (!terminated_ && Clock::now() < deadline_) {
+    while (!terminated_) {
+      if (Clock::now() >= deadline_) {
+        if (!confirmed_ || awaiting_sdp_ || stopping_ || !bye_branch_.empty())
+          break;
+        // A connected call reaching its lifetime ends through a normal BYE.
+        // Wait for the peer receipt under the existing transaction deadline.
+        stopping_ = true;
+        if (!Bye()) return Fail("sip_hangup_failed");
+      }
       while (input_.starts_with("\r\n")) input_.erase(0, 2);
       auto size = Frame(input_);
       if (!size) return Fail("sip_invalid_response");
@@ -310,7 +319,7 @@ class Dial {
   bool Bye(bool retry = false) {
     if (!retry) {
       if (!bye_branch_.empty()) return true;
-      deadline_ = Clock::now() + 5s;
+      deadline_ = Clock::now() + server::kSipByeTimeout;
     }
     bye_seq_ = ++seq_;
     bye_branch_ = Branch();
@@ -350,7 +359,7 @@ class Dial {
     explicit_bzero(bytes.data() + 1, n - 1);
     if (bytes[0] == 'H' && payload.data.empty()) {
       stopping_ = true;
-      deadline_ = std::min(deadline_, Clock::now() + 5s);
+      deadline_ = std::min(deadline_, Clock::now() + server::kSipByeTimeout);
       if (invite_branch_.empty()) {
         terminated_ = true;
         return Send(owner_, "B");
@@ -375,7 +384,7 @@ class Dial {
           return false;
       }
       if (stopping_) return Bye();
-      deadline_ = Clock::now() + 2h;
+      deadline_ = Clock::now() + server::kSipConnectedLifetime;
       return Send(owner_, "V");
     }
     if (bytes[0] == 'T' && confirmed_ && !awaiting_sdp_ && !stopping_ &&

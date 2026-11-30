@@ -46,11 +46,12 @@ inline constexpr size_t kRealtimeConversationInputHostBytes =
 
 class RealtimeConversationInput final : private IRealtimeTranscriptionOwner {
  public:
-  RealtimeConversationInput(std::string id, RealtimeConversation& history,
-                            RealtimeTranscriptionCallbacks native,
-                            RealtimeConversationInputCallbacks callbacks,
-                            uint32_t max_audio_seconds,
-                            size_t message_bytes = kWebSocketMessageLimit);
+  RealtimeConversationInput(
+      std::string id, RealtimeConversation& history,
+      RealtimeTranscriptionCallbacks native,
+      RealtimeConversationInputCallbacks callbacks, uint32_t max_audio_seconds,
+      size_t message_bytes = kWebSocketMessageLimit,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   ~RealtimeConversationInput();
   // Same-owner configuration; no extra session acknowledgement. Effective
   // settings are copied before the processor transaction commits.
@@ -125,6 +126,7 @@ class RealtimeConversationInput final : private IRealtimeTranscriptionOwner {
   RealtimeConversation& history_;
   const RealtimeConversationInputCallbacks callbacks_;
   const size_t message_bytes_;
+  const AudioSessionDuration duration_;
   std::function<bool()> interrupted_;
   RealtimeDuplexInput settings_;
   RealtimeAudioFormat retrieval_format_;

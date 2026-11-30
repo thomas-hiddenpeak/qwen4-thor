@@ -14,8 +14,9 @@ enum class NoiseReduction { kOff, kNearField, kFarField };
 // speakers or promise dereverberation. Full runtime qualification is separate.
 class NoiseStream {
  public:
-  explicit NoiseStream(NoiseReduction mode, uint64_t maximum_samples,
-                       double strength = 1);
+  explicit NoiseStream(
+      NoiseReduction mode, uint64_t maximum_samples, double strength = 1,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   // At most 1024 input samples per call; no allocation or model work. Output
   // pressure leaves unconsumed input with the caller. Validate input first.

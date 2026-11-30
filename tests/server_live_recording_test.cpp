@@ -39,15 +39,21 @@ struct Capture {
   BinaryManifest blob;
   bool fail = false;
   LiveRecordingWriter writer;
-  explicit Capture(RealtimeAudioFormat format = {})
-      : writer(format, [this](std::string_view bytes) {
-          if (fail) return Error(503, "storage_failure", "lost write", true);
-          stored.emplace_back(bytes);
-          blob.bytes += bytes.size();
-          blob.chunks.push_back({"chunk_" + std::to_string(stored.size()),
-                                 Digest(bytes), bytes.size()});
-          return ObjectReply{};
-        }) {}
+  explicit Capture(
+      RealtimeAudioFormat format = {},
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime)
+      : writer(
+            format,
+            [this](std::string_view bytes) {
+              if (fail)
+                return Error(503, "storage_failure", "lost write", true);
+              stored.emplace_back(bytes);
+              blob.bytes += bytes.size();
+              blob.chunks.push_back({"chunk_" + std::to_string(stored.size()),
+                                     Digest(bytes), bytes.size()});
+              return ObjectReply{};
+            },
+            duration) {}
   ObjectReply Read(size_t index, std::string* out) {
     if (index >= stored.size()) return Error(503, "missing_chunk", "missing");
     *out = stored[index];
@@ -73,6 +79,52 @@ struct Capture {
   }
 };
 }  // namespace
+Q4T_TEST(
+    live_outbound_recording_persists_both_tracks_and_two_hour_wave_extent) {
+  constexpr auto duration = AudioSessionDuration::kOutboundSip;
+  const auto end = AudioSessionTicks(duration);
+  Capture c({RealtimeAudioEncoding::kPcm16, 16000}, duration);
+  Q4T_CHECK(c.writer.Audio(left, end - 3, Samples({17})).ok());
+  Q4T_CHECK(c.writer.Audio(right, end - 3, Samples({-31})).ok());
+  Q4T_CHECK(c.writer.Finish(end, &c.layout).ok() && c.blob.bytes == 4);
+  auto metadata = LiveRecordingMetadata(c.layout);
+  LiveRecordingLayout parsed;
+  Q4T_CHECK(ReadLiveRecordingLayout(metadata, c.blob, &parsed));
+  Q4T_CHECK(parsed.duration == duration && parsed.frames == 7200ULL * 16000);
+  size_t reads = 0;
+  LiveRecordingWaveReader reader(parsed, [&](size_t i, std::string* out) {
+    ++reads;
+    return c.Read(i, out);
+  });
+  std::string part;
+  Q4T_CHECK(reader.Next(&part).ok() && part.size() == 44 && reads == 0);
+  uint64_t body_size = 0;
+  for (int i = 0; i < 4; ++i)
+    body_size |= uint64_t(uint8_t(part[40 + i])) << (8 * i);
+  Q4T_CHECK(body_size == parsed.frames * 4 && reader.Bytes() == body_size + 44);
+  // Stream the sparse prefix in fixed blocks. No two-hour waveform is
+  // allocated.
+  for (uint64_t remaining = body_size; remaining;) {
+    Q4T_CHECK(reader.Next(&part).ok() && !part.empty() &&
+              part.size() <= remaining);
+    remaining -= part.size();
+    if (!remaining) Q4T_CHECK(part.ends_with(Samples({17, -31})));
+  }
+  Q4T_CHECK(reads == 2 && reader.Next(&part).ok() && part.empty());
+  Set(&metadata, "outbound_sip", String("true"));
+  Q4T_CHECK(!ReadLiveRecordingLayout(metadata, c.blob, &parsed));
+  std::erase_if(metadata.object, [](const auto& field) {
+    return field.first == "outbound_sip";
+  });
+  Q4T_CHECK(!ReadLiveRecordingLayout(metadata, c.blob, &parsed));
+  Capture ordinary;
+  Q4T_CHECK(
+      !ordinary.writer.Audio(left, kRealtimeSessionTicks, Samples({17})).ok());
+  Capture too_long({}, duration);
+  Q4T_CHECK(!too_long.writer.Finish(end + 1, &parsed).ok());
+  return true;
+}
+
 Q4T_TEST(live_recording_interleaves_overlaps_and_silence_on_the_sample_clock) {
   Capture c;
   Q4T_CHECK(c.writer.Audio(right, 3, Samples({-32768, 32767})).ok());
@@ -288,6 +340,41 @@ Q4T_TEST(
   Q4T_CHECK(corrupt.starts_with("HTTP/1.1 503") &&
             corrupt.find("binary_state_invalid") != corrupt.npos &&
             corrupt.find("Retry-After:") == corrupt.npos);
+  return true;
+}
+
+Q4T_TEST(live_outbound_recording_stage_survives_ringing_and_finalization) {
+  ObjectStore objects(RecordingDirectory());
+  auto access = Access("client:owner");
+  BinaryStore binary(objects);
+  BinaryStage stage;
+  Q4T_CHECK(!binary.Begin(access, 128, 3601, &stage).ok());
+  Q4T_CHECK(binary.BeginOutboundRecording(access, 128, &stage).ok());
+  Q4T_CHECK(stage.expires - stage.created == 7200 + 180 + 60);
+  Q4T_CHECK(binary.Abort(access, &stage).ok());
+  const std::string id = "live_late_audio";
+  constexpr auto duration = AudioSessionDuration::kOutboundSip;
+  LiveRecordingCapture capture(objects, "client:owner", id, {}, {}, {},
+                               duration);
+  capture.Audio(left, kRealtimeSessionTicks + 2, Samples({54}));
+  capture.Finish(kRealtimeSessionTicks + 4);
+  capture.Join();
+  Q4T_CHECK(capture.Drained() && capture.TakeError().ok());
+  BinaryRead pin;
+  Json metadata;
+  Q4T_CHECK(
+      binary.Open(access, ObjectKind::kLiveRecording, id, 60, &pin, &metadata)
+          .ok());
+  LiveRecordingLayout parsed;
+  Q4T_CHECK(ReadLiveRecordingLayout(metadata, pin.manifest, &parsed));
+  Q4T_CHECK(parsed.duration == duration &&
+            parsed.frames == (kRealtimeSessionTicks + 4) / 2);
+  Q4T_CHECK(parsed.tracks[0].size() == 1 &&
+            parsed.tracks[0][0].frame == parsed.frames - 1);
+  std::string pcm;
+  Q4T_CHECK(binary.Read(access, pin, parsed.tracks[0][0].chunk, &pcm).ok() &&
+            pcm == Samples({54}));
+  Q4T_CHECK(binary.Close(access, &pin).ok());
   return true;
 }
 

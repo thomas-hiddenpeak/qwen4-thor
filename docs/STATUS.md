@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+外呼从应答时起拥有两小时音频时间，普通 Realtime 仍为一小时。Thor 上两次短通话都实际收到了 440 Hz 来音，发出了 720 Hz 音频，并从所属客户的 HTTP 接口下载了双声道录音。第二通在应用关闭后又收到 14 个加密媒体包，HTTP 挂断一直等到中继确认 BYE 才成功。71 项 CPU 用例和 14 项隔离中继用例通过，两小时的精确边界采用进程内测试时钟；实际 GPU 短验分别为 42.6、43.6 秒。下一步将候选并入发行源码并验证主备包。 [音频时间、通话与清理回执](evidence/serve-live-outbound-sip-20261201/connected-audio.json)
+
 六版官方 SDK 均在 Thor 候选上创建了 SIP 外呼、完成转接并挂断。每通都在转接时响应新的代理认证，挂断时响应新的中继认证。六次跨客户转接均返回 404，18 次归属客户请求成功，独立 Chat 答 42。三个新版 SDK 使用命名方法，三个旧版使用各自 SDK 的通用 HTTP 方法。候选还需完成两小时音频边界与主备发行验收，发行矩阵继续沿用 rev638。 [24 条 SDK 请求与通话回执](evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json)
 
 设备复核确认 jtop 和 Argus 相机服务自 11 月 26 日停用后仍为 disabled、inactive，GPU 设备无人持有，风扇控制正常。这次短暂占用来自缺少 DTMF 插件的语音测试。测试重建插件注册表时曾枚举 Jetson 的硬件插件。现只加载 G.711 通话实际需要的七个软件插件；在跟踪完整子进程的情况下，双向语音和 SRTCP 通过，GPU 设备访问和 Argus socket 连接均为零。 [设备与系统调用回执](evidence/serve-live-outbound-sip-20261201/jetson-software-registry.json)

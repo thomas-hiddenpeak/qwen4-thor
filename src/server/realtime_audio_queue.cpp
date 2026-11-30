@@ -35,7 +35,8 @@ size_t RealtimeAudioQueue::SampleBytes(RealtimeAudioFormat format) {
 RealtimeAudioQueue::RealtimeAudioQueue(uint64_t epoch,
                                        RealtimeAudioFormat format,
                                        size_t capacity_bytes, size_t item_limit,
-                                       uint64_t duration_ticks)
+                                       uint64_t duration_ticks,
+                                       AudioSessionDuration duration)
     : epoch_(epoch),
       capacity_bytes_(capacity_bytes),
       item_limit_(item_limit),
@@ -45,7 +46,7 @@ RealtimeAudioQueue::RealtimeAudioQueue(uint64_t epoch,
            capacity_bytes >= SampleBytes(format) &&
            capacity_bytes <= kRealtimeAudioBytes && item_limit &&
            item_limit <= kRealtimeQueuedItems && duration_ticks &&
-           duration_ticks <= kRealtimeSessionTicks;
+           duration_ticks <= AudioSessionTicks(duration);
 }
 Status RealtimeAudioQueue::Append(uint64_t epoch,
                                   std::span<const uint8_t> bytes) {

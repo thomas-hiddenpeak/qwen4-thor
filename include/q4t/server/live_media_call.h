@@ -76,6 +76,7 @@ class LiveMediaCall final : public IMediaCall {
   const Send send_;
   std::shared_ptr<LiveSideband> sideband_;
   MediaDataChannel channel_;
+  const bool outbound_sip_;
   bool verified_ = false;
   bool failed_ = false;
   MediaPcmPlayout playout_;

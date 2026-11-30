@@ -4,6 +4,7 @@
 // F key unavailable, X drain/closed, I unusable offer, E media failure.
 #include "sip_media_audio.h"
 #include "sip_media_offer.h"
+#include "q4t/server/sip_call_limits.h"
 
 #include <arpa/inet.h>
 #include <poll.h>
@@ -199,8 +200,8 @@ class Carrier {
     explicit_bzero(key.bytes.data(), key.bytes.size());
     if (!ready) return false;
     const auto start = Clock::now();
-    const auto lifetime = std::chrono::hours(outbound ? 2 : 1);
-    while (Clock::now() - start < lifetime && audio_->Healthy()) {
+    auto hard_deadline = start + std::chrono::hours(1);
+    while (Clock::now() < hard_deadline && audio_->Healthy()) {
       pollfd fds[] = {{owner_, POLLIN, 0},
                       {rtp_.fd, POLLIN, 0},
                       {rtcp_.fd, POLLIN, 0},
@@ -226,6 +227,12 @@ class Carrier {
               !Send(owner_, 'V'))
             return false;
           active_ = true;
+          if (outbound) {
+            // Signaling owns the connected deadline. Leave time for its BYE
+            // receipt and the bounded media drain before forcing child exit.
+            hard_deadline = Clock::now() + server::kSipConnectedLifetime +
+                            server::kSipByeTimeout + std::chrono::seconds(3);
+          }
         } else if (kind == 'K' && active_ && !draining_ && n == 2) {
           const char keypress = static_cast<char>(control_[1]);
           auto number = kDtmfKeys.find(keypress);

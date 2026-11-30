@@ -93,11 +93,13 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.password = secrets.token_hex(16)
         self.contact = f'sips:phone@{IP}:{self.port}'
 
-    def launch(self, host=None, trusted=True):
+    def launch(self, host=None, trusted=True, clock=None):
         parent, child = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
         self.signal = self.stack.enter_context(parent)
         self.signal.settimeout(5)
         env = {'LC_ALL':'C', 'SSL_CERT_FILE':str(self.cert)} if trusted else {'LC_ALL':'C'}
+        if clock:
+            env.update(clock)
         with child:
             self.dial = subprocess.Popen([WORKER,'--dial',str(child.fileno())],env=env,
                                          pass_fds=(child.fileno(),))
@@ -122,7 +124,8 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.signal.send(b'P' + self.local_offer)
 
     def propose(self):
-        self.start(ip=IP, peer='offer')
+        clock = getattr(self, 'media_clock', {})
+        self.start(ip=IP, peer='offer', env={**os.environ, **clock})
         proposal = self.owner.recv(65536)
         self.assertEqual(proposal[:1], b'O')
         sdp = proposal[1:]
@@ -282,6 +285,57 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.assertEqual(self.signal.recv(48),b'B')
         self.assertEqual(self.dial.wait(4),0)
         self.drain()
+
+    def test_two_hours_of_connected_media_end_with_acknowledged_bye(self):
+        # Only these two ordinary child processes see the test clock. Both
+        # peers and the test deadline keep real time and exchange real SRTP.
+        import struct
+        fixture = Path(__file__).with_name('sip_clock_fixture.cpp')
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as work:
+            library = Path(work) / 'clock.so'
+            clock_file = Path(work) / 'offset'
+            subprocess.run(['c++', '-std=c++23', '-Wall', '-Wextra', '-Werror',
+                            '-shared', '-fPIC', str(fixture), '-o', str(library)],
+                           check=True)
+            with clock_file.open('xb') as clock:
+                def advance(seconds):
+                    self.assertEqual(os.pwrite(clock.fileno(), struct.pack('=q', seconds), 0), 8)
+                advance(0)
+                self.media_clock = {'LD_PRELOAD':str(library), 'Q4T_TEST_SIP_CLOCK':str(clock_file)}
+                self.launch(clock=self.media_clock)
+                self.connect()
+                invite = self.request('INVITE')
+                self.wire.response(invite, '180 Ringing')
+                self.assertEqual(self.signal.recv(8), b'R')
+                advance(130)
+                answer = self.offer('PCMU', False).encode()
+                self.wire.response(invite, '200 OK', extra={
+                    'Contact':'<'+self.contact+'>','Content-Type':'application/sdp'}, body=answer)
+                self.request('ACK')
+                desc = self.signal.recv(65536)
+                self.assertEqual(desc[:1], b'N')
+                _, remote, sdp = desc[1:].split(b'\n', 2)
+                self.owner.send(b'A' + remote + b'\n' + sdp)
+                self.assertEqual(self.owner.recv(8), b'S')
+                self.read_answer(invite[2])
+                # Pause media activation within the media worker's 35s startup
+                # guard. Ring and negotiation must not use connected audio time.
+                advance(147)
+                self.signal.send(b'C')
+                self.assertEqual(self.signal.recv(8), b'V')
+                self.activate()
+                advance(147 + 3601)
+                self.signal.send(b'Ttel:+12025550145')
+                self.wire.response(self.request('REFER'), '486 Busy Here')
+                self.assertEqual(self.signal.recv(8), b'T0')
+                advance(147 + 7190)
+                self.verify_audio('PCMU', False)
+                advance(147 + 7201)
+                bye = self.request('BYE')
+                self.wire.response(bye, '200 OK')
+                self.assertEqual(self.signal.recv(8), b'B')
+                self.assertEqual(self.dial.wait(3), 0)
+                self.drain()
 
     def test_delayed_offer_retry_uses_new_key_and_same_call(self):
         self.launch()

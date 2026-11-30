@@ -11,9 +11,10 @@ class LiveAudioFixture {
  public:
   using Clock = std::chrono::steady_clock;
   static constexpr size_t kMaximumBytes = 30 * 24000 * 2;
-  LiveAudioFixture(RealtimeAudioFormat format, LiveEventSink emit,
-                   std::function<Clock::time_point()> now = {},
-                   LiveRecordSink record = {});
+  LiveAudioFixture(
+      RealtimeAudioFormat format, LiveEventSink emit,
+      std::function<Clock::time_point()> now = {}, LiveRecordSink record = {},
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   // Entire validation precedes owner interruption, mutation and acceptance.
   ObjectReply Prepare(std::string_view audio, std::string client_event);
   ObjectReply Accept();
@@ -30,6 +31,7 @@ class LiveAudioFixture {
   ObjectReply Write(std::string_view bytes);
   ObjectReply Fail(ObjectReply reply);
   const RealtimeAudioFormat format_;
+  const uint64_t limit_ticks_;
   const LiveEventSink emit_;
   const LiveRecordSink record_;
   const std::function<Clock::time_point()> now_;

@@ -18,15 +18,17 @@ bool Overlap(std::span<const float> input, std::span<float> output) {
 AsrStreamResampler::AsrStreamResampler(uint32_t input_rate,
                                        uint64_t maximum_input_samples,
                                        uint32_t output_rate,
-                                       bool normalized_input)
+                                       bool normalized_input,
+                                       AudioSessionDuration duration)
     : rate_(input_rate),
       output_rate_(output_rate),
       maximum_(maximum_input_samples),
       normalized_input_(normalized_input) {
   valid_ =
       (rate_ == 8000 || rate_ == 16000 || rate_ == 24000 || rate_ == 48000) &&
-      (output_rate_ == 8000 || output_rate_ == 16000 || output_rate_ == 24000) &&
-      maximum_ && maximum_ <= uint64_t(rate_) * 3600;
+      (output_rate_ == 8000 || output_rate_ == 16000 ||
+       output_rate_ == 24000) &&
+      maximum_ && maximum_ <= uint64_t(rate_) * AudioSessionSeconds(duration);
   if (!valid_ || rate_ == output_rate_) return;
   const double cutoff = .45 * std::min(rate_, output_rate_) / rate_;
   const size_t phases = output_rate_ / 8000;

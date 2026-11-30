@@ -375,7 +375,9 @@ class ChatServer {
   LiveSessionCallbacks MakeLiveCallbacks(
       const ClientIdentity& client, const std::string& id, size_t message_bytes,
       LiveTransport transport, std::shared_ptr<LiveSideband> sideband = {},
-      std::shared_ptr<const io::Json> fork_state = {});
+      std::shared_ptr<const io::Json> fork_state = {},
+      std::function<std::chrono::steady_clock::duration()> connected_elapsed =
+          {});
   ObjectReply LoadLiveFork(int fd, const ClientIdentity& client,
                            std::string_view source,
                            std::shared_ptr<const io::Json>* state);

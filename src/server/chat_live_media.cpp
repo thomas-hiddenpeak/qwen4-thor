@@ -9,6 +9,7 @@
 
 #include "object_protocol.h"
 #include "sip_outbound_call.h"
+#include "q4t/server/sip_call_limits.h"
 #include "realtime_media_call.h"
 #include "translation_media_call.h"
 #include "realtime_webrtc_request.h"
@@ -45,6 +46,7 @@ struct MediaOwner {
   std::string id, rtp_pin, failure_code;
   bool offered = false, media_ready = false, hangup_sent = false;
   Clock::time_point ring_deadline;
+  std::optional<Clock::time_point> connected_at;
   std::shared_ptr<LiveSideband> sideband;
   std::unique_ptr<IMediaCall> call;
   ~MediaOwner() {
@@ -108,6 +110,7 @@ struct MediaOwner {
             }) ||
             !call->Receive('V', {}))
           return failed("sip_media_negotiation_failed");
+        connected_at = Clock::now();
         media_ready = true;
         outbound->Confirm();
         outbound->Progress(*sideband, id, "answered");
@@ -129,7 +132,7 @@ struct MediaOwner {
            const std::function<ClientIdentity()>& current) {
     bool closing = false;
     media_ready = !outbound;
-    ring_deadline = Clock::now() + 3min;
+    ring_deadline = Clock::now() + kSipRingTimeout;
     if (outbound && !outbound->Start()) {
       failure_code = "sip_signaling_failed";
       return false;
@@ -431,7 +434,7 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
   LiveSessionLimits limits;
   limits.message_bytes = message_bytes;
   limits.outbound_sip = outbound;
-  limits.lifetime = outbound ? 2h + 3min : 3540s;
+  limits.lifetime = outbound ? kSipConnectedLifetime + kSipRingTimeout : 3540s;
   limits.drain = 45s;
   const auto expires = std::chrono::duration_cast<std::chrono::seconds>(
                            (std::chrono::system_clock::now() + limits.lifetime)
@@ -482,10 +485,19 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
         std::move(defaults), MakeRealtimeCallbacks(client, http->RealtimeTemperature()), message_bytes,
         output, owner->sideband, sip ? RealtimeCarrier::kSip : data_channel ? RealtimeCarrier::kWebRtcData : RealtimeCarrier::kWebRtcAudio);
   } else {
+    std::function<Clock::duration()> connected_elapsed;
+    if (outbound) {
+      // The media owner outlives the frontend. Both run on the same owner
+      // thread.
+      connected_elapsed = [media = owner.get()] {
+        return media->connected_at ? Clock::now() - *media->connected_at
+                                   : Clock::duration::zero();
+      };
+    }
     auto callbacks = MakeLiveCallbacks(
         client, id, message_bytes,
         telephone_call ? LiveTransport::kSip : LiveTransport::kWebRtc,
-        owner->sideband, std::move(state));
+        owner->sideband, std::move(state), std::move(connected_elapsed));
     if (telephone_call) {
       callbacks.send_dtmf = [process = &owner->process](char key) {
         return process->Send('K', {&key, 1});
