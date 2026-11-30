@@ -65356,15 +65356,12 @@
               "default": "eq"
             },
             "key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "type": "string"
             },
             "value": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 512
+                  "type": "string"
                 },
                 {
                   "type": "number"
@@ -65391,9 +65388,7 @@
               ]
             },
             "key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "type": "string"
             },
             "value": {
               "type": "array",
@@ -65401,8 +65396,7 @@
               "items": {
                 "anyOf": [
                   {
-                    "type": "string",
-                    "maxLength": 512
+                    "type": "string"
                   },
                   {
                     "type": "number"
@@ -65429,7 +65423,6 @@
             },
             "filters": {
               "type": "array",
-              "minItems": 1,
               "maxItems": 256,
               "items": {
                 "$ref": "#/$defs/vector_search_filter"

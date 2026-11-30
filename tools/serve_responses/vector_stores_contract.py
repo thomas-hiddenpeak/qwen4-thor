@@ -87,19 +87,19 @@ def definitions():
     def deleted(name):
         return obj(dict(id=identity, object=dict(const=name+'.deleted'),
                         deleted=dict(const=True)), ['id', 'object', 'deleted'])
-    scalar = dict(anyOf=[dict(type='string', maxLength=512),
+    scalar = dict(anyOf=[dict(type='string'),
                          dict(type='number'), dict(type='boolean')])
     comparison = obj(dict(type=dict(enum=['eq', 'ne', 'gt', 'gte', 'lt', 'lte'],
                                    default='eq'),
-        key=dict(type='string', minLength=1, maxLength=64), value=scalar),
+        key=dict(type='string'), value=scalar),
         ['key', 'value'])
     membership = obj(dict(type=dict(enum=['in', 'nin']),
-        key=dict(type='string', minLength=1, maxLength=64),
+        key=dict(type='string'),
         value=dict(type='array', maxItems=128, items=dict(anyOf=[
-            dict(type='string', maxLength=512), dict(type='number')]))),
+            dict(type='string'), dict(type='number')]))),
         ['type', 'key', 'value'])
     compound = obj(dict(type=dict(enum=['and', 'or']), filters=dict(type='array',
-        minItems=1, maxItems=256, items=ref('vector_search_filter'))),
+        maxItems=256, items=ref('vector_search_filter'))),
         ['type', 'filters'])
     filters = dict(oneOf=[comparison, membership, compound])
     filters['x-q4t-constraint'] = 'depth <=16, nodes <=256, operand bytes <=65536'

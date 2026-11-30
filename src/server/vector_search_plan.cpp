@@ -12,22 +12,24 @@
 namespace q4t::server {
 namespace {
 using io::Json;
+constexpr size_t kFilterOperandBytes = 64ULL << 10;
 Status Invalid(ChatPlanError* error, std::string param, std::string message,
                bool resource = false) {
   *error = {resource ? "vector_search_resource_exhausted" : "invalid_request",
             std::move(param), resource ? 503 : 400};
   return Status::Fail(std::move(message));
 }
-bool Text(std::string_view value, size_t characters, bool nonempty = false) {
-  return (!nonempty || !value.empty()) && value.size() <= characters * 4 &&
+bool Text(std::string_view value, size_t characters) {
+  return value.size() <= characters * 4 &&
          detail::NormalizeUtf8(value) == value &&
          static_cast<size_t>(std::count_if(
              value.begin(), value.end(),
              [](unsigned char c) { return (c & 0xc0) != 0x80; })) <= characters;
 }
 Status Scalar(const Json& value, ChatPlanError* error, const std::string& path,
-              bool boolean = true) {
-  if ((value.IsBool() && boolean) || (value.IsString() && Text(value.str, 512)))
+              size_t max_characters, bool boolean = true) {
+  if ((value.IsBool() && boolean) ||
+      (value.IsString() && Text(value.str, max_characters)))
     return {};
   if (value.IsNumber()) {
     SchemaDecimal number;
@@ -60,8 +62,8 @@ Status Filter(const Json& value, const std::string& path, size_t depth,
     auto status = Fields(value, {"type", "filters"}, error, path);
     if (!status) return status;
     const auto* children = value.GetArray("filters");
-    if (!children || children->array.empty())
-      return Invalid(error, path + ".filters", "Expected nonempty filters");
+    if (!children)
+      return Invalid(error, path + ".filters", "Expected an array of filters");
     if (children->array.size() > 256)
       return Invalid(error, path + ".filters", "Filter node budget", true);
     for (size_t i = 0; i < children->array.size(); ++i) {
@@ -82,20 +84,22 @@ Status Filter(const Json& value, const std::string& path, size_t depth,
       operation != "in" && operation != "nin")
     return Invalid(error, path + ".type", "Invalid comparison operator");
   const auto* key = value.Find("key");
-  if (!key || !key->IsString() || !Text(key->str, 64, true))
-    return Invalid(error, path + ".key", "Expected attribute key <=64 chars");
+  if (!key || !key->IsString())
+    return Invalid(error, path + ".key", "Expected a string attribute key");
   const auto* operand = value.Find("value");
   if (!operand) return Invalid(error, path + ".value", "Missing operand");
   const auto charge = [&](const Json& item) {
     const auto size = item.str.size() + key->str.size() + 64;
-    if (size > (64ULL << 10) - *bytes) return false;
+    if (size > kFilterOperandBytes - *bytes) return false;
     *bytes += size;
     return true;
   };
   if (!charge(*operand))
     return Invalid(error, path + ".value", "Filter operand byte budget", true);
+  if (detail::NormalizeUtf8(key->str) != key->str)
+    return Invalid(error, path + ".key", "Expected a UTF-8 attribute key");
   if (operation != "in" && operation != "nin")
-    return Scalar(*operand, error, path + ".value");
+    return Scalar(*operand, error, path + ".value", kFilterOperandBytes);
   if (!operand->IsArray())
     return Invalid(error, path + ".value", "Expected string/number array");
   if (operand->array.size() > 128)
@@ -105,7 +109,8 @@ Status Filter(const Json& value, const std::string& path, size_t depth,
       return Invalid(error, path + ".value", "Filter operand byte budget",
                      true);
     status = Scalar(operand->array[i], error,
-                    path + ".value[" + std::to_string(i) + ']', false);
+                    path + ".value[" + std::to_string(i) + ']',
+                    kFilterOperandBytes, false);
     if (!status) return status;
   }
   return {};
@@ -161,9 +166,9 @@ Status ValidateVectorAttributes(const Json& attributes, ChatPlanError* error,
   std::unordered_set<std::string> names;
   for (const auto& [key, value] : attributes.object) {
     const auto at = InputParamPath(path, key);
-    if (!Text(key, 64, true) || !names.insert(key).second)
+    if (!Text(key, 64) || !names.insert(key).second)
       return Invalid(error, at, "Expected distinct UTF-8 keys <=64 chars");
-    const auto status = Scalar(value, error, at);
+    const auto status = Scalar(value, error, at, 512);
     if (!status) return status;
   }
   return {};
