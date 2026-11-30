@@ -36,13 +36,13 @@ async function capture(input, init) {
   return res;
 }
 const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
-  apiKey: cfg[role], baseURL: cfg.base, fetch: capture, timeout: 20000, maxRetries: 0,
+  apiKey: cfg[role], baseURL: cfg.base, fetch: capture, timeout: (cfg.timeout_seconds ?? 20) * 1000, maxRetries: 0,
 })]));
 const assistants = cfg.family === 'assistants';
-const review = cfg.family === 'project-review';
+const perMethod = ['project-review', 'public-method'].includes(cfg.family);
 const native = assistants || typeof clients.owner.beta?.agents?.create === 'function';
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
-send({version, mode: review ? 'per-method' : (native ? 'resource' : 'generic')});
+send({version, mode: perMethod ? 'per-method' : (native ? 'resource' : 'generic')});
 let previous;
 for await (const line of lines) {
   const c = JSON.parse(line);
@@ -51,7 +51,7 @@ for await (const line of lines) {
   let parsed;
   let accessor;
   try {
-    if (review) {
+    if (perMethod) {
       const resource = c.resource_path.reduce((parent, name) => parent?.[name], api);
       accessor = typeof resource?.[c.op] === 'function' ? 'resource' : 'generic';
       if (accessor === 'resource') {
@@ -115,5 +115,5 @@ for await (const line of lines) {
   }
   if (c.resource === 'events' && c.op === 'create' && wire?.status === 202 && parsed === undefined) parsed = null;
   assert.ok(wire?.trace);
-  send(review ? {wire, parsed, accessor} : {wire, parsed});
+  send(perMethod ? {wire, parsed, accessor} : {wire, parsed});
 }

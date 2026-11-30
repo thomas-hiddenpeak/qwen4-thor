@@ -42,7 +42,7 @@ def reader(sdk, runtime, config, errors):
 
     try:
         mode = 'generic' if sdk in GENERIC and config.get('family') != 'assistants' else 'resource'
-        if config.get('family') == 'project-review':
+        if config.get('family') in ('project-review', 'public-method'):
             mode = 'per-method'
         require(exchange(dict(config, version=version)) == dict(version=version, mode=mode),
                 f'{sdk} version or Agent registry accessor differs')

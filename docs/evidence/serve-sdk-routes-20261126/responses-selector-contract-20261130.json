@@ -1,0 +1,139 @@
+{
+  "scope": "CPU replay of originally measured response bodies and schema counterexamples; no new business request IDs",
+  "upstream_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "before_head": "33fb7f8d4ad6a76812f15859c9c9d8b1ac98939b",
+  "compact_sha256": "4fbfbd5f0e0f8bb62dc906924c8a07c11a99e400f47b8619e00013f8bd852cd7",
+  "selector_bindings": {
+    "POST /responses/compact?beta=true": {
+      "upstream": "/responses/compact?beta=true",
+      "issued": "/v1/responses/compact",
+      "schema": "#/components/schemas/BetaCompactResource"
+    },
+    "POST /responses/input_tokens?beta=true": {
+      "upstream": "/responses/input_tokens?beta=true",
+      "issued": "/v1/responses/input_tokens",
+      "schema": "#/components/schemas/BetaTokenCountsResource"
+    },
+    "POST /responses/{response_id}/cancel?beta=true": {
+      "upstream": "/responses/{response_id}/cancel?beta=true",
+      "issued": "/v1/responses/{response_id}/cancel",
+      "schema": "#/components/schemas/BetaResponse"
+    },
+    "GET /responses/{response_id}/input_items?beta=true": {
+      "upstream": "/responses/{response_id}/input_items?beta=true",
+      "issued": "/v1/responses/{response_id}/input_items",
+      "schema": "#/components/schemas/BetaResponseItemList"
+    },
+    "GET /responses/{response_id}?beta=true": {
+      "upstream": "/responses/{response_id}?beta=true",
+      "issued": "/v1/responses/{response_id}",
+      "schema": "#/components/schemas/BetaResponse"
+    },
+    "DELETE /responses/{response_id}?beta=true": {
+      "upstream": "/responses/{response_id}?beta=true",
+      "issued": "/v1/responses/{response_id}",
+      "schema": "inline"
+    },
+    "POST /responses?beta=true": {
+      "upstream": "/responses?beta=true",
+      "issued": "/v1/responses",
+      "schema": "#/components/schemas/BetaResponse"
+    }
+  },
+  "compared": {
+    "original": {
+      "/responses/compact": {
+        "before": true,
+        "after": true,
+        "official": true
+      },
+      "/responses/compact?beta=true": {
+        "before": true,
+        "after": true,
+        "official": true
+      }
+    },
+    "beta_message": {
+      "/responses/compact": {
+        "before": false,
+        "after": false,
+        "official": false
+      },
+      "/responses/compact?beta=true": {
+        "before": false,
+        "after": true,
+        "official": true
+      }
+    },
+    "bad_agent": {
+      "/responses/compact": {
+        "before": true,
+        "after": true,
+        "official": true
+      },
+      "/responses/compact?beta=true": {
+        "before": true,
+        "after": false,
+        "official": false
+      }
+    }
+  },
+  "historical_tls": [
+    {
+      "source": "serve-responses-errors-20261126/beta-result.json",
+      "file": "get.json",
+      "method": "GET",
+      "operation": "/responses/{response_id}?beta=true",
+      "response": "resp_46bc4fd049c03f9120b153a65243a71c",
+      "sha256": "aee16e1132801e15cdc41c76c0d5e2dbfaa9e6ed36e5302e416c3026c25299f5",
+      "accepts": false
+    },
+    {
+      "source": "serve-responses-errors-20261126/beta-result.json",
+      "file": "cancel.json",
+      "method": "POST",
+      "operation": "/responses/{response_id}/cancel?beta=true",
+      "response": "resp_46bc4fd049c03f9120b153a65243a71c",
+      "sha256": "aee16e1132801e15cdc41c76c0d5e2dbfaa9e6ed36e5302e416c3026c25299f5",
+      "accepts": false
+    },
+    {
+      "source": "serve-responses-errors-20261126/beta-result.json",
+      "file": "live-get.json",
+      "method": "GET",
+      "operation": "/responses/{response_id}",
+      "response": "resp_b0b640e99a5f66268bee1f6184cf6284",
+      "sha256": "d200c1cb7a201af425775b8295b1f022232231e9fbfb0a343d64e16193b98adb",
+      "accepts": true
+    },
+    {
+      "source": "serve-responses-errors-20261126/business.json",
+      "file": "get.json",
+      "method": "GET",
+      "operation": "/responses/{response_id}?beta=true",
+      "response": "resp_46bc4fd049c03f9120b153a65243a71c",
+      "sha256": "12ae97e4cf7433671d5466700dbcd6b28967c31ec57846d91d36c6aa0e6b4084",
+      "accepts": true
+    },
+    {
+      "source": "serve-responses-errors-20261126/business.json",
+      "file": "cancel.json",
+      "method": "POST",
+      "operation": "/responses/{response_id}/cancel?beta=true",
+      "response": "resp_46bc4fd049c03f9120b153a65243a71c",
+      "sha256": "12ae97e4cf7433671d5466700dbcd6b28967c31ec57846d91d36c6aa0e6b4084",
+      "accepts": true
+    },
+    {
+      "source": "serve-responses-errors-20261126/business.json",
+      "file": "live-get.json",
+      "method": "GET",
+      "operation": "/responses/{response_id}",
+      "response": "resp_fea542122aadee4a7d717205cd02daf5",
+      "sha256": "238ae5a1d0dfd62d10e79a7aa3c3d7afd0a2a31c1422216f5a68dc727efd0ba3",
+      "accepts": true
+    }
+  ],
+  "new_http_requests": 0,
+  "new_model_starts": 0
+}

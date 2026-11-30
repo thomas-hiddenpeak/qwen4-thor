@@ -1247,6 +1247,13 @@
       "wire": "serve-audio-translation-20261124/issued-six-sdk-wire-20261130.json",
       "wire_sha256": "2cf97daf87994dd8074a31617b81da67390903047c1cf411e72715b14391b14b"
     },
+    "compact-issued": {
+      "revision": 634,
+      "proof_sha256": "93ba78f5e3deef368675dbf5bf40ed43473b080ae2119d77ad6ec1155f8aa1ec",
+      "requests_sha256": "21a3da7e98450313368dc1e1afff50a7b84e0a86b4c9e5f099bc7fe8a13e16d2",
+      "requests": 25,
+      "method": "signed compact windows and owner continuations on the issued package"
+    },
     "workspace-tls-python-3.42.1": {
       "revision": 616,
       "engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
@@ -1512,10 +1519,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2566,
-  "assigned_requests": 2565,
-  "methods_with_success": 192,
-  "method_sdk_pairs_with_success": 1050,
+  "source_requests": 2591,
+  "assigned_requests": 2590,
+  "methods_with_success": 194,
+  "method_sdk_pairs_with_success": 1062,
   "unassigned": [
     {
       "suite": "uploads",

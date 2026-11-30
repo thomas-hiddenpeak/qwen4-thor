@@ -15,6 +15,8 @@ from .render_sdk_matrix import CATALOG, HYPHENATED_RETENTION_CLIENTS
 _DOCUMENT = "urn:q4t:captured-response-contract"
 TRANSLATION_JSON = {"json": "CreateTranslationResponseJson",
                     "verbose_json": "CreateTranslationResponseVerboseJson"}
+RESPONSE_RESOURCES = {("POST", "/responses"), ("GET", "/responses/{response_id}"),
+                      ("POST", "/responses/{response_id}/cancel")}
 
 
 def _pointer(*keys):
@@ -28,33 +30,45 @@ class JsonResponseContract:
         self.catalog = catalog
         self.registry = Registry().with_resource(_DOCUMENT, DRAFT202012.create_resource(document))
         self.validators = {}
-        self.legacy_retention_contract = None
+        self.legacy_retention_contracts = {}
 
     def check_sdk(self, wire, body, *, client):
         """Validate the negotiated response view, preserving the original wire and OpenAPI document."""
-        if (client not in HYPHENATED_RETENTION_CLIENTS or wire["status"] != 200
-                or self.catalog.match(wire, client=client) != ("GET", "/responses/{response_id}")):
+        if client not in HYPHENATED_RETENTION_CLIENTS or wire["status"] != 200:
             return self.check(wire, body, client=client)
-        if self.legacy_retention_contract is None:
-            components = self.document["components"]
-            schemas = components["schemas"]
-            properties = deepcopy(schemas["ModelResponseProperties"])
+        operation = self._operation(wire, client)
+        if operation is None:
+            return self.check(wire, body, client=client)
+        method, route = operation
+        path, _, selector = route.partition("?")
+        if (method, path) not in RESPONSE_RESOURCES or selector not in ("", "beta=true"):
+            return self.check(wire, body, client=client)
+        components = self.document.get("components", {})
+        schemas = components.get("schemas", {})
+        name = "BetaModelResponseProperties" if selector else "ModelResponseProperties"
+        if name not in schemas:
+            return self.check(wire, body, client=client)
+        if name not in self.legacy_retention_contracts:
+            properties = deepcopy(schemas[name])
             variants = properties["properties"]["prompt_cache_retention"]["anyOf"]
             string, = (part for part in variants if part.get("type") == "string")
             if string["enum"] != ["in_memory", "24h"]:
                 raise ValueError("Unrecognized OpenAPI prompt cache retention enum")
             string["enum"] = ["in-memory", "24h"]
-            updated = dict(components, schemas=dict(schemas, ModelResponseProperties=properties))
-            self.legacy_retention_contract = JsonResponseContract(
+            updated = dict(components, schemas={**schemas, name: properties})
+            self.legacy_retention_contracts[name] = JsonResponseContract(
                 dict(self.document, components=updated), self.catalog)
-        method, route, _ = self.legacy_retention_contract.check(wire, body, client=client)
+        method, route, _ = self.legacy_retention_contracts[name].check(wire, body, client=client)
         return method, route, "sdk_retention"
 
     def _validator(self, route, method, status, translation_format):
-        path = route.partition("?")[0]
         paths = self.document["paths"]
-        if path not in paths:
-            path = "/v1" + path
+        # The upstream snapshot declares separate Responses operations for
+        # ?beta=true. The served OpenAPI bundle groups them under one path.
+        base = route.partition("?")[0]
+        for path in (route, "/v1" + route, base, "/v1" + base):
+            if path in paths:
+                break
         verb = method.lower()
         if verb not in paths.get(path, {}):
             raise ValueError(f"Missing operation for {method} {route}")
@@ -101,8 +115,7 @@ class JsonResponseContract:
                                          format_checker=Draft202012Validator.FORMAT_CHECKER)
         return source, validator
 
-    def check(self, wire, body, *, client=None, translation_form=None):
-        """Return the operation and schema source, or raise with a field and request ID."""
+    def _operation(self, wire, client):
         query = wire.get("query")
         if isinstance(query, list):
             if not all(isinstance(pair, (list, tuple)) and len(pair) == 2
@@ -111,10 +124,14 @@ class JsonResponseContract:
             wire = dict(wire, query=urlencode([tuple(pair) for pair in query]))
         elif "query" in wire and not isinstance(query, str):
             raise ValueError("Expected a query string or ordered string pairs")
+        return self.catalog.match(wire, client=client)
+
+    def check(self, wire, body, *, client=None, translation_form=None):
+        """Return the operation and schema source, or raise with a field and request ID."""
         status = wire["status"]
         if type(status) is not int or not 100 <= status <= 599:
             raise ValueError("Invalid captured HTTP status")
-        operation = self.catalog.match(wire, client=client)
+        operation = self._operation(wire, client)
         if operation is None:
             raise ValueError(f"Missing selector query for {wire['method']} {wire['path']}")
         method, route = operation

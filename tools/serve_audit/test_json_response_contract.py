@@ -12,16 +12,18 @@ CAPTURE = ROOT/"docs/evidence/serve-environment-file-pages-20261129/cpu-requests
 
 
 class NegotiatedRetention(unittest.TestCase):
-    def test_only_the_versioned_response_read_changes_enum(self):
+    def test_only_versioned_response_resources_change_enum(self):
         route = '/responses/{response_id}'
         params = {'anyOf': [{'type': 'string', 'enum': ['in_memory', '24h']}, {'type': 'null'}]}
         resource = {'type': 'object', 'properties': {'prompt_cache_retention': params, 'id': {'type': 'string'}},
                     'required': ['id']}
         reply = {'200': {'content': {'application/json': {'schema': {
             '$ref': '#/components/schemas/ModelResponseProperties'}}}}}
-        document = {'paths': {route: {'get': {'responses': reply}}, '/responses': {'post': {'responses': reply}}},
+        compact = '/responses/compact'
+        document = {'paths': {route: {'get': {'responses': reply}}, '/responses': {'post': {'responses': reply}},
+                              compact: {'post': {'responses': reply}}},
                     'components': {'schemas': {'ModelResponseProperties': resource}}}
-        audit = JsonResponseContract(document, Catalog([('GET', route), ('POST', '/responses')]))
+        audit = JsonResponseContract(document, Catalog([('GET', route), ('POST', '/responses'), ('POST', compact)]))
         path = ROOT/'docs/evidence/serve-project-review-sdk-20261130/first-device-requests.jsonl'
         wire = json.loads(path.read_bytes().splitlines()[2])['wire']
         body = wire['reply']
@@ -33,8 +35,10 @@ class NegotiatedRetention(unittest.TestCase):
                 audit.check_sdk(wire, dict(body, prompt_cache_retention='in_memory'), client=client)
             with self.assertRaisesRegex(ValueError, 'id failed'):
                 audit.check_sdk(wire, dict(body, id=42), client=client)
+            create = dict(wire, method='POST', path='/v1/responses')
+            self.assertEqual(audit.check_sdk(create, body, client=client), ('POST', '/responses', 'sdk_retention'))
             with self.assertRaisesRegex(ValueError, 'retention failed'):
-                audit.check_sdk(dict(wire, method='POST', path='/v1/responses'), body, client=client)
+                audit.check_sdk(dict(create, path='/v1'+compact), body, client=client)
         for client in ('python-2.33.0', 'python-3.42.1', 'python-3.55.1', 'node-7.47.0'):
             with self.assertRaisesRegex(ValueError, 'retention failed'):
                 audit.check_sdk(wire, body, client=client)
@@ -43,6 +47,30 @@ class NegotiatedRetention(unittest.TestCase):
             audit.check(wire, body)
         self.assertEqual(params['anyOf'][0]['enum'], ['in_memory', '24h'])
         self.assertEqual(body['prompt_cache_retention'], 'in-memory')
+
+    def test_beta_cancel_uses_its_own_properties_with_ordered_query_pairs(self):
+        stable = '/responses/{response_id}/cancel'
+        beta = stable + '?beta=true'
+        def operation(name):
+            schema = {'$ref': '#/components/schemas/' + name}
+            return {'post': {'responses': {'200': {'content': {'application/json': {'schema': schema}}}}}}
+        ttl = {'anyOf': [{'type': 'string', 'enum': ['in_memory', '24h']}, {'type': 'null'}]}
+        resources = {name: {'type': 'object', 'required': ['view'], 'properties': {
+            'view': {'const': view}, 'prompt_cache_retention': ttl}} for name, view in (
+                ('ModelResponseProperties', 'standard'), ('BetaModelResponseProperties', 'beta'))}
+        doc = {'paths': {stable: operation('ModelResponseProperties'), beta: operation('BetaModelResponseProperties')},
+               'components': {'schemas': resources}}
+        audit = JsonResponseContract(doc, Catalog([('POST', stable), ('POST', beta)]))
+        wire = dict(method='POST', path='/v1/responses/resp_owned/cancel', status=200)
+        for query, view, expected in (([], 'standard', stable), ([['beta', 'true']], 'beta', beta)):
+            request = dict(wire, query=query)
+            body = dict(view=view, prompt_cache_retention='in-memory')
+            self.assertEqual(audit.check_sdk(request, body, client='python-2.8.1'), ('POST', expected, 'sdk_retention'))
+            with self.assertRaisesRegex(ValueError, 'view failed const'):
+                audit.check_sdk(request, dict(body, view='wrong'), client='python-2.8.1')
+            with self.assertRaisesRegex(ValueError, 'retention failed'):
+                audit.check_sdk(request, body, client='python-3.55.1')
+        self.assertEqual(ttl['anyOf'][0]['enum'], ['in_memory', '24h'])
 
 
 class JsonReplies(unittest.TestCase):
@@ -104,3 +132,35 @@ class JsonReplies(unittest.TestCase):
         row["query"] *= 2
         with self.assertRaisesRegex(ValueError, "uncatalogued"):
             audit.check(row, row["reply"])
+
+
+class ResponsesSelectors(unittest.TestCase):
+    base = '/responses/compact'
+    beta = base + '?beta=true'
+    catalog = Catalog([('POST', base), ('POST', beta)])
+
+    @staticmethod
+    def operation(schema):
+        return {'post': {'responses': {'200': {'content': {'application/json': {'schema': schema}}}}}}
+
+    def test_standard_and_beta_use_their_declared_schema(self):
+        standard = self.operation({'type': 'string'})
+        beta = self.operation({'type': 'integer'})
+        wire = dict(method='POST', path='/v1/responses/compact', status=200)
+        for prefix in ('', '/v1'):
+            with self.subTest(prefix=prefix):
+                audit = JsonResponseContract({'paths': {
+                    self.base: standard, prefix + self.beta: beta}}, self.catalog)
+                for selector, good, bad, route in (
+                        ('beta=true', 17, '17', self.beta), ('', '17', 17, self.base)):
+                    request = dict(wire, query=selector)
+                    self.assertEqual(audit.check(request, good), ('POST', route, 'operation'))
+                    with self.assertRaisesRegex(ValueError, 'failed type'):
+                        audit.check(request, bad)
+
+    def test_exact_path_without_the_method_cannot_use_the_standard_method(self):
+        paths = {self.base: self.operation({}), self.beta: {'get': {}}}
+        audit = JsonResponseContract({'paths': paths}, self.catalog)
+        wire = dict(method='POST', path='/v1/responses/compact', status=400, query='beta=true')
+        with self.assertRaisesRegex(ValueError, 'Missing operation'):
+            audit.check(wire, {})
