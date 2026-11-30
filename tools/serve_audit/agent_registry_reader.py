@@ -1,4 +1,4 @@
-"""Drive an installed OpenAI Python SDK and observe the Agent registry wire exchange."""
+"""Drive an installed OpenAI Python SDK and observe the Agent resource wire exchange."""
 from contextlib import ExitStack
 import json
 import ssl
@@ -51,8 +51,17 @@ def main():
                         assert previous.has_next_page()
                         result = previous.get_next_page()
                     else:
+                        agents = api.beta.agents
+                        resource = cmd.get('resource', 'agents')
+                        target = {'agents': agents, 'sessions': agents.sessions,
+                                  'vaults': agents.vaults, 'credentials': agents.vaults.credentials}[resource]
                         args = [cmd['ident']] if cmd['ident'] else []
-                        result = getattr(api.beta.agents, op)(*args, **fields)
+                        if resource == 'credentials':
+                            if op in ('create', 'list'):
+                                args = [cmd['vault_id']]
+                            else:
+                                fields = dict(fields, vault_id=cmd['vault_id'])
+                        result = getattr(target, op)(*args, **fields)
                     if op == 'list':
                         previous = result
                     parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)

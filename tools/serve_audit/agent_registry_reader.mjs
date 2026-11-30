@@ -1,4 +1,4 @@
-// Run the Agent registry calls with the Node package selected by the matrix.
+// Run the Agent resource calls with the Node package selected by the matrix.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -52,8 +52,17 @@ for await (const line of lines) {
         assert.equal(previous.hasNextPage(), true);
         result = await previous.getNextPage();
       } else {
+        const agents = api.beta.agents;
+        const targets = {agents, sessions: agents.sessions, vaults: agents.vaults,
+                         credentials: agents.vaults.credentials};
+        const resource = c.resource ?? 'agents';
         const args = c.ident ? [c.ident] : [];
-        result = await api.beta.agents[c.op](...args, c.fields);
+        let fields = c.fields;
+        if (resource === 'credentials') {
+          if (['create', 'list'].includes(c.op)) args.push(c.vault_id);
+          else fields = {...fields, vault_id: c.vault_id};
+        }
+        result = await targets[resource][c.op](...args, fields);
       }
       if (c.op === 'list') previous = result;
       parsed = ['list', 'next_page'].includes(c.op) ? {...result.body, data: result.data} : result;
