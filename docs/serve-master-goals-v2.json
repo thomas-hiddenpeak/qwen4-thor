@@ -100,7 +100,8 @@
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
-        "evidence/serve-realtime-credential-contract-20261130/capacity.json"
+        "evidence/serve-realtime-credential-contract-20261130/capacity.json",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -4884,7 +4885,8 @@
         "evidence/serve-archived-voice-sdk-20261130/qualification.json",
         "evidence/serve-audio-translation-20261124/response-formats-20261130.json",
         "evidence/serve-audio-translation-20261124/issued-six-sdk-20261130.json",
-        "evidence/serve-realtime-credential-contract-20261130/capacity.json"
+        "evidence/serve-realtime-credential-contract-20261130/capacity.json",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": null,
       "findings": [
@@ -8816,7 +8818,8 @@
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
-        "evidence/serve-realtime-credential-contract-20261130/capacity.json"
+        "evidence/serve-realtime-credential-contract-20261130/capacity.json",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11505,7 +11508,8 @@
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
-        "evidence/serve-realtime-credential-contract-20261130/capacity.json"
+        "evidence/serve-realtime-credential-contract-20261130/capacity.json",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -12073,7 +12077,8 @@
         "evidence/serve-outer-resource-delivery-20261112/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
-        "evidence/serve-live-stability-handoff-20261123/README.md"
+        "evidence/serve-live-stability-handoff-20261123/README.md",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -12693,7 +12698,8 @@
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
-        "evidence/serve-realtime-credential-contract-20261130/capacity.json"
+        "evidence/serve-realtime-credential-contract-20261130/capacity.json",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15853,7 +15859,8 @@
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
-        "evidence/serve-realtime-credential-contract-20261130/capacity.json"
+        "evidence/serve-realtime-credential-contract-20261130/capacity.json",
+        "evidence/serve-realtime-credential-contract-20261130/managed.json"
       ],
       "release": null,
       "surface_prose_audit": {

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+在独立回退包上终止模型进程、在主包上触发入口故障后，监护进程均接手并重新就绪。两次都用同一客户的未到期旧凭据取得 401，再用新凭据转写原录音，独立 Chat 均答 42。四份凭据和四个会话均不同。 下一步通过停止态发布流程登记主包与回退包。 [恢复回执](evidence/serve-realtime-credential-contract-20261130/managed.json)
+
 PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)
 
 主配置开启 MTP，轻配置关闭 MTP。两个独立客户通过官方 Python SDK 签发转写凭据，再用 Node SDK 经 WebSocket 发送同一段真实录音，两次均识别为“请查询当前项目版本号。”。各自凭据访问普通模型列表均返回 401，独立 Chat 均答 42。两次模型启动的业务短验分别用时 45.165 和 39.942 秒，81 次 NVML 采样成功。两份容量记录已登记，默认发行仍为 rev636。 下一步验证服务接手后重新签发的凭据与独立回退包。 [容量回执](evidence/serve-realtime-credential-contract-20261130/capacity.json)
