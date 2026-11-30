@@ -36,7 +36,8 @@ async function capture(input, init) {
 const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
   apiKey: cfg[role], baseURL: cfg.base, fetch: capture, timeout: 20000, maxRetries: 0,
 })]));
-const native = typeof clients.owner.beta?.agents?.create === 'function';
+const assistants = cfg.family === 'assistants';
+const native = assistants || typeof clients.owner.beta?.agents?.create === 'function';
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
 send({version, mode: native ? 'resource' : 'generic'});
 let previous;
@@ -48,19 +49,32 @@ for await (const line of lines) {
   try {
     if (native) {
       let result;
-      if (c.op === 'next_page') {
+      if (assistants) {
+        const threads = api.beta.threads;
+        const targets = {assistants: api.beta.assistants, threads, runs: threads.runs,
+                         steps: threads.runs.steps, messages: threads.messages};
+        const op = {create_and_run: 'createAndRun', submit_tool_outputs: 'submitToolOutputs'}[c.op] ?? c.op;
+        const args = c.ident ? [c.ident] : [];
+        result = await targets[c.resource][op](...args, {...c.parents, ...c.fields});
+      } else if (c.op === 'next_page') {
         assert.equal(previous.hasNextPage(), true);
         result = await previous.getNextPage();
       } else {
         const agents = api.beta.agents;
         const targets = {agents, sessions: agents.sessions, vaults: agents.vaults,
-                         credentials: agents.vaults.credentials};
+                         credentials: agents.vaults.credentials, automations: agents.automations,
+                         invocations: agents.automations.invocations, turns: agents.sessions.turns,
+                         turn_items: agents.sessions.turns.items};
         const resource = c.resource ?? 'agents';
         const args = c.ident ? [c.ident] : [];
         let fields = c.fields;
-        if (resource === 'credentials') {
-          if (['create', 'list'].includes(c.op)) args.push(c.vault_id);
-          else fields = {...fields, vault_id: c.vault_id};
+        const parent = {credentials: 'vault_id', invocations: 'automation_id', turns: 'session_id'}[resource];
+        if (parent) {
+          if (['create', 'list'].includes(c.op)) args.push(c[parent]);
+          else fields = {...fields, [parent]: c[parent]};
+        } else if (resource === 'turn_items') {
+          args.push(c.turn_id);
+          fields = {...fields, session_id: c.session_id};
         }
         result = await targets[resource][c.op](...args, fields);
       }
@@ -69,11 +83,12 @@ for await (const line of lines) {
     } else {
       const options = {headers: {'OpenAI-Beta': 'agents=v1'}};
       if (c.verb === 'GET') options.query = c.fields;
-      if (c.verb === 'POST') options.body = c.fields;
+      if (c.verb === 'POST' && !c.bodyless) options.body = c.fields;
       parsed = await api[c.verb.toLowerCase()](c.path, options);
     }
   } catch (error) {
-    if (!(error instanceof OpenAI.NotFoundError)) throw error;
+    if (!(error instanceof OpenAI.NotFoundError) &&
+        !(assistants && error instanceof OpenAI.APIError && error.status === c.expected_error)) throw error;
     parsed = null;
   }
   assert.ok(wire?.trace);

@@ -38,7 +38,8 @@ def main():
                                              event_hooks={'response': [capture]})
             clients[role] = stack.enter_context(openai.OpenAI(api_key=cfg[role], base_url=cfg['base'],
                                                               http_client=http, max_retries=0, timeout=20))
-        native = hasattr(clients['owner'].beta, 'agents')
+        assistants = cfg.get('family') == 'assistants'
+        native = assistants or hasattr(clients['owner'].beta, 'agents')
         send(dict(version=openai.__version__, mode='resource' if native else 'generic'))
         previous = None
         for line in sys.stdin:
@@ -47,20 +48,33 @@ def main():
             op, fields = cmd['op'], cmd['fields']
             try:
                 if native:
-                    if op == 'next_page':
+                    if assistants:
+                        threads = api.beta.threads
+                        target = {'assistants': api.beta.assistants, 'threads': threads, 'runs': threads.runs,
+                                  'steps': threads.runs.steps, 'messages': threads.messages}[cmd['resource']]
+                        args = [cmd['ident']] if cmd['ident'] else []
+                        result = getattr(target, op)(*args, **cmd['parents'], **fields)
+                    elif op == 'next_page':
                         assert previous.has_next_page()
                         result = previous.get_next_page()
                     else:
                         agents = api.beta.agents
                         resource = cmd.get('resource', 'agents')
                         target = {'agents': agents, 'sessions': agents.sessions,
-                                  'vaults': agents.vaults, 'credentials': agents.vaults.credentials}[resource]
+                                  'vaults': agents.vaults, 'credentials': agents.vaults.credentials,
+                                  'automations': agents.automations, 'invocations': agents.automations.invocations,
+                                  'turns': agents.sessions.turns, 'turn_items': agents.sessions.turns.items}[resource]
                         args = [cmd['ident']] if cmd['ident'] else []
-                        if resource == 'credentials':
+                        if resource in ('credentials', 'invocations', 'turns'):
+                            parent = {'credentials': 'vault_id', 'invocations': 'automation_id',
+                                      'turns': 'session_id'}[resource]
                             if op in ('create', 'list'):
-                                args = [cmd['vault_id']]
+                                args = [cmd[parent]]
                             else:
-                                fields = dict(fields, vault_id=cmd['vault_id'])
+                                fields = dict(fields, **{parent: cmd[parent]})
+                        elif resource == 'turn_items':
+                            args = [cmd['turn_id']]
+                            fields = dict(fields, session_id=cmd['session_id'])
                         result = getattr(target, op)(*args, **fields)
                     if op == 'list':
                         previous = result
@@ -69,10 +83,13 @@ def main():
                     opts = {'headers': {'OpenAI-Beta': 'agents=v1'}}
                     if cmd['verb'] == 'GET':
                         opts['params'] = fields
-                    kwargs = {'body': fields} if cmd['verb'] == 'POST' else {}
+                    kwargs = {'body': fields} if cmd['verb'] == 'POST' and not cmd.get('bodyless') else {}
                     parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=dict[str, Any],
                                                                options=opts, **kwargs)
-            except openai.NotFoundError:
+            except openai.APIStatusError as error:
+                if not isinstance(error, openai.NotFoundError) and not (
+                        assistants and error.status_code == cmd.get('expected_error')):
+                    raise
                 parsed = None
             assert len(observed) == 1
             send(dict(parsed=parsed, wire=observed.pop()))

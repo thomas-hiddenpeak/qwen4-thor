@@ -6,6 +6,7 @@ import re
 
 from .agent_registry_business import verify_actor
 from .agent_resource_business import verify_actor as verify_resources
+from .automation_sdk_business import verify_actor as verify_automations
 from .producer_sdk_evidence import capture, require
 from .render_sdk_matrix import CATALOG, sha
 
@@ -84,3 +85,29 @@ def agent_resource_campaign(directory, clients, catalog):
     check_write_only(actors, clients)
     packets = [(client, row) for client in clients for row in verify_resources(actors[client], client, catalog)]
     return finish(directory, 'agent-resources', proof, actors, packets, {'200': 139, '201': 18, '404': 30})
+
+
+def automation_packets(proof, actors, clients, catalog):
+    packets = []
+    seen = set()
+    for client in clients:
+        actor = actors[client]
+        require(actor['release'] == proof['revision'], 'Automation release differs from the installed bundle')
+        packets.extend((client, row) for row in verify_automations(actor, client, catalog))
+        identifiers = [actor[k] for k in ('agent', 'periodic', 'once', 'manual_invocation',
+                                           'timed_invocation', 'session')] + actor['turns']
+        require(len(set(identifiers)) == 8 and seen.isdisjoint(identifiers),
+                'Automation, invocation, session or turn identity was reused')
+        seen.update(identifiers)
+    return packets
+
+
+def agent_automation_campaign(directory, clients, catalog):
+    proof, actors = issued_run(directory, 'serve-vault-create-metadata-20261130', clients)
+    packets = automation_packets(proof, actors, clients, catalog)
+    # The agent and both schedules are created. Five scoped or deleted reads
+    # return 404. Each client can take a different number of successful polls.
+    created = 3 * len(clients)
+    missing = 5 * len(clients)
+    expected = {'200': 1 + len(packets) - created - missing, '201': created, '404': missing}
+    return finish(directory, 'agent-automations', proof, actors, packets, expected)
