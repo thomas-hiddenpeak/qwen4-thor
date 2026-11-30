@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+设备复核确认 jtop 和 Argus 相机服务自 11 月 26 日停用后仍为 disabled、inactive，GPU 设备无人持有，风扇控制正常。这次短暂占用来自缺少 DTMF 插件的语音测试。测试重建插件注册表时曾枚举 Jetson 的硬件插件。现只加载 G.711 通话实际需要的七个软件插件；在跟踪完整子进程的情况下，双向语音和 SRTCP 通过，GPU 设备访问和 Argus socket 连接均为零。 [设备与系统调用回执](evidence/serve-live-outbound-sip-20261201/jetson-software-registry.json)
+
 Live 外呼会在首个 INVITE 发送加密媒体描述。Thor 上，模拟中继在 183 和 200 中确认同一描述，q4t 用空 ACK 确认通话，随后转接、挂断和独立 Chat 均成功。另一通忙线在释放并发名额后才发布失败事件，同一客户收到事件后立即建立第二通。12 项外呼和 18 项入呼媒体检查验证了双向 SRTP、SRTCP、同一语音流切换 PCMA/PCMU，以及中继明确拒绝首个描述时的一次延迟协商。当前为候选，待验项目包括两小时音频边界、对话内认证、SDK 外呼和主备发行。 [协商与资源回执](evidence/serve-live-outbound-sip-20261201/initial-offer.json)
 
 Live 外呼候选已在真实模型上跑通原生 TLS HTTP 和 WebSocket。两次创建均在对端应答前返回 201。忙线的 486 与 ACK 对应同一失败事件，媒体槽复用后仍能回放原事件 ID，跨客户端查询返回 404。第二通建立加密媒体、完成转接并挂断，随后 Chat 返回 42。最终短验只启动一次模型，所有端口与子进程已释放。 当前验证使用运营商在 200 响应中发送媒体描述的流程。初始 INVITE 携带媒体描述、超过一小时的音频时间线、对话内新认证挑战、SDK 外呼实测及主备发行仍在计划中。 [原生通话回执](evidence/serve-live-outbound-sip-20261201/native-http.json)
