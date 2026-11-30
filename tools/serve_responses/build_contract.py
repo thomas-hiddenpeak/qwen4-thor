@@ -343,10 +343,14 @@ def schema(graph):
                       propertyNames=dict(minLength=1, maxLength=64),
                       additionalProperties=dict(type='string', maxLength=512))
     vault_name = dict(type='string', description='Trim whitespace; resulting name must contain 1 to 256 UTF-8 bytes.')
+    vault_create_meta = dict(type='object', maxProperties=1024,
+                             propertyNames=dict(minLength=1, maxLength=256),
+                             additionalProperties=dict(type='string', maxLength=1048576))
     vault = dict(id=dict(type='string'), object=dict(const='vault'),
-                 created_at=dict(type='integer'), name=nullable(vault_name), metadata=vault_meta)
+                 created_at=dict(type='integer'), name=nullable(vault_name),
+                 metadata=dict(type='object', additionalProperties=dict(type='string')))
     definitions['vault'] = obj(vault, vault.keys())
-    definitions['vault_create'] = obj(dict(name=vault_name, metadata=nullable(vault_meta)))
+    definitions['vault_create'] = obj(dict(name=vault_name, metadata=nullable(vault_create_meta)))
     definitions['vault_update'] = obj(dict(name=nullable(vault_name), metadata=vault_meta))
     definitions['vault_deleted'] = obj(dict(id=dict(type='string'), object=dict(const='vault.deleted'),
                                            deleted=dict(const=True)), ['id', 'object', 'deleted'])

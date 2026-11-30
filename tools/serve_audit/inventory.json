@@ -2080,36 +2080,52 @@
     },
     "GET /v1/vaults": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 列表支持最多 16 个 metadata[key] 精确条件，键为 1 至 64 个 Unicode 字符，值最长 512 个字符。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 列表支持最多 16 个 metadata[key] 精确条件，键为 1 至 64 个 Unicode 字符，值最长 512 个字符。 筛选匹配的保险库返回完整的已存元数据。",
       "evidence": [
         "src/server/agent_vault.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-metadata-filters-20261130/native-tls.json",
-        "docs/evidence/serve-metadata-filters-20261130/managed.json"
+        "docs/evidence/serve-metadata-filters-20261130/managed.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "GET /v1/vaults/{vault_id}": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 读取返回完整的已存元数据，跨租户读取返回 404。",
       "evidence": [
         "src/server/agent_vault.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 创建接受空值或最多 1024 项元数据，非空键最长 256 个 Unicode 字符，字符串值最长 1,048,576 个字符。入口和租户的请求体限额继续生效。",
       "evidence": [
         "src/server/agent_vault.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 只改名称会保留原元数据。显式替换最多 16 项，非空键最长 64 个 Unicode 字符，值最长 512 个字符；替换失败时保留已存记录。",
       "evidence": [
         "src/server/agent_vault.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "DELETE /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -3994,7 +4010,7 @@
     "include/q4t/server/completion_response.h": "4728686120ce9577aa66f60460982212d0450c429eb27d0e2ecdfa9e2b355f98",
     "include/q4t/server/containers.h": "4b89e11521b5e2dd2f236be046ede009516f7a7a839f21ba52a3b9bab30cc8bf",
     "include/q4t/server/conversation_api.h": "c92d048091c1000ef06a6611dbb9168185901f61e9adb6966781596ce2a4eb6d",
-    "include/q4t/server/conversation_state.h": "2de776a53941c38b3222f939685bbd73702442072e945b11fd263fff322b9ae1",
+    "include/q4t/server/conversation_state.h": "336ed21d91e55c1e038d68131b2e6f7b986f565839774ba7b4b81b2abb1c4b3c",
     "include/q4t/server/cuda_quota_metrics.h": "40ea24b9df80e446f13c89cf4e5d8ce09741fc67ce3d413096cc1ac10e59cbc2",
     "include/q4t/server/cuda_quota_policy.h": "e4143f1ec2f099edd81796bfca6db5cf916d547456af96c370d43991e176e297",
     "include/q4t/server/custom_grammar.h": "d560f89881ff27ce260c939d046a7b5f5c5afccce2125e4170ef53a661f507ec",
@@ -4392,7 +4408,7 @@
     "src/server/agent_session_turn.cpp": "8288660aa925d951c6bbeed94652326591b4e38c973a3e823c7d8826a5b535f9",
     "src/server/agent_subagent.cpp": "eeec727298d6c754812bb394b6217af68c328888a55fd6f80c5676ae7a76897e",
     "src/server/agent_subagent_internal.h": "f9f8c6a915e92a6612a0e17fdd5f6f2af312aa3057cefd39d8a80395942b2d0e",
-    "src/server/agent_vault.cpp": "33a82d071aee8c7819e7a634d7edfc0197e9abf026525ca342e1ee47da2dd1b1",
+    "src/server/agent_vault.cpp": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8",
     "src/server/agent_workspace_copy.cpp": "f124cbb72346c3d01743e94df1299ee00ace3ee875294b84a793058b2a406d80",
     "src/server/agent_workspace_copy.h": "8887417e0dbd149ed887bf79b660e628daa1f7ab1336361d9db15b9ffa737839",
     "src/server/aligner_assets.cpp": "80fdb6af8262fe6d1ef86318915941cc319a507eb1a33c37db86bd16b3df1a9b",
@@ -4558,7 +4574,7 @@
     "src/server/contracts/openai_vault_credential_types_v1.json": "f3c5a9a4be6e274325fd214d4e2ea7094f1fa0408f91107384abcfcec72456a2",
     "src/server/contracts/openai_webhook_types_v1.json": "eb26dfeed54d544ca1d820ab2d95b19c3ac811cef50a4f5746839b5b74e9f739",
     "src/server/conversation_api.cpp": "ec65f0359467c68ac58ef07e63142604966072bb1900d4ff1dd2b95a36d8b832",
-    "src/server/conversation_state.cpp": "b5c1512843ce38cf7343c5aa7779530821121150af2726686789880d690914ae",
+    "src/server/conversation_state.cpp": "dfeded16d6a0a489cb32dabf13e3a3f1312c56b398b0e6a06a4a02326a7c6a50",
     "src/server/cuda_memory_backend.h": "aabc6d78d2925ec5280e270964d79d3164ce706732a674b88215554a34d0e6a5",
     "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
     "src/server/custom_regex.cpp": "eb8ab53b44dbb9ec2011676a854a18e38244975e76955b74a441829bdd67031a",
@@ -4996,7 +5012,7 @@
     "src/service/ingress_cors.cpp": "452b281b9d29dbdc43e482f71541de4e7441f05a196c37a82a65a2aa6dfe8303",
     "src/service/ingress_credentials.cpp": "66a013ef60799f7c7d82d568c09e8dce03b7ae670a4bcf1a392b83a91c54f7be",
     "src/service/ingress_duplex.cpp": "be9017f8829efb3f711c191090a6353a796f0cddaf72b97796361f73346d2549",
-    "src/service/ingress_main.cpp": "6e1183fdfe1d2eae23e4abf797e57d6b02e4d01ea530e79ac2cc0d63f1c4c903",
+    "src/service/ingress_main.cpp": "1d0098910c2e377a45e7500a510f00996c6d9a027d3f1b17879fbb04b14f94a6",
     "src/service/ingress_proxy.cpp": "055dac272a2e0b7b008105215a9e2fb282ea432ec60a0da050a0d175d51b5d90",
     "src/service/ingress_realtime.cpp": "c1d6df9be66ca2df69ee6aa241756358a2fbd30e0a2abb6d0fcaf193b27d6e25",
     "src/service/ingress_tls.cpp": "3b6c78c716c9def82aa095788562d532631c9a6eec4ecc43f0cafe9bda1a9048",
@@ -5126,7 +5142,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "aa05e934350f4b80534eb519ce4dcb3421dca5fcf865ae4c441d870a0eb02047",
+    "tools/serve_recovery/profile_live_reuse.py": "deb550f3aa9d8ece466fe5a982f576932d314cb33d70a5fdf2eb2967cd222804",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -7891,20 +7907,28 @@
     },
     "GET /v1/vaults": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 列表支持最多 16 个 metadata[key] 精确条件，键为 1 至 64 个 Unicode 字符，值最长 512 个字符。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 列表支持最多 16 个 metadata[key] 精确条件，键为 1 至 64 个 Unicode 字符，值最长 512 个字符。 筛选匹配的保险库返回完整的已存元数据。",
       "evidence": [
         "src/server/agent_vault.cpp",
         "tests/server_prompt_registry_test.cpp",
         "docs/evidence/serve-metadata-filters-20261130/native-tls.json",
-        "docs/evidence/serve-metadata-filters-20261130/managed.json"
+        "docs/evidence/serve-metadata-filters-20261130/managed.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "GET /v1/vaults/{vault_id}": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 读取返回完整的已存元数据，跨租户读取返回 404。",
       "evidence": [
         "src/server/agent_vault.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "OPTIONS /v1/vaults": {
@@ -7929,18 +7953,26 @@
     },
     "POST /v1/vaults": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 创建接受空值或最多 1024 项元数据，非空键最长 256 个 Unicode 字符，字符串值最长 1,048,576 个字符。入口和租户的请求体限额继续生效。",
       "evidence": [
         "src/server/agent_vault.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "POST /v1/vaults/{vault_id}": {
       "semantics": "按调用者创建、读取、更新、归档和筛选 Vault 集合。",
-      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。",
+      "boundary": "归档后拒绝编辑和新会话绑定；凭据子资源单独实现。 只改名称会保留原元数据。显式替换最多 16 项，非空键最长 64 个 Unicode 字符，值最长 512 个字符；替换失败时保留已存记录。",
       "evidence": [
         "src/server/agent_vault.cpp",
-        "tests/server_prompt_registry_test.cpp"
+        "tests/server_prompt_registry_test.cpp",
+        "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+        "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
       ]
     },
     "DELETE /v1/vaults/{vault_id}/credentials/{credential_id}": {
@@ -13892,5 +13924,32 @@
       "docs/evidence/serve-metadata-filters-20261130/capacity.json",
       "docs/evidence/serve-metadata-filters-20261130/managed.json"
     ]
+  },
+  "vault_create_metadata_review_20261130": {
+    "routes": [
+      "GET /v1/vaults",
+      "GET /v1/vaults/{vault_id}",
+      "POST /v1/vaults",
+      "POST /v1/vaults/{vault_id}"
+    ],
+    "ingress": "Synchronous upload and tenant body limits preserve HTTP 413 with bounded discard and zero replay. Oversize maps cannot overwrite an existing resource.",
+    "evidence": [
+      "docs/evidence/serve-vault-create-metadata-20261130/cpu.json",
+      "docs/evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
+      "docs/evidence/serve-vault-create-metadata-20261130/native-tls.json",
+      "docs/evidence/serve-vault-create-metadata-20261130/capacity.json"
+    ],
+    "capacity_review": {
+      "primary": 6,
+      "light": 11,
+      "predecessor": {
+        "primary": "091112d135e034241113006933c20fb5747d82a0ca6abf4f87ceb34492db9729",
+        "light": "316e6202e596addacab27cea3b4593b3a3360c14a99353124df80b66411d1958"
+      },
+      "current": {
+        "primary": "e707d5f6f319568441351dabe36c42ed75cb0a93a68a4313ad4494b85f7e44d7",
+        "light": "d11e2df74078ad2925914bdf23ed40e1f772864a49d1576d5990e633e95ecdfb"
+      }
+    }
   }
 }
