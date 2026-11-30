@@ -1,4 +1,18 @@
-# 当前状态（2026-11-30）
+# 当前状态（2026-12-01）
+
+批次状态正确性测试现使用发行对象存储的单次 I/O 时限。此前 PR #247 的主机检查在重启后追加批次行时返回 504，该分页用例继承了人为缩短到 500 ms 的时限。Thor 已通过全部 29 项批次状态测试，包括跨页重启、丢失回执和并发追加。[主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46469761590/job/142028125105)
+
+PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)
+
+rev636 的 SDK 业务矩阵新增了活动向量文件批次取消。六版官方 SDK 各自在工作进程认领后取消批次、核对终态并读回原文件。87 条 SDK 请求中 74 条成功，13 条租户或父资源隔离检查返回 404。四条普通 HTTP 请求单独核对。创建、取回与取消合计新增 11 个方法与版本组合，累计 201/231 个方法、1112 个组合有真实成功记录。 [发行与恢复](evidence/serve-vector-batch-presentation-20261130/delivery.json) · [原始请求](evidence/serve-vector-batch-presentation-20261130/sdk-wire.json)
+
+rev636 已登记原生向量文件批次修复的主包和独立回退包。六版 SDK 均在索引运行时取消批次，12 个文件进入已取消终态，普通 HTTP 与各 SDK 分别取得其声明要求的类型。模型另行检索到发行号 634，另一客户的 Chat 答 42。同一批次和原文件在主容量、轻量容量、模型重启和原生入口切换后均可取回。停止态登记期间模型启动 0 次，13 份受保护状态一致。24 小时长稳和 NVML 失能冷启动的操作计划已预检。 [发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json)
+
+回退包的模型退出后由原监护进程恢复，主包的原生入口异常退出后切换到独立回退包。两组分别完成 22 和 23 条文件批次请求。恢复后两种客户端回包均保留原批次、两个已取消文件及原文摘要，跨客户访问返回 404，独立 Chat 均答 42。第一次准备测试租户时遇到每分钟 30 条的限额，模型启动 0 次。通过配额接口设置隔离夹具后完成两组验收，20 份受保护文件校验一致。当前登记仍为 rev634。 [恢复回执](evidence/serve-vector-batch-presentation-20261130/managed.json)
+
+主容量在索引期间取消项目资料批次，轻量容量重开同一批次，仍可用普通 HTTP 和 Node SDK 分别读取标准与兼容的对象类型。两个原文件的字节摘要一致，跨客户访问返回 404，两个容量下的独立 Chat 均答 42。两次模型启动分别完成 13、10 条专项请求，另有 78 次正常 NVML 采样。候选已取得容量资格，当前设备登记仍为 rev634。 [容量回执](evidence/serve-vector-batch-presentation-20261130/capacity.json)
+
+原生向量文件批次的创建、读取和取消现在按客户端选择回包。普通 HTTP 返回上游 OpenAPI 声明的 `vector_store.file_batch`，六版官方 SDK 收到其类型声明要求的 `vector_store.files_batch`。同一历史批次可用两种方式读取，存储中的 ID、终态和文件计数均保留。可选 nginx 的独立与自监护配置共享同一转发规则。 Thor 候选在 52.751 秒内完成 91 个不同请求。六个 SDK 都在工作进程认领后取消了批次，12 个文件均已取消。后续独立批次成功索引发行记录，模型经 file_search 答出 634，另一客户通过 Chat 得到 42。登记的默认仍为 rev634，本次候选回执尚未计入发行矩阵。 [实机回执](evidence/serve-vector-batch-presentation-20261130/candidate.json) · [历史批次与 CPU 检查](evidence/serve-vector-batch-presentation-20261130/cpu.json)
 
 六版 SDK 经 rev634 原生 TLS 读取了同一 Agent 工具回合发布的六份发行记录。模型先调用 read_release_record，回填后回答 634。各客户端列出产物、读取元数据、核对下载字节并删除各自的副本，六份工作区源文件仍可列出。24 次跨客户请求、6 次错绑会话下载和 18 次删除后访问均返回 404，独立 Chat 回答 42。100 条实机请求使成功回包覆盖增至 200/231 个方法、1101 个方法与 SDK 版本组合。 [实机回执](evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json)
 
@@ -1910,13 +1924,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev634**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev634 发行回执](evidence/serve-hosted-skill-archives-20261130/delivery.json)
+本机登记的发行版本为 **rev636**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev636 发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d` |
-| 回退服务包清单 | `9a0cbbf8c0d5ac2e86788c4df6d8ea45cdc84390ced3631e73356f24707805e8` |
-| 默认引擎 | `61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427` |
+| 主服务包清单 | `2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37` |
+| 回退服务包清单 | `8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b` |
+| 默认引擎 | `c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

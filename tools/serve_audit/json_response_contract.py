@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry
 from referencing.jsonschema import DRAFT202012
 
-from .render_sdk_matrix import CATALOG, HYPHENATED_RETENTION_CLIENTS
+from .render_sdk_matrix import CATALOG, HYPHENATED_RETENTION_CLIENTS, VERSIONS
 
 
 _DOCUMENT = "urn:q4t:captured-response-contract"
@@ -17,6 +17,12 @@ TRANSLATION_JSON = {"json": "CreateTranslationResponseJson",
                     "verbose_json": "CreateTranslationResponseVerboseJson"}
 RESPONSE_RESOURCES = {("POST", "/responses"), ("GET", "/responses/{response_id}"),
                       ("POST", "/responses/{response_id}/cancel")}
+_BATCH_PATH = "/vector_stores/{vector_store_id}/file_batches"
+_BATCH_OPERATIONS = {("POST", _BATCH_PATH), ("GET", _BATCH_PATH + "/{batch_id}"),
+                     ("POST", _BATCH_PATH + "/{batch_id}/cancel")}
+_BATCH_SDK_MAX = {"python": (3, 55, 1), "node": (7, 47, 0)}
+_BATCH_SDK_HEADERS = {f"{lang}-{ver}": ("js" if lang == "node" else lang, ver)
+                      for lang, ver in VERSIONS if tuple(map(int, ver.split("."))) <= _BATCH_SDK_MAX[lang]}
 
 
 def _pointer(*keys):
@@ -31,13 +37,30 @@ class JsonResponseContract:
         self.registry = Registry().with_resource(_DOCUMENT, DRAFT202012.create_resource(document))
         self.validators = {}
         self.legacy_retention_contracts = {}
+        self.sdk_batch_contract = None
 
     def check_sdk(self, wire, body, *, client):
         """Validate the negotiated response view, preserving the original wire and OpenAPI document."""
-        if client not in HYPHENATED_RETENTION_CLIENTS or wire["status"] != 200:
+        if wire["status"] != 200:
             return self.check(wire, body, client=client)
         operation = self._operation(wire, client)
-        if operation is None:
+        if operation in _BATCH_OPERATIONS and client in _BATCH_SDK_HEADERS:
+            if (wire.get("sdk_language"), wire.get("sdk_version")) != _BATCH_SDK_HEADERS[client]:
+                raise ValueError("Missing negotiated vector batch SDK identity")
+            if self.sdk_batch_contract is None:
+                components = self.document["components"]
+                schemas = components["schemas"]
+                name = "VectorStoreFileBatchObject"
+                schema = deepcopy(schemas[name])
+                kind = schema["properties"]["object"]
+                if kind["enum"] != ["vector_store.file_batch"]:
+                    raise ValueError("Unrecognized upstream vector batch discriminator")
+                kind["enum"] = ["vector_store.files_batch"]
+                updated = dict(components, schemas={**schemas, name: schema})
+                self.sdk_batch_contract = JsonResponseContract(dict(self.document, components=updated), self.catalog)
+            method, route, _ = self.sdk_batch_contract.check(wire, body, client=client)
+            return method, route, "sdk_vector_batch"
+        if operation is None or client not in HYPHENATED_RETENTION_CLIENTS:
             return self.check(wire, body, client=client)
         method, route = operation
         path, _, selector = route.partition("?")

@@ -43,12 +43,19 @@ ObjectReply ListStores(VectorStores& stores, const BinaryAccess& access,
   }
   return stores.List(access, page);
 }
+ObjectReply PublicBatch(ObjectReply reply, bool plural) {
+  // The persisted discriminator is shared with previous releases.
+  if (reply.ok() && !plural)
+    Set(&reply.value, "object", String("vector_store.file_batch"));
+  return reply;
+}
 }  // namespace
 
 ObjectReply HandleVectorStoreRequest(
     ObjectStore& objects, ClientAdmission& clients, bool ingestion_configured,
     std::string_view method, std::string_view target, const std::string& body,
-    const ClientIdentity& client, const BinaryAccess& access) {
+    const ClientIdentity& client, const BinaryAccess& access,
+    bool plural_batch_object) {
   using Kind = VectorStoreRouteKind;
   const auto route = ParseVectorStoreRoute(target);
   if (route.kind == Kind::kInvalid)
@@ -135,13 +142,16 @@ ObjectReply HandleVectorStoreRequest(
     case Kind::kContent:
       return stores.FileContent(access, id, child);
     case Kind::kBatches:
-      return stores.CreateBatch(access, id, request);
+      return PublicBatch(stores.CreateBatch(access, id, request),
+                         plural_batch_object);
     case Kind::kBatch:
-      return stores.RetrieveBatch(access, id, child);
+      return PublicBatch(stores.RetrieveBatch(access, id, child),
+                         plural_batch_object);
     case Kind::kBatchFiles:
       return stores.ListBatchFiles(access, id, child, query.value);
     case Kind::kBatchCancel:
-      return stores.CancelBatch(access, id, child);
+      return PublicBatch(stores.CancelBatch(access, id, child),
+                         plural_batch_object);
     case Kind::kSearch:
     case Kind::kInvalid:
       break;

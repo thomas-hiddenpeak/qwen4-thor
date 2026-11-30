@@ -3155,7 +3155,7 @@
         ],
         "responses": {
           "200": {
-            "description": "JSON response",
+            "description": "JSON response The default object is vector_store.file_batch. Python SDKs through 3.55.1 and Node SDKs through 7.47.0 receive vector_store.files_batch.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -3163,6 +3163,12 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "const": "X-Stainless-Lang, X-Stainless-Package-Version"
+                }
               }
             },
             "content": {
@@ -3171,6 +3177,9 @@
                   "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_resource"
                 }
               }
+            },
+            "x-q4t-sdk-response-shape": {
+              "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_sdk_resource"
             }
           },
           "default": {
@@ -3278,7 +3287,7 @@
         ],
         "responses": {
           "200": {
-            "description": "JSON response",
+            "description": "JSON response The default object is vector_store.file_batch. Python SDKs through 3.55.1 and Node SDKs through 7.47.0 receive vector_store.files_batch.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -3286,6 +3295,12 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "const": "X-Stainless-Lang, X-Stainless-Package-Version"
+                }
               }
             },
             "content": {
@@ -3294,6 +3309,9 @@
                   "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_resource"
                 }
               }
+            },
+            "x-q4t-sdk-response-shape": {
+              "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_sdk_resource"
             }
           },
           "default": {
@@ -3474,7 +3492,7 @@
         ],
         "responses": {
           "200": {
-            "description": "JSON response",
+            "description": "JSON response The default object is vector_store.file_batch. Python SDKs through 3.55.1 and Node SDKs through 7.47.0 receive vector_store.files_batch.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -3482,6 +3500,12 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "const": "X-Stainless-Lang, X-Stainless-Package-Version"
+                }
               }
             },
             "content": {
@@ -3490,6 +3514,9 @@
                   "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_resource"
                 }
               }
+            },
+            "x-q4t-sdk-response-shape": {
+              "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_sdk_resource"
             }
           },
           "default": {
@@ -3559,17 +3586,7 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         },
-        "description": "Native scoped durable vector management and source-bound indexed text; ingestion is asynchronous and cancellation completes after owned execution drains.",
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "serve-application-v1.schema.json#/$defs/vector_batch_cancel"
-              }
-            }
-          }
-        }
+        "description": "Native scoped durable vector management and source-bound indexed text; ingestion is asynchronous and cancellation completes after owned execution drains."
       }
     },
     "/v1/moderations": {

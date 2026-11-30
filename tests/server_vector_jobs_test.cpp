@@ -1066,7 +1066,13 @@ Q4T_TEST(vector_api_batch_create_poll_cancel_and_public_file_views) {
                                         {"attributes", Object({{"页", Number(7)}})}})));
   Q4T_CHECK(Ok(created));
   const auto batch = path + "/file_batches/" + created.value.GetString("id");
-  Q4T_CHECK(created.value.GetString("object") == "vector_store.files_batch");
+  Q4T_CHECK(created.value.GetString("object") == "vector_store.file_batch");
+  const auto legacy = HandleVectorStoreRequest(
+      objects, f.clients, true, "GET", batch, {},
+      f.clients.Authenticate("alpha", std::string(64, 'a')), Access(), true);
+  Q4T_CHECK(Ok(legacy) &&
+            legacy.value.GetString("id") == created.value.GetString("id") &&
+            legacy.value.GetString("object") == "vector_store.files_batch");
   Q4T_CHECK(Api(f, objects, "GET", batch, {}, "beta").http_status == 404);
   const auto page = Api(f, objects, "GET", batch + "/files?filter=in_progress");
   Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.size() == 1);

@@ -1,0 +1,226 @@
+{
+  "status": "PASS",
+  "issued_revision_at_test": 634,
+  "source_parent": "5894193190a727f826816d2403300c771ad6227b",
+  "native_source_hashes": {
+    "include/q4t/server/application_routes.h": "ddbbc4646a548b3fffe1e278c6eba2ad9b14a92ae93c2ba90ac58f060f2ceebb",
+    "src/server/chat_http.cpp": "49101943b24277f91d5272b2ca39b3028e6f8c8ab7a2efb0d97bf6ccf58c2062",
+    "src/server/http_request.cpp": "1a6f79bd907b6e0bc0dee7fec9be014365a19bdab121a3d4848c54004839c2e6",
+    "src/server/vector_store_api.cpp": "b9d65956dedb26e314e84c126e5d3f4b2433155ed89ee96431da67c77bbbc73e",
+    "src/service/ingress_main.cpp": "b317a39c7645d8d381b0c271e83c8fe72c8f3bde914932bbf58973131a9a5ae2",
+    "include/q4t/server/vector_store_api.h": "ba8bc81f76b964ced46dbf95a85dd81aa50dca92c0e8b2fc8a5a34008cc7d84e",
+    "include/q4t/server/http_request.h": "6c346c83edcf5702e755898a78ef92358f6b19bfa635cf8f56a784bb8799c882"
+  },
+  "issued_engine": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+  "issued_ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "candidate_engine": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
+  "candidate_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "protocol": "d28f3f357a1c8e227c90cedb5a53830433358c6c2556115376ea3517f5fd04d0",
+  "checked_protocol_sources": 1113,
+  "recompiled_engine_units": 368,
+  "rebuilt_ingress_units": 22,
+  "engine_baseline_reproduced": true,
+  "capacity_profile": "single-sequence candidate, native Qwen3 embedding",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3545181,
+    "model_exit": 0,
+    "recorded_requests": 91,
+    "requests": 91,
+    "seconds": 52.751
+  },
+  "requests_sha256": "3d988281f831cb51c203b54457848901c1a986de33f62348cbe9007722cb9c2c",
+  "capture_sha256": {
+    "control-observed.jsonl": "6776e848b8d7d5d1d97716807b313ef9abdf54b4fe34f1d202b4599182bebc3e",
+    "node-6.34.0-observed.jsonl": "1cf4e4b317dafaab13b08330fd622e19d76f8a5d10a0b510654349eddaf70462",
+    "node-7.47.0-observed.jsonl": "20ffd10a8c8f84106485bda69e4b2450ac87fbf02b7f5e1c24b0cb4e2b166914",
+    "peer-chat-observed.jsonl": "ad0f734191db9a233e9be491029d00d99f427ab82feea5b03b2c4e093e8d8641",
+    "python-2.33.0-observed.jsonl": "c2281e5092cdcc482c998110a58cbdbc8217e42e4a585c9f21e791649cb76a2f",
+    "python-2.8.1-observed.jsonl": "f1de6c3cf2a2b893b1bed4dff409604f80a2b5fd5fbd6818a60d3d24636e9c0c",
+    "python-3.42.1-observed.jsonl": "8cd6b0c0085dc178217a584f87a3fae85260830643ef886a8dbcb525317ff5df",
+    "python-3.55.1-observed.jsonl": "e788b069fd55d7e3c40373c883484ff13a2d8e7de67f66f992adcc408d136cf6",
+    "setup-observed.jsonl": "0b0d9568eec231541ab8a710b290b8bce70cd55a501368aced203bcbb5b3a430",
+    "standard-observed.jsonl": "4a3d7c4806d510db345dfa7f87e8b29d448246a1e966256108e41eb073b0cf58"
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "nvml_ok": 52,
+    "released": true,
+    "exit_sha256": "2541706b1526d7bdaadbf1296633b87399eca6b3f6e0c5fb2296d6f1cf47d555",
+    "observations_sha256": "ccf573ce5438ba348907ff1790d407ee89105b7e1680412ea4cac8e4b0f3a3c5"
+  },
+  "execution": {
+    "python-2.8.1": {
+      "claim": {
+        "sdk": "python-2.8.1",
+        "store": "vs_dd5f47b006071695e7d81e24b2181890",
+        "batch": "vsfb_b8e49827a6c85744ba029cc073b7902f",
+        "file": "file_94cb399e23943b1f08afc71e4a1c5fe3",
+        "execution": "vector_store_file_6a5c6100f86fdc8926f255fcf8b28d31",
+        "attempts": 1,
+        "revision": 2,
+        "state": "running",
+        "trace": "req-08a7d4000abf78159bc2959a45126ebe",
+        "source_sha256": "a8ebbcd6e82d3f4a0f8a85aab3011ba23c119a1f735c287f6cd765abdb536e1c"
+      },
+      "terminal": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      },
+      "first_cancel": "req-020965c2ee5976606f80e048f952348f",
+      "repeat_cancel": "req-3313788d07648aceb5fe8607d21144e1"
+    },
+    "python-2.33.0": {
+      "claim": {
+        "sdk": "python-2.33.0",
+        "store": "vs_65fe3a45e80e03b019b48fde3318459f",
+        "batch": "vsfb_96b7f1c78cfc81b96d9146f5f384bd51",
+        "file": "file_8d047bce281ea0178115fbb8db8f174d",
+        "execution": "vector_store_file_38a06e1987ecca3aac8061a03db0ef47",
+        "attempts": 1,
+        "revision": 2,
+        "state": "running",
+        "trace": "req-3eca6ef5e42e4d440b1ace771ecb8b9e",
+        "source_sha256": "cad8fe585d92e3995e44960c0197dabefec0e4b96897ddd2d9f9125dbae5ecb4"
+      },
+      "terminal": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      },
+      "first_cancel": "req-043c3467e9cdb50d5a600c7f97d40d5c",
+      "repeat_cancel": "req-2ae5879cc3dc695c36eeb50ca305b62a"
+    },
+    "python-3.42.1": {
+      "claim": {
+        "sdk": "python-3.42.1",
+        "store": "vs_6885c739c14a86e575dd0e630b7bfd51",
+        "batch": "vsfb_15a6945c6af3b61f17836a06b0173104",
+        "file": "file_8d047bce281ea0178115fbb8db8f174d",
+        "execution": "vector_store_file_3d0232b922bc1e8033e21ba2dbaa7e15",
+        "attempts": 1,
+        "revision": 2,
+        "state": "running",
+        "trace": "req-a8e0aa103e2e2881b3c0e53243c26c56",
+        "source_sha256": "913ffa6ce82ea5eec729f304063d3ca6f88733b8f7c18c5b61442bdc2f068b89"
+      },
+      "terminal": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      },
+      "first_cancel": "req-07b3cfc2a370f18fb511b9050996ebf2",
+      "repeat_cancel": "req-a3fce788175f3fe34faa3fb77aeaacaf"
+    },
+    "python-3.55.1": {
+      "claim": {
+        "sdk": "python-3.55.1",
+        "store": "vs_7b49800d08a8e23f3d2ee491c6404e66",
+        "batch": "vsfb_688c089633c758c25846af1d6f8c493a",
+        "file": "file_8d047bce281ea0178115fbb8db8f174d",
+        "execution": "vector_store_file_f3641fe51c0b043c4df70b1e40833d0e",
+        "attempts": 1,
+        "revision": 2,
+        "state": "running",
+        "trace": "req-855659ff678b229ddef2093fdf9903c8",
+        "source_sha256": "b710a75e334b5724f88ea84a09b27b491e802e336cda9dab4b878064d3bf40ac"
+      },
+      "terminal": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      },
+      "first_cancel": "req-86af7c47b4f25d28ec6fb20d5094bfaa",
+      "repeat_cancel": "req-9e9adb7d874f790baef03fc86d496753"
+    },
+    "node-6.34.0": {
+      "claim": {
+        "sdk": "node-6.34.0",
+        "store": "vs_d3dd436958e28c358895ae4d382a6161",
+        "batch": "vsfb_0123417569d1b89dedbe7979297ab4d5",
+        "file": "file_8d047bce281ea0178115fbb8db8f174d",
+        "execution": "vector_store_file_7ce1996c6a52ef6f717addeee8f2d427",
+        "attempts": 1,
+        "revision": 2,
+        "state": "running",
+        "trace": "req-435df5cd03bfd45b18aa4ce74cd03ff8",
+        "source_sha256": "b0202e3926277261d03e955d3483cc652c69a41c08745e5493cfbc5241eee681"
+      },
+      "terminal": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      },
+      "first_cancel": "req-20056c32cdf4e7e39364ad95a02f6fe7",
+      "repeat_cancel": "req-c5ea347a29c99bc51996f7755b1e2b5e"
+    },
+    "node-7.47.0": {
+      "claim": {
+        "sdk": "node-7.47.0",
+        "store": "vs_8a2de06939e2e703d92b9030ea338db9",
+        "batch": "vsfb_bedc1583dfef73834ee4486c49646d72",
+        "file": "file_94cb399e23943b1f08afc71e4a1c5fe3",
+        "execution": "vector_store_file_6609e0e5976153fa37084b1b5f107e4b",
+        "attempts": 1,
+        "revision": 2,
+        "state": "running",
+        "trace": "req-05c57a9415233de285be84d670656bd1",
+        "source_sha256": "5c713c3705994b661ac561cd8fdad1541e7113b38f6ece40f9c144a0a04f24cf"
+      },
+      "terminal": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      },
+      "first_cancel": "req-ee77ce6376a242b1ec8fe243ecca0d75",
+      "repeat_cancel": "req-21b798597989063acd8ec4d3a5307564"
+    }
+  },
+  "control": {
+    "batch": "vsfb_97e05d881851b3fc1738e88bb1fdc179",
+    "store": "vs_dc57134d4ba81ee7d9212a3022cd9ba3",
+    "file": "file_8d047bce281ea0178115fbb8db8f174d",
+    "answer": "634"
+  },
+  "independent_chat": {
+    "answer": "42",
+    "request_id": "req-bbce1197949f1a0962696c4aa504c4d8"
+  },
+  "sdk_calls": 87,
+  "standard_http_calls": 4,
+  "inputs": {
+    "files": {
+      "q4t-release-634.txt": {
+        "id": "file_8d047bce281ea0178115fbb8db8f174d",
+        "bytes": 493,
+        "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+      },
+      "ssd-offload-contract.txt": {
+        "id": "file_94cb399e23943b1f08afc71e4a1c5fe3",
+        "bytes": 6319,
+        "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+      }
+    },
+    "control": "vs_dc57134d4ba81ee7d9212a3022cd9ba3"
+  },
+  "protected_default_files": 20,
+  "published": false
+}

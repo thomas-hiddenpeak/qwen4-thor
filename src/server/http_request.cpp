@@ -10,6 +10,7 @@
 #include <cerrno>
 #include <chrono>
 #include <algorithm>
+#include <array>
 
 #include <charconv>
 #include <optional>
@@ -73,10 +74,9 @@ ResponsesSdkView WireTypes(ResponsesSdkLanguage language, unsigned major,
   if (major == 3 && minor < 9) return View::kNamedArguments;
   return View::kCurrent;
 }
-}  // namespace
+using SdkVersion = std::array<unsigned, 3>;
 
-ResponsesSdkProfile ClassifyResponsesClient(ResponsesSdkLanguage language,
-                                           std::string_view version) {
+std::optional<SdkVersion> ParseSdkVersion(std::string_view version) {
   const auto number = [](std::string_view digits, unsigned* value) {
     if (digits.empty() || (digits.size() > 1 && digits.front() == '0'))
       return false;
@@ -88,11 +88,31 @@ ResponsesSdkProfile ClassifyResponsesClient(ResponsesSdkLanguage language,
   if (first == version.npos) return {};
   const auto second = version.find('.', first + 1);
   if (second == version.npos) return {};
-  unsigned major = 0, minor = 0, patch = 0;
-  if (!number(version.substr(0, first), &major) ||
-      !number(version.substr(first + 1, second - first - 1), &minor) ||
-      !number(version.substr(second + 1), &patch))
+  SdkVersion result{};
+  if (!number(version.substr(0, first), &result[0]) ||
+      !number(version.substr(first + 1, second - first - 1), &result[1]) ||
+      !number(version.substr(second + 1), &result[2]))
     return {};
+  return result;
+}
+}  // namespace
+
+bool UsesPluralVectorBatch(ResponsesSdkLanguage language,
+                           std::string_view version) {
+  const auto v = ParseSdkVersion(version);
+  if (!v || (*v)[0] == 0) return false;
+  // Retain the prior wire spelling through the last verified typed SDKs.
+  return (language == ResponsesSdkLanguage::kPython &&
+          *v <= SdkVersion{3, 55, 1}) ||
+         (language == ResponsesSdkLanguage::kJavaScript &&
+          *v <= SdkVersion{7, 47, 0});
+}
+
+ResponsesSdkProfile ClassifyResponsesClient(ResponsesSdkLanguage language,
+                                           std::string_view version) {
+  const auto v = ParseSdkVersion(version);
+  if (!v) return {};
+  const auto major = (*v)[0], minor = (*v)[1];
   // These openai-node stream helpers pass through the terminal response
   // without aggregating its output_text parts. Version 6.45 adds the getter.
   const bool stream_text = language == ResponsesSdkLanguage::kJavaScript &&
@@ -498,7 +518,9 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     if (*sdk_language == "python") language = ResponsesSdkLanguage::kPython;
     if (*sdk_language == "js") language = ResponsesSdkLanguage::kJavaScript;
     const auto profile = ClassifyResponsesClient(language, *sdk_version);
-    if (profile.view != ResponsesSdkView::kCurrent || profile.stream_output_text) {
+    if (profile.view != ResponsesSdkView::kCurrent || profile.stream_output_text ||
+        (IsVectorBatchResource(verb, target) &&
+         UsesPluralVectorBatch(language, *sdk_version))) {
       headers->sdk_language = language;
       headers->legacy_sdk_version = *sdk_version;
     }

@@ -41,6 +41,8 @@ struct ResponsesSdkProfile {
 };
 ResponsesSdkProfile ClassifyResponsesClient(ResponsesSdkLanguage language,
                                            std::string_view version);
+bool UsesPluralVectorBatch(ResponsesSdkLanguage language,
+                           std::string_view version);
 inline ResponsesSdkView ClassifyResponsesVersion(ResponsesSdkLanguage language,
                                                  std::string_view version) {
   return ClassifyResponsesClient(language, version).view;
