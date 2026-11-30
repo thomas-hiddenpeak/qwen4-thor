@@ -1,0 +1,202 @@
+{
+  "scope": "Thor CPU; native TLS and seven production environment sources; SDK SSE uses a separate local TLS protocol fixture",
+  "status": "PASS",
+  "source": "2365ecf7fa18ec8b1ec10619c9db060b9b93fd62",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "fixture": {
+    "fixture_sha256": "b268bc554c746d20776089f9efc3a88d8161be4925331c614843d1af91fa95eb",
+    "native": "b1a4b3e312ed2f3402bba891fd1ece38d41b7cea3569e585f1d7734d66dace4e",
+    "source": "2365ecf7fa18ec8b1ec10619c9db060b9b93fd62",
+    "environment_sources": {
+      "src/server/agent_environment.cpp": "e84898dedad32b62743b3a7f2b7df23edbc93e8e94725b5432f3d1e9664df24d",
+      "src/server/agent_environment_config.cpp": "d27979347355adc5bd22f057a034fafe29d4053353c36c956c0910a575f2fc51",
+      "src/server/agent_environment_definition.cpp": "deb2989cc56c2ead96563c77c6f00256b71db343205f223f9934f67864121b3b",
+      "src/server/agent_environment_files.cpp": "0fbdd77b8285fc9c1b960aa425c19cce7ea7131d86f59624c3ee7bdcd54acd03",
+      "src/server/agent_environment_preparer.cpp": "b61dfd9ad6d43aecbb7542ad4444859ee59023f049dba36d0d702823737325a2",
+      "src/server/agent_environment_template.cpp": "342e15634891bdfff3479c18a39ab26270e9ec984d96d95c5f4e54e3201d504f",
+      "src/server/agent_environment_workspace.cpp": "7ee7b03b7ed4c344c959cb6d2bdaeb72ce25c76bcaafbfef2e45dd70ec40dd2d"
+    },
+    "model_starts": 0
+  },
+  "ingress_sha256": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "document": {
+    "bytes": 493,
+    "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+    "publication_revision": 628
+  },
+  "sdks": {
+    "python-2.8.1": {
+      "mode": "generic",
+      "template": "environment_template_f1166f1d93034900e00b08102b528da3",
+      "environment": "environment_ec069aa88baa987177527a6c83db0fcf",
+      "wire_sha256": "ca0ab29c5725f59ad83a995f6034f1f57656e1a00f500dc69e6bdc4ef45f93f7",
+      "statuses": {
+        "201": 2,
+        "200": 7,
+        "404": 3,
+        "409": 1
+      }
+    },
+    "python-2.33.0": {
+      "mode": "generic",
+      "template": "environment_template_c0235f97c7d79a85bddefc7830bb709d",
+      "environment": "environment_b717d5722fede23aefe17bf422483a16",
+      "wire_sha256": "1447cf082b9ef37f647d0c128ac1949bc09eed77db3f5d598cd7693b32add53a",
+      "statuses": {
+        "201": 2,
+        "200": 7,
+        "404": 3,
+        "409": 1
+      }
+    },
+    "python-3.42.1": {
+      "mode": "resource",
+      "template": "environment_template_edcc1e906b5a1f680ac419d1402d6221",
+      "environment": "environment_e1d96118e909e13aa3918522da6dbd2a",
+      "wire_sha256": "65b6f7c3eaa9cb620b2dd836b1c40cca324e1dbe63cda58172a2504de5918236",
+      "statuses": {
+        "201": 2,
+        "200": 7,
+        "404": 3,
+        "409": 1
+      }
+    },
+    "python-3.55.1": {
+      "mode": "resource",
+      "template": "environment_template_33fe4b466a026ccbc0d086be437a7857",
+      "environment": "environment_618454ba399e6d03e47e996fc1a5cadf",
+      "wire_sha256": "b7003920aae564ff7a8556448895abe56d5b71678e76c3a9b61f3fda07ae38a5",
+      "statuses": {
+        "201": 2,
+        "200": 7,
+        "404": 3,
+        "409": 1
+      }
+    },
+    "node-6.34.0": {
+      "mode": "generic",
+      "template": "environment_template_1cb5c4475edfdb2be9ea3ab61c8e0cb6",
+      "environment": "environment_3aa691fb81bec6535f49e57c9701d912",
+      "wire_sha256": "ccbcafcf135a45d7f9910d32479190f72ba6a8b8f3c5e20b1dced69fe6e0d65b",
+      "statuses": {
+        "201": 2,
+        "200": 7,
+        "404": 3,
+        "409": 1
+      }
+    },
+    "node-7.47.0": {
+      "mode": "resource",
+      "template": "environment_template_4293d8b228f00577f0a270238278228b",
+      "environment": "environment_7b3446ff78bc614a650c6c68869068e1",
+      "wire_sha256": "3a4879984a998f7788fbd84e7435041654e63fccd5dc2bf484e160363d1755d4",
+      "statuses": {
+        "201": 2,
+        "200": 7,
+        "404": 3,
+        "409": 1
+      }
+    }
+  },
+  "native": {
+    "requests": 78,
+    "statuses": {
+      "201": 12,
+      "200": 42,
+      "404": 18,
+      "409": 6
+    },
+    "successful_operations": [
+      [
+        "DELETE",
+        "/agents/environments/templates/{environment_template_id}"
+      ],
+      [
+        "GET",
+        "/agents/environments"
+      ],
+      [
+        "GET",
+        "/agents/environments/templates"
+      ],
+      [
+        "GET",
+        "/agents/environments/templates/{environment_template_id}"
+      ],
+      [
+        "GET",
+        "/agents/environments/{environment_id}"
+      ],
+      [
+        "POST",
+        "/agents/environments"
+      ],
+      [
+        "POST",
+        "/agents/environments/templates"
+      ],
+      [
+        "POST",
+        "/agents/environments/templates/{environment_template_id}"
+      ]
+    ],
+    "rejected": [
+      "tenant",
+      "template_revision",
+      "warm_copy",
+      "wire_status",
+      "sdk_projection",
+      "extra_request"
+    ]
+  },
+  "event_protocol": {
+    "status": "PASS",
+    "scope": "CPU TLS protocol fixture",
+    "requests": 12,
+    "events": 18,
+    "rejected": [
+      "different_id",
+      "missing_terminal",
+      "extra_event",
+      "wrong_revision",
+      "different_session",
+      "sdk_projection"
+    ],
+    "sdks": [
+      "python-2.8.1",
+      "python-2.33.0",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-6.34.0",
+      "node-7.47.0"
+    ],
+    "source_revision": 628,
+    "model_starts": 0
+  },
+  "targeted": {
+    "passed": 16,
+    "missing_checkout_input": "serve-assistant-tool-sdk-20261130/issued-six-sdk-wire.json",
+    "original_log_sha256": "e62b2d8f195c02b5c2c3b4816d4c5fd68ef3541b51700e2c95decf7d2f1ebff1",
+    "replayed_tests": 4,
+    "replay_log_sha256": "b967aa062f586f9e423e50041687331138f83b605e49acb4f73db19020d017c9"
+  },
+  "original_fixture_failure": {
+    "operation": "POST /agents/environments/templates",
+    "expected": 201,
+    "observed": 200,
+    "trace": "req-1889d005c8829bbad400e05ac838700d",
+    "wire_sha256": "3dfe344611cd404990e8675e43f99da926c6b3c73a915ae8aaccc0ae851cd5f0",
+    "corrected": "Propagate the native handler HTTP status through the CPU fixture"
+  },
+  "adapter_sha256": {
+    "tests/files_api_fixture.cpp": "b268bc554c746d20776089f9efc3a88d8161be4925331c614843d1af91fa95eb",
+    "tools/serve_responses/test_files_transport.py": "3d7f547fbfbd1e1807199ec676d587c2df45302ae0c6c291a34e60e2b6fb95e3",
+    "tools/serve_audit/environment_stream_reader.py": "b4f97d88c07cbaec9861ca0935add96ce03bf6dcce544d39e11d8054f7d2f823",
+    "tools/serve_audit/environment_stream_reader.mjs": "bcb81e52e63ce1415bdbd89c802588baa73b2d10454d000d702138b0c94308f2",
+    "tools/serve_audit/agent_registry_reader.mjs": "6428207e39252c647ed9879ae03e75a9d1c9e0a0c03c2def72602ff2c5f87dd3",
+    "tools/serve_audit/agent_registry_reader.py": "db7f06653667e71e3ee266704309d027e3c2bb78f62604b2070bae3d66c26c51",
+    "tools/serve_audit/environment_stream_business.py": "9e4d5ac4b7a65bbfa212782b50a94051afd3022ab34d2558e686a93b094774c8",
+    "tools/serve_audit/environment_sdk_business.py": "80c952a90e75aadec585974c65dcbd2dff9447206846dadde6dc10310c9838ff"
+  },
+  "model_starts": 0
+}

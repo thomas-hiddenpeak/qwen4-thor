@@ -27,10 +27,12 @@ async function capture(input, init) {
   assert.ok(role);
   const body = await req.clone().text();
   const res = await fetch(req, {redirect: 'error'});
+  const payload = Buffer.from(await res.clone().arrayBuffer());
   wire = {method: req.method, path: url.pathname, query: url.search.slice(1), role,
           beta: req.headers.get('openai-beta'), body: body ? JSON.parse(body) : null,
           status: res.status, trace: res.headers.get('x-request-id'),
-          mime: res.headers.get('content-type').split(';')[0], reply: await res.clone().json()};
+          mime: res.headers.get('content-type').split(';')[0], reply: payload.length ? JSON.parse(payload.toString()) : null};
+  if (res.status === 202) wire.body_bytes = payload.length;
   return res;
 }
 const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
@@ -66,12 +68,18 @@ for await (const line of lines) {
                          invocations: agents.automations.invocations, turns: agents.sessions.turns,
                          turn_items: agents.sessions.turns.items};
         const resource = c.resource ?? 'agents';
+        if (['environments', 'templates', 'environment_files', 'events', 'items'].includes(resource)) {
+          Object.assign(targets, {environments: agents.environments, templates: agents.environments.templates,
+            environment_files: agents.environments.files, events: agents.sessions.events, items: agents.sessions.items});
+        }
         const args = c.ident ? [c.ident] : [];
         let fields = c.fields;
         const parent = {credentials: 'vault_id', invocations: 'automation_id', turns: 'session_id'}[resource];
         if (parent) {
           if (['create', 'list'].includes(c.op)) args.push(c[parent]);
           else fields = {...fields, [parent]: c[parent]};
+        } else if (['environment_files', 'events', 'items'].includes(resource)) {
+          args.push(resource === 'environment_files' ? c.environment_id : c.session_id);
         } else if (resource === 'turn_items') {
           args.push(c.turn_id);
           fields = {...fields, session_id: c.session_id};
@@ -88,9 +96,10 @@ for await (const line of lines) {
     }
   } catch (error) {
     if (!(error instanceof OpenAI.NotFoundError) &&
-        !(assistants && error instanceof OpenAI.APIError && error.status === c.expected_error)) throw error;
+        !(error instanceof OpenAI.APIError && error.status === c.expected_error)) throw error;
     parsed = null;
   }
+  if (c.resource === 'events' && c.op === 'create' && wire?.status === 202 && parsed === undefined) parsed = null;
   assert.ok(wire?.trace);
   send({wire, parsed});
 }
