@@ -36,7 +36,8 @@ async function capture(input, init) {
 const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
   apiKey: cfg[role], baseURL: cfg.base, fetch: capture, timeout: 20000, maxRetries: 0,
 })]));
-const native = typeof clients.owner.beta?.agents?.create === 'function';
+const assistants = cfg.family === 'assistants';
+const native = assistants || typeof clients.owner.beta?.agents?.create === 'function';
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
 send({version, mode: native ? 'resource' : 'generic'});
 let previous;
@@ -48,7 +49,14 @@ for await (const line of lines) {
   try {
     if (native) {
       let result;
-      if (c.op === 'next_page') {
+      if (assistants) {
+        const threads = api.beta.threads;
+        const targets = {assistants: api.beta.assistants, threads, runs: threads.runs,
+                         steps: threads.runs.steps, messages: threads.messages};
+        const op = {create_and_run: 'createAndRun', submit_tool_outputs: 'submitToolOutputs'}[c.op] ?? c.op;
+        const args = c.ident ? [c.ident] : [];
+        result = await targets[c.resource][op](...args, {...c.parents, ...c.fields});
+      } else if (c.op === 'next_page') {
         assert.equal(previous.hasNextPage(), true);
         result = await previous.getNextPage();
       } else {
@@ -79,7 +87,8 @@ for await (const line of lines) {
       parsed = await api[c.verb.toLowerCase()](c.path, options);
     }
   } catch (error) {
-    if (!(error instanceof OpenAI.NotFoundError)) throw error;
+    if (!(error instanceof OpenAI.NotFoundError) &&
+        !(assistants && error instanceof OpenAI.APIError && error.status === c.expected_error)) throw error;
     parsed = null;
   }
   assert.ok(wire?.trace);

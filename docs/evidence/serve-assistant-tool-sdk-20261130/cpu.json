@@ -1,0 +1,104 @@
+{
+  "stage": "stock SDK wire fixture",
+  "source_commit": "c489cb3fe3a813db32f71a370332522ef163800a",
+  "native_clients": {
+    "python-2.8.1": {
+      "requests": 26,
+      "mode": "resource",
+      "operations": 14,
+      "statuses": {
+        "200": 21,
+        "404": 3,
+        "400": 1,
+        "409": 1
+      },
+      "wire_sha256": "22f4b6cbd4f48bf2b37d94caab62852f4a272ff004f2cdf943a25cea847d3373"
+    },
+    "python-2.33.0": {
+      "requests": 26,
+      "mode": "resource",
+      "operations": 14,
+      "statuses": {
+        "200": 21,
+        "404": 3,
+        "400": 1,
+        "409": 1
+      },
+      "wire_sha256": "53f4acab5a28bfd3a902c2c7dc1872999c6edaca4a654298419d9abf4b95475e"
+    },
+    "python-3.42.1": {
+      "requests": 26,
+      "mode": "resource",
+      "operations": 14,
+      "statuses": {
+        "200": 21,
+        "404": 3,
+        "400": 1,
+        "409": 1
+      },
+      "wire_sha256": "b7ff385e214fa96173cbc427a4478029ab73abdb1b1d522f17fe10f67393eca5"
+    },
+    "python-3.55.1": {
+      "requests": 26,
+      "mode": "resource",
+      "operations": 14,
+      "statuses": {
+        "200": 21,
+        "404": 3,
+        "400": 1,
+        "409": 1
+      },
+      "wire_sha256": "d95311905f13b8b67368473c8ff44ab2c356dfb81e50c6d188306928c92a83be"
+    },
+    "node-6.34.0": {
+      "requests": 26,
+      "mode": "resource",
+      "operations": 14,
+      "statuses": {
+        "200": 21,
+        "404": 3,
+        "400": 1,
+        "409": 1
+      },
+      "wire_sha256": "742d6607194035842787676fbfe406dcb28440aaef7123159bf7341b1449c033"
+    },
+    "node-7.47.0": {
+      "requests": 26,
+      "mode": "resource",
+      "operations": 14,
+      "statuses": {
+        "200": 21,
+        "404": 3,
+        "400": 1,
+        "409": 1
+      },
+      "wire_sha256": "461f5ccec73e417ac8d07cd6c7f02580cfb87a9a56ec8dc9de896e0240b592a4"
+    }
+  },
+  "requests": 156,
+  "model_starts": 0,
+  "negative_replays": 90,
+  "release_lookup_checks": 12,
+  "other_family_regression": 192,
+  "templates": [
+    "95e3d88ebceebc2a0d208f3231908f9a9c7b5cdfd3e0050cf8ab3f3041d7ed1e",
+    "85f811dbdfd7c6c0f3d3fdaa64f3712a905d41ed278ecc6e784a95b5fc720714",
+    "a9ec301914ba51686017e9397331b384c31b504b289003f10856212898db3593"
+  ],
+  "sdk_discovery": "b696633902958add77160fc3a7e271995bec2d5f112aedb5bd5ce27a97fd031e",
+  "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "negative_sha256": "d2767a340c9506bb7ee7e5f8ce8bb9e7fcf30b4af21e9c320a338906204dc2a1",
+  "sdk_adapter_sha256": {
+    "agent_registry_business.py": "bd757d1b03665f196564fe70637846a7131826855e5bae21d33044968d2008d3",
+    "agent_registry_reader.py": "e7caeb7483d9e77db8accb23a078952b6f3689764e86cf277fc4bd9e58bbe018",
+    "agent_registry_reader.mjs": "8e4f182006807fd464d932c4c25d69ec4d43a7a0cb6f7fbe3bdb7ac51070562d",
+    "assistant_tool_business.py": "a37423ad7b779e7e3677d8bfe3737caa263e267f30509df9f08d6e49add83db8"
+  },
+  "driver_sha256": {
+    "cpu.py": "ac5ae74526a6ca1e4d4d58c9ae8370ebc20658b116a707b2dbea1c2bac4829bc",
+    "challenge.py": "81b392a8ae736840e55b2cf93b235b675532a33ea9b9f5d3e20199153e01b42f",
+    "freeze.py": "4718aa2b9353dd2d21df8281fb589e3942ed06b09df232cc9d8f6da5861dad77",
+    "business.py": "74ed18c089b7f7d3b90a2f288ddc9212a781a93073ddc8f69cf9a85bbf0ec205",
+    "device.py": "abf986c5550d48faa6217a3d2e75b6048d45cdd6ea2b2d104a391f5f6d2cbd43"
+  }
+}

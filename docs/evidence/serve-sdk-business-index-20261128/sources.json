@@ -1377,14 +1377,24 @@
       "wire_sha256": "7169c80302465fed2783b13771db4c1ab72c6ef541c363943ac8cc6889e21493",
       "receipt": "serve-agent-automation-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "a63109f161c20cf4601781526746f3d350a20499311dcdd567557bc904693a4e"
+    },
+    "assistant-runs": {
+      "revision": 628,
+      "manifest": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
+      "requests": 184,
+      "transport": "native TLS, issued engine and ingress, two private tenants",
+      "wire": "serve-assistant-tool-sdk-20261130/issued-six-sdk-wire.json",
+      "wire_sha256": "65455b49d23769e6548d3c601d19c89f64270d2b553f0e19d7bac81e895862d1",
+      "receipt": "serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
+      "receipt_sha256": "ceb1b39d1b4ed0e8b89f35c642a38755d90d7277ed7eb918253e9d7d0c7f1b25"
     }
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 1844,
-  "assigned_requests": 1843,
-  "methods_with_success": 150,
-  "method_sdk_pairs_with_success": 795,
+  "source_requests": 2028,
+  "assigned_requests": 2027,
+  "methods_with_success": 159,
+  "method_sdk_pairs_with_success": 849,
   "unassigned": [
     {
       "suite": "uploads",

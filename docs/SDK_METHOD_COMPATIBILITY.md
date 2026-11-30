@@ -21,6 +21,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
+六版客户端均已验证 Assistants 工具调用、结果回填、步骤与消息关联及取消。 [实机回执](evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json)
+
 六版客户端已通过手动触发、一次性定时和跨回合结果读回的原生 TLS 验证。 [实机回执](evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json)
 
 保险库、写入式凭据轮换和绑定会话的 15 个方法均已通过表内六版 SDK 的原生 TLS 验证。 [实机回执](evidence/serve-agent-resources-sdk-20261130/issued-six-sdk.json)

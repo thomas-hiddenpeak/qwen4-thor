@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
         "evidence/serve-metadata-filters-20261130/delivery.json",
@@ -3587,6 +3588,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
@@ -8616,6 +8618,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
@@ -10168,12 +10171,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 1844,
+        "source_requests": 2028,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 795,
-        "methods_with_success": 150,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session.",
-        "assigned_requests": 1843
+        "method_sdk_pairs_with_success": 849,
+        "methods_with_success": 159,
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session. Native Assistants Runs with tool settlement, final messages, cancellation and cross-tenant reads in all six SDKs on rev628.",
+        "assigned_requests": 2027
       },
       "stored_chat_sdk_handoff_20261128": {
         "evidence": "evidence/serve-stored-chat-sdk-20261128/business.json",
@@ -12362,6 +12365,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
@@ -15435,6 +15439,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
@@ -16025,12 +16030,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 1844,
+        "source_requests": 2028,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 795,
-        "methods_with_success": 150,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session.",
-        "assigned_requests": 1843
+        "method_sdk_pairs_with_success": 849,
+        "methods_with_success": 159,
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session. Native Assistants Runs with tool settlement, final messages, cancellation and cross-tenant reads in all six SDKs on rev628.",
+        "assigned_requests": 2027
       },
       "environment_file_pages_20261129": {
         "phase": "issued",

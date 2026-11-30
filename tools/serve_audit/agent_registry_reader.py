@@ -38,7 +38,8 @@ def main():
                                              event_hooks={'response': [capture]})
             clients[role] = stack.enter_context(openai.OpenAI(api_key=cfg[role], base_url=cfg['base'],
                                                               http_client=http, max_retries=0, timeout=20))
-        native = hasattr(clients['owner'].beta, 'agents')
+        assistants = cfg.get('family') == 'assistants'
+        native = assistants or hasattr(clients['owner'].beta, 'agents')
         send(dict(version=openai.__version__, mode='resource' if native else 'generic'))
         previous = None
         for line in sys.stdin:
@@ -47,7 +48,13 @@ def main():
             op, fields = cmd['op'], cmd['fields']
             try:
                 if native:
-                    if op == 'next_page':
+                    if assistants:
+                        threads = api.beta.threads
+                        target = {'assistants': api.beta.assistants, 'threads': threads, 'runs': threads.runs,
+                                  'steps': threads.runs.steps, 'messages': threads.messages}[cmd['resource']]
+                        args = [cmd['ident']] if cmd['ident'] else []
+                        result = getattr(target, op)(*args, **cmd['parents'], **fields)
+                    elif op == 'next_page':
                         assert previous.has_next_page()
                         result = previous.get_next_page()
                     else:
@@ -79,7 +86,10 @@ def main():
                     kwargs = {'body': fields} if cmd['verb'] == 'POST' and not cmd.get('bodyless') else {}
                     parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=dict[str, Any],
                                                                options=opts, **kwargs)
-            except openai.NotFoundError:
+            except openai.APIStatusError as error:
+                if not isinstance(error, openai.NotFoundError) and not (
+                        assistants and error.status_code == cmd.get('expected_error')):
+                    raise
                 parsed = None
             assert len(observed) == 1
             send(dict(parsed=parsed, wire=observed.pop()))
