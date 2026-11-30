@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qsl
 
+from .archived_recording_sdk_evidence import recording_campaign
 from .archived_voice_evidence import archived_voice_campaign
 from .assistant_tool_sdk_evidence import assistant_tool_campaign
 from .agent_registry_sdk_evidence import (agent_automation_campaign, agent_registry_campaign,
@@ -30,6 +31,7 @@ from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
 from .vector_batch_sdk_evidence import vector_batch_campaign
 from .issued_realtime_credentials import credential_campaign
+from .video_character_sdk_evidence import video_character_campaign
 from .vector_file_sdk_evidence import vector_file_campaign
 from .vector_store_sdk_evidence import vector_store_campaigns
 from .voice_sdk_evidence import voice_campaigns
@@ -376,6 +378,9 @@ def render():
             EVIDENCE / 'serve-voice-deletion-contract-20261129'):
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = recording_campaign(EVIDENCE, CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = archived_voice_campaign(EVIDENCE, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
@@ -421,6 +426,10 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = credential_campaign(
         EVIDENCE / 'serve-realtime-credential-contract-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = video_character_campaign(
+        EVIDENCE / 'serve-video-character-sdk-20261201', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = vector_batch_campaign(

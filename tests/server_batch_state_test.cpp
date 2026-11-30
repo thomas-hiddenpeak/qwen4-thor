@@ -37,7 +37,6 @@ struct Fixture {
     if (!mkdtemp(directory.data())) throw std::runtime_error("batch fixture");
     options.directory = directory + "/objects";
     options.restart_backoff_ms = 0;
-    options.io_timeout_ms = 500;
   }
 };
 struct Injection {
@@ -381,6 +380,7 @@ Q4T_TEST(batch_state_concurrent_cancel_returns_one_durable_transition) {
 
 Q4T_TEST(batch_state_cancel_lost_ack_keeps_uncertain_result_and_durable_intent) {
   Fixture fixture;
+  fixture.options.io_timeout_ms = 500;
   std::string id;
   int64_t revision = 0;
   {

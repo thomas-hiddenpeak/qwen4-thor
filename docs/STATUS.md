@@ -1,10 +1,18 @@
 # 当前状态（2026-12-01）
 
+主线合入录音和视频 SDK 证据后，与 rev638 的四项实时凭据记录逐项去重。合计 208/231 个方法、1154 个方法与 SDK 版本组合有真实成功响应。
+
 rev638 的四项实时凭据签发方法均已通过六版 SDK 的真实业务核对。24 份凭据各自兑换了不同的 WebSocket 会话。21 次签发使用 SDK 命名资源方法，3 次翻译凭据签发使用旧版 SDK 的通用请求方法。四条辅助 HTTP 请求单列。累计 205/231 个方法、1136 个方法与版本组合有真实成功记录。 [业务签发与兑换](evidence/serve-realtime-credential-contract-20261130/candidate-wire.json) · [发行](evidence/serve-realtime-credential-contract-20261130/delivery.json)
 
 rev638 已登记主包和独立回退包。六版 SDK 的 24 份实时凭据均已兑换，主、轻容量分别完成真实录音转写。模型退出以及入口故障切换后，旧凭据在到期前返回 401，恢复后的新凭据再次识别出原句，各自的独立 Chat 均答 42。停止态登记期间模型启动 0 次，13 份受保护状态一致。24 小时长稳和 NVML 失能冷启动的操作计划已预检。 [发行回执](evidence/serve-realtime-credential-contract-20261130/delivery.json)
 
 在独立回退包上终止模型进程、在主包上触发入口故障后，监护进程均接手并重新就绪。两次都用同一客户的未到期旧凭据取得 401，再用新凭据转写原录音，独立 Chat 均答 42。四份凭据和四个会话均不同。 下一步通过停止态发布流程登记主包与回退包。 [恢复回执](evidence/serve-realtime-credential-contract-20261130/managed.json)
+
+已核对 rev574 在主、轻两套容量下的 12 次 Live 通话录音下载。六版 SDK 各有两份独立响应，请求 ID、录音 ID 和 2,620,472 字节 WAV 的摘要均可复核。HTTP 方法与路径按原始会话及实际 SDK 调用还原。业务成功矩阵现覆盖 204/231 个方法、1130 个方法与版本组合。 [来源与请求身份](evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json)
+
+六版官方 SDK 在已登记的 rev636 上传并读取同一段项目原创机器人视频。六份引用各自保留原始 4468 字节，六次跨客户读取返回 404，四次同客户跨版本读取成功。模型按 ID 调用 get_video_character，工具回填后返回登记名称，另一客户的 Chat 答 42。28 条真实请求将 SDK 成功矩阵扩至 203/231 个方法、1124 个方法与版本组合。 [实机验收](evidence/serve-video-character-sdk-20261201/issued.json) · [SDK 请求](evidence/serve-video-character-sdk-20261201/sdk-wire.json)
+
+批次状态正确性测试现使用发行对象存储的单次 I/O 时限。此前 PR #247 的主机检查在重启后追加批次行时返回 504，该分页用例继承了人为缩短到 500 ms 的时限。Thor 已通过全部 29 项批次状态测试，包括跨页重启、丢失回执和并发追加。[主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46469761590/job/142028125105)
 
 PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)
 
