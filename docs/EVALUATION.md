@@ -67,6 +67,18 @@ host staging、L2、mirror、文件页缓存和库内部缓冲均占统一RAM；
 退出码与终态文件。缺失或零字节的旧回执表示终态未确认。托管服务
 保留独立的工作进程清理记录，并将该次整体清理标为未确认。
 
+长阶段可显式选择 `--compute-backend nvml --nvml-session`。该模式在取得
+共享锁后启动独立进程，只初始化一次 NVML。每次采样重新枚举当前所有
+设备、计算进程和显存，记录独立请求标识和经过的驱动接口。每次请求
+（含初始化与关闭）有 5 秒期限。查询错误、超时、身份不符、竞争或
+无法正常关闭监视器均使验收中止。业务子进程结束后，守卫持锁确认
+NVML 已关闭且监视进程已回收。每次采样的记录在 `nvml-queries.jsonl`，
+监视进程的实际退出码在 `exit.json` 的 `nvml_session` 字段。复核
+完整、未轮转的记录可调用 `nvml_process_query.verify_lease_samples`。
+默认验证仍使用逐次启动的查询进程。托管业务的监控降级有独立策略。
+[NVIDIA 初始化与关闭接口](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlInitializationAndCleanup.html)、
+[计算进程查询接口](https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html)
+
 ## 公共证据与私有配置
 
 公共归档按显式文件清单收集；客户/网关策略、证书私钥和完整私有

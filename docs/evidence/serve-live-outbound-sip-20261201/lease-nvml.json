@@ -1,0 +1,40 @@
+{
+  "purpose": "Strict development lease monitoring, opt-in; sealed service monitoring unchanged",
+  "source": {
+    "tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/evalscope/test_nvml_session.py": "1e82d853ba2bd36b11bb6ecc2d18c42f3b9c6e6aa1627c435138aa7d24ac47ca"
+  },
+  "previous_aborts": "managed-progress.json",
+  "previous_abort_summary_sha256": "7b68e62220d6c779013cbdcf89a8f376e0a1c35895e0ede4fd48f1b54e934797",
+  "cpu": {
+    "tests": 66,
+    "new": 8,
+    "existing": 58,
+    "log_sha256": "4ad51a82f43e030cdbc6449456a7f05f13855ac45e4b5b29d427ec9afc3b74aa",
+    "real_gpu": false
+  },
+  "device": {
+    "status": "COMPLETED",
+    "model_starts": 0,
+    "child_returncode": 0,
+    "queries": 5,
+    "device_count": 1,
+    "distinct_requests": 5,
+    "empty_samples": 5,
+    "initializations": 1,
+    "shutdown_calls": [
+      "shutdown"
+    ],
+    "worker_reaped": true,
+    "worker_returncode": 0,
+    "inherited_lease": true,
+    "sample_sha256": "543f7b396bf78ba2a338e1c25fa8e7cb8ac9264eb24b471dd9f779cdc13bea08",
+    "exit_sha256": "49314714ce8c1d7fa2982812e0ccd0884809be52a5b9c6777db906e3700fa3ea"
+  },
+  "current_scope": "The idle gate verifies real NVML communication. Managed recovery and recording have separate business receipts.",
+  "vendor": [
+    "https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlInitializationAndCleanup.html",
+    "https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html"
+  ]
+}
