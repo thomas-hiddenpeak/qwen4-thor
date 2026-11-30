@@ -16,25 +16,6 @@ using namespace object_detail;
 BinaryAccess Source(const StateAccess& access) {
   return {access.scope, access.deadline, access.cancelled};
 }
-ObjectReply InlinePackage(const Json& spec, const BinaryAccess& access,
-                          FileInputBudget* budget, SkillPackage* package) {
-  const auto* source = spec.Find("source");
-  if (!source || source->GetString("type") != "base64" ||
-      source->GetString("media_type") != "application/zip" ||
-      !source->Find("data") || !source->Find("data")->IsString())
-    return Invalid("Expected a base64 ZIP", "skills.source");
-  FileInputSource input;
-  input.param = "skills.source.data";
-  input.value = source->Find("data")->str;
-  input.filename = "skill.zip";
-  input.mime_type = "application/zip";
-  FileInputContent decoded;
-  auto ready = ReadLocalFileInput(nullptr, access, input, budget, &decoded);
-  if (!ready.ok()) return ready;
-  SkillPackage bundle;
-  bundle.archive = std::move(decoded.bytes);
-  return ProcessSkillPackage(std::move(bundle), false, access, package);
-}
 }  // namespace
 
 void FinishSkillStages(ObjectStore& objects, const StateAccess& access,
@@ -101,7 +82,8 @@ ObjectReply PrepareSkills(ObjectStore& objects, const StateAccess& access,
       root.data = Object({{"blob", BinaryManifestJson(pin.manifest)}});
     } else {
       SkillPackage bundle;
-      auto imported = InlinePackage(spec, owner, &budget, &bundle);
+      auto imported =
+          ReadInlineSkillPackage(spec, owner, &budget, false, &bundle);
       if (!imported.ok()) return imported;
       // The validated archive determines paths. Per-attachment discovery
       // metadata can differ from the manifest without becoming a host path.

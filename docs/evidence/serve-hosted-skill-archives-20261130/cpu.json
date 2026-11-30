@@ -1,0 +1,239 @@
+{
+  "scope": "Thor native template handlers, disk object store, native TLS and official Node SDK 7.47.0",
+  "baseline_tree": "2365ecf7fa18ec8b1ec10619c9db060b9b93fd62",
+  "model_starts": 0,
+  "release_record": {
+    "revision": 628,
+    "bytes": 493,
+    "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+  },
+  "contract": [
+    "InlineCapabilitySourceParamBase64",
+    "HostedSkillParamInline"
+  ],
+  "files": {
+    "zip_sha256": "fdf3a8a54c330b46719547b8a48587e698505188337b723033c6bf350ceae250",
+    "members": [
+      "release-reader/SKILL.md",
+      "release-reader/references/release.json"
+    ]
+  },
+  "original": {
+    "outcome": "REPRODUCED",
+    "native": "b1a4b3e312ed2f3402bba891fd1ece38d41b7cea3569e585f1d7734d66dace4e",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates",
+        "status": 201,
+        "role": "owner"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_b392d2cdeef280776acec4b12cc30d61",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_b392d2cdeef280776acec4b12cc30d61",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_b392d2cdeef280776acec4b12cc30d61",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_b392d2cdeef280776acec4b12cc30d61",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/agents/environments/templates/environment_template_b392d2cdeef280776acec4b12cc30d61",
+        "status": 200,
+        "role": "owner"
+      }
+    ]
+  },
+  "candidate": {
+    "outcome": "PASS",
+    "native": "0340f06079306f05a731c703f4d1aff6a90ee76b62f8921cbe87953495280a11",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates",
+        "status": 201,
+        "role": "owner"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 400,
+        "role": "owner",
+        "code": "invalid_file_document",
+        "param": "skills[0].source"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 400,
+        "role": "owner",
+        "code": "invalid_request",
+        "param": "skills[0].name"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 400,
+        "role": "owner",
+        "code": "invalid_request",
+        "param": "skills[0].description"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates",
+        "status": 400,
+        "role": "owner",
+        "code": "invalid_file_document",
+        "param": "skills[0].source"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 404,
+        "role": "peer",
+        "code": "object_not_found",
+        "param": null
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 200,
+        "role": "owner"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/agents/environments/templates/environment_template_19dfe1caacec19bcd4cc8010d7fad2ee",
+        "status": 200,
+        "role": "owner"
+      }
+    ],
+    "rejected_updates": [
+      "plain bytes declared as ZIP",
+      "name differs from SKILL.md",
+      "description differs from SKILL.md"
+    ],
+    "original_template_equal_after_each_error": true,
+    "invalid_create_leaves_list_unchanged": true,
+    "other_owner_update_returns": 404,
+    "clear_and_delete": true
+  },
+  "native_tests": {
+    "status": "PASS",
+    "tests": [
+      "environment_template_validates_inline_skill_before_commit",
+      "container_skill_mount_survives_source_deletion_and_owner_restart",
+      "container_legacy_skill_options_bind_once_and_preserve_domain_secrets",
+      "skill_directory_zip_roundtrip_validates_folded_yaml_and_exact_file_bytes"
+    ],
+    "model_starts": 0,
+    "native": "8dbaaf2874adb24d88eb288820a5a98c66cf8efe6c87c3868144f9b099cf3195"
+  },
+  "remaining": [
+    "installed skill contents in a hosted Agent environment",
+    "registered-package verification"
+  ],
+  "historical_upgrade": {
+    "status": "PASS",
+    "old": "b1a4b3e312ed2f3402bba891fd1ece38d41b7cea3569e585f1d7734d66dace4e",
+    "candidate": "0340f06079306f05a731c703f4d1aff6a90ee76b62f8921cbe87953495280a11",
+    "store_files": 4,
+    "cold_copy_verified": true,
+    "stored_object": "environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates",
+        "status": 201
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 400
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 200
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agents/environments/templates/environment_template_5c0443626ef7311b3b82cc393e4b70bc",
+        "status": 404
+      }
+    ],
+    "model_starts": 0
+  },
+  "runtime_source_sha256": {
+    "include/q4t/server/skills.h": "c8cdabb23fb6ef7e402be2519990789f0b61b2ff21f81ba708d5cacfd0ae6640",
+    "src/server/skills.cpp": "01d1f092fd5a103453f8197a502aa39d8588119f2b3263e422e7c5ffc1856b7b",
+    "src/server/container_skills.cpp": "2cf9f6a7818a7ac59f361d72f4fafbdc2368fb3d5f26a53a345cb9e1221385e2",
+    "src/server/agent_environment_template.cpp": "bd0e78bb9c2a4c58609c669198b9ed13f9fd60ae2aa11b33858efef758b14d5a"
+  },
+  "regression_source_sha256": "6cde87ef869991954f92999147bf531d4c79dad3416afac8647c6467b5854b27"
+}

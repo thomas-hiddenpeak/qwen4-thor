@@ -7,6 +7,7 @@
 
 #include "object_protocol.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/file_input.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/request_json.h"
 
@@ -301,6 +302,28 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access,
   return out;
 }
 }  // namespace
+
+ObjectReply ReadInlineSkillPackage(const io::Json& spec,
+                                  const BinaryAccess& access,
+                                  FileInputBudget* budget, bool unpack,
+                                  SkillPackage* package) {
+  const auto* source = spec.Find("source");
+  if (!source || source->GetString("type") != "base64" ||
+      source->GetString("media_type") != "application/zip" ||
+      !source->Find("data") || !source->Find("data")->IsString())
+    return Invalid("skills.source", "Expected a base64 ZIP");
+  FileInputSource input;
+  input.param = "skills.source.data";
+  input.value = source->Find("data")->str;
+  input.filename = "skill.zip";
+  input.mime_type = "application/zip";
+  FileInputContent decoded;
+  auto ready = ReadLocalFileInput(nullptr, access, input, budget, &decoded);
+  if (!ready.ok()) return ready;
+  SkillPackage bundle;
+  bundle.archive = std::move(decoded.bytes);
+  return ProcessSkillPackage(std::move(bundle), unpack, access, package);
+}
 
 ObjectReply OpenSkillVersion(ObjectStore& objects, const StateAccess& access,
                              std::string_view skill, std::string_view label,

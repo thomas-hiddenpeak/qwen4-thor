@@ -13,6 +13,8 @@
 
 #include "../src/server/object_protocol.h"
 #include "q4t/io/base64.h"
+#include "q4t/server/agent_environment.h"
+#include "q4t/server/application_routes.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/skills.h"
 #include "q4t/server/state_cipher.h"
@@ -201,6 +203,64 @@ Q4T_TEST(
   Q4T_CHECK(Ok(Request(store, "DELETE", versions + "/4")));
   Q4T_CHECK(Ok(Request(store, "DELETE", versions + "/2")));
   Q4T_CHECK(Request(store, "GET", root).http_status == 404);
+  return true;
+}
+
+Q4T_TEST(environment_template_validates_inline_skill_before_commit) {
+  ObjectStore store(SkillStoreOptions());
+  SkillPackage package;
+  Q4T_CHECK(Ok(ProcessSkillPackage(Directory(kManifest), false, Access(),
+                                   &package)));
+  std::string encoded;
+  Q4T_CHECK(q4t::io::EncodeBase64(package.archive, 1 << 20, &encoded));
+  const auto source = Object({{"type", String("base64")},
+                              {"media_type", String("application/zip")},
+                              {"data", String(encoded)}});
+  const auto skill = Object({{"type", String("inline")},
+                             {"name", String(package.name)},
+                             {"description", String(package.description)},
+                             {"source", source}});
+  const auto write = [&](std::string_view path, Json item,
+                         const StateAccess& access) {
+    auto config = Object({{"skills", Array({std::move(item)})}});
+    return HandleEnvironmentTemplate(store, "POST", path, OutputJson(config),
+                                     access);
+  };
+  auto created = write(kEnvironmentTemplatesPath, skill, Owner());
+  Q4T_CHECK(Ok(created) && created.http_status == 201);
+  const auto path = std::string(kEnvironmentTemplatesPath) + "/" +
+                    created.value.GetString("id");
+  const auto& public_skill = created.value.GetArray("skills")->array.front();
+  Q4T_CHECK(!public_skill.Has("source") &&
+            public_skill.GetString("name") == package.name &&
+            public_skill.GetString("description") == package.description);
+
+  for (const auto* field : {"source", "name", "description"}) {
+    auto altered = skill;
+    if (std::string_view(field) == "source") {
+      Set(&Field(altered, "source"), "data", String("cmVjb3Jk"));
+    } else {
+      Set(&altered, field, String("different"));
+    }
+    for (const auto target :
+         {kEnvironmentTemplatesPath, std::string_view(path)}) {
+      const auto bad = write(target, altered, Owner());
+      const auto param = std::string("skills[0].") + field;
+      Q4T_CHECK(bad.http_status == 400 &&
+                bad.value.GetString("param") == param);
+    }
+    auto hidden = write(path, altered, Owner("client:other"));
+    Q4T_CHECK(hidden.http_status == 404);
+    auto saved = HandleEnvironmentTemplate(store, "GET", path, "", Owner());
+    Q4T_CHECK(Ok(saved) &&
+              OutputJson(saved.value) == OutputJson(created.value));
+  }
+  auto list = HandleEnvironmentTemplate(store, "GET", kEnvironmentTemplatesPath,
+                                        "", Owner());
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 1);
+  auto clear = HandleEnvironmentTemplate(store, "POST", path,
+                                         R"({"skills":[]})", Owner());
+  Q4T_CHECK(Ok(clear) && clear.value.GetArray("skills")->array.empty());
   return true;
 }
 
