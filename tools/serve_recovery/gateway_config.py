@@ -189,6 +189,7 @@ http {{
 {g.retry_maps()}
 {g.websocket_maps()}
 {g.responses_beta_maps()}
+{g.sdk_presentation_maps()}
 {g.tunnel_maps()}
   server {{
     listen {p['listen_host']}:{p['listen_port']}{ssl} default_server;
@@ -248,6 +249,7 @@ http {{
       proxy_set_header Content-Type $http_content_type;
       proxy_set_header Accept $http_accept;
       proxy_set_header OpenAI-Beta $q4t_responses_beta;
+{g.sdk_presentation_headers()}
       proxy_set_header X-Request-Id $http_x_request_id;
 {g.tunnel_headers()}
       proxy_set_header Authorization $q4t_upstream_credential;

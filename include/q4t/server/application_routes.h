@@ -244,6 +244,14 @@ inline bool IsVectorStoreCancellation(std::string_view method,
   return method == "POST" && ParseVectorStoreRoute(target).kind ==
                                  VectorStoreRouteKind::kBatchCancel;
 }
+inline bool IsVectorBatchResource(std::string_view method,
+                                  std::string_view target) {
+  using Kind = VectorStoreRouteKind;
+  const auto kind = ParseVectorStoreRoute(target).kind;
+  return (method == "POST" &&
+          (kind == Kind::kBatches || kind == Kind::kBatchCancel)) ||
+         (method == "GET" && kind == Kind::kBatch);
+}
 inline bool IsVectorStoreObservation(std::string_view method,
                                       std::string_view target) {
   using Kind = VectorStoreRouteKind;

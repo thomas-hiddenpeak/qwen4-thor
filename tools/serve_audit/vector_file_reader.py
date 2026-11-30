@@ -57,6 +57,12 @@ def main():
             status=response.status_code, trace=response.headers['x-request-id'], reply=payload))
         if config.get('family') == 'artifacts':
             observed[-1]['beta'] = request.headers.get('openai-beta')
+        if config.get('family') == 'vector-batch' and '/file_batches' in request.url.path:
+            observed[-1].update(sdk_language=request.headers.get('x-stainless-lang'),
+                                sdk_version=request.headers.get('x-stainless-package-version'),
+                                vary=response.headers.get('vary'))
+            if request.url.path.endswith('/cancel'):
+                observed[-1]['request_bytes'] = len(request.content)
 
     context = ssl.create_default_context(cafile=config['certificate'])
     with ExitStack() as stack:
@@ -83,7 +89,7 @@ def main():
                 emit(dict(wire=observed.pop(), parsed=parsed, accessor=accessor))
                 continue
             resource = {'file': api.files, 'store': api.vector_stores, 'member': api.vector_stores.files,
-                        'response': api.responses}[command['resource']]
+                        'batch': api.vector_stores.file_batches, 'response': api.responses}[command['resource']]
             args, params = command['args'], dict(command['params'])
             if command['resource'] == 'file' and command['op'] == 'create':
                 record = params.pop('document')

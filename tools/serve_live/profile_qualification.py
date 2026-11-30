@@ -67,6 +67,11 @@ def observations(directory, accepted):
             evidence_sha256={p: package.sha(phase/p) for p in (
                 'configuration.wire', 'capabilities.json', 'core-after.wire',
                 'observation.json', 'result.json', 'cleanup.json', 'plan.json')})
+        if 'vector_batch_handoff' in plan:
+            from tools.serve_responses import vector_batch_profiles as vector_batches
+            current = profiles[name]['evidence_sha256']
+            current.update(vector_batches.verify(phase, plan, declared, current))
+            continue
         if 'hosted_skill_handoff' in plan:
             from tools.serve_responses import hosted_skill_profiles as hosted_skills
             current = profiles[name]['evidence_sha256']

@@ -193,6 +193,8 @@ jobs:
           tools.serve_audit.test_compact_sdk_evidence
           tools.serve_audit.test_response_cancel_evidence
           tools.serve_audit.test_session_artifact_evidence
+          tools.serve_audit.test_vector_batch_sdk_evidence
+          tools.serve_responses.test_vector_batch_handoff
           tools.serve_audit.test_voice_sdk_evidence
           tools.serve_audit.test_workspace_sdk_evidence
           tools.serve_audit.test_skills_receipt

@@ -64,9 +64,9 @@ def definitions():
         created_at=timestamp, vector_store_id=identity, status=status,
         usage_bytes=dict(type='integer', minimum=0), last_error=error,
         attributes=attributes, chunking_strategy=static)
-    # The SDK literal is plural; some official page examples use singular.
-    batch_fields = dict(id=identity, object=dict(const='vector_store.files_batch'),
+    batch_fields = dict(id=identity, object=dict(const='vector_store.file_batch'),
         created_at=timestamp, vector_store_id=identity, status=status, file_counts=counts)
+    sdk_batch = dict(batch_fields, object=dict(const='vector_store.files_batch'))
     query = obj(dict(after=identity, before=identity,
         limit=dict(type='integer', minimum=1, maximum=100, default=20),
         order=dict(enum=['asc', 'desc'], default='desc')))
@@ -137,6 +137,7 @@ def definitions():
         vector_file_deleted=deleted('vector_store.file'),
         vector_batch_create=batch_create, vector_batch_cancel=obj({}),
         vector_batch_resource=obj(batch_fields, batch_fields),
+        vector_batch_sdk_resource=obj(sdk_batch, sdk_batch),
         vector_file_content=obj(dict(object=dict(const='vector_store.file_content.page'),
             data=dict(type='array', items=obj(dict(type=dict(const='text'),
                 text=dict(type='string')), ['type', 'text'])),
@@ -188,8 +189,15 @@ def add_openapi(paths, response, error):
                 description='Minimum delay in seconds when a migration temporarily blocks the change. '
                             'Other conflicts can omit this header.')
             operation['responses']['409'] = conflict
-        if request:
-            operation['requestBody'] = dict(required=not path.endswith('/cancel'),
+        if result == 'vector_batch_resource':
+            success = operation['responses']['200']
+            success['headers']['Vary'] = dict(schema=dict(type='string',
+                const='X-Stainless-Lang, X-Stainless-Package-Version'))
+            success['x-q4t-sdk-response-shape'] = external('vector_batch_sdk_resource')
+            success['description'] += (' The default object is vector_store.file_batch. '
+                'Python SDKs through 3.55.1 and Node SDKs through 7.47.0 receive vector_store.files_batch.')
+        if request and not path.endswith('/cancel'):
+            operation['requestBody'] = dict(required=True,
                 content={'application/json': dict(schema=external(request))})
         if path.endswith('/search'):
             operation['description'] = ('Native scoped source-bound retrieval with actual query embedding, '

@@ -122,8 +122,19 @@ int FilesApiFixture(int argc, char** argv) {
                   return q4t::Status{};
                 }, control, output);
           },
-          [](const auto& tokens, const auto& client, auto& permit,
+          [directory](const auto& tokens, const auto& client, auto& permit,
              const auto& control, auto* output) {
+            const auto hold = directory / "hold-vector-embedding";
+            if (fs::exists(hold)) {
+              std::ofstream(directory / "vector-embedding-entered").put('\n');
+              const auto deadline = Clock::now() + 10s;
+              while (fs::exists(hold) && !control->Cancelled()) {
+                if (Clock::now() >= deadline)
+                  return object_detail::Error(503, "fixture_wait_timeout",
+                                              "Embedding gate timed out");
+                std::this_thread::sleep_for(2ms);
+              }
+            }
             if (!permit.Holds(client, ClientLane::kData) || control->Cancelled())
               return object_detail::Error(499, "fixture_cancelled", "Cancelled");
             // Explicit mathematical BF16 fixture, never a retrieval-quality
@@ -261,6 +272,8 @@ int FilesApiFixture(int argc, char** argv) {
             std::string method, target, body;
             int failure = 400;
             const auto admit = [&] {
+              if (IsVectorBatchResource(method, target))
+                context.SetResponsesView(headers.ResponsesView());
               // Only direct SDK fixture calls use this synthetic mapping.
               // Native ingress supplies the real authenticated private pair.
               if (headers.client_id.empty() && headers.gateway_token.empty()) {
@@ -471,7 +484,9 @@ int FilesApiFixture(int argc, char** argv) {
                   ? HandleVectorStoreRequest(
                       objects, clients, true, method, target, body, identity,
                       {"client:" + std::string(identity.Id()), Clock::now() + 30s,
-                       [&] { return stopping.load(); }})
+                       [&] { return stopping.load(); }},
+                      UsesPluralVectorBatch(headers.sdk_language,
+                                            headers.legacy_sdk_version))
                   : HandleBatchRequest(
                   objects, batches.get(), method, target, body, identity,
                   {"client:" + std::string(identity.Id()), Clock::now() + 30s,

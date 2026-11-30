@@ -1,0 +1,1050 @@
+{
+  "status": "ACCEPT_VECTOR_BATCH_PRIMARY_LIGHT",
+  "base_revision": 634,
+  "published": false,
+  "candidate_commit": "409b48fcba124c5dfa1e38843bd26d49f2bf0116",
+  "candidate": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "protocol": "d28f3f357a1c8e227c90cedb5a53830433358c6c2556115376ea3517f5fd04d0",
+  "roles": {
+    "primary": {
+      "previous": "4d5b5f3bfe019e18162a8f668c9fe7bb2ecd9771ad8069132d85bed6d25a7782",
+      "reviewed_sha256": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
+      "sdk_sha256": "be2c7d57ac0e67fea6de87a42ff9c637090a30925b329dfb910f6a2b016c2135",
+      "sdk": {
+        "sdk": "node-7.47.0",
+        "phase": "primary",
+        "store": "vs_4442daace5420633ea8c6086e787c4d3",
+        "batch": "vsfb_5707ab9cd224d7ff3af483407001f592",
+        "files": {
+          "q4t-release-634.txt": {
+            "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+            "bytes": 493,
+            "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+          },
+          "ssd-offload-contract.txt": {
+            "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+            "bytes": 6319,
+            "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+          }
+        },
+        "terminal": {
+          "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+          "object": "vector_store.files_batch",
+          "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+          "created_at": 1796048215,
+          "status": "cancelled",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 2,
+            "total": 2
+          }
+        },
+        "exchanges": [
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/files",
+              "query": "",
+              "role": "owner",
+              "request_type": "multipart/form-data",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-423663525cfffb1d9fcf02c901406417",
+              "reply": {
+                "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                "object": "file",
+                "bytes": 493,
+                "created_at": 1796048215,
+                "filename": "q4t-release-634.txt",
+                "purpose": "assistants",
+                "status": "processed"
+              }
+            },
+            "parsed": {
+              "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+              "object": "file",
+              "bytes": 493,
+              "created_at": 1796048215,
+              "filename": "q4t-release-634.txt",
+              "purpose": "assistants",
+              "status": "processed"
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/files",
+              "query": "",
+              "role": "owner",
+              "request_type": "multipart/form-data",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-0a3856ee926aa925a2f9bfeaa0ae80f3",
+              "reply": {
+                "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                "object": "file",
+                "bytes": 6319,
+                "created_at": 1796048215,
+                "filename": "ssd-offload-contract.txt",
+                "purpose": "assistants",
+                "status": "processed"
+              }
+            },
+            "parsed": {
+              "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+              "object": "file",
+              "bytes": 6319,
+              "created_at": 1796048215,
+              "filename": "ssd-offload-contract.txt",
+              "purpose": "assistants",
+              "status": "processed"
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "name": "Cancelled release file indexing"
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-9f1958120ee864f251992a943b5fb8af",
+              "reply": {
+                "id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "object": "vector_store",
+                "created_at": 1796048215,
+                "last_active_at": 1796048215,
+                "name": "Cancelled release file indexing",
+                "description": "",
+                "metadata": {},
+                "expires_at": null,
+                "status": "completed",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 0,
+                  "total": 0
+                },
+                "usage_bytes": 0
+              }
+            },
+            "parsed": {
+              "id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "object": "vector_store",
+              "created_at": 1796048215,
+              "last_active_at": 1796048215,
+              "name": "Cancelled release file indexing",
+              "description": "",
+              "metadata": {},
+              "expires_at": null,
+              "status": "completed",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 0
+              },
+              "usage_bytes": 0
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "file_ids": [
+                  "file_9b81e23d28a7c50e0424167068ec5e83",
+                  "file_edd0cdcbfc1432c03d5f16035a1da8a3"
+                ]
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-c79b1f456136b6177b5286e3c8080982",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "in_progress",
+                "file_counts": {
+                  "in_progress": 2,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 0,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version"
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "in_progress",
+              "file_counts": {
+                "in_progress": 2,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592/cancel",
+              "query": "",
+              "role": "peer",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 404,
+              "trace": "req-c41b3a219f51282cebb76655e4a16039",
+              "reply": {
+                "error": {
+                  "message": "Object not found",
+                  "type": "invalid_request_error",
+                  "code": "object_not_found",
+                  "param": null
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version",
+              "request_bytes": 0
+            },
+            "parsed": null
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592/cancel",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-02ee264a057d912adc2344525f88d2e1",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "in_progress",
+                "file_counts": {
+                  "in_progress": 2,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 0,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version",
+              "request_bytes": 0
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "in_progress",
+              "file_counts": {
+                "in_progress": 2,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-82a8974e98c323a08576c68e0214bd54",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "in_progress",
+                "file_counts": {
+                  "in_progress": 2,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 0,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version"
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "in_progress",
+              "file_counts": {
+                "in_progress": 2,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-36f1bd68be2afe0c7fbf2dbc237aa91a",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "in_progress",
+                "file_counts": {
+                  "in_progress": 2,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 0,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version"
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "in_progress",
+              "file_counts": {
+                "in_progress": 2,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-3d551965c3c33f2a3c2de1e479f4aac0",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "cancelled",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 2,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version"
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "cancelled",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 2,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592",
+              "role": "owner",
+              "status": 200,
+              "trace": "req-029a21026a8df98ee9d62e970318d2e0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version",
+              "mime": "application/json",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.file_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "cancelled",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 2,
+                  "total": 2
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592/files",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-13e97b0bd49a4791c39a09ab5caa946f",
+              "reply": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                    "object": "vector_store.file",
+                    "created_at": 1796048215,
+                    "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                    "status": "cancelled",
+                    "usage_bytes": 0,
+                    "last_error": null,
+                    "attributes": {},
+                    "chunking_strategy": {
+                      "type": "static",
+                      "static": {
+                        "max_chunk_size_tokens": 800,
+                        "chunk_overlap_tokens": 400
+                      }
+                    }
+                  },
+                  {
+                    "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                    "object": "vector_store.file",
+                    "created_at": 1796048215,
+                    "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                    "status": "cancelled",
+                    "usage_bytes": 0,
+                    "last_error": null,
+                    "attributes": {},
+                    "chunking_strategy": {
+                      "type": "static",
+                      "static": {
+                        "max_chunk_size_tokens": 800,
+                        "chunk_overlap_tokens": 400
+                      }
+                    }
+                  }
+                ],
+                "first_id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                "last_id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                "has_more": false
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": null
+            },
+            "parsed": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                  "object": "vector_store.file",
+                  "created_at": 1796048215,
+                  "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                  "status": "cancelled",
+                  "usage_bytes": 0,
+                  "last_error": null,
+                  "attributes": {},
+                  "chunking_strategy": {
+                    "type": "static",
+                    "static": {
+                      "max_chunk_size_tokens": 800,
+                      "chunk_overlap_tokens": 400
+                    }
+                  }
+                },
+                {
+                  "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                  "object": "vector_store.file",
+                  "created_at": 1796048215,
+                  "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                  "status": "cancelled",
+                  "usage_bytes": 0,
+                  "last_error": null,
+                  "attributes": {},
+                  "chunking_strategy": {
+                    "type": "static",
+                    "static": {
+                      "max_chunk_size_tokens": 800,
+                      "chunk_overlap_tokens": 400
+                    }
+                  }
+                }
+              ],
+              "first_id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+              "last_id": "file_9b81e23d28a7c50e0424167068ec5e83",
+              "has_more": false
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/files/file_9b81e23d28a7c50e0424167068ec5e83/content",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/octet-stream",
+              "status": 200,
+              "trace": "req-ce49f5e564515ecd17b6509ab5f0170f",
+              "reply": {
+                "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27",
+                "bytes": 493
+              }
+            },
+            "parsed": {
+              "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27",
+              "bytes": 493
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/files/file_edd0cdcbfc1432c03d5f16035a1da8a3/content",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/octet-stream",
+              "status": 200,
+              "trace": "req-48469a902417f6fa62013328b198237c",
+              "reply": {
+                "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7",
+                "bytes": 6319
+              }
+            },
+            "parsed": {
+              "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7",
+              "bytes": 6319
+            }
+          }
+        ]
+      },
+      "requests": 13,
+      "duration_seconds": 40.87461268249899,
+      "mtp_enabled": true,
+      "independent_chat": "42"
+    },
+    "light": {
+      "previous": "70b914b89bce092510a28cd55f5bbbc6cb73f121c504f0e8df05ff62c0ba54ad",
+      "reviewed_sha256": "0975001587cbb6b89df2057103b1e6bfd1bb48849d3d4c7d747f0d9f7554b436",
+      "sdk_sha256": "d806298636b7b94b024f33d7ff435bfc325baf7f50dc8dbd92951f25f88fc1f3",
+      "sdk": {
+        "sdk": "node-7.47.0",
+        "phase": "light",
+        "store": "vs_4442daace5420633ea8c6086e787c4d3",
+        "batch": "vsfb_5707ab9cd224d7ff3af483407001f592",
+        "files": {
+          "q4t-release-634.txt": {
+            "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+            "bytes": 493,
+            "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+          },
+          "ssd-offload-contract.txt": {
+            "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+            "bytes": 6319,
+            "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+          }
+        },
+        "terminal": {
+          "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+          "object": "vector_store.files_batch",
+          "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+          "created_at": 1796048215,
+          "status": "cancelled",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 2,
+            "total": 2
+          }
+        },
+        "exchanges": [
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592/cancel",
+              "query": "",
+              "role": "peer",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 404,
+              "trace": "req-6a90a20b9f890e9309bbde985c88011c",
+              "reply": {
+                "error": {
+                  "message": "Object not found",
+                  "type": "invalid_request_error",
+                  "code": "object_not_found",
+                  "param": null
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version",
+              "request_bytes": 0
+            },
+            "parsed": null
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592/cancel",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-2552fa9f30656191ce066a436599af93",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "cancelled",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 2,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version",
+              "request_bytes": 0
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "cancelled",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 2,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-1a71715e219c35b0ec0ff6b98eded15b",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.files_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "cancelled",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 2,
+                  "total": 2
+                }
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version"
+            },
+            "parsed": {
+              "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+              "object": "vector_store.files_batch",
+              "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "created_at": 1796048215,
+              "status": "cancelled",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 2,
+                "total": 2
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592",
+              "role": "owner",
+              "status": 200,
+              "trace": "req-8e63d0192bd263cedc02588c31e3d5a8",
+              "vary": "X-Stainless-Lang, X-Stainless-Package-Version",
+              "mime": "application/json",
+              "reply": {
+                "id": "vsfb_5707ab9cd224d7ff3af483407001f592",
+                "object": "vector_store.file_batch",
+                "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "created_at": 1796048215,
+                "status": "cancelled",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 2,
+                  "total": 2
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3/file_batches/vsfb_5707ab9cd224d7ff3af483407001f592/files",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-e4ee3185f0fd426b8c21f4bb401e2370",
+              "reply": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                    "object": "vector_store.file",
+                    "created_at": 1796048215,
+                    "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                    "status": "cancelled",
+                    "usage_bytes": 0,
+                    "last_error": null,
+                    "attributes": {},
+                    "chunking_strategy": {
+                      "type": "static",
+                      "static": {
+                        "max_chunk_size_tokens": 800,
+                        "chunk_overlap_tokens": 400
+                      }
+                    }
+                  },
+                  {
+                    "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                    "object": "vector_store.file",
+                    "created_at": 1796048215,
+                    "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                    "status": "cancelled",
+                    "usage_bytes": 0,
+                    "last_error": null,
+                    "attributes": {},
+                    "chunking_strategy": {
+                      "type": "static",
+                      "static": {
+                        "max_chunk_size_tokens": 800,
+                        "chunk_overlap_tokens": 400
+                      }
+                    }
+                  }
+                ],
+                "first_id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                "last_id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                "has_more": false
+              },
+              "sdk_language": "js",
+              "sdk_version": "7.47.0",
+              "vary": null
+            },
+            "parsed": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                  "object": "vector_store.file",
+                  "created_at": 1796048215,
+                  "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                  "status": "cancelled",
+                  "usage_bytes": 0,
+                  "last_error": null,
+                  "attributes": {},
+                  "chunking_strategy": {
+                    "type": "static",
+                    "static": {
+                      "max_chunk_size_tokens": 800,
+                      "chunk_overlap_tokens": 400
+                    }
+                  }
+                },
+                {
+                  "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                  "object": "vector_store.file",
+                  "created_at": 1796048215,
+                  "vector_store_id": "vs_4442daace5420633ea8c6086e787c4d3",
+                  "status": "cancelled",
+                  "usage_bytes": 0,
+                  "last_error": null,
+                  "attributes": {},
+                  "chunking_strategy": {
+                    "type": "static",
+                    "static": {
+                      "max_chunk_size_tokens": 800,
+                      "chunk_overlap_tokens": 400
+                    }
+                  }
+                }
+              ],
+              "first_id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+              "last_id": "file_9b81e23d28a7c50e0424167068ec5e83",
+              "has_more": false
+            }
+          },
+          {
+            "wire": {
+              "method": "DELETE",
+              "path": "/v1/vector_stores/vs_4442daace5420633ea8c6086e787c4d3",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-3cfdb921e59487b9440c6d8ca98d122a",
+              "reply": {
+                "id": "vs_4442daace5420633ea8c6086e787c4d3",
+                "object": "vector_store.deleted",
+                "deleted": true
+              }
+            },
+            "parsed": {
+              "id": "vs_4442daace5420633ea8c6086e787c4d3",
+              "object": "vector_store.deleted",
+              "deleted": true
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/files/file_9b81e23d28a7c50e0424167068ec5e83/content",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/octet-stream",
+              "status": 200,
+              "trace": "req-616569da6918b44742681019fb6dabec",
+              "reply": {
+                "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27",
+                "bytes": 493
+              }
+            },
+            "parsed": {
+              "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27",
+              "bytes": 493
+            }
+          },
+          {
+            "wire": {
+              "method": "DELETE",
+              "path": "/v1/files/file_9b81e23d28a7c50e0424167068ec5e83",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-188ab058216cb1dc7a484b425537de61",
+              "reply": {
+                "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+                "object": "file",
+                "deleted": true
+              }
+            },
+            "parsed": {
+              "id": "file_9b81e23d28a7c50e0424167068ec5e83",
+              "object": "file",
+              "deleted": true
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/files/file_edd0cdcbfc1432c03d5f16035a1da8a3/content",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/octet-stream",
+              "status": 200,
+              "trace": "req-bc6227a9e9e48b2a04a025bbff36ec66",
+              "reply": {
+                "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7",
+                "bytes": 6319
+              }
+            },
+            "parsed": {
+              "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7",
+              "bytes": 6319
+            }
+          },
+          {
+            "wire": {
+              "method": "DELETE",
+              "path": "/v1/files/file_edd0cdcbfc1432c03d5f16035a1da8a3",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-f79fed9e21bc4c80f6ed250363a1ddfa",
+              "reply": {
+                "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+                "object": "file",
+                "deleted": true
+              }
+            },
+            "parsed": {
+              "id": "file_edd0cdcbfc1432c03d5f16035a1da8a3",
+              "object": "file",
+              "deleted": true
+            }
+          }
+        ]
+      },
+      "requests": 10,
+      "duration_seconds": 41.35226368717849,
+      "mtp_enabled": false,
+      "independent_chat": "42"
+    }
+  },
+  "real_starts": 2,
+  "qualification_starts": 0,
+  "capacity_cpu": {
+    "status": "PASS",
+    "model_starts": 0,
+    "requests": {
+      "primary": 11,
+      "light": 10
+    },
+    "mutations": [
+      "wrong raw discriminator",
+      "missing Vary",
+      "different native batch",
+      "future client package",
+      "foreign cancel accepted",
+      "nonempty cancel payload",
+      "source document changed",
+      "extra transfer",
+      "repeat request identity",
+      "lost terminal count"
+    ],
+    "batch": "vsfb_cc9358b8f4a4c6f2b10fd1344fac68cc",
+    "files": {
+      "q4t-release-634.txt": {
+        "id": "file_fad5b288e3fa6cd7b96b7e796c946895",
+        "bytes": 493,
+        "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+      },
+      "ssd-offload-contract.txt": {
+        "id": "file_6aafbfd5198397061bbc3361ffc6cb97",
+        "bytes": 6319,
+        "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+      }
+    },
+    "terminal": {
+      "id": "vsfb_cc9358b8f4a4c6f2b10fd1344fac68cc",
+      "object": "vector_store.files_batch",
+      "vector_store_id": "vs_febd5973c227772c0c11d8a2d150ca72",
+      "created_at": 1796047972,
+      "status": "cancelled",
+      "file_counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "evidence": {
+      "primary": "db83c7cc28732515b5a3400f6d86bc11f6d0cf919941c121949fdef71366d63d",
+      "light": "afbe3f2282a488a7b5a8a1007d78abe478f271af1f4490d4dafeaa3cc00ca7c3"
+    }
+  },
+  "registry_sha256": "a2d2bc98bdbe913146a1b01e207f95655e702f56cc2ad5155907467363dd717a",
+  "migration_permit_sha256": "9ee7c40b1302fcfc97e140cf4e96545799dec26e98d6ae04cd9834985307c420",
+  "acceptance_sha256": "16f66c7085a2be6b19ed2fd3de9657a66d8d787ebbccaeb33709989b0146f2f0",
+  "observation_sha256": "77b554213c8104ace78cedd9808307143a03a68d444beff03f9835899133d1c9",
+  "qualification_sha256": "c302449d01c90ab570e15f7e9284c4f6a04a931737cd08035652badf13b71203",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 78,
+    "cleanup_complete": true,
+    "lease_result_sha256": "10c25d474f950a0930934fe80f34889a39792bcec9a355050a6bcb9e96671b27"
+  },
+  "lease_sha256": "10c25d474f950a0930934fe80f34889a39792bcec9a355050a6bcb9e96671b27",
+  "native_tls_business_sha256": "3ec1842feb861ceefc84e22ffdaa5776c9ac46c5fb1538c2c26ef1bb642644f9"
+}

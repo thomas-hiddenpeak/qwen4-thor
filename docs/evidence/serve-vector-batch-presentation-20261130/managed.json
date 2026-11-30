@@ -1,0 +1,335 @@
+{
+  "status": "PASS",
+  "source": "f830ba6754ed77f401fefdeb0994f6131a936817",
+  "package_sources": 1491,
+  "packages": {
+    "fallback": {
+      "manifest": "8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b",
+      "origin_sha256": "6397bb3e4c6c226684ab061c690d58cb988cf6b32e6f7544879eacc162340ad0",
+      "fault": "owned model exit",
+      "model_starts": 2,
+      "seconds": 237.76556105632335,
+      "batch_http_requests": 22,
+      "previous": {
+        "batch": "vsfb_997df8d4401e4da0f6424740c02452cf",
+        "store": "vs_c69990c5bbd2c9de153c91e5495f30c5",
+        "sources": {
+          "q4t-release-634.txt": {
+            "id": "file_69c5bf61b807d54935be84c96ba15242",
+            "bytes": 493,
+            "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+          },
+          "ssd-offload-contract.txt": {
+            "id": "file_0124c0161a5aaaf636665be74941deeb",
+            "bytes": 6319,
+            "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+          }
+        },
+        "terminal": {
+          "id": "vsfb_997df8d4401e4da0f6424740c02452cf",
+          "object": "vector_store.files_batch",
+          "vector_store_id": "vs_c69990c5bbd2c9de153c91e5495f30c5",
+          "created_at": 1796049731,
+          "status": "cancelled",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 2,
+            "total": 2
+          }
+        },
+        "traces": [
+          "req-0daee17447d8ee65f835ca7fbeaf15c9",
+          "req-b1bb6de9a1597e7690b3bf59dd312ee2",
+          "req-758760743a4d5f0248b128a8d923857f",
+          "req-7eeb321360b43da5c6734ed91c1449a5",
+          "req-3d59296f5c2fe4e863b5737a784ea413",
+          "req-50c1c452118ca7d1148702e0ce1681c5",
+          "req-48973b6d2f24560514620e44311cb03b",
+          "req-641b2c7e2a0e5f3667142bf198b2bdda",
+          "req-0e03feb9a9e83b2143c272db36cb6ba4",
+          "req-466bfd1e6f33b38f341554ad7768c569",
+          "req-c9121a11879d3fe016b61a58871b8b30",
+          "req-1a1af3f711e8c58a5cdab955015172df"
+        ],
+        "profile": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
+        "wire": "ce1cac5a1d1b156f2c89251fdf533f9d4886d8bac12881b05b8a85d4c1bd42e8"
+      },
+      "restored": {
+        "batch": "vsfb_997df8d4401e4da0f6424740c02452cf",
+        "store": "vs_c69990c5bbd2c9de153c91e5495f30c5",
+        "sources": {
+          "q4t-release-634.txt": {
+            "id": "file_69c5bf61b807d54935be84c96ba15242",
+            "bytes": 493,
+            "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+          },
+          "ssd-offload-contract.txt": {
+            "id": "file_0124c0161a5aaaf636665be74941deeb",
+            "bytes": 6319,
+            "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+          }
+        },
+        "terminal": {
+          "id": "vsfb_997df8d4401e4da0f6424740c02452cf",
+          "object": "vector_store.files_batch",
+          "vector_store_id": "vs_c69990c5bbd2c9de153c91e5495f30c5",
+          "created_at": 1796049731,
+          "status": "cancelled",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 2,
+            "total": 2
+          }
+        },
+        "traces": [
+          "req-b15d7c47acacb40f33e3e142ff1ae0a5",
+          "req-6a77a697245654235aa662dd32854456",
+          "req-c0813bb6c84ca5497f772131b7ac1976",
+          "req-f4206d04b54798e0dd42a0aa681d7da7",
+          "req-0f5723356e075f6066988e62e34fa95f",
+          "req-84098c1faca7ce65faf260bb959b92bf",
+          "req-b9ca45a985762713fa29ff8e28cab79e",
+          "req-6d52f448d338764eef2284ec772a0911",
+          "req-38757971e5e286ad1f70ebe542a6e36c",
+          "req-01b647093c11cc03ca3a0cdaf1a9bfab"
+        ],
+        "profile": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
+        "wire": "14f269a0d04b40b88fa36f850c8d218f210ba0a0578d7dfde6ca34573a855ca0"
+      },
+      "independent_chat": "42",
+      "old_generation": 1,
+      "new_generation": 2,
+      "guardian_same": true,
+      "ports_free": true,
+      "nvml_samples": 218,
+      "actual_wire_sha256": {
+        "prepare": "307c2e609f2734306a164cda2db73f4e6332a6a9df94ccd37908cc82a2d394a7",
+        "restore": "aeb8652eba66ed7ad4d8676960b4c33e1c5fb6543631ca15f30fecdae6dccf82"
+      },
+      "rejected_mutated_receipts": [
+        "raw plural",
+        "missing vary",
+        "different batch",
+        "different store",
+        "cross-tenant accepted",
+        "nonempty cancel body",
+        "different document",
+        "wrong file counts",
+        "extra transfer",
+        "reused request id"
+      ],
+      "lease_sha256": "6575e206e45f4cb495392aea8ce1ebad8a3867d4c5025dd7df26313d0a9d9f10",
+      "result_sha256": "0bc1a9d7fba9d03bb5823401dc47abe9a22ed20c5db72d775c7de06b98fde8ea"
+    },
+    "primary": {
+      "manifest": "2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37",
+      "origin_sha256": "00e6ec2441470f647a7b03273d516a8f6d6009444911a0e2888713882298a518",
+      "fault": "owned fatal ingress exit",
+      "model_starts": 2,
+      "seconds": 446.243671419099,
+      "batch_http_requests": 23,
+      "previous": {
+        "batch": "vsfb_1ef7708576c41f17e409bd34585503ec",
+        "store": "vs_7d4506db474adf6f5c0de63501badac8",
+        "sources": {
+          "q4t-release-634.txt": {
+            "id": "file_3a8a825f1509a9df9230e6405d802741",
+            "bytes": 493,
+            "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+          },
+          "ssd-offload-contract.txt": {
+            "id": "file_01713b6e0d9fa8327519b192146186c0",
+            "bytes": 6319,
+            "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+          }
+        },
+        "terminal": {
+          "id": "vsfb_1ef7708576c41f17e409bd34585503ec",
+          "object": "vector_store.files_batch",
+          "vector_store_id": "vs_7d4506db474adf6f5c0de63501badac8",
+          "created_at": 1796050243,
+          "status": "cancelled",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 2,
+            "total": 2
+          }
+        },
+        "traces": [
+          "req-4e25a8bcc7346332dd010383d43965d7",
+          "req-5ec1a2fef69de965d4ca25442a0f790b",
+          "req-f8bf43f0f934fcbbed983f7d2a769ae7",
+          "req-8f4bdd7281f0864dd53a5e7bfe7fe3dc",
+          "req-e78e010148fff6310a3a599de3109649",
+          "req-ee00046d7a39e0e170f29ba28ea222df",
+          "req-3cb7acd7e7c666f216f12c8765f3969f",
+          "req-18fe1c37663320116e0ff34e20c43ada",
+          "req-cd46fe8266d826244067ded8d112b4b5",
+          "req-ae64be3e8348c44fc845cedc199ee2e7",
+          "req-bc54119aceef215c4e4eaf781a7c026c",
+          "req-3950adb112e1697805bd8bbc96506d5e",
+          "req-0dcccc8e4ddfb44661f961960d193c09"
+        ],
+        "profile": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
+        "wire": "9c645dc88855eac339f2c16af79b4101d23054f07c4db07efb37d7f8b96799a8"
+      },
+      "restored": {
+        "batch": "vsfb_1ef7708576c41f17e409bd34585503ec",
+        "store": "vs_7d4506db474adf6f5c0de63501badac8",
+        "sources": {
+          "q4t-release-634.txt": {
+            "id": "file_3a8a825f1509a9df9230e6405d802741",
+            "bytes": 493,
+            "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27"
+          },
+          "ssd-offload-contract.txt": {
+            "id": "file_01713b6e0d9fa8327519b192146186c0",
+            "bytes": 6319,
+            "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7"
+          }
+        },
+        "terminal": {
+          "id": "vsfb_1ef7708576c41f17e409bd34585503ec",
+          "object": "vector_store.files_batch",
+          "vector_store_id": "vs_7d4506db474adf6f5c0de63501badac8",
+          "created_at": 1796050243,
+          "status": "cancelled",
+          "file_counts": {
+            "in_progress": 0,
+            "completed": 0,
+            "failed": 0,
+            "cancelled": 2,
+            "total": 2
+          }
+        },
+        "traces": [
+          "req-73c68149b5aeaad7f5071432b7147517",
+          "req-c3c5fc6a0875f867d07c97b04e5a4b08",
+          "req-4ab25be11609c1d11771431caae2e8d2",
+          "req-ec6bb799b071a10c216e72e1dfdba16d",
+          "req-2d4f8bedae70da160c922b54c3d16252",
+          "req-a2cfc43488388321b3c3e799a8a53ea5",
+          "req-7a5a5de3ba972fa785e354c8be36beae",
+          "req-3bd821ab42cded7733ecbe5a98a8b147",
+          "req-d1a15078b045e7c44f4cf747897f235a",
+          "req-752f7d7a3905545e802ef9fc5e39214f"
+        ],
+        "profile": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
+        "wire": "618e14a98431df92ba589b3a7ce569f23610e4615e397f30e6da13549a20c417"
+      },
+      "independent_chat": "42",
+      "old_generation": 1,
+      "new_generation": 2,
+      "guardian_same": true,
+      "ports_free": true,
+      "nvml_samples": 413,
+      "actual_wire_sha256": {
+        "prepare": "5a2ddb47f04ea3b10b58eb0ac04f68e828269068f1166dd3fbd28c995a46e686",
+        "restore": "f89a2d1a998a953f06b44119f71b86540f9aff1c31d0783d2b0cb19e7e539e62"
+      },
+      "rejected_mutated_receipts": [
+        "raw plural",
+        "missing vary",
+        "different batch",
+        "different store",
+        "cross-tenant accepted",
+        "nonempty cancel body",
+        "different document",
+        "wrong file counts",
+        "extra transfer",
+        "reused request id"
+      ],
+      "lease_sha256": "d7d0827d04a9074dce3401b11aed079b836b6b2e4eef42af3110c55f10e59571",
+      "result_sha256": "a14d1dde53da4953db23e5350d933647037acbefd54bf64184772362dd001b83",
+      "selected_fallback": "8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b"
+    }
+  },
+  "attempts": [
+    {
+      "role": "fallback",
+      "attempt": "01",
+      "status": "COMMAND_FAILED",
+      "model_starts": 0,
+      "reason": "isolated stock alpha RPM 30 is below the 47-request scenario bound",
+      "lease_sha256": "0d7e52e17b5bda5bc765308a90513f893041a9cfe098608f703bfb39b4998645"
+    },
+    {
+      "role": "fallback",
+      "attempt": "02",
+      "status": "COMPLETED",
+      "model_starts": 2,
+      "lease_sha256": "6575e206e45f4cb495392aea8ce1ebad8a3867d4c5025dd7df26313d0a9d9f10"
+    },
+    {
+      "role": "primary",
+      "attempt": "01",
+      "status": "COMPLETED",
+      "model_starts": 2,
+      "lease_sha256": "d7d0827d04a9074dce3401b11aed079b836b6b2e4eef42af3110c55f10e59571"
+    }
+  ],
+  "successful_model_starts": 4,
+  "total_model_starts_including_failed_attempts": 4,
+  "private_quota_fixture": {
+    "status": "PASS",
+    "fixture": {
+      "revision": 1,
+      "source": {
+        "alpha": 30,
+        "beta": 1
+      },
+      "alpha_rpm": 47,
+      "beta_rpm": 2,
+      "changed": true,
+      "private_state_only": true,
+      "model_actions": 0,
+      "policy": "cf64807af589502053d93e06809d1ecd1309a801771d9733c530bb0ce9187686"
+    },
+    "protected": 20,
+    "model_starts": 0,
+    "previous": {
+      "stage": "vector-batch-model-recovery-01",
+      "lease": "COMMAND_FAILED",
+      "reason": "isolated stock alpha RPM 30 is below the 47-request scenario bound",
+      "starts": 0
+    },
+    "source": "0a75bbe753b6977af304319e27030cd218c35196ab85c7e00ea7f9f333fd8a88",
+    "first_source": "394ddae6b0743f0ccffc56e6158890609ce18a5ae7264a3541948f8978c977d1"
+  },
+  "managed_inputs": 19,
+  "protected_files": 20,
+  "production_desired": "STOPPED",
+  "unique_batch_requests": 45,
+  "capacity_sha256": "762af7e7a9109010a8c1970fd7de8765cf28e62d7194bbaed8eb71853c85da2c",
+  "native_cpu_loopback": {
+    "status": "PASS",
+    "model_starts": 0,
+    "inputs": 19,
+    "sdk": "node-7.47.0",
+    "transport": {
+      "tls_reader": "623e76e383a85f0718a43c317cdd0fc2413d503f2971d46d17619f83c950b02b",
+      "private_reader": "05767d09ea3b38bd94b5ac1531c016cd2ad7b9c98e3cb46868dfb644bbde30d0",
+      "reader_process": "fec3e40ce1e5df5934de7367026dca6ad239613eac9487985ec7895a650e3351",
+      "scope": "The private managed package uses its registered loopback HTTP listener."
+    },
+    "phases": {
+      "primary": {
+        "requests": 11,
+        "wire_sha256": "f151dbb857caefa3d0ea3fb0fd5b75bf68a8802403ae75a3637a52655f71f925",
+        "batch": "vsfb_a388915438c5fe546eb966dfdac483a9"
+      },
+      "light": {
+        "requests": 10,
+        "wire_sha256": "6400e4d58012f0faa1e9e0203ff285621fbb6598c30e7c01f21b6650c5de2d76",
+        "batch": "vsfb_a388915438c5fe546eb966dfdac483a9"
+      }
+    }
+  },
+  "publication_pending": true
+}

@@ -419,6 +419,39 @@ class Stack:
 
 
 class NginxTests(unittest.TestCase):
+    def test_vector_batch_presentation_preserves_client_and_version(self):
+        self.ready()
+        prefix = '/v1/vector_stores/vs_one/file_batches'
+        fields = {'X-Stainless-Lang': 'python',
+                  'X-Stainless-Package-Version': '2.8.1'}
+        vary = ', '.join(fields)
+        self.stack.response_headers = [('Vary', vary)]
+        for verb, path in (('POST', prefix), ('GET', prefix+'/vsfb_one'),
+                           ('POST', prefix+'/vsfb_one/cancel'),
+                           ('GET', '/v1/responses/resp_sdk')):
+            with self.subTest(method=verb, path=path):
+                status, response, _ = self.stack.request(
+                    path=path, method=verb, extra=fields)
+                self.assertEqual(status, 200)
+                self.assertEqual(response.get('Vary'), vary)
+                upstream = self.stack.application_requests[-1]
+                self.assertEqual(upstream['client'], 'alpha')
+                self.assertEqual({k: upstream.get(k) for k in fields}, fields)
+        for path, changes in (
+                (prefix+'/vsfb_one/files', {}),
+                ('/v1/conversations/conv_one', {}),
+                (prefix+'/vsfb_one', {'X-Stainless-Lang': 'other'}),
+                (prefix+'/vsfb_one', {'X-Stainless-Package-Version': '3.055.1'}),
+                (prefix+'/vsfb_one', {'X-Stainless-Package-Version': '3.55.1, 2.8.1'}),
+                (prefix+'/vsfb_one', {'Connection': 'keep-alive, X-STAINLESS-lang'}),
+                (prefix+'/vsfb_one', {'Connection': 'x-stainless-package-version'})):
+            with self.subTest(path=path, changes=changes):
+                status, _, _ = self.stack.request(path=path, extra=fields | changes)
+                self.assertEqual(status, 200)
+                upstream = self.stack.application_requests[-1]
+                self.assertEqual(upstream['client'], 'alpha')
+                self.assertTrue(fields.keys().isdisjoint(upstream))
+
     def test_static_response_operations_are_not_response_ids(self):
         self.ready()
         for operation in ('compact', 'input_tokens'):
