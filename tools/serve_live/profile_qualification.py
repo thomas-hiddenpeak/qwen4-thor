@@ -67,6 +67,11 @@ def observations(directory, accepted):
             evidence_sha256={p: package.sha(phase/p) for p in (
                 'configuration.wire', 'capabilities.json', 'core-after.wire',
                 'observation.json', 'result.json', 'cleanup.json', 'plan.json')})
+        if 'vector_file_handoff' in plan:
+            from tools.serve_responses import vector_file_profiles as vector_files
+            current = profiles[name]['evidence_sha256']
+            current.update(vector_files.verify(phase, plan, declared, current))
+            continue
         if 'vault_name_handoff' in plan:
             from tools.serve_responses import vault_name_profiles as vaults
             current = profiles[name]['evidence_sha256']

@@ -193,9 +193,68 @@ Q4T_TEST(vector_search_filter_combines_sets_and_nested_clauses) {
   return true;
 }
 
+Q4T_TEST(vector_search_empty_attribute_keys_are_distinct_from_missing_keys) {
+  const auto attrs = Read(R"({"":"项目","release":628})");
+  ChatPlanError error;
+  Q4T_CHECK(ValidateVectorAttributes(attrs, &error));
+  const auto equals = Read(R"({"type":"eq","key":"","value":"项目"})");
+  Q4T_CHECK(Matches(equals, attrs));
+  Q4T_CHECK(!Matches(equals, Read(R"({"release":628})")));
+  Q4T_CHECK(Matches(Read(R"({"type":"in","key":"","value":["验收","项目"]})"),
+                    attrs));
+  for (const auto* bad : {R"({"type":"eq","value":"项目"})",
+                          R"({"type":"eq","key":null,"value":"项目"})"})
+    Q4T_CHECK(!ValidateVectorFilter(Read(bad), &error) &&
+              error.param == "filters.key");
+  return true;
+}
+
+Q4T_TEST(vector_search_empty_compounds_honor_all_and_any) {
+  const auto attrs = Read(R"({"release":628})");
+  Q4T_CHECK(Matches(Read(R"({"type":"and","filters":[]})"), attrs));
+  Q4T_CHECK(!Matches(Read(R"({"type":"or","filters":[]})"), attrs));
+  Q4T_CHECK(!Matches(Read(R"({"type":"and","filters":[
+    {"type":"and","filters":[]},{"type":"or","filters":[]}]})"),
+                     attrs));
+  Q4T_CHECK(Matches(Read(R"({"type":"or","filters":[
+    {"type":"or","filters":[]},{"type":"eq","key":"release","value":628}]})"),
+                    attrs));
+  ChatPlanError error;
+  Q4T_CHECK(!ValidateVectorFilter(Read(R"({"type":"or"})"), &error) &&
+            error.param == "filters.filters");
+  return true;
+}
+
+Q4T_TEST(vector_search_query_strings_use_the_operand_byte_budget) {
+  const auto attrs = Read(R"({"tag":"a"})");
+  const auto predicate = [](const char* op, std::string key, Json value) {
+    return Object({{"type", String(op)},
+                   {"key", String(std::move(key))},
+                   {"value", std::move(value)}});
+  };
+  ChatPlanError error;
+  std::string long_key(65, 'k'), long_value(513, 'x');
+  Q4T_CHECK(!Matches(predicate("eq", long_key, String("a")), attrs));
+  Q4T_CHECK(Matches(predicate("lt", "tag", String(long_value)), attrs));
+  Q4T_CHECK(
+      Matches(predicate("nin", "tag", Array({String(long_value)})), attrs));
+  Q4T_CHECK(
+      !ValidateVectorAttributes(Object({{long_key, String("a")}}), &error));
+  Q4T_CHECK(
+      !ValidateVectorAttributes(Object({{"tag", String(long_value)}}), &error));
+  // A scalar charges 64 bytes of overhead plus its key and value in UTF-8.
+  std::string boundary(65536 - 64 - 3, 'z');
+  Q4T_CHECK(Matches(predicate("lt", "tag", String(boundary)), attrs));
+  boundary.push_back('z');
+  Q4T_CHECK(
+      !ValidateVectorFilter(predicate("lt", "tag", String(boundary)), &error) &&
+      error.http_status == 503);
+  return true;
+}
+
 Q4T_TEST(vector_search_filter_limits_fail_closed) {
   ChatPlanError error;
-  for (const auto& text : {R"({"type":"or","filters":[]})",
+  for (const auto& text : {R"({"type":"or","filters":null})",
                            R"({"type":"mystery","key":"a","value":1})",
                            R"({"key":"a","value":null})"})
     Q4T_CHECK(!ValidateVectorFilter(Read(text), &error));

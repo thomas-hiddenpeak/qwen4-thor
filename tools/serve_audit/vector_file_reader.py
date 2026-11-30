@@ -1,0 +1,75 @@
+"""Invoke the stock Python resource methods and capture the TLS replies for vector files."""
+from contextlib import ExitStack
+import base64
+import hashlib
+import json
+import ssl
+import sys
+from urllib.parse import urlsplit
+
+import openai
+
+
+def digest(data):
+    return dict(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
+
+
+def emit(value):
+    print(json.dumps(value, ensure_ascii=False), flush=True)
+
+
+def main():
+    config = json.loads(sys.stdin.readline())
+    origin = urlsplit(config['base'])
+    assert (origin.scheme, origin.hostname, origin.path) == ('https', '127.0.0.1', '/v1')
+    assert config['version'] == openai.__version__ and config['owner'] != config['peer']
+    roles = {'Bearer ' + config[role]: role for role in ('owner', 'peer')}
+    observed = []
+
+    def capture(response):
+        request = response.request
+        assert (request.url.scheme, request.url.host, request.url.port) == (
+            origin.scheme, origin.hostname, origin.port)
+        kind = request.headers.get('content-type', '').split(';')[0]
+        body = json.loads(request.content) if kind == 'application/json' and request.content else None
+        raw = response.read()
+        mime = response.headers['content-type'].split(';')[0]
+        payload = json.loads(raw) if mime == 'application/json' else digest(raw)
+        observed.append(dict(method=request.method, path=request.url.path, query=request.url.query.decode(),
+            role=roles[request.headers['authorization']], request_type=kind, body=body, mime=mime,
+            status=response.status_code, trace=response.headers['x-request-id'], reply=payload))
+
+    context = ssl.create_default_context(cafile=config['certificate'])
+    with ExitStack() as stack:
+        clients = {}
+        for role in ('owner', 'peer'):
+            http = openai.DefaultHttpxClient(verify=context, trust_env=False, follow_redirects=False,
+                                             event_hooks={'response': [capture]})
+            clients[role] = stack.enter_context(openai.OpenAI(base_url=config['base'], api_key=config[role],
+                max_retries=0, timeout=45, http_client=http))
+        emit(dict(version=openai.__version__, mode='resource'))
+        for line in sys.stdin:
+            command = json.loads(line)
+            api = clients[command['role']]
+            resource = {'file': api.files, 'store': api.vector_stores, 'member': api.vector_stores.files,
+                        'response': api.responses}[command['resource']]
+            args, params = command['args'], dict(command['params'])
+            if command['resource'] == 'file' and command['op'] == 'create':
+                record = params.pop('document')
+                params['file'] = (record['name'], base64.b64decode(record['base64'], validate=True), 'text/plain')
+            try:
+                result = getattr(resource, command['op'])(*args, **params)
+                if command['resource'] == 'file' and command['op'] == 'content':
+                    parsed = digest(result.read())
+                else:
+                    parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+            except openai.APIStatusError as error:
+                if error.status_code != command['expected']:
+                    raise
+                parsed = None
+            assert len(observed) == 1
+            emit(dict(wire=observed.pop(), parsed=parsed))
+
+
+if __name__ == '__main__':
+    main()

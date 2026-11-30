@@ -1086,7 +1086,8 @@
         "docs/evidence/serve-async-tools-delivery-20261113/README.md",
         "docs/evidence/serve-tool-discovery-integration-cpu-20261113/README.md",
         "docs/evidence/serve-mcp-delivery-20261116/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json"
       ]
     },
     "POST /v1/responses/compact": {
@@ -1350,7 +1351,9 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "GET /v1/vector_stores": {
@@ -1428,7 +1431,9 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "GET /v1/vector_stores/{vector_store_id}/files/{file_id}/content": {
@@ -1441,7 +1446,9 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "POST /v1/vector_stores": {
@@ -1506,7 +1513,11 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+        "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "POST /v1/vector_stores/{vector_store_id}/files/{file_id}": {
@@ -1519,7 +1530,10 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+        "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json"
       ]
     },
     "POST /v1/vector_stores/{vector_store_id}/search": {
@@ -1532,7 +1546,11 @@
         "tests/server_vector_search_execution_test.cpp",
         "tools/serve_responses/test_vector_stores_transport.py",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+        "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "GET /v1/tunnels/{tunnel_id}": {
@@ -4973,7 +4991,7 @@
     "src/server/vector_search_api.cpp": "5152e795bc4a879fff755b738363e643b17c340a7524f21e0f2d5f6d250e3b93",
     "src/server/vector_search_corpus.cpp": "1fe58cd00aa8f985c5cba44e7466c239914b5257c242050d0337b2fa03a74157",
     "src/server/vector_search_execution.cpp": "4ae409449d56c9e4bde88fb066430349d56631fb95a77d77f6d11aa0651821b1",
-    "src/server/vector_search_plan.cpp": "a3153b74e87cf70797912e83b2a3b9b2fcbaf99c1086e4e00025bfee27b299bf",
+    "src/server/vector_search_plan.cpp": "7f8a9cdb0c7cf7030c3b1f358c907fc44ad31042532b0c5a3035043b8cf0b221",
     "src/server/vector_search_rank.cpp": "6a0de6a9ad6fd561b40734f4a7423519f9315114f6cff51b1058dd58cf49c5e8",
     "src/server/vector_store_api.cpp": "9baa1ba4b8a3ad2f862a46041799c6dc4742936b1e20a5c144e9cd88a000bb1f",
     "src/server/vector_store_batches.cpp": "eaa8c0ba3e5688cd423d27b840e43b0ffd1a916e34258d3dfb78e57136d203bc",
@@ -5157,7 +5175,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "9dd2f954a10347a53280f0e3bca04012442065cec2fe5ec26d43337bf7659c3c",
+    "tools/serve_recovery/profile_live_reuse.py": "05a9f35738d5b9326dfa380b90dbcfaf034d6a5615a5e166bb6b3089efceb0d6",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -6305,7 +6323,8 @@
         "docs/evidence/serve-async-tools-delivery-20261113/README.md",
         "docs/evidence/serve-tool-discovery-integration-cpu-20261113/README.md",
         "docs/evidence/serve-mcp-delivery-20261116/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json"
       ]
     },
     "POST /v1/responses/compact": {
@@ -6722,7 +6741,9 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "GET /v1/vector_stores": {
@@ -6800,7 +6821,9 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "GET /v1/vector_stores/{vector_store_id}/files/{file_id}/content": {
@@ -6813,7 +6836,9 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "OPTIONS /v1/vector_stores": {
@@ -6995,7 +7020,11 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+        "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "POST /v1/vector_stores/{vector_store_id}/files/{file_id}": {
@@ -7008,7 +7037,10 @@
         "docs/SERVE_NATIVE_FILE_SEARCH_2026-11-12.md",
         "docs/evidence/serve-vector-api-cpu-20261112/README.md",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+        "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json"
       ]
     },
     "OPTIONS /v1/vector_stores/{vector_store_id}/search": {
@@ -7034,7 +7066,11 @@
         "tests/server_vector_search_execution_test.cpp",
         "tools/serve_responses/test_vector_stores_transport.py",
         "docs/evidence/serve-retrieval-delivery-20261112/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+        "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+        "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+        "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
       ]
     },
     "GET /v1/tunnels/{tunnel_id}": {
@@ -14010,6 +14046,41 @@
       "current": {
         "primary": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
         "light": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506"
+      }
+    }
+  },
+  "vector_file_filters_review_20261130": {
+    "routes": [
+      "POST /v1/vector_stores/{vector_store_id}/files",
+      "GET /v1/vector_stores/{vector_store_id}/files/{file_id}",
+      "POST /v1/vector_stores/{vector_store_id}/files/{file_id}",
+      "DELETE /v1/vector_stores/{vector_store_id}/files/{file_id}",
+      "GET /v1/vector_stores/{vector_store_id}/files/{file_id}/content",
+      "POST /v1/vector_stores/{vector_store_id}/search",
+      "POST /v1/responses"
+    ],
+    "sources": [
+      "src/server/vector_search_plan.cpp",
+      "tools/serve_audit/vector_file_handoff.py",
+      "tools/serve_recovery/profile_live_reuse.py",
+      "tools/serve_responses/vector_file_profiles.py"
+    ],
+    "evidence": [
+      "docs/evidence/serve-vector-file-filters-20261130/cpu.json",
+      "docs/evidence/serve-vector-file-filters-20261130/sdk-fixture.json",
+      "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
+      "docs/evidence/serve-vector-file-filters-20261130/capacity.json"
+    ],
+    "capacity_review": {
+      "primary": 11,
+      "light": 10,
+      "predecessor": {
+        "primary": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+        "light": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506"
+      },
+      "current": {
+        "primary": "e4e162290446719d670f64e8d57d3f291043ec91f481e660ad8b57c58654b874",
+        "light": "f2f5f53a15230b6d8d79e8fc8efdaa4154a317bf2aa812acb11332d54d4e1783"
       }
     }
   }
