@@ -63,6 +63,8 @@ rev634 的六版 SDK 已从 multipart 上传同一份中文语音。每版各有
 
 需要断线续读的后台 Responses 应在创建时同时设置 `background=true` 和 `stream=true`。保存已消费事件的 `sequence_number`，重连时通过 `starting_after` 从下一事件开始。执行取消时发送零字节请求体。重复取消、随后读取同一响应，均可取回已输出文本和实际 token 用量。 六版客户端均验证了标准与 Beta 两种入口。 [实机回执](evidence/serve-sdk-routes-20261126/background-cancel-20261130.json)
 
+Agent 回合发布的产物可按会话列出、读取元数据、下载和删除。下载接口返回 `application/octet-stream`；客户端可对下载字节校验摘要。删除产物后仍可在所属工作区列出源文件。六版 SDK 均已通过这四个方法的实机验证。 [回合产物回执](evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json)
+
 来源清单的 `methods_with_success` 和 `method_sdk_pairs_with_success` 分别给出有成功回包的方法数、方法与版本组合数。每组请求数记录在 `sources` 下。旧上传记录中缺少查询串的请求保留在 `unassigned`。Responses 流式短验的七次原生 TLS SDK 请求和六次托管恢复 SDK 请求均可追溯到原始请求 ID；两次直接 HTTP 对照单独记录。可以用 `python3 -B -m tools.serve_audit.sdk_business_evidence build/sdk-business` 重建清单。
 
 双人转录的实机记录覆盖原生 TLS、主轻两档容量、模型重启和主网关切换。候选的七次转录和一次 Chat 以及发行后六版官方 SDK 的十二次转录均可追溯至原始请求 ID。发行后每版各读取一次 JSON 与 SSE，核对两位说话人、结束事件和计量。 [转录验收](evidence/serve-transcription-discovery-20261128/delivery.json)
