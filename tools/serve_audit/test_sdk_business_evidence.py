@@ -251,6 +251,8 @@ class BusinessEvidenceTest(unittest.TestCase):
         self.assertIn('vectors/200=1', plain['python-3.55.1'])
         self.assertIn('responses/200=', beta['node-7.47.0'])
         self.assertIn('responses/200=', plain['python-2.8.1'])
-        self.assertFalse(beta['python-2.8.1'])
-        self.assertFalse(beta['node-6.34.0'])
+        for sdk in ('python-2.8.1', 'node-6.34.0'):
+            sources = beta[sdk].split()
+            self.assertFalse(any(cell.startswith('responses/') for cell in sources))
+            self.assertIn('background-cancel-issued/200=1', sources)
         self.assertTrue(any(r['path'] == '/v1/responses' for r in summary['unassigned']))

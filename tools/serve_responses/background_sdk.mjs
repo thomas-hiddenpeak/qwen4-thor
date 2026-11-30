@@ -34,8 +34,12 @@ export async function execute(input) {
     defaultHeaders: input.headers,
     maxRetries: 0, timeout: input.timeout_ms ?? 120000,
     fetch: async (url, options) => {
-      exchanges.push({ url: String(url), method: options.method, body: options.body });
+      const exchange = { url: String(url), method: options.method, body: options.body };
+      exchanges.push(exchange);
       const response = await fetch(url, options);
+      exchange.status = response.status;
+      exchange.trace = response.headers.get('x-request-id');
+      exchange.content_type = response.headers.get('content-type');
       const body = response.body?.pipeThrough(new TransformStream({ transform(chunk, stream) {
         bytes += chunk.length;
         requireValue(bytes <= 32 * 1024 * 1024, 'wire capture limit');
