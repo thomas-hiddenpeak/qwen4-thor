@@ -567,7 +567,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.responses_multi_agent && server::IsResponsesTarget(path)
                 ? "OpenAI-Beta: responses_multi_agent=v1\r\n" : "") +
            (!headers.legacy_sdk_version.empty() &&
-                    server::IsResponsesTarget(path)
+                    (server::IsResponsesTarget(path) ||
+                     server::IsVectorBatchResource(method, path))
                 ? std::string(headers.sdk_language ==
                                   server::ResponsesSdkLanguage::kJavaScript
                               ? "X-Stainless-Lang: js\r\n"

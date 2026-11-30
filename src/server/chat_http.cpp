@@ -360,7 +360,7 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
       context.SetAgentEventKey(std::move(headers.agent_event_key));
       context.SetResponsesMultiAgent(headers.responses_multi_agent &&
                                      IsResponsesTarget(path));
-      if (IsResponsesTarget(path)) {
+      if (IsResponsesTarget(path) || IsVectorBatchResource(method, path)) {
         const auto profile = headers.ResponsesProfile();
         context.SetResponsesView(profile.view, profile.stream_output_text);
       }
@@ -957,7 +957,9 @@ void ChatServer::Dispatch(int fd, const std::string& method,
             ? HandleVectorStoreRequest(
                   *objects_, clients_, !embedding_model_dir_.empty(), method,
                   path, body, client,
-                  {access.scope, access.deadline, access.cancelled})
+                  {access.scope, access.deadline, access.cancelled},
+                  UsesPluralVectorBatch(headers.sdk_language,
+                                        headers.legacy_sdk_version))
         : IsEvalTarget(path)
             ? HandleEval(*objects_, access, method, path, body, background_.Get(),
                          report_base)

@@ -45,6 +45,25 @@ class NativeTests(fixture.NginxTests):
                 self.assertEqual({k: row[k] for k in fields if k in row},
                                  fields if expected else {})
 
+    def test_vector_batch_sdk_headers_are_scoped_to_resource_replies(self):
+        self.ready()
+        parent = '/v1/vector_stores/vs_one/file_batches'
+        batch = parent + '/vsfb_one'
+        for method, path, lang, version, forwarded in (
+                ('POST', parent, 'python', '3.55.1', True),
+                ('GET', batch, 'js', '7.47.0', True),
+                ('POST', batch+'/cancel', 'python', '2.33.0', True),
+                ('GET', batch, 'python', '3.55.2', False),
+                ('GET', batch, 'js', '7.47.1', False),
+                ('GET', batch, 'js', '7.047.0', False),
+                ('GET', batch+'/files', 'js', '6.34.0', False)):
+            with self.subTest(method=method, path=path, version=version):
+                headers = {'X-Stainless-Lang': lang, 'X-Stainless-Package-Version': version}
+                status, _, _ = self.stack.request(path=path, method=method, extra=headers)
+                self.assertEqual(status, 200)
+                row = self.stack.application_requests[-1]
+                self.assertEqual({k: row[k] for k in headers if k in row}, headers if forwarded else {})
+
     def replace_stack(self, **policy):
         self.stack.close()
         self.stack = fixture.Stack(self.output, native_ingress=INGRESS,

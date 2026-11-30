@@ -1,0 +1,29 @@
+{
+  "cpu_checks": {
+    "schema": 10,
+    "native_ingress": 3,
+    "optional_nginx_live": 1,
+    "optional_nginx_standalone_package": 1,
+    "cpp_vector_jobs": 3
+  },
+  "cpp_cases": [
+    "vector_api_batch_create_poll_cancel_and_public_file_views",
+    "vector_batches_cancel_waits_for_actual_drain_and_keeps_source_files",
+    "vector_batches_lost_cancel_receipt_recovers_without_model"
+  ],
+  "logs_sha256": {
+    "schema": "b4d97cbbaed1ef2ef9d5ae36ae8bd9b71a4d9ccfc21e7451ee59989c9e4008af",
+    "native_ingress": "95df1776535ed03bfc2c0776858bb0dac133e9c05ca18464eaeeda6287d2db48",
+    "managed_optional_nginx": "8766719f258c582be1017c272f3924bcaa3d01c6636e1f344b859d29cc1a775c",
+    "standalone_optional_nginx": "360bee239037947de8dff714d0c69c250051534b58844fc22eabe01b84dd814b",
+    "cpp_vector_jobs": "96e61dabb3158b7c80b50e702bb5eb9253b5fb708554395cd687da8be4510da2"
+  },
+  "standalone_optional_nginx": "Real binary configuration parse and private bundle verification.",
+  "managed_optional_nginx": "Actual proxy, positive Responses and three vector representations, negative non-batch, malformed, unrecognized and hop-by-hop metadata, same authenticated owner, Vary forwarded.",
+  "replaced_ingress_units": [
+    "src/service/ingress_main.cpp",
+    "src/server/http_request.cpp"
+  ],
+  "gpu_lease_sha256": "2541706b1526d7bdaadbf1296633b87399eca6b3f6e0c5fb2296d6f1cf47d555",
+  "fixture_embedding": "Host-only mathematical embedding. Device campaign used the registered embedding model."
+}

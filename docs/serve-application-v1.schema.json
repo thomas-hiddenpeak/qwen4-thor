@@ -66524,6 +66524,85 @@
           "pattern": "^[A-Za-z0-9_-]+$"
         },
         "object": {
+          "const": "vector_store.file_batch"
+        },
+        "created_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vector_store_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "status": {
+          "enum": [
+            "in_progress",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "file_counts": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "in_progress": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "completed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "cancelled": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "total",
+            "in_progress",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "object",
+        "created_at",
+        "vector_store_id",
+        "status",
+        "file_counts"
+      ],
+      "additionalProperties": false
+    },
+    "vector_batch_sdk_resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "object": {
           "const": "vector_store.files_batch"
         },
         "created_at": {

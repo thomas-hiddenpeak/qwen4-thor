@@ -73,6 +73,38 @@ class NegotiatedRetention(unittest.TestCase):
         self.assertEqual(ttl['anyOf'][0]['enum'], ['in_memory', '24h'])
 
 
+class VectorBatchPresentation(unittest.TestCase):
+    def test_negotiation_preserves_the_upstream_and_checks_other_fields(self):
+        route = '/vector_stores/{vector_store_id}/file_batches/{batch_id}'
+        sdk_type = 'vector_store.files_batch'
+        public_type = 'vector_store.file_batch'
+        name = 'VectorStoreFileBatchObject'
+        schema = {'type': 'object', 'required': ['id', 'object'], 'properties': {
+            'object': {'type': 'string', 'enum': [public_type]}, 'id': {'type': 'string'}}}
+        ref = {'$ref': '#/components/schemas/'+name}
+        doc = {'components': {'schemas': {name: schema}}, 'paths': {route: {'get': {'responses': {
+            '200': {'content': {'application/json': {'schema': ref}}}}}}}}
+        audit = JsonResponseContract(doc, Catalog([('GET', route)]))
+        wire = dict(method='GET', path='/v1/vector_stores/vs_one/file_batches/vsfb_one', status=200)
+        public = dict(id='vsfb_one', object=public_type)
+        legacy = dict(public, object=sdk_type)
+        self.assertEqual(audit.check(wire, public), ('GET', route, 'operation'))
+        with self.assertRaisesRegex(ValueError, 'enum'):
+            audit.check(wire, legacy)
+        for client, lang, version in [('python-3.55.1', 'python', '3.55.1'), ('node-7.47.0', 'js', '7.47.0')]:
+            hint = dict(wire, sdk_language=lang, sdk_version=version)
+            with self.subTest(client=client):
+                self.assertEqual(audit.check_sdk(hint, legacy, client=client), ('GET', route, 'sdk_vector_batch'))
+                with self.assertRaisesRegex(ValueError, 'enum'):
+                    audit.check_sdk(hint, public, client=client)
+                with self.assertRaisesRegex(ValueError, 'type'):
+                    audit.check_sdk(hint, dict(legacy, id=7), client=client)
+                with self.assertRaisesRegex(ValueError, 'identity'):
+                    audit.check_sdk(dict(hint, sdk_version='99.0.0'), legacy, client=client)
+        self.assertEqual(audit.check_sdk(wire, public, client='python-99.0.0'), ('GET', route, 'operation'))
+        self.assertEqual(schema['properties']['object']['enum'], [public_type])
+
+
 class JsonReplies(unittest.TestCase):
     def setUp(self):
         self.schema = json.loads((ROOT/"docs/serve-openapi-bundle-v1.json").read_bytes())

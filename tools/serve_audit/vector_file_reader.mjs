@@ -29,6 +29,8 @@ async function observe(input, init) {
   assert.ok(role);
   const kind = (request.headers.get('content-type') ?? '').split(';')[0];
   const body = kind === 'application/json' && request.body ? await request.clone().json() : null;
+  const cancel = cfg.family === 'vector-batch' && url.pathname.endsWith('/cancel');
+  const requestBytes = cancel ? (await request.clone().arrayBuffer()).byteLength : undefined;
   const reply = await fetch(request, {redirect: 'error'});
   const mime = reply.headers.get('content-type').split(';')[0];
   const payload = mime === 'application/json' ? await reply.clone().json()
@@ -37,6 +39,11 @@ async function observe(input, init) {
           request_type: kind, body, mime, status: reply.status, trace: reply.headers.get('x-request-id'),
           reply: payload};
   if (cfg.family === 'artifacts') wire.beta = request.headers.get('openai-beta');
+  if (cfg.family === 'vector-batch' && url.pathname.includes('/file_batches')) {
+    Object.assign(wire, {sdk_language: request.headers.get('x-stainless-lang'),
+      sdk_version: request.headers.get('x-stainless-package-version'), vary: reply.headers.get('vary')});
+  }
+  if (cancel) wire.request_bytes = requestBytes;
   return reply;
 }
 const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
@@ -76,7 +83,7 @@ for await (const line of lines) {
     continue;
   }
   const resources = {file: api.files, store: api.vectorStores, member: api.vectorStores.files,
-                     response: api.responses};
+                     batch: api.vectorStores.fileBatches, response: api.responses};
   const params = {...c.params};
   if (c.resource === 'file' && c.op === 'create') {
     params.file = await toFile(Buffer.from(params.document.base64, 'base64'),

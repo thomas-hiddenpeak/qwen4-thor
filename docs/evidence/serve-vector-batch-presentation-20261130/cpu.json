@@ -1,0 +1,284 @@
+{
+  "scope": "CPU native TLS and file worker with deterministic fixture embeddings plus old-store migration",
+  "model_starts": 0,
+  "old_fixture": "bbe58b25490a50b70e71d42b6a010c28faa82d8551358cd05cd51a8cdc698172",
+  "issued_ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "fixed_binaries": {
+    "issued": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "fixture": "7eefde6a2b0f9c79aa5337887ccd03a4bd9474f2b4dfc7a7d6f0866000e177b7"
+  },
+  "sources": {
+    "q4t-release-634.txt": {
+      "sha256": "0adbd4eecfcd34b43ea42790c901b06fe54e8f7d8e389ecb71212f7d076f6c27",
+      "bytes": 493
+    },
+    "ssd-offload-contract.txt": {
+      "sha256": "5b7b6f50d01bed7c66311ee70e8a72d762c8f7308d0e2a5dd1c3dfb3793dd3a7",
+      "bytes": 6319
+    }
+  },
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "default_object": "vector_store.file_batch",
+  "typed_clients": {
+    "python-2.8.1": {
+      "declaration": "types/vector_stores/vector_store_file_batch.py",
+      "line": 39,
+      "sha256": "32745e847e4c73454e852099b6788c0f3f1e1fbdaccb2d9149c984091fc11211",
+      "object": "vector_store.files_batch"
+    },
+    "python-2.33.0": {
+      "declaration": "types/vector_stores/vector_store_file_batch.py",
+      "line": 41,
+      "sha256": "5b5568644fcf6a288ec51286dde9a95497ebdb6a1cedb135e1d2fd8e178c1b5e",
+      "object": "vector_store.files_batch"
+    },
+    "python-3.42.1": {
+      "declaration": "types/vector_stores/vector_store_file_batch.py",
+      "line": 41,
+      "sha256": "968c90481c34b5d764d06a7261238781efe32a0f3662408c8927bfed9e09a274",
+      "object": "vector_store.files_batch"
+    },
+    "python-3.55.1": {
+      "declaration": "types/vector_stores/vector_store_file_batch.py",
+      "line": 41,
+      "sha256": "968c90481c34b5d764d06a7261238781efe32a0f3662408c8927bfed9e09a274",
+      "object": "vector_store.files_batch"
+    },
+    "node-6.34.0": {
+      "declaration": "resources/vector-stores/file-batches.d.ts",
+      "line": 72,
+      "sha256": "e597879b98913dcde8899464ed7b766a2b4ac23529182f18fa7154e61b017637",
+      "object": "vector_store.files_batch"
+    },
+    "node-7.47.0": {
+      "declaration": "resources/vector-stores/file-batches.d.ts",
+      "line": 72,
+      "sha256": "8cd03e3c7426cbbdd82a92c08cff49595aa2572c84fb15713b570264b5dc3151",
+      "object": "vector_store.files_batch"
+    }
+  },
+  "simultaneous_cancel": {
+    "status": "PASS",
+    "requests": 80,
+    "sdks": 6,
+    "model_starts": 0,
+    "embedding": "native CPU fixture with mathematical vectors",
+    "seconds": 7.034
+  },
+  "observed_executions": [
+    {
+      "sdk": "python-2.8.1",
+      "store": "vs_5b9744ed6dcdd34be8cbb045485ba551",
+      "batch": "vsfb_883b00545aa4ca42101489c139167e3b",
+      "file": "file_5207368ab690986a541676c9d3c65fef",
+      "execution": "vector_store_file_d0cedbf4ffdb5814e49b0b18eebd0813",
+      "attempts": 1,
+      "revision": 2,
+      "state": "running",
+      "trace": "req-b25bd3a5417217bab15fed237e55d8c7",
+      "source_sha256": "21af8a4ed178433d2d892b06bddde30a94175061dbfc8b2e9a6b945a86bbaac8"
+    },
+    {
+      "sdk": "python-2.33.0",
+      "store": "vs_aa28f0cd066ba6d09ce0b48362dd2238",
+      "batch": "vsfb_51f6547a80ba1c5f1b139055283c4736",
+      "file": "file_5207368ab690986a541676c9d3c65fef",
+      "execution": "vector_store_file_1fdec66652c9fe7adfef8030ee2cea64",
+      "attempts": 1,
+      "revision": 2,
+      "state": "running",
+      "trace": "req-f40e47eb9840dd2349a68a690603f8f9",
+      "source_sha256": "1ebd53e2fd5cc8b8f01fc0e8831034671283e456677906866056baf42ed9b146"
+    },
+    {
+      "sdk": "python-3.42.1",
+      "store": "vs_23c204cf7d595dacfda159558b1f704f",
+      "batch": "vsfb_7752bfb59752a818a6fa554af3500de4",
+      "file": "file_5207368ab690986a541676c9d3c65fef",
+      "execution": "vector_store_file_5642dd84697e8425ccb5429fb6f046b8",
+      "attempts": 1,
+      "revision": 2,
+      "state": "running",
+      "trace": "req-c523fb97b26077b223335bbb75d96020",
+      "source_sha256": "8bedefc738c68b37a34845922873797210be2999ebec5f71f0ae288ed255a506"
+    },
+    {
+      "sdk": "python-3.55.1",
+      "store": "vs_de0eacb9cd732d37823f1f87501cf3bd",
+      "batch": "vsfb_ce77c03d139eeea2c675c850c2614db5",
+      "file": "file_5207368ab690986a541676c9d3c65fef",
+      "execution": "vector_store_file_2295dd31e3ea380da8277e0f89c149d6",
+      "attempts": 1,
+      "revision": 2,
+      "state": "running",
+      "trace": "req-f0bd7beca8b2ca401d9ae595d3f3d6d8",
+      "source_sha256": "0de27f4d68a29a7630a79ecfa5388d07548836956c1ce1eb73eb689d559c3cec"
+    },
+    {
+      "sdk": "node-6.34.0",
+      "store": "vs_bdcc8acf72e31e4d17efd5cdca974b07",
+      "batch": "vsfb_75fb442e7ab2bd54315afe878616c35e",
+      "file": "file_5207368ab690986a541676c9d3c65fef",
+      "execution": "vector_store_file_089829da08ce9dc6bd001ad32cf17833",
+      "attempts": 1,
+      "revision": 2,
+      "state": "running",
+      "trace": "req-f068b4cef2e74e9a45c20bf3b1b50f76",
+      "source_sha256": "9c29cdadbfdf1f87b2eb262698195585e0eef9432e60d3311ca13c084097704a"
+    },
+    {
+      "sdk": "node-7.47.0",
+      "store": "vs_3d7c95c9a7be3344f9d9bdf7c7a545d4",
+      "batch": "vsfb_ab64cdafd780c99c0e08abbaf25ae259",
+      "file": "file_5207368ab690986a541676c9d3c65fef",
+      "execution": "vector_store_file_44d7bbbbadd60a074c43704dfeb802f6",
+      "attempts": 1,
+      "revision": 2,
+      "state": "running",
+      "trace": "req-70d2b0cadea601173c0adb8d2894c9b2",
+      "source_sha256": "b3056229579986ba230d404ae58cfc4a0aaeed6a49b49273967cec0434db2a5f"
+    }
+  ],
+  "completed_scenarios": {
+    "python-2.8.1": {
+      "store": "vs_5b9744ed6dcdd34be8cbb045485ba551",
+      "batch": "vsfb_883b00545aa4ca42101489c139167e3b",
+      "counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "python-2.33.0": {
+      "store": "vs_aa28f0cd066ba6d09ce0b48362dd2238",
+      "batch": "vsfb_51f6547a80ba1c5f1b139055283c4736",
+      "counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "python-3.42.1": {
+      "store": "vs_23c204cf7d595dacfda159558b1f704f",
+      "batch": "vsfb_7752bfb59752a818a6fa554af3500de4",
+      "counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "python-3.55.1": {
+      "store": "vs_de0eacb9cd732d37823f1f87501cf3bd",
+      "batch": "vsfb_ce77c03d139eeea2c675c850c2614db5",
+      "counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "node-6.34.0": {
+      "store": "vs_bdcc8acf72e31e4d17efd5cdca974b07",
+      "batch": "vsfb_75fb442e7ab2bd54315afe878616c35e",
+      "counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "node-7.47.0": {
+      "store": "vs_3d7c95c9a7be3344f9d9bdf7c7a545d4",
+      "batch": "vsfb_ab64cdafd780c99c0e08abbaf25ae259",
+      "counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    }
+  },
+  "history": {
+    "status": "PASS",
+    "requests": 15,
+    "original_standard_failures": [
+      "req-52c801296b22ae74cbc8a83ea3bdec02"
+    ],
+    "original_store": "vs_8a49e9b002805ee931ca9bebd9b7ba94",
+    "original_batch": "vsfb_0be2f74b3017b0235c21738d93d6b6b1",
+    "stored": {
+      "id": "vsfb_0be2f74b3017b0235c21738d93d6b6b1",
+      "object": "vector_store.files_batch",
+      "vector_store_id": "vs_8a49e9b002805ee931ca9bebd9b7ba94",
+      "created_at": 1796046006,
+      "status": "in_progress",
+      "file_counts": {
+        "in_progress": 2,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 0,
+        "total": 2
+      }
+    },
+    "terminal": {
+      "id": "vsfb_0be2f74b3017b0235c21738d93d6b6b1",
+      "object": "vector_store.files_batch",
+      "vector_store_id": "vs_8a49e9b002805ee931ca9bebd9b7ba94",
+      "created_at": 1796046006,
+      "status": "cancelled",
+      "file_counts": {
+        "in_progress": 0,
+        "completed": 0,
+        "failed": 0,
+        "cancelled": 2,
+        "total": 2
+      }
+    },
+    "original_snapshots": 10,
+    "earlier_failed": {
+      "id": "vsfb_c7fd19f48ba288d04548861092e1fc97",
+      "object": "vector_store.files_batch",
+      "vector_store_id": "vs_d1061d04e233255e4b604bac03282089",
+      "created_at": 1796044081,
+      "status": "failed",
+      "file_counts": {
+        "in_progress": 0,
+        "completed": 1,
+        "failed": 1,
+        "cancelled": 0,
+        "total": 2
+      }
+    },
+    "projection": "standard singular and SDK plural on the same disk records",
+    "model_starts": 0
+  },
+  "previous_runs": {
+    "cpu_01": {
+      "requests": 6,
+      "outcome": "Ungated fixture returned a terminal failed batch with one completed, one failed source."
+    },
+    "cpu_02": {
+      "requests": 5,
+      "outcome": "Witness recorder incorrectly required a missing false cancel_requested field."
+    },
+    "cpu_03": {
+      "requests": 77,
+      "outcome": "All six cancelled, strict upstream enum rejected the plural representation."
+    },
+    "optional_nginx_01": "Reproduced dropped headers on all three vector batch operations.",
+    "optional_nginx_02": "The initially fixed standalone template did not cover the managed optional nginx renderer."
+  },
+  "validator_sha256": "7c13eb01a7141d07ed21ccf0dd47ec9468513686ecd07a561f5dea9ecb91061f",
+  "records_sha256": "3048817ae08bc33845f75dc1aaf8a85b466ba9426107f4e29aafd3351be9f1f3",
+  "issued_sdk_matrix_advanced": false
+}

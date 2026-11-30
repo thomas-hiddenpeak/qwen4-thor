@@ -39,12 +39,16 @@ class Stack:
                  core_limit=LIMIT, edge_limit=LIMIT, legacy_core=False,
                  legacy_edge=False, prefix='', json_limit=1024, batch_fixture=False,
                  vector_fixture=False, assistant_fixture=False, eval_fixture=False, webhook_policy=None,
-                 environment_fixture=False, history_objects=None):
+                 environment_fixture=False, history_objects=None, hold_vector_embedding=False):
         self.directory = directory
         directory.mkdir(mode=0o700)
         if history_objects is not None:
             # The native store opens its private copy after all files are present.
             shutil.copytree(history_objects, directory / 'objects')
+        if hold_vector_embedding:
+            if not vector_fixture:
+                raise ValueError('Embedding gate requires the vector fixture')
+            (directory / 'hold-vector-embedding').touch()
         self.logs = []
         self.backend = self.entry = self.peer = self.thread = None
         self.stop = threading.Event()
@@ -69,7 +73,7 @@ class Stack:
                     json.dump(webhook_policy, stream)
             fixture = ('--webhook-api-fixture' if webhook_policy is not None else
                        '--eval-api-fixture' if eval_fixture else
-                       '--agent-history-api-fixture' if history_objects is not None else
+                       '--agent-history-api-fixture' if history_objects is not None and not vector_fixture else
                        '--environment-api-fixture' if environment_fixture else
                        '--assistant-api-fixture' if assistant_fixture else
                        '--vector-api-fixture' if vector_fixture else

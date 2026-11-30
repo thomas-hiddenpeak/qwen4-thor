@@ -457,6 +457,34 @@ def responses_beta_maps():
   }'''
 
 
+def sdk_presentation_maps():
+    # Only these representations use the SDK's language and package version.
+    # The server owns version-specific response selection for both entrypoints.
+    return r'''  map "$request_method:$uri" $q4t_sdk_route {
+    default 0;
+    ~^[A-Z]+:/v1/responses(/|$) 1;
+    "~^POST:/v1/vector_stores/[A-Za-z0-9_-]{1,128}/file_batches(/[A-Za-z0-9_-]{1,128}/cancel)?$" 1;
+    "~^GET:/v1/vector_stores/[A-Za-z0-9_-]{1,128}/file_batches/[A-Za-z0-9_-]{1,128}$" 1;
+  }
+  map $http_connection $q4t_sdk_allowed {
+    default $q4t_sdk_route;
+    "~*(^|,)[ \t]*x-stainless-(lang|package-version)[ \t]*(,|$)" 0;
+  }
+  map "$q4t_sdk_allowed:$http_x_stainless_lang:$http_x_stainless_package_version" $q4t_sdk_lang {
+    default "";
+    "~^1:(js|python):(0|[1-9][0-9]{0,9})[.](0|[1-9][0-9]{0,9})[.](0|[1-9][0-9]{0,9})$" $http_x_stainless_lang;
+  }
+  map $q4t_sdk_lang $q4t_sdk_version {
+    default $http_x_stainless_package_version;
+    "" "";
+  }'''
+
+
+def sdk_presentation_headers():
+    return '''      proxy_set_header X-Stainless-Lang $q4t_sdk_lang;
+      proxy_set_header X-Stainless-Package-Version $q4t_sdk_version;'''
+
+
 def tunnel_maps():
     """Optional nginx only: bounded independent lanes and protected headers.
 
@@ -856,6 +884,7 @@ http {{
 {retry_maps()}
 {websocket_maps()}
 {responses_beta_maps()}
+{sdk_presentation_maps()}
 {tunnel_maps()}
   server {{
     listen {p['listen_host']}:{p['listen_port']} ssl default_server;
@@ -896,6 +925,7 @@ http {{
       proxy_set_header Content-Type $http_content_type;
       proxy_set_header Accept $http_accept;
       proxy_set_header OpenAI-Beta $q4t_responses_beta;
+{sdk_presentation_headers()}
       proxy_set_header Idempotency-Key $http_idempotency_key;
       proxy_set_header X-Request-Id $http_x_request_id;
 {tunnel_headers()}
