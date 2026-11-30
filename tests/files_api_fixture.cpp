@@ -39,10 +39,14 @@ bool IsWorkspaceTarget(std::string_view target) {
          ParseHostedRoute(target).kind != HostedRouteKind::kNone;
 }
 
-bool IsSessionHistoryRead(std::string_view method, std::string_view target) {
+bool IsSessionHistoryAccess(std::string_view method, std::string_view target) {
   using Kind = AgentSessionRouteKind;
   const auto route = ParseAgentSessionRoute(target);
-  return method == "GET" && (route.kind == Kind::kTraces ||
+  if (route.kind == Kind::kArtifact)
+    return method == "GET" || method == "DELETE";
+  return method == "GET" && (route.kind == Kind::kArtifacts ||
+                             route.kind == Kind::kArtifactContent ||
+                             route.kind == Kind::kTraces ||
                              route.kind == Kind::kTurn ||
                              route.kind == Kind::kSubagents ||
                              !route.subagent.empty());
@@ -276,7 +280,7 @@ int FilesApiFixture(int argc, char** argv) {
                                   EvalRouteKind::kCancel)) &&
                   !(environment_fixture && IsWorkspaceTarget(target) &&
                     IsApplicationObservation(method, target)) &&
-                  !(history_fixture && IsSessionHistoryRead(method, target)) &&
+                  !(history_fixture && IsSessionHistoryAccess(method, target)) &&
                   !(assistant_fixture && IsAssistantObservation(method, target)) &&
                   !IsUploadCancellation(method, target) &&
                   !(vector_fixture &&
@@ -294,7 +298,7 @@ int FilesApiFixture(int argc, char** argv) {
                 body_lease.SelectBudget(cancel_budget);
               if (environment_fixture && IsWorkspaceTarget(target))
                 return true;
-              if (history_fixture && IsSessionHistoryRead(method, target))
+              if (history_fixture && IsSessionHistoryAccess(method, target))
                 return true;
               if (assistant_fixture &&
                   (IsAssistantTarget(target) ||

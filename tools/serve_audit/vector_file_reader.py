@@ -18,6 +18,23 @@ def emit(value):
     print(json.dumps(value, ensure_ascii=False), flush=True)
 
 
+def artifact_reply(api, command):
+    from typing import Any
+    agents = getattr(api.beta, 'agents', None)
+    op, params = command['op'], command['params']
+    if agents is not None:
+        result = getattr(agents.sessions.artifacts, op)(*command['args'], **params)
+        return digest(result.read()) if op == 'content' else result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+    options = {'headers': {'OpenAI-Beta': 'agents=v1'}}
+    if op == 'list':
+        options['params'] = params
+    if op == 'content':
+        options['headers']['Accept'] = 'application/octet-stream'
+        return digest(api.get(command['path'], cast_to=bytes, options=options))
+    method = api.delete if op == 'delete' else api.get
+    return method(command['path'], cast_to=dict[str, Any], options=options)
+
+
 def main():
     config = json.loads(sys.stdin.readline())
     origin = urlsplit(config['base'])
@@ -38,6 +55,8 @@ def main():
         observed.append(dict(method=request.method, path=request.url.path, query=request.url.query.decode(),
             role=roles[request.headers['authorization']], request_type=kind, body=body, mime=mime,
             status=response.status_code, trace=response.headers['x-request-id'], reply=payload))
+        if config.get('family') == 'artifacts':
+            observed[-1]['beta'] = request.headers.get('openai-beta')
 
     context = ssl.create_default_context(cafile=config['certificate'])
     with ExitStack() as stack:
@@ -47,10 +66,22 @@ def main():
                                              event_hooks={'response': [capture]})
             clients[role] = stack.enter_context(openai.OpenAI(base_url=config['base'], api_key=config[role],
                 max_retries=0, timeout=45, http_client=http))
-        emit(dict(version=openai.__version__, mode='resource'))
+        artifact_mode = config.get('family') == 'artifacts'
+        emit(dict(version=openai.__version__, mode='per-method' if artifact_mode else 'resource'))
         for line in sys.stdin:
             command = json.loads(line)
             api = clients[command['role']]
+            if artifact_mode:
+                accessor = 'resource' if hasattr(api.beta, 'agents') else 'generic'
+                try:
+                    parsed = artifact_reply(api, command)
+                except openai.APIStatusError as error:
+                    if error.status_code != command['expected']:
+                        raise
+                    parsed = None
+                assert len(observed) == 1
+                emit(dict(wire=observed.pop(), parsed=parsed, accessor=accessor))
+                continue
             resource = {'file': api.files, 'store': api.vector_stores, 'member': api.vector_stores.files,
                         'response': api.responses}[command['resource']]
             args, params = command['args'], dict(command['params'])

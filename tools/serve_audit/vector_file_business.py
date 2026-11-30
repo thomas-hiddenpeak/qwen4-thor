@@ -29,7 +29,8 @@ def reader(sdk, runtime, config, log):
         return json.loads(result)
 
     try:
-        assert send(dict(config, version=version)) == dict(version=version, mode='resource')
+        mode = 'per-method' if config.get('family') == 'artifacts' else 'resource'
+        assert send(dict(config, version=version)) == dict(version=version, mode=mode)
         yield send
     finally:
         child.stdin.close()

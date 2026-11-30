@@ -1261,6 +1261,16 @@
       "requests": 81,
       "method": "live background cancellation, cursor resumption and persisted partial usage"
     },
+    "agent-session-artifacts": {
+      "revision": 634,
+      "manifest": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+      "requests": 100,
+      "transport": "native TLS, issued engine and ingress, two private tenants",
+      "wire": "serve-session-artifact-sdk-20261130/issued-six-sdk-wire.json",
+      "wire_sha256": "d2c58c6299ceea89cbba0741416a5e190261c4868a712c587d4b214d8f4c8241",
+      "receipt": "serve-session-artifact-sdk-20261130/issued-six-sdk.json",
+      "receipt_sha256": "c2cf3a3def18887c9ed1eca7a3d098295b71d47c8393131aa6fcfcf6584c597b"
+    },
     "workspace-tls-python-3.42.1": {
       "revision": 616,
       "engine": "ec47b8c3756cc3a465ffb954e279976ae3714422869b41873877f31434acbfac",
@@ -1526,10 +1536,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2672,
-  "assigned_requests": 2671,
-  "methods_with_success": 196,
-  "method_sdk_pairs_with_success": 1077,
+  "source_requests": 2772,
+  "assigned_requests": 2771,
+  "methods_with_success": 200,
+  "method_sdk_pairs_with_success": 1101,
   "unassigned": [
     {
       "suite": "uploads",

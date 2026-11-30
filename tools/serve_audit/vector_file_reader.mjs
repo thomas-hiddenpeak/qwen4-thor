@@ -36,15 +36,45 @@ async function observe(input, init) {
   wire = {method: request.method, path: url.pathname, query: url.search.slice(1), role,
           request_type: kind, body, mime, status: reply.status, trace: reply.headers.get('x-request-id'),
           reply: payload};
+  if (cfg.family === 'artifacts') wire.beta = request.headers.get('openai-beta');
   return reply;
 }
 const clients = Object.fromEntries(['owner', 'peer'].map(role => [role, new OpenAI({
   apiKey: cfg[role], baseURL: cfg.base, fetch: observe, timeout: 45000, maxRetries: 0,
 })]));
-emit({version, mode: 'resource'});
+const artifactMode = cfg.family === 'artifacts';
+emit({version, mode: artifactMode ? 'per-method' : 'resource'});
+async function artifactReply(api, command) {
+  const target = api.beta.agents?.sessions.artifacts;
+  const options = {headers: {'OpenAI-Beta': 'agents=v1'}};
+  const args = Object.keys(command.params).length ? [...command.args, command.params] : command.args;
+  let result;
+  if (target) result = await target[command.op](...args);
+  else if (command.op === 'content') {
+    options.headers.Accept = 'application/octet-stream';
+    result = await api.get(command.path, options).asResponse();
+  } else {
+    if (command.op === 'list') options.query = command.params;
+    result = await api[command.op === 'delete' ? 'delete' : 'get'](command.path, options);
+  }
+  if (command.op === 'content') return fingerprint(Buffer.from(await result.arrayBuffer()));
+  return result.body && Array.isArray(result.data) ? {...result.body, data: result.data} : result;
+}
 for await (const line of lines) {
   const c = JSON.parse(line);
   const api = clients[c.role];
+  if (artifactMode) {
+    let parsed;
+    wire = undefined;
+    try { parsed = await artifactReply(api, c); }
+    catch (error) {
+      if (!(error instanceof OpenAI.APIError) || error.status !== c.expected) throw error;
+      parsed = null;
+    }
+    assert.ok(wire?.trace);
+    emit({wire, parsed, accessor: api.beta.agents ? 'resource' : 'generic'});
+    continue;
+  }
   const resources = {file: api.files, store: api.vectorStores, member: api.vectorStores.files,
                      response: api.responses};
   const params = {...c.params};
