@@ -1,0 +1,188 @@
+{
+  "status": "PASS",
+  "registered_revision": 630,
+  "accepted_source": "1ba8c7c75dbd08bc70052068f053b3e4f565634c",
+  "engine_source": "a005be7e223df220f7afef7b6f5508f5876796d4",
+  "registered_engine": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+  "engine": "3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "protocol": "52df72bf05f28b575ac4ed0333d9903b14aacce43cd16c59e97218dcfa7683f4",
+  "capabilities": {
+    "trace": "req-f2af963548358a3d13d30f3317d4595f",
+    "status": 200,
+    "template": {
+      "id": "qwen4_exp-openai-v3",
+      "message_profile": "qwen3.8-openai-v4",
+      "roles": [
+        "system",
+        "developer",
+        "user",
+        "assistant",
+        "tool"
+      ],
+      "instruction_slot": "ordered_system_chatml_messages",
+      "developer_mapping": "system",
+      "mixed_instruction_roles": true,
+      "message_name": "json_quoted_participant",
+      "name_max_bytes": 4096,
+      "refusal_history": true,
+      "user_message_required": false,
+      "annotation_history": {
+        "types": [
+          "url_citation"
+        ],
+        "offsets": "original_content_unicode_characters",
+        "stored_message_round_trip": true,
+        "automatic_fetch": false
+      },
+      "instruction_media": false,
+      "reference_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "renderer_source_sha256": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+      "tool_history_source_sha256": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "fixture_sha256": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c",
+      "options": [
+        "enable_thinking",
+        "preserve_thinking",
+        "reasoning_effort",
+        "add_vision_id"
+      ],
+      "reasoning_effort": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "reasoning_effort_default": "medium",
+      "effort_adaptation": "native_guidance",
+      "none_disables_thinking": true
+    },
+    "protocol": "52df72bf05f28b575ac4ed0333d9903b14aacce43cd16c59e97218dcfa7683f4",
+    "response_sha256": "b8b6dd845f390576c811af8c26a6c3c31a9dab5207e034a7771de707b0b2a760"
+  },
+  "source_document": {
+    "status": "PASS",
+    "publication_revision": 628,
+    "version_revision": 243,
+    "profile_revision": 126,
+    "previous_profile_revision": 125,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
+    "fallback": "1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3",
+    "engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "document_sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+  "embedding": {
+    "profile": "q4t-native-embedding-v1",
+    "model": "qwen3-embedding-0.6b",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "weight_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+    "directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/native-embedding-20261111/assets"
+  },
+  "per_sdk": {
+    "python-2.8.1": {
+      "requests": 26,
+      "file": "file_434296e0a2163281804664a465b8983c",
+      "store": "vs_29e6240ce21aa3474a6e1e156004b8b6",
+      "raw_sha256": "a4c410f4b4d053fd9053ba72b57c1fd616a7e9d90b20fb2f52577983b330d176",
+      "statuses": {
+        "200": 23,
+        "409": 1,
+        "404": 2
+      },
+      "hosted": false
+    },
+    "python-2.33.0": {
+      "requests": 20,
+      "file": "file_df22da930b244effd8329d20462c4594",
+      "store": "vs_aaaedfcfe52a652648f25a8213ea8846",
+      "raw_sha256": "77405c3ba33cbb341ccebf448d1f09db3262a6deef25240944bb27946b439ff0",
+      "statuses": {
+        "200": 17,
+        "409": 1,
+        "404": 2
+      },
+      "hosted": false
+    },
+    "python-3.42.1": {
+      "requests": 19,
+      "file": "file_d6618d2ee2d7fb7727da256cc45c8f60",
+      "store": "vs_786625727e6b3424024cde491afb5a8a",
+      "raw_sha256": "7500569d411cb62bccba21932af8b8d3acd7b5043e5d289a9918f5f2c2b4d354",
+      "statuses": {
+        "200": 16,
+        "409": 1,
+        "404": 2
+      },
+      "hosted": false
+    },
+    "python-3.55.1": {
+      "requests": 20,
+      "file": "file_f214a6f611edcef2af76dcdf108e3757",
+      "store": "vs_12695ccd574d200e0f1979e8b03ec664",
+      "raw_sha256": "707b58c8fd750250c1378360881a5fe33d71ad690dff8571a49b28b5b7ee03b3",
+      "statuses": {
+        "200": 17,
+        "409": 1,
+        "404": 2
+      },
+      "hosted": true
+    },
+    "node-6.34.0": {
+      "requests": 20,
+      "file": "file_59e54ca1478f73cf9085c89ffc42ada0",
+      "store": "vs_0f5246b8aa2a17a4265faeab02a3cc8c",
+      "raw_sha256": "3b58b5c2ac26ffb99837eb60bb89606c42033332ad1549def55b21bdaaed9716",
+      "statuses": {
+        "200": 17,
+        "409": 1,
+        "404": 2
+      },
+      "hosted": false
+    },
+    "node-7.47.0": {
+      "requests": 20,
+      "file": "file_4d09ea82db2d8ef1967706dc5dac57ac",
+      "store": "vs_3b60f2c76911dce7b8c273c1bd6a1f36",
+      "raw_sha256": "fab7e1f84afbecc7f447f4e0d8a675b179223cdd67b88b0447199bd3b928dc29",
+      "statuses": {
+        "200": 17,
+        "409": 1,
+        "404": 2
+      },
+      "hosted": false
+    }
+  },
+  "stock_sdk_source_sha256": {
+    "vector_file_business.py": "258f827a6f71b04f83777a66d4d10f7f6a32a1137ff3e50f4a251c9a30ef4481",
+    "vector_file_reader.py": "7197539ae7400f318f2f9519bb2c3d166c8515a9ad71e5235b5af12954b59462",
+    "vector_file_reader.mjs": "ed1d32f8c106bcbb01031e42caca32bd1e887f2302773911c991dc31f7789e72"
+  },
+  "requests": 127,
+  "statuses": {
+    "200": 109,
+    "409": 6,
+    "404": 12
+  },
+  "hosted_answer": "628",
+  "hosted_file": "file_f214a6f611edcef2af76dcdf108e3757",
+  "independent_chat": "42",
+  "guard": {
+    "status": "COMPLETED",
+    "child": 0,
+    "lease_sha256": "536f2a1fd1039ddd0bc5193bc32b2d777acac170f84fe03dae1cb1eb36223911"
+  },
+  "model_starts": 1,
+  "seconds": 63.635,
+  "ports_free": true,
+  "protected_unchanged": true,
+  "protected_files": 20,
+  "wire_sha256": "6f506a5de9eafe7ecbcf4a5e02efc2d1965386ed1d6607730def42a12521a38c",
+  "sdk_business_index": "candidate; promotion requires an issued package",
+  "release": "pending"
+}
