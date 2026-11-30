@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+rev638 已登记主包和独立回退包。六版 SDK 的 24 份实时凭据均已兑换，主、轻容量分别完成真实录音转写。模型退出以及入口故障切换后，旧凭据在到期前返回 401，恢复后的新凭据再次识别出原句，各自的独立 Chat 均答 42。停止态登记期间模型启动 0 次，13 份受保护状态一致。24 小时长稳和 NVML 失能冷启动的操作计划已预检。 [发行回执](evidence/serve-realtime-credential-contract-20261130/delivery.json)
+
 在独立回退包上终止模型进程、在主包上触发入口故障后，监护进程均接手并重新就绪。两次都用同一客户的未到期旧凭据取得 401，再用新凭据转写原录音，独立 Chat 均答 42。四份凭据和四个会话均不同。 下一步通过停止态发布流程登记主包与回退包。 [恢复回执](evidence/serve-realtime-credential-contract-20261130/managed.json)
 
 PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)
@@ -1930,13 +1932,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev636**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev636 发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json)
+本机登记的发行版本为 **rev638**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev638 发行回执](evidence/serve-realtime-credential-contract-20261130/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37` |
-| 回退服务包清单 | `8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b` |
-| 默认引擎 | `c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44` |
+| 主服务包清单 | `18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6` |
+| 回退服务包清单 | `bd69c741b3d64a47ff5eb96c97fc72c9f1e2e4dcb53e20c2ab5500f609ae8f0a` |
+| 默认引擎 | `3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

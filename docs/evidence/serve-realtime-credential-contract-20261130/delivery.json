@@ -1,0 +1,204 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 638,
+    "version_revision": 248,
+    "profile_revision": 131,
+    "previous_profile_revision": 130,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
+    "fallback": "bd69c741b3d64a47ff5eb96c97fc72c9f1e2e4dcb53e20c2ab5500f609ae8f0a",
+    "engine": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 636,
+  "previous_delivery": "../serve-vector-batch-presentation-20261130/delivery.json",
+  "signed_source": "828b16bf89026f289008494e88b00d17dcd31933",
+  "qualified_commit": "933b6ffaaebe60da9ac7a7181f0c8d9059e415e6",
+  "evidence_sha256": {
+    "candidate-wire.json": "9c418831c1798c3ea4a90eff81230a3ce27fa9683508fb64bb6a9ae4288db006",
+    "candidate.json": "4d1709000154250c49e2a2d97dfb712bde997cdec77428e2fb2f60d1cbf30255",
+    "capacity.json": "39fef5566b7f9265247e339a3d81b1b2d62f68ddcf00b493279c45388a2207c5",
+    "cpu.json": "cb52e6b3e72e17ac05e0df7a4291c752d99899931fb5c64d76a9d24b4eb6f21f",
+    "evidence-cpu.json": "3a026b79d404728d2c9868532c4de337728d3c861cae6042be9b37bff950afa4",
+    "managed.json": "46541731692efda44b90f2cdaf91d12dba1cffff1d3bba1b673742753b1ccbc9",
+    "monitor-abort.json": "698a8e0ffb4efa750fa681af467a452c7039fc45ea5a88353888071ed551e23f"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/credential-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "1d5fc5acfd5ddc9a78b727385e993f0c117fd43cd2b8208b67267476c257bbaa",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/credential-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "7aecd8858b3fbbe31d6921e64bf8bcb6232d4150fb664cf5ec6e7b46f42241b6",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-30T19:04:35.034935+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "828b16bf89026f289008494e88b00d17dcd31933",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/credential-day-src/.q4t-work/cold638-01/plan.json",
+    "plan_sha256": "0a0d9e71d23e0f249148b4e00c8681efff852ec9254164f92aad7edb27a03fb6",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "77005bab33c2e773cd48e1c2538a04267d3f3700c9c2eac0c9a80c342a0160cc"
+    },
+    "publish": {
+      "status": "COMPLETED",
+      "receipt_sha256": "6e9a5fb8cc5d6dfbbf8806988bfd71857894f67ffffbc016aa6f6ad244215f79"
+    }
+  },
+  "profile_migration": {
+    "from_revision": 130,
+    "to_revision": 131,
+    "request": "2f4549d6-d4d9-4391-9896-c4c5bda00848",
+    "migration_request": "78dcc69f-62f6-5bb1-8fd2-2e1f9c4133fb",
+    "bound_registry": "f2d0f3ed7037fc2912c4e8e925d75997dbfe4d6960882b6d5b2b94c3fe49f368",
+    "policy": "aeb3e160f17f77ddb46919a7a9e50f11fa3e377bf10124127bb302316ac7e418",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "3f45e8808b492305a3ffb4f67cf4a96c89e552f061df71d982edc63162ffdb8c",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "db20b3bfc03412c95ad12676ee541487f8f44aaea2bee44f257fad1db9ce6701"
+        ],
+        "sha256": "cbc10b9db88901c0f28c597c738730f9ed2ed9885f3684c23bae012b4b201b26",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "170f41fb-fcb1-4798-a964-9291105dd1c4"
+        ],
+        "sha256": "76ce3757670bc798ea8268ceedee30b5cbe4e01bb94a4c3b18db7ebed88abdd9",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "00b905af-7ab8-48fd-b1ba-3077ceea90b9"
+        ],
+        "sha256": "a22581a9da76760f927b00fca780180b6a8e9c69f70da46123c55fd7c6f14b1f",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "b37c00e31a72c9d608c5a3e7f794ea565f83cf2b0afa7a0a33b09eb32724fc3f",
+      "fallback": "b37c00e31a72c9d608c5a3e7f794ea565f83cf2b0afa7a0a33b09eb32724fc3f"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "realtime_credentials": {
+    "engine": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4",
+    "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "protocol": "c34d40ac4339bc48e20b5fc4fc814ca01b212c29335a19abd860b96354857a09",
+    "source_audio": {
+      "sha256": "b0e25b48845225acd325f9647b347538fe085a74dd8b58826e9c9c951ab04483",
+      "expected_transcript": "请查询当前项目版本号。"
+    },
+    "candidate_tls_requests": 28,
+    "real_issuances": 24,
+    "real_redemptions": 24,
+    "six_client_cases": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "project_transcript": "请查询当前项目版本号。",
+    "translations": {
+      "original": "甚至出现交易几乎停滞的情况。",
+      "translated": "There have even been instances where trading has nearly come to a standstill.",
+      "spoken": "There have even been instances where trading has nearly come to a standstill.",
+      "pcm_bytes": 322560,
+      "output_wav_sha256": "a09dccd4acfdd5de9c2c0aedf036a32d368f24efde7001ff84c11914fbf4eefb"
+    },
+    "capacity_requests": {
+      "primary": 3,
+      "light": 3
+    },
+    "managed_credentials": 4,
+    "managed_starts": 4,
+    "total_managed_starts": 4,
+    "old_credential_denials": 2,
+    "registered_bundle_transport": "private loopback HTTP",
+    "operator_tls_business": "real native TLS on both qualified capacities",
+    "managed_sdk_transport": "WSS via test-only loopback byte relay"
+  },
+  "optional_units": {
+    "nvargus-daemon.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    },
+    "jtop.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    }
+  },
+  "hosted_preflight": {
+    "relay": {
+      "status": "PASS",
+      "model_starts": 0,
+      "connections": 2,
+      "http_status": 401,
+      "websocket_status": 101,
+      "websocket_text": "fixture",
+      "source": "880822f46b4f5e55f6a4adfc767004e536771c91fc19bf998f540f0f662bf0e9",
+      "test": "347fad82d47f9aa1163cbc315230b1fbd9ada15635dcdc76a0a004710a810645"
+    },
+    "monitored_candidate_abort": "698a8e0ffb4efa750fa681af467a452c7039fc45ea5a88353888071ed551e23f"
+  }
+}
