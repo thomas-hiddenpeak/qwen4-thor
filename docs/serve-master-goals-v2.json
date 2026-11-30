@@ -81,7 +81,8 @@
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/template-identity.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3635,7 +3636,8 @@
         "evidence/serve-vault-create-metadata-20261130/capacity.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7580,7 +7582,8 @@
         "evidence/serve-agent-environments-20261124/delivery.json",
         "evidence/serve-agent-workspaces-20261124/subagent-queries.json",
         "evidence/serve-agent-workspaces-20261124/subagent-stream.json",
-        "evidence/serve-agent-workspaces-20261124/subagent-lifecycle.json"
+        "evidence/serve-agent-workspaces-20261124/subagent-lifecycle.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": null,
       "security_requirements": [
@@ -8665,7 +8668,8 @@
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/template-identity.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11309,7 +11313,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-metadata-filters-20261130/capacity.json",
         "evidence/serve-vault-create-metadata-20261130/capacity.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -12426,7 +12431,8 @@
         "evidence/serve-vault-create-metadata-20261130/capacity.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15502,7 +15508,8 @@
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/template-identity.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-vector-file-filters-20261130/capacity.json"
       ],
       "release": null,
       "surface_prose_audit": {
