@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -1184,6 +1185,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
@@ -3630,6 +3637,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -4518,6 +4526,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
@@ -7626,6 +7640,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -8704,6 +8719,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
@@ -8726,6 +8747,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -10514,6 +10536,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
@@ -11439,6 +11467,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -11572,6 +11601,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
@@ -11585,6 +11620,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -11845,6 +11881,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
@@ -11955,10 +11997,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 634,
-        "receipt": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src/.q4t-work/cold634-01/plan.json",
-        "plan_sha256": "fd45d8082e5a67e64bb32afceb1e4a399755581c78939cce8111b69c80e1570a",
+        "revision": 636,
+        "receipt": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-batch-day-src/.q4t-work/cold636-01/plan.json",
+        "plan_sha256": "ce95c58571a09a2b0fc53a41a29fc5ec9696e7a2573dc59cda8f4cba3d934ba2",
         "model_starts": 0,
         "executed": false
       },
@@ -12584,6 +12626,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -14014,12 +14057,18 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev634_delivered_remaining_deliveries",
+      "state": "rev636_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -14069,13 +14118,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 634,
+        "revision": 636,
         "state": "STOPPED",
-        "primary_manifest_sha256": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
-        "fallback_manifest_sha256": "9a0cbbf8c0d5ac2e86788c4df6d8ea45cdc84390ced3631e73356f24707805e8",
-        "binary_sha256": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+        "primary_manifest_sha256": "2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37",
+        "fallback_manifest_sha256": "8c86c625e38d8bf20a31aea13cd1b55ed997924c14ed11fb3cf5bf4f8b29906b",
+        "binary_sha256": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-hosted-skill-archives-20261130/delivery.json"
+        "evidence": "evidence/serve-vector-batch-presentation-20261130/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15712,6 +15761,15 @@
         "binary_sha256": "3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-vector-file-filters-20261130/delivery.json"
+      },
+      "release_revision_634": {
+        "revision": 634,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+        "fallback_manifest_sha256": "9a0cbbf8c0d5ac2e86788c4df6d8ea45cdc84390ced3631e73356f24707805e8",
+        "binary_sha256": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-hosted-skill-archives-20261130/delivery.json"
       }
     },
     {
@@ -15724,6 +15782,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
@@ -15865,21 +15924,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "534ce0989624f2b4efaeb0b96d8fe17bed1220a0f60785eae64f2731da0851eb",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "4a31fda27c0ebf460239395dff7f8279fd24be73fb4cfa654ee27302727e197f",
-        "checked_at": "2026-11-30T08:40:56.086171+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-batch-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "0ec8e6a00d4c1ae2f9c820dcb01d655d8ac12ed2c27abeb9e91c826969cda2c2",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-batch-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "d08b8982cadc865cb7987dcdf5c140c8a8c732558b022e462b1036df8d0b8f61",
+        "checked_at": "2026-11-30T16:23:15.428970+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 634,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-day-src",
+        "revision": 636,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-batch-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-skill-primary-01/bundle",
-          "manifest_sha256": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-batch-primary-02/bundle",
+          "manifest_sha256": "2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37"
         },
-        "source_commit": "e321a255189c42af5ca5793ae4db8810da663023",
-        "handoff_sha256": "1e988c5c647ac4fd4e4b1281ee06b6dcb2c3347b8ac9aaebab3fd4b6d40e3fa6",
+        "source_commit": "f830ba6754ed77f401fefdeb0994f6131a936817",
+        "handoff_sha256": "ed98766e308f68477f0f6c8942a9cbb1278104c2f5be44aaad6ce536fa4eda39",
         "source_files": 716,
         "checked": true
       },
@@ -16289,9 +16348,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 634,
-        "receipt": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
-        "plan_sha256": "534ce0989624f2b4efaeb0b96d8fe17bed1220a0f60785eae64f2731da0851eb",
+        "revision": 636,
+        "receipt": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "plan_sha256": "0ec8e6a00d4c1ae2f9c820dcb01d655d8ac12ed2c27abeb9e91c826969cda2c2",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -16408,6 +16467,12 @@
         "delivery": "evidence/serve-hosted-skill-archives-20261130/delivery.json",
         "managed_source_sha256": "6215ffedc6b2068086c82499bb6dcc9b1eb2b620669296dced4fd69a2d85e150",
         "main_pull_request": 240
+      },
+      "issued_vector_batch_presentations_20261130": {
+        "publication": 636,
+        "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
+        "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
+        "main_pull_request": 247
       }
     }
   ],
