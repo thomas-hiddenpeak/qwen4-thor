@@ -8,7 +8,9 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qsl
 
-from .agent_registry_sdk_evidence import agent_registry_campaign, agent_resource_campaign
+from .assistant_tool_sdk_evidence import assistant_tool_campaign
+from .agent_registry_sdk_evidence import (agent_automation_campaign, agent_registry_campaign,
+                                          agent_resource_campaign)
 from .assistant_crud_evidence import assistant_campaigns
 from .chatkit_sdk_evidence import chatkit_campaign
 from .completion_recovery_evidence import completion_recovery_campaigns
@@ -383,6 +385,12 @@ def render():
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = agent_resource_campaign(EVIDENCE / 'serve-agent-resources-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = agent_automation_campaign(EVIDENCE / 'serve-agent-automation-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = assistant_tool_campaign(EVIDENCE / 'serve-assistant-tool-sdk-20261130', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)

@@ -1,0 +1,321 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 630,
+    "version_revision": 244,
+    "profile_revision": 127,
+    "previous_profile_revision": 126,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "c2b87f90497b66a84b0c228ee5225128d51560c8c5acdeff3247cc26398463ba",
+    "fallback": "1cce19bba1e0637aa970c1d1ee28ff2f66033afdf84a611067d0bc038cb1b35f",
+    "engine": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 628,
+  "previous_delivery": "../serve-vault-create-metadata-20261130/delivery.json",
+  "signed_source": "f9afef09cdc7cdccd693331b1c8396a3b92f21ea",
+  "qualified_commit": "3d98d8f2e934e8f23ed3b4a01a0d113d17cb752f",
+  "evidence_sha256": {
+    "capacity.json": "f01681ce0766b5a9491ceec82ee28ef362cd73d7564f8bff419f402e7b3f8824",
+    "template-identity.json": "dc4bbe7b5de7af28bd1db6584cc1f3b8b229a9f26be4a76273ede34001f717e8",
+    "native-tls-corrected.json": "ef712c60b5b59dd468c24797377f7adbf051fc9e06ba7c8e2c4e06872ab5150e",
+    "native-build.json": "ca3221824bf9828687b86d0f7a19f39f231aad55dc48e048a634845c808aa7e7",
+    "inventory.json": "4806ec574fbe2729199fbffbc096312ae808293f15edd8c33ff4a888effd208c",
+    "cpu.json": "1deb944266d5e8d2023320c7b26ef09ecea413d3c2b82afbf44912472c057016",
+    "native-tls.json": "6f3400168f1b848f05acef0de5098ad6395558a9cfca66954f82404308ab0a52",
+    "managed.json": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "9717b5e70958b811b4faa99ff72048b5fd76f68d842fe756fe7ae7ac6feab52e",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "15455fce2942d8d9e09bed6108d5b596ca73827d4709590cef243609f2c6f4c7",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-11-30T02:33:54.190123+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "f9afef09cdc7cdccd693331b1c8396a3b92f21ea",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/cold630-01/plan.json",
+    "plan_sha256": "3b10f7f5c78a725a9d0c0effb8c6eadc96851b8442788cf42a0f9635e21fd6dd",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "96f8b5586542642b9bb53858caafb3d64a4ddf14ba10041f52b9fd4c4d229384"
+    },
+    "publish": {
+      "status": "COMPLETED",
+      "receipt_sha256": "17db14c93d9a538e6bacba94d1b87996dce59e487f72121213d04a0a8d5a0b6e"
+    }
+  },
+  "profile_migration": {
+    "from_revision": 126,
+    "to_revision": 127,
+    "request": "4126b65b-945d-417b-8351-dcc36709b2ca",
+    "migration_request": "9b8ada71-4e11-5116-9d19-3d75ed1c5aaf",
+    "bound_registry": "b3f4fd01c0ca527e4214e94d78f31ee5806af782d61a55a4f073f8733970f4db",
+    "policy": "d123a566911a62535e040edcb69d46aff0df079eca97a1c713105fc925b0c330",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "13de62a4593213169e0f9bf642053678d2753ed61f63da25f1e2e01587096cdf",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "1f4f447df3e37e557bbcaa704aa031406dd1a1804ec8a033a935c69cfc66a8c5"
+        ],
+        "sha256": "35dd206d397039054bc665d7365a1690282097edaef345824790ca464fbe9e5e",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "37fb0e6b-1556-42bd-b3ef-444cebfd23e5"
+        ],
+        "sha256": "bdd9101003e30786f5b70b96a5ff7c58ac357c0feec7d244129373ac8aadc20f",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "c1737640-ea5a-499a-a54d-b4fab8bac805"
+        ],
+        "sha256": "408865ece6bfcde5399c53a50fab9b87ba50cf2dc983804ba9ee17eaee554ecb",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "af8d5657bd088af516353c1c98fa5eed82ed2f76ffd65ed268ac792d1c9882b0",
+      "fallback": "af8d5657bd088af516353c1c98fa5eed82ed2f76ffd65ed268ac792d1c9882b0"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "managed_vault_names": {
+    "raw_name_scalars": 1048576,
+    "stored_utf8_bytes": 256,
+    "credential_metadata_entries": 16,
+    "requests_per_scenario": 16,
+    "independent_check_after_fault": "42",
+    "successful_model_starts": 4,
+    "rejected_mutated_receipts": [
+      "wrong_vault",
+      "wrong_credential",
+      "wrong_vault_name",
+      "wrong_credential_name",
+      "missing_delete",
+      "repeated_trace",
+      "missing_peer_denial",
+      "accepted_invalid_metadata",
+      "missing_chat",
+      "wrong_profile"
+    ],
+    "protected_files": 20,
+    "original_template_rejection": "dc4bbe7b5de7af28bd1db6584cc1f3b8b229a9f26be4a76273ede34001f717e8",
+    "corrected_tls": "ef712c60b5b59dd468c24797377f7adbf051fc9e06ba7c8e2c4e06872ab5150e",
+    "declarations_source_sha256": "416c01732e50c674c8295e7813a556cc3b92593190a101952f7e94796410f113",
+    "independent_scenarios": 2
+  },
+  "optional_device_services": {
+    "observed": "2026-11-30T09:09:36+08:00",
+    "units": [
+      {
+        "Restart": "on-failure",
+        "MainPID": "0",
+        "Id": "jtop.service",
+        "RequiredBy": "",
+        "WantedBy": "",
+        "TriggeredBy": "",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "FragmentPath": "/etc/systemd/system/jtop.service",
+        "UnitFileState": "disabled",
+        "unit_sha256": "2c7f52f8a0bc3e3e5d523639f3511b18b6a25e8e6613ce523aad6dd07ea67ba8",
+        "install_target": "multi-user.target",
+        "autostart_symlink_present": false,
+        "package": "jetson-stats",
+        "package_version": "7.2.1"
+      },
+      {
+        "Restart": "on-failure",
+        "MainPID": "0",
+        "Id": "nvargus-daemon.service",
+        "RequiredBy": "",
+        "WantedBy": "",
+        "TriggeredBy": "",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "FragmentPath": "/etc/systemd/system/nvargus-daemon.service",
+        "UnitFileState": "disabled",
+        "unit_sha256": "a578ac765d265a0a0f01369d555f2e665b39e5b669d77a03deecea71fed41d53",
+        "install_target": "multi-user.target",
+        "autostart_symlink_present": false,
+        "package": "nvidia-l4t-camera",
+        "package_version": "39.2.1-20260806224157"
+      }
+    ],
+    "stopped": {
+      "jtop.service": "2026-11-26T21:52:06+08:00",
+      "nvargus-daemon.service": "2026-11-26T21:52:06+08:00"
+    },
+    "camera_journal": {
+      "since": "2026-11-24 00:00:00",
+      "until_exclusive": "2026-11-27 00:00:00",
+      "timezone": "Asia/Shanghai",
+      "connections": {
+        "gst-plugin-scanner": 28
+      },
+      "provider_initialization_failures": 28,
+      "closed": 28
+    },
+    "media0_holders": 0,
+    "fan_control": "active",
+    "scope": "Read-only host inspection. Both optional services remain installed.",
+    "startup_and_clock_history": {
+      "observed": "2026-11-30T09:29:40+08:00",
+      "jtop": {
+        "command": {
+          "at": "2026-11-04T20:22:47+08:00",
+          "record_sha256": "ee72f76bcae512aab008558730df118ce2edc92e1057147d77d50bb532853a83",
+          "event": "sudo jtop --install-service"
+        },
+        "unit_start": {
+          "at": "2026-11-04T20:22:47+08:00",
+          "record_sha256": "0d44b3dda981c5903698c410a36acf0cb945ab3541916081af1cc6363e8b0b52",
+          "event": "systemd started jtop"
+        },
+        "installed_unit_matches_jetson_stats_template": true,
+        "installation_enables_and_starts_unit": true,
+        "unit_template_sha256": "2c7f52f8a0bc3e3e5d523639f3511b18b6a25e8e6613ce523aad6dd07ea67ba8",
+        "installer_source_sha256": "95d9f1d3945551d3de1d19a6b4edfff5e13da0d455c37529a1b2286ef9d82a26"
+      },
+      "argus": {
+        "unit_start": {
+          "at": "2026-10-12T20:58:55+08:00",
+          "record_sha256": "ccc896656e58a8e8835ac41dbef37ec09b14de445cffd359e3e1f8da665e9f04",
+          "event": "systemd started Argus"
+        },
+        "package": "nvidia-l4t-camera",
+        "source": "/var/log/syslog",
+        "period_begin": "2026-10-12T20:58:37+08:00",
+        "period_end": "2026-11-26T21:52:06+08:00",
+        "established": {
+          "gst-plugin-scanner": 68,
+          "gst-launch-1.0": 1
+        },
+        "failed_to_initialize": {
+          "gst-plugin-scanner": 68,
+          "gst-launch-1.0": 1
+        },
+        "closed": {
+          "gst-plugin-scanner": 68,
+          "gst-launch-1.0": 1
+        },
+        "correlated_in_process_order": true,
+        "connection_dates": {
+          "2026-11-06": 1,
+          "2026-11-17": 2,
+          "2026-11-18": 1,
+          "2026-11-23": 37,
+          "2026-11-24": 26,
+          "2026-11-25": 2
+        }
+      },
+      "clock_and_cooling": {
+        "applied_by_jtop": {
+          "at": "2026-11-04T20:22:49+08:00",
+          "record_sha256": "0a75d4515b83f60f94f9c8c7e5dab360aa38fca32a4b19ac8996462f096e9e7b",
+          "event": "jtop applied jetson_clocks"
+        },
+        "jtop_configured_to_apply_at_start": true,
+        "nvpmodel": {
+          "name": "MAXN",
+          "id": 0,
+          "profile_cpu_min_khz": 972000
+        },
+        "cpu_policy_min_max_khz": {
+          "policy0": [
+            2601000,
+            2601000
+          ],
+          "policy10": [
+            2601000,
+            2601000
+          ],
+          "policy12": [
+            2601000,
+            2601000
+          ],
+          "policy2": [
+            2601000,
+            2601000
+          ],
+          "policy4": [
+            2601000,
+            2601000
+          ],
+          "policy6": [
+            2601000,
+            2601000
+          ],
+          "policy8": [
+            2601000,
+            2601000
+          ]
+        },
+        "gpu_gpc_min_max_hz": [
+          1575000000,
+          1575000000
+        ],
+        "nvfancontrol": "active",
+        "reboot_performed": false,
+        "power_settings_modified": false
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "revision": 628,
+  "manifest": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
+  "engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "release_sha256": "1eb74560760a1774610ad8dd51207ec6293d6ca69c20e3ecda483b6bd0187a3d",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3268356,
+    "model_exit": 0,
+    "recorded_requests": 184,
+    "requests": 184,
+    "seconds": 80.119
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "samples": 76,
+    "samples_sha256": "0c16c834b687643d6eb3489dfffdc5853b26f20e5dfc0f19764bfa2851adc080",
+    "receipt_sha256": "c659315ab79d46ced0fca79d0c80fd7af709db703eeb8f28a01427ea606102ba"
+  },
+  "protected_files": 20,
+  "statuses": {
+    "200": 154,
+    "404": 18,
+    "400": 6,
+    "409": 6
+  },
+  "schema_validated_responses": 184,
+  "wire_sha256": "65455b49d23769e6548d3c601d19c89f64270d2b553f0e19d7bac81e895862d1",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "cpu_receipt_sha256": "707ac3d57c04107f1352b97b2edc6634cf9b75930abc0f8457def1f1b1216c40",
+  "frozen_plan_sha256": "cb568032fbf3bf4f14f45e9adeeb404fbf81b3e02113e5721e45ff40397a3615",
+  "adapter_source_sha256": {
+    "agent_registry_business.py": "bd757d1b03665f196564fe70637846a7131826855e5bae21d33044968d2008d3",
+    "agent_registry_reader.py": "e7caeb7483d9e77db8accb23a078952b6f3689764e86cf277fc4bd9e58bbe018",
+    "agent_registry_reader.mjs": "8e4f182006807fd464d932c4c25d69ec4d43a7a0cb6f7fbe3bdb7ac51070562d",
+    "assistant_tool_business.py": "a37423ad7b779e7e3677d8bfe3737caa263e267f30509df9f08d6e49add83db8"
+  },
+  "qualification_base": "2d92f67f93f6025c6964aad90edf12be6c6ae4a1",
+  "release_read_during_tool_calls": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+  "per_sdk": {
+    "python-2.8.1": {
+      "requests": 31,
+      "answer": "628",
+      "successful_methods": 14,
+      "completed_run": "run_15483af34424d3d60118f708b293ac5f",
+      "cancelled_run": "run_3a4ff63b525aa3929ef58c9d129ae66b",
+      "completed_call": "call_resp_2aa2eea26e756f87fa9dba37fdbfb70d_0",
+      "cancelled_call": "call_resp_fc28b919efc0b9e9d7616cc4eb607e03_0"
+    },
+    "python-2.33.0": {
+      "requests": 30,
+      "answer": "628",
+      "successful_methods": 14,
+      "completed_run": "run_53d89652e63ba865fbd91b850c697656",
+      "cancelled_run": "run_b51ef767d5104b2433b2d68ec96240c0",
+      "completed_call": "call_resp_62bdae711dd01016d46086bf7be73873_0",
+      "cancelled_call": "call_resp_0108f2a896b2b4322aa78f32f2ec6474_0"
+    },
+    "python-3.42.1": {
+      "requests": 32,
+      "answer": "628",
+      "successful_methods": 14,
+      "completed_run": "run_6e59ba5ab876a2539981adc402f6d630",
+      "cancelled_run": "run_630ad5451590e5767edb2b9c10bf3010",
+      "completed_call": "call_resp_20593826368cd757606fb37a30e712bc_0",
+      "cancelled_call": "call_resp_9114bb9fe14dd00c6c6b10aa1fa1d61c_0"
+    },
+    "python-3.55.1": {
+      "requests": 30,
+      "answer": "628",
+      "successful_methods": 14,
+      "completed_run": "run_50ddb1941faad963029f7107ce30bfd7",
+      "cancelled_run": "run_468258defa98399cb369efb9b6f58aba",
+      "completed_call": "call_resp_370b141b9f203b1832252de13a8bfa93_0",
+      "cancelled_call": "call_resp_9da939f07817d318e83388af33cb0c18_0"
+    },
+    "node-6.34.0": {
+      "requests": 30,
+      "answer": "628",
+      "successful_methods": 14,
+      "completed_run": "run_4f10531888cad0d54d1fc1d1f08bbc10",
+      "cancelled_run": "run_058b7def436c0efb5d75f716c271554d",
+      "completed_call": "call_resp_e05c7d522ab61c483481395ebda92049_0",
+      "cancelled_call": "call_resp_26b54c7bdceb61d438bfe65da9df8b89_0"
+    },
+    "node-7.47.0": {
+      "requests": 30,
+      "answer": "628",
+      "successful_methods": 14,
+      "completed_run": "run_d5bd845c036c232cd2e95f380aa51070",
+      "cancelled_run": "run_b1a2dfb185b9381d2389ea6cf2f82520",
+      "completed_call": "call_resp_0c3314c69088cc56a2f187b4e5cc8304_0",
+      "cancelled_call": "call_resp_855c102be19775253397c6eb4bd5feb3_0"
+    }
+  }
+}

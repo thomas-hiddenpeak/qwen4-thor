@@ -1,16 +1,16 @@
 method,path,python-2.8.1,python-2.33.0,python-3.42.1,python-3.55.1,node-6.34.0,node-7.47.0
 GET,/agents,agent-registry/200=5,agent-registry/200=5,agent-registry/200=5,agent-registry/200=5,agent-registry/200=5,agent-registry/200=5
-POST,/agents,agent-registry/201=2,agent-registry/201=2,agent-registry/201=2,agent-registry/201=2,agent-registry/201=2,agent-registry/201=2
-POST,/agents/automations,,,,,,
-GET,/agents/automations,,,,,,
-GET,/agents/automations/{automation_id},,,,,,
-POST,/agents/automations/{automation_id},,,,,,
-DELETE,/agents/automations/{automation_id},,,,,,
-POST,/agents/automations/{automation_id}/invocations,,,,,,
-GET,/agents/automations/{automation_id}/invocations,,,,,,
-GET,/agents/automations/{automation_id}/invocations/{invocation_id},,,,,,
-POST,/agents/automations/{automation_id}/pause,,,,,,
-POST,/agents/automations/{automation_id}/resume,,,,,,
+POST,/agents,agent-automations/201=1 agent-registry/201=2,agent-automations/201=1 agent-registry/201=2,agent-automations/201=1 agent-registry/201=2,agent-automations/201=1 agent-registry/201=2,agent-automations/201=1 agent-registry/201=2,agent-automations/201=1 agent-registry/201=2
+POST,/agents/automations,agent-automations/201=2,agent-automations/201=2,agent-automations/201=2,agent-automations/201=2,agent-automations/201=2,agent-automations/201=2
+GET,/agents/automations,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1
+GET,/agents/automations/{automation_id},agent-automations/200=2 agent-automations/404=3,agent-automations/200=2 agent-automations/404=3,agent-automations/200=2 agent-automations/404=3,agent-automations/200=2 agent-automations/404=3,agent-automations/200=2 agent-automations/404=3,agent-automations/200=2 agent-automations/404=3
+POST,/agents/automations/{automation_id},agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1
+DELETE,/agents/automations/{automation_id},agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2
+POST,/agents/automations/{automation_id}/invocations,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1
+GET,/agents/automations/{automation_id}/invocations,agent-automations/200=10,agent-automations/200=10,agent-automations/200=10,agent-automations/200=10,agent-automations/200=10,agent-automations/200=10
+GET,/agents/automations/{automation_id}/invocations/{invocation_id},agent-automations/200=3 agent-automations/404=2,agent-automations/200=3 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2
+POST,/agents/automations/{automation_id}/pause,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2
+POST,/agents/automations/{automation_id}/resume,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1
 GET,/agents/environments,,,,,,
 POST,/agents/environments,,,,,,
 GET,/agents/environments/templates,,,,,,
@@ -25,7 +25,7 @@ GET,/agents/sessions,agent-resources/200=3,agent-resources/200=3,agent-resources
 POST,/agents/sessions,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1 workspace-fallback-prepare/201=1 workspace-primary-prepare/201=1 workspace-tls-python-3.55.1/201=1,agent-resources/201=1,agent-resources/201=1
 GET,/agents/sessions/{session_id},agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2
 POST,/agents/sessions/{session_id},agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1
-DELETE,/agents/sessions/{session_id},agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1 workspace-fallback-restore/200=1 workspace-primary-restore/200=1 workspace-tls-python-3.55.1/200=1,agent-resources/200=1,agent-resources/200=1
+DELETE,/agents/sessions/{session_id},agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1 workspace-fallback-restore/200=1 workspace-primary-restore/200=1 workspace-tls-python-3.55.1/200=1,agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1
 GET,/agents/sessions/{session_id}/artifacts,,,,,,
 GET,/agents/sessions/{session_id}/artifacts/{artifact_id},,,,,,
 DELETE,/agents/sessions/{session_id}/artifacts/{artifact_id},,,,,,
@@ -40,17 +40,17 @@ GET,/agents/sessions/{session_id}/subagents/{subagent_id}/turns,,,,,,
 GET,/agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id},,,,,,
 GET,/agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}/items,,,,,,
 GET,/agents/sessions/{session_id}/traces,,,,,,
-GET,/agents/sessions/{session_id}/turns,,,,,,
+GET,/agents/sessions/{session_id}/turns,agent-automations/200=4,agent-automations/200=3,agent-automations/200=4,agent-automations/200=4,agent-automations/200=4,agent-automations/200=4
 GET,/agents/sessions/{session_id}/turns/{turn_id},,,,,,
-GET,/agents/sessions/{session_id}/turns/{turn_id}/items,,,,,,
+GET,/agents/sessions/{session_id}/turns/{turn_id}/items,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2
 GET,/agents/{agent_id},agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2
 POST,/agents/{agent_id},agent-registry/200=1 agent-registry/404=1,agent-registry/200=1 agent-registry/404=1,agent-registry/200=1 agent-registry/404=1,agent-registry/200=1 agent-registry/404=1,agent-registry/200=1 agent-registry/404=1,agent-registry/200=1 agent-registry/404=1
-DELETE,/agents/{agent_id},agent-registry/200=2 agent-registry/404=1,agent-registry/200=2 agent-registry/404=1,agent-registry/200=2 agent-registry/404=1,agent-registry/200=2 agent-registry/404=1,agent-registry/200=2 agent-registry/404=1,agent-registry/200=2 agent-registry/404=1
+DELETE,/agents/{agent_id},agent-automations/200=1 agent-registry/200=2 agent-registry/404=1,agent-automations/200=1 agent-registry/200=2 agent-registry/404=1,agent-automations/200=1 agent-registry/200=2 agent-registry/404=1,agent-automations/200=1 agent-registry/200=2 agent-registry/404=1,agent-automations/200=1 agent-registry/200=2 agent-registry/404=1,agent-automations/200=1 agent-registry/200=2 agent-registry/404=1
 GET,/assistants,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
-POST,/assistants,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+POST,/assistants,assistant-runs/200=1 assistants-crud-python-2.8.1/200=1,assistant-runs/200=1 assistants-crud-python-2.33.0/200=1,assistant-runs/200=1 assistants-crud-python-3.42.1/200=1,assistant-runs/200=1 assistants-crud-python-3.55.1/200=1,assistant-runs/200=1 assistants-crud-node-6.34.0/200=1,assistant-runs/200=1 assistants-crud-node-7.47.0/200=1
 GET,/assistants/{assistant_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
 POST,/assistants/{assistant_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
-DELETE,/assistants/{assistant_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+DELETE,/assistants/{assistant_id},assistant-runs/200=1 assistants-crud-python-2.8.1/200=1,assistant-runs/200=1 assistants-crud-python-2.33.0/200=1,assistant-runs/200=1 assistants-crud-python-3.42.1/200=1,assistant-runs/200=1 assistants-crud-python-3.55.1/200=1,assistant-runs/200=1 assistants-crud-node-6.34.0/200=1,assistant-runs/200=1 assistants-crud-node-7.47.0/200=1
 POST,/audio/speech,,,,,,
 POST,/audio/transcriptions,speech-issued-python-2.8.1-json/200=1 speech-issued-python-2.8.1-sse/200=1,speech-issued-python-2.33.0-json/200=1 speech-issued-python-2.33.0-sse/200=1,speech-issued-python-3.42.1-json/200=1 speech-issued-python-3.42.1-sse/200=1,speech-capacity-light/200=1 speech-capacity-primary/200=1 speech-gateway-prepare/200=1 speech-gateway-restore/200=1 speech-issued-python-3.55.1-json/200=1 speech-issued-python-3.55.1-sse/200=1 speech-model-prepare/200=1 speech-model-restore/200=1 speech-tls/200=1,speech-issued-node-6.34.0-json/200=1 speech-issued-node-6.34.0-sse/200=1,speech-issued-node-7.47.0-json/200=1 speech-issued-node-7.47.0-sse/200=1
 POST,/audio/translations,,,,,,
@@ -66,7 +66,7 @@ GET,/batches,,,,,,batch-gateway-restore/200=2 batch-model-restore/200=2
 GET,/batches/{batch_id},,,,batch-gateway-checkpoint/200=2 batch-model-checkpoint/200=2,,batch-gateway-restore/200=2 batch-gateway-restore/404=1 batch-model-restore/200=2 batch-model-restore/404=1
 POST,/batches/{batch_id}/cancel,,,,batch-gateway-submit/200=2 batch-gateway-submit/404=1 batch-gateway-submit/429=1 batch-model-submit/200=2 batch-model-submit/404=1 batch-model-submit/429=1,,batch-gateway-restore/200=1 batch-gateway-restore/409=1 batch-model-restore/200=1 batch-model-restore/409=1
 GET,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
-POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,agent-registry/200=1 agent-resources/200=1 assistants-release-readback/200=1 chatkit/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
+POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,agent-automations/200=1 agent-registry/200=1 agent-resources/200=1 assistant-runs/200=1 assistants-release-readback/200=1 chatkit/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
 GET,/chat/completions/{completion_id},chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2
 POST,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
 DELETE,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
@@ -164,24 +164,24 @@ GET,/skills/{skill_id}/versions,skills/200=2,skills/200=2,skills/200=2,skills/20
 GET,/skills/{skill_id}/versions/{version},skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1,skills/200=1 skills/404=1
 DELETE,/skills/{skill_id}/versions/{version},skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
 GET,/skills/{skill_id}/versions/{version}/content,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1,skills/200=1
-POST,/threads,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
-POST,/threads/runs,,,,,,
+POST,/threads,assistant-runs/200=1 assistants-crud-python-2.8.1/200=1,assistant-runs/200=1 assistants-crud-python-2.33.0/200=1,assistant-runs/200=1 assistants-crud-python-3.42.1/200=1,assistant-runs/200=1 assistants-crud-python-3.55.1/200=1,assistant-runs/200=1 assistants-crud-node-6.34.0/200=1,assistant-runs/200=1 assistants-crud-node-7.47.0/200=1
+POST,/threads/runs,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1
 GET,/threads/{thread_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
 POST,/threads/{thread_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
-DELETE,/threads/{thread_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
-GET,/threads/{thread_id}/messages,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
+DELETE,/threads/{thread_id},assistant-runs/200=2 assistants-crud-python-2.8.1/200=1,assistant-runs/200=2 assistants-crud-python-2.33.0/200=1,assistant-runs/200=2 assistants-crud-python-3.42.1/200=1,assistant-runs/200=2 assistants-crud-python-3.55.1/200=1,assistant-runs/200=2 assistants-crud-node-6.34.0/200=1,assistant-runs/200=2 assistants-crud-node-7.47.0/200=1
+GET,/threads/{thread_id}/messages,assistant-runs/200=1 assistants-crud-python-2.8.1/200=1,assistant-runs/200=1 assistants-crud-python-2.33.0/200=1,assistant-runs/200=1 assistants-crud-python-3.42.1/200=1,assistant-runs/200=1 assistants-crud-python-3.55.1/200=1,assistant-runs/200=1 assistants-crud-node-6.34.0/200=1,assistant-runs/200=1 assistants-crud-node-7.47.0/200=1
 POST,/threads/{thread_id}/messages,assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
 GET,/threads/{thread_id}/messages/{message_id},assistants-crud-python-2.8.1/200=1 assistants-crud-python-2.8.1/404=2,assistants-crud-python-2.33.0/200=1 assistants-crud-python-2.33.0/404=2,assistants-crud-python-3.42.1/200=1 assistants-crud-python-3.42.1/404=2,assistants-crud-python-3.55.1/200=1 assistants-crud-python-3.55.1/404=2,assistants-crud-node-6.34.0/200=1 assistants-crud-node-6.34.0/404=2,assistants-crud-node-7.47.0/200=1 assistants-crud-node-7.47.0/404=2
 POST,/threads/{thread_id}/messages/{message_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
 DELETE,/threads/{thread_id}/messages/{message_id},assistants-crud-python-2.8.1/200=1,assistants-crud-python-2.33.0/200=1,assistants-crud-python-3.42.1/200=1,assistants-crud-python-3.55.1/200=1,assistants-crud-node-6.34.0/200=1,assistants-crud-node-7.47.0/200=1
-GET,/threads/{thread_id}/runs,,,,,,
-POST,/threads/{thread_id}/runs,,,,,,
-GET,/threads/{thread_id}/runs/{run_id},,,,,,
-POST,/threads/{thread_id}/runs/{run_id},,,,,,
-POST,/threads/{thread_id}/runs/{run_id}/cancel,,,,,,
-GET,/threads/{thread_id}/runs/{run_id}/steps,,,,,,
-GET,/threads/{thread_id}/runs/{run_id}/steps/{step_id},,,,,,
-POST,/threads/{thread_id}/runs/{run_id}/submit_tool_outputs,,,,,,
+GET,/threads/{thread_id}/runs,assistant-runs/200=2,assistant-runs/200=2,assistant-runs/200=2,assistant-runs/200=2,assistant-runs/200=2,assistant-runs/200=2
+POST,/threads/{thread_id}/runs,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1
+GET,/threads/{thread_id}/runs/{run_id},assistant-runs/200=9 assistant-runs/404=2,assistant-runs/200=8 assistant-runs/404=2,assistant-runs/200=10 assistant-runs/404=2,assistant-runs/200=8 assistant-runs/404=2,assistant-runs/200=8 assistant-runs/404=2,assistant-runs/200=8 assistant-runs/404=2
+POST,/threads/{thread_id}/runs/{run_id},assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1
+POST,/threads/{thread_id}/runs/{run_id}/cancel,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1,assistant-runs/200=1
+GET,/threads/{thread_id}/runs/{run_id}/steps,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3
+GET,/threads/{thread_id}/runs/{run_id}/steps/{step_id},assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1
+POST,/threads/{thread_id}/runs/{run_id}/submit_tool_outputs,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1
 POST,/uploads,uploads/200=1,uploads/200=1,,uploads/200=1,,
 POST,/uploads/{upload_id}/cancel,,,,,,uploads/200=1
 POST,/uploads/{upload_id}/complete,uploads/200=1,,uploads/200=1 uploads/400=1,uploads/200=1,,
