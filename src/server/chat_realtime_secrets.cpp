@@ -124,8 +124,8 @@ void ChatServer::IssueRealtimeSecret(int fd, const HttpRequestHeaders& headers,
       if (reply.ok()) {
         resource = preview.SessionResource();
         if (api == RealtimeCredentialApi::kTranscription)
-          legacy_resource =
-              LegacyTranscriptionCredentialResource(preview.SessionResource(true));
+          legacy_resource = LegacyTranscriptionCredentialResource(
+              preview.SessionResource(true));
       }
     }
   } else {

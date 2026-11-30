@@ -1,6 +1,6 @@
 # 当前状态（2026-11-30）
 
-实时转写凭据签发现在省略未配置的候选语言列表，手动提交音频时也省略 HTTP 回包中的断句器。WebSocket 仍用显式 null 表示手动提交，已配置的语言提示、服务端及语义断句参数按原值返回。原生候选通过 7 项注册测试，9 种签发响应通过冻结的上游 schema 校验，另核对 18 种 WebSocket 会话表示。六版 SDK 在本机 TLS 夹具上完成 24 次签发。下一步用候选程序兑现真实凭据并验证对话、转写和翻译。 [CPU 回执](evidence/serve-realtime-credential-contract-20261130/cpu.json)
+实时转写凭据签发现在省略未配置的候选语言列表，手动提交音频时也省略 HTTP 回包中的断句器。WebSocket 仍用显式 null 表示手动提交，已配置的语言提示、服务端及语义断句参数按原值返回。原生候选通过 7 项注册测试，9 种签发响应通过冻结的上游 schema 校验，另核对 18 种 WebSocket 会话表示。六版 SDK 在本机 TLS 夹具上完成 24 次签发。已用最终候选 `3eafc59d4096` 复核同一组 7 项原生测试。下一步用候选程序兑现真实凭据并验证对话、转写和翻译。 [CPU 回执](evidence/serve-realtime-credential-contract-20261130/cpu.json)
 
 六版 SDK 经 rev634 原生 TLS 读取了同一 Agent 工具回合发布的六份发行记录。模型先调用 read_release_record，回填后回答 634。各客户端列出产物、读取元数据、核对下载字节并删除各自的副本，六份工作区源文件仍可列出。24 次跨客户请求、6 次错绑会话下载和 18 次删除后访问均返回 404，独立 Chat 回答 42。100 条实机请求使成功回包覆盖增至 200/231 个方法、1101 个方法与 SDK 版本组合。 [实机回执](evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json)
 
