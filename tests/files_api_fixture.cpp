@@ -15,6 +15,7 @@
 #include "q4t/server/application_routes.h"
 #include "q4t/server/assistant_registry.h"
 #include "q4t/server/agent_environment.h"
+#include "q4t/server/agent_session.h"
 #include "q4t/server/eval_dispatcher.h"
 #include "q4t/server/files_http.h"
 #include "q4t/server/batch_api.h"
@@ -38,6 +39,15 @@ bool IsWorkspaceTarget(std::string_view target) {
          ParseHostedRoute(target).kind != HostedRouteKind::kNone;
 }
 
+bool IsSessionHistoryRead(std::string_view method, std::string_view target) {
+  using Kind = AgentSessionRouteKind;
+  const auto route = ParseAgentSessionRoute(target);
+  return method == "GET" && (route.kind == Kind::kTraces ||
+                             route.kind == Kind::kTurn ||
+                             route.kind == Kind::kSubagents ||
+                             !route.subagent.empty());
+}
+
 std::string Read(const fs::path& path) {
   std::ifstream input(path);
   if (!input) throw std::runtime_error("fixture configuration missing");
@@ -52,10 +62,13 @@ int FilesApiFixture(int argc, char** argv) {
                     std::string_view(argv[1]) != "--webhook-api-fixture" &&
                     std::string_view(argv[1]) != "--assistant-api-fixture" &&
                     std::string_view(argv[1]) != "--environment-api-fixture" &&
+                    std::string_view(argv[1]) != "--agent-history-api-fixture" &&
                     std::string_view(argv[1]) != "--vector-api-fixture"))
     return -1;
   const bool environment_fixture =
       std::string_view(argv[1]) == "--environment-api-fixture";
+  const bool history_fixture =
+      std::string_view(argv[1]) == "--agent-history-api-fixture";
   const bool assistant_fixture =
       std::string_view(argv[1]) == "--assistant-api-fixture";
   const bool batch_fixture = std::string_view(argv[1]) == "--batch-api-fixture";
@@ -263,6 +276,7 @@ int FilesApiFixture(int argc, char** argv) {
                                   EvalRouteKind::kCancel)) &&
                   !(environment_fixture && IsWorkspaceTarget(target) &&
                     IsApplicationObservation(method, target)) &&
+                  !(history_fixture && IsSessionHistoryRead(method, target)) &&
                   !(assistant_fixture && IsAssistantObservation(method, target)) &&
                   !IsUploadCancellation(method, target) &&
                   !(vector_fixture &&
@@ -279,6 +293,8 @@ int FilesApiFixture(int argc, char** argv) {
               if (IsCancellationRequest(method, target))
                 body_lease.SelectBudget(cancel_budget);
               if (environment_fixture && IsWorkspaceTarget(target))
+                return true;
+              if (history_fixture && IsSessionHistoryRead(method, target))
                 return true;
               if (assistant_fixture &&
                   (IsAssistantTarget(target) ||
@@ -352,7 +368,7 @@ int FilesApiFixture(int argc, char** argv) {
                                          [&] { return stopping.load(); }};
                 reply = HandleWebhook(objects, access, &*webhook, method,
                                       target, body);
-              } else if (environment_fixture) {
+              } else if (environment_fixture || history_fixture) {
                 if (!headers.agents_beta) {
                   detail::SendError(fd, 400,
                                     "Agents require OpenAI-Beta agents=v1", {},
@@ -362,6 +378,11 @@ int FilesApiFixture(int argc, char** argv) {
                 const StateAccess access{"client:" + std::string(identity.Id()),
                                          Clock::now() + 30s,
                                          [&] { return stopping.load(); }};
+                if (history_fixture) {
+                  ServeAgentSession(fd, objects, clients, nullptr, method,
+                                    target, body, {}, access);
+                  return;
+                }
                 if (IsEnvironmentTemplateTarget(target)) {
                   reply = HandleEnvironmentTemplate(objects, method, target,
                                                     body, access);

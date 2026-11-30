@@ -58,6 +58,9 @@ for await (const line of lines) {
         const op = {create_and_run: 'createAndRun', submit_tool_outputs: 'submitToolOutputs'}[c.op] ?? c.op;
         const args = c.ident ? [c.ident] : [];
         result = await targets[c.resource][op](...args, {...c.parents, ...c.fields});
+      } else if (cfg.family === 'session-history') {
+        const resource = c.resource_path.reduce((parent, name) => parent[name], api.beta.agents.sessions);
+        result = await resource[c.op](c.ident, {...c.parents, ...c.fields});
       } else if (c.op === 'next_page') {
         assert.equal(previous.hasNextPage(), true);
         result = await previous.getNextPage();

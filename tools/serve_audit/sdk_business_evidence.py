@@ -22,6 +22,7 @@ from .eval_sdk_evidence import eval_campaign
 from .container_receipt import verify as verify_container
 from .render_sdk_matrix import CATALOG, VERSIONS, sha
 from .response_handoff_receipt import verify as verify_response_handoff
+from .session_history_evidence import session_history_campaign
 from .skills_sdk_evidence import skills_campaign
 from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
@@ -401,6 +402,10 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = environment_campaign(
         EVIDENCE / 'serve-environment-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = session_history_campaign(
+        EVIDENCE / 'serve-session-history-sdk-20261130', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)

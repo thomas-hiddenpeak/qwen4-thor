@@ -57,6 +57,11 @@ def main():
                                   'steps': threads.runs.steps, 'messages': threads.messages}[cmd['resource']]
                         args = [cmd['ident']] if cmd['ident'] else []
                         result = getattr(target, op)(*args, **cmd['parents'], **fields)
+                    elif cfg.get('family') == 'session-history':
+                        target = api.beta.agents.sessions
+                        for attribute in cmd['resource_path']:
+                            target = getattr(target, attribute)
+                        result = getattr(target, op)(cmd['ident'], **cmd['parents'], **fields)
                     elif op == 'next_page':
                         assert previous.has_next_page()
                         result = previous.get_next_page()
