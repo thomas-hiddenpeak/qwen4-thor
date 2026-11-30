@@ -982,6 +982,23 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
                    if p.is_file() and not p.is_symlink()}
     require({'config.json', 'tokenizer.json', 'tokenizer_config.json'} <=
             model_files.keys(), 'model metadata incomplete')
+    reader_paths = response_reader_paths(metadata)
+    reader_root = ROOT
+    retained_readers = None
+    parent = ROOT.parent
+    if reader_paths and ROOT.name == 'source' and (parent/'manifest.json').is_file():
+        # Engine packages own their clients directly. A recovery package
+        # authenticates a nested engine manifest containing the reader hashes.
+        enclosing = read(parent/'manifest.json')
+        if 'engine_manifest_sha256' in enclosing:
+            reader_package = parent/'engine'
+            expected_manifest = enclosing['engine_manifest_sha256']
+        else:
+            reader_package = parent
+            expected_manifest = sha(parent/'manifest.json')
+        retained_readers = verify_response_readers(reader_package, expected_manifest)
+        require(set(reader_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
+        reader_root = reader_package/'clients'
     target = private_directory(output, repository)
     for name, image in images.items():
         with (target/name).open('xb') as stream:
@@ -1063,14 +1080,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         manifest['webhook_policy'] = webhook_binding
     manifest['release_declarations'] = metadata['release_declarations']['profile']
     manifest['third_party_notices'] = dict(profile='q4t-notices-v1', files=list(NOTICE_FILES))
-    reader_paths = response_reader_paths(metadata)
     if reader_paths:
-        # A prepared engine's source tree has the client files in ../clients.
-        reader_root = ROOT
-        previous_manifest = ROOT.parent/'manifest.json'
-        if ROOT.name == 'source' and previous_manifest.is_file():
-            verify_response_readers(ROOT.parent, sha(previous_manifest))
-            reader_root = ROOT.parent/'clients'
         files = {}
         for name in reader_paths:
             source, dest = reader_root/name, target/'clients'/name
@@ -1078,7 +1088,9 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
             dest.chmod(0o400)
-            files[name] = sha(source)
+            files[name] = sha(dest)
+            if retained_readers is not None:
+                require(files[name] == retained_readers[name], 'client reader changed during preparation')
         manifest['response_sdk_readers'] = files
     if policy_raw is not None:
         manifest['version'] = 4

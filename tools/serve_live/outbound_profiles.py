@@ -75,7 +75,7 @@ def business(stage):
     stage.same_model()
 
 
-def verify_call(row, owner, previous=None):
+def verify_call(row, owner, previous=None, *, recording=True):
     session = row['session_id']
     require = package.require
     require(owner in actor.TONES and owner == row['owner'] and re.fullmatch(r'live_[a-f0-9]{32}',session),
@@ -84,16 +84,25 @@ def verify_call(row, owner, previous=None):
     path = '/v1/live/sessions/'+session
     expected = [(owner,'POST','/v1/live/sessions',201), (owner,'WSS',path+'/attach',101),
                 (owner,'POST',path+'/hangup',200), (other,'GET',path+'/content',404),
-                (owner,'GET',path+'/content',200)]
+                (owner,'GET',path+'/content',200 if recording else 404)]
+    if not recording:
+        require(row['recording'] is None and row.get('recording_denied') ==
+                dict(code='live_recording_disabled', param='session.store'),
+                'Disabled call must reject recording before dialing')
+        expected.insert(0, (owner,'POST','/v1/live/sessions',403))
     restored = None
     if previous is not None:
         require(previous['owner'] == other and previous['session_id'] != session,
                 'Distinct client calls required')
         prior_path = '/v1/live/sessions/'+previous['session_id']+'/content'
-        expected[:0] = [(owner,'GET',prior_path,404), (other,'GET',prior_path,200)]
+        expected[:0] = [(owner,'GET',prior_path,404), (other,'GET',prior_path,200 if recording else 404)]
         rec = previous['recording']
-        restored = dict(session_id=previous['session_id'], sha256=rec['sha256'], size=rec['size'])
-        require(row['recording']['sha256'] != rec['sha256'], 'Independent call audio required')
+        if recording:
+            restored = dict(session_id=previous['session_id'], sha256=rec['sha256'], size=rec['size'])
+            require(row['recording']['sha256'] != rec['sha256'], 'Independent call audio required')
+        else:
+            require(rec is None, 'Prior call must share the disabled recording policy')
+            restored = dict(session_id=previous['session_id'], owner_status=404)
     rows = row['requests']
     require([(r['client'],r['method'],r['path'],r['status']) for r in rows] == expected and
             row['previous'] == restored, 'Scoped requests or restored recording differ')
@@ -105,12 +114,14 @@ def verify_call(row, owner, previous=None):
             len({v['id'] for v in events}) == 2 and
             all(re.fullmatch(r'event_[a-f0-9]{32}',v['id']) for v in events) and
             row['carrier'] == ['INVITE','180','200','ACK','BYE','200'], 'Signaling sequence differs')
-    rec = row['recording']
-    require(re.fullmatch(r'[a-f0-9]{64}', rec['sha256']) and
-            0 < rec['size'] == 44+4*rec['frames'] <= 2 << 20, 'Stereo WAV identity or extent')
     incoming, outgoing = actor.TONES[owner]
-    for channel, hz in ((row['received'],incoming),(row['sent'],outgoing),
-                        (rec['left'],incoming),(rec['right'],outgoing)):
+    channels = [(row['received'],incoming),(row['sent'],outgoing)]
+    if recording:
+        rec = row['recording']
+        require(re.fullmatch(r'[a-f0-9]{64}', rec['sha256']) and
+                0 < rec['size'] == 44+4*rec['frames'] <= 2 << 20, 'Stereo WAV identity or extent')
+        channels.extend(((rec['left'],incoming),(rec['right'],outgoing)))
+    for channel, hz in channels:
         require(channel['hz'] == hz and channel['peak'] > 5000 and 0 <= channel['cross'] < 1600,
                 'Incorrect audio direction or tone')
 

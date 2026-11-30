@@ -4,6 +4,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
@@ -646,6 +647,34 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             pkg.verify_response_readers(target, digest)
         self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
+
+    def test_recovery_wrapper_repackages_readers_from_its_bound_engine(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['responses'] = {
+            feature: {'enabled': True} for feature in pkg.RESPONSE_READERS}
+        pkg.save(release, metadata)
+        wrapper = self.root/'recovery'
+        wrapper.mkdir()
+        receipt = pkg.prepare(binary, release, model, wrapper/'engine')
+        shutil.copytree(wrapper/'engine/source', wrapper/'source')
+        digest = receipt['manifest_sha256']
+        readers = pkg.verify_response_readers(wrapper/'engine', digest)
+        pkg.save(wrapper/'manifest.json', dict(engine_manifest_sha256=digest))
+        with mock.patch.object(pkg, 'ROOT', wrapper/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'repacked', repository=ROOT)
+            self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), readers)
+            pkg.save(wrapper/'manifest.json', dict(engine_manifest_sha256='0'*64))
+            with self.assertRaisesRegex(RuntimeError, 'manifest changed'):
+                pkg.prepare(binary, release, model, self.root/'unbound', repository=ROOT)
+            self.assertFalse((self.root/'unbound').exists())
+            pkg.save(wrapper/'manifest.json', dict(engine_manifest_sha256=digest))
+            path = wrapper/'engine/clients'/next(iter(readers))
+            path.chmod(0o600)
+            path.write_bytes(b'changed reader')
+            with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
+                pkg.prepare(binary, release, model, self.root/'changed', repository=ROOT)
+            self.assertFalse((self.root/'changed').exists())
 
     def test_old_package_without_responses_needs_no_client_files(self):
         binary, release, model = self.fixture()

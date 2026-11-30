@@ -36,7 +36,7 @@ def strong_tone(raw, rate, wanted, other):
     return dict(hz=wanted, peak=round(peak), cross=round(cross))
 
 
-def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None):
+def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None, *, recording=True):
     import websocket
     from tools.serve_live.test_sip_media import Codec, SUITE, session, tone
 
@@ -44,7 +44,7 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
     incoming, outgoing = TONES[owner]
     requests = []
     events = []
-    ctx = ssl.create_default_context(cafile=ca)
+    ctx = ssl.create_default_context(cafile=ca) if ca is not None else None
     started = time.monotonic()
 
     def mark(event, **data):
@@ -55,7 +55,8 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
         budget()
         begin = time.monotonic()
         timeout = 60 if path.endswith('/hangup') else 10
-        conn = http.client.HTTPSConnection('127.0.0.1', port, context=ctx, timeout=timeout)
+        conn = (http.client.HTTPSConnection('127.0.0.1', port, context=ctx, timeout=timeout)
+                if ctx else http.client.HTTPConnection('127.0.0.1', port, timeout=timeout))
         try:
             conn.request(method, path, json.dumps(body) if body is not None else None, {
                 'Authorization': 'Bearer '+keys[client], 'Content-Type': 'application/json'})
@@ -77,11 +78,15 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
     if previous is not None:
         path = '/v1/live/sessions/'+previous['session_id']+'/content'
         request('GET', path, owner, 404)
-        wav = request('GET', path, other, 200)
-        restored = dict(session_id=previous['session_id'], sha256=hashlib.sha256(wav).hexdigest(),
-                        size=len(wav))
-        require(restored['sha256'] == previous['recording']['sha256'] and
-                restored['size'] == previous['recording']['size'], 'Previous client recording differs')
+        if recording:
+            wav = request('GET', path, other, 200)
+            restored = dict(session_id=previous['session_id'], sha256=hashlib.sha256(wav).hexdigest(),
+                            size=len(wav))
+            require(restored['sha256'] == previous['recording']['sha256'] and
+                    restored['size'] == previous['recording']['size'], 'Previous client recording differs')
+        else:
+            request('GET', path, other, 404)
+            restored = dict(session_id=previous['session_id'], owner_status=404)
 
     with ExitStack() as stack:
         listener = stack.enter_context(socket.socket())
@@ -93,6 +98,16 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
                      auth=dict(type='digest', username='fixture', password=secrets.token_hex(24)))
         body = dict(session=dict(model='qwen3.8-flash-next', store=True),
                     transport=dict(type='sip', destination='+12025550143', trunk=trunk))
+        denied = None
+        if not recording:
+            reply = json.loads(request('POST', '/v1/live/sessions', owner, 403, body))['error']
+            denied = {key:reply.get(key) for key in ('code','param')}
+            require(denied == dict(code='live_recording_disabled', param='session.store'),
+                    'Recording permission must be checked before dialing')
+            if previous is None:
+                del body['session']['store']
+            else:
+                body['session']['store'] = False
         created = json.loads(request('POST', '/v1/live/sessions', owner, 201, body))
         ident = created['session']['id']
         require(re.fullmatch(r'live_[a-f0-9]{32}', ident) and
@@ -109,9 +124,10 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
                 b'RTP/SAVP 111 0 8' in invite[2], 'Initial secure call offer')
 
         budget()
-        ws = websocket.create_connection(f'wss://127.0.0.1:{port}{path}/attach?graceful_close=true',
+        scheme = 'wss' if ctx else 'ws'
+        ws = websocket.create_connection(f'{scheme}://127.0.0.1:{port}{path}/attach?graceful_close=true',
             header=['Authorization: Bearer '+keys[owner]], timeout=8, suppress_origin=True,
-            http_no_proxy=['127.0.0.1'], sslopt=dict(ca_certs=ca, cert_reqs=ssl.CERT_REQUIRED))
+            http_no_proxy=['127.0.0.1'], sslopt=dict(ca_certs=ca, cert_reqs=ssl.CERT_REQUIRED) if ctx else {})
         stack.callback(ws.close, timeout=1)
         require(ws.getstatus() == 101, 'Scoped WebSocket upgrade')
         requests.append(dict(client=owner, method='WSS', path=path+'/attach', status=101))
@@ -193,6 +209,12 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
         read_until('session.closed')
 
     request('GET', path+'/content', other, 404)
+    row = dict(owner=owner, session_id=ident, requests=requests, events=events,
+               carrier=['INVITE','180','200','ACK','BYE','200'], received=observed, sent=delivered,
+               previous=restored)
+    if not recording:
+        request('GET', path+'/content', owner, 404)
+        return dict(row, recording=None, recording_denied=denied)
     wav = request('GET', path+'/content', owner, 200)
     with wave.open(io.BytesIO(wav)) as stream:
         frames = stream.getnframes()
@@ -201,9 +223,6 @@ def execute(port, ca, keys, owner, carrier, budget, progress_log, previous=None)
         samples.frombytes(stream.readframes(frames))
     left, right = samples[::2].tobytes(), samples[1::2].tobytes()
     require(fixture in right, 'Stored outgoing PCM changed')
-    return dict(owner=owner, session_id=ident, requests=requests, events=events,
-                carrier=['INVITE','180','200','ACK','BYE','200'], received=observed, sent=delivered,
-                recording=dict(sha256=hashlib.sha256(wav).hexdigest(), size=len(wav), frames=frames,
-                               left=strong_tone(left,24000,incoming,outgoing),
-                               right=strong_tone(right,24000,outgoing,incoming)),
-                previous=restored)
+    return dict(row, recording=dict(sha256=hashlib.sha256(wav).hexdigest(), size=len(wav), frames=frames,
+                                   left=strong_tone(left,24000,incoming,outgoing),
+                                   right=strong_tone(right,24000,outgoing,incoming)))

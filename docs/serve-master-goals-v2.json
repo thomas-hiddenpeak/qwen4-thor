@@ -1228,7 +1228,10 @@
         "verified_capacity_calls": 2,
         "previous_recording_verified_bytes": 537016,
         "managed_recovery_verified": false,
-        "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json"
+        "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json",
+        "capacity_test_recording_enabled": true,
+        "default_package_recording_enabled": false,
+        "deployment_repair": "evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json"
       }
     },
     {
@@ -7701,7 +7704,10 @@
         "verified_capacity_calls": 2,
         "previous_recording_verified_bytes": 537016,
         "managed_recovery_verified": false,
-        "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json"
+        "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json",
+        "capacity_test_recording_enabled": true,
+        "default_package_recording_enabled": false,
+        "deployment_repair": "evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json"
       }
     },
     {
@@ -10657,7 +10663,10 @@
         "verified_capacity_calls": 2,
         "previous_recording_verified_bytes": 537016,
         "managed_recovery_verified": false,
-        "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json"
+        "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json",
+        "capacity_test_recording_enabled": true,
+        "default_package_recording_enabled": false,
+        "deployment_repair": "evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json"
       }
     },
     {

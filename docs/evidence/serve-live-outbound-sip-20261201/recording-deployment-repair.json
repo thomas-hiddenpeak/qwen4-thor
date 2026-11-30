@@ -1,0 +1,45 @@
+{
+  "status": "REPRODUCED_AND_CPU_VERIFIED",
+  "failed_candidate": "84fc5c6c9e78665c745e4f9aa11153021bdaec07fabffd09fc39179952835007",
+  "entry": "q4t service prepare --live-recordings",
+  "device_failure": "FileNotFoundError",
+  "original_device_stderr_sha256": "08763b101823634852f21724e6bc20dc15fbb6438d6c7b756c0e94ed90bf3501",
+  "reproducer": "Recovery wrapper looked up q4t.release.json under the outer service directory.",
+  "cpu_before_sha256": "44070b3d85277a5afa83e1f9186499ebe1701a9bd77a16dd628037dc5188427f",
+  "reader_files": [
+    "tools/serve_responses/compact_client.py",
+    "tools/serve_responses/program_client.py"
+  ],
+  "native_profile_recording_enabled": true,
+  "shipping_default_recording_enabled": false,
+  "source": "042ea4f018a6f4238277330514bfdb654fac2762d01fefcc627f011db4adb10d",
+  "tests": {
+    "total": 13,
+    "service_and_call_contracts": 10,
+    "metadata_and_deployment_contracts": 3,
+    "before_log": "44070b3d85277a5afa83e1f9186499ebe1701a9bd77a16dd628037dc5188427f",
+    "after_log": "644fb422721a43075586cc317d02d0c4c5d5c54bb1bf6044ef6082ce4b798805",
+    "metadata_log": "d37fd3f80361b65d86d0f07589c8c2716c4687df91ac05c204fecbaaece33673",
+    "inventory": {
+      "inventory_current": true,
+      "semantics_certified": false,
+      "fields": 53,
+      "completion_fields": 21,
+      "routes": 247,
+      "native_routes": 409,
+      "reviewed_source_anchors": 1419,
+      "mutation_checks": 40,
+      "errors": []
+    }
+  },
+  "scopes": [
+    "source checkout / standalone engine / recovery package readers",
+    "tampered nested engine identity and changed reader files rejected",
+    "recording-disabled calls reject explicit store, keep both audio directions and hide prior content"
+  ],
+  "model_starts": 0,
+  "pending": [
+    "Real deployment preparation from repaired sealed artifacts",
+    "Default and recording-opt-in managed recovery business acceptance"
+  ]
+}
