@@ -24,6 +24,7 @@ from .response_handoff_receipt import verify as verify_response_handoff
 from .skills_sdk_evidence import skills_campaign
 from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
+from .vector_file_sdk_evidence import vector_file_campaign
 from .vector_store_sdk_evidence import vector_store_campaigns
 from .voice_sdk_evidence import voice_campaigns
 from .workspace_sdk_evidence import workspace_campaigns
@@ -391,6 +392,10 @@ def render():
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = assistant_tool_campaign(EVIDENCE / 'serve-assistant-tool-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = vector_file_campaign(
+        EVIDENCE / 'serve-vector-file-filters-20261130', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)

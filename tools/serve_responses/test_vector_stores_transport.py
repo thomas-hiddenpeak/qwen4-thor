@@ -65,6 +65,12 @@ class VectorTransportTests(unittest.TestCase):
             ('vector_store_create', {'file_ids':['file_a'], 'metadata':None}),
             ('vector_store_update', {'name':None, 'expires_after':None}),
             ('vector_file_update', {'attributes':None}),
+            ('vector_file_create', {'file_id':'file_a', 'attributes':{'':'值'}}),
+            ('vector_search_request', {'query':'x', 'filters':{'type':'or','filters':[]}}),
+            ('vector_search_request', {'query':'x', 'filters':{'type':'and','filters':[]}}),
+            ('vector_search_request', {'query':'x', 'filters':{'type':'eq','key':'','value':'值'}}),
+            ('vector_search_request', {'query':'x', 'filters':{'type':'lt','key':'键'*65,'value':'值'*513}}),
+            ('vector_search_request', {'query':'x', 'filters':{'type':'nin','key':'','value':['值'*513]}}),
             ('vector_batch_create', {'file_ids':['file_a'], 'attributes':{'phase':80}}),
             ('vector_batch_create', {'files':[{'file_id':'file_a'}],
                                      'attributes':'ignored global value'}),
@@ -81,6 +87,8 @@ class VectorTransportTests(unittest.TestCase):
             ('vector_file_query', {'filter':'queued'}),
             ('vector_file_create', {'file_id':'not_a_file'}),
             ('vector_file_update', {'attributes':{'x':None}}),
+            ('vector_file_update', {'attributes':{'键'*65:'值'}}),
+            ('vector_file_update', {'attributes':{'':'值'*513}}),
             ('vector_batch_create', {'file_ids':[]}),
             ('vector_batch_create', {'file_ids':['file_a'], 'files':[]}),
             ('vector_batch_create', {'file_ids':['file_'+str(i) for i in range(2001)]}),
@@ -90,7 +98,7 @@ class VectorTransportTests(unittest.TestCase):
             ('vector_search_request', {'query':'x','owner':'other'}),
             ('vector_search_request', {'query':'x','max_num_results':51}),
             ('vector_search_request', {'query':'x','rewrite_query':'true'}),
-            ('vector_search_request', {'query':'x','filters':{'type':'or','filters':[]}}),
+            ('vector_search_request', {'query':'x','filters':{'type':'or','filters':None}}),
             ('vector_search_request', {'query':'x','filters':{'type':'in','key':'x','value':[True]}})]
         for name, value in rejected:self.assertTrue(errors(value, name), name)
 

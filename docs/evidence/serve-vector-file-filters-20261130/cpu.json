@@ -1,0 +1,277 @@
+{
+  "stage": "targeted native vector file attribute writes and retrieval filters on Thor",
+  "parent": "3d98d8f2e934e8f23ed3b4a01a0d113d17cb752f",
+  "native_before": {
+    "phase": "baseline",
+    "model_starts": 0,
+    "binary": "79d01efa22fc107688c9d92914ca0a5a9593c8f21e6f9b8b75978bd9725f3ba2",
+    "native_source": "a3153b74e87cf70797912e83b2a3b9b2fcbaf99c1086e4e00025bfee27b299bf",
+    "test_source": "6b242d18a35e7c0c5ec744d815d1bf9a10fa2ba319f7a4ecd9dc48e410c1384b",
+    "tests": {
+      "vector_search_empty_attribute_keys_are_distinct_from_missing_keys": {
+        "exit": 1,
+        "log": "148750b944b4e116466d2b1cc17841b3db53c8fa6d18928cb92cdf174235fbb9"
+      },
+      "vector_search_empty_compounds_honor_all_and_any": {
+        "exit": 1,
+        "log": "af082d47bd42f0990930b669f265f9f89f19fdd41c6f7eebaa737b939add4014"
+      },
+      "vector_search_query_strings_use_the_operand_byte_budget": {
+        "exit": 1,
+        "log": "1ade84259e48fea0739a5316ad2704814100a6db9e63d52eb308d5b7e935c54e"
+      }
+    }
+  },
+  "native_after": {
+    "phase": "candidate",
+    "model_starts": 0,
+    "binary": "6af98d8bcba88281313edbc164db13b5e3f23e8ae7c8085703e9f7dc25cc5647",
+    "native_source": "7f8a9cdb0c7cf7030c3b1f358c907fc44ad31042532b0c5a3035043b8cf0b221",
+    "test_source": "6b242d18a35e7c0c5ec744d815d1bf9a10fa2ba319f7a4ecd9dc48e410c1384b",
+    "tests": {
+      "vector_search_plan_preserves_queries_defaults_and_rewrite_intent": {
+        "exit": 0,
+        "log": "d0dc342db5f21e09a80d1126dd16c3478020ca830474c29a89d944378f4d50c6"
+      },
+      "vector_search_plan_rejects_bad_controls_without_partial_plan": {
+        "exit": 0,
+        "log": "c16a0ac99a6135dc8c6695329f5d7639b9a66ff6a3a0bc48089c95c85bcd82e6"
+      },
+      "vector_search_attributes_count_unicode_not_bytes": {
+        "exit": 0,
+        "log": "9039cd8aa1f26d710556424edb2d36ff8e0d7e0146e8bbe73339bf3173cd3b50"
+      },
+      "vector_search_filter_compares_exact_decimals_and_distinct_types": {
+        "exit": 0,
+        "log": "262ea88ffdbd752f3b39dd27f3bd45cefa16d838a6a5b5b753e8786cc09317a8"
+      },
+      "vector_search_filter_combines_sets_and_nested_clauses": {
+        "exit": 0,
+        "log": "0278ad3971585725608020c58b468cff4bc4338df516c911d98afd62f272e1e1"
+      },
+      "vector_search_empty_attribute_keys_are_distinct_from_missing_keys": {
+        "exit": 0,
+        "log": "eba5d86cbef86e7bf7c5d3820a008bba7162723ab4ab1893fc8ebe0b3961a556"
+      },
+      "vector_search_empty_compounds_honor_all_and_any": {
+        "exit": 0,
+        "log": "30ed4b20dedd28dd5d25831c9423c5563158c8ecc60fea8c469c2d9d6e9e3a66"
+      },
+      "vector_search_query_strings_use_the_operand_byte_budget": {
+        "exit": 0,
+        "log": "efb517bc57d91c457b2e290168424f317a75fb9ed2a86ce47056b4fbf3914ab5"
+      },
+      "vector_search_filter_limits_fail_closed": {
+        "exit": 0,
+        "log": "7b27c8a65d0ff4ebe3390487303c59b4f7a1812a05bf5e8f6141ef46fb201304"
+      },
+      "vector_search_filters_precede_rank_and_limits_follow_scores": {
+        "exit": 0,
+        "log": "3ca4aa7843b5878b62575bb3c4133eabff862b30bbfddf545627b8ea52c60dea"
+      }
+    }
+  },
+  "original_failures": {
+    "vector_search_empty_attribute_keys_are_distinct_from_missing_keys": "  CHECK failed: ValidateVectorAttributes(attrs, &error) (line 199)",
+    "vector_search_empty_compounds_honor_all_and_any": "[FAIL] vector_search_empty_compounds_honor_all_and_any: vector filter fixture: filters.filters",
+    "vector_search_query_strings_use_the_operand_byte_budget": "[FAIL] vector_search_query_strings_use_the_operand_byte_budget: vector filter fixture: filters.key"
+  },
+  "schemas": {
+    "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "graph_sha256": "3b628c3b6ffd745ccbece4716215b35962f6ee22a34ed88e330f77eeafca3c75",
+    "changed_definitions": [
+      "vector_search_filter"
+    ],
+    "contracts": {
+      "docs/serve-application-v1.schema.json": {
+        "before": "67e683f4c899ebe96c03d7bdba471b654a1d0acb9dc6dfd59c86b186c44f8c25",
+        "after": "d38123bfac007a92d7e6798899c1e6e5d353c147dc1309f623c323562abe3a66"
+      },
+      "docs/serve-openapi-bundle-v1.json": {
+        "before": "af8d5657bd088af516353c1c98fa5eed82ed2f76ffd65ed268ac792d1c9882b0",
+        "after": "c8d501d02574a7378c14993b7f90f6b1491dbe65d48ac8921852f379c1461d31"
+      }
+    },
+    "old_test": "55bc51c26a2e0fa1ca43252bc66dca24bd3b3223270d42975b80505fb9f8199d",
+    "new_test": "d3391b324f9dc18a150256f4635893cf1b423497561459499bd84368b4bec2a0",
+    "cases": {
+      "comparison/empty": {
+        "expected": true,
+        "validators": {
+          "ComparisonFilter": true,
+          "BetaComparisonFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "comparison/65 chars": {
+        "expected": true,
+        "validators": {
+          "ComparisonFilter": true,
+          "BetaComparisonFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "comparison/513 chars": {
+        "expected": true,
+        "validators": {
+          "ComparisonFilter": true,
+          "BetaComparisonFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "comparison/membership": {
+        "expected": true,
+        "validators": {
+          "ComparisonFilter": true,
+          "BetaComparisonFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "comparison/missing type key": {
+        "expected": false,
+        "validators": {
+          "ComparisonFilter": false,
+          "BetaComparisonFilter": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "comparison/invalid operand": {
+        "expected": false,
+        "validators": {
+          "ComparisonFilter": false,
+          "BetaComparisonFilter": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "comparison/membership boolean": {
+        "expected": false,
+        "validators": {
+          "ComparisonFilter": false,
+          "BetaComparisonFilter": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "compound/empty union": {
+        "expected": true,
+        "validators": {
+          "CompoundFilter": true,
+          "BetaCompoundFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "compound/empty intersection": {
+        "expected": true,
+        "validators": {
+          "CompoundFilter": true,
+          "BetaCompoundFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "compound/nested": {
+        "expected": true,
+        "validators": {
+          "CompoundFilter": true,
+          "BetaCompoundFilter": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "compound/missing array": {
+        "expected": false,
+        "validators": {
+          "CompoundFilter": false,
+          "BetaCompoundFilter": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "compound/null array": {
+        "expected": false,
+        "validators": {
+          "CompoundFilter": false,
+          "BetaCompoundFilter": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "attributes/empty key": {
+        "expected": true,
+        "validators": {
+          "VectorStoreFileAttributes": true,
+          "BetaVectorStoreFileAttributes": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "attributes/unicode range": {
+        "expected": true,
+        "validators": {
+          "VectorStoreFileAttributes": true,
+          "BetaVectorStoreFileAttributes": true,
+          "application": true,
+          "bundle": true
+        }
+      },
+      "attributes/long stored key": {
+        "expected": false,
+        "validators": {
+          "VectorStoreFileAttributes": false,
+          "BetaVectorStoreFileAttributes": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "attributes/long stored value": {
+        "expected": false,
+        "validators": {
+          "VectorStoreFileAttributes": false,
+          "BetaVectorStoreFileAttributes": false,
+          "application": false,
+          "bundle": false
+        }
+      },
+      "attributes/17 entries": {
+        "expected": false,
+        "validators": {
+          "VectorStoreFileAttributes": false,
+          "BetaVectorStoreFileAttributes": false,
+          "application": false,
+          "bundle": false
+        }
+      }
+    },
+    "decisions": 68
+  },
+  "storage_limits": {
+    "attributes": 16,
+    "key_characters": 64,
+    "value_characters": 512
+  },
+  "query_budget": {
+    "depth": 16,
+    "nodes": 256,
+    "set_elements": 128,
+    "charged_bytes": 65536
+  },
+  "observable_results": [
+    "empty attribute names round trip independently of absent keys",
+    "empty conjunction includes every eligible row; empty disjunction includes none",
+    "lookup keys and comparison strings use the existing aggregate query budget; stored attributes retain their own limits"
+  ],
+  "schema_generators": [
+    "tools.serve_responses.build_contract --check",
+    "tools.serve_protocol.build_contract --check"
+  ],
+  "model_starts": 0,
+  "http_short_acceptance": "pending",
+  "production_publication": "pending"
+}
