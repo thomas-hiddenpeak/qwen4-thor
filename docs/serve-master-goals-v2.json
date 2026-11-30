@@ -95,7 +95,8 @@
         "evidence/serve-sdk-routes-20261126/compact-six-sdk-20261130.json",
         "evidence/serve-vector-batch-presentation-20261130/cpu.json",
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3681,7 +3682,8 @@
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
         "evidence/serve-project-review-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
-        "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json"
+        "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7660,7 +7662,8 @@
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
         "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": null,
       "security_requirements": [
@@ -8780,7 +8783,8 @@
         "evidence/serve-session-artifact-sdk-20261130/historical-six-sdk.json",
         "evidence/serve-vector-batch-presentation-20261130/cpu.json",
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11460,7 +11464,8 @@
         "evidence/serve-vector-file-filters-20261130/capacity.json",
         "evidence/serve-hosted-skill-archives-20261130/capacity.json",
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -11596,7 +11601,8 @@
         "evidence/serve-version-legacy-root-repair-20261112/README.md",
         "evidence/serve-version-delivery-20261112/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-hosted-skill-archives-20261130/managed.json"
+        "evidence/serve-hosted-skill-archives-20261130/managed.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -12628,7 +12634,8 @@
         "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
         "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15769,7 +15776,8 @@
         "evidence/serve-sdk-routes-20261126/compact-six-sdk-20261130.json",
         "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
         "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-vector-batch-presentation-20261130/managed.json"
       ],
       "release": null,
       "surface_prose_audit": {
