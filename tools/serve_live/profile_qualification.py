@@ -67,6 +67,11 @@ def observations(directory, accepted):
             evidence_sha256={p: package.sha(phase/p) for p in (
                 'configuration.wire', 'capabilities.json', 'core-after.wire',
                 'observation.json', 'result.json', 'cleanup.json', 'plan.json')})
+        if 'realtime_transcription_handoff' in plan:
+            from tools.serve_responses import realtime_credential_profiles as credential_profiles
+            current = profiles[name]['evidence_sha256']
+            current.update(credential_profiles.verify(phase, plan, declared, current))
+            continue
         if 'vector_batch_handoff' in plan:
             from tools.serve_responses import vector_batch_profiles as vector_batches
             current = profiles[name]['evidence_sha256']

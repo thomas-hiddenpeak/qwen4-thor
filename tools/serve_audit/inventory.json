@@ -1741,7 +1741,8 @@
         "docs/SERVE_REALTIME_MCP_2026-11-20.md",
         "docs/evidence/serve-realtime-mcp-binding-delivery-20261120/README.md",
         "docs/evidence/serve-realtime-mcp-managed-recovery-20261120/README.md",
-        "docs/SERVE_REALTIME_TRACING_2026-11-20.md"
+        "docs/SERVE_REALTIME_TRACING_2026-11-20.md",
+        "docs/evidence/serve-realtime-credential-contract-20261130/capacity.json"
       ]
     },
     "DELETE /v1/realtime/traces/{trace_id}": {
@@ -2410,7 +2411,8 @@
         "src/server/chat_realtime_secrets.cpp",
         "src/server/realtime_transcription_protocol.cpp",
         "src/server/realtime_client_secrets.cpp",
-        "src/service/ingress_main.cpp"
+        "src/service/ingress_main.cpp",
+        "docs/evidence/serve-realtime-credential-contract-20261130/capacity.json"
       ]
     },
     "POST /v1/realtime/sessions": {
@@ -4217,7 +4219,7 @@
     "include/q4t/server/realtime_trace_session.h": "0e70216e48a10046d4f0584e33b4c65d492b9001c2943220415cc26a5e27d248",
     "include/q4t/server/realtime_trace_store.h": "6490a52f448b4bab36e9aeb8cb097aabfe9510a54c87f2b56827121ed087c65b",
     "include/q4t/server/realtime_transcript_history.h": "d97b1a2ccc916509fbbfb83bd4f55df22c037225011ba365a10c591da8c620fb",
-    "include/q4t/server/realtime_transcription_protocol.h": "901d27fba3672eec30bee8ec687334a0def3c854e399050489bbe1e9610adf6d",
+    "include/q4t/server/realtime_transcription_protocol.h": "ae916b46a4d04391d1912b741a3850fcda2c804a5097a3466d8082fe7c20b09a",
     "include/q4t/server/realtime_transcription_pump.h": "fb5466ca0e10ed20bb8d7e45dadd0ad01dac11287b93c49a1d795253cc0611ef",
     "include/q4t/server/realtime_transcription_session.h": "69c33ed994ecd1990d0225ccf6997fbb8c5fbaf2eef66c6224b239d3e0ebdff3",
     "include/q4t/server/realtime_translation.h": "a49ca0101b2f9be17d98a1e8228f71aed387f54bb53cbaa802520262bf4f4427",
@@ -4551,7 +4553,7 @@
     "src/server/chat_prompt.cpp": "7f8d470e1676516f6af5307535992e8f57068990d8497877595f37a5d38d95df",
     "src/server/chat_realtime.cpp": "350dcb749ca4d88a97f0a841acbe126b5f936a469a57610b728af8ff2dd2687e",
     "src/server/chat_realtime_conversation.cpp": "35db1780c056f6635daf85821549d8f9ac7983f76a05e3a35b9b421bc7669da0",
-    "src/server/chat_realtime_secrets.cpp": "c554ac3d2a72176e190916d28738c68a5b8d45ae1e0f40df16d1cc513441f615",
+    "src/server/chat_realtime_secrets.cpp": "805a6807759d7e29e39f21544a59cedd47f60874932a5d1ffb16073b699a25a8",
     "src/server/chat_realtime_stream.cpp": "6732f242ebecede07e1823ae8cbdac40db0a97eadac85de28292702500ebb4ab",
     "src/server/chat_realtime_translation.cpp": "17897aa9dd71632c069fcca1e6dbd66b14a8dd102a5297e82a3ad3d6943b8379",
     "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
@@ -4873,7 +4875,7 @@
     "src/server/realtime_trace_session.cpp": "739c2e2d340acb1865e238d94fa67c59783fae928cc7373655d4097bb85bf5ac",
     "src/server/realtime_trace_store.cpp": "e1b1ade794248bb7f58270f42839d9f80dd9f17805cbf7dcd68c3189dbc3dce1",
     "src/server/realtime_transcript_history.cpp": "82395bfcece8c08a9d62b7dbe30198f7bc49d2f136420bd28bdf86b2668492f6",
-    "src/server/realtime_transcription_protocol.cpp": "74c32b593367c5bdbb3fe653a9cea2d2f3a3a04ce19eeba84cb9d517cbc148ca",
+    "src/server/realtime_transcription_protocol.cpp": "a02cb6d3d1c6aa746c90480ccf42573adfd7679ac833e9b9e22b62d9cf883be2",
     "src/server/realtime_transcription_pump.cpp": "d49e4dbd8b767abb1d902808518483633874bf6f9355efeeb7cbcb7a9c0130c6",
     "src/server/realtime_transcription_session.cpp": "1b9d6d3adaec7cb34ab0aa13e07edf90785fdd2da1a5067292099ca3d05a000a",
     "src/server/realtime_translation.cpp": "3a2f31ae18aa3b64c91aeb37abbe97fd832ad234f218a694cc5fa9af9316de3d",
@@ -5198,7 +5200,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "faeee7ee844b86a87ce9714d9b424744b458254770cb6d8b3c99b4a937c48984",
+    "tools/serve_recovery/profile_live_reuse.py": "0491d17cbb4479f7090a7042358feccaa79c744274bc993b6cc79f4126fef8e7",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -7382,7 +7384,8 @@
         "docs/SERVE_REALTIME_MCP_2026-11-20.md",
         "docs/evidence/serve-realtime-mcp-binding-delivery-20261120/README.md",
         "docs/evidence/serve-realtime-mcp-managed-recovery-20261120/README.md",
-        "docs/SERVE_REALTIME_TRACING_2026-11-20.md"
+        "docs/SERVE_REALTIME_TRACING_2026-11-20.md",
+        "docs/evidence/serve-realtime-credential-contract-20261130/capacity.json"
       ]
     },
     "GET /v1/live/sessions": {
@@ -8456,7 +8459,8 @@
         "src/server/chat_realtime_secrets.cpp",
         "src/server/realtime_transcription_protocol.cpp",
         "src/server/realtime_client_secrets.cpp",
-        "src/service/ingress_main.cpp"
+        "src/service/ingress_main.cpp",
+        "docs/evidence/serve-realtime-credential-contract-20261130/capacity.json"
       ]
     },
     "POST /v1/realtime/sessions": {
@@ -14232,6 +14236,32 @@
       "current": {
         "primary": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
         "light": "0975001587cbb6b89df2057103b1e6bfd1bb48849d3d4c7d747f0d9f7554b436"
+      }
+    }
+  },
+  "realtime_transcription_handoff_20261201": {
+    "routes": [
+      "POST /v1/realtime/transcription_sessions",
+      "GET /v1/realtime"
+    ],
+    "sources": [
+      "include/q4t/server/realtime_transcription_protocol.h",
+      "src/server/chat_realtime_secrets.cpp",
+      "src/server/realtime_transcription_protocol.cpp",
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "evidence": [
+      "docs/evidence/serve-realtime-credential-contract-20261130/candidate.json",
+      "docs/evidence/serve-realtime-credential-contract-20261130/capacity.json"
+    ],
+    "capacity_review": {
+      "predecessor": {
+        "primary": "52eb115247929b8c59fa7d4d712e02f15d07739e69c842841b966b5a8021a499",
+        "light": "0975001587cbb6b89df2057103b1e6bfd1bb48849d3d4c7d747f0d9f7554b436"
+      },
+      "current": {
+        "primary": "78e9d23572d993034b90fd67c9d7a79dfdf3d66cce400508d6275c4de7fd32b5",
+        "light": "bd60688aa772a23be719b779a8c955832b79373f084408d60a43e7a132d38d31"
       }
     }
   }
