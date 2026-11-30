@@ -463,7 +463,11 @@ raise SystemExit(g.run_guard([sys.executable, '-B', {str(fixture)!r}],
                     return self.observation(pid)
                 time.sleep(.005)
             self.fail('blocked probe prevented protective termination')
-        rc, state = self.run_supervisor(observe, restarts=3, read_memory=reader)
+        # Allow process launch and durable ownership writes before arming
+        # pressure. The blocked probe independently limits protection to 1 s.
+        rc, state = self.run_supervisor(observe, restarts=3, read_memory=reader,
+                                        config_overrides=dict(startup_seconds=5))
+        self.assertTrue(armed.is_set())
         self.assertEqual((rc, state['attempts'], state['restarts']), (1, 1, 0))
         self.assertEqual(state['error'], 'critical_memory_pressure')
         self.assertTrue(state['memory']['signal_sent'])
