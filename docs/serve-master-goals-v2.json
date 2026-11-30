@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-name-bounds-20261130/native-build.json",
         "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -3593,6 +3594,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-name-bounds-20261130/native-build.json",
         "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -8626,6 +8628,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-name-bounds-20261130/native-build.json",
         "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
@@ -11285,6 +11288,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
         "evidence/serve-metadata-filters-20261130/delivery.json",
@@ -12384,6 +12388,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/managed.json",
         "evidence/serve-agent-resources-sdk-20261130/issued-six-sdk.json",
@@ -15459,6 +15464,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-vault-name-bounds-20261130/managed.json",
         "evidence/serve-vault-name-bounds-20261130/native-build.json",
         "evidence/serve-vault-name-bounds-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
