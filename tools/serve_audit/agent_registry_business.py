@@ -41,7 +41,7 @@ def reader(sdk, runtime, config, errors):
         return json.loads(line)
 
     try:
-        mode = 'generic' if sdk in GENERIC else 'resource'
+        mode = 'generic' if sdk in GENERIC and config.get('family') != 'assistants' else 'resource'
         require(exchange(dict(config, version=version)) == dict(version=version, mode=mode),
                 f'{sdk} version or Agent registry accessor differs')
         yield exchange
