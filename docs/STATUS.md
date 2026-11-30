@@ -1,5 +1,7 @@
 # 当前状态（2026-11-30）
 
+主容量在索引期间取消项目资料批次，轻量容量重开同一批次，仍可用普通 HTTP 和 Node SDK 分别读取标准与兼容的对象类型。两个原文件的字节摘要一致，跨客户访问返回 404，两个容量下的独立 Chat 均答 42。两次模型启动分别完成 13、10 条专项请求，另有 78 次正常 NVML 采样。候选已取得容量资格，当前设备登记仍为 rev634。 [容量回执](evidence/serve-vector-batch-presentation-20261130/capacity.json)
+
 原生向量文件批次的创建、读取和取消现在按客户端选择回包。普通 HTTP 返回上游 OpenAPI 声明的 `vector_store.file_batch`，六版官方 SDK 收到其类型声明要求的 `vector_store.files_batch`。同一历史批次可用两种方式读取，存储中的 ID、终态和文件计数均保留。可选 nginx 的独立与自监护配置共享同一转发规则。 Thor 候选在 52.751 秒内完成 91 个不同请求。六个 SDK 都在工作进程认领后取消了批次，12 个文件均已取消。后续独立批次成功索引发行记录，模型经 file_search 答出 634，另一客户通过 Chat 得到 42。登记的默认仍为 rev634，本次候选回执尚未计入发行矩阵。 [实机回执](evidence/serve-vector-batch-presentation-20261130/candidate.json) · [历史批次与 CPU 检查](evidence/serve-vector-batch-presentation-20261130/cpu.json)
 
 六版 SDK 经 rev634 原生 TLS 读取了同一 Agent 工具回合发布的六份发行记录。模型先调用 read_release_record，回填后回答 634。各客户端列出产物、读取元数据、核对下载字节并删除各自的副本，六份工作区源文件仍可列出。24 次跨客户请求、6 次错绑会话下载和 18 次删除后访问均返回 404，独立 Chat 回答 42。100 条实机请求使成功回包覆盖增至 200/231 个方法、1101 个方法与 SDK 版本组合。 [实机回执](evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json)
