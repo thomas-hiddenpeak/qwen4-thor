@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+PR #249 的内存保护用例现给进程创建和归属登记独立的启动时间。Thor 在子进程身份读取处暂停 160 毫秒，复现了主机 CI 中的 100 毫秒启动超时。修正后，同一复现及 55 项内存和期限检查全部通过。用例仍要求压力生效后 1 秒内终止真实子进程，重启次数为零且清理完成。 [主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46496160634/job/142121510442)
+
 主线合入录音和视频 SDK 证据后，与 rev638 的四项实时凭据记录逐项去重。合计 208/231 个方法、1154 个方法与 SDK 版本组合有真实成功响应。
 
 rev638 的四项实时凭据签发方法均已通过六版 SDK 的真实业务核对。24 份凭据各自兑换了不同的 WebSocket 会话。21 次签发使用 SDK 命名资源方法，3 次翻译凭据签发使用旧版 SDK 的通用请求方法。四条辅助 HTTP 请求单列。累计 205/231 个方法、1136 个方法与版本组合有真实成功记录。 [业务签发与兑换](evidence/serve-realtime-credential-contract-20261130/candidate-wire.json) · [发行](evidence/serve-realtime-credential-contract-20261130/delivery.json)
