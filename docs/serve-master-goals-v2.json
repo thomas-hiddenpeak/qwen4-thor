@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json",
@@ -1214,8 +1215,7 @@
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Managed model recovery and gateway fallback business acceptance",
-          "Issue both packages and update the operator handoff"
+          "Issue the default-policy package pair and update the operator handoff"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
@@ -1227,7 +1227,7 @@
         "capacity_evidence": "evidence/serve-live-outbound-sip-20261201/profiles.json",
         "verified_capacity_calls": 2,
         "previous_recording_verified_bytes": 537016,
-        "managed_recovery_verified": false,
+        "managed_recovery_verified": true,
         "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json",
         "capacity_test_recording_enabled": true,
         "default_package_recording_enabled": false,
@@ -1235,7 +1235,9 @@
         "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json",
         "default_policy_recovery_verified": true,
         "recording_policy_recovery_verified": false,
-        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json"
+        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json",
+        "managed_evidence": "evidence/serve-live-outbound-sip-20261201/managed.json",
+        "verified_managed_calls": 8
       }
     },
     {
@@ -4906,6 +4908,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json",
@@ -7694,8 +7697,7 @@
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Managed model recovery and gateway fallback business acceptance",
-          "Issue both packages and update the operator handoff"
+          "Issue the default-policy package pair and update the operator handoff"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
@@ -7707,7 +7709,7 @@
         "capacity_evidence": "evidence/serve-live-outbound-sip-20261201/profiles.json",
         "verified_capacity_calls": 2,
         "previous_recording_verified_bytes": 537016,
-        "managed_recovery_verified": false,
+        "managed_recovery_verified": true,
         "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json",
         "capacity_test_recording_enabled": true,
         "default_package_recording_enabled": false,
@@ -7715,7 +7717,9 @@
         "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json",
         "default_policy_recovery_verified": true,
         "recording_policy_recovery_verified": false,
-        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json"
+        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json",
+        "managed_evidence": "evidence/serve-live-outbound-sip-20261201/managed.json",
+        "verified_managed_calls": 8
       }
     },
     {
@@ -8838,6 +8842,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-sip-disposition-sdk-20261201/issued.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/candidate.json",
@@ -10657,8 +10662,7 @@
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Managed model recovery and gateway fallback business acceptance",
-          "Issue both packages and update the operator handoff"
+          "Issue the default-policy package pair and update the operator handoff"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
@@ -10670,7 +10674,7 @@
         "capacity_evidence": "evidence/serve-live-outbound-sip-20261201/profiles.json",
         "verified_capacity_calls": 2,
         "previous_recording_verified_bytes": 537016,
-        "managed_recovery_verified": false,
+        "managed_recovery_verified": true,
         "candidate_package_evidence": "evidence/serve-live-outbound-sip-20261201/packages.json",
         "capacity_test_recording_enabled": true,
         "default_package_recording_enabled": false,
@@ -10678,7 +10682,9 @@
         "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json",
         "default_policy_recovery_verified": true,
         "recording_policy_recovery_verified": false,
-        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json"
+        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json",
+        "managed_evidence": "evidence/serve-live-outbound-sip-20261201/managed.json",
+        "verified_managed_calls": 8
       }
     },
     {
@@ -11604,6 +11610,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "evidence/serve-hosted-skill-archives-20261130/delivery.json",
@@ -12194,6 +12201,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-resource-kernel-cpu-20261112/README.md",
         "evidence/serve-resource-install-cpu-20261112/README.md",
         "evidence/serve-resource-launch-cpu-20261112/README.md",
@@ -12779,6 +12787,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/candidate.json",
         "evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json",
@@ -15956,6 +15965,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-sip-disposition-sdk-20261201/issued.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json",
