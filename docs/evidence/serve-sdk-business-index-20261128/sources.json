@@ -1509,6 +1509,15 @@
       "receipt": "serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "ceb1b39d1b4ed0e8b89f35c642a38755d90d7277ed7eb918253e9d7d0c7f1b25"
     },
+    "sip-carrier-disposition": {
+      "revision": 638,
+      "manifest": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
+      "requests": 36,
+      "transport": "native TLS, client-scoped SIP over mutual TLS, signed incoming notifications",
+      "receipt": "serve-sip-disposition-sdk-20261201/issued.json",
+      "receipt_sha256": "75e6734c03807440af9b90db4920ad89eff041f217783a7905cf100b8dda71f3",
+      "wire_sha256": "4d24c75b8c88e2ca117907346eeac3b43c43fe583b3916c6f4ba5033667d08d3"
+    },
     "realtime-credential-issuance": {
       "revision": 638,
       "manifest": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
@@ -1599,10 +1608,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2923,
-  "assigned_requests": 2922,
-  "methods_with_success": 208,
-  "method_sdk_pairs_with_success": 1154,
+  "source_requests": 2959,
+  "assigned_requests": 2958,
+  "methods_with_success": 210,
+  "method_sdk_pairs_with_success": 1166,
   "unassigned": [
     {
       "suite": "uploads",

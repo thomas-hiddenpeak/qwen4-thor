@@ -31,6 +31,7 @@ from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
 from .vector_batch_sdk_evidence import vector_batch_campaign
 from .issued_realtime_credentials import credential_campaign
+from .issued_sip_disposition import campaign as sip_disposition_campaign
 from .video_character_sdk_evidence import video_character_campaign
 from .vector_file_sdk_evidence import vector_file_campaign
 from .vector_store_sdk_evidence import vector_store_campaigns
@@ -422,6 +423,10 @@ def render():
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = assistant_tool_campaign(EVIDENCE / 'serve-assistant-tool-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = sip_disposition_campaign(
+        EVIDENCE / 'serve-sip-disposition-sdk-20261201', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = credential_campaign(
