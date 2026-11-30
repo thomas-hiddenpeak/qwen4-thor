@@ -5,6 +5,7 @@ import math
 from tools.serve_responses.moderations_contract import CATEGORIES
 
 from .agent_registry_business import GENERIC, MODEL, projection, reader
+from .json_response_contract import HYPHENATED_RETENTION_CLIENTS
 from .producer_sdk_evidence import require
 
 ALERT = '/safety/alerts/{id}'
@@ -60,6 +61,13 @@ def parsed_digest(result, resource):
         require(parsed['output_text'] == answer_text(raw['reply']), 'SDK output_text differs')
         parsed = {k: v for k, v in parsed.items() if k != 'output_text'}
     return projection(sdk_projection(parsed))
+
+
+def reviewed_response_digest(response, sdk):
+    expected = 'in-memory' if sdk in HYPHENATED_RETENTION_CLIENTS else 'in_memory'
+    require(response.get('prompt_cache_retention') == expected,
+            'The retained cache policy differs from the reader SDK contract')
+    return projection(dict(response, prompt_cache_retention='in_memory'))
 
 
 def decision_input(revision, desired, sdk):
@@ -128,8 +136,10 @@ def scenario(sdk, records, publication, exchange, catalog, contract=None):
         traces.add(trace)
         value = raw['reply']
         if contract is not None:
-            validated = contract.check(raw, value, client=sdk)
-            require(validated[:2] == (method, route) and (status >= 400 or validated[2] == 'operation'),
+            validated = contract.check_sdk(raw, value, client=sdk)
+            schema_source = ('sdk_retention' if route == RESPONSE and sdk in HYPHENATED_RETENTION_CLIENTS
+                             else 'operation')
+            require(validated[:2] == (method, route) and (status >= 400 or validated[2] == schema_source),
                     'Original OpenAPI operation differs')
         if code is not None:
             require(value['error']['code'] == code, f'{sdk} {route} error code differs')
@@ -162,18 +172,25 @@ def scenario(sdk, records, publication, exchange, catalog, contract=None):
     check_moderation(moderation)
     call(MODERATIONS, fields=dict(model='not-a-served-model', input=saved['reason']),
          status=404, code='model_not_found')
-    return dict(sdk=sdk, revision=revision, requests=rows)
+    return dict(sdk=sdk, revision=revision, source_response_sha256=reviewed_response_digest(response, sdk),
+                requests=rows)
 
 
-def exercise(sdk, runtime, config, errors, records, publication, contract, capture):
+def exercise(sdk, runtime, config, errors, records, publication, contract, capture, *, prefix=()):
+    retained = iter(prefix)
     with reader(sdk, runtime, dict(config, family='project-review'), errors) as send:
         def exchange(cmd):
+            old = next(retained, None)
+            if old is not None:
+                return old
             result = send(cmd)
             packet = dict(wire=result['wire'], accessor=result['accessor'],
                           sdk_projection=parsed_digest(result, cmd['resource_path']))
             capture(packet)
             return packet
-        return scenario(sdk, records, publication, exchange, contract.catalog, contract)
+        actor = scenario(sdk, records, publication, exchange, contract.catalog, contract)
+        require(next(retained, None) is None, 'Extra packets in the retained review prefix')
+        return actor
 
 
 def verify_actor(actor, sdk, records, publication, catalog, contract=None):

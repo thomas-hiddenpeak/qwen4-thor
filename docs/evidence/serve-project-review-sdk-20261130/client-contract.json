@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "scope": "SDK-specific stored Responses cache enum and preservation of the complete native reply",
+  "sdk": {
+    "python-2.8.1": {
+      "source": "response.py",
+      "sha256": "308afd7a51afad8b13e8e4254669268b28b4d358b88d1f10a8a48ec62db126d7",
+      "wire_enum": [
+        "in-memory",
+        "24h"
+      ]
+    },
+    "python-2.33.0": {
+      "source": "response.py",
+      "sha256": "f530a099cc7960700fba4afd40380736d4d66d22f8938ff05772ad2269bc216e",
+      "wire_enum": [
+        "in_memory",
+        "24h"
+      ]
+    },
+    "python-3.42.1": {
+      "source": "response.py",
+      "sha256": "b7f94706e91b9e0c7e857b74c0ea2430ec4f3a8f645833e9490d33d57f6b8ee0",
+      "wire_enum": [
+        "in_memory",
+        "24h"
+      ]
+    },
+    "python-3.55.1": {
+      "source": "response.py",
+      "sha256": "2cb58867f09783cdd0d892d968f4103d4e23d573e427112c575abcd390da7bb5",
+      "wire_enum": [
+        "in_memory",
+        "24h"
+      ]
+    },
+    "node-6.34.0": {
+      "source": "responses.d.ts",
+      "sha256": "6c178ebb79616dea74baa4a5d0fbd6e4381a5841e7c79e41c5eaf3f52e6641e6",
+      "wire_enum": [
+        "in-memory",
+        "24h"
+      ]
+    },
+    "node-7.47.0": {
+      "source": "responses.d.ts",
+      "sha256": "36e7fa75452efa336eaae2e8664a5f872073a8ce8522b62879de5bf3e53a56f8",
+      "wire_enum": [
+        "in_memory",
+        "24h"
+      ]
+    }
+  },
+  "checks_on_six_packages": 42,
+  "model_starts_for_enum_checks": 0,
+  "original_response_record_sha256": "32fa86aafe2940da90b726ab4ee0060aa8c9771fecab457ac333924011ba0722",
+  "original_response_sha256": "2bdd6a6c94487a4dd7804a0974ad21b4390a21d753f92470e852c63c53369ece",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "original_run": {
+    "runtime": {
+      "status": "FAIL",
+      "starts": 1,
+      "ports_free": true,
+      "unchanged_default": true,
+      "model_pid": 3465927,
+      "model_exit": 0,
+      "recorded_requests": 3,
+      "requests": 0,
+      "seconds": 35.141
+    },
+    "plan_sha256": "b74b7d529731800c12cb151b9334562378e18db5435b76a3f5ebda9af8a934b8",
+    "observations_sha256": "2bd87bf5e4eaf60057f6fc5ba7365839c4ea39907d46b27c9d03f934c279405e",
+    "model": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+    "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+    "manifest": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+    "guard": "COMMAND_FAILED",
+    "child_returncode": 1,
+    "inherited": true,
+    "backend": "nvml",
+    "lease_sha256": "d29ec4a96d66c2f4ab684ebae2e281c0797942931baf727de92a85049bdfff2f",
+    "samples": 35,
+    "samples_sha256": "9f23ea8b993affc38432f3e1b24717694800ba2bc94ad3f0838fb04d7ad11d1d",
+    "error_log_sha256": "16c5042283ced28921030dd1a1e409e3046c18e1e3b769051de007d349d08b82",
+    "endpoint": "/responses/{response_id}"
+  },
+  "source_sha256": {
+    "tools/serve_audit/json_response_contract.py": "8329c91d0a94dff6e05a0baf5bfa48af0be0512fc277c6e502348c93ee167209",
+    "tools/serve_audit/project_review_business.py": "548d8f54160a6f08dfbdd466ee73cd191413cc663b1720231a995d2da85a6e8d",
+    "src/server/http_request.cpp": "039d4eebe2e79415567427dd0eb4edabeef97383767c6f50e2b5761c1e3b1921",
+    "src/server/responses_output.cpp": "77f162152ee57a07281a19ee58a3b7bc7d8e4c1dc482231d3228fa1613538b22"
+  },
+  "targeted_suite_sha256": "45cccacf044276fd3d27525e6241ce83cf401ac28bc16a64de83f177848d2ae8",
+  "tests_source_sha256": "91551d611b2f6e5a0d3e28ec71223e2a192696a23268808f1d4372dacb6c86cf"
+}

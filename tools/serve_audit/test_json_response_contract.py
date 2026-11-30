@@ -11,6 +11,40 @@ ROUTE = "/agents/environments/{environment_id}/files"
 CAPTURE = ROOT/"docs/evidence/serve-environment-file-pages-20261129/cpu-requests.json"
 
 
+class NegotiatedRetention(unittest.TestCase):
+    def test_only_the_versioned_response_read_changes_enum(self):
+        route = '/responses/{response_id}'
+        params = {'anyOf': [{'type': 'string', 'enum': ['in_memory', '24h']}, {'type': 'null'}]}
+        resource = {'type': 'object', 'properties': {'prompt_cache_retention': params, 'id': {'type': 'string'}},
+                    'required': ['id']}
+        reply = {'200': {'content': {'application/json': {'schema': {
+            '$ref': '#/components/schemas/ModelResponseProperties'}}}}}
+        document = {'paths': {route: {'get': {'responses': reply}}, '/responses': {'post': {'responses': reply}}},
+                    'components': {'schemas': {'ModelResponseProperties': resource}}}
+        audit = JsonResponseContract(document, Catalog([('GET', route), ('POST', '/responses')]))
+        path = ROOT/'docs/evidence/serve-project-review-sdk-20261130/first-device-requests.jsonl'
+        wire = json.loads(path.read_bytes().splitlines()[2])['wire']
+        body = wire['reply']
+        for client in ('python-2.8.1', 'node-6.34.0'):
+            self.assertEqual(audit.check_sdk(wire, body, client=client), ('GET', route, 'sdk_retention'))
+            for value in ('24h', None):
+                audit.check_sdk(wire, dict(body, prompt_cache_retention=value), client=client)
+            with self.assertRaisesRegex(ValueError, 'retention failed'):
+                audit.check_sdk(wire, dict(body, prompt_cache_retention='in_memory'), client=client)
+            with self.assertRaisesRegex(ValueError, 'id failed'):
+                audit.check_sdk(wire, dict(body, id=42), client=client)
+            with self.assertRaisesRegex(ValueError, 'retention failed'):
+                audit.check_sdk(dict(wire, method='POST', path='/v1/responses'), body, client=client)
+        for client in ('python-2.33.0', 'python-3.42.1', 'python-3.55.1', 'node-7.47.0'):
+            with self.assertRaisesRegex(ValueError, 'retention failed'):
+                audit.check_sdk(wire, body, client=client)
+            audit.check_sdk(wire, dict(body, prompt_cache_retention='in_memory'), client=client)
+        with self.assertRaisesRegex(ValueError, 'retention failed'):
+            audit.check(wire, body)
+        self.assertEqual(params['anyOf'][0]['enum'], ['in_memory', '24h'])
+        self.assertEqual(body['prompt_cache_retention'], 'in-memory')
+
+
 class JsonReplies(unittest.TestCase):
     def setUp(self):
         self.schema = json.loads((ROOT/"docs/serve-openapi-bundle-v1.json").read_bytes())

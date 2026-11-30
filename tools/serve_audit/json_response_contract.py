@@ -1,5 +1,6 @@
 """Check captured SDK JSON responses against a local OpenAPI document."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -9,10 +10,10 @@ from referencing import Registry
 from referencing.jsonschema import DRAFT202012
 
 from .render_sdk_matrix import CATALOG
-from .sdk_business_evidence import Catalog
 
 
 _DOCUMENT = "urn:q4t:captured-response-contract"
+HYPHENATED_RETENTION_CLIENTS = frozenset({"python-2.8.1", "node-6.34.0"})
 
 
 def _pointer(*keys):
@@ -26,6 +27,27 @@ class JsonResponseContract:
         self.catalog = catalog
         self.registry = Registry().with_resource(_DOCUMENT, DRAFT202012.create_resource(document))
         self.validators = {}
+        self.legacy_retention_contract = None
+
+    def check_sdk(self, wire, body, *, client):
+        """Validate the negotiated response view, preserving the original wire and OpenAPI document."""
+        if (client not in HYPHENATED_RETENTION_CLIENTS or wire["status"] != 200
+                or self.catalog.match(wire, client=client) != ("GET", "/responses/{response_id}")):
+            return self.check(wire, body, client=client)
+        if self.legacy_retention_contract is None:
+            components = self.document["components"]
+            schemas = components["schemas"]
+            properties = deepcopy(schemas["ModelResponseProperties"])
+            variants = properties["properties"]["prompt_cache_retention"]["anyOf"]
+            string, = (part for part in variants if part.get("type") == "string")
+            if string["enum"] != ["in_memory", "24h"]:
+                raise ValueError("Unrecognized OpenAPI prompt cache retention enum")
+            string["enum"] = ["in-memory", "24h"]
+            updated = dict(components, schemas=dict(schemas, ModelResponseProperties=properties))
+            self.legacy_retention_contract = JsonResponseContract(
+                dict(self.document, components=updated), self.catalog)
+        method, route, _ = self.legacy_retention_contract.check(wire, body, client=client)
+        return method, route, "sdk_retention"
 
     def _validator(self, route, method, status):
         path = route.partition("?")[0]
@@ -97,6 +119,8 @@ class JsonResponseContract:
 
 
 def main():
+    from .sdk_business_evidence import Catalog
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--openapi", type=Path, required=True)
     ap.add_argument("--capture", type=Path, required=True, help="File containing captured HTTP rows")

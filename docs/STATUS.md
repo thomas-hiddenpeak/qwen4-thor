@@ -1,5 +1,7 @@
 # 当前状态（2026-11-30）
 
+rev634 实机的第三个请求读回了原回答 72。首次验收把 Python 2.8.1 的缓存期限拼写按新版 OpenAPI 校验而失败。已核对六版 SDK 声明，Python 2.8.1、Node 6.34.0 使用 in-memory，其余四版使用 in_memory。两种回复完整内容只差该字段。版本专属校验保留原始字节，42 项正反例复核通过，首轮 3 条真实请求将按其请求 ID 复用。 [复核记录](evidence/serve-project-review-sdk-20261130/client-contract.json)
+
 六版官方 SDK 在本机 TLS 回放中分别解析了五种已有实机回复。三版旧客户端通过 SDK 通用方法读取 Safety 和调用 Decisions，六版都使用专用方法读取 Responses 和调用 Moderations。原始告警、复核单和模型回答 72 与旧运行回执一致。本次 30 个请求用于核对客户端解析，模型启动 0 次。下一步在已登记发行包验证客户隔离与两项实时分类。 [回放记录](evidence/serve-project-review-sdk-20261130/cpu.json)
 
 六版官方 SDK 在已登记的 rev634 上通过八个接口读回旧模型生成的子代理历史。两轮回答为 576 和 577，按游标读取的父回合追踪、子回合及消息均匹配原记录。48 次跨客户请求和 12 次错绑父回合请求均返回 404。本轮 145 条 TLS 请求、一次模型启动，独立客户的新 Chat 回答 42。业务矩阵累计 182/231 个方法、1015 个方法与 SDK 版本组合。 [业务回执](evidence/serve-session-history-sdk-20261130/issued-six-sdk.json)
