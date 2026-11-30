@@ -1491,6 +1491,29 @@
       "receipt": "serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "ceb1b39d1b4ed0e8b89f35c642a38755d90d7277ed7eb918253e9d7d0c7f1b25"
     },
+    "realtime-credential-issuance": {
+      "revision": 638,
+      "manifest": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
+      "requests": 24,
+      "observed": "qualified candidate before issuance",
+      "transport": "native TLS and redeemed WebSockets",
+      "methods": [
+        "POST /realtime/client_secrets",
+        "POST /realtime/sessions",
+        "POST /realtime/transcription_sessions",
+        "POST /realtime/translations/client_secrets"
+      ],
+      "sdk_accessors": {
+        "resource": 21,
+        "generic": 3
+      },
+      "separate_websockets": 24,
+      "separate_http_controls": 4,
+      "wire": "serve-realtime-credential-contract-20261130/candidate-wire.json",
+      "wire_sha256": "9c418831c1798c3ea4a90eff81230a3ce27fa9683508fb64bb6a9ae4288db006",
+      "receipt": "serve-realtime-credential-contract-20261130/delivery.json",
+      "receipt_sha256": "b8f0031f9923f37242009b6cadd8ec97e9d737caff4c7e485ac46f1effa28ff4"
+    },
     "vector-file-batch-cancel": {
       "revision": 636,
       "manifest": "2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37",
@@ -1548,10 +1571,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2859,
-  "assigned_requests": 2858,
-  "methods_with_success": 201,
-  "method_sdk_pairs_with_success": 1112,
+  "source_requests": 2883,
+  "assigned_requests": 2882,
+  "methods_with_success": 205,
+  "method_sdk_pairs_with_success": 1136,
   "unassigned": [
     {
       "suite": "uploads",
