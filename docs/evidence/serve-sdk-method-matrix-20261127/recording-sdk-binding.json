@@ -1,0 +1,107 @@
+{
+  "stage": "reconstruction_of_previous_qualified_downloads",
+  "publication": 574,
+  "engine": "6ff5f1f7aa03e18b905665a77dd3f3ff06ac49655aadb893dd47856cc205507a",
+  "ingress": "459616cc405759b4e63fdad35a764e518c600b3e03b73a2dac6d2044db4af69a",
+  "release_manifest": "7f2cd6e46509be749bc3c8afc70dc5e78f3ab8061b1b09deee701167ec5fd3d6",
+  "source_audio": {
+    "sha256": "e42cc244fb935192643159716489c108931c7f980e8c684540abdc3c863466b6",
+    "bytes": 2620472,
+    "channels": 2,
+    "sample_rate": 24000,
+    "frames": 655107,
+    "sample_bytes": 2
+  },
+  "session_id": "live_da232a4193b53ca8d669b91b8e187c82",
+  "operation": [
+    "GET",
+    "/v1/live/sessions/live_da232a4193b53ca8d669b91b8e187c82/content"
+  ],
+  "source_plan": "85d7ba062702e189f2f85267e3597c18896f9b2b5bbf979391fec754b2923ae7",
+  "source_result": "66f1802568dc692dcb45a2196ed4a5d495049984911dbab6593746dd1bb86f2a",
+  "source_lease": "c3a5ce5cf72033c62f0d9a2db7fd1aef42bfa5a0846b710fb72ca84f3cef7931",
+  "archived_driver": "78fff1994b9f7d118f2acdd8222fdd588d5ba1acc6357a3b4fd9d0e938908f90",
+  "reader_sha256": {
+    "download-candidate.py": "4931837e68c04300a9055dac2ac0828a44c13fc5bf662b6596d5285b5555603c",
+    "download-candidate.mjs": "10e009444b600cf68c0a14cc328e92365a2e0738e872c6df80abdee606207c6a"
+  },
+  "requests": {
+    "primary": [
+      {
+        "sdk": "python-2.8.1",
+        "trace": "req-cae2b752cdff284e1bbe87b02228b935",
+        "source_sha256": "e98c5f1b8fb53179476a3a5879aa42b07703160513aae92c9c6df7cf9620b3e0",
+        "mode": "generic"
+      },
+      {
+        "sdk": "python-2.33.0",
+        "trace": "req-956e7927e5e9752eeb59696fdc315ceb",
+        "source_sha256": "6100a77f0582b7d1e21923d0f3736a57aaddcaa402aca4c43a7114eee96ba29a",
+        "mode": "generic"
+      },
+      {
+        "sdk": "python-3.42.1",
+        "trace": "req-0c34d9b72e6da414dbfb0aacd8439aea",
+        "source_sha256": "f82b39cbe19a299ffe994f09a3791e18ca713fc2b0ccc7c70a17ccbb28d927f4",
+        "mode": "resource"
+      },
+      {
+        "sdk": "python-3.55.1",
+        "trace": "req-faf6bd9164923191b61dfb561d780816",
+        "source_sha256": "2bc4cb8a31930049ade8aaf0973004088672a2c6a6b50c511c1ba500172b22a7",
+        "mode": "resource"
+      },
+      {
+        "sdk": "node-6.34.0",
+        "trace": "req-447a9f474d9337e5dd0f844da4c9885f",
+        "source_sha256": "f45dae1abf00a349e0b1c64ad70e66f403cb91ee78014194117e90f499b5b2b7",
+        "mode": "generic"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "trace": "req-ba3609be883dc44b0fc3520fb44b906e",
+        "source_sha256": "9c4f427f62a699bb589155ce0116dc37e16a3fb5c236c6308773377a489aabbb",
+        "mode": "resource"
+      }
+    ],
+    "light": [
+      {
+        "sdk": "python-2.8.1",
+        "trace": "req-b304983d054571305423d6fd274f3a0a",
+        "source_sha256": "087964587f7bcfdbd4fbff06dad9a0e743524a964bb058b0fd6f4c0addb6220d",
+        "mode": "generic"
+      },
+      {
+        "sdk": "python-2.33.0",
+        "trace": "req-c1ffe01709ca4fc919f15b87419fe88d",
+        "source_sha256": "0bdfa7b322625172db7fcc022d95ce6f43fe36688fc7ac959714b59a4d329875",
+        "mode": "generic"
+      },
+      {
+        "sdk": "python-3.42.1",
+        "trace": "req-70e017b586ed8fcf24329fd0c6389c34",
+        "source_sha256": "ff7fcb80aaee5f6ac60f9732e4a8f92113768e02ff441a455fafc9b5d9d2422e",
+        "mode": "resource"
+      },
+      {
+        "sdk": "python-3.55.1",
+        "trace": "req-529ec9037dea0dd013cfa5132fae5ac8",
+        "source_sha256": "4af563c158f8bd72d7496a8eeceed449d4ad355f29774cdd8151b3fea444a5ad",
+        "mode": "resource"
+      },
+      {
+        "sdk": "node-6.34.0",
+        "trace": "req-191ee67c27262030ffea2df81dfaf0f1",
+        "source_sha256": "90d54842c8ece4d94a5356ed5598f1fc135902516c8830a03d65862d0773e0f1",
+        "mode": "generic"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "trace": "req-fc0c5ed2bd7ba449506002ee0d3f0cb0",
+        "source_sha256": "53d54cc0f857b347196bf8dc0e2097a79987faa79f9dd1a72318fffc7952f290",
+        "mode": "resource"
+      }
+    ]
+  },
+  "model_starts_this_replay": 0
+}

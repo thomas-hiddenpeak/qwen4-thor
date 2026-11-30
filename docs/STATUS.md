@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+已核对 rev574 在主、轻两套容量下的 12 次 Live 通话录音下载。六版 SDK 各有两份独立响应，请求 ID、录音 ID 和 2,620,472 字节 WAV 的摘要均可复核。HTTP 方法与路径按原始会话及实际 SDK 调用还原。业务成功矩阵现覆盖 204/231 个方法、1130 个方法与版本组合。 [来源与请求身份](evidence/serve-sdk-method-matrix-20261127/recording-sdk-binding.json)
+
 六版官方 SDK 在已登记的 rev636 上传并读取同一段项目原创机器人视频。六份引用各自保留原始 4468 字节，六次跨客户读取返回 404，四次同客户跨版本读取成功。模型按 ID 调用 get_video_character，工具回填后返回登记名称，另一客户的 Chat 答 42。28 条真实请求将 SDK 成功矩阵扩至 203/231 个方法、1124 个方法与版本组合。 [实机验收](evidence/serve-video-character-sdk-20261201/issued.json) · [SDK 请求](evidence/serve-video-character-sdk-20261201/sdk-wire.json)
 
 批次状态正确性测试现使用发行对象存储的单次 I/O 时限。此前 PR #247 的主机检查在重启后追加批次行时返回 504，该分页用例继承了人为缩短到 500 ms 的时限。Thor 已通过全部 29 项批次状态测试，包括跨页重启、丢失回执和并发追加。[主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46469761590/job/142028125105)

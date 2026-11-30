@@ -1168,6 +1168,24 @@
       "receipt": "serve-voice-deletion-contract-20261129/managed.json",
       "receipt_sha256": "5edd1609f973a9263c16ff37f9670946abed97846047618d5643381ff484ea1c"
     },
+    "live-recording-rev574": {
+      "revision": 574,
+      "manifest": "7f2cd6e46509be749bc3c8afc70dc5e78f3ab8061b1b09deee701167ec5fd3d6",
+      "engine": "6ff5f1f7aa03e18b905665a77dd3f3ff06ac49655aadb893dd47856cc205507a",
+      "ingress": "459616cc405759b4e63fdad35a764e518c600b3e03b73a2dac6d2044db4af69a",
+      "requests": 12,
+      "recording_sha256": "e42cc244fb935192643159716489c108931c7f980e8c684540abdc3c863466b6",
+      "transport": "authenticated native TLS; route reconstructed from original session and SDK actor",
+      "files": {
+        "serve-live-recording-http-20261123/result.json": "7a7ad762ed20c4fcb2ff1119120ac433387e53d9899e66366e4268f2d7a21303",
+        "serve-sdk-method-matrix-20261127/recording-device.json": "e8e2edec673012cbed1e978e21940fb731b28711cdf803fb9fe44ea12ebfadfe",
+        "serve-sdk-method-matrix-20261127/delivery.json": "fcee0abb1e1140824e80602ba919731dd62d3f8217f8c31a2e7bd3c76014e708",
+        "serve-sdk-method-matrix-20261127/recording-sdk-binding.json": "e2e0135b35c183d5935f06c823ebecc3ce83e406e60df18d324f3afbe9373c5a",
+        "serve-sdk-method-matrix-20261127/recording-actors/device-plan.json": "85d7ba062702e189f2f85267e3597c18896f9b2b5bbf979391fec754b2923ae7",
+        "serve-sdk-method-matrix-20261127/recording-actors/download-candidate.py": "4931837e68c04300a9055dac2ac0828a44c13fc5bf662b6596d5285b5555603c",
+        "serve-sdk-method-matrix-20261127/recording-actors/download-candidate.mjs": "10e009444b600cf68c0a14cc328e92365a2e0738e872c6df80abdee606207c6a"
+      }
+    },
     "voice-sdk-rev326": {
       "revision": 326,
       "manifest": "cee2c0be1d130c4fd2d106d2f52ed1171be8c08ce39e8722cf1053224a98f9e1",
@@ -1558,10 +1576,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2887,
-  "assigned_requests": 2886,
-  "methods_with_success": 203,
-  "method_sdk_pairs_with_success": 1124,
+  "source_requests": 2899,
+  "assigned_requests": 2898,
+  "methods_with_success": 204,
+  "method_sdk_pairs_with_success": 1130,
   "unassigned": [
     {
       "suite": "uploads",

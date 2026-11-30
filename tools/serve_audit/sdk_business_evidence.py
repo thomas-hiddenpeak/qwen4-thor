@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qsl
 
+from .archived_recording_sdk_evidence import recording_campaign
 from .archived_voice_evidence import archived_voice_campaign
 from .assistant_tool_sdk_evidence import assistant_tool_campaign
 from .agent_registry_sdk_evidence import (agent_automation_campaign, agent_registry_campaign,
@@ -376,6 +377,9 @@ def render():
             EVIDENCE / 'serve-voice-deletion-contract-20261129'):
         sources[name] = source
         suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = recording_campaign(EVIDENCE, CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = archived_voice_campaign(EVIDENCE, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
