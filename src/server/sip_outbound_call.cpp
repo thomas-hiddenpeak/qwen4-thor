@@ -1,13 +1,14 @@
 #include "sip_outbound_call.h"
 
+#include <string.h>
 #include <sys/socket.h>
 
 #include <array>
 #include <cerrno>
 #include <filesystem>
 
-#include "chat_server_internal.h"
 #include "object_protocol.h"
+#include "q4t/server/http_response.h"
 #include "q4t/server/live_worker.h"
 #include "q4t/server/native_crypto.h"
 #include "q4t/server/sip_refer_target.h"
