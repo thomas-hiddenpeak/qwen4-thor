@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)
+
 rev636 的 SDK 业务矩阵新增了活动向量文件批次取消。六版官方 SDK 各自在工作进程认领后取消批次、核对终态并读回原文件。87 条 SDK 请求中 74 条成功，13 条租户或父资源隔离检查返回 404。四条普通 HTTP 请求单独核对。创建、取回与取消合计新增 11 个方法与版本组合，累计 201/231 个方法、1112 个组合有真实成功记录。 [发行与恢复](evidence/serve-vector-batch-presentation-20261130/delivery.json) · [原始请求](evidence/serve-vector-batch-presentation-20261130/sdk-wire.json)
 
 rev636 已登记原生向量文件批次修复的主包和独立回退包。六版 SDK 均在索引运行时取消批次，12 个文件进入已取消终态，普通 HTTP 与各 SDK 分别取得其声明要求的类型。模型另行检索到发行号 634，另一客户的 Chat 答 42。同一批次和原文件在主容量、轻量容量、模型重启和原生入口切换后均可取回。停止态登记期间模型启动 0 次，13 份受保护状态一致。24 小时长稳和 NVML 失能冷启动的操作计划已预检。 [发行回执](evidence/serve-vector-batch-presentation-20261130/delivery.json)

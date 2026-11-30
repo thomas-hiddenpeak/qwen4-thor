@@ -4,13 +4,13 @@ import json
 import unittest
 
 from tools.serve_audit import vector_batch_handoff as batches
-from tools.serve_responses import vector_batch_profiles as profiles
 
 
 class VectorBatchHandoffTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        roles = json.loads((profiles.EVIDENCE/'capacity.json').read_bytes())['roles']
+        receipt = batches.ROOT / 'docs/evidence/serve-vector-batch-presentation-20261130/capacity.json'
+        roles = json.loads(receipt.read_bytes())['roles']
         cls.primary, cls.light = (roles[k]['sdk'] for k in ('primary', 'light'))
         cls.contents = batches.documents()
 
