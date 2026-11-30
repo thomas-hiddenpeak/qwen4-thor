@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "fixture_only": true,
+  "model_starts": 0,
+  "issued_runtime_traffic": 0,
+  "clip_sha256": "9c520d80f7451718cdab6361e3bdc17af7a56cfd3e8443f9727d4fb312df3de7",
+  "clip_bytes": 4468,
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "requests": 24,
+  "responses": {
+    "200": 16,
+    "404": 6,
+    "400": 2
+  },
+  "negative_controls": [
+    "clip digest",
+    "decoded asset",
+    "wrong SDK",
+    "foreign scope",
+    "missing cross-read",
+    "80 character boundary",
+    "reused trace",
+    "incorrect generic accessor"
+  ]
+}
