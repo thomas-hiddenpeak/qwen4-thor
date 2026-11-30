@@ -1491,6 +1491,18 @@
       "receipt": "serve-assistant-tool-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "ceb1b39d1b4ed0e8b89f35c642a38755d90d7277ed7eb918253e9d7d0c7f1b25"
     },
+    "vector-file-batch-cancel": {
+      "revision": 636,
+      "manifest": "2763e53edece8f61d291b0f66704f8ac9e3d3cf606f5cd25d384720ab234de37",
+      "requests": 87,
+      "direct_http_controls": 4,
+      "observed": "qualified candidate before issuance",
+      "transport": "native TLS, six stock SDKs, two private tenants",
+      "wire": "serve-vector-batch-presentation-20261130/sdk-wire.json",
+      "wire_sha256": "eb07c16acf50796cf0fa0bb4e4429577347ffc51413301d9bdffb1e3741c40a1",
+      "receipt": "serve-vector-batch-presentation-20261130/delivery.json",
+      "receipt_sha256": "1b3cb67c5d297806dfd533555ec7574b308ee36656486846aec602a97f1bd8f7"
+    },
     "vector-files": {
       "revision": 632,
       "manifest": "fa5f232bdf0dd83d6fff6a7acd4e60dedd65a4cc9601ae32403a35a6c1f22745",
@@ -1536,10 +1548,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2772,
-  "assigned_requests": 2771,
-  "methods_with_success": 200,
-  "method_sdk_pairs_with_success": 1101,
+  "source_requests": 2859,
+  "assigned_requests": 2858,
+  "methods_with_success": 201,
+  "method_sdk_pairs_with_success": 1112,
   "unassigned": [
     {
       "suite": "uploads",

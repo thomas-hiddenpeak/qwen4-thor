@@ -28,6 +28,7 @@ from .session_history_evidence import session_history_campaign
 from .skills_sdk_evidence import skills_campaign
 from .stored_chat_receipt import verify as verify_stored_chat
 from .stream_sdk_evidence import stream_campaigns
+from .vector_batch_sdk_evidence import vector_batch_campaign
 from .vector_file_sdk_evidence import vector_file_campaign
 from .vector_store_sdk_evidence import vector_store_campaigns
 from .voice_sdk_evidence import voice_campaigns
@@ -415,6 +416,10 @@ def render():
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = assistant_tool_campaign(EVIDENCE / 'serve-assistant-tool-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = vector_batch_campaign(
+        EVIDENCE / 'serve-vector-batch-presentation-20261130', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = vector_file_campaign(
