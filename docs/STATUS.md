@@ -1,5 +1,9 @@
 # 当前状态（2026-11-30）
 
+六版官方 SDK 通过已登记的 rev634 原生 TLS 接口各自压缩真实发行记录。12 个窗口均保留用户消息并生成密封摘要；六次同客户续写都从窗口恢复出发行号 634，六次跨客户尝试返回 400，独立 Chat 回答 42。两轮共 25 个不同的请求 ID。首轮四条保留原回包，修正旧 SDK 在创建 Responses 时的缓存期限校验后，续验只发送剩余 21 条。业务矩阵达到 194/231 个方法、1062 个方法与版本组合。 [实机回执](evidence/serve-sdk-routes-20261126/compact-six-sdk-20261130.json)
+
+Responses 的七种 Beta 方法现在按请求实际选择的 OpenAPI 操作校验。修复前，标准版规则会误拒合法的 Agent 消息，也会放过类型错误的 Agent 名称。已用冻结的上游合同和六份原始 TLS 回包复核，包括应继续判定失败的两份旧回包。此次复核使用 CPU；业务矩阵计数仍沿用已测量的请求。 [选择器复核](evidence/serve-sdk-routes-20261126/responses-selector-contract-20261130.json)
+
 六版官方 SDK 在已登记的 rev634 原生 TLS 入口上传同一段 2.88 秒的中文录音，均译为 “Please check the current project version number.”。五种输出格式已覆盖，SRT 与 VTT 的语音区间均为 0.640–2.800 秒。六次未知模型请求返回 404，另一客户的 Chat 回答 42。共 13 条真实请求，一次模型启动，整轮短验 53.332 秒，52 次 NVML 采样正常，端口与 GPU 租约已释放。SDK 业务矩阵累计 192/231 个方法、1050 个方法与版本组合有成功回包。 [实机回执](evidence/serve-audio-translation-20261124/issued-six-sdk-20261130.json)
 
 复核 rev460 的真实语音翻译回复时，发现官方 OpenAPI 的两个 JSON 分支都接受带时长和语言的对象，默认 oneOf 校验因此拒绝合法的 verbose_json。验收器现在可以按上传表单里的 response_format 选择官方分支。原始 JSON 与 verbose_json、11 个反例及 8 项针对性 CPU 测试已复核。历史回执未保存请求 ID，此处按内容复核记录。 [格式复核](evidence/serve-audio-translation-20261124/response-formats-20261130.json)

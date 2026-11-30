@@ -40,12 +40,13 @@ def main():
             http = openai.DefaultHttpxClient(verify=context, trust_env=False, follow_redirects=False,
                                              event_hooks={'response': [capture]})
             clients[role] = stack.enter_context(openai.OpenAI(api_key=cfg[role], base_url=cfg['base'],
-                                                              http_client=http, max_retries=0, timeout=20))
+                                                              http_client=http, max_retries=0,
+                                                              timeout=cfg.get('timeout_seconds', 20)))
         assistants = cfg.get('family') == 'assistants'
-        review = cfg.get('family') == 'project-review'
+        per_method = cfg.get('family') in ('project-review', 'public-method')
         native = assistants or hasattr(clients['owner'].beta, 'agents')
         mode = 'resource' if native else 'generic'
-        send(dict(version=openai.__version__, mode='per-method' if review else mode))
+        send(dict(version=openai.__version__, mode='per-method' if per_method else mode))
         previous = None
         for line in sys.stdin:
             cmd = json.loads(line)
@@ -53,7 +54,7 @@ def main():
             op, fields = cmd['op'], cmd['fields']
             accessor = None
             try:
-                if review:
+                if per_method:
                     target = api
                     for segment in cmd['resource_path']:
                         target = getattr(target, segment, None)
@@ -128,7 +129,7 @@ def main():
                 parsed = None
             assert len(observed) == 1
             packet = dict(parsed=parsed, wire=observed.pop())
-            if review:
+            if per_method:
                 packet['accessor'] = accessor
             send(packet)
 
