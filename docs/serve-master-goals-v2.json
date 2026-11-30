@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vector-file-filters-20261130/cpu.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
@@ -1161,6 +1162,12 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
@@ -3606,6 +3613,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vector-file-filters-20261130/cpu.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
@@ -4474,6 +4482,12 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
@@ -7576,6 +7590,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vector-file-filters-20261130/cpu.json",
         "evidence/serve-vector-search-foundation-20261112/README.md",
@@ -8634,6 +8649,12 @@
         "remaining": [
           "main integration"
         ]
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
@@ -8656,6 +8677,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vector-file-filters-20261130/cpu.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
@@ -10413,6 +10435,12 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
@@ -11337,6 +11365,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
         "evidence/serve-vault-name-bounds-20261130/managed.json",
@@ -11452,6 +11481,12 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
@@ -11465,6 +11500,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-version-migration-contract-20261111/README.md",
         "evidence/serve-version-migration-deployment-20261111/README.md",
@@ -11709,6 +11745,12 @@
       "cosine_delivery_20261125": {
         "revision": 482,
         "evidence": "evidence/serve-evals-20261125/cosine-delivery.json"
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
@@ -11819,10 +11861,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 630,
-        "receipt": "evidence/serve-vault-name-bounds-20261130/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/cold630-01/plan.json",
-        "plan_sha256": "3b10f7f5c78a725a9d0c0effb8c6eadc96851b8442788cf42a0f9635e21fd6dd",
+        "revision": 632,
+        "receipt": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-file-day-src/.q4t-work/cold632-01/plan.json",
+        "plan_sha256": "3788d33999ad2338686916055c3158d92c6812c42868f39a105c82f85d9011ed",
         "model_starts": 0,
         "executed": false
       },
@@ -12448,6 +12490,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vector-file-filters-20261130/cpu.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
@@ -13854,12 +13897,18 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev630_delivered_remaining_deliveries",
+      "state": "rev632_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -13909,13 +13958,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 630,
+        "revision": 632,
         "state": "STOPPED",
-        "primary_manifest_sha256": "c2b87f90497b66a84b0c228ee5225128d51560c8c5acdeff3247cc26398463ba",
-        "fallback_manifest_sha256": "1cce19bba1e0637aa970c1d1ee28ff2f66033afdf84a611067d0bc038cb1b35f",
-        "binary_sha256": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+        "primary_manifest_sha256": "fa5f232bdf0dd83d6fff6a7acd4e60dedd65a4cc9601ae32403a35a6c1f22745",
+        "fallback_manifest_sha256": "01d151781959033aa8f687292f1cf5330254f9fd9b3f34855217b32fc38a8391",
+        "binary_sha256": "3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-vault-name-bounds-20261130/delivery.json"
+        "evidence": "evidence/serve-vector-file-filters-20261130/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15534,6 +15583,15 @@
         "binary_sha256": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-vault-create-metadata-20261130/delivery.json"
+      },
+      "release_revision_630": {
+        "revision": 630,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "c2b87f90497b66a84b0c228ee5225128d51560c8c5acdeff3247cc26398463ba",
+        "fallback_manifest_sha256": "1cce19bba1e0637aa970c1d1ee28ff2f66033afdf84a611067d0bc038cb1b35f",
+        "binary_sha256": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-vault-name-bounds-20261130/delivery.json"
       }
     },
     {
@@ -15546,6 +15604,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-vector-file-filters-20261130/delivery.json",
         "evidence/serve-vector-file-filters-20261130/managed.json",
         "evidence/serve-vector-file-filters-20261130/cpu.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
@@ -15672,21 +15731,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "15455fce2942d8d9e09bed6108d5b596ca73827d4709590cef243609f2c6f4c7",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "9717b5e70958b811b4faa99ff72048b5fd76f68d842fe756fe7ae7ac6feab52e",
-        "checked_at": "2026-11-30T02:33:54.190123+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-file-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "280423e47bb475f5b9befa15e9fd8ebee5b1411716575e9086fa43fe977c26c6",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-file-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "99b209dc222cc1b967dc345b2efd5de7a9f78d58d8f19af562f132a821a65f90",
+        "checked_at": "2026-11-30T04:40:13.636995+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 630,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-day-src",
+        "revision": 632,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-file-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vault-name-primary-02/bundle",
-          "manifest_sha256": "c2b87f90497b66a84b0c228ee5225128d51560c8c5acdeff3247cc26398463ba"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/vector-file-primary-01/bundle",
+          "manifest_sha256": "fa5f232bdf0dd83d6fff6a7acd4e60dedd65a4cc9601ae32403a35a6c1f22745"
         },
-        "source_commit": "f9afef09cdc7cdccd693331b1c8396a3b92f21ea",
-        "handoff_sha256": "e22096ee75191b09176d713ea6d3ae3025e46ff208f6ff928d88e628da5aae25",
+        "source_commit": "5c2f24bfa7d0fb4cd4736a9880e9349f79f56021",
+        "handoff_sha256": "763ed0d611890e767e4196d653dff0d3acece80f490d2452d3e23e6286e0d48e",
         "source_files": 716,
         "checked": true
       },
@@ -16096,9 +16155,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 630,
-        "receipt": "evidence/serve-vault-name-bounds-20261130/delivery.json",
-        "plan_sha256": "15455fce2942d8d9e09bed6108d5b596ca73827d4709590cef243609f2c6f4c7",
+        "revision": 632,
+        "receipt": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "plan_sha256": "280423e47bb475f5b9befa15e9fd8ebee5b1411716575e9086fa43fe977c26c6",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -16203,6 +16262,12 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "issued_vector_file_filters_20261130": {
+        "publication": 632,
+        "delivery": "evidence/serve-vector-file-filters-20261130/delivery.json",
+        "managed_source_sha256": "e7012eb436984fabb4f7c9607959ae108768c421fc8fac45084c5fef5ab2649d",
+        "main_pull_request": 238
       }
     }
   ],
