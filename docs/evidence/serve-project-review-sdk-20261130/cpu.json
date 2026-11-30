@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "scope": "CPU SDK parsing of retained native replies; no service or model calls",
+  "readers": {
+    "python-2.8.1": {
+      "/safety/alerts/{id}": "generic",
+      "/safety/cases/{id}": "generic",
+      "/responses/{response_id}": "resource",
+      "/decisions": "generic",
+      "/moderations": "resource"
+    },
+    "python-2.33.0": {
+      "/safety/alerts/{id}": "generic",
+      "/safety/cases/{id}": "generic",
+      "/responses/{response_id}": "resource",
+      "/decisions": "generic",
+      "/moderations": "resource"
+    },
+    "python-3.42.1": {
+      "/safety/alerts/{id}": "resource",
+      "/safety/cases/{id}": "resource",
+      "/responses/{response_id}": "resource",
+      "/decisions": "resource",
+      "/moderations": "resource"
+    },
+    "python-3.55.1": {
+      "/safety/alerts/{id}": "resource",
+      "/safety/cases/{id}": "resource",
+      "/responses/{response_id}": "resource",
+      "/decisions": "resource",
+      "/moderations": "resource"
+    },
+    "node-6.34.0": {
+      "/safety/alerts/{id}": "generic",
+      "/safety/cases/{id}": "generic",
+      "/responses/{response_id}": "resource",
+      "/decisions": "generic",
+      "/moderations": "resource"
+    },
+    "node-7.47.0": {
+      "/safety/alerts/{id}": "resource",
+      "/safety/cases/{id}": "resource",
+      "/responses/{response_id}": "resource",
+      "/decisions": "resource",
+      "/moderations": "resource"
+    }
+  },
+  "recorded_sdk_calls": 30,
+  "model_starts": 0,
+  "inputs": {
+    "docs/evidence/serve-project-safety-20261125/records.json": "69efc9faeffde2611feec239154b3b3d7db935e020032a94bd6d0c95094820ec",
+    "docs/evidence/serve-decisions-http-20261123/result.json": "89457c663bd0345d32f1d2bd51ba564b3712adbc61335bec0a362c31e5f40732",
+    "docs/evidence/serve-moderations-business-20261111/text.sdk.json": "b0091b9e60261ed78ec338a95830b03fe846374607776751ca54f889836b6825"
+  },
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "producer_wire_sha256": "cf0bd3783a7e1ac2a98846156f2b6871e05a87abd45a618bde1c9cdf6108e990",
+  "retained_objects": {
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.safety_case.C-e95bffb2-a244-4f54-b04e-35495239e128.json": "bfdda3e74287c4ea80b467a8f12d7e50c0d0f3f2e94d910ff25a78bf7eb3b137",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.response.resp_b224300d4e6fc516e722f38f19ee233c.json": "32fa86aafe2940da90b726ab4ee0060aa8c9771fecab457ac333924011ba0722",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.msg_9329aabcdc63efdc33b4717a2afcf6e1.json": "80f28c73eed5b689f766a1a8addb5c8dc3bc473f86e0b854e1862a39e3d53597",
+    ".q4t-format": "476afe567926b5f212c1cda4e7034d439e54c4680cd25c105bbe71b5a647e72b",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.safety_alert.alert_6645a245e5f840ccb207ca8fe636ee8e.json": "ad45b3b806b4fce162ba9848f2548eb5d42e8764a6954d63db99ff3b17d1a5c1",
+    "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.item.item_31676fa90dae0e10f814571cd741d31c.json": "88f39e1a322ac036982c6322de94568ec8573feee40274f2ffe8edba8f457a6f",
+    ".q4t-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "original_answer": "72",
+  "source_sha256": {
+    "tools/serve_audit/agent_registry_reader.py": "d834680ed43b87e8a4eaf5e86f38a3eacccd5d7cf87a0e60dad1314fc7344712",
+    "tools/serve_audit/agent_registry_reader.mjs": "af441634171445ecd7098082e77856cd7be52a4c0f7c926a94338154708f43a9",
+    "tools/serve_audit/agent_registry_business.py": "97f8293a4698c3df86f64e49e93967c5d0f9cc23f3fcf04ff5eeb97154dbc6af",
+    "tools/serve_audit/project_review_business.py": "21ea7b1069b027bfcab809d4707b3dd55b0655d0c19ed9f554ef15129d9d9e3b",
+    "tools/serve_audit/json_response_contract.py": "24cd9ec5f585be71643a620eee6466f0b48ae9342df9ddc7f5cd84d010f0e0a9"
+  },
+  "driver_sha256": "db557ea7cb9a143a6e6c862ee5347878f805b5b268c8e447404db69d9d7d1229",
+  "preflight": {
+    "first_attempt": "driver used the service metadata size limit for the upstream OpenAPI document",
+    "requests_before_fault": 0,
+    "accepted_attempt": "used the verified local OpenAPI document",
+    "failure_log_sha256": "6263933d378e0e9326a7564eca8c24e9fe6263553f453a224f705cd64b6574b8"
+  },
+  "base": "6fbc9f88cf789528cb74875ea81ba5b1b71f8219"
+}

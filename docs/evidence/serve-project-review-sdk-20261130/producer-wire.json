@@ -1,0 +1,44 @@
+{
+  "sdk": "7.47.0",
+  "independent_chat": "42",
+  "answer": "72",
+  "approved_alert": "alert_6645a245e5f840ccb207ca8fe636ee8e",
+  "reviewed_case": "C-e95bffb2-a244-4f54-b04e-35495239e128",
+  "approved_request": "req-bafd0d8c1706325a22e235d937574f23",
+  "source_response": "resp_b224300d4e6fc516e722f38f19ee233c",
+  "foreign_status": 404,
+  "excessive_id_status": 400,
+  "wire": [
+    {
+      "path": "/safety/alerts/{id}",
+      "method": "get",
+      "status": 200,
+      "value": {
+        "created_at": 1795563491,
+        "object": "safety.alert",
+        "id": "alert_6645a245e5f840ccb207ca8fe636ee8e",
+        "request_id": "req-bafd0d8c1706325a22e235d937574f23",
+        "response_id": "resp_b224300d4e6fc516e722f38f19ee233c",
+        "model": "qwen3.8-flash-next",
+        "request_paused": false,
+        "error_type": "other",
+        "reason": "Operator-reviewed service acceptance exercise."
+      }
+    },
+    {
+      "path": "/safety/cases/{id}",
+      "method": "get",
+      "status": 200,
+      "value": {
+        "created_at": 1795563491,
+        "object": "safety.case",
+        "id": "C-e95bffb2-a244-4f54-b04e-35495239e128",
+        "reason": null,
+        "entity_identifier": "q4t-business-acceptance",
+        "notice": {
+          "type": "warning"
+        }
+      }
+    }
+  ]
+}
