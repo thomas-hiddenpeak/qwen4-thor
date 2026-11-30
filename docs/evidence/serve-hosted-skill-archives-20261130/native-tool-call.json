@@ -1,0 +1,110 @@
+{
+  "status": "PASS_TARGETED_HOSTED_SKILL_BUSINESS",
+  "source": "1a137ec7807cd7c8e70b273aad2933eaa061cb1d",
+  "engine": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "predecessor": "3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302",
+  "protocol": "ac22f4d3e0e7c7be6638fb1e30579908fa20a26c33f0a3c10029b5a95ed44e53",
+  "protocol_source_count": 1113,
+  "affected_translation_units": 208,
+  "registered_default_revision": 632,
+  "sdk": "python-3.55.1",
+  "previous_runtime_failure": "agent-sse-heartbeat.json",
+  "registered_skill_and_template_deleted_before_session": true,
+  "model_session": {
+    "status": "PASS_MODEL_SESSION_STREAM",
+    "old_driver_outcome": "FAIL",
+    "schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "invalid_output_done_rejected": true,
+    "source_runtime": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+    "session": "agent_session_e331a464f73119df789b4890b31e9e07",
+    "turn": "turn_18a91b47dec606ba4b53a0c42001ea62",
+    "answer": "628",
+    "call": {
+      "id": "agentskill_72a9fd5cebd883eb263ebd4349126264",
+      "arguments": {
+        "skill": 0,
+        "action": "read",
+        "path": "references/release.json",
+        "offset": 0,
+        "limit": 2000
+      },
+      "call_id": "call_resp_e17ea0ebedda2cc9920214300653e2d0_0",
+      "name": "read_skill_file",
+      "status": "completed",
+      "turn_id": "turn_18a91b47dec606ba4b53a0c42001ea62",
+      "type": "function_call"
+    },
+    "output": {
+      "id": "agentskill_0c47cfc19affd50cf5b7fd161bc9835e",
+      "call_id": "call_resp_e17ea0ebedda2cc9920214300653e2d0_0",
+      "error": null,
+      "output": "{\"path\":\"references/release.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 628,\\n  \\\"version_revision\\\": 243,\\n  \\\"profile_revision\\\": 126,\\n  \\\"previous_profile_revision\\\": 125,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\\\",\\n  \\\"fallback\\\": \\\"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\\\",\\n  \\\"engine\\\": \\\"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}",
+      "status": "completed",
+      "turn_id": "turn_18a91b47dec606ba4b53a0c42001ea62",
+      "type": "function_call_output"
+    },
+    "document_sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+    "events": 15,
+    "heartbeat_count": 1,
+    "received_sse_sha256": "1cf2fa7ea22e120e3fe9620c7be2c4be69802d5def014f3bcb4265a2280b8ef0",
+    "sdk": "python-3.55.1",
+    "requests": 15,
+    "wire_sha256": "9aa0b133d5185ec4a837804784660ed36c105e1df662272d2bebb226888241a8",
+    "seconds": 43.971
+  },
+  "original_candidate_driver_status": "FAIL",
+  "original_driver_reason": "Expected item.done for a function result. The published Agent schema accepts the result as an input item.added with a null output index; the observed output used that event. Replaying it as item.done was rejected.",
+  "reopened_session": {
+    "status": "PASS",
+    "sdk": "python-3.55.1",
+    "requests": 5,
+    "session": "agent_session_e331a464f73119df789b4890b31e9e07",
+    "turn": "turn_18a91b47dec606ba4b53a0c42001ea62",
+    "items_matched": 4,
+    "turns_matched": 1,
+    "independent_chat": "42",
+    "deleted": true
+  },
+  "copied_original_store_files": 13,
+  "original_store_preserved": true,
+  "requests": 20,
+  "http_status_counts": {
+    "200": 13,
+    "201": 3,
+    "404": 3,
+    "202": 1
+  },
+  "request_trace_hashes": [
+    "9aa0b133d5185ec4a837804784660ed36c105e1df662272d2bebb226888241a8",
+    "4bb9ec0724fdc6caecc2dfd43af57c56c7c9e055f7fc09b7307d703349624846"
+  ],
+  "starts": 2,
+  "start_seconds": [
+    43.971,
+    36.318
+  ],
+  "ports_released": true,
+  "default_files_unchanged": 20,
+  "lease_receipts": [
+    {
+      "status": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "backend": "nvml",
+      "inherited": true,
+      "receipt_sha256": "d5c6f49e45e2d3cfa9142655990e5cabf6f87d05f8b0a5c5865b82e710a094d5"
+    },
+    {
+      "status": "COMPLETED",
+      "child_returncode": 0,
+      "backend": "nvml",
+      "inherited": true,
+      "receipt_sha256": "3f2c83b4fcbfaea83fc9d34e771416ba967c61e7e3971b8415c3d398410cbbb9"
+    }
+  ],
+  "qualification_pending": [
+    "primary and light capacities",
+    "supervised failure of the model and gateway",
+    "registration of independent bundles"
+  ]
+}
