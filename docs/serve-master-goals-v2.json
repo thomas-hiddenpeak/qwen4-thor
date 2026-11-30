@@ -1232,7 +1232,10 @@
         "capacity_test_recording_enabled": true,
         "default_package_recording_enabled": false,
         "deployment_repair": "evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json",
-        "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json"
+        "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json",
+        "default_policy_recovery_verified": true,
+        "recording_policy_recovery_verified": false,
+        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json"
       }
     },
     {
@@ -7709,7 +7712,10 @@
         "capacity_test_recording_enabled": true,
         "default_package_recording_enabled": false,
         "deployment_repair": "evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json",
-        "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json"
+        "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json",
+        "default_policy_recovery_verified": true,
+        "recording_policy_recovery_verified": false,
+        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json"
       }
     },
     {
@@ -10669,7 +10675,10 @@
         "capacity_test_recording_enabled": true,
         "default_package_recording_enabled": false,
         "deployment_repair": "evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json",
-        "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json"
+        "sealed_deployments": "evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json",
+        "default_policy_recovery_verified": true,
+        "recording_policy_recovery_verified": false,
+        "managed_progress": "evidence/serve-live-outbound-sip-20261201/managed-progress.json"
       }
     },
     {

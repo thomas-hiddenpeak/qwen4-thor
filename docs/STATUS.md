@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+默认关闭录音的外呼主包和回退包已在真实模型重建与网关切换后分别完成双向通话和独立 Chat。4 通电话都拒绝显式录音，双方查询内容均为 404。开启录音的回退包在模型替换后，原客户成功下载 561024 字节的原录音，另一客户得到 404；两轮完整验收都被独占监视器的 nvmlInit 超时中止。两次随后复查均正常，未发现其他 GPU 进程。默认发行仍是 rev638、STOPPED。下一步针对监视器初始化等待做有界复核，再完成录音配置的故障验收。 [实机分项结果](evidence/serve-live-outbound-sip-20261201/managed-progress.json)
+
 主包与回退包自带的服务命令均已在 Thor 成功开启录音。两份派生包逐项保留各自原包的模型、媒体程序、客户端和容量记录，设置只有 `application_state.live_recordings` 发生变化。默认策略关闭录音。下一步在托管服务验证两种策略的双向通话和故障恢复。 [运行记录](evidence/serve-live-outbound-sip-20261201/sealed-recording-deployments.json)
 
 从托管候选包执行 `q4t service prepare --live-recordings` 时，原包在服务目录顶层查找 Responses 客户端，实机返回 FileNotFoundError。打包器现按服务清单校验内层引擎和两个客户端的摘要，再打包时复核实际复制的字节。13 项 CPU 检查通过。原容量短验显式允许录音，默认发行策略关闭录音。下一步从两个修复后的封包分别配置录音，再验证两种策略的实际通话与故障恢复。 [复现与修复](evidence/serve-live-outbound-sip-20261201/recording-deployment-repair.json)
