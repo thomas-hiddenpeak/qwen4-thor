@@ -16302,7 +16302,7 @@
           "$ref": "#/$defs/live_891"
         },
         "transport": {
-          "$ref": "#/$defs/live_892"
+          "$ref": "#/$defs/live_948"
         }
       },
       "required": [
@@ -16310,6 +16310,31 @@
         "transport"
       ],
       "additionalProperties": false
+    },
+    "live_948": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/live_892"
+        },
+        {
+          "$ref": "#/$defs/live_946"
+        }
+      ]
+    },
+    "live_946": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/live_941"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "live_941": {
+      "const": "sip"
     },
     "live_892": {
       "type": "object",
@@ -16352,7 +16377,7 @@
           "$ref": "#/$defs/live_880"
         },
         "transport": {
-          "$ref": "#/$defs/live_888"
+          "$ref": "#/$defs/live_947"
         }
       },
       "required": [
@@ -16360,6 +16385,84 @@
         "transport"
       ],
       "additionalProperties": false
+    },
+    "live_947": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/live_888"
+        },
+        {
+          "$ref": "#/$defs/live_945"
+        }
+      ]
+    },
+    "live_945": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/live_941"
+        },
+        "destination": {
+          "$ref": "#/$defs/live_4",
+          "pattern": "^\\+[1-9][0-9]{1,14}$"
+        },
+        "trunk": {
+          "$ref": "#/$defs/live_944"
+        }
+      },
+      "required": [
+        "type",
+        "destination",
+        "trunk"
+      ],
+      "additionalProperties": false
+    },
+    "live_944": {
+      "type": "object",
+      "properties": {
+        "provider_url": {
+          "$ref": "#/$defs/live_4"
+        },
+        "auth": {
+          "$ref": "#/$defs/live_943"
+        },
+        "caller_number": {
+          "$ref": "#/$defs/live_4",
+          "pattern": "^\\+[1-9][0-9]{1,14}$"
+        }
+      },
+      "required": [
+        "provider_url",
+        "auth",
+        "caller_number"
+      ],
+      "additionalProperties": false
+    },
+    "live_943": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/live_942"
+        },
+        "username": {
+          "$ref": "#/$defs/live_4",
+          "minLength": 1
+        },
+        "password": {
+          "$ref": "#/$defs/live_4",
+          "minLength": 1,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "type",
+        "username",
+        "password"
+      ],
+      "additionalProperties": false
+    },
+    "live_942": {
+      "const": "digest"
     },
     "live_888": {
       "type": "object",

@@ -764,6 +764,8 @@ set(protocol_inputs
   src/server/realtime_call_pcm.h
   src/server/live_sideband.cpp
   src/server/live_media_process.cpp
+  src/server/sip_outbound_request.h
+  src/server/sip_outbound_request.cpp
   src/server/live_responses_settings.cpp
   src/server/sip_control_contract.h
   src/server/live_responses_validation.cpp

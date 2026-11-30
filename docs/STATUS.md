@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+Live 外呼请求的输入与返回格式已在开发分支完成 CPU 验证。号码、TLS 中继地址和 Digest 凭据按字段和字节数校验，返回体只公开 SIP 传输类型。9 项原生检查通过，808 个原有 SDK 样例全部一致。实际拨号仍待实现，当前发行与业务成功矩阵沿用既有结果。 [验证记录](evidence/serve-live-outbound-sip-20261201/input-contract.json)
+
 批次状态正确性测试现使用发行对象存储的单次 I/O 时限。此前 PR #247 的主机检查在重启后追加批次行时返回 504，该分页用例继承了人为缩短到 500 ms 的时限。Thor 已通过全部 29 项批次状态测试，包括跨页重启、丢失回执和并发追加。[主机失败记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46469761590/job/142028125105)
 
 PR #247 的主机检查在读取向量批次验收回执时加载了可选的 WebRTC 库。该检查现在直接读取同一份发行容量回执。在显式禁止加载 GObject 绑定的环境中，6 项回执与反例检查全部通过。接下来核对 GitHub 的两项主机检查。 [原始 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46462158490/job/142001012139)

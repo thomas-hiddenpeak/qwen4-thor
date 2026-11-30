@@ -10728,7 +10728,7 @@
         {
           "name": "transport",
           "optional": false,
-          "type": 888
+          "type": 947
         }
       ],
       "additional": null
@@ -10895,7 +10895,7 @@
         {
           "name": "transport",
           "optional": false,
-          "type": 892
+          "type": 948
         }
       ],
       "additional": null
@@ -11806,8 +11806,123 @@
         }
       ],
       "additional": null
+    },
+    {
+      "kind": "literal",
+      "value": "sip"
+    },
+    {
+      "kind": "literal",
+      "value": "digest"
+    },
+    {
+      "kind": "object",
+      "fields": [
+        {
+          "name": "type",
+          "optional": false,
+          "type": 942
+        },
+        {
+          "name": "username",
+          "optional": false,
+          "type": 4,
+          "bounds": {
+            "minLength": 1
+          }
+        },
+        {
+          "name": "password",
+          "optional": false,
+          "type": 4,
+          "bounds": {
+            "minLength": 1,
+            "writeOnly": true
+          }
+        }
+      ],
+      "additional": null
+    },
+    {
+      "kind": "object",
+      "fields": [
+        {
+          "name": "provider_url",
+          "optional": false,
+          "type": 4
+        },
+        {
+          "name": "auth",
+          "optional": false,
+          "type": 943
+        },
+        {
+          "name": "caller_number",
+          "optional": false,
+          "type": 4,
+          "bounds": {
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          }
+        }
+      ],
+      "additional": null
+    },
+    {
+      "kind": "object",
+      "fields": [
+        {
+          "name": "type",
+          "optional": false,
+          "type": 941
+        },
+        {
+          "name": "destination",
+          "optional": false,
+          "type": 4,
+          "bounds": {
+            "pattern": "^\\+[1-9][0-9]{1,14}$"
+          }
+        },
+        {
+          "name": "trunk",
+          "optional": false,
+          "type": 944
+        }
+      ],
+      "additional": null
+    },
+    {
+      "kind": "object",
+      "fields": [
+        {
+          "name": "type",
+          "optional": false,
+          "type": 941
+        }
+      ],
+      "additional": null
+    },
+    {
+      "kind": "union",
+      "variants": [
+        888,
+        945
+      ]
+    },
+    {
+      "kind": "union",
+      "variants": [
+        892,
+        946
+      ]
     }
   ],
+  "http_source": {
+    "repository": "openai/openai-openapi",
+    "revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "operation": "POST /live/sessions"
+  },
   "sources_sha256": {
     "src/resources/decisions.ts": "7407fd5f0321091bfaf78fc3ea857d2f5930c4026338259f263f57cf16769a8d",
     "src/resources/live/forks/forks.ts": "c831a57bcda720bf08b19f004404d38d1c1e64cb496818df0a957b8033162c13",

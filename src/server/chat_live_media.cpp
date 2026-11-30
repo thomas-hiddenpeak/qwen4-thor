@@ -255,6 +255,12 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     detail::SendError(fd, reply.http_status, reply.ClientMessage(), {},
                       reply.ClientCode(), reply.value.GetString("param"));
   };
+  if (!sip && !offer_type && source.empty() &&
+      request.Find("transport")->GetString("type") == "sip") {
+    detail::SendError(fd, 503, "Outbound SIP signaling is unavailable", {},
+                      "live_processor_unavailable");
+    return;
+  }
   std::unique_ptr<SipInvitation> invitation;
   if (sip) {
     const auto reply = sip_service_.Reserve(client.Id(), sip_id, &invitation);

@@ -66,22 +66,8 @@ std::string RemoveDots(std::string path) {
 }
 }  // namespace
 
-bool ParseUrl(std::string_view value, Url* out) {
-  if (!out) return false;
-  *out = {};
-  if (value.empty() || value.size() > 8192) return false;
-  for (unsigned char c : value)
-    if (c <= 32 || c >= 127 || c == '\\') return false;
-  const auto scheme = value.find("://");
-  if (scheme == value.npos) return false;
-  Url next;
-  next.scheme = http::Lower(value.substr(0, scheme));
-  if (next.scheme != "http" && next.scheme != "https") return false;
-  next.tls = next.scheme == "https";
-  next.port = next.tls ? 443 : 80;
-  value.remove_prefix(scheme + 3);
-  const auto end = value.find_first_of("/?#");
-  auto authority = value.substr(0, end);
+bool ParseAuthority(std::string_view authority, int default_port,
+                    std::string* host_out, int* port_out) {
   if (authority.empty() || authority.find('@') != authority.npos ||
       authority.find('%') != authority.npos)
     return false;
@@ -104,15 +90,37 @@ bool ParseUrl(std::string_view value, Url* out) {
       if (port.empty()) return false;
     }
   }
-  next.host = http::Lower(host);
-  if (!Host(next.host)) return false;
+  auto hostname = http::Lower(host);
+  if (!Host(hostname)) return false;
+  int port_number = default_port;
   if (!port.empty()) {
     auto parsed =
-        std::from_chars(port.data(), port.data() + port.size(), next.port);
+        std::from_chars(port.data(), port.data() + port.size(), port_number);
     if (parsed.ec != std::errc{} || parsed.ptr != port.data() + port.size() ||
-        next.port < 1 || next.port > 65535)
+        port_number < 1 || port_number > 65535)
       return false;
   }
+  *host_out = std::move(hostname);
+  *port_out = port_number;
+  return true;
+}
+bool ParseUrl(std::string_view value, Url* out) {
+  if (!out) return false;
+  *out = {};
+  if (value.empty() || value.size() > 8192) return false;
+  for (unsigned char c : value)
+    if (c <= 32 || c >= 127 || c == '\\') return false;
+  const auto scheme = value.find("://");
+  if (scheme == value.npos) return false;
+  Url next;
+  next.scheme = http::Lower(value.substr(0, scheme));
+  if (next.scheme != "http" && next.scheme != "https") return false;
+  next.tls = next.scheme == "https";
+  value.remove_prefix(scheme + 3);
+  const auto end = value.find_first_of("/?#");
+  auto authority = value.substr(0, end);
+  if (!ParseAuthority(authority, next.tls ? 443 : 80, &next.host, &next.port))
+    return false;
   next.authority = http::Lower(authority);
   value = end == value.npos ? std::string_view{} : value.substr(end);
   value = value.substr(0, value.find('#'));

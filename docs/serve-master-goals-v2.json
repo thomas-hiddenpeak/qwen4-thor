@@ -124,7 +124,8 @@
       "remaining_required": [
         "Remaining builtin voice/style coverage, reference-audio ICL and prompt voice/Live; registered sample Speech/Chat delivered rev326 and Base-only consumption qualified",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
-        "Remaining default/null, nested message and response projection parity"
+        "Remaining default/null, nested message and response projection parity",
+        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
       ],
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",
@@ -1192,6 +1193,12 @@
         "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
         "main_pull_request": 247
+      },
+      "live_outbound_sip_20261201": {
+        "state": "input_and_response_contract_only",
+        "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
+        "accepted_outbound_calls": 0,
+        "pending": "Asynchronous native TLS/Digest dialing, scoped sideband progress, SRTP media and actual SDK calls"
       }
     },
     {
@@ -5058,7 +5065,8 @@
         "Qualify profile migration and recovery, then deliver tested QuickTime track transfer modes. Additional format combinations remain.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
-        "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
+        "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs.",
+        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
       ],
       "media_state_cache_plan": {
         "state": "cpu_pass_business_pending",
@@ -7628,6 +7636,12 @@
         "managed": "evidence/serve-video-graphics-modes-20261129/managed.json",
         "revision": 622,
         "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
+      },
+      "live_outbound_sip_20261201": {
+        "state": "input_and_response_contract_only",
+        "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
+        "accepted_outbound_calls": 0,
+        "pending": "Asynchronous native TLS/Digest dialing, scoped sideband progress, SRTP media and actual SDK calls"
       }
     },
     {
@@ -8900,7 +8914,8 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Complete published Python/JS capability and error/stream/recovery matrix; many existing real SDK chains already accepted"
+        "Complete published Python/JS capability and error/stream/recovery matrix; many existing real SDK chains already accepted",
+        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
       ],
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",
@@ -10546,6 +10561,12 @@
         "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
         "main_pull_request": 247
+      },
+      "live_outbound_sip_20261201": {
+        "state": "input_and_response_contract_only",
+        "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
+        "accepted_outbound_calls": 0,
+        "pending": "Asynchronous native TLS/Digest dialing, scoped sideband progress, SRTP media and actual SDK calls"
       }
     },
     {
