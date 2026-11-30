@@ -1,5 +1,7 @@
 """Telephone signaling and bidirectional SRTP against an isolated local carrier."""
+import base64
 import hashlib
+import re
 import ipaddress
 import json
 import os
@@ -8,7 +10,9 @@ import secrets
 import select
 import socket
 import ssl
+import struct
 import subprocess
+import time
 import tempfile
 import unittest
 from urllib.request import parse_http_list, parse_keqv_list
@@ -17,7 +21,7 @@ WORKER = os.environ.get('Q4T_SIP_WORKER')
 MEDIA_WORKER = os.environ.get('Q4T_SIP_MEDIA_WORKER')
 IP = os.environ.get('Q4T_ISOLATED_SIP_ADDRESS')
 if IP and WORKER and MEDIA_WORKER:
-    from tools.serve_live.test_sip_media import MediaFixture
+    from tools.serve_live.test_sip_media import Codec, MediaFixture, energy, tone
 else:
     class MediaFixture:
         """Load the SRTP test dependency only for an isolated media run."""
@@ -102,7 +106,7 @@ class DialTest(MediaFixture, unittest.TestCase):
                 self.dial.kill()
             self.dial.wait(3)
         self.stack.callback(stop)
-        self.assertEqual(self.signal.recv(256),b'DIAL/1')
+        self.assertEqual(self.signal.recv(256),b'DIAL/2')
         self.signal.sendall(f'D{host or IP}\n{self.port}\n+12025550143\n+12025550144\naccount\n{self.password}'.encode())
 
     def connect(self):
@@ -112,6 +116,20 @@ class DialTest(MediaFixture, unittest.TestCase):
         ctx.load_cert_chain(self.cert,self.keyfile)
         self.wire = Carrier(self.stack.enter_context(ctx.wrap_socket(connection,server_side=True)))
         self.stack.callback(self.wire.reader.close)
+        local = self.signal.recv(96)
+        self.assertEqual(local, b'L' + IP.encode())
+        self.local_offer = self.propose()
+        self.signal.send(b'P' + self.local_offer)
+
+    def propose(self):
+        self.start(ip=IP, peer='offer')
+        proposal = self.owner.recv(65536)
+        self.assertEqual(proposal[:1], b'O')
+        sdp = proposal[1:]
+        self.assertIn(b'RTP/SAVP 111 0 8', sdp)
+        self.assertIn(b'a=crypto:7 AES_CM_128_HMAC_SHA1_80 inline:', sdp)
+        self.assertIn(b'a=rtcp-mux\r\n', sdp)
+        return sdp
 
     def request(self, method):
         req = self.wire.read()
@@ -130,7 +148,8 @@ class DialTest(MediaFixture, unittest.TestCase):
         def hash_text(value):
             return hashlib.new(algorithm,value.encode()).hexdigest()
         a1 = hash_text(f'account:local:{self.password}')
-        a2 = hash_text('INVITE:'+uri+(':'+hash_text('') if qop=='auth-int' else ''))
+        entity = hashlib.new(algorithm, invite[2]).hexdigest()
+        a2 = hash_text(invite[0].split()[0]+':'+uri+(':'+entity if qop=='auth-int' else ''))
         expected=hash_text(':'.join((a1,nonce,auth['nc'],auth['cnonce'],qop,a2)))
         self.assertEqual(auth['response'],expected)
 
@@ -149,6 +168,7 @@ class DialTest(MediaFixture, unittest.TestCase):
             self.assertEqual(ack[1]['via'],current[1]['via'])
             current = self.request('INVITE')
             self.assertEqual(first[1]['call-id'],current[1]['call-id'])
+            self.assertTrue(current[2] == first[2] == self.local_offer, 'authenticated offer changed')
         self.digest(current,'proxy-authorization','sha256','edge','auth')
         self.digest(current,'authorization','sha512_256','registrar','auth-int')
         self.wire.response(current,'180 Ringing')
@@ -181,20 +201,22 @@ class DialTest(MediaFixture, unittest.TestCase):
         invite=self.request('INVITE')
         self.wire.response(invite,'180 Ringing')
         self.assertEqual(self.signal.recv(64),b'R')
-        offer=self.offer('OPUS',False).encode()
+        answer=self.offer('OPUS',False).encode()
         self.wire.response(invite,'200 OK',extra={'Contact':'<'+self.contact+'>',
-                                                  'Content-Type':'application/sdp'},body=offer)
+                                                  'Content-Type':'application/sdp'},body=answer)
+        self.assertTrue(invite[2] == self.local_offer)
+        ack=self.request('ACK')
+        self.assertEqual(ack[2], b'')
+        self.wire.response(invite,'200 OK',extra={'Contact':'<'+self.contact+'>',
+                                                  'Content-Type':'application/sdp'},body=answer)
+        self.assertEqual(self.request('ACK')[2], b'')
         description=self.signal.recv(65536)
         local,remote,content=description[1:].split(b'\n',2)
-        self.assertEqual((description[:1],remote,content),(b'O',IP.encode(),offer))
-        self.start(ip=local.decode(),peer=IP,outbound=True)
-        self.owner.send(b'O'+offer)
-        answer=self.owner.recv(65536)
-        self.assertEqual(answer[:1],b'A')
-        self.signal.send(answer)
-        ack=self.request('ACK')
-        self.assertEqual(ack[2],answer[1:])
-        self.read_answer(ack[2])
+        self.assertTrue((description[:1],local,remote,content)==(b'N',IP.encode(),IP.encode(),answer))
+        self.owner.send(b'A'+remote+b'\n'+content)
+        self.assertEqual(self.owner.recv(32),b'S')
+        self.read_answer(invite[2])
+        self.signal.send(b'C')
         self.assertEqual(self.signal.recv(48),b'V')
         self.activate()
         self.verify_audio('OPUS',False)
@@ -216,6 +238,160 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.assertEqual(self.signal.recv(48),b'B')
         self.assertEqual(self.dial.wait(4),0)
         self.drain()
+
+    def test_delayed_offer_retry_uses_new_key_and_same_call(self):
+        self.launch()
+        self.connect()
+        early = self.request('INVITE')
+        self.wire.response(early, '100 Trying')
+        self.wire.response(early, '488 Not Acceptable Here')
+        self.assertEqual(self.request('ACK')[2], b'')
+        retry = self.request('INVITE')
+        self.assertEqual(retry[2], b'')
+        self.assertEqual(retry[1]['call-id'], early[1]['call-id'])
+        self.assertNotEqual(retry[1]['via'], early[1]['via'])
+        self.assertEqual(int(retry[1]['cseq'].split()[0]), int(early[1]['cseq'].split()[0])+1)
+        offer = self.offer('PCMA', True).encode()
+        self.wire.response(retry, '200 OK', extra={'Contact': '<'+self.contact+'>',
+                                                  'Content-Type': 'application/sdp'}, body=offer)
+        description = self.signal.recv(65536)
+        self.assertTrue(description == b'O'+IP.encode()+b'\n'+IP.encode()+b'\n'+offer)
+        self.owner.send(b'O'+IP.encode()+b'\n'+offer)
+        answer = self.owner.recv(65536)
+        self.assertEqual(answer[:1], b'A')
+        self.signal.send(answer)
+        ack = self.request('ACK')
+        self.assertTrue(ack[2] == answer[1:])
+        key = lambda s: re.search(rb' inline:([^\r\n]+)', s)[1]
+        self.assertTrue(key(ack[2]) != key(early[2]), 'fresh key for the accepted exchange')
+        self.read_answer(ack[2], True)
+        self.assertEqual(self.signal.recv(32), b'V')
+        self.activate()
+        self.verify_audio('PCMA', True)
+        self.signal.send(b'H')
+        self.wire.response(self.request('BYE'), '200 OK')
+        self.assertEqual(self.signal.recv(32), b'B')
+        self.drain()
+
+    def test_ringing_rejection_never_redials(self):
+        self.launch()
+        self.connect()
+        first = self.request('INVITE')
+        self.wire.response(first, '180 Ringing')
+        self.assertEqual(self.signal.recv(32), b'R')
+        self.wire.response(first, '488 Not Acceptable Here')
+        self.request('ACK')
+        self.assertEqual(self.signal.recv(80), b'Fsip_call_rejected')
+        self.assertEqual(self.dial.wait(4), 1)
+        self.assertEqual(self.wire.reader.read(1), b'')
+
+    def test_only_one_delayed_offer_retry(self):
+        self.launch()
+        self.connect()
+        first = self.request('INVITE')
+        self.wire.response(first, '415 Unsupported Media Type')
+        self.request('ACK')
+        retry = self.request('INVITE')
+        self.assertEqual(retry[2], b'')
+        self.wire.response(retry, '488 Not Acceptable Here')
+        self.request('ACK')
+        self.assertEqual(self.signal.recv(80), b'Fsip_call_rejected')
+        self.assertEqual(self.dial.wait(4), 1)
+        self.assertEqual(self.wire.reader.read(1), b'')
+
+    def test_provisional_answer_is_bound_to_the_confirmed_dialog(self):
+        self.launch()
+        self.connect()
+        invite = self.request('INVITE')
+        answer = self.offer('PCMU', True).encode()
+        self.wire.response(invite, '183 Session Progress', extra={'Content-Type': 'application/sdp'},
+                           body=answer)
+        self.wire.response(invite, '200 OK', extra={'Contact': '<'+self.contact+'>'})
+        self.assertEqual(self.request('ACK')[2], b'')
+        self.assertTrue(self.signal.recv(65536) == b'N'+IP.encode()+b'\n'+IP.encode()+b'\n'+answer)
+        self.owner.send(b'A'+IP.encode()+b'\n'+answer)
+        self.assertEqual(self.owner.recv(32), b'S')
+        self.signal.send(b'C')
+        self.assertEqual(self.signal.recv(32), b'V')
+        self.read_answer(invite[2], True)
+        self.activate()
+        self.verify_audio('PCMU', True)
+        self.signal.send(b'H')
+        self.wire.response(self.request('BYE'), '200 OK')
+        self.assertEqual(self.signal.recv(32), b'B')
+        self.drain()
+
+    def test_different_dialog_cannot_supply_final_answer(self):
+        self.launch()
+        self.connect()
+        invite = self.request('INVITE')
+        self.wire.response(invite, '183 Session Progress', extra={'Content-Type': 'application/sdp'},
+                           body=self.offer('OPUS', False).encode())
+        self.wire.response(invite, '200 OK', extra={'Contact': '<'+self.contact+'>',
+                                                   'to': invite[1]['to']+';tag=other'})
+        self.assertEqual(self.request('ACK')[2], b'')
+        self.request('BYE')
+        self.assertEqual(self.signal.recv(96), b'Fsip_media_negotiation_failed')
+
+    def test_answer_keeps_two_speech_payloads_and_remote_switches(self):
+        proposal = self.propose()
+        answer = self.offer('PCMA', True).replace('RTP/SAVP 8', 'RTP/SAVP 8 0')
+        answer += 'a=rtpmap:0 PCMU/8000\r\n'
+        self.owner.send(b'A'+IP.encode()+b'\n'+answer.encode())
+        self.assertEqual(self.owner.recv(32), b'S')
+        self.read_answer(proposal, True)
+        self.activate()
+        # The first answer format is our transmit codec; the carrier may
+        # switch between both agreed formats on the same authenticated SSRC.
+        pkts = 0
+        for name, hz in [('PCMA', 440), ('PCMU', 920)]:
+            codec = Codec(name, self.stack.callback)
+            pcm = bytearray()
+            for frame in range(42):
+                data = codec.encode(tone(hz, codec.rate, frame))
+                msg = struct.pack('!BBHII', 128, codec.pt, 1000+pkts,
+                                  32000+pkts*160, 0x11223344)
+                self.rtp.sendto(self.send.protect(msg+data), self.target)
+                pkts += 1
+                self.owner.send(b'P'+tone(720, 24000, frame))
+                until = time.monotonic()+.02
+                while time.monotonic() < until:
+                    ready = select.select([self.rtp, self.owner], [], [],
+                                          max(0, until-time.monotonic()))[0]
+                    for sock in ready:
+                        data = sock.recv(65536)
+                        if sock is self.owner:
+                            self.assertEqual(data[:1], b'P')
+                            pcm.extend(data[1:])
+                        elif not 192 <= data[1] <= 223:
+                            self.assertEqual(self.receive.unprotect(data)[1]&127, 8)
+            self.assertGreaterEqual(len(pcm), 12000)
+            self.assertGreater(energy(pcm[-10000:], 24000, hz), 5000)
+        self.drain()
+
+    def test_declines_answers_outside_local_offer(self):
+        for case in ('new-pt', 'mapping', 'duplicate-map', 'crypto-tag', 'extra-crypto',
+                     'reflected-key', 'new-media', 'external-address', 'cleartext', 'extra-events'):
+            with self.subTest(case=case):
+                sent = self.propose()
+                key = re.search(rb' inline:([^\r\n]+)', sent)[1]
+                self.assertEqual(len(base64.b64decode(key, validate=True)), 30)
+                answer = self.offer('OPUS', False).encode()
+                if case == 'new-pt': answer = answer.replace(b'RTP/SAVP 111', b'RTP/SAVP 111 123')
+                elif case == 'mapping': answer = answer.replace(b'48000/2', b'48000/1')
+                elif case == 'duplicate-map': answer += b'a=rtpmap:111 OPUS/48000/2\r\n'
+                elif case == 'crypto-tag': answer = answer.replace(b'crypto:7', b'crypto:8')
+                elif case == 'extra-crypto': answer += re.search(rb'a=crypto:7[^\r]+\r\n', answer)[0].replace(b':7', b':8')
+                elif case == 'reflected-key': answer = re.sub(rb' inline:[^\r\n]+', b' inline:'+key, answer)
+                elif case == 'new-media': answer += b'm=video 0 RTP/SAVP 110\r\n'
+                elif case == 'external-address': answer = answer.replace(b'c=IN IP4 '+IP.encode(), b'c=IN IP4 127.0.0.1')
+                elif case == 'cleartext': answer = answer.replace(b'RTP/SAVP', b'RTP/AVP')
+                elif case == 'extra-events':
+                    answer = answer.replace(b'RTP/SAVP 111', b'RTP/SAVP 111 101')
+                    answer += b'a=rtpmap:101 telephone-event/8000\r\na=fmtp:101 16-31\r\n'
+                self.owner.send(b'A'+IP.encode()+b'\n'+answer)
+                self.assertEqual(self.owner.recv(32), b'I')
+                self.assertEqual(self.proc.wait(4), 1)
 
     def test_rejects_private_destination(self):
         self.launch(host='127.0.0.1')

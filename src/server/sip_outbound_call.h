@@ -13,7 +13,16 @@ namespace q4t::server {
 class OutboundSipCall {
  public:
   using Clock = std::chrono::steady_clock;
-  enum class Event { kPending, kRinging, kOffer, kAnswered, kEnded, kFailed };
+  enum class Event {
+    kPending,
+    kRinging,
+    kLocalOffer,
+    kOffer,
+    kRemoteAnswer,
+    kAnswered,
+    kEnded,
+    kFailed
+  };
   struct Update {
     std::string local, peer, sdp, code;
     ~Update();
@@ -24,7 +33,8 @@ class OutboundSipCall {
                       const std::string& pin);
   bool Start();
   Event Read(Update* update);
-  bool Answer(std::string_view sdp);
+  bool SendDescription(bool local_offer, std::string_view sdp);
+  bool MediaReady();
   bool Hangup();
   ObjectReply Refer(std::string_view uri, Clock::time_point deadline);
   void Confirm();

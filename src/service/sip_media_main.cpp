@@ -120,75 +120,83 @@ class Carrier {
   explicit Carrier(int owner) : owner_(owner) {}
   bool Run(const char* local_ip, const char* remote_ip, bool outbound) {
     Address local, remote;
-    if (!local.Parse(local_ip) || !remote.Parse(remote_ip) ||
-        local.addr.ss_family != remote.addr.ss_family)
-      return false;
+    if (!local.Parse(local_ip)) return false;
     wake_.Reset(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC));
-    pollfd init{owner_, POLLIN, 0};
-    if (wake_.fd < 0 || poll(&init, 1, 10000) <= 0) return false;
-    auto n = recv(owner_, control_.data(), control_.size(), MSG_TRUNC);
-    if (n <= 1 || n > ssize_t(control_.size()) || control_[0] != 'O')
+    if (wake_.fd < 0) return false;
+    struct LocalKey {
+      SipMediaKey bytes{};
+      ~LocalKey() { explicit_bzero(bytes.data(), bytes.size()); }
+    } key;
+    uint64_t session_id = 0;
+    if (!Random(key.bytes.data(), key.bytes.size()) ||
+        !Random(&session_id, sizeof(session_id)))
       return false;
-    const bool parsed = ParseSipMediaOffer(
-        {reinterpret_cast<char*>(control_.data() + 1), size_t(n - 1)},
-        remote_ip, &offer_);
+    session_id >>= 1;
+    const bool local_offer = remote_ip == nullptr;
+    SipLocalFormats formats;
+    if (local_offer) {
+      formats = SipLocalFormats::Installed();
+      if (!BindPorts(local, false) ||
+          !Description('O',
+                       SipMediaProposal(formats, local_ip, port_, rtcp_port_,
+                                        key.bytes, session_id)))
+        return false;
+    }
+    pollfd init{owner_, POLLIN, 0};
+    if (poll(&init, 1, local_offer ? 180000 : 10000) <= 0) return false;
+    auto n = recv(owner_, control_.data(), control_.size(), MSG_TRUNC);
+    if (n <= 1 || n > ssize_t(control_.size())) return false;
+    const bool answer = local_offer && control_[0] == 'A';
+    std::string_view sdp(reinterpret_cast<char*>(control_.data() + 1), n - 1);
+    std::string peer = remote_ip ? remote_ip : "";
+    if (local_offer) {
+      const auto split = sdp.find('\n');
+      if (split == sdp.npos || split > INET6_ADDRSTRLEN) return false;
+      peer.assign(sdp.substr(0, split));
+      sdp.remove_prefix(split + 1);
+    }
+    const bool parsed =
+        (answer || control_[0] == 'O') && !peer.contains('\0') &&
+        remote.Parse(peer.c_str()) &&
+        local.addr.ss_family == remote.addr.ss_family &&
+        ParseSipMediaOffer(sdp, peer, &offer_, answer ? &formats : nullptr);
     explicit_bzero(control_.data(), n);
-    if (!parsed) {
+    if (!parsed || (answer && key.bytes == offer_.receive_key)) {
       Send(owner_, 'I');
       return false;
     }
-    int port = -1, rtcp = -1;
-    for (int attempt = 0; attempt < 64; ++attempt) {
-      port = Bind(&rtp_, local, 0);
-      if (port < 0) return false;
-      if (offer_.mux) {
-        rtcp = port;
-        break;
-      }
-      if (port % 2 || port == 65535) continue;
-      rtcp = Bind(&rtcp_, local, port + 1);
-      if (rtcp > 0) break;
-    }
-    if (rtcp < 0) return false;
+    if (!local_offer && !BindPorts(local, offer_.mux)) return false;
+    // A rejected offer has no negotiated send key. Use fresh material when
+    // the peer offers media on the delayed-offer retry.
+    if (local_offer && !answer && !Random(key.bytes.data(), key.bytes.size()))
+      return false;
     remote.Port(offer_.rtp);
     if (connect(rtp_.fd, remote.Ptr(), remote.size)) return false;
-    if (!offer_.mux) {
+    if (offer_.mux) {
+      rtcp_.Reset();
+    } else {
       remote.Port(offer_.rtcp);
       if (connect(rtcp_.fd, remote.Ptr(), remote.size)) return false;
     }
     audio_.emplace();
-    if (!audio_->Prepare(offer_.codec, offer_.dtmf, offer_.transmit,
-                         wake_.fd)) {
-      if (offer_.dtmf.payload < 0) return false;
-      // An absent DTMF plugin may remove the optional format from the answer.
-      // Ordinary speech must still negotiate using its own installed codecs.
+    if (!audio_->Prepare(offer_.codec, offer_.dtmf, offer_.transmit, wake_.fd,
+                         offer_.receive_codecs)) {
+      if (answer || offer_.dtmf.payload < 0) return false;
       offer_.dtmf = {};
       audio_.emplace();
       if (!audio_->Prepare(offer_.codec, offer_.dtmf, offer_.transmit,
                            wake_.fd))
         return false;
     }
-    uint64_t session_id = 0;
-    SipMediaKey key{};
-    if (!Random(key.data(), key.size()) ||
-        !Random(&session_id, sizeof(session_id)))
+    if (!out_.Open(false, key.bytes) || !in_.Open(true, offer_.receive_key))
       return false;
-    const bool crypto =
-        out_.Open(false, key) && in_.Open(true, offer_.receive_key);
     explicit_bzero(offer_.receive_key.data(), offer_.receive_key.size());
-    if (!crypto) {
-      explicit_bzero(key.data(), key.size());
-      return false;
-    }
-    auto answer =
-        SipMediaAnswer(offer_, local_ip, port, rtcp, key, session_id >> 1);
-    explicit_bzero(key.data(), key.size());
     const bool ready =
-        !answer.empty() &&
-        Send(owner_, 'A',
-             {reinterpret_cast<const unsigned char*>(answer.data()),
-              answer.size()});
-    explicit_bzero(answer.data(), answer.size());
+        answer ? Send(owner_, 'S')
+               : Description('A',
+                             SipMediaAnswer(offer_, local_ip, port_, rtcp_port_,
+                                            key.bytes, session_id));
+    explicit_bzero(key.bytes.data(), key.bytes.size());
     if (!ready) return false;
     const auto start = Clock::now();
     const auto lifetime = std::chrono::hours(outbound ? 2 : 1);
@@ -270,6 +278,28 @@ class Carrier {
   }
 
  private:
+  bool BindPorts(Address local, bool mux) {
+    for (int attempt = 0; attempt < 64; ++attempt) {
+      port_ = Bind(&rtp_, local, 0);
+      if (port_ < 0) return false;
+      if (mux) {
+        rtcp_port_ = port_;
+        return true;
+      }
+      if (port_ % 2 || port_ == 65535) continue;
+      rtcp_port_ = Bind(&rtcp_, local, port_ + 1);
+      if (rtcp_port_ > 0) return true;
+    }
+    return false;
+  }
+  bool Description(char type, std::string sdp) {
+    const bool sent =
+        !sdp.empty() &&
+        Send(owner_, type,
+             {reinterpret_cast<const unsigned char*>(sdp.data()), sdp.size()});
+    explicit_bzero(sdp.data(), sdp.size());
+    return sent;
+  }
   bool DiscardEarly(int fd) {
     // The owner and UDP sockets can become readable in the same poll. Discard
     // pending pre-confirmation media before admitting the first active packet.
@@ -287,9 +317,15 @@ class Carrier {
       return true;
     if (offer_.mux) rtcp = wire_[1] >= 192 && wire_[1] <= 223;
     const bool dtmf = !rtcp && (wire_[1] & 127) == offer_.dtmf.payload;
-    if (!rtcp && (!offer_.receive || n < 12 ||
-                  (!dtmf && (wire_[1] & 127) != offer_.codec.payload)))
-      return true;
+    if (!rtcp) {
+      const int pt = wire_[1] & 127;
+      if (!offer_.receive || n < 12 ||
+          (!dtmf && pt != offer_.codec.payload &&
+           std::ranges::none_of(offer_.receive_codecs, [pt](const auto& c) {
+             return pt == c.payload;
+           })))
+        return true;
+    }
     uint32_t source;
     memcpy(&source, wire_.data() + (rtcp ? 4 : 8), sizeof(source));
     auto& stream =
@@ -367,7 +403,7 @@ class Carrier {
     }
     return true;
   }
-  int owner_;
+  int owner_, port_ = -1, rtcp_port_ = -1;
   Fd rtp_, rtcp_, wake_;
   SipMediaOffer offer_;
   Crypto in_, out_;
@@ -405,7 +441,8 @@ int main(int argc, char** argv) {
   bool ok = false;
   {
     q4t::service::Carrier carrier(fd);
-    ok = carrier.Run(argv[2], argv[3], argc == 5);
+    const bool offer = argc == 4 && std::string_view(argv[3]) == "offer";
+    ok = carrier.Run(argv[2], offer ? nullptr : argv[3], offer || argc == 5);
   }
   q4t::service::Send(fd, ok ? 'X' : 'E');
   srtp_shutdown();

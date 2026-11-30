@@ -35,7 +35,7 @@ ObjectReply OutboundSipCall::Prepare(const OutboundSipRequest& r,
     args.insert(args.begin(), {"--live-worker-exec", "q4t-live-sip", pin});
     program = engine;
   }
-  if (ec || !child_.Start(program, std::move(args)) || !child_.Ready("DIAL/1"))
+  if (ec || !child_.Start(program, std::move(args)) || !child_.Ready("DIAL/2"))
     return Error(503, "sip_worker_unavailable",
                  "Outbound SIP worker unavailable");
   settings_.reserve(8192);
@@ -60,7 +60,16 @@ OutboundSipCall::Event OutboundSipCall::Read(Update* update) {
   update->code = "sip_connection_lost";
   if (n <= 0 || n > static_cast<ssize_t>(bytes.size())) return Event::kFailed;
   std::string_view input(bytes.data() + 1, n - 1);
-  if (bytes[0] == 'O') {
+  using service::ingress::Address;
+  if (bytes[0] == 'L') {
+    update->local.assign(input);
+    if (!input.contains('\0') &&
+        Address::Parse(update->local).family != AF_UNSPEC)
+      return Event::kLocalOffer;
+    return Event::kFailed;
+  }
+  if (bytes[0] == 'O' || bytes[0] == 'N') {
+    const bool remote_offer = bytes[0] == 'O';
     auto next = input.find('\n');
     if (next != input.npos) {
       update->local.assign(input.substr(0, next));
@@ -72,11 +81,10 @@ OutboundSipCall::Event OutboundSipCall::Read(Update* update) {
       }
     }
     explicit_bzero(bytes.data(), n);
-    using service::ingress::Address;
     if (!update->sdp.empty() && !update->sdp.contains('\0') &&
         Address::Parse(update->local).family != AF_UNSPEC &&
         service::PublicNetworkAddress(Address::Parse(update->peer)))
-      return Event::kOffer;
+      return remote_offer ? Event::kOffer : Event::kRemoteAnswer;
     update->code = "sip_media_negotiation_failed";
     return Event::kFailed;
   }
@@ -107,13 +115,15 @@ OutboundSipCall::Event OutboundSipCall::Read(Update* update) {
   if (input.empty() && bytes[0] == 'B') return Event::kEnded;
   return Event::kFailed;
 }
-bool OutboundSipCall::Answer(std::string_view sdp) {
-  std::string answer = "A";
+bool OutboundSipCall::SendDescription(bool local_offer, std::string_view sdp) {
+  std::string answer(1, local_offer ? 'P' : 'A');
+  answer.reserve(1 + sdp.size());
   answer += sdp;
   const bool accepted = child_.Send(answer);
   CryptoWipe(&answer);
   return accepted;
 }
+bool OutboundSipCall::MediaReady() { return child_.Send("C"); }
 bool OutboundSipCall::Hangup() { return child_.Send("H"); }
 void OutboundSipCall::Confirm() {
   std::lock_guard lock(mutex_);

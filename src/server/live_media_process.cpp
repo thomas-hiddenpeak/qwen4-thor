@@ -144,8 +144,44 @@ ObjectReply LiveMediaProcess::Negotiate(std::string_view offer,
   if (offer.empty() || offer.size() >= buffer_.size() ||
       offer.find('\0') != offer.npos)
     return Error(400, "live_invalid_sdp", "Invalid media session description");
-  if (!answer || !cancelled || slot_ >= 0 || worker_sha256 == "none")
+  if (!answer || !cancelled) return Unavailable();
+  auto reply = Launch(address, sip_peer, worker_sha256, outbound);
+  if (!reply.ok()) return reply;
+  if (!Send('O', offer)) return Unavailable();
+  return WaitDescription('A', cancelled, answer);
+}
+
+ObjectReply LiveMediaProcess::OfferSip(const std::string& address,
+                                       const std::function<bool()>& cancelled,
+                                       std::string* offer,
+                                       const std::string& worker_sha256) {
+  if (!offer || !cancelled) return Unavailable();
+  const std::string mode = "offer";
+  auto reply = Launch(address, &mode, worker_sha256, false);
+  if (!reply.ok()) return reply;
+  return WaitDescription('O', cancelled, offer);
+}
+
+ObjectReply LiveMediaProcess::CompleteSip(
+    const std::string& peer, std::string_view description, bool remote_offer,
+    const std::function<bool()>& cancelled, std::string* answer) {
+  if (!cancelled || !answer || description.empty() ||
+      description.contains('\0') || peer.empty() || peer.contains('\n'))
     return Unavailable();
+  std::string packet;
+  packet.reserve(peer.size() + 1 + description.size());
+  packet.append(peer).append("\n").append(description);
+  const bool sent = Send(remote_offer ? 'O' : 'A', packet);
+  explicit_bzero(packet.data(), packet.size());
+  if (!sent) return Unavailable();
+  return WaitDescription(remote_offer ? 'A' : 'S', cancelled, answer);
+}
+
+ObjectReply LiveMediaProcess::Launch(const std::string& address,
+                                     const std::string* sip_peer,
+                                     const std::string& worker_sha256,
+                                     bool outbound) {
+  if (slot_ >= 0 || worker_sha256 == "none") return Unavailable();
   struct sigaction disposition {};
   if (sigaction(SIGCHLD, nullptr, &disposition) ||
       disposition.sa_handler != SIG_DFL ||
@@ -205,7 +241,12 @@ ObjectReply LiveMediaProcess::Negotiate(std::string_view offer,
   close(child);
   if (error) return Unavailable();
   pid_ = pid;
-  if (!Send('O', offer)) return Unavailable();
+  return {};
+}
+
+ObjectReply LiveMediaProcess::WaitDescription(
+    char expected, const std::function<bool()>& cancelled,
+    std::string* result) {
   const auto until = Clock::now() + std::chrono::seconds(15);
   while (Clock::now() < until && !cancelled()) {
     char type;
@@ -216,9 +257,12 @@ ObjectReply LiveMediaProcess::Negotiate(std::string_view offer,
       case Read::kPacket:
         if (type == 'I')
           return Error(400, "live_invalid_sdp", "Unusable media offer");
-        if (type != 'A' || payload.empty()) return Unavailable();
-        answer->assign(payload);
-        if (sip_peer) explicit_bzero(buffer_.data(), payload.size() + 1);
+        if (type != expected || (type == 'S') != payload.empty()) {
+          explicit_bzero(buffer_.data(), payload.size() + 1);
+          return Unavailable();
+        }
+        result->assign(payload);
+        explicit_bzero(buffer_.data(), payload.size() + 1);
         return {};
       case Read::kPending:
         break;

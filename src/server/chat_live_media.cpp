@@ -42,7 +42,7 @@ struct MediaOwner {
   std::unique_ptr<SipInvitation> invitation;
   LiveMediaProcess process;
   std::shared_ptr<OutboundSipCall> outbound;
-  std::string id, rtp_pin;
+  std::string id, rtp_pin, failure_code;
   bool offered = false, media_ready = false, hangup_sent = false;
   Clock::time_point ring_deadline;
   std::shared_ptr<LiveSideband> sideband;
@@ -57,8 +57,7 @@ struct MediaOwner {
     using Event = OutboundSipCall::Event;
     OutboundSipCall::Update update;
     const auto failed = [&](std::string_view code) {
-      outbound->Progress(*sideband, id, "failed", code);
-      sideband->Finish(true);
+      failure_code = code;
       return false;
     };
     // DNS lookup runs inside the dial worker. Enforce the ringing deadline
@@ -71,22 +70,36 @@ struct MediaOwner {
       if (!outbound->Hangup()) return failed("sip_connection_lost");
       hangup_sent = true;
     }
-    switch (outbound->Read(&update)) {
+    const auto cancelled = [&] {
+      return stop.stop_requested() || !current().Allowed();
+    };
+    const auto event = outbound->Read(&update);
+    switch (event) {
       case Event::kRinging:
         outbound->Progress(*sideband, id, "ringing");
         return true;
-      case Event::kOffer: {
-        const auto cancelled = [&] {
-          return stop.stop_requested() || !current().Allowed();
-        };
-        std::string answer;
+      case Event::kLocalOffer: {
+        std::string offer;
         const auto reply =
-            process.Negotiate(update.sdp, update.local, cancelled, &answer,
-                              &update.peer, rtp_pin, true);
-        const bool answered = reply.ok() && outbound->Answer(answer);
+            process.OfferSip(update.local, cancelled, &offer, rtp_pin);
+        const bool sent = reply.ok() && outbound->SendDescription(true, offer);
+        CryptoWipe(&offer);
+        return sent || failed("sip_media_negotiation_failed");
+      }
+      case Event::kRemoteAnswer:
+      case Event::kOffer: {
+        const bool remote_offer = event == Event::kOffer;
+        std::string answer;
+        const auto reply = process.CompleteSip(
+            update.peer, update.sdp, remote_offer, cancelled, &answer);
+        offered = reply.ok() &&
+                  (remote_offer ? outbound->SendDescription(false, answer)
+                                : outbound->MediaReady());
         CryptoWipe(&answer);
-        if (!answered) return failed("sip_media_negotiation_failed");
-        offered = true;
+        if (!offered) {
+          outbound->Hangup();
+          return failed("sip_media_negotiation_failed");
+        }
         return true;
       }
       case Event::kAnswered:
@@ -118,8 +131,7 @@ struct MediaOwner {
     media_ready = !outbound;
     ring_deadline = Clock::now() + 3min;
     if (outbound && !outbound->Start()) {
-      outbound->Progress(*sideband, id, "failed", "sip_signaling_failed");
-      sideband->Finish(true);
+      failure_code = "sip_signaling_failed";
       return false;
     }
     while (!stop.stop_requested()) {
@@ -565,8 +577,23 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
         } catch (...) {
           std::fputs("[live] media owner interrupted\n", stderr);
         }
+        auto failure = std::move(owner->failure_code);
+        auto failed_call = failure.empty() ? nullptr : std::move(owner->outbound);
+        auto progress = failed_call ? std::move(owner->sideband) : nullptr;
+        auto id = std::move(owner->id);
+        // Subscribers can submit the next call immediately after a terminal
+        // event. Release the worker and both admission slots before publishing.
         owner.reset();
         slot->finished.store(true);
+        if (failed_call && progress) {
+          try {
+            failed_call->Progress(*progress, id, "failed", failure);
+          } catch (...) {
+            std::fputs("[live] carrier terminal event unavailable\n", stderr);
+          }
+          progress->Finish(true);
+          failed_call->Finish();
+        }
         completion.set_value(drained);
       });
     } catch (...) {
@@ -596,6 +623,8 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
         {}, "/v1/realtime/calls/" + id));
     return;
   }
+  // Once the gate opens the media thread has exclusive lifetime ownership.
+  owner.reset();
   published.set_value(detail::SendSimple(
       fd, 201, "Created", result, "application/json", {Clock::now() + 5s}));
 }

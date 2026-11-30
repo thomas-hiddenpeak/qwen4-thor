@@ -22,6 +22,13 @@ class LiveMediaProcess {
                         const std::string* sip_peer = nullptr,
                         const std::string& worker_sha256 = {},
                         bool outbound = false);
+  ObjectReply OfferSip(const std::string& address,
+                       const std::function<bool()>& cancelled,
+                       std::string* offer, const std::string& worker_sha256);
+  ObjectReply CompleteSip(const std::string& peer, std::string_view description,
+                          bool remote_offer,
+                          const std::function<bool()>& cancelled,
+                          std::string* answer);
   bool Send(char type, std::string_view payload);
   bool Drain(std::stop_token stop);
   bool ActivateSip(const std::function<bool()>& cancelled);
@@ -30,6 +37,11 @@ class LiveMediaProcess {
   int Fd() const { return fd_; }
 
  private:
+  ObjectReply Launch(const std::string& address, const std::string* sip_peer,
+                     const std::string& worker_sha256, bool outbound);
+  ObjectReply WaitDescription(char expected,
+                              const std::function<bool()>& cancelled,
+                              std::string* result);
   int fd_ = -1, pid_ = -1, slot_ = -1;
   std::array<char, 65536> buffer_;
 };

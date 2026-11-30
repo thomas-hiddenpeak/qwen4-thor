@@ -13,6 +13,7 @@
 #include <array>
 #include <charconv>
 #include <cstring>
+#include <map>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -151,7 +152,7 @@ class Dial {
  public:
   explicit Dial(int owner) : owner_(owner) {}
   bool Run() {
-    if (!Send(owner_, "DIAL/1")) return false;
+    if (!Send(owner_, "DIAL/2")) return false;
     // Parent sends credentials only after its HTTP 201 has been written.
     std::array<char, 8192> control{};
     const auto n = recv(owner_, control.data(), control.size(), MSG_TRUNC);
@@ -191,7 +192,7 @@ class Dial {
         "<sips:" + std::string(fields[3]) + "@" + authority + ">;tag=" + tag;
     tag_ = tag;
     deadline_ = Clock::now() + 180s;
-    if (!Invite()) return Fail("sip_signaling_failed");
+    if (!Send(owner_, "L" + tls_.LocalAddress())) return false;
     while (!terminated_ && Clock::now() < deadline_) {
       while (input_.starts_with("\r\n")) input_.erase(0, 2);
       auto size = Frame(input_);
@@ -222,7 +223,7 @@ class Dial {
       if (ready < 0) return false;
       if (fds[0].revents & (POLLERR | POLLHUP | POLLNVAL)) {
         if (confirmed_) {
-          if (awaiting_sdp_)
+          if (awaiting_sdp_ && delayed_)
             Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_);
           Bye();
         } else if (provisional_ && !cancelling_) {
@@ -297,8 +298,9 @@ class Dial {
   bool Invite() {
     invite_branch_ = Branch();
     provisional_ = false;
-    return Request("INVITE", original_, to_, ++seq_, invite_branch_, {}, {}, {},
-                   true);
+    previews_.clear();
+    return Request("INVITE", original_, to_, ++seq_, invite_branch_, {},
+                   local_offer_.data, {}, true);
   }
   bool Cancel() {
     if (cancelling_) return true;
@@ -322,15 +324,29 @@ class Dial {
     if (bytes[0] == 'H' && payload.data.empty()) {
       stopping_ = true;
       deadline_ = std::min(deadline_, Clock::now() + 5s);
-      if (confirmed_) return awaiting_sdp_ || Bye();
+      if (invite_branch_.empty()) {
+        terminated_ = true;
+        return Send(owner_, "B");
+      }
+      if (confirmed_) return (awaiting_sdp_ && delayed_) || Bye();
       return !provisional_ || Cancel();
     }
-    if (bytes[0] == 'A' && awaiting_sdp_ && !payload.data.empty()) {
+    if (bytes[0] == 'P' && invite_branch_.empty() && !stopping_ &&
+        payload.data.starts_with("v=0") && payload.data.size() <= kMaxBody &&
+        !payload.data.contains('\0')) {
+      local_offer_.data = std::move(payload.data);
+      return Invite();
+    }
+    if (awaiting_sdp_ &&
+        ((delayed_ && bytes[0] == 'A' && !payload.data.empty()) ||
+         (!delayed_ && bytes[0] == 'C' && payload.data.empty()))) {
       awaiting_sdp_ = false;
-      last_ack_.data = std::move(payload.data);
-      if (!Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_,
-                   last_ack_.data))
-        return false;
+      if (delayed_) {
+        last_ack_.data = std::move(payload.data);
+        if (!Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_,
+                     last_ack_.data))
+          return false;
+      }
       if (stopping_) return Bye();
       deadline_ = Clock::now() + 2h;
       return Send(owner_, "V");
@@ -396,7 +412,17 @@ class Dial {
         cseq != (confirmed_ ? invite_seq_ : seq_))
       return true;
     if (status < 200) {
+      if (confirmed_) return true;
       provisional_ = true;
+      if (status > 100) progressed_ = true;
+      if (!delayed_ && status > 100 && sip->sip_to->a_tag) {
+        auto preview = SipInviteOffer(sip);
+        if (preview && !preview->empty()) {
+          if (!previews_.contains(sip->sip_to->a_tag) && previews_.size() < 8)
+            previews_[sip->sip_to->a_tag].data = std::move(*preview);
+          explicit_bzero(preview->data(), preview->size());
+        }
+      }
       if (stopping_ && !Cancel()) return false;
       if (status != 180 || ringing_) return true;
       ringing_ = true;
@@ -418,6 +444,12 @@ class Dial {
         if (auth && ++challenges_ <= 4) return Invite();
         return Fail("sip_authentication_failed");
       }
+      if (!delayed_ && !progressed_ && (status == 415 || status == 488)) {
+        delayed_ = true;
+        explicit_bzero(local_offer_.data.data(), local_offer_.data.size());
+        local_offer_.data.clear();
+        return Invite();
+      }
       return Fail(status == 408 || status == 480 ? "sip_destination_unavailable"
                   : status == 486 || status == 600 ? "sip_busy"
                                                    : "sip_call_rejected");
@@ -425,23 +457,45 @@ class Dial {
     if (confirmed_) {
       if (!sip->sip_to->a_tag || remote_tag_ != sip->sip_to->a_tag)
         return false;
-      return awaiting_sdp_ || Request("ACK", target_, remote_to_, invite_seq_,
-                                      Branch(), routes_, last_ack_.data);
+      return (awaiting_sdp_ && delayed_) ||
+             Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_,
+                     last_ack_.data);
     }
     if (!Dialog(msg, sip)) return false;
     confirmed_ = true;
     invite_seq_ = cseq;
-    auto offer = SipInviteOffer(sip);
-    auto peer = offer ? MediaPeer(*offer) : "";
-    if (!offer || peer.empty()) {
-      Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_);
+    if (!delayed_ &&
+        !Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_))
+      return false;
+    if (!delayed_ && stopping_) return Bye();
+    auto description = SipInviteOffer(sip);
+    // A preview belongs to one early dialog. Another branch's SDP must
+    // never authorize media for the selected final response.
+    if (description && !delayed_) {
+      const auto preview = previews_.find(remote_tag_);
+      if (preview != previews_.end()) {
+        if (description->empty())
+          *description = std::move(preview->second.data);
+        else if (*description != preview->second.data) {
+          explicit_bzero(description->data(), description->size());
+          description.reset();
+        }
+      }
+    }
+    previews_.clear();
+    auto peer = description ? MediaPeer(*description) : "";
+    if (!description || peer.empty()) {
+      if (description) explicit_bzero(description->data(), description->size());
+      if (delayed_)
+        Request("ACK", target_, remote_to_, invite_seq_, Branch(), routes_);
       Bye();
       return Fail("sip_media_negotiation_failed");
     }
     awaiting_sdp_ = true;
     deadline_ = Clock::now() + 20s;
-    Private packet{"O" + tls_.LocalAddress() + "\n" + peer + "\n" + *offer};
-    explicit_bzero(offer->data(), offer->size());
+    Private packet{std::string(1, delayed_ ? 'O' : 'N') + tls_.LocalAddress() +
+                   "\n" + peer + "\n" + *description};
+    explicit_bzero(description->data(), description->size());
     return Send(owner_, packet.data);
   }
   bool Incoming(msg_t* msg, const sip_t* sip) {
@@ -513,7 +567,9 @@ class Dial {
   std::string original_, to_, from_, local_, call_id_, tag_, remote_to_,
       remote_tag_, target_, routes_;
   std::string invite_branch_, bye_branch_, refer_branch_, input_;
-  Private last_ack_;
+  Private local_offer_, last_ack_;
+  std::map<std::string, Private> previews_;
+  bool progressed_ = false, delayed_ = false;
   unsigned seq_ = 0, invite_seq_ = 0, refer_seq_ = 0, challenges_ = 0;
   bool provisional_ = false, ringing_ = false, confirmed_ = false,
        awaiting_sdp_ = false;
