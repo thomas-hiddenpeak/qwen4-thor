@@ -1,16 +1,19 @@
-"""Attribute the Agent registry scenarios to their installed release and stock SDKs."""
+"""Attribute Agent resource scenarios to their installed releases and stock SDKs."""
 from collections import Counter
+import hashlib
 import json
+import re
 
 from .agent_registry_business import verify_actor
+from .agent_resource_business import verify_actor as verify_resources
 from .producer_sdk_evidence import capture, require
 from .render_sdk_matrix import CATALOG, sha
 
 
-def agent_registry_campaign(directory, clients, catalog):
+def issued_run(directory, bundle_name, clients):
     receipt = directory / 'issued-six-sdk.json'
     proof = json.loads(receipt.read_bytes())
-    bundle = directory.parent / 'serve-client-ticket-continuity-20261130'
+    bundle = directory.parent / bundle_name
     delivery = capture(bundle / 'delivery.json', proof['release_sha256'])
     release = delivery['publication']
     capacity = capture(bundle / 'capacity.json', delivery['evidence_sha256']['capacity.json'])
@@ -26,9 +29,12 @@ def agent_registry_campaign(directory, clients, catalog):
     wire = directory / 'issued-six-sdk-wire.json'
     actors = capture(wire, proof['wire_sha256'])
     require(set(actors) == set(clients) | {'independent-chat'}, 'Agent SDK set differs')
-    packets = [(client, row) for client in clients for row in verify_actor(actors[client], client, catalog)]
-    require(len({actors[c][key] for c in clients for key in ('agent', 'sibling')}) == 12,
-            'Agent ID repeated across SDKs')
+    return proof, actors
+
+
+def finish(directory, name, proof, actors, packets, expected_statuses):
+    receipt = directory / 'issued-six-sdk.json'
+    wire = directory / 'issued-six-sdk-wire.json'
     control = actors['independent-chat']
     row, = control['requests']
     choice, = row['reply']['choices']
@@ -39,8 +45,8 @@ def agent_registry_campaign(directory, clients, catalog):
             and row['reply']['usage']['completion_tokens'] > 0, 'Independent Agent control Chat differs')
     packets.append((control['sdk'], row))
     statuses = Counter(str(r['status']) for _, r in packets)
-    require(statuses == proof['statuses'] == {'200': 61, '201': 12, '404': 24} and
-            len({r['trace'] for _, r in packets}) == run['requests'] == 97 and
+    require(statuses == proof['statuses'] == expected_statuses and
+            len({r['trace'] for _, r in packets}) == proof['runtime']['requests'] == sum(expected_statuses.values()) and
             proof['schema_validated_responses'] == len(packets) and
             proof['official_openapi_sha256'] == json.loads(CATALOG.read_bytes())['official_openapi_sha256'],
             'Agent SDK request identity, schema or outcomes differ')
@@ -48,4 +54,33 @@ def agent_registry_campaign(directory, clients, catalog):
                   transport='native TLS, issued engine and ingress, two private tenants',
                   wire=str(wire.relative_to(directory.parent)), wire_sha256=sha(wire),
                   receipt=str(receipt.relative_to(directory.parent)), receipt_sha256=sha(receipt))
-    return 'agent-registry', packets, statuses, source
+    return name, packets, statuses, source
+
+
+def agent_registry_campaign(directory, clients, catalog):
+    proof, actors = issued_run(directory, 'serve-client-ticket-continuity-20261130', clients)
+    packets = [(client, row) for client in clients for row in verify_actor(actors[client], client, catalog)]
+    require(len({actors[c][key] for c in clients for key in ('agent', 'sibling')}) == 12,
+            'Agent ID repeated across SDKs')
+    return finish(directory, 'agent-registry', proof, actors, packets, {'200': 61, '201': 12, '404': 24})
+
+
+def check_write_only(actors, clients):
+    fingerprints = {token for client in clients for token in actors[client]['write_only_sha256']}
+    require(len(fingerprints) == 2 * len(clients), 'Write-only credential fingerprints repeat')
+    for actor in actors.values():
+        wire = json.dumps(actor['requests'])
+        for token in re.findall(r'[a-f0-9]{64}', wire):
+            require(hashlib.sha256(token.encode()).hexdigest() not in fingerprints,
+                    'A client received a write-only credential')
+
+
+def agent_resource_campaign(directory, clients, catalog):
+    proof, actors = issued_run(directory, 'serve-metadata-filters-20261130', clients)
+    require(all(actors[c]['release'] == proof['revision'] for c in clients),
+            'Client release metadata differs from the installed bundle')
+    require(len({ident for c in clients for ident in actors[c]['ids'].values()}) == 3 * len(clients),
+            'Resource identifiers repeat')
+    check_write_only(actors, clients)
+    packets = [(client, row) for client in clients for row in verify_resources(actors[client], client, catalog)]
+    return finish(directory, 'agent-resources', proof, actors, packets, {'200': 139, '201': 18, '404': 30})

@@ -1,0 +1,70 @@
+{
+  "stage": "recorded_resource_fixture",
+  "model_starts": 0,
+  "revision_used_as_fixture_data": 626,
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "source_sha256": {
+    "agent_registry_reader.mjs": "4dd95a3b05950a0ed9c0239f8c0a34c4bbc59fa6aadbfc995b7f7e4029958c07",
+    "agent_registry_reader.py": "2473233aecfe05a48f2ce52d6ba9ec4b6c3f8da0fe17bebcb6ad89365616fc28",
+    "agent_registry_business.py": "3da504ce7d7026349e6b39880c44877e58414df3b3ce3ebfac6814949ddef9c7",
+    "agent_resource_business.py": "d00bc565decc5bb32b80adbae5b28c9503a7dd0668f16813871c7d8acfdcfdaa"
+  },
+  "requests": 186,
+  "negative_controls": 42,
+  "statuses": {
+    "201": 18,
+    "200": 138,
+    "404": 30
+  },
+  "official_sdks": {
+    "python-2.8.1": {
+      "transport": "generic",
+      "requests": 31,
+      "schema_responses": 31,
+      "controls": 7,
+      "capture_sha256": "49d02441b59fdbe3bdac07c777db15be3249b23dc855fe79aea4296192ef3da2"
+    },
+    "python-2.33.0": {
+      "transport": "generic",
+      "requests": 31,
+      "schema_responses": 31,
+      "controls": 7,
+      "capture_sha256": "8b656ad9e2242a6c3c3b9496c28e4a4bb006c20d4a60a3d09d67bf70d61fcbb9"
+    },
+    "python-3.42.1": {
+      "transport": "resource",
+      "requests": 31,
+      "schema_responses": 31,
+      "controls": 7,
+      "capture_sha256": "72dce626893d550c1a64ce83d6440a85581435b9841bcc2c3a353fa1374b59f3"
+    },
+    "python-3.55.1": {
+      "transport": "resource",
+      "requests": 31,
+      "schema_responses": 31,
+      "controls": 7,
+      "capture_sha256": "d78b4b47a48805e8e570271d2bd32fd2498b9af7b3fbf8072a7439145f3ec98f"
+    },
+    "node-6.34.0": {
+      "transport": "generic",
+      "requests": 31,
+      "schema_responses": 31,
+      "controls": 7,
+      "capture_sha256": "791b7ba00f1258d4b56a4999245b25797fc6e4d81be3b56a7346cb6fcc323d71"
+    },
+    "node-7.47.0": {
+      "transport": "resource",
+      "requests": 31,
+      "schema_responses": 31,
+      "controls": 7,
+      "capture_sha256": "864a4bb59aec7721b755ca9fbd60736bdace6beb3e346096bff15b6f4b5932b0"
+    }
+  },
+  "old_registry_fixture": {
+    "summary_sha256": "6272b46a25806a3c26848b605b4bf68e0b23efec92ef2031c4e08d8ea25c5c2e",
+    "requests": 96
+  },
+  "original_templates_sha256": "38e2fd8d7e1f0e9cc550c03a7d32356698b8b5607be8c2b23f63b471da154292",
+  "fixture_driver_sha256": "0116ef17a1eac575ae8da7a70250d04f9ba4f22552019641bc665def730c6c1b",
+  "real_service": "pending"
+}
