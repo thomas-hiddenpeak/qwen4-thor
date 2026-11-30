@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "scope": "Native CPU Agent session history reads over TLS using previously generated Thor model records",
+  "source_parent": "8cf47253b8518b9156b270b29a5685a2981de04e",
+  "producer": "docs/evidence/serve-agent-turn-cache-20261127/sdk-business.json",
+  "producer_sha256": "0b44ab4f4341595c351aca21536544fb83a26e76fbc546991f51a2fe751c1551",
+  "frozen_live_source": {
+    "model_starts": 1,
+    "session": "agent_session_f9c3bac234b71a4c27b062b7a005f2a5",
+    "child": "subagent_0aa68469b85013a0f35a0ea49883cfac",
+    "turns": [
+      {
+        "root": "turn_d9b406d3bd2d2a1db176a867545eeb5b",
+        "child": "turn_1ab721e0ff8abf555e7b19b9aa4aa0a3",
+        "ttl": "12h"
+      },
+      {
+        "root": "turn_7d8a62a4c67736dd722c37bde5514354",
+        "child": "turn_92a74e11adadaea9a45428f192b8b94e",
+        "ttl": "30m"
+      }
+    ],
+    "answers": [
+      "576",
+      "577"
+    ],
+    "retained_files": 19,
+    "retained_objects_sha256": "f4d9f85086822e7bab710a79c6c3bcbe89fd5727ccf7565fd44d098d47e97e95"
+  },
+  "current_frontend": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "cpu_backend": "f63b64c29a6299b1449f705a9553d56bb7dd9474dfc30ab4aef950df38fe8c89",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "model_starts": 0,
+  "source_and_private_copies_unchanged": true,
+  "methods": [
+    "/agents/sessions/{session_id}/subagents",
+    "/agents/sessions/{session_id}/subagents/{subagent_id}",
+    "/agents/sessions/{session_id}/subagents/{subagent_id}/items",
+    "/agents/sessions/{session_id}/subagents/{subagent_id}/turns",
+    "/agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}",
+    "/agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}/items",
+    "/agents/sessions/{session_id}/traces",
+    "/agents/sessions/{session_id}/turns/{turn_id}"
+  ],
+  "clients": {
+    "python-2.8.1": {
+      "accessor": "generic",
+      "requests": 24,
+      "owner_success": 14,
+      "foreign_denied": 8,
+      "wrong_parent_denied": 2,
+      "wire_sha256": "91cbfb9d4fb66b1c204c759980d109ff1613d924ce5bc9605d3045f32ba03134",
+      "actor_sha256": "ce48f9aedaf58b9936979dfc44e76f3e7dd5c2b0358deca84f8b9ac4348ccbf8"
+    },
+    "python-2.33.0": {
+      "accessor": "generic",
+      "requests": 24,
+      "owner_success": 14,
+      "foreign_denied": 8,
+      "wrong_parent_denied": 2,
+      "wire_sha256": "2c4b50e019de20718867194888881bec540adaad433eb8635f1637f038aa546b",
+      "actor_sha256": "a73a3d8ccdcbedd428bbe5c3fb397f8686a009d62595ef71bc97b7f9556258aa"
+    },
+    "python-3.42.1": {
+      "accessor": "resource",
+      "requests": 24,
+      "owner_success": 14,
+      "foreign_denied": 8,
+      "wrong_parent_denied": 2,
+      "wire_sha256": "7492c74b68ccaa88d1ba8ab3ab5f2b9343b63a57462df11f8f09864dd490e75a",
+      "actor_sha256": "69dff1fb40c381934a210a328a641aa448e3b16d16ef057d2ab2535f230c0b3d"
+    },
+    "python-3.55.1": {
+      "accessor": "resource",
+      "requests": 24,
+      "owner_success": 14,
+      "foreign_denied": 8,
+      "wrong_parent_denied": 2,
+      "wire_sha256": "fd696d4c495d6aa03f55ccf00d3141d89081b1a6cf2c48cb7c496fb5056f157b",
+      "actor_sha256": "2a8148d7f0a1efd75486a9e2a04f81e02292b9a9de9e8aa835714dfb31bd8d25"
+    },
+    "node-6.34.0": {
+      "accessor": "generic",
+      "requests": 24,
+      "owner_success": 14,
+      "foreign_denied": 8,
+      "wrong_parent_denied": 2,
+      "wire_sha256": "76fcd2f1e7b1d4fd3e47125fc66323a2f41e8bcaa326e1ff6e75dff58a6b7ca3",
+      "actor_sha256": "9050934e9f6ed54853d3657fbc7c0aeaca077fc29d5d0855f53e4eed7a2e2187"
+    },
+    "node-7.47.0": {
+      "accessor": "resource",
+      "requests": 24,
+      "owner_success": 14,
+      "foreign_denied": 8,
+      "wrong_parent_denied": 2,
+      "wire_sha256": "f4a15f48f7048bf75142eaccc086d10640d6ff359d653a9dce02858b17090a34",
+      "actor_sha256": "d54ea8cf5d141af3cd0b116ff9fb00e33dcfa63a84e6323e01774edcd9c93a1f"
+    }
+  },
+  "requests": 144,
+  "distinct_http_request_ids": 144,
+  "unique_method_sdk_pairs": 48,
+  "directions": {
+    "tls": "native loopback with authenticated owner and peer",
+    "parent": "synthetic healthy admission",
+    "business_matrix": "pending deployed-service qualification"
+  },
+  "sources": {
+    "tests/files_api_fixture.cpp": "d9cf8cf0f4d22d9c2866fd0917fff2ab61d94eb5964a7ba4da220eb4d372d421",
+    "tools/serve_responses/test_files_transport.py": "249690ace9cbebdac9a65341c8d373608b987961a99f15fbeb929acd71d7170b",
+    "tools/serve_audit/agent_registry_reader.py": "b8dda6f197d391c3edb1309b245db395105fda6810a2a5acdb3010e64386c17d",
+    "tools/serve_audit/agent_registry_reader.mjs": "640691ce54db85955f74fcb90f6a5c6b79d06cf482855fa45c3e69ee5cbf043e",
+    "tools/serve_audit/session_history_business.py": "48380763488872a59ebd008c16ed49c08f23f288de82ecb66e843495b1c078d4",
+    "tools/serve_audit/test_session_history_business.py": "96e5c31e15a182764c08230285e6eb1564d24ef4bf5c3470beace1428b93ed1e"
+  },
+  "negative_cases": 12,
+  "tests_sha256": "d0b91cd21670185540b046bdc2ed9348fdcfbf0dcce72804042681dd1b362254",
+  "representative": "cpu-node.json",
+  "representative_sha256": "d54ea8cf5d141af3cd0b116ff9fb00e33dcfa63a84e6323e01774edcd9c93a1f"
+}
