@@ -75,7 +75,8 @@
         "evidence/serve-vault-create-metadata-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
         "evidence/serve-vault-create-metadata-20261130/capacity.json",
-        "evidence/serve-vault-name-bounds-20261130/native-tls.json"
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/template-identity.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -8631,7 +8632,8 @@
         "evidence/serve-metadata-filters-20261130/native-tls.json",
         "evidence/serve-vault-create-metadata-20261130/cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
-        "evidence/serve-vault-name-bounds-20261130/native-tls.json"
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/template-identity.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15410,7 +15412,8 @@
         "evidence/serve-vault-create-metadata-20261130/ingress-cpu.json",
         "evidence/serve-vault-create-metadata-20261130/native-tls.json",
         "evidence/serve-vault-create-metadata-20261130/capacity.json",
-        "evidence/serve-vault-name-bounds-20261130/native-tls.json"
+        "evidence/serve-vault-name-bounds-20261130/native-tls.json",
+        "evidence/serve-vault-name-bounds-20261130/template-identity.json"
       ],
       "release": null,
       "surface_prose_audit": {
