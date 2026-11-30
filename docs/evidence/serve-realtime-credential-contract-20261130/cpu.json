@@ -1,0 +1,169 @@
+{
+  "scope": "Native Realtime transcription credential and WebSocket representations on Thor CPU",
+  "status": "PASS",
+  "model_starts": 0,
+  "tested_source_parent": "3c0fc1b33e9f0ec31f5921b956ea21b11b0becb9",
+  "source_hashes": {
+    "include/q4t/server/realtime_transcription_protocol.h": {
+      "before": "901d27fba3672eec30bee8ec687334a0def3c854e399050489bbe1e9610adf6d",
+      "after": "ae916b46a4d04391d1912b741a3850fcda2c804a5097a3466d8082fe7c20b09a"
+    },
+    "src/server/chat_realtime_secrets.cpp": {
+      "before": "c554ac3d2a72176e190916d28738c68a5b8d45ae1e0f40df16d1cc513441f615",
+      "after": "11caf9572e2a0449a1bd49be98dbdc5914eac908a1ceb1b2609b903fc0050f8d"
+    },
+    "src/server/realtime_transcription_protocol.cpp": {
+      "before": "74c32b593367c5bdbb3fe653a9cea2d2f3a3a04ce19eeba84cb9d517cbc148ca",
+      "after": "a02cb6d3d1c6aa746c90480ccf42573adfd7679ac833e9b9e22b62d9cf883be2"
+    },
+    "tests/server_realtime_transcription_test.cpp": {
+      "before": "bf42e8222b27c2cffee842760056ddadb6b9bc096134c9cb28b3b1eb6c62d0b5",
+      "after": "b0424ef9d676a759e4501ffb751f7c2dc64b81cf9594050b38fc6514e843f990"
+    }
+  },
+  "upstream_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "original_native_failures": {
+    "manual": [
+      [
+        [
+          "input_audio_transcription",
+          "languages"
+        ],
+        "minItems"
+      ],
+      [
+        [
+          "turn_detection"
+        ],
+        "type"
+      ]
+    ],
+    "server": [
+      [
+        [
+          "input_audio_transcription",
+          "languages"
+        ],
+        "minItems"
+      ]
+    ],
+    "semantic": [
+      [
+        [
+          "input_audio_transcription",
+          "languages"
+        ],
+        "minItems"
+      ]
+    ]
+  },
+  "candidate_engine": "d01883512e8dac7c6ab38255034ff9d9190301491d1c8f8d0a14df2db6a189f0",
+  "reproduced_preceding_engine": "c9ee540ea40a9e1d63264d1b2769a609923f4200698aafd240150f48d3fe2a44",
+  "native_compilation_units": 80,
+  "registered_native_tests": [
+    "transcription_credentials_and_websockets_preserve_manual_turns",
+    "legacy_transcription_ticket_roundtrip_keeps_only_supplied_settings",
+    "realtime_beta_transcription_negotiates_flat_startup_and_update",
+    "realtime_transcription_ga_and_legacy_settings_are_equivalent",
+    "realtime_transcription_patch_preserves_and_explicit_null_clears",
+    "realtime_transcription_invalid_settings_are_atomic",
+    "realtime_transcription_commit_delta_final_and_actual_usage"
+  ],
+  "native_http_resources_validated": 9,
+  "native_websocket_resources_checked": 18,
+  "covered_hints": [
+    "default",
+    "single",
+    "multiple"
+  ],
+  "covered_turns": [
+    "manual",
+    "server_vad",
+    "semantic_vad"
+  ],
+  "upstream_negative_controls": [
+    [
+      "empty languages",
+      "manual"
+    ],
+    [
+      "null manual detector",
+      "manual"
+    ],
+    [
+      "empty languages",
+      "server"
+    ],
+    [
+      "empty languages",
+      "semantic"
+    ]
+  ],
+  "cpu_tls_transport": {
+    "status": "PASS",
+    "model_starts": 0,
+    "mode": "CPU TLS transport fixture",
+    "requests": 24,
+    "accessors": {
+      "python-2.8.1": {
+        "standard": "resource",
+        "legacy": "resource",
+        "transcription": "resource",
+        "translation": "generic"
+      },
+      "python-2.33.0": {
+        "standard": "resource",
+        "legacy": "resource",
+        "transcription": "resource",
+        "translation": "generic"
+      },
+      "python-3.42.1": {
+        "standard": "resource",
+        "legacy": "resource",
+        "transcription": "resource",
+        "translation": "resource"
+      },
+      "python-3.55.1": {
+        "standard": "resource",
+        "legacy": "resource",
+        "transcription": "resource",
+        "translation": "resource"
+      },
+      "node-6.34.0": {
+        "standard": "resource",
+        "legacy": "resource",
+        "transcription": "resource",
+        "translation": "generic"
+      },
+      "node-7.47.0": {
+        "standard": "resource",
+        "legacy": "resource",
+        "transcription": "resource",
+        "translation": "resource"
+      }
+    },
+    "negative_controls": [
+      "raw header",
+      "different parsed grant",
+      "unguarded cache",
+      "cache token prefix",
+      "wrong expiry",
+      "SDK masquerade",
+      "body",
+      "trace",
+      "null HTTP turn detector",
+      "empty HTTP language list"
+    ],
+    "unique_secret_digests": 24,
+    "issued_engine_traffic": 0
+  },
+  "genuine_model_acceptance": "pending",
+  "receipts": {
+    "original-projection-01.json": "7fc81a65d4ff4bc7f0536ba658a8eaebfdad1f3ee8a47f76e994ce2a6aa939cb",
+    "native-projection-01.json": "339d614d027b7ab5d3125a6c0e8f4b99e065879bcff12a96f92fb09870bf54b3",
+    "registered-cpu-01/result.json": "39681119e2ba73efc79e58969f659b9e429aec82f02532bc560d22a0720d1ae5",
+    "registered-cpu-01/output.txt": "e279742109f2379c205d829012f175ad7a34fffcacf69505bd0119b755108315",
+    "cpu-03/result.json": "d4bd1ee82ae3141bfb13a74a8fda31bef78d41867531e72155459b6a45927489",
+    "native/result.json": "c77141eb9fdcafed1c71ba3819e36ba4d040ff1549d98b944e039653ddcec709"
+  }
+}
