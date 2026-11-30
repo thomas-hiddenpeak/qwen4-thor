@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+rev632 的 SDK 业务矩阵新增文件挂接、按 ID 读取挂接记录及解除挂接三项。六版 SDK 的 126 条请求在候选引擎上实测，随后按发行引擎、接入程序和两份包的摘要核对归属。另一次原生能力探测单列。范围内 231 个方法已有 162 个观察到真实成功，方法与 SDK 版本组合从 849 增至 892。 [发行回执](evidence/serve-vector-file-filters-20261130/delivery.json)
+
 ## 嵌入结果与编码
 
 使用 `client.embeddings.create(...)` 并省略 `encoding_format`，四版 Python 和两版 Node 客户端均在线路上请求 base64，再给应用返回数值向量。需要自行解码时可显式传入 `encoding_format="base64"`，按小端 FP32 读取每行的 `embedding`；直接读取 JSON 数组可显式传入 `"float"`。本次默认模式复核使用已验的原生模型 `qwen3-embedding-0.6b` 实际响应，11 行各 1024 维，六版解码结果逐字节一致。 [默认编码复核](evidence/serve-model-inference-sdk-20261128/embedding-defaults.json) [显式编码用例](evidence/serve-model-inference-sdk-20261128/cpu.json)

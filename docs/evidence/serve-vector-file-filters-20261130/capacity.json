@@ -1,0 +1,1101 @@
+{
+  "status": "ACCEPT_VECTOR_FILE_HANDOFF_PRIMARY_LIGHT",
+  "published": false,
+  "base_revision": 630,
+  "candidate_commit": "e9aba85e5ed783ad81d6acdcc69df036c9aed555",
+  "candidate": "3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "protocol": "52df72bf05f28b575ac4ed0333d9903b14aacce43cd16c59e97218dcfa7683f4",
+  "roles": {
+    "primary": {
+      "sdk": {
+        "role": "primary",
+        "sdk": "node-7.47.0",
+        "store": "vs_565c57bad85fef210bf708cb0b26de95",
+        "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+        "document": {
+          "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+          "bytes": 493
+        },
+        "exchanges": [
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "name": "q4t-release-628.txt"
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-43d4b88cdcea8c2d617729d546baece7",
+              "reply": {
+                "id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "object": "vector_store",
+                "created_at": 1796006589,
+                "last_active_at": 1796006589,
+                "name": "q4t-release-628.txt",
+                "description": "",
+                "metadata": {},
+                "expires_at": null,
+                "status": "completed",
+                "file_counts": {
+                  "in_progress": 0,
+                  "completed": 0,
+                  "failed": 0,
+                  "cancelled": 0,
+                  "total": 0
+                },
+                "usage_bytes": 0
+              }
+            },
+            "parsed": {
+              "id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "object": "vector_store",
+              "created_at": 1796006589,
+              "last_active_at": 1796006589,
+              "name": "q4t-release-628.txt",
+              "description": "",
+              "metadata": {},
+              "expires_at": null,
+              "status": "completed",
+              "file_counts": {
+                "in_progress": 0,
+                "completed": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "total": 0
+              },
+              "usage_bytes": 0
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/files",
+              "query": "",
+              "role": "owner",
+              "request_type": "multipart/form-data",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-fa63ec0d892e65f3e1337c6f94324a11",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "file",
+                "bytes": 493,
+                "created_at": 1796006589,
+                "filename": "q4t-release-628.txt",
+                "purpose": "assistants",
+                "status": "processed"
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "file",
+              "bytes": 493,
+              "created_at": 1796006589,
+              "filename": "q4t-release-628.txt",
+              "purpose": "assistants",
+              "status": "processed"
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                }
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-e0541ff5789bbeea38392fa6ce24e4d4",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-aaa9ec0f4cd56aa45de2c686f6091473",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-43c8515ecf38ac249ea3545b2b2e0c90",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-124745e6bad00e5109e90b5e806e9e4c",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-d3571b4ce777f8ef64240e02071d939d",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-b1564e5cd74495a55d38593fe8465fce",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-31e79997aa6885e5456a4662466e910f",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "in_progress",
+                "usage_bytes": 0,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "in_progress",
+              "usage_bytes": 0,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-9e7b074edb4003501ef5248a558c6d26",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "completed",
+                "usage_bytes": 4589,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "completed",
+              "usage_bytes": 4589,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/search",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "query": "Which revision was published?",
+                "max_num_results": 1,
+                "filters": {
+                  "type": "and",
+                  "filters": [
+                    {
+                      "type": "and",
+                      "filters": []
+                    },
+                    {
+                      "type": "eq",
+                      "key": "",
+                      "value": "发行"
+                    },
+                    {
+                      "type": "in",
+                      "key": "revision",
+                      "value": [
+                        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                        628
+                      ]
+                    }
+                  ]
+                }
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-dcda0611805e3925fd5a1e45a9776439",
+              "reply": {
+                "object": "vector_store.search_results.page",
+                "search_query": [
+                  "Which revision was published?"
+                ],
+                "data": [
+                  {
+                    "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+                    "filename": "q4t-release-628.txt",
+                    "score": 0.5,
+                    "attributes": {
+                      "": "发行",
+                      "revision": 628
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "{\n  \"status\": \"PASS\",\n  \"publication_revision\": 628,\n  \"version_revision\": 243,\n  \"profile_revision\": 126,\n  \"previous_profile_revision\": 125,\n  \"desired\": \"STOPPED\",\n  \"model_starts\": 0,\n  \"primary\": \"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\",\n  \"fallback\": \"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\",\n  \"engine\": \"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\",\n  \"protected_files\": 13,\n  \"profile_budget_preserved\": true\n}\n"
+                      }
+                    ]
+                  }
+                ],
+                "has_more": false,
+                "next_page": null
+              }
+            },
+            "parsed": {
+              "object": "vector_store.search_results.page",
+              "search_query": [
+                "Which revision was published?"
+              ],
+              "data": [
+                {
+                  "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+                  "filename": "q4t-release-628.txt",
+                  "score": 0.5,
+                  "attributes": {
+                    "": "发行",
+                    "revision": 628
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "{\n  \"status\": \"PASS\",\n  \"publication_revision\": 628,\n  \"version_revision\": 243,\n  \"profile_revision\": 126,\n  \"previous_profile_revision\": 125,\n  \"desired\": \"STOPPED\",\n  \"model_starts\": 0,\n  \"primary\": \"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\",\n  \"fallback\": \"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\",\n  \"engine\": \"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\",\n  \"protected_files\": 13,\n  \"profile_budget_preserved\": true\n}\n"
+                    }
+                  ]
+                }
+              ],
+              "has_more": false,
+              "next_page": null
+            }
+          }
+        ]
+      },
+      "sdk_sha256": "98c4de1d883313c0f5f8b674b791bfab363f949e32ccccfa6b88656b1748d46c",
+      "previous_sha256": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+      "reviewed_sha256": "e4e162290446719d670f64e8d57d3f291043ec91f481e660ad8b57c58654b874",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 59,
+        "vector_file_handoff": 11
+      },
+      "seconds": 44.922,
+      "mtp": true,
+      "independent_chat": "42",
+      "outcome": "6873fcf629407dc0f7aa22e658a0f6048799ec9513b01d1d671604cb00bbc9b1",
+      "cleanup": "e0afade3403d1b8205927d63abf4bf203603aad6c7683220626587b19a5d9d94",
+      "template_reference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "template_fixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    },
+    "light": {
+      "sdk": {
+        "role": "light",
+        "sdk": "node-7.47.0",
+        "store": "vs_565c57bad85fef210bf708cb0b26de95",
+        "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+        "document": {
+          "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+          "bytes": 493
+        },
+        "exchanges": [
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-0446ba84d51084c0aaa52bb069d6c4c1",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file",
+                "created_at": 1796006589,
+                "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "status": "completed",
+                "usage_bytes": 4589,
+                "last_error": null,
+                "attributes": {
+                  "": "发行",
+                  "revision": 628
+                },
+                "chunking_strategy": {
+                  "type": "static",
+                  "static": {
+                    "max_chunk_size_tokens": 800,
+                    "chunk_overlap_tokens": 400
+                  }
+                }
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file",
+              "created_at": 1796006589,
+              "vector_store_id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "status": "completed",
+              "usage_bytes": 4589,
+              "last_error": null,
+              "attributes": {
+                "": "发行",
+                "revision": 628
+              },
+              "chunking_strategy": {
+                "type": "static",
+                "static": {
+                  "max_chunk_size_tokens": 800,
+                  "chunk_overlap_tokens": 400
+                }
+              }
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "peer",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 404,
+              "trace": "req-cc403f0a0b1c152b28765424c6e6380c",
+              "reply": {
+                "error": {
+                  "message": "Object not found",
+                  "type": "invalid_request_error",
+                  "code": "object_not_found",
+                  "param": null
+                }
+              }
+            },
+            "parsed": null
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf/content",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-6e6e8fbc7f53e99e385ffe1d5745ac34",
+              "reply": {
+                "object": "vector_store.file_content.page",
+                "data": [
+                  {
+                    "type": "text",
+                    "text": "{\n  \"status\": \"PASS\",\n  \"publication_revision\": 628,\n  \"version_revision\": 243,\n  \"profile_revision\": 126,\n  \"previous_profile_revision\": 125,\n  \"desired\": \"STOPPED\",\n  \"model_starts\": 0,\n  \"primary\": \"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\",\n  \"fallback\": \"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\",\n  \"engine\": \"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\",\n  \"protected_files\": 13,\n  \"profile_budget_preserved\": true\n}\n"
+                  }
+                ],
+                "has_more": false,
+                "next_page": null
+              }
+            },
+            "parsed": {
+              "object": "vector_store.file_content.page",
+              "data": [
+                {
+                  "type": "text",
+                  "text": "{\n  \"status\": \"PASS\",\n  \"publication_revision\": 628,\n  \"version_revision\": 243,\n  \"profile_revision\": 126,\n  \"previous_profile_revision\": 125,\n  \"desired\": \"STOPPED\",\n  \"model_starts\": 0,\n  \"primary\": \"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\",\n  \"fallback\": \"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\",\n  \"engine\": \"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\",\n  \"protected_files\": 13,\n  \"profile_budget_preserved\": true\n}\n"
+                }
+              ],
+              "has_more": false,
+              "next_page": null
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/search",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "query": "Which revision was published?",
+                "max_num_results": 1,
+                "filters": {
+                  "type": "or",
+                  "filters": []
+                }
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-2365dc4bf1fcf2f166bd37fcbe9af02f",
+              "reply": {
+                "object": "vector_store.search_results.page",
+                "search_query": [
+                  "Which revision was published?"
+                ],
+                "data": [],
+                "has_more": false,
+                "next_page": null
+              }
+            },
+            "parsed": {
+              "object": "vector_store.search_results.page",
+              "search_query": [
+                "Which revision was published?"
+              ],
+              "data": [],
+              "has_more": false,
+              "next_page": null
+            }
+          },
+          {
+            "wire": {
+              "method": "POST",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/search",
+              "query": "",
+              "role": "owner",
+              "request_type": "application/json",
+              "body": {
+                "query": "Which revision was published?",
+                "max_num_results": 1,
+                "filters": {
+                  "type": "and",
+                  "filters": [
+                    {
+                      "type": "and",
+                      "filters": []
+                    },
+                    {
+                      "type": "eq",
+                      "key": "",
+                      "value": "发行"
+                    },
+                    {
+                      "type": "in",
+                      "key": "revision",
+                      "value": [
+                        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                        628
+                      ]
+                    }
+                  ]
+                }
+              },
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-fca4c5e880e02b59288745dda40374ed",
+              "reply": {
+                "object": "vector_store.search_results.page",
+                "search_query": [
+                  "Which revision was published?"
+                ],
+                "data": [
+                  {
+                    "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+                    "filename": "q4t-release-628.txt",
+                    "score": 0.5,
+                    "attributes": {
+                      "": "发行",
+                      "revision": 628
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "{\n  \"status\": \"PASS\",\n  \"publication_revision\": 628,\n  \"version_revision\": 243,\n  \"profile_revision\": 126,\n  \"previous_profile_revision\": 125,\n  \"desired\": \"STOPPED\",\n  \"model_starts\": 0,\n  \"primary\": \"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\",\n  \"fallback\": \"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\",\n  \"engine\": \"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\",\n  \"protected_files\": 13,\n  \"profile_budget_preserved\": true\n}\n"
+                      }
+                    ]
+                  }
+                ],
+                "has_more": false,
+                "next_page": null
+              }
+            },
+            "parsed": {
+              "object": "vector_store.search_results.page",
+              "search_query": [
+                "Which revision was published?"
+              ],
+              "data": [
+                {
+                  "file_id": "file_8e9907075b64da8cfc26174292150ddf",
+                  "filename": "q4t-release-628.txt",
+                  "score": 0.5,
+                  "attributes": {
+                    "": "发行",
+                    "revision": 628
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "{\n  \"status\": \"PASS\",\n  \"publication_revision\": 628,\n  \"version_revision\": 243,\n  \"profile_revision\": 126,\n  \"previous_profile_revision\": 125,\n  \"desired\": \"STOPPED\",\n  \"model_starts\": 0,\n  \"primary\": \"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\",\n  \"fallback\": \"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\",\n  \"engine\": \"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\",\n  \"protected_files\": 13,\n  \"profile_budget_preserved\": true\n}\n"
+                    }
+                  ]
+                }
+              ],
+              "has_more": false,
+              "next_page": null
+            }
+          },
+          {
+            "wire": {
+              "method": "DELETE",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-f0ec323af18552448935d7c7395ba5f0",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "vector_store.file.deleted",
+                "deleted": true
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "vector_store.file.deleted",
+              "deleted": true
+            }
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 404,
+              "trace": "req-f9bf3540b7f266da2875370e18a07fea",
+              "reply": {
+                "error": {
+                  "message": "File is not in this store",
+                  "type": "invalid_request_error",
+                  "code": "vector_store_file_not_found",
+                  "param": null
+                }
+              }
+            },
+            "parsed": null
+          },
+          {
+            "wire": {
+              "method": "GET",
+              "path": "/v1/files/file_8e9907075b64da8cfc26174292150ddf/content",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/octet-stream",
+              "status": 200,
+              "trace": "req-59e21c872a950887cfcd29bad34e385b",
+              "reply": {
+                "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+                "bytes": 493
+              }
+            },
+            "parsed": {
+              "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+              "bytes": 493
+            }
+          },
+          {
+            "wire": {
+              "method": "DELETE",
+              "path": "/v1/files/file_8e9907075b64da8cfc26174292150ddf",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-0f2420e7527d4e841395811db6a5f2b3",
+              "reply": {
+                "id": "file_8e9907075b64da8cfc26174292150ddf",
+                "object": "file",
+                "deleted": true
+              }
+            },
+            "parsed": {
+              "id": "file_8e9907075b64da8cfc26174292150ddf",
+              "object": "file",
+              "deleted": true
+            }
+          },
+          {
+            "wire": {
+              "method": "DELETE",
+              "path": "/v1/vector_stores/vs_565c57bad85fef210bf708cb0b26de95",
+              "query": "",
+              "role": "owner",
+              "request_type": "",
+              "body": null,
+              "mime": "application/json",
+              "status": 200,
+              "trace": "req-2587e867f699827bf75c89341ae4a792",
+              "reply": {
+                "id": "vs_565c57bad85fef210bf708cb0b26de95",
+                "object": "vector_store.deleted",
+                "deleted": true
+              }
+            },
+            "parsed": {
+              "id": "vs_565c57bad85fef210bf708cb0b26de95",
+              "object": "vector_store.deleted",
+              "deleted": true
+            }
+          }
+        ]
+      },
+      "sdk_sha256": "8d0e1a31ee9a1ceb7d80ab4619801304007c0d2f3b6e105e6708a047e3b5b731",
+      "previous_sha256": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506",
+      "reviewed_sha256": "f2f5f53a15230b6d8d79e8fc8efdaa4154a317bf2aa812acb11332d54d4e1783",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 71,
+        "vector_file_handoff": 10
+      },
+      "seconds": 40.096,
+      "mtp": false,
+      "independent_chat": "42",
+      "outcome": "0c45773cff5d01da3f860e96891b955403e74438c3abf3ad89da20f7bb442231",
+      "cleanup": "516dbd1b4e0128ffcaee1da4392394fdaeb1a62437457b3f97df7bd53cbd586e",
+      "template_reference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "template_fixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+    }
+  },
+  "source_document_sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+  "cpu_fixture": {
+    "scope": "Real on-disk object store reopened by a second CPU fixture, native TLS, deterministic embeddings",
+    "status": "PASS",
+    "sdk": "node-7.47.0",
+    "original_document_sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+    "requests": {
+      "primary": 5,
+      "light": 10
+    },
+    "native_backend_pids": [
+      3327051,
+      3327078
+    ],
+    "same_store_inode": 6952168,
+    "receipts": {
+      "primary": "7df3afcf3ef3f52a407a94cc5036cdf46586905f24883d4c988b29d34a9622a8",
+      "light": "1566d15faa18be0cfcb192ac40a4be3c23bd023bfe195caae647a408652ee7f7"
+    },
+    "mutations": [
+      "changed release bytes",
+      "cross-tenant success",
+      "wrong file",
+      "lost empty property",
+      "empty disjunction now true",
+      "wrong hashed download",
+      "repeated primary request ID",
+      "missing cleanup",
+      "wrong search filter",
+      "different primary store"
+    ],
+    "actor_sha256": "875a29804cfc6b0a34571055d599cf20c824034a61d7bffa2f54e8c7b48bad9e",
+    "models_started": 0
+  },
+  "historical_profile_cpu": {
+    "parent_format": "q4t-profile-business-v114",
+    "candidate_format": "q4t-profile-business-v115",
+    "profiles": {
+      "primary": {
+        "parent_sha256": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+        "reconstructed_sha256": "ae08e76f421ede057707d20335b459f7e930e96d7fda5ca1956d68b679c29c1c",
+        "evidence_checked": true,
+        "negative_cases": 4
+      },
+      "light": {
+        "parent_sha256": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506",
+        "reconstructed_sha256": "a95ec197dd874b049435bf5569dbcced775cf83d40727a4109ea71a814b81506",
+        "evidence_checked": true,
+        "negative_cases": 4
+      }
+    },
+    "model_starts": 0,
+    "scope": "CPU-only reconstruction using a test receipt; new profiles still require actual runs"
+  },
+  "registry_sha256": "6d745064fbec21f9d0d721f75935f3e75954d5886bd4d8b05039f0e5b8f1688f",
+  "migration_permit_sha256": "e3bb92bd441f46b8f697e0b8e654efefc18d8049120ae6cdee968a293bd154b7",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 81,
+    "cleanup_complete": true,
+    "lease_result_sha256": "ffe7ae3e7a5c939ec37fa7c332af2e72b8db6c5710539c894fe069a37e14ee06"
+  },
+  "real_starts": 2,
+  "qualification_starts": 0,
+  "acceptance_sha256": "f85783739948f11efac3c9fd6b5049bcfe4e6c5a088a41c4016ea92f0cee1dfe",
+  "observation_sha256": "a7e8802f8d65c4d1636c7a0ab541c83b3c58801dfaa084467eccc54d5f7aec47",
+  "registered_qualification_sha256": "8fd116fa540316d3e673fb2635f438649d11a64844a2aa5565223755d883d94f",
+  "lease_sha256": "ffe7ae3e7a5c939ec37fa7c332af2e72b8db6c5710539c894fe069a37e14ee06",
+  "native_tls_business_sha256": "eb92f2849ee86ba9933fc16544500d7aaca600e334814cf0d7ae87007b59d940",
+  "inventory_sources": [
+    "src/server/vector_search_plan.cpp",
+    "tools/serve_recovery/profile_live_reuse.py"
+  ],
+  "next": "Package the verified engine and independent fallback."
+}

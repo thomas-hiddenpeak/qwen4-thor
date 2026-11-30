@@ -1,0 +1,131 @@
+{
+  "variant": "CPU-native storage, ingestion and TLS; deterministic fixture embeddings",
+  "production_model_starts": 0,
+  "anchored_source": "a005be7e223df220f7afef7b6f5508f5876796d4",
+  "previous_engine_sha256": "ce9acfa2c099c5a677625e65a73d6c0fafbd5c92a0051a619f4d4d4d2de53d53",
+  "candidate_engine_sha256": "3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302",
+  "native_protocol": {
+    "kProtocol": "52df72bf05f28b575ac4ed0333d9903b14aacce43cd16c59e97218dcfa7683f4",
+    "kRenderer": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+    "kToolHistory": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+    "kTemplateReference": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "kTemplateFixture": "670afc63b321539c2f86aff7c15a1b351bd7bb35ca9e01373466c7ad2353f27c"
+  },
+  "changed_protocol_sources": [
+    "src/server/vector_search_plan.cpp"
+  ],
+  "retained_project_document": {
+    "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+    "bytes": 493,
+    "revision": 628
+  },
+  "artifact_sources": {
+    "vector_file_business.py": "258f827a6f71b04f83777a66d4d10f7f6a32a1137ff3e50f4a251c9a30ef4481",
+    "vector_file_reader.py": "7197539ae7400f318f2f9519bb2c3d166c8515a9ad71e5235b5af12954b59462",
+    "vector_file_reader.mjs": "ed1d32f8c106bcbb01031e42caca32bd1e887f2302773911c991dc31f7789e72"
+  },
+  "baseline_requests": 9,
+  "legal_requests_rejected_before": 4,
+  "candidate_requests": 108,
+  "sdk": {
+    "python-2.8.1": {
+      "requests": 18,
+      "statuses": {
+        "200": 15,
+        "409": 1,
+        "404": 2
+      },
+      "source": {
+        "bytes": 493,
+        "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+      },
+      "wire_sha256": "1b44cfe612847f0a00e1b19b487483ce9329ce7aeec8236a6c9da92c674069fe",
+      "receipt_sha256": "18f07ecc2480c492bda1cd82654fe432af103793a6513929fe4a5566967b104d"
+    },
+    "python-2.33.0": {
+      "requests": 18,
+      "statuses": {
+        "200": 15,
+        "409": 1,
+        "404": 2
+      },
+      "source": {
+        "bytes": 493,
+        "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+      },
+      "wire_sha256": "e42e982b65a16c2c56e202e88dc0a50cc17a1be57c26f409bff9398d2a2cd7fb",
+      "receipt_sha256": "6ffe4f8dc750e50c9ee4097fc0489bf247ec1db94bbfdebb9e0192f19671bc68"
+    },
+    "python-3.42.1": {
+      "requests": 18,
+      "statuses": {
+        "200": 15,
+        "409": 1,
+        "404": 2
+      },
+      "source": {
+        "bytes": 493,
+        "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+      },
+      "wire_sha256": "f0341ddf7cd158dff581f36c810d66cd46d1a6f3516c2621690360b257fee5d8",
+      "receipt_sha256": "0966bb130447f2715710bd9489d4d7c28a6cd3d71579e8e142c6776a4c10c50a"
+    },
+    "python-3.55.1": {
+      "requests": 18,
+      "statuses": {
+        "200": 15,
+        "409": 1,
+        "404": 2
+      },
+      "source": {
+        "bytes": 493,
+        "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+      },
+      "wire_sha256": "f8d72ef2bc266353c40a5337db511b220585fc2ca88a306237ed025a6b3d5251",
+      "receipt_sha256": "e0cb7a5c819ddb5b65717f6d2e4b09d7d46db1caa3a6380f864f6869b76d2d41"
+    },
+    "node-6.34.0": {
+      "requests": 18,
+      "statuses": {
+        "200": 15,
+        "409": 1,
+        "404": 2
+      },
+      "source": {
+        "bytes": 493,
+        "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+      },
+      "wire_sha256": "5bfeb4b46870e29ff99835e217e248a626f1bda60479bd0cf647eb06b07a7187",
+      "receipt_sha256": "23037bb2883f0aaf70ad60c0d61193497612c2ace0b357d0214b97857828b21e"
+    },
+    "node-7.47.0": {
+      "requests": 18,
+      "statuses": {
+        "200": 15,
+        "409": 1,
+        "404": 2
+      },
+      "source": {
+        "bytes": 493,
+        "sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63"
+      },
+      "wire_sha256": "c06dd9c9f5fb0ef4d34c9a743a9041292f3908ba84a4ba2c90338abe009cdd85",
+      "receipt_sha256": "e28bfbcc0cf95abe20b6d316408c2c3129078ed288d44b0ed3b3d234b5e50529"
+    }
+  },
+  "negative_replays": 12,
+  "quota_observation": "A fourth consecutive SDK hit the private CPU fixture quota (30 RPM). Its original HTTP 429 was retained. The same client completed all 18 requests in a fresh fixture.",
+  "real_inference": "pending",
+  "limits": {
+    "model_starts": 1,
+    "http_requests": 212,
+    "generation_calls": 2,
+    "elapsed_seconds": 420
+  },
+  "fixture_runner_sha256": {
+    "vector_file_business.py": "2e1ff9867cb307c848143dcdf3212b5b22c066d3f6be19699982a3f948682542",
+    "vector_file_reader.py": "acd90cdf2b935295ee389a5347019e81cdf3812efbeb3d21e757e8f028f334c3",
+    "vector_file_reader.mjs": "f8170b1a42a38183bb74ad6e2b9b074b7c03a61fd9b83d3db7c17ca65dcd2c40"
+  },
+  "source_equivalence": "Each published actor removed only the last empty line from its captured fixture source."
+}

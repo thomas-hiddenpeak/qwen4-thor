@@ -66,7 +66,7 @@ GET,/batches,,,,,,batch-gateway-restore/200=2 batch-model-restore/200=2
 GET,/batches/{batch_id},,,,batch-gateway-checkpoint/200=2 batch-model-checkpoint/200=2,,batch-gateway-restore/200=2 batch-gateway-restore/404=1 batch-model-restore/200=2 batch-model-restore/404=1
 POST,/batches/{batch_id}/cancel,,,,batch-gateway-submit/200=2 batch-gateway-submit/404=1 batch-gateway-submit/429=1 batch-model-submit/200=2 batch-model-submit/404=1 batch-model-submit/429=1,,batch-gateway-restore/200=1 batch-gateway-restore/409=1 batch-model-restore/200=1 batch-model-restore/409=1
 GET,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
-POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,agent-automations/200=1 agent-registry/200=1 agent-resources/200=1 assistant-runs/200=1 assistants-release-readback/200=1 chatkit/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
+POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,agent-automations/200=1 agent-registry/200=1 agent-resources/200=1 assistant-runs/200=1 assistants-release-readback/200=1 chatkit/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-files/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
 GET,/chat/completions/{completion_id},chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2
 POST,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
 DELETE,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
@@ -111,10 +111,10 @@ POST,/evals/{eval_id}/runs/{run_id}/cancel,evals@legacy-path/200=1,evals@legacy-
 GET,/evals/{eval_id}/runs/{run_id}/output_items,evals/200=2,evals/200=2,evals/200=2,evals/200=2,evals/200=2,evals/200=2
 GET,/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id},evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
 GET,/files,,uploads/200=1 vectors/200=1,,uploads/200=1 vector-store-lifecycle/200=1 vectors/200=1,,
-POST,/files,uploads/200=1 vectors/200=2,,,batch-gateway-submit/200=2 batch-model-submit/200=2 vector-store-lifecycle/200=5,,vectors/200=2
-DELETE,/files/{file_id},uploads/200=1,uploads/200=1 vectors/200=2,uploads/200=1,vector-store-lifecycle/200=5 vectors/200=2,,batch-gateway-restore/200=3 batch-model-restore/200=3
+POST,/files,uploads/200=1 vector-files/200=1 vectors/200=2,vector-files/200=1,vector-files/200=1,batch-gateway-submit/200=2 batch-model-submit/200=2 vector-files/200=1 vector-store-lifecycle/200=5,vector-files/200=1,vector-files/200=1 vectors/200=2
+DELETE,/files/{file_id},uploads/200=1 vector-files/200=1,uploads/200=1 vector-files/200=1 vectors/200=2,uploads/200=1 vector-files/200=1,vector-files/200=1 vector-store-lifecycle/200=5 vectors/200=2,vector-files/200=1,batch-gateway-restore/200=3 batch-model-restore/200=3 vector-files/200=1
 GET,/files/{file_id},,uploads/404=1 vectors/200=2,,uploads/200=1 uploads/404=1 vectors/200=2,,
-GET,/files/{file_id}/content,uploads/200=1,uploads/200=1,,batch-gateway-checkpoint/200=1 batch-model-checkpoint/200=1 vector-store-lifecycle/200=1,,batch-gateway-restore/200=1 batch-model-restore/200=1
+GET,/files/{file_id}/content,uploads/200=1 vector-files/200=1,uploads/200=1 vector-files/200=1,vector-files/200=1,batch-gateway-checkpoint/200=1 batch-model-checkpoint/200=1 vector-files/200=1 vector-store-lifecycle/200=1,vector-files/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 vector-files/200=1
 POST,/images/edits,,,,,,
 POST,/images/generations,,,,,,
 POST,/images/variations,,,,,,
@@ -137,7 +137,7 @@ POST,/realtime/client_secrets,,,,,,
 POST,/realtime/sessions,,,,,,
 POST,/realtime/transcription_sessions,,,,,,
 POST,/realtime/translations/client_secrets,,,,,,
-POST,/responses,interpreter-issued-python-2.8.1/200=1 responses/200=2,interpreter-issued-python-2.33.0/200=1 responses/200=2,interpreter-issued-python-3.42.1/200=1 responses/200=1,conversations/200=1 interpreter-issued-python-3.55.1/200=1 projection-fallback/200=2 projection-primary/200=2 projection-short/200=1 vectors/200=1,interpreter-issued-node-6.34.0/200=1 responses/200=2 stream-gateway-prepare/200=1 stream-model-prepare/200=1 stream-tls/200=1,conversations/200=1 interpreter-issued-node-7.47.0/200=1
+POST,/responses,interpreter-issued-python-2.8.1/200=1 responses/200=2,interpreter-issued-python-2.33.0/200=1 responses/200=2,interpreter-issued-python-3.42.1/200=1 responses/200=1,conversations/200=1 interpreter-issued-python-3.55.1/200=1 projection-fallback/200=2 projection-primary/200=2 projection-short/200=1 vector-files/200=1 vectors/200=1,interpreter-issued-node-6.34.0/200=1 responses/200=2 stream-gateway-prepare/200=1 stream-model-prepare/200=1 stream-tls/200=1,conversations/200=1 interpreter-issued-node-7.47.0/200=1
 POST,/responses/compact,,,,,,
 POST,/responses/compact?beta=true,,,,,,
 POST,/responses/input_tokens,responses/200=1,responses/200=1,responses/200=1,,responses/200=1,
@@ -197,21 +197,21 @@ GET,/vaults/{vault_id}/credentials/{credential_id},agent-resources/200=2 agent-r
 POST,/vaults/{vault_id}/credentials/{credential_id},agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1
 DELETE,/vaults/{vault_id}/credentials/{credential_id},agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1
 GET,/vector_stores,vector-store-pages-and-name-python-2.8.1/200=5,vector-store-pages-and-name-python-2.33.0/200=5,vector-store-pages-and-name-python-3.42.1/200=5,vector-store-fallback-prepare/200=4 vector-store-fallback-restore/200=5 vector-store-lifecycle/200=2 vector-store-pages-and-name-python-3.55.1/200=5 vector-store-primary-prepare/200=4 vector-store-primary-restore/200=5,vector-store-pages-and-name-node-6.34.0/200=5,vector-store-pages-and-name-node-7.47.0/200=5
-POST,/vector_stores,vectors/200=1,,,vector-store-fallback-prepare/200=5 vector-store-lifecycle/200=5 vector-store-primary-prepare/200=5,,vectors/200=1
+POST,/vector_stores,vector-files/200=1 vectors/200=1,vector-files/200=1,vector-files/200=1,vector-files/200=1 vector-store-fallback-prepare/200=5 vector-store-lifecycle/200=5 vector-store-primary-prepare/200=5,vector-files/200=1,vector-files/200=1 vectors/200=1
 GET,/vector_stores/{vector_store_id},vector-store-pages-and-name-python-2.8.1/200=1,vector-store-pages-and-name-python-2.33.0/200=1,vector-store-pages-and-name-python-3.42.1/200=1,vector-store-fallback-prepare/200=1 vector-store-fallback-prepare/404=1 vector-store-fallback-restore/200=1 vector-store-fallback-restore/404=1 vector-store-pages-and-name-python-3.55.1/200=1 vector-store-primary-prepare/200=1 vector-store-primary-prepare/404=1 vector-store-primary-restore/200=1 vector-store-primary-restore/404=1,vector-store-pages-and-name-node-6.34.0/200=1,vector-store-pages-and-name-node-7.47.0/200=1
 POST,/vector_stores/{vector_store_id},vector-store-pages-and-name-python-2.8.1/200=2,vector-store-pages-and-name-python-2.33.0/200=2,vector-store-pages-and-name-python-3.42.1/200=2,vector-store-fallback-prepare/200=1 vector-store-pages-and-name-python-3.55.1/200=2 vector-store-primary-prepare/200=1,vector-store-pages-and-name-node-6.34.0/200=2,vector-store-pages-and-name-node-7.47.0/200=2
-DELETE,/vector_stores/{vector_store_id},,vectors/200=1,,vector-store-fallback-restore/200=5 vector-store-lifecycle/200=5 vector-store-primary-restore/200=5 vectors/200=1,,
+DELETE,/vector_stores/{vector_store_id},vector-files/200=1,vector-files/200=1 vectors/200=1,vector-files/200=1,vector-files/200=1 vector-store-fallback-restore/200=5 vector-store-lifecycle/200=5 vector-store-primary-restore/200=5 vectors/200=1,vector-files/200=1,vector-files/200=1
 POST,/vector_stores/{vector_store_id}/file_batches,vectors/200=1,,,vector-store-lifecycle/200=1,,vectors/200=1
 GET,/vector_stores/{vector_store_id}/file_batches/{batch_id},vectors/200=8,vectors/200=1 vectors/404=1,,vector-store-lifecycle/200=8 vectors/200=1 vectors/404=1,,vectors/200=3
 POST,/vector_stores/{vector_store_id}/file_batches/{batch_id}/cancel,,,,,,
 GET,/vector_stores/{vector_store_id}/file_batches/{batch_id}/files,vector-store-pages-and-name-python-2.8.1/200=4,vector-store-pages-and-name-python-2.33.0/200=4 vectors/200=2,vector-store-pages-and-name-python-3.42.1/200=4,vector-store-lifecycle/200=1 vector-store-pages-and-name-python-3.55.1/200=4 vectors/200=2,vector-store-pages-and-name-node-6.34.0/200=4,vector-store-pages-and-name-node-7.47.0/200=4
 GET,/vector_stores/{vector_store_id}/files,vector-store-pages-and-name-python-2.8.1/200=4,vector-store-pages-and-name-python-2.33.0/200=4,vector-store-pages-and-name-python-3.42.1/200=4,vector-store-lifecycle/200=1 vector-store-pages-and-name-python-3.55.1/200=4,vector-store-pages-and-name-node-6.34.0/200=4,vector-store-pages-and-name-node-7.47.0/200=4
-POST,/vector_stores/{vector_store_id}/files,,,,,,
-GET,/vector_stores/{vector_store_id}/files/{file_id},,,,,,
-DELETE,/vector_stores/{vector_store_id}/files/{file_id},,,,,,
-POST,/vector_stores/{vector_store_id}/files/{file_id},,vectors/200=2,,vectors/200=2,,
-GET,/vector_stores/{vector_store_id}/files/{file_id}/content,,vectors/200=2,,vectors/200=2,,
-POST,/vector_stores/{vector_store_id}/search,,vectors/200=1,,vectors/200=1,,
+POST,/vector_stores/{vector_store_id}/files,vector-files/200=1 vector-files/409=1,vector-files/200=1 vector-files/409=1,vector-files/200=1 vector-files/409=1,vector-files/200=1 vector-files/409=1,vector-files/200=1 vector-files/409=1,vector-files/200=1 vector-files/409=1
+GET,/vector_stores/{vector_store_id}/files/{file_id},vector-files/200=9 vector-files/404=2,vector-files/200=3 vector-files/404=2,vector-files/200=2 vector-files/404=2,vector-files/200=2 vector-files/404=2,vector-files/200=3 vector-files/404=2,vector-files/200=3 vector-files/404=2
+DELETE,/vector_stores/{vector_store_id}/files/{file_id},vector-files/200=1,vector-files/200=1,vector-files/200=1,vector-files/200=1,vector-files/200=1,vector-files/200=1
+POST,/vector_stores/{vector_store_id}/files/{file_id},vector-files/200=1,vector-files/200=1 vectors/200=2,vector-files/200=1,vector-files/200=1 vectors/200=2,vector-files/200=1,vector-files/200=1
+GET,/vector_stores/{vector_store_id}/files/{file_id}/content,vector-files/200=1,vector-files/200=1 vectors/200=2,vector-files/200=1,vector-files/200=1 vectors/200=2,vector-files/200=1,vector-files/200=1
+POST,/vector_stores/{vector_store_id}/search,vector-files/200=5,vector-files/200=5 vectors/200=1,vector-files/200=5,vector-files/200=5 vectors/200=1,vector-files/200=5,vector-files/200=5
 POST,/videos,,,,,,
 GET,/videos,,,,,,
 POST,/videos/characters,,,,,,
