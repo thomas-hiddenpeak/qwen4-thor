@@ -1419,14 +1419,24 @@
       "wire_sha256": "25294af4d9f32d2ee0f3aeb95decff53d8c6ee76cae7407d3c7ab1cc0b7402e4",
       "receipt": "serve-session-history-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "d14fe8f36a8921b7b7ee73a1d910b75dc3b0b11ef977d67197b9fb1c782aab55"
+    },
+    "project-review": {
+      "revision": 634,
+      "manifest": "fd8a09309ceb6a916317f39efbb9d268ea1c01e55c0fab49d9f7af2d90c50e4d",
+      "requests": 73,
+      "transport": "native TLS, issued engine and ingress, two private tenants",
+      "wire": "serve-project-review-sdk-20261130/issued-six-sdk-wire.json",
+      "wire_sha256": "04eeedf79752e6b43bc330fdab938af0f39f70f81153655a967ac8fcbd73010a",
+      "receipt": "serve-project-review-sdk-20261130/issued-six-sdk.json",
+      "receipt_sha256": "8e36ade77da25d3f4d75956af08f791360c1b204e57770d7e341bbc26b81b458"
     }
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2462,
-  "assigned_requests": 2461,
-  "methods_with_success": 182,
-  "method_sdk_pairs_with_success": 1015,
+  "source_requests": 2535,
+  "assigned_requests": 2534,
+  "methods_with_success": 186,
+  "method_sdk_pairs_with_success": 1039,
   "unassigned": [
     {
       "suite": "uploads",
