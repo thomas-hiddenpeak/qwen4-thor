@@ -34,11 +34,13 @@ ObjectReply CompleteEnvironmentPreparation(ObjectStore& objects,
   if (!resource || resource->GetString("id") != id)
     return Error(503, "environment_record_invalid", "Invalid workspace");
   if (resource->GetString("status") != "pending") return {};
+  const auto* skills = resource->GetArray("skills");
   const auto* receipts = data.GetArray("preparation_sources");
   const auto* sealed = data.Find("sealed_definition");
   const auto* members = data.GetArray("attached_sessions");
   const auto expires = data.GetInt("prepare_before");
-  if (!receipts || !sealed || !members || !data.GetArray("vault_ids") ||
+  if (!skills || !receipts || !sealed || !members ||
+      !data.GetArray("vault_ids") ||
       members->array.size() > kMaxAttachedSessions || expires <= 0)
     return Error(503, "environment_record_invalid", "Invalid preparation");
   WorkspaceCopies copies(objects, access, id);
@@ -48,7 +50,8 @@ ObjectReply CompleteEnvironmentPreparation(ObjectStore& objects,
   if (std::time(nullptr) < expires) {
     installed = OpenDefinition(objects, access, id, *sealed, &config);
     if (installed.ok()) installed = copies.ResumeSources(*receipts);
-    if (installed.ok()) installed = InstallWorkspace(id, &config, copies);
+    if (installed.ok())
+      installed = InstallWorkspace(id, &config, copies, *skills);
     if (!installed.ok()) {
       if (installed.commit_unknown) return installed;
       if (installed.code == "environment_template_invalid") {
@@ -86,6 +89,10 @@ ObjectReply CompleteEnvironmentPreparation(ObjectStore& objects,
                           {"vault_ids", Field(data, "vault_ids")},
                           {"prepared_at", Number(now)},
                           {"warm_until", Number(now + 300)}});
+    // The pending record already owns its skill versions. Transfer those
+    // references in the same CAS that publishes the prepared files.
+    if (const auto* retained = data.GetArray("input_snapshots"))
+      Set(&change.data, "input_snapshots", *retained);
     copies.Bind(&change.data);
   }
   if (attached) {

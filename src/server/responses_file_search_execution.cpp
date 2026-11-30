@@ -176,7 +176,7 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
   *next = {};
   const auto limit = envelope_.options.GetInt("max_output_tokens");
   if (!begun_ || plan_.finished || commit_unknown_ || PendingFileSearch() ||
-      PendingAutomations() || PendingToolSearch() || PendingPrograms() ||
+      PendingSessionTools() || PendingToolSearch() || PendingPrograms() ||
       PendingMcp() || PendingWebSearch() || PendingPython() ||
       output_used < 0 || output_used >= limit)
     return Error(500, "response_state_invalid", "Invalid tool continuation");
@@ -267,7 +267,7 @@ ObjectReply ResponsesExecution::ContinueAsyncTools(
   wire->clear();
   const auto limit = envelope_.options.GetInt("max_output_tokens");
   if (!begun_ || plan_.finished || commit_unknown_ || PendingFileSearch() ||
-      PendingAutomations() || PendingToolSearch() || PendingPrograms() ||
+      PendingSessionTools() || PendingToolSearch() || PendingPrograms() ||
       PendingWebSearch() || PendingPython() || output_used < 0 ||
       output_used >= limit)
     return Error(500, "response_state_invalid", "Invalid async continuation");

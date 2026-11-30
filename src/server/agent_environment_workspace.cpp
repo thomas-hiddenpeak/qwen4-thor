@@ -2,11 +2,104 @@
 
 #include "object_protocol.h"
 #include "q4t/io/base64.h"
+#include "q4t/server/application_routes.h"
 #include "q4t/server/file_input.h"
+#include "q4t/server/lifetime.h"
+#include "q4t/server/skills.h"
 #include "q4t/server/request_limits.h"
 
 namespace q4t::server::environment_detail {
 using namespace object_detail;
+
+namespace {
+ObjectReply ReadReferencedSkill(ObjectStore& objects, const StateAccess& access,
+                                const Json& spec, const std::string& field,
+                                Json* installed, std::string* archive) {
+  const auto version = spec.GetString("version");
+  if (!version.empty() && version != "latest" &&
+      !ValidSkillVersionNumber(version)) {
+    auto failure = Error(400, "invalid_request", "Invalid skill version");
+    failure.value = Object({{"param", String(field + ".version")}});
+    return failure;
+  }
+  const auto skill = spec.GetString("skill_id");
+  BinaryRead pin;
+  auto opened = OpenSkillVersion(objects, access, skill, version, &pin);
+  if (!opened.ok()) return opened;
+  BinaryStore blobs(objects);
+  const BinaryAccess owner{access.scope, access.deadline, access.cancelled};
+  ScopeExit release([&] {
+    const BinaryAccess cleanup{
+        access.scope,
+        std::chrono::steady_clock::now() + std::chrono::seconds(2),
+        {}};
+    try {
+      if (!blobs.Close(cleanup, &pin).ok())
+        objects.RecordAuxiliaryCleanupFailure();
+    } catch (...) {
+      objects.RecordAuxiliaryCleanupFailure();
+    }
+  });
+  if (!pin.manifest.bytes || pin.manifest.bytes > kFileInputBytes)
+    return Error(503, "skill_state_invalid", "Invalid stored skill size");
+  archive->reserve(pin.manifest.bytes);
+  for (size_t i = 0; i < pin.manifest.chunks.size(); ++i) {
+    std::string part;
+    auto read = blobs.Read(owner, pin, i, &part);
+    if (!read.ok()) return read;
+    archive->append(part);
+  }
+  if (archive->size() != pin.manifest.bytes)
+    return Error(503, "skill_state_invalid", "Incomplete stored skill");
+  SkillPackage packed, checked;
+  packed.archive = std::move(*archive);
+  auto valid = ProcessSkillPackage(std::move(packed), false, owner, &checked);
+  if (!valid.ok() && valid.http_status != 400) return valid;
+  if (!valid.ok() || checked.name != opened.value.GetString("name") ||
+      checked.description != opened.value.GetString("description"))
+    return Error(503, "skill_state_invalid", "Stored skill manifest differs");
+  *archive = std::move(checked.archive);
+  *installed = Object({{"type", String("skill_reference")},
+                       {"skill_id", String(skill)},
+                       {"version", *opened.value.Find("version")},
+                       {"name", *opened.value.Find("name")},
+                       {"description", *opened.value.Find("description")}});
+  return {};
+}
+}  // namespace
+
+ObjectReply InstallSkills(ObjectStore& objects, const StateAccess& access,
+                          const Json& skills, WorkspaceCopies& copies,
+                          Json* installed) {
+  FileInputBudget budget;
+  budget.max_files = skills.array.size();
+  const BinaryAccess owner{access.scope, access.deadline, access.cancelled};
+  auto result = Array();
+  for (const auto& spec : skills.array) {
+    const size_t index = result.array.size();
+    const auto field = "environment.skills[" + std::to_string(index) + "]";
+    Json metadata;
+    SkillPackage package;
+    if (spec.GetString("type") == "inline") {
+      auto decoded =
+          ReadHostedInlineSkill(spec, owner, &budget, field, &package);
+      if (!decoded.ok()) return decoded;
+      metadata =
+          Object({{"type", String("inline")},
+                  {"name", String(std::move(package.name))},
+                  {"description", String(std::move(package.description))}});
+    } else {
+      auto read = ReadReferencedSkill(objects, access, spec, field, &metadata,
+                                      &package.archive);
+      if (!read.ok()) return read;
+    }
+    auto stored = copies.StoreSkill(index, metadata, package.archive);
+    if (!stored.ok()) return stored;
+    result.array.push_back(std::move(metadata));
+  }
+  *installed = std::move(result);
+  return {};
+}
 
 ObjectReply SnapshotFile(const Json& source, WorkspaceCopies& copies,
                          std::string param, Json* installed, Json* content) {
@@ -44,8 +137,7 @@ ObjectReply CheckWorkspaceSettings(const Json& definition, const Json& settings)
   };
   const auto& packages = *settings.Find("packages");
   if (settings.Find("desktop")->GetBool("enabled") ||
-      nonempty(definition, "setup_commands") || nonempty(settings, "skills") ||
-      nonempty(settings, "plugins") ||
+      nonempty(definition, "setup_commands") || nonempty(settings, "plugins") ||
       nonempty(settings, "capability_directories") ||
       nonempty(packages, "system") || nonempty(packages, "python") ||
       nonempty(packages, "npm") ||
@@ -69,7 +161,7 @@ Json EnvironmentResource(const std::string& id, const char* status) {
 }
 
 ObjectReply InstallWorkspace(const std::string& id, Json* definition,
-                             WorkspaceCopies& copies) {
+                             WorkspaceCopies& copies, const Json& skills) {
   auto metadata = Array(), snapshots = Array();
   if (const auto* files = definition->GetArray("files")) {
     for (const auto& file : files->array) {
@@ -87,6 +179,7 @@ ObjectReply InstallWorkspace(const std::string& id, Json* definition,
   Set(definition, "files", std::move(snapshots));
   Json resource = EnvironmentResource(id, "ready");
   Set(&resource, "files", std::move(metadata));
+  Set(&resource, "skills", skills);
   ChatPlanError error;
   if (!ValidateEnvironment(resource, EnvironmentShape::kResource, &error))
     return Error(503, "environment_record_invalid",

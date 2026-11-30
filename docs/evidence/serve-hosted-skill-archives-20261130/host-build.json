@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "baseline_missing_symbols": [
+    "IsManagedSessionToolItem",
+    "ReadSkillFile",
+    "SkillReaderName",
+    "SkillReaderTool",
+    "SkillReaderVariant"
+  ],
+  "submitted_cmake_before": "bc906ce6694d29e0905d345f7e8b4e7a617fe34cc449d1186d251aecd0e85a27",
+  "host_cmake_after": "1161118e14b44bfadaccbcceff2905b58cdbe033c2cabd7a11f8ec3984095daa",
+  "source_head": "8cf47253b8518b9156b270b29a5685a2981de04e",
+  "object": "8fa0d1a3f769f15a0003271f0c70952afdf3c9c1f38e8e1aff8eb01390c6550a",
+  "source": "c0f0ac4551bc78e9878b5e1e6978f42bd4366e0b53acdd8ad21dbfe96f225207",
+  "configure": "f63eb08cee6d3d360b1d1e595b275b25a0a5a5c6cf599d7f1092130bcd1092c7",
+  "common_target": "q4t_host_tests",
+  "earlier_native_tests": "cc9fda03894dd54ff897fce6fe574ec513f78c9ffc2b25fa23cf84e11155a187",
+  "earlier_fixture": "ce015194c095f1bf3f12ef2ef3838385c23bcc475e3006b81ef850cfc5600273",
+  "failed_hosted_run": 46369515396,
+  "device_and_protocol_changes": 0,
+  "compile_receipt_sha256": "bc5e890c3785ed0233dbc386a5989ceee82670e059f4b8b9367d5ff04deb9224",
+  "partial_link": {
+    "previous": {
+      "referenced_skill_symbols_unresolved": [
+        "IsManagedSessionToolItem",
+        "ReadSkillFile",
+        "SkillReaderName",
+        "SkillReaderTool",
+        "SkillReaderVariant"
+      ],
+      "partial_link_sha256": "22e21b7911f24b0e842d6283cfe3a3dedd4ce2097851dcfe838020b34a6096f0"
+    },
+    "fixed": {
+      "referenced_skill_symbols_unresolved": [],
+      "partial_link_sha256": "ce27a7db715c978e7a973e9c21eda6b42ae38e5552fdbe71a3fa493b55f2d3c9"
+    }
+  },
+  "release_revision": 634,
+  "source_manifest_commit": "e321a255189c42af5ca5793ae4db8810da663023",
+  "source_diff": "One entry in the shared public/Thor host test target. The runtime, ingress, protocol and package payload files match.",
+  "local_link_commands": 1,
+  "hosted_checks_pending": true
+}

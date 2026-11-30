@@ -1,3 +1,4 @@
+#include "agent_session_tool.h"
 #include "agent_session_internal.h"
 
 #include <algorithm>
@@ -44,6 +45,7 @@ void ResponsesExecution::ConfigureAgentSession(const Json& session,
   agent_http_sealed_ = std::move(sealed_http);
   agent_vaults_ = *session.Find("vault_ids");
   agent_mcp_tools_ = Array();
+  skill_reader_ = agent_detail::SkillReaderVariant(session);
   session_automations_ = false;
   for (const auto& tool : session.Find("agent")->GetArray("tools")->array) {
     const auto type = tool.GetString("type");

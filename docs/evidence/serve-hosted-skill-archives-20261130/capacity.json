@@ -1,0 +1,1537 @@
+{
+  "status": "ACCEPT_HOSTED_SKILL_PRIMARY_LIGHT",
+  "base_revision": 632,
+  "published": false,
+  "candidate_commit": "0d423fb3431b77fbecf1f777cc56b04ff7f5f2d7",
+  "candidate": "61baa6c77a56290e91a560c3296cdd65de6284636d9701bba970ed315e5a4427",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "protocol": "ac22f4d3e0e7c7be6638fb1e30579908fa20a26c33f0a3c10029b5a95ed44e53",
+  "roles": {
+    "primary": {
+      "previous": "e4e162290446719d670f64e8d57d3f291043ec91f481e660ad8b57c58654b874",
+      "reviewed_sha256": "4d5b5f3bfe019e18162a8f668c9fe7bb2ecd9771ad8069132d85bed6d25a7782",
+      "sdk_sha256": "d7037c3518c241429261b58bef5f7456056ddae759e1b4fab65abf292802497a",
+      "sdk": {
+        "sdk": "node-7.47.0",
+        "role": "primary",
+        "ids": {
+          "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+          "environment_template_id": "environment_template_5034a92afd15934a1865a9697b75a303",
+          "environment_id": "environment_4f008384a03972a00582f1bce93182b9",
+          "session_id": "agent_session_138619c05368f7f3958178cc78331f20"
+        },
+        "skills": [
+          {
+            "type": "skill_reference",
+            "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+            "version": "1",
+            "name": "release-reader",
+            "description": "Look up the publication revision in an installed project release record."
+          }
+        ],
+        "turn": "turn_af0acc1a5d05b851d1736df1ee583e24",
+        "matched_reads": [
+          "call_resp_ecf089b8b93453280a8ce7e531752faa_0"
+        ],
+        "items": [
+          {
+            "type": "message",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "item_e931be7a017a848abb59e3029fba5b34",
+            "status": "completed",
+            "phase": null,
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Open references/release.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "agentskill_4cc22a9b41805b05dd2bad3dee64003f",
+            "status": "completed",
+            "arguments": {
+              "skill": 0,
+              "action": "read",
+              "path": "references/release.json",
+              "offset": 0,
+              "limit": 2000
+            },
+            "name": "read_skill_file",
+            "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0"
+          },
+          {
+            "type": "function_call_output",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "agentskill_bc1a5c5e2d455ee73347acf9017547bf",
+            "status": "completed",
+            "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0",
+            "error": null,
+            "output": "{\"path\":\"references/release.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 628,\\n  \\\"version_revision\\\": 243,\\n  \\\"profile_revision\\\": 126,\\n  \\\"previous_profile_revision\\\": 125,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\\\",\\n  \\\"fallback\\\": \\\"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\\\",\\n  \\\"engine\\\": \\\"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+          },
+          {
+            "type": "message",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "msg_edb02e687704b8762bcc998922459bc1",
+            "status": "completed",
+            "phase": null,
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "628"
+              }
+            ]
+          }
+        ],
+        "turns": [
+          {
+            "id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+            "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+            "subagent_id": null,
+            "prompt_cache_options": null,
+            "object": "agent.session.turn",
+            "status": "completed",
+            "created_at": 1796021000,
+            "started_at": 1796021000,
+            "completed_at": 1796021009,
+            "error": null,
+            "usage": {
+              "input_tokens": 1455,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens": 65,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 1520
+            }
+          }
+        ],
+        "document_sha256": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+        "exchanges": [
+          {
+            "role": "owner",
+            "method": "POST",
+            "path": "/v1/skills",
+            "query": "",
+            "body": {
+              "field": "files",
+              "filename": "release-reader.zip",
+              "mime": "application/zip",
+              "bytes": 1184,
+              "sha256": "df87cf31236df5049a57e8a9e70d3e27082484da3bad5d5bc10848aea384692f"
+            },
+            "trace": "req-ad4633e0eb62131eb45689028a486f05",
+            "status": 200,
+            "mime": "application/json",
+            "reply": {
+              "id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+              "object": "skill",
+              "created_at": 1796020999,
+              "latest_version": "1",
+              "default_version": "1",
+              "name": "release-reader",
+              "description": "Look up the publication revision in an installed project release record."
+            },
+            "schema": "/skills",
+            "sdk_projection": "2a0d16c4af6e736db3ee968eb3c4a071cdcb45d51794c5b142a4f388c16c5784"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/agents/environments/templates",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": {
+              "name": "Project release lookup",
+              "skills": [
+                {
+                  "type": "skill_reference",
+                  "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd"
+                }
+              ]
+            },
+            "status": 201,
+            "trace": "req-e2138a14124904db46b393176f6cc6bc",
+            "mime": "application/json",
+            "reply": {
+              "id": "environment_template_5034a92afd15934a1865a9697b75a303",
+              "object": "agent.environment.template",
+              "created_at": 1796020999,
+              "updated_at": 1796020999,
+              "name": "Project release lookup",
+              "files": [],
+              "network": {
+                "access": "disabled",
+                "allowed_domains": []
+              },
+              "packages": {
+                "npm": [],
+                "python": [],
+                "system": []
+              },
+              "skills": [
+                {
+                  "type": "skill_reference",
+                  "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                  "version": null
+                }
+              ],
+              "plugins": [],
+              "capability_directories": [],
+              "desktop": {
+                "enabled": false
+              }
+            },
+            "schema": "/agents/environments/templates",
+            "sdk_projection": "32d857ae33e7f1ac30a0fa2c6d627867312b4ad01fc0e481c5654b4c11946ba9"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/agents/environments",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": {
+              "environment": {
+                "type": "openai_hosted",
+                "environment_template_id": "environment_template_5034a92afd15934a1865a9697b75a303"
+              }
+            },
+            "status": 201,
+            "trace": "req-0662a6978ab3bce2878b3fdeee876e48",
+            "mime": "application/json",
+            "reply": {
+              "id": "environment_4f008384a03972a00582f1bce93182b9",
+              "object": "agent.environment",
+              "type": "openai_hosted",
+              "status": "ready",
+              "files": [],
+              "plugins": [],
+              "skills": [
+                {
+                  "type": "skill_reference",
+                  "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                  "version": "1",
+                  "name": "release-reader",
+                  "description": "Look up the publication revision in an installed project release record."
+                }
+              ]
+            },
+            "schema": "/agents/environments",
+            "sdk_projection": "216715f29d0fbd24fb3338d17e16ab8919999ae9af5969128bead9f67885d607"
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/agents/environments/templates/environment_template_5034a92afd15934a1865a9697b75a303",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-4cfe21d7180d3f78fa80bc45b76e60d4",
+            "mime": "application/json",
+            "reply": {
+              "id": "environment_template_5034a92afd15934a1865a9697b75a303",
+              "deleted": true,
+              "object": "agent.environment.template.deleted"
+            },
+            "schema": "/agents/environments/templates/{environment_template_id}",
+            "sdk_projection": "5ba8cedee7206e45fa0b1d4138ee9edce91dacbb4f45a117b47d65388f85f3e6"
+          },
+          {
+            "role": "owner",
+            "method": "DELETE",
+            "path": "/v1/skills/skill_f3a0607ae7af6d4d951eedc1c93100fd",
+            "query": "",
+            "body": null,
+            "trace": "req-9d0bcffc932af5d30285d9d84cffae2b",
+            "status": 200,
+            "mime": "application/json",
+            "reply": {
+              "object": "skill.deleted",
+              "id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+              "deleted": true
+            },
+            "schema": "/skills/{skill_id}",
+            "sdk_projection": "e017a0c0b732673a19365f57690e8bdaad53aa6119e8169b498624b7fef12303"
+          },
+          {
+            "role": "owner",
+            "method": "GET",
+            "path": "/v1/skills/skill_f3a0607ae7af6d4d951eedc1c93100fd",
+            "query": "",
+            "body": null,
+            "trace": "req-081a68a7a28f6f2de47414aed007e42d",
+            "status": 404,
+            "mime": "application/json",
+            "reply": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            },
+            "schema": "/skills/{skill_id}",
+            "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/environments/environment_4f008384a03972a00582f1bce93182b9",
+            "query": "",
+            "role": "peer",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 404,
+            "trace": "req-98aa8ab16abbc2e5a7b9d320f742b244",
+            "mime": "application/json",
+            "reply": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            },
+            "schema": "/agents/environments/{environment_id}",
+            "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/environments/environment_4f008384a03972a00582f1bce93182b9",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-b85c096e75c6219f72cb2b428e6d93f7",
+            "mime": "application/json",
+            "reply": {
+              "id": "environment_4f008384a03972a00582f1bce93182b9",
+              "object": "agent.environment",
+              "type": "openai_hosted",
+              "status": "ready",
+              "files": [],
+              "plugins": [],
+              "skills": [
+                {
+                  "type": "skill_reference",
+                  "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                  "version": "1",
+                  "name": "release-reader",
+                  "description": "Look up the publication revision in an installed project release record."
+                }
+              ]
+            },
+            "schema": "/agents/environments/{environment_id}",
+            "sdk_projection": "216715f29d0fbd24fb3338d17e16ab8919999ae9af5969128bead9f67885d607"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/agents/sessions",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": {
+              "agent": {
+                "model": "qwen3.8-flash-next",
+                "reasoning": {
+                  "effort": "none"
+                }
+              },
+              "environment": {
+                "type": "openai_hosted",
+                "environment_id": "environment_4f008384a03972a00582f1bce93182b9"
+              }
+            },
+            "status": 201,
+            "trace": "req-8fa5e8546dac0a5b2c57844afee16c5e",
+            "mime": "application/json",
+            "reply": {
+              "id": "agent_session_138619c05368f7f3958178cc78331f20",
+              "object": "agent.session",
+              "agent": {
+                "id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                "model": "qwen3.8-flash-next",
+                "reasoning": {
+                  "effort": "none",
+                  "summary": null
+                },
+                "instructions": null,
+                "name": null,
+                "service_tier": "auto",
+                "text": {
+                  "verbosity": "medium",
+                  "format": {
+                    "type": "text"
+                  }
+                },
+                "multi_agent": {
+                  "enabled": false,
+                  "max_concurrent_subagents": null
+                },
+                "experimental": {
+                  "time_awareness": false
+                },
+                "compaction": {
+                  "async": true
+                },
+                "tools": []
+              },
+              "environment": {
+                "type": "openai_hosted",
+                "id": "environment_4f008384a03972a00582f1bce93182b9",
+                "files": [],
+                "skills": [
+                  {
+                    "type": "skill_reference",
+                    "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                    "version": "1",
+                    "name": "release-reader",
+                    "description": "Look up the publication revision in an installed project release record."
+                  }
+                ],
+                "network": {
+                  "access": "disabled",
+                  "allowed_domains": []
+                },
+                "packages": {
+                  "npm": [],
+                  "python": [],
+                  "system": []
+                },
+                "plugins": [],
+                "capability_directories": [],
+                "desktop": {
+                  "enabled": false
+                }
+              },
+              "created_at": 1796020999,
+              "last_active_at": 1796020999,
+              "error": null,
+              "usage": null,
+              "metadata": {},
+              "required_actions": [],
+              "status": "idle",
+              "vault_ids": [],
+              "review": "none"
+            },
+            "schema": "/agents/sessions",
+            "sdk_projection": "c9db5d47127b1ade119a9f7aa9d8946932c8e72580956e25e05df33b53206f14"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/events",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": {
+              "events": [
+                {
+                  "type": "agent.session.input.message",
+                  "input": [
+                    {
+                      "role": "user",
+                      "content": [
+                        {
+                          "type": "input_text",
+                          "text": "Open references/release.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "status": 202,
+            "trace": "req-871dc7c06f2b09a30c7233726638d639",
+            "mime": "application/json",
+            "reply": null,
+            "body_bytes": 0,
+            "schema": "/agents/sessions/{session_id}/events",
+            "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/events",
+            "query": "",
+            "beta": "agents=v1",
+            "accept": "text/event-stream",
+            "role": "owner",
+            "body": null,
+            "status": 200,
+            "trace": "req-5a81708171b5911aad7ad5064abbddc2",
+            "mime": "text/event-stream",
+            "sse_base64": "aWQ6IGV2dF9jMTc4N2JiMzZjZjlkYjNkYjI4MWE1NDU0OTI5NGExYTVlOGMzMTIyOWE0NmI3ODJmNzA5YTcwODkwZTI0NWNmDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmNyZWF0ZWQNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9hZjBhY2MxYTVkMDViODUxZDE3MzZkZjFlZTU4M2UyNCIsInR1cm4iOnsiaWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0Iiwic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJhZ2VudF9pZCI6ImFnZW50X2VkMGFiNjc1MmQ2NDc5ZjQ2MjAyNDNmOGZlNmZlZmVmIiwic3ViYWdlbnRfaWQiOm51bGwsInByb21wdF9jYWNoZV9vcHRpb25zIjpudWxsLCJvYmplY3QiOiJhZ2VudC5zZXNzaW9uLnR1cm4iLCJzdGF0dXMiOiJxdWV1ZWQiLCJjcmVhdGVkX2F0IjoxNzk2MDIxMDAwLCJzdGFydGVkX2F0IjpudWxsLCJjb21wbGV0ZWRfYXQiOm51bGwsImVycm9yIjpudWxsLCJ1c2FnZSI6bnVsbH0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uY3JlYXRlZCIsImV2ZW50X2lkIjoiZXZ0X2MxNzg3YmIzNmNmOWRiM2RiMjgxYTU0NTQ5Mjk0YTFhNWU4YzMxMjI5YTQ2Yjc4MmY3MDlhNzA4OTBlMjQ1Y2YifQ0KDQppZDogZXZ0XzA0ODUwNzQwMDdhMGRkM2Y4YTIwNzZmOGUxM2I1MTM0YzdmMWQxOGU0MmM4M2ZhYjdmY2M0ZjhmN2NlNGZlNGQNCmV2ZW50OiBhZ2VudC5zZXNzaW9uLmluX3Byb2dyZXNzDQpkYXRhOiB7InNlc3Npb24iOnsiaWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwib2JqZWN0IjoiYWdlbnQuc2Vzc2lvbiIsImFnZW50Ijp7ImlkIjoiYWdlbnRfZWQwYWI2NzUyZDY0NzlmNDYyMDI0M2Y4ZmU2ZmVmZWYiLCJtb2RlbCI6InF3ZW4zLjgtZmxhc2gtbmV4dCIsInJlYXNvbmluZyI6eyJlZmZvcnQiOiJub25lIiwic3VtbWFyeSI6bnVsbH0sImluc3RydWN0aW9ucyI6bnVsbCwibmFtZSI6bnVsbCwic2VydmljZV90aWVyIjoiYXV0byIsInRleHQiOnsidmVyYm9zaXR5IjoibWVkaXVtIiwiZm9ybWF0Ijp7InR5cGUiOiJ0ZXh0In19LCJtdWx0aV9hZ2VudCI6eyJlbmFibGVkIjpmYWxzZSwibWF4X2NvbmN1cnJlbnRfc3ViYWdlbnRzIjpudWxsfSwiZXhwZXJpbWVudGFsIjp7InRpbWVfYXdhcmVuZXNzIjpmYWxzZX0sImNvbXBhY3Rpb24iOnsiYXN5bmMiOnRydWV9LCJ0b29scyI6W119LCJlbnZpcm9ubWVudCI6eyJ0eXBlIjoib3BlbmFpX2hvc3RlZCIsImlkIjoiZW52aXJvbm1lbnRfNGYwMDgzODRhMDM5NzJhMDA1ODJmMWJjZTkzMTgyYjkiLCJmaWxlcyI6W10sInNraWxscyI6W3sidHlwZSI6InNraWxsX3JlZmVyZW5jZSIsInNraWxsX2lkIjoic2tpbGxfZjNhMDYwN2FlN2FmNmQ0ZDk1MWVlZGMxYzkzMTAwZmQiLCJ2ZXJzaW9uIjoiMSIsIm5hbWUiOiJyZWxlYXNlLXJlYWRlciIsImRlc2NyaXB0aW9uIjoiTG9vayB1cCB0aGUgcHVibGljYXRpb24gcmV2aXNpb24gaW4gYW4gaW5zdGFsbGVkIHByb2plY3QgcmVsZWFzZSByZWNvcmQuIn1dLCJuZXR3b3JrIjp7ImFjY2VzcyI6ImRpc2FibGVkIiwiYWxsb3dlZF9kb21haW5zIjpbXX0sInBhY2thZ2VzIjp7Im5wbSI6W10sInB5dGhvbiI6W10sInN5c3RlbSI6W119LCJwbHVnaW5zIjpbXSwiY2FwYWJpbGl0eV9kaXJlY3RvcmllcyI6W10sImRlc2t0b3AiOnsiZW5hYmxlZCI6ZmFsc2V9fSwiY3JlYXRlZF9hdCI6MTc5NjAyMDk5OSwibGFzdF9hY3RpdmVfYXQiOjE3OTYwMjEwMDAsImVycm9yIjpudWxsLCJ1c2FnZSI6bnVsbCwibWV0YWRhdGEiOnt9LCJyZXF1aXJlZF9hY3Rpb25zIjpbXSwic3RhdHVzIjoiaW5fcHJvZ3Jlc3MiLCJ2YXVsdF9pZHMiOltdLCJyZXZpZXciOiJub25lIn0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLmluX3Byb2dyZXNzIiwiZXZlbnRfaWQiOiJldnRfMDQ4NTA3NDAwN2EwZGQzZjhhMjA3NmY4ZTEzYjUxMzRjN2YxZDE4ZTQyYzgzZmFiN2ZjYzRmOGY3Y2U0ZmU0ZCJ9DQoNCmlkOiBldnRfZDI1YjY3Y2U1Y2IwM2M1OGZlODdkMWFlMDQ1NDlmN2FjOTk2ZmFhMjRhYzBiMjBkZTdjYzQzMzAwZDA4NDE4Zg0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5pbl9wcm9ncmVzcw0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0IiwidHVybiI6eyJpZCI6InR1cm5fYWYwYWNjMWE1ZDA1Yjg1MWQxNzM2ZGYxZWU1ODNlMjQiLCJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsImFnZW50X2lkIjoiYWdlbnRfZWQwYWI2NzUyZDY0NzlmNDYyMDI0M2Y4ZmU2ZmVmZWYiLCJzdWJhZ2VudF9pZCI6bnVsbCwicHJvbXB0X2NhY2hlX29wdGlvbnMiOm51bGwsIm9iamVjdCI6ImFnZW50LnNlc3Npb24udHVybiIsInN0YXR1cyI6ImluX3Byb2dyZXNzIiwiY3JlYXRlZF9hdCI6MTc5NjAyMTAwMCwic3RhcnRlZF9hdCI6MTc5NjAyMTAwMCwiY29tcGxldGVkX2F0IjpudWxsLCJlcnJvciI6bnVsbCwidXNhZ2UiOm51bGx9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLmluX3Byb2dyZXNzIiwiZXZlbnRfaWQiOiJldnRfZDI1YjY3Y2U1Y2IwM2M1OGZlODdkMWFlMDQ1NDlmN2FjOTk2ZmFhMjRhYzBiMjBkZTdjYzQzMzAwZDA4NDE4ZiJ9DQoNCjoga2VlcGFsaXZlDQppZDogZXZ0XzVmZmFiZGZmYmM5YzMzYThjZmUwN2U3NDAzZjgzYjMxMGY5NGNjNjUwM2UxNzViYTNmOGNiMjRiOTk5YWYyYWINCmV2ZW50OiBhZ2VudC5zZXNzaW9uLnR1cm4uaXRlbS5kb25lDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYWYwYWNjMWE1ZDA1Yjg1MWQxNzM2ZGYxZWU1ODNlMjQiLCJvdXRwdXRfaW5kZXgiOjAsIml0ZW0iOnsidHlwZSI6ImZ1bmN0aW9uX2NhbGwiLCJ0dXJuX2lkIjoidHVybl9hZjBhY2MxYTVkMDViODUxZDE3MzZkZjFlZTU4M2UyNCIsImlkIjoiYWdlbnRza2lsbF80Y2MyMmE5YjQxODA1YjA1ZGQyYmFkM2RlZTY0MDAzZiIsInN0YXR1cyI6ImNvbXBsZXRlZCIsImFyZ3VtZW50cyI6eyJza2lsbCI6MCwiYWN0aW9uIjoicmVhZCIsInBhdGgiOiJyZWZlcmVuY2VzL3JlbGVhc2UuanNvbiIsIm9mZnNldCI6MCwibGltaXQiOjIwMDB9LCJuYW1lIjoicmVhZF9za2lsbF9maWxlIiwiY2FsbF9pZCI6ImNhbGxfcmVzcF9lY2YwODliOGI5MzQ1MzI4MGE4Y2U3ZTUzMTc1MmZhYV8wIn0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uaXRlbS5kb25lIiwiZXZlbnRfaWQiOiJldnRfNWZmYWJkZmZiYzljMzNhOGNmZTA3ZTc0MDNmODNiMzEwZjk0Y2M2NTAzZTE3NWJhM2Y4Y2IyNGI5OTlhZjJhYiJ9DQoNCmlkOiBldnRfNjc0MGZkMTU4YzgxODQ2Mjc3NDg3YWUxNDNhNTE2MTJkNDFkMGU1NTMzZWZhNmEzZWZhZDg0ZGViNzQ1OTZmNg0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5pdGVtLmFkZGVkDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYWYwYWNjMWE1ZDA1Yjg1MWQxNzM2ZGYxZWU1ODNlMjQiLCJvdXRwdXRfaW5kZXgiOm51bGwsIml0ZW0iOnsidHlwZSI6ImZ1bmN0aW9uX2NhbGxfb3V0cHV0IiwidHVybl9pZCI6InR1cm5fYWYwYWNjMWE1ZDA1Yjg1MWQxNzM2ZGYxZWU1ODNlMjQiLCJpZCI6ImFnZW50c2tpbGxfYmMxYTVjNWUyZDQ1NWVlNzMzNDdhY2Y5MDE3NTQ3YmYiLCJzdGF0dXMiOiJjb21wbGV0ZWQiLCJjYWxsX2lkIjoiY2FsbF9yZXNwX2VjZjA4OWI4YjkzNDUzMjgwYThjZTdlNTMxNzUyZmFhXzAiLCJlcnJvciI6bnVsbCwib3V0cHV0Ijoie1wicGF0aFwiOlwicmVmZXJlbmNlcy9yZWxlYXNlLmpzb25cIixcInNpemVfYnl0ZXNcIjo0OTMsXCJvZmZzZXRcIjowLFwiZW5jb2RpbmdcIjpcInV0Zi04XCIsXCJjb250ZW50XCI6XCJ7XFxuICBcXFwic3RhdHVzXFxcIjogXFxcIlBBU1NcXFwiLFxcbiAgXFxcInB1YmxpY2F0aW9uX3JldmlzaW9uXFxcIjogNjI4LFxcbiAgXFxcInZlcnNpb25fcmV2aXNpb25cXFwiOiAyNDMsXFxuICBcXFwicHJvZmlsZV9yZXZpc2lvblxcXCI6IDEyNixcXG4gIFxcXCJwcmV2aW91c19wcm9maWxlX3JldmlzaW9uXFxcIjogMTI1LFxcbiAgXFxcImRlc2lyZWRcXFwiOiBcXFwiU1RPUFBFRFxcXCIsXFxuICBcXFwibW9kZWxfc3RhcnRzXFxcIjogMCxcXG4gIFxcXCJwcmltYXJ5XFxcIjogXFxcIjhlYTY2YjhmMGM2OGRlMjU3MmIwZmQ0ZTA4YjcxMGFiZjZiODBlZWY2YTFiMGI3OTFhNjAxYTY5OWU0ZTU0NTlcXFwiLFxcbiAgXFxcImZhbGxiYWNrXFxcIjogXFxcIjFkODVhYzE0NmFhNTI2NTU4NjAwMGVjZTQ2OWUwMzA0ZjQ5MjI0ZWY5MDJkNDkxM2VhMGY3ZjExYjRiMjc0ZDNcXFwiLFxcbiAgXFxcImVuZ2luZVxcXCI6IFxcXCIwZGRkYWUxOWI3NGM2YzZmMzI2YjkyYjVlOWM2MjJhMDZhOGIwMjlmOWZkYzc0NmJmOTZmZWNjN2EyZjM4ZjQzXFxcIixcXG4gIFxcXCJwcm90ZWN0ZWRfZmlsZXNcXFwiOiAxMyxcXG4gIFxcXCJwcm9maWxlX2J1ZGdldF9wcmVzZXJ2ZWRcXFwiOiB0cnVlXFxufVxcblwiLFwibmV4dF9vZmZzZXRcIjpudWxsfSJ9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uYWRkZWQiLCJldmVudF9pZCI6ImV2dF82NzQwZmQxNThjODE4NDYyNzc0ODdhZTE0M2E1MTYxMmQ0MWQwZTU1MzNlZmE2YTNlZmFkODRkZWI3NDU5NmY2In0NCg0KaWQ6IGV2dF8zM2RmNzQ4YWI5MmVkMzRjMzU0YmM5MTE0NjRjYmE2NWI4NjQxZjhkNDdjYmViZGQ3ZGVhNDJkZDVhZGFkZDk5DQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uYWRkZWQNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9hZjBhY2MxYTVkMDViODUxZDE3MzZkZjFlZTU4M2UyNCIsIm91dHB1dF9pbmRleCI6MSwiaXRlbSI6eyJ0eXBlIjoibWVzc2FnZSIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0IiwiaWQiOiJtc2dfZWRiMDJlNjg3NzA0Yjg3NjJiY2M5OTg5MjI0NTliYzEiLCJzdGF0dXMiOiJpbl9wcm9ncmVzcyIsInBoYXNlIjpudWxsLCJyb2xlIjoiYXNzaXN0YW50IiwiY29udGVudCI6W119LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uYWRkZWQiLCJldmVudF9pZCI6ImV2dF8zM2RmNzQ4YWI5MmVkMzRjMzU0YmM5MTE0NjRjYmE2NWI4NjQxZjhkNDdjYmViZGQ3ZGVhNDJkZDVhZGFkZDk5In0NCg0KaWQ6IGV2dF9lNzZhYTBkZDhmNmViNmE0YTJlMzgxNzU1MGVlYjAwN2YwNDQ2NTAyMzVjMmQ2NjBmOGEwYzYxYTBlNjQwNTllDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmNvbnRlbnRfcGFydC5hZGRlZA0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2VkYjAyZTY4NzcwNGI4NzYyYmNjOTk4OTIyNDU5YmMxIiwiY29udGVudF9pbmRleCI6MCwicGFydCI6eyJ0eXBlIjoib3V0cHV0X3RleHQiLCJ0ZXh0IjoiIn0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uY29udGVudF9wYXJ0LmFkZGVkIiwiZXZlbnRfaWQiOiJldnRfZTc2YWEwZGQ4ZjZlYjZhNGEyZTM4MTc1NTBlZWIwMDdmMDQ0NjUwMjM1YzJkNjYwZjhhMGM2MWEwZTY0MDU5ZSJ9DQoNCmlkOiBldnRfZjE0ZjZiNzQyNzFlZGZhZWMyMmQ3Y2ViZWMyNTVhMzU4MzE3MTA0N2Y3ZjFjZmQ0M2UzMDA4MTUxYmUwNTk2NQ0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YQ0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2VkYjAyZTY4NzcwNGI4NzYyYmNjOTk4OTIyNDU5YmMxIiwiY29udGVudF9pbmRleCI6MCwiZGVsdGEiOiI2IiwidHlwZSI6ImFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YSIsImV2ZW50X2lkIjoiZXZ0X2YxNGY2Yjc0MjcxZWRmYWVjMjJkN2NlYmVjMjU1YTM1ODMxNzEwNDdmN2YxY2ZkNDNlMzAwODE1MWJlMDU5NjUiLCJvYmZ1c2NhdGlvbiI6ImZjMWUxODBmNjk0ZDM4MGY5MTVlZmUxNjdmNGQ4In0NCg0KaWQ6IGV2dF8zNzE5YzY0MmI4NzBjZTk1MzU0NGI5Zjc0ODhiODE1MWY4YTcxNmZlNWRhNzMyNmY2ZjMwNWZhYmUxNmMxNmU0DQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLm91dHB1dF90ZXh0LmRlbHRhDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYWYwYWNjMWE1ZDA1Yjg1MWQxNzM2ZGYxZWU1ODNlMjQiLCJvdXRwdXRfaW5kZXgiOjEsIml0ZW1faWQiOiJtc2dfZWRiMDJlNjg3NzA0Yjg3NjJiY2M5OTg5MjI0NTliYzEiLCJjb250ZW50X2luZGV4IjowLCJkZWx0YSI6IjIiLCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLm91dHB1dF90ZXh0LmRlbHRhIiwiZXZlbnRfaWQiOiJldnRfMzcxOWM2NDJiODcwY2U5NTM1NDRiOWY3NDg4YjgxNTFmOGE3MTZmZTVkYTczMjZmNmYzMDVmYWJlMTZjMTZlNCIsIm9iZnVzY2F0aW9uIjoiYTdiMGE4ZDhjOWIyOTFjMTM1MGM5NjM1ZDdkOTY3ODY0Njg0NWM2ZjI2ZGQxM2Q0NWFlMDQzYzMwMWFmYjhjYzI3NTkxMTNjMzY2NDU1OGM5MjRhODYyYTk3MTRlYjc0YmY2NTY2ZjA0NjA2NDY5MGNhZGU0NDY0MmU1NmRmZmMzOGIzMjJiNzFmZThkYmFjMmU1OGNkZmNjM2VmNSJ9DQoNCmlkOiBldnRfMjUxYzdmMjMzMmEyMTliMWY5MTcwMDE2NTVlMWJjYzEzZTFmNDQ5MDg3ZTg0ZjIwZTNlMjc3NTBiYzFkODYyYg0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YQ0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2VkYjAyZTY4NzcwNGI4NzYyYmNjOTk4OTIyNDU5YmMxIiwiY29udGVudF9pbmRleCI6MCwiZGVsdGEiOiI4IiwidHlwZSI6ImFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YSIsImV2ZW50X2lkIjoiZXZ0XzI1MWM3ZjIzMzJhMjE5YjFmOTE3MDAxNjU1ZTFiY2MxM2UxZjQ0OTA4N2U4NGYyMGUzZTI3NzUwYmMxZDg2MmIiLCJvYmZ1c2NhdGlvbiI6IjhiZTE0ZmYyNTE3YWM2YTk0NzI3YWY1YWUzMzBiMDU4ZmI4ZDBjNjdiMjM0Yjg5ZDEzMTQ0YTYwYjAxMjk4NjZkNmQ1NjljYjJjZjM4NDA4MTEzYWI0NWFlMjg0NjQwNjhkMmJiMTFkNTdhN2Q5MjBkZTBkM2QwYjNiMGM4Yjk4ODdhZGIwM2EwZmE2NWEzMDc3ZWQzNGJlYWM3ZTEifQ0KDQppZDogZXZ0X2ViNWU4MzU0NWM1ZGY2OGQ5ZjIzYjFiMjY5ODQ1Y2NlODE1ODU0MTJhMjFjMWY1MzBjYjdjZTNmNmRkNjVmMTINCmV2ZW50OiBhZ2VudC5zZXNzaW9uLnR1cm4ub3V0cHV0X3RleHQuZG9uZQ0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2VkYjAyZTY4NzcwNGI4NzYyYmNjOTk4OTIyNDU5YmMxIiwiY29udGVudF9pbmRleCI6MCwidGV4dCI6IjYyOCIsInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4ub3V0cHV0X3RleHQuZG9uZSIsImV2ZW50X2lkIjoiZXZ0X2ViNWU4MzU0NWM1ZGY2OGQ5ZjIzYjFiMjY5ODQ1Y2NlODE1ODU0MTJhMjFjMWY1MzBjYjdjZTNmNmRkNjVmMTIifQ0KDQppZDogZXZ0XzQ3NTkzYzZiYWY0OTE5YWM2YzIwNzA1Njk0NDFlMmEwZDZjZDk2ZjcxODUxMDVjYmViZjlkZmMyOTY1YmE2NmINCmV2ZW50OiBhZ2VudC5zZXNzaW9uLnR1cm4uY29udGVudF9wYXJ0LmRvbmUNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9hZjBhY2MxYTVkMDViODUxZDE3MzZkZjFlZTU4M2UyNCIsIm91dHB1dF9pbmRleCI6MSwiaXRlbV9pZCI6Im1zZ19lZGIwMmU2ODc3MDRiODc2MmJjYzk5ODkyMjQ1OWJjMSIsImNvbnRlbnRfaW5kZXgiOjAsInBhcnQiOnsidHlwZSI6Im91dHB1dF90ZXh0IiwidGV4dCI6IjYyOCJ9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLmNvbnRlbnRfcGFydC5kb25lIiwiZXZlbnRfaWQiOiJldnRfNDc1OTNjNmJhZjQ5MTlhYzZjMjA3MDU2OTQ0MWUyYTBkNmNkOTZmNzE4NTEwNWNiZWJmOWRmYzI5NjViYTY2YiJ9DQoNCmlkOiBldnRfYzE2ZDViZDg5NmNkYmZkMzA0NTcyMzU4YTQ4OGYzNzRhNDhmMjY2ZmNkNDc3NjY5ZjZjNDc2OGZlNGI4MTJmZg0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5pdGVtLmRvbmUNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9hZjBhY2MxYTVkMDViODUxZDE3MzZkZjFlZTU4M2UyNCIsIm91dHB1dF9pbmRleCI6MSwiaXRlbSI6eyJ0eXBlIjoibWVzc2FnZSIsInR1cm5faWQiOiJ0dXJuX2FmMGFjYzFhNWQwNWI4NTFkMTczNmRmMWVlNTgzZTI0IiwiaWQiOiJtc2dfZWRiMDJlNjg3NzA0Yjg3NjJiY2M5OTg5MjI0NTliYzEiLCJzdGF0dXMiOiJjb21wbGV0ZWQiLCJwaGFzZSI6bnVsbCwicm9sZSI6ImFzc2lzdGFudCIsImNvbnRlbnQiOlt7InR5cGUiOiJvdXRwdXRfdGV4dCIsInRleHQiOiI2MjgifV19LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uZG9uZSIsImV2ZW50X2lkIjoiZXZ0X2MxNmQ1YmQ4OTZjZGJmZDMwNDU3MjM1OGE0ODhmMzc0YTQ4ZjI2NmZjZDQ3NzY2OWY2YzQ3NjhmZTRiODEyZmYifQ0KDQppZDogZXZ0X2FjMDdhZjA1NDQ4ZTExY2IxYWRhYzNlYmIxNDJkOWY5OTY4ZGZiNGJkZDI2ODc1NmU5NDdiYzM5ODljYjc4YmYNCmV2ZW50OiBhZ2VudC5zZXNzaW9uLnR1cm4uY29tcGxldGVkDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYWYwYWNjMWE1ZDA1Yjg1MWQxNzM2ZGYxZWU1ODNlMjQiLCJ0dXJuIjp7ImlkIjoidHVybl9hZjBhY2MxYTVkMDViODUxZDE3MzZkZjFlZTU4M2UyNCIsInNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwiYWdlbnRfaWQiOiJhZ2VudF9lZDBhYjY3NTJkNjQ3OWY0NjIwMjQzZjhmZTZmZWZlZiIsInN1YmFnZW50X2lkIjpudWxsLCJwcm9tcHRfY2FjaGVfb3B0aW9ucyI6bnVsbCwib2JqZWN0IjoiYWdlbnQuc2Vzc2lvbi50dXJuIiwic3RhdHVzIjoiY29tcGxldGVkIiwiY3JlYXRlZF9hdCI6MTc5NjAyMTAwMCwic3RhcnRlZF9hdCI6MTc5NjAyMTAwMCwiY29tcGxldGVkX2F0IjoxNzk2MDIxMDA5LCJlcnJvciI6bnVsbCwidXNhZ2UiOnsiaW5wdXRfdG9rZW5zIjoxNDU1LCJpbnB1dF90b2tlbnNfZGV0YWlscyI6eyJjYWNoZWRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2VucyI6NjUsIm91dHB1dF90b2tlbnNfZGV0YWlscyI6eyJyZWFzb25pbmdfdG9rZW5zIjowfSwidG90YWxfdG9rZW5zIjoxNTIwfX0sInVzYWdlIjp7ImlucHV0X3Rva2VucyI6MTQ1NSwiaW5wdXRfdG9rZW5zX2RldGFpbHMiOnsiY2FjaGVkX3Rva2VucyI6MH0sIm91dHB1dF90b2tlbnMiOjY1LCJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOnsicmVhc29uaW5nX3Rva2VucyI6MH0sInRvdGFsX3Rva2VucyI6MTUyMH0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uY29tcGxldGVkIiwiZXZlbnRfaWQiOiJldnRfYWMwN2FmMDU0NDhlMTFjYjFhZGFjM2ViYjE0MmQ5Zjk5NjhkZmI0YmRkMjY4NzU2ZTk0N2JjMzk4OWNiNzhiZiJ9DQoNCmlkOiBldnRfZmZlMGE4YTViNmQ5MzdlODc1ZTdhMWIzMjdhZTc1YmZlMDk0MjBiNDA4MjkwMWE5ZWNhYWFjNjliNTBiYTA2YQ0KZXZlbnQ6IGFnZW50LnNlc3Npb24uaWRsZQ0KZGF0YTogeyJzZXNzaW9uIjp7ImlkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsIm9iamVjdCI6ImFnZW50LnNlc3Npb24iLCJhZ2VudCI6eyJpZCI6ImFnZW50X2VkMGFiNjc1MmQ2NDc5ZjQ2MjAyNDNmOGZlNmZlZmVmIiwibW9kZWwiOiJxd2VuMy44LWZsYXNoLW5leHQiLCJyZWFzb25pbmciOnsiZWZmb3J0Ijoibm9uZSIsInN1bW1hcnkiOm51bGx9LCJpbnN0cnVjdGlvbnMiOm51bGwsIm5hbWUiOm51bGwsInNlcnZpY2VfdGllciI6ImF1dG8iLCJ0ZXh0Ijp7InZlcmJvc2l0eSI6Im1lZGl1bSIsImZvcm1hdCI6eyJ0eXBlIjoidGV4dCJ9fSwibXVsdGlfYWdlbnQiOnsiZW5hYmxlZCI6ZmFsc2UsIm1heF9jb25jdXJyZW50X3N1YmFnZW50cyI6bnVsbH0sImV4cGVyaW1lbnRhbCI6eyJ0aW1lX2F3YXJlbmVzcyI6ZmFsc2V9LCJjb21wYWN0aW9uIjp7ImFzeW5jIjp0cnVlfSwidG9vbHMiOltdfSwiZW52aXJvbm1lbnQiOnsidHlwZSI6Im9wZW5haV9ob3N0ZWQiLCJpZCI6ImVudmlyb25tZW50XzRmMDA4Mzg0YTAzOTcyYTAwNTgyZjFiY2U5MzE4MmI5IiwiZmlsZXMiOltdLCJza2lsbHMiOlt7InR5cGUiOiJza2lsbF9yZWZlcmVuY2UiLCJza2lsbF9pZCI6InNraWxsX2YzYTA2MDdhZTdhZjZkNGQ5NTFlZWRjMWM5MzEwMGZkIiwidmVyc2lvbiI6IjEiLCJuYW1lIjoicmVsZWFzZS1yZWFkZXIiLCJkZXNjcmlwdGlvbiI6Ikxvb2sgdXAgdGhlIHB1YmxpY2F0aW9uIHJldmlzaW9uIGluIGFuIGluc3RhbGxlZCBwcm9qZWN0IHJlbGVhc2UgcmVjb3JkLiJ9XSwibmV0d29yayI6eyJhY2Nlc3MiOiJkaXNhYmxlZCIsImFsbG93ZWRfZG9tYWlucyI6W119LCJwYWNrYWdlcyI6eyJucG0iOltdLCJweXRob24iOltdLCJzeXN0ZW0iOltdfSwicGx1Z2lucyI6W10sImNhcGFiaWxpdHlfZGlyZWN0b3JpZXMiOltdLCJkZXNrdG9wIjp7ImVuYWJsZWQiOmZhbHNlfX0sImNyZWF0ZWRfYXQiOjE3OTYwMjA5OTksImxhc3RfYWN0aXZlX2F0IjoxNzk2MDIxMDA5LCJlcnJvciI6bnVsbCwidXNhZ2UiOnsiaW5wdXRfdG9rZW5zIjoxNDU1LCJpbnB1dF90b2tlbnNfZGV0YWlscyI6eyJjYWNoZWRfdG9rZW5zIjowfSwib3V0cHV0X3Rva2VucyI6NjUsIm91dHB1dF90b2tlbnNfZGV0YWlscyI6eyJyZWFzb25pbmdfdG9rZW5zIjowfSwidG90YWxfdG9rZW5zIjoxNTIwfSwibWV0YWRhdGEiOnt9LCJyZXF1aXJlZF9hY3Rpb25zIjpbXSwic3RhdHVzIjoiaWRsZSIsInZhdWx0X2lkcyI6W10sInJldmlldyI6Im5vbmUifSwidHlwZSI6ImFnZW50LnNlc3Npb24uaWRsZSIsImV2ZW50X2lkIjoiZXZ0X2ZmZTBhOGE1YjZkOTM3ZTg3NWU3YTFiMzI3YWU3NWJmZTA5NDIwYjQwODI5MDFhOWVjYWFhYzY5YjUwYmEwNmEifQ0KDQo=",
+            "schema": "/agents/sessions/{session_id}/events",
+            "sdk_projection": "3b6c1407073678d1907dd3ea6600579919f14cba6c27a9bafe25485dc7749b1c"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-0128e8fa6e0483429d73360e9e5977c9",
+            "mime": "application/json",
+            "reply": {
+              "id": "agent_session_138619c05368f7f3958178cc78331f20",
+              "object": "agent.session",
+              "agent": {
+                "id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                "model": "qwen3.8-flash-next",
+                "reasoning": {
+                  "effort": "none",
+                  "summary": null
+                },
+                "instructions": null,
+                "name": null,
+                "service_tier": "auto",
+                "text": {
+                  "verbosity": "medium",
+                  "format": {
+                    "type": "text"
+                  }
+                },
+                "multi_agent": {
+                  "enabled": false,
+                  "max_concurrent_subagents": null
+                },
+                "experimental": {
+                  "time_awareness": false
+                },
+                "compaction": {
+                  "async": true
+                },
+                "tools": []
+              },
+              "environment": {
+                "type": "openai_hosted",
+                "id": "environment_4f008384a03972a00582f1bce93182b9",
+                "files": [],
+                "skills": [
+                  {
+                    "type": "skill_reference",
+                    "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                    "version": "1",
+                    "name": "release-reader",
+                    "description": "Look up the publication revision in an installed project release record."
+                  }
+                ],
+                "network": {
+                  "access": "disabled",
+                  "allowed_domains": []
+                },
+                "packages": {
+                  "npm": [],
+                  "python": [],
+                  "system": []
+                },
+                "plugins": [],
+                "capability_directories": [],
+                "desktop": {
+                  "enabled": false
+                }
+              },
+              "created_at": 1796020999,
+              "last_active_at": 1796021009,
+              "error": null,
+              "usage": {
+                "input_tokens": 1455,
+                "input_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "output_tokens": 65,
+                "output_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "total_tokens": 1520
+              },
+              "metadata": {},
+              "required_actions": [],
+              "status": "idle",
+              "vault_ids": [],
+              "review": "none"
+            },
+            "schema": "/agents/sessions/{session_id}",
+            "sdk_projection": "90b5f7f6323d43586ae83bb63da63b32d400a8157600f17898fb468326c2ad0b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/items",
+            "query": "order=asc&limit=100",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-f1699487cdfdc1bc2d762a14e848108d",
+            "mime": "application/json",
+            "reply": {
+              "object": "list",
+              "data": [
+                {
+                  "type": "message",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "item_e931be7a017a848abb59e3029fba5b34",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "Open references/release.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+                    }
+                  ]
+                },
+                {
+                  "type": "function_call",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "agentskill_4cc22a9b41805b05dd2bad3dee64003f",
+                  "status": "completed",
+                  "arguments": {
+                    "skill": 0,
+                    "action": "read",
+                    "path": "references/release.json",
+                    "offset": 0,
+                    "limit": 2000
+                  },
+                  "name": "read_skill_file",
+                  "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0"
+                },
+                {
+                  "type": "function_call_output",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "agentskill_bc1a5c5e2d455ee73347acf9017547bf",
+                  "status": "completed",
+                  "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0",
+                  "error": null,
+                  "output": "{\"path\":\"references/release.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 628,\\n  \\\"version_revision\\\": 243,\\n  \\\"profile_revision\\\": 126,\\n  \\\"previous_profile_revision\\\": 125,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\\\",\\n  \\\"fallback\\\": \\\"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\\\",\\n  \\\"engine\\\": \\\"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+                },
+                {
+                  "type": "message",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "msg_edb02e687704b8762bcc998922459bc1",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "output_text",
+                      "text": "628"
+                    }
+                  ]
+                }
+              ],
+              "first_id": "item_e931be7a017a848abb59e3029fba5b34",
+              "last_id": "msg_edb02e687704b8762bcc998922459bc1",
+              "has_more": false
+            },
+            "schema": "/agents/sessions/{session_id}/items",
+            "sdk_projection": "b65f362b1d9d2873850f6a79b459e3099387b83633e26ab20f8ed55d36cbc808"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/turns",
+            "query": "limit=100",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-f3190fde1922b96461d8cf6bdec7d305",
+            "mime": "application/json",
+            "reply": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+                  "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                  "subagent_id": null,
+                  "prompt_cache_options": null,
+                  "object": "agent.session.turn",
+                  "status": "completed",
+                  "created_at": 1796021000,
+                  "started_at": 1796021000,
+                  "completed_at": 1796021009,
+                  "error": null,
+                  "usage": {
+                    "input_tokens": 1455,
+                    "input_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "output_tokens": 65,
+                    "output_tokens_details": {
+                      "reasoning_tokens": 0
+                    },
+                    "total_tokens": 1520
+                  }
+                }
+              ],
+              "first_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+              "last_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+              "has_more": false
+            },
+            "schema": "/agents/sessions/{session_id}/turns",
+            "sdk_projection": "f3bea449674678adccf74f7b675b764658443864dd20b05f774021c8ef1519f0"
+          }
+        ]
+      },
+      "journal_sha256": "2050c8d297e235416d02ae4c61aa41fd3d6e7d4afd9021c5c29209a79204dee6",
+      "duration_seconds": 48.85565105360001,
+      "requests": 14,
+      "native_reads": 1,
+      "independent_chat": "42",
+      "mtp_enabled": true
+    },
+    "light": {
+      "previous": "f2f5f53a15230b6d8d79e8fc8efdaa4154a317bf2aa812acb11332d54d4e1783",
+      "reviewed_sha256": "70b914b89bce092510a28cd55f5bbbc6cb73f121c504f0e8df05ff62c0ba54ad",
+      "sdk_sha256": "3b80719466a5801f4e93ebf33772a579d2338a26f5b03c66430ab8a682523da2",
+      "sdk": {
+        "sdk": "node-7.47.0",
+        "role": "light",
+        "ids": {
+          "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+          "environment_template_id": "environment_template_5034a92afd15934a1865a9697b75a303",
+          "environment_id": "environment_4f008384a03972a00582f1bce93182b9",
+          "session_id": "agent_session_138619c05368f7f3958178cc78331f20"
+        },
+        "skills": [
+          {
+            "type": "skill_reference",
+            "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+            "version": "1",
+            "name": "release-reader",
+            "description": "Look up the publication revision in an installed project release record."
+          }
+        ],
+        "turn": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+        "matched_reads": [
+          "call_resp_d53bc2fd26ffaf129ad0947809d66357_0"
+        ],
+        "items": [
+          {
+            "type": "message",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "item_e931be7a017a848abb59e3029fba5b34",
+            "status": "completed",
+            "phase": null,
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Open references/release.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "agentskill_4cc22a9b41805b05dd2bad3dee64003f",
+            "status": "completed",
+            "arguments": {
+              "skill": 0,
+              "action": "read",
+              "path": "references/release.json",
+              "offset": 0,
+              "limit": 2000
+            },
+            "name": "read_skill_file",
+            "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0"
+          },
+          {
+            "type": "function_call_output",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "agentskill_bc1a5c5e2d455ee73347acf9017547bf",
+            "status": "completed",
+            "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0",
+            "error": null,
+            "output": "{\"path\":\"references/release.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 628,\\n  \\\"version_revision\\\": 243,\\n  \\\"profile_revision\\\": 126,\\n  \\\"previous_profile_revision\\\": 125,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\\\",\\n  \\\"fallback\\\": \\\"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\\\",\\n  \\\"engine\\\": \\\"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+          },
+          {
+            "type": "message",
+            "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "id": "msg_edb02e687704b8762bcc998922459bc1",
+            "status": "completed",
+            "phase": null,
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "628"
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+            "id": "item_7475da7d500c5110bcaf55c2a577a063",
+            "status": "completed",
+            "phase": null,
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Open references/successor.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+            "id": "agentskill_da786808eadcf1d47889dd242bc1b963",
+            "status": "completed",
+            "arguments": {
+              "skill": 0,
+              "action": "read",
+              "path": "references/successor.json",
+              "offset": 0,
+              "limit": 2000
+            },
+            "name": "read_skill_file",
+            "call_id": "call_resp_d53bc2fd26ffaf129ad0947809d66357_0"
+          },
+          {
+            "type": "function_call_output",
+            "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+            "id": "agentskill_da4e5c6b951fe4e68495abdb686a1a3e",
+            "status": "completed",
+            "call_id": "call_resp_d53bc2fd26ffaf129ad0947809d66357_0",
+            "error": null,
+            "output": "{\"path\":\"references/successor.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 632,\\n  \\\"version_revision\\\": 245,\\n  \\\"profile_revision\\\": 128,\\n  \\\"previous_profile_revision\\\": 127,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"fa5f232bdf0dd83d6fff6a7acd4e60dedd65a4cc9601ae32403a35a6c1f22745\\\",\\n  \\\"fallback\\\": \\\"01d151781959033aa8f687292f1cf5330254f9fd9b3f34855217b32fc38a8391\\\",\\n  \\\"engine\\\": \\\"3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+          },
+          {
+            "type": "message",
+            "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+            "id": "msg_c62bfce2ba15f3b50e84648b483fdb75",
+            "status": "completed",
+            "phase": null,
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "632"
+              }
+            ]
+          }
+        ],
+        "turns": [
+          {
+            "id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+            "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+            "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+            "subagent_id": null,
+            "prompt_cache_options": null,
+            "object": "agent.session.turn",
+            "status": "completed",
+            "created_at": 1796021044,
+            "started_at": 1796021044,
+            "completed_at": 1796021054,
+            "error": null,
+            "usage": {
+              "input_tokens": 2331,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens": 67,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 2398
+            }
+          },
+          {
+            "id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+            "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+            "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+            "subagent_id": null,
+            "prompt_cache_options": null,
+            "object": "agent.session.turn",
+            "status": "completed",
+            "created_at": 1796021000,
+            "started_at": 1796021000,
+            "completed_at": 1796021009,
+            "error": null,
+            "usage": {
+              "input_tokens": 1455,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens": 65,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 1520
+            }
+          }
+        ],
+        "document_sha256": "75b820a98a43e6059e46163f99dd2aa8eb4435b259771d1e3323aa33bdece9ae",
+        "exchanges": [
+          {
+            "role": "owner",
+            "method": "GET",
+            "path": "/v1/skills/skill_f3a0607ae7af6d4d951eedc1c93100fd",
+            "query": "",
+            "body": null,
+            "trace": "req-c923971f0d1b086c642c8d623a0d5a6f",
+            "status": 404,
+            "mime": "application/json",
+            "reply": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            },
+            "schema": "/skills/{skill_id}",
+            "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-e5450794448067ed950ae741a328734d",
+            "mime": "application/json",
+            "reply": {
+              "id": "agent_session_138619c05368f7f3958178cc78331f20",
+              "object": "agent.session",
+              "agent": {
+                "id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                "model": "qwen3.8-flash-next",
+                "reasoning": {
+                  "effort": "none",
+                  "summary": null
+                },
+                "instructions": null,
+                "name": null,
+                "service_tier": "auto",
+                "text": {
+                  "verbosity": "medium",
+                  "format": {
+                    "type": "text"
+                  }
+                },
+                "multi_agent": {
+                  "enabled": false,
+                  "max_concurrent_subagents": null
+                },
+                "experimental": {
+                  "time_awareness": false
+                },
+                "compaction": {
+                  "async": true
+                },
+                "tools": []
+              },
+              "environment": {
+                "type": "openai_hosted",
+                "id": "environment_4f008384a03972a00582f1bce93182b9",
+                "files": [],
+                "skills": [
+                  {
+                    "type": "skill_reference",
+                    "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                    "version": "1",
+                    "name": "release-reader",
+                    "description": "Look up the publication revision in an installed project release record."
+                  }
+                ],
+                "network": {
+                  "access": "disabled",
+                  "allowed_domains": []
+                },
+                "packages": {
+                  "npm": [],
+                  "python": [],
+                  "system": []
+                },
+                "plugins": [],
+                "capability_directories": [],
+                "desktop": {
+                  "enabled": false
+                }
+              },
+              "created_at": 1796020999,
+              "last_active_at": 1796021009,
+              "error": null,
+              "usage": {
+                "input_tokens": 1455,
+                "input_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "output_tokens": 65,
+                "output_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "total_tokens": 1520
+              },
+              "metadata": {},
+              "required_actions": [],
+              "status": "idle",
+              "vault_ids": [],
+              "review": "none"
+            },
+            "schema": "/agents/sessions/{session_id}",
+            "sdk_projection": "90b5f7f6323d43586ae83bb63da63b32d400a8157600f17898fb468326c2ad0b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20",
+            "query": "",
+            "role": "peer",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 404,
+            "trace": "req-0bfae775f8f060482a8342b364ec7a36",
+            "mime": "application/json",
+            "reply": {
+              "error": {
+                "message": "Object not found",
+                "type": "invalid_request_error",
+                "code": "object_not_found",
+                "param": null
+              }
+            },
+            "schema": "/agents/sessions/{session_id}",
+            "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/items",
+            "query": "order=asc&limit=100",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-515d3a4cd42678c7f2c12b92a0f25e8b",
+            "mime": "application/json",
+            "reply": {
+              "object": "list",
+              "data": [
+                {
+                  "type": "message",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "item_e931be7a017a848abb59e3029fba5b34",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "Open references/release.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+                    }
+                  ]
+                },
+                {
+                  "type": "function_call",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "agentskill_4cc22a9b41805b05dd2bad3dee64003f",
+                  "status": "completed",
+                  "arguments": {
+                    "skill": 0,
+                    "action": "read",
+                    "path": "references/release.json",
+                    "offset": 0,
+                    "limit": 2000
+                  },
+                  "name": "read_skill_file",
+                  "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0"
+                },
+                {
+                  "type": "function_call_output",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "agentskill_bc1a5c5e2d455ee73347acf9017547bf",
+                  "status": "completed",
+                  "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0",
+                  "error": null,
+                  "output": "{\"path\":\"references/release.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 628,\\n  \\\"version_revision\\\": 243,\\n  \\\"profile_revision\\\": 126,\\n  \\\"previous_profile_revision\\\": 125,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\\\",\\n  \\\"fallback\\\": \\\"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\\\",\\n  \\\"engine\\\": \\\"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+                },
+                {
+                  "type": "message",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "msg_edb02e687704b8762bcc998922459bc1",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "output_text",
+                      "text": "628"
+                    }
+                  ]
+                }
+              ],
+              "first_id": "item_e931be7a017a848abb59e3029fba5b34",
+              "last_id": "msg_edb02e687704b8762bcc998922459bc1",
+              "has_more": false
+            },
+            "schema": "/agents/sessions/{session_id}/items",
+            "sdk_projection": "b65f362b1d9d2873850f6a79b459e3099387b83633e26ab20f8ed55d36cbc808"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/turns",
+            "query": "limit=100",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-2918b816847f54435eb2f2a77e8cd64b",
+            "mime": "application/json",
+            "reply": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+                  "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                  "subagent_id": null,
+                  "prompt_cache_options": null,
+                  "object": "agent.session.turn",
+                  "status": "completed",
+                  "created_at": 1796021000,
+                  "started_at": 1796021000,
+                  "completed_at": 1796021009,
+                  "error": null,
+                  "usage": {
+                    "input_tokens": 1455,
+                    "input_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "output_tokens": 65,
+                    "output_tokens_details": {
+                      "reasoning_tokens": 0
+                    },
+                    "total_tokens": 1520
+                  }
+                }
+              ],
+              "first_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+              "last_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+              "has_more": false
+            },
+            "schema": "/agents/sessions/{session_id}/turns",
+            "sdk_projection": "f3bea449674678adccf74f7b675b764658443864dd20b05f774021c8ef1519f0"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/events",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": {
+              "events": [
+                {
+                  "type": "agent.session.input.message",
+                  "input": [
+                    {
+                      "role": "user",
+                      "content": [
+                        {
+                          "type": "input_text",
+                          "text": "Open references/successor.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "status": 202,
+            "trace": "req-c74bc6dc4b5a33b2264aee379c20924f",
+            "mime": "application/json",
+            "reply": null,
+            "body_bytes": 0,
+            "schema": "/agents/sessions/{session_id}/events",
+            "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/events",
+            "query": "",
+            "beta": "agents=v1",
+            "accept": "text/event-stream",
+            "role": "owner",
+            "body": null,
+            "status": 200,
+            "trace": "req-a368ff7f42dff6010c314c1b3a2a3cf9",
+            "mime": "text/event-stream",
+            "sse_base64": "aWQ6IGV2dF80ODE4NzcwODJlNDM2NzUwNTQ1MTBiNzdiYWU2MWM3MGUxMjg3ZmI4MzEzYzk2ZmVmMmFlODQ2YTViNGQ1ODFhDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmNyZWF0ZWQNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9iNmIyYWFmYjlmMWU3OWRmYjI5ZWNjY2M3MDYwM2U0NiIsInR1cm4iOnsiaWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2Iiwic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJhZ2VudF9pZCI6ImFnZW50X2VkMGFiNjc1MmQ2NDc5ZjQ2MjAyNDNmOGZlNmZlZmVmIiwic3ViYWdlbnRfaWQiOm51bGwsInByb21wdF9jYWNoZV9vcHRpb25zIjpudWxsLCJvYmplY3QiOiJhZ2VudC5zZXNzaW9uLnR1cm4iLCJzdGF0dXMiOiJxdWV1ZWQiLCJjcmVhdGVkX2F0IjoxNzk2MDIxMDQ0LCJzdGFydGVkX2F0IjpudWxsLCJjb21wbGV0ZWRfYXQiOm51bGwsImVycm9yIjpudWxsLCJ1c2FnZSI6bnVsbH0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uY3JlYXRlZCIsImV2ZW50X2lkIjoiZXZ0XzQ4MTg3NzA4MmU0MzY3NTA1NDUxMGI3N2JhZTYxYzcwZTEyODdmYjgzMTNjOTZmZWYyYWU4NDZhNWI0ZDU4MWEifQ0KDQppZDogZXZ0Xzc3ZmUwOWVlMTI4YzU3ODJhYzNmZTAxNDljNWIxNGFhNWU3MDcwYmRjNjJhZTI1OWIyMGRjMTk5ZTUyMzk1NzENCmV2ZW50OiBhZ2VudC5zZXNzaW9uLmluX3Byb2dyZXNzDQpkYXRhOiB7InNlc3Npb24iOnsiaWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwib2JqZWN0IjoiYWdlbnQuc2Vzc2lvbiIsImFnZW50Ijp7ImlkIjoiYWdlbnRfZWQwYWI2NzUyZDY0NzlmNDYyMDI0M2Y4ZmU2ZmVmZWYiLCJtb2RlbCI6InF3ZW4zLjgtZmxhc2gtbmV4dCIsInJlYXNvbmluZyI6eyJlZmZvcnQiOiJub25lIiwic3VtbWFyeSI6bnVsbH0sImluc3RydWN0aW9ucyI6bnVsbCwibmFtZSI6bnVsbCwic2VydmljZV90aWVyIjoiYXV0byIsInRleHQiOnsidmVyYm9zaXR5IjoibWVkaXVtIiwiZm9ybWF0Ijp7InR5cGUiOiJ0ZXh0In19LCJtdWx0aV9hZ2VudCI6eyJlbmFibGVkIjpmYWxzZSwibWF4X2NvbmN1cnJlbnRfc3ViYWdlbnRzIjpudWxsfSwiZXhwZXJpbWVudGFsIjp7InRpbWVfYXdhcmVuZXNzIjpmYWxzZX0sImNvbXBhY3Rpb24iOnsiYXN5bmMiOnRydWV9LCJ0b29scyI6W119LCJlbnZpcm9ubWVudCI6eyJ0eXBlIjoib3BlbmFpX2hvc3RlZCIsImlkIjoiZW52aXJvbm1lbnRfNGYwMDgzODRhMDM5NzJhMDA1ODJmMWJjZTkzMTgyYjkiLCJmaWxlcyI6W10sInNraWxscyI6W3sidHlwZSI6InNraWxsX3JlZmVyZW5jZSIsInNraWxsX2lkIjoic2tpbGxfZjNhMDYwN2FlN2FmNmQ0ZDk1MWVlZGMxYzkzMTAwZmQiLCJ2ZXJzaW9uIjoiMSIsIm5hbWUiOiJyZWxlYXNlLXJlYWRlciIsImRlc2NyaXB0aW9uIjoiTG9vayB1cCB0aGUgcHVibGljYXRpb24gcmV2aXNpb24gaW4gYW4gaW5zdGFsbGVkIHByb2plY3QgcmVsZWFzZSByZWNvcmQuIn1dLCJuZXR3b3JrIjp7ImFjY2VzcyI6ImRpc2FibGVkIiwiYWxsb3dlZF9kb21haW5zIjpbXX0sInBhY2thZ2VzIjp7Im5wbSI6W10sInB5dGhvbiI6W10sInN5c3RlbSI6W119LCJwbHVnaW5zIjpbXSwiY2FwYWJpbGl0eV9kaXJlY3RvcmllcyI6W10sImRlc2t0b3AiOnsiZW5hYmxlZCI6ZmFsc2V9fSwiY3JlYXRlZF9hdCI6MTc5NjAyMDk5OSwibGFzdF9hY3RpdmVfYXQiOjE3OTYwMjEwNDQsImVycm9yIjpudWxsLCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjE0NTUsImlucHV0X3Rva2Vuc19kZXRhaWxzIjp7ImNhY2hlZF90b2tlbnMiOjB9LCJvdXRwdXRfdG9rZW5zIjo2NSwib3V0cHV0X3Rva2Vuc19kZXRhaWxzIjp7InJlYXNvbmluZ190b2tlbnMiOjB9LCJ0b3RhbF90b2tlbnMiOjE1MjB9LCJtZXRhZGF0YSI6e30sInJlcXVpcmVkX2FjdGlvbnMiOltdLCJzdGF0dXMiOiJpbl9wcm9ncmVzcyIsInZhdWx0X2lkcyI6W10sInJldmlldyI6Im5vbmUifSwidHlwZSI6ImFnZW50LnNlc3Npb24uaW5fcHJvZ3Jlc3MiLCJldmVudF9pZCI6ImV2dF83N2ZlMDllZTEyOGM1NzgyYWMzZmUwMTQ5YzViMTRhYTVlNzA3MGJkYzYyYWUyNTliMjBkYzE5OWU1MjM5NTcxIn0NCg0KaWQ6IGV2dF8zOWQ0M2U4MjM5NGY5MzVlNzZlNDIxZDQ0Y2I5YjRlZmY3MDBlYWRjNDc3Njg4MTNlY2VhZTY1OGY2NjU1N2ZiDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmluX3Byb2dyZXNzDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYjZiMmFhZmI5ZjFlNzlkZmIyOWVjY2NjNzA2MDNlNDYiLCJ0dXJuIjp7ImlkIjoidHVybl9iNmIyYWFmYjlmMWU3OWRmYjI5ZWNjY2M3MDYwM2U0NiIsInNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwiYWdlbnRfaWQiOiJhZ2VudF9lZDBhYjY3NTJkNjQ3OWY0NjIwMjQzZjhmZTZmZWZlZiIsInN1YmFnZW50X2lkIjpudWxsLCJwcm9tcHRfY2FjaGVfb3B0aW9ucyI6bnVsbCwib2JqZWN0IjoiYWdlbnQuc2Vzc2lvbi50dXJuIiwic3RhdHVzIjoiaW5fcHJvZ3Jlc3MiLCJjcmVhdGVkX2F0IjoxNzk2MDIxMDQ0LCJzdGFydGVkX2F0IjoxNzk2MDIxMDQ0LCJjb21wbGV0ZWRfYXQiOm51bGwsImVycm9yIjpudWxsLCJ1c2FnZSI6bnVsbH0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uaW5fcHJvZ3Jlc3MiLCJldmVudF9pZCI6ImV2dF8zOWQ0M2U4MjM5NGY5MzVlNzZlNDIxZDQ0Y2I5YjRlZmY3MDBlYWRjNDc3Njg4MTNlY2VhZTY1OGY2NjU1N2ZiIn0NCg0KOiBrZWVwYWxpdmUNCmlkOiBldnRfN2YxMTA3ZGM2MjMzZWJiYTA2ZTJmOGU0NTk0OWRkMTBlMWJhZTcyNzA5OWRhYmQyOTBiZjY5Y2M1NmZhMDRmZg0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5pdGVtLmRvbmUNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9iNmIyYWFmYjlmMWU3OWRmYjI5ZWNjY2M3MDYwM2U0NiIsIm91dHB1dF9pbmRleCI6MCwiaXRlbSI6eyJ0eXBlIjoiZnVuY3Rpb25fY2FsbCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2IiwiaWQiOiJhZ2VudHNraWxsX2RhNzg2ODA4ZWFkY2YxZDQ3ODg5ZGQyNDJiYzFiOTYzIiwic3RhdHVzIjoiY29tcGxldGVkIiwiYXJndW1lbnRzIjp7InNraWxsIjowLCJhY3Rpb24iOiJyZWFkIiwicGF0aCI6InJlZmVyZW5jZXMvc3VjY2Vzc29yLmpzb24iLCJvZmZzZXQiOjAsImxpbWl0IjoyMDAwfSwibmFtZSI6InJlYWRfc2tpbGxfZmlsZSIsImNhbGxfaWQiOiJjYWxsX3Jlc3BfZDUzYmMyZmQyNmZmYWYxMjlhZDA5NDc4MDlkNjYzNTdfMCJ9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uZG9uZSIsImV2ZW50X2lkIjoiZXZ0XzdmMTEwN2RjNjIzM2ViYmEwNmUyZjhlNDU5NDlkZDEwZTFiYWU3MjcwOTlkYWJkMjkwYmY2OWNjNTZmYTA0ZmYifQ0KDQppZDogZXZ0XzUyYTA0YjM0YWM2OGIyMzZhNjQxMDBkYjM4NzAxZWYxMTNmZDYzMGViNDNhMWQ2MDFiOWFkYzJjMjMzZDI0ZmMNCmV2ZW50OiBhZ2VudC5zZXNzaW9uLnR1cm4uaXRlbS5hZGRlZA0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2Iiwib3V0cHV0X2luZGV4IjpudWxsLCJpdGVtIjp7InR5cGUiOiJmdW5jdGlvbl9jYWxsX291dHB1dCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2IiwiaWQiOiJhZ2VudHNraWxsX2RhNGU1YzZiOTUxZmU0ZTY4NDk1YWJkYjY4NmExYTNlIiwic3RhdHVzIjoiY29tcGxldGVkIiwiY2FsbF9pZCI6ImNhbGxfcmVzcF9kNTNiYzJmZDI2ZmZhZjEyOWFkMDk0NzgwOWQ2NjM1N18wIiwiZXJyb3IiOm51bGwsIm91dHB1dCI6IntcInBhdGhcIjpcInJlZmVyZW5jZXMvc3VjY2Vzc29yLmpzb25cIixcInNpemVfYnl0ZXNcIjo0OTMsXCJvZmZzZXRcIjowLFwiZW5jb2RpbmdcIjpcInV0Zi04XCIsXCJjb250ZW50XCI6XCJ7XFxuICBcXFwic3RhdHVzXFxcIjogXFxcIlBBU1NcXFwiLFxcbiAgXFxcInB1YmxpY2F0aW9uX3JldmlzaW9uXFxcIjogNjMyLFxcbiAgXFxcInZlcnNpb25fcmV2aXNpb25cXFwiOiAyNDUsXFxuICBcXFwicHJvZmlsZV9yZXZpc2lvblxcXCI6IDEyOCxcXG4gIFxcXCJwcmV2aW91c19wcm9maWxlX3JldmlzaW9uXFxcIjogMTI3LFxcbiAgXFxcImRlc2lyZWRcXFwiOiBcXFwiU1RPUFBFRFxcXCIsXFxuICBcXFwibW9kZWxfc3RhcnRzXFxcIjogMCxcXG4gIFxcXCJwcmltYXJ5XFxcIjogXFxcImZhNWYyMzJiZGYwZGQ4M2Q2ZmZmNmE3YWNkNGU2MGRlZGQ2NWE0Y2M5NjAxYWUzMjQwM2EzNWE2YzFmMjI3NDVcXFwiLFxcbiAgXFxcImZhbGxiYWNrXFxcIjogXFxcIjAxZDE1MTc4MTk1OTAzM2FhOGY2ODcyOTJmMWNmNTMzMDI1NGY5ZmQ5YjNmMzQ4NTUyMTdiMzJmYzM4YTgzOTFcXFwiLFxcbiAgXFxcImVuZ2luZVxcXCI6IFxcXCIzNDM0ZDA5OTBkNzdjYmE4OTU5ZTFkYjNlNDgzNzFmMjQzNDJiNDc1MjhkNTdiMDM5NzJhOTNjYzZjNzYyMzAyXFxcIixcXG4gIFxcXCJwcm90ZWN0ZWRfZmlsZXNcXFwiOiAxMyxcXG4gIFxcXCJwcm9maWxlX2J1ZGdldF9wcmVzZXJ2ZWRcXFwiOiB0cnVlXFxufVxcblwiLFwibmV4dF9vZmZzZXRcIjpudWxsfSJ9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uYWRkZWQiLCJldmVudF9pZCI6ImV2dF81MmEwNGIzNGFjNjhiMjM2YTY0MTAwZGIzODcwMWVmMTEzZmQ2MzBlYjQzYTFkNjAxYjlhZGMyYzIzM2QyNGZjIn0NCg0KaWQ6IGV2dF81MGJhZmI0Y2EzMzY2MmUzMGExNzYyY2Q5OGI1MTkwZmY0ODk2Yzg4YWZhZWNjYTNmMjJkZGI0MDY1OGI5ZGI0DQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uYWRkZWQNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9iNmIyYWFmYjlmMWU3OWRmYjI5ZWNjY2M3MDYwM2U0NiIsIm91dHB1dF9pbmRleCI6MSwiaXRlbSI6eyJ0eXBlIjoibWVzc2FnZSIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2IiwiaWQiOiJtc2dfYzYyYmZjZTJiYTE1ZjNiNTBlODQ2NDhiNDgzZmRiNzUiLCJzdGF0dXMiOiJpbl9wcm9ncmVzcyIsInBoYXNlIjpudWxsLCJyb2xlIjoiYXNzaXN0YW50IiwiY29udGVudCI6W119LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLml0ZW0uYWRkZWQiLCJldmVudF9pZCI6ImV2dF81MGJhZmI0Y2EzMzY2MmUzMGExNzYyY2Q5OGI1MTkwZmY0ODk2Yzg4YWZhZWNjYTNmMjJkZGI0MDY1OGI5ZGI0In0NCg0KaWQ6IGV2dF8zNDg1ZGYwNTBkZGQ4ODA2OWQ5ZjYwN2I4NTE1M2FhODkwYzBiNzhmZTA5YTNkOGJlNGEyZDM4MTQyN2FjOWZjDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmNvbnRlbnRfcGFydC5hZGRlZA0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2M2MmJmY2UyYmExNWYzYjUwZTg0NjQ4YjQ4M2ZkYjc1IiwiY29udGVudF9pbmRleCI6MCwicGFydCI6eyJ0eXBlIjoib3V0cHV0X3RleHQiLCJ0ZXh0IjoiIn0sInR5cGUiOiJhZ2VudC5zZXNzaW9uLnR1cm4uY29udGVudF9wYXJ0LmFkZGVkIiwiZXZlbnRfaWQiOiJldnRfMzQ4NWRmMDUwZGRkODgwNjlkOWY2MDdiODUxNTNhYTg5MGMwYjc4ZmUwOWEzZDhiZTRhMmQzODE0MjdhYzlmYyJ9DQoNCmlkOiBldnRfYmFhN2Q2ZjZhNmVkYjcwNTU5Y2U5NWM2YzJkZjk0ZGY5Mzc5NjY4YzcxM2EyYWE0Yzg0ZGI1MjUzY2EwZjQ4Zg0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YQ0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2M2MmJmY2UyYmExNWYzYjUwZTg0NjQ4YjQ4M2ZkYjc1IiwiY29udGVudF9pbmRleCI6MCwiZGVsdGEiOiI2IiwidHlwZSI6ImFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YSIsImV2ZW50X2lkIjoiZXZ0X2JhYTdkNmY2YTZlZGI3MDU1OWNlOTVjNmMyZGY5NGRmOTM3OTY2OGM3MTNhMmFhNGM4NGRiNTI1M2NhMGY0OGYiLCJvYmZ1c2NhdGlvbiI6Ijg3ZWRiZTg0OTIxYjIzOTllZmFkZTkyZTRjMmY2In0NCg0KaWQ6IGV2dF9iNzcwMDc0Zjk4NWJiNTJmNTY5M2FkYjg3ODRlZTM0N2Y3NTdmYmFiZjRjYWIxYWJkMjZhMjQ2MWM2OGYzNGE1DQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLm91dHB1dF90ZXh0LmRlbHRhDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYjZiMmFhZmI5ZjFlNzlkZmIyOWVjY2NjNzA2MDNlNDYiLCJvdXRwdXRfaW5kZXgiOjEsIml0ZW1faWQiOiJtc2dfYzYyYmZjZTJiYTE1ZjNiNTBlODQ2NDhiNDgzZmRiNzUiLCJjb250ZW50X2luZGV4IjowLCJkZWx0YSI6IjMiLCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLm91dHB1dF90ZXh0LmRlbHRhIiwiZXZlbnRfaWQiOiJldnRfYjc3MDA3NGY5ODViYjUyZjU2OTNhZGI4Nzg0ZWUzNDdmNzU3ZmJhYmY0Y2FiMWFiZDI2YTI0NjFjNjhmMzRhNSIsIm9iZnVzY2F0aW9uIjoiNDk3ZGM5MWYwZTNlZGZkNTlkMTA4Y2UyODA1NTJkNDFiNWM2MTA1NWY3NWQ0ZWM4MTUwODY0ZjYzNTA1Nzg0NmZhZGI4Yjg3YTQ4N2I2MmVkYTczOWVjNzY0YWJjYWRjN2I1M2FkYjQ4MTM0MzFmZDEwYTA0YWZkMGQ5NGE1MDE3ZDFhYzlhNzViYjMwYjRiYWZlMjUyYTAwMzc5ZCJ9DQoNCmlkOiBldnRfZjc1OTQ3NmQ3MzBjOTdmODYxNzg2MGY3YTM0MDY0Njk3MzczZmQyOGFjZjNmNDI3N2QxNDg3ZGI0MDQ0ZTY1ZQ0KZXZlbnQ6IGFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YQ0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2Iiwib3V0cHV0X2luZGV4IjoxLCJpdGVtX2lkIjoibXNnX2M2MmJmY2UyYmExNWYzYjUwZTg0NjQ4YjQ4M2ZkYjc1IiwiY29udGVudF9pbmRleCI6MCwiZGVsdGEiOiIyIiwidHlwZSI6ImFnZW50LnNlc3Npb24udHVybi5vdXRwdXRfdGV4dC5kZWx0YSIsImV2ZW50X2lkIjoiZXZ0X2Y3NTk0NzZkNzMwYzk3Zjg2MTc4NjBmN2EzNDA2NDY5NzM3M2ZkMjhhY2YzZjQyNzdkMTQ4N2RiNDA0NGU2NWUiLCJvYmZ1c2NhdGlvbiI6IjkwY2ViY2YzMTRiMTQwNjBmODcxNTM3OWQzN2Q1In0NCg0KaWQ6IGV2dF8yMzAwNzA3ZGIyYzI0MTY2MWY2N2VlNTI3NjA4NTYyNmQ1ZjBjNjgxNTVmMmY4MDY0NzAyMWFmZGJhMWJmMmYwDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLm91dHB1dF90ZXh0LmRvbmUNCmRhdGE6IHsic2Vzc2lvbl9pZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJ0dXJuX2lkIjoidHVybl9iNmIyYWFmYjlmMWU3OWRmYjI5ZWNjY2M3MDYwM2U0NiIsIm91dHB1dF9pbmRleCI6MSwiaXRlbV9pZCI6Im1zZ19jNjJiZmNlMmJhMTVmM2I1MGU4NDY0OGI0ODNmZGI3NSIsImNvbnRlbnRfaW5kZXgiOjAsInRleHQiOiI2MzIiLCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLm91dHB1dF90ZXh0LmRvbmUiLCJldmVudF9pZCI6ImV2dF8yMzAwNzA3ZGIyYzI0MTY2MWY2N2VlNTI3NjA4NTYyNmQ1ZjBjNjgxNTVmMmY4MDY0NzAyMWFmZGJhMWJmMmYwIn0NCg0KaWQ6IGV2dF8zM2VkMmE3M2E4ZjIyYzZjNWI3MDU4MWYxNThhOTllM2MwNzZhODM1YTNmYTNiOTRkM2I0NjY5ZmI3ZTIzODM2DQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmNvbnRlbnRfcGFydC5kb25lDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYjZiMmFhZmI5ZjFlNzlkZmIyOWVjY2NjNzA2MDNlNDYiLCJvdXRwdXRfaW5kZXgiOjEsIml0ZW1faWQiOiJtc2dfYzYyYmZjZTJiYTE1ZjNiNTBlODQ2NDhiNDgzZmRiNzUiLCJjb250ZW50X2luZGV4IjowLCJwYXJ0Ijp7InR5cGUiOiJvdXRwdXRfdGV4dCIsInRleHQiOiI2MzIifSwidHlwZSI6ImFnZW50LnNlc3Npb24udHVybi5jb250ZW50X3BhcnQuZG9uZSIsImV2ZW50X2lkIjoiZXZ0XzMzZWQyYTczYThmMjJjNmM1YjcwNTgxZjE1OGE5OWUzYzA3NmE4MzVhM2ZhM2I5NGQzYjQ2NjlmYjdlMjM4MzYifQ0KDQppZDogZXZ0XzQyNGM2MTQ5OTQ2YjJmOWMxM2E5MDQ0YWQzOTMzZDBmNDI1Yjk0Y2Q1NTRhMTVkYjBiYTY3ZjdmZTc5N2I2ZDUNCmV2ZW50OiBhZ2VudC5zZXNzaW9uLnR1cm4uaXRlbS5kb25lDQpkYXRhOiB7InNlc3Npb25faWQiOiJhZ2VudF9zZXNzaW9uXzEzODYxOWMwNTM2OGY3ZjM5NTgxNzhjYzc4MzMxZjIwIiwidHVybl9pZCI6InR1cm5fYjZiMmFhZmI5ZjFlNzlkZmIyOWVjY2NjNzA2MDNlNDYiLCJvdXRwdXRfaW5kZXgiOjEsIml0ZW0iOnsidHlwZSI6Im1lc3NhZ2UiLCJ0dXJuX2lkIjoidHVybl9iNmIyYWFmYjlmMWU3OWRmYjI5ZWNjY2M3MDYwM2U0NiIsImlkIjoibXNnX2M2MmJmY2UyYmExNWYzYjUwZTg0NjQ4YjQ4M2ZkYjc1Iiwic3RhdHVzIjoiY29tcGxldGVkIiwicGhhc2UiOm51bGwsInJvbGUiOiJhc3Npc3RhbnQiLCJjb250ZW50IjpbeyJ0eXBlIjoib3V0cHV0X3RleHQiLCJ0ZXh0IjoiNjMyIn1dfSwidHlwZSI6ImFnZW50LnNlc3Npb24udHVybi5pdGVtLmRvbmUiLCJldmVudF9pZCI6ImV2dF80MjRjNjE0OTk0NmIyZjljMTNhOTA0NGFkMzkzM2QwZjQyNWI5NGNkNTU0YTE1ZGIwYmE2N2Y3ZmU3OTdiNmQ1In0NCg0KaWQ6IGV2dF9jMTIzYTcyZmRhOGI5ZmU2Y2M0Y2RkODE5NTcwNDU3OThhZjVlYTY0ZjRjNzVhODZkMmJlNjdhZDAxYzk0NDcxDQpldmVudDogYWdlbnQuc2Vzc2lvbi50dXJuLmNvbXBsZXRlZA0KZGF0YTogeyJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsInR1cm5faWQiOiJ0dXJuX2I2YjJhYWZiOWYxZTc5ZGZiMjllY2NjYzcwNjAzZTQ2IiwidHVybiI6eyJpZCI6InR1cm5fYjZiMmFhZmI5ZjFlNzlkZmIyOWVjY2NjNzA2MDNlNDYiLCJzZXNzaW9uX2lkIjoiYWdlbnRfc2Vzc2lvbl8xMzg2MTljMDUzNjhmN2YzOTU4MTc4Y2M3ODMzMWYyMCIsImFnZW50X2lkIjoiYWdlbnRfZWQwYWI2NzUyZDY0NzlmNDYyMDI0M2Y4ZmU2ZmVmZWYiLCJzdWJhZ2VudF9pZCI6bnVsbCwicHJvbXB0X2NhY2hlX29wdGlvbnMiOm51bGwsIm9iamVjdCI6ImFnZW50LnNlc3Npb24udHVybiIsInN0YXR1cyI6ImNvbXBsZXRlZCIsImNyZWF0ZWRfYXQiOjE3OTYwMjEwNDQsInN0YXJ0ZWRfYXQiOjE3OTYwMjEwNDQsImNvbXBsZXRlZF9hdCI6MTc5NjAyMTA1NCwiZXJyb3IiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6MjMzMSwiaW5wdXRfdG9rZW5zX2RldGFpbHMiOnsiY2FjaGVkX3Rva2VucyI6MH0sIm91dHB1dF90b2tlbnMiOjY3LCJvdXRwdXRfdG9rZW5zX2RldGFpbHMiOnsicmVhc29uaW5nX3Rva2VucyI6MH0sInRvdGFsX3Rva2VucyI6MjM5OH19LCJ1c2FnZSI6eyJpbnB1dF90b2tlbnMiOjIzMzEsImlucHV0X3Rva2Vuc19kZXRhaWxzIjp7ImNhY2hlZF90b2tlbnMiOjB9LCJvdXRwdXRfdG9rZW5zIjo2Nywib3V0cHV0X3Rva2Vuc19kZXRhaWxzIjp7InJlYXNvbmluZ190b2tlbnMiOjB9LCJ0b3RhbF90b2tlbnMiOjIzOTh9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi50dXJuLmNvbXBsZXRlZCIsImV2ZW50X2lkIjoiZXZ0X2MxMjNhNzJmZGE4YjlmZTZjYzRjZGQ4MTk1NzA0NTc5OGFmNWVhNjRmNGM3NWE4NmQyYmU2N2FkMDFjOTQ0NzEifQ0KDQppZDogZXZ0XzAyYzZiZDkyMmQyNmJhYjMyNDMxMjNjNDgzY2E2ZjNkODMzODJjYTYzOTQ5NTgwYzJkODZkM2E1MTcxOWI4ZDENCmV2ZW50OiBhZ2VudC5zZXNzaW9uLmlkbGUNCmRhdGE6IHsic2Vzc2lvbiI6eyJpZCI6ImFnZW50X3Nlc3Npb25fMTM4NjE5YzA1MzY4ZjdmMzk1ODE3OGNjNzgzMzFmMjAiLCJvYmplY3QiOiJhZ2VudC5zZXNzaW9uIiwiYWdlbnQiOnsiaWQiOiJhZ2VudF9lZDBhYjY3NTJkNjQ3OWY0NjIwMjQzZjhmZTZmZWZlZiIsIm1vZGVsIjoicXdlbjMuOC1mbGFzaC1uZXh0IiwicmVhc29uaW5nIjp7ImVmZm9ydCI6Im5vbmUiLCJzdW1tYXJ5IjpudWxsfSwiaW5zdHJ1Y3Rpb25zIjpudWxsLCJuYW1lIjpudWxsLCJzZXJ2aWNlX3RpZXIiOiJhdXRvIiwidGV4dCI6eyJ2ZXJib3NpdHkiOiJtZWRpdW0iLCJmb3JtYXQiOnsidHlwZSI6InRleHQifX0sIm11bHRpX2FnZW50Ijp7ImVuYWJsZWQiOmZhbHNlLCJtYXhfY29uY3VycmVudF9zdWJhZ2VudHMiOm51bGx9LCJleHBlcmltZW50YWwiOnsidGltZV9hd2FyZW5lc3MiOmZhbHNlfSwiY29tcGFjdGlvbiI6eyJhc3luYyI6dHJ1ZX0sInRvb2xzIjpbXX0sImVudmlyb25tZW50Ijp7InR5cGUiOiJvcGVuYWlfaG9zdGVkIiwiaWQiOiJlbnZpcm9ubWVudF80ZjAwODM4NGEwMzk3MmEwMDU4MmYxYmNlOTMxODJiOSIsImZpbGVzIjpbXSwic2tpbGxzIjpbeyJ0eXBlIjoic2tpbGxfcmVmZXJlbmNlIiwic2tpbGxfaWQiOiJza2lsbF9mM2EwNjA3YWU3YWY2ZDRkOTUxZWVkYzFjOTMxMDBmZCIsInZlcnNpb24iOiIxIiwibmFtZSI6InJlbGVhc2UtcmVhZGVyIiwiZGVzY3JpcHRpb24iOiJMb29rIHVwIHRoZSBwdWJsaWNhdGlvbiByZXZpc2lvbiBpbiBhbiBpbnN0YWxsZWQgcHJvamVjdCByZWxlYXNlIHJlY29yZC4ifV0sIm5ldHdvcmsiOnsiYWNjZXNzIjoiZGlzYWJsZWQiLCJhbGxvd2VkX2RvbWFpbnMiOltdfSwicGFja2FnZXMiOnsibnBtIjpbXSwicHl0aG9uIjpbXSwic3lzdGVtIjpbXX0sInBsdWdpbnMiOltdLCJjYXBhYmlsaXR5X2RpcmVjdG9yaWVzIjpbXSwiZGVza3RvcCI6eyJlbmFibGVkIjpmYWxzZX19LCJjcmVhdGVkX2F0IjoxNzk2MDIwOTk5LCJsYXN0X2FjdGl2ZV9hdCI6MTc5NjAyMTA1NCwiZXJyb3IiOm51bGwsInVzYWdlIjp7ImlucHV0X3Rva2VucyI6Mzc4NiwiaW5wdXRfdG9rZW5zX2RldGFpbHMiOnsiY2FjaGVkX3Rva2VucyI6MH0sIm91dHB1dF90b2tlbnMiOjEzMiwib3V0cHV0X3Rva2Vuc19kZXRhaWxzIjp7InJlYXNvbmluZ190b2tlbnMiOjB9LCJ0b3RhbF90b2tlbnMiOjM5MTh9LCJtZXRhZGF0YSI6e30sInJlcXVpcmVkX2FjdGlvbnMiOltdLCJzdGF0dXMiOiJpZGxlIiwidmF1bHRfaWRzIjpbXSwicmV2aWV3Ijoibm9uZSJ9LCJ0eXBlIjoiYWdlbnQuc2Vzc2lvbi5pZGxlIiwiZXZlbnRfaWQiOiJldnRfMDJjNmJkOTIyZDI2YmFiMzI0MzEyM2M0ODNjYTZmM2Q4MzM4MmNhNjM5NDk1ODBjMmQ4NmQzYTUxNzE5YjhkMSJ9DQoNCg==",
+            "schema": "/agents/sessions/{session_id}/events",
+            "sdk_projection": "563872c86a9897df98e22536675e3b6c7c4d0dc3dbb3521fe57d80d8a75e0b23"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-722eceae668a93b60386ab65274b8513",
+            "mime": "application/json",
+            "reply": {
+              "id": "agent_session_138619c05368f7f3958178cc78331f20",
+              "object": "agent.session",
+              "agent": {
+                "id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                "model": "qwen3.8-flash-next",
+                "reasoning": {
+                  "effort": "none",
+                  "summary": null
+                },
+                "instructions": null,
+                "name": null,
+                "service_tier": "auto",
+                "text": {
+                  "verbosity": "medium",
+                  "format": {
+                    "type": "text"
+                  }
+                },
+                "multi_agent": {
+                  "enabled": false,
+                  "max_concurrent_subagents": null
+                },
+                "experimental": {
+                  "time_awareness": false
+                },
+                "compaction": {
+                  "async": true
+                },
+                "tools": []
+              },
+              "environment": {
+                "type": "openai_hosted",
+                "id": "environment_4f008384a03972a00582f1bce93182b9",
+                "files": [],
+                "skills": [
+                  {
+                    "type": "skill_reference",
+                    "skill_id": "skill_f3a0607ae7af6d4d951eedc1c93100fd",
+                    "version": "1",
+                    "name": "release-reader",
+                    "description": "Look up the publication revision in an installed project release record."
+                  }
+                ],
+                "network": {
+                  "access": "disabled",
+                  "allowed_domains": []
+                },
+                "packages": {
+                  "npm": [],
+                  "python": [],
+                  "system": []
+                },
+                "plugins": [],
+                "capability_directories": [],
+                "desktop": {
+                  "enabled": false
+                }
+              },
+              "created_at": 1796020999,
+              "last_active_at": 1796021054,
+              "error": null,
+              "usage": {
+                "input_tokens": 3786,
+                "input_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "output_tokens": 132,
+                "output_tokens_details": {
+                  "reasoning_tokens": 0
+                },
+                "total_tokens": 3918
+              },
+              "metadata": {},
+              "required_actions": [],
+              "status": "idle",
+              "vault_ids": [],
+              "review": "none"
+            },
+            "schema": "/agents/sessions/{session_id}",
+            "sdk_projection": "cf88496e0510979ede4fa8f07d0b33e0123a37a993100e6be949f689f4a3f956"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/items",
+            "query": "order=asc&limit=100",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-2b25fbc0a63c41c13e639e0b9463511e",
+            "mime": "application/json",
+            "reply": {
+              "object": "list",
+              "data": [
+                {
+                  "type": "message",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "item_e931be7a017a848abb59e3029fba5b34",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "Open references/release.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+                    }
+                  ]
+                },
+                {
+                  "type": "function_call",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "agentskill_4cc22a9b41805b05dd2bad3dee64003f",
+                  "status": "completed",
+                  "arguments": {
+                    "skill": 0,
+                    "action": "read",
+                    "path": "references/release.json",
+                    "offset": 0,
+                    "limit": 2000
+                  },
+                  "name": "read_skill_file",
+                  "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0"
+                },
+                {
+                  "type": "function_call_output",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "agentskill_bc1a5c5e2d455ee73347acf9017547bf",
+                  "status": "completed",
+                  "call_id": "call_resp_ecf089b8b93453280a8ce7e531752faa_0",
+                  "error": null,
+                  "output": "{\"path\":\"references/release.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 628,\\n  \\\"version_revision\\\": 243,\\n  \\\"profile_revision\\\": 126,\\n  \\\"previous_profile_revision\\\": 125,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459\\\",\\n  \\\"fallback\\\": \\\"1d85ac146aa5265586000ece469e0304f49224ef902d4913ea0f7f11b4b274d3\\\",\\n  \\\"engine\\\": \\\"0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+                },
+                {
+                  "type": "message",
+                  "turn_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "id": "msg_edb02e687704b8762bcc998922459bc1",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "output_text",
+                      "text": "628"
+                    }
+                  ]
+                },
+                {
+                  "type": "message",
+                  "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+                  "id": "item_7475da7d500c5110bcaf55c2a577a063",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "user",
+                  "content": [
+                    {
+                      "type": "input_text",
+                      "text": "Open references/successor.json from the installed release-reader skill using its read tool. Reply only with the integer value of publication_revision in that file."
+                    }
+                  ]
+                },
+                {
+                  "type": "function_call",
+                  "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+                  "id": "agentskill_da786808eadcf1d47889dd242bc1b963",
+                  "status": "completed",
+                  "arguments": {
+                    "skill": 0,
+                    "action": "read",
+                    "path": "references/successor.json",
+                    "offset": 0,
+                    "limit": 2000
+                  },
+                  "name": "read_skill_file",
+                  "call_id": "call_resp_d53bc2fd26ffaf129ad0947809d66357_0"
+                },
+                {
+                  "type": "function_call_output",
+                  "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+                  "id": "agentskill_da4e5c6b951fe4e68495abdb686a1a3e",
+                  "status": "completed",
+                  "call_id": "call_resp_d53bc2fd26ffaf129ad0947809d66357_0",
+                  "error": null,
+                  "output": "{\"path\":\"references/successor.json\",\"size_bytes\":493,\"offset\":0,\"encoding\":\"utf-8\",\"content\":\"{\\n  \\\"status\\\": \\\"PASS\\\",\\n  \\\"publication_revision\\\": 632,\\n  \\\"version_revision\\\": 245,\\n  \\\"profile_revision\\\": 128,\\n  \\\"previous_profile_revision\\\": 127,\\n  \\\"desired\\\": \\\"STOPPED\\\",\\n  \\\"model_starts\\\": 0,\\n  \\\"primary\\\": \\\"fa5f232bdf0dd83d6fff6a7acd4e60dedd65a4cc9601ae32403a35a6c1f22745\\\",\\n  \\\"fallback\\\": \\\"01d151781959033aa8f687292f1cf5330254f9fd9b3f34855217b32fc38a8391\\\",\\n  \\\"engine\\\": \\\"3434d0990d77cba8959e1db3e48371f24342b47528d57b03972a93cc6c762302\\\",\\n  \\\"protected_files\\\": 13,\\n  \\\"profile_budget_preserved\\\": true\\n}\\n\",\"next_offset\":null}"
+                },
+                {
+                  "type": "message",
+                  "turn_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+                  "id": "msg_c62bfce2ba15f3b50e84648b483fdb75",
+                  "status": "completed",
+                  "phase": null,
+                  "role": "assistant",
+                  "content": [
+                    {
+                      "type": "output_text",
+                      "text": "632"
+                    }
+                  ]
+                }
+              ],
+              "first_id": "item_e931be7a017a848abb59e3029fba5b34",
+              "last_id": "msg_c62bfce2ba15f3b50e84648b483fdb75",
+              "has_more": false
+            },
+            "schema": "/agents/sessions/{session_id}/items",
+            "sdk_projection": "d536af06398fbbedfe71d8a7502b8ac4aeccea4971ce619b86da62d23a0f789b"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20/turns",
+            "query": "limit=100",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-f8e567e5681a151b05b033e6ebafcde4",
+            "mime": "application/json",
+            "reply": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+                  "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+                  "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                  "subagent_id": null,
+                  "prompt_cache_options": null,
+                  "object": "agent.session.turn",
+                  "status": "completed",
+                  "created_at": 1796021044,
+                  "started_at": 1796021044,
+                  "completed_at": 1796021054,
+                  "error": null,
+                  "usage": {
+                    "input_tokens": 2331,
+                    "input_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "output_tokens": 67,
+                    "output_tokens_details": {
+                      "reasoning_tokens": 0
+                    },
+                    "total_tokens": 2398
+                  }
+                },
+                {
+                  "id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+                  "session_id": "agent_session_138619c05368f7f3958178cc78331f20",
+                  "agent_id": "agent_ed0ab6752d6479f4620243f8fe6fefef",
+                  "subagent_id": null,
+                  "prompt_cache_options": null,
+                  "object": "agent.session.turn",
+                  "status": "completed",
+                  "created_at": 1796021000,
+                  "started_at": 1796021000,
+                  "completed_at": 1796021009,
+                  "error": null,
+                  "usage": {
+                    "input_tokens": 1455,
+                    "input_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "output_tokens": 65,
+                    "output_tokens_details": {
+                      "reasoning_tokens": 0
+                    },
+                    "total_tokens": 1520
+                  }
+                }
+              ],
+              "first_id": "turn_b6b2aafb9f1e79dfb29ecccc70603e46",
+              "last_id": "turn_af0acc1a5d05b851d1736df1ee583e24",
+              "has_more": false
+            },
+            "schema": "/agents/sessions/{session_id}/turns",
+            "sdk_projection": "a83b6bc44ce35beec971aa19c90b0fc0f71dc9f69087100839fec73c97274e73"
+          },
+          {
+            "method": "DELETE",
+            "path": "/v1/agents/sessions/agent_session_138619c05368f7f3958178cc78331f20",
+            "query": "",
+            "role": "owner",
+            "beta": "agents=v1",
+            "body": null,
+            "status": 200,
+            "trace": "req-70fc97bdff989b48bf0a4b400ff26814",
+            "mime": "application/json",
+            "reply": {
+              "id": "agent_session_138619c05368f7f3958178cc78331f20",
+              "object": "agent.session.deleted",
+              "deleted": true
+            },
+            "schema": "/agents/sessions/{session_id}",
+            "sdk_projection": "fcf882c187b35fb90cdb12446a0785656103c6aebb16794001952c483fc50187"
+          }
+        ]
+      },
+      "journal_sha256": "a084a5d55ed5a2b20f3f5540f54aa9b8e25cec04c3d290decc146e3ea8644f48",
+      "duration_seconds": 44.250339078716934,
+      "requests": 11,
+      "native_reads": 1,
+      "independent_chat": "42",
+      "mtp_enabled": false
+    }
+  },
+  "real_starts": 2,
+  "qualification_starts": 0,
+  "capacity_cpu": {
+    "status": "PASS",
+    "model_starts": 0,
+    "requests": 8,
+    "sdk": "node-7.47.0",
+    "fixture": "ce015194c095f1bf3f12ef2ef3838385c23bcc475e3006b81ef850cfc5600273",
+    "wire": "b2946cbfb7d9073aea6c87989b27e3289205564ad903a9c0ef3e2859c213beda",
+    "real_sse": "1cf2fa7ea22e120e3fe9620c7be2c4be69802d5def014f3bcb4265a2280b8ef0",
+    "matched": [
+      "call_resp_e17ea0ebedda2cc9920214300653e2d0_0"
+    ],
+    "mutations": [
+      "stale_answer",
+      "changed_arguments",
+      "rebound_call",
+      "different_source_bytes",
+      "invented_output_done",
+      "premature_result",
+      "wrong_role",
+      "wrong_uploaded_bytes",
+      "peer_access",
+      "changed_pinned_version"
+    ],
+    "documents": {
+      "primary": "0b9d663e64c91be4a655f0d9dd18c3d485120baf18250e6e8f2923377438ad63",
+      "light": "75b820a98a43e6059e46163f99dd2aa8eb4435b259771d1e3323aa33bdece9ae"
+    }
+  },
+  "registry_sha256": "c6ecf6e39987db8829eeb53b26b254a6606589bcd2a853cf313e579822627852",
+  "migration_permit_sha256": "a3b10cf442eef961c732074b83a28f92189c97cb74af9c821dd652a9714805b3",
+  "acceptance_sha256": "cb0e31d3b803b5997ecf6af15e6328efc23344ce3912a03fe497e86100accb2a",
+  "observation_sha256": "cc0bc99998dff27e4fe3d670b069c4aab5cd7fd94d54c73ba361411f516e6de9",
+  "qualification_sha256": "6e1a1480d7a694d41f85a449a35c90e14657d6cd5ca9947777d40648453e06e2",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 88,
+    "cleanup_complete": true,
+    "lease_result_sha256": "5a2cb3fe9f9d8b558c3320842814c4aaf5a939129bc2e7d00f87801d0b80ff4c"
+  },
+  "lease_sha256": "5a2cb3fe9f9d8b558c3320842814c4aaf5a939129bc2e7d00f87801d0b80ff4c",
+  "native_tls_business_sha256": "5abf5bc42cd2047cbd680a6e2ab0896c3228edbae67727d9b392a72588e899ee",
+  "next": "Package this capacity-qualified engine and exercise supervised fault recovery."
+}

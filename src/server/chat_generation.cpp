@@ -5080,9 +5080,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           };
           result = responses->RunAgents(response_parser.CompletedToolCalls(), run_agent, publish);
         }
-        if (result.ok() && responses->PendingAutomations()) {
+        if (result.ok() && responses->PendingSessionTools()) {
           auto* jobs = background_.Get();
-          result = responses->RunSessionAutomations(
+          result = responses->RunSessionTools(
               response_parser.CompletedToolCalls(), planning_config,
               jobs && jobs->AutomationsAvailable(),
               [jobs] {

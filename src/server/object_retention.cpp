@@ -170,7 +170,9 @@ class Inspector {
     }
     for (const auto& skill : skills->array) {
       if (skill.GetString("type") == "skill_reference")
-        RequiredId(skill, "skill_id", "");
+        // Environment mounts own the exact archive even after registry
+        // deletion.
+        RequiredId(skill, "skill_id", "", is_template);
       else if (skill.GetString("type") != "inline")
         value.uncertain = true;
     }

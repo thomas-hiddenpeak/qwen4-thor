@@ -125,6 +125,9 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'hosted_skill_handoff' in plan:
+            from tools.serve_responses import hosted_skill_profiles as hosted_skills
+            self.limits = dict(self.limits, **{hosted_skills.KEY: hosted_skills.LIMIT[plan['name']]})
         if 'vector_file_handoff' in plan:
             from tools.serve_responses import vector_file_profiles as vector_files
             self.limits = dict(self.limits, **{vector_files.KEY: vector_files.LIMIT[plan['name']]})
@@ -204,6 +207,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'hosted_skill_handoff' in self.plan:
+            from tools.serve_responses import hosted_skill_profiles
+            hosted_skill_profiles.business(self)
         if 'vector_file_handoff' in self.plan:
             from tools.serve_responses import vector_file_profiles
             vector_file_profiles.business(self)

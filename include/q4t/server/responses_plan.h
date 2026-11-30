@@ -36,6 +36,7 @@ struct ResponsesEnvelope {
   bool managed_agent_tools = false;
   bool session_automations = false;
   bool agent_time_awareness = false;  // Owned Agent settings for this step.
+  uint16_t session_skill_reader = 0;
   // Authenticated, prepared content by call ID. Never accepted from public
   // request JSON or serialized as part of a Response item.
   io::Json mcp_content;

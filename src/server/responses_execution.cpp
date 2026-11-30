@@ -241,7 +241,7 @@ size_t ResponsesExecution::RetainedInputBytes() const {
   }
   bytes += tool_search_argument_bytes_;
   bytes += program_argument_bytes_;
-  bytes += automation_argument_bytes_ + agent_argument_bytes_ +
+  bytes += session_call_argument_bytes_ + agent_argument_bytes_ +
            (agents_ ? agents_->StoredText() : 0);
   bytes += mcp_argument_bytes_;
   for (const auto& program : programs_) {
@@ -438,6 +438,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                const char* frozen_input_error) {
   envelope_.managed_agent_tools = !agent_session_id_.empty();
   envelope_.session_automations = session_automations_;
+  envelope_.session_skill_reader = skill_reader_;
   if (const auto* agents = envelope_.request.Find("multi_agent");
       agents && agents->GetBool("enabled")) {
     // Beyond one response's item capacity every greater requested slot limit

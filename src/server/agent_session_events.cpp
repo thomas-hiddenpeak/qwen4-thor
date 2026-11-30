@@ -1,4 +1,4 @@
-#include "agent_automation_tool.h"
+#include "agent_session_tool.h"
 #include "q4t/server/agent_session.h"
 
 #include "agent_session_internal.h"
@@ -202,7 +202,7 @@ ObjectReply Translate(const Json& session, const Json& link, const Json& record,
       for (size_t index = 0; index < snapshot.items.array.size(); ++index) {
         const auto& item = snapshot.items.array[index];
         if (item.GetString("type") != "function_call" ||
-            automation_detail::IsToolItem(item))
+            agent_detail::IsManagedSessionToolItem(item))
           continue;
         auto call = Object(
             {{"session_id", String(id)},
@@ -271,13 +271,14 @@ ObjectReply Translate(const Json& session, const Json& link, const Json& record,
     const auto* item = event.Find("item");
     if (!item) return Invalid();
     if (item->GetString("type") == "function_call" &&
-        (!automation_detail::IsToolItem(*item) || type.ends_with(".added")))
+        (!agent_detail::IsManagedSessionToolItem(*item) ||
+         type.ends_with(".added")))
       return {};
     // Function results enter the turn as input items. The SDK's
     // item.done union accepts only model output, and the next model item
     // keeps its contiguous output index.
     if (item->GetString("type") == "function_call_output" &&
-        automation_detail::IsToolItem(*item)) {
+        agent_detail::IsManagedSessionToolItem(*item)) {
       if (type.ends_with(".done")) return {};
       Set(&loc, "output_index", Json{});
     }

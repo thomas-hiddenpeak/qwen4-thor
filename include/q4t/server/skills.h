@@ -4,9 +4,17 @@
 #include "q4t/server/skill_worker.h"
 
 namespace q4t::server {
+struct FileInputBudget;
 enum class SkillShape { kResource, kVersion, kQuery, kVersionQuery, kUpdate };
 Status ValidateSkill(const io::Json& value, SkillShape shape,
                      ChatPlanError* error);
+
+// Decode an inline skill ZIP and validate its manifest in the isolated worker.
+// Mounted callers can also request the verified archive members.
+ObjectReply ReadInlineSkillPackage(const io::Json& spec,
+                                  const BinaryAccess& access,
+                                  FileInputBudget* budget, bool unpack,
+                                  SkillPackage* package);
 
 // For creation, pass the validated archive from ProcessSkillPackage. Version
 // upload and the default pointer change share one durable transaction.

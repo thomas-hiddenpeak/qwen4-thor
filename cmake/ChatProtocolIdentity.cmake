@@ -863,6 +863,8 @@ set(protocol_inputs
   src/server/agent_automation_clock.cpp
   src/server/agent_automation_http.cpp
   src/server/agent_automation_tool.cpp
+  src/server/agent_session_tool.cpp
+  src/server/agent_session_tool.h
   src/server/agent_automation_tool.h
   src/server/agent_automation_dispatcher.cpp
   src/server/agent_automation_dispatcher.h

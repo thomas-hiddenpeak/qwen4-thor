@@ -10,9 +10,11 @@
 #include "q4t/server/application_query.h"
 #include "q4t/server/application_routes.h"
 #include "q4t/server/conversation_state.h"
+#include "q4t/server/file_input.h"
 #include "q4t/server/files.h"
 #include "q4t/server/http_framing.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/skills.h"
 
 namespace q4t::server {
 namespace {
@@ -34,8 +36,42 @@ Json Or(const Json& source, const char* key, Json fallback) {
   return value && !value->IsNull() ? *value : std::move(fallback);
 }
 
+ObjectReply ValidateInlineSkills(const Json& skills,
+                                const StateAccess& access) {
+  const BinaryAccess owner{access.scope, access.deadline, access.cancelled};
+  FileInputBudget budget;
+  budget.max_files = skills.array.size();
+  for (size_t i = 0; i < skills.array.size(); ++i) {
+    const auto& skill = skills.array[i];
+    if (skill.GetString("type") != "inline") continue;
+    SkillPackage package;
+    auto read = environment_detail::ReadHostedInlineSkill(
+        skill, owner, &budget, "skills[" + std::to_string(i) + "]", &package);
+    if (!read.ok()) return read;
+  }
+  return {};
+}
 
 }  // namespace
+
+ObjectReply environment_detail::ReadHostedInlineSkill(const Json& skill,
+                                                      const BinaryAccess& owner,
+                                                      FileInputBudget* budget,
+                                                      const std::string& field,
+                                                      SkillPackage* package) {
+  auto read = ReadInlineSkillPackage(skill, owner, budget, false, package);
+  if (!read.ok()) {
+    if (read.http_status == 400)
+      read.value = Object({{"param", String(field + ".source")}});
+    return read;
+  }
+  if (skill.GetString("name") != package->name)
+    return Invalid("Skill name differs from SKILL.md", field + ".name");
+  if (skill.GetString("description") != package->description)
+    return Invalid("Skill description differs from SKILL.md",
+                   field + ".description");
+  return {};
+}
 
 bool environment_detail::ValidWorkspaceFile(std::string_view path) {
   if (!path.starts_with("/workspace/") || path.ends_with('/') ||
@@ -243,6 +279,10 @@ ObjectReply HandleEnvironmentTemplate(ObjectStore& objects,
     auto opened = environment_detail::OpenDefinition(objects, access, req.id,
                                                       *sealed, &config);
     if (!opened.ok()) return opened;
+  }
+  if (const auto* skills = changes.GetArray("skills")) {
+    auto valid = ValidateInlineSkills(*skills, access);
+    if (!valid.ok()) return valid;
   }
   if (const auto* files = changes.GetArray("files")) {
     Files owned(objects);

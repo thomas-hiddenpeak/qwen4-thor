@@ -100,10 +100,12 @@ ObjectReply RefreshWorkspaceFiles(ObjectStore& objects,
   const auto& data = Field(current.value, "data");
   const auto* resource = data.Find("resource");
   const auto* files = resource ? resource->GetArray("files") : nullptr;
-  if (!files || !HasAttachedSession(data, session->GetString("id")))
+  const auto* skills = resource ? resource->GetArray("skills") : nullptr;
+  if (!files || !skills || !HasAttachedSession(data, session->GetString("id")))
     return Error(503, "environment_record_invalid",
                  "Shared workspace binding changed");
   Set(&Field(*session, "environment"), "files", *files);
+  Set(&Field(*session, "environment"), "skills", *skills);
   if (resource->GetString("status") == "failed") {
     Set(session, "status", String("failed"));
     Set(session, "error", String("Hosted workspace preparation failed"));

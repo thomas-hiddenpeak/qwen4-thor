@@ -11,8 +11,16 @@
 
 #include "q4t/server/files_http.h"
 
+#include "../src/server/agent_environment_internal.h"
+#include "../src/server/agent_session_tool.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/io/base64.h"
+#include "q4t/server/agent_environment.h"
+#include "q4t/server/agent_environment_preparer.h"
+#include "q4t/server/agent_session.h"
+#include "q4t/server/responses_execution.h"
+#include "q4t/server/files.h"
+#include "q4t/server/application_routes.h"
 #include "q4t/server/containers.h"
 #include "q4t/server/skills.h"
 #include "q4t/server/state_cipher.h"
@@ -201,6 +209,353 @@ Q4T_TEST(
   Q4T_CHECK(Ok(Request(store, "DELETE", versions + "/4")));
   Q4T_CHECK(Ok(Request(store, "DELETE", versions + "/2")));
   Q4T_CHECK(Request(store, "GET", root).http_status == 404);
+  return true;
+}
+
+Q4T_TEST(environment_template_validates_inline_skill_before_commit) {
+  ObjectStore store(SkillStoreOptions());
+  SkillPackage package;
+  Q4T_CHECK(Ok(ProcessSkillPackage(Directory(kManifest), false, Access(),
+                                   &package)));
+  std::string encoded;
+  Q4T_CHECK(q4t::io::EncodeBase64(package.archive, 1 << 20, &encoded));
+  const auto source = Object({{"type", String("base64")},
+                              {"media_type", String("application/zip")},
+                              {"data", String(encoded)}});
+  const auto skill = Object({{"type", String("inline")},
+                             {"name", String(package.name)},
+                             {"description", String(package.description)},
+                             {"source", source}});
+  const auto write = [&](std::string_view path, Json item,
+                         const StateAccess& access) {
+    auto config = Object({{"skills", Array({std::move(item)})}});
+    return HandleEnvironmentTemplate(store, "POST", path, OutputJson(config),
+                                     access);
+  };
+  auto created = write(kEnvironmentTemplatesPath, skill, Owner());
+  Q4T_CHECK(Ok(created) && created.http_status == 201);
+  const auto path = std::string(kEnvironmentTemplatesPath) + "/" +
+                    created.value.GetString("id");
+  const auto& public_skill = created.value.GetArray("skills")->array.front();
+  Q4T_CHECK(!public_skill.Has("source") &&
+            public_skill.GetString("name") == package.name &&
+            public_skill.GetString("description") == package.description);
+
+  for (const auto* field : {"source", "name", "description"}) {
+    auto altered = skill;
+    if (std::string_view(field) == "source") {
+      Set(&Field(altered, "source"), "data", String("cmVjb3Jk"));
+    } else {
+      Set(&altered, field, String("different"));
+    }
+    for (const auto target :
+         {kEnvironmentTemplatesPath, std::string_view(path)}) {
+      const auto bad = write(target, altered, Owner());
+      const auto param = std::string("skills[0].") + field;
+      Q4T_CHECK(bad.http_status == 400 &&
+                bad.value.GetString("param") == param);
+    }
+    auto hidden = write(path, altered, Owner("client:other"));
+    Q4T_CHECK(hidden.http_status == 404);
+    auto saved = HandleEnvironmentTemplate(store, "GET", path, "", Owner());
+    Q4T_CHECK(Ok(saved) &&
+              OutputJson(saved.value) == OutputJson(created.value));
+  }
+  auto list = HandleEnvironmentTemplate(store, "GET", kEnvironmentTemplatesPath,
+                                        "", Owner());
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 1);
+  auto clear = HandleEnvironmentTemplate(store, "POST", path,
+                                         R"({"skills":[]})", Owner());
+  Q4T_CHECK(Ok(clear) && clear.value.GetArray("skills")->array.empty());
+  return true;
+}
+
+Q4T_TEST(hosted_skill_snapshot_keeps_exact_bytes_and_version_after_deletion) {
+  const auto options = SkillStoreOptions();
+  std::string workspace;
+  std::string body;
+  std::string random_bytes(kBinaryChunkBytes + 16384, '\0');
+  uint32_t state = 0x42b7e31u;
+  for (char& byte : random_bytes) {
+    state ^= state << 13;
+    state ^= state >> 17;
+    state ^= state << 5;
+    byte = static_cast<char>(state);
+  }
+  const auto path = std::string(kHostedEnvironmentsPath);
+  {
+    ObjectStore db(options);
+    const auto first = Upload(db, "/v1/skills", "read release one");
+    Q4T_CHECK(Ok(first));
+    const auto id = first.value.GetString("id");
+    const auto skill_url = "/v1/skills/" + id;
+    Q4T_CHECK(Ok(Upload(db, skill_url + "/versions", "read release two")));
+    const auto ref =
+        Object({{"type", String("skill_reference")}, {"skill_id", String(id)}});
+    auto latest = ref;
+    Set(&latest, "version", String("latest"));
+    SkillPackage bundle;
+    auto directory = Directory(kManifest);
+    directory.files.back().bytes = random_bytes;
+    Q4T_CHECK(Ok(
+        ProcessSkillPackage(std::move(directory), false, Access(), &bundle)));
+    Q4T_CHECK(bundle.archive.size() > kBinaryChunkBytes);
+    std::string encoded;
+    Q4T_CHECK(q4t::io::EncodeBase64(bundle.archive, 2 << 20, &encoded));
+    const auto inlined =
+        Object({{"type", String("inline")},
+                {"name", String(bundle.name)},
+                {"description", String(bundle.description)},
+                {"source", Object({{"type", String("base64")},
+                                   {"media_type", String("application/zip")},
+                                   {"data", String(encoded)}})}});
+    const auto environment =
+        Object({{"type", String("openai_hosted")},
+                {"skills", Array({inlined, ref, latest})}});
+    body = OutputJson(Object({{"environment", environment}}));
+    const auto created = HandleHostedEnvironment(db, "POST", path, body,
+                                                 Owner(), "frozen-release");
+    Q4T_CHECK(Ok(created) && created.http_status == 201);
+    workspace = created.value.GetString("id");
+    const auto& skills = created.value.GetArray("skills")->array;
+    Q4T_CHECK(skills.size() == 3 && !skills[0].Has("source"));
+    Q4T_CHECK(skills[1].GetString("version") == "1" &&
+              skills[2].GetString("version") == "2");
+    Q4T_CHECK(Ok(Request(db, "POST", skill_url, R"({"default_version":"2"})")));
+    Q4T_CHECK(Ok(Request(db, "DELETE", skill_url)));
+  }
+  ObjectStore reopened(options);
+  auto replay = HandleHostedEnvironment(reopened, "POST", path, body, Owner(),
+                                        "frozen-release");
+  Q4T_CHECK(Ok(replay) && replay.value.GetString("id") == workspace);
+  const std::array<std::string, 3> expected{random_bytes, "read release one",
+                                            "read release two"};
+  for (size_t i = 0; i < expected.size(); ++i) {
+    SkillPackage expanded;
+    Q4T_CHECK(Ok(environment_detail::ReadHostedSkill(reopened, Owner(),
+                                                     workspace, i, &expanded)));
+    Q4T_CHECK(expanded.name == "release-check" && expanded.files.size() == 2);
+    Q4T_CHECK(expanded.files[1].name == "release-check/材料.txt" &&
+              expanded.files[1].bytes == expected[i]);
+  }
+  SkillPackage denied;
+  Q4T_CHECK(environment_detail::ReadHostedSkill(reopened, Owner("client:other"),
+                                                workspace, 0, &denied)
+                .http_status == 404);
+  Q4T_CHECK(environment_detail::ReadHostedSkill(reopened, Owner(), workspace,
+                                                expected.size(), &denied)
+                .http_status == 404);
+  Q4T_CHECK(denied.archive.empty() && denied.files.empty());
+  return true;
+}
+
+Q4T_TEST(pending_workspace_keeps_its_skill_through_preparation_and_restart) {
+  const auto options = SkillStoreOptions();
+  const auto root = std::string(kHostedEnvironmentsPath);
+  std::string workspace;
+  {
+    ObjectStore db(options);
+    auto skill = Upload(db, "/v1/skills", "inspect release from disk");
+    Q4T_CHECK(Ok(skill));
+    const auto id = skill.value.GetString("id");
+    const auto ref =
+        Object({{"type", String("skill_reference")}, {"skill_id", String(id)}});
+    FileUpload file(db, Access(), "multipart/form-data; boundary=f");
+    auto fed = file.Feed(
+        "--f\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+        "user_data\r\n--f\r\nContent-Disposition: form-data; name=\"file\";"
+        " filename=\"release\"\r\n\r\n628\n\r\n--f--\r\n",
+        Access().deadline);
+    Q4T_CHECK(Ok(fed));
+    auto published = file.Finish();
+    Q4T_CHECK(Ok(published));
+    auto item = Object({{"type", String("file_id")},
+                        {"file_id", *published.value.Find("id")},
+                        {"path", String("/workspace/a")}});
+    auto second = item;
+    Set(&second, "path", String("/workspace/b"));
+    const auto env = Object({{"type", String("openai_hosted")},
+                             {"skills", Array({ref})},
+                             {"files", Array({item, second})}});
+    const auto pending = HandleHostedEnvironment(
+        db, "POST", root, OutputJson(Object({{"environment", env}})), Owner(),
+        "", true);
+    Q4T_CHECK(Ok(pending) && pending.value.GetString("status") == "pending");
+    workspace = pending.value.GetString("id");
+    Q4T_CHECK(pending.value.GetArray("skills")->array[0].GetString("version") ==
+              "1");
+    SkillPackage bytes;
+    Q4T_CHECK(
+        environment_detail::ReadHostedSkill(db, Owner(), workspace, 0, &bytes)
+            .http_status == 409);
+    Q4T_CHECK(Ok(Request(db, "DELETE", "/v1/skills/" + id)));
+    Q4T_CHECK(Ok(Files(db).Erase(Access(), published.value.GetString("id"))));
+  }
+  ObjectStore reopened(options);
+  Q4T_CHECK(Ok(CompleteEnvironmentPreparation(reopened, Owner(), workspace)));
+  const auto current = HandleHostedEnvironment(
+      reopened, "GET", root + "/" + workspace, "", Owner(), "");
+  Q4T_CHECK(Ok(current) && current.value.GetString("status") == "ready");
+  Q4T_CHECK(current.value.GetArray("files")->array.size() == 2);
+  SkillPackage bytes;
+  Q4T_CHECK(Ok(environment_detail::ReadHostedSkill(reopened, Owner(), workspace,
+                                                   0, &bytes)));
+  Q4T_CHECK(bytes.description == "inspect release from disk" &&
+            bytes.files.back().bytes == bytes.description);
+  return true;
+}
+
+Q4T_TEST(hosted_skill_reader_dispatch_uses_workspace_bytes_and_shared_budget) {
+  ObjectStore db(SkillStoreOptions());
+  auto first = Upload(db, "/v1/skills", "release revision 628");
+  Q4T_CHECK(Ok(first));
+  SkillPackage bundle;
+  Q4T_CHECK(
+      Ok(ProcessSkillPackage(Directory(kManifest), false, Access(), &bundle)));
+  std::string encoded;
+  Q4T_CHECK(q4t::io::EncodeBase64(bundle.archive, 1 << 20, &encoded));
+  auto skill =
+      Object({{"type", String("inline")},
+              {"name", String(bundle.name)},
+              {"description", String(bundle.description)},
+              {"source", Object({{"type", String("base64")},
+                                 {"media_type", String("application/zip")},
+                                 {"data", String(encoded)}})}});
+  auto ref = Object({{"type", String("skill_reference")},
+                     {"skill_id", *first.value.Find("id")}});
+  auto external = Object(
+      {{"type", String("function")},
+       {"name", String("read_skill_file")},
+       {"description", String("Client-owned release workflow")},
+       {"parameters",
+        Object({{"type", String("object")}, {"properties", Object()}})}});
+  auto request = Object(
+      {{"agent",
+        Object({{"model", String("cpu")}, {"tools", Array({external})}})},
+       {"environment", Object({{"type", String("openai_hosted")},
+                               {"skills", Array({ref, skill})}})},
+       {"input", String("Read the release record from the installed skill.")}});
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.structured = true;
+  ResponsesExecution run(db);
+  auto now = std::time(nullptr);
+  auto start =
+      PrepareAgentSessionExecution(db, request, config, Owner(), now, run);
+  Q4T_CHECK(Ok(start) && run.HasNativeTools());
+  const auto session = start.value.GetString("id");
+  const auto& tools =
+      run.Generation().generation_request.GetArray("tools")->array;
+  Q4T_CHECK(tools.size() == 2);
+  Q4T_CHECK(tools[0].Find("function")->GetString("name") == "read_skill_file");
+  const auto& reader = *tools[1].Find("function");
+  const auto name = reader.GetString("name");
+  Q4T_CHECK(name == "read_skill_file_2" &&
+            reader.GetString("description").find("release-check") !=
+                std::string::npos);
+  run.BindBackgroundControl(
+      std::make_shared<RequestControl>(run.Id(), "", Owner().deadline));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartRunning(&wire)));
+  Q4T_CHECK(
+      Ok(Request(db, "DELETE", "/v1/skills/" + first.value.GetString("id"))));
+  ResponseDelta call;
+  call.kind = ResponseDelta::Kind::kTool;
+  call.call = {0, "call_read", name, R"({"skill":0,"path":"材料.txt"})"};
+  Q4T_CHECK(run.Append(call, "null", &wire) && run.PendingSessionTools() &&
+            !run.PendingAutomations() && wire.empty());
+  const auto private_like =
+      Object({{"type", String("function_call")},
+              {"id", String("agentskill_example")},
+              {"name", String("read_skill_file_backup")}});
+  Q4T_CHECK(!agent_detail::IsManagedSessionToolItem(private_like));
+  int wakeups = 0;
+  bool output = false;
+  auto executed = run.RunSessionTools(
+      1, config, false, [&] { ++wakeups; },
+      [&](const std::string& event) {
+        output = event.find("function_call_output") != std::string::npos;
+        return true;
+      });
+  Q4T_CHECK(Ok(executed) && output && wakeups == 0 &&
+            !run.PendingSessionTools());
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(run.ContinueFileSearch(2, config, {}, &next)));
+  Q4T_CHECK(OutputJson(next.generation_request).find("release revision 628") !=
+            std::string::npos);
+  // The actual continuation still sees the skill result. Separately exercise
+  // the normal exhausted-budget planner with both names present.
+  auto declared = reader;
+  Set(&declared, "type", String("function"));
+  const auto selected = Object({{"model", String("cpu")},
+                                {"input", String("Check release")},
+                                {"tools", Array({external, declared})}});
+  ChatPlanError error;
+  ResponsesEnvelope envelope;
+  Q4T_CHECK(ParseResponsesEnvelope(selected, config, &envelope, &error));
+  envelope.session_skill_reader = 2;
+  envelope.native_tools_exhausted = true;
+  ResponsesGenerationPlan exhausted;
+  Q4T_CHECK(PrepareResponsesGeneration(envelope, *selected.Find("input"),
+                                       config, &exhausted, &error));
+  const auto& available = exhausted.generation_request.GetArray("tools")->array;
+  Q4T_CHECK(available.size() == 1 &&
+            available.front().Find("function")->GetString("name") ==
+                "read_skill_file");
+  ResponseDelta answer;
+  answer.kind = ResponseDelta::Kind::kContent;
+  answer.text = "628";
+  Q4T_CHECK(run.Append(answer, "null", &wire));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {8, 0, 3, 0}, now, &wire)));
+  AgentSessionView view;
+  Q4T_CHECK(Ok(ReadAgentSessionTurn(db, session, "", Owner(), &view)));
+  Q4T_CHECK(view.session.GetString("status") == "idle" &&
+            view.items.array.size() == 4);
+  Json result;
+  Q4T_CHECK(q4t::io::ParseJson(view.items.array[2].GetString("output"), &result,
+                               true));
+  Q4T_CHECK(result.GetString("content") == "release revision 628" &&
+            result.GetString("encoding") == "utf-8");
+  const auto read = [&](Json args) {
+    return agent_detail::ReadSkillFile(db, Owner(), session, args);
+  };
+  const auto list = read(Object({{"skill", Number(1)},
+                                 {"action", String("list")},
+                                 {"limit", Number(1)}}));
+  Q4T_CHECK(Ok(list) && list.value.GetInt("next_offset") == 1);
+  const auto manifest = read(Object({{"skill", Number(1)}}));
+  Q4T_CHECK(Ok(manifest) && manifest.value.GetString("content") == kManifest);
+  auto bytes = Object({{"skill", Number(1)}, {"path", String("材料.txt")}});
+  const auto binary = read(bytes);
+  Q4T_CHECK(Ok(binary) && binary.value.GetString("encoding") == "base64" &&
+            binary.value.GetString("content") == "bG9nAGRhdGE=");
+  Set(&bytes, "offset", Number(4));
+  Set(&bytes, "limit", Number(2));
+  const auto page = read(bytes);
+  Q4T_CHECK(Ok(page) && page.value.GetString("content") == "da" &&
+            page.value.GetInt("next_offset") == 6);
+  Set(&bytes, "offset", Number(99));
+  Q4T_CHECK(read(bytes).http_status == 400);
+  Set(&bytes, "offset", Number(0));
+  Set(&bytes, "path", String("../unrelated"));
+  Q4T_CHECK(read(bytes).http_status == 404);
+  Q4T_CHECK(
+      agent_detail::ReadSkillFile(db, Owner("client:other"), session, bytes)
+          .http_status == 404);
+  AgentEventCursor cursor;
+  Json events;
+  bool settled = false;
+  Q4T_CHECK(Ok(ReplayAgentSessionEvents(db, session, Owner(), &cursor, &events,
+                                        &settled)) &&
+            settled);
+  size_t calls = 0, outputs = 0;
+  for (const auto& event : events.array) {
+    const auto* item = event.Find("item");
+    if (!item || item->GetString("call_id") != "call_read") continue;
+    if (item->GetString("type") == "function_call") ++calls;
+    if (item->GetString("type") == "function_call_output") ++outputs;
+  }
+  Q4T_CHECK(calls == 1 && outputs == 1);
   return true;
 }
 
