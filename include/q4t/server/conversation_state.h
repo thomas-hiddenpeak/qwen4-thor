@@ -26,6 +26,14 @@ struct ConversationCompaction {
 
 enum class StoredItemView { kInputList, kConversation, kAgentSession };
 
+struct ObjectMetadataLimits {
+  size_t entries;
+  size_t key_characters;
+  size_t value_characters;
+};
+
+ObjectReply NormalizeObjectMetadata(const io::Json& metadata,
+                                    ObjectMetadataLimits limits);
 ObjectReply NormalizeConversationMetadata(const io::Json& metadata);
 
 // Query values have already been decoded from HTTP (limit is a JSON number).

@@ -318,6 +318,71 @@ class NativeTests(fixture.NginxTests):
         self.assertEqual(status, 413)
         self.assertEqual(self.stack.forwarded, [])
 
+    def test_synchronous_upload_receives_the_body_limit_error(self):
+        self.replace_stack(body_bytes=1024 * 1024)
+        value = 'x' * 1048576
+        request = {'metadata': {str(i): value for i in range(8)}}
+        status, headers, body = self.stack.request(request, path='/v1/vaults')
+        self.assertEqual(status, 413)
+        self.assertEqual(body['error']['code'], 'gateway_body_too_large')
+        self.assertTrue(headers['X-Request-Id'])
+        self.assertEqual(self.stack.forwarded, [])
+        self.assertEqual(self.stack.request(path='/livez')[0], 200)
+
+    def test_rejected_slow_upload_has_a_bounded_connection_lifetime(self):
+        self.replace_stack(body_bytes=1024)
+        with socket.create_connection(('127.0.0.1', self.stack.value['policy']['listen_port']),
+                                      timeout=2) as sock:
+            sock.sendall(('POST /v1/vaults HTTP/1.1\r\nHost: 127.0.0.1\r\n'
+                          'Authorization: Bearer '+'A'*40+
+                          '\r\nContent-Length: 4194304\r\n\r\n').encode() + b'x'*1024)
+            response = http.client.HTTPResponse(sock)
+            response.begin()
+            self.assertEqual(response.status, 413)
+            self.assertEqual(json.loads(response.read())['error']['code'], 'gateway_body_too_large')
+            sock.settimeout(0.01)
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                try:
+                    sock.sendall(b'x'*1024)
+                    if not sock.recv(1):
+                        break
+                except TimeoutError:
+                    continue
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+            else:
+                self.fail('Rejected sender held the connection open')
+        self.assertEqual(self.stack.forwarded, [])
+
+    def test_buffered_upload_relays_only_a_final_upstream_error(self):
+        self.replace_stack(body_bytes=16 * 1024**2)
+        backend = self.stack.servers[0]
+        seen = []
+
+        class ReplyAtHeaders(backend.RequestHandlerClass):
+            def do_POST(self):
+                seen.append(self.path)
+                self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65536)
+                self.response(early_status, {'error': {'code': 'client_body_limit_exceeded'}})
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(0.1)
+                try:
+                    self.connection.recv(65536)
+                except TimeoutError:
+                    pass
+
+        backend.RequestHandlerClass = ReplyAtHeaders
+        request = {'metadata': {str(i): 'x' * 1048576 for i in range(8)}}
+        for early_status, expected, code in [(413, 413, 'client_body_limit_exceeded'),
+                                             (200, 503, 'service_binding_unavailable')]:
+            with self.subTest(early_status=early_status):
+                status, headers, body = self.stack.request(request, path='/v1/vaults')
+                self.assertEqual(status, expected)
+                self.assertEqual(body['error']['code'], code)
+                self.assertTrue(headers['X-Request-Id'])
+        self.assertEqual(seen, ['/v1/vaults', '/v1/vaults'])
+
     def test_large_inline_request_and_response_preserve_exact_bytes(self):
         self.replace_stack(body_bytes=96*1024**2)
         # Transport oracle only: the peer echoes actual original bytes, never

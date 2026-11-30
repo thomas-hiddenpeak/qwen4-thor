@@ -45519,14 +45519,8 @@
         },
         "metadata": {
           "type": "object",
-          "maxProperties": 16,
-          "propertyNames": {
-            "minLength": 1,
-            "maxLength": 64
-          },
           "additionalProperties": {
-            "type": "string",
-            "maxLength": 512
+            "type": "string"
           }
         }
       },
@@ -45550,14 +45544,14 @@
           "anyOf": [
             {
               "type": "object",
-              "maxProperties": 16,
+              "maxProperties": 1024,
               "propertyNames": {
                 "minLength": 1,
-                "maxLength": 64
+                "maxLength": 256
               },
               "additionalProperties": {
                 "type": "string",
-                "maxLength": 512
+                "maxLength": 1048576
               }
             },
             {

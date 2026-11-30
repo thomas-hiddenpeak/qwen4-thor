@@ -1,0 +1,233 @@
+{
+  "stage": "native vault metadata creation and retrieval / targeted Thor CPU",
+  "parent_commit": "54ddb7c4027250bb6e96b32c7ef96852ece030a2",
+  "official": {
+    "revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "operations": [
+      "POST /vaults",
+      "GET /vaults/{vault_id}",
+      "POST /vaults/{vault_id}",
+      "GET /vaults"
+    ]
+  },
+  "limits": {
+    "create_pairs": 1024,
+    "create_key_scalars": 256,
+    "create_value_scalars": 1048576,
+    "create_null_means_empty": true,
+    "update_filter_pairs": 16,
+    "update_filter_key_scalars": 64,
+    "update_filter_value_scalars": 512,
+    "returned_metadata": "string map",
+    "application_max_body_bytes": 100663296
+  },
+  "baseline": {
+    "source": {
+      "tests/server_prompt_registry_test.cpp": "f5c4d1fef010ce8e3ed3621beb99faf0e6aa0103d23e43a7416cc90d4da07b36",
+      "src/server/agent_vault.cpp": "33a82d071aee8c7819e7a634d7edfc0197e9abf026525ca342e1ee47da2dd1b1",
+      "src/server/conversation_state.cpp": "b5c1512843ce38cf7343c5aa7779530821121150af2726686789880d690914ae"
+    },
+    "binary_sha256": "811f2b4b1c7ce9809a86a2704d383776377b82c36fab588cfabdcbfb717a5ff9",
+    "tests": {
+      "vault_create_metadata_preserves_creation_fields_across_lifecycle": 1,
+      "vault_create_metadata_checks_counts_unicode_and_nullable_fields": 0,
+      "vault_create_metadata_restores_full_unicode_values_from_storage": 1
+    },
+    "logs": {
+      "vault_create_metadata_preserves_creation_fields_across_lifecycle": "e9488894246fa2cb7ad5a3e28a5ba2c16c18957bff0cdb348b9341c5d45c26d2",
+      "vault_create_metadata_checks_counts_unicode_and_nullable_fields": "2c5f1c2dcdf54a76fd37fd8cbd1d32659292f123b8e792736c9de7a211e86040",
+      "vault_create_metadata_restores_full_unicode_values_from_storage": "b9359df500e11fee326927c645ada86552b149254166ccb1b1e2845263eda48a"
+    }
+  },
+  "baseline_failure_messages": [
+    "invalid_request metadata requires at most 16 entries metadata",
+    "invalid_request JSON parse error: JSON string byte limit at offset 16777247 body"
+  ],
+  "baseline_schema": {
+    "columns": [
+      "official_create",
+      "registered_application_create",
+      "official_update"
+    ],
+    "cases": {
+      "17_keys": [
+        true,
+        false,
+        false
+      ],
+      "max_key": [
+        true,
+        false,
+        false
+      ],
+      "513_chars": [
+        true,
+        false,
+        false
+      ],
+      "null": [
+        true,
+        true,
+        false
+      ],
+      "one_excess_key": [
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "verified_host_tests": {
+    "source": {
+      "tests/server_prompt_registry_test.cpp": "b0071f997f4efff320d4256824044e7ab71a3ba7f4ee46c7c320939e990e443d",
+      "src/server/agent_vault.cpp": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8",
+      "src/server/conversation_state.cpp": "dfeded16d6a0a489cb32dabf13e3a3f1312c56b398b0e6a06a4a02326a7c6a50"
+    },
+    "binary_sha256": "7ae644d604fe1c7ecace1279d63493e71c0c4c32d4212a01bc406d4b55c2da29",
+    "tests": {
+      "vault_create_metadata_preserves_creation_fields_across_lifecycle": 0,
+      "vault_create_metadata_checks_counts_unicode_and_nullable_fields": 0,
+      "vault_create_metadata_restores_full_unicode_values_from_storage": 0,
+      "agent_vault_sdk_fields_owner_archive_and_session_binding": 0,
+      "vault_credentials_cipher_binding_rotation_scope_and_cascade": 0,
+      "agent_session_vaults_require_owned_identity_and_spend_limit_null_resets": 0
+    },
+    "logs": {
+      "vault_create_metadata_preserves_creation_fields_across_lifecycle": "3e85c4cc76705790fd8042b49c7b80a6055a8b88c901ea08fd62f79a58dc5aae",
+      "vault_create_metadata_checks_counts_unicode_and_nullable_fields": "2c5f1c2dcdf54a76fd37fd8cbd1d32659292f123b8e792736c9de7a211e86040",
+      "vault_create_metadata_restores_full_unicode_values_from_storage": "ccb0d3d7b5d43041e0863620afe8b5bd8445d78a97631a58f3b0c2c0190c277b",
+      "agent_vault_sdk_fields_owner_archive_and_session_binding": "3a6226a6355056f22133791291af820b57633945a07456ba0825bc6f38867c21",
+      "vault_credentials_cipher_binding_rotation_scope_and_cascade": "62e203466e3ad8d346637867ac41a6e0ef5a1efa683a0c69a2cca8037256bf1d",
+      "agent_session_vaults_require_owned_identity_and_spend_limit_null_resets": "1c6913c495bb1484e5301db24337288ff9e0d47f2880df5e4646e853a8cdaeaa"
+    }
+  },
+  "generated_contracts": {
+    "docs/serve-input-semantics-v1.json": {
+      "before": "b6d1103ed2f6bb96d91bcf4a2833c6cb7921cd4177142b25f73f8c394b9da26c",
+      "after": "c03af2fb3e699886420d85aeff71b28cf7619cc836b4422a2a833e46cfe7d865"
+    },
+    "docs/serve-application-v1.schema.json": {
+      "before": "3d5ea513ea57185c7149390d66fb45703ed19ea5632a2e70487f7d60f9741e5d",
+      "after": "233783a4cdb4908e15b43aef40323f49a0b84bc2850571d1b9d457b9f9be0aff"
+    },
+    "docs/serve-openapi-bundle-v1.json": {
+      "before": "ef21d2a82cf0e3e0c2a985da81d04490d0b607fe1ccf41bf48eb70f35a0d45ba",
+      "after": "c031a9af7dd7ca42a6611139ce7805233d64d9109e705ac1d65228ece72341db"
+    }
+  },
+  "bundled_decisions_match_official": {
+    "create": {
+      "null": true,
+      "empty": true,
+      "16_keys": true,
+      "17_keys": true,
+      "1024_keys": true,
+      "1025_keys": false,
+      "64_chars": true,
+      "65_chars": true,
+      "256_chars": true,
+      "257_chars": false,
+      "512_scalars": true,
+      "513_scalars": true,
+      "max_value": true,
+      "excess_value": false,
+      "empty_key": false,
+      "non_string_value": false
+    },
+    "replace": {
+      "null": false,
+      "empty": true,
+      "16_keys": true,
+      "17_keys": false,
+      "1024_keys": false,
+      "1025_keys": false,
+      "64_chars": true,
+      "65_chars": false,
+      "256_chars": false,
+      "257_chars": false,
+      "512_scalars": true,
+      "513_scalars": false,
+      "max_value": false,
+      "excess_value": false,
+      "empty_key": false,
+      "non_string_value": false
+    },
+    "filter": {
+      "null": false,
+      "empty": true,
+      "16_keys": true,
+      "17_keys": false,
+      "1024_keys": false,
+      "1025_keys": false,
+      "64_chars": true,
+      "65_chars": false,
+      "256_chars": false,
+      "257_chars": false,
+      "512_scalars": true,
+      "513_scalars": false,
+      "max_value": false,
+      "excess_value": false,
+      "empty_key": false,
+      "non_string_value": false
+    },
+    "read": {
+      "null": false,
+      "empty": true,
+      "16_keys": true,
+      "17_keys": true,
+      "1024_keys": true,
+      "1025_keys": true,
+      "64_chars": true,
+      "65_chars": true,
+      "256_chars": true,
+      "257_chars": true,
+      "512_scalars": true,
+      "513_scalars": true,
+      "max_value": true,
+      "excess_value": true,
+      "empty_key": true,
+      "non_string_value": false
+    }
+  },
+  "declaration_unittests": {
+    "passed": 3,
+    "output_sha256": "b90d56c2119849b891b2788b1f59fccb8c0495189a57fb71aff1c15ba8dd14df"
+  },
+  "generator_checks": {
+    "serve_protocol": true,
+    "serve_responses": true,
+    "application_definitions": 4755
+  },
+  "semantics_fingerprints": "The generator refreshed four inherited metadata-filter input digests and the changed conversation source digest.",
+  "compiler": "Thor native g++-14 -Wall -Wextra -Werror",
+  "model_starts": 0,
+  "default_changed": false,
+  "device_http_qualified": false,
+  "baseline_engine": "8797aee8d4c2512f9418f6ee5b5384942aa4d651daba16cc3e165a33f919628f",
+  "baseline_protocol": "09f21b5d46ff1ab38524c1d16707c8a8071063bec6d14d42ad4cbaa3c184248e",
+  "candidate_protocol": "40996be2224969836c1b67e3f40020342e1ad148c11c47666e28bf089fd5564c",
+  "protocol_sources": 1111,
+  "changed_protocol_sources": {
+    "include/q4t/server/conversation_state.h": {
+      "before": "2de776a53941c38b3222f939685bbd73702442072e945b11fd263fff322b9ae1",
+      "after": "336ed21d91e55c1e038d68131b2e6f7b986f565839774ba7b4b81b2abb1c4b3c"
+    },
+    "src/server/agent_vault.cpp": {
+      "before": "33a82d071aee8c7819e7a634d7edfc0197e9abf026525ca342e1ee47da2dd1b1",
+      "after": "d0bf1f58f27c1d58821f555dab5c16f3cf48d0e3cef071c1d4215d63fdc92ee8"
+    },
+    "src/server/conversation_state.cpp": {
+      "before": "b5c1512843ce38cf7343c5aa7779530821121150af2726686789880d690914ae",
+      "after": "dfeded16d6a0a489cb32dabf13e3a3f1312c56b398b0e6a06a4a02326a7c6a50"
+    }
+  },
+  "storage_restart": {
+    "field_count": 5,
+    "unicode_scalars_each": 1048576,
+    "utf8_bytes_each": 4194304,
+    "minimum_payload_bytes": 20971520,
+    "read_back_all_values_exact": true
+  },
+  "next": "Bounded native TLS on the candidate with an explicit request budget, tenant ownership and an independent chat."
+}

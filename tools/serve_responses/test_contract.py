@@ -253,6 +253,45 @@ class ApplicationContract(unittest.TestCase):
         self.assertFalse(errors(delta, 'response_event'))
         self.assertTrue(errors(dict(delta, obfuscation=1), 'response_event'))
 
+    def test_vault_metadata_bounds_for_create_update_read_and_filter(self):
+        spec = json.loads((ROOT/'docs/serve-openapi-bundle-v1.json').read_bytes())
+        collection = spec['paths']['/v1/vaults']
+        item = spec['paths']['/v1/vaults/{vault_id}']
+        def validator(schema):
+            return Draft202012Validator(dict(schema, components=spec['components']))
+
+        def json_schema(content):
+            return content['content']['application/json']['schema']
+
+        create = validator(json_schema(collection['post']['requestBody']))
+        update = validator(json_schema(item['post']['requestBody']))
+        query = next(p for p in collection['get']['parameters'] if p['name'] == 'metadata')
+        filtered = validator(query['schema'])
+        self.assertEqual((query['style'], query['explode']), ('deepObject', True))
+        readers = [validator(json_schema(op['responses'][status])) for op, status in
+                   ((collection['post'], '201'), (item['get'], '200'), (item['post'], '200'))]
+        resource = dict(id='vault_1', object='vault', created_at=1, name=None)
+        self.assertTrue(create.is_valid({}))
+        self.assertTrue(update.is_valid({}))
+        for label, value, on_create, on_update, on_read in [
+                ('null', None, True, False, False),
+                ('update limit', {'k' * 64: 'v' * 512}, True, True, True),
+                ('17 keys', dict.fromkeys(map(str, range(17)), ''), True, False, True),
+                ('1024 keys', dict.fromkeys(map(str, range(1024)), ''), True, False, True),
+                ('1025 keys', dict.fromkeys(map(str, range(1025)), ''), False, False, True),
+                ('wide key', {'界' * 256: 'v'}, True, False, True),
+                ('oversize key', {'界' * 257: 'v'}, False, False, True),
+                ('wide value', {'k': '𐀀' * 1048576}, True, False, True),
+                ('oversize value', {'k': '𐀀' * 1048577}, False, False, True),
+                ('empty key', {'': 'v'}, False, False, True),
+                ('non-string value', {'k': 1}, False, False, False)]:
+            with self.subTest(label=label):
+                self.assertEqual(create.is_valid(dict(metadata=value)), on_create)
+                self.assertEqual(update.is_valid(dict(metadata=value)), on_update)
+                self.assertEqual(filtered.is_valid(value), on_update)
+                for read in readers:
+                    self.assertEqual(read.is_valid(dict(resource, metadata=value)), on_read)
+
     def test_agent_list_limits_match_native_integer_boundaries(self):
         spec = api.openapi()
         for route, nullable in [('/v1/agents/environments', False),

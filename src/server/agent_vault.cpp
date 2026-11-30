@@ -14,6 +14,8 @@ namespace q4t::server {
 namespace vault_detail {
 using namespace object_detail;
 constexpr std::string_view kRoot = "/v1/vaults";
+constexpr ObjectMetadataLimits kCreateMetadataLimits{
+    .entries = 1024, .key_characters = 256, .value_characters = 1048576};
 
 ObjectReply Invalid(std::string message, std::string param) {
   auto out = Error(400, "invalid_request", std::move(message));
@@ -225,7 +227,9 @@ ObjectReply HandleAgentVault(ObjectStore& store, std::string_view method,
   Json input = Object();
   if (method == "POST") {
     if (!create || !body.empty()) {
-      auto valid = io::ParseJson(body, &input, true, kSchemaJsonLimits);
+      auto valid =
+          io::ParseJson(body, &input, true,
+                        create ? kApplicationJsonLimits : kSchemaJsonLimits);
       if (!valid) return Invalid(valid.message(), "body");
       if (create && input.IsNull()) input = Object();
     }
@@ -277,7 +281,9 @@ ObjectReply HandleAgentVault(ObjectStore& store, std::string_view method,
   if (const auto* meta = input.Find("metadata")) {
     if ((!create && meta->IsNull()) || meta->Has(""))
       return Invalid("Expected metadata with nonempty keys", "metadata");
-    auto valid = NormalizeConversationMetadata(*meta);
+    // Vault creation accepts a larger map than replacement or list filters.
+    auto valid = create ? NormalizeObjectMetadata(*meta, kCreateMetadataLimits)
+                        : NormalizeConversationMetadata(*meta);
     if (!valid.ok()) return valid;
     Set(&row, "metadata", std::move(valid.value));
   }

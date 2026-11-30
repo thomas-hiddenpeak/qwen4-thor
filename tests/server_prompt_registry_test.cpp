@@ -2851,6 +2851,131 @@ Q4T_TEST(vault_credentials_oauth_environment_projection_and_negative_inputs) {
   return true;
 }
 
+Q4T_TEST(vault_create_metadata_preserves_creation_fields_across_lifecycle) {
+  Fixture f;
+  ObjectStore store(f.options);
+  const std::string root = "/v1/vaults";
+  Json metadata = Parse(R"({"team":"release"})");
+  std::string key;
+  for (size_t i = 0; i < 256; ++i) key += "界";
+  metadata.object.emplace_back(key, Parse(R"("宽键")"));
+  for (size_t i = metadata.object.size(); i < 1024; ++i) {
+    metadata.object.emplace_back("key-" + std::to_string(i),
+                                 Parse(R"("field")"));
+  }
+  auto call = [&](std::string_view verb, const std::string& route,
+                  std::string data = "") {
+    return HandleAgentVault(store, verb, route, data, Access());
+  };
+  auto body = Parse("{}");
+  Set(&body, "metadata", metadata);
+  const auto created = call("POST", root, OutputJson(body));
+  Q4T_CHECK(Ok(created) && created.http_status == 201);
+  const auto path = root + "/" + created.value.GetString("id");
+  const auto expected = OutputJson(metadata);
+  const auto same = [&](const ObjectReply& reply) {
+    const auto* value = reply.value.Find("metadata");
+    return Ok(reply) && value && OutputJson(*value) == expected;
+  };
+  Q4T_CHECK(same(created));
+  Q4T_CHECK(same(call("GET", path)));
+  Q4T_CHECK(same(call("POST", path, R"({"name":"Renamed"})")));
+  auto page = call("GET", root + "?metadata%5Bteam%5D=release");
+  Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.size() == 1);
+  Q4T_CHECK(OutputJson(*page.value.GetArray("data")->array[0].Find(
+                "metadata")) == expected);
+  Q4T_CHECK(HandleAgentVault(store, "GET", path, "", Access("client:peer"))
+                .http_status == 404);
+  Q4T_CHECK(call("POST", path, OutputJson(body)).http_status == 400);
+  Q4T_CHECK(same(call("GET", path)));
+  Q4T_CHECK(Ok(call("DELETE", path)));
+  Q4T_CHECK(same(call("GET", path)));
+  return true;
+}
+
+Q4T_TEST(vault_create_metadata_checks_counts_unicode_and_nullable_fields) {
+  Fixture f;
+  ObjectStore store(f.options);
+  const std::string root = "/v1/vaults";
+  auto post = [&](const Json& metadata) {
+    auto body = Parse("{}");
+    Set(&body, "metadata", metadata);
+    return HandleAgentVault(store, "POST", root, OutputJson(body), Access());
+  };
+  auto body = Parse(R"({"team":"q4t"})");
+  for (size_t i = 1; i < 1025; ++i)
+    body.object.emplace_back(std::to_string(i), Parse(R"("x")"));
+  Q4T_CHECK(post(body).http_status == 400);
+  std::string key;
+  for (size_t i = 0; i < 257; ++i) key += "界";
+  body = Parse("{}");
+  body.object.emplace_back(key, Parse(R"("x")"));
+  Q4T_CHECK(post(body).http_status == 400);
+  Q4T_CHECK(post(Parse(R"({"":"x"})")).http_status == 400);
+  Q4T_CHECK(post(Parse(R"({"team":7})")).http_status == 400);
+  Q4T_CHECK(post(Parse("[]")).http_status == 400);
+  auto too_long = Parse("{}");
+  auto value = Parse(R"("")");
+  value.str.assign(1048577, 'x');
+  Set(&too_long, "long", std::move(value));
+  Q4T_CHECK(post(too_long).http_status == 400);
+  const auto created = post(Parse("null"));
+  Q4T_CHECK(Ok(created) && created.value.Find("metadata")->object.empty());
+  const auto path = root + "/" + created.value.GetString("id");
+  Q4T_CHECK(
+      HandleAgentVault(store, "POST", path, R"({"metadata":null})", Access())
+          .http_status == 400);
+  std::string query;
+  for (int i = 0; i < 17; ++i)
+    query += (i ? "&" : "?") + std::string("metadata%5Bk") + std::to_string(i) +
+             "%5D=x";
+  Q4T_CHECK(
+      HandleAgentVault(store, "GET", root + query, "", Access()).http_status ==
+      400);
+  return true;
+}
+
+Q4T_TEST(vault_create_metadata_restores_full_unicode_values_from_storage) {
+  Fixture f;
+  const std::string root = "/v1/vaults";
+  std::string wide;
+  wide.reserve(4 * 1048576);
+  for (size_t i = 0; i < 1048576; ++i) wide += "🌍";
+  // Five legal fields also exceed the 16 MiB schema/compiler input budget.
+  // The normal application body limit and the object-store quotas still apply.
+  auto fields = Parse("{}");
+  for (int i = 0; i < 5; ++i) {
+    Json value = Parse(R"("")");
+    value.str = wide;
+    fields.object.emplace_back(std::to_string(i), std::move(value));
+  }
+  auto body = Parse("{}");
+  Set(&body, "metadata", std::move(fields));
+  const auto access = [] {
+    return StateAccess{"client:vault-large", Clock::now() + 30s, {}};
+  };
+  std::string path;
+  {
+    ObjectStore store(f.options);
+    const auto created =
+        HandleAgentVault(store, "POST", root, OutputJson(body), access());
+    Q4T_CHECK(Ok(created) && created.http_status == 201);
+    path = root + "/" + created.value.GetString("id");
+  }
+  ObjectStore reopened(f.options);
+  auto restored = HandleAgentVault(reopened, "GET", path, "", access());
+  Q4T_CHECK(Ok(restored));
+  const auto* metadata = restored.value.Find("metadata");
+  Q4T_CHECK(metadata && metadata->object.size() == 5);
+  for (const auto& field : metadata->object)
+    Q4T_CHECK(field.second.str == wide);
+  auto replaced = HandleAgentVault(
+      reopened, "POST", path, R"({"metadata":{"team":"release"}})", access());
+  Q4T_CHECK(Ok(replaced) &&
+            replaced.value.Find("metadata")->object.size() == 1);
+  return true;
+}
+
 Q4T_TEST(agent_vault_sdk_fields_owner_archive_and_session_binding) {
   Fixture f;
   ObjectStore store(f.options);
