@@ -1,4 +1,6 @@
 """Exercise the shipped loopback ingress and the deployment's recording policy."""
+import hashlib
+import json
 from pathlib import Path
 import re
 
@@ -7,11 +9,48 @@ from tools.serve_recovery import profile_live_reuse, profile_record
 from tools.serve_service import package
 
 
-def stored_metadata(directory, session, recording):
+def stored_metadata(directory, session, recording, *, snapshot=None):
     package.require(re.fullmatch(r'live_[0-9a-f]{32}', session), 'Invalid call identity')
     rows = list(directory.glob('*.live_recording.'+session+'.json'))
     package.require(len(rows) == int(recording), 'Stored audio metadata differs from deployment permission')
-    return package.sha(rows[0]) if rows else None
+    if not rows:
+        return None
+    if snapshot is None:
+        return package.sha(rows[0])
+    with snapshot.open('xb') as dest:
+        dest.write(rows[0].read_bytes())
+    return package.sha(snapshot)
+
+
+def metadata_after_download(snapshot, session):
+    """BinaryStore::Open pins the WAV by CAS-writing the same source once."""
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False, allow_nan=False,
+                          separators=(',', ':')).encode()
+
+    raw = snapshot.read_bytes()
+    envelope = json.loads(raw)
+    record = envelope['record']
+    package.require(encode(envelope) == raw and
+                    envelope['sha256'] == hashlib.sha256(encode(record)).hexdigest() and
+                    record['kind'] == 'live_recording' and record['id'] == session and
+                    type(record['revision']) is int and record['revision'] > 0,
+                    'Invalid captured recording metadata')
+    record['revision'] += 1
+    envelope['sha256'] = hashlib.sha256(encode(record)).hexdigest()
+    return hashlib.sha256(encode(envelope)).hexdigest()
+
+
+def verify_metadata(out, mode, session, recording, expected, downloaded):
+    snapshot = out/(mode+'-recording-metadata.json')
+    current = stored_metadata(out/'state/application-objects', session, recording)
+    if recording:
+        package.require(package.sha(snapshot) == expected, 'Captured metadata changed')
+        if downloaded:
+            expected = metadata_after_download(snapshot, session)
+    else:
+        package.require(expected is None and not snapshot.exists(), 'Unexpected recording snapshot')
+    package.require(current == expected, 'Stored recording metadata changed')
 
 
 def check(out, mode, profile, recording):
@@ -26,14 +65,16 @@ def check(out, mode, profile, recording):
                     proof['worker_files'] == profile['business']['live']['workers']['files'] and
                     proof['profile_sha256'] == profile_live_reuse.record_hash(profile) ==
                     profile_live_reuse.OUTBOUND_SIP_REVIEWED['primary'], 'Managed model and workers differ')
-    objects = out/'state/application-objects'
-    package.require(proof['stored_metadata'] == stored_metadata(objects, row['session_id'], recording),
-                    'Stored recording metadata changed')
+    downloaded = recording and mode == 'prepare' and (out/'restore-call.json').is_file()
+    if downloaded:
+        profiles.verify_call(package.read(out/'restore-call.json'), 'beta', row,
+                             recording=True, secure_ingress=False)
+    verify_metadata(out, mode, row['session_id'], recording, proof['stored_metadata'], downloaded)
     if prior is not None:
         initial = package.read(out/'prepare-runtime.json')
-        package.require(initial['model_pid'] != proof['model_pid'] and
-                        initial['stored_metadata'] == stored_metadata(objects, prior['session_id'], recording),
-                        'Prior recording or model replacement differs')
+        package.require(initial['model_pid'] != proof['model_pid'], 'Model was not replaced')
+        verify_metadata(out, 'prepare', prior['session_id'], recording,
+                        initial['stored_metadata'], downloaded=recording)
     return dict(session=row['session_id'], owner=owner, stored_metadata=proof['stored_metadata'],
                 previous=row['previous'], recording=recording, receipt_sha256=package.sha(out/(mode+'-call.json')),
                 runtime_sha256=package.sha(out/(mode+'-runtime.json')),
@@ -74,9 +115,11 @@ def execute(policy, out, port, mode, engine, model_pid, carrier, carrier_pins, r
     row = call.execute(port,None,keys,owner,carrier,budget,out/(mode+'-progress.jsonl'),prior,recording=recording)
     package.require(count == limit, 'Incomplete outgoing call')
     package.save(out/(mode+'-call.json'), row)
+    captured = stored_metadata(objects, row['session_id'], recording,
+                               snapshot=out/(mode+'-recording-metadata.json'))
     package.save(out/(mode+'-runtime.json'), dict(model_pid=model_pid, model_binary_sha256=binary,
                  worker_files=selection, profile_sha256=profile_live_reuse.record_hash(profile),
-                 recording_enabled=recording, stored_metadata=stored_metadata(objects, row['session_id'], recording)))
+                 recording_enabled=recording, stored_metadata=captured))
     result = check(out,mode,profile,recording)
     package.save(out/(mode+'-run.json'),result)
     return result
