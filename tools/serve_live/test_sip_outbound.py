@@ -153,6 +153,26 @@ class DialTest(MediaFixture, unittest.TestCase):
         expected=hash_text(':'.join((a1,nonce,auth['nc'],auth['cnonce'],qop,a2)))
         self.assertEqual(auth['response'],expected)
 
+    def challenged(self, previous, code, nonce):
+        method = previous[0].split()[0]
+        proxy = code == 407
+        challenge = 'Proxy-Authenticate' if proxy else 'WWW-Authenticate'
+        header = 'proxy-authorization' if proxy else 'authorization'
+        algorithm = 'SHA-256' if proxy else 'SHA-512-256'
+        qop = 'auth' if proxy else 'auth-int'
+        auth = {challenge: f'Digest realm="local", nonce="{nonce}", algorithm={algorithm}, qop="{qop}"'}
+        self.wire.response(previous, str(code)+' Authenticate', extra=auth)
+        retried = self.request(method)
+        self.assertEqual(retried[0], previous[0])
+        self.assertEqual(retried[2], previous[2])
+        for key in ('to', 'from', 'call-id'):
+            self.assertEqual(retried[1][key], previous[1][key])
+        self.assertNotEqual(retried[1]['via'], previous[1]['via'])
+        self.assertEqual(int(retried[1]['cseq'].split()[0]),
+                         int(previous[1]['cseq'].split()[0])+1)
+        self.digest(retried, header, 'sha256' if proxy else 'sha512_256', nonce, qop)
+        return retried
+
     def test_authentication_ringing_and_remote_busy(self):
         self.launch()
         self.connect()
@@ -178,6 +198,21 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.request('ACK')
         self.assertEqual(self.signal.recv(96),b'Fsip_busy')
         self.assertEqual(self.dial.wait(4),1)
+
+    def test_repeated_rejected_credentials_end_without_redial(self):
+        self.launch()
+        self.connect()
+        invite = self.request('INVITE')
+        auth = {'WWW-Authenticate':'Digest realm="local", nonce="single", algorithm=SHA-256, qop="auth"'}
+        self.wire.response(invite, '401 Unauthorized', extra=auth)
+        self.request('ACK')
+        retry = self.request('INVITE')
+        self.digest(retry, 'authorization', 'sha256', 'single', 'auth')
+        self.wire.response(retry, '401 Unauthorized', extra=auth)
+        self.request('ACK')
+        self.assertEqual(self.signal.recv(96), b'Fsip_authentication_failed')
+        self.assertEqual(self.dial.wait(4), 1)
+        self.assertEqual(self.wire.reader.read(1), b'')
 
     def test_control_cancels_the_actual_invite(self):
         self.launch()
@@ -222,6 +257,13 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.verify_audio('OPUS',False)
         self.signal.send(b'Ttel:+12025550145')
         refer=self.request('REFER')
+        # A challenge in another dialog cannot cause a second transfer.
+        self.wire.response(refer, '407 Authenticate', extra={
+            'to': refer[1]['to'].replace('tag=carrier-answer','tag=unrelated'),
+            'Proxy-Authenticate':'Digest realm="local", nonce="wrong", algorithm=SHA-256, qop="auth"'})
+        refer=self.challenged(refer, 407, 'transfer-proxy')
+        refer=self.challenged(refer, 401, 'transfer-carrier')
+        self.digest(refer, 'proxy-authorization', 'sha256', 'transfer-proxy', 'auth')
         self.assertEqual(refer[1]['refer-to'],'<tel:+12025550145>')
         self.wire.response(refer,'202 Accepted')
         self.wire.send('NOTIFY '+invite[1]['contact'].strip('<>')+' SIP/2.0',
@@ -234,6 +276,8 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.assertEqual(self.signal.recv(48),b'T1')
         self.signal.send(b'H')
         bye=self.request('BYE')
+        bye=self.challenged(bye, 401, 'hangup-carrier')
+        self.digest(bye, 'proxy-authorization', 'sha256', 'transfer-proxy', 'auth')
         self.wire.response(bye,'200 OK')
         self.assertEqual(self.signal.recv(48),b'B')
         self.assertEqual(self.dial.wait(4),0)
@@ -316,6 +360,12 @@ class DialTest(MediaFixture, unittest.TestCase):
         self.read_answer(invite[2], True)
         self.activate()
         self.verify_audio('PCMU', True)
+        self.signal.send(b'Ttel:+12025550145')
+        attempt = self.challenged(self.request('REFER'), 407, 'denied-transfer')
+        self.wire.response(attempt, '407 Authenticate', extra={
+            'Proxy-Authenticate':'Digest realm="local", nonce="denied-transfer", algorithm=SHA-256, qop="auth"'})
+        self.assertEqual(self.signal.recv(32), b'T0')
+        # A failed transfer leaves the negotiated call available for hangup.
         self.signal.send(b'H')
         self.wire.response(self.request('BYE'), '200 OK')
         self.assertEqual(self.signal.recv(32), b'B')

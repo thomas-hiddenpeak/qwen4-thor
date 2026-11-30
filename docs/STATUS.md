@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+六版官方 SDK 均在 Thor 候选上创建了 SIP 外呼、完成转接并挂断。每通都在转接时响应新的代理认证，挂断时响应新的中继认证。六次跨客户转接均返回 404，18 次归属客户请求成功，独立 Chat 答 42。三个新版 SDK 使用命名方法，三个旧版使用各自 SDK 的通用 HTTP 方法。候选还需完成两小时音频边界与主备发行验收，发行矩阵继续沿用 rev638。 [24 条 SDK 请求与通话回执](evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json)
+
 设备复核确认 jtop 和 Argus 相机服务自 11 月 26 日停用后仍为 disabled、inactive，GPU 设备无人持有，风扇控制正常。这次短暂占用来自缺少 DTMF 插件的语音测试。测试重建插件注册表时曾枚举 Jetson 的硬件插件。现只加载 G.711 通话实际需要的七个软件插件；在跟踪完整子进程的情况下，双向语音和 SRTCP 通过，GPU 设备访问和 Argus socket 连接均为零。 [设备与系统调用回执](evidence/serve-live-outbound-sip-20261201/jetson-software-registry.json)
 
 Live 外呼会在首个 INVITE 发送加密媒体描述。Thor 上，模拟中继在 183 和 200 中确认同一描述，q4t 用空 ACK 确认通话，随后转接、挂断和独立 Chat 均成功。另一通忙线在释放并发名额后才发布失败事件，同一客户收到事件后立即建立第二通。12 项外呼和 18 项入呼媒体检查验证了双向 SRTP、SRTCP、同一语音流切换 PCMA/PCMU，以及中继明确拒绝首个描述时的一次延迟协商。当前为候选，待验项目包括两小时音频边界、对话内认证、SDK 外呼和主备发行。 [协商与资源回执](evidence/serve-live-outbound-sip-20261201/initial-offer.json)

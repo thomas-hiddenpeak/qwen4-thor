@@ -307,12 +307,39 @@ class Dial {
     cancelling_ = true;
     return Request("CANCEL", original_, to_, seq_, invite_branch_);
   }
-  bool Bye() {
-    if (!bye_branch_.empty()) return true;
+  bool Bye(bool retry = false) {
+    if (!retry) {
+      if (!bye_branch_.empty()) return true;
+      deadline_ = Clock::now() + 5s;
+    }
+    bye_seq_ = ++seq_;
     bye_branch_ = Branch();
-    deadline_ = Clock::now() + 5s;
-    return Request("BYE", target_, remote_to_, ++seq_, bye_branch_, routes_, {},
-                   {}, true);
+    return Request("BYE", target_, remote_to_, bye_seq_, bye_branch_, routes_,
+                   {}, {}, true);
+  }
+  bool Refer() {
+    refer_seq_ = ++seq_;
+    refer_branch_ = Branch();
+    return Request("REFER", target_, remote_to_, refer_seq_, refer_branch_,
+                   routes_, {}, "Refer-To: <" + refer_target_ + ">\r\n", true);
+  }
+  bool Authenticate(const sip_t* sip, unsigned* attempts) {
+    if (++*attempts > 4) return false;
+    const bool proxy = sip->sip_status->st_status == 407;
+    auto& current = proxy ? proxy_ : registrar_;
+    auto next = SipDigestChallenge::Select(proxy ? sip->sip_proxy_authenticate
+                                                 : sip->sip_www_authenticate);
+    if (!next) return false;
+    if (current && current->count != 0 && current->nonce == next->nonce &&
+        current->realm == next->realm &&
+        current->algorithm == next->algorithm &&
+        current->session == next->session && current->qop == next->qop &&
+        current->userhash == next->userhash &&
+        current->has_opaque == next->has_opaque &&
+        current->opaque == next->opaque)
+      return false;
+    current = std::move(next);
+    return true;
   }
   bool Command() {
     std::array<char, 65536> bytes;
@@ -353,10 +380,9 @@ class Dial {
     }
     if (bytes[0] == 'T' && confirmed_ && !awaiting_sdp_ && !stopping_ &&
         server::ValidReferTarget(payload.data) && refer_branch_.empty()) {
-      refer_branch_ = Branch();
-      refer_seq_ = ++seq_;
-      return Request("REFER", target_, remote_to_, refer_seq_, refer_branch_,
-                     routes_, {}, "Refer-To: <" + payload.data + ">\r\n", true);
+      refer_attempts_ = 0;
+      refer_target_ = std::move(payload.data);
+      return Refer();
     }
     return false;
   }
@@ -394,14 +420,26 @@ class Dial {
     const auto cseq = sip->sip_cseq->cs_seq;
     const auto method = sip->sip_cseq->cs_method;
     const std::string_view branch(sip->sip_via->v_branch);
-    if (method == sip_method_bye && branch == bye_branch_ && cseq == seq_ &&
+    const bool challenge = status == 401 || status == 407;
+    if ((method == sip_method_bye || method == sip_method_refer) &&
+        (!confirmed_ || !sip->sip_to->a_tag ||
+         remote_tag_ != sip->sip_to->a_tag))
+      return true;
+    if (method == sip_method_bye && branch == bye_branch_ && cseq == bye_seq_ &&
         status >= 200) {
+      if (challenge) {
+        if (Clock::now() < deadline_ && Authenticate(sip, &bye_attempts_))
+          return Bye(true);
+        return Fail("sip_authentication_failed");
+      }
       if (status >= 300) return Fail("sip_hangup_failed");
       terminated_ = true;
       return Send(owner_, "B");
     }
     if (method == sip_method_refer && branch == refer_branch_ &&
         cseq == refer_seq_ && status >= 200) {
+      if (challenge && !stopping_ && Authenticate(sip, &refer_attempts_))
+        return Refer();
       if (status >= 300) {
         refer_branch_.clear();
         return Send(owner_, "T0");
@@ -436,12 +474,8 @@ class Dial {
         terminated_ = true;
         return Send(owner_, "B");
       }
-      if (status == 401 || status == 407) {
-        auto& auth = status == 401 ? registrar_ : proxy_;
-        auth = SipDigestChallenge::Select(status == 401
-                                              ? sip->sip_www_authenticate
-                                              : sip->sip_proxy_authenticate);
-        if (auth && ++challenges_ <= 4) return Invite();
+      if (challenge) {
+        if (Authenticate(sip, &challenges_)) return Invite();
         return Fail("sip_authentication_failed");
       }
       if (!delayed_ && !progressed_ && (status == 415 || status == 488)) {
@@ -566,11 +600,12 @@ class Dial {
   std::string_view user_, password_;
   std::string original_, to_, from_, local_, call_id_, tag_, remote_to_,
       remote_tag_, target_, routes_;
-  std::string invite_branch_, bye_branch_, refer_branch_, input_;
+  std::string invite_branch_, bye_branch_, refer_branch_, refer_target_, input_;
   Private local_offer_, last_ack_;
   std::map<std::string, Private> previews_;
   bool progressed_ = false, delayed_ = false;
-  unsigned seq_ = 0, invite_seq_ = 0, refer_seq_ = 0, challenges_ = 0;
+  unsigned seq_ = 0, invite_seq_ = 0, bye_seq_ = 0, refer_seq_ = 0;
+  unsigned challenges_ = 0, bye_attempts_ = 0, refer_attempts_ = 0;
   bool provisional_ = false, ringing_ = false, confirmed_ = false,
        awaiting_sdp_ = false;
   bool stopping_ = false, cancelling_ = false, terminated_ = false;

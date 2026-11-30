@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
@@ -1197,17 +1198,18 @@
         "main_pull_request": 247
       },
       "live_outbound_sip_20261201": {
-        "state": "initial_offer_and_bounded_delayed_retry_verified_on_candidate",
+        "state": "candidate_six_sdk_dial_control_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
-          "Additional authenticated in-dialog challenges and carrier compatibility",
-          "Official SDK outward call, managed primary/fallback qualification and release"
+          "Verified two-hour outgoing audio timeline beyond the inherited 60-minute frontend limit",
+          "Managed primary/fallback qualification and production issuance of outgoing SIP"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
-        "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json"
+        "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
+        "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
+        "verified_outbound_sdk_versions": 6
       }
     },
     {
@@ -4878,6 +4880,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-native-embedding-foundation-20261111/README.md",
@@ -7649,17 +7652,18 @@
         "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
       },
       "live_outbound_sip_20261201": {
-        "state": "initial_offer_and_bounded_delayed_retry_verified_on_candidate",
+        "state": "candidate_six_sdk_dial_control_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
-          "Additional authenticated in-dialog challenges and carrier compatibility",
-          "Official SDK outward call, managed primary/fallback qualification and release"
+          "Verified two-hour outgoing audio timeline beyond the inherited 60-minute frontend limit",
+          "Managed primary/fallback qualification and production issuance of outgoing SIP"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
-        "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json"
+        "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
+        "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
+        "verified_outbound_sdk_versions": 6
       }
     },
     {
@@ -8782,6 +8786,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
@@ -10583,17 +10588,18 @@
         "main_pull_request": 247
       },
       "live_outbound_sip_20261201": {
-        "state": "initial_offer_and_bounded_delayed_retry_verified_on_candidate",
+        "state": "candidate_six_sdk_dial_control_verified",
         "evidence": "evidence/serve-live-outbound-sip-20261201/input-contract.json",
         "accepted_outbound_calls": 2,
         "pending": [
-          "Verified two-hour audio timeline beyond the inherited 60-minute frontend limit",
-          "Additional authenticated in-dialog challenges and carrier compatibility",
-          "Official SDK outward call, managed primary/fallback qualification and release"
+          "Verified two-hour outgoing audio timeline beyond the inherited 60-minute frontend limit",
+          "Managed primary/fallback qualification and production issuance of outgoing SIP"
         ],
         "http_evidence": "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "production_registration": false,
-        "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json"
+        "initial_offer_evidence": "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
+        "sdk_dial_evidence": "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
+        "verified_outbound_sdk_versions": 6
       }
     },
     {
