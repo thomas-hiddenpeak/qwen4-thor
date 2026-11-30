@@ -1,0 +1,90 @@
+{
+  "revision": 628,
+  "engine": "0dddae19b74c6c6f326b92b5e9c622a06a8b029f9fdc746bf96fecc7a2f38f43",
+  "manifest": "8ea66b8f0c68de2572b0fd4e08b710abf6b80eef6a1b0b791a601a699e4e5459",
+  "ingress": "d64e87f6e4328ef91a7117e770e9ba7ca1d48520987b99f46c0a28d5caac388a",
+  "release_sha256": "1eb74560760a1774610ad8dd51207ec6293d6ca69c20e3ecda483b6bd0187a3d",
+  "runtime": {
+    "status": "PASS",
+    "starts": 1,
+    "ports_free": true,
+    "unchanged_default": true,
+    "model_pid": 3266986,
+    "model_exit": 0,
+    "recorded_requests": 230,
+    "requests": 230,
+    "seconds": 89.574
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "inherited": true,
+    "child_returncode": 0,
+    "samples": 85,
+    "samples_sha256": "d4faae5ef8d7826b07104fae7666cd9f1e58d5c53551df898acd4478d76d1f29",
+    "receipt_sha256": "beae4510262c627db9382a06d6c5df6972c674997d872d604c80313f2084d0ff"
+  },
+  "protected_files": 20,
+  "statuses": {
+    "201": 18,
+    "200": 182,
+    "404": 30
+  },
+  "schema_validated_responses": 230,
+  "wire_sha256": "7169c80302465fed2783b13771db4c1ab72c6ef541c363943ac8cc6889e21493",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "cpu_receipt_sha256": "6e50606e033811eb0d223c1029d4879c64f84196319fcae4888b9881555bbef7",
+  "frozen_plan_sha256": "836d2241cb4ae3402e923b1f4b81ce8e5eca72e5b267cc9ea1efe54976ad3556",
+  "source_commit": "c489cb3fe3a813db32f71a370332522ef163800a",
+  "registered_source_sha256": "aa4fd43518880ed287621dc2b9e4c8ac6435b563ddcafe7347c788f5234fa47f",
+  "per_sdk": {
+    "python-2.8.1": {
+      "requests": 39,
+      "manual_and_scheduled_answers": [
+        "628",
+        "629"
+      ],
+      "run_at": 1795998004
+    },
+    "python-2.33.0": {
+      "requests": 38,
+      "manual_and_scheduled_answers": [
+        "628",
+        "629"
+      ],
+      "run_at": 1795998012
+    },
+    "python-3.42.1": {
+      "requests": 38,
+      "manual_and_scheduled_answers": [
+        "628",
+        "629"
+      ],
+      "run_at": 1795998021
+    },
+    "python-3.55.1": {
+      "requests": 38,
+      "manual_and_scheduled_answers": [
+        "628",
+        "629"
+      ],
+      "run_at": 1795998030
+    },
+    "node-6.34.0": {
+      "requests": 38,
+      "manual_and_scheduled_answers": [
+        "628",
+        "629"
+      ],
+      "run_at": 1795998038
+    },
+    "node-7.47.0": {
+      "requests": 38,
+      "manual_and_scheduled_answers": [
+        "628",
+        "629"
+      ],
+      "run_at": 1795998046
+    }
+  }
+}
