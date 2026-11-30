@@ -17,6 +17,7 @@ from .completion_recovery_evidence import completion_recovery_campaigns
 from .producer_sdk_evidence import issued_producer_campaigns
 from .model_inference_evidence import model_inference_campaigns
 from .projection_sdk_evidence import projection_campaigns
+from .environment_sdk_evidence import environment_campaign
 from .eval_sdk_evidence import eval_campaign
 from .container_receipt import verify as verify_container
 from .render_sdk_matrix import CATALOG, VERSIONS, sha
@@ -396,6 +397,10 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = vector_file_campaign(
         EVIDENCE / 'serve-vector-file-filters-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = environment_campaign(
+        EVIDENCE / 'serve-environment-sdk-20261130', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)

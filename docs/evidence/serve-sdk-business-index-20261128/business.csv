@@ -11,28 +11,28 @@ GET,/agents/automations/{automation_id}/invocations,agent-automations/200=10,age
 GET,/agents/automations/{automation_id}/invocations/{invocation_id},agent-automations/200=3 agent-automations/404=2,agent-automations/200=3 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2,agent-automations/200=2 agent-automations/404=2
 POST,/agents/automations/{automation_id}/pause,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2
 POST,/agents/automations/{automation_id}/resume,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1,agent-automations/200=1
-GET,/agents/environments,,,,,,
-POST,/agents/environments,,,,,,
-GET,/agents/environments/templates,,,,,,
-POST,/agents/environments/templates,,,,,,
-GET,/agents/environments/templates/{environment_template_id},,,,,,
-POST,/agents/environments/templates/{environment_template_id},,,,,,
-DELETE,/agents/environments/templates/{environment_template_id},,,,,,
-GET,/agents/environments/{environment_id},,,,,,
-GET,/agents/environments/{environment_id}/files,,,workspace-tls-python-3.42.1/200=3 workspace-tls-python-3.42.1/400=1 workspace-tls-python-3.42.1/404=1,workspace-fallback-prepare/200=1 workspace-fallback-restore/200=2 workspace-fallback-restore/400=1 workspace-fallback-restore/404=1 workspace-primary-prepare/200=1 workspace-primary-restore/200=2 workspace-primary-restore/400=1 workspace-primary-restore/404=1 workspace-tls-python-3.55.1/200=3 workspace-tls-python-3.55.1/400=1 workspace-tls-python-3.55.1/404=1,,workspace-tls-node-7.47.0/200=3 workspace-tls-node-7.47.0/400=1 workspace-tls-node-7.47.0/404=1
-POST,/agents/environments/{environment_id}/files,,,,,,
+GET,/agents/environments,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1
+POST,/agents/environments,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1
+GET,/agents/environments/templates,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1
+POST,/agents/environments/templates,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1
+GET,/agents/environments/templates/{environment_template_id},agent-environments/200=1 agent-environments/404=2,agent-environments/200=1 agent-environments/404=2,agent-environments/200=1 agent-environments/404=2,agent-environments/200=1 agent-environments/404=2,agent-environments/200=1 agent-environments/404=2,agent-environments/200=1 agent-environments/404=2
+POST,/agents/environments/templates/{environment_template_id},agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1
+DELETE,/agents/environments/templates/{environment_template_id},agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1
+GET,/agents/environments/{environment_id},agent-environments/200=4 agent-environments/404=1,agent-environments/200=4 agent-environments/404=1,agent-environments/200=4 agent-environments/404=1,agent-environments/200=4 agent-environments/404=1,agent-environments/200=4 agent-environments/404=1,agent-environments/200=4 agent-environments/404=1
+GET,/agents/environments/{environment_id}/files,agent-environments/200=1 agent-environments/404=1 agent-environments/409=2,agent-environments/200=1 agent-environments/404=1 agent-environments/409=2,agent-environments/200=1 agent-environments/404=1 agent-environments/409=2 workspace-tls-python-3.42.1/200=3 workspace-tls-python-3.42.1/400=1 workspace-tls-python-3.42.1/404=1,agent-environments/200=1 agent-environments/404=1 agent-environments/409=2 workspace-fallback-prepare/200=1 workspace-fallback-restore/200=2 workspace-fallback-restore/400=1 workspace-fallback-restore/404=1 workspace-primary-prepare/200=1 workspace-primary-restore/200=2 workspace-primary-restore/400=1 workspace-primary-restore/404=1 workspace-tls-python-3.55.1/200=3 workspace-tls-python-3.55.1/400=1 workspace-tls-python-3.55.1/404=1,agent-environments/200=1 agent-environments/404=1 agent-environments/409=2,agent-environments/200=1 agent-environments/404=1 agent-environments/409=2 workspace-tls-node-7.47.0/200=3 workspace-tls-node-7.47.0/400=1 workspace-tls-node-7.47.0/404=1
+POST,/agents/environments/{environment_id}/files,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1,agent-environments/201=1
 GET,/agents/sessions,agent-resources/200=3,agent-resources/200=3,agent-resources/200=3,agent-resources/200=3,agent-resources/200=3,agent-resources/200=3
-POST,/agents/sessions,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1 workspace-fallback-prepare/201=1 workspace-primary-prepare/201=1 workspace-tls-python-3.55.1/201=1,agent-resources/201=1,agent-resources/201=1
-GET,/agents/sessions/{session_id},agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2,agent-resources/200=2 agent-resources/404=2
+POST,/agents/sessions,agent-environments/201=1 agent-environments/404=1 agent-resources/201=1,agent-environments/201=1 agent-environments/404=1 agent-resources/201=1,agent-environments/201=1 agent-environments/404=1 agent-resources/201=1,agent-environments/201=1 agent-environments/404=1 agent-resources/201=1 workspace-fallback-prepare/201=1 workspace-primary-prepare/201=1 workspace-tls-python-3.55.1/201=1,agent-environments/201=1 agent-environments/404=1 agent-resources/201=1,agent-environments/201=1 agent-environments/404=1 agent-resources/201=1
+GET,/agents/sessions/{session_id},agent-environments/200=1 agent-resources/200=2 agent-resources/404=2,agent-environments/200=1 agent-resources/200=2 agent-resources/404=2,agent-environments/200=1 agent-resources/200=2 agent-resources/404=2,agent-environments/200=1 agent-resources/200=2 agent-resources/404=2,agent-environments/200=1 agent-resources/200=2 agent-resources/404=2,agent-environments/200=1 agent-resources/200=2 agent-resources/404=2
 POST,/agents/sessions/{session_id},agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1,agent-resources/200=1
-DELETE,/agents/sessions/{session_id},agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1 workspace-fallback-restore/200=1 workspace-primary-restore/200=1 workspace-tls-python-3.55.1/200=1,agent-automations/200=1 agent-resources/200=1,agent-automations/200=1 agent-resources/200=1
+DELETE,/agents/sessions/{session_id},agent-automations/200=1 agent-environments/200=1 agent-resources/200=1,agent-automations/200=1 agent-environments/200=1 agent-resources/200=1,agent-automations/200=1 agent-environments/200=1 agent-resources/200=1,agent-automations/200=1 agent-environments/200=1 agent-resources/200=1 workspace-fallback-restore/200=1 workspace-primary-restore/200=1 workspace-tls-python-3.55.1/200=1,agent-automations/200=1 agent-environments/200=1 agent-resources/200=1,agent-automations/200=1 agent-environments/200=1 agent-resources/200=1
 GET,/agents/sessions/{session_id}/artifacts,,,,,,
 GET,/agents/sessions/{session_id}/artifacts/{artifact_id},,,,,,
 DELETE,/agents/sessions/{session_id}/artifacts/{artifact_id},,,,,,
 GET,/agents/sessions/{session_id}/artifacts/{artifact_id}/content,,,,,,
-GET,/agents/sessions/{session_id}/events,,,,,,
-POST,/agents/sessions/{session_id}/events,,,,,,
-GET,/agents/sessions/{session_id}/items,,,,,,
+GET,/agents/sessions/{session_id}/events,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1
+POST,/agents/sessions/{session_id}/events,agent-environments/202=1,agent-environments/202=1,agent-environments/202=1,agent-environments/202=1,agent-environments/202=1,agent-environments/202=1
+GET,/agents/sessions/{session_id}/items,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1,agent-environments/200=1
 GET,/agents/sessions/{session_id}/subagents,,,,,,
 GET,/agents/sessions/{session_id}/subagents/{subagent_id},,,,,,
 GET,/agents/sessions/{session_id}/subagents/{subagent_id}/items,,,,,,
@@ -40,7 +40,7 @@ GET,/agents/sessions/{session_id}/subagents/{subagent_id}/turns,,,,,,
 GET,/agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id},,,,,,
 GET,/agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}/items,,,,,,
 GET,/agents/sessions/{session_id}/traces,,,,,,
-GET,/agents/sessions/{session_id}/turns,agent-automations/200=4,agent-automations/200=3,agent-automations/200=4,agent-automations/200=4,agent-automations/200=4,agent-automations/200=4
+GET,/agents/sessions/{session_id}/turns,agent-automations/200=4 agent-environments/200=1,agent-automations/200=3 agent-environments/200=1,agent-automations/200=4 agent-environments/200=1,agent-automations/200=4 agent-environments/200=1,agent-automations/200=4 agent-environments/200=1,agent-automations/200=4 agent-environments/200=1
 GET,/agents/sessions/{session_id}/turns/{turn_id},,,,,,
 GET,/agents/sessions/{session_id}/turns/{turn_id}/items,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2,agent-automations/200=2
 GET,/agents/{agent_id},agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2,agent-registry/200=2 agent-registry/404=2
@@ -66,7 +66,7 @@ GET,/batches,,,,,,batch-gateway-restore/200=2 batch-model-restore/200=2
 GET,/batches/{batch_id},,,,batch-gateway-checkpoint/200=2 batch-model-checkpoint/200=2,,batch-gateway-restore/200=2 batch-gateway-restore/404=1 batch-model-restore/200=2 batch-model-restore/404=1
 POST,/batches/{batch_id}/cancel,,,,batch-gateway-submit/200=2 batch-gateway-submit/404=1 batch-gateway-submit/429=1 batch-model-submit/200=2 batch-model-submit/404=1 batch-model-submit/429=1,,batch-gateway-restore/200=1 batch-gateway-restore/409=1 batch-model-restore/200=1 batch-model-restore/409=1
 GET,/chat/completions,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
-POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,agent-automations/200=1 agent-registry/200=1 agent-resources/200=1 assistant-runs/200=1 assistants-release-readback/200=1 chatkit/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-files/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
+POST,/chat/completions,chats/200=1,chats/200=1,chats/200=1,agent-automations/200=1 agent-environments/200=1 agent-registry/200=1 agent-resources/200=1 assistant-runs/200=1 assistants-release-readback/200=1 chatkit/200=1 chats/200=1 evals/200=1 skills/200=1 speech-tls/200=1 vector-files/200=1 vector-store-lifecycle/200=1 voice-tls-python-3.55.1/200=1 webhooks/200=1 workspace-tls-python-3.55.1/200=1,chats/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 chats/200=1
 GET,/chat/completions/{completion_id},chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2,chats/200=2 chats/404=2
 POST,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1
 DELETE,/chat/completions/{completion_id},chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1,chats/200=1

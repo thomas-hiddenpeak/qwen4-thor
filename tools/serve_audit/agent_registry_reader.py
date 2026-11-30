@@ -24,11 +24,14 @@ def main():
     def capture(response):
         req = response.request
         assert (req.url.scheme, req.url.host, req.url.port) == (origin.scheme, origin.hostname, origin.port)
+        payload = response.read()
         observed.append(dict(method=req.method, path=req.url.path, query=req.url.query.decode('ascii'),
                              beta=req.headers.get('openai-beta'), role=roles[req.headers['authorization']],
                              body=json.loads(req.content) if req.content else None,
                              status=response.status_code, trace=response.headers['x-request-id'],
-                             mime=response.headers['content-type'].split(';')[0], reply=json.loads(response.read())))
+                             mime=response.headers['content-type'].split(';')[0], reply=json.loads(payload) if payload else None))
+        if response.status_code == 202:
+            observed[-1]['body_bytes'] = len(payload)
 
     context = ssl.create_default_context(cafile=cfg['certificate'])
     with ExitStack() as stack:
@@ -60,10 +63,15 @@ def main():
                     else:
                         agents = api.beta.agents
                         resource = cmd.get('resource', 'agents')
-                        target = {'agents': agents, 'sessions': agents.sessions,
-                                  'vaults': agents.vaults, 'credentials': agents.vaults.credentials,
-                                  'automations': agents.automations, 'invocations': agents.automations.invocations,
-                                  'turns': agents.sessions.turns, 'turn_items': agents.sessions.turns.items}[resource]
+                        if resource in ('environments', 'templates', 'environment_files', 'events', 'items'):
+                            target = {'environments': agents.environments, 'templates': agents.environments.templates,
+                                      'environment_files': agents.environments.files, 'events': agents.sessions.events,
+                                      'items': agents.sessions.items}[resource]
+                        else:
+                            target = {'agents': agents, 'sessions': agents.sessions,
+                                      'vaults': agents.vaults, 'credentials': agents.vaults.credentials,
+                                      'automations': agents.automations, 'invocations': agents.automations.invocations,
+                                      'turns': agents.sessions.turns, 'turn_items': agents.sessions.turns.items}[resource]
                         args = [cmd['ident']] if cmd['ident'] else []
                         if resource in ('credentials', 'invocations', 'turns'):
                             parent = {'credentials': 'vault_id', 'invocations': 'automation_id',
@@ -72,23 +80,28 @@ def main():
                                 args = [cmd[parent]]
                             else:
                                 fields = dict(fields, **{parent: cmd[parent]})
+                        elif resource in ('environment_files', 'events', 'items'):
+                            parent = 'environment_id' if resource == 'environment_files' else 'session_id'
+                            args = [cmd[parent]]
                         elif resource == 'turn_items':
                             args = [cmd['turn_id']]
                             fields = dict(fields, session_id=cmd['session_id'])
                         result = getattr(target, op)(*args, **fields)
                     if op == 'list':
                         previous = result
-                    parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+                    parsed = (result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+                              if result is not None else None)
                 else:
                     opts = {'headers': {'OpenAI-Beta': 'agents=v1'}}
                     if cmd['verb'] == 'GET':
                         opts['params'] = fields
                     kwargs = {'body': fields} if cmd['verb'] == 'POST' and not cmd.get('bodyless') else {}
-                    parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=dict[str, Any],
+                    result_type = type(None) if cmd.get('resource') == 'events' and op == 'create' else dict[str, Any]
+                    parsed = getattr(api, cmd['verb'].lower())(cmd['path'], cast_to=result_type,
                                                                options=opts, **kwargs)
             except openai.APIStatusError as error:
                 if not isinstance(error, openai.NotFoundError) and not (
-                        assistants and error.status_code == cmd.get('expected_error')):
+                        error.status_code == cmd.get('expected_error')):
                     raise
                 parsed = None
             assert len(observed) == 1

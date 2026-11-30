@@ -37,7 +37,8 @@ class Stack:
     def __init__(self, directory, certs, *, native=True, tls=True,
                  core_limit=LIMIT, edge_limit=LIMIT, legacy_core=False,
                  legacy_edge=False, prefix='', json_limit=1024, batch_fixture=False,
-                 vector_fixture=False, assistant_fixture=False, eval_fixture=False, webhook_policy=None):
+                 vector_fixture=False, assistant_fixture=False, eval_fixture=False, webhook_policy=None,
+                 environment_fixture=False):
         self.directory = directory
         directory.mkdir(mode=0o700)
         self.logs = []
@@ -64,6 +65,7 @@ class Stack:
                     json.dump(webhook_policy, stream)
             fixture = ('--webhook-api-fixture' if webhook_policy is not None else
                        '--eval-api-fixture' if eval_fixture else
+                       '--environment-api-fixture' if environment_fixture else
                        '--assistant-api-fixture' if assistant_fixture else
                        '--vector-api-fixture' if vector_fixture else
                        '--batch-api-fixture' if batch_fixture else '--files-api-fixture')
@@ -193,6 +195,27 @@ class FilesTransportTests(unittest.TestCase):
 
     def test_official_sdk_real_core_files_and_large_bytes(self):self.sdk(False)
     def test_official_sdk_native_tls_prefix_files_and_large_bytes(self):self.sdk(True)
+
+    def test_environment_template_and_creation_replay(self):
+        server = self.stack(environment_fixture=True)
+        path = '/v1/agents/environments'
+        headers = {'Content-Type': 'application/json', 'OpenAI-Beta': 'agents=v1'}
+        status, body = server.request('GET', path)
+        self.assertEqual(status, 400, body)
+        self.assertEqual(json.loads(body)['error']['code'], 'beta_required')
+        status, body = server.request('POST', path + '/templates', b'{"name":"release"}', headers)
+        self.assertEqual(status, 201, body)
+        template = json.loads(body)['id']
+        request = json.dumps({'environment': {'type': 'openai_hosted', 'environment_template_id': template}})
+        replay = dict(headers, **{'Idempotency-Key': 'project-release-copy'})
+        status, first = server.request('POST', path, request, replay)
+        self.assertEqual(status, 201, first)
+        status, second = server.request('POST', path, request, replay)
+        self.assertEqual(status, 201, second)
+        self.assertEqual(json.loads(second), json.loads(first))
+        status, body = server.request('POST', path, b'{"environment":{"type":"openai_hosted"}}', replay)
+        self.assertEqual(status, 409, body)
+        self.assertEqual(json.loads(body)['error']['code'], 'idempotency_key_conflict')
 
     def test_container_lifecycle_across_native_listeners(self):
         server = self.stack()

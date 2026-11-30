@@ -47,6 +47,8 @@ Python 3.42.1、3.55.1 和 Node 7.47.0 都读到了已有语音授权，并各�
 
 业务矩阵按 231 个公开方法和六版 SDK 列出实机回包。例如 `stream-gateway-restore/200=1` 表示该版本客户端在网关切换后，用原响应 ID 请求成功一次。空白表示所收录的原始记录未覆盖该组合。各组的发行身份、传输方式、故障阶段和原始凭据可从来源清单核对。[业务矩阵](evidence/serve-sdk-business-index-20261128/business.csv) · [来源清单](evidence/serve-sdk-business-index-20261128/sources.json)
 
+Agents 工作区在三版新版 SDK 使用资源方法，另三版使用官方通用请求。事件提交成功返回空体 202；GET 事件订阅从连接建立时开始接收后续状态，消费者可按回合完成和会话空闲事件结算。六版的实机回执同时核对查询答案、SSE 帧内的事件 ID 和随后读回的会话记录。 [实机回执](evidence/serve-environment-sdk-20261130/issued-six-sdk.json)
+
 来源清单的 `methods_with_success` 和 `method_sdk_pairs_with_success` 分别给出有成功回包的方法数、方法与版本组合数。每组请求数记录在 `sources` 下。旧上传记录中缺少查询串的请求保留在 `unassigned`。Responses 流式短验的七次原生 TLS SDK 请求和六次托管恢复 SDK 请求均可追溯到原始请求 ID；两次直接 HTTP 对照单独记录。可以用 `python3 -B -m tools.serve_audit.sdk_business_evidence build/sdk-business` 重建清单。
 
 双人转录的实机记录覆盖原生 TLS、主轻两档容量、模型重启和主网关切换。候选的七次转录和一次 Chat 以及发行后六版官方 SDK 的十二次转录均可追溯至原始请求 ID。发行后每版各读取一次 JSON 与 SSE，核对两位说话人、结束事件和计量。 [转录验收](evidence/serve-transcription-discovery-20261128/delivery.json)
