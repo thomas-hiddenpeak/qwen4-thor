@@ -239,8 +239,9 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
       for (const auto& [pointer, bytes] :
            {std::pair{&talker, kNativeTtsWeightBytes},
             std::pair{&codec, size_t(audio::TtsConfig::kCodecDecoderBytes)}}) {
-        const auto memory =
-            detail::AllocateCudaMemory(*pointer, bytes, "native_tts.weights");
+        const auto memory = detail::AllocateCudaMemory(
+            *pointer, bytes, "native_tts.weights", nullptr,
+            detail::CudaStorage::kReadOnlySpeechWeights);
         RecordDeviceMemoryFailure(memory, "native_tts.weights");
         if (!memory.ok()) {
           if (!memory.exhausted()) AbortBackendExecution();

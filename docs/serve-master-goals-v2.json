@@ -1273,14 +1273,14 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "managed packages and rollback",
-          "prompt-specific SDK flows"
+          "Qualify and seal managed primary and fallback packages",
+          "Exercise Guardian handoff and publish a reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -1288,9 +1288,10 @@
         "named_live_sdks": 3,
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
-        "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed",
-        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
+        "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
+        "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
       }
     },
     {
@@ -7791,14 +7792,14 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "managed packages and rollback",
-          "prompt-specific SDK flows"
+          "Qualify and seal managed primary and fallback packages",
+          "Exercise Guardian handoff and publish a reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -7806,9 +7807,10 @@
         "named_live_sdks": 3,
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
-        "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed",
-        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
+        "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
+        "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
       }
     },
     {
@@ -10830,14 +10832,14 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "managed packages and rollback",
-          "prompt-specific SDK flows"
+          "Qualify and seal managed primary and fallback packages",
+          "Exercise Guardian handoff and publish a reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -10845,9 +10847,10 @@
         "named_live_sdks": 3,
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
-        "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed",
-        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
+        "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
+        "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
       }
     },
     {
@@ -12567,6 +12570,12 @@
         "authenticated_chats": 3,
         "revision": 620,
         "delivery": "evidence/serve-resource-observer-replies-20261129/delivery.json"
+      },
+      "speech_weight_memory_20261201": {
+        "state": "bounded_weight_load_and_native_business_verified_both_capacities",
+        "evidence": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
+        "primary_queries": 98,
+        "light_queries": 78
       }
     },
     {
@@ -16959,14 +16968,14 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "managed packages and rollback",
-          "prompt-specific SDK flows"
+          "Qualify and seal managed primary and fallback packages",
+          "Exercise Guardian handoff and publish a reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -16974,9 +16983,10 @@
         "named_live_sdks": 3,
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
-        "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed",
-        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
+        "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
+        "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
       }
     }
   ],

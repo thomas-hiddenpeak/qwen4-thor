@@ -41,20 +41,41 @@ inline int DeviceMemoryFault(const char* site, const char* request) noexcept {
 #endif
 }
 
+enum class CudaStorage { kDevice, kReadOnlySpeechWeights };
+
 struct CudaMemoryBackend {
   static constexpr int kSuccess = cudaSuccess;
   static constexpr int kExhausted = cudaErrorMemoryAllocation;
   static constexpr int kInvalidValue = cudaErrorInvalidValue;
   const char* site;
   const char* request;
+  CudaStorage storage = CudaStorage::kDevice;
 
   int Allocate(void** pointer, size_t bytes) noexcept {
 #ifdef Q4T_STARTUP_RESERVATION
     runtime::ClearCudaQuotaRejection();
 #endif
     const int fault = DeviceMemoryFault(site, request);
-    return fault != kSuccess ? fault
-                             : static_cast<int>(cudaMalloc(pointer, bytes));
+    if (fault != kSuccess) return fault;
+    if (storage == CudaStorage::kReadOnlySpeechWeights) {
+      int device = 0, integrated = 0, concurrent = 0;
+      auto status = cudaGetDevice(&device);
+      if (status != cudaSuccess) return status;
+      status = cudaDeviceGetAttribute(&integrated, cudaDevAttrIntegrated,
+                                      device);
+      if (status != cudaSuccess) return status;
+      if (integrated) {
+        status = cudaDeviceGetAttribute(&concurrent,
+                                        cudaDevAttrConcurrentManagedAccess,
+                                        device);
+        if (status != cudaSuccess) return status;
+        // Thor can back managed pages on demand. Uploads touch the full
+        // payload in bounded pieces; the CUDA quota charges all bytes here.
+        if (concurrent)
+          return cudaMallocManaged(pointer, bytes, cudaMemAttachGlobal);
+      }
+    }
+    return cudaMalloc(pointer, bytes);
   }
   int Release(void* pointer) noexcept {
     const runtime::CleanupPhase phase(site);
@@ -69,8 +90,10 @@ struct CudaMemoryBackend {
 template <typename T>
 DeviceMemoryResult AllocateCudaMemory(T*& pointer, size_t bytes,
                                       const char* site,
-                                      const char* request = nullptr) noexcept {
-  CudaMemoryBackend backend{site, request};
+                                      const char* request = nullptr,
+                                      CudaStorage storage =
+                                          CudaStorage::kDevice) noexcept {
+  CudaMemoryBackend backend{site, request, storage};
   auto result = AllocateDeviceMemory(backend, pointer, bytes);
 #ifdef Q4T_STARTUP_RESERVATION
   const auto reason = runtime::LastCudaQuotaRejection();
