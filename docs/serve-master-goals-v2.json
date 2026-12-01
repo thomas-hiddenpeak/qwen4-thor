@@ -1289,7 +1289,8 @@
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed"
+        "light": "persisted voice, independent ASR, revocation and Chat passed",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
       }
     },
     {
@@ -7806,7 +7807,8 @@
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed"
+        "light": "persisted voice, independent ASR, revocation and Chat passed",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
       }
     },
     {
@@ -10844,7 +10846,8 @@
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed"
+        "light": "persisted voice, independent ASR, revocation and Chat passed",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
       }
     },
     {
@@ -16972,7 +16975,8 @@
         "release": "rev644 remains registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "ready and created, strict NVML timeout during Live",
-        "light": "persisted voice, independent ASR, revocation and Chat passed"
+        "light": "persisted voice, independent ASR, revocation and Chat passed",
+        "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json"
       }
     }
   ],
