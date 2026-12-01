@@ -3130,6 +3130,72 @@ Q4T_TEST(chatkit_program_tools_browser_continuation_and_interruption) {
   return true;
 }
 
+Q4T_TEST(agent_program_tools_revoked_mcp_declaration_prevents_next_call) {
+  Server server;
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  auto registered = RegisterWorkflowMcp(objects, server, config, true);
+  Q4T_CHECK(ExecutionOk(registered));
+  auto start = Object({{"agent_id", *registered.value.Find("id")},
+                       {"environment", Object({{"type", String("none")}})},
+                       {"input", String("Read the project document")}});
+  ResponsesExecution run(objects);
+  auto session = PrepareAgentSessionExecution(
+      objects, start, config, ExecutionAccess(), std::time(nullptr), run);
+  Q4T_CHECK(ExecutionOk(session));
+  const auto id = session.value.GetString("id");
+  auto begin = [](ResponsesExecution& step, std::string* wire) {
+    step.BindBackgroundControl(
+        std::make_shared<RequestControl>(step.Id(), "", Clock::now() + 10s));
+    return ExecutionOk(step.Begin(wire)) &&
+           ExecutionOk(step.StartRunning(wire));
+  };
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(
+      begin(run, &wire) &&
+      ProgramCode(
+          &run,
+          "await tools.read_revision({}); const r=await tools['mcp:project']"
+          ".read_project({path:'docs/MODEL.md'}); text(r.content[0].text);",
+          &wire) &&
+      ExecutionOk(run.RunPrograms(1, &waiting, {})) && waiting &&
+      ExecutionOk(run.Finish(false, 1, {}, std::time(nullptr), &wire)));
+  AgentSessionView view;
+  Q4T_CHECK(ExecutionOk(ReadAgentSessionTurn(objects, id, "", ExecutionAccess(),
+                                             &view)) &&
+            view.session.GetArray("required_actions")->array.size() == 1);
+  const auto& action = view.session.GetArray("required_actions")->array.front();
+  Json changes;
+  Q4T_CHECK(
+      Parse(R"({"agent":{"tools":[{"type":"programmatic_tool_calling"}]}})",
+            &changes) &&
+      ExecutionOk(
+          UpdateAgentSession(objects, id, changes, config, ExecutionAccess())));
+  const auto events = Object(
+      {{"events",
+        Array({Object({{"type", String("agent.session.input.tool_result")},
+                       {"turn_id", *view.turn.Find("id")},
+                       {"call_id", *action.Find("call_id")},
+                       {"success", Boolean(true)},
+                       {"output", String("ok")}})})}});
+  ResponsesExecution resumed(objects);
+  const auto requests = server.Requests().size();
+  bool replay = false;
+  Q4T_CHECK(ExecutionOk(PrepareAgentSessionEvents(
+                objects, id, events, "callback", config, ExecutionAccess(),
+                resumed, &replay)) &&
+            !replay && resumed.PendingProgramResume() && begin(resumed, &wire));
+  auto denied = resumed.RunPrograms(0, &waiting, {});
+  Q4T_CHECK(denied.http_status == 403 && denied.code == "mcp_tool_denied" &&
+            server.calls == 0 && server.Requests().size() == requests);
+  ResponsesExecution::ObserveError(&resumed, denied.http_status, denied.message,
+                                   denied.code);
+  Q4T_CHECK(ExecutionOk(resumed.CloseUnfinished()));
+  return true;
+}
+
 Q4T_TEST(chatkit_registered_mcp_browser_selects_and_calls_pinned_workflow) {
   Server server;
   ExecutionFixture fixture;

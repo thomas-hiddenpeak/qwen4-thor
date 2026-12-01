@@ -17,6 +17,7 @@ Status ValidateResponsesAllowedCallers(const io::Json& definition,
                                        ChatPlanError* error,
                                        const std::string& path);
 bool ResponsesToolAllows(const io::Json& definition, std::string_view caller);
+bool ResponsesProgramsEnabled(const io::Json& declarations);
 std::string ResponsesMcpProgramNamespace(std::string_view server_label);
 std::string ResponsesMcpProgramCallId(std::string_view program_call_id,
                                       size_t index,
@@ -70,6 +71,11 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const io::Json& history,
 ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,
                                     const StateAccess& access,
                                     io::Json* emitted);
+// A managed workflow can narrow a registered function between callbacks.
+// Check only new dispatches against its current declaration.
+ObjectReply ValidateApplicationProgramCalls(
+    const ResponsesProgramState& program, const io::Json& active_tools,
+    const io::Json& emitted, const StateAccess& access);
 ObjectReply BindResponsesProgramContracts(const ResponsesProgramState& program,
                                           const io::Json& items,
                                           io::Json* contracts);

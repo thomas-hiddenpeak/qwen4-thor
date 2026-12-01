@@ -235,6 +235,13 @@ ObjectReply CallsContract(const ResponsesProgramState& program,
 }
 }  // namespace
 
+bool ResponsesProgramsEnabled(const Json& declarations) {
+  return std::ranges::any_of(declarations.array, [](const Json& tool) {
+    return tool.GetString("type") == "programmatic_tool_calling" &&
+           tool.GetBool("enabled", true);
+  });
+}
+
 void InterruptResponsesPrograms(Json* history, std::string_view reason) {
   std::unordered_set<std::string> ended;
   for (const auto& item : history->array)
@@ -788,6 +795,42 @@ ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,
   }
   *emitted = std::move(result);
   return {};
+}
+
+ObjectReply ValidateApplicationProgramCalls(
+    const ResponsesProgramState& program, const Json& active_tools,
+    const Json& emitted, const StateAccess& access) {
+  auto checks = Array();
+  for (const auto& call : emitted.array) {
+    if (call.GetString("type") != "function_call") continue;
+    const auto name = call.GetString("name");
+    const auto current =
+        std::ranges::find_if(active_tools.array, [&](const Json& tool) {
+          return tool.GetString("type") == "function" &&
+                 tool.GetString("name") == name &&
+                 ResponsesToolAllows(tool, "programmatic");
+        });
+    if (current == active_tools.array.end())
+      return Error(403, "program_tool_denied",
+                   "The workflow no longer authorizes this function");
+    const auto* schema = current->Find("parameters");
+    if (!schema || schema->IsNull()) continue;
+    const auto* sealed =
+        FindTool(program.tools, ResponsesToolModelName("", name, "function"));
+    if (!sealed) return Invalid("Function missing from the program snapshot");
+    const auto* original = sealed->Find("definition")->Find("parameters");
+    // AdvanceResponsesProgram has already validated the original schema.
+    if (!original || !Same(*original, *schema))
+      checks.array.push_back(Object({{"schema", *schema},
+                                     {"output", *call.Find("arguments")},
+                                     {"param", String("arguments")}}));
+  }
+  auto checked = ValidateToolResultSchemas(
+      checks, {access.scope, access.deadline, access.cancelled});
+  if (checked.http_status == 400)
+    return Error(403, "program_tool_denied",
+                 "The arguments exceed the current workflow's function schema");
+  return checked;
 }
 
 ObjectReply BindResponsesProgramContracts(const ResponsesProgramState& program,

@@ -156,6 +156,34 @@ Q4T_TEST(agent_program_tools_disabled_explicit_and_omitted_settings) {
   return true;
 }
 
+Q4T_TEST(agent_program_tools_check_new_dispatch_against_updated_schema) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  const auto pending = Pending(store);
+  const auto& output = *pending.GetArray("output");
+  StateCipher cipher(store);
+  std::vector<ResponsesProgramState> programs;
+  Q4T_CHECK(Ok(OpenResponsesPrograms(cipher, output, Config(), Access(),
+                                     &programs)) &&
+            programs.size() == 1);
+  const auto dispatch = Array({output.array.at(1)});
+  auto tools = *Request().GetArray("tools");
+  const auto check = [&] {
+    return ValidateApplicationProgramCalls(programs.front(), tools, dispatch,
+                                           Access());
+  };
+  Q4T_CHECK(Ok(check()));
+  auto& path = Field(
+      Field(Field(tools.array.back(), "parameters"), "properties"), "path");
+  Set(&path, "enum", Array({String("docs/MODEL.md")}));
+  Q4T_CHECK(Ok(check()));
+  Set(&path, "enum", Array({String("docs/STATUS.md")}));
+  Q4T_CHECK(check().code == "program_tool_denied");
+  tools.array.pop_back();
+  Q4T_CHECK(check().code == "program_tool_denied");
+  return true;
+}
+
 Q4T_TEST(agent_program_tools_resume_by_owned_call_and_expose_sdk_children) {
   Fixture fixture;
   ObjectStore store(fixture.options);

@@ -4655,6 +4655,26 @@
         ],
         "business": "evidence/serve-chatkit-registered-mcp-20261202/business.json",
         "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
+      },
+      "registered_programmatic_tools_20261202": {
+        "stage": "implementation_candidate",
+        "agent_and_chatkit": true,
+        "registered_children": [
+          "function",
+          "mcp"
+        ],
+        "execution": "existing native Responses program executor",
+        "contract": "Client results inherit their authenticated parent. New dispatches must satisfy current registration and original program authority.",
+        "qualified": [
+          "route inventory with 41 mutation controls",
+          "two targeted capability migration checks"
+        ],
+        "pending": [
+          "native regressions on Thor",
+          "primary and light TLS business acceptance",
+          "rollback package and operator handoff"
+        ],
+        "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs"
       }
     },
     {
@@ -8950,6 +8970,26 @@
         ],
         "business": "evidence/serve-chatkit-registered-mcp-20261202/business.json",
         "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
+      },
+      "registered_programmatic_tools_20261202": {
+        "stage": "implementation_candidate",
+        "agent_and_chatkit": true,
+        "registered_children": [
+          "function",
+          "mcp"
+        ],
+        "execution": "existing native Responses program executor",
+        "contract": "Client results inherit their authenticated parent. New dispatches must satisfy current registration and original program authority.",
+        "qualified": [
+          "route inventory with 41 mutation controls",
+          "two targeted capability migration checks"
+        ],
+        "pending": [
+          "native regressions on Thor",
+          "primary and light TLS business acceptance",
+          "rollback package and operator handoff"
+        ],
+        "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs"
       }
     },
     {

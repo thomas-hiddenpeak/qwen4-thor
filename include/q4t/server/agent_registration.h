@@ -11,7 +11,6 @@ Status ValidateAgentRegistration(const io::Json& value,
 io::Json NativeAgentWebSearch(const io::Json& tool);
 // Public Responses declaration for one registered service-side MCP tool.
 ObjectReply NativeAgentMcp(const io::Json& tool);
-bool AgentProgramsEnabled(const io::Json& tools);
 // Project one normalized workflow tool onto the Responses execution contract.
 // A disabled declaration leaves the result null.
 ObjectReply NativeAgentTool(const io::Json& tool, bool programs);

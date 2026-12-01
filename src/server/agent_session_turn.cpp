@@ -57,7 +57,7 @@ ObjectReply NativeRequest(const Json& session, Json input, bool tool_search) {
   const auto& agent = *session.Find("agent");
   const auto& registered = *agent.GetArray("tools");
   const auto& session_tools = registered.array;
-  const bool programs = AgentProgramsEnabled(registered);
+  const bool programs = ResponsesProgramsEnabled(registered);
   auto tools = Array();
   // The registration enables discovery, but the session owner can revoke its
   // last deferred function while the current call is waiting for a result.

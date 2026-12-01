@@ -524,6 +524,10 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   }
   ChatPlanError error;
   Json effective_tools;
+  if (!ProgramOwner().empty() && PendingProgramResume() &&
+      (!declarations || !ResponsesProgramsEnabled(*declarations)))
+    return Error(403, "program_tool_disabled",
+                 "The current workflow does not enable program execution");
   auto mcp = PrepareMcp(config);
   if (!mcp.ok()) return mcp;
   auto status = PlanResponsesFileSearchBindings(envelope_.request,
@@ -548,9 +552,6 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   }
   status = BindActiveTools(tools.active, &error);
   if (!status) return Error(error.http_status, error.code, status.message());
-  if (!ProgramOwner().empty() && !program_enabled_ && PendingProgramResume())
-    return Error(403, "program_tool_disabled",
-                 "The current workflow does not enable program execution");
   auto result_contracts = plan_.tool_contracts;
   if (encrypted_input) {
     // Opening an authenticated compaction may expand consumed historical

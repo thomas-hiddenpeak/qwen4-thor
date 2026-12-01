@@ -266,13 +266,6 @@ ObjectReply NativeAgentMcp(const io::Json& tool) {
   return result;
 }
 
-bool AgentProgramsEnabled(const io::Json& tools) {
-  return std::ranges::any_of(tools.array, [](const Json& tool) {
-    return tool.GetString("type") == "programmatic_tool_calling" &&
-           tool.GetBool("enabled", true);
-  });
-}
-
 ObjectReply NativeAgentTool(const io::Json& tool, bool programs) {
   ObjectReply result;
   const auto type = tool.GetString("type");

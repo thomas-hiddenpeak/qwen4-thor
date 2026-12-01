@@ -178,17 +178,9 @@ ObjectReply ResponsesExecution::RunPrograms(
       auto result = AdvanceResponsesProgram(program, access_, &emitted);
       if (!result.ok()) return result;
       if (!ProgramOwner().empty()) {
-        for (const auto& call : emitted.array) {
-          if (call.GetString("type") != "function_call") continue;
-          const auto name = call.GetString("name");
-          if (std::ranges::none_of(program_tools_.array, [&](const Json& tool) {
-                return tool.GetString("type") == "function" &&
-                       tool.GetString("name") == name &&
-                       ResponsesToolAllows(tool, "programmatic");
-              }))
-            return Error(403, "program_tool_denied",
-                         "The workflow no longer authorizes this function");
-        }
+        result = ValidateApplicationProgramCalls(program, program_tools_,
+                                                 emitted, access_);
+        if (!result.ok()) return result;
       }
       const auto terminal = std::find_if(
           emitted.array.begin(), emitted.array.end(), [](const auto& item) {

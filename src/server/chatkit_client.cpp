@@ -237,7 +237,7 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
   std::string_view mcp_session;
   if (const auto* registered = definition.GetArray("tools")) {
     auto tools = Array();
-    const bool programs = AgentProgramsEnabled(*registered);
+    const bool programs = ResponsesProgramsEnabled(*registered);
     for (const auto& tool : registered->array) {
       auto native = NativeAgentTool(tool, programs);
       if (!native.ok()) return native;
