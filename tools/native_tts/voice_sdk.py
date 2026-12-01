@@ -23,6 +23,8 @@ RESPONSE_LIMIT = 4 << 20
 def legacy_control(client, action, body):
     consents = '/audio/voice_consents'
     voices = '/audio/voices'
+    if action == 'voice_create' and body.get('type') == 'prompt':
+        return client.post(voices, cast_to=object, body=body)
     if action in ('consent_create', 'voice_create'):
         path, field = ((consents, 'recording') if action == 'consent_create'
                        else (voices, 'audio_sample'))
@@ -124,7 +126,11 @@ def execute(config, *, transport=None):
             http_client=http)
         body = dict(config.get('request', {}))
         action = config['action']
-        if action in ('consent_create', 'voice_create', 'transcribe'):
+        prompt_voice = action == 'voice_create' and body.get('type') == 'prompt'
+        if prompt_voice and 'audio' in config:
+            raise ValueError('prompt voice SDK input contains an audio fixture')
+        if action in ('consent_create', 'transcribe') or (
+                action == 'voice_create' and not prompt_voice):
             audio = config['audio']; path = Path(audio['path'])
             if not path.is_absolute() or not 0 < path.stat().st_size <= 10 << 20:
                 raise ValueError('invalid fixed SDK input')
