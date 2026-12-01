@@ -136,6 +136,7 @@ Status LoadTtsAssets(const std::string& directory, TtsHostAssets* out,
         if (auto s = detail::CheckModelAssetControl(control, failure); !s)
           return s;
       }
+      if (!selection.load_text_tokenizer) return Status{};
       text::TokenizerLimits limits;
       limits.max_tokenizer_bytes = 5 * 1024 * 1024;
       limits.max_vocab_size = 151643;

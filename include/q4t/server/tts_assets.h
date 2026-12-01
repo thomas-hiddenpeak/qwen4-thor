@@ -56,6 +56,9 @@ struct TtsAssetSelection {
   // additionally validates its encoder; synthesis consumes the decoder only.
   bool include_codec = true;
   bool include_encoder = false;
+  // Metadata digests are always checked. An encoder or a caller that already
+  // owns the identical verified text tokenizer can skip its in-memory build.
+  bool load_text_tokenizer = true;
   std::optional<detail::ModelAssetProfile> TalkerProfile() const;
   bool Valid() const { return TalkerProfile().has_value(); }
 };

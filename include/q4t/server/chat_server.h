@@ -776,9 +776,9 @@ class ChatServer {
   TtsServiceLimits tts_limits_;
   AsrHealth tts_health_, tts_base_health_, tts_design_health_;
   std::mutex tts_mu_, tts_tok_mu_;
-  // Metadata/tokenizers are immutable once published. The variants have
-  // separate ownership; they share a cancellable tokenizer execution mutex.
-  std::unique_ptr<text::Tokenizer> tts_tok_, tts_base_tok_, tts_design_tok_;
+  // The three pinned text vocabularies, merges and token configurations are
+  // byte-identical. Each family verifies its own assets before use.
+  std::unique_ptr<text::Tokenizer> tts_tok_;
   uint8_t* d_tts_talker_ = nullptr;
   uint8_t* d_tts_codec_ = nullptr;
   TtsBoundWeights tts_weights_;

@@ -136,7 +136,6 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
   const bool base = variant == audio::TtsVariant::kBase17B;
   auto& health = TtsHealth(variant);
   const bool design = variant == audio::TtsVariant::kVoiceDesign17B;
-  auto& tokenizer = design ? tts_design_tok_ : base ? tts_base_tok_ : tts_tok_;
   const auto& directory = design ? tts_design_model_dir_
                           : base ? tts_base_model_dir_
                                  : tts_model_dir_;
@@ -195,7 +194,8 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
         access.deadline,
         Clock::now() + std::chrono::milliseconds(kModelAssetTimeoutMs));
     if (!LoadTtsAssets(directory, &assets, control, &cause, weights,
-                       kTtsAssetStagingBytes, {variant, true})) {
+                       kTtsAssetStagingBytes,
+                       {variant, true, false, tts_tok_ == nullptr})) {
       if (cancelled() || cause == GrammarFailure::kCancelled)
         return interrupted();
       if (cause == GrammarFailure::kResource)
@@ -268,7 +268,7 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
       talker = codec = nullptr;
       tts_weights_ = bound;
     }
-    if (!tokenizer) tokenizer = std::move(assets.tokenizer);
+    if (!tts_tok_) tts_tok_ = std::move(assets.tokenizer);
     health.Loaded(weights, weights ? kNativeTtsWeightBytes +
                                          audio::TtsConfig::kCodecDecoderBytes
                                    : 0);

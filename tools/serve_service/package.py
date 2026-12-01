@@ -1389,14 +1389,22 @@ def check_tts_capabilities(capabilities, selected, base=None, asr=None, design=N
     prompt = design is not None
     require(registration.get('prompt_voice_design', False) is prompt,
             'package changes configured prompt voice registration')
+    if 'types' in registration:
+        types = registration['types']
+        expected_types = {'audio_sample', 'prompt'} if prompt else {'audio_sample'}
+        require(type(types) is list and len(types) == len(expected_types) and
+                all(type(name) is str for name in types) and set(types) == expected_types,
+                'voice registration types differ from the configured families')
+    if 'audio_sample_enabled' in registration:
+        require(registration['audio_sample_enabled'] is expected_registration,
+                'package changes configured audio sample registration')
     if prompt:
         require(base is not None and registration.get('prompt_voice_model') == NATIVE_TTS_DESIGN['model']
                 and registration.get('prompt_voice_revision') == NATIVE_TTS_DESIGN['revision']
                 and registration.get('prompt_voice_weight_sha256') == NATIVE_TTS_DESIGN['weight_sha256']
                 and registration.get('prompt_voice_consumption') == 'live'
                 and registration.get('prompt_voice_limit') == 100
-                and registration.get('audio_sample_enabled') is expected_registration
-                and 'prompt' in registration.get('types', []),
+                and 'audio_sample_enabled' in registration and 'types' in registration,
                 'accepted engine lacks the configured prompt voice identity or consumption contract')
     require(registration.get('enabled', False) is (expected_registration or prompt),
             'package changes configured voice registration dependencies')

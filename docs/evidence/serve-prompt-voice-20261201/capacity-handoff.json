@@ -1,0 +1,279 @@
+{
+  "schema": "q4t-prompt-voice-capacity-handoff-v1",
+  "date": "2026-12-01",
+  "status": "LIGHT_HANDOFF_PASSED_PRIMARY_LIVE_PENDING",
+  "profile": "Measured with the full registered capacities and optional VoiceDesign on a candidate engine. The native TLS admission peer is a fixture. Production service revision 644 remains registered.",
+  "setup_checks": {
+    "model_starts": 0,
+    "attempt": "light-01",
+    "problem": "Fixture first looked for SIP workers in the ordinary engine file table. The sealed live_workers table and executable digests were used on the next run.",
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "queries": 3,
+      "completed": 3,
+      "last_status": "OK",
+      "worker_reaped": true,
+      "exit_sha256": "729ec74f932c953fa3daf714ee6752bc18b7b9e70c99dbe0d546886380a45af5",
+      "queries_sha256": "5b1a6824801c5c9acf7d00333c0d049f034940165e02092f40e934bc3465a2c0"
+    }
+  },
+  "primary_admission_before": {
+    "process_exit": 1,
+    "http_requests": 0,
+    "reason": "no_supported_capacity_fits_estimate",
+    "resident_bytes": 16311279364,
+    "log_sha256": "5e705cbae047ecd70d2583e49f91af9bab20922c3acb680a89831d823560d961",
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "queries": 4,
+      "completed": 4,
+      "last_status": "OK",
+      "worker_reaped": true,
+      "exit_sha256": "868b24134d1d749bbe047f4621a9ae8571b4bbea63aba47839482a2adb82f95a",
+      "queries_sha256": "ea7d3fd6217969cd8ac2329930e0acd8834c936537fe06fd028d22c18b2e3b93"
+    }
+  },
+  "original_light": {
+    "engine": "6193e395947109ac58c9c8ea5c0d9be436d14ee6b4c9e485bc70674beadddfc5",
+    "protocol": "012c44d19536d1e3f0532b107461b63993461e41da1d55db757a30e311828b12",
+    "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "process_exit": 0,
+    "seconds": 76.2,
+    "protected": true,
+    "protected_file_count": 20,
+    "plan_sha256": "9666e499d3fbe0c2a507302d9afe6279435be346229ad6a4830b100d0f40ff3e",
+    "result_sha256": "26ad88f8883f538528b579434f9ec1026bf11a12937b28cf60f94a2fe83b72cd",
+    "configuration_sha256": "4bff5713504fc28b9eecee8da155594e5b5417a3f068ac2678976bbac562d9bf",
+    "capabilities_sha256": "39e0a0005a9fdd5d5b258f2259018336678bb5e403d28cdaac99e374bb9fe67d",
+    "operations": [
+      {
+        "sdk": "node-7.47.0",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "e821bd3f4005b0dbd2ec9958768ecde6356798700fb148904835436a4c16ede4",
+        "response_sha256": "6cc4b4edb4b7fded1c7ae7b803a3c100f37337eba0cf43f71b1aba28bb7fa19a"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "peer-delete",
+        "role": "beta",
+        "status": 404,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ],
+    "effective_context": 8192,
+    "mtp": false,
+    "allow_media": true,
+    "lease": {
+      "status": "COMMAND_FAILED",
+      "queries": 78,
+      "completed": 78,
+      "last_status": "OK",
+      "worker_reaped": true,
+      "exit_sha256": "9b395b733b09932463053e33c6cfdf93ee9215eb67069b573c4506459ed10ba2",
+      "queries_sha256": "2a886413cc19375b56f5dbcbebf2d2f7b1e981ccda0a557a7890a848ac67a41c"
+    },
+    "exact_content": "FAILED",
+    "wire_transcript": "The blue train arrives at noon.\n\n<q4t_self_correction>",
+    "bytes": 264960,
+    "closed": 1000,
+    "independent_review": {
+      "wire": "eeafa6e2cd2010069f3c439f57e0b41dff77c163f6e084fa6be993b41480eff7",
+      "pcm_sha256": "2cc5ddc6d774564ca8b8916289fb7fc3dde92f5c4322fe93e2f174cbae65402e",
+      "raw_transcript": "The blue train arrives at noon.\n\n<q4t_self_correction>",
+      "no_hint_asr": "The blue train arrives at noon. Quoted for T self collection."
+    },
+    "retained": true
+  },
+  "primary_after": {
+    "engine": "27c90428aa993e247defc0df1a7e5ac37bce226f8aaaf0716965502b4990445f",
+    "protocol": "8338c8acf45855fe55e73f60038ca0c7f441d46e41240eceb663b04c11c2a740",
+    "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "process_exit": 0,
+    "seconds": 87.2,
+    "protected": true,
+    "protected_file_count": 20,
+    "plan_sha256": "9685b10a5c8dc7371ce1314451e2e564d75107e2eb5d9f208173cc77132a59f7",
+    "result_sha256": "0e1778c8ec1a83f71254de964322f88b6d73f2a391d0f0d9d76ebab68dd44106",
+    "configuration_sha256": "ec61b1d237337c77e898fa06d27c2c63e035ac66b515acaf36e0aec76d6c43ce",
+    "capabilities_sha256": "c78bc0f9f59d9b6a3a95bd0176b56ec93c9f0f1e9d2e5614b22332d34f4996ca",
+    "operations": [
+      {
+        "sdk": "python-3.55.1",
+        "label": "previous-light-asr",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "cdfeb76abfa74cf2b9a350cce4face0e95701ea799733494659aa4c053a401f0",
+        "response_sha256": "9d173808063a2bfa9f4fd6cead15404b03950a5737636e55e3bfbf46cfbec327"
+      },
+      {
+        "sdk": "python-3.55.1",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "f550a1aad2cec1ab441b957a070ca5786b79fcae01e29c6824ff0775019a3a46",
+        "response_sha256": "e572a1f3d71596798d3ffba2d7ffbce6476b3ec5a5856954dcee66ff1d139be7"
+      },
+      {
+        "sdk": "python-3.55.1",
+        "label": "peer-delete",
+        "role": "beta",
+        "status": 404,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ],
+    "effective_context": 8192,
+    "mtp": true,
+    "allow_media": true,
+    "lease": {
+      "status": "ENV_ABORT",
+      "queries": 72,
+      "completed": 71,
+      "last_status": "TIMEOUT",
+      "worker_reaped": true,
+      "exit_sha256": "a20106208f34556b597da5efdb1fc1c7f5f8f9a7d105754dfe89512b9f3f9570",
+      "queries_sha256": "79d20e105682eec4a5f4a60a117a0548238dca6300577b5c846b326836dac586"
+    },
+    "resident_bytes": 15774408452,
+    "voice_created": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+    "interrupted_during": "Live SDK, after create and foreign delete. The strict lease stopped its own test on NVML timeout.",
+    "result": "ENV_ABORT",
+    "candidate_exit": 0,
+    "kernel_in_lease": {
+      "nv_err_no_memory": 7,
+      "receipt": "060730f00d267301dd67adb1a61afc123dabccd0e7be124ff539d761dd3c8560",
+      "cause": "correlation only"
+    }
+  },
+  "light_handoff": {
+    "engine": "27c90428aa993e247defc0df1a7e5ac37bce226f8aaaf0716965502b4990445f",
+    "protocol": "8338c8acf45855fe55e73f60038ca0c7f441d46e41240eceb663b04c11c2a740",
+    "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "process_exit": 0,
+    "seconds": 74.8,
+    "protected": true,
+    "protected_file_count": 20,
+    "plan_sha256": "3e31fbb0482212c381a4b93eee93acaf13c171b912d65e2d13061b4d00b3fc42",
+    "result_sha256": "e25d46879ba090a1bac20bd7181e4cb390e53b3912e169195e25a46ea2f9edb5",
+    "configuration_sha256": "d44ce06f98afbdd74e8776a46c07e306bd15c25f4eb1d76f8b3dc94d474e764b",
+    "capabilities_sha256": "aa37b63c29a4233d41a523554e6804059fe42871f8d902ee34138e5ef1d78f01",
+    "operations": [
+      {
+        "sdk": "node-7.47.0",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "2edd2a3adfc22f3faf23629463e00a5158992e022d8dcbb0c4cb455cb3f11e90",
+        "response_sha256": "df01d52709ba8f7a34cc5e5cb5e6e754a56a981693941bc89fc3dab97ef6a56d"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "peer-delete",
+        "role": "beta",
+        "status": 404,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "live-asr",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "0210c59d51c1b9a20be9be9afa7399c86554c6fed0f996a1923f11fc9b55e42d",
+        "response_sha256": "8f72979b337a53492271d4998a00da46d6ee33c59ede7d722d47a0c7075fe7bc"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "4f9b7cd36789726e8fe787532196194699dc1c7032f62d0211d77574a1a04214"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "delete-persisted",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "3f0b4a1b2eaee9b2b5e9e2273a98229ae24a83df25ed53aa4a34af00dc8f85c8"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "already-deleted",
+        "role": "alpha",
+        "status": 404,
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "label": "core",
+        "role": "alpha",
+        "status": 200,
+        "request_sha256": "c2cfd219fb2576ea3376bee34a754dfc154a5cf6ddb7668c8c6ea4e9f4e577f9",
+        "response_sha256": "ccb18c3088e20e555ee04ee0f9ec862dc5fa81dd28625ba9e8441d397aa25686"
+      }
+    ],
+    "effective_context": 8192,
+    "mtp": false,
+    "allow_media": true,
+    "lease": {
+      "status": "COMPLETED",
+      "queries": 76,
+      "completed": 76,
+      "last_status": "OK",
+      "worker_reaped": true,
+      "exit_sha256": "df30075583bc43ccad3e3530fc5e36d7ab023c30152ab9671c354859abc0a972",
+      "queries_sha256": "a4349217aaef5904022f4abf88435e14697420eb0c32cbf7c490ae46f730b5aa"
+    },
+    "state_files": 4,
+    "state_inventory_sha256": "a4d5f9cb60c4f7249ee969772ab29d18f334558a055eaff1db7494526e2c6743",
+    "persisted_voice": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+    "new_voice": "voice_9f4b5986cadf155e6151e5f5d0970a3e",
+    "live": {
+      "session": "live_bd2a11e5f53a150462566d8627a7fb36",
+      "voice": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+      "close_code": 1000,
+      "events": {
+        "session.started": 1,
+        "session.usage.updated": 17,
+        "session.input_transcript.delta": 7,
+        "session.output_audio.delta": 58,
+        "session.output_transcript.delta": 1,
+        "session.closed": 1
+      },
+      "input": "The blue train arrives at noon.",
+      "output": "The blue train arrives at noon.",
+      "bytes": 99840,
+      "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+      "sdk": "node-7.47.0",
+      "independent_asr": "The blue train arrives at noon.",
+      "target_exact": true
+    },
+    "chat": "42",
+    "status": "PASS"
+  },
+  "migration": {
+    "from_revision": 644,
+    "explicit_activation": true,
+    "reverse_removal": false,
+    "worktree_fixtures_restored": true
+  },
+  "targeted_cpu": {
+    "migration_package_and_receipts": 126,
+    "asset_metadata": 8,
+    "asset_tests_sha256": "c2914a7085c84f4b49471694933e68440a8059bd13a83005a5ec2420651370ee",
+    "migration_tests_sha256": "d4259118470a5db2824fc4df7054c3412bf2dbd6434f75b29557d7c5956fbbbd"
+  },
+  "delivery": {
+    "default_revision": 644,
+    "changed_default": false,
+    "managed_rollover": "pending",
+    "primary_live": "incomplete",
+    "listening": "pending"
+  }
+}

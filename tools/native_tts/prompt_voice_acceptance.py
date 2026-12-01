@@ -51,7 +51,7 @@ def session_request(voice):
                 delegation=dict(type='client', acknowledgement_delay_ms=600000))
 
 
-def session_audio(answer, voice):
+def session_audio(answer, voice, *, check_text=True):
     events = answer['events']
     kinds = [event['type'] for event in events]
     counts = Counter(kinds)
@@ -71,7 +71,9 @@ def session_audio(answer, voice):
     said = ''.join(parts('session.output_transcript.delta'))
     require(3840 <= len(pcm) <= (4 << 20) and len(pcm) % 2 == 0 and any(pcm),
             'empty or incomplete Live PCM')
-    require(normalize(heard) == normalize(TARGET) == normalize(said), 'Live transcript differs')
+    require(heard and said, 'Live transcript absent')
+    if check_text:
+        require(normalize(heard) == normalize(TARGET) == normalize(said), 'Live transcript differs')
     return pcm, dict(session=session['id'], voice=voice, close_code=1000, events=dict(counts),
                      input=heard, output=said, bytes=len(pcm), pcm_sha256=digest(pcm))
 
@@ -119,13 +121,14 @@ class Clients:
         version = sdk.split('-', 1)[1]
         expected_method, path = {
             'voice_create': ('POST', '/audio/voices'), 'transcribe': ('POST', '/audio/transcriptions'),
+            'chat': ('POST', '/chat/completions'),
             'voice_delete': ('DELETE', '/audio/voices/'+request.get('voice_id', ''))}[action]
         require((ex['method'], ex['url']) == (expected_method, self.endpoint+path) and
                 ex['sdk_version'] == receipt['version'] == version and
                 ex['sdk_language'].lower() == ('js' if sdk.startswith('node') else 'python') and
                 digest(raw) == receipt['wire_sha256'] and digest(actual) == ex['request_sha256'],
                 'SDK route, bytes or version differs: '+label)
-        generic = sdk in LEGACY and action != 'transcribe'
+        generic = sdk in LEGACY and action in ('voice_create', 'voice_delete')
         require(receipt['invocation'] == ('generic' if generic else 'named'), 'unexpected SDK method')
         row = dict(sdk=sdk, label=label, role=role, action=action, invocation=receipt['invocation'],
                    status=ex['status'], method=expected_method, path=path, request_sha256=digest(actual),
@@ -147,6 +150,34 @@ class Clients:
             require(fields(ex['content_type'], actual) == expected, 'SDK request fields differ')
         return value
 
+    def live(self, sdk, shared, clip):
+        with wave.open(str(clip), 'rb') as source:
+            require((source.getnchannels(), source.getsampwidth(), source.getframerate()) ==
+                    (1, 2, 24000), 'incorrect input format')
+            samples = source.readframes(source.getnframes())
+        pcm = self.out / 'input.pcm'
+        pcm.write_bytes(samples)
+        result = self.run(sdk, 'tools/serve_live/prompt_voice_sdk',
+            dict(session=session_request(shared), clip=str(pcm), clip_sha256=digest(samples),
+                 api_key=self.keys['alpha']), live=True)
+        (self.out/(sdk+'-live.stderr')).write_bytes(result.stderr)
+        require(result.returncode == 0, 'Live SDK process failed: '+sdk)
+        (self.out/(sdk+'-live.json')).write_bytes(result.stdout)
+        answer = json.loads(result.stdout)
+        require(answer['version'] == sdk.split('-',1)[1], 'Live SDK version differs')
+        raw, row = session_audio(answer, shared, check_text=False)
+        require(row['session'] not in (e['session'] for e in self.sessions), 'reused Live session ID')
+        audio = self.out / (sdk+'-live.wav')
+        with wave.open(str(audio), 'wb') as dest:
+            dest.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            dest.writeframes(raw)
+        asr = self.exchange(sdk, 'live-asr', 'transcribe',
+            dict(model='qwen3-asr-0.6b', response_format='json'), audio=audio)
+        row.update(sdk=sdk, independent_asr=asr['text'],
+                   target_exact=all(normalize(text) == normalize(TARGET)
+                                    for text in (row['input'], row['output'], asr['text'])))
+        self.sessions.append(row)
+
     def business(self, clip):
         require(set(self.plan['sdks']) == set(CLIENTS), 'expected six registered SDKs')
         voices = {}
@@ -165,37 +196,15 @@ class Clients:
                     'saved public prompt voice metadata differs')
             require(voice['id'] not in voices.values(), 'duplicate issued voice ID')
             voices[sdk] = voice['id']
-        with wave.open(str(clip), 'rb') as source:
-            require((source.getnchannels(), source.getsampwidth(), source.getframerate()) ==
-                    (1, 2, 24000), 'incorrect input format')
-            samples = source.readframes(source.getnframes())
-        pcm = self.out / 'input.pcm'
-        pcm.write_bytes(samples)
         shared = voices[CLIENTS[0]]
         self.exchange(CLIENTS[-1], 'peer-delete', 'voice_delete', dict(voice_id=shared),
                       role='beta', status=404)
         for sdk in (entry for entry in CLIENTS if entry not in LEGACY):
-            result = self.run(sdk, 'tools/serve_live/prompt_voice_sdk',
-                dict(session=session_request(shared), clip=str(pcm), clip_sha256=digest(samples),
-                     api_key=self.keys['alpha']), live=True)
-            (self.out/(sdk+'-live.stderr')).write_bytes(result.stderr)
-            require(result.returncode == 0, 'Live SDK process failed: '+sdk)
-            (self.out/(sdk+'-live.json')).write_bytes(result.stdout)
-            answer = json.loads(result.stdout)
-            require(answer['version'] == sdk.split('-',1)[1], 'Live SDK version differs')
-            raw, row = session_audio(answer, shared)
-            require(row['session'] not in (e['session'] for e in self.sessions), 'reused Live session ID')
-            audio = self.out / (sdk+'-live.wav')
-            with wave.open(str(audio), 'wb') as dest:
-                dest.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
-                dest.writeframes(raw)
-            asr = self.exchange(sdk, 'live-asr', 'transcribe',
-                dict(model='qwen3-asr-0.6b', response_format='json'), audio=audio)
-            require(normalize(asr['text']) == normalize(TARGET), 'independent ASR differs')
-            self.sessions.append(dict(row, sdk=sdk, independent_asr=asr['text']))
+            self.live(sdk, shared, clip)
         for sdk, voice in voices.items():
             reply = self.exchange(sdk, 'delete', 'voice_delete', dict(voice_id=voice))
             require(reply == dict(id=voice, object='audio.voice.deleted', deleted=True),
                     'delete did not revoke issued voice')
         self.exchange(CLIENTS[0], 'already-deleted', 'voice_delete', dict(voice_id=shared), status=404)
+        require(all(row['target_exact'] for row in self.sessions), 'Live transcript or independent ASR differs')
         return voices

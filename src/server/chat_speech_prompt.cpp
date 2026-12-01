@@ -55,18 +55,15 @@ ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
     auto lock = LockUnlessCancelled(tts_tok_mu_, cancelled);
     if (!lock.owns_lock() || cancelled())
       return Error(409, "tts_cancelled", "Speech tokenization cancelled");
-    auto& tokenizer = design ? tts_design_tok_
-                      : base ? tts_base_tok_
-                             : tts_tok_;
-    auto status = tokenizer->Encode(
+    auto status = tts_tok_->Encode(
         request.input, &text,
         {.cancelled = cancelled, .recognize_special_tokens = false});
     if (status && !request.instructions.empty())
-      status = tokenizer->Encode(
+      status = tts_tok_->Encode(
           request.instructions, &instruction,
           {.cancelled = cancelled, .recognize_special_tokens = false});
     if (status && !voice.reference_codes.empty())
-      status = tokenizer->Encode(
+      status = tts_tok_->Encode(
           voice.reference_transcript, &reference,
           {.cancelled = cancelled, .recognize_special_tokens = false});
     if (!status)

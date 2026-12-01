@@ -255,6 +255,33 @@ Q4T_TEST(tts_assets_full_checkpoints_bind_trained_layouts) {
   return true;
 }
 
+Q4T_TEST(tts_shared_text_tokenizer_keeps_family_asset_checks) {
+  using Profile = detail::ModelAssetProfile;
+  const auto builtin = detail::ModelAssetCatalog(Profile::kTtsCustomVoice17B);
+  for (auto family : {Profile::kTtsBase17B, Profile::kTtsVoiceDesign17B}) {
+    const auto catalog = detail::ModelAssetCatalog(family);
+    Q4T_CHECK(builtin.size() == catalog.size() && catalog.size() == 7);
+    for (size_t i = 3; i <= 5; ++i) {
+      Q4T_CHECK(std::string_view(builtin[i].name) == catalog[i].name &&
+                builtin[i].bytes == catalog[i].bytes &&
+                std::string_view(builtin[i].sha256) == catalog[i].sha256);
+    }
+  }
+  Fixture f;
+  f.BaseMetadata();
+  const TtsAssetSelection reuse{q4t::audio::TtsVariant::kBase17B, true,
+                                false, false};
+  Q4T_CHECK(LoadTtsAssets(f.directory, &f.output, f.control, &f.failure, false,
+                          kTtsAssetStagingBytes, reuse));
+  Q4T_CHECK(!f.output.tokenizer && f.Reaped());
+  f.output.talker.bytes = {41};
+  f.output.codec.bytes = {42};
+  Corrupt(f.directory / "vocab.json");
+  Q4T_CHECK(f.Rejected(reuse) && f.failure == GrammarFailure::kDependency &&
+            f.Reaped());
+  return true;
+}
+
 Q4T_TEST(tts_base_assets_metadata_selects_actual_profile_without_weights) {
   Fixture f;
   f.BaseMetadata();

@@ -436,8 +436,11 @@ Status ChatServer::Start(const ServerOptions& opts) {
         speech_weights = tts.resident_weight_bytes;
         // Retain the encoder child ceiling even after request completion;
         // its isolated worker slot persists until confirmed process reap.
+        // All TTS families retain one shared text tokenizer. Keep another
+        // metadata margin for verified reads while changing active families.
         s = auxiliary.Add(
-            tts.resident_weight_bytes + tts_profiles * tts.resident_host_bytes +
+            tts.resident_weight_bytes +
+                std::min(tts_profiles, 2u) * tts.resident_host_bytes +
                 tts.encoder_address_space_limit,
             uint64_t(admission.inflight) *
                 (6ULL * opts.tts_limits.max_output_mib * (1ULL << 20)),
