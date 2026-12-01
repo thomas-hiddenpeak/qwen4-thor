@@ -110,11 +110,11 @@ DELETE,/evals/{eval_id}/runs/{run_id},evals/200=1,evals/200=1,evals/200=1,evals/
 POST,/evals/{eval_id}/runs/{run_id}/cancel,evals@legacy-path/200=1,evals@legacy-path/200=1,evals/200=1,evals/200=1,evals@legacy-path/200=1,evals/200=1
 GET,/evals/{eval_id}/runs/{run_id}/output_items,evals/200=2,evals/200=2,evals/200=2,evals/200=2,evals/200=2,evals/200=2
 GET,/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id},evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1,evals/200=1
-GET,/files,,uploads/200=1 vectors/200=1,,uploads/200=1 vector-store-lifecycle/200=1 vectors/200=1,,
+GET,/files,issued-upload-handoff/200=1,uploads/200=1 vectors/200=1,issued-upload-handoff/200=1,uploads/200=1 vector-store-lifecycle/200=1 vectors/200=1,issued-upload-handoff/200=1,issued-upload-handoff/200=1
 POST,/files,uploads/200=1 vector-files/200=1 vectors/200=2,vector-files/200=1,vector-files/200=1,batch-gateway-submit/200=2 batch-model-submit/200=2 vector-file-batch-cancel/200=2 vector-files/200=1 vector-store-lifecycle/200=5,vector-files/200=1,vector-files/200=1 vectors/200=2
-DELETE,/files/{file_id},uploads/200=1 vector-files/200=1,uploads/200=1 vector-files/200=1 vectors/200=2,uploads/200=1 vector-files/200=1,vector-file-batch-cancel/200=2 vector-files/200=1 vector-store-lifecycle/200=5 vectors/200=2,vector-files/200=1,batch-gateway-restore/200=3 batch-model-restore/200=3 vector-files/200=1
-GET,/files/{file_id},,uploads/404=1 vectors/200=2,,uploads/200=1 uploads/404=1 vectors/200=2,,
-GET,/files/{file_id}/content,uploads/200=1 vector-file-batch-cancel/200=2 vector-files/200=1,uploads/200=1 vector-file-batch-cancel/200=2 vector-files/200=1,vector-file-batch-cancel/200=2 vector-files/200=1,batch-gateway-checkpoint/200=1 batch-model-checkpoint/200=1 vector-file-batch-cancel/200=2 vector-files/200=1 vector-store-lifecycle/200=1,vector-file-batch-cancel/200=2 vector-files/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 vector-file-batch-cancel/200=2 vector-files/200=1
+DELETE,/files/{file_id},uploads/200=1 vector-files/200=1,issued-upload-handoff/200=1 uploads/200=1 vector-files/200=1 vectors/200=2,uploads/200=1 vector-files/200=1,vector-file-batch-cancel/200=2 vector-files/200=1 vector-store-lifecycle/200=5 vectors/200=2,issued-upload-handoff/200=1 vector-files/200=1,batch-gateway-restore/200=3 batch-model-restore/200=3 issued-upload-handoff/200=1 vector-files/200=1
+GET,/files/{file_id},issued-upload-handoff/200=1,issued-upload-handoff/404=1 uploads/404=1 vectors/200=2,issued-upload-handoff/200=1,uploads/200=1 uploads/404=1 vectors/200=2,issued-upload-handoff/200=1 issued-upload-handoff/404=1,issued-upload-handoff/200=1 issued-upload-handoff/404=1
+GET,/files/{file_id}/content,uploads/200=1 vector-file-batch-cancel/200=2 vector-files/200=1,uploads/200=1 vector-file-batch-cancel/200=2 vector-files/200=1,issued-upload-handoff/200=1 vector-file-batch-cancel/200=2 vector-files/200=1,batch-gateway-checkpoint/200=1 batch-model-checkpoint/200=1 vector-file-batch-cancel/200=2 vector-files/200=1 vector-store-lifecycle/200=1,issued-upload-handoff/200=1 vector-file-batch-cancel/200=2 vector-files/200=1,batch-gateway-restore/200=1 batch-model-restore/200=1 issued-upload-handoff/200=1 vector-file-batch-cancel/200=2 vector-files/200=1
 POST,/images/edits,,,,,,
 POST,/images/generations,,,,,,
 POST,/images/variations,,,,,,
@@ -182,10 +182,10 @@ POST,/threads/{thread_id}/runs/{run_id}/cancel,assistant-runs/200=1,assistant-ru
 GET,/threads/{thread_id}/runs/{run_id}/steps,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3,assistant-runs/200=3
 GET,/threads/{thread_id}/runs/{run_id}/steps/{step_id},assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1,assistant-runs/200=1 assistant-runs/404=1
 POST,/threads/{thread_id}/runs/{run_id}/submit_tool_outputs,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1,assistant-runs/200=1 assistant-runs/400=1 assistant-runs/409=1
-POST,/uploads,uploads/200=1,uploads/200=1,,uploads/200=1,,
-POST,/uploads/{upload_id}/cancel,,,,,,uploads/200=1
-POST,/uploads/{upload_id}/complete,uploads/200=1,,uploads/200=1 uploads/400=1,uploads/200=1,,
-POST,/uploads/{upload_id}/parts,,uploads/200=1,,,uploads/200=2 uploads/409=1,uploads/200=1
+POST,/uploads,uploads/200=1,uploads/200=1,issued-upload-handoff/200=3,uploads/200=1,issued-upload-handoff/200=3,issued-upload-handoff/200=2
+POST,/uploads/{upload_id}/cancel,issued-upload-handoff/200=1 issued-upload-handoff/404=1,issued-upload-handoff/200=1,issued-upload-handoff/200=1,issued-upload-handoff/200=1,issued-upload-handoff/200=1,uploads/200=1
+POST,/uploads/{upload_id}/complete,uploads/200=1,issued-upload-handoff/200=1,uploads/200=1 uploads/400=1,uploads/200=1,issued-upload-handoff/200=1,issued-upload-handoff/200=1
+POST,/uploads/{upload_id}/parts,issued-upload-handoff/200=2,uploads/200=1,issued-upload-handoff/200=2,issued-upload-handoff/200=2,uploads/200=2 uploads/409=1,uploads/200=1
 GET,/vaults,agent-resources/200=5,agent-resources/200=5,agent-resources/200=5,agent-resources/200=5,agent-resources/200=5,agent-resources/200=5
 POST,/vaults,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1,agent-resources/201=1
 GET,/vaults/{vault_id},agent-resources/200=1 agent-resources/404=1,agent-resources/200=1 agent-resources/404=1,agent-resources/200=1 agent-resources/404=1,agent-resources/200=1 agent-resources/404=1,agent-resources/200=1 agent-resources/404=1,agent-resources/200=1 agent-resources/404=1

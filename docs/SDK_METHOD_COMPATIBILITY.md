@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+六版官方 SDK 已补齐分片上传、取消、文件列表和元数据读取的 22 个版本组合。40 次原生 HTTPS 请求传递真实发行记录。3 个两段上传均按指定顺序还原 11758 字节并通过摘要校验，5 个待处理上传成功取消，跨客户访问 4 次均返回 404。独立 Chat 答 42。现在有 219/231 个方法取得真实成功响应，1242 个成功组合，其中 200 个方法覆盖全部六版。 [上传与文件回执](evidence/serve-issued-upload-sdks-20261201/issued.json)
+
 rev640 上，六版 SDK 均从真实录音恢复出独立的加密会话，并完成 Live 和 Realtime 接听及 Realtime 转接。12 通入呼收到 24 份签名通知，六次转接均由对端确认，两个独立 Chat 均答 42。公开矩阵已核对 219/231 个方法、1220 个方法与 SDK 版本组合。余下 12 个方法等待图像、视频生成或内容来源检测资源。 [设备与 SDK 回执](evidence/serve-live-incoming-fork-sdk-20261201/issued.json)
 
 rev640 的六版 SDK 通过原生 HTTPS 各建了一通 WebRTC 并由原客户挂断。三份裸 SDP 和三份 multipart 请求均得到 201，六次跨客户和六次释放后挂断均得到 404。六条加密数据通道都完成会话更新。通话内的模型和另一客户的独立 Chat 均回答 42。累计 215/231 个方法、1196 个方法与 SDK 版本组合有成功响应。 [SDK 请求与释放回执](evidence/serve-realtime-call-controls-sdk-20261201/issued.json)

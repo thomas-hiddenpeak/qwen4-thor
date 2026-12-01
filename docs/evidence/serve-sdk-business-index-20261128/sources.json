@@ -1527,6 +1527,15 @@
       "receipt_sha256": "08657e6e801b6f14e01cf3aeda729a608af0447c834e6a300d381f84785e600c",
       "wire_sha256": "79ba7ae23f1577cec1d7558e37af2c21275a9fe3877b2308f887fe933566637d"
     },
+    "issued-upload-handoff": {
+      "revision": 640,
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "requests": 40,
+      "transport": "Authenticated native HTTPS multipart upload and file download",
+      "receipt": "serve-issued-upload-sdks-20261201/issued.json",
+      "receipt_sha256": "5b82d23966bcf1fc66244cdbd16355f6e484d1f1507cd2f513d2226a9160e01c",
+      "wire_sha256": "1a9ec4b38ab8243bdf8f9e68b8529c8fe1109dd348eb41d5e5da62ba712f9d2d"
+    },
     "realtime-webrtc-call-controls": {
       "revision": 640,
       "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
@@ -1635,10 +1644,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 3055,
-  "assigned_requests": 3054,
+  "source_requests": 3095,
+  "assigned_requests": 3094,
   "methods_with_success": 219,
-  "method_sdk_pairs_with_success": 1220,
+  "method_sdk_pairs_with_success": 1242,
   "unassigned": [
     {
       "suite": "uploads",
