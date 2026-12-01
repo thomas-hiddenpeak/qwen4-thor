@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
@@ -1273,14 +1274,13 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
+        "state": "both_guardian_faults_passed_publication_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Exercise Guardian model recovery and gateway takeover",
-          "Publish and verify the reversible release"
+          "Publish and verify the reversible release and operator entries"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -1292,7 +1292,8 @@
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
-        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
       }
     },
     {
@@ -4963,6 +4964,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
@@ -7793,14 +7795,13 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
+        "state": "both_guardian_faults_passed_publication_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Exercise Guardian model recovery and gateway takeover",
-          "Publish and verify the reversible release"
+          "Publish and verify the reversible release and operator entries"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -7812,7 +7813,8 @@
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
-        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
       }
     },
     {
@@ -8935,6 +8937,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
         "evidence/serve-issued-batch-sdks-20261201/issued.json",
@@ -10834,14 +10837,13 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
+        "state": "both_guardian_faults_passed_publication_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Exercise Guardian model recovery and gateway takeover",
-          "Publish and verify the reversible release"
+          "Publish and verify the reversible release and operator entries"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -10853,7 +10855,8 @@
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
-        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
       }
     },
     {
@@ -16210,6 +16213,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
         "evidence/serve-issued-batch-sdks-20261201/issued.json",
@@ -16978,14 +16982,13 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "primary_and_light_native_tls_business_passed_managed_delivery_pending",
+        "state": "both_guardian_faults_passed_publication_pending",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Exercise Guardian model recovery and gateway takeover",
-          "Publish and verify the reversible release"
+          "Publish and verify the reversible release and operator entries"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -16997,7 +17000,8 @@
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
-        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
       },
       "retained_native_source_preflight_20261201": {
         "evidence": "evidence/serve-prompt-voice-20261201/native-source-preflight.json",
