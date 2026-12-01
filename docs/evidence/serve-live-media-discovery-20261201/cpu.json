@@ -1,0 +1,318 @@
+{
+  "scope": "Thor CPU native media worker, plugin discovery and bidirectional WebRTC",
+  "base": "3b9bdb41a4b65fcb6fa4abe112f76d222f4607e2",
+  "model_starts": 0,
+  "production_requests": 0,
+  "source_sha256": {
+    "src/server/live_media_process.cpp": "d85e09a2d9a0d57d865c7ac9a1e531183f45665b89a7eee54a0dae9fc8033baa",
+    "src/service/live_worker_exec.cpp": "50200407dd411535e569cca3a4af82813dbf3dce7d9017f118012a48ba843be1",
+    "tools/serve_live/client_secret_rtc_acceptance.py": "430187ff7194fb63f1b173e9eb6f9c12ae9b7d7f9ac8241caeec8c4032021a49",
+    "tests/live_media_environment_fixture.cpp": "9ebeb67a3c7b63edca19997a1921a3094ccee47b662fe6281e3ab63223a1dd26",
+    "tools/serve_live/test_media_worker_environment.py": "5cd6ba19496e17c12909ea17c63ffae5f910d6cb3849f59bce0f6c896ee71944"
+  },
+  "policy_variables": [
+    "GST_PLUGIN_PATH_1_0",
+    "GST_PLUGIN_SYSTEM_PATH_1_0",
+    "GST_REGISTRY_1_0",
+    "GST_REGISTRY_UPDATE"
+  ],
+  "process_cases": [
+    {
+      "version": "before",
+      "worker": "webrtc",
+      "case": "configured",
+      "expected": [
+        "/fixture/plugins",
+        "/fixture/system",
+        "/fixture/registry",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "/fixture/plugins",
+        "<unset>",
+        "/fixture/registry",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": false
+    },
+    {
+      "version": "before",
+      "worker": "sip",
+      "case": "configured",
+      "expected": [
+        "/fixture/plugins",
+        "/fixture/system",
+        "/fixture/registry",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "/fixture/plugins",
+        "<unset>",
+        "/fixture/registry",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": false
+    },
+    {
+      "version": "before",
+      "worker": "webrtc",
+      "case": "explicit_empty_system_path",
+      "expected": [
+        "<unset>",
+        "",
+        "<unset>",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": false
+    },
+    {
+      "version": "before",
+      "worker": "sip",
+      "case": "explicit_empty_system_path",
+      "expected": [
+        "<unset>",
+        "",
+        "<unset>",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": false
+    },
+    {
+      "version": "before",
+      "worker": "webrtc",
+      "case": "default",
+      "expected": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "before",
+      "worker": "sip",
+      "case": "default",
+      "expected": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "candidate",
+      "worker": "webrtc",
+      "case": "configured",
+      "expected": [
+        "/fixture/plugins",
+        "/fixture/system",
+        "/fixture/registry",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "/fixture/plugins",
+        "/fixture/system",
+        "/fixture/registry",
+        "no",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "candidate",
+      "worker": "sip",
+      "case": "configured",
+      "expected": [
+        "/fixture/plugins",
+        "/fixture/system",
+        "/fixture/registry",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "/fixture/plugins",
+        "/fixture/system",
+        "/fixture/registry",
+        "no",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "candidate",
+      "worker": "webrtc",
+      "case": "explicit_empty_system_path",
+      "expected": [
+        "<unset>",
+        "",
+        "<unset>",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "",
+        "<unset>",
+        "no",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "candidate",
+      "worker": "sip",
+      "case": "explicit_empty_system_path",
+      "expected": [
+        "<unset>",
+        "",
+        "<unset>",
+        "no",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "",
+        "<unset>",
+        "no",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "candidate",
+      "worker": "webrtc",
+      "case": "default",
+      "expected": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": true
+    },
+    {
+      "version": "candidate",
+      "worker": "sip",
+      "case": "default",
+      "expected": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "observed": [
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "<unset>",
+        "filtered"
+      ],
+      "passed": true
+    }
+  ],
+  "opus": {
+    "media": {
+      "codec": "OPUS",
+      "payload": 111,
+      "inbound_samples": 28768,
+      "outbound_samples": 28288,
+      "amplitudes": [
+        9000,
+        9018
+      ],
+      "loopback_ice_candidates": 1,
+      "data_messages": 2,
+      "audio_after_data_channel_close": true
+    },
+    "software_modules": [
+      "libgstapp.so",
+      "libgstaudioconvert.so",
+      "libgstaudioresample.so",
+      "libgstcoreelements.so",
+      "libgstdtls.so",
+      "libgstnice.so",
+      "libgstopus.so",
+      "libgstrtp.so",
+      "libgstrtpmanager.so",
+      "libgstsctp.so",
+      "libgstsrtp.so",
+      "libgstwebrtc.so"
+    ],
+    "worker_sha256": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+    "plugin_sha256": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42",
+    "real_pinned_process": true,
+    "missing_fixture_atomic": true,
+    "supplied_cache_preserved": true,
+    "model_starts": 0
+  },
+  "trace": {
+    "scope": "File and connect syscalls including all descendant processes",
+    "scanner_starts": 1,
+    "digest_pinned_worker_execs": 1,
+    "software_modules_opened": [
+      "libgstapp.so",
+      "libgstaudioconvert.so",
+      "libgstaudioresample.so",
+      "libgstcoreelements.so",
+      "libgstdtls.so",
+      "libgstnice.so",
+      "libgstopus.so",
+      "libgstrtp.so",
+      "libgstrtpmanager.so",
+      "libgstsctp.so",
+      "libgstsrtp.so",
+      "libgstwebrtc.so"
+    ],
+    "vendor_modules_opened": 0,
+    "matching_gpu_camera_or_jtop_accesses": 0,
+    "trace_sha256": "d9ca81a9bf05ba88a636bbd734c657c158d5dc6ee7acd4b93125bc8a1f539ef1"
+  }
+}

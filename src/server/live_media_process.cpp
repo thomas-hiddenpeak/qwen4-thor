@@ -187,9 +187,13 @@ ObjectReply LiveMediaProcess::Negotiate(std::string_view offer,
   // Only media-specific deployment settings reach this child; service keys,
   // TLS credentials and model-library loader settings are never inherited.
   std::vector<std::string> options{"LC_ALL=C", "MALLOC_ARENA_MAX=2"};
-  for (const auto* key : {"GST_PLUGIN_PATH_1_0", "GST_REGISTRY_1_0"})
+  for (const auto* key :
+       {"GST_PLUGIN_PATH_1_0", "GST_REGISTRY_1_0", "GST_REGISTRY_UPDATE"})
     if (const char* value = std::getenv(key); value && *value)
       options.emplace_back(std::string(key) + "=" + value);
+  // An explicitly empty system path disables GStreamer's default search.
+  if (const char* roots = std::getenv("GST_PLUGIN_SYSTEM_PATH_1_0"))
+    options.emplace_back(std::string("GST_PLUGIN_SYSTEM_PATH_1_0=") + roots);
   std::vector<char*> env;
   for (auto& value : options) env.push_back(value.data());
   env.push_back(nullptr);
