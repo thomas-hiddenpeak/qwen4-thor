@@ -1,0 +1,117 @@
+{
+  "status": "ACCEPT_MANAGED_CONFIGURED_SPEECH_RECOVERY",
+  "device_registration_at_test": 646,
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+      "model_starts": 2,
+      "seconds": 497.9170167930424,
+      "original_generation": 1,
+      "recovered_generation": 2,
+      "strict_nvml_queries": 492,
+      "isolated_requests": 11,
+      "persistent_conversation_sha256": "1fe756a1b6bc3ba627b7f89530b7ab7e0317c28d0860b4d6e385d0937ef67651",
+      "pcm_sha256": "a87811106b78d2ac782a50a18e6dd11bbdf621a899b1a908c06cc684b12e54b2",
+      "fresh_chat": "42",
+      "owner_recovered": true,
+      "peer_read_status": 404,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease_sha256": "ebc32a6767fe2ffa05626845ef51f06f0e91349998d0c60535fe209fde24621c",
+      "samples_sha256": "4b5194e3d18ab2b07d691692dcf31c020c10e8a10b662014c9ebc62c66eadab0",
+      "result_sha256": "fe33310cb436066e5de321c690cdfe0beb15eb235e1ee64909067381853ae643",
+      "decision_sha256": "24701b55f41a856c2b42d2a8ebdb8a5e5bacea2fc9137696cacd310ef7d4b87c",
+      "release_sha256": "138c84d6e8fad6e367f60beca2c0bb5e2dc439ac59d73bc57859cba1dd2872b5",
+      "origin_sha256": "e70c5705c29b8516795a834460d526cb4e7b3a8b42579916b9bfec628dfc32cd",
+      "accepted_sha256": "3ad14b888170d7d3cb299debf9c8184da1db7fb8378b02d0d793708b7c2aa316",
+      "predecessor": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+      "mechanism": "fatal exit of the owned primary gateway selects the registered fallback",
+      "fault_evidence": "025c5158a5d2254b21d234e8b04e2ea5b3019ef5ca31d94abae79006e7f8a67b",
+      "takeover_probe_count": 1,
+      "before": [
+        200,
+        400,
+        200,
+        200
+      ],
+      "after": [
+        200,
+        400,
+        200,
+        404,
+        200
+      ],
+      "recovered_voice": "ryan",
+      "samples": 86400,
+      "voice_error": {
+        "code": "invalid_speech_voice",
+        "param": "voice"
+      }
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722",
+      "model_starts": 2,
+      "seconds": 275.04162981174886,
+      "original_generation": 1,
+      "recovered_generation": 2,
+      "strict_nvml_queries": 273,
+      "isolated_requests": 11,
+      "persistent_conversation_sha256": "abf855ab349472d522ad67602519ab2c9f797c69642c90117f0862c0dc3bcc75",
+      "pcm_sha256": "a87811106b78d2ac782a50a18e6dd11bbdf621a899b1a908c06cc684b12e54b2",
+      "fresh_chat": "42",
+      "owner_recovered": true,
+      "peer_read_status": 404,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease_sha256": "05177e2e3a5a3ac7b306126b148de28fa0dc59c72284d12d469f18b3b423e033",
+      "samples_sha256": "5cb816294bf10bc721c501847c078782480ca32c765050c83c1de2df553ac8bc",
+      "result_sha256": "1cebdae9c0a728eb4d536a8eeda0703e122394d1a84075c4559bea12e7ede41e",
+      "decision_sha256": "2ee510d8eeb64497e485f88178daeebeea2f670206a6fc1dfd4ff42a1b32640a",
+      "release_sha256": "2c82c7f85790b0335e997138822625214ecb2603e136803e10e27748e936af0d",
+      "origin_sha256": "f323ca6c823b26c75e9835230a5cb0d838eed31cc567e079eea2fc3f9805667f",
+      "accepted_sha256": "e5c443fa5312f86478c632c335ed5764b2eeb5b029d16f6b92ecb6781d1a2803",
+      "predecessor": "3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f",
+      "mechanism": "the retained supervisor restarts its unexpectedly exited model",
+      "fault_evidence": "b84633a475007118de37ff737a59466b9d581cf4ad66e895c39daf9bbefd2f2b",
+      "takeover_probe_count": null,
+      "before": [
+        200,
+        400,
+        200,
+        200
+      ],
+      "after": [
+        200,
+        400,
+        200,
+        404,
+        200
+      ],
+      "recovered_voice": "ryan",
+      "samples": 86400,
+      "voice_error": {
+        "code": "invalid_speech_voice",
+        "param": "voice"
+      }
+    }
+  },
+  "protected_registered_files": 20,
+  "scope": "Two isolated managed packages. Both roles served the same selected waveform and voice error before and after an owned fault, recovered the original customer conversation, denied a peer read and served a fresh Chat.",
+  "source_files": {
+    "fault_plan": "74a4163a4e56cb0df9e2876fa325e5f3e713492517cc694b3fccce58812e96c2",
+    "verifier": "9f05335bf3f302a38fc292ec85808a8a319d1f6686fc5a494e43b0614ec39b55",
+    "standalone": "02ad17638e20b91e1d06a5223f380d7fa0253adc96f5ccac6e65873f9ab3a5bc"
+  }
+}
