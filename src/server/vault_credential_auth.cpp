@@ -324,6 +324,49 @@ ObjectReply SealCredentialAuth(ObjectStore& store, const StateAccess& access,
   return result;
 }
 
+ObjectReply WorkflowCredentialVault(ObjectStore& store,
+                                    const StateAccess& access,
+                                    const std::string& id) {
+  ObjectReply result;
+  result.value = Array();
+  if (id.empty()) return result;
+  ObjectRequest scan;
+  scan.operation = ObjectOperation::kList;
+  scan.kind = ObjectKind::kVault;
+  scan.scope = access.scope;
+  scan.limit = 16;
+  for (;;) {
+    auto page = store.Execute(scan, access.deadline, access.cancelled);
+    if (!page.ok()) return page;
+    const auto* records = page.value.GetArray("data");
+    if (!records)
+      return Error(503, "vault_record_invalid", "Invalid vault page");
+    for (const auto& record : records->array) {
+      const auto* vault = record.Find("data");
+      const auto* entries = vault ? vault->GetArray("credentials") : nullptr;
+      if (!entries) continue;
+      for (const auto& entry : entries->array) {
+        const auto* resource = entry.Find("resource");
+        if (!resource || resource->GetString("id") != id) continue;
+        const auto owner = record.GetString("id");
+        if (!owner.starts_with("vault_") || !ValidId(owner) ||
+            resource->GetString("vault_id") != owner ||
+            vault->GetString("id") != owner)
+          return Error(503, "vault_record_invalid", "Invalid credential owner");
+        result.value.array.push_back(String(owner));
+        return result;
+      }
+    }
+    if (!page.value.GetBool("has_more"))
+      return Error(404, "object_not_found",
+                   "Attached MCP credential not found");
+    const auto cursor = page.value.GetString("last_id");
+    if (cursor.empty() || cursor == scan.after)
+      return Error(503, "vault_record_invalid", "Invalid vault page cursor");
+    scan.after = cursor;
+  }
+}
+
 ObjectReply ResolveMcpToken(ObjectStore& store, const StateAccess& access,
                             const Json& vaults, std::string_view id,
                             const std::string& destination, std::string* token,

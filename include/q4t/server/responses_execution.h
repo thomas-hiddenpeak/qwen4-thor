@@ -67,7 +67,8 @@ class ResponsesExecution {
                       const CancelledAgentHistory* cancelled = nullptr,
                       const io::Json* frozen_eval_parts = nullptr,
                       const chatkit_detail::RetryHistory* retry = nullptr,
-                      std::string_view chatkit_thread = {});
+                      std::string_view chatkit_thread = {},
+                      std::string_view chatkit_mcp_session = {});
   ObjectReply RestoreQueued(const std::string& id, const ChatPlanConfig& config,
                             StateAccess access);
   // Private, unexecuted queue state. Freeze publishes no Response resource;
@@ -330,8 +331,8 @@ class ResponsesExecution {
                          const io::Json* history = nullptr);
   const PromptCacheOptions* AgentStepCache() const;
   ObjectReply RestoreAgentSession();
-  ObjectReply AuthorizeAgentMcp(ResponsesMcpDefinition* definition,
-                                bool dispatch = true);
+  ObjectReply AuthorizeRegisteredMcp(ResponsesMcpDefinition* definition,
+                                     bool dispatch = true);
   bool BeforeModelOutput() const;
   ObjectReply CaptureMcpCredentials();
   ObjectReply CloseMcpExecution(const StateAccess& access);

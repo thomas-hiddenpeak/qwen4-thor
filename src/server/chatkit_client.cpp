@@ -234,9 +234,17 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
   for (const auto* key : {"instructions", "reasoning", "text"})
     if (const auto* v = definition.Find(key); v && !v->IsNull())
       Set(&request, key, *v);
+  std::string_view mcp_session;
   if (const auto* registered = definition.GetArray("tools")) {
     auto tools = Array();
     for (const auto& tool : registered->array) {
+      if (tool.GetString("type") == "mcp") {
+        auto native = NativeAgentMcp(tool);
+        if (!native.ok()) return native;
+        tools.array.push_back(std::move(native.value));
+        mcp_session = grant.session;
+        continue;
+      }
       auto native = tool.GetString("type") == "web_search"
                         ? NativeAgentWebSearch(tool)
                         : tool;
@@ -270,17 +278,21 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
     const auto* tools = request.GetArray("tools");
     auto selector =
         Object({{"type", String("function")}, {"name", String(id)}});
-    if (id == "web_search" && tools) {
-      const auto named = [&](const Json& tool) {
-        return tool.GetString("type") == "function" &&
-               tool.GetString("name") == id;
-      };
-      const auto web = [](const Json& tool) {
-        return tool.GetString("type") == "web_search";
-      };
-      if (!std::ranges::any_of(tools->array, named) &&
-          std::ranges::any_of(tools->array, web))
-        selector = Object({{"type", String("web_search")}});
+    if (tools) {
+      for (const auto& tool : tools->array) {
+        const auto type = tool.GetString("type");
+        if (type == "function" && tool.GetString("name") == id) {
+          selector =
+              Object({{"type", String("function")}, {"name", String(id)}});
+          break;
+        }
+        if (type == "web_search" && id == "web_search")
+          selector = Object({{"type", String("web_search")}});
+        if (type == "mcp" && tool.GetString("server_label") == id &&
+            selector.GetString("type") != "web_search")
+          selector =
+              Object({{"type", String("mcp")}, {"server_label", String(id)}});
+      }
     }
     Set(&request, "tool_choice", std::move(selector));
   }
@@ -303,8 +315,9 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
     Set(&write.data, "pending_workflow_id", *previous->Find("id"));
   }
   auto run = std::make_unique<ResponsesExecution>(objects, &jobs, true);
-  auto result = run->Prepare(request, config, access, now, true, nullptr,
-                             nullptr, retry ? &prefix : nullptr, write.id);
+  auto result =
+      run->Prepare(request, config, access, now, true, nullptr, nullptr,
+                   retry ? &prefix : nullptr, write.id, mcp_session);
   if (!result.ok()) return result;
   Set(&write.data, "pending_response", String(run->Id()));
   *thread_id = write.id;

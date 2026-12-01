@@ -23,6 +23,11 @@ ObjectReply CredentialRequest(ObjectStore& store, const VaultRoute& route,
                               const std::string& body,
                               const StateAccess& access);
 ObjectReply ArchiveCredentials(io::Json* vault);
+// ChatKit deployments name individual credentials without attaching a Vault.
+// Return only the owning Vault of that explicit, project-scoped credential.
+ObjectReply WorkflowCredentialVault(ObjectStore& store,
+                                    const StateAccess& access,
+                                    const std::string& id);
 // Resolve an attached credential for one HTTPS target. Only the transport calls
 // this function; the returned token is never a field of the public resource.
 ObjectReply ResolveMcpToken(ObjectStore& store, const StateAccess& access,

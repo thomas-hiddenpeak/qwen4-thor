@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
+
 Thor 已登记 rev648 的自监护主包和回退包。两次独立故障分别触发模型重建和版本接管，两者恢复后都能生成与故障前逐字节相同的 3.6 秒语音，指出错误的 `voice` 字段，按客户取回原会话并完成新的 Chat。登记时服务保持停止，13 份客户与恢复状态通过复核。长稳和 NVML 失能冷启动的操作入口已针对新包复核。 [发行与交接回执](evidence/serve-speech-voice-discovery-20261202/delivery.json)
 
 自监护候选已在两次故障后恢复业务。回退包的模型进程意外退出后重新就绪，主包的网关异常退出后经一次设备探测接管到回退包。两次均恢复原客户会话、拒绝其他客户读取，并生成与故障前一致的 86,400 样本音频。新的 Chat 都返回 `42`。 [进程恢复与接管回执](evidence/serve-speech-voice-discovery-20261202/managed.json)

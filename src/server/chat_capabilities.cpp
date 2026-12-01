@@ -564,6 +564,8 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"(,"chatkit":{"selector":"chatkit_beta=v1","client":"/v1/chatkit",)"
          R"("uploads":"/v1/chatkit/attachments","grant_scope":"project_user_workflow",)"
          R"("client_tools":"serial","thread_history":true,"direct_document_upload":true,)"
+         R"("workflow_mcp":{"connection_origin":"service","transport":"http",)"
+         R"("tool_choice_id":"server_label","vault_auth":"explicit_credential_id"},)"
          R"("item_feedback":true,"entity_mentions":true,"two_phase_document_upload":true,)"
          R"("input_transcribe":{"operation":"input.transcribe","configured":)" +
          (native_asr ? "true}}" : "false}}") +

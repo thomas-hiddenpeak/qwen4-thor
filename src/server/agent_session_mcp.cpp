@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "chatkit_actions.h"
 #include "mcp_transport_internal.h"
 #include "object_protocol.h"
 #include "q4t/server/request_json.h"
@@ -70,68 +71,90 @@ ObjectReply ResponsesExecution::RestoreAgentSession() {
   return {};
 }
 
-ObjectReply ResponsesExecution::AuthorizeAgentMcp(
+ObjectReply ResponsesExecution::AuthorizeRegisteredMcp(
     ResponsesMcpDefinition* definition, bool dispatch) {
-  if (agent_session_id_.empty()) return {};
+  const bool chatkit = !plan_.chatkit_mcp_session_id.empty();
+  if (!chatkit && agent_session_id_.empty()) return {};
+  Json workflow;
+  const Json* tools = &agent_mcp_tools_;
+  if (chatkit) {
+    auto opened = chatkit_detail::OpenMcpWorkflow(
+        objects_, access_, plan_.chatkit_mcp_session_id, &workflow);
+    if (!opened.ok()) return opened;
+    tools = workflow.GetArray("tools");
+  }
+  if (!tools) return InvalidSettings();
   const auto label = definition->declaration.GetString("server_label");
-  const auto found =
-      std::ranges::find_if(agent_mcp_tools_.array, [&](const auto& tool) {
-        return tool.GetString("server_label") == label;
-      });
-  if (found == agent_mcp_tools_.array.end() ||
+  const auto found = std::ranges::find_if(tools->array, [&](const auto& tool) {
+    return tool.GetString("type") == "mcp" &&
+           tool.GetString("server_label") == label;
+  });
+  const Json* registered =
+      found == tools->array.end() ? nullptr : found->Find("transport");
+  if (!registered || found->GetString("connection_origin") != "service" ||
+      registered->GetString("type") != "http" ||
       definition->target_kind != "server_url" ||
-      found->Find("transport")->GetString("server_url") !=
-          definition->target_id)
+      registered->GetString("server_url") != definition->target_id)
     return Error(403, "mcp_target_denied",
                  "MCP server is outside this session");
   auto& endpoint = definition->credentials;
   endpoint.headers.clear();
+  const auto credential = found->GetString("credential_id");
+  ObjectReply workflow_vault;
+  if (chatkit) {
+    workflow_vault =
+        vault_detail::WorkflowCredentialVault(objects_, access_, credential);
+    if (!workflow_vault.ok()) return workflow_vault;
+  }
+  const auto& vaults = chatkit ? workflow_vault.value : agent_vaults_;
   bool needs_refresh = false;
   auto resolved = vault_detail::ResolveMcpToken(
-      objects_, access_, agent_vaults_, found->GetString("credential_id"),
-      definition->target_id, &endpoint.authorization, nullptr, &needs_refresh,
-      &endpoint.vault_grant);
+      objects_, access_, vaults, credential, definition->target_id,
+      &endpoint.authorization, nullptr, &needs_refresh, &endpoint.vault_grant);
   if (!resolved.ok()) return resolved;
-  if (!agent_http_sealed_.empty()) {
+  Json overrides;
+  const Json* transport = chatkit ? registered : nullptr;
+  if (!chatkit && !agent_http_sealed_.empty()) {
     std::string wire;
     auto opened =
         cipher_.Open(agent_http_sealed_, TransportBinding(agent_session_id_),
                      access_, &wire);
     if (!opened.ok()) return opened;
-    Json overrides;
     auto parsed = io::ParseJson(wire, &overrides, true, kSchemaJsonLimits);
     CryptoWipe(&wire);
     if (!parsed || !overrides.IsObject()) return InvalidSettings();
-    if (const auto* transport = overrides.Find(label)) {
-      if (transport->GetString("server_url") != definition->target_id)
-        return InvalidSettings();
-      if (const auto* auth = transport->Find("authorization");
-          auth && !auth->IsNull()) {
-        if (!endpoint.authorization.empty() || needs_refresh)
-          return Error(
-              400, "mcp_credential_conflict",
-              "Choose either inline authorization or a Vault credential");
-        endpoint.headers.emplace("Authorization", auth->str);
-      }
-      if (const auto* headers = transport->Find("headers"))
-        for (const auto& [key, val] : headers->object)
-          endpoint.headers.emplace(key, val.str);
+    transport = overrides.Find(label);
+  }
+  if (transport) {
+    if (transport->GetString("server_url") != definition->target_id)
+      return InvalidSettings();
+    if (const auto* auth = transport->Find("authorization");
+        auth && !auth->IsNull()) {
+      if (!endpoint.authorization.empty() || needs_refresh)
+        return Error(
+            400, "mcp_credential_conflict",
+            "Choose either inline authorization or a Vault credential");
+      endpoint.headers.emplace("Authorization", auth->str);
     }
+    if (const auto* headers = transport->Find("headers"))
+      for (const auto& [key, val] : headers->object)
+        endpoint.headers.emplace(key, val.str);
   }
   endpoint.exact_target = needs_refresh || !endpoint.authorization.empty() ||
                           !endpoint.headers.empty();
   if (endpoint.exact_target && !definition->target_id.starts_with("https://"))
     return Error(400, "mcp_credentials_require_tls",
                  "Authenticated MCP requires HTTPS");
-  endpoint.request_metadata = *found->Find("request_metadata");
+  const auto* metadata = found->Find("request_metadata");
+  if (!metadata || !metadata->IsObject()) return InvalidSettings();
+  endpoint.request_metadata = *metadata;
   definition->required = found->GetBool("required");
   auto checked = mcp_detail::CheckHeaders(endpoint);
   if (!checked.ok() || !needs_refresh || !dispatch) return checked;
   checked = mcp_detail::CheckEndpoint(endpoint, mcp_fetch_);
   if (!checked.ok()) return checked;
   return vault_detail::ResolveMcpToken(
-      objects_, access_, agent_vaults_, found->GetString("credential_id"),
-      definition->target_id, &endpoint.authorization, &mcp_fetch_, nullptr,
-      &endpoint.vault_grant);
+      objects_, access_, vaults, credential, definition->target_id,
+      &endpoint.authorization, &mcp_fetch_, nullptr, &endpoint.vault_grant);
 }
 }  // namespace q4t::server

@@ -4644,6 +4644,17 @@
         "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
         "main_pull_request": 247
+      },
+      "registered_chatkit_mcp_20261202": {
+        "stage": "native_business_and_role_records_verified",
+        "evidence": "evidence/serve-chatkit-registered-mcp-20261202/cpu.json",
+        "remaining": [
+          "standalone_and_managed_packages",
+          "managed_fault_application_closure",
+          "stopped_publication"
+        ],
+        "business": "evidence/serve-chatkit-registered-mcp-20261202/business.json",
+        "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
       }
     },
     {
@@ -8928,6 +8939,17 @@
         "delivery": "evidence/serve-vector-batch-presentation-20261130/delivery.json",
         "managed_source_sha256": "8b5a6ea8c36037b2f86ab0ef9fc2e8af9ed3af3d0f3a5c17e6b384a16b878ee9",
         "main_pull_request": 247
+      },
+      "registered_chatkit_mcp_20261202": {
+        "stage": "native_business_and_role_records_verified",
+        "evidence": "evidence/serve-chatkit-registered-mcp-20261202/cpu.json",
+        "remaining": [
+          "standalone_and_managed_packages",
+          "managed_fault_application_closure",
+          "stopped_publication"
+        ],
+        "business": "evidence/serve-chatkit-registered-mcp-20261202/business.json",
+        "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
       }
     },
     {

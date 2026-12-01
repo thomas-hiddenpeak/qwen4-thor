@@ -363,6 +363,8 @@ ObjectRetentionInfo InspectObjectRetention(std::string_view kind,
     } else {
       inspector.value.uncertain = true;
     }
+    if (inspector.value.active && data.Has("chatkit_mcp_session_id"))
+      inspector.RequiredId(data, "chatkit_mcp_session_id", "cksess_");
     if (const auto* ids = data.Find("agent_artifact_ids")) {
       if (!ids->IsArray() || !data.Has("agent_session_id")) {
         inspector.value.uncertain = true;

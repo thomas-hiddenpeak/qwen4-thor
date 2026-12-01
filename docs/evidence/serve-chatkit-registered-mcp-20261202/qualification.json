@@ -1,0 +1,77 @@
+{
+  "status": "PASS_ROLE_RECORDS",
+  "business_sha256": "206981ef3c4a9afc57902179fbe721f002d67bf878498d53dc1415d47a922e2e",
+  "native_source_commit": "ce59771c8aeaece2b67425e7c9011148bb0ce3e3",
+  "registry_sha256": "f34882b6db801ede72a6d1dd262d86784a0c3f8bfa8afbc114c85702d7144ff6",
+  "registered_predecessor": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+  "roles": {
+    "primary": {
+      "format": "q4t-profile-business-v124",
+      "record_sha256": "224075f4511c7721cd77b22299182da944069b5f292f3b4eb9fbe3abfce2c00e",
+      "previous_format": "q4t-profile-business-v123",
+      "reconstructed_predecessor_sha256": "7b47bb60dd673c269642a7fce8715927e83929c428d326aceaff09b6b8e995db",
+      "witness_sha256": "3d42fe44cb2eb0c46ba43cded164d3c4b2b224989a46748959196c53ee853ceb",
+      "effective_capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": true,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "actual_peer_policy": {
+        "configured": true,
+        "request_override": false
+      }
+    },
+    "light": {
+      "format": "q4t-profile-business-v124",
+      "record_sha256": "29323232ad0a067393207910f0bde0c35461b415f255d28688bd39b5a0abee44",
+      "previous_format": "q4t-profile-business-v123",
+      "reconstructed_predecessor_sha256": "719a5bd4745628349da5b80718d6995f942da06aff971a98a7133b16a6d503be",
+      "witness_sha256": "e5cf30a233c87d917f21498c53d4c9627827f6a61b11eaaa426829b8acaa7e6a",
+      "effective_capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": false,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "actual_peer_policy": {
+        "configured": true,
+        "request_override": false
+      }
+    }
+  },
+  "focused_tests": 7,
+  "focused_test_log_sha256": "29944d98d1be2c176c4b04c2ad2d4aaf59b124c14449f659ed330e9022b9d2a0",
+  "source_anchors": 1421,
+  "source_counterexamples": 41,
+  "recovery_source_sha256": "7eb62d8b71b6304e5b0fd87b66da473fb44d509d2c476ebd729689913f00ca99",
+  "records_verified_against_predecessors": true,
+  "candidate_installed": false,
+  "pending": [
+    "standalone_and_managed_packages",
+    "managed_fault_application_closure",
+    "stopped_publication"
+  ]
+}

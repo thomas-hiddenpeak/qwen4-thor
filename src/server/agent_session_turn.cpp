@@ -77,18 +77,9 @@ ObjectReply NativeRequest(const Json& session, Json input, bool tool_search) {
       continue;
     }
     if (tool.GetString("type") == "mcp") {
-      const auto& transport = *tool.Find("transport");
-      if (tool.GetString("connection_origin") != "service" ||
-          transport.GetString("type") != "http")
-        return Error(503, "agent_environment_executor_unavailable",
-                     "MCP tool needs an execution environment");
-      auto native = Object({{"type", String("mcp")},
-                            {"server_label", Copy(tool, "server_label")},
-                            {"server_url", Copy(transport, "server_url")},
-                            {"require_approval", String("never")}});
-      if (Nonnull(tool, "allowed_tools"))
-        Set(&native, "allowed_tools", Copy(tool, "allowed_tools"));
-      tools.array.push_back(std::move(native));
+      auto native = NativeAgentMcp(tool);
+      if (!native.ok()) return native;
+      tools.array.push_back(std::move(native.value));
       continue;
     }
     if (tool.GetString("type") != "function")

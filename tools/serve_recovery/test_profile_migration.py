@@ -238,6 +238,19 @@ class MigrationTests(unittest.TestCase):
                 with self.assertRaises(ledger.LedgerError):
                     live.previous_record(current)
 
+    def test_registered_mcp_preserves_chatkit_and_requires_named_credentials(self):
+        from tools.serve_recovery import profile_live_reuse as live
+        old = dict(chatkit=live.composer_capability(dict(transcriptions=dict(configured=True))))
+        new = dict(chatkit=dict(old['chatkit'], workflow_mcp=live.WORKFLOW_MCP))
+        self.assertTrue(migration.explicit_extension(old, new))
+        self.assertFalse(migration.explicit_extension(new, old))
+        for field in live.WORKFLOW_MCP:
+            changed = dict(live.WORKFLOW_MCP, **{field: 'changed'})
+            self.assertFalse(migration.explicit_extension(
+                old, dict(chatkit=dict(new['chatkit'], workflow_mcp=changed))))
+        self.assertFalse(migration.explicit_extension(
+            old, dict(chatkit=dict(new['chatkit'], thread_history=False))))
+
     def test_reserved_documents_preserve_direct_upload_feedback_and_metrics(self):
         from tools.serve_recovery import profile_live_reuse as live
         old = dict(chatkit=live.FEEDBACK_CHATKIT, evals=live.METEOR_EVALS)

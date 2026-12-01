@@ -103,6 +103,9 @@ Json SavedResponse(ResponseStatePlan& plan, const Json& response,
   if (plan.eval_shutdown) Set(&result, "eval_shutdown", Boolean(true));
   if (!plan.chatkit_thread_id.empty()) {
     Set(&result, "chatkit_thread_id", String(plan.chatkit_thread_id));
+    if (!plan.chatkit_mcp_session_id.empty())
+      Set(&result, "chatkit_mcp_session_id",
+          String(plan.chatkit_mcp_session_id));
     if (!plan.chatkit_item_times.IsObject()) plan.chatkit_item_times = Object();
     const auto now = std::time(nullptr);
     if (const auto* items = response.GetArray("output")) {
@@ -731,6 +734,12 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
         return StateError("Invalid ChatKit item timestamps");
       plan->chatkit_item_times = *times;
     }
+  }
+  if (const auto* session = data->Find("chatkit_mcp_session_id")) {
+    if (plan->chatkit_thread_id.empty() || !session->IsString() ||
+        !session->str.starts_with("cksess_") || !ValidId(session->str))
+      return StateError("Invalid stored ChatKit MCP session binding");
+    plan->chatkit_mcp_session_id = session->str;
   }
   if (data->Has("assistant_thread_id") || data->Has("assistant_run_id")) {
     auto thread = data->GetString("assistant_thread_id");

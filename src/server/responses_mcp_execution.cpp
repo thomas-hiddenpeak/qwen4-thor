@@ -108,7 +108,7 @@ ObjectReply ResponsesExecution::ExecuteMcpCall(
     const Json& call, const ResponsesMcpDefinition& requested, size_t index,
     const std::function<bool(const std::string&)>& publish) {
   auto definition = requested;
-  auto authorization = AuthorizeAgentMcp(&definition);
+  auto authorization = AuthorizeRegisteredMcp(&definition);
   if (!authorization.ok()) return authorization;
   auto resolved = ResolveMcpDeploymentTarget(cipher_config_.mcp_policy.get(),
                                              access_.scope, &definition);
@@ -159,10 +159,10 @@ ObjectReply ResponsesExecution::ExecuteMcpCall(
   };
   auto result = invoke();
   if (result.code == "mcp_session_binding_changed" && !receipt.call_permitted &&
-      agent_session_id_.empty()) {
+      agent_session_id_.empty() && plan_.chatkit_mcp_session_id.empty()) {
     // The catalog/target was authenticated above. Newly supplied credentials
     // or deployment policy need a fresh session, never the previous token.
-    // A managed Agent call already belongs to its selected authorization.
+    // Registered Agent and ChatKit calls retain their selected authorization.
     // This preflight error performed no remote I/O or permission mutation.
     session.state = Json();
     result = invoke();

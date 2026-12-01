@@ -9,6 +9,8 @@ Status ValidateAgentRegistration(const io::Json& value,
 // Translate a normalized Agent web-search declaration for Responses.
 // A disabled declaration contributes no executable tool.
 io::Json NativeAgentWebSearch(const io::Json& tool);
+// Public Responses declaration for one registered service-side MCP tool.
+ObjectReply NativeAgentMcp(const io::Json& tool);
 ObjectReply HandleAgentRegistration(ObjectStore& objects,
                                     std::string_view method,
                                     std::string_view target,
