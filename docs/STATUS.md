@@ -14,6 +14,10 @@ Responses 程序执行器。客户端只提交工具结果，服务从所属会�
 并核对续接后的轮次终态。两项 Node 用例通过，实机复验已通过。
 [首次实机记录](evidence/serve-application-programs-20261202/first-client-timeout.json)
 
+Thor 已登记 rev650 的 ChatKit MCP 主包和回退包。模型重建和网关接管后，原浏览器授权均能取回实际工具查到的项目文档出处，其他客户和已撤销的凭据仍返回 404。未配置路由时，工具请求返回明确的 503，普通 Chat 正常。发行时服务保持停止，13 份客户及恢复状态已核对。 [发行与操作交接回执](evidence/serve-chatkit-registered-mcp-20261202/delivery.json)
+
+回退包模型退出和主网关切换后，同一浏览器授权都取回了原工具查到的文档出处。故障前后的 Agent 工具记录和浏览器历史摘要一致，其他客户读取和已撤销凭据调用均返回 404。两次独立 Chat 均答 42。发行交接脚本也已修复，Q02 现与设备、Q03 和 R07 同指 rev648；原 rev646 条目已保留。ChatKit 候选待登记。 [故障验收](evidence/serve-chatkit-registered-mcp-20261202/managed.json) · [发行指针核对](evidence/serve-chatkit-registered-mcp-20261202/release-reference.json)
+
 ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
 
 Thor 已登记 rev648 的自监护主包和回退包。两次独立故障分别触发模型重建和版本接管，两者恢复后都能生成与故障前逐字节相同的 3.6 秒语音，指出错误的 `voice` 字段，按客户取回原会话并完成新的 Chat。登记时服务保持停止，13 份客户与恢复状态通过复核。长稳和 NVML 失能冷启动的操作入口已针对新包复核。 [发行与交接回执](evidence/serve-speech-voice-discovery-20261202/delivery.json)
@@ -2080,13 +2084,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev648**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev648 发行回执](evidence/serve-speech-voice-discovery-20261202/delivery.json)
+本机登记的发行版本为 **rev650**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev650 发行回执](evidence/serve-chatkit-registered-mcp-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554` |
-| 回退服务包清单 | `b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722` |
-| 默认引擎 | `e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c` |
+| 主服务包清单 | `ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0` |
+| 回退服务包清单 | `2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040` |
+| 默认引擎 | `858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
@@ -2105,7 +2109,7 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 | R02—R06/R10 | 既有降级、自监护与恢复流程已交付，新增能力的恢复组合继续。 |
 | R07—R09 | 冷准入、物理DRAM边界及压力/宿主组合仍需完成；未获维护交接不干预其他服务 |
 | Q01 | 项目资料查询真实闭环已交付，新增后端/客户端/故障组合继续 |
-| Q02/Q03 | 已登记的发行和回退包见上表，逐项验收与最终矩阵继续。长稳计划已交接，实跑由用户安排。 |
+| Q02/Q03 | 已登记的发行和回退包见上表。Q03 记录对应的长稳计划和运行状态。 |
 
 辅助依赖失能不能连带停止健康核心业务；监控恢复不自动重启模型，
 真正设备故障仍保留保护。真实云账户验证依赖部署方配置，不能把

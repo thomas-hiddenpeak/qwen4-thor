@@ -35,6 +35,22 @@ def checked_plan(info):
     return path, plan
 
 
+def refresh_delivery_task(task, publication, ref):
+    revision = publication["publication_revision"]
+    previous = task.get("latest_release", {})
+    if (isinstance(previous, dict) and type(previous.get("revision")) is int and
+            previous["revision"] < revision):
+        task.setdefault(f"release_revision_{previous['revision']}", previous)
+    task["latest_release"] = dict(
+        revision=revision, state=publication["desired"],
+        primary_manifest_sha256=publication["primary"],
+        fallback_manifest_sha256=publication["fallback"],
+        binary_sha256=publication["engine"],
+        new_gpu_starts=publication["model_starts"], evidence=ref)
+    if re.fullmatch(r"rev[0-9]+_delivered_remaining_deliveries", task.get("state", "")):
+        task["state"] = f"rev{revision}_delivered_remaining_deliveries"
+
+
 def refresh_operator_tasks(matrix, record, ref, installed):
     rows = {task["id"]: task for task in matrix["tasks"]}
     pub = record["publication"]
@@ -142,17 +158,23 @@ def refresh(root, deployment, receipt_path):
 
 """
     text = text[:start] + summary + text[end:]
-    row = "| Q02/Q03 | 已登记的发行和回退包见上表，逐项验收与最终矩阵继续。长稳计划已交接，实跑由用户安排。 |"
+    row = "| Q02/Q03 | 已登记的发行和回退包见上表。Q03 记录对应的长稳计划和运行状态。 |"
     text, count = re.subn(r"^\| Q02/Q03 \|[^\n]+\|$", lambda _: row, text, flags=re.M)
     if count != 1:
         raise ValueError("Expected one delivery handoff row")
     verify_registration(state, pub)
     matrix_path = root / "docs/serve-master-goals-v2.json"
-    if matrix_path.exists() and (record["stage"] == "stopped_default_and_operator_handoff" or
-                                 "operator" in record.get("day", {})):
+    if matrix_path.exists():
         matrix = json.loads(matrix_path.read_bytes())
-        refresh_operator_tasks(matrix, record, ref, state / "service")
-        matrix_path.write_text(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n")
+        delivery = next((task for task in matrix["tasks"] if task["id"] == "Q02"), None)
+        operator = (record["stage"] == "stopped_default_and_operator_handoff" or
+                    "operator" in record.get("day", {}))
+        if operator:
+            refresh_operator_tasks(matrix, record, ref, state / "service")
+        if delivery is not None:
+            refresh_delivery_task(delivery, pub, ref)
+        if operator or delivery is not None:
+            matrix_path.write_text(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n")
     status.write_text(text)
 
 
