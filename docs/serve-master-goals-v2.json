@@ -4689,7 +4689,8 @@
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
         "issued_default": false,
-        "qualification": "evidence/serve-application-programs-20261202/qualification.json"
+        "qualification": "evidence/serve-application-programs-20261202/qualification.json",
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json"
       }
     },
     {
@@ -9019,7 +9020,8 @@
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
         "issued_default": false,
-        "qualification": "evidence/serve-application-programs-20261202/qualification.json"
+        "qualification": "evidence/serve-application-programs-20261202/qualification.json",
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json"
       }
     },
     {
@@ -14598,7 +14600,8 @@
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
         "issued_default": false,
-        "qualification": "evidence/serve-application-programs-20261202/qualification.json"
+        "qualification": "evidence/serve-application-programs-20261202/qualification.json",
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json"
       }
     },
     {
@@ -16377,7 +16380,8 @@
         "receipt": "evidence/serve-application-programs-20261202/qualification.json",
         "prior_revision": 650,
         "canonical_predecessors": true,
-        "issued_default": false
+        "issued_default": false,
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json"
       }
     },
     {

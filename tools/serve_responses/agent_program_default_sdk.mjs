@@ -32,8 +32,22 @@ function visible(item) {
 }
 const stream = await agents.sessions.create({agent_id: created.id, environment: {type: 'none'},
   input: 'Run exactly this JavaScript in one program call: ' + code + ' Return its citation.', stream: true});
+let lookupClosed = false;
+async function* selectionEvents() {
+  for await (const event of stream) {
+    if (p.single_use && event.type === 'agent.session.requires_action') {
+      assert.ok(!lookupClosed && event.session.required_actions.length === 1);
+      assert.equal(event.session.required_actions[0].name, 'select_project_record');
+      const current = await agents.sessions.update(event.session.id, {agent: {tools: []}});
+      assert.equal(current.id, event.session.id);
+      lookupClosed = true;
+    }
+    yield event;
+  }
+}
 const {id,action,completedTurn,lastEvent,eventCount,eventDigest} = await finishProgramStream(
-  stream, agents.sessions, peer.beta.agents.sessions, selected, visible);
+  selectionEvents(), agents.sessions, peer.beta.agents.sessions, selected, visible);
+assert.equal(lookupClosed, Boolean(p.single_use));
 const turn = await agents.sessions.turns.retrieve(action.turn_id, {session_id: id});
 assert.equal(turn.status, 'completed');
 const items = (await agents.sessions.turns.items.list(action.turn_id,{session_id:id,order:'asc'})).data;
@@ -46,4 +60,4 @@ const answer = items.filter(i => i.role === 'assistant').flatMap(i => i.content)
 assert.ok(answer.includes(selected.citation), 'answer omitted actual release citation');
 process.stdout.write(JSON.stringify({sdk:version,source:selected,session:id,turn:completedTurn,
   stream_terminal:lastEvent,events:eventCount,event_sha256:eventDigest,callback:action.call_id,
-  callback_count:callbacks.length,terminal:turn.status,answer}));
+  callback_count:callbacks.length,lookup_closed:lookupClosed,terminal:turn.status,answer}));
