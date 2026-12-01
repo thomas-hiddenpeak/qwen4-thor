@@ -6,6 +6,7 @@
 #include "object_protocol.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_jobs.h"
+#include "q4t/server/responses_program.h"
 
 namespace q4t::server {
 namespace {
@@ -73,16 +74,28 @@ ObjectReply AppendCancelledAgentHistory(const CancelledAgentHistory& prior,
   // and calls with real client results into the next model turn.
   auto results = Array();
   for (const auto& item : output->array) {
-    if (item.GetString("status") != "completed") continue;
-    if (item.GetString("type") == "function_call") {
+    const auto type = item.GetString("type");
+    if (type != "program" && type != "program_output" &&
+        item.GetString("status") != "completed")
+      continue;
+    if (type == "function_call") {
       const auto call = item.GetString("call_id");
       const auto match =
           std::ranges::find_if(prior.results.array, [&](const auto& event) {
             return event.GetString("call_id") == call;
           });
-      if (match == prior.results.array.end()) continue;
+      const auto* caller = item.Find("caller");
+      if (match == prior.results.array.end()) {
+        // The sealed program records the dispatch order even if the client
+        // never returned this child. Closing the parent prevents replay.
+        if (caller && caller->GetString("type") == "program")
+          history->array.push_back(item);
+        continue;
+      }
       auto result =
           agent_detail::SavedAgentToolResult(response->GetString("id"), *match);
+      if (caller && caller->GetString("type") == "program")
+        Set(&result, "caller", *caller);
       if (!match->GetBool("success")) {
         const auto* error = match->Find("error");
         if (!error || !error->IsString()) return Invalid();
@@ -100,6 +113,7 @@ ObjectReply AppendCancelledAgentHistory(const CancelledAgentHistory& prior,
   if (results.array.size() != prior.results.array.size()) return Invalid();
   history->array.insert(history->array.end(), results.array.begin(),
                         results.array.end());
+  InterruptResponsesPrograms(history, "The user cancelled the turn.");
   return {};
 }
 

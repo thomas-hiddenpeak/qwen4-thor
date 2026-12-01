@@ -1,5 +1,19 @@
 # 当前状态（2026-12-02）
 
+Agent SDK 和 ChatKit 已在 Thor 主、轻两种配置分别完成程序化工具回填。四次业务调用均先取客户端所选文档，再通过已注册 MCP 读取实际内容，回答引用 [docs/MODEL.md:L1-L3]。已从各自持久化的 Response 复算四个 MCP 子调用 ID，确认它们绑定了实际回填。跨客户及撤销凭据请求返回 404，撤销后工具端无请求。16 项原生定向用例通过。短验使用 rev650 的两份容量配置和独立候选程序。 [业务回执](evidence/serve-application-programs-20261202/business.json)
+
+Agent 和 ChatKit 的注册程序化工具已完成候选短验。两个入口均复用原生
+Responses 程序执行器。客户端只提交工具结果，服务从所属会话的原调用恢复
+父子关系。用户取消或另起一问时，新轮次关闭挂起程序，原始调用可供查阅。
+回填期间若函数参数范围改变，新的子调用须同时满足原始和当前合同。
+能力迁移的两项 Python 检查已通过。短验客户端已读取实际 Agent 轮次状态，
+再按回填内容和调用 ID 核对浏览器、Agent 各自的 MCP 子调用。已通过四个
+回执校验用例，包括独立 MCP 调用返回相同引用的反例。16 项原生回归全部
+通过。首次 Thor 短验中，模型发出正确的客户端子调用，验收客户端却等待
+流结束后才回填，最终超时。客户端已改为在原订阅内处理 `requires_action`，
+并核对续接后的轮次终态。两项 Node 用例通过，实机复验已通过。
+[首次实机记录](evidence/serve-application-programs-20261202/first-client-timeout.json)
+
 Thor 已登记 rev650 的 ChatKit MCP 主包和回退包。模型重建和网关接管后，原浏览器授权均能取回实际工具查到的项目文档出处，其他客户和已撤销的凭据仍返回 404。未配置路由时，工具请求返回明确的 503，普通 Chat 正常。发行时服务保持停止，13 份客户及恢复状态已核对。 [发行与操作交接回执](evidence/serve-chatkit-registered-mcp-20261202/delivery.json)
 
 回退包模型退出和主网关切换后，同一浏览器授权都取回了原工具查到的文档出处。故障前后的 Agent 工具记录和浏览器历史摘要一致，其他客户读取和已撤销凭据调用均返回 404。两次独立 Chat 均答 42。发行交接脚本也已修复，Q02 现与设备、Q03 和 R07 同指 rev648；原 rev646 条目已保留。ChatKit 候选待登记。 [故障验收](evidence/serve-chatkit-registered-mcp-20261202/managed.json) · [发行指针核对](evidence/serve-chatkit-registered-mcp-20261202/release-reference.json)

@@ -266,6 +266,30 @@ ObjectReply NativeAgentMcp(const io::Json& tool) {
   return result;
 }
 
+ObjectReply NativeAgentTool(const io::Json& tool, bool programs) {
+  ObjectReply result;
+  const auto type = tool.GetString("type");
+  if (type == "programmatic_tool_calling") {
+    if (tool.GetBool("enabled", true))
+      result.value = Object({{"type", String(type)}});
+    return result;
+  }
+  if (type == "web_search") {
+    result.value = NativeAgentWebSearch(tool);
+    return result;
+  }
+  if (type == "mcp") {
+    result = NativeAgentMcp(tool);
+    if (!result.ok()) return result;
+  } else {
+    result.value = tool;
+  }
+  if (programs && (type == "function" || type == "mcp"))
+    Set(&result.value, "allowed_callers",
+        Array({String("direct"), String("programmatic")}));
+  return result;
+}
+
 ObjectReply HandleAgentRegistration(ObjectStore& objects,
                                     std::string_view method,
                                     std::string_view target,

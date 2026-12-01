@@ -6,6 +6,8 @@
 #include <stdexcept>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/server/agent_registration.h"
+#include "q4t/server/agent_session.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_item_shape.h"
@@ -96,7 +98,235 @@ Json Result(const Json& response, std::string output = "{\"value\":21}") {
                  {"caller", *call.Find("caller")},
                  {"output", String(std::move(output))}});
 }
+
+Json AgentRequest() {
+  return Parse(R"({"agent":{"model":"cpu","tools":[
+    {"type":"programmatic_tool_calling"},
+    {"type":"function","name":"read","description":"Read a project record",
+     "parameters":{"type":"object","properties":{"path":{"type":"string"}}}}]},
+    "environment":{"type":"none"},"input":"Read the project record."})");
+}
+bool StartBackground(ResponsesExecution& run, std::string* wire) {
+  run.BindBackgroundControl(
+      std::make_shared<RequestControl>(run.Id(), "", Clock::now() + 10s));
+  return Ok(run.Begin(wire)) && Ok(run.StartRunning(wire));
+}
+Json AgentResult(const AgentSessionView& view, size_t index) {
+  const auto& action =
+      view.session.GetArray("required_actions")->array.at(index);
+  return Object(
+      {{"events",
+        Array({Object({{"type", String("agent.session.input.tool_result")},
+                       {"turn_id", *view.turn.Find("id")},
+                       {"call_id", *action.Find("call_id")},
+                       {"success", Boolean(true)},
+                       {"output", String("{\"value\":21}")}})})}});
+}
 }  // namespace
+
+Q4T_TEST(agent_program_tools_disabled_explicit_and_omitted_settings) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  for (const int enabled : {-1, 0, 1}) {
+    auto start = AgentRequest();
+    auto& tools = Field(Field(start, "agent"), "tools").array;
+    if (enabled >= 0) Set(&tools.front(), "enabled", Boolean(enabled));
+    auto saved = HandleAgentRegistration(store, "POST", "/v1/agents",
+                                         OutputJson(*start.Find("agent")),
+                                         Config(), Access());
+    Q4T_CHECK(Ok(saved));
+    const auto& published = saved.value.GetArray("tools")->array;
+    Q4T_CHECK(published.front().GetBool("enabled") == (enabled != 0) &&
+              !published.back().Has("allowed_callers"));
+    std::erase_if(start.object,
+                  [](const auto& p) { return p.first == "agent"; });
+    Set(&start, "agent_id", *saved.value.Find("id"));
+    ResponsesExecution run(store);
+    Q4T_CHECK(Ok(PrepareAgentSessionExecution(store, start, Config(), Access(),
+                                              std::time(nullptr), run)));
+    const auto generated = OutputJson(run.Generation().generation_request);
+    Q4T_CHECK((generated.find(kResponsesProgramModelName) != generated.npos) ==
+              (enabled != 0));
+    const auto& declarations = run.Envelope().request.GetArray("tools")->array;
+    Q4T_CHECK(declarations.size() == (enabled ? 2u : 1u) &&
+              ResponsesToolAllows(declarations.back(), "direct") &&
+              ResponsesToolAllows(declarations.back(), "programmatic") ==
+                  (enabled != 0));
+  }
+  return true;
+}
+
+Q4T_TEST(agent_program_tools_check_new_dispatch_against_updated_schema) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  const auto pending = Pending(store);
+  const auto& output = *pending.GetArray("output");
+  StateCipher cipher(store);
+  std::vector<ResponsesProgramState> programs;
+  Q4T_CHECK(Ok(OpenResponsesPrograms(cipher, output, Config(), Access(),
+                                     &programs)) &&
+            programs.size() == 1);
+  const auto dispatch = Array({output.array.at(1)});
+  auto tools = *Request().GetArray("tools");
+  const auto check = [&] {
+    return ValidateApplicationProgramCalls(programs.front(), tools, dispatch,
+                                           Access());
+  };
+  Q4T_CHECK(Ok(check()));
+  auto& path = Field(
+      Field(Field(tools.array.back(), "parameters"), "properties"), "path");
+  Set(&path, "enum", Array({String("docs/MODEL.md")}));
+  Q4T_CHECK(Ok(check()));
+  Set(&path, "enum", Array({String("docs/STATUS.md")}));
+  Q4T_CHECK(check().code == "program_tool_denied");
+  tools.array.pop_back();
+  Q4T_CHECK(check().code == "program_tool_denied");
+  return true;
+}
+
+Q4T_TEST(agent_program_tools_resume_by_owned_call_and_expose_sdk_children) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesExecution run(store);
+  auto session = PrepareAgentSessionExecution(
+      store, AgentRequest(), Config(), Access(), std::time(nullptr), run);
+  Q4T_CHECK(Ok(session));
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(StartBackground(run, &wire) &&
+            run.Append(Code("const r=await tools.read({path:'docs/MODEL.md'});"
+                            "text(r.value*2)"),
+                       {}, &wire) &&
+            Ok(run.RunPrograms(1, &waiting, Silent)) && waiting &&
+            Ok(run.Finish(false, 1, {7, 0, 8, 0}, std::time(nullptr), &wire)));
+  const auto id = session.value.GetString("id");
+  AgentSessionView view;
+  Q4T_CHECK(Ok(ReadAgentSessionTurn(store, id, "", Access(), &view)) &&
+            view.session.GetString("status") == "requires_action" &&
+            view.session.GetArray("required_actions")->array.size() == 1);
+  auto supplied = AgentResult(view, 0);
+  auto peer = Access();
+  peer.scope += "-peer";
+  bool replay = false;
+  ResponsesExecution resumed(store);
+  Q4T_CHECK(PrepareAgentSessionEvents(store, id, supplied, "result", Config(),
+                                      peer, resumed, &replay)
+                .http_status == 404);
+  // An ordinary Responses request in the same authenticated project also
+  // cannot consume an application's program, even with its exact child.
+  const auto pending = run.PublicResponse();
+  auto raw = Request();
+  Set(&raw, "previous_response_id", *pending.Find("id"));
+  Set(&raw, "input", Array({Result(pending)}));
+  ResponsesExecution other(store);
+  Q4T_CHECK(other.Prepare(raw, Config(), Access(), std::time(nullptr)).code ==
+            "program_scope_mismatch");
+  const auto disabled = Parse(R"({"agent":{"tools":[
+    {"type":"programmatic_tool_calling","enabled":false}]}})");
+  Q4T_CHECK(Ok(UpdateAgentSession(store, id, disabled, Config(), Access())));
+  Q4T_CHECK(
+      Ok(PrepareAgentSessionEvents(store, id, supplied, "result", Config(),
+                                   Access(), resumed, &replay)) &&
+      !replay && resumed.PendingProgramResume());
+  Q4T_CHECK(StartBackground(resumed, &wire) &&
+            Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting);
+  const auto native = resumed.PublicResponse();
+  Q4T_CHECK(native.GetArray("output")->array.size() == 1 &&
+            native.GetArray("output")->array.front().GetString("result") ==
+                "42");
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(
+      Ok(resumed.ContinueFileSearch(0, Config(), {}, &next)) &&
+      resumed.Append(Text("42"), {}, &wire) &&
+      Ok(resumed.Finish(false, 0, {12, 0, 1, 0}, std::time(nullptr), &wire)));
+  Q4T_CHECK(Ok(ReadAgentSessionTurn(store, id, "", Access(), &view)) &&
+            view.turn.GetString("status") == "completed" &&
+            view.items.array.size() == 4 &&
+            view.items.array[1].GetString("type") == "function_call" &&
+            view.items.array[2].GetString("type") == "function_call_output");
+  AgentEventCursor cursor;
+  Json events;
+  bool settled = false;
+  size_t children = 0;
+  for (int batch = 0; batch < 8 && !settled; ++batch) {
+    Q4T_CHECK(Ok(ReplayAgentSessionEvents(store, id, Access(), &cursor, &events,
+                                          &settled)));
+    for (const auto& event : events.array) {
+      ChatPlanError error;
+      Q4T_CHECK(ValidateAgentSession(event, AgentSessionShape::kEvent, &error));
+      const auto* item = event.Find("item");
+      if (!item) continue;
+      Q4T_CHECK(item->GetString("type") != "program" &&
+                item->GetString("type") != "program_output" &&
+                !item->Has("caller"));
+      if (item->GetString("type") == "function_call" &&
+          event.GetString("type") == "agent.session.turn.item.added") {
+        Q4T_CHECK(event.GetInt("output_index", -1) == 0);
+        ++children;
+      }
+    }
+  }
+  Q4T_CHECK(settled && children == 1);
+  return true;
+}
+
+Q4T_TEST(
+    agent_program_tools_cancel_retains_real_partial_result_without_replay) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesExecution run(store);
+  const auto session = PrepareAgentSessionExecution(
+      store, AgentRequest(), Config(), Access(), std::time(nullptr), run);
+  Q4T_CHECK(Ok(session));
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(StartBackground(run, &wire) &&
+            run.Append(Code("const a=await Promise.all([tools.read({path:'a'}),"
+                            "tools.read({path:'b'})]);text(a)"),
+                       {}, &wire) &&
+            Ok(run.RunPrograms(1, &waiting, Silent)) && waiting &&
+            Ok(run.Finish(false, 1, {8, 0, 4, 0}, std::time(nullptr), &wire)));
+  const auto id = session.value.GetString("id");
+  AgentSessionView view;
+  Q4T_CHECK(Ok(ReadAgentSessionTurn(store, id, "", Access(), &view)) &&
+            view.session.GetArray("required_actions")->array.size() == 2);
+  ResponsesExecution partial(store);
+  bool replay = false;
+  Q4T_CHECK(
+      Ok(PrepareAgentSessionEvents(store, id, AgentResult(view, 1), "partial",
+                                   Config(), Access(), partial, &replay)) &&
+      !partial.Prepared());
+  const auto cancel =
+      Parse(R"({"events":[{"type":"agent.session.input.cancel"}]})");
+  Q4T_CHECK(Ok(
+      CancelAgentSessionTurn(store, nullptr, id, cancel, "cancel", Access())));
+  const auto follow = Parse(R"({"events":[{"type":"agent.session.input.message",
+    "input":[{"role":"user","content":[{"type":"input_text","text":"new question"}]}]}]})");
+  ResponsesExecution next(store);
+  Q4T_CHECK(Ok(PrepareAgentSessionEvents(store, id, follow, "new", Config(),
+                                         Access(), next, &replay)) &&
+            !next.PendingProgramResume() && StartBackground(next, &wire));
+  auto row = ResponsesState(store).ReadRecord(next.Id(), Access());
+  Q4T_CHECK(Ok(row));
+  const auto& history = row.value.GetArray("history")->array;
+  size_t results = 0, ended = 0;
+  for (const auto& item : history) {
+    if (item.GetString("type") == "function_call_output") {
+      Q4T_CHECK(item.Find("caller") &&
+                item.Find("caller")->GetString("type") == "program" &&
+                item.GetString("output") == "{\"value\":21}");
+      ++results;
+    } else if (item.GetString("type") == "program_output") {
+      Q4T_CHECK(item.GetString("status") == "incomplete");
+      ++ended;
+    }
+  }
+  Q4T_CHECK(
+      results == 1 && ended == 1 &&
+      next.Append(Text("new answer"), {}, &wire) &&
+      Ok(next.Finish(false, 0, {10, 0, 2, 0}, std::time(nullptr), &wire)));
+  return true;
+}
 
 Q4T_TEST(
     responses_program_api_routes_and_choice_preserve_only_authorized_calls) {
@@ -150,6 +380,13 @@ Q4T_TEST(responses_program_api_stored_resume_sse_and_final_answer) {
   Q4T_CHECK(pending.GetArray("output")->array.size() == 2);
   auto request = Request();
   Set(&request, "previous_response_id", *pending.Find("id"));
+  auto unbound = Result(pending);
+  std::erase_if(unbound.object,
+                [](const auto& field) { return field.first == "caller"; });
+  Set(&request, "input", Array({unbound}));
+  ResponsesExecution unaffiliated(objects);
+  Q4T_CHECK(unaffiliated.Prepare(request, Config(), Access(), 45).code ==
+            "invalid_program_state");
   Set(&request, "input", Array({Result(pending)}));
   Set(&request, "stream", Boolean(true));
   Set(&request, "stream_options",

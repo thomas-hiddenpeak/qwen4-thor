@@ -2955,7 +2955,8 @@ Q4T_TEST(responses_mcp_frozen_credential_source_must_match_exact_request) {
 namespace {
 const std::string kWorkflowGateway(64, 'a'), kWorkflowIssuer(64, 'b');
 ObjectReply RegisterWorkflowMcp(ObjectStore& objects, const Server& server,
-                                const ChatPlanConfig& config) {
+                                const ChatPlanConfig& config,
+                                bool program = false) {
   auto tool = Object(
       {{"type", String("mcp")},
        {"server_label", String("project")},
@@ -2964,10 +2965,21 @@ ObjectReply RegisterWorkflowMcp(ObjectStore& objects, const Server& server,
        {"request_metadata", Object({{"step", String("pinned-workflow")}})},
        {"transport", Object({{"type", String("http")},
                              {"server_url", String(server.Endpoint().url)}})}});
+  auto declarations = Array({tool});
+  if (program) {
+    declarations.array.push_back(
+        Object({{"type", String("programmatic_tool_calling")}}));
+    declarations.array.push_back(Object(
+        {{"type", String("function")},
+         {"name", String("read_revision")},
+         {"description", String("Return the project document path")},
+         {"parameters",
+          Object({{"type", String("object")}, {"properties", Object()}})}}));
+  }
   return HandleAgentRegistration(
       objects, "POST", "/v1/agents",
       OutputJson(
-          Object({{"model", String(config.model)}, {"tools", Array({tool})}})),
+          Object({{"model", String(config.model)}, {"tools", declarations}})),
       config, ExecutionAccess());
 }
 ObjectReply GrantWorkflow(ObjectStore& objects, const std::string& agent) {
@@ -2977,7 +2989,212 @@ ObjectReply GrantWorkflow(ObjectStore& objects, const std::string& agent) {
                          {"workflow", Object({{"id", String(agent)}})}})),
       {kWorkflowGateway, kWorkflowIssuer});
 }
+
+std::string PostBrowser(ObjectStore& objects, ResponsesJobs& jobs,
+                        const ChatPlanConfig& config, ClientAdmission& clients,
+                        const std::string& secret, const Json& body) {
+  const auto client = clients.Authenticate("mcp-execution", kWorkflowGateway);
+  ClientLease permit;
+  if (!permit.Acquire(clients, client, ClientLane::kData))
+    throw std::runtime_error("browser client lease");
+  int fd[2];
+  if (socketpair(AF_UNIX, SOCK_STREAM, 0, fd))
+    throw std::runtime_error("browser socket pair");
+  ScopeExit close_pair([&] {
+    close(fd[0]);
+    close(fd[1]);
+  });
+  detail::HttpResponseContext http(fd[0]);
+  http.SetClient(client, &permit);
+  ServeChatKitClient(fd[0], objects, &jobs, config, ExecutionAccess(), secret,
+                     OutputJson(body), {kWorkflowGateway, kWorkflowIssuer}, {},
+                     {});
+  shutdown(fd[0], SHUT_WR);
+  std::string wire;
+  char buffer[4096];
+  for (ssize_t count; (count = recv(fd[1], buffer, sizeof(buffer), 0)) > 0;)
+    wire.append(buffer, count);
+  return wire;
+}
 }  // namespace
+
+Q4T_TEST(chatkit_program_tools_browser_continuation_and_interruption) {
+  for (const bool interrupt : {false, true}) {
+    Server server;
+    ExecutionFixture fixture;
+    ObjectStore objects(fixture.options);
+    const auto config = ExecutionConfig(server);
+    auto agent = RegisterWorkflowMcp(objects, server, config, true);
+    Q4T_CHECK(ExecutionOk(agent));
+    const auto id = agent.value.GetString("id");
+    auto grant = GrantWorkflow(objects, id);
+    Q4T_CHECK(ExecutionOk(grant));
+    const auto secret = grant.value.GetString("client_secret");
+    ClientAdmission clients;
+    GatewayClientPolicy policy;
+    const auto settings =
+        R"({"version":1,"gateway_token":")" + kWorkflowGateway +
+        R"(","clients":[{"id":"mcp-execution","max_inflight":2,"max_control_inflight":1,)"
+        R"("max_body_bytes":16384,"max_prompt_tokens":512,"max_output_tokens":64}]})";
+    Q4T_CHECK(ParseGatewayClientPolicy(settings, &policy) &&
+              clients.Configure(std::move(policy)));
+    std::atomic<int> steps = 0;
+    ResponsesJobs jobs(objects, {}, [&](auto& job) {
+      auto& run = *job.run;
+      std::string wire;
+      bool waiting = false;
+      if (!steps) {
+        const auto* choice =
+            run.Generation().generation_request.Find("tool_choice");
+        if (!choice || !choice->Find("function") ||
+            choice->Find("function")->GetString("name") !=
+                kResponsesProgramModelName ||
+            !ProgramCode(&run,
+                         "const v=await tools.read_revision({});"
+                         "const r=await "
+                         "tools['mcp:project'].read_project({path:v.path});"
+                         "text(r.content[0].text);",
+                         &wire) ||
+            !ExecutionOk(run.RunPrograms(1, &waiting, {})) || !waiting ||
+            !ExecutionOk(run.Finish(false, 1, {}, std::time(nullptr), &wire)))
+          throw std::runtime_error(
+              "browser program failed before the client callback");
+      } else {
+        if (run.PendingProgramResume() == interrupt)
+          throw std::runtime_error("wrong browser continuation");
+        if (!interrupt &&
+            (!ExecutionOk(run.RunPrograms(0, &waiting, {})) || waiting ||
+             OutputItem(run, "program_output").GetString("result") !=
+                 "document result" ||
+             !ContinueExecution(&run, config)))
+          throw std::runtime_error(
+              "browser failed to consume the project record");
+        if (!FinishExecution(&run))
+          throw std::runtime_error("browser failed to finish the new response");
+      }
+      ++steps;
+    });
+    Json create;
+    Q4T_CHECK(Parse(R"({"type":"threads.create","params":{"input":{"content":[
+      {"type":"input_text","text":"Read the project record"}],"attachments":[],
+      "inference_options":{"tool_choice":{"id":"programmatic_tool_calling"}}}}})",
+                    &create));
+    const auto first =
+        PostBrowser(objects, jobs, config, clients, secret, create);
+    Q4T_CHECK(first.starts_with("HTTP/1.1 200") && steps == 1 &&
+              first.find("client_tool_call") != first.npos &&
+              first.find("read_revision") != first.npos && server.calls == 0);
+    std::string thread;
+    for (size_t pos = 0; (pos = first.find("data: ", pos)) != first.npos;) {
+      pos += 6;
+      const auto end = first.find('\r', pos);
+      Json event;
+      if (Parse(first.substr(pos, end - pos), &event) &&
+          event.GetString("type") == "thread.created")
+        thread = event.Find("thread")->GetString("id");
+    }
+    Q4T_CHECK(thread.starts_with("cthr_"));
+    const auto reply = Object(
+        {{"type", String("threads.add_client_tool_output")},
+         {"params",
+          Object({{"thread_id", String(thread)},
+                  {"result", Object({{"path", String("docs/MODEL.md")}})}})}});
+    // A new same-user history grant can see the thread but cannot continue a
+    // program under a workflow that has removed the feature.
+    Q4T_CHECK(ExecutionOk(
+        HandleAgentRegistration(objects, "POST", "/v1/agents/" + id,
+                                R"({"tools":[]})", config, ExecutionAccess())));
+    auto changed = GrantWorkflow(objects, id);
+    Q4T_CHECK(ExecutionOk(changed));
+    const auto denied =
+        PostBrowser(objects, jobs, config, clients,
+                    changed.value.GetString("client_secret"), reply);
+    Q4T_CHECK(denied.starts_with("HTTP/1.1 403") &&
+              denied.find("program_tool_disabled") != denied.npos &&
+              !server.calls);
+    auto follow = create;
+    Set(&follow, "type", String("threads.add_user_message"));
+    auto& params = Field(follow, "params");
+    Set(&params, "thread_id", String(thread));
+    Set(&Field(params, "input"), "inference_options", Object());
+    const auto final = PostBrowser(objects, jobs, config, clients, secret,
+                                   interrupt ? follow : reply);
+    jobs.RequestStop();
+    jobs.Join();
+    Q4T_CHECK(steps == 2 && server.calls == (interrupt ? 0 : 1) &&
+              final.starts_with("HTTP/1.1 200") &&
+              final.find("CPU executor final reply") != final.npos &&
+              final.find("prog_out_") == final.npos &&
+              final.find(secret) == final.npos);
+  }
+  return true;
+}
+
+Q4T_TEST(agent_program_tools_revoked_mcp_declaration_prevents_next_call) {
+  Server server;
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  auto registered = RegisterWorkflowMcp(objects, server, config, true);
+  Q4T_CHECK(ExecutionOk(registered));
+  auto start = Object({{"agent_id", *registered.value.Find("id")},
+                       {"environment", Object({{"type", String("none")}})},
+                       {"input", String("Read the project document")}});
+  ResponsesExecution run(objects);
+  auto session = PrepareAgentSessionExecution(
+      objects, start, config, ExecutionAccess(), std::time(nullptr), run);
+  Q4T_CHECK(ExecutionOk(session));
+  const auto id = session.value.GetString("id");
+  auto begin = [](ResponsesExecution& step, std::string* wire) {
+    step.BindBackgroundControl(
+        std::make_shared<RequestControl>(step.Id(), "", Clock::now() + 10s));
+    return ExecutionOk(step.Begin(wire)) &&
+           ExecutionOk(step.StartRunning(wire));
+  };
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(
+      begin(run, &wire) &&
+      ProgramCode(
+          &run,
+          "await tools.read_revision({}); const r=await tools['mcp:project']"
+          ".read_project({path:'docs/MODEL.md'}); text(r.content[0].text);",
+          &wire) &&
+      ExecutionOk(run.RunPrograms(1, &waiting, {})) && waiting &&
+      ExecutionOk(run.Finish(false, 1, {}, std::time(nullptr), &wire)));
+  AgentSessionView view;
+  Q4T_CHECK(ExecutionOk(ReadAgentSessionTurn(objects, id, "", ExecutionAccess(),
+                                             &view)) &&
+            view.session.GetArray("required_actions")->array.size() == 1);
+  const auto& action = view.session.GetArray("required_actions")->array.front();
+  Json changes;
+  Q4T_CHECK(
+      Parse(R"({"agent":{"tools":[{"type":"programmatic_tool_calling"}]}})",
+            &changes) &&
+      ExecutionOk(
+          UpdateAgentSession(objects, id, changes, config, ExecutionAccess())));
+  const auto events = Object(
+      {{"events",
+        Array({Object({{"type", String("agent.session.input.tool_result")},
+                       {"turn_id", *view.turn.Find("id")},
+                       {"call_id", *action.Find("call_id")},
+                       {"success", Boolean(true)},
+                       {"output", String("ok")}})})}});
+  ResponsesExecution resumed(objects);
+  const auto requests = server.Requests().size();
+  bool replay = false;
+  Q4T_CHECK(ExecutionOk(PrepareAgentSessionEvents(
+                objects, id, events, "callback", config, ExecutionAccess(),
+                resumed, &replay)) &&
+            !replay && resumed.PendingProgramResume() && begin(resumed, &wire));
+  auto denied = resumed.RunPrograms(0, &waiting, {});
+  Q4T_CHECK(denied.http_status == 403 && denied.code == "mcp_tool_denied" &&
+            server.calls == 0 && server.Requests().size() == requests);
+  ResponsesExecution::ObserveError(&resumed, denied.http_status, denied.message,
+                                   denied.code);
+  Q4T_CHECK(ExecutionOk(resumed.CloseUnfinished()));
+  return true;
+}
 
 Q4T_TEST(chatkit_registered_mcp_browser_selects_and_calls_pinned_workflow) {
   Server server;

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <ctime>
+#include <unordered_map>
 #include <unordered_set>
 
 #include "object_protocol.h"
@@ -41,6 +42,26 @@ bool Terminal(const Json& response) {
   const auto status = response.GetString("status");
   return status == "completed" || status == "incomplete" ||
          status == "failed" || status == "cancelled";
+}
+
+// Agent and browser clients return a function result by call ID. Recover its
+// parent only from the owning session's authenticated previous response.
+void BindApplicationProgramResults(const std::vector<Json>& output,
+                                   Json* input) {
+  std::unordered_map<std::string, Json*> results;
+  for (auto& item : input->array) {
+    if (item.GetString("type") == "function_call_output" && !item.Has("caller"))
+      results.emplace(item.GetString("call_id"), &item);
+  }
+  if (results.empty()) return;
+  for (const auto& item : output) {
+    const auto* caller = item.Find("caller");
+    if (item.GetString("type") != "function_call" || !caller ||
+        caller->GetString("type") != "program")
+      continue;
+    const auto result = results.find(item.GetString("call_id"));
+    if (result != results.end()) Set(result->second, "caller", *caller);
+  }
 }
 ObjectRequest Write(ObjectKind kind, const std::string& id,
                     const StateAccess& access, int64_t revision, Json data,
@@ -555,8 +576,12 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
         data->GetString("chatkit_thread_id") != chatkit_thread)
       return StateError("Previous response belongs to another ChatKit thread");
     const auto& output = response->GetArray("output")->array;
+    if (!agent_session.empty() || !chatkit_thread.empty())
+      BindApplicationProgramResults(output, &plan->own_input);
     if (!chatkit_thread.empty() &&
         response->GetString("status") == "cancelled") {
+      InterruptResponsesPrograms(&plan->history,
+                                 "The user cancelled the turn.");
       for (const auto& row : output) {
         if (!chatkit_detail::HasPartialAssistantText(row)) continue;
         auto partial = row;
@@ -610,10 +635,13 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
         if (row.GetString("type") == "function_call" && !call.empty() &&
             !answered.contains(call)) {
           interrupted_call = true;
-          continue;
+          const auto* caller = row.Find("caller");
+          if (!caller || caller->GetString("type") != "program") continue;
         }
         plan->history.array.push_back(row);
       }
+      InterruptResponsesPrograms(&plan->history,
+                                 "The user started a new turn.");
       if (interrupted_call) {
         // Preserve the turn boundary when a call was the only model output.
         // The browser still owns the original call and its pending status.

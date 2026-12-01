@@ -237,18 +237,15 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
   std::string_view mcp_session;
   if (const auto* registered = definition.GetArray("tools")) {
     auto tools = Array();
+    const bool programs = ResponsesProgramsEnabled(*registered);
     for (const auto& tool : registered->array) {
-      if (tool.GetString("type") == "mcp") {
-        auto native = NativeAgentMcp(tool);
-        if (!native.ok()) return native;
-        tools.array.push_back(std::move(native.value));
+      auto native = NativeAgentTool(tool, programs);
+      if (!native.ok()) return native;
+      if (native.value.IsNull()) continue;
+      if (tool.GetString("type") == "mcp" ||
+          tool.GetString("type") == "programmatic_tool_calling")
         mcp_session = grant.session;
-        continue;
-      }
-      auto native = tool.GetString("type") == "web_search"
-                        ? NativeAgentWebSearch(tool)
-                        : tool;
-      if (!native.IsNull()) tools.array.push_back(std::move(native));
+      tools.array.push_back(std::move(native.value));
     }
     Set(&request, "tools", std::move(tools));
   }
@@ -286,10 +283,11 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
               Object({{"type", String("function")}, {"name", String(id)}});
           break;
         }
-        if (type == "web_search" && id == "web_search")
-          selector = Object({{"type", String("web_search")}});
+        if ((type == "web_search" || type == "programmatic_tool_calling") &&
+            id == type)
+          selector = Object({{"type", String(type)}});
         if (type == "mcp" && tool.GetString("server_label") == id &&
-            selector.GetString("type") != "web_search")
+            selector.GetString("type") == "function")
           selector =
               Object({{"type", String("mcp")}, {"server_label", String(id)}});
       }

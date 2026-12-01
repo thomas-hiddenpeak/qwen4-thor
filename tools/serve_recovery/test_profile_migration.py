@@ -251,6 +251,25 @@ class MigrationTests(unittest.TestCase):
         self.assertFalse(migration.explicit_extension(
             old, dict(chatkit=dict(new['chatkit'], thread_history=False))))
 
+    def test_program_tools_require_both_registered_surfaces_and_exact_children(self):
+        from tools.serve_recovery import profile_live_reuse as live
+        previous = ['function', 'mcp', 'tool_search', 'web_search', 'automations']
+        program = 'programmatic_tool_calling'
+        old = dict(chatkit=dict(grant_scope='project_user_workflow', workflow_mcp=live.WORKFLOW_MCP),
+                   agent_sessions=dict(tool_types=previous, stream=True))
+        browser = dict(old['chatkit'], workflow_programmatic_tools=dict(
+            tool_choice_id=program, children=['function', 'mcp']))
+        sessions = dict(old['agent_sessions'], tool_types=previous + [program])
+        target = dict(chatkit=browser, agent_sessions=sessions)
+        self.assertTrue(migration.explicit_extension(old, target))
+        self.assertFalse(migration.explicit_extension(target, old))
+        for wrong in (dict(old, chatkit=browser), dict(old, agent_sessions=sessions),
+                      dict(target, agent_sessions=dict(sessions, stream=False)),
+                      dict(target, chatkit=dict(browser, grant_scope='different')),
+                      dict(target, chatkit=dict(browser, workflow_programmatic_tools=dict(
+                          tool_choice_id=program, children=['function', 'mcp', 'shell'])))):
+            self.assertFalse(migration.explicit_extension(old, wrong))
+
     def test_reserved_documents_preserve_direct_upload_feedback_and_metrics(self):
         from tools.serve_recovery import profile_live_reuse as live
         old = dict(chatkit=live.FEEDBACK_CHATKIT, evals=live.METEOR_EVALS)

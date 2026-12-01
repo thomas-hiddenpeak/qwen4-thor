@@ -322,6 +322,7 @@ jobs:
             tools.serve_realtime.test_mcp_service \
             tools.serve_realtime.test_mcp_finalizer \
             tools.serve_realtime.test_mcp_recovery_sdk \
+            tools.serve_responses.test_agent_program_receipt \
             tools.serve_responses.test_mcp_business_peer \
             tools.serve_recovery.test_profile_mcp \
             tools.serve_recovery.test_profile_trace \
@@ -347,6 +348,8 @@ jobs:
           test_gpu_exclusive.ExclusiveTests.test_invalid_log_limit_does_not_consume_the_output_directory
       - name: Check JavaScript schema input contracts
         run: node --test tools/examples/js/test_schema_client.mjs
+      - name: Check Agent tool callbacks on an open stream
+        run: node --test tools/serve_responses/test_agent_program_stream.mjs
       - name: Realtime interrupted evidence journal
         run: |
           mkdir -p .q4t-work/realtime-journal-ci

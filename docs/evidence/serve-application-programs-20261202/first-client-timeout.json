@@ -1,0 +1,24 @@
+{
+  "stage": "original_sdk_wait_for_end_before_client_callback",
+  "status": "FAIL",
+  "cause": "client waited for stream EOF before submitting its first required action",
+  "model_starts": 1,
+  "model_exit": 0,
+  "remaining_listeners": 0,
+  "tool_calls": 0,
+  "client_checkpoint_names": [
+    "before_agent"
+  ],
+  "official_sdk": "7.47.0",
+  "native_tests": 16,
+  "native_result": "PASS",
+  "native_log_sha256": "48c0765e8d869a2a90c7cca4b36b74e2f687b569239865088ea3c88fa8ac38f5",
+  "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+  "source": "ce748a3298107617cb88b89ed8ac8a51088e0d05",
+  "lease_status": "COMMAND_FAILED",
+  "first_child": "call_p_71f2329325401cb66764071b71f62f9f01607f606850fe7e7ab9773d",
+  "first_response": "resp_dd6fce2ceb0809e2c76c380fb544f138",
+  "first_response_record_sha256": "41e2db44bc07bf3d5ebe9fe637ff323ac1ec848ceb1ddcbd270516440b1a4982",
+  "role_receipt_sha256": "2bea0c0828ac109e205f84e0832ae4e8c3c029b3d7937a0aa9f8ea78ce2cd51b",
+  "lease_receipt_sha256": "3621a657bad02906eace06a355ebd62b66b1e14571045aacdd00731dafb4e5cd"
+}

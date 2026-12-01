@@ -247,7 +247,7 @@ ObjectReply Translate(const Json& session, const Json& link, const Json& record,
     }
     return {};
   }
-  // Agent history omits Responses-only tool discovery. Keep the item, text
+  // Agent history omits Responses-only orchestration. Keep the item, text
   // and summary events at the same visible output index during live/replay.
   if (event.Has("output_index")) {
     const auto* response = record.Find("response");

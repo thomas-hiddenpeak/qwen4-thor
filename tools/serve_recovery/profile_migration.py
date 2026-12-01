@@ -588,6 +588,21 @@ def explicit_extension(previous, target):
     old_file = previous.get('file_inputs', {})
     new_file = target.get('file_inputs', {})
     old_browser, new_browser = previous.get('chatkit', {}), target.get('chatkit', {})
+    if ('workflow_programmatic_tools' in new_browser
+            and 'workflow_programmatic_tools' not in old_browser):
+        sessions = target.get('agent_sessions', {})
+        previous_types = ['function', 'mcp', 'tool_search', 'web_search', 'automations']
+        feature = 'programmatic_tool_calling'
+        if (previous.get('agent_sessions', {}).get('tool_types') != previous_types
+                or sessions.get('tool_types') != previous_types + [feature]
+                or new_browser.get('grant_scope') != 'project_user_workflow'
+                or not package.same_json(new_browser.get('workflow_mcp'), live.WORKFLOW_MCP)
+                or not package.same_json(new_browser['workflow_programmatic_tools'],
+                                         dict(tool_choice_id=feature, children=['function', 'mcp']))):
+            return False
+        # Compare the remaining surfaces against their own qualified history.
+        new_browser = {k: v for k, v in new_browser.items() if k != 'workflow_programmatic_tools'}
+        target = dict(target, chatkit=new_browser, agent_sessions=dict(sessions, tool_types=previous_types))
     if 'workflow_mcp' in new_browser and 'workflow_mcp' not in old_browser:
         if (old_browser.get('grant_scope') != 'project_user_workflow' or
                 not package.same_json(new_browser,

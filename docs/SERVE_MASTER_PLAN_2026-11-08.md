@@ -1,5 +1,11 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Agent SDK 和 ChatKit 已在 Thor 主、轻两种配置分别完成程序化工具回填。四次业务调用均先取客户端所选文档，再通过已注册 MCP 读取实际内容，回答引用 [docs/MODEL.md:L1-L3]。已从各自持久化的 Response 复算四个 MCP 子调用 ID，确认它们绑定了实际回填。跨客户及撤销凭据请求返回 404，撤销后工具端无请求。16 项原生定向用例通过。短验使用 rev650 的两份容量配置和独立候选程序。 [业务回执](evidence/serve-application-programs-20261202/business.json)
+
+A08、A11 的注册程序化工具候选已接通 Agent 和 ChatKit。验收覆盖客户端
+回填后读取真实项目资料、已撤销声明下的远端调用次数、取消后另开一轮和
+两种发行配置。
+
 Thor 已登记 rev650 的 ChatKit MCP 主包和回退包。模型重建和网关接管后，原浏览器授权均能取回实际工具查到的项目文档出处，其他客户和已撤销的凭据仍返回 404。未配置路由时，工具请求返回明确的 503，普通 Chat 正常。发行时服务保持停止，13 份客户及恢复状态已核对。 [发行与操作交接回执](evidence/serve-chatkit-registered-mcp-20261202/delivery.json)
 
 回退包模型退出和主网关切换后，同一浏览器授权都取回了原工具查到的文档出处。故障前后的 Agent 工具记录和浏览器历史摘要一致，其他客户读取和已撤销凭据调用均返回 404。两次独立 Chat 均答 42。发行交接脚本也已修复，Q02 现与设备、Q03 和 R07 同指 rev648；原 rev646 条目已保留。ChatKit 候选待登记。 [故障验收](evidence/serve-chatkit-registered-mcp-20261202/managed.json) · [发行指针核对](evidence/serve-chatkit-registered-mcp-20261202/release-reference.json)

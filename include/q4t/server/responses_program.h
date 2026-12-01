@@ -17,6 +17,7 @@ Status ValidateResponsesAllowedCallers(const io::Json& definition,
                                        ChatPlanError* error,
                                        const std::string& path);
 bool ResponsesToolAllows(const io::Json& definition, std::string_view caller);
+bool ResponsesProgramsEnabled(const io::Json& declarations);
 std::string ResponsesMcpProgramNamespace(std::string_view server_label);
 std::string ResponsesMcpProgramCallId(std::string_view program_call_id,
                                       size_t index,
@@ -32,6 +33,9 @@ Status MapResponsesProgramChoice(const io::Json& choice, bool enabled,
 Status DecodeResponsesProgramOutput(std::string_view result, io::Json* content);
 Status EncodeResponsesProgramOutput(const io::Json& content,
                                     std::string* result);
+// Finish suspended programs in derived history when the application owner
+// cancels or starts a new turn. The original stored response stays intact.
+void InterruptResponsesPrograms(io::Json* history, std::string_view reason);
 
 // Private request-owned state. Construct only through authenticated opening;
 // never accept these fields from a public request or stored arbitrary metadata.
@@ -52,20 +56,26 @@ struct ResponsesProgramState {
 ObjectReply CreateResponsesProgram(
     StateCipher& cipher, std::string code, const io::Json& active_tools,
     const ChatPlanConfig& config, const StateAccess& access, io::Json* program,
-    bool parallel = true,
-    const std::vector<ResponsesMcpBinding>* mcp = nullptr);
+    bool parallel = true, const std::vector<ResponsesMcpBinding>* mcp = nullptr,
+    std::string_view application_owner = {});
 // Opens code/authority and collects exactly linked child calls and ordered
 // result events. This does not execute JavaScript or perform external tools.
 ObjectReply OpenResponsesPrograms(StateCipher& cipher, const io::Json& history,
                                   const ChatPlanConfig& config,
                                   const StateAccess& access,
                                   std::vector<ResponsesProgramState>* programs,
-                                  ResponsesMcpState* mcp = nullptr);
+                                  ResponsesMcpState* mcp = nullptr,
+                                  std::string_view application_owner = {});
 // Replays only local computation. Emits only NEW client dispatches or the
 // terminal result; previously returned calls never become external work again.
 ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,
                                     const StateAccess& access,
                                     io::Json* emitted);
+// A managed workflow can narrow a registered function between callbacks.
+// Check only new dispatches against its current declaration.
+ObjectReply ValidateApplicationProgramCalls(
+    const ResponsesProgramState& program, const io::Json& active_tools,
+    const io::Json& emitted, const StateAccess& access);
 ObjectReply BindResponsesProgramContracts(const ResponsesProgramState& program,
                                           const io::Json& items,
                                           io::Json* contracts);
