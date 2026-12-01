@@ -95,6 +95,7 @@ export async function execute(config, { fetchImpl = globalThis.fetch } = {}) {
       requestWire.push(raw);
       const row = { method: request.method, url: request.url,
         content_type: request.headers.get('content-type') ?? '',
+        accept: request.headers.get('accept') ?? '',
         sdk_language: request.headers.get('x-stainless-lang'),
         sdk_version: request.headers.get('x-stainless-package-version'),
         request_bytes: raw.length, request_sha256: sha(raw) };

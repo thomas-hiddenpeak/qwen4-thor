@@ -61,8 +61,14 @@ def check_exchange(row, sdk, role, action, fields, audio, status):
                 and row['sdk_result'] is None and not row['sdk_ok'],
                 'Failed SDK request returned a successful voice')
     elif action == 'speech':
+        # Each pinned SDK requests binary transport for the named speech method.
+        # The response_format field still selects the codec inside that body.
+        require(row.get('request_accept') == 'application/octet-stream' and
+                row['response_mime'] == 'application/octet-stream' and
+                fields.get('response_format') == 'wav',
+                'SDK speech request or response content negotiation differs')
         wave = row['audio']
-        require(row['sdk_ok'] and row['response_mime'] in ('audio/wav','audio/x-wav')
+        require(row['sdk_ok'] and isinstance(wave, dict)
                 and row['sdk_result']=={'bytes':row['response_bytes'],'sha256':row['response_sha256']}
                 and row['reply'] is None and wave['sha256']==row['response_sha256']
                 and wave['rate']==24000 and 1920 <= wave['samples'] <= 200*1920

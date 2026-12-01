@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "Targeted CPU regression and evidence replay",
+  "cpu_accept_sha256": "b7f58edfd7277931aeefe583b931a8859801d37d796fe3c2992cf30fce5ce617",
+  "sources": {
+    "tools/serve_audit/test_voice_lifecycle_speech.py": "898032213b320843ba8c1e1d0c0c95eb2703bce8f744f5170115a9f63b473d02",
+    "tools/native_tts/test_voice_sdk.py": "686a1ee6d7592267f7882207b0b4cf023c028c20a6a472b64476b85269757c60",
+    "tools/native_tts/test_voice_sdk.mjs": "eb5e966aa4e42605384c629d76ac7d3e7bd68d85ebe83a7defad6e6b3df77c6f"
+  },
+  "pinned_python_sdk_tests": 7,
+  "pinned_node_sdk_tests": 9,
+  "speech_negotiation_tests": 6,
+  "receipt_replay_tests": 5,
+  "mutated_receipts_rejected": 13,
+  "recorded_transport_validation": "The fixture and the two real SDK transports checked the received Accept, response MIME and raw body digest at both ends.",
+  "private_log_sha256": {
+    "python-unit-04.log": "3b8cebe503d6535198cb356a91722f5039df9390b4d8ec99d4f7fcd579ac13f2",
+    "node-unit-04.log": "db5ce87140ea7c078c996f1e52a3f859ad688d9f52694728305f46333b63b5c4",
+    "replay-01.log": "78eef06a986d8417523e74a16d2bb14e35ab64ab86924c647f2bc690902433d9",
+    "cpu-03.log": "0aef10ea7c7aadeaaa90e2189c5b3200b906816deb11dedc55bd5d666754e4bc"
+  },
+  "changed_replay_controls": [
+    "outgoing Accept missing",
+    "outgoing media preference differs",
+    "server sends audio/wav to a binary-only stock client",
+    "silent decoded WAV"
+  ]
+}

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+语音验收现在记录官方 SDK 发送的 Accept，同时核对响应类型、SDK 读取的原始字节和解码后的 WAV。六版 SDK 的 60 次本机 TLS 请求通过，六版 Speech 都明确请求 application/octet-stream。使用登记轻量容量的候选引擎完成前三版 Python 客户端共 41 个请求，三次独立 ASR 均得到完整目标句，撤销后合成返回 404。第四版已收 7 个响应，下一次 Speech 期间严格验收器因 NVML 超时终止。合计有 48 个真实响应，CPU 协议验证和候选局部业务分别记录，正式发行矩阵仍待核验。 [六版客户端](evidence/serve-voice-sdk-lifecycle-20261201/cpu-accept.json) · [反例](evidence/serve-voice-sdk-lifecycle-20261201/accept-controls.json) · [设备现场](evidence/serve-voice-sdk-lifecycle-20261201/candidate-light-accept.json)
+
 六版官方 SDK 的语音客户端通过 60 次本机 TLS 请求。三版较新客户端可直接调用八个语音方法，三版较旧客户端以通用请求调用七个授权录音和声音管理方法，Speech 均有具名方法。修正了 Node 6.34.0 独立安装目录的识别。测试核对了上传文件、合成音频字节、错误响应和 SDK 版本，使用已存响应回放；真实服务的六客户端业务覆盖数仍待本轮模型短验更新。 [客户端验证记录](evidence/serve-voice-sdk-lifecycle-20261201/cpu.json)
 
 网页搜索主、备包均已通过受监护恢复验收。模型进程退出后由原 Guardian 重建服务，主网关致命退出后由登记的回退包接管。两次恢复都读回了先前的两份搜索结果，所属客户查到版本 642，另一客户得到 404，新建 Chat 均答 42。两轮共 4 次模型启动、696 次完整 NVML 采样。原先的夹具错误和启动等待超时单独保留。 [故障、HTTP 与资源回执](evidence/serve-web-preview-content-20261201/managed.json)
