@@ -1,7 +1,6 @@
 """Check a changed media ELF, core Chat and restoration on the same engine."""
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -9,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.serve_live import client_secret_rtc_acceptance as ice
 from tools.serve_live import media_create_acceptance as media
+from tools.serve_live import package_workers
 from tools.serve_service import package as pkg
 
 
@@ -17,22 +17,16 @@ class Stage(ice.Stage):
                   controls=2000, seconds=300)
 
     @staticmethod
-    def prepare_fixture(out, plan, installed=None):
+    def prepare_fixture(out, plan, installed=None, *, qualified=None):
         ice.Stage.prepare_fixture(out, plan)
         installed = Path(installed or os.environ['Q4T_INSTALLED_LIVE_WORKERS']).resolve(strict=True)
-        artifacts = pkg.read(ROOT/'docs/evidence/serve-live-worker-install-20261123/artifacts.json')
-        files = {n:artifacts[n]['sha256'] for n in pkg.LIVE_WORKERS}
-        directory = out/'engine'
-        directory.mkdir(mode=0o700)
-        binary = directory/'q4t'
-        shutil.copy2(plan['binary'], binary)
-        for name, digest in files.items():
-            image = pkg.read_live_worker(installed/name, digest)
-            (directory/name).write_bytes(image)
-            (directory/name).chmod(0o500)
-        plan.update(binary=str(binary), installed=str(installed),
-                    live_workers=dict(profile='q4t-live-workers-v1',
-                                      engine_sha256=plan['binary_sha256'], files=files))
+        if qualified is None:
+            artifacts = pkg.read(ROOT/'docs/evidence/serve-live-worker-install-20261123/artifacts.json')
+            qualified = dict(profile='q4t-live-workers-v1', engine_sha256=plan['binary_sha256'],
+                             files={name: artifacts[name]['sha256'] for name in pkg.LIVE_WORKERS})
+        binary = package_workers.stage_profile(out/'engine', plan['binary'], plan['binary_sha256'],
+                                               installed, qualified)
+        plan.update(binary=str(binary), installed=str(installed), live_workers=qualified)
 
     def extra_model_args(self):
         return super().extra_model_args() + pkg.live_transport_args(self.plan)

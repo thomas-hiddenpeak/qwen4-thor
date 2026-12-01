@@ -27,11 +27,13 @@ ObjectReply Invalid(std::string_view message) {
 LiveAudioInput::LiveAudioInput(std::string id, RealtimeConversation& history,
                                RealtimeTranscriptionCallbacks native,
                                LiveAudioInputCallbacks callbacks,
-                               uint32_t max_audio_seconds, size_t message_bytes)
+                               uint32_t max_audio_seconds, size_t message_bytes,
+                               AudioSessionDuration duration)
     : callbacks_(std::move(callbacks)),
       message_bytes_(message_bytes),
+      limit_ticks_(AudioSessionTicks(duration)),
       input_(std::move(id), history, std::move(native), Bind(),
-             max_audio_seconds, message_bytes) {}
+             max_audio_seconds, message_bytes, duration) {}
 LiveAudioInput::~LiveAudioInput() {
   Cancel();
   Join();
@@ -120,8 +122,7 @@ ObjectReply LiveAudioInput::Transcript(const Json& event,
                                        const RealtimeAudioItem& audio) {
   const auto type = event.GetString("type");
   const auto id = event.GetString("item_id");
-  if (audio.end_ticks < audio.begin_ticks ||
-      audio.end_ticks > kRealtimeSessionTicks)
+  if (audio.end_ticks < audio.begin_ticks || audio.end_ticks > limit_ticks_)
     return Fail();
   if (id != transcript_id_) {
     transcript_id_ = id;

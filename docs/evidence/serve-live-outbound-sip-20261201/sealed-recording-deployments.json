@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "source_commit": "4f0ba50b195923c8ce0ae0a995169c182ec5d41f",
+  "original_failure": "08763b101823634852f21724e6bc20dc15fbb6438d6c7b756c0e94ed90bf3501",
+  "entry": "q4t service prepare --live-recordings",
+  "packages": {
+    "primary": {
+      "original_candidate": "2797e4f23c67477d05b3cfc6e2b766c6fe2835f614fee179a0ab9baa0526e970",
+      "default_manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "recording_manifest": "7f7742119ef4838f7931128769cd0c303630bf6c0642d47dad60723aed0191e0",
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "readers": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      },
+      "media_workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "operator_result_sha256": "2cd634e790b27586937b81aeb885d57c6505de9824c21467edd3b5b54a9f07c3",
+      "default_recording": false,
+      "opted_in_recording": true,
+      "changed_engine_settings": [
+        "application_state.live_recordings"
+      ],
+      "changed_outer_member": "engine/manifest.json",
+      "model_starts": 0
+    },
+    "fallback": {
+      "original_candidate": "84fc5c6c9e78665c745e4f9aa11153021bdaec07fabffd09fc39179952835007",
+      "default_manifest": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+      "recording_manifest": "ffd10b806a1ac40d0214f2d272940a8ba4119c8545bebbff9582b47a0cca52fb",
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "readers": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      },
+      "media_workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "operator_result_sha256": "13a021755fc6f52ab85d899544d1ec510a38ee5a0630e965419bdf8ea070a327",
+      "default_recording": false,
+      "opted_in_recording": true,
+      "changed_engine_settings": [
+        "application_state.live_recordings"
+      ],
+      "changed_outer_member": "engine/manifest.json",
+      "model_starts": 0
+    }
+  },
+  "registered": false,
+  "default_revision": 638,
+  "real_model_starts_during_preparation": 0,
+  "websocket_acceptance": {
+    "cpu_tests": 10,
+    "result": "97f2955092952ff40d781962ad62d68c29df4753998c8f4f2ce303ab9a2e1f15",
+    "tls_upgrade": "WSS",
+    "private_plain_loopback": "WS"
+  },
+  "pending": [
+    "Managed fault and real-call business acceptance of each recording policy",
+    "Stopped default-service publication and operator handoff"
+  ]
+}

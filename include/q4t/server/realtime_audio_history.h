@@ -39,9 +39,10 @@ class RealtimeAudioRecord
 // entry never frees memory still borrowed by a worker or producer.
 class RealtimeAudioHistory {
  public:
-  explicit RealtimeAudioHistory(std::string owner,
-                                size_t bytes = kRealtimeAudioHistoryBytes,
-                                size_t items = 128);
+  explicit RealtimeAudioHistory(
+      std::string owner, size_t bytes = kRealtimeAudioHistoryBytes,
+      size_t items = 128,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   RealtimeAudioHistory(const RealtimeAudioHistory&) = delete;
   RealtimeAudioHistory& operator=(const RealtimeAudioHistory&) = delete;
   bool Valid() const { return valid_; }
@@ -80,6 +81,7 @@ class RealtimeAudioHistory {
   };
   bool CanAdd(const RealtimeTranscriptTicket& ticket) const;
   const std::string owner_;
+  const AudioSessionDuration duration_;
   const size_t maximum_items_;
   const std::shared_ptr<HttpBodyBudget> budget_;
   bool valid_ = false;

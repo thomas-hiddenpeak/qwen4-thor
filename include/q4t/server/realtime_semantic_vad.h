@@ -6,6 +6,8 @@
 #include <optional>
 #include <string_view>
 
+#include "q4t/server/realtime_audio_queue.h"
+
 namespace q4t::server {
 uint32_t RealtimeSemanticMaximumWaitMs(std::string_view eagerness);
 
@@ -28,8 +30,9 @@ struct RealtimeSemanticDecision {
 // completion cannot free a newer ticket or end a resumed utterance.
 class RealtimeSemanticVad {
  public:
-  explicit RealtimeSemanticVad(std::string_view eagerness = "auto",
-                               uint32_t minimum_silence_ms = 200);
+  explicit RealtimeSemanticVad(
+      std::string_view eagerness = "auto", uint32_t minimum_silence_ms = 200,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   bool Begin(uint64_t turn, uint64_t begin_ticks);
   // Each observation covers real, contiguous analyzed audio since the prior
@@ -48,6 +51,7 @@ class RealtimeSemanticVad {
 
  private:
   const uint32_t maximum_ms_, minimum_ms_;
+  const uint64_t limit_ticks_;
   const bool valid_;
   uint64_t turn_ = 0, cursor_ = 0, speech_end_ = 0, quiet_begin_ = 0;
   uint64_t quiet_epoch_ = 0, sequence_ = 0;

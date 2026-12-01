@@ -1,0 +1,235 @@
+{
+  "state": "initial_offer_and_bounded_delayed_retry_verified_on_candidate",
+  "production_registration": false,
+  "previous": "native-http.json",
+  "revision": "cb87900d5e1b24423e3562b2b3c0a6e9fb89372f",
+  "engine": "608de414a8d1bacd84235f5d8ff3756c55f38219a6446a43f2064d8ef6a8f097",
+  "workers": {
+    "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+    "q4t-live-sip": "4f204e8a5ece6c446773ba652ed7dcfb27a61f151258a7f7cc5a494c95c1502d",
+    "q4t-sip-media": "95c74a08fa81e693b91c90dde2d4107da41b4b659f9aadabb6874952a762d55b"
+  },
+  "business": {
+    "status": "PASS",
+    "sessions": 2,
+    "created_before_callee_reply": true,
+    "foreign_attach": 404,
+    "calls": [
+      "INVITE-SDP/486/ACK",
+      "INVITE-SDP/183-SDP/200-SDP/ACK-empty/REFER/NOTIFY/BYE"
+    ],
+    "live_replay": true,
+    "core": "42",
+    "http": [
+      {
+        "path": "/v1/live/sessions",
+        "status": 201,
+        "trace": "req-0587826fec14dee96f2ee0f771fb0ee7",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 85
+      },
+      {
+        "path": "/v1/live/sessions",
+        "status": 201,
+        "trace": "req-d7134bdb9fbc73cc6ca59438bec17715",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 85
+      },
+      {
+        "path": "/v1/live/sessions/live_e49642ce9c26cd916bf8e3674b915645/refer",
+        "status": 200,
+        "trace": "req-6377634b096f2959051d3580d7c041e1",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 0
+      },
+      {
+        "path": "/v1/live/sessions/live_e49642ce9c26cd916bf8e3674b915645/hangup",
+        "status": 200,
+        "trace": "req-8be4be3e79096e573e75791e6d42efbd",
+        "error": null,
+        "param": null,
+        "diagnostic": "",
+        "bytes": 0
+      }
+    ],
+    "events": [
+      {
+        "session": "live_f29c2a86c8a7b5182e000a238db003e8",
+        "type": "transport.ringing",
+        "event": "event_e905b639d40a4e8ac27acb6e58f39929",
+        "error": null
+      },
+      {
+        "session": "live_f29c2a86c8a7b5182e000a238db003e8",
+        "type": "transport.failed",
+        "event": "event_c8480e567ef01ae4311f60f4e7c7ba47",
+        "error": "sip_busy"
+      },
+      {
+        "session": "live_f29c2a86c8a7b5182e000a238db003e8",
+        "type": "transport.ringing",
+        "event": "event_e905b639d40a4e8ac27acb6e58f39929",
+        "error": null
+      },
+      {
+        "session": "live_f29c2a86c8a7b5182e000a238db003e8",
+        "type": "transport.failed",
+        "event": "event_c8480e567ef01ae4311f60f4e7c7ba47",
+        "error": "sip_busy"
+      },
+      {
+        "session": "live_e49642ce9c26cd916bf8e3674b915645",
+        "type": "transport.ringing",
+        "event": "event_b01166bb62c29f0761573bf794699dc1",
+        "error": null
+      },
+      {
+        "session": "live_e49642ce9c26cd916bf8e3674b915645",
+        "type": "transport.answered",
+        "event": "event_fbbde802714662e43d3db1d39978309b",
+        "error": null
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "stage": "http-05",
+      "status": "FAIL",
+      "lease_status": "COMMAND_FAILED",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 2,
+        "public_requests": 2,
+        "attachments": 2,
+        "controls": 31,
+        "chats": 0
+      },
+      "seconds": 35.41357271652669,
+      "engine": "b20ebb7ece0fa1da5f39d8fa49aedae8818900741934559c3b959997885392c4",
+      "nvml_samples": 36,
+      "ports_released": true,
+      "remaining": [],
+      "result_sha256": "93f5e2d1256fd39398839d960323d79a55be0fba54323ea55067e8de993a7c82",
+      "lease_sha256": "a37a438f16a04b3fd420ed15647448960a53f4a424f28e20908749ec4c816a7c",
+      "cleanup_sha256": "07147e3fc0757a11c2ebffad0f31665125ff827cb71e561318340837231596ec",
+      "http": [
+        201,
+        429
+      ],
+      "finding": "Busy terminal event preceded destruction of the audio worker and release of the one-call admission permit."
+    },
+    {
+      "stage": "http-06",
+      "status": "FAIL",
+      "lease_status": "ENV_ABORT",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 0,
+        "calls": 0,
+        "public_requests": 0,
+        "attachments": 0,
+        "controls": 22,
+        "chats": 0
+      },
+      "seconds": 26.633114186115563,
+      "engine": "608de414a8d1bacd84235f5d8ff3756c55f38219a6446a43f2064d8ef6a8f097",
+      "nvml_samples": 26,
+      "ports_released": true,
+      "remaining": [],
+      "result_sha256": "1d026d5623cca61f2f8642da35244694a8f7cfd88ae354ae1fec40b1da1fd8c4",
+      "lease_sha256": "03cc646cc77c2ca013ecc02cc038fa54ae267b4a3b390036f5f3fb396a3b80b3",
+      "cleanup_sha256": "da02e6271ffc539fd415152dddacf1aa9edc56d7359be2521c3cbb52dbc6e4cd",
+      "finding": "GStreamer registry scan during separate media regressions acquired a compute context. Lease stopped before any business request.",
+      "competing_program": "gst-plugin-scanner"
+    },
+    {
+      "stage": "http-07",
+      "status": "PASS",
+      "lease_status": "COMPLETED",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 2,
+        "public_requests": 4,
+        "attachments": 4,
+        "controls": 33,
+        "chats": 1
+      },
+      "seconds": 37.80617251154035,
+      "engine": "608de414a8d1bacd84235f5d8ff3756c55f38219a6446a43f2064d8ef6a8f097",
+      "nvml_samples": 38,
+      "ports_released": true,
+      "remaining": [],
+      "result_sha256": "dbfb476639d62a8a95257eca92330bef3b678170e86cfd6d2e33fa930e057f40",
+      "lease_sha256": "e0c1cdf7cdebc3cf2364d7a57a5936cc884835a41023220421addd709187dce3",
+      "cleanup_sha256": "d8b16ed7d718b0541d3f04ffd1b9114b9cd1731172e1689a8e92d9a609e2b385",
+      "http": [
+        201,
+        201,
+        200,
+        200
+      ],
+      "wire_sha256": "007252f04a290699e3a7a426cb9e82f3d165f84c6a5f79f228f40850eb088548"
+    }
+  ],
+  "source_files_sha256": {
+    "include/q4t/server/live_media_process.h": "2e85718b4083434e2ec593dfc7d16be804a8c04a29329a44cb7870c46a9e2e57",
+    "src/server/chat_live_media.cpp": "d37fa57cc8bc5b7d57074cbab3339711f28133e47f96a27067f15a7ede189fc9",
+    "src/server/live_media_process.cpp": "043342eb38b6b4c1ceb192033ac384d14fb378b6593ecce9cf2618bc44ea49a0",
+    "src/server/sip_outbound_call.cpp": "3ce32209a4151e9ec8aafa2460a99bcce9c4a13a50bc3fab841e7f3c3d3816ef",
+    "src/server/sip_outbound_call.h": "b0982c72b9d22f60c7d19db6090f6c2da080d6f959bff397691d357d40613209",
+    "src/service/live_rtp_codec.cpp": "ec5de24532dbd22eb3255683f035756fa447feb8e0abb50bbf6ad111d62ae454",
+    "src/service/live_rtp_codec.h": "063fe278b982498896aade1980b5717636641c064042eaf35a194782b8cd1d2e",
+    "src/service/live_sip_dial.cpp": "662dfd116b8af8aeabb71c5c911f92981b13010764853551f0dae40caf3f79e4",
+    "src/service/sip_media_audio.cpp": "ba90170f74827f9d7f702c61e5d04983ff55984c86349e85c7bf66a54b14073d",
+    "src/service/sip_media_audio.h": "61b1dd3a5fe82100a21e3b6bbdee6d86fdcc893b378b85e568c9945aa0914fcb",
+    "src/service/sip_media_dtmf.cpp": "e393ab8b0d05946fe5414636ae07ae451a79a702ee302368fc8c731bbef1dc31",
+    "src/service/sip_media_dtmf.h": "1b659b1748bc613bd74cc554c2057af69d25a900b51c47759832591896a54c00",
+    "src/service/sip_media_main.cpp": "61a0c5cbc56ca0f2f73ca23b7aca006af5241caef7b3cbe12a2a0783f45356f8",
+    "src/service/sip_media_offer.cpp": "3d3c1da226b0b1bd5ac7ebfcd5a7d172f160cd327ba0448565d2ef95eb5192ab",
+    "src/service/sip_media_offer.h": "00d10df2d46e965e635aa4a760fcc31cfe75c2f7f7cac63395b3a14d120a1d35",
+    "tools/serve_live/test_sip_outbound.py": "45d2f1247f819e58f59d32d2d44448b6eb0d8b8166f9232632f09daf1a4ae585"
+  },
+  "targeted_cpu": {
+    "outbound_carrier": 12,
+    "original_media_and_dtmf": 18,
+    "live_sessions": 5,
+    "unoffered_answer_variants": 10,
+    "negotiated_audio": [
+      "Opus",
+      "PCMU",
+      "PCMA"
+    ],
+    "accepted_payload_switch": "PCMA to PCMU on one SRTP SSRC",
+    "logs": {
+      "early-carrier-final.log": "0a059e015ae1e43fa35a5e9ea97bb9d518eae329e32569a2eee383bd8af594de",
+      "early-inbound-media.log": "e564a2c618f3ed577eacb2e4f8d325834930bc1e3a60aa6e557d49a65e7d4486",
+      "early-session-final.log": "c4ef312da785b7b4fb6a6b6fb58e82b60ccc6159d5c9ef4bc30e8e4d596881f6"
+    }
+  },
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1417,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "standards": [
+    "https://www.rfc-editor.org/rfc/rfc3261",
+    "https://www.rfc-editor.org/rfc/rfc3264",
+    "https://www.rfc-editor.org/rfc/rfc4568"
+  ],
+  "fixture": "Local TLS carrier inside isolated network and trust namespaces; no external call",
+  "driver_sha256": "c3ff8a59d38a296642df88ae2f38b0f3815cb9d146cdaf6a08fd81bf67c4e3bf"
+}

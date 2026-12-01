@@ -2,8 +2,11 @@
 
 namespace q4t::server {
 RealtimeSemanticTurn::RealtimeSemanticTurn(uint64_t turn, uint64_t begin_ticks,
-                                           std::string_view eagerness)
-    : turn_(turn), gate_(eagerness), valid_(gate_.Begin(turn, begin_ticks)) {}
+                                           std::string_view eagerness,
+                                           AudioSessionDuration duration)
+    : turn_(turn),
+      gate_(eagerness, 200, duration),
+      valid_(gate_.Begin(turn, begin_ticks)) {}
 
 bool RealtimeSemanticTurn::Observe(uint64_t end_ticks, bool speech) {
   const std::lock_guard lock(mutex_);

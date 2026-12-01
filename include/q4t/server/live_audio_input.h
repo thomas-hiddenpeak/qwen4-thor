@@ -18,10 +18,11 @@ struct LiveAudioInputCallbacks {
 
 class LiveAudioInput {
  public:
-  LiveAudioInput(std::string id, RealtimeConversation& history,
-                 RealtimeTranscriptionCallbacks native,
-                 LiveAudioInputCallbacks callbacks, uint32_t max_audio_seconds,
-                 size_t message_bytes = kWebSocketMessageLimit);
+  LiveAudioInput(
+      std::string id, RealtimeConversation& history,
+      RealtimeTranscriptionCallbacks native, LiveAudioInputCallbacks callbacks,
+      uint32_t max_audio_seconds, size_t message_bytes = kWebSocketMessageLimit,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   ~LiveAudioInput();
   // Prepared before session.started, with no outward events or ASR generation.
   ObjectReply Prepare(RealtimeAudioFormat format);
@@ -50,6 +51,7 @@ class LiveAudioInput {
   ObjectReply Fail();
   const LiveAudioInputCallbacks callbacks_;
   const size_t message_bytes_;
+  const uint64_t limit_ticks_;
   RealtimeConversationInput input_;
   RealtimeAudioFormat format_;
   ObjectReply command_error_;

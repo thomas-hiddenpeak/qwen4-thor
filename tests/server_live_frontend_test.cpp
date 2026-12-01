@@ -462,6 +462,52 @@ struct NativeFixture {
 };
 }  // namespace
 
+Q4T_TEST(live_outbound_frontend_dates_input_and_fixture_from_the_answer) {
+  Fixture f;
+  auto now = Clock::now();
+  std::optional<Clock::time_point> answered;
+  f.native.now = [&] { return now; };
+  f.native.connected_elapsed = [&] {
+    return answered ? now - *answered : Clock::duration{};
+  };
+  struct Span {
+    LiveAudioChannel channel;
+    uint64_t ticks;
+    std::string bytes;
+  };
+  std::vector<Span> recorded;
+  f.native.record = [&](auto channel, auto ticks, std::string_view bytes) {
+    recorded.push_back({channel, ticks, std::string(bytes)});
+  };
+  Q4T_CHECK(f.Start().ok());
+  now += 179s;
+  Q4T_CHECK(!f.frontend->Timeline());
+  answered = now;
+  now += 1h + 1s;
+  const auto late = kRealtimeSessionTicks + kRealtimeTicksPerSecond;
+  Q4T_CHECK(f.frontend->Timeline() == late);
+  const std::string pcm(960, '\x14');
+  Q4T_CHECK(f.frontend->AppendAudio(Base64(pcm)).ok() && recorded.size() == 1);
+  Q4T_CHECK(recorded[0].channel == LiveAudioChannel::kInput &&
+            recorded[0].ticks + pcm.size() == late && recorded[0].bytes == pcm);
+  Q4T_CHECK(f.frontend->PlayFixture(Base64(pcm), "late_audio").ok());
+  Q4T_CHECK(f.frontend->Tick().ok() && recorded.size() == 2 &&
+            recorded[1].channel == LiveAudioChannel::kOutput &&
+            recorded[1].ticks == late && recorded[1].bytes == pcm);
+  now += 20ms;
+  Q4T_CHECK(f.frontend->Tick().ok() && !f.frontend->FixtureActive());
+  now = *answered + 2h;
+  Q4T_CHECK(f.frontend->AppendAudio(Base64(pcm)).ok() && recorded.size() == 3);
+  Q4T_CHECK(f.frontend->AppendAudio(Base64(pcm)).ok() && recorded.size() == 3);
+  Q4T_CHECK(f.frontend->RecordingEndTicks() == 2 * kRealtimeSessionTicks);
+  Fixture ordinary;
+  ordinary.native.now = [&] { return now; };
+  Q4T_CHECK(ordinary.Start().ok());
+  now += 2h;
+  Q4T_CHECK(ordinary.frontend->Timeline() == kRealtimeSessionTicks);
+  return true;
+}
+
 Q4T_TEST(live_native_optional_startup_types_preserve_roles_and_prompt_order) {
   NativeFixture f;
   auto initial = Array();

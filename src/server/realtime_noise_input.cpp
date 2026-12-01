@@ -13,17 +13,20 @@ RealtimeNoiseInput::RealtimeNoiseInput(RealtimeAudioFormat format,
                                        audio::NoiseReduction mode,
                                        uint64_t begin_ticks,
                                        std::function<bool()> cancelled,
-                                       double strength)
+                                       double strength,
+                                       AudioSessionDuration duration)
     : format_(format),
       mode_(mode),
       origin_(begin_ticks),
+      limit_ticks_(AudioSessionTicks(duration)),
       cancelled_(std::move(cancelled)),
-      resampler_(format.rate, uint64_t(format.rate) * 3600),
-      noise_(mode, 3600ULL * 16000, strength) {
+      resampler_(format.rate,
+                 uint64_t(format.rate) * AudioSessionSeconds(duration), 16000,
+                 true, duration),
+      noise_(mode, AudioSessionSeconds(duration) * 16000, strength, duration) {
   valid_ = format.encoding != RealtimeAudioEncoding::kFloat32 &&
-           RealtimeAudioQueue(1, format).Valid() &&
-           origin_ <= kRealtimeSessionTicks && resampler_.Valid() &&
-           noise_.Valid();
+           RealtimeAudioQueue(1, format).Valid() && origin_ <= limit_ticks_ &&
+           resampler_.Valid() && noise_.Valid();
 }
 uint64_t RealtimeNoiseInput::AcceptedTicks() const {
   return valid_ ? origin_ + received_ * (kRealtimeTicksPerSecond / format_.rate)
@@ -90,7 +93,7 @@ Status RealtimeNoiseInput::Append(std::span<const uint8_t> bytes,
     return Invalid();
   const bool pcm = format_.encoding == RealtimeAudioEncoding::kPcm16;
   const uint64_t samples = (bytes.size() + size_t(partial_)) / (pcm ? 2 : 1);
-  if (samples > (kRealtimeSessionTicks - AcceptedTicks()) /
+  if (samples > (limit_ticks_ - AcceptedTicks()) /
                     (kRealtimeTicksPerSecond / format_.rate))
     return Invalid();
   size_t at = 0;

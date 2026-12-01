@@ -22,6 +22,7 @@ struct SipDtmfFormat {
   std::string Parameters() const;
 };
 
+bool ValidSipDtmfAnswer(const GstSDPMedia* media, const SipDtmfFormat& offered);
 SipDtmfFormat SelectSipDtmf(const GstSDPMedia* media,
                             const LiveRtpCodec& audio);
 

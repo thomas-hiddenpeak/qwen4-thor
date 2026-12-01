@@ -31,7 +31,7 @@ bool RealtimeTranscriptionSession::StartSemantic(uint64_t begin_ticks) {
   job.audio.begin_ticks = begin_ticks;
   job.audio.format = queue_.Format();
   job.semantic = std::make_shared<RealtimeSemanticTurn>(
-      job.audio.epoch, begin_ticks, settings_.eagerness);
+      job.audio.epoch, begin_ticks, settings_.eagerness, duration_);
   if (!job.semantic->Valid()) return false;
   if (!history_.Begin(job.id, kAsrTranscriptBytes, &job.transcript)) {
     ErrorEvent(Error(400, "conversation_capacity_exceeded",
@@ -126,7 +126,7 @@ bool RealtimeTranscriptionSession::FinishSemantic(uint64_t end_ticks,
       queue_.Format(), end_ticks,
       RealtimeVadOptions{options.threshold, uint32_t(options.prefix_padding_ms),
                          RealtimeSemanticMaximumWaitMs(settings_.eagerness)},
-      callbacks_.vad_step);
+      callbacks_.vad_step, duration_);
   return vad_->Valid();
 }
 }  // namespace q4t::server

@@ -33,7 +33,7 @@ LiveFrontend::LiveFrontend(std::string id, LiveFrontendNative native,
       native_(std::move(native)),
       history_(id_),
       input_(id_ + "_input", history_, native_.input, InputCallbacks(),
-             max_audio_seconds, message_bytes) {}
+             max_audio_seconds, message_bytes, native_.Duration()) {}
 LiveFrontend::~LiveFrontend() {
   Cancel();
   Join();
@@ -46,15 +46,19 @@ bool LiveFrontend::Active() const {
 }
 uint64_t LiveFrontend::WallTicks() const {
   if (!prepared_) return 0;
-  const auto elapsed =
-      std::chrono::duration_cast<std::chrono::microseconds>(Now() - started_)
-          .count();
-  return elapsed <= 0 ? 0
-                      : std::min<uint64_t>(elapsed, 3600000000ULL) * 48 / 1000;
+  const auto elapsed = native_.connected_elapsed ? native_.connected_elapsed()
+                                                 : Now() - started_;
+  const auto limit =
+      std::chrono::seconds(AudioSessionSeconds(native_.Duration()));
+  const auto bounded =
+      std::clamp<std::chrono::steady_clock::duration>(elapsed, {}, limit);
+  const auto micros =
+      std::chrono::duration_cast<std::chrono::microseconds>(bounded).count();
+  return uint64_t(micros) * kRealtimeTicksPerSecond / 1000000;
 }
 uint64_t LiveFrontend::Timeline() const {
   return std::min(
-      kRealtimeSessionTicks,
+      AudioSessionTicks(native_.Duration()),
       std::max({WallTicks(), input_.AcceptedTicks(), output_ticks_}));
 }
 LiveAudioInputCallbacks LiveFrontend::InputCallbacks() {
@@ -74,8 +78,14 @@ LiveAudioInputCallbacks LiveFrontend::InputCallbacks() {
       // 20-ms packet of jitter; preserve longer idle intervals as silence.
       const auto begin =
           observed > recorded_input_end_ + 960 ? observed : recorded_input_end_;
-      native_.record(channel, begin, bytes);
-      recorded_input_end_ = std::min(kRealtimeSessionTicks, begin + duration);
+      const auto limit = AudioSessionTicks(native_.Duration());
+      const auto frames = std::min<uint64_t>(
+          bytes.size() / width,
+          (limit - begin) / (kRealtimeTicksPerSecond / format_.rate));
+      if (frames)
+        native_.record(channel, begin, bytes.substr(0, frames * width));
+      recorded_input_end_ =
+          begin + frames * (kRealtimeTicksPerSecond / format_.rate);
     };
   }
   callbacks.ready = [this] { return !work_; };
@@ -290,8 +300,8 @@ ObjectReply LiveFrontend::PlayFixture(std::string_view audio,
                                       std::string client_event) {
   if (!Active()) return Unavailable();
   if (fixture_) return FixtureBusy();
-  auto next = std::make_unique<LiveAudioFixture>(format_, native_.emit,
-                                                 native_.now, native_.record);
+  auto next = std::make_unique<LiveAudioFixture>(
+      format_, native_.emit, native_.now, native_.record, native_.Duration());
   auto reply = next->Prepare(audio, std::move(client_event));
   if (!Accepted(reply)) return reply;
   // The whole payload is valid. Clear partial old input before dropping new
@@ -375,6 +385,7 @@ ObjectReply LiveFrontend::StartWork() {
   };
   callbacks.emit = native_.emit;
   callbacks.record = native_.record;
+  callbacks.duration = native_.Duration();
   callbacks.timeline = [this] { return Timeline(); };
   work_ = std::make_unique<LiveFrontendWork>(
       active_->job, id_, format_, std::move(callbacks), active_->client_event);

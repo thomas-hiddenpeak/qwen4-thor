@@ -9,6 +9,7 @@
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/file_limits.h"
 #include "q4t/server/structured_decoder.h"
+#include "q4t/server/sip_call_limits.h"
 #include "q4t/server/text_stop.h"
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/vector_stores.h"
@@ -30,6 +31,14 @@ Q4T_TEST(chat_capabilities_reports_live_calls_and_credential_scope) {
   Q4T_CHECK(live && live->GetString("sideband") ==
                         "/v1/live/sessions/{session_id}/attach");
   Q4T_CHECK(!live->GetBool("media_readiness_dependency", true));
+  Q4T_CHECK(live->GetBool("sip_requires_trunks") &&
+            live->GetString("sip_inbound_trunks") == "configured_file");
+  const auto* dial = live->Find("sip_outbound");
+  Q4T_CHECK(dial && dial->GetString("trunk") == "transport.trunk" &&
+            dial->GetString("scheme") == "sips" &&
+            dial->GetInt("ring_timeout_seconds") == 180 &&
+            dial->GetInt("connected_timeout_seconds") ==
+                kSipConnectedLifetime.count());
   const auto* realtime = value.Find("realtime");
   Q4T_CHECK(realtime && realtime->GetArray("pending_execution") &&
             realtime->GetArray("pending_execution")->array.empty());

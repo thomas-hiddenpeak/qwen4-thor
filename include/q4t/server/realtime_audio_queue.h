@@ -7,12 +7,17 @@
 #include <memory>
 #include <span>
 
+#include "q4t/audio/session_duration.h"
 #include "q4t/status.h"
 
 namespace q4t::server {
 inline constexpr uint64_t kRealtimeTicksPerSecond = 48000;
+using audio::AudioSessionDuration;
+constexpr uint64_t AudioSessionTicks(AudioSessionDuration duration) {
+  return AudioSessionSeconds(duration) * kRealtimeTicksPerSecond;
+}
 inline constexpr uint64_t kRealtimeSessionTicks =
-    3600 * kRealtimeTicksPerSecond;
+    AudioSessionTicks(AudioSessionDuration::kRealtime);
 inline constexpr size_t kRealtimeAudioBytes = 16ULL << 20;
 inline constexpr size_t kRealtimeQueuedItems = 32;
 
@@ -53,10 +58,12 @@ struct RealtimeAudioItem {
 // and retain the queue until all borrowers stop; no thread or implicit restart.
 class RealtimeAudioQueue {
  public:
-  explicit RealtimeAudioQueue(uint64_t epoch, RealtimeAudioFormat format = {},
-                              size_t capacity_bytes = kRealtimeAudioBytes,
-                              size_t item_limit = kRealtimeQueuedItems,
-                              uint64_t duration_ticks = kRealtimeSessionTicks);
+  explicit RealtimeAudioQueue(
+      uint64_t epoch, RealtimeAudioFormat format = {},
+      size_t capacity_bytes = kRealtimeAudioBytes,
+      size_t item_limit = kRealtimeQueuedItems,
+      uint64_t duration_ticks = kRealtimeSessionTicks,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   Status Append(uint64_t epoch, std::span<const uint8_t> bytes);
   Status Commit(uint64_t epoch, RealtimeAudioItem* item);

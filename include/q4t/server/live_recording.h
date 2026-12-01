@@ -17,6 +17,7 @@ struct LiveRecordingLayout {
   uint32_t rate = 0;
   uint64_t frames = 0;
   std::array<std::vector<LiveRecordingSpan>, 2> tracks;
+  AudioSessionDuration duration = AudioSessionDuration::kRealtime;
 };
 enum class LiveAudioChannel { kInput, kOutput };
 using LiveRecordSink =
@@ -30,7 +31,9 @@ Status ReadLiveRecordingLayout(const io::Json& data, const BinaryManifest& blob,
 class LiveRecordingWriter {
  public:
   using Append = std::function<ObjectReply(std::string_view)>;
-  LiveRecordingWriter(RealtimeAudioFormat format, Append append);
+  LiveRecordingWriter(
+      RealtimeAudioFormat format, Append append,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   ObjectReply Audio(LiveAudioChannel channel, uint64_t begin_ticks,
                     std::string_view encoded);
   ObjectReply Finish(uint64_t end_ticks, LiveRecordingLayout* layout);

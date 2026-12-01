@@ -23,6 +23,7 @@ struct LiveFrontendCallbacks {
   LiveEventSink emit;
   LiveRecordSink record = {};
   std::function<uint64_t()> timeline;
+  AudioSessionDuration duration = AudioSessionDuration::kRealtime;
 };
 
 class LiveFrontendWork {

@@ -1,0 +1,642 @@
+{
+  "state": "candidate_six_sdk_dial_control_verified",
+  "previous": "initial-offer.json",
+  "engine": "608de414a8d1bacd84235f5d8ff3756c55f38219a6446a43f2064d8ef6a8f097",
+  "workers": {
+    "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+    "q4t-live-sip": "adfa5d643c3debed802936890a1779c4e0db95fd646809afdfd0d7fed805e31e",
+    "q4t-sip-media": "95c74a08fa81e693b91c90dde2d4107da41b4b659f9aadabb6874952a762d55b"
+  },
+  "issued": false,
+  "external_provider_used": false,
+  "network": "one isolated loopback carrier and private certificate store",
+  "carrier": [
+    {
+      "sdk": "python-2.8.1",
+      "id": "live_2b15b93deb643a8694682a9e5a3b5742",
+      "created_before_carrier_reply": true,
+      "refer_challenge": 407,
+      "refer_final": 202,
+      "notify": 200,
+      "bye_challenge": 401,
+      "bye_final": 200,
+      "cross_scope": 404
+    },
+    {
+      "sdk": "python-2.33.0",
+      "id": "live_4a00b88380532eb8c7a0c8af6d058b58",
+      "created_before_carrier_reply": true,
+      "refer_challenge": 407,
+      "refer_final": 202,
+      "notify": 200,
+      "bye_challenge": 401,
+      "bye_final": 200,
+      "cross_scope": 404
+    },
+    {
+      "sdk": "python-3.42.1",
+      "id": "live_4a0968b22c1a278632db6f19bbf178d6",
+      "created_before_carrier_reply": true,
+      "refer_challenge": 407,
+      "refer_final": 202,
+      "notify": 200,
+      "bye_challenge": 401,
+      "bye_final": 200,
+      "cross_scope": 404
+    },
+    {
+      "sdk": "python-3.55.1",
+      "id": "live_eead0bd4a5653d4c3c180c7470c1d79e",
+      "created_before_carrier_reply": true,
+      "refer_challenge": 407,
+      "refer_final": 202,
+      "notify": 200,
+      "bye_challenge": 401,
+      "bye_final": 200,
+      "cross_scope": 404
+    },
+    {
+      "sdk": "node-6.34.0",
+      "id": "live_d7373ea59b1a940d32646b2eb1caaaf9",
+      "created_before_carrier_reply": true,
+      "refer_challenge": 407,
+      "refer_final": 202,
+      "notify": 200,
+      "bye_challenge": 401,
+      "bye_final": 200,
+      "cross_scope": 404
+    },
+    {
+      "sdk": "node-7.47.0",
+      "id": "live_42424f569f350ebaf37a320ad567cf5b",
+      "created_before_carrier_reply": true,
+      "refer_challenge": 407,
+      "refer_final": 202,
+      "notify": 200,
+      "bye_challenge": 401,
+      "bye_final": 200,
+      "cross_scope": 404
+    }
+  ],
+  "requests": [
+    {
+      "sdk": "python-2.8.1",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions",
+      "query": "",
+      "role": "alpha",
+      "action": "create",
+      "lang": "python",
+      "version": "2.8.1",
+      "trace": "req-91f39d7a1aa352692a382b09646e6385",
+      "status": 201,
+      "bytes": 85,
+      "reply_sha256": "461974f198df0de10e8e7b719a5d174e20afd3fde6bdf77e2a43365102901230",
+      "request_sha256": "0f00788136fcebb1b1b1eb0debfe48bf1ce4a575b111f9426142baf4c6bcb028",
+      "reply": {
+        "session": {
+          "id": "live_2b15b93deb643a8694682a9e5a3b5742"
+        },
+        "transport": {
+          "type": "sip"
+        }
+      }
+    },
+    {
+      "sdk": "python-2.8.1",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_2b15b93deb643a8694682a9e5a3b5742/refer",
+      "query": "",
+      "role": "beta",
+      "action": "refer",
+      "lang": "python",
+      "version": "2.8.1",
+      "trace": "req-27e1f4b1b843e18361a24f4d75fee355",
+      "status": 404,
+      "bytes": 101,
+      "reply_sha256": "be6721fdc089004bdeda7226a5938b9784febf5623fdcbf8911963be99f0f146",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b",
+      "reply": {
+        "error": {
+          "message": "Call not found",
+          "type": "invalid_request_error",
+          "code": "not_found",
+          "param": null
+        }
+      }
+    },
+    {
+      "sdk": "python-2.8.1",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_2b15b93deb643a8694682a9e5a3b5742/refer",
+      "query": "",
+      "role": "alpha",
+      "action": "refer",
+      "lang": "python",
+      "version": "2.8.1",
+      "trace": "req-c08f42b4cde7f5a68631ecb20c79d6b8",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b"
+    },
+    {
+      "sdk": "python-2.8.1",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_2b15b93deb643a8694682a9e5a3b5742/hangup",
+      "query": "",
+      "role": "alpha",
+      "action": "hangup",
+      "lang": "python",
+      "version": "2.8.1",
+      "trace": "req-c5843c34fa40157b77e9af7937d5966d",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "sdk": "python-2.33.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions",
+      "query": "",
+      "role": "alpha",
+      "action": "create",
+      "lang": "python",
+      "version": "2.33.0",
+      "trace": "req-e230b557ad90c649e128eb58dafc56d3",
+      "status": 201,
+      "bytes": 85,
+      "reply_sha256": "a4f92a589515d1805be2fb9affc70e25212640768202f6d89dad0ff468117ced",
+      "request_sha256": "5fe855abfa674bbc4c032f65761c39074d2f6747a882eb1fb2f5051825c2eb46",
+      "reply": {
+        "session": {
+          "id": "live_4a00b88380532eb8c7a0c8af6d058b58"
+        },
+        "transport": {
+          "type": "sip"
+        }
+      }
+    },
+    {
+      "sdk": "python-2.33.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_4a00b88380532eb8c7a0c8af6d058b58/refer",
+      "query": "",
+      "role": "beta",
+      "action": "refer",
+      "lang": "python",
+      "version": "2.33.0",
+      "trace": "req-9d84538cb3525805789a5d8be7f3a2fc",
+      "status": 404,
+      "bytes": 101,
+      "reply_sha256": "be6721fdc089004bdeda7226a5938b9784febf5623fdcbf8911963be99f0f146",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b",
+      "reply": {
+        "error": {
+          "message": "Call not found",
+          "type": "invalid_request_error",
+          "code": "not_found",
+          "param": null
+        }
+      }
+    },
+    {
+      "sdk": "python-2.33.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_4a00b88380532eb8c7a0c8af6d058b58/refer",
+      "query": "",
+      "role": "alpha",
+      "action": "refer",
+      "lang": "python",
+      "version": "2.33.0",
+      "trace": "req-71c8b38c1b0e44f9cc3e42192ac5e876",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b"
+    },
+    {
+      "sdk": "python-2.33.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_4a00b88380532eb8c7a0c8af6d058b58/hangup",
+      "query": "",
+      "role": "alpha",
+      "action": "hangup",
+      "lang": "python",
+      "version": "2.33.0",
+      "trace": "req-158313d6326c40b40e3cb34c5aed2082",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "sdk": "python-3.42.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions",
+      "query": "",
+      "role": "alpha",
+      "action": "create",
+      "lang": "python",
+      "version": "3.42.1",
+      "trace": "req-d13b224fec37a8177f271f6779243a3c",
+      "status": 201,
+      "bytes": 85,
+      "reply_sha256": "b8bc27cf85b89c8f9ebebaae5c4a0c866e75526badaf5067aef0d63b61391535",
+      "request_sha256": "2661527f3a3c9a390931503517d1cecaa65bf5823df0af23e49bfd57b2e0209c",
+      "reply": {
+        "session": {
+          "id": "live_4a0968b22c1a278632db6f19bbf178d6"
+        },
+        "transport": {
+          "type": "sip"
+        }
+      }
+    },
+    {
+      "sdk": "python-3.42.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_4a0968b22c1a278632db6f19bbf178d6/refer",
+      "query": "",
+      "role": "beta",
+      "action": "refer",
+      "lang": "python",
+      "version": "3.42.1",
+      "trace": "req-e36b4ac957fe79778b18d350534ddc6e",
+      "status": 404,
+      "bytes": 101,
+      "reply_sha256": "be6721fdc089004bdeda7226a5938b9784febf5623fdcbf8911963be99f0f146",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b",
+      "reply": {
+        "error": {
+          "message": "Call not found",
+          "type": "invalid_request_error",
+          "code": "not_found",
+          "param": null
+        }
+      }
+    },
+    {
+      "sdk": "python-3.42.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_4a0968b22c1a278632db6f19bbf178d6/refer",
+      "query": "",
+      "role": "alpha",
+      "action": "refer",
+      "lang": "python",
+      "version": "3.42.1",
+      "trace": "req-6d7be07e1e7207d486b5a8fafade5ae5",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b"
+    },
+    {
+      "sdk": "python-3.42.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_4a0968b22c1a278632db6f19bbf178d6/hangup",
+      "query": "",
+      "role": "alpha",
+      "action": "hangup",
+      "lang": "python",
+      "version": "3.42.1",
+      "trace": "req-1bef2224788d4f64cb7a1d1b09da9797",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "sdk": "python-3.55.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions",
+      "query": "",
+      "role": "alpha",
+      "action": "create",
+      "lang": "python",
+      "version": "3.55.1",
+      "trace": "req-3c2317cd268b963cfc62d17c1aa29559",
+      "status": 201,
+      "bytes": 85,
+      "reply_sha256": "be1f80d39d88a8e4129f16454a053eb508007f78bef4f24d80431b501c299ef8",
+      "request_sha256": "8b551527d71b686d25a76bda5bf6cf159a5b93f57e0ffed84d7b33f9182cfc07",
+      "reply": {
+        "session": {
+          "id": "live_eead0bd4a5653d4c3c180c7470c1d79e"
+        },
+        "transport": {
+          "type": "sip"
+        }
+      }
+    },
+    {
+      "sdk": "python-3.55.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_eead0bd4a5653d4c3c180c7470c1d79e/refer",
+      "query": "",
+      "role": "beta",
+      "action": "refer",
+      "lang": "python",
+      "version": "3.55.1",
+      "trace": "req-ac1e433e2eaca21ab8c1ba0f28f023ba",
+      "status": 404,
+      "bytes": 101,
+      "reply_sha256": "be6721fdc089004bdeda7226a5938b9784febf5623fdcbf8911963be99f0f146",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b",
+      "reply": {
+        "error": {
+          "message": "Call not found",
+          "type": "invalid_request_error",
+          "code": "not_found",
+          "param": null
+        }
+      }
+    },
+    {
+      "sdk": "python-3.55.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_eead0bd4a5653d4c3c180c7470c1d79e/refer",
+      "query": "",
+      "role": "alpha",
+      "action": "refer",
+      "lang": "python",
+      "version": "3.55.1",
+      "trace": "req-240c79c84a8a01354756e64134bb81e6",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b"
+    },
+    {
+      "sdk": "python-3.55.1",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_eead0bd4a5653d4c3c180c7470c1d79e/hangup",
+      "query": "",
+      "role": "alpha",
+      "action": "hangup",
+      "lang": "python",
+      "version": "3.55.1",
+      "trace": "req-1c0bc33a20d30601b0282c7916d60484",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "sdk": "node-6.34.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions",
+      "query": "",
+      "role": "alpha",
+      "action": "create",
+      "lang": "js",
+      "version": "6.34.0",
+      "trace": "req-6026910783c1f8cdd634a36aea8695ca",
+      "status": 201,
+      "bytes": 85,
+      "reply_sha256": "90d70d778115623a3c6ea0c1e0c99c6cecca5792bdc699d68ec5bbacb535cca6",
+      "request_sha256": "c8fc37ae60d0b5ae3ae26b0759a439ffde7477f710287af2fa0780c4ddf34066",
+      "reply": {
+        "session": {
+          "id": "live_d7373ea59b1a940d32646b2eb1caaaf9"
+        },
+        "transport": {
+          "type": "sip"
+        }
+      }
+    },
+    {
+      "sdk": "node-6.34.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_d7373ea59b1a940d32646b2eb1caaaf9/refer",
+      "query": "",
+      "role": "beta",
+      "action": "refer",
+      "lang": "js",
+      "version": "6.34.0",
+      "trace": "req-802976537c8188b3c1d422bc186946ad",
+      "status": 404,
+      "bytes": 101,
+      "reply_sha256": "be6721fdc089004bdeda7226a5938b9784febf5623fdcbf8911963be99f0f146",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b",
+      "reply": {
+        "error": {
+          "message": "Call not found",
+          "type": "invalid_request_error",
+          "code": "not_found",
+          "param": null
+        }
+      }
+    },
+    {
+      "sdk": "node-6.34.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_d7373ea59b1a940d32646b2eb1caaaf9/refer",
+      "query": "",
+      "role": "alpha",
+      "action": "refer",
+      "lang": "js",
+      "version": "6.34.0",
+      "trace": "req-77ad64665c8b273bdfcdcdc8f8856d6b",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b"
+    },
+    {
+      "sdk": "node-6.34.0",
+      "mode": "generic",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_d7373ea59b1a940d32646b2eb1caaaf9/hangup",
+      "query": "",
+      "role": "alpha",
+      "action": "hangup",
+      "lang": "js",
+      "version": "6.34.0",
+      "trace": "req-927554f5ea2efb992e8d034a87b76638",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "sdk": "node-7.47.0",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions",
+      "query": "",
+      "role": "alpha",
+      "action": "create",
+      "lang": "js",
+      "version": "7.47.0",
+      "trace": "req-ad3cd7e9cff9536368f6ec7946a7123b",
+      "status": 201,
+      "bytes": 85,
+      "reply_sha256": "b8ea21d6d1bfbe9869f32a043c220e7b57b3b65b5139919ea7a3a6826ab07c88",
+      "request_sha256": "29a6cb3bca9035c5cc035d3464ea0b34a9dc3df0cca944d9e6e985b393be6d8c",
+      "reply": {
+        "session": {
+          "id": "live_42424f569f350ebaf37a320ad567cf5b"
+        },
+        "transport": {
+          "type": "sip"
+        }
+      }
+    },
+    {
+      "sdk": "node-7.47.0",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_42424f569f350ebaf37a320ad567cf5b/refer",
+      "query": "",
+      "role": "beta",
+      "action": "refer",
+      "lang": "js",
+      "version": "7.47.0",
+      "trace": "req-23d633e90de880efc0001bddaa22cb20",
+      "status": 404,
+      "bytes": 101,
+      "reply_sha256": "be6721fdc089004bdeda7226a5938b9784febf5623fdcbf8911963be99f0f146",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b",
+      "reply": {
+        "error": {
+          "message": "Call not found",
+          "type": "invalid_request_error",
+          "code": "not_found",
+          "param": null
+        }
+      }
+    },
+    {
+      "sdk": "node-7.47.0",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_42424f569f350ebaf37a320ad567cf5b/refer",
+      "query": "",
+      "role": "alpha",
+      "action": "refer",
+      "lang": "js",
+      "version": "7.47.0",
+      "trace": "req-2b589166c35e8e4e5afffb4481b96823",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "f44c3c90a10f72449f85f10ebd25e0397b9358ea550150cf5ff479e868671d7b"
+    },
+    {
+      "sdk": "node-7.47.0",
+      "mode": "resource",
+      "method": "POST",
+      "path": "/v1/live/sessions/live_42424f569f350ebaf37a320ad567cf5b/hangup",
+      "query": "",
+      "role": "alpha",
+      "action": "hangup",
+      "lang": "js",
+      "version": "7.47.0",
+      "trace": "req-314fd1e0bd4dd317ca7a5118c38b93a5",
+      "status": 200,
+      "bytes": 0,
+      "reply_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "http-08",
+      "status": "FAIL",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 5,
+        "sdk_requests": 17,
+        "attachments": 4,
+        "controls": 31,
+        "chats": 0
+      },
+      "seconds": 43.99005731381476,
+      "result_sha256": "6d2796a094fe866dadd5ee71fbb2e70419be456dfa8e7b3683c96874e008093b",
+      "cleanup_sha256": "50fd975d75527215c70e522c36a60eb7c77e463906a71898336c6a64ec25730f",
+      "lease_sha256": "efff7338dccf7e3c7cbc42cdb3c283ed8756404062f754de483defb2fa43b23c",
+      "wire_sha256": "4bbf8d327ccb692890264f31daba185d7810778454d774291de01b35962bc37c",
+      "carrier_sha256": "d8e53a693d9a4ea4796feb6117ffb8e1e89f89d6b15d1f5ef9000e91c878adab",
+      "healthy_nvml_samples": 43,
+      "remaining": [],
+      "ports_released": true,
+      "driver_sha256": "a341789b7e795aad2d1e2ef04530d767ca1a8a4fd34c9dd511c4df06f41d8544"
+    },
+    {
+      "stage": "http-09",
+      "status": "PASS",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 2,
+        "sdk_requests": 8,
+        "attachments": 2,
+        "controls": 33,
+        "chats": 1
+      },
+      "seconds": 38.56810098607093,
+      "result_sha256": "c063ca89fa4a5030fdd3a86883d3ed5157c80a94f10792de4ec1233225af4053",
+      "cleanup_sha256": "8f60fc3472ffd7be08faabf943d4db8b18e7be02242057f59ea2f0ae0f38e241",
+      "lease_sha256": "8456afd6179bbca0c2dfdd05ae78575216ecd5957a6275baac84c837e0dc3efa",
+      "wire_sha256": "345317cccaff9674d1e896d5c33e4a83c44802e70af10ad65c2db64e85504edf",
+      "carrier_sha256": "bda0bb6624eaa12833e89fcca27b8ea79b58bc3cd36950b0a8a404038aaa53ab",
+      "healthy_nvml_samples": 38,
+      "remaining": [],
+      "ports_released": true,
+      "driver_sha256": "8fa9b09d20706ac0a13a82567b4ca16f7d96f802823252ba6c50a14f7216965f"
+    }
+  ],
+  "cpu": {
+    "real_worker_cases": 13,
+    "test_sha256": "f6618bb21132d8bb2b6b218d6d00caaa4c80e89f67c08558af948a989624c843",
+    "six_sdk_cpu_request_shape_checks": 24,
+    "shape_check_sha256": "e072257b827fd0563bb92bf5b0c1721205edc1ebba633798a4176f8a3a76f751"
+  },
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1417,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "actors": {
+    "dial-sdk-reader.py": "d6f1b376e11b955d2d4a63588613b1568a7cf4d4f148bc48eac8b1d467c1a7e4",
+    "dial-sdk-reader.mjs": "6e3bef5bc4a6458733532ca0387d25541ac1367c77fee98b6152a7c9010fcac5",
+    "dial-sdk-carrier.py": "8fa9b09d20706ac0a13a82567b4ca16f7d96f802823252ba6c50a14f7216965f",
+    "early-http-carrier.py": "c3ff8a59d38a296642df88ae2f38b0f3815cb9d146cdaf6a08fd81bf67c4e3bf",
+    "dial-sdk-namespace.sh": "3189d5fb7bc5a46986410d30af4072c41058b8d7732b9acc149f782e7b43d860",
+    "dial-sdk-carrier-08.py": "a341789b7e795aad2d1e2ef04530d767ca1a8a4fd34c9dd511c4df06f41d8544"
+  },
+  "implementation": {
+    "src/service/live_sip_dial.cpp": "8eb035360a68153fbf3c7570340e4adde9e22acdd6ca3e90fcfb211b05b65fae",
+    "tools/serve_live/test_sip_outbound.py": "72ceef270992b86cfe86f2319621fac707577039fe9eee3a25577ffa40042b49"
+  },
+  "first_run_limit": "Four Python calls completed. The isolated runner PATH could not resolve Node and stopped before any Node request reached the service. Only the two Node clients were resumed using a verified absolute executable.",
+  "production_registration": false
+}

@@ -494,6 +494,83 @@ Q4T_TEST(live_responses_backpressure_before_commit_and_close_drains_checker) {
   return true;
 }
 
+Q4T_TEST(live_outbound_hangup_allows_backend_drain_after_carrier_ack) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.drain = kLiveMediaBackendDrain;
+  LiveMediaCall call("live_slow_close", 1795200000, false, f.callbacks,
+                     f.limits, [](char, auto) { return true; });
+  Q4T_CHECK(call.Start(Parse(R"({"model":"native"})")).ok() &&
+            call.Receive('V', {}) && call.EndTransport());
+  f.now += 6s;
+  Q4T_CHECK(call.Tick(f.now) && !call.Finished() && f.backend.closes == 1);
+  Q4T_CHECK(MediaHangupTimeout(true, 3min) > kLiveMediaBackendDrain);
+  Q4T_CHECK(MediaHangupTimeout(false, 3min) < MediaHangupTimeout(true, 3min));
+  Q4T_CHECK(MediaHangupTimeout(true, 1250ms) == 1250ms);
+  f.backend.drained = true;
+  Q4T_CHECK(call.Tick(f.now) && call.Finished() && call.Succeeded());
+  return true;
+}
+
+Q4T_TEST(live_outbound_drains_late_carrier_packets_until_the_bye_receipt) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.lifetime = 123min;
+  LiveMediaCall call("live_late_packets", 1795200000, false, f.callbacks,
+                     f.limits, [](char, auto) { return true; });
+  Q4T_CHECK(call.Start(Parse(R"({"model":"native"})")).ok() &&
+            call.Receive('V', {}));
+  f.now += 2h;
+  Q4T_CHECK(call.Tick(f.now) && !call.Finished() && f.backend.closes == 1);
+  Q4T_CHECK(call.Receive('P', "aa") && call.Receive('K', "3"));
+  Q4T_CHECK(f.backend.commands.empty() && !call.Receive('P', "a"));
+  f.backend.drained = true;
+  Q4T_CHECK(call.Tick(f.now) && call.Finished());
+  Q4T_CHECK(call.Receive('P', "bb") && call.Receive('T', "3") &&
+            call.EndTransport());
+  Q4T_CHECK(f.backend.commands.empty() && !call.Receive('E', {}));
+  return true;
+}
+
+Q4T_TEST(live_outbound_sip_keeps_two_connected_hours_after_ringing) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.lifetime = 123min;
+  Q4T_CHECK(f.Start() &&
+            f.session->StartMedia(Parse(R"({"model":"native"})")).ok());
+  f.now += 179s;
+  Q4T_CHECK(f.Tick() && f.session->ConfirmOutboundSip());
+  f.now += 1h;
+  Q4T_CHECK(f.Tick() && !f.session->ConfirmOutboundSip() && !f.backend.closes);
+  f.now += 1h - 1ms;
+  Q4T_CHECK(f.Tick() && !f.backend.closes);
+  f.backend.drained = true;
+  f.now += 1ms;
+  Q4T_CHECK(f.Tick() && f.backend.closes == 1 && f.session->Finalized());
+  Q4T_CHECK(f.Last("session.closed").GetString("reason") == "expired");
+
+  Fixture standard;
+  Q4T_CHECK(standard.Begin() && !standard.session->ConfirmOutboundSip());
+  standard.backend.drained = true;
+  standard.now += 1h;
+  Q4T_CHECK(standard.Tick() && standard.session->Finalized());
+  return true;
+}
+
+Q4T_TEST(live_outbound_sip_uses_the_create_session_configuration) {
+  Fixture f;
+  f.callbacks.configuration.transport = LiveTransport::kSip;
+  f.limits.outbound_sip = true;
+  f.limits.lifetime = 123min;
+  Q4T_CHECK(f.Start());
+  Q4T_CHECK(f.session->StartMedia(Parse(R"({"model":"native"})")).ok());
+  Q4T_CHECK(f.backend.created == 1 && !f.backend.configuration.Has("type"));
+  return true;
+}
+
 Q4T_TEST(
     live_sip_accept_uses_dedicated_startup_contract_before_owner_creation) {
   Fixture f;
@@ -602,6 +679,26 @@ Q4T_TEST(live_sideband_three_second_replay_and_independent_readers) {
   Q4T_CHECK(stream.Next(second++, &bytes) == Read::kEvent && *bytes == "new");
   Q4T_CHECK(stream.Next(second, &bytes) == Read::kCompleted);
   Q4T_CHECK(stream.Attach(&first, origin + 6s).http_status == 404);
+  return true;
+}
+
+Q4T_TEST(outbound_sip_terminal_progress_remains_readable_by_a_late_attachment) {
+  LiveSideband history(nullptr, true);
+  auto now = Clock::now();
+  history.Publish("ringing", now - 4s);
+  history.Publish("failed", now);
+  history.Finish(true);
+  uint64_t cursor = 0;
+  std::shared_ptr<const std::string> event;
+  Q4T_CHECK(history.Attach(&cursor, now + 10s).ok());
+  Q4T_CHECK(history.Next(cursor++, &event) == LiveSideband::Read::kEvent &&
+            *event == "ringing");
+  Q4T_CHECK(history.Next(cursor++, &event) == LiveSideband::Read::kEvent &&
+            *event == "failed");
+  Q4T_CHECK(history.Next(cursor, &event) == LiveSideband::Read::kCompleted);
+  Q4T_CHECK(!history.HasSpace(1) &&
+            !history.Enqueue(WebSocketOpcode::kText, "a"));
+  Q4T_CHECK(history.Attach(&cursor, now + 61s).http_status == 404);
   return true;
 }
 

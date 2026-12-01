@@ -3,6 +3,7 @@
 #include "sip_media_dtmf.h"
 
 #include <array>
+#include <vector>
 #include <span>
 #include <string_view>
 
@@ -12,7 +13,8 @@ class SipMediaAudio {
  public:
   ~SipMediaAudio();
   bool Prepare(const LiveRtpCodec& codec, const SipDtmfFormat& dtmf,
-               bool transmit, int wake_fd);
+               bool transmit, int wake_fd,
+               std::span<const LiveRtpCodec> receive_codecs = {});
   bool Tone(unsigned number, bool start);
   bool Start();
   bool Push(int lane, std::span<const unsigned char> data);
@@ -23,6 +25,8 @@ class SipMediaAudio {
   enum { kPcm, kRtp, kRtcp, kEvent };
 
  private:
+  static GstCaps* PayloadMap(GstElement*, guint payload, gpointer self);
+  std::vector<LiveRtpCodec> receive_codecs_;
   GstElement* pipe_ = nullptr;
   GstElement* tones_ = nullptr;
   GstBus* bus_ = nullptr;

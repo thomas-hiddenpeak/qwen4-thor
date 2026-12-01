@@ -16,10 +16,11 @@ inline constexpr size_t kLiveRecordingHostBytes = 64U << 20;
 inline constexpr size_t kLiveForkStateBytes = 64ULL << 20;
 class LiveRecordingCapture {
  public:
-  LiveRecordingCapture(ObjectStore& objects, std::string scope, std::string id,
-                       RealtimeAudioFormat format,
-                       std::function<bool()> revoked,
-                       std::unique_ptr<HttpBodyLease> memory = {});
+  LiveRecordingCapture(
+      ObjectStore& objects, std::string scope, std::string id,
+      RealtimeAudioFormat format, std::function<bool()> revoked,
+      std::unique_ptr<HttpBodyLease> memory = {},
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   ~LiveRecordingCapture();
   void Audio(LiveAudioChannel channel, uint64_t ticks, std::string_view bytes);
   using CaptureState = std::function<ObjectReply(io::Json*)>;
@@ -43,6 +44,7 @@ class LiveRecordingCapture {
   BinaryStore binary_;
   const std::string scope_, id_;
   const RealtimeAudioFormat format_;
+  const AudioSessionDuration duration_;
   const std::function<bool()> revoked_;
   mutable std::mutex mutex_;
   std::condition_variable ready_;

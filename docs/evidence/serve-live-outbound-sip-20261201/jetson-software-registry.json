@@ -1,0 +1,102 @@
+{
+  "checked_at": "2026-12-01T04:32:27+08:00",
+  "previous": "docs/evidence/serve-local-shell-20261126/delivery.json",
+  "boot_cleanup": {
+    "scope": "device administration",
+    "host_time": "2026-11-26T21:52:57.254385+08:00",
+    "units": {
+      "jtop.service": {
+        "active": "inactive",
+        "boot": "disabled",
+        "pid": 0
+      },
+      "nvargus-daemon.service": {
+        "active": "inactive",
+        "boot": "disabled",
+        "pid": 0
+      }
+    },
+    "previously_enabled": true,
+    "source": {
+      "jtop": "jetson-stats 7.2.1",
+      "argus": "nvidia-l4t-camera"
+    },
+    "observations": {
+      "active_camera_clients": 0,
+      "jtop_external_clients": 0,
+      "last_observed_argus_client": "gst-plugin-scanner",
+      "normal_nvml_sampling_after_stop": "OK",
+      "fan_control": "active, PID unchanged",
+      "previous_gpu_handles_released": true,
+      "socket_paths_clean": true
+    },
+    "cold_acceptance": "still deferred; no cold model start",
+    "raw_before_sha256": "79fe553ad0385ef7ee4c530c080cafb58756a46a6746013ec36bdd27399894c5",
+    "raw_after_sha256": "c03b7118c7bdfb02868f9ef1aa8f5321cc4866681b3f1c074af39cb2627311bc"
+  },
+  "units": {
+    "jtop.service": {
+      "MainPID": "0",
+      "TriggeredBy": "",
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    },
+    "nvargus-daemon.service": {
+      "MainPID": "0",
+      "TriggeredBy": "",
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    },
+    "nvfancontrol.service": {
+      "MainPID": "1849",
+      "TriggeredBy": "",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "device_nodes": [
+    "/dev/nvidia-modeset",
+    "/dev/nvidia-uvm",
+    "/dev/nvidia-uvm-tools",
+    "/dev/nvidia0",
+    "/dev/nvidia1",
+    "/dev/nvidiactl"
+  ],
+  "processes_holding_devices": [],
+  "camera_video_nodes": [],
+  "previous_plugin_scan": {
+    "compute_context": true,
+    "executable": "/usr/lib/aarch64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner",
+    "original_monitor_log_sha256": "495fa16fc164fe35d835356ec3adc379bd6b8a056230851d632c96dc55697a6a"
+  },
+  "current_fixture": {
+    "test": "tools.serve_live.test_sip_dtmf.DtmfMedia.test_missing_optional_generator_preserves_voice",
+    "source_sha256": "7467cbe515166bc76496e295810ed9be7c9e2ca3a5c6fd46cae67f81636decb9",
+    "result": "PASS",
+    "audio": "PCMU both directions and authenticated SRTCP",
+    "loaded_gstreamer_plugins": [
+      "libgstapp.so",
+      "libgstaudioconvert.so",
+      "libgstaudioresample.so",
+      "libgstcoreelements.so",
+      "libgstmulaw.so",
+      "libgstrtp.so",
+      "libgstrtpmanager.so"
+    ],
+    "matched_device_opens_or_camera_socket_connections": 0,
+    "trace_scope": "File and connect syscalls from the ordinary-user test, native worker, scanner and their descendants",
+    "trace_sha256": {
+      "verified.3703063": "0bdce3907a4ab96955739cb2666528fecdbd9f07081fb103f65d33b45c4b6af6",
+      "verified.3703064": "3f8ae729b243b2d50cd15026cc5cf2867b72994fbabdb91fec1674cde7375fa2",
+      "verified.3703065": "eb3511c2646b49ecd70182685ea948a80ee4c051128941a686dffde27d4df627",
+      "verified.3703066": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified.3703067": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified.3703068": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified.3703069": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified.3703070": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified.3703071": "353c557115261303320e378d9ea9e309b24bd3308f48ce0db3198c7e50bab28c",
+      "verified.3703072": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cpu_test_sha256": "8d020980b3bd46def2f647a3994dc3f432e4e27c39d88e33607b6e53e8a9c6fc"
+  }
+}

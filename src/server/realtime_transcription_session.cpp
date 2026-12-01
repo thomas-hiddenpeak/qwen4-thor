@@ -38,15 +38,19 @@ Json Failure(const ObjectReply& reply) {
 RealtimeTranscriptionSession::RealtimeTranscriptionSession(
     std::string id, WebSocketOutput& output,
     RealtimeTranscriptionCallbacks callbacks, uint32_t max_audio_seconds,
-    size_t message_bytes, uint64_t lifetime_ticks)
+    size_t message_bytes, uint64_t lifetime_ticks,
+    AudioSessionDuration duration)
     : id_(std::move(id)),
       output_(output),
       callbacks_(std::move(callbacks)),
       max_item_ticks_(uint64_t(max_audio_seconds) * kRealtimeTicksPerSecond),
       lifetime_ticks_(lifetime_ticks),
+      duration_(duration),
       message_bytes_(message_bytes),
       history_(id_, 128, kRealtimeTranscriptHistoryBytes),
-      audio_history_(id_) {}
+      audio_history_(id_, kRealtimeAudioHistoryBytes, 128, duration),
+      queue_(1, {}, kRealtimeAudioBytes, kRealtimeQueuedItems, lifetime_ticks,
+             duration) {}
 
 RealtimeTranscriptionSession::~RealtimeTranscriptionSession() {
   Cancel();
@@ -328,7 +332,7 @@ bool RealtimeTranscriptionSession::Start() {
   if (started_ || cancelled_ || !queue_.Valid() || !history_.Valid() ||
       !audio_history_.Valid() || id_.empty() || !output_.Valid() ||
       max_item_ticks_ == 0 || max_item_ticks_ > 600 * kRealtimeTicksPerSecond ||
-      !lifetime_ticks_ || lifetime_ticks_ > kRealtimeSessionTicks ||
+      !lifetime_ticks_ || lifetime_ticks_ > AudioSessionTicks(duration_) ||
       message_bytes_ == 0 || message_bytes_ > kWebSocketMessageLimit ||
       !callbacks_.validate || !callbacks_.acquire || !callbacks_.release ||
       !callbacks_.execute)
@@ -535,7 +539,7 @@ void RealtimeTranscriptionSession::ResetNoise(uint64_t ticks) {
       settings_.noise == N::kNone        ? audio::NoiseReduction::kOff
       : settings_.noise == N::kNearField ? audio::NoiseReduction::kNearField
                                          : audio::NoiseReduction::kFarField,
-      ticks, callbacks_.interrupted);
+      ticks, callbacks_.interrupted, 1, duration_);
 }
 Status RealtimeTranscriptionSession::ProcessedAudio(
     std::span<const float> samples, bool advance) {
@@ -575,7 +579,7 @@ void RealtimeTranscriptionSession::ResetVad() {
       queue_.Format(), queue_.AcceptedTicks(),
       RealtimeVadOptions{options.threshold, uint32_t(options.prefix_padding_ms),
                          silence},
-      callbacks_.vad_step);
+      callbacks_.vad_step, duration_);
 }
 RealtimeInputTail RealtimeTranscriptionSession::UncommittedTail() const {
   using Tail = RealtimeInputTail;
@@ -999,7 +1003,7 @@ bool RealtimeTranscriptionSession::StreamMessage(
           settings_.noise == N::kNone        ? M::kOff
           : settings_.noise == N::kNearField ? M::kNearField
                                              : M::kFarField,
-          queue_.AcceptedTicks(), callbacks_.interrupted);
+          queue_.AcceptedTicks(), callbacks_.interrupted, 1, duration_);
       if (!processor->Valid()) return false;
       RealtimeTranscriptionJob job;
       job.settings = settings_;

@@ -1,0 +1,71 @@
+{
+  "status": "BUILT_AND_VERIFIED",
+  "source_commit": "a7ba821e1166ffe3c0c8641137ecfe071090d85f",
+  "standing_release": 638,
+  "default_desired": "STOPPED",
+  "profiles_receipt_sha256": "8ee0c692e6d8922ada2be10e51208901a81930db8216dd500d11130420db0967",
+  "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+  "native_transport": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "packages": {
+    "primary": {
+      "manifest": "2797e4f23c67477d05b3cfc6e2b766c6fe2835f614fee179a0ab9baa0526e970",
+      "engine_manifest": "d1fd5338c35a4ad11dda38b2d2fef83ff30f415bb4e7059d05e56d216e7912f4",
+      "predecessor": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
+      "decision_sha256": "43b468931e4694a94b71d57d4c40adab523265c43d9d7c4f51be92aa044ecac1",
+      "version": "serve-live-outbound-sip-20261201",
+      "cache_sha256": "d2ce3fb5b97d046e9f4d1663514dd3e7831c0bedd75db7cc2c6014164bf49870",
+      "runtime_sources_sha256": "f962c3f5fc6375b8bdd9fabd0270fdfd1742b31d8252c81c867644af996b0c6b"
+    },
+    "fallback": {
+      "manifest": "84fc5c6c9e78665c745e4f9aa11153021bdaec07fabffd09fc39179952835007",
+      "engine_manifest": "7ed41b69e392e8c72fc0370151001e837b5ad6a5b101adea4e480662900259ff",
+      "predecessor": "bd69c741b3d64a47ff5eb96c97fc72c9f1e2e4dcb53e20c2ab5500f609ae8f0a",
+      "decision_sha256": "f3c9bf5efbfc1799b3ade9a10ce84c2872ff559584f1de24d2182b56a065052e",
+      "version": "serve-live-outbound-sip-20261201",
+      "cache_sha256": "d2ce3fb5b97d046e9f4d1663514dd3e7831c0bedd75db7cc2c6014164bf49870",
+      "runtime_sources_sha256": "f962c3f5fc6375b8bdd9fabd0270fdfd1742b31d8252c81c867644af996b0c6b"
+    }
+  },
+  "optional_media_package": {
+    "artifact": "q4t-live-workers_0~20261201.1_arm64.deb",
+    "sha256": "8ca8daa17d9dfd93ca482c8606607c9bf17f339f5e5a793984bf84ac8a9184d4",
+    "version": "0~20261201.1",
+    "architecture": "arm64",
+    "depends": "gstreamer1.0-nice, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, libsofia-sip-ua0t64, libsrtp2-1, libssl3t64, libstdc++6, libgcc-s1, libc6",
+    "workers": {
+      "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+      "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+      "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+    },
+    "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+    "source_decision_sha256": "43b468931e4694a94b71d57d4c40adab523265c43d9d7c4f51be92aa044ecac1",
+    "installed_on_host": false
+  },
+  "runtime_source_files": 1331,
+  "protocol_source_files": 1120,
+  "native_rebuilt": {
+    "q4t-guardian": {
+      "sha256": "c99198a4ba62bfbb8e4a4fdf977bf5ca7938f13fedd08c6ab7555999388a1223",
+      "previous": "8df9c88ff8c87560fc7eb969fd12a103e3635441bfd0548650fccaed9169bd83"
+    },
+    "q4t-device-control": {
+      "sha256": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+      "previous": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f"
+    },
+    "q4t-ingress": {
+      "sha256": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "previous": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    },
+    "q4t-cuda-probe": {
+      "sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+      "previous": "a0702a4f2cbf852740eaede657828587a0813e714f431188dac0d81335c81812"
+    }
+  },
+  "registered": false,
+  "managed_recovery_accepted": false,
+  "preparation_failure": "The first private builder encoded the protocol source line separator incorrectly. The prior record rejected it before a package was created. Both recorded candidates use the published digest and recheck every compiled source.",
+  "pending": [
+    "Managed model replacement and gateway failover business checks",
+    "Record matching optional media artifact, both issued packages and operator plans"
+  ]
+}

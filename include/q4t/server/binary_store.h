@@ -50,6 +50,9 @@ class BinaryStore {
   explicit BinaryStore(ObjectStore& objects) : objects_(objects) {}
   ObjectReply Begin(const BinaryAccess& access, uint64_t max_bytes,
                     int lifetime_seconds, BinaryStage* stage);
+  // Owned by a native two-hour call, including bounded ringing and drain.
+  ObjectReply BeginOutboundRecording(const BinaryAccess& access,
+                                     uint64_t max_bytes, BinaryStage* stage);
   ObjectReply Append(const BinaryAccess& access, BinaryStage* stage,
                      std::string_view bytes);
   // Root is a known file, upload-part, batch/result or private input snapshot.
@@ -83,6 +86,9 @@ class BinaryStore {
   ObjectReply Close(const BinaryAccess& access, BinaryRead* read);
 
  private:
+  ObjectReply BeginStage(const BinaryAccess& access, uint64_t max_bytes,
+                         int lifetime_seconds, int maximum_seconds,
+                         BinaryStage* stage);
   ObjectReply ReadChunk(const BinaryAccess& access, const BinaryChunk& chunk,
                         std::string* bytes);
   ObjectStore& objects_;

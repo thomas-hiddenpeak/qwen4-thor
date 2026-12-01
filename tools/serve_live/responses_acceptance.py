@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -36,10 +37,27 @@ def current_model_assets(model, previous):
 DEFAULT_QUALIFICATION = ROOT / 'docs/evidence/serve-live-responses-execution-cpu-20261123/result.json'
 
 
+def sdk_node(plan):
+    if 'sdk_node' in plan:
+        node = Path(plan['sdk_node'])
+        require(node.is_absolute() and str(node) in plan['sdk_files'] and node.is_file()
+                and os.access(node, os.X_OK), 'pinned SDK test runtime is unavailable')
+        return str(node)
+    node = shutil.which('node')
+    require(node is not None, 'Node.js is required to exercise the official SDK')
+    return str(Path(node).resolve(strict=True))
+
+
 def prepare(out, qualification=DEFAULT_QUALIFICATION, *, protected=None, build=None, previous_fixture=None):
     previous = previous_fixture or fixture.WORK / 'fixture-business-01'
     require(read(previous / 'acceptance.json')['observation']['fixture']['source_equal'], 'prior native WSS qualification')
     plan = read(previous / 'plan.json')
+    node = sdk_node(plan)
+    digest = sha(node)
+    require(node not in plan['sdk_files'] or plan['sdk_files'][node] == digest,
+            'previous SDK test runtime changed')
+    plan['sdk_node'] = node
+    plan['sdk_files'][node] = digest
     if build is not None:
         plan.update(binary=str(build/'q4t'), ingress=str(build/'q4t-ingress'))
     if protected is not None:
@@ -123,6 +141,10 @@ def observe(out):
 class Stage(base.Stage):
     limits=LIMITS
 
+    def __init__(self, plan):
+        sdk_node(plan)
+        super().__init__(plan)
+
     def extra_model_args(self):
         return fixture.Stage.extra_model_args(self)+['--object-store-dir',str(self.out/'objects')]
 
@@ -135,7 +157,7 @@ class Stage(base.Stage):
                   ca_file=self.plan['tls']['certificate'],record_file=str(ROOT/record['path']),
                   record_sha256=record['sha256'],journal_file=str(self.out/'events.jsonl'))
         with (self.out/'sdk.json').open('xb') as output,(self.out/'sdk.stderr').open('xb') as errors:
-            actor=subprocess.run(['node',str(ROOT/'tools/serve_live/responses_sdk.mjs')],input=json.dumps(args).encode(),
+            actor=subprocess.run([sdk_node(self.plan),str(ROOT/'tools/serve_live/responses_sdk.mjs')],input=json.dumps(args).encode(),
                                  stdout=output,stderr=errors,timeout=225,
                                  env=dict(os.environ,Q4T_NODE_SDK_DIR=self.plan['sdk_directory']))
         self.same_model();self.snapshot('live-drained')

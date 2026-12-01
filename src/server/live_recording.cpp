@@ -49,10 +49,13 @@ Json LiveRecordingMetadata(const LiveRecordingLayout& layout) {
                                     {"frames", Number(s.frames)}}));
     tracks.array.push_back(std::move(spans));
   }
-  return Object({{"format", String("q4t.live_recording.v1")},
-                 {"sample_rate", Number(layout.rate)},
-                 {"frames", Number(layout.frames)},
-                 {"tracks", std::move(tracks)}});
+  auto metadata = Object({{"format", String("q4t.live_recording.v1")},
+                          {"sample_rate", Number(layout.rate)},
+                          {"frames", Number(layout.frames)},
+                          {"tracks", std::move(tracks)}});
+  if (layout.duration == AudioSessionDuration::kOutboundSip)
+    Set(&metadata, "outbound_sip", Boolean(true));
+  return metadata;
 }
 Status ReadLiveRecordingLayout(const Json& data, const BinaryManifest& blob,
                                LiveRecordingLayout* out) {
@@ -64,7 +67,13 @@ Status ReadLiveRecordingLayout(const Json& data, const BinaryManifest& blob,
     return BadLayout();
   LiveRecordingLayout result;
   result.rate = data.GetInt("sample_rate");
-  if (!Unsigned(data.Find("frames"), 3600ULL * result.rate)) return BadLayout();
+  if (const auto* outbound = data.Find("outbound_sip")) {
+    if (!outbound->IsBool() || !outbound->boolean) return BadLayout();
+    result.duration = AudioSessionDuration::kOutboundSip;
+  }
+  if (!Unsigned(data.Find("frames"),
+                AudioSessionSeconds(result.duration) * result.rate))
+    return BadLayout();
   result.frames = data.GetInt("frames");
   std::vector<bool> used(blob.chunks.size());
   size_t count = 0;
@@ -99,9 +108,11 @@ Status ReadLiveRecordingLayout(const Json& data, const BinaryManifest& blob,
 }
 
 LiveRecordingWriter::LiveRecordingWriter(RealtimeAudioFormat format,
-                                         Append append)
+                                         Append append,
+                                         AudioSessionDuration duration)
     : format_(format), append_(std::move(append)) {
   layout_.rate = format.rate;
+  layout_.duration = duration;
   if (!Format(format_) || !append_) error_ = Invalid();
 }
 ObjectReply LiveRecordingWriter::Flush(size_t ch) {
@@ -129,8 +140,9 @@ ObjectReply LiveRecordingWriter::Audio(LiveAudioChannel channel,
   const uint64_t ticks_per_frame = kRealtimeTicksPerSecond / format_.rate;
   const uint64_t begin = begin_ticks / ticks_per_frame;
   if (ch >= 2 || encoded.empty() || encoded.size() % width ||
-      begin_ticks > kRealtimeSessionTicks ||
-      frames > (kRealtimeSessionTicks - begin_ticks) / ticks_per_frame ||
+      begin_ticks > AudioSessionTicks(layout_.duration) ||
+      frames > (AudioSessionTicks(layout_.duration) - begin_ticks) /
+                   ticks_per_frame ||
       begin < end_[ch])
     return error_ = Invalid();
   if (begin != end_[ch]) {
@@ -165,7 +177,8 @@ ObjectReply LiveRecordingWriter::Audio(LiveAudioChannel channel,
 ObjectReply LiveRecordingWriter::Finish(uint64_t end_ticks,
                                         LiveRecordingLayout* layout) {
   if (!OK(error_)) return error_;
-  if (done_ || !layout || end_ticks > kRealtimeSessionTicks) return Invalid();
+  if (done_ || !layout || end_ticks > AudioSessionTicks(layout_.duration))
+    return Invalid();
   const uint64_t step = kRealtimeTicksPerSecond / format_.rate;
   layout_.frames = (end_ticks + step - 1) / step;
   if (layout_.frames < std::max(end_[0], end_[1])) return error_ = Invalid();
@@ -183,7 +196,7 @@ LiveRecordingWaveReader::LiveRecordingWaveReader(LiveRecordingLayout layout,
     : layout_(std::move(layout)), read_(std::move(read)) {}
 ObjectReply LiveRecordingWaveReader::Next(std::string* bytes) {
   if (failed_ || !bytes || !read_ || !Rate(layout_.rate) ||
-      layout_.frames > 3600ULL * layout_.rate)
+      layout_.frames > AudioSessionSeconds(layout_.duration) * layout_.rate)
     return Corrupt();
   if (!header_) {
     if (!audio::PcmWaveHeader(layout_.rate, 2, layout_.frames, Bytes(), bytes))

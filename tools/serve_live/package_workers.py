@@ -1,7 +1,9 @@
-"""Build the optional Ubuntu 24.04 arm64 Live worker package for Jetson Thor."""
+"""Stage qualified Live media programs and build their optional Thor package."""
 import argparse
 import os
 from pathlib import Path
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -16,6 +18,29 @@ from tools.serve_service import package
 DEPENDS = ('gstreamer1.0-nice', 'gstreamer1.0-plugins-base', 'gstreamer1.0-plugins-good',
            'gstreamer1.0-plugins-bad', 'libsofia-sip-ua0t64', 'libsrtp2-1',
            'libssl3t64', 'libstdc++6', 'libgcc-s1', 'libc6')
+
+
+def stage_profile(directory, binary, binary_sha256, workers, qualified):
+    """Publish a private engine directory only after verifying every executable."""
+    selection = package.accepted_live_workers({'live_workers': qualified}, binary_sha256)
+    package.require(not os.path.lexists(directory), 'fresh profile engine directory required')
+    with tempfile.TemporaryDirectory(dir=directory.parent) as temp:
+        staging = Path(temp)/'engine'
+        staging.mkdir(mode=0o700)
+        engine = staging/'q4t'
+        with Path(binary).open('rb') as source, engine.open('xb') as destination:
+            mode = os.fstat(source.fileno()).st_mode
+            package.require(stat.S_ISREG(mode) and mode & stat.S_IXUSR,
+                            'invalid profile engine executable')
+            shutil.copyfileobj(source, destination)
+        package.require(package.sha(engine) == binary_sha256, 'profile engine identity differs')
+        engine.chmod(0o500)
+        for name, digest in selection['files'].items():
+            path = staging/name
+            path.write_bytes(package.read_live_worker(workers/name, digest))
+            path.chmod(0o500)
+        staging.rename(directory)
+    return directory/'q4t'
 
 
 def build(workers, decision, decision_sha256, version, output):

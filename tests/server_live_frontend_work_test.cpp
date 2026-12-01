@@ -292,6 +292,23 @@ Q4T_TEST(live_audio_output_cancel_and_failed_sink_never_complete) {
   return true;
 }
 
+Q4T_TEST(live_outbound_speech_accepts_only_the_remaining_connected_samples) {
+  constexpr auto outbound = AudioSessionDuration::kOutboundSip;
+  constexpr uint64_t end = AudioSessionTicks(outbound);
+  Observer observer;
+  LiveAudioOutput last({}, end - 2, observer.Sink(), {}, {}, {}, outbound);
+  Q4T_CHECK(last.Valid() && last.Append(Chunk(std::string(2, '\x17'))).ok());
+  Q4T_CHECK(last.Append(Done(2)).ok() && last.EndTicks() == end);
+  LiveAudioOutput too_long({}, end - 2, observer.Sink(), {}, {}, {}, outbound);
+  Q4T_CHECK(!too_long.Append(Chunk(std::string(4, '\0'))).ok() &&
+            !too_long.Bytes() && !too_long.Completed());
+  LiveAudioOutput past({}, end, observer.Sink(), {}, {}, {}, outbound);
+  Q4T_CHECK(
+      !past.Valid() &&
+      !LiveAudioOutput({}, kRealtimeSessionTicks, observer.Sink()).Valid());
+  return true;
+}
+
 Q4T_TEST(live_audio_output_enforces_timeline_and_byte_capacity) {
   Observer observer;
   observer.retain = false;

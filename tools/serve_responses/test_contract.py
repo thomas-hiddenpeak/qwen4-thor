@@ -90,6 +90,27 @@ def wire_values(root):
 
 class ApplicationContract(unittest.TestCase):
 
+    def test_live_create_transport_and_private_sip_configuration(self):
+        transport = dict(type='sip', destination='+12125550123', trunk=dict(
+            provider_url='sips:carrier.example.com', caller_number='+12125550100',
+            auth=dict(type='digest', username='fixture', password='example')))
+        create = dict(session={'model': 'fixture'}, transport=transport)
+        reply = dict(session={'id': 'live_fixture'}, transport={'type': 'sip'})
+        self.assertFalse(errors(create, 'live_media_create'))
+        self.assertFalse(errors(reply, 'live_media_created'))
+        self.assertTrue(errors(create, 'live_session_fork'))
+        self.assertTrue(errors(dict(reply, transport=transport), 'live_media_created'))
+        for key in ('sdp', 'trunk', 'destination'):
+            self.assertTrue(errors(dict(reply, transport={'type': 'sip', key: 'private'}),
+                                   'live_media_created'), key)
+        for field, value in (('destination', '+01'), ('destination', '12125550123'),
+                             ('type', 'udp'), ('unexpected', 'private')):
+            self.assertTrue(errors(dict(create, transport=dict(transport, **{field: value})),
+                                   'live_media_create'), field)
+        offer = dict(type='webrtc', sdp='v=0')
+        self.assertFalse(errors(dict(create, transport=offer), 'live_media_create'))
+        self.assertFalse(errors(dict(reply, transport=offer), 'live_media_created'))
+
     def test_environment_file_pages(self):
         file = dict(object='agent.environment.file', environment_id='env_1',
                     path='/workspace/report.txt', size_bytes=17)

@@ -14,6 +14,7 @@ class SipTrunk;
 #include <sofia-sip/tport.h>
 
 #include "live_sip_invite.h"
+#include "live_sip_dial.h"
 #include "q4t/server/sip_refer_target.h"
 
 #include <arpa/inet.h>
@@ -806,6 +807,16 @@ class SipTrunk {
 };
 
 int main(int argc, char** argv) {
+  if (argc == 3 && std::string_view(argv[1]) == "--dial") {
+    const int fd = Decimal(argv[2]);
+    if (!LocalPackets(fd) || prctl(PR_SET_DUMPABLE, 0) ||
+        prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) || su_init() < 0)
+      return 1;
+    signal(SIGPIPE, SIG_IGN);
+    const int status = q4t::service::RunOutboundSip(fd);
+    su_deinit();
+    return status;
+  }
   if (argc != 7 && argc != 8) {
     std::fputs(
         "usage: q4t-live-sip CONTROL_FD LISTEN_IP PORT TLS_DIRECTORY "

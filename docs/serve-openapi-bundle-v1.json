@@ -48547,7 +48547,7 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_891"
               },
               "transport": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_892"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_948"
               }
             },
             "required": [
@@ -48555,6 +48555,31 @@
               "transport"
             ],
             "additionalProperties": false
+          },
+          "live_948": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_892"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_946"
+              }
+            ]
+          },
+          "live_946": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_941"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "live_941": {
+            "const": "sip"
           },
           "live_892": {
             "type": "object",
@@ -48597,7 +48622,7 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_880"
               },
               "transport": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_888"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_947"
               }
             },
             "required": [
@@ -48605,6 +48630,84 @@
               "transport"
             ],
             "additionalProperties": false
+          },
+          "live_947": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_888"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_945"
+              }
+            ]
+          },
+          "live_945": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_941"
+              },
+              "destination": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_4",
+                "pattern": "^\\+[1-9][0-9]{1,14}$"
+              },
+              "trunk": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_944"
+              }
+            },
+            "required": [
+              "type",
+              "destination",
+              "trunk"
+            ],
+            "additionalProperties": false
+          },
+          "live_944": {
+            "type": "object",
+            "properties": {
+              "provider_url": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_4"
+              },
+              "auth": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_943"
+              },
+              "caller_number": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_4",
+                "pattern": "^\\+[1-9][0-9]{1,14}$"
+              }
+            },
+            "required": [
+              "provider_url",
+              "auth",
+              "caller_number"
+            ],
+            "additionalProperties": false
+          },
+          "live_943": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_942"
+              },
+              "username": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_4",
+                "minLength": 1
+              },
+              "password": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/live_4",
+                "minLength": 1,
+                "writeOnly": true
+              }
+            },
+            "required": [
+              "type",
+              "username",
+              "password"
+            ],
+            "additionalProperties": false
+          },
+          "live_942": {
+            "const": "digest"
           },
           "live_888": {
             "type": "object",

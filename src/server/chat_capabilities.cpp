@@ -22,6 +22,7 @@
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/realtime_conversation_session.h"
 #include "q4t/server/realtime_prompt_settings.h"
+#include "q4t/server/sip_call_limits.h"
 #include "q4t/server/vector_stores.h"
 
 namespace q4t::server {
@@ -172,6 +173,13 @@ std::string ChatCapabilitiesJson(
          R"("sideband":"/v1/live/sessions/{session_id}/attach",)"
          R"("fork":"/v1/live/sessions/{session_id}/fork",)"
          R"("media_worker_profile":"q4t-live-workers-v1",)"
+         R"("sip_inbound_trunks":"configured_file",)"
+         R"("sip_outbound":{"trunk":"transport.trunk","scheme":"sips",)"
+         R"("ring_timeout_seconds":)" +
+         std::to_string(std::chrono::duration_cast<std::chrono::seconds>(
+                            kSipRingTimeout).count()) +
+         R"(,"connected_timeout_seconds":)" +
+         std::to_string(kSipConnectedLifetime.count()) + R"(},)"
          R"("sip_requires_trunks":true,"media_readiness_dependency":false},)"
          R"("translations":{"endpoint":"/v1/audio/translations",)"
          R"("models":["whisper-1","qwen3-asr-0.6b"],)"

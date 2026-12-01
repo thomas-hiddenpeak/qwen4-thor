@@ -27,13 +27,13 @@ Status Invalid() { return Status::Fail("noise stream input or state invalid"); }
 }  // namespace
 
 NoiseStream::NoiseStream(NoiseReduction mode, uint64_t maximum_samples,
-                         double strength)
+                         double strength, AudioSessionDuration duration)
     : mode_(mode), maximum_(maximum_samples), strength_(strength) {
   valid_ =
       (mode == NoiseReduction::kOff || mode == NoiseReduction::kNearField ||
        mode == NoiseReduction::kFarField) &&
-      strength >= 0 && strength <= 1 &&
-      maximum_samples && maximum_samples <= 3600ULL * 16000;
+      strength >= 0 && strength <= 1 && maximum_samples &&
+      maximum_samples <= AudioSessionSeconds(duration) * 16000;
   for (auto& bucket : minimum_)
     bucket.fill(std::numeric_limits<double>::infinity());
   old_gain_.fill(1);

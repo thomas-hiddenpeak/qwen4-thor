@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import select
 import struct
+import sysconfig
 import tempfile
 import time
 import unittest
@@ -178,11 +179,15 @@ class DtmfMedia(MediaFixture, unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=root/'.q4t-work') as work:
             plugins = Path(work)/'plugins'
             plugins.mkdir()
-            installed = Path('/usr/lib/aarch64-linux-gnu/gstreamer-1.0')
+            installed = Path('/usr/lib', sysconfig.get_config_var('MULTIARCH'), 'gstreamer-1.0')
             self.assertTrue((installed/'libgstdtmf.so').is_file())
-            for p in installed.glob('*.so'):
-                if p.name != 'libgstdtmf.so':
-                    (plugins/p.name).symlink_to(p)
+            # Build the registry from just the software elements used by this
+            # G.711 call. Scanning all Jetson plugins opens GPU/camera drivers.
+            for module in ('app', 'coreelements', 'audioconvert', 'audioresample',
+                           'mulaw', 'rtp', 'rtpmanager'):
+                plugin = installed / f'libgst{module}.so'
+                self.assertTrue(plugin.is_file(), plugin.name)
+                (plugins/plugin.name).symlink_to(plugin)
             self.start(env=dict(os.environ,GST_PLUGIN_PATH_1_0='',
                 GST_PLUGIN_SYSTEM_PATH_1_0=str(plugins),GST_REGISTRY_1_0=str(Path(work)/'registry')))
             answer = self.negotiate(with_events(self.offer()))

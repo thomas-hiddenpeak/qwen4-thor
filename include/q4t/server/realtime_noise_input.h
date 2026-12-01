@@ -10,9 +10,11 @@ namespace q4t::server {
 class RealtimeNoiseInput {
  public:
   using Sink = std::function<Status(std::span<const float>)>;
-  RealtimeNoiseInput(RealtimeAudioFormat format, audio::NoiseReduction mode,
-                     uint64_t begin_ticks,
-                     std::function<bool()> cancelled = {}, double strength = 1);
+  RealtimeNoiseInput(
+      RealtimeAudioFormat format, audio::NoiseReduction mode,
+      uint64_t begin_ticks, std::function<bool()> cancelled = {},
+      double strength = 1,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   // Serial session-owner calls. CPU work checks cancellation between fixed
   // chunks; caller keeps the socket reader independent and bounds its inbox.
@@ -35,6 +37,7 @@ class RealtimeNoiseInput {
   const RealtimeAudioFormat format_;
   const audio::NoiseReduction mode_;
   const uint64_t origin_;
+  const uint64_t limit_ticks_;
   const std::function<bool()> cancelled_;
   audio::AsrStreamResampler resampler_;
   audio::NoiseStream noise_;
