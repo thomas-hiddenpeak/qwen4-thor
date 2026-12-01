@@ -16426,6 +16426,11 @@
         "pending": [
           "stopped publication and operator handoff"
         ]
+      },
+      "chatkit_output_schema_candidate_20261202": {
+        "stage": "packaged",
+        "evidence": "evidence/serve-chatkit-output-format-20261202/packages.json",
+        "installed": false
       }
     },
     {

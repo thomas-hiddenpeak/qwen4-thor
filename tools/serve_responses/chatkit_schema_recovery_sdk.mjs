@@ -1,0 +1,88 @@
+// Exercise the same signed ChatKit session after the managed service changes process.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {loadSdk} from '../serve_protocol/sdk.mjs';
+
+let input = '';
+for await (const part of process.stdin) {
+  input += part;
+  assert.ok(Buffer.byteLength(input) < 32768);
+}
+const plan = JSON.parse(input);
+const base = new URL(plan.base);
+assert.equal(base.protocol, 'http:');
+assert.equal(base.hostname, '127.0.0.1');
+assert.ok(['primary', 'fallback'].includes(plan.role));
+const {OpenAI, version} = loadSdk(plan.sdk);
+assert.equal(version, '7.47.0');
+const digest = value => createHash('sha256').update(value).digest('hex');
+const source = readFileSync(new URL(
+  '../../docs/evidence/serve-chatkit-registered-mcp-20261202/delivery.json', import.meta.url));
+assert.equal(digest(source), plan.record_sha256);
+const {publication_revision: revision, desired} = JSON.parse(source).publication;
+const fields = {revision, desired};
+const field = plan.role === 'primary' ? 'desired' : 'revision';
+const replacement = field === 'desired' ? 'revision' : 'desired';
+const text = name => ({verbosity: 'low', format: {type: 'json_schema', schema: {
+  type: 'object', properties: {[name]: {type: name === 'revision' ? 'integer' : 'string'}},
+  required: [name], additionalProperties: false}}});
+const open = apiKey => new OpenAI({apiKey, baseURL: base.href, timeout: 90000, maxRetries: 0});
+const owner = open(plan.owner);
+const peer = open(plan.other);
+
+async function prepare() {
+  const app = await owner.beta.agents.create({
+    model: plan.model, reasoning: {effort: 'none'}, text: text(field)});
+  assert.deepEqual(app.text, text(field));
+  const grant = await owner.beta.chatkit.sessions.create({workflow: {id: app.id}, user: 'release-reviewer',
+    expires_after: {anchor: 'created_at', seconds: 1800}});
+  assert.ok(grant.client_secret.startsWith('cksec_'));
+  const updated = await owner.beta.agents.update(app.id, {text: text(replacement)});
+  assert.deepEqual(updated.text, text(replacement));
+  const retained = {grant: grant.id, workflow: app.id, secret: grant.client_secret};
+  return {retained, result: {id: grant.id, workflow: app.id, format: text(field), updated: updated.text,
+    secret_sha256: digest(grant.client_secret), sdk: version}};
+}
+
+async function restore() {
+  const {grant, workflow, secret} = plan.retained;
+  const current = await owner.beta.agents.retrieve(workflow);
+  assert.deepEqual(current.text, text(replacement));
+  const rpc = (type, params) => fetch(base.href + '/chatkit', {method: 'POST',
+    headers: {Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json'},
+    signal: AbortSignal.timeout(90000), body: JSON.stringify({type, params})});
+  const prompt = 'Read this project release record. Return only the single field requested by the workflow schema. ' +
+    JSON.stringify(fields);
+  const response = await rpc('threads.create', {input: {attachments: [], inference_options: {},
+    content: [{type: 'input_text', text: prompt}]}});
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/event-stream/);
+  const wire = await response.text();
+  const events = wire.split(/\r?\n/).filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
+  assert.ok(!events.some(event => event.type === 'error'));
+  const thread = events.find(event => event.type === 'thread.created')?.thread.id;
+  assert.ok(thread);
+  const messages = events.filter(event => event.type === 'thread.item.done' && event.item.type === 'assistant_message');
+  assert.equal(messages.length, 1);
+  const message = messages[0].item;
+  const answer = message.content.map(part => part.text).join('');
+  assert.deepEqual(JSON.parse(answer), {[field]: fields[field]});
+  const items = (await owner.beta.chatkit.threads.listItems(thread, {order: 'asc'})).data;
+  const stored = items.find(item => item.id === message.id);
+  assert.equal(stored?.type, 'chatkit.assistant_message');
+  assert.equal(stored.content.map(part => part.text).join(''), answer);
+  await assert.rejects(peer.beta.chatkit.threads.retrieve(thread), error => error.status === 404);
+  await assert.rejects(peer.beta.chatkit.sessions.cancel(grant), error => error.status === 404);
+  const cancelled = await owner.beta.chatkit.sessions.cancel(grant);
+  assert.equal(cancelled.status, 'cancelled');
+  const denied = await rpc('threads.get_by_id', {thread_id: thread});
+  assert.equal(denied.status, 401);
+  await denied.arrayBuffer();
+  return {result: {id: grant, workflow, secret_sha256: digest(secret), sdk: version, format: text(field),
+    updated: current.text, thread, message: message.id, answer, content_sha256: digest(answer),
+    events: events.length, wire: digest(wire), peer_read: 404, peer_cancel: 404, revoked: 401}};
+}
+
+assert.ok(['prepare', 'restore'].includes(plan.phase));
+process.stdout.write(JSON.stringify(plan.phase === 'prepare' ? await prepare() : await restore()));
