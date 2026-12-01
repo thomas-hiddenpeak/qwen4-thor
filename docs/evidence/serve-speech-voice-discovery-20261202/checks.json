@@ -1,0 +1,190 @@
+{
+  "scope": "Configured Speech voice discovery, model/voice selection errors and prior-release migration",
+  "date": "2026-12-02",
+  "status": "PASS",
+  "control_revision": 646,
+  "previous_delivery": "../serve-prompt-voice-20261201/delivery.json",
+  "control_engine_sha256": "12c1a0fab888eca461f67f8c17ca0ff57e22507412ad6e66b5670c88fc54069d",
+  "candidate_engine_sha256": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c",
+  "source_sha256": {
+    "include/q4t/audio/tts_generation.h": "55899e7aa3ccc6c2a5f359eccd1c179b5d27a3f45ef5559f40f6c8e47f0d560e",
+    "src/audio/tts_generation.cpp": "4151769461a6ef69d73358c140e20d54184629c6973a95c12b517e7403379826",
+    "src/server/chat_capabilities.cpp": "883c82c5ab74085fbdae72ff6cdc08cc2703a887c3828549ae6f2f9fa9c2ccf1",
+    "src/server/chat_speech_prompt.cpp": "b6847dec97f91aa6815b347a882fbbaf537352ccd01c0b3c26d5d695039ad34a",
+    "tools/serve_recovery/profile_migration.py": "cdb3e9325b5b4e0b8382b26c33db849ed0ae64a89b78344ffce318358ac7a08a"
+  },
+  "cpu": {
+    "native_tests": [
+      "voice_capabilities_distinguish_synthesis_from_registration_assets",
+      "tts_capability_pins_the_actual_talker_and_codec_independently_of_health",
+      "tts_discovery_only_lists_speakers_the_configured_model_can_synthesize",
+      "tts_icl_capability_preserves_reference_and_legacy_recovery_contracts"
+    ],
+    "migration_tests": 11,
+    "native_sha256": "735c5a249159e02440457b14530e7fa61250657d1acbed7c20a42e76f0168817",
+    "migration_sha256": "9f9a24d4213223bbd64557a85ab2dd9fd93770519a040281ae15702e806c69bf"
+  },
+  "http": {
+    "model_starts": 3,
+    "business_requests": 13,
+    "profiles": [
+      {
+        "case": "issued-base-only",
+        "selection": "qwen3-tts-12hz-1.7b-base",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/v1/capabilities",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/v1/models/qwen3-tts-12hz-1.7b-base",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "status": 404,
+            "code": "model_not_found",
+            "param": null
+          }
+        ],
+        "voices": [
+          "serena",
+          "vivian",
+          "uncle_fu",
+          "ryan",
+          "aiden",
+          "ono_anna",
+          "sohee",
+          "eric",
+          "dylan"
+        ],
+        "builtin_enabled": false,
+        "registered_custom_voices": true,
+        "exit": 0
+      },
+      {
+        "case": "candidate-base-only",
+        "selection": "qwen3-tts-12hz-1.7b-base",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/v1/capabilities",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/v1/models/qwen3-tts-12hz-1.7b-base",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "status": 400,
+            "code": "invalid_speech_voice",
+            "param": "voice"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "status": 404,
+            "code": "model_not_found",
+            "param": "model"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "status": 200
+          }
+        ],
+        "voices": [],
+        "builtin_enabled": false,
+        "registered_custom_voices": true,
+        "chat": "42",
+        "exit": 0
+      },
+      {
+        "case": "candidate-builtin-only",
+        "selection": "qwen3-tts-12hz-1.7b-customvoice",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/v1/capabilities",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/v1/models/qwen3-tts-12hz-1.7b-customvoice",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "status": 400,
+            "code": "invalid_speech_voice",
+            "param": "voice"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "status": 400,
+            "code": "invalid_speech_voice",
+            "param": "voice"
+          },
+          {
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "status": 200
+          }
+        ],
+        "voices": [
+          "serena",
+          "vivian",
+          "uncle_fu",
+          "ryan",
+          "aiden",
+          "ono_anna",
+          "sohee",
+          "eric",
+          "dylan"
+        ],
+        "builtin_enabled": true,
+        "registered_custom_voices": false,
+        "audio": {
+          "voice": "ryan",
+          "rate": 24000,
+          "frames": 86400,
+          "pcm_sha256": "a87811106b78d2ac782a50a18e6dd11bbdf621a899b1a908c06cc684b12e54b2"
+        },
+        "exit": 0
+      }
+    ],
+    "source_speakers": {
+      "serena": 3066,
+      "vivian": 3065,
+      "uncle_fu": 3010,
+      "ryan": 3061,
+      "aiden": 2861,
+      "ono_anna": 2873,
+      "sohee": 2864,
+      "eric": 2875,
+      "dylan": 2878
+    },
+    "raw_sha256": "9db958fa28c31ecc73f902dbed3a916e6d46e03f397180e9eab3058f14b6a158",
+    "driver_sha256": "725aaf4ac01208d8652b7ca69d98d9dd324710cfa1bb832f6b17abcff1e96e91"
+  },
+  "gpu": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "seconds": 105.647,
+    "strict_queries": 105,
+    "worker_reaped": true,
+    "lease_released": true,
+    "exit_sha256": "6d7130863d21ebfdb342c3d4fd98686eb60601b3186e882f45c4ca3a898e8cff",
+    "samples_sha256": "a4cfb376cd486feafec8be0fd705b3398c918350ab0796718fb41d00f2e02348",
+    "events_sha256": "81c3874523e4d6db35d22851c76b0100a18b3580102478f8f9fca0d659559182"
+  },
+  "applicability": "The local CustomVoice speaker table is used by discovery and synthesis. Base-only uses registered voice IDs. Normal-playback listening, other voice assets and the device-maintenance cold-start test retain their existing acceptance state."
+}

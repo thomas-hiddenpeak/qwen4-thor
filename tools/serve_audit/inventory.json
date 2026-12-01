@@ -763,7 +763,7 @@
     },
     "GET /v1/capabilities": {
       "semantics": "实现/模板源码身份与能力边界",
-      "boundary": "implementation_only，实际配置须结合/v1/config与发布身份。grammar可取消且有界清理，未回收占槽；局部资源限额不是整机RAM硬上限。",
+      "boundary": "implementation_only，实际配置须结合/v1/config与发布身份。grammar可取消且有界清理，未回收占槽；局部资源限额不是整机RAM硬上限。 Speech 的 voices 列表来自已配置的 CustomVoice 模型说话人表。仅配置 Base 或关闭语音时列表为空。",
       "evidence": [
         "tests/server_chat_capabilities_test.cpp",
         "docs/SERVE_COMPLETENESS_AUDIT_2026-11-02.md",
@@ -772,7 +772,8 @@
         "include/q4t/server/http_connection.h",
         "docs/SERVE_OBSERVATION_CAPACITY_RESULT_2026-11-03.md",
         "docs/SERVE_GRAMMAR_REAP_2026-11-08.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-speech-voice-discovery-20261202/checks.json"
       ]
     },
     "GET /v1/chat/completions": {
@@ -1622,7 +1623,7 @@
     },
     "POST /v1/audio/speech": {
       "semantics": "原生TTS实际模型加载/隔离健康、共享GPU准入、真实配额、PCM/WAV/MP3/AAC/Opus/FLAC及speech SSE。",
-      "boundary": "内置音色与客户已授权的样本音色有发行业务回执。提示词音色供 Live 使用。4 倍语速的原速听感仍待人工验收。",
+      "boundary": "内置音色与客户已授权的样本音色有发行业务回执。提示词音色供 Live 使用。4 倍语速的原速听感仍待人工验收。 已配置模型和音色类型不匹配时返回 400，参数为 voice。未知模型返回 404，参数为 model。",
       "evidence": [
         "docs/SERVE_NATIVE_TTS_2026-11-18.md",
         "src/server/chat_speech.cpp",
@@ -1632,7 +1633,8 @@
         "tests/server_http_session_test.cpp",
         "docs/evidence/serve-speech-http-20261118/README.md",
         "docs/evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
-        "docs/evidence/serve-prompt-voice-20261201/business.json"
+        "docs/evidence/serve-prompt-voice-20261201/business.json",
+        "docs/evidence/serve-speech-voice-discovery-20261202/checks.json"
       ]
     },
     "DELETE /v1/audio/voice_consents/{consent_id}": {
@@ -3976,7 +3978,7 @@
     "include/q4t/audio/tts_config.h": "de5c33c51e6bf54a22eaaa8f4a0e80bd6bcfbf0bff6d838858ca35d063047ba6",
     "include/q4t/audio/tts_encoder.h": "9dc0865669c71ce33ba4d932b23804666c5513c6c0018f3a8587bbb0dc71f449",
     "include/q4t/audio/tts_encoder_layout.h": "34a5076bbb714965c3dd50d5632e93f4da27e5a2350353cadb587bfef7e707a7",
-    "include/q4t/audio/tts_generation.h": "81822a1fe872e4b501f2dcc59ab634be4a23792542319b53619b35e5ca2be440",
+    "include/q4t/audio/tts_generation.h": "55899e7aa3ccc6c2a5f359eccd1c179b5d27a3f45ef5559f40f6c8e47f0d560e",
     "include/q4t/audio/tts_layout.h": "19cbac06fdd86ed3e9f792fc41c7680ced17cfceaac4b0e5aad8cafc6035644b",
     "include/q4t/audio/tts_model.h": "cbafb77b6d294f4e5a4c5bb66ae4a649328a4443a48bc7a9b9cb512c645b60ea",
     "include/q4t/audio/tts_speaker_features.h": "c8d67499a28c4312ddc6d9b5164fc2a97f41f8f7c39e2be5d9335237dae220f1",
@@ -4405,7 +4407,7 @@
     "src/audio/tts_encoder_conv.cu": "4d7698b3331de724dd4617935ad6db7e3d7aced56fc1895c9f6f9b58cc1ecc97",
     "src/audio/tts_encoder_dense.cu": "c8faa1b19432b797ca1675da82fdc155453746476fc5ff3d35b647db6e9f265b",
     "src/audio/tts_encoder_layout.cpp": "214715bfcb6ac5e14817241af6cd07007e3a33710fd6d2e616f2c16bda84898d",
-    "src/audio/tts_generation.cpp": "e8997d99e171264173285b524774c4cf50cd3c51140f262d94b4e283cf6be73b",
+    "src/audio/tts_generation.cpp": "4151769461a6ef69d73358c140e20d54184629c6973a95c12b517e7403379826",
     "src/audio/tts_layout.cpp": "53c40302775889cf6e29c6be860a83a5bb6160f3adbd4b4cb4b1cec8bd6a3018",
     "src/audio/tts_math_internal.h": "682b07359b5184accfcf427d931bda69472abc590668fdc00da8dbee7ca1ff8f",
     "src/audio/tts_model.cu": "06c7a836130d355f62e9fc339973dacc2771ceb162cf2234567048fc7269e8e0",
@@ -4540,7 +4542,7 @@
     "src/server/chat_audio_output.cpp": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
     "src/server/chat_audio_synthesis.cpp": "55df69ab186f0d1011c98b915c413ac7b8528e1fcd7d809496f0cc6572dd7aa7",
     "src/server/chat_audio_translation.cpp": "e0853dba46a7af885bd31863f5bcc1e6cb9b44af3d69aba8bea8af372ed5d6ce",
-    "src/server/chat_capabilities.cpp": "6c9f1fbbeed718d33e51cb501853cc2fd273ac6102956d3b5a9a5c1e944c0b90",
+    "src/server/chat_capabilities.cpp": "883c82c5ab74085fbdae72ff6cdc08cc2703a887c3828549ae6f2f9fa9c2ccf1",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "71e6cdea9a6e9ce7869aef3f39c2d734c8081046e86fb36d8d43d7bade2bcdf9",
     "src/server/chat_decisions.cpp": "0cc2556941c71dbcd5453e11f4390c0e7080ff33546d0e3c3b3226f1f7cce8b0",
@@ -4581,7 +4583,7 @@
     "src/server/chat_speaker_execution.cpp": "d53c92b11221302bae76287203569667ba770914d0f4dd103a0347f799c000a0",
     "src/server/chat_speaker_turns.cpp": "e2579cea71db5b497da0d953f90877aa9b2f020ebc5e9edff853ce839d05a09f",
     "src/server/chat_speech.cpp": "3bdd2f71881a5634c7d9ff66b844986b1eec31536ec36b63a21f2fc50db3346b",
-    "src/server/chat_speech_prompt.cpp": "60eb1a09125919ee57035988750e40a68383af292d838a31acb9c533600e7332",
+    "src/server/chat_speech_prompt.cpp": "b6847dec97f91aa6815b347a882fbbaf537352ccd01c0b3c26d5d695039ad34a",
     "src/server/chat_storage.cpp": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
     "src/server/chat_template.cpp": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
@@ -5235,7 +5237,7 @@
     "tools/serve_recovery/profile_mcp_reuse.py": "c1da2ae33277ca9e250bdaabf29c5d4ed4490981a4d3aa297845088207490f3d",
     "tools/serve_recovery/profile_mcp_source.py": "ca8f30b89a355623bc7d2ae8a3d3bb8b63fe797c49699ff5ec8e65746e0efff6",
     "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
-    "tools/serve_recovery/profile_migration.py": "e882e928519c9d060abaa003f4e9f4320a9d299b187ea5d1a3dad0aa89d5febe",
+    "tools/serve_recovery/profile_migration.py": "cdb3e9325b5b4e0b8382b26c33db849ed0ae64a89b78344ffce318358ac7a08a",
     "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
     "tools/serve_recovery/profile_primary_review.py": "0d3f063119af8fac2b29e4342f3ff431975b2ffa33795f8a3421d6807bbd8292",
     "tools/serve_recovery/profile_prompt.py": "b4f27fb5f9dc9dcb267638a47d08aa98577886a800e20b2c41ba424987a7bf47",

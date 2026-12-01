@@ -24,12 +24,8 @@ bool Content(std::span<const int32_t> ids) {
 }  // namespace
 
 int TtsBuiltinVoiceId(std::string_view voice) {
-  constexpr std::pair<std::string_view, int> voices[] = {
-      {"serena", 3066}, {"vivian", 3065}, {"uncle_fu", 3010},
-      {"ryan", 3061},   {"aiden", 2861},  {"ono_anna", 2873},
-      {"sohee", 2864},  {"eric", 2875},   {"dylan", 2878}};
   const auto speaker = Lower(voice);
-  for (const auto& [name, id] : voices)
+  for (const auto& [name, id] : kTtsBuiltinVoices)
     if (name == speaker) return id;
   return -1;
 }

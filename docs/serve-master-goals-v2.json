@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -138,7 +138,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Remaining builtin voice/style coverage, reference-audio ICL and prompt voice/Live; registered sample Speech/Chat delivered rev326 and Base-only consumption qualified",
+        "Remaining builtin voice and style coverage, including clients selecting provider-specific speakers. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
         "Remaining default/null, nested message and response projection parity"
       ],
@@ -1294,6 +1294,12 @@
         "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json",
         "revision": 646,
         "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
+      },
+      "configured_speech_voice_discovery_20261202": {
+        "state": "candidate_verified_on_thor",
+        "evidence": "evidence/serve-speech-voice-discovery-20261202/checks.json",
+        "control_revision": 646,
+        "scope": "Configured CustomVoice names, Base-only discovery, field-specific selection errors and recovery compatibility."
       }
     },
     {

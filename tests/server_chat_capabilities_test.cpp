@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <string>
 
+#include "q4t/audio/tts_generation.h"
 #include "q4t/io/json.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/tts_assets.h"
@@ -653,6 +654,31 @@ Q4T_TEST(tts_capability_pins_the_actual_talker_and_codec_independently_of_health
               kNativeTtsCodecWeightSha256);
     Q4T_CHECK(!speech->GetBool("core_health_dependency", true));
     Q4T_CHECK(value.Find("chat_audio_output")->GetBool("enabled") == enabled);
+  }
+  return true;
+}
+
+Q4T_TEST(tts_discovery_only_lists_speakers_the_configured_model_can_synthesize) {
+  using namespace q4t::server;
+  for (bool builtin : {false, true}) {
+    for (bool base : {false, true}) {
+      q4t::io::Json value;
+      Q4T_CHECK(q4t::io::ParseJson(
+          ChatCapabilitiesJson("chat", false, true, 0, nullptr, false, false,
+                               false, false, 64, false, false, builtin, base),
+          &value));
+      const auto* speech = value.Find("speech");
+      Q4T_CHECK(speech && speech->GetBool("enabled") == (builtin || base) &&
+                speech->GetBool("registered_custom_voices") == base);
+      const auto* voices = speech->GetArray("voices");
+      Q4T_CHECK(voices && voices->array.size() == (builtin ? 9U : 0U));
+      for (size_t i = 0; i < voices->array.size(); ++i) {
+        const auto& voice = voices->array[i];
+        const auto& [name, id] = q4t::audio::kTtsBuiltinVoices[i];
+        Q4T_CHECK(voice.IsString() && voice.str == name &&
+                  q4t::audio::TtsBuiltinVoiceId(voice.str) == id);
+      }
+    }
   }
   return true;
 }
