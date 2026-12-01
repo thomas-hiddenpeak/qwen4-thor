@@ -61,7 +61,7 @@ struct ImageShape {
 
 // Vision tower weights (all device BF16, checkpoint row-major [N,K]).
 struct VisionWeights {
-  // patch_embed Conv3d: weight [out, in*C*T*P*P] = [1152, 96], bias [1152].
+  // patch_embed Conv3d: [1152, 3, 2, 16, 16], bias [1152].
   uint16_t* d_patch_w = nullptr;  // [hidden, in*tp*P*P]
   uint16_t* d_patch_b = nullptr;  // [hidden]
   // pos_embed [num_position_embeddings, hidden] = [2304, 1152].

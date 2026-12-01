@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+启用视觉的候选主配置已完成真实图表与文本两条 Chat，分别读出最高柱 phase-04、回答 42，随后就绪返回 200。预分配和原生视觉加载器共用 333 个 BF16 权重的布局，覆盖 897,862,112 字节。11 项配置选择和 9 项完整计划的 CPU 检查通过。主配置在两次退出时均释放 1,939 项，轻量配置释放 1,874 项。主配置的独立语音短验因 NVML 超时中止。轻量配置已通过 Python SDK 收到 3.04 秒的 WAV，第十条响应触发旧验收器的 MIME 限制，后续 ASR 尚待该配置续验。主配置窗口仍有驱动内存分配错误，当前登记版本为 rev644。 [布局与反例](evidence/serve-media-startup-reservation-20261201/contract.json) · [视觉实测](evidence/serve-media-startup-reservation-20261201/http.json) · [语音与退出现场](evidence/serve-media-startup-reservation-20261201/voice.json)
+
 同一 MTP 候选关闭可选视觉输入后，首条真实 Chat 完整回答 42，就绪返回 200。该次严格租约的 40 次 NVML 查询均成功，内核仍记录了 2 次 GPU0 分配错误。源码和运行日志显示，关闭视觉还会启用已有的启动预分配，1,606 项分配均已消费和释放。此前启用视觉时记录了 30 次驱动错误并在首条 Chat 期间中止。两次对照尚不能区分视觉常驻内存、分配次序和当时的设备状态。 [文本对照](evidence/serve-mtp-startup-staging-20261201/text.json)
 
 候选引擎已将 MTP 两个 BF16 专家权重的主机传输缓冲限制在每次 16 MiB。项目模型剩余 MTP 张量中最大的仍需 60 MiB，主配置运行期预算保持 118,635,525,036 字节。39 项 CPU 合同通过。Thor 上从 GPU 读回的 5,033,164,800 字节与模型文件摘要全部相符。主配置在 51.084 秒后就绪，首条 Chat 进入解码后，严格验收租约因 NVML 超时而中止。该窗口内核报告了 30 次 GPU0 内存分配失败，原因尚未定位。两项系统服务 jtop 和 nvargus-daemon 当时均已停用。当前登记版本仍为 rev644。 [加载与预算](evidence/serve-mtp-startup-staging-20261201/contract.json) · [GPU 读回](evidence/serve-mtp-startup-staging-20261201/device.json) · [主配置现场](evidence/serve-mtp-startup-staging-20261201/startup.json)

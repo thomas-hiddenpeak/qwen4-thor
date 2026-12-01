@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import time
 
@@ -42,6 +43,24 @@ def save(path, data):
 
 def allocations(plan):
     return {entry['name']: entry['bytes'] for entry in plan['allocations']}
+
+
+def vision_weight_bytes(model):
+    index = json.loads((model / 'model.safetensors.index.json').read_text())
+    headers = {}
+    weights = {}
+    for name, shard in index['weight_map'].items():
+        if not name.startswith('model.visual.'):
+            continue
+        if shard not in headers:
+            with (model / shard).open('rb') as f:
+                length, = struct.unpack('<Q', f.read(8))
+                headers[shard] = json.loads(f.read(length))
+        tensor = headers[shard][name]
+        require(tensor['dtype'] == 'BF16', 'wrong vision dtype: ' + name)
+        begin, end = tensor['data_offsets']
+        weights[name] = end - begin
+    return weights
 
 
 class Runner:
@@ -268,12 +287,17 @@ def checks(runner, historical):
                 'Q4T_FP8_LMHEAD', 'Q4T_FP8_SHARED', 'Q4T_FP8_HC'):
         runner.case('reject_' + env.lower(), env_extra={env: '1'},
                     expect=False, reason='FP8')
-    runner.case('media_rejected', extra=('--allow-media',), expect=False,
-                reason='media and router capture unsupported')
+    media = allocations(runner.case('media_weights', extra=('--allow-media',)))
+    vision = {name: n for name, n in media.items() if name.startswith('model.visual.')}
+    require(vision == vision_weight_bytes(runner.model) and len(vision) == 333
+            and sum(vision.values()) == 897862112,
+            'native vision plan differs from the checkpoint weights')
+    require({k: n for k, n in media.items() if k not in vision} == by_name,
+            'enabling media changed another startup allocation')
     runner.case('router_capture_rejected', extra=(
         '--moe-trace-dir', str(runner.output / 'unused-router'),
         '--moe-trace-workload', 'host-plan-contract'), expect=False,
-        reason='media and router capture unsupported')
+        reason='router capture unsupported')
     runner.case('oversized_length_rejected', length=2147483647,
                 extra=('--no-budget',), expect=False,
                 reason='unsupported dimensions or capacity')

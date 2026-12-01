@@ -1,0 +1,146 @@
+{
+  "status": "PASS",
+  "scope": "media startup GPU allocation plan and weight layout for the project checkpoint",
+  "build": {
+    "status": "PASS",
+    "outputs": {
+      "q4t": {
+        "bytes": 41310720,
+        "sha256": "4d6fa3be0b04bce001ae3d85288a081f280ba7710a6c501363f1199db6fb5cbb"
+      },
+      "generated/q4t/server/chat_protocol_identity.h": {
+        "bytes": 697,
+        "sha256": "fd031757b9d2b525b1e5c61765e32c90132d65c11626314b99c8d14c15037366"
+      },
+      "generated/q4t/server/chat_protocol_sources.json": {
+        "bytes": 122960,
+        "sha256": "d57a049fc1e11d08507c8b5571d3ab155f614e0ce602a01e1ada236389e573ba"
+      },
+      "libq4t_startup_plan.a": {
+        "bytes": 197404,
+        "sha256": "4af9110f346a0263fa8b7dd0bb7ac9bc7674662b2c98a7196af4d339a1970b83"
+      }
+    },
+    "protocol": "7a7f3dfc73fd8f863340639ba8e4593eb027148c32a77518fa51a0fe3f90928a",
+    "source_entries": 1135,
+    "base": "fe6dae688a98c4e325cdc5c52c0e5f217cae39e1e88c33cff82a3771b2f940d0",
+    "disk_free": 13041627136,
+    "changed_sources": {
+      "cmake/ChatProtocolIdentity.cmake": "40cd9b41c2cc09a53ccc6c888512b54b41f6fb84b9ab905d7daef7b718e4fad8",
+      "include/q4t/runtime/startup_plan.h": "51c91bf9f4b4f0ef0c555662e9d9566caa7709e86c80eb31bcdbbb596ed8ae77",
+      "include/q4t/vision/vision.h": "dd7216b5008ae9345146fef5af8c86fe806e236382fadb008408fffdf37b18c7",
+      "include/q4t/vision/weight_layout.h": "a3352668cda2402afb2c8f96c6c363897b6c38a5d29999f283c4c6caa327a729",
+      "src/runtime/startup_model_plan.cpp": "04053e8421f1633f82de9f8e4d0de2060657033d6243d79a37767ecbfb593f29",
+      "src/runtime/startup_mtp_plan.cpp": "5c8e5e6a3c44baf303e77478099a11cc294e3507f931dba232016165ab09fdb3",
+      "src/runtime/startup_plan.cpp": "4cd2d2f84ec5f584eadf80b8321682838be70946b128b229332554df04cb52f9",
+      "src/runtime/startup_weight_plan.h": "f5dac32c3e033f439639a98c69f25fb4e36a45358ff05982540ea5c212b7e8c9",
+      "src/vision/vision.cu": "d7edae42796a0f9142159b315841150e5e8f3d90801320b1df02ea7ef590b83a"
+    },
+    "build_log_sha256": "1ad1f89f7b0a399e5a561bd76744abcf21268418a701747b6685f09e8505cdee",
+    "scratch": "build-local private tmpfs discarded at namespace exit"
+  },
+  "support_selector": {
+    "status": "PASS",
+    "count": 11,
+    "gpu_execution": false,
+    "metadata_or_payload_io": false,
+    "source_sha256": {
+      "src/runtime/startup_plan.cpp": "4cd2d2f84ec5f584eadf80b8321682838be70946b128b229332554df04cb52f9",
+      "tests/startup_plan_support_test.cpp": "2f8674d606e183c30ec04a77d81e1b4867a1486572ea114d65e646fee35bf5f0",
+      "tools/verify/startup_delivery/test_support.py": "0db7abd76120825010d4e4157271e86ee5d64cc86f35d2f63f78f87fe6f9420d",
+      "include/q4t/runtime/startup_plan.h": "51c91bf9f4b4f0ef0c555662e9d9566caa7709e86c80eb31bcdbbb596ed8ae77",
+      "include/q4t/model/model.h": "359cfdbeb5ee41f9ce9b8ddfa51490c29c86767c33b177d146410e73c027c9d5",
+      "include/q4t/model/gemv.h": "4a8fd98b91df2e5fb24448f327f8e8bf085a51fd22b3403ebaf82b80a6050dc8",
+      "include/q4t/server/server_options.h": "2dc27693ff684eb6f85383d14d290a4784547422625064d349c3f531cfee320f",
+      "include/q4t/status.h": "2d8b7a3407cf08fb805ba003235b83d6496d53a948d7d20821a4fa1604a97378",
+      "include/q4t/test.h": "f05dbdf42ade9bf49b657fee973be8905b8f4d48e01d4e3480ce04221edee9ac"
+    },
+    "binary_sha256": "8c50608a342c8588e3d33f44f5c8ca2225789b1c2e22fdc3f933c379bd6b7286",
+    "actual_implementation": "src/runtime/startup_plan.cpp",
+    "fp8_selection": "controllable CPU stub plus actual environment checks",
+    "scope": "support selection, not full metadata plan or model execution"
+  },
+  "whole_plan_cpu": {
+    "status": "PASS",
+    "cases": {
+      "text-mtp": {
+        "valid": true,
+        "entries": 1606,
+        "total": 85541278088,
+        "output": "a090104a0bcfc1aa3dcf1fe5561054ea96d6f7c6defe71d755078047e196ec48",
+        "report": "PLAN 1606 85541278088 HEADERS 200 PAYLOAD_PREAD 0"
+      },
+      "media-mtp": {
+        "valid": true,
+        "entries": 1939,
+        "total": 86439140200,
+        "output": "63a77e324581dfbe8e7cfb08aaf87b192f1bb2c30d0eba975f02d0e5a1c272ba",
+        "report": "PLAN 1939 86439140200 HEADERS 201 PAYLOAD_PREAD 0"
+      },
+      "text-no-mtp": {
+        "valid": true,
+        "entries": 1541,
+        "total": 79025839888,
+        "output": "d7d7cd042f79ba8c4c60f81f37d634dd9540dd491c4552f2e27c1ea89dffd735",
+        "report": "PLAN 1541 79025839888 HEADERS 197 PAYLOAD_PREAD 0"
+      },
+      "media-no-mtp": {
+        "valid": true,
+        "entries": 1874,
+        "total": 79923702000,
+        "output": "7c55458a0d6c1d73bcdf75aa21373754d51f37a77b7e48d9a867b47fd5b6ab8c",
+        "report": "PLAN 1874 79923702000 HEADERS 198 PAYLOAD_PREAD 0"
+      },
+      "transpose": {
+        "valid": false,
+        "result": "REJECT\tstartup plan: missing or mismatched tensor model.visual.blocks.0.mlp.linear_fc1.weight\toutput_unchanged",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "dtype": {
+        "valid": false,
+        "result": "REJECT\tstartup plan: missing or mismatched tensor model.visual.pos_embed.weight\toutput_unchanged",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "remove": {
+        "valid": false,
+        "result": "REJECT\tstartup plan: missing or mismatched tensor model.visual.merger.linear_fc2.bias\toutput_unchanged",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "text-with-missing-vision": {
+        "valid": true,
+        "entries": 1606,
+        "total": 85541278088,
+        "output": "a090104a0bcfc1aa3dcf1fe5561054ea96d6f7c6defe71d755078047e196ec48",
+        "report": "PLAN 1606 85541278088 HEADERS 200 PAYLOAD_PREAD 0"
+      },
+      "config": {
+        "valid": false,
+        "result": "REJECT\tunsupported fixed-checkpoint vision configuration\toutput_unchanged",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "vision_weights": 333,
+    "vision_weight_bytes": 897862112,
+    "probe_sha256": "b6d6679df40b8cffa953fac2c040c103b02d5768efd7aec51fa3eff3b2f742f6",
+    "actual_plan_archive_sha256": "4af9110f346a0263fa8b7dd0bb7ac9bc7674662b2c98a7196af4d339a1970b83",
+    "mechanism": "Private device namespace with no NVIDIA, DRI or NVMap nodes. Actual BuildStartupPlan, safetensors pread denied and fully payload-only mmap pages inaccessible. Successful media plans compared by every name and byte size to an independent Python file-header reader.",
+    "primary_and_light": "Both media plan differences match the same 333 native weights. Missing, transposed, wrong dtype and wrong config preserve the output sentinel."
+  },
+  "source_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1434,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "sources": {
+    "selection_test_sha256": "2f8674d606e183c30ec04a77d81e1b4867a1486572ea114d65e646fee35bf5f0",
+    "metadata_oracle_sha256": "f4e9387f9af147d7308c6595b3ab9fe4c962345cbe104ff223b329ebff00a1da",
+    "device_isolation_probe_sha256": "852ad37f8e20030065ae461bebecee7998deabab1a2eece4a92b4fa6164b306b",
+    "metadata_case_driver_sha256": "d1b65b0f13031e91907e8b0f5f55a7c554bc1559aa2345d0ff3d3319ec5f1e43"
+  }
+}

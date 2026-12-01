@@ -176,15 +176,19 @@ Q4T_TEST(startup_support_full_resident_and_slot_modes_are_eligible) {
   return true;
 }
 
-Q4T_TEST(startup_support_excludes_media_and_router_capture) {
+Q4T_TEST(startup_support_accepts_media_and_excludes_router_capture) {
   CleanFp8Environment clean;
   q4t::model::ModelConfig cfg;
   q4t::server::ServerOptions opts;
   opts.allow_media = true;
-  Q4T_CHECK(!Supported(cfg, opts));
-  opts.allow_media = false;
+  Q4T_CHECK(Supported(cfg, opts));
+  opts.no_mtp = true;
+  Q4T_CHECK(Supported(cfg, opts));
+  opts.no_mtp = false;
   opts.moe_trace_dir = "/does-not-exist/router";
   opts.moe_trace_workload = "support-contract";
+  Q4T_CHECK(!Supported(cfg, opts));
+  opts.allow_media = false;
   Q4T_CHECK(!Supported(cfg, opts));
   opts.no_mtp = true;
   Q4T_CHECK(!Supported(cfg, opts));

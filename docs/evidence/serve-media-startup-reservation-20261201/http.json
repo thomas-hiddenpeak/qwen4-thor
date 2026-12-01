@@ -1,0 +1,80 @@
+{
+  "scope": "candidate primary model visual and text replies under one model PID",
+  "check": {
+    "role": "primary",
+    "candidate_engine": "4d6fa3be0b04bce001ae3d85288a081f280ba7710a6c501363f1199db6fb5cbb",
+    "registered_parent": 644,
+    "stage_status": "FAIL",
+    "lease_status": "COMMAND_FAILED",
+    "raw_stage_sha256": {
+      "result.json": "d27dbc50a3f4bd9d35b519001bc4b0bb8c0afd1426e24e0f31526f76e60d045f",
+      "cleanup.json": "dccbce1e1140af5870a7530f25c554fada84721e36454a8e78e07f364052602a",
+      "candidate.json": "a9497cdd88ab2c9de054d48450b140f70c0c1732ad3e719969bbc53c9899baff",
+      "model.log": "f544217901615c2e5d2dbca05855d854d588463af983d1b0dcdba3e88ed9bc9e",
+      "counts.json": "a178c7365ba616d89fc8102786f59ab78b5c2b67388db8c60ba2404e53ae3777"
+    },
+    "lease_sha256": "628f3c9ccc0a2d0c39aa6037bdfa45ce86a1b0d08a9da7510509f8028c5d0aa9",
+    "observations_sha256": "b2a1c654132fd406810a3bd53f3f0a73137dd49a6bfffee33257ae7ddfd26978",
+    "seconds": 60.927,
+    "model_starts": 1,
+    "ingress_starts": 1,
+    "nvml": {
+      "queries": 61,
+      "complete": 61,
+      "shutdown": "OK",
+      "worker_reaped": true,
+      "failures": []
+    },
+    "kernel_allocation_errors": {
+      "count": 95,
+      "first_offset_seconds": 7.883,
+      "last_offset_seconds": 58.823,
+      "journal_records_sha256": "f84c1b70026674825b1a8015cad880b1462ccd2e1d56ac886945fdf5f498890a"
+    },
+    "reservation": {
+      "tensors": 1939,
+      "bytes": 86439140200,
+      "freed": 1939,
+      "plan_sha256": "c936f095f8e115c0ccb283b119c33c4ad82046e69051e529785c54cda7a22543",
+      "startup_ms": {
+        "tokenizer": 312,
+        "budget": 484,
+        "startup_resource_plan": 19269,
+        "model_load": 25945,
+        "mtp_load": 2566,
+        "vision_load": 1074,
+        "startup_total": 49653
+      }
+    },
+    "clean": {
+      "model_exit": 0,
+      "owned_processes_remaining": 0,
+      "ports_released": true,
+      "matching_deployment_files": 20
+    }
+  },
+  "chart": {
+    "scene": "record-chart.png",
+    "input_sha256": "7721bc28bf03db18da89c024bd182ea9204ed1fdb71f8a4a1674980718700ef8",
+    "http": {
+      "status": 200,
+      "trace": "req-60651acceac7c3624222314485029173",
+      "bytes": 359
+    },
+    "expected": "phase-04",
+    "parsed": {
+      "phase": "phase-04"
+    },
+    "raw_sha256": "1cea25a1298a4e811cf29850e3efcd31c18c584f2fc6593eb4092eefe98ba9f9"
+  },
+  "text": {
+    "answer": "42",
+    "raw_sha256": "3156b19097b3f99d5b2052be57a108ba9ba3df4b4d686cc850481d002e3c8adc"
+  },
+  "ready_after": {
+    "status": "ready",
+    "live": true,
+    "ready": true
+  },
+  "whole_campaign": "SDK output directory rejected before invoking its first actor. Two completed Chat requests, zero SDK requests on the wire; the full driver returned failure."
+}

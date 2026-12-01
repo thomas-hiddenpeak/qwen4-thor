@@ -12487,6 +12487,17 @@
           "kernel_allocation_errors": 2,
           "receipt": "evidence/serve-mtp-startup-staging-20261201/text.json"
         }
+      },
+      "media_startup_reservation_20261201": {
+        "state": "candidate_primary_chart_text_pass_primary_voice_env_abort_light_voice_partial",
+        "registered_revision": 644,
+        "cpu_support": 11,
+        "cpu_whole_plan": 9,
+        "vision_tensors": 333,
+        "vision_weight_bytes": 897862112,
+        "contract": "evidence/serve-media-startup-reservation-20261201/contract.json",
+        "primary_http": "evidence/serve-media-startup-reservation-20261201/http.json",
+        "voice_attempts": "evidence/serve-media-startup-reservation-20261201/voice.json"
       }
     },
     {
@@ -16862,6 +16873,17 @@
           "kernel_allocation_errors": 2,
           "receipt": "evidence/serve-mtp-startup-staging-20261201/text.json"
         }
+      },
+      "media_startup_reservation_20261201": {
+        "state": "candidate_primary_chart_text_pass_primary_voice_env_abort_light_voice_partial",
+        "registered_revision": 644,
+        "cpu_support": 11,
+        "cpu_whole_plan": 9,
+        "vision_tensors": 333,
+        "vision_weight_bytes": 897862112,
+        "contract": "evidence/serve-media-startup-reservation-20261201/contract.json",
+        "primary_http": "evidence/serve-media-startup-reservation-20261201/http.json",
+        "voice_attempts": "evidence/serve-media-startup-reservation-20261201/voice.json"
       }
     }
   ],

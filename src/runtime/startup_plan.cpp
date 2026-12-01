@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <limits>
+#include <memory>
 
 #include "q4t/io/model_config.h"
 #include "q4t/model/gemv.h"
@@ -11,6 +12,8 @@
 #include "q4t/runtime/memory_budget.h"
 #include "q4t/runtime/residency_config.h"
 #include "q4t/server/server_options.h"
+#include "q4t/vision/configuration.h"
+#include "q4t/vision/weight_layout.h"
 
 namespace q4t::runtime {
 namespace {
@@ -60,6 +63,29 @@ Status CheckArchitecture(const model::ModelConfig& cfg) {
     }
   }
   return Status();
+}
+
+Status PlanVisionResources(const model::ModelConfig& cfg, StartupPlan* plan) {
+  if (auto s = vision::CheckVisionConfiguration(cfg.model_dir); !s) return s;
+  io::WeightIndex* raw_index = nullptr;
+  if (auto s = io::WeightIndex::Open(cfg.index_path, &raw_index); !s) return s;
+  std::unique_ptr<io::WeightIndex> index(raw_index);
+  io::WeightLoader* raw_loader = nullptr;
+  if (auto s = io::WeightLoader::Create(cfg.model_dir, *index, 8, &raw_loader);
+      !s)
+    return s;
+  std::unique_ptr<io::WeightLoader> loader(raw_loader);
+  loader->SetKeepPageCache(true, "");
+  return vision::VisitVisionWeightGroups(
+      vision::VisionConfig{},
+      [&](const std::string& prefix, int, const auto& group) {
+        for (const auto& field : group) {
+          auto s = plan->AddTensor(*loader, prefix + field.suffix,
+                                   io::Dtype::kBF16, field.shape);
+          if (!s) return s;
+        }
+        return Status();
+      });
 }
 }  // namespace
 
@@ -125,8 +151,8 @@ Status CheckStartupPlanSupport(const model::ModelConfig& cfg,
       cfg.ple_total_rows != 320001536) {
     return Status::Fail("startup plan: unsupported dimensions or capacity");
   }
-  if (opts.allow_media || !opts.moe_trace_dir.empty()) {
-    return Status::Fail("startup plan: media and router capture unsupported");
+  if (!opts.moe_trace_dir.empty()) {
+    return Status::Fail("startup plan: router capture unsupported");
   }
   for (auto part :
        {model::Fp8Part::kAttn, model::Fp8Part::kGdn, model::Fp8Part::kMoeShared,
@@ -181,6 +207,10 @@ Status BuildStartupPlan(const model::ModelConfig& cfg,
     status = PlanMtpResources(mtp, &plan);
     if (!status.ok()) return status;
     status = PlanVerifyResources(cfg, opts.mtp_k, &plan);
+    if (!status.ok()) return status;
+  }
+  if (opts.allow_media) {
+    status = PlanVisionResources(cfg, &plan);
     if (!status.ok()) return status;
   }
   for (const char* name :

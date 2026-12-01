@@ -13,6 +13,7 @@
 #include <cuda_runtime.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -24,6 +25,7 @@
 #include "q4t/model/linear.h"
 #include "q4t/runtime/cleanup_policy.h"
 #include "q4t/vision/forward_timing.h"
+#include "q4t/vision/weight_layout.h"
 
 namespace q4t {
 namespace vision {
@@ -71,6 +73,48 @@ template <typename T>
 void FreeOwned(T*& pointer) noexcept {
   if (auto* owned = std::exchange(pointer, nullptr))
     runtime::RequireCleanupSuccess(cudaFree(owned), "cudaFree");
+}
+
+uint16_t*& WeightSlot(VisionWeights& owner, uint16_t* VisionWeights::*member,
+                      int, int) {
+  return owner.*member;
+}
+
+uint16_t*& WeightSlot(VisionWeights& owner,
+                      std::vector<uint16_t*> VisionWeights::*member, int depth,
+                      int layer) {
+  auto& slots = owner.*member;
+  if (slots.size() != static_cast<size_t>(depth)) slots.resize(depth, nullptr);
+  return slots[layer];
+}
+
+template <class Field, size_t N>
+Status UploadVisionWeights(const io::WeightLoader& loader, VisionWeights& owner,
+                           int depth, const std::string& prefix, int layer,
+                           const Field (&group)[N], cudaStream_t stream) {
+  std::array<uint16_t**, N> slots;
+  std::array<size_t, N> bytes;
+  for (size_t i = 0; i < N; ++i) {
+    const auto& field = group[i];
+    const std::string name = prefix + field.suffix;
+    const auto* tensor = loader.FindTensor(name);
+    if (!tensor || tensor->dtype != io::Dtype::kBF16 ||
+        !std::equal(tensor->shape.begin(), tensor->shape.end(),
+                    field.shape.begin(), field.shape.end())) {
+      return Status::Fail("missing or mismatched vision tensor " + name);
+    }
+    bytes[i] = tensor->byte_size();
+    slots[i] = &WeightSlot(owner, field.member, depth, layer);
+    const auto error = cudaMalloc(reinterpret_cast<void**>(slots[i]), bytes[i]);
+    if (error != cudaSuccess)
+      return Status::Fail("alloc " + name + ": " + cudaGetErrorString(error));
+  }
+  for (size_t i = 0; i < N; ++i) {
+    auto status = loader.LoadTensorToDevice(prefix + group[i].suffix, *slots[i],
+                                            bytes[i], stream);
+    if (!status) return status;
+  }
+  return Status();
 }
 
 // A failed upload must drain before owners or the loader's staging die.
@@ -625,165 +669,13 @@ bool LoadVision(const io::WeightLoader& loader, const VisionConfig& cfg,
   }
   PendingVision pending{*tower, stream, true};
   tower->cfg = cfg;
-  const int H = cfg.hidden_size;
-  const int I = cfg.intermediate_size;
-  const int in_dim = cfg.in_channels * cfg.temporal_patch_size *
-                     cfg.patch_size * cfg.patch_size;  // 96
-  auto alloc = [](uint16_t** p, size_t bytes) -> bool {
-    return cudaMalloc(reinterpret_cast<void**>(p), bytes) == cudaSuccess;
-  };
-  auto load = [&loader, stream](const std::string& name, uint16_t* dst,
-                                size_t bytes) -> bool {
-    return loader.LoadTensorToDevice(name, dst, bytes, stream).ok();
-  };
-  auto set_err = [err](const std::string& s) {
-    if (err) *err = s;
-  };
-  // patch_embed
-  if (!alloc(&tower->w.d_patch_w,
-             static_cast<size_t>(H) * in_dim * sizeof(uint16_t))) {
-    set_err("alloc patch_w");
-    return false;
-  }
-  if (!alloc(&tower->w.d_patch_b, static_cast<size_t>(H) * sizeof(uint16_t))) {
-    set_err("alloc patch_b");
-    return false;
-  }
-  if (!load("model.visual.patch_embed.proj.weight", tower->w.d_patch_w,
-            static_cast<size_t>(H) * in_dim * sizeof(uint16_t))) {
-    set_err("load patch_w");
-    return false;
-  }
-  if (!load("model.visual.patch_embed.proj.bias", tower->w.d_patch_b,
-            static_cast<size_t>(H) * sizeof(uint16_t))) {
-    set_err("load patch_b");
-    return false;
-  }
-  // pos_embed
-  if (!alloc(&tower->w.d_pos_embed,
-             static_cast<size_t>(cfg.num_position_embeddings) * H *
-                 sizeof(uint16_t))) {
-    set_err("alloc pos_embed");
-    return false;
-  }
-  if (!load("model.visual.pos_embed.weight", tower->w.d_pos_embed,
-            static_cast<size_t>(cfg.num_position_embeddings) * H *
-                sizeof(uint16_t))) {
-    set_err("load pos_embed");
-    return false;
-  }
-  // blocks
-  tower->w.d_ln1_w.resize(cfg.depth, nullptr);
-  tower->w.d_ln1_b.resize(cfg.depth, nullptr);
-  tower->w.d_qkv_w.resize(cfg.depth, nullptr);
-  tower->w.d_qkv_b.resize(cfg.depth, nullptr);
-  tower->w.d_attn_proj_w.resize(cfg.depth, nullptr);
-  tower->w.d_attn_proj_b.resize(cfg.depth, nullptr);
-  tower->w.d_ln2_w.resize(cfg.depth, nullptr);
-  tower->w.d_ln2_b.resize(cfg.depth, nullptr);
-  tower->w.d_fc1_w.resize(cfg.depth, nullptr);
-  tower->w.d_fc1_b.resize(cfg.depth, nullptr);
-  tower->w.d_fc2_w.resize(cfg.depth, nullptr);
-  tower->w.d_fc2_b.resize(cfg.depth, nullptr);
-  for (int i = 0; i < cfg.depth; ++i) {
-    const std::string p = "model.visual.blocks." + std::to_string(i) + ".";
-    uint16_t** ptrs[12] = {
-        &tower->w.d_ln1_w[i],       &tower->w.d_ln1_b[i],
-        &tower->w.d_qkv_w[i],       &tower->w.d_qkv_b[i],
-        &tower->w.d_attn_proj_w[i], &tower->w.d_attn_proj_b[i],
-        &tower->w.d_ln2_w[i],       &tower->w.d_ln2_b[i],
-        &tower->w.d_fc1_w[i],       &tower->w.d_fc1_b[i],
-        &tower->w.d_fc2_w[i],       &tower->w.d_fc2_b[i]};
-    const size_t sizes[12] = {
-        static_cast<size_t>(H) * sizeof(uint16_t),  // ln1_w
-        static_cast<size_t>(H) * sizeof(uint16_t),  // ln1_b
-        static_cast<size_t>(3 * H) * H * sizeof(uint16_t),  // qkv_w
-        static_cast<size_t>(3 * H) * sizeof(uint16_t),      // qkv_b
-        static_cast<size_t>(H) * H * sizeof(uint16_t),  // attn_proj_w
-        static_cast<size_t>(H) * sizeof(uint16_t),      // attn_proj_b
-        static_cast<size_t>(H) * sizeof(uint16_t),  // ln2_w
-        static_cast<size_t>(H) * sizeof(uint16_t),  // ln2_b
-        static_cast<size_t>(I) * H * sizeof(uint16_t),  // fc1_w
-        static_cast<size_t>(I) * sizeof(uint16_t),      // fc1_b
-        static_cast<size_t>(H) * I * sizeof(uint16_t),  // fc2_w
-        static_cast<size_t>(H) * sizeof(uint16_t),      // fc2_b
-    };
-    const char* names[12] = {
-        "norm1.weight", "norm1.bias", "attn.qkv.weight", "attn.qkv.bias",
-        "attn.proj.weight", "attn.proj.bias", "norm2.weight", "norm2.bias",
-        "mlp.linear_fc1.weight", "mlp.linear_fc1.bias",
-        "mlp.linear_fc2.weight", "mlp.linear_fc2.bias"};
-    for (int k = 0; k < 12; ++k) {
-      if (!alloc(ptrs[k], sizes[k])) {
-        set_err("alloc block tensor " + std::string(names[k]));
-        return false;
-      }
-    }
-    for (int k = 0; k < 12; ++k) {
-      if (!load(p + names[k], *ptrs[k], sizes[k])) {
-        set_err("load " + p + names[k]);
-        return false;
-      }
-    }
-  }
-  // merger
-  const size_t mh = static_cast<size_t>(4 * H);
-  if (!alloc(&tower->w.d_merger_ln_w,
-             static_cast<size_t>(H) * sizeof(uint16_t))) {
-    set_err("alloc merger_ln_w");
-    return false;
-  }
-  if (!alloc(&tower->w.d_merger_ln_b,
-             static_cast<size_t>(H) * sizeof(uint16_t))) {
-    set_err("alloc merger_ln_b");
-    return false;
-  }
-  if (!alloc(&tower->w.d_merger_fc1_w, mh * mh * sizeof(uint16_t))) {
-    set_err("alloc merger_fc1_w");
-    return false;
-  }
-  if (!alloc(&tower->w.d_merger_fc1_b, mh * sizeof(uint16_t))) {
-    set_err("alloc merger_fc1_b");
-    return false;
-  }
-  if (!alloc(&tower->w.d_merger_fc2_w,
-             static_cast<size_t>(cfg.out_hidden_size) * mh * sizeof(uint16_t))) {
-    set_err("alloc merger_fc2_w");
-    return false;
-  }
-  if (!alloc(&tower->w.d_merger_fc2_b,
-             static_cast<size_t>(cfg.out_hidden_size) * sizeof(uint16_t))) {
-    set_err("alloc merger_fc2_b");
-    return false;
-  }
-  if (!load("model.visual.merger.norm.weight", tower->w.d_merger_ln_w,
-            static_cast<size_t>(H) * sizeof(uint16_t))) {
-    set_err("load merger.norm.weight");
-    return false;
-  }
-  if (!load("model.visual.merger.norm.bias", tower->w.d_merger_ln_b,
-            static_cast<size_t>(H) * sizeof(uint16_t))) {
-    set_err("load merger.norm.bias");
-    return false;
-  }
-  if (!load("model.visual.merger.linear_fc1.weight", tower->w.d_merger_fc1_w,
-            mh * mh * sizeof(uint16_t))) {
-    set_err("load merger.linear_fc1.weight");
-    return false;
-  }
-  if (!load("model.visual.merger.linear_fc1.bias", tower->w.d_merger_fc1_b,
-            mh * sizeof(uint16_t))) {
-    set_err("load merger.linear_fc1.bias");
-    return false;
-  }
-  if (!load("model.visual.merger.linear_fc2.weight", tower->w.d_merger_fc2_w,
-            static_cast<size_t>(cfg.out_hidden_size) * mh * sizeof(uint16_t))) {
-    set_err("load merger.linear_fc2.weight");
-    return false;
-  }
-  if (!load("model.visual.merger.linear_fc2.bias", tower->w.d_merger_fc2_b,
-            static_cast<size_t>(cfg.out_hidden_size) * sizeof(uint16_t))) {
-    set_err("load merger.linear_fc2.bias");
+  auto status = VisitVisionWeightGroups(
+      cfg, [&](const std::string& prefix, int layer, const auto& group) {
+        return UploadVisionWeights(loader, tower->w, cfg.depth, prefix, layer,
+                                   group, stream);
+      });
+  if (!status) {
+    if (err) *err = status.message();
     return false;
   }
   runtime::RequireCleanupSuccess(cudaStreamSynchronize(stream),

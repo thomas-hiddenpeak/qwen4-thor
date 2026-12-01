@@ -1,0 +1,184 @@
+{
+  "scope": "Candidate attempts using the six-SDK business driver; no release or six-client completeness claim",
+  "primary": {
+    "check": {
+      "role": "primary",
+      "candidate_engine": "4d6fa3be0b04bce001ae3d85288a081f280ba7710a6c501363f1199db6fb5cbb",
+      "registered_parent": 644,
+      "stage_status": "FAIL",
+      "lease_status": "ENV_ABORT",
+      "raw_stage_sha256": {
+        "result.json": "22006d2885ad72f20fecc39e67e9d26a4c327037ec624907775a29771db847de",
+        "cleanup.json": "b25999305b7c1454d5a93b67a06811981ae7647d879d7893a8bb573987c6d3eb",
+        "candidate.json": "2b3c034fb2ecd154b5784c83e35e1c352376994473fb0c0d35167cd40c92d08d",
+        "model.log": "3b4ef09529a4d649283797b9a56ca96badf8cb32328aac72b14459cd165e362e",
+        "counts.json": "5660775b0c5c96a4377d7d8b21466b3657f0a342eeb459b9e2b255b9f3053dac"
+      },
+      "lease_sha256": "2651e88f49876f1c47b64d9b72f64d74ac71949c4eab8c85ab88daaff7b4c6b5",
+      "observations_sha256": "fc95edb9b66b039cc3f00d7f7847938e93840ad2f86cc7183656baeea4caa3e0",
+      "seconds": 66.882,
+      "model_starts": 1,
+      "ingress_starts": 1,
+      "nvml": {
+        "queries": 52,
+        "complete": 51,
+        "shutdown": "ABORTED",
+        "worker_reaped": true,
+        "failures": [
+          {
+            "status": "TIMEOUT",
+            "seconds": 5.005285297520459
+          }
+        ]
+      },
+      "kernel_allocation_errors": {
+        "count": 59,
+        "first_offset_seconds": 9.861,
+        "last_offset_seconds": 66.133,
+        "journal_records_sha256": "9459f97e99f39e2229eccfcadf4c210fa0f81c52f6ae4ba086a2c4d0a101e16d"
+      },
+      "reservation": {
+        "tensors": 1939,
+        "bytes": 86439140200,
+        "freed": 1939,
+        "plan_sha256": "c936f095f8e115c0ccb283b119c33c4ad82046e69051e529785c54cda7a22543",
+        "startup_ms": {
+          "tokenizer": 347,
+          "budget": 528,
+          "startup_resource_plan": 13738,
+          "model_load": 25759,
+          "mtp_load": 2530,
+          "vision_load": 1039,
+          "startup_total": 43943
+        }
+      },
+      "clean": {
+        "model_exit": 0,
+        "owned_processes_remaining": 0,
+        "ports_released": true,
+        "matching_deployment_files": 20
+      }
+    },
+    "sdk_requests_started": 1,
+    "completed_actor_exchanges": 0,
+    "native_cancel_status": 409,
+    "native_error": "asr_cancelled"
+  },
+  "light": {
+    "check": {
+      "role": "light",
+      "candidate_engine": "4d6fa3be0b04bce001ae3d85288a081f280ba7710a6c501363f1199db6fb5cbb",
+      "registered_parent": 644,
+      "stage_status": "FAIL",
+      "lease_status": "COMMAND_FAILED",
+      "raw_stage_sha256": {
+        "result.json": "ad72f6eff8e77561996e3eba2ea4ec2697a69ea633a8b2eba4a317541c0fce58",
+        "cleanup.json": "2064d9fd07acb6b45081099fb37dc9b37298ccf54dd6929335a887d14a76cd11",
+        "candidate.json": "f88aa35dc79086c319120ea8de8d9ad9310e4a6310219e49c673fb9b7681eca6",
+        "model.log": "0682d379f57629895ea486bbd76bdd9d7e16d487fd6ed733bfcf363d17931e91",
+        "counts.json": "01527e310fa2d0db39cffcceca92d3710cae11e8968f26bab1c6fc60fdff8aae"
+      },
+      "lease_sha256": "7d7ac18b83c57b396fc0910b94626aa29ef3dd21727abe46896b19a1435b8805",
+      "observations_sha256": "b34d0ae2f4bb23da03628ff2ec4f3609487efb2a80ffd5471982ca168be2ce38",
+      "seconds": 71.619,
+      "model_starts": 1,
+      "ingress_starts": 1,
+      "nvml": {
+        "queries": 73,
+        "complete": 73,
+        "shutdown": "OK",
+        "worker_reaped": true,
+        "failures": []
+      },
+      "kernel_allocation_errors": {
+        "count": 1,
+        "first_offset_seconds": 64.888,
+        "last_offset_seconds": 64.888,
+        "journal_records_sha256": "c3b38a5f5603e85bbba08c386b37ed9a6aa6e93eaec83d511f6d8d39c8ab3c93"
+      },
+      "reservation": {
+        "tensors": 1874,
+        "bytes": 79923702000,
+        "freed": 1874,
+        "plan_sha256": "ec45d9d7951da8b3b371c001258c85e2a024c8cd6a79ac03992f6f1dbad2188e",
+        "startup_ms": {
+          "tokenizer": 310,
+          "budget": 469,
+          "startup_resource_plan": 3364,
+          "model_load": 25382,
+          "vision_load": 1009,
+          "startup_total": 30536
+        }
+      },
+      "clean": {
+        "model_exit": 0,
+        "owned_processes_remaining": 0,
+        "ports_released": true,
+        "matching_deployment_files": 20
+      }
+    },
+    "sdk": "python-2.8.1",
+    "exchange_statuses": [
+      {
+        "label": "negated-consent",
+        "status": 400
+      },
+      {
+        "label": "consent",
+        "status": 200
+      },
+      {
+        "label": "foreign-consent",
+        "status": 404
+      },
+      {
+        "label": "rename",
+        "status": 200
+      },
+      {
+        "label": "list",
+        "status": 200
+      },
+      {
+        "label": "read",
+        "status": 200
+      },
+      {
+        "label": "speaker-mismatch",
+        "status": 400
+      },
+      {
+        "label": "register",
+        "status": 200
+      },
+      {
+        "label": "foreign-speech",
+        "status": 404
+      },
+      {
+        "label": "speech",
+        "status": 200
+      }
+    ],
+    "wire_sha256": "c3007972304de2843e9047c82ecbb98e8fd67ec4bb8e53305c4262b1eb48a963",
+    "speech": {
+      "content_type": "application/octet-stream",
+      "requested_format": "wav",
+      "body_bytes": 145964,
+      "parsed_by_stock_sdk": true,
+      "channels": 1,
+      "pcm_sample_bits": 16,
+      "audio": {
+        "samples": 72960,
+        "rate": 24000,
+        "seconds": 3.04,
+        "peak": 0.60614013671875,
+        "rms": 0.09190269002280818,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "sdk_sha256": "de1afe2bae9fa3f78661e837e4b858a7177229287f807c4d34915618a14154d8"
+    },
+    "reason": "The previous verifier allowed only audio/wav and audio/x-wav. This recorder captured the response Content-Type but did not record the outgoing Accept; independent ASR and subsequent lifecycle steps were not reached."
+  },
+  "automatic_model_restarts": 0
+}

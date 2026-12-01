@@ -369,6 +369,12 @@ set(protocol_inputs
   include/q4t/server/cuda_quota_policy.h
   include/q4t/server/cuda_quota_metrics.h
   include/q4t/vision/vision.h
+  include/q4t/vision/weight_layout.h
+  include/q4t/runtime/startup_plan.h
+  src/runtime/startup_plan.cpp
+  src/runtime/startup_model_plan.cpp
+  src/runtime/startup_mtp_plan.cpp
+  src/runtime/startup_weight_plan.h
   include/q4t/vision/processor.h
   include/q4t/vision/timing.h
   include/q4t/vision/forward_timing.h
