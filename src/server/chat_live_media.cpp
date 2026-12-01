@@ -8,6 +8,8 @@
 #include <future>
 
 #include "object_protocol.h"
+#include "sip_outbound_call.h"
+#include "q4t/server/sip_call_limits.h"
 #include "realtime_media_call.h"
 #include "translation_media_call.h"
 #include "realtime_webrtc_request.h"
@@ -40,24 +42,113 @@ struct MediaOwner {
   HttpBodyLease memory;
   std::unique_ptr<SipInvitation> invitation;
   LiveMediaProcess process;
+  std::shared_ptr<OutboundSipCall> outbound;
+  std::string id, rtp_pin, failure_code;
+  bool offered = false, media_ready = false, hangup_sent = false;
+  Clock::time_point ring_deadline;
+  std::optional<Clock::time_point> connected_at;
   std::shared_ptr<LiveSideband> sideband;
   std::unique_ptr<IMediaCall> call;
   ~MediaOwner() {
+    if (outbound) outbound->Finish();
     if (sideband) sideband->Finish(false);
+  }
+
+  bool Signal(std::stop_token stop, const std::atomic<bool>& hangup,
+              const std::function<ClientIdentity()>& current, bool* closing) {
+    using Event = OutboundSipCall::Event;
+    OutboundSipCall::Update update;
+    const auto failed = [&](std::string_view code) {
+      failure_code = code;
+      return false;
+    };
+    // DNS lookup runs inside the dial worker. Enforce the ringing deadline
+    // here as well so even an unresponsive resolver releases the media slot.
+    if (!media_ready && Clock::now() >= ring_deadline) {
+      outbound->Hangup();
+      return failed("sip_call_timeout");
+    }
+    if (hangup && !hangup_sent) {
+      if (!outbound->Hangup()) return failed("sip_connection_lost");
+      hangup_sent = true;
+    }
+    const auto cancelled = [&] {
+      return stop.stop_requested() || !current().Allowed();
+    };
+    const auto event = outbound->Read(&update);
+    switch (event) {
+      case Event::kRinging:
+        outbound->Progress(*sideband, id, "ringing");
+        return true;
+      case Event::kLocalOffer: {
+        std::string offer;
+        const auto reply =
+            process.OfferSip(update.local, cancelled, &offer, rtp_pin);
+        const bool sent = reply.ok() && outbound->SendDescription(true, offer);
+        CryptoWipe(&offer);
+        return sent || failed("sip_media_negotiation_failed");
+      }
+      case Event::kRemoteAnswer:
+      case Event::kOffer: {
+        const bool remote_offer = event == Event::kOffer;
+        std::string answer;
+        const auto reply = process.CompleteSip(
+            update.peer, update.sdp, remote_offer, cancelled, &answer);
+        offered = reply.ok() &&
+                  (remote_offer ? outbound->SendDescription(false, answer)
+                                : outbound->MediaReady());
+        CryptoWipe(&answer);
+        if (!offered) {
+          outbound->Hangup();
+          return failed("sip_media_negotiation_failed");
+        }
+        return true;
+      }
+      case Event::kAnswered:
+        if (!offered || !process.ActivateSip([&] {
+              return stop.stop_requested() || !current().Allowed();
+            }) ||
+            !call->Receive('V', {}))
+          return failed("sip_media_negotiation_failed");
+        connected_at = Clock::now();
+        media_ready = true;
+        outbound->Confirm();
+        outbound->Progress(*sideband, id, "answered");
+        return true;
+      case Event::kFailed:
+        return failed(update.code);
+      case Event::kEnded:
+        if (!call->EndTransport() || (media_ready && !process.Drain(stop)))
+          return failed("sip_hangup_failed");
+        *closing = true;
+        return true;
+      case Event::kPending:
+        return true;
+    }
+    return false;
   }
 
   bool Run(std::stop_token stop, const std::atomic<bool>& hangup,
            const std::function<ClientIdentity()>& current) {
     bool closing = false;
+    media_ready = !outbound;
+    ring_deadline = Clock::now() + kSipRingTimeout;
+    if (outbound && !outbound->Start()) {
+      failure_code = "sip_signaling_failed";
+      return false;
+    }
     while (!stop.stop_requested()) {
       const auto client = current();
       if (!client.Allowed()) return false;
-      if (!closing && (hangup.load() || (invitation && invitation->Ended()))) {
+      if (outbound && !closing && !Signal(stop, hangup, current, &closing))
+        return false;
+      if (!outbound && !closing &&
+          (hangup.load() || (invitation && invitation->Ended()))) {
         if ((invitation && invitation->Lost()) || !call->EndTransport() || !process.Drain(stop))
           return false;
         closing = true;
       }
-      for (int i = 0; !closing && i < 16; ++i) {
+      for (int i = 0; media_ready && !closing && i < 16; ++i) {
         char type;
         std::string_view payload;
         const auto read = process.Receive(&type, &payload);
@@ -72,14 +163,22 @@ struct MediaOwner {
       }
       if (!call->Tick(Clock::now())) return false;
       if (call->Finished()) {
-        const bool drained = (closing || process.Drain(stop)) && call->Succeeded();
-        if (sideband) sideband->Finish(drained);
-        return drained;
+        if (outbound && !closing) {
+          if (!hangup_sent && !outbound->Hangup()) return false;
+          hangup_sent = true;
+        } else {
+          const bool drained =
+              (closing || process.Drain(stop)) && call->Succeeded();
+          if (sideband) sideband->Finish(drained);
+          return drained;
+        }
       }
       pollfd event{process.Fd(), POLLIN, 0};
       // After BYE the media child has drained. Only the backend terminal and
       // sideband remain; a closed child socket would wake immediately.
-      if (poll(&event, closing ? 0 : 1, 5) < 0 && errno != EINTR) return false;
+      if (poll(&event, media_ready && !closing ? 1 : 0, 5) < 0 &&
+          errno != EINTR)
+        return false;
     }
     return false;
   }
@@ -120,32 +219,53 @@ void ChatServer::HandleSipReject(int fd, std::string_view id,
 void ChatServer::HandleSipControl(int fd, std::string_view id,
                                   const std::string& body, bool transfer) {
   const auto* http = detail::HttpResponseContext::Current(fd);
-  if (http && !transfer && id.starts_with("rtc_") &&
-      clients_.OwnsIdentity(http->Client())) {
+  if (http && !transfer && clients_.OwnsIdentity(http->Client())) {
     Json empty;
     const bool valid = body.empty() ||
         (io::ParseJson(body, &empty, true, {8, 32, 4096, true}) &&
          empty.IsObject() && empty.object.empty());
     bool closing = false;
+    bool outbound_sip = false;
     std::shared_future<bool> completion;
     {
       std::lock_guard lock(live_media_mu_);
       for (auto& slot : live_media_threads_) {
-        if (!slot.webrtc_call || slot.finished.load() ||
-            slot.session != id || slot.client != http->Client().Id()) continue;
+        if ((!slot.webrtc_call && slot.outbound.expired()) ||
+            slot.finished.load() || slot.session != id ||
+            slot.client != http->Client().Id())
+          continue;
         if (valid) closing = slot.hangup.exchange(true);
+        outbound_sip = !slot.webrtc_call;
         completion = slot.completion;
         break;
       }
     }
     if (completion.valid()) {
-      if (!valid)
+      if (!valid) {
         detail::SendError(fd, 400, "Hangup accepts no parameters", {}, "invalid_request");
-      else if (closing)
+        return;
+      }
+      if (closing) {
         detail::SendError(fd, 409, "Call is already closing", {}, "call_closing");
-      else if (completion.wait_for(5s) != std::future_status::ready)
-        detail::SendError(fd, 504, "Call close timed out", {}, "call_close_timeout");
-      else if (!completion.get())
+        return;
+      }
+      // Finalizing a voiced call can still be transcribing its last samples
+      // and committing the recording after the carrier acknowledged BYE.
+      const auto until = Clock::now() + MediaHangupTimeout(
+          outbound_sip, std::chrono::milliseconds(request_deadline_ms_));
+      while (completion.wait_until(std::min(until, Clock::now() + 100ms)) !=
+             std::future_status::ready) {
+        if (detail::ClientConnectionFailed(fd)) return;
+        if (stop_requested_.load()) {
+          detail::SendError(fd, 503, "Server is stopping", {}, "server_stopping");
+          return;
+        }
+        if (Clock::now() >= until) {
+          detail::SendError(fd, 504, "Call close timed out", {}, "call_close_timeout");
+          return;
+        }
+      }
+      if (!completion.get())
         detail::SendError(fd, 502, "Media drain was not confirmed", {}, "call_close_failed");
       else
         detail::SendSimple(fd, 200, "OK", "", "application/json");
@@ -176,9 +296,21 @@ void ChatServer::HandleSipControl(int fd, std::string_view id,
     return;
   }
   const auto deadline = Clock::now() + 5s;
-  const auto reply = transfer
-      ? sip_service_.Refer(http->Client().Id(), id, request.GetString("target_uri"), deadline)
-      : sip_service_.Hangup(http->Client().Id(), id, deadline);
+  std::shared_ptr<OutboundSipCall> dial;
+  if (transfer) {
+    std::lock_guard lock(live_media_mu_);
+    for (const auto& slot : live_media_threads_)
+      if (slot.client == http->Client().Id() && slot.session == id &&
+          !slot.finished.load()) {
+        dial = slot.outbound.lock();
+        break;
+      }
+  }
+  const auto reply =
+      dial       ? dial->Refer(request.GetString("target_uri"), deadline)
+      : transfer ? sip_service_.Refer(http->Client().Id(), id,
+                                      request.GetString("target_uri"), deadline)
+                 : sip_service_.Hangup(http->Client().Id(), id, deadline);
   if (!reply.ok()) {
     detail::SendError(fd, reply.http_status, reply.ClientMessage(), {}, reply.ClientCode());
     return;
@@ -255,6 +387,14 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     detail::SendError(fd, reply.http_status, reply.ClientMessage(), {},
                       reply.ClientCode(), reply.value.GetString("param"));
   };
+  const bool outbound = !sip && !offer_type && source.empty() &&
+                        request.Find("transport")->GetString("type") == "sip";
+  const bool telephone_call = sip || outbound;
+  if (outbound && (!client.Scoped() || !clients_.OwnsIdentity(client))) {
+    detail::SendError(fd, 403, "Outbound calling requires a scoped client", {},
+                      "client_scope_required");
+    return;
+  }
   std::unique_ptr<SipInvitation> invitation;
   if (sip) {
     const auto reply = sip_service_.Reserve(client.Id(), sip_id, &invitation);
@@ -294,13 +434,17 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
   }
   std::string answer;
   auto* telephone = owner->invitation.get();
-  const auto negotiated = telephone
-      ? owner->process.Negotiate(telephone->offer, telephone->local_address,
-                                 cancelled, &answer, &telephone->peer_address,
-                                 live_worker_pins_.rtp)
-      : owner->process.Negotiate(offer_type ? offer.sdp : request.Find("transport")->GetString("sdp"),
-                                 live_webrtc_address_, cancelled, &answer, nullptr,
-                                 live_worker_pins_.webrtc);
+  const auto negotiated =
+      outbound ? ObjectReply{}
+      : telephone
+          ? owner->process.Negotiate(
+                telephone->offer, telephone->local_address, cancelled, &answer,
+                &telephone->peer_address, live_worker_pins_.rtp)
+          : owner->process.Negotiate(
+                offer_type ? offer.sdp
+                           : request.Find("transport")->GetString("sdp"),
+                live_webrtc_address_, cancelled, &answer, nullptr,
+                live_worker_pins_.webrtc);
   struct WipeAnswer {
     std::string& value;
     ~WipeAnswer() { CryptoWipe(&value); }
@@ -309,8 +453,9 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
   if (!negotiated.ok()) { failed(negotiated); return; }
   LiveSessionLimits limits;
   limits.message_bytes = message_bytes;
-  limits.lifetime = 3540s;
-  limits.drain = 45s;
+  limits.outbound_sip = outbound;
+  limits.lifetime = outbound ? kSipConnectedLifetime + kSipRingTimeout : 3540s;
+  limits.drain = kLiveMediaBackendDrain;
   const auto expires = std::chrono::duration_cast<std::chrono::seconds>(
                            (std::chrono::system_clock::now() + limits.lifetime)
                                .time_since_epoch())
@@ -326,7 +471,8 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
       // Only attaching a sideband requires a replay owner.
     }
   }
-  if (client.Scoped() && realtime && !translation && !owner->sideband) {
+  if (client.Scoped() && (realtime || outbound) && !translation &&
+      !owner->sideband) {
     detail::SendError(fd, 503, "Call control memory unavailable", {}, "memory_pressure");
     return;
   }
@@ -334,7 +480,8 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     return process->Send(type, data);
   };
   const auto* startup = realtime ? &request : request.Find("session");
-  const bool data_channel = !sip && answer.find("\nm=application ") != answer.npos;
+  const bool data_channel =
+      !telephone_call && answer.find("\nm=application ") != answer.npos;
   if (translation) {
     owner->call = std::make_unique<TranslationMediaCall>(
         MakeRealtimeTranslationNative(client), asr_limits_.max_audio_seconds,
@@ -358,11 +505,20 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
         std::move(defaults), MakeRealtimeCallbacks(client, http->RealtimeTemperature()), message_bytes,
         output, owner->sideband, sip ? RealtimeCarrier::kSip : data_channel ? RealtimeCarrier::kWebRtcData : RealtimeCarrier::kWebRtcAudio);
   } else {
-    auto callbacks =
-        MakeLiveCallbacks(client, id, message_bytes,
-                          sip ? LiveTransport::kSip : LiveTransport::kWebRtc,
-                          owner->sideband, std::move(state));
-    if (sip) {
+    std::function<Clock::duration()> connected_elapsed;
+    if (outbound) {
+      // The media owner outlives the frontend. Both run on the same owner
+      // thread.
+      connected_elapsed = [media = owner.get()] {
+        return media->connected_at ? Clock::now() - *media->connected_at
+                                   : Clock::duration::zero();
+      };
+    }
+    auto callbacks = MakeLiveCallbacks(
+        client, id, message_bytes,
+        telephone_call ? LiveTransport::kSip : LiveTransport::kWebRtc,
+        owner->sideband, std::move(state), std::move(connected_elapsed));
+    if (telephone_call) {
       callbacks.send_dtmf = [process = &owner->process](char key) {
         return process->Send('K', {&key, 1});
       };
@@ -378,10 +534,32 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     failed(reply);
     return;
   }
-  const auto result = (sip || offer_type) ? std::string{} : OutputJson(
-      Object({{"session", Object({{"id", String(id)}})},
-              {"transport", Object({{"type", String("webrtc")},
-                                    {"sdp", String(std::move(answer))}})}}));
+  if (outbound) {
+    OutboundSipRequest dial;
+    auto status =
+        ParseOutboundSipTransport(*request.Find("transport"), &dial, &error);
+    if (!status) {
+      detail::SendError(fd, error.http_status, status.message(), {}, error.code,
+                        error.param);
+      return;
+    }
+    owner->outbound = std::make_shared<OutboundSipCall>();
+    owner->id = id;
+    owner->rtp_pin = live_worker_pins_.rtp;
+    if (const auto reply =
+            owner->outbound->Prepare(dial, live_worker_pins_.sip);
+        !reply.ok()) {
+      failed(reply);
+      return;
+    }
+  }
+  std::string result;
+  if (!sip && !offer_type) {
+    auto transport = Object({{"type", String(outbound ? "sip" : "webrtc")}});
+    if (!outbound) Set(&transport, "sdp", String(std::move(answer)));
+    result = OutputJson(Object({{"session", Object({{"id", String(id)}})},
+                                {"transport", std::move(transport)}}));
+  }
   std::promise<bool> published;
   decltype(live_media_threads_)::iterator reserved_slot;
   {
@@ -398,6 +576,13 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     reserved_slot = slot;
     owner->slot.counter = std::exchange(admission, nullptr);
     if (slot->worker.joinable()) slot->worker.join();
+    if (slot->outbound_terminal) {
+      // Keep only the compact transport events when a media slot is reused.
+      if (ended_sip_calls_.size() == 64) ended_sip_calls_.pop_front();
+      ended_sip_calls_.push_back({std::move(slot->client),
+                                  std::move(slot->session),
+                                  std::move(slot->outbound_terminal)});
+    }
     slot->client = client.Id();
     slot->session = id;
     slot->webrtc_call = offer_type.has_value();
@@ -406,6 +591,8 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     slot->completion = completion.get_future().share();
     slot->attachable.store(!sip && !translation);
     slot->sideband = owner->sideband;
+    slot->outbound = owner->outbound;
+    slot->outbound_terminal = outbound ? owner->outbound->Journal() : nullptr;
     slot->finished.store(false);
     try {
       slot->worker = std::jthread([this, slot, owner,
@@ -422,8 +609,23 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
         } catch (...) {
           std::fputs("[live] media owner interrupted\n", stderr);
         }
+        auto failure = std::move(owner->failure_code);
+        auto failed_call = failure.empty() ? nullptr : std::move(owner->outbound);
+        auto progress = failed_call ? std::move(owner->sideband) : nullptr;
+        auto id = std::move(owner->id);
+        // Subscribers can submit the next call immediately after a terminal
+        // event. Release the worker and both admission slots before publishing.
         owner.reset();
         slot->finished.store(true);
+        if (failed_call && progress) {
+          try {
+            failed_call->Progress(*progress, id, "failed", failure);
+          } catch (...) {
+            std::fputs("[live] carrier terminal event unavailable\n", stderr);
+          }
+          progress->Finish(true);
+          failed_call->Finish();
+        }
         completion.set_value(drained);
       });
     } catch (...) {
@@ -453,6 +655,8 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
         {}, "/v1/realtime/calls/" + id));
     return;
   }
+  // Once the gate opens the media thread has exclusive lifetime ownership.
+  owner.reset();
   published.set_value(detail::SendSimple(
       fd, 201, "Created", result, "application/json", {Clock::now() + 5s}));
 }

@@ -6,6 +6,9 @@
 #include <stdexcept>
 
 #include "q4t/server/realtime_pcm.h"
+#include "q4t/server/realtime_noise_input.h"
+#include "q4t/server/realtime_semantic_vad.h"
+#include "q4t/server/realtime_audio_history.h"
 #include "q4t/test.h"
 
 namespace {
@@ -45,6 +48,60 @@ std::vector<float> Frames(RealtimeAudioFormat format,
   return values;
 }
 }  // namespace
+
+Q4T_TEST(live_outbound_input_processes_a_voiced_frame_at_the_two_hour_limit) {
+  constexpr auto duration = AudioSessionDuration::kOutboundSip;
+  constexpr uint64_t end = AudioSessionTicks(duration);
+  constexpr uint64_t begin = end - 512 * 3;
+  const RealtimeAudioFormat format{RealtimeAudioEncoding::kPcm16, 16000};
+  RealtimeAudioQueue queue(1, format, 2048, 2, end, duration);
+  const auto pcm = Signal(format, 512);
+  Q4T_CHECK(queue.Valid() && queue.AdvanceEmptyClock(1, begin));
+  Q4T_CHECK(queue.Append(1, pcm) && queue.AcceptedTicks() == end);
+  Q4T_CHECK(!queue.Append(1, pcm) && !queue.AdvanceEmptyClock(1, end + 1));
+  const auto voice = [](auto, auto*, float* p) {
+    *p = 1;
+    return Status{};
+  };
+  RealtimeVad vad(format, begin, {}, voice, duration);
+  RealtimeVadProgress result;
+  Q4T_CHECK(vad.Valid() && vad.Advance(queue, &result) && result.started);
+  Q4T_CHECK(result.begin_ticks == begin && result.analyzed_end_ticks == end);
+  RealtimeSemanticVad semantics("auto", 200, duration);
+  Q4T_CHECK(semantics.Begin(1, begin) && semantics.Observe(end, true));
+  Q4T_CHECK(!semantics.Observe(end + 1, false) && semantics.Finish(1));
+  size_t processed = 0;
+  RealtimeNoiseInput noise(format, q4t::audio::NoiseReduction::kNearField,
+                           begin, {}, 1, duration);
+  const auto sink = [&](std::span<const float> samples) {
+    processed += samples.size();
+    return Status{};
+  };
+  Q4T_CHECK(noise.Valid() && noise.Append(pcm, sink) &&
+            noise.AcceptedTicks() == end);
+  Q4T_CHECK(!noise.Append(pcm, sink) && noise.Finish(sink) && processed == 512);
+  RealtimeAudioItem item;
+  Q4T_CHECK(queue.Commit(1, &item));
+  RealtimeAudioHistory history("live_late", 8192, 2, duration);
+  std::shared_ptr<RealtimeAudioRecord> record;
+  Q4T_CHECK(history.Decode({"live_late", "item_last", 1}, item,
+                           queue.FrontBytes(), 512, &record));
+  Q4T_CHECK(record && record->Samples().size() == 512);
+  for (size_t i = 0; i < 512; ++i)
+    Q4T_CHECK(record->Samples()[i] == DecodeRealtimeSample(format.encoding,
+                                                           pcm[2 * i],
+                                                           pcm[2 * i + 1]));
+  RealtimeAudioQueue ordinary(1, format, 2048, 2, end);
+  Q4T_CHECK(!ordinary.Valid() &&
+            !RealtimeVad(format, begin, {}, voice).Valid());
+  Q4T_CHECK(!RealtimeSemanticVad().Begin(1, begin));
+  Q4T_CHECK(!RealtimeNoiseInput(format, q4t::audio::NoiseReduction::kOff, begin)
+                 .Valid());
+  RealtimeAudioHistory ordinary_history("live_late", 8192, 2);
+  Q4T_CHECK(!ordinary_history.Decode({"live_late", "item_last", 1}, item,
+                                     queue.FrontBytes(), 512, &record));
+  return true;
+}
 
 Q4T_TEST(realtime_vad_processed_float_overshoot_is_bit_exact) {
   const RealtimeAudioFormat format{RealtimeAudioEncoding::kFloat32, 16000};

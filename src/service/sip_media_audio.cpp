@@ -34,8 +34,19 @@ SipMediaAudio::~SipMediaAudio() {
   gst_clear_object(&bus_);
   gst_clear_object(&pipe_);
 }
+GstCaps* SipMediaAudio::PayloadMap(GstElement*, guint pt, gpointer self) {
+  for (const auto& c : static_cast<SipMediaAudio*>(self)->receive_codecs_) {
+    if (pt != static_cast<guint>(c.payload)) continue;
+    return gst_caps_new_simple("application/x-rtp", "media", G_TYPE_STRING,
+                               "audio", "payload", G_TYPE_INT, c.payload,
+                               "encoding-name", G_TYPE_STRING, c.name,
+                               "clock-rate", G_TYPE_INT, c.rate, nullptr);
+  }
+  return nullptr;
+}
 bool SipMediaAudio::Prepare(const LiveRtpCodec& c, const SipDtmfFormat& dtmf,
-                            bool transmit, int wake_fd) {
+                            bool transmit, int wake_fd,
+                            std::span<const LiveRtpCodec> receive_codecs) {
   const auto rate = std::to_string(c.rate), payload = std::to_string(c.payload);
   const std::string rtp =
       "application/x-rtp,media=audio,encoding-name=" + std::string(c.name) +
@@ -89,6 +100,32 @@ bool SipMediaAudio::Prepare(const LiveRtpCodec& c, const SipDtmfFormat& dtmf,
           generator + "tones_mux.sink_1 ";
     }
   }
+  // An answer may keep several offered formats. Each negotiated payload
+  // shares the receiving RTP session and has its own jitter buffer and decoder.
+  receive_codecs_.assign(receive_codecs.begin(), receive_codecs.end());
+  const bool multi = receive_codecs_.size() > 1;
+  std::string incoming;
+  if (multi) {
+    incoming =
+        "rtp_in caps=application/x-rtp,media=audio ! session.recv_rtp_sink "
+        "session.recv_rtp_src ! identity name=voice_jitter ! "
+        "rtpptdemux name=formats funnel name=decoded ! " +
+        sink + "pcm_out ";
+    for (const auto& fmt : receive_codecs_) {
+      incoming += "formats.src_" + std::to_string(fmt.payload) +
+                  " ! rtpjitterbuffer latency=60 drop-on-latency=true ! " +
+                  fmt.depay + " ! " + fmt.decoder +
+                  " ! audioconvert ! audioresample ! " + raw + " ! decoded. ";
+    }
+  } else {
+    incoming =
+        "rtp_in caps=" + rtp +
+        " ! session.recv_rtp_sink "
+        "session.recv_rtp_src ! rtpjitterbuffer name=voice_jitter latency=60 "
+        "drop-on-latency=true ! " +
+        rtp + " ! " + c.depay + " ! " + c.decoder +
+        " ! audioconvert ! audioresample ! " + raw + " ! " + sink + "pcm_out ";
+  }
   // Element names come only from the compiled codec table.
   const std::string graph =
       "rtpsession name=session rtcp-min-interval=1000000000 " + source +
@@ -97,17 +134,18 @@ bool SipMediaAudio::Prepare(const LiveRtpCodec& c, const SipDtmfFormat& dtmf,
       " ! audioconvert ! audioresample ! audio/x-raw,rate=" + rate + " ! " +
       c.encoder + " ! " + c.pay + " pt=" + payload + " max-ptime=20000000 ! " +
       rtp + output + rtp_output + sink + "rtp_out " + rtcp_output + sink +
-      "rtcp_out " + source + "rtp_in caps=" + rtp +
-      " ! session.recv_rtp_sink " +
-      "session.recv_rtp_src ! rtpjitterbuffer name=voice_jitter latency=60 "
-      "drop-on-latency=true "
-      "! " +
-      rtp + " ! " + c.depay + " ! " + c.decoder +
-      " ! audioconvert ! audioresample ! " + raw + " ! " + sink + "pcm_out " +
-      source + "rtcp_in caps=application/x-rtcp" + rtcp_input;
+      "rtcp_out " + source + incoming + source +
+      "rtcp_in caps=application/x-rtcp" + rtcp_input;
   g_autoptr(GError) error = nullptr;
   pipe_ = gst_parse_launch(graph.c_str(), &error);
   if (!pipe_ || error || !GST_IS_PIPELINE(pipe_)) return false;
+  if (multi) {
+    for (const char* name : {"session", "formats"}) {
+      g_autoptr(GstElement) element = gst_bin_get_by_name(GST_BIN(pipe_), name);
+      if (!element) return false;
+      g_signal_connect(element, "request-pt-map", G_CALLBACK(PayloadMap), this);
+    }
+  }
   tones_ = gst_bin_get_by_name(GST_BIN(pipe_), "tones");
   if (tones_) {
     g_autoptr(GstElement) mux =

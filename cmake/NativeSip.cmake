@@ -5,6 +5,9 @@ find_library(Q4T_SOFIA_LIBRARY NAMES sofia-sip-ua)
 if(Q4T_SOFIA_INCLUDE_DIR AND Q4T_SOFIA_LIBRARY)
   add_executable(q4t_live_sip
     ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_main.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_dial.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_digest.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_tls.cpp
     ${CMAKE_CURRENT_LIST_DIR}/../src/service/live_sip_invite.cpp)
   set_target_properties(q4t_live_sip PROPERTIES OUTPUT_NAME q4t-live-sip)
   target_compile_features(q4t_live_sip PRIVATE cxx_std_23)
@@ -32,6 +35,7 @@ if(Q4T_RTC_BASE_FOUND AND Q4T_SRTP_INCLUDE_DIR AND Q4T_SRTP_LIBRARY)
   set_target_properties(q4t_sip_media PROPERTIES OUTPUT_NAME q4t-sip-media)
   target_compile_features(q4t_sip_media PRIVATE cxx_std_23)
   target_compile_options(q4t_sip_media PRIVATE -Wall -Wextra -Werror)
+  target_include_directories(q4t_sip_media PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../include)
   target_include_directories(q4t_sip_media SYSTEM PRIVATE ${Q4T_SRTP_INCLUDE_DIR})
   target_link_libraries(q4t_sip_media PRIVATE PkgConfig::Q4T_RTC_BASE ${Q4T_SRTP_LIBRARY})
   install(TARGETS q4t_sip_media RUNTIME DESTINATION .

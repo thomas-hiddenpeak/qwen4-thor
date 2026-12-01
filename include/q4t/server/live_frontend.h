@@ -23,6 +23,13 @@ struct LiveFrontendNative {
       completed;
   std::function<std::chrono::steady_clock::time_point()> now;
   std::function<bool()> fixture_ready = {};
+  // Only the outbound SIP owner supplies this clock. Ringing has zero audio
+  // time.
+  std::function<std::chrono::steady_clock::duration()> connected_elapsed = {};
+  AudioSessionDuration Duration() const {
+    return connected_elapsed ? AudioSessionDuration::kOutboundSip
+                             : AudioSessionDuration::kRealtime;
+  }
 };
 
 class LiveFrontend {

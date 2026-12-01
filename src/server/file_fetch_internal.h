@@ -14,6 +14,8 @@ struct Url {
   bool tls = false;
   std::string Text() const { return scheme + "://" + authority + target; }
 };
+bool ParseAuthority(std::string_view authority, int default_port,
+                    std::string* host, int* port);
 bool ParseUrl(std::string_view value, Url* out);
 bool Redirect(const Url& from, std::string_view location, Url* out);
 bool AllowedAddress(const service::ingress::Address& address,

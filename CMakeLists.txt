@@ -720,6 +720,8 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/realtime_call_pcm.cpp
   src/server/live_sideband.cpp
   src/server/live_media_process.cpp
+  src/server/sip_outbound_request.cpp
+  src/server/sip_outbound_call.cpp
   src/server/live_responses_settings.cpp
   src/server/live_responses_validation.cpp
   src/server/live_responses_turn.cpp
@@ -1208,6 +1210,8 @@ if(Q4T_BUILD_TESTS)
   src/server/realtime_call_pcm.cpp
   src/server/live_sideband.cpp
   src/server/live_media_process.cpp
+  src/server/sip_outbound_request.cpp
+  src/server/sip_outbound_call.cpp
   src/server/live_responses_settings.cpp
   src/server/live_responses_validation.cpp
   src/server/live_responses_turn.cpp

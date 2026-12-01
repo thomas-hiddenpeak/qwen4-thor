@@ -19,8 +19,9 @@ struct RealtimeSemanticObservations {
 
 class RealtimeSemanticTurn {
  public:
-  RealtimeSemanticTurn(uint64_t turn, uint64_t begin_ticks,
-                       std::string_view eagerness);
+  RealtimeSemanticTurn(
+      uint64_t turn, uint64_t begin_ticks, std::string_view eagerness,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   // Input-owner methods. A resumed voice cancels only the obsolete classifier,
   // not the ongoing transcription. No release before its execution returns.

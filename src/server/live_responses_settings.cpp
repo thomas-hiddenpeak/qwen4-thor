@@ -5,6 +5,7 @@
 
 #include "q4t/server/input_contract.h"
 #include "sip_control_contract.h"
+#include "sip_outbound_request.h"
 #include "q4t/server/mcp_policy.h"
 #include "q4t/server/responses_input.h"
 #include "q4t/server/responses_file_search.h"
@@ -71,6 +72,14 @@ bool RedactTools(Json* tools) {
 Status ValidateLiveWireShape(const Json& value, LiveShape shape,
                              ChatPlanError* error, std::string_view path) {
   auto status = ValidateLiveShape(value, shape, error, path);
+  if (shape == LiveShape::kMediaCreate &&
+      (status || (error && error->http_status == 400))) {
+    const auto* transport = value.Find("transport");
+    if (transport && transport->GetString("type") == "sip") {
+      if (auto sip = ParseOutboundSipTransport(*transport, nullptr, error); !sip)
+        return sip;
+    }
+  }
   if (status) {
     if (shape == LiveShape::kSessionReject)
       return CheckSipRejectCode(value, error);

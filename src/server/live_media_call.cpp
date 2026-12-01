@@ -4,7 +4,9 @@
 
 #include "object_protocol.h"
 #include "q4t/io/base64.h"
+#include "q4t/server/live_media_process.h"
 #include "q4t/server/realtime_transcription_protocol.h"
+#include "q4t/server/sip_call_limits.h"
 
 namespace q4t::server {
 namespace {
@@ -12,6 +14,14 @@ using namespace object_detail;
 constexpr size_t kPacketBytes = 65535, kPcmPacket = 960;
 constexpr size_t kDataBytes = 4ULL << 20;
 }  // namespace
+
+std::chrono::milliseconds MediaHangupTimeout(
+    bool outbound_sip, std::chrono::milliseconds request_timeout) {
+  auto timeout = kLiveMediaBackendDrain + LiveMediaProcess::kDrainTimeout;
+  if (outbound_sip) timeout += kSipByeTimeout;
+  return std::min(request_timeout,
+                  std::chrono::duration_cast<std::chrono::milliseconds>(timeout));
+}
 
 LiveMediaCall::LiveMediaCall(std::string id, uint64_t expires_at,
                              bool expect_channel,
@@ -21,6 +31,7 @@ LiveMediaCall::LiveMediaCall(std::string id, uint64_t expires_at,
     : send_(std::move(send)),
       sideband_(std::move(sideband)),
       channel_(expect_channel),
+      outbound_sip_(limits.outbound_sip),
       session_(std::move(id), expires_at,
                {kWebSocketMaximumLimit, [this] { return failed_; },
                 [this](auto text) { return Publish(text); }},
@@ -78,17 +89,23 @@ void MediaDataChannel::Disconnect() {
 bool LiveMediaCall::Receive(char type, std::string_view payload) {
   if (failed_ || payload.size() > kPacketBytes) return false;
   if (type == 'V' && payload.empty() && !verified_) {
+    if (outbound_sip_ && !session_.ConfirmOutboundSip()) return false;
     verified_ = true;
     return true;
   }
   if (!verified_) return false;
+  // SIP can keep sending packets until the final BYE response. Continue
+  // consuming its socket while the application drains, without reopening it.
+  const bool ending = outbound_sip_ && session_.ClosingMedia();
   if (type == 'K' || type == 'T' || type == 'U' || type == 'F')
-    return payload.size() == 1 && session_.MediaDtmf(type, payload.front());
+    return payload.size() == 1 &&
+           (ending || session_.MediaDtmf(type, payload.front()));
   if (type == 'R' || type == 'C' || type == 'D')
     return channel_.Receive(type, payload, [&](auto wire) {
       return session_.Message(WebSocketOpcode::kText, wire, &frontend_);
     });
   if (type != 'P' || payload.empty() || payload.size() % 2) return false;
+  if (ending) return true;
   std::string encoded;
   if (!io::EncodeBase64(payload, kWebSocketMessageLimit, &encoded))
     return false;
@@ -138,7 +155,10 @@ bool MediaDataChannel::Flush(IMediaCall::Clock::time_point now,
 
 bool LiveMediaCall::Tick(Clock::time_point now) {
   if (failed_) return false;
-  if (sideband_) {
+  // Receive startup and progress events while ringing. Hold bounded control
+  // commands until media can actually play, and discard them at hangup.
+  if (sideband_ &&
+      (!outbound_sip_ || (verified_ && !session_.ClosingMedia()))) {
     if (auto command = sideband_->Pop();
         command && !session_.SidebandMessage(command->opcode, command->text))
       return false;

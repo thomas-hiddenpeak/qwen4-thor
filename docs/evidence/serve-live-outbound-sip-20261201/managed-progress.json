@@ -1,0 +1,139 @@
+{
+  "status": "DEFAULT_RECOVERY_PASS_RECORDING_RECOVERY_INCOMPLETE",
+  "signed_source": "4f0ba50b195923c8ce0ae0a995169c182ec5d41f",
+  "default_recording": false,
+  "default_packages": {
+    "fallback": {
+      "manifest": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+      "stage_seconds": 251.354,
+      "starts": 2,
+      "monitor_samples": 233,
+      "independent_chat": "42",
+      "model_generations": [
+        1,
+        2
+      ],
+      "guardian_retained": true,
+      "calls": [
+        {
+          "method_receipt": "46d27881523781cd7502503d5535f7acfb173355be0e22a7873f69b62b4327e7",
+          "runtime_receipt": "063dbccdd61f531042a8e8b6a713c3ec715a4f9cb52ebdebf1822595a49c4b7e",
+          "received_hz": 440,
+          "sent_hz": 720,
+          "explicit_recording_error": "live_recording_disabled",
+          "recording_metadata": null,
+          "content_status": [
+            404,
+            404
+          ]
+        },
+        {
+          "method_receipt": "2835776fe2d92b91c33561c8b6cb7c9f95f3e931b3a94147e8ac24b4e206e0ed",
+          "runtime_receipt": "08902adaff11b0d6650432a188c6b50a3f12f61ea33ba06b535c3a2dda5308ac",
+          "received_hz": 620,
+          "sent_hz": 860,
+          "explicit_recording_error": "live_recording_disabled",
+          "recording_metadata": null,
+          "content_status": [
+            404,
+            404,
+            404,
+            404
+          ]
+        }
+      ],
+      "lease": "e45436092fa902f35fed480361be109a9d754542f1252cf58e5f452751a2883e",
+      "origin": "f7716a6cdeeee58a240302e12c3514618a497fca31d4de4a1f07dc7ca8bee959"
+    },
+    "primary": {
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "stage_seconds": 472.031,
+      "starts": 2,
+      "monitor_samples": 431,
+      "independent_chat": "42",
+      "model_generations": [
+        1,
+        2
+      ],
+      "guardian_retained": true,
+      "calls": [
+        {
+          "method_receipt": "826f94c38ec86425901038edc83decf6877dc5a7f8d17f8785f56e3e1213514b",
+          "runtime_receipt": "36190b88eefb3587f34d0e66013df097ae2af6f57700a5eb0e4cbbc99973f5b6",
+          "received_hz": 440,
+          "sent_hz": 720,
+          "explicit_recording_error": "live_recording_disabled",
+          "recording_metadata": null,
+          "content_status": [
+            404,
+            404
+          ]
+        },
+        {
+          "method_receipt": "4068b5321e15c45cc1587be48e898a9da8427bd33d4245cdf967ab9e11b72209",
+          "runtime_receipt": "b3e235d498617b2ae9cd52acf8f56490dfdee348f01dbf029e819676a68b5e6b",
+          "received_hz": 620,
+          "sent_hz": 860,
+          "explicit_recording_error": "live_recording_disabled",
+          "recording_metadata": null,
+          "content_status": [
+            404,
+            404,
+            404,
+            404
+          ]
+        }
+      ],
+      "lease": "ab257f30a7d777c7b33ca5a9a35da96104cf1817db88ec1cede0a2eed1d67f41",
+      "origin": "bd4af3025fe7b8a8a26a6e224632161653c8891a5d5e575077494464438376f6",
+      "takeover_manifest": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+      "takeover_sha256": "1b6c990fb510ba38d106fb6288f04c3e5227ee055bf808d8592583ac22d1cfb4"
+    }
+  },
+  "default_successful_calls": 4,
+  "unique_native_http_requests": 24,
+  "recording_attempts": [
+    {
+      "attempt": "01",
+      "observed_starts": 1,
+      "classification": "ENV_ABORT",
+      "last_nvml_api": "nvmlInit",
+      "cleanup_status": "CLEANUP_FAILED",
+      "prior_ok_samples": 146,
+      "observed_conflicts": 0,
+      "lease_exit": "6f8e08dc00679a763081909b97a70cc4eadbdadd5ac642295262d62b2be80089",
+      "samples_sha256": "c94f95230f32dee058e08b12f570d83b661f13ec9ab346c89bde7aca37d97dc1",
+      "next_query_seconds": 0.0632,
+      "next_query_pids": [],
+      "next_query_sha256": "de2cd6d3f05848ad1e391cb78d7cefda82c3b5d752c8275fefc9e90d0a34f4ca"
+    },
+    {
+      "attempt": "02",
+      "observed_starts": 2,
+      "classification": "ENV_ABORT",
+      "last_nvml_api": "nvmlInit",
+      "cleanup_status": "CLEANUP_FAILED",
+      "prior_ok_samples": 208,
+      "observed_conflicts": 0,
+      "lease_exit": "e670bab8de6ff2fe70c20dc59360e0ad1bc9236219932b91f16ecf6ba34091c4",
+      "samples_sha256": "950453212f8573f7c7966222272b025b84e567e9c78df778a0ca151635990aab",
+      "next_query_seconds": 0.0663,
+      "next_query_pids": [],
+      "next_query_sha256": "9842ffaf1fb2ecab4f9066f1393a2fefbb4fa40644f034b23970fd42851a69ef"
+    }
+  ],
+  "partial_recording": {
+    "first_wav_sha256": "d2aa0a6f0af8a7a6512ad657dc6fefb469f9439689c8df0fdf29866e155dc8b0",
+    "first_wav_bytes": 561024,
+    "owner_http_after_replacement": 200,
+    "other_customer_http_after_replacement": 404,
+    "after_fetch_proceeded_to_new_call": true,
+    "first_call": "f3f5ae7dc0041084806913d8156295452af484e995b24d057c6ac8e858d01ad6",
+    "second_progress": "845e3edf07a2d87a06a61b229e14e4e9a5be95f52e56b1efa912a7d5cfefed9c"
+  },
+  "storage_opt_in_accepted": false,
+  "protected_default_files_unchanged": 20,
+  "publication_revision": 638,
+  "default_desired": "STOPPED",
+  "next": "Qualify fresh compute sampling under the original exclusivity contract before finishing the recording deployment run."
+}

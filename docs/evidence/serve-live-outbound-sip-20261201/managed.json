@@ -1,0 +1,388 @@
+{
+  "status": "PASS",
+  "signed_source": "4f0ba50b195923c8ce0ae0a995169c182ec5d41f",
+  "packages": {
+    "default": {
+      "fallback": {
+        "manifest": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+        "origin_sha256": "f7716a6cdeeee58a240302e12c3514618a497fca31d4de4a1f07dc7ca8bee959",
+        "starts": 2,
+        "seconds": 251.354,
+        "monitor_samples": 233,
+        "lease_receipt": "e45436092fa902f35fed480361be109a9d754542f1252cf58e5f452751a2883e",
+        "status_receipt": "a3007a4294c40e03d45d5274c1716d8035cb3027eaec34a6f87bd9f938540825",
+        "chat": "42",
+        "independent_chat_receipt": "c1e914aa1ab2860b7b08937b4976038de6ac01a6983dfa46e835e6a54fc76e15",
+        "guardian_retained": true,
+        "generations": [
+          1,
+          2
+        ],
+        "processes_released": true,
+        "ports_free": true,
+        "default_unchanged": true,
+        "calls": [
+          {
+            "owner": "alpha",
+            "session": "live_04889160e2316ab736c31ecc62f3a7a1",
+            "wire_requests": 6,
+            "received_hz": 440,
+            "sent_hz": 720,
+            "recording": null,
+            "previous": null,
+            "explicit_store_denial": {
+              "code": "live_recording_disabled",
+              "param": "session.store"
+            },
+            "stored_metadata_sha256": null,
+            "content_http": [
+              404,
+              404
+            ],
+            "call_sha256": "46d27881523781cd7502503d5535f7acfb173355be0e22a7873f69b62b4327e7",
+            "runtime_sha256": "063dbccdd61f531042a8e8b6a713c3ec715a4f9cb52ebdebf1822595a49c4b7e"
+          },
+          {
+            "owner": "beta",
+            "session": "live_052bb8fd127384e03142b05fab9770e8",
+            "wire_requests": 8,
+            "received_hz": 620,
+            "sent_hz": 860,
+            "recording": null,
+            "previous": {
+              "session_id": "live_04889160e2316ab736c31ecc62f3a7a1",
+              "owner_status": 404
+            },
+            "explicit_store_denial": {
+              "code": "live_recording_disabled",
+              "param": "session.store"
+            },
+            "stored_metadata_sha256": null,
+            "content_http": [
+              404,
+              404,
+              404,
+              404
+            ],
+            "call_sha256": "2835776fe2d92b91c33561c8b6cb7c9f95f3e931b3a94147e8ac24b4e206e0ed",
+            "runtime_sha256": "08902adaff11b0d6650432a188c6b50a3f12f61ea33ba06b535c3a2dda5308ac"
+          }
+        ],
+        "monitor_worker_lifetime": "query",
+        "verified_model_generations_in_nvml": 2
+      },
+      "primary": {
+        "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+        "origin_sha256": "bd4af3025fe7b8a8a26a6e224632161653c8891a5d5e575077494464438376f6",
+        "starts": 2,
+        "seconds": 472.031,
+        "monitor_samples": 431,
+        "lease_receipt": "ab257f30a7d777c7b33ca5a9a35da96104cf1817db88ec1cede0a2eed1d67f41",
+        "status_receipt": "5b6e509457574273cba41707c5d4160f0a8e83db6706fb051ea47f467eb8921b",
+        "chat": "42",
+        "independent_chat_receipt": "2be688afd53fa9618fade8305af9888d2dbb979cd18e27da089a18fbee3fcc58",
+        "guardian_retained": true,
+        "generations": [
+          1,
+          2
+        ],
+        "processes_released": true,
+        "ports_free": true,
+        "default_unchanged": true,
+        "calls": [
+          {
+            "owner": "alpha",
+            "session": "live_5786ef518f2c3a883398a7e928339477",
+            "wire_requests": 6,
+            "received_hz": 440,
+            "sent_hz": 720,
+            "recording": null,
+            "previous": null,
+            "explicit_store_denial": {
+              "code": "live_recording_disabled",
+              "param": "session.store"
+            },
+            "stored_metadata_sha256": null,
+            "content_http": [
+              404,
+              404
+            ],
+            "call_sha256": "826f94c38ec86425901038edc83decf6877dc5a7f8d17f8785f56e3e1213514b",
+            "runtime_sha256": "36190b88eefb3587f34d0e66013df097ae2af6f57700a5eb0e4cbbc99973f5b6"
+          },
+          {
+            "owner": "beta",
+            "session": "live_64596542e83eab93a64758b0b931869a",
+            "wire_requests": 8,
+            "received_hz": 620,
+            "sent_hz": 860,
+            "recording": null,
+            "previous": {
+              "session_id": "live_5786ef518f2c3a883398a7e928339477",
+              "owner_status": 404
+            },
+            "explicit_store_denial": {
+              "code": "live_recording_disabled",
+              "param": "session.store"
+            },
+            "stored_metadata_sha256": null,
+            "content_http": [
+              404,
+              404,
+              404,
+              404
+            ],
+            "call_sha256": "4068b5321e15c45cc1587be48e898a9da8427bd33d4245cdf967ab9e11b72209",
+            "runtime_sha256": "b3e235d498617b2ae9cd52acf8f56490dfdee348f01dbf029e819676a68b5e6b"
+          }
+        ],
+        "monitor_worker_lifetime": "query",
+        "verified_model_generations_in_nvml": 2,
+        "takeover": {
+          "fallback": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+          "probe_count": 1,
+          "receipt": "1b6c990fb510ba38d106fb6288f04c3e5227ee055bf808d8592583ac22d1cfb4"
+        }
+      }
+    },
+    "recording": {
+      "fallback": {
+        "manifest": "ffd10b806a1ac40d0214f2d272940a8ba4119c8545bebbff9582b47a0cca52fb",
+        "origin_sha256": "5b988fe9bc994ddb3d45f5dde9d1d8d551d58abd6e2840d672e18bf2146fa998",
+        "starts": 2,
+        "seconds": 252.809,
+        "monitor_samples": 248,
+        "lease_receipt": "76bb4fb3aeab028b5ab73633b19a17d2c292a6b96515c609f9a46bf2c13d85e5",
+        "status_receipt": "934a1701a27d81d3a651af0c279c390b8c534d31357b7a712df6b8d3e37212a0",
+        "chat": "42",
+        "independent_chat_receipt": "73420be0c450d61e956d79b864a306544adeb8f123b9080c4f82e2676a38d931",
+        "guardian_retained": true,
+        "generations": [
+          1,
+          2
+        ],
+        "processes_released": true,
+        "ports_free": true,
+        "default_unchanged": true,
+        "calls": [
+          {
+            "owner": "alpha",
+            "session": "live_3a3be0148a7064f4dd610c75a73ae883",
+            "wire_requests": 5,
+            "received_hz": 440,
+            "sent_hz": 720,
+            "recording": {
+              "sha256": "9b4d584e2f8969d91d911c24614f502468ec445d9c10dae4fe777ca116c9ded6",
+              "size": 812672,
+              "frames": 203157,
+              "left": {
+                "hz": 440,
+                "peak": 8970,
+                "cross": 0
+              },
+              "right": {
+                "hz": 720,
+                "peak": 9000,
+                "cross": 0
+              }
+            },
+            "previous": null,
+            "explicit_store_denial": null,
+            "stored_metadata_sha256": "7a8c034e417bdf7c9f8faf57ec86fc029f1267359c21111cabf63d27bd8f3d69",
+            "content_http": [
+              404,
+              200
+            ],
+            "call_sha256": "626d2dd4867bdbcf37276dc8a8428562cb62c92061bef452f2badfd589641247",
+            "runtime_sha256": "f7536c8e8e51bc65347ca23d6cc8338f8e3908f6cf3e3b68045fd2f383a43d7f"
+          },
+          {
+            "owner": "beta",
+            "session": "live_bd072952bca147a4183c33c8d11de042",
+            "wire_requests": 7,
+            "received_hz": 620,
+            "sent_hz": 860,
+            "recording": {
+              "sha256": "f3c03d598084d62f91a07d700ba49abc9e686fa7c07b56d397d1d3de6c2a45f8",
+              "size": 526120,
+              "frames": 131519,
+              "left": {
+                "hz": 620,
+                "peak": 8971,
+                "cross": 10
+              },
+              "right": {
+                "hz": 860,
+                "peak": 9000,
+                "cross": 0
+              }
+            },
+            "previous": {
+              "session_id": "live_3a3be0148a7064f4dd610c75a73ae883",
+              "sha256": "9b4d584e2f8969d91d911c24614f502468ec445d9c10dae4fe777ca116c9ded6",
+              "size": 812672
+            },
+            "explicit_store_denial": null,
+            "stored_metadata_sha256": "35c551085dd3c5ebf57e7351b62bc63217e544ebb0bab1295c3e8450a6dd1b18",
+            "content_http": [
+              404,
+              200,
+              404,
+              200
+            ],
+            "call_sha256": "2cb7ef153bfcf1364daeea433abf7ab8e6e8e2c5617eee34b1bec97eaf9a01a7",
+            "runtime_sha256": "59fab40256f295a653ec0aeebbdb36cdb750a5a517b8059fcf0af445dd27e704"
+          }
+        ],
+        "monitor_worker_lifetime": "lease",
+        "verified_model_generations_in_nvml": 2,
+        "nvml_worker_reaped": true,
+        "nvml_shutdown_exit": 0
+      },
+      "primary": {
+        "manifest": "7f7742119ef4838f7931128769cd0c303630bf6c0642d47dad60723aed0191e0",
+        "origin_sha256": "3c0d17d65c23590b26081e1ca63ece269f70f1cd46d7e8cd9433822da5ebff0f",
+        "starts": 2,
+        "seconds": 466.602,
+        "monitor_samples": 461,
+        "lease_receipt": "7417f1e9474b4b0621219267664be82c7163c89edc0bc34ed52504f1d47eed8f",
+        "status_receipt": "e2503e50a6070f96795582845f58a74274fd522897a7091ec66d256b5176a3cd",
+        "chat": "42",
+        "independent_chat_receipt": "65f30614c10f4e9a684124dcf5f773f5c5c75a7ed52dc7ff66b98447bc4dad82",
+        "guardian_retained": true,
+        "generations": [
+          1,
+          2
+        ],
+        "processes_released": true,
+        "ports_free": true,
+        "default_unchanged": true,
+        "calls": [
+          {
+            "owner": "alpha",
+            "session": "live_8535e0a21214e1d1afb275e21745d1ef",
+            "wire_requests": 5,
+            "received_hz": 440,
+            "sent_hz": 720,
+            "recording": {
+              "sha256": "3270e30813f4684676c834cbc480d69ed8c4bcff8a7644b4b4a159ac5a30d578",
+              "size": 541416,
+              "frames": 135343,
+              "left": {
+                "hz": 440,
+                "peak": 8970,
+                "cross": 0
+              },
+              "right": {
+                "hz": 720,
+                "peak": 9000,
+                "cross": 0
+              }
+            },
+            "previous": null,
+            "explicit_store_denial": null,
+            "stored_metadata_sha256": "70c9a2ef92d447ae129c1e20dc443e16a50490953b63b06b94253b51efb49af2",
+            "content_http": [
+              404,
+              200
+            ],
+            "call_sha256": "bb004514b9b81f959880954872a524041482aaeb3558dc1d247d3218e9654c28",
+            "runtime_sha256": "a20df299740dae5cd8cf16015982d53ae74b729b91da4ced53173a23bf18b66c"
+          },
+          {
+            "owner": "beta",
+            "session": "live_e1c1f21fa9599fc7884afcbddf2e5e8d",
+            "wire_requests": 7,
+            "received_hz": 620,
+            "sent_hz": 860,
+            "recording": {
+              "sha256": "e30b4dac50e93c71ea3c53102c1f28b3b711f26414653363372b24fedf7b9312",
+              "size": 540380,
+              "frames": 135084,
+              "left": {
+                "hz": 620,
+                "peak": 8971,
+                "cross": 10
+              },
+              "right": {
+                "hz": 860,
+                "peak": 9000,
+                "cross": 0
+              }
+            },
+            "previous": {
+              "session_id": "live_8535e0a21214e1d1afb275e21745d1ef",
+              "sha256": "3270e30813f4684676c834cbc480d69ed8c4bcff8a7644b4b4a159ac5a30d578",
+              "size": 541416
+            },
+            "explicit_store_denial": null,
+            "stored_metadata_sha256": "79eec33468252831c909043cc33815d97fff01d39dc12e66a26ee5bc8430ff18",
+            "content_http": [
+              404,
+              200,
+              404,
+              200
+            ],
+            "call_sha256": "e6b91714ef269551414ff2961d47a367fd6d03c1296d777811f043ec19207893",
+            "runtime_sha256": "24ae4203b4384573e71b38f1c43049594555dca33d8079f49bdd1b98a28fad31"
+          }
+        ],
+        "monitor_worker_lifetime": "lease",
+        "verified_model_generations_in_nvml": 2,
+        "nvml_worker_reaped": true,
+        "nvml_shutdown_exit": 0,
+        "takeover": {
+          "fallback": "ffd10b806a1ac40d0214f2d272940a8ba4119c8545bebbff9582b47a0cca52fb",
+          "probe_count": 1,
+          "receipt": "dae28625b995fc1207a3d29b4dc0d1fd7151034b5ff7ea7915cdbb49942ff8b5"
+        }
+      }
+    }
+  },
+  "sessions": 8,
+  "accepted_model_starts": 8,
+  "all_attempts_model_starts": 13,
+  "independent_chats": 4,
+  "unique_http_request_ids": 44,
+  "websocket_upgrades": 8,
+  "monitor_samples": 1373,
+  "measured_stage_seconds": 1442.795,
+  "verified_deployment_files_unchanged": 20,
+  "calls_used_private_local_carrier": true,
+  "api": "private loopback HTTP / WS",
+  "carrier": "isolated authenticated SIPS and two-way SRTP",
+  "actual_external_carrier": false,
+  "prior_failures": [
+    {
+      "stage": "outbound-recording-model-02",
+      "status": "FAIL",
+      "model_starts": 2,
+      "result": "0f5d6facac2f50d4aea8a4f52712ea41b2f14603e44bb51850c0511044ea8c1d"
+    },
+    {
+      "stage": "outbound-recording-model-03",
+      "status": "FAIL",
+      "model_starts": 2,
+      "result": "6c9c9716c48aa76869e44bd7295270f0ca545b45b99f1c91bef0309c4efa5ef2"
+    },
+    {
+      "stage": "outbound-recording-model-01",
+      "status": "ENV_ABORT",
+      "model_starts": 1,
+      "guard_sha256": "6f8e08dc00679a763081909b97a70cc4eadbdadd5ac642295262d62b2be80089",
+      "worker_status": "CLEANUP_FAILED",
+      "last_worker_call": "nvmlInit",
+      "all_observed_conflicts": [],
+      "raw_queries_sha256": "c94f95230f32dee058e08b12f570d83b661f13ec9ab346c89bde7aca37d97dc1",
+      "subsequent_query_sha256": "de2cd6d3f05848ad1e391cb78d7cefda82c3b5d752c8275fefc9e90d0a34f4ca",
+      "subsequent_query": "OK",
+      "subsequent_gpu_pids": [],
+      "owned_processes_gone": true,
+      "cooperative_lease_available": true,
+      "protected_default_files": 20,
+      "completed_acceptance": false
+    }
+  ],
+  "default_live_recordings": false,
+  "production_registration": false
+}

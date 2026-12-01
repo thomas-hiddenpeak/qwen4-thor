@@ -547,6 +547,32 @@ if (mode === undefined || mode === '--live') {
     node.fields.push({ name: 'call_id', optional: true, type: id.type });
   }
 }
+// openai-openapi 926a7b8 adds outbound SIP to the HTTP create operation.
+// The pinned SDK still declares WebRTC alone. Fork has its own transport.
+if (mode === '--live') {
+  const add = node => nodes.push(node) - 1;
+  const field = (name, type, bounds) => ({name, optional: false, type,
+    ...(bounds ? {bounds} : {})});
+  const object = fields => add({kind: 'object', fields, additional: null});
+  const literal = value => add({kind: 'literal', value});
+  const string = nodes.findIndex(node => node.kind === 'string');
+  if (string < 0) throw new Error('Missing Live string type');
+  const sip = field('type', literal('sip'));
+  const phone = {pattern: '^\\+[1-9][0-9]{1,14}$'};
+  const auth = object([field('type', literal('digest')),
+    field('username', string, {minLength: 1}),
+    field('password', string, {minLength: 1, writeOnly: true})]);
+  const trunk = object([field('provider_url', string), field('auth', auth),
+    field('caller_number', string, phone)]);
+  for (const [root, alternative] of [
+    ['media_create', object([sip, field('destination', string, phone),
+      field('trunk', trunk)])], ['media_created', object([sip])],
+  ]) {
+    const transport = nodes[roots[root]].fields.find(f => f.name === 'transport');
+    if (!transport) throw new Error('Missing Live HTTP transport on ' + root);
+    transport.type = add({kind: 'union', variants: [transport.type, alternative]});
+  }
+}
 if (mode === '--environments') addTemplateBounds(nodes, roots);
 const result = {
   profile: mode === '--environments' ? 'q4t-openai-environment-types-v1' :
@@ -567,6 +593,12 @@ const result = {
       'q4t-openai-item-types-v1',
   sdk_version: '7.47.0',
   compiler_version: '5.9.3', roots, nodes,
+  ...(mode === '--live' ? {http_source: {
+    repository: 'openai/openai-openapi',
+    revision: '926a7b8133226630bac025350e84b0ca5c31d45a',
+    sha256: '718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057',
+    operation: 'POST /live/sessions',
+  }} : {}),
   sources_sha256: Object.fromEntries([...sources].sort().map(path => [relative(sdk, path), hash(path)])),
   license_sha256: hash(resolve(sdk, 'LICENSE')),
   compiler_sha256: hash(resolve(compiler, 'lib/typescript.js')),

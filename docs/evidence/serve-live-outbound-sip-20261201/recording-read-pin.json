@@ -1,0 +1,38 @@
+{
+  "failed_stage": "outbound-recording-model-03",
+  "failed_result_sha256": "6c9c9716c48aa76869e44bd7295270f0ca545b45b99f1c91bef0309c4efa5ef2",
+  "guard_sha256": "47915fd64a4661cad598196691efcc6e6eb8373b7ad2c4ff2d4df7f575caa420",
+  "overall_status": "COMMAND_FAILED",
+  "business_status": "FAIL",
+  "monitor": {
+    "ok": 247,
+    "exit": 0,
+    "reaped": true,
+    "model_generations_observed": 2
+  },
+  "prior_recording": {
+    "bytes": 547012,
+    "sha256": "020b7cf3778d92e9a3cd87701117195b5c82727b8ae2012ce9026e44f70b0abd",
+    "owner_http": 200,
+    "other_http": 404,
+    "revision_before": 2,
+    "revision_after": 3,
+    "exact_previous_envelope_reconstructed": true,
+    "captured_envelope_sha256": "74c283ae9348e7f8db1cba224097462641285f9f1b7901e127f8b3dca6dd9728",
+    "after_envelope_sha256": "a48dd3fc89683208eeffe8c5eebda10f5e830a6b55b61152e1303bfb6ff62a4b"
+  },
+  "contract": {
+    "source": "src/server/binary_store.cpp",
+    "source_sha256": "16d13d90c9acb378fbdd6d55d8dcbaaca5b683da0227bcb3bc50e5634ad05539",
+    "reason": "BinaryStore::Open CAS-writes the same recording and publishes a read pin atomically. One successful download increments the source revision once."
+  },
+  "checks": {
+    "cpu": 3,
+    "cpu_log": "94de8dd6af46ebf906bf608b5126cd19be43b563c3c8bab66a31c61fd2e80b90",
+    "default_package_traces_replayed": 4,
+    "old_default_verifier": "b13e365fc90e041fa5a1555a559dc0562e7edcd69e6c7add587137fcf5c52a0c",
+    "old_default_verifier_commit": "805bd6826",
+    "current_verifier": "f1221a94bd1bcf14d0b2756125134aff86e11f9a2255f9c060342f56b13af624",
+    "business_acceptance_requires_both_complete_recovery_stages": true
+  }
+}

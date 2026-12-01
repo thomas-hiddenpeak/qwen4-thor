@@ -1,0 +1,324 @@
+{
+  "state": "candidate_connected_audio_verified",
+  "issued": false,
+  "previous": "candidate-sdk-dial.json",
+  "base_commit": "061750c7d4dc5b325a7a1c161da5b0ac37da8c51",
+  "contract": {
+    "ordinary_seconds": 3600,
+    "outbound_connected_seconds": 7200,
+    "ring_seconds": 180,
+    "recording_stage_seconds": 7440,
+    "sample_clock_hz": 48000
+  },
+  "cpu": {
+    "accepted": 71,
+    "skips": 0,
+    "outbound": [
+      "live_outbound_drains_late_carrier_packets_until_the_bye_receipt",
+      "live_outbound_sip_keeps_two_connected_hours_after_ringing",
+      "live_outbound_sip_uses_the_create_session_configuration",
+      "live_outbound_speech_accepts_only_the_remaining_connected_samples",
+      "live_outbound_frontend_dates_input_and_fixture_from_the_answer",
+      "live_outbound_recording_persists_both_tracks_and_two_hour_wave_extent",
+      "live_outbound_recording_stage_survives_ringing_and_finalization",
+      "live_outbound_input_processes_a_voiced_frame_at_the_two_hour_limit"
+    ],
+    "carrier_cases": 14,
+    "clock_advanced_processes": [
+      "isolated signaling child",
+      "isolated RTP child"
+    ],
+    "expiry": "Authenticated peer exchanged encrypted PCMU in the last 10 connected seconds. The carrier acknowledged the automatic BYE and both native processes exited successfully.",
+    "sustained_wall_clock_two_hours": false,
+    "corrected_fixture": "The first CPU carrier fixture combined the offer-mode argument with a separate outbound flag. Inspection confirmed the production launcher uses offer mode alone. The incorrect run was interrupted and all 14 cases ran with the production arguments.",
+    "raw_sha256": {
+      "duration-run-03.log": "56df61d984976d1f6303e7072e868f58cdcb3c1a7bcd91d2d1d5b32dc44178dd",
+      "duration-carrier.log": "22f8142ce52bea0d6093c70e5799412f5db995d187dac4a05ec3e0a18cbaab74",
+      "duration-carrier-02.log": "95695d1824a6613765eaf09cf3e7cdc63bb19fe1c6e61195bd0b49d1960e86c9",
+      "duration-build-final.log": "6d565389296b3c9a72334532ba4013e09b330fc1fe6dac025223eea6d014f462",
+      "duration-cpu/required-list.txt": "5adc5bba73dbde676966cddb33156d0c440cc877aef110dc8b5e30ad3e2bdfa0",
+      "duration-inventory-result.json": "dc570ae685e92e8245adfd329bf14fce8e8a8cc20f154c36e0b644bbbc081263",
+      "duration-surface.json": "a4d9568c1faa4ffb63cb69f5338017f4b3c7e034dfdd9ff13b8504280979071d"
+    },
+    "fixture_sha256": {
+      "tools/serve_live/test_sip_outbound.py": "f001a9e38892af2957cb809ee993feee52b8ac5aaba99a0ca33c49bafb5b4a8e",
+      "tools/serve_live/sip_clock_fixture.cpp": "6e0383404fcd40f0327ac0682658e590450e6232cfb9c710f158a988540ffb6c",
+      "tests/server_live_session_test.cpp": "ee5a61e741dc79bd2650baf3c1ffc1209dfbdc28a86eaeb38b7a9ac0a946fe47",
+      "tests/server_live_frontend_test.cpp": "2cdaa8eb954b638e6d35dd485b3c22c226c55a22089c9922324f0c65a68a7845",
+      "tests/server_live_recording_test.cpp": "e3a643342623f3f88c6a73cffff7c9f14bd16cc1455ebb8ff5627b2ab3f63973",
+      "tests/server_live_frontend_work_test.cpp": "04c41abcd4e3b8604ebf601cb2e359b79d933b7bb697a393a083d031344991cd",
+      "tests/server_realtime_vad_test.cpp": "8daaec459e89213271d7e9144cca844c9a5ed0b70e3ed6d4f4d03c62ee5186e3"
+    }
+  },
+  "surface": {
+    "reviewed": 1419,
+    "changed": 52,
+    "mutations": 40
+  },
+  "live": [
+    {
+      "stage": "http-10",
+      "engine": "572035cda85892679dfc26b48d5a8490eb3b4bdceb3955ddd7572e297d7406c6",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "seconds": 42.62721924390644,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "public_requests": 4,
+        "attachments": 1,
+        "controls": 32,
+        "chats": 1
+      },
+      "nvml_samples": 42,
+      "owned_pids_released": true,
+      "ports_released": true,
+      "measured": {
+        "status": "PASS",
+        "session": "live_99d48982511f1139e28810bb829ce465",
+        "fixture_command": "before_answer",
+        "ring_wait_min_ms": 350,
+        "first_output_ms": 0.3541666666666667,
+        "output_pcm_bytes": 28800,
+        "rtp_output": {
+          "tone_hz": 720,
+          "peak": 8973,
+          "other": 2
+        },
+        "wss_input": {
+          "tone_hz": 440,
+          "peak": 8970,
+          "other": 0
+        },
+        "recording": {
+          "frames": 140421,
+          "channels": 2,
+          "rate": 24000,
+          "left": {
+            "tone_hz": 440,
+            "peak": 8970,
+            "other": 0
+          },
+          "right": {
+            "tone_hz": 720,
+            "peak": 9000,
+            "other": 0
+          },
+          "bytes": 561728,
+          "sha256": "4d89a0ab482e2234db8e27fc6bffe80088a95e91722090d5919102839fc47b9d"
+        },
+        "http": [
+          {
+            "path": "/v1/live/sessions",
+            "status": 201,
+            "trace": "req-39cf04034f0f3d42740ca699f3dbdf73",
+            "error": null,
+            "param": null,
+            "diagnostic": "",
+            "bytes": 85
+          },
+          {
+            "path": "/v1/live/sessions/live_99d48982511f1139e28810bb829ce465/hangup",
+            "status": 200,
+            "trace": "req-e0af8fb1f31e5543c30d63706e70a92a",
+            "error": null,
+            "param": null,
+            "diagnostic": "",
+            "bytes": 0
+          },
+          {
+            "path": "/v1/live/sessions/live_99d48982511f1139e28810bb829ce465/content",
+            "role": "beta",
+            "status": 404,
+            "bytes": 110,
+            "trace": "req-f815fa8c4fc2047322f63ea82f01e6f1"
+          },
+          {
+            "path": "/v1/live/sessions/live_99d48982511f1139e28810bb829ce465/content",
+            "role": "alpha",
+            "status": 200,
+            "bytes": 561728,
+            "trace": "req-76335a878895b43d897212925f1962be"
+          }
+        ],
+        "events": [
+          {
+            "session": "live_99d48982511f1139e28810bb829ce465",
+            "type": "transport.ringing",
+            "event": "event_0dc92d2df2eec08322ce18020b5622eb",
+            "error": null
+          },
+          {
+            "session": "live_99d48982511f1139e28810bb829ce465",
+            "type": "transport.answered",
+            "event": "event_f02d7426ecb569ff52dd10998da5eb28",
+            "error": null
+          }
+        ],
+        "core": "42"
+      },
+      "artifacts": {
+        "plan.json": "887018de8d55c8d5408a3c9457e022c45b43f3c737e384b2be8453a154766292",
+        "result.json": "d30352131f6bd994b3f2e432d3e7a1e57425ed3fbff44d84d15558de1c600f2f",
+        "business.json": "c07f5239da704f42bada48404f6d5479cfc0c443c3ff38d9edd45075484d78aa",
+        "counts.json": "8705d9c786122d093050de9edf59790a31f7b047cbde5875e57244697f47b664",
+        "cleanup.json": "a83ce1fc19526d606e9a3145e8d7e0f7cec88c7c52a4a0f40be8f8e5db61ea05",
+        "http.json": "e61db10e1fcd1327dda24333785d148bc0363c6e215a9ce02588a97b64d15934",
+        "model-identity.json": "d20c344be6847f0423e7e747ecd8f3deef0fede5b34adc9bea9c0315be7d3f85",
+        "progress.json": "3189fca57d0a0464c92ebcc8d9d12468930d5b2f9d325a9fa5802a037f2a4320",
+        "lease/exit.json": "77230fdb8f528910ff5e1382e9f989eceb0b10eac67ff4682eae79269f227ac2",
+        "lease/events.jsonl": "4d232951f60208c6b93a9a6081366612115ea823e8f8e0d5cc7ea4ac2d295a5b",
+        "lease/nvml-queries.jsonl": "78633859d78c0df86c69fe6cbf55d2b046fa1757a4088035c6f5be5ecd627bf4"
+      },
+      "driver_sources": {
+        "build/outbound-sip/early-http-carrier.py": "c3ff8a59d38a296642df88ae2f38b0f3815cb9d146cdaf6a08fd81bf67c4e3bf",
+        "tools/serve_live/test_sip_outbound.py": "f001a9e38892af2957cb809ee993feee52b8ac5aaba99a0ca33c49bafb5b4a8e",
+        "tools/serve_live/worker_runtime.py": "fc987a1bd6c6e9ae97cc28a21eb47104225c07b19c3a692cafbfdc7d2f8d310d",
+        "tools/serve_realtime/transcription_acceptance.py": "3b9325e3ef260f80388019a60d2b0fbfd2737bfea4d97706a88b9a1255d7d9c2",
+        "tools/serve_live/fixture_acceptance.py": "291ed8a68f9b962515147dc2d3cd053e36f1ebf822e7be3a41fe54b8aee8858d",
+        "tools/serve_live/responses_acceptance.py": "b0d5ce92fc52c6747ede8ade277809c07ca609a6f62cb7d25dcb5ab92ca2c662",
+        "build/outbound-sip/duration-http-carrier.py": "86a43d346650be9a2646b8b55deed13524ef21437b78b3a7cf245206611265ff",
+        "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4"
+      }
+    },
+    {
+      "stage": "http-11",
+      "engine": "79e7a2911cf80c95ef2d56576dc0e9eccc3cb99c1817323050d76f25241bc776",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "seconds": 43.59195318073034,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "public_requests": 4,
+        "attachments": 1,
+        "controls": 32,
+        "chats": 1
+      },
+      "nvml_samples": 43,
+      "owned_pids_released": true,
+      "ports_released": true,
+      "measured": {
+        "status": "PASS",
+        "session": "live_65558adbfd42a93282af5cb0ed617543",
+        "fixture_command": "before_answer",
+        "ring_wait_min_ms": 350,
+        "first_output_ms": 0.375,
+        "late_rtp_packets_while_waiting_for_bye": 14,
+        "hangup_waited_for_peer": true,
+        "output_pcm_bytes": 28800,
+        "rtp_output": {
+          "tone_hz": 720,
+          "peak": 8973,
+          "other": 2
+        },
+        "wss_input": {
+          "tone_hz": 440,
+          "peak": 8970,
+          "other": 0
+        },
+        "recording": {
+          "frames": 139569,
+          "channels": 2,
+          "rate": 24000,
+          "left": {
+            "tone_hz": 440,
+            "peak": 8970,
+            "other": 0
+          },
+          "right": {
+            "tone_hz": 720,
+            "peak": 9000,
+            "other": 0
+          },
+          "bytes": 558320,
+          "sha256": "c7341565fab5b57aced2c0dd56dafb4f49b8f3583d36a35d5c2e42ee73ae6f54"
+        },
+        "http": [
+          {
+            "path": "/v1/live/sessions",
+            "status": 201,
+            "trace": "req-7e2dda8b11d8c758aa5f7ea1b48765e4",
+            "error": null,
+            "param": null,
+            "diagnostic": "",
+            "bytes": 85
+          },
+          {
+            "path": "/v1/live/sessions/live_65558adbfd42a93282af5cb0ed617543/hangup",
+            "status": 200,
+            "trace": "req-9f89d9f7a9cdd22d24e7d1b76ea2b524",
+            "error": null,
+            "param": null,
+            "diagnostic": "",
+            "bytes": 0
+          },
+          {
+            "path": "/v1/live/sessions/live_65558adbfd42a93282af5cb0ed617543/content",
+            "role": "beta",
+            "status": 404,
+            "bytes": 110,
+            "trace": "req-6ca6f2d7b274c49ccca7cba886086ff1"
+          },
+          {
+            "path": "/v1/live/sessions/live_65558adbfd42a93282af5cb0ed617543/content",
+            "role": "alpha",
+            "status": 200,
+            "bytes": 558320,
+            "trace": "req-d836ad1f49ad9568535e62fb7bcd4008"
+          }
+        ],
+        "events": [
+          {
+            "session": "live_65558adbfd42a93282af5cb0ed617543",
+            "type": "transport.ringing",
+            "event": "event_8afdc56abb127817301d2e0ff8995a93",
+            "error": null
+          },
+          {
+            "session": "live_65558adbfd42a93282af5cb0ed617543",
+            "type": "transport.answered",
+            "event": "event_70260aa649f8a887d437f0e462225719",
+            "error": null
+          }
+        ],
+        "core": "42"
+      },
+      "artifacts": {
+        "plan.json": "fdcc35836853c3c1e742b130d003e445f7d6c22eab7361b56a6020de166b8d55",
+        "result.json": "09ad6feeddcc06ceabb69f46038bb97202f9df0435c154ffb9824936d3587b83",
+        "business.json": "8be87422e32132f9340c17d2b1241f5369dfd178eddc50e8b9a58dd34ad21c10",
+        "counts.json": "8705d9c786122d093050de9edf59790a31f7b047cbde5875e57244697f47b664",
+        "cleanup.json": "8774f49cab51103e40b4e3ffdcf20ba4c3b3fc367b550c9fc9ec75235a6bd689",
+        "http.json": "c5ca8fa68ccf95736698fbae2f07944afb9b45711a25fdbffcc11650e7c4325f",
+        "model-identity.json": "e1d7326a3549cde63e9406f1105dc00e79dbb63041dbeec0f7f9c37b0782d5dd",
+        "progress.json": "19b58ac86e487285ec3e568824bf9c75756e7a2ac7b9baaf03a57764d9babd80",
+        "lease/exit.json": "118bc2a072bd8edd64b3c605ceb30fde452ebd12cd59948904eec54a50ffe3a8",
+        "lease/events.jsonl": "ab484ce96c7e30fc1262b49cc6f1cb8efb28eaa415fd5672caee333eccd4e782",
+        "lease/nvml-queries.jsonl": "87e71eebd8c0e3d896446308c918d6599b38b4c9340d1945cac8eed6814cc532"
+      },
+      "driver_sources": {
+        "build/outbound-sip/early-http-carrier.py": "c3ff8a59d38a296642df88ae2f38b0f3815cb9d146cdaf6a08fd81bf67c4e3bf",
+        "tools/serve_live/test_sip_outbound.py": "f001a9e38892af2957cb809ee993feee52b8ac5aaba99a0ca33c49bafb5b4a8e",
+        "tools/serve_live/worker_runtime.py": "fc987a1bd6c6e9ae97cc28a21eb47104225c07b19c3a692cafbfdc7d2f8d310d",
+        "tools/serve_realtime/transcription_acceptance.py": "3b9325e3ef260f80388019a60d2b0fbfd2737bfea4d97706a88b9a1255d7d9c2",
+        "tools/serve_live/fixture_acceptance.py": "291ed8a68f9b962515147dc2d3cd053e36f1ebf822e7be3a41fe54b8aee8858d",
+        "tools/serve_live/responses_acceptance.py": "b0d5ce92fc52c6747ede8ade277809c07ca609a6f62cb7d25dcb5ab92ca2c662",
+        "build/outbound-sip/duration-close-http-carrier.py": "8f4206d8714ccafae32876313bd8dbdb61b095cda1c82befc71aabb87b13a766",
+        "tools/serve_live/test_sip_media.py": "100fef9e77d5dbff1c93df452e69bf8fa071b305030e36c49c2b5979b711d2e4"
+      }
+    }
+  ],
+  "provider": "isolated TLS carrier reached only over loopback",
+  "pending": [
+    "managed primary and fallback package qualification and issuance"
+  ]
+}

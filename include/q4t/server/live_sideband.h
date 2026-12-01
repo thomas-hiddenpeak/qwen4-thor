@@ -15,8 +15,9 @@
 namespace q4t::server {
 class LiveSideband {
  public:
-  explicit LiveSideband(std::unique_ptr<HttpBodyLease> memory = {})
-      : memory_(std::move(memory)) {}
+  explicit LiveSideband(std::unique_ptr<HttpBodyLease> memory = {},
+                        bool transport_history = false)
+      : memory_(std::move(memory)), transport_history_(transport_history) {}
   using Clock = std::chrono::steady_clock;
   enum class Read { kEvent, kPending, kCompleted, kLost };
   struct Command {
@@ -50,6 +51,8 @@ class LiveSideband {
   void Expire(Clock::time_point now);
   void Lost(Clock::time_point now, bool session_changed = false) noexcept;
   const std::unique_ptr<HttpBodyLease> memory_;
+  const bool transport_history_;
+  Clock::time_point finished_at_{};
   mutable std::mutex mutex_;
   std::deque<Entry> events_;
   std::shared_ptr<const std::string> realtime_session_;

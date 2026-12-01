@@ -6,11 +6,7 @@
 namespace q4t::service {
 bool SelectLiveRtpAudio(const GstSDPMedia* media, LiveRtpCodec* selected,
                         bool static_g711) {
-  constexpr LiveRtpCodec codecs[] = {
-      {-1, "OPUS", "opusenc", "opusdec", "rtpopuspay", "rtpopusdepay", 48000},
-      {-1, "PCMU", "mulawenc", "mulawdec", "rtppcmupay", "rtppcmudepay", 8000},
-      {-1, "PCMA", "alawenc", "alawdec", "rtppcmapay", "rtppcmadepay", 8000}};
-  for (const auto& codec : codecs) {
+  for (const auto& codec : kLiveRtpCodecs) {
     for (guint i = 0; i < gst_sdp_media_formats_len(media); ++i) {
       const char* format = gst_sdp_media_get_format(media, i);
       int pt = -1;

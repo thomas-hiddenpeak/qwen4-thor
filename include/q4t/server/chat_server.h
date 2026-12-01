@@ -15,6 +15,7 @@
 #include <array>
 #include <atomic>
 #include <condition_variable>
+#include <deque>
 #include <cstdint>
 #include <future>
 #include <memory>
@@ -98,6 +99,7 @@ namespace server {
 struct RealtimeTranslationNative;
 struct LiveSessionCallbacks;
 class LiveSideband;
+class OutboundSipCall;
 enum class LiveTransport;
 struct EmbeddingStepResult;
 class RequestDiagnostics;
@@ -373,7 +375,9 @@ class ChatServer {
   LiveSessionCallbacks MakeLiveCallbacks(
       const ClientIdentity& client, const std::string& id, size_t message_bytes,
       LiveTransport transport, std::shared_ptr<LiveSideband> sideband = {},
-      std::shared_ptr<const io::Json> fork_state = {});
+      std::shared_ptr<const io::Json> fork_state = {},
+      std::function<std::chrono::steady_clock::duration()> connected_elapsed =
+          {});
   ObjectReply LoadLiveFork(int fd, const ClientIdentity& client,
                            std::string_view source,
                            std::shared_ptr<const io::Json>* state);
@@ -492,6 +496,8 @@ class ChatServer {
   struct LiveMediaThread {
     std::string client, session;
     std::weak_ptr<LiveSideband> sideband;
+    std::weak_ptr<OutboundSipCall> outbound;
+    std::shared_ptr<LiveSideband> outbound_terminal;
     bool webrtc_call = false;
     std::atomic<bool> hangup{false};
     std::shared_future<bool> completion;
@@ -500,6 +506,11 @@ class ChatServer {
   };
   std::mutex live_media_mu_;
   std::array<LiveMediaThread, 4> live_media_threads_;
+  struct EndedSipCall {
+    std::string client, session;
+    std::shared_ptr<LiveSideband> progress;
+  };
+  std::deque<EndedSipCall> ended_sip_calls_;
   std::string live_webrtc_address_;
   bool live_recordings_ = false;
   std::string sip_trunks_file_;

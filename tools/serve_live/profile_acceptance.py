@@ -89,7 +89,7 @@ def prepare_profiles(out, envelope, selected, expected, ingress_sha256, *,
         live.prepare(phase, receipt, protected=protected, build=build, previous_fixture=previous_fixture)
         plan = pkg.read(phase/'plan.json')
         plan['port'], plan['operations_port'], plan['public_port'] = ports[3*index:3*index+3]
-        workers.Stage.prepare_fixture(phase, plan, installed_workers)
+        workers.Stage.prepare_fixture(phase, plan, installed_workers, qualified=expected)
         pkg.require(plan['live_workers'] == expected, 'media/engine qualification drift')
         package_dir = Path(plan['binary']).parent
         shutil.copy2(phase/'client-policy.json', package_dir/'client-policy.json')
@@ -125,6 +125,10 @@ class Stage(workers.ice.Stage):
                   controls=2000, seconds=300)
 
     def __init__(self, plan):
+        if 'outbound_sip_handoff' in plan:
+            from tools.serve_live import outbound_profiles
+            outbound_profiles.check_carrier(Path(plan['output']).parent/'carrier', plan[outbound_profiles.KEY])
+            self.limits = dict(self.limits, outbound_sip_handoff=outbound_profiles.actor.LIMIT[plan['name']])
         if 'realtime_transcription_handoff' in plan:
             from tools.serve_responses import realtime_credential_profiles as credential_profiles
             self.limits = dict(self.limits, **{credential_profiles.KEY: credential_profiles.LIMIT[plan['name']]})
@@ -213,6 +217,9 @@ class Stage(workers.ice.Stage):
         pkg.save(self.out/'capabilities.json', capabilities)
         pkg.require(status == 200 and capabilities.get('protocol_source_sha256') ==
                     cfg['protocol_source_sha256'], 'capability identity: '+str(status))
+        if 'outbound_sip_handoff' in self.plan:
+            from tools.serve_live import outbound_profiles
+            outbound_profiles.business(self)
         if 'realtime_transcription_handoff' in self.plan:
             from tools.serve_responses import realtime_credential_profiles
             realtime_credential_profiles.business(self)

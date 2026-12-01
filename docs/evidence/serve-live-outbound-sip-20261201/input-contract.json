@@ -1,0 +1,65 @@
+{
+  "stage": "development_input_and_response_contract",
+  "operation": "POST /live/sessions",
+  "wire_source": {
+    "repository": "openai/openai-openapi",
+    "revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "operation": "POST /live/sessions"
+  },
+  "base": "a3bebc4dacb779085c2f85dce500fcd93084d877",
+  "native": {
+    "compiler": "14.2.0",
+    "options": [
+      "-std=c++23",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "cases": [
+      "live_shape_matches_actual_sdk_type_oracle",
+      "live_shape_duplicate_keys_and_bounded_error_path",
+      "live_shape_large_owned_string_rejected_before_schema_walk",
+      "live_shape_invalid_root_does_not_accept_an_empty_object",
+      "live_outbound_sip_request_response_and_fork_contracts",
+      "live_outbound_sip_provider_tls_authority_and_port",
+      "live_outbound_sip_phone_and_digest_credential_byte_limits",
+      "file_fetch_url_and_relative_redirect_contracts",
+      "file_fetch_address_policy_blocks_private_and_mapped_bypasses"
+    ],
+    "existing_file_fetch_cases": "Two unchanged registered test bodies compiled from tests/server_file_fetch_test.cpp",
+    "media_handler": "compiled with -fsyntax-only"
+  },
+  "sdk": {
+    "node": "7.47.0",
+    "typescript": "5.9.3",
+    "vectors": 808,
+    "accepted": 144,
+    "rejected": 664,
+    "concrete_checks": 3096,
+    "native_differences": 0
+  },
+  "local_schema": {
+    "official_and_native_pairs": 22,
+    "private_response_cases": 5,
+    "published_schema_and_bundle_tests": 2,
+    "reviewed_source_anchors": 1408
+  },
+  "sha256": {
+    "live_graph": "ea4444cdfb69985de165a4afeb2c07b07ebf012a915dedd3db3f552a1154f40c",
+    "sdk_oracle": "3554f2eed6951c092867ee1acaec6e2a884bcb541fe84565758b8493f43937ec",
+    "application_schema": "82957516d5e5d6616f17b54843ad87fc9de94a0b3a75ab555b36790ee118beb6",
+    "standalone_openapi": "fc32dc4a9faa721ef0f7a8c87bd79cdfd88b9e170570bd9f9a3f1b137756b159"
+  },
+  "earlier_failed_check": "The new negative test retained nested vector element pointers across mutation. Independent copies now exercise all three objects. The first native run failed and is superseded by the nine passing cases.",
+  "real_outbound_calls": 0,
+  "additional_model_starts": 0,
+  "sdk_business_matrix_credit": 0,
+  "remaining": [
+    "owner-scoped asynchronous calling, public DNS pinning and verified TLS",
+    "SIP Digest 401/407, call cancellation and in-dialog controls",
+    "ringing/answered/failed sideband progress within 3 minutes to answer and 2 hours connected",
+    "real Opus/SDES-SRTP and termination on an isolated carrier",
+    "issued six-client CPU/GPU business and recovery qualification"
+  ]
+}

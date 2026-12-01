@@ -90,8 +90,8 @@ def gpu_command(record):
         (name == 'nsys' and any(v in argv[1:3] for v in ('launch', 'profile'))))
 
 
-def nvml_pids(log_path, log_max_bytes=None):
-    result = nvml_process_query.query(timeout=5)
+def nvml_pids(log_path, log_max_bytes=None, session=None):
+    result = session.query() if session is not None else nvml_process_query.query(timeout=5)
     with open_log(log_path, 'a', log_max_bytes) as log:
         log.write(json.dumps(result) + '\n')
     if result['status'] != 'OK':
@@ -330,9 +330,12 @@ def publish_exit_receipt(pending, status):
 
 def run_guard(command, out, lock_path, interval=1.0, grace=30.0, lease_fd=None,
               compute_backend=DEFAULT_COMPUTE_BACKEND, log_max_bytes=None,
-              inherit_lease=False, managed_monitor=None, inherited_fds=()):
+              inherit_lease=False, managed_monitor=None, inherited_fds=(),
+              nvml_session=False):
     if compute_backend not in ('nvidia-smi', 'nvml'):
         raise ValueError('unknown compute backend')
+    if nvml_session and (compute_backend != 'nvml' or managed_monitor is not None):
+        raise ValueError('lease-scoped NVML requires the strict NVML guard')
     if managed_monitor is not None and (
             not inherit_lease or compute_backend != 'nvml'):
         raise ValueError('managed monitoring requires inherited NVML lease')
@@ -347,10 +350,11 @@ def run_guard(command, out, lock_path, interval=1.0, grace=30.0, lease_fd=None,
         raise ValueError('monitor log limit must be at least 64KiB')
     out.mkdir(parents=True, exist_ok=False)
     scan = inspect
+    session = None
     if compute_backend == 'nvml':
         def scan(*args):
             return inspect(*args, compute_query=lambda: nvml_pids(
-                out / 'nvml-queries.jsonl', log_max_bytes))
+                out / 'nvml-queries.jsonl', log_max_bytes, session))
     if managed_monitor is not None:
         scan = managed_monitor
     status = {'status': 'INITIALIZING', 'command': command,
@@ -408,6 +412,9 @@ def run_guard(command, out, lock_path, interval=1.0, grace=30.0, lease_fd=None,
             record('lease_acquired')
             require_pidfd_support()
             record('cleanup_capabilities', pidfd=True)
+            if nvml_session:
+                status['nvml_worker_lifetime'] = 'lease'
+                session = nvml_process_query.LeaseSession()
             snapshot = scan()
             record('preflight', **snapshot)
             if snapshot['conflicts']:
@@ -457,6 +464,17 @@ def run_guard(command, out, lock_path, interval=1.0, grace=30.0, lease_fd=None,
                     status['cleanup_error'] = repr(error)
                     cleanup_failed = True
                 status['child_returncode'] = child.returncode
+            if session is not None:
+                try:
+                    status['nvml_session'] = session.close()
+                    closed = status['nvml_session']['status']
+                    if closed != 'OK' and not (
+                            closed == 'ABORTED' and status['status'] == 'ENV_ABORT'):
+                        raise RuntimeError('lease-scoped NVML worker did not close cleanly')
+                except (Exception, KeyboardInterrupt) as error:
+                    status['status'] = 'ENV_ABORT'
+                    status['monitor_cleanup_error'] = repr(error)
+                    cleanup_failed = True
             if managed_monitor is not None:
                 try:
                     status['compute_monitor'] = managed_monitor.close()
@@ -512,6 +530,8 @@ def main():
                         help='retain two generations per monitor log with this byte limit per file')
     parser.add_argument('--lease-fd', type=int,
                         help='inherited exclusive lease; external owner handles recovery')
+    parser.add_argument('--nvml-session', action='store_true',
+                        help='initialize NVML once per strict lease and sample each device on every poll')
     parser.add_argument('--inherit-lease', action='store_true',
                         help='pass the held lease to an owned managed phase')
     parser.add_argument('--inherit-fd', type=int, action='append', default=[],
@@ -521,12 +541,15 @@ def main():
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
     if not command:
         parser.error('a command after -- is required')
+    if args.nvml_session and args.compute_backend != 'nvml':
+        parser.error('--nvml-session requires --compute-backend nvml')
     out = args.output.resolve()
     if not any(out.is_relative_to(ROOT / p) for p in ('build', '.q4t-work')):
         parser.error('output must be under build/ or .q4t-work/')
     result = run_guard(command, out, common_lock(), lease_fd=args.lease_fd,
                        compute_backend=args.compute_backend, log_max_bytes=args.log_max_bytes,
-                       inherit_lease=args.inherit_lease, inherited_fds=args.inherit_fd)
+                       inherit_lease=args.inherit_lease, inherited_fds=args.inherit_fd,
+                       nvml_session=args.nvml_session)
     raise SystemExit(result)
 
 

@@ -152,6 +152,7 @@ set(protocol_inputs
   src/audio/stream_resample.cpp
   src/audio/noise_fft.h
   include/q4t/audio/noise_reduction.h
+  include/q4t/audio/session_duration.h
   include/q4t/audio/stream_resample.h
   include/q4t/runtime/prefill_kernels.h
   include/q4t/model/linear.h
@@ -573,6 +574,7 @@ set(protocol_inputs
   src/server/sip_service.cpp
   src/server/sip_child.cpp
   src/server/sip_child.h
+  include/q4t/server/sip_call_limits.h
   include/q4t/server/sip_refer_target.h
   include/q4t/server/sip_service.h
   include/q4t/server/sip_webhook.h
@@ -764,6 +766,11 @@ set(protocol_inputs
   src/server/realtime_call_pcm.h
   src/server/live_sideband.cpp
   src/server/live_media_process.cpp
+  include/q4t/service/public_address.h
+  src/server/sip_outbound_call.cpp
+  src/server/sip_outbound_call.h
+  src/server/sip_outbound_request.h
+  src/server/sip_outbound_request.cpp
   src/server/live_responses_settings.cpp
   src/server/sip_control_contract.h
   src/server/live_responses_validation.cpp

@@ -9,9 +9,11 @@
 namespace q4t::server {
 class LiveAudioOutput {
  public:
-  LiveAudioOutput(RealtimeAudioFormat format, uint64_t begin_ticks,
-                  LiveEventSink emit, std::function<bool()> cancelled = {},
-                  std::string client_event = {}, LiveRecordSink record = {});
+  LiveAudioOutput(
+      RealtimeAudioFormat format, uint64_t begin_ticks, LiveEventSink emit,
+      std::function<bool()> cancelled = {}, std::string client_event = {},
+      LiveRecordSink record = {},
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   bool Valid() const { return valid_; }
   ObjectReply Append(const RealtimeSpeechEvent& event);
   void Cancel() noexcept { cancelled_ = true; }
@@ -25,7 +27,7 @@ class LiveAudioOutput {
   ObjectReply Emit(io::Json event);
   ObjectReply Fail(std::string_view message);
   const RealtimeAudioFormat format_;
-  const uint64_t begin_ticks_;
+  const uint64_t begin_ticks_, limit_ticks_;
   const LiveEventSink emit_;
   const LiveRecordSink record_;
   const std::function<bool()> interrupted_;

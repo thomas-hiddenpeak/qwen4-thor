@@ -14,7 +14,7 @@ int Decimal(std::string_view text) {
 
 // Missing fmtp defaults to DTMF events 0-15. For an explicit event list,
 // answer only with the intersection of the offered set and the SDK keys.
-uint16_t Events(const GstSDPMedia* media, int pt) {
+uint16_t Events(const GstSDPMedia* media, int pt, int max_event = 255) {
   std::optional<uint16_t> mask;
   for (guint i = 0;
        const char* attr = gst_sdp_media_get_attribute_val_n(media, "fmtp", i);
@@ -35,7 +35,7 @@ uint16_t Events(const GstSDPMedia* media, int pt) {
       const int low = Decimal(range.substr(0, dash));
       const int high =
           dash == range.npos ? low : Decimal(range.substr(dash + 1));
-      if (low < 0 || high < low || high > 255) return 0;
+      if (low < 0 || high < low || high > max_event) return 0;
       for (int n = low; n <= std::min(high, 15); ++n) *mask |= 1u << n;
       if (comma == list.npos) break;
       list.remove_prefix(comma + 1);
@@ -44,6 +44,12 @@ uint16_t Events(const GstSDPMedia* media, int pt) {
   return mask.value_or(0xffff);
 }
 }  // namespace
+
+bool ValidSipDtmfAnswer(const GstSDPMedia* media,
+                        const SipDtmfFormat& offered) {
+  const auto events = Events(media, offered.payload, 15);
+  return events && (events & ~offered.events) == 0;
+}
 
 SipDtmfFormat SelectSipDtmf(const GstSDPMedia* media,
                             const LiveRtpCodec& audio) {

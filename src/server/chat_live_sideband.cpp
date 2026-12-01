@@ -26,19 +26,29 @@ void ChatServer::HandleLiveSideband(int fd, std::string_view path,
                       "invalid_request", "graceful_close");
     return;
   }
-  std::shared_ptr<LiveSideband> stream;
+  std::shared_ptr<LiveSideband> stream, terminal;
   bool owned = false;
   {
     std::lock_guard lock(live_media_mu_);
     for (const auto& slot : live_media_threads_) {
-      if (client.Scoped() && !slot.finished.load() && slot.attachable.load() &&
+      if (client.Scoped() && slot.attachable.load() &&
           slot.client == client.Id() && slot.session == id) {
-        stream = slot.sideband.lock();
-        owned = true;
+        if (!slot.finished.load()) stream = slot.sideband.lock();
+        if (!realtime) terminal = slot.outbound_terminal;
+        owned = stream || terminal || !slot.finished.load();
         break;
       }
     }
+    if (!owned && client.Scoped() && !realtime) {
+      for (const auto& entry : ended_sip_calls_) {
+        if (entry.session == id && entry.client == client.Id()) {
+          terminal = entry.progress;
+          break;
+        }
+      }
+    }
   }
+  if (!stream) stream = terminal;
   if (!stream) {
     detail::SendError(
         fd, owned ? 503 : 404,
@@ -54,9 +64,13 @@ void ChatServer::HandleLiveSideband(int fd, std::string_view path,
   }
   uint64_t next = 0;
   std::shared_ptr<const std::string> snapshot;
-  if (auto reply = realtime ? stream->AttachRealtime(&next, &snapshot)
-                            : stream->Attach(&next, LiveSideband::Clock::now());
-      !reply.ok()) {
+  auto reply = realtime ? stream->AttachRealtime(&next, &snapshot)
+                        : stream->Attach(&next, LiveSideband::Clock::now());
+  if (reply.http_status == 404 && terminal && terminal != stream) {
+    stream = terminal;
+    reply = stream->Attach(&next, LiveSideband::Clock::now());
+  }
+  if (!reply.ok()) {
     detail::SendError(fd, reply.http_status, reply.ClientMessage(), {},
                       reply.ClientCode());
     return;

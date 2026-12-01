@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <span>
 
+#include "q4t/audio/session_duration.h"
 #include "q4t/status.h"
 
 namespace q4t::audio {
@@ -23,10 +24,10 @@ class AsrStreamResampler {
   // unity DC per fractional phase, FP64 sum -> FP32, zero extension at ends.
   // At most 48 input samples of lookahead, not an extra timestamp offset.
   // Output count is floor(total_input*output_rate/rate), not per-chunk rounding.
-  explicit AsrStreamResampler(uint32_t input_rate,
-                              uint64_t maximum_input_samples,
-                              uint32_t output_rate = 16000,
-                              bool normalized_input = true);
+  explicit AsrStreamResampler(
+      uint32_t input_rate, uint64_t maximum_input_samples,
+      uint32_t output_rate = 16000, bool normalized_input = true,
+      AudioSessionDuration duration = AudioSessionDuration::kRealtime);
   // Exporting already processed PCM can explicitly accept finite sinc
   // overshoot. This never changes the default normalized ASR input contract.
   bool Valid() const { return valid_; }

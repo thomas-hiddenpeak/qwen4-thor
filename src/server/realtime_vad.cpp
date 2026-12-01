@@ -7,18 +7,21 @@
 
 namespace q4t::server {
 RealtimeVad::RealtimeVad(RealtimeAudioFormat format, uint64_t begin_ticks,
-                         RealtimeVadOptions options, Step step)
+                         RealtimeVadOptions options, Step step,
+                         AudioSessionDuration duration)
     : format_(format),
       origin_(begin_ticks),
+      limit_ticks_(AudioSessionTicks(duration)),
       options_(options),
       step_(std::move(step)),
-      resampler_(format.rate, 3600ULL * format.rate, 16000,
-                 format.encoding != RealtimeAudioEncoding::kFloat32) {
+      resampler_(format.rate, AudioSessionSeconds(duration) * format.rate,
+                 16000, format.encoding != RealtimeAudioEncoding::kFloat32,
+                 duration) {
   // Shared processed FP32 can contain finite sinc overshoot. Preserve those
   // exact samples for VAD and ASR; the resampler still rejects NaN and
   // infinity.
   valid_ = RealtimeAudioQueue(1, format).Valid() && resampler_.Valid() &&
-           origin_ <= kRealtimeSessionTicks && step_ &&
+           origin_ <= limit_ticks_ && step_ &&
            std::isfinite(options.threshold) && options.threshold >= 0 &&
            options.threshold <= 1 && options.prefix_ms <= 30000 &&
            options.silence_ms <= 30000;
@@ -31,7 +34,8 @@ uint64_t RealtimeVad::CursorTicks() const {
 Status RealtimeVad::Advance(const RealtimeAudioQueue& queue,
                             RealtimeVadProgress* out) {
   if (!valid_ || failed_ || !out || !queue.Valid() || queue.Cancelled() ||
-      queue.Format() != format_ || CursorTicks() < queue.PendingBeginTicks() ||
+      queue.AcceptedTicks() > limit_ticks_ || queue.Format() != format_ ||
+      CursorTicks() < queue.PendingBeginTicks() ||
       CursorTicks() > queue.AcceptedTicks())
     return Status::Fail("realtime VAD lifecycle or sample cursor differs");
   *out = {};

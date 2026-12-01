@@ -1,0 +1,327 @@
+{
+  "status": "ACCEPT_OUTBOUND_SIP_PRIMARY_LIGHT",
+  "scope": "Private, TLS-trusted carrier on isolated Thor loopback with the registered primary and light model settings.",
+  "previous_default_manifest": "18e963a0d77516b2d6e91fc6049bad30fb9d0d0dce3025659edc0b8b8ae630c6",
+  "candidate": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "protocol": "bb3a13abca8d5df84bb22020602d055cb70002d5f1a5754b2b7cae451993443a",
+  "native_discovery": {
+    "trunk": "transport.trunk",
+    "scheme": "sips",
+    "ring_timeout_seconds": 180,
+    "connected_timeout_seconds": 7200
+  },
+  "official_webrtc_sdk": {
+    "openai": "7.47.0",
+    "ws": "8.21.0"
+  },
+  "business": [
+    {
+      "profile": "primary",
+      "mtp": true,
+      "seconds": 43.862552613951266,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 73,
+        "outbound_sip_handoff": 5
+      },
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "sdk_webrtc_status": 201,
+      "sdk_session_closed": true,
+      "core_chat": "42",
+      "conversation": "created",
+      "call": {
+        "owner": "alpha",
+        "session_id": "live_910170451f2fe507b3abef1a3c1b9372",
+        "requests": [
+          {
+            "client": "alpha",
+            "method": "POST",
+            "path": "/v1/live/sessions",
+            "status": 201,
+            "request_id": "req-a0ee7bc1f1b7e32d6357f3189df69727"
+          },
+          {
+            "client": "alpha",
+            "method": "WSS",
+            "path": "/v1/live/sessions/live_910170451f2fe507b3abef1a3c1b9372/attach",
+            "status": 101
+          },
+          {
+            "client": "alpha",
+            "method": "POST",
+            "path": "/v1/live/sessions/live_910170451f2fe507b3abef1a3c1b9372/hangup",
+            "status": 200,
+            "request_id": "req-b44fb8d6324b8c556175656528af9be1"
+          },
+          {
+            "client": "beta",
+            "method": "GET",
+            "path": "/v1/live/sessions/live_910170451f2fe507b3abef1a3c1b9372/content",
+            "status": 404,
+            "request_id": "req-ac6ab4f9b45eb4e4710fb9584c19c15b"
+          },
+          {
+            "client": "alpha",
+            "method": "GET",
+            "path": "/v1/live/sessions/live_910170451f2fe507b3abef1a3c1b9372/content",
+            "status": 200,
+            "request_id": "req-f44463dda1cf07d81b9505c5ac49027c"
+          }
+        ],
+        "events": [
+          {
+            "type": "transport.ringing",
+            "id": "event_9967942580f3513728adac70cf647b84"
+          },
+          {
+            "type": "transport.answered",
+            "id": "event_8b741ac4925484b9be9d4a3d489bb08e"
+          }
+        ],
+        "carrier": [
+          "INVITE",
+          "180",
+          "200",
+          "ACK",
+          "BYE",
+          "200"
+        ],
+        "received": {
+          "hz": 440,
+          "peak": 8970,
+          "cross": 0
+        },
+        "sent": {
+          "hz": 720,
+          "peak": 8973,
+          "cross": 2
+        },
+        "recording": {
+          "sha256": "bb29bc41b47fb87c4a29615769eb1bcec600094948e303e99996e23b4d5b11b1",
+          "size": 537016,
+          "frames": 134243,
+          "left": {
+            "hz": 440,
+            "peak": 8970,
+            "cross": 0
+          },
+          "right": {
+            "hz": 720,
+            "peak": 9000,
+            "cross": 0
+          }
+        },
+        "previous": null
+      },
+      "hangup_elapsed_ms": 4232,
+      "outgoing_evidence_sha256": "05ed5e308f638fb0e5a3dbb27255d39507da353ea03a06c7df604cd400019bc2",
+      "recording_owner_and_channels_checked": true,
+      "remaining_owned_processes": 0,
+      "ports_released": true,
+      "prior_record_sha256": "78e9d23572d993034b90fd67c9d7a79dfdf3d66cce400508d6275c4de7fd32b5",
+      "record_sha256": "6342bb488d2493c11cce6346c2108c5e8747474701f5be14ce9e48d3a1535d74"
+    },
+    {
+      "profile": "light",
+      "mtp": false,
+      "seconds": 40.65064772777259,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "sdk_posts": 1,
+        "chats": 1,
+        "controls": 71,
+        "outbound_sip_handoff": 7
+      },
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "sdk_webrtc_status": 201,
+      "sdk_session_closed": true,
+      "core_chat": "42",
+      "conversation": "recovered",
+      "call": {
+        "owner": "beta",
+        "session_id": "live_42684669f1882c6fac066ab724167df5",
+        "requests": [
+          {
+            "client": "beta",
+            "method": "GET",
+            "path": "/v1/live/sessions/live_910170451f2fe507b3abef1a3c1b9372/content",
+            "status": 404,
+            "request_id": "req-b9b11dc6922591fe8b20c6824a98f334"
+          },
+          {
+            "client": "alpha",
+            "method": "GET",
+            "path": "/v1/live/sessions/live_910170451f2fe507b3abef1a3c1b9372/content",
+            "status": 200,
+            "request_id": "req-691df2119da26b383da8e75d8b56572b"
+          },
+          {
+            "client": "beta",
+            "method": "POST",
+            "path": "/v1/live/sessions",
+            "status": 201,
+            "request_id": "req-39d3abbf25c42657e3af117f6464846c"
+          },
+          {
+            "client": "beta",
+            "method": "WSS",
+            "path": "/v1/live/sessions/live_42684669f1882c6fac066ab724167df5/attach",
+            "status": 101
+          },
+          {
+            "client": "beta",
+            "method": "POST",
+            "path": "/v1/live/sessions/live_42684669f1882c6fac066ab724167df5/hangup",
+            "status": 200,
+            "request_id": "req-b88b6d3656995f62319af8e7bd113b89"
+          },
+          {
+            "client": "alpha",
+            "method": "GET",
+            "path": "/v1/live/sessions/live_42684669f1882c6fac066ab724167df5/content",
+            "status": 404,
+            "request_id": "req-4362272e4d5ca2517c9ab309ec173047"
+          },
+          {
+            "client": "beta",
+            "method": "GET",
+            "path": "/v1/live/sessions/live_42684669f1882c6fac066ab724167df5/content",
+            "status": 200,
+            "request_id": "req-10572b473ea2e19fed85f42e71aa0e81"
+          }
+        ],
+        "events": [
+          {
+            "type": "transport.ringing",
+            "id": "event_bf5536b28c59114de2f56c151ecf5710"
+          },
+          {
+            "type": "transport.answered",
+            "id": "event_dfd7f18bd1f6e387c8e4efe6e145aac2"
+          }
+        ],
+        "carrier": [
+          "INVITE",
+          "180",
+          "200",
+          "ACK",
+          "BYE",
+          "200"
+        ],
+        "received": {
+          "hz": 620,
+          "peak": 8971,
+          "cross": 10
+        },
+        "sent": {
+          "hz": 860,
+          "peak": 8988,
+          "cross": 2
+        },
+        "recording": {
+          "sha256": "7a76d40e4e409cfe5232d5b9deec4470c6edee47f6d386a16e868035425d1b91",
+          "size": 550780,
+          "frames": 137684,
+          "left": {
+            "hz": 620,
+            "peak": 8971,
+            "cross": 10
+          },
+          "right": {
+            "hz": 860,
+            "peak": 9000,
+            "cross": 0
+          }
+        },
+        "previous": {
+          "session_id": "live_910170451f2fe507b3abef1a3c1b9372",
+          "sha256": "bb29bc41b47fb87c4a29615769eb1bcec600094948e303e99996e23b4d5b11b1",
+          "size": 537016
+        }
+      },
+      "hangup_elapsed_ms": 4374,
+      "outgoing_evidence_sha256": "5391471afb0d5e98d50c4408010e998e94fd6dbf9dcd29eccba6e0f1881a41b3",
+      "recording_owner_and_channels_checked": true,
+      "remaining_owned_processes": 0,
+      "ports_released": true,
+      "prior_record_sha256": "bd60688aa772a23be719b779a8c955832b79373f084408d60a43e7a132d38d31",
+      "record_sha256": "928c282efbade1ba5a2a0b091656ff8b7110889734d76b4211b47ee5ffb89972"
+    }
+  ],
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 81,
+    "cleanup_complete": true
+  },
+  "acceptance_sha256": "0b9655ffb34371e4a19e4b4418568f71ff982da43be30526d5e50ab94a5dae1c",
+  "registry_sha256": "0b39dc73673ca974bc4f5e03744b35fa4923fd0e3d5995ec57cb91205185f4ee",
+  "migration_permit_sha256": "deb4a79f556edce0010ccc853e2e2d5c8708b0915da70b4625e412320418f186",
+  "targeted_cpu": {
+    "python_media_tests": 14,
+    "cpp_tests": 3,
+    "python_migration_tests": 1,
+    "actual_record_counterexamples": 10,
+    "exact_previous_record_bytes": 2,
+    "inventory": {
+      "inventory_current": true,
+      "semantics_certified": false,
+      "fields": 53,
+      "completion_fields": 21,
+      "routes": 247,
+      "native_routes": 409,
+      "reviewed_source_anchors": 1419,
+      "mutation_checks": 40,
+      "errors": []
+    },
+    "node_qualification": "Both isolated plans imported the pinned openai 7.47.0 client with Node unavailable on PATH."
+  },
+  "previous_failed_attempts": [
+    {
+      "attempt": 1,
+      "cause": "Unprivileged carrier fixture tried to inspect PID 1 network namespace before dialing.",
+      "status": "COMMAND_FAILED",
+      "model_starts": 1,
+      "result_sha256": "2c9133f78d5def215ec06bdebf2691c8b8143e0f74cc06740e59a8b5453ff725",
+      "lease_sha256": "383294a03329cff0d1a54c539ea6fba187940c7275b66461249a2d7c76b9893d"
+    },
+    {
+      "attempt": 2,
+      "cause": "Hangup returned HTTP 504 with the old five-second budget. A separate strict monitoring sample later failed.",
+      "status": "ENV_ABORT",
+      "model_starts": 1,
+      "result_sha256": "6fe8df14aad4fda00edf65b9d73a951f2a79ee9bff3f4da1e0595c4e705bda32",
+      "lease_sha256": "220698e302cfcc9ed6227fec90750800e7e024712b907b5c7b91afb91c7e6676"
+    },
+    {
+      "attempt": 3,
+      "cause": "The call and recording succeeded. The isolated Node SDK runtime could not be resolved for the WebRTC check.",
+      "status": "COMMAND_FAILED",
+      "model_starts": 1,
+      "result_sha256": "fbd2e29b57cde46895d7b2e47ff301dc68c7573f23231c94cd09d5f14e4495ca",
+      "lease_sha256": "22341f1b90c2fc9c505699fc8b0a297cff14fa9e466ec8ef7df74ae54e702878"
+    }
+  ],
+  "host_recheck_after_env_abort_sha256": "79006e7942588590a5d689f909e1861401c60b9a7c09b18e3701525df8f53014",
+  "production_registration": false,
+  "pending": [
+    "Managed model recovery and gateway fallback business acceptance",
+    "Issue both packages and update the rollback and operator handoff"
+  ]
+}

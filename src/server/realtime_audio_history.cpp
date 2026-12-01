@@ -24,8 +24,10 @@ std::shared_ptr<AsrStreamInput> RealtimeAudioRecord::Stream() {
                  : nullptr;
 }
 RealtimeAudioHistory::RealtimeAudioHistory(std::string owner, size_t bytes,
-                                           size_t items)
+                                           size_t items,
+                                           AudioSessionDuration duration)
     : owner_(std::move(owner)),
+      duration_(duration),
       maximum_items_(items),
       budget_(std::make_shared<HttpBodyBudget>(bytes)) {
   valid_ = ValidRequestId(owner_) && bytes &&
@@ -55,8 +57,8 @@ Status RealtimeAudioHistory::Decode(
   auto record =
       std::shared_ptr<RealtimeAudioRecord>(new RealtimeAudioRecord(budget_));
   if (!record->lease_.Acquire(samples * sizeof(float))) return Full();
-  const auto status =
-      DecodeRealtimePcm(item, bytes, max_samples, &record->pcm_, cancelled);
+  const auto status = DecodeRealtimePcm(item, bytes, max_samples, &record->pcm_,
+                                        cancelled, duration_);
   if (!status) return status;
   // Charge allocation capacity, including a library's possible over-allocation.
   if (!record->lease_.GrowTo(record->pcm_.capacity() * sizeof(float)))
@@ -107,7 +109,7 @@ Status RealtimeAudioHistory::DecodeFinite(
       !item.sequence || !item.samples || item.bytes > kRealtimeAudioBytes ||
       item.samples > kRealtimeAudioBytes / width ||
       bytes.size() != item.samples * width || bytes.size() != item.bytes ||
-      item.end_ticks > kRealtimeSessionTicks ||
+      item.end_ticks > AudioSessionTicks(duration_) ||
       item.begin_ticks > item.end_ticks ||
       item.end_ticks - item.begin_ticks !=
           item.samples * (kRealtimeTicksPerSecond / item.format.rate) ||

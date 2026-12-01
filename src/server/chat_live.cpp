@@ -48,7 +48,8 @@ ObjectReply ChatServer::LoadLiveFork(int fd, const ClientIdentity& client,
 LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
     const ClientIdentity& client, const std::string& id, size_t message_bytes,
     LiveTransport transport, std::shared_ptr<LiveSideband> sideband,
-    std::shared_ptr<const Json> fork_state) {
+    std::shared_ptr<const Json> fork_state,
+    std::function<std::chrono::steady_clock::duration()> connected_elapsed) {
   // Keep CPU asset preparation outside both socket and session event loops.
   const auto input = PrepareRealtimeInput(client);
   const auto current_planning = [this, client](ChatPlanConfig* planning,
@@ -184,6 +185,7 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
   const auto counter = callbacks.configuration.count_text;
   callbacks.create = [this, client, input, current_planning, counter, id,
                       message_bytes, transport,
+                      connected_elapsed = std::move(connected_elapsed),
                       fork_state = std::move(fork_state),
                       sideband = std::move(sideband)](
                          const Json& configuration, const LiveEventSink& emit,
@@ -199,6 +201,7 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
                              live_recordings_ && identity.Scoped(), transport);
     if (!status) return Failure(status, error);
     LiveFrontendNative native;
+    native.connected_elapsed = connected_elapsed;
     native.input = input;
     native.emit = emit;
     if (sideband)
@@ -293,7 +296,7 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
           [this, client] {
             return stop_requested_.load() || !clients_.OwnsIdentity(client);
           },
-          std::move(recording_memory));
+          std::move(recording_memory), native.Duration());
     }
     auto selected = std::make_unique<NativeLiveClientBackend>(
         id, std::move(native), LiveClientContextCallbacks{counter, emit, {}},
