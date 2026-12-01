@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "records": [
+    {
+      "id": "resp_a5da917091e27ce509b3a24e14a4c009",
+      "reader": "python-2.8.1",
+      "writer": "python-2.33.0",
+      "owner": "owner",
+      "counted": 364
+    },
+    {
+      "id": "resp_52d5f9cb03de0413437820b11016c542",
+      "reader": "python-2.33.0",
+      "writer": "python-3.42.1",
+      "owner": "peer",
+      "counted": 364
+    },
+    {
+      "id": "resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+      "reader": "python-3.42.1",
+      "writer": "python-3.55.1",
+      "owner": "owner",
+      "counted": 364
+    },
+    {
+      "id": "resp_f63a45c93a0d09467b12eafe79a7fa04",
+      "reader": "python-3.55.1",
+      "writer": "node-6.34.0",
+      "owner": "peer",
+      "counted": 364
+    },
+    {
+      "id": "resp_cacb38855a0dbc030ccc66990d300a28",
+      "reader": "node-6.34.0",
+      "writer": "node-7.47.0",
+      "owner": "owner",
+      "counted": 364
+    },
+    {
+      "id": "resp_dd889a135fe57a78512047287dadc14f",
+      "reader": "node-7.47.0",
+      "writer": "python-2.8.1",
+      "owner": "peer",
+      "counted": 364
+    }
+  ],
+  "chat": "42",
+  "wire_sha256": "fa9c0970cc7c1205940e4e78adda2b15e96686dac708628d82c399d4eccd1150",
+  "source_sha256": "47ffa30c776bf2ae95a2824dcb1a0be40c4479420c9a8585321ac215b9274af0"
+}

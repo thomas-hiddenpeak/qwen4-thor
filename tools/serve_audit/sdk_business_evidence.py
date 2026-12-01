@@ -33,6 +33,7 @@ from .vector_batch_sdk_evidence import vector_batch_campaign
 from .issued_realtime_credentials import credential_campaign
 from .issued_sip_disposition import campaign as sip_disposition_campaign
 from .issued_upload_sdk import campaign as upload_handoff_campaign
+from .issued_response_record import campaign as response_record_campaign
 from .issued_webrtc_sdk import campaign as webrtc_call_campaign
 from .issued_incoming_sdk import campaign as incoming_call_campaign
 from .issued_outbound_sdk import campaign as outbound_sip_campaign
@@ -475,6 +476,10 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = project_review_campaign(
         EVIDENCE / 'serve-project-review-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = response_record_campaign(
+        EVIDENCE / 'serve-issued-response-records-20261201', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     counts, unassigned = index(catalog, suites)

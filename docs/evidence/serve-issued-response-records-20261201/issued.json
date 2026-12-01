@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "revision": 642,
+  "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+  "engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "external_route": false,
+  "strict_lease": "COMPLETED",
+  "lease_sha256": "2cede361d43c5d2365de0da575fc3914e213103b0d53897b5c519c40c3d2e886",
+  "monitor_samples": 50,
+  "monitor_sha256": "304e47734f807f810152b4522a9f09e6b0fe8ebe3d8a6bf3be22e7f4aa41655d",
+  "worker_reaped": true,
+  "model_context_observed": true,
+  "model_starts": 1,
+  "ingress_starts": 1,
+  "sdk_requests": 42,
+  "chats": 1,
+  "seconds": 49.676,
+  "model_exit": 0,
+  "remaining": [],
+  "ports_released": true,
+  "lease_held_through_cleanup": true,
+  "protected_deployment_files": 20,
+  "deployment_unchanged": true,
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 42,
+    "chats": 1,
+    "controls": 34
+  },
+  "source_sha256": "47ffa30c776bf2ae95a2824dcb1a0be40c4479420c9a8585321ac215b9274af0",
+  "business_sha256": "bc8ca5cc0bb2dc7ce99d52ec55429a2b32611f475ba6bf0a232b947db08b6fa8",
+  "wire_sha256": "fa9c0970cc7c1205940e4e78adda2b15e96686dac708628d82c399d4eccd1150",
+  "actors": {
+    "stage.py": "5bb83ec8a43f3bd291d2fc696b6467cb2d666e8bb1832c3a1fb67af715d62100",
+    "namespace.sh": "d917ccf77b06df321116469faaa4b60943089974343483808bf527ac92e21198",
+    "response_record_business.py": "4ff5f5d52a1716309428a2153f8d3846a6361c249f74ea046e882b48db543de7",
+    "agent_registry_business.py": "fcb93bead94faa0e0218420978ee53e5e9d205eb1152a5490ad069673f76ac56",
+    "agent_registry_reader.py": "22a76b56614360461d3222d6e3103742115c03087f5503ac2b1dca9cdbd976b1",
+    "agent_registry_reader.mjs": "6c2d35f9fbec475a857585e37d76523ea28b8d71b39b739e83a53c3135893cec"
+  },
+  "base_harness_sha256": "d654982262cf8927f5e857c0d7f1276a82164f0266d592a86ed08e692fe904e6",
+  "cpu_stock_exchanges": 18,
+  "cpu_sdk_projections_sha256": "21556315e8fc4acbaeeccb01f06ce4126c62c209bb480dcb8ea0bf4e04f0992d",
+  "private_receipts": {
+    "plan.json": "47100f07ae5549878086453c8f416fa858d75b1a0a5a000bb24200f83a496215",
+    "cleanup.json": "d2922bdf16dabf1a941e81bd608306379f6216419057c659a4e03a615a969fc8",
+    "result.json": "a9d3f4557e447fc9acda317bfb20a0d0f87373b6fff8e8582b3a621a534934b2",
+    "model-identity.json": "4ef48b844550d2f6f0a1052e172fc331bb6a1a2f3e2952165893c42866cf6c08",
+    "after-responses.wire": "2d3a6fffa50bd0500940dd28bc9e8bbf39a8c125e942fca5291a896b8eb9f757"
+  }
+}

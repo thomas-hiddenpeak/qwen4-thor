@@ -1640,14 +1640,23 @@
       "wire_sha256": "04eeedf79752e6b43bc330fdab938af0f39f70f81153655a967ac8fcbd73010a",
       "receipt": "serve-project-review-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "8e36ade77da25d3f4d75956af08f791360c1b204e57770d7e341bbc26b81b458"
+    },
+    "issued-response-records": {
+      "revision": 642,
+      "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+      "requests": 42,
+      "transport": "Authenticated native HTTPS for shared project Responses and input records",
+      "receipt": "serve-issued-response-records-20261201/issued.json",
+      "receipt_sha256": "d4ed32ee5a8c3465cbd3f7696bf541f73679d7d9b904266b86e866869a5a1995",
+      "wire_sha256": "fa9c0970cc7c1205940e4e78adda2b15e96686dac708628d82c399d4eccd1150"
     }
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 3095,
-  "assigned_requests": 3094,
+  "source_requests": 3137,
+  "assigned_requests": 3136,
   "methods_with_success": 219,
-  "method_sdk_pairs_with_success": 1242,
+  "method_sdk_pairs_with_success": 1262,
   "unassigned": [
     {
       "suite": "uploads",

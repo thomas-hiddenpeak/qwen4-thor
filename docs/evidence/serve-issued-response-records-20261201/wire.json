@@ -1,0 +1,2336 @@
+[
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "query": "beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "trace": "req-8d57cf66b38377f2d07fca3fcc36dce6",
+      "mime": "application/json",
+      "reply": {
+        "object": "response.input_tokens",
+        "input_tokens": 364
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "generic",
+    "sdk_projection": "677f63ab5d5b901b6f257b2c74c7f6ece56404c6670cb5100427f58b929ce8a6"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": {
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 48,
+        "metadata": {
+          "reader": "python-2.8.1",
+          "writer": "python-2.33.0"
+        },
+        "model": "qwen3.8-flash-next",
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "status": 200,
+      "trace": "req-7c52f4e72ecbf4554974d53a45f39d83",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_a5da917091e27ce509b3a24e14a4c009",
+        "object": "response",
+        "created_at": 1796096613,
+        "completed_at": 1796096616,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_4e05e3e9e28f63afc495acaf6200cd6e",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-2.8.1",
+          "writer": "python-2.33.0"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "2e10fb50ce94690c8877641af241b56c459938d6e924f176c41ff91d8d9e4437"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_a5da917091e27ce509b3a24e14a4c009",
+      "query": "beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-2396abaa25c3cd011d92a1ffe87ac018",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_a5da917091e27ce509b3a24e14a4c009",
+        "object": "response",
+        "created_at": 1796096613,
+        "completed_at": 1796096616,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_4e05e3e9e28f63afc495acaf6200cd6e",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-2.8.1",
+          "writer": "python-2.33.0"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in-memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "generic",
+    "sdk_projection": "11147a086b3944c0e70e9f8e41708f6832229f3310e0e9ac4745adffaa365019"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_a5da917091e27ce509b3a24e14a4c009/input_items",
+      "query": "limit=2&order=asc&beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-a9ecdb2c8d8a834baf13f5f584ccac99",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ],
+            "status": "completed",
+            "id": "item_a1b848788deec035b8618b3599ce2375"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ],
+            "status": "completed",
+            "id": "item_7a2abb02d9068a084f961863bc2eb4b0"
+          }
+        ],
+        "first_id": "item_a1b848788deec035b8618b3599ce2375",
+        "last_id": "item_7a2abb02d9068a084f961863bc2eb4b0",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "generic",
+    "sdk_projection": "ff53fdb14811afa7c024772cfda930b965db0b6bc2404378927c34981d6b710e"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_a5da917091e27ce509b3a24e14a4c009",
+      "query": "beta=true",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 404,
+      "trace": "req-9eca2352e7f1d4748716b4d356bd9232",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "generic",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_a5da917091e27ce509b3a24e14a4c009",
+      "query": "beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-27aff7876b22bb082bcaf89c02ff3126",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_a5da917091e27ce509b3a24e14a4c009",
+        "object": "response.deleted",
+        "deleted": true
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "generic",
+    "sdk_projection": "56f298108d858577752b640b8a170967c26fb60c8465943eb493f58ccdd8ddc4"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_a5da917091e27ce509b3a24e14a4c009",
+      "query": "beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 404,
+      "trace": "req-e12fab977d89d90e90fba35d926a118b",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "generic",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "query": "beta=true",
+      "beta": null,
+      "role": "peer",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "trace": "req-2a347a93b04821da3767aee40a475e56",
+      "mime": "application/json",
+      "reply": {
+        "object": "response.input_tokens",
+        "input_tokens": 364
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "677f63ab5d5b901b6f257b2c74c7f6ece56404c6670cb5100427f58b929ce8a6"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 48,
+        "metadata": {
+          "reader": "python-2.33.0",
+          "writer": "python-3.42.1"
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "status": 200,
+      "trace": "req-eaff6173117a8905e948b7f645134e67",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_52d5f9cb03de0413437820b11016c542",
+        "object": "response",
+        "created_at": 1796096616,
+        "completed_at": 1796096618,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_61b5ec2377c6b6c75e1e5d10b39e8a0e",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-2.33.0",
+          "writer": "python-3.42.1"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "9eb294b686132422aff9047ffec41bf51e8c51294633f73ba4d6a6129957f697"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_52d5f9cb03de0413437820b11016c542",
+      "query": "beta=true",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-812fa2a207ad34cb2e6ac52676b2d8bf",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_52d5f9cb03de0413437820b11016c542",
+        "object": "response",
+        "created_at": 1796096616,
+        "completed_at": 1796096618,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_61b5ec2377c6b6c75e1e5d10b39e8a0e",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-2.33.0",
+          "writer": "python-3.42.1"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "9eb294b686132422aff9047ffec41bf51e8c51294633f73ba4d6a6129957f697"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_52d5f9cb03de0413437820b11016c542/input_items",
+      "query": "limit=2&order=asc&beta=true",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-dab71b30566cddbfa5c83fdb6edbbdaa",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ],
+            "status": "completed",
+            "id": "item_4b9cca2ff1831e2a165425b55cbeb05e"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ],
+            "status": "completed",
+            "id": "item_8fac233451605ada697e512246c158e5"
+          }
+        ],
+        "first_id": "item_4b9cca2ff1831e2a165425b55cbeb05e",
+        "last_id": "item_8fac233451605ada697e512246c158e5",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "a6a95668eb6575da71c24e7fda38a8aa5f807bffc2cf9fb1d30284f17af5db40"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_52d5f9cb03de0413437820b11016c542",
+      "query": "beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 404,
+      "trace": "req-45416308e8d5f03973b3288aeaacd933",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_52d5f9cb03de0413437820b11016c542",
+      "query": "beta=true",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-6b5b4db63d5d27b548d1f7f7a95c58d2",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_52d5f9cb03de0413437820b11016c542",
+        "object": "response.deleted",
+        "deleted": true
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "e2074bb5df898543d0adbf412732be6c17b7ffc61688a12871e7d28d80d20ddd"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_52d5f9cb03de0413437820b11016c542",
+      "query": "beta=true",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 404,
+      "trace": "req-ded1d9adf0202fb58c47bfd2f14e8bc8",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "query": "beta=true",
+      "beta": null,
+      "role": "owner",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "trace": "req-74a28559dfea96a129927258c162c235",
+      "mime": "application/json",
+      "reply": {
+        "object": "response.input_tokens",
+        "input_tokens": 364
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "677f63ab5d5b901b6f257b2c74c7f6ece56404c6670cb5100427f58b929ce8a6"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 48,
+        "metadata": {
+          "reader": "python-3.42.1",
+          "writer": "python-3.55.1"
+        },
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "status": 200,
+      "trace": "req-8851229c2e3053a54f8eef8973f74bf0",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+        "object": "response",
+        "created_at": 1796096618,
+        "completed_at": 1796096619,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_fa108e72295ba3e621c1811027aa1aa6",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-3.42.1",
+          "writer": "python-3.55.1"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "d8044e3d4c6c81b98e218983285bb694be002f94a203849c1f7625285ca711be"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-daa0880c65af3a1228a9e3d2e5656150",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+        "object": "response",
+        "created_at": 1796096618,
+        "completed_at": 1796096619,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_fa108e72295ba3e621c1811027aa1aa6",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-3.42.1",
+          "writer": "python-3.55.1"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "d8044e3d4c6c81b98e218983285bb694be002f94a203849c1f7625285ca711be"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_80a3e9a350ef746956d0b9ab8ea74bd3/input_items",
+      "query": "limit=2&order=asc",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-fdc2582c3227ac736a72618e5a2f31da",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ],
+            "status": "completed",
+            "id": "item_8b2b222043ef34db993f5020dcc9ebd6"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ],
+            "status": "completed",
+            "id": "item_466581cc54f6fbb6a5dd03b3ecbf0ab6"
+          }
+        ],
+        "first_id": "item_8b2b222043ef34db993f5020dcc9ebd6",
+        "last_id": "item_466581cc54f6fbb6a5dd03b3ecbf0ab6",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "1e76470028552b1eb1eedfa6ce4710b8700978badd6c79ab6265a1e0ae454266"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 404,
+      "trace": "req-dd88a904d508b94e28e85065f561d950",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-c1f809e38f78885b448fa6f51c7fb827",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+        "object": "response.deleted",
+        "deleted": true
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_80a3e9a350ef746956d0b9ab8ea74bd3",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 404,
+      "trace": "req-745ec1dc0766d9152d240bd05a3504cc",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "trace": "req-d584d627fbc2efbd65cfbb2e0440da29",
+      "mime": "application/json",
+      "reply": {
+        "object": "response.input_tokens",
+        "input_tokens": 364
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "677f63ab5d5b901b6f257b2c74c7f6ece56404c6670cb5100427f58b929ce8a6"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ],
+        "store": true,
+        "temperature": 0,
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none"
+        },
+        "metadata": {
+          "reader": "python-3.55.1",
+          "writer": "node-6.34.0"
+        }
+      },
+      "status": 200,
+      "trace": "req-d46e6cc6b7e637617772384dcd7e8950",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_f63a45c93a0d09467b12eafe79a7fa04",
+        "object": "response",
+        "created_at": 1796096619,
+        "completed_at": 1796096620,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_39efa679bfda20e33ebb8f733b9b8770",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-3.55.1",
+          "writer": "node-6.34.0"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in-memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f1a25d9a4ce63701bc07d90424f91ce51a88a0f3de0a0b6e98be09747e6df91a"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_f63a45c93a0d09467b12eafe79a7fa04",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-dd094d562bc82f90413eebc17b01330e",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_f63a45c93a0d09467b12eafe79a7fa04",
+        "object": "response",
+        "created_at": 1796096619,
+        "completed_at": 1796096620,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_39efa679bfda20e33ebb8f733b9b8770",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "python-3.55.1",
+          "writer": "node-6.34.0"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "888dc94ce82b7452e8fcfdad617068832e9c4aa70535169026800eac70392e25"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_f63a45c93a0d09467b12eafe79a7fa04/input_items",
+      "query": "limit=2&order=asc",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-b9d680b329b1d5e0896bfb8a15ddeefb",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ],
+            "status": "completed",
+            "id": "item_613f72c0c00b8d5a6202ec58cb69f389"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ],
+            "status": "completed",
+            "id": "item_f288cf7d68fdd4ec97fab4545f608860"
+          }
+        ],
+        "first_id": "item_613f72c0c00b8d5a6202ec58cb69f389",
+        "last_id": "item_f288cf7d68fdd4ec97fab4545f608860",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "af75cc6ed242229a639fb54e365864a73417ec856a2643b4247b576169b6d226"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_f63a45c93a0d09467b12eafe79a7fa04",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 404,
+      "trace": "req-f7333ffbf7b41900c89a9a2ef449cc53",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_f63a45c93a0d09467b12eafe79a7fa04",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-056b9f90caa5ce027856f6c79e917122",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_f63a45c93a0d09467b12eafe79a7fa04",
+        "object": "response.deleted",
+        "deleted": true
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_f63a45c93a0d09467b12eafe79a7fa04",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 404,
+      "trace": "req-d3487912210ae77b658d9363365489fa",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "query": "beta=true",
+      "role": "owner",
+      "beta": null,
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "trace": "req-52857aec622d95ada9c03289a8bad73b",
+      "mime": "application/json",
+      "reply": {
+        "object": "response.input_tokens",
+        "input_tokens": 364
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "677f63ab5d5b901b6f257b2c74c7f6ece56404c6670cb5100427f58b929ce8a6"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ],
+        "store": true,
+        "temperature": 0,
+        "max_output_tokens": 48,
+        "reasoning": {
+          "effort": "none"
+        },
+        "metadata": {
+          "reader": "node-6.34.0",
+          "writer": "node-7.47.0"
+        }
+      },
+      "status": 200,
+      "trace": "req-70673e7a00ee02a5ecd71175ff3d81ce",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_cacb38855a0dbc030ccc66990d300a28",
+        "object": "response",
+        "created_at": 1796096620,
+        "completed_at": 1796096620,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_438547583fcf962ed6bcf9eba2e29f11",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "node-6.34.0",
+          "writer": "node-7.47.0"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f40b044c06e641caa6b15e1ffcff7e0f8c58807ffa1f55375616215645d49ff2"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_cacb38855a0dbc030ccc66990d300a28",
+      "query": "beta=true",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-6b2bc274c8ec6e9956c6a2646086d3bc",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_cacb38855a0dbc030ccc66990d300a28",
+        "object": "response",
+        "created_at": 1796096620,
+        "completed_at": 1796096620,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_438547583fcf962ed6bcf9eba2e29f11",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "node-6.34.0",
+          "writer": "node-7.47.0"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in-memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "b6c4848e384943e9cf7de4538fd5bc51e68aefbe35f442d81b50dbe51a29092e"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_cacb38855a0dbc030ccc66990d300a28/input_items",
+      "query": "limit=2&order=asc&beta=true",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-9ddb0b53bec63e1341f54b2f34e4bd7e",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ],
+            "status": "completed",
+            "id": "item_3baec2d29989cb628fffd811befb53b1"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ],
+            "status": "completed",
+            "id": "item_8ac7075502005f68ca0a66b7d4d63e41"
+          }
+        ],
+        "first_id": "item_3baec2d29989cb628fffd811befb53b1",
+        "last_id": "item_8ac7075502005f68ca0a66b7d4d63e41",
+        "has_more": false
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "f605b731871698d090e1778782fb0eede03b3120c0e5ee87af65940a5152aa43"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_cacb38855a0dbc030ccc66990d300a28",
+      "query": "beta=true",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 404,
+      "trace": "req-e5efc7c23855d276b4678f0cf141ee92",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_cacb38855a0dbc030ccc66990d300a28",
+      "query": "beta=true",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-c15ddb45bcdfef47fe7c798bbe68d60a",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_cacb38855a0dbc030ccc66990d300a28",
+        "object": "response.deleted",
+        "deleted": true
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "4507326596ec72d36cfb703cb79a4ae2e34c6e2bc53c6b9376773d5fd118f49e"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_cacb38855a0dbc030ccc66990d300a28",
+      "query": "beta=true",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 404,
+      "trace": "req-c8841985d0bbd78ea64542c755211923",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "generic",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200,
+      "trace": "req-772fbd54589ffe21d44c512ae1138955",
+      "mime": "application/json",
+      "reply": {
+        "object": "response.input_tokens",
+        "input_tokens": 364
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "677f63ab5d5b901b6f257b2c74c7f6ece56404c6670cb5100427f58b929ce8a6"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": {
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 48,
+        "metadata": {
+          "reader": "node-7.47.0",
+          "writer": "python-2.8.1"
+        },
+        "model": "qwen3.8-flash-next",
+        "reasoning": {
+          "effort": "none"
+        },
+        "store": true,
+        "temperature": 0
+      },
+      "status": 200,
+      "trace": "req-183c476bf3feb7b7c4358302f968ec9c",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_dd889a135fe57a78512047287dadc14f",
+        "object": "response",
+        "created_at": 1796096621,
+        "completed_at": 1796096621,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_8a6a8a3ec74756914b66d12f928beddd",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "node-7.47.0",
+          "writer": "python-2.8.1"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in-memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "d4a6bc141debfa6a603d99bc0fc77da24e870140d9e541851f6ef1fad5505f69"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_dd889a135fe57a78512047287dadc14f",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-cd0156f08b18cdad846d32298b13aee4",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_dd889a135fe57a78512047287dadc14f",
+        "object": "response",
+        "created_at": 1796096621,
+        "completed_at": 1796096621,
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "id": "msg_8a6a8a3ec74756914b66d12f928beddd",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "642",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "usage": {
+          "input_tokens": 366,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 4,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 370
+        },
+        "model": "qwen3.8-flash-next",
+        "instructions": null,
+        "metadata": {
+          "reader": "node-7.47.0",
+          "writer": "python-2.8.1"
+        },
+        "temperature": 0,
+        "top_p": 1,
+        "parallel_tool_calls": true,
+        "tools": [],
+        "tool_choice": "auto",
+        "text": {
+          "format": {
+            "type": "text"
+          },
+          "verbosity": "medium"
+        },
+        "reasoning": {
+          "effort": "none",
+          "context": "all_turns",
+          "mode": "standard",
+          "summary": null
+        },
+        "store": true,
+        "background": false,
+        "max_output_tokens": 48,
+        "max_tool_calls": null,
+        "previous_response_id": null,
+        "prompt_cache_options": {
+          "mode": "implicit",
+          "ttl": "30m"
+        },
+        "prompt_cache_retention": "in_memory",
+        "service_tier": "default",
+        "truncation": "disabled",
+        "top_logprobs": 0,
+        "access_programs": null
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "0931c058267d9c6d00e5ffca6423e885a82210b13f4eb0962abea47adca3ed93"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_dd889a135fe57a78512047287dadc14f/input_items",
+      "query": "limit=2&order=asc",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-f862725eef23c7117bbedae6c110c7d9",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Return only the integer requested from the project release record."
+              }
+            ],
+            "status": "completed",
+            "id": "item_0cde12b5018bc91d16712271c9233ff5"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the publication_revision in this release record?\n{\"desired\": \"STOPPED\", \"engine\": \"a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc\", \"fallback\": \"20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795\", \"model_starts\": 0, \"previous_profile_revision\": 132, \"primary\": \"1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc\", \"profile_budget_preserved\": true, \"profile_revision\": 133, \"protected_files\": 13, \"publication_revision\": 642, \"status\": \"PASS\", \"version_revision\": 250}"
+              }
+            ],
+            "status": "completed",
+            "id": "item_685c686fa22ab969eace3603d3208ec9"
+          }
+        ],
+        "first_id": "item_0cde12b5018bc91d16712271c9233ff5",
+        "last_id": "item_685c686fa22ab969eace3603d3208ec9",
+        "has_more": false
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "161c7b50b48c0d681369c4771602d3931778a7d73556551bed203c5b5207c3de"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_dd889a135fe57a78512047287dadc14f",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 404,
+      "trace": "req-bd46094cc15a8d2136685a6faf9f0179",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/responses/resp_dd889a135fe57a78512047287dadc14f",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-e531e6dd389f153ac44c1c93419eb3fe",
+      "mime": "application/json",
+      "reply": {
+        "id": "resp_dd889a135fe57a78512047287dadc14f",
+        "object": "response.deleted",
+        "deleted": true
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "b09d3f9011fa02d3535cd32b544649d985249731e95abad7bbdc56c79ae09104"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/responses/resp_dd889a135fe57a78512047287dadc14f",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 404,
+      "trace": "req-c320fc4e46b33061870590467dab995a",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  }
+]
