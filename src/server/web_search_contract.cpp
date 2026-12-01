@@ -35,7 +35,7 @@ Status Domains(const Json& value, std::string path,
   }
   return {};
 }
-Status Location(const Json& value, bool chat, Json* location,
+Status Location(const Json& value, bool chat, bool preview, Json* location,
                 ChatPlanError* error, const std::string& at) {
   if (value.IsNull()) return {};
   auto status = InputFields(
@@ -45,7 +45,8 @@ Status Location(const Json& value, bool chat, Json* location,
                                                      "region", "timezone"},
       &error->param, at);
   if (!status) return status;
-  if ((chat || value.Has("type")) && value.GetString("type") != "approximate")
+  if ((chat || preview || value.Has("type")) &&
+      value.GetString("type") != "approximate")
     return Invalid(error, at + ".type", "Expected approximate location");
   const auto* fields = chat ? value.Find("approximate") : &value;
   if (!fields || !fields->IsObject())
@@ -124,6 +125,10 @@ Status ParseWebSearchOptions(const Json& value, bool chat,
     next.type = value.GetString("type");
     if (!IsWebSearchType(next.type))
       return Invalid(error, at + ".type", "Expected web search type");
+    // Responses defaults an omitted or null location to the US. An explicit
+    // approximate location replaces this default even when it has no country.
+    next.location =
+        Object({{"type", String("approximate")}, {"country", String("US")}});
   }
   const bool preview = next.type.starts_with("web_search_preview");
   if (const auto* size = value.Find("search_context_size")) {
@@ -134,8 +139,8 @@ Status ParseWebSearchOptions(const Json& value, bool chat,
     next.context_size = size->str;
   }
   if (const auto* location = value.Find("user_location")) {
-    status =
-        Location(*location, chat, &next.location, error, at + ".user_location");
+    status = Location(*location, chat, preview, &next.location, error,
+                      at + ".user_location");
     if (!status) return status;
   }
   if (const auto* filters = value.Find("filters")) {
@@ -171,17 +176,20 @@ Status ParseWebSearchOptions(const Json& value, bool chat,
     next.unlimited_return_tokens = budget->str == "unlimited";
   }
   if (const auto* types = value.Find("search_content_types")) {
-    if (preview || !types->IsArray() || types->array.empty() ||
-        types->array.size() > 2)
+    if (!types->IsArray() ||
+        (!preview && (types->array.empty() || types->array.size() > 2)))
       return Invalid(error, at + ".search_content_types",
                      "Expected text and/or image result types");
     next.text = false;
     for (const auto& type : types->array) {
-      if (!type.IsString() || (type.str != "text" && type.str != "image") ||
-          (type.str == "text" ? next.text : next.images))
+      if (!type.IsString() || (type.str != "text" && type.str != "image"))
+        return Invalid(error, at + ".search_content_types",
+                       "Expected text or image result types");
+      auto& enabled = type.str == "text" ? next.text : next.images;
+      if (enabled && !preview)
         return Invalid(error, at + ".search_content_types",
                        "Expected distinct text/image result types");
-      (type.str == "text" ? next.text : next.images) = true;
+      enabled = true;
     }
   }
   if (const auto* images = value.Find("image_settings")) {

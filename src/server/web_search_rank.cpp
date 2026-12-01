@@ -157,6 +157,20 @@ ObjectReply SearchWebPages(std::span<const WebPage> pages,
         detail::NormalizeUtf8(page.title) != page.title)
       return Error(500, "web_search_index_invalid", "Invalid page snapshot");
     if (!WebSearchUrlAllowed(page.url, options)) continue;
+    if (options.images && !options.text) {
+      if (page.images.size() > WebPageLimits{}.max_images) return Capacity();
+      bool eligible = false;
+      for (const auto& image : page.images) {
+        if (!WebSearchUrlAllowed(image.url, options)) continue;
+        if (image.caption.size() > bytes_remaining) return Capacity();
+        bytes_remaining -= image.caption.size();
+        auto reply =
+            Tokenize(image.caption, &terms_remaining, access, &documents[i]);
+        if (!reply.ok()) return reply;
+        eligible = true;
+      }
+      if (!eligible) continue;
+    }
     auto reply = Tokenize(page.title + ' ' + page.text, &terms_remaining,
                           access, &documents[i]);
     if (!reply.ok()) return reply;

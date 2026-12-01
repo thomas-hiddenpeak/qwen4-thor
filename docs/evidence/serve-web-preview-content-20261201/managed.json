@@ -1,0 +1,181 @@
+{
+  "status": "PASS",
+  "preceding_stopped_revision": 642,
+  "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "roles": {
+    "fallback": {
+      "status": "PASS",
+      "manifest": "ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f",
+      "seconds": 240.547,
+      "model_starts": 2,
+      "old_generation": 1,
+      "new_generation": 2,
+      "restored_objects": 8,
+      "archived_responses": 2,
+      "missing_source_status": 503,
+      "invalid_location": 400,
+      "independent_chat": "42",
+      "project_answer": "642",
+      "monitor_samples": 239,
+      "sampler_reaped": true,
+      "protected_files": 20,
+      "gateway_accesses": {
+        "prepare": {
+          "disabled-search": 503,
+          "missing-location-type": 400,
+          "stored-image": 200,
+          "foreign-image": 404,
+          "stored-empty": 200,
+          "create": 200
+        },
+        "restore": {
+          "disabled-search": 503,
+          "missing-location-type": 400,
+          "stored-image": 200,
+          "foreign-image": 404,
+          "stored-empty": 200,
+          "retrieve": 200,
+          "foreign": 404
+        }
+      },
+      "receipts": {
+        "result.json": "57bc95f139d2ce392f666d784b1d19c25abfc61742b667f52e013296e28420e4",
+        "interruption.json": "ff406518e85d998a7e4bfb595d228ea64ada4beb69eba80cce1a73309954f871",
+        "chat-after.wire": "8a96b26e0ad1b015bbeca63b02ce0a37f4fbe9e94f0c4e1856384c77a1f5fa06",
+        "prepare-run.json": "891db44cbacf27ae47433554a30ea0cf7049fe38bb9cd3152a35d6b17626d8a4",
+        "restore-run.json": "2e6d7a1b3d4c7c0b33304d14b0c5caee445952613c879cbfa887eff6bee0663d",
+        "restored-source-files.json": "a27a2d45c0005cbb72e909051e2e67e70c3642e636b2ca45f2ed9068b7c8214d",
+        "create-request.json": "32aed2f5aed62c447dc5c19043c93619a7e8ff48d8b7181b88423b1938bcf664",
+        "lease/exit.json": "f3f67f87962a5cc10271f89ff2f4ae379e685d60012269c8f2467fea1447ef35",
+        "lease/nvml-queries.jsonl": "01600594365dfd156eade526766a982b87d9d3dcfebe0a3cbaefe3e94f905a39",
+        "prepare-disabled-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+        "prepare-missing-location-type.wire": "990909e0c915c2494be8cb3530cdda270d708319d8992b80ad9957a6616ef0f4",
+        "prepare-stored-image.wire": "32c07d4e7363f91916b3d0c022cfe577d4f38ca5e83d18613ce88d7bbd4b7ac6",
+        "prepare-foreign-image.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "prepare-stored-empty.wire": "6330e3dc263832c697fb6df9c7f8c822de4ef6741d85f0c96f63ee18a0fddf19",
+        "prepare-create.wire": "916452e98c8531110ebd7e8e55ddf11305e7d9ce377e4f2311f950f50e55be1a",
+        "restore-disabled-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+        "restore-missing-location-type.wire": "990909e0c915c2494be8cb3530cdda270d708319d8992b80ad9957a6616ef0f4",
+        "restore-stored-image.wire": "32c07d4e7363f91916b3d0c022cfe577d4f38ca5e83d18613ce88d7bbd4b7ac6",
+        "restore-foreign-image.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "restore-stored-empty.wire": "6330e3dc263832c697fb6df9c7f8c822de4ef6741d85f0c96f63ee18a0fddf19",
+        "restore-retrieve.wire": "916452e98c8531110ebd7e8e55ddf11305e7d9ce377e4f2311f950f50e55be1a",
+        "restore-foreign.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "decision_sha256": "2998e48d0d568fd3a2520ce7bbf9d295e5ce7e5753a219f01e0b8178096ce47e",
+      "origin_sha256": "05e2572aab4e16d900d87fb4e115f876c53a96fa5dbe0f0bfd5709a31de9e0f8",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "accepted_receipt_sha256": "5fcb13ab794cbdaecdaeeddb56b63c9b3755cdb195b0a558e23b0d1ffc3fb0ef",
+      "fault": "owned model SIGKILL"
+    },
+    "primary": {
+      "status": "PASS",
+      "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+      "seconds": 462.41,
+      "model_starts": 2,
+      "old_generation": 1,
+      "new_generation": 2,
+      "restored_objects": 8,
+      "archived_responses": 2,
+      "missing_source_status": 503,
+      "invalid_location": 400,
+      "independent_chat": "42",
+      "project_answer": "642",
+      "monitor_samples": 457,
+      "sampler_reaped": true,
+      "protected_files": 20,
+      "gateway_accesses": {
+        "prepare": {
+          "disabled-search": 503,
+          "missing-location-type": 400,
+          "stored-image": 200,
+          "foreign-image": 404,
+          "stored-empty": 200,
+          "create": 200
+        },
+        "restore": {
+          "disabled-search": 503,
+          "missing-location-type": 400,
+          "stored-image": 200,
+          "foreign-image": 404,
+          "stored-empty": 200,
+          "retrieve": 200,
+          "foreign": 404
+        }
+      },
+      "receipts": {
+        "result.json": "f592de90ec9ef1b76911da2b9b2d93c5926a4c08e2c2981086fabe88e6ff854f",
+        "interruption.json": "96bc4c5ee8707c941aa7aef4d4edaf73f42e5332241ffb5efaeb98f8749e6f9d",
+        "chat-after.wire": "a17f6b0510082f7268dfb6fd773318ec4a143fa7d5bd459516a4dc2f955e4884",
+        "prepare-run.json": "85d524ff02201dbf6a279577d022fb5caf282f9560e7826a231492b1727f3f93",
+        "restore-run.json": "64d02fa40b85e11380993630110ce6b93598cf56ddad227000b3ec0bb09df15d",
+        "restored-source-files.json": "a27a2d45c0005cbb72e909051e2e67e70c3642e636b2ca45f2ed9068b7c8214d",
+        "create-request.json": "32aed2f5aed62c447dc5c19043c93619a7e8ff48d8b7181b88423b1938bcf664",
+        "lease/exit.json": "d2af50f5137fa164675f954dca18237c20a7187fb44b871f4c2829e6ef793648",
+        "lease/nvml-queries.jsonl": "c700869fa4f643c11acc9be87b31c8ebfb74598c59b4f7b31aa3bea4a677ba50",
+        "prepare-disabled-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+        "prepare-missing-location-type.wire": "990909e0c915c2494be8cb3530cdda270d708319d8992b80ad9957a6616ef0f4",
+        "prepare-stored-image.wire": "32c07d4e7363f91916b3d0c022cfe577d4f38ca5e83d18613ce88d7bbd4b7ac6",
+        "prepare-foreign-image.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "prepare-stored-empty.wire": "6330e3dc263832c697fb6df9c7f8c822de4ef6741d85f0c96f63ee18a0fddf19",
+        "prepare-create.wire": "dd129dfbbec931e0db8843d304a737150d9e89af442fd0c902e7ba7d10e0855f",
+        "restore-disabled-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+        "restore-missing-location-type.wire": "990909e0c915c2494be8cb3530cdda270d708319d8992b80ad9957a6616ef0f4",
+        "restore-stored-image.wire": "32c07d4e7363f91916b3d0c022cfe577d4f38ca5e83d18613ce88d7bbd4b7ac6",
+        "restore-foreign-image.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "restore-stored-empty.wire": "6330e3dc263832c697fb6df9c7f8c822de4ef6741d85f0c96f63ee18a0fddf19",
+        "restore-retrieve.wire": "dd129dfbbec931e0db8843d304a737150d9e89af442fd0c902e7ba7d10e0855f",
+        "restore-foreign.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "takeover.json": "27702dae83e46f1e81c1bb2aa12f47f0a8c21833dfc13b2ce0635d1ca77583ab",
+        "startup-progress.jsonl": "cb0106bab0282e60173042cc995c89c069e0e23108301b3610e13e4596b23afd"
+      },
+      "decision_sha256": "65a5c514b86795de381a86a8449c6573be47a7f188571566df2e3aa2c4324e4c",
+      "origin_sha256": "e70ffc096754d04d2bb2d29a8d1469f5b006bfd8810145d0610d252db6fe8357",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "accepted_receipt_sha256": "4489ee9013ec73f5e776f40c6bc3b3da2bf12fc34e06a4e1fed3865bf58596a0",
+      "fault": "owned primary gateway fatal SIGABRT; registered fallback selected after one probe"
+    }
+  },
+  "previous_attempts": {
+    "fallback": {
+      "status": "FAIL",
+      "lease_sha256": "a6b98f2ef48361af09d78e5a627e8dbd4553968cc4df64fd1929c8074f5557d2",
+      "samples": 48,
+      "sampler_reaped": true,
+      "log_sha256": "69e3bfedbc20d7b3de4573344efbe094e5f0cad58d0a8523f394455a110ea2ba",
+      "model_starts": 0,
+      "reason": "Fixture treated an archived input item as a string. Initialization stopped before launching the managed processes.",
+      "before_source_sha256": "771a50c29852b9f86356f9b28f74a197b660f9636caa9977ff182a6408af7e33",
+      "before_plan_sha256": "3d961332a3a233dffc1fbfe840dc2f4497a9ba78cea1c32bb693255fab979410"
+    },
+    "primary": {
+      "status": "FAIL",
+      "lease_sha256": "6b98fe9f4dfb24308367176ef620fa03afd7b8769d9b50bc786e31d187b58d4a",
+      "samples": 371,
+      "sampler_reaped": true,
+      "log_sha256": "af8e0f4846bd3b41ddcc13c3986c3548cf7ec6c6e8ee0217c7b49dc852984a4c",
+      "model_starts": 1,
+      "reason": "The initial test deadline of 180 seconds expired while bringing up the registered service. The owned model completed its structured self-check. The foreground release timeout is 360 seconds.",
+      "result_sha256": "7e8f694ec3ba35b27b1be52ba199b6f6727b849e5f2757e22446b635132de250",
+      "corrected_plan_sha256": "4a337e645101c883c23cee0e939837e81a510b5b84a6741a347395a076c373db",
+      "unchanged_replacement_deadline_seconds": 165
+    }
+  },
+  "successful_model_starts": 4,
+  "all_attempted_model_starts": 5,
+  "completed_nvml_queries_in_successful_leases": 696,
+  "packages_sha256": "b28e5c055c2f042e83c861b357e30828faaa472e5e9189aa038dea2119813548",
+  "scoped_web_sources": "The default package has no configured search provider. Both previously stored results came from the genuine, authenticated project-site capacity runs.",
+  "stored_result_provenance_sha256": "f05c07afece4866833d92709e206ad834cf96cf69f7164fc6dc508a6156c1833",
+  "model_restarts_for_monitoring": 0
+}

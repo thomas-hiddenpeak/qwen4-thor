@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "previous_publication": 642,
+  "registry_sha256": "90d52e969f045a46ee23f2c974e7de627d947359ab968baef70dceb3ba7735c1",
+  "capacities_sha256": "f05c07afece4866833d92709e206ad834cf96cf69f7164fc6dc508a6156c1833",
+  "default_policy_sha256": "1a0037b33a37f7ce23500d686be459aec9641830da5fa2a53fa3699ba33606b4",
+  "roles": {
+    "primary": {
+      "record_sha256": "5bc9d08e1dd0bad4f36884fac093597e31adc93db61c77ff1598967f5d197961",
+      "previous_sha256": "279d5c35f858d32a00d117b6a15ac0f31bdf859b6b0ce9ed7bec398b992030d0",
+      "retained_receipts": 104,
+      "business_sha256": "92318c263449305166a35b6c16f619c54f02ada651ec27dc990fb9799fc0feba",
+      "observed": {
+        "profile": "primary",
+        "owner_response": "resp_a800eae5b1c77abcdfb6c40001cd1963",
+        "created_response": "resp_a800eae5b1c77abcdfb6c40001cd1963",
+        "selector": "web_search_preview",
+        "source_count": 1,
+        "acquired_urls": 2,
+        "image_files": 1,
+        "streaming": false,
+        "foreign": 404,
+        "missing": 404,
+        "returned_chat": "42",
+        "returned_answer": "The file name, including its extension, that appears in the returned image URL is **pdf-low-1.png**.",
+        "wire_sha256": "a57537a72c25022facaf2f004bd2dbcd48471565b015ec254976f232bb3cef69"
+      },
+      "previous_format": "q4t-profile-business-v120",
+      "current_format": "q4t-profile-business-v121"
+    },
+    "light": {
+      "record_sha256": "8b67e6657570f3bb26401ff21931e924e66458e605341fd8c8ed5e11ec7b7b0d",
+      "previous_sha256": "5e50542b5642bbc7f21e4e02323eb9763b39b2925e05ed7a7e4e9e5b7e80177b",
+      "retained_receipts": 106,
+      "business_sha256": "9861c671d450de9ddb914114ec53ca6d51f6ce797f7cf9b94ec0d6f22e0823d6",
+      "observed": {
+        "profile": "light",
+        "owner_response": "resp_a800eae5b1c77abcdfb6c40001cd1963",
+        "created_response": "resp_d1aeba0bbd620e74e80b5cf0c62b5676",
+        "selector": "web_search_preview_2025_03_11",
+        "source_count": 0,
+        "acquired_urls": 0,
+        "image_files": 0,
+        "streaming": true,
+        "foreign": 404,
+        "missing": 404,
+        "returned_chat": "42",
+        "returned_answer": "NO_RESULTS",
+        "wire_sha256": "98a30e328f32a30b7b058d13af6db638dbef1bf880cbd4121d09ff65dbe407ad"
+      },
+      "previous_format": "q4t-profile-business-v120",
+      "current_format": "q4t-profile-business-v121"
+    }
+  },
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 82,
+    "cleanup_complete": true,
+    "lease_result_sha256": "35fa297ed5e34850312632b83d7f7951c70e21a241b47140cc478b55e2556586"
+  },
+  "negative_controls": [
+    {
+      "case": "different engine",
+      "reason": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "different capacity",
+      "reason": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "different retrieved object",
+      "reason": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "different acquisition",
+      "reason": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "different predecessor receipt",
+      "reason": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "unknown native ingress",
+      "reason": "installed ingress differs from the qualified Live business route"
+    },
+    {
+      "case": "missing predecessor evidence",
+      "reason": "qualification requires its reviewed predecessor"
+    }
+  ],
+  "targeted_cpu": 9,
+  "cpu_receipts": {
+    "collection_without_capture_environment": "f9b69ded38b3586e6cd047ca03af5c2f062b1507b86989d44b04332b4ae678ef",
+    "eight_passed_one_sparse_fixture_missing": "42373c4b3e162bfd27f944727bfaaddfd0f1d91523aa3a1b77ba81d6919803b6",
+    "affected_case_with_real_fixture": "bdb607b90f787e0e6cf637804aa3adea81c3631729f4f51d7bfab20094acc1f6"
+  },
+  "release": "Candidate records are qualified. Managed recovery and registration are separate."
+}
