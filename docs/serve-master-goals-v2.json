@@ -1253,7 +1253,7 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "packages_sealed_managed_acceptance_pending",
+        "stage": "managed_recovery_accepted_publication_pending",
         "upstream_cases": 40,
         "native_tests": 15,
         "http": "evidence/serve-web-preview-content-20261201/http.json",
@@ -1261,7 +1261,8 @@
         "capacities": "evidence/serve-web-preview-content-20261201/capacities.json",
         "profiles": "evidence/serve-web-preview-content-20261201/profiles.json",
         "unconfigured": "evidence/serve-web-preview-content-20261201/default.json",
-        "packages": "evidence/serve-web-preview-content-20261201/packages.json"
+        "packages": "evidence/serve-web-preview-content-20261201/packages.json",
+        "managed": "evidence/serve-web-preview-content-20261201/managed.json"
       }
     },
     {
@@ -10733,7 +10734,7 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "packages_sealed_managed_acceptance_pending",
+        "stage": "managed_recovery_accepted_publication_pending",
         "upstream_cases": 40,
         "native_tests": 15,
         "http": "evidence/serve-web-preview-content-20261201/http.json",
@@ -10741,7 +10742,8 @@
         "capacities": "evidence/serve-web-preview-content-20261201/capacities.json",
         "profiles": "evidence/serve-web-preview-content-20261201/profiles.json",
         "unconfigured": "evidence/serve-web-preview-content-20261201/default.json",
-        "packages": "evidence/serve-web-preview-content-20261201/packages.json"
+        "packages": "evidence/serve-web-preview-content-20261201/packages.json",
+        "managed": "evidence/serve-web-preview-content-20261201/managed.json"
       }
     },
     {
@@ -16801,7 +16803,7 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "packages_sealed_managed_acceptance_pending",
+        "stage": "managed_recovery_accepted_publication_pending",
         "upstream_cases": 40,
         "native_tests": 15,
         "http": "evidence/serve-web-preview-content-20261201/http.json",
@@ -16809,7 +16811,8 @@
         "capacities": "evidence/serve-web-preview-content-20261201/capacities.json",
         "profiles": "evidence/serve-web-preview-content-20261201/profiles.json",
         "unconfigured": "evidence/serve-web-preview-content-20261201/default.json",
-        "packages": "evidence/serve-web-preview-content-20261201/packages.json"
+        "packages": "evidence/serve-web-preview-content-20261201/packages.json",
+        "managed": "evidence/serve-web-preview-content-20261201/managed.json"
       }
     }
   ],
