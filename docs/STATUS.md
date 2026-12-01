@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+默认 MTP 主配置和关闭 MTP 的轻配置均已验证已签发工作流的严格 JSON 输出。四个独立会话得到各自的 schema、消息及持久化 Response，两项独立 Chat 均答 42。首次主配置的验收脚本误要求候选上报旧程序的源码摘要，在进入浏览器业务前退出。修正后逐项核对能力声明，只有已复算的源码摘要改变。 [容量实测](evidence/serve-chatkit-output-format-20261202/primary-light.json)
+
 同一 Agent 先后签发的两个 ChatKit 会话已通过原生 TLS 的真实结构化输出短验。工作流变更后，旧会话仍返回整数发布号，新会话返回服务意图。浏览器事件、管理接口和持久化 Responses 中的正文一致，两份实际执行的 schema 均开启严格约束。普通 Responses 缺少格式名仍返回 400，跨客户读取均返回 404，随后独立 Chat 返回 42。六项原生定向检查通过。 [实机记录](evidence/serve-chatkit-output-format-20261202/business.json)
 
 ChatKit 已签发工作流的结构化回复此前直接传入 Agent 配置，合法 schema 因缺少 Responses 内部所需的名称而失败。现在浏览器与 Agent 会话复用同一转换，约束保留在服务端，已签发工作流仍保存客户提交的公开配置。正在验证已签发工作流、普通文本和实际浏览器输出。
