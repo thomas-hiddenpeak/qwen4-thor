@@ -1,0 +1,248 @@
+{
+  "status": "PASS_CONFIGURED_SPEECH_VOICES_NATIVE_TLS_PRIMARY_LIGHT",
+  "roles": {
+    "primary": {
+      "sdk": "python-3.55.1",
+      "mtp_enabled": true,
+      "speech": [
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "base-with-name",
+          "status": 400,
+          "request_sha256": "e611f2f25359bcec8d0791e9818c6cf3d45a0f43c15cd381af877324a91a54ec",
+          "sha256": "f127bf8b6f2371039271c31f9e946b30eb96ceff08dc76f97c0fe4d93f8e0396",
+          "code": "invalid_speech_voice",
+          "param": "voice",
+          "sdk_error": "BadRequestError",
+          "sdk_receipt_sha256": "d2460eb2d8091495f42c84ee4cc8af60201efa1e7af1c82d85e0a1fe0119a3cf"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "custom-with-id",
+          "status": 400,
+          "request_sha256": "24f3c05acf4eaf46181bf4e8db46ff111fcea283fa41abc8dc1d89a5ce1d68ea",
+          "sha256": "3e119771f192e613d9b6dcdf93ad5722a14fa68669fde97152d893b897516e06",
+          "code": "invalid_speech_voice",
+          "param": "voice",
+          "sdk_error": "BadRequestError",
+          "sdk_receipt_sha256": "f7c5a4c9c6b65d81355e3c47ba7b843ce2ef64e344f3ba71f13ecf86d2ca263b"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "unknown-model",
+          "status": 404,
+          "request_sha256": "bd9a1f1434c0b8164bb3f7b84a3d36df5ab96790814057d6c278132deee9f52e",
+          "sha256": "b03ca94fbb1e1c796b9991c88e73a074b44a8a63795d4faac2b0dfecf55888ec",
+          "code": "model_not_found",
+          "param": "model",
+          "sdk_error": "NotFoundError",
+          "sdk_receipt_sha256": "174b7be56dfe52c447c34a186e6f0456e1408745eefa8e65d0ec7d81306e8710"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "advertised-voice",
+          "status": 200,
+          "request_sha256": "893129a2e49aa31ea2c32f9adb6deb0f714c4396c3292d046c3a063ca0f7e7c1",
+          "sha256": "de0d419c3ac2e9cd58770401127cf02cbae5351c898e9dd0b97d0a4ee8e3e22a",
+          "voice": "ryan",
+          "frames": 86400,
+          "rate": 24000,
+          "pcm_sha256": "a87811106b78d2ac782a50a18e6dd11bbdf621a899b1a908c06cc684b12e54b2",
+          "sdk_receipt_sha256": "702b3fe5eb299c9ac7a0585cb599e7160b2e944d35fded3e7b50d2efc50257d8"
+        }
+      ],
+      "observations": [
+        {
+          "method": "GET",
+          "path": "/v1/config",
+          "status": 200,
+          "sha256": "9e36e496b832fd6e3c2a75ba81a3583a78c106835a5cc6599fbc25aa1a89dfe0"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "sha256": "4f6130ae8f9072971e0083737cb9615a2abdd7552ea5393dd30752a9c83fc1dd"
+        }
+      ],
+      "voices": [
+        "serena",
+        "vivian",
+        "uncle_fu",
+        "ryan",
+        "aiden",
+        "ono_anna",
+        "sohee",
+        "eric",
+        "dylan"
+      ],
+      "engine": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c",
+      "protocol": "b6e39be3815827f96e4f08a6d3a4ba706671d958c14ba630027f79533fd3782a",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "parent_profile_manifest": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+      "package": "d3fdf772a2f1180d623fec2e6db889bf3eca816954a51ed923dacca9660f5a06",
+      "capacity_result": "de7f039ac14927d45c24106a26aea5158d44616d6bef1408ab2fee977ec7e4cf",
+      "configuration": "37616dcaa066623d44ca104edbb5695b7e864f406b7f560ee17c92781c9638bc",
+      "capabilities": "3cfe7698b568c605fc072f43d63bafe7f6f695178bcaea677bdf652284bb6a88",
+      "lease_sha256": "200cd79849cf2bc227b5f7bf651c4e39a97bbfe7b50c814ea369ac26c75a34e8",
+      "preceding_isolated_http": "c26dacd9b8bb4edd88652a2c8354e516907b3a6ef1feb5d9f0c41320361a7811",
+      "package_replay": {
+        "own_verifier": true,
+        "verified_client_artifacts": true,
+        "actual_options": 57,
+        "changed_runtime_locations": [
+          "--client-policy-file",
+          "--object-store-dir",
+          "--operations-port",
+          "--port"
+        ],
+        "rejected": {
+          "wrong_manifest_pin": "package manifest changed",
+          "altered_declaration": "package file changed: declarations/capabilities.json"
+        },
+        "pinned_manifest": "d3fdf772a2f1180d623fec2e6db889bf3eca816954a51ed923dacca9660f5a06",
+        "source_receipt": "5adf2b4dca1ad7d110aa34263744e06bedba23018d6a1b77a5d12981b3d8819d",
+        "engine": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c"
+      }
+    },
+    "light": {
+      "sdk": "node-7.47.0",
+      "mtp_enabled": false,
+      "speech": [
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "base-with-name",
+          "status": 400,
+          "request_sha256": "db8ed5b96fea5a3ef5949e58c78804f5d8bb059fd5cbe5c98056b05434d58fd6",
+          "sha256": "f127bf8b6f2371039271c31f9e946b30eb96ceff08dc76f97c0fe4d93f8e0396",
+          "code": "invalid_speech_voice",
+          "param": "voice",
+          "sdk_error": "Error",
+          "sdk_receipt_sha256": "277a83fe87e9678791020da031482d674503ed56b1f4f372f7615fcf225c244a"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "custom-with-id",
+          "status": 400,
+          "request_sha256": "62afad7099ba61f2a517024d5c8474edfc85035e059b09bcab26dc2d4e14ce66",
+          "sha256": "3e119771f192e613d9b6dcdf93ad5722a14fa68669fde97152d893b897516e06",
+          "code": "invalid_speech_voice",
+          "param": "voice",
+          "sdk_error": "Error",
+          "sdk_receipt_sha256": "2c84105b1d8766de0ab81cab55a79727b652148d88d4f386e3eeed6251b65372"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "unknown-model",
+          "status": 404,
+          "request_sha256": "0ca35031283c9a3c67ca300bfb592a2fa2bd5bc413dba19a26538d2425ba3784",
+          "sha256": "b03ca94fbb1e1c796b9991c88e73a074b44a8a63795d4faac2b0dfecf55888ec",
+          "code": "model_not_found",
+          "param": "model",
+          "sdk_error": "Error",
+          "sdk_receipt_sha256": "f5c71bb400700078e7c648810494f08dd4a4b5f61830a6e914af2b27639144b9"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "label": "advertised-voice",
+          "status": 200,
+          "request_sha256": "72b597e2dee9dc11cd82ce8adfef39cda89d0c053b98113a82f12e520a3d9457",
+          "sha256": "de0d419c3ac2e9cd58770401127cf02cbae5351c898e9dd0b97d0a4ee8e3e22a",
+          "voice": "ryan",
+          "frames": 86400,
+          "rate": 24000,
+          "pcm_sha256": "a87811106b78d2ac782a50a18e6dd11bbdf621a899b1a908c06cc684b12e54b2",
+          "sdk_receipt_sha256": "94edcc98104fa3ae9c20812f0ede22eb3ca2d5647bf193e8104ae90788a7ba52"
+        }
+      ],
+      "observations": [
+        {
+          "method": "GET",
+          "path": "/v1/config",
+          "status": 200,
+          "sha256": "3b1a4046d169ae8a7283cf9e40242e6e7de31732be2772856de1766c484c517f"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "sha256": "93379099bf673cd39c4a9ed7c39bad6dc046eb52b7f131a7fed0114fe721ac26"
+        }
+      ],
+      "voices": [
+        "serena",
+        "vivian",
+        "uncle_fu",
+        "ryan",
+        "aiden",
+        "ono_anna",
+        "sohee",
+        "eric",
+        "dylan"
+      ],
+      "engine": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c",
+      "protocol": "b6e39be3815827f96e4f08a6d3a4ba706671d958c14ba630027f79533fd3782a",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "parent_profile_manifest": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+      "package": "d3d4dfd5f15c83776080cd7293050df897f9b56d17c953f65503129562db3c50",
+      "capacity_result": "3afff351d8fd39c7d4cf3464d2dd2df1dbf3e28abc7b6d7e34b0582706d14f8e",
+      "configuration": "20a085a954a49df03eab5f286213f019928fb3f631cbfce50859da98a02903ac",
+      "capabilities": "7b371283b36c34da83ddf9a07f8590832257be5326e9cfe6e98cfa4c4164eed2",
+      "lease_sha256": "200cd79849cf2bc227b5f7bf651c4e39a97bbfe7b50c814ea369ac26c75a34e8",
+      "preceding_isolated_http": "c26dacd9b8bb4edd88652a2c8354e516907b3a6ef1feb5d9f0c41320361a7811",
+      "package_replay": {
+        "own_verifier": true,
+        "verified_client_artifacts": true,
+        "actual_options": 57,
+        "changed_runtime_locations": [
+          "--client-policy-file",
+          "--object-store-dir",
+          "--operations-port",
+          "--port"
+        ],
+        "rejected": {
+          "wrong_manifest_pin": "package manifest changed",
+          "altered_declaration": "package file changed: declarations/capabilities.json"
+        },
+        "pinned_manifest": "d3d4dfd5f15c83776080cd7293050df897f9b56d17c953f65503129562db3c50",
+        "source_receipt": "81ca4b85121b63a00fbd421ba2b9d4f0dfa586046ab2530ff56ecab43a9dcb8d",
+        "engine": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c"
+      }
+    }
+  },
+  "prior_revision": 646,
+  "shared_gpu_leases": 1,
+  "successful_model_starts": 2,
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 97,
+    "cleanup_complete": true,
+    "lease_result_sha256": "200cd79849cf2bc227b5f7bf651c4e39a97bbfe7b50c814ea369ac26c75a34e8"
+  },
+  "lease": {
+    "exit_sha256": "200cd79849cf2bc227b5f7bf651c4e39a97bbfe7b50c814ea369ac26c75a34e8",
+    "events_sha256": "b37fd78d9925a12f5455d4b95a1349ee5f6523eff08041f6fe7b6fc64e216d53",
+    "samples_sha256": "b4cc98f200ed880c92de79e60220249243c83718fdb5b684f7582e4e6f6b2712",
+    "released": true
+  },
+  "raw_failure": {
+    "result_sha256": "b20ebe14e9e41b9b19108d4e8d064868977acbe5d9c6f0367d2df085226e02fd",
+    "lease_exit_sha256": "adf9e018e413dd6d31cd41bc69ab4b9b1fbe617e35b3ac9af0da3738d16985f1",
+    "model_starts": 1,
+    "discovery_requests": 2,
+    "speech_requests": 0,
+    "model_exit": 0,
+    "reason": "SDK output outside repository-private directory"
+  },
+  "deployment": "standalone packages replayed; device registration remains rev646"
+}
