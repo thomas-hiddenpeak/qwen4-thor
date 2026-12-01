@@ -1,10 +1,12 @@
 # 当前状态（2026-12-02）
 
+Thor 已登记 rev648 的自监护主包和回退包。两次独立故障分别触发模型重建和版本接管，两者恢复后都能生成与故障前逐字节相同的 3.6 秒语音，指出错误的 `voice` 字段，按客户取回原会话并完成新的 Chat。登记时服务保持停止，13 份客户与恢复状态通过复核。长稳和 NVML 失能冷启动的操作入口已针对新包复核。 [发行与交接回执](evidence/serve-speech-voice-discovery-20261202/delivery.json)
+
 自监护候选已在两次故障后恢复业务。回退包的模型进程意外退出后重新就绪，主包的网关异常退出后经一次设备探测接管到回退包。两次均恢复原客户会话、拒绝其他客户读取，并生成与故障前一致的 86,400 样本音频。新的 Chat 都返回 `42`。 [进程恢复与接管回执](evidence/serve-speech-voice-discovery-20261202/managed.json)
 
 在发行的主、轻配置上，Python 3.55.1 和 Node 7.47.0 分别经原生 TLS 验证了语音模型选择、错误字段和 WAV。两份独立引擎包在迁移目录后用包内程序复验通过，自监护主包、回退包均能还原 rev646 的两份资格记录。两次隔离故障短验随后通过，登记操作开始前设备版本为 rev646。 [SDK 回执](evidence/serve-speech-voice-discovery-20261202/capacity.json) · [候选包](evidence/serve-speech-voice-discovery-20261202/qualified.json)
 
-语音能力发现候选已通过 Thor 短验。rev646 仅配置 Base 时仍列出九个内置音色，请求其中一个会把实际存在的模型报为 404。候选在该配置返回空列表，已配置模型与音色类型不匹配返回 400 并指出 `voice`，未知模型返回 404 并指出 `model`。CustomVoice 配置列出权重中的九个真实名称，使用 `ryan` 得到 3.6 秒单声道 WAV。三次启动、13 次业务 HTTP 和 105 次严格 NVML 查询均已核对。当前登记发行为 rev646。[对照与候选回执](evidence/serve-speech-voice-discovery-20261202/checks.json)
+语音能力发现候选已通过 Thor 短验。rev646 仅配置 Base 时仍列出九个内置音色，请求其中一个会把实际存在的模型报为 404。候选在该配置返回空列表，已配置模型与音色类型不匹配返回 400 并指出 `voice`，未知模型返回 404 并指出 `model`。CustomVoice 配置列出权重中的九个真实名称，使用 `ryan` 得到 3.6 秒单声道 WAV。三次启动、13 次业务 HTTP 和 105 次严格 NVML 查询均已核对。这次短验使用的对照发行是 rev646。[对照与候选回执](evidence/serve-speech-voice-discovery-20261202/checks.json)
 
 Thor 已登记 rev646。两份包都在真实受监护故障后保留了客户的提示词音色，完成了 Live、独立转写、跨客户拒绝和所有者撤销。登记时服务意图为 STOPPED，13 份客户与恢复状态通过核对。长稳和冷启动的操作者入口均已预检。 [发行与交接回执](evidence/serve-prompt-voice-20261201/delivery.json)
 
@@ -2062,13 +2064,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev646**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev646 发行回执](evidence/serve-prompt-voice-20261201/delivery.json)
+本机登记的发行版本为 **rev648**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev648 发行回执](evidence/serve-speech-voice-discovery-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f` |
-| 回退服务包清单 | `3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f` |
-| 默认引擎 | `12c1a0fab888eca461f67f8c17ca0ff57e22507412ad6e66b5670c88fc54069d` |
+| 主服务包清单 | `407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554` |
+| 回退服务包清单 | `b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722` |
+| 默认引擎 | `e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
