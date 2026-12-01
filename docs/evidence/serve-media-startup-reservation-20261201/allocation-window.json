@@ -1,0 +1,191 @@
+{
+  "scope": "R08 issued light voice allocation diagnostic only; one bounded private lease",
+  "publication": 644,
+  "issued_source": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+  "engine_sha256": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "profile_sha256": "8b67e6657570f3bb26401ff21931e924e66458e605341fd8c8ed5e11ec7b7b0d",
+  "manifest_sha256": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 13,
+    "chats": 1,
+    "controls": 28
+  },
+  "duration_s": 67.30762803182006,
+  "strict_nvml_success": 69,
+  "owned_model_exit": 0,
+  "all_ports_released": true,
+  "sampler_reaped": true,
+  "protected_files": 20,
+  "sdk": "node-7.47.0",
+  "speech_request": 8,
+  "speech_http": 200,
+  "speech_sdk_window_ns": [
+    1796117830587244763,
+    1796117845067181465
+  ],
+  "wave": {
+    "file": "speech.wav",
+    "content_type": "audio/wav",
+    "bytes": 145964,
+    "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+  },
+  "independent_transcript": "The blue train arrives at noon.",
+  "following_chat": "42",
+  "observer": {
+    "api": "CUDA Runtime cudaMalloc; enter and exit",
+    "minimum_bytes": 16777216,
+    "process": 3948214,
+    "capacity_events": 4096,
+    "events": 734,
+    "dropped": 0,
+    "unpaired": 0,
+    "all_cuda_returns_zero": true,
+    "library": "libcupti.so.2026.2.0",
+    "library_sha256": "6c6cfec85a8c08ff5abb230a4233e71b2a991ae0b0e8196bb7e64b7e2699becc",
+    "sources_and_binary_sha256": {
+      "cuda_alloc.cpp": "8df4c60d43b92537e5c409af8995aa009fd1961efe317b7d60b5e5a1d8ba5b43",
+      "cuda_alloc.so": "80afc5b54e6fcb3e09b823ca40bfbe542aa28fd3406675917d3febcd34259ea0",
+      "test_alloc.cpp": "123f492f653eaaf32d8d0110ac9e7955b3a36cf95e4d7b0333295a57a4431aac",
+      "build_check.sh": "8bb754949a4a0366cc5940e434167cf6c9c822ee236aa51f1289fd080c4042c1",
+      "stage.py": "ea630ebb2409b51f7efb06506e9d8caa0a0a1c6e0ee1b49e2dde10a7ea3d7dad",
+      "issued_light.py": "abdee54bc2c319fb3173c6f23d9cf88a9b7d256ce62a178b79d29a22f042ec6d",
+      "namespace.sh": "dc0c75c12c57b4fbeea1354260f79d6619e2867db8940e7d7d728277834d4745"
+    },
+    "cpu": [
+      "tail below threshold filtered",
+      "threshold included with success and error replies",
+      "event and clock identities",
+      "fixed capacity overflow counted",
+      "wrong size, relative path, symlink and reused sink rejected"
+    ],
+    "scope": "Only the test model receives CUDA_INJECTION64_PATH. Captures no contents, device pointers or backtraces."
+  },
+  "kernel": {
+    "message": "NVRM: GPU0 nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1336",
+    "boot_id": "67aedfc7025a4a36afe358ec3fc670d8",
+    "timestamp_us": {
+      "__REALTIME_TIMESTAMP": "1796117839071345",
+      "__MONOTONIC_TIMESTAMP": "4307921588220",
+      "_SOURCE_MONOTONIC_TIMESTAMP": "4307938918602"
+    }
+  },
+  "unique_hit": {
+    "bytes": 7666705408,
+    "corr": 1887,
+    "thread": 3949192,
+    "begin": {
+      "monotonic": 4307921555140151,
+      "raw": 4307938878574405,
+      "boot": 4307921555140401,
+      "wall": 1796117839038265938
+    },
+    "end": {
+      "monotonic": 4307921777017124,
+      "raw": 4307939100452237,
+      "boot": 4307921777017272,
+      "wall": 1796117839260142800
+    },
+    "result": 0
+  },
+  "offset_from_entry_ns": {
+    "wall": 33079062,
+    "monotonic": 33079849,
+    "raw": 40027595
+  },
+  "before_return_ns": {
+    "wall": 188797800,
+    "monotonic": 188797124,
+    "raw": 181850237
+  },
+  "speech_large_allocations": [
+    {
+      "bytes": 7666705408,
+      "corr": 1887,
+      "thread": 3949192,
+      "begin": {
+        "monotonic": 4307921555140151,
+        "raw": 4307938878574405,
+        "boot": 4307921555140401,
+        "wall": 1796117839038265938
+      },
+      "end": {
+        "monotonic": 4307921777017124,
+        "raw": 4307939100452237,
+        "boot": 4307921777017272,
+        "wall": 1796117839260142800
+      },
+      "result": 0
+    },
+    {
+      "bytes": 457292548,
+      "corr": 1888,
+      "thread": 3949192,
+      "begin": {
+        "monotonic": 4307921777074596,
+        "raw": 4307939100536866,
+        "boot": 4307921777101891,
+        "wall": 1796117839260227428
+      },
+      "end": {
+        "monotonic": 4307921781748917,
+        "raw": 4307939105184163,
+        "boot": 4307921781749167,
+        "wall": 1796117839264874704
+      },
+      "result": 0
+    },
+    {
+      "bytes": 145437952,
+      "corr": 1889,
+      "thread": 3949192,
+      "begin": {
+        "monotonic": 4307924286282588,
+        "raw": 4307941609739850,
+        "boot": 4307924286293902,
+        "wall": 1796117841769419430
+      },
+      "end": {
+        "monotonic": 4307924288079163,
+        "raw": 4307941611525257,
+        "boot": 4307924288079302,
+        "wall": 1796117841771204830
+      },
+      "result": 0
+    },
+    {
+      "bytes": 653672448,
+      "corr": 1890,
+      "thread": 3949192,
+      "begin": {
+        "monotonic": 4307924288127756,
+        "raw": 4307941611573840,
+        "boot": 4307924288127885,
+        "wall": 1796117841771253422
+      },
+      "end": {
+        "monotonic": 4307924294181767,
+        "raw": 4307941617628026,
+        "boot": 4307924294182045,
+        "wall": 1796117841777307582
+      },
+      "result": 0
+    }
+  ],
+  "raw_sha256": {
+    "allocation.bin": "510e6d0c115d96a448f5190606bd1251e97a72edb60944c199a0211cfe68cd78",
+    "accepted.json": "d7909ff60f6787e082b66ca8ee2ab10fc4a1b9f108ff1dcee4723801568e400a",
+    "wire.json": "fca0a5e75601bc065de5790522658d2818cfc1d03f3c4c3e5502512ff57254eb",
+    "host-pressure.jsonl": "f91e9a81963699ce44414a507a41391eb19d8db0040466c2e4ff290667025775",
+    "lease/exit.json": "36fdee3ce76e58616c26a0f6a1ecf75c7307ceca84b9af2f4f5974ff08734c23",
+    "lease/nvml-queries.jsonl": "6d7b602f380ed3a13c5470a3fbc6fdf8df7801681665980dc45fe64850fc746d",
+    "model.log": "5323cb8de2c8ded7a7af122f1d00bd4a47d2bca4efc061d4300139d3f67574a7",
+    "cleanup.json": "61c35fbb2b5281a5d581a6121348b8d0311c22594061dda0e2fcd70d1a4a81c1"
+  },
+  "observations": [
+    "During the single driver diagnostic, both journal receipt clocks land inside the same 7666705408-byte allocation; the kernel source timestamp independently lies in that interval on the recorded RAW clock. The later 457292548-byte decoder allocation and other recorded large calls do not overlap it.",
+    "The application received cudaSuccess. The typed allocation order and sizes match the registered Talker and decoder code. Journal timestamps indicate overlap, not an internal driver call stack.",
+    "This bounded case did not reproduce a monitor timeout or pre-request primary startup diagnostics. It does not establish their causes or qualify the R08 candidate for release."
+  ]
+}

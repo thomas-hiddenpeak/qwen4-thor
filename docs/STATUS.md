@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+发行版 rev644 的轻量配置完成一次独占语音短验。一次驱动内存诊断出现在 Base Talker 申请 7,666,705,408 字节的 221.877 毫秒内。CUDA 返回成功，解码器和两个请求工作区均在随后分配。13 条官方 Node SDK 请求完成，语音独立转写正确，随后 Chat 答 42，69 次 NVML 采样均成功。主配置启动期间的诊断和其他轮次的 NVML 超时原因仍待定位。 [分配、HTTP 与清理回执](evidence/serve-media-startup-reservation-20261201/allocation-window.json)
+
 将 rev644 轻量配置两轮实机的内核时间戳与逐次 SDK 请求对齐，6 条 GPU0 内存分配诊断分别落在 6 次自定义 Speech 调用内，全部返回有效 WAV 并通过独立 ASR。Python 的 4 条记录另有前后主机采样印证。一个启动样本的 CMA 空闲量为零，后续整轮 181 次 NVML 查询均成功。候选的另一次短验在第 4 次 Speech 期间发生 NVML 超时；主配置还有早于首个语音请求的分配诊断。代码中存在辅助权重切换和请求工作区分配，目前尚缺触发诊断的具体分配点。 [逐请求时间与已发行源码](evidence/serve-media-startup-reservation-20261201/speech-pressure.json)
 
 启用视觉的候选主配置已完成真实图表与文本两条 Chat，分别读出最高柱 phase-04、回答 42，随后就绪返回 200。预分配和原生视觉加载器共用 333 个 BF16 权重的布局，覆盖 897,862,112 字节。11 项配置选择和 9 项完整计划的 CPU 检查通过。主配置在两次退出时均释放 1,939 项，轻量配置释放 1,874 项。主配置的独立语音短验因 NVML 超时中止。轻量配置已通过 Python SDK 收到 3.04 秒的 WAV，第十条响应触发旧验收器的 MIME 限制，后续 ASR 尚待该配置续验。主配置窗口仍有驱动内存分配错误，当前登记版本为 rev644。 [布局与反例](evidence/serve-media-startup-reservation-20261201/contract.json) · [视觉实测](evidence/serve-media-startup-reservation-20261201/http.json) · [语音与退出现场](evidence/serve-media-startup-reservation-20261201/voice.json)

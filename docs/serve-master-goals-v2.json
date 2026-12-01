@@ -12501,7 +12501,16 @@
         "speech_pressure": "evidence/serve-media-startup-reservation-20261201/speech-pressure.json",
         "issued_light_positive_speech": 6,
         "issued_gpu_diagnostics_during_speech": 6,
-        "root_allocation_site": "unidentified"
+        "issued_light_allocation_window": "evidence/serve-media-startup-reservation-20261201/allocation-window.json",
+        "issued_light_observed_tts_allocation": {
+          "bytes": 7666705408,
+          "site": "native Base Talker device weights",
+          "cuda_return": "cudaSuccess",
+          "duration_ns": 221876973,
+          "paired_large_calls": 367,
+          "successful_nvml_queries": 69
+        },
+        "nvml_timeout_and_primary_pre_request_cause": "unresolved"
       }
     },
     {
