@@ -587,6 +587,13 @@ def explicit_extension(previous, target):
     from tools.serve_recovery import profile_live_reuse as live
     old_file = previous.get('file_inputs', {})
     new_file = target.get('file_inputs', {})
+    old_browser, new_browser = previous.get('chatkit', {}), target.get('chatkit', {})
+    if 'workflow_mcp' in new_browser and 'workflow_mcp' not in old_browser:
+        if (old_browser.get('grant_scope') != 'project_user_workflow' or
+                not package.same_json(new_browser,
+                                      dict(old_browser, workflow_mcp=live.WORKFLOW_MCP))):
+            return False
+        previous = dict(previous, chatkit=new_browser)
     old_video = old_file.get('native_video', {})
     new_video = new_file.get('native_video', {})
     if ('graphics_modes' in new_video.get('active_track_composition', {})

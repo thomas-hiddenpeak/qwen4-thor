@@ -124,6 +124,27 @@ ObjectReply OpenWorkflow(ObjectStore& objects, const StateAccess& access,
   return {};
 }
 
+ObjectReply OpenMcpWorkflow(ObjectStore& objects, const StateAccess& access,
+                            const std::string& session_id, Json* definition) {
+  ObjectRequest read;
+  read.kind = ObjectKind::kChatKitSession;
+  read.scope = access.scope;
+  read.id = session_id;
+  auto row = objects.Execute(read, access.deadline, access.cancelled);
+  if (!row.ok()) return row;
+  const auto* data = row.value.Find("data");
+  const auto* session = data ? data->Find("session") : nullptr;
+  if (!session || session->GetString("id") != session_id)
+    return Error(503, "chatkit_record_invalid",
+                 "Invalid stored ChatKit session");
+  if (session->GetString("status") != "active" ||
+      session->GetInt("expires_at") <= std::time(nullptr))
+    return Error(401, "invalid_client_secret",
+                 "Invalid or expired ChatKit session");
+  Grant grant{session_id, std::move(Field(row.value, "data"))};
+  return OpenWorkflow(objects, access, grant, definition);
+}
+
 ObjectReply BindActionFile(ObjectStore& objects, const StateAccess& access,
                            Json* workflow) {
   const auto* meta = workflow->Find("metadata");

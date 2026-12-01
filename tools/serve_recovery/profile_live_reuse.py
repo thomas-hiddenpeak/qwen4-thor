@@ -1343,6 +1343,10 @@ def has_upload_reservations(capabilities):
     return isinstance(chatkit, dict) and 'two_phase_document_upload' in chatkit
 
 
+WORKFLOW_MCP = dict(connection_origin='service', transport='http',
+                    tool_choice_id='server_label', vault_auth='explicit_credential_id')
+
+
 def composer_capability(capabilities):
     enabled = capabilities.get('transcriptions', {}).get('configured')
     ledger.require(type(enabled) is bool, 'ASR configuration is missing')

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+ChatKit 已在 CPU 上完成注册 HTTP MCP 的真实回环调用。同一条浏览器请求在原版返回 400，候选按服务标签调用一次工具并交付结果。已接单的任务沿用签发时的工作流和显式凭据，重启恢复后重新核对授权。13 项原生用例和一项发行能力迁移检查通过；真实模型短验和发行登记待办。 [针对性验证](evidence/serve-chatkit-registered-mcp-20261202/cpu.json)
+
 自监护候选已在两次故障后恢复业务。回退包的模型进程意外退出后重新就绪，主包的网关异常退出后经一次设备探测接管到回退包。两次均恢复原客户会话、拒绝其他客户读取，并生成与故障前一致的 86,400 样本音频。新的 Chat 都返回 `42`。 [进程恢复与接管回执](evidence/serve-speech-voice-discovery-20261202/managed.json)
 
 在发行的主、轻配置上，Python 3.55.1 和 Node 7.47.0 分别经原生 TLS 验证了语音模型选择、错误字段和 WAV。两份独立引擎包在迁移目录后用包内程序复验通过，自监护主包、回退包均能还原 rev646 的两份资格记录。两次隔离故障短验随后通过，登记操作开始前设备版本为 rev646。 [SDK 回执](evidence/serve-speech-voice-discovery-20261202/capacity.json) · [候选包](evidence/serve-speech-voice-discovery-20261202/qualified.json)

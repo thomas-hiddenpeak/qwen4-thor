@@ -2841,6 +2841,45 @@ Q4T_TEST(agent_mcp_resolves_only_attached_active_exact_url_credentials) {
   return true;
 }
 
+Q4T_TEST(chatkit_registered_mcp_vault_uses_only_named_owned_credential) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto create =
+      HandleAgentVault(objects, "POST", "/v1/vaults", "{}", Access());
+  Q4T_CHECK(Ok(create));
+  const auto vault = create.value.GetString("id");
+  const auto path = "/v1/vaults/" + vault + "/credentials";
+  const auto url = "https://records.example/project";
+  const auto body =
+      R"({"name":"documents","auth":{"type":"static_bearer",)"
+      R"("token":"fixture-key","mcp_server_url":"https://records.example/project"}})";
+  const auto grant = HandleAgentVault(objects, "POST", path, body, Access());
+  Q4T_CHECK(Ok(grant));
+  const auto id = grant.value.GetString("id");
+  auto empty = vault_detail::WorkflowCredentialVault(objects, Access(), "");
+  auto owned = vault_detail::WorkflowCredentialVault(objects, Access(), id);
+  Q4T_CHECK(Ok(empty) && empty.value.IsArray() && empty.value.array.empty() &&
+            Ok(owned) && owned.value.array.size() == 1 &&
+            owned.value.array.front().str == vault);
+  std::string token;
+  Q4T_CHECK(Ok(vault_detail::ResolveMcpToken(objects, Access(), empty.value, "",
+                                             url, &token)) &&
+            token.empty());
+  Q4T_CHECK(Ok(vault_detail::ResolveMcpToken(objects, Access(), owned.value, id,
+                                             url, &token)) &&
+            token == "fixture-key");
+  Q4T_CHECK(
+      vault_detail::WorkflowCredentialVault(objects, Access("client:other"), id)
+          .http_status == 404);
+  Q4T_CHECK(
+      Ok(HandleAgentVault(objects, "DELETE", path + "/" + id, "", Access())));
+  Q4T_CHECK(vault_detail::ResolveMcpToken(objects, Access(), owned.value, id,
+                                          url, &token)
+                    .http_status == 404 &&
+            token.empty());
+  return true;
+}
+
 Q4T_TEST(agent_vault_oauth_expiry_uses_offset_fraction_and_full_year_range) {
   using namespace std::chrono;
   const auto now = sys_days{year{2026}/November/23} + 500ms;

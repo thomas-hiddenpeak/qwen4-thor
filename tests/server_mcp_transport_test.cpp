@@ -21,7 +21,10 @@
 #include <thread>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
+#include "q4t/server/chatkit.h"
+#include "q4t/server/http_response.h"
 #include "q4t/server/batch_preparation.h"
 #include "q4t/server/batch_state.h"
 #include "q4t/server/files.h"
@@ -2946,6 +2949,191 @@ Q4T_TEST(responses_mcp_frozen_credential_source_must_match_exact_request) {
                   .code == "mcp_credential_source_changed");
   }
   Q4T_CHECK(server.Requests().size() == requests && !server.calls);
+  return true;
+}
+
+namespace {
+const std::string kWorkflowGateway(64, 'a'), kWorkflowIssuer(64, 'b');
+ObjectReply RegisterWorkflowMcp(ObjectStore& objects, const Server& server,
+                                const ChatPlanConfig& config) {
+  auto tool = Object(
+      {{"type", String("mcp")},
+       {"server_label", String("project")},
+       {"required", Boolean(true)},
+       {"allowed_tools", Array({String("read_project")})},
+       {"request_metadata", Object({{"step", String("pinned-workflow")}})},
+       {"transport", Object({{"type", String("http")},
+                             {"server_url", String(server.Endpoint().url)}})}});
+  return HandleAgentRegistration(
+      objects, "POST", "/v1/agents",
+      OutputJson(
+          Object({{"model", String(config.model)}, {"tools", Array({tool})}})),
+      config, ExecutionAccess());
+}
+ObjectReply GrantWorkflow(ObjectStore& objects, const std::string& agent) {
+  return HandleChatKit(
+      objects, ExecutionAccess(), "POST", "/v1/chatkit/sessions",
+      OutputJson(Object({{"user", String("reader")},
+                         {"workflow", Object({{"id", String(agent)}})}})),
+      {kWorkflowGateway, kWorkflowIssuer});
+}
+}  // namespace
+
+Q4T_TEST(chatkit_registered_mcp_browser_selects_and_calls_pinned_workflow) {
+  Server server;
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  auto agent = RegisterWorkflowMcp(objects, server, config);
+  Q4T_CHECK(ExecutionOk(agent));
+  const auto path = "/v1/agents/" + agent.value.GetString("id");
+  const auto grant = GrantWorkflow(objects, agent.value.GetString("id"));
+  Q4T_CHECK(ExecutionOk(grant));
+  Q4T_CHECK(ExecutionOk(HandleAgentRegistration(
+      objects, "POST", path, R"({"tools":[]})", config, ExecutionAccess())));
+  ClientAdmission clients;
+  GatewayClientPolicy policy;
+  const auto settings =
+      R"({"version":1,"gateway_token":")" + kWorkflowGateway +
+      R"(","clients":[{"id":"mcp-execution","max_inflight":2,"max_control_inflight":1,)"
+      R"("max_body_bytes":16384,"max_prompt_tokens":512,"max_output_tokens":64}]})";
+  Q4T_CHECK(ParseGatewayClientPolicy(settings, &policy) &&
+            clients.Configure(std::move(policy)));
+  const auto client = clients.Authenticate("mcp-execution", kWorkflowGateway);
+  ClientLease permit;
+  Q4T_CHECK(permit.Acquire(clients, client, ClientLane::kData));
+  std::atomic<bool> finished = false;
+  ResponsesJobs jobs(objects, {}, [&](auto& job) {
+    std::string wire;
+    bool waiting = true;
+    if (!ModelCall(job.run.get(), false, &wire) ||
+        !ExecutionOk(job.run->RunMcp(1, &waiting, {})) || waiting ||
+        OutputJson(OutputItem(*job.run, "mcp_call")).find("document result") ==
+            std::string::npos ||
+        !ContinueExecution(job.run.get(), config) ||
+        !FinishExecution(job.run.get()))
+      throw std::runtime_error("ChatKit CPU tool execution failed");
+    finished = true;
+  });
+  int fd[2];
+  Q4T_CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, fd) == 0);
+  ScopeExit close_pair([&] {
+    close(fd[0]);
+    close(fd[1]);
+  });
+  detail::HttpResponseContext http(fd[0]);
+  http.SetClient(client, &permit);
+  ServeChatKitClient(
+      fd[0], objects, &jobs, config, ExecutionAccess(),
+      grant.value.GetString("client_secret"),
+      R"({"type":"threads.create","params":{"input":{"content":[)"
+      R"({"type":"input_text","text":"Read the project record"}],)"
+      R"("attachments":[],"inference_options":{"tool_choice":{"id":"project"}}}}})",
+      {kWorkflowGateway, kWorkflowIssuer}, {}, {});
+  jobs.RequestStop();
+  jobs.Join();
+  shutdown(fd[0], SHUT_WR);
+  std::string wire;
+  char buffer[4096];
+  for (ssize_t count; (count = recv(fd[1], buffer, sizeof(buffer), 0)) > 0;)
+    wire.append(buffer, count);
+  Q4T_CHECK(wire.starts_with("HTTP/1.1 200") && finished && server.calls == 1);
+  Q4T_CHECK(wire.find("CPU executor final reply") != wire.npos &&
+            wire.find("client_tool_call") == wire.npos &&
+            wire.find("pinned-workflow") == wire.npos &&
+            wire.find(grant.value.GetString("client_secret")) == wire.npos);
+  bool listed = false, called = false;
+  for (const auto& row : server.Requests()) {
+    const auto method = row.rpc.GetString("method");
+    if (method != "tools/list" && method != "tools/call") continue;
+    const auto* metadata = row.rpc.Find("params")->Find("_meta");
+    Q4T_CHECK(metadata && metadata->GetString("step") == "pinned-workflow");
+    if (method == "tools/list") listed = true;
+    if (method == "tools/call") called = true;
+  }
+  Q4T_CHECK(listed && called);
+  return true;
+}
+
+Q4T_TEST(chatkit_registered_mcp_restores_issuing_grant_and_rechecks_dispatch) {
+  Server server;
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  auto agent = RegisterWorkflowMcp(objects, server, config);
+  Q4T_CHECK(ExecutionOk(agent));
+  const auto registration = agent.value.GetArray("tools")->array.front();
+  auto declaration = NativeAgentMcp(registration);
+  Q4T_CHECK(ExecutionOk(declaration) && !declaration.value.Has("transport") &&
+            !declaration.value.Has("request_metadata") &&
+            !declaration.value.Has("credential_id"));
+  auto bad = registration;
+  Set(&Field(bad, "transport"), "type", String("stdio"));
+  Q4T_CHECK(NativeAgentMcp(bad).code ==
+            "agent_environment_executor_unavailable");
+  const auto agent_id = agent.value.GetString("id");
+  const auto creator = GrantWorkflow(objects, agent_id);
+  Q4T_CHECK(ExecutionOk(creator));
+  for (bool revoke : {false, true}) {
+    const auto issued = GrantWorkflow(objects, agent_id);
+    Q4T_CHECK(ExecutionOk(issued));
+    const auto session = issued.value.GetString("id");
+    const auto cancel = "/v1/chatkit/sessions/" + session + "/cancel";
+    const auto thread = NewObjectId(ObjectKind::kChatKitThread);
+    std::string id, wire;
+    {
+      auto request = ExecutionRequest(server, "never", false);
+      Set(&request, "tools", Array({declaration.value}));
+      Set(&request, "background", Boolean(true));
+      ResponsesExecution first(objects);
+      Q4T_CHECK(ExecutionOk(first.Prepare(request, config, ExecutionAccess(),
+                                          std::time(nullptr), true, nullptr,
+                                          nullptr, nullptr, thread, session)));
+      id = first.Id();
+      ObjectRequest bind;
+      bind.operation = ObjectOperation::kPut;
+      bind.kind = ObjectKind::kChatKitThread;
+      bind.scope = ExecutionAccess().scope;
+      bind.id = thread;
+      bind.data = Object({{"thread", Object({{"id", String(thread)}})},
+                          {"created_by", *creator.value.Find("id")},
+                          {"items", Array()},
+                          {"pending_response", String(id)}});
+      Q4T_CHECK(ExecutionOk(first.BindChatKitThread(std::move(bind))) &&
+                ExecutionOk(first.Begin(&wire)));
+    }
+    const auto private_row =
+        ResponsesState(objects).ReadRecord(id, ExecutionAccess());
+    Q4T_CHECK(ExecutionOk(private_row) &&
+              private_row.value.GetString("chatkit_mcp_session_id") == session);
+    const auto visible =
+        ResponsesState(objects).Retrieve(id, ExecutionAccess());
+    Q4T_CHECK(ExecutionOk(visible) &&
+              OutputJson(visible.value).find(session) == std::string::npos &&
+              OutputJson(visible.value).find("pinned-workflow") ==
+                  std::string::npos);
+    const auto prior = server.Requests().size();
+    ResponsesExecution restored(objects);
+    Q4T_CHECK(
+        ExecutionOk(restored.RestoreQueued(id, config, ExecutionAccess())) &&
+        ExecutionOk(restored.StartRunning(&wire)) &&
+        ModelCall(&restored, false, &wire) &&
+        server.Requests().size() == prior);
+    if (revoke)
+      Q4T_CHECK(ExecutionOk(
+          HandleChatKit(objects, ExecutionAccess(), "POST", cancel, "")));
+    bool waiting = true;
+    auto result = restored.RunMcp(1, &waiting, {});
+    if (revoke) {
+      Q4T_CHECK(result.code == "invalid_client_secret" &&
+                server.Requests().size() == prior);
+      Q4T_CHECK(ExecutionOk(restored.Cancel()));
+    } else {
+      Q4T_CHECK(ExecutionOk(result) && !waiting && server.calls == 1 &&
+                FinishExecution(&restored, 1));
+    }
+  }
+  Q4T_CHECK(server.calls == 1);
   return true;
 }
 

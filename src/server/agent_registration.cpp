@@ -249,6 +249,23 @@ io::Json NativeAgentWebSearch(const io::Json& tool) {
   return native;
 }
 
+ObjectReply NativeAgentMcp(const io::Json& tool) {
+  const auto* transport = tool.Find("transport");
+  if (tool.GetString("connection_origin") != "service" || !transport ||
+      transport->GetString("type") != "http")
+    return Error(503, "agent_environment_executor_unavailable",
+                 "MCP tool needs an execution environment");
+  ObjectReply result;
+  result.value =
+      Object({{"type", String("mcp")},
+              {"server_label", String(tool.GetString("server_label"))},
+              {"server_url", String(transport->GetString("server_url"))},
+              {"require_approval", String("never")}});
+  if (Nonnull(tool, "allowed_tools"))
+    Set(&result.value, "allowed_tools", *tool.Find("allowed_tools"));
+  return result;
+}
+
 ObjectReply HandleAgentRegistration(ObjectStore& objects,
                                     std::string_view method,
                                     std::string_view target,

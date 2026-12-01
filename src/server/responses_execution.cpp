@@ -255,7 +255,8 @@ size_t ResponsesExecution::RetainedInputBytes() const {
              OutputJson(binding.tool.search.filters).size();
     for (const auto& id : binding.tool.store_ids) bytes += id.size();
   }
-  bytes += mcp_credential_source_sha256_.size() + agent_session_id_.size() +
+  bytes += plan_.chatkit_mcp_session_id.size() +
+           mcp_credential_source_sha256_.size() + agent_session_id_.size() +
            agent_http_sealed_.size();
   if (!agent_mcp_tools_.IsNull())
     bytes += OutputJson(agent_mcp_tools_).size() + OutputJson(agent_vaults_).size();
@@ -278,8 +279,8 @@ ObjectReply ResponsesExecution::Prepare(
     const Json& request, const ChatPlanConfig& config, StateAccess access,
     int64_t created, bool background_executor,
     const CancelledAgentHistory* cancelled, const Json* frozen_eval_parts,
-    const chatkit_detail::RetryHistory* retry,
-    std::string_view chatkit_thread) {
+    const chatkit_detail::RetryHistory* retry, std::string_view chatkit_thread,
+    std::string_view chatkit_mcp_session) {
   if (prepared_ || begun_)
     return Error(500, "response_state_invalid", "Response already prepared");
   access_ = std::move(access);
@@ -324,6 +325,13 @@ ObjectReply ResponsesExecution::Prepare(
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
   if (!resolved.ok()) return resolved;
+  if (!chatkit_mcp_session.empty()) {
+    if (chatkit_thread.empty() || !chatkit_mcp_session.starts_with("cksess_") ||
+        !ValidId(chatkit_mcp_session))
+      return Error(500, "chatkit_binding_invalid",
+                   "Invalid MCP session binding");
+    plan_.chatkit_mcp_session_id = chatkit_mcp_session;
+  }
   if (retry) {
     auto restored = chatkit_detail::ApplyRetryHistory(*retry, &plan_);
     if (!restored.ok()) return restored;
@@ -684,6 +692,15 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
     Set(&envelope_.request, "safety_identifier", *prior_safety);
     Set(&envelope_.options, "safety_identifier", *prior_safety);
   }
+  if (!plan_.chatkit_thread_id.empty() &&
+      plan_.chatkit_mcp_session_id.empty()) {
+    const auto* tools = envelope_.request.GetArray("tools");
+    if (tools && std::ranges::any_of(tools->array, [](const Json& tool) {
+          return tool.GetString("type") == "mcp";
+        }))
+      return Error(503, "chatkit_binding_invalid",
+                   "Queued ChatKit MCP work requires its admitting session");
+  }
   // Queued work may resume only with the original actual treatment. A new
   // grant/default/policy must not silently alter previously accepted work.
   for (const auto* key : {"access_programs", "q4t_access_program"}) {
@@ -757,6 +774,9 @@ ObjectReply ResponsesExecution::Begin(std::string* wire) {
   wire->clear();
   if (!prepared_ || begun_ || commit_unknown_)
     return Error(500, "response_state_invalid", "Invalid response begin");
+  if (!plan_.chatkit_mcp_session_id.empty() && !plan_.chatkit_thread_write)
+    return Error(500, "chatkit_binding_invalid",
+                 "Missing ChatKit thread handoff");
   auto persisted = PersistPreparedInputs();
   if (!persisted.ok()) return persisted;
   auto candidate = output_;
