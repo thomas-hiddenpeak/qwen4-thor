@@ -1,6 +1,6 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-ChatKit 已在 CPU 上完成注册 HTTP MCP 的真实回环调用。同一条浏览器请求在原版返回 400，候选按服务标签调用一次工具并交付结果。已接单的任务沿用签发时的工作流和显式凭据，重启恢复后重新核对授权。13 项原生用例和一项发行能力迁移检查通过；真实模型短验和发行登记待办。 [针对性验证](evidence/serve-chatkit-registered-mcp-20261202/cpu.json)
+ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
 
 Thor 已登记 rev646。两份包都在真实受监护故障后保留了客户的提示词音色，完成了 Live、独立转写、跨客户拒绝和所有者撤销。登记时服务意图为 STOPPED，13 份客户与恢复状态通过核对。长稳和冷启动的操作者入口均已预检。 [发行与交接回执](evidence/serve-prompt-voice-20261201/delivery.json)
 

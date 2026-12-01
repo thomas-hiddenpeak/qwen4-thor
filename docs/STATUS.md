@@ -1,6 +1,6 @@
 # 当前状态（2026-12-02）
 
-ChatKit 已在 CPU 上完成注册 HTTP MCP 的真实回环调用。同一条浏览器请求在原版返回 400，候选按服务标签调用一次工具并交付结果。已接单的任务沿用签发时的工作流和显式凭据，重启恢复后重新核对授权。13 项原生用例和一项发行能力迁移检查通过；真实模型短验和发行登记待办。 [针对性验证](evidence/serve-chatkit-registered-mcp-20261202/cpu.json)
+ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
 
 自监护候选已在两次故障后恢复业务。回退包的模型进程意外退出后重新就绪，主包的网关异常退出后经一次设备探测接管到回退包。两次均恢复原客户会话、拒绝其他客户读取，并生成与故障前一致的 86,400 样本音频。新的 Chat 都返回 `42`。 [进程恢复与接管回执](evidence/serve-speech-voice-discovery-20261202/managed.json)
 

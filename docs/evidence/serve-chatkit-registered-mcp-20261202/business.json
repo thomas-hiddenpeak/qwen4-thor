@@ -1,0 +1,322 @@
+{
+  "status": "PASS_REGISTERED_CHATKIT_MCP_NATIVE_TLS_PRIMARY_LIGHT",
+  "native_source_commit": "ce59771c8aeaece2b67425e7c9011148bb0ce3e3",
+  "source_manifest_sha256": "a495819dafc46c1a3ede5faefc7b87f466d125e67d0b052aa61ead0181140914",
+  "sdk_actor": {
+    "path": "tools/serve_responses/chatkit_registered_mcp_sdk.mjs",
+    "sha256": "5076491ce385a64da1a8a8832291ef19ab1441de9d303a86fba248dcc5199b1d",
+    "git_blob": "abb1c9fa9d3f453bfc18c117c84bf33b482a3a74"
+  },
+  "cpu_evidence_sha256": "e7cb32fee0a12cd0742288be7caa711aa8eebdc5cc858a342d27430b841e4ca6",
+  "roles": {
+    "primary": {
+      "sdk": "node-7.47.0",
+      "browser": {
+        "version": "7.47.0",
+        "agent_id": "agent_d14762f4f160427ad15220420e686647",
+        "thread": "cthr_8eef8c84fbaf3b3ec07fbfba74e9464a",
+        "agent_calls": 1,
+        "browser_tool_callbacks": 0,
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "issued_session": "cksess_9c6ea9ecfaafd98443342fd88a1a2c2d16c3dcd1e937e1cd1c45b097621d4911",
+        "agent_turn": "completed",
+        "agent_session": "agent_session_82a7c21bbe14c03b116894babe735292",
+        "agent_answer": "[docs/MODEL.md:L1-L3]",
+        "agent_events": 24,
+        "event_stream_sha256": "69db6f13e759d145504e7c0589f9edf9f845d2f4ed4bcb97dd2ffe42e54efa21",
+        "agent_arguments": {
+          "path": "docs/MODEL.md",
+          "start_line": 1,
+          "line_count": 3
+        },
+        "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "browser_item": "msg_492405a4c3d4e080a4b73dae00043d68",
+        "browser_answer": "[docs/MODEL.md:L1-L3]",
+        "browser_exchanges": [
+          {
+            "type": "threads.create",
+            "status": 200,
+            "request_sha256": "9204eb69c15242dc9a2e565799fafeaa3577a384ce9560baf9529fbbec77cd0c",
+            "response_sha256": "c20dfc6f93ad9150a681919b245e2b8ecc63f098a0cb5fa894cc0530174c8396"
+          },
+          {
+            "type": "items.list",
+            "status": 200,
+            "request_sha256": "e8485dd62a9fc4ad32f3d2055ad090e4c83539fe39defa8da5dfe121a573245d",
+            "response_sha256": "4044a8578710e2d0969147488bd129755daf855deb862cb4c985ee2b314f608c"
+          },
+          {
+            "type": "threads.create",
+            "status": 404,
+            "request_sha256": "9204eb69c15242dc9a2e565799fafeaa3577a384ce9560baf9529fbbec77cd0c",
+            "response_sha256": "3c60433505663a96b680daff5ba5aad0b2e3049cb800ce338bb7dd1f4d9b9725"
+          }
+        ],
+        "history_matches": true,
+        "peer_status": 404,
+        "revoked_status": 404
+      },
+      "source": {
+        "path": "docs/MODEL.md",
+        "sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "start_line": 1,
+        "end_line": 3,
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "text": "1: # MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\n2: \n3: > \u5bf9\u76ee\u6807\u6a21\u578b\u7684\u7406\u89e3\u7b14\u8bb0, \u968f\u7814\u8bfb\u6df1\u5165\u6301\u7eed\u66f4\u65b0\u3002",
+        "truncated": false
+      },
+      "peer": {
+        "checkpoints": {
+          "before_agent": {
+            "posts": 0,
+            "calls": 0,
+            "catalogs": 0,
+            "closed_sessions": 0
+          },
+          "after_agent": {
+            "posts": 5,
+            "calls": 1,
+            "catalogs": 1,
+            "closed_sessions": 0
+          },
+          "after_browser": {
+            "posts": 10,
+            "calls": 2,
+            "catalogs": 2,
+            "closed_sessions": 0
+          },
+          "before_revoked": {
+            "posts": 10,
+            "calls": 2,
+            "catalogs": 2,
+            "closed_sessions": 0
+          },
+          "after_revoked": {
+            "posts": 10,
+            "calls": 2,
+            "catalogs": 2,
+            "closed_sessions": 0
+          }
+        },
+        "methods": [
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "tools/call",
+          "resources/read",
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "tools/call",
+          "resources/read"
+        ],
+        "http_post_requests": 10,
+        "tool_calls": 2,
+        "linked_resource_reads": 2
+      },
+      "mtp_enabled": true,
+      "engine": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
+      "protocol": "b556a7ee4e8ac0eaa6bb502b183f738e980c61a0fe2a2e3a14a298dfbb67ac99",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "actor": "5076491ce385a64da1a8a8832291ef19ab1441de9d303a86fba248dcc5199b1d",
+      "parent_profile_manifest": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+      "lease_sha256": "d7a1ef5fd947fbe78b081956d06c8065daa2f29e6eed10d802b6b41df5a3a836",
+      "capacity_result": "b028424d99440641dbe5474d7b9ab11c74ad4d3a25ca3911670ef3efb00eafa2",
+      "configuration": "e44ad82a1dec587e703468eafe1b7a9adace68f94a328edf25fddd1876a1e252",
+      "capabilities": "cdf0aad6ac9a4f069d5c57e32205b81293bec4a4a162b15b14125378fbd4c3c0",
+      "discovery_wire": {
+        "configuration": "a156dcbf93af6e326526e3b19b962267bf91e2a49a279a9f0d68f12835e637ad",
+        "capabilities": "e18f3a0b72eb678bec121b50bd00f26467a347735c18513139d99ffc8815e3c9"
+      },
+      "observed_process": 4142529,
+      "model_exit": 0,
+      "listeners_released": true
+    },
+    "light": {
+      "sdk": "node-7.47.0",
+      "browser": {
+        "version": "7.47.0",
+        "agent_id": "agent_55edecc8b53eb729b3b26ba72275f849",
+        "thread": "cthr_963fbbbb104c3ee69efdaf1fe7af4fd6",
+        "agent_calls": 1,
+        "browser_tool_callbacks": 0,
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "issued_session": "cksess_cff0678cac91f656683b4d740f8b82b1e6e692d2831ba235231b34b37a3c1f39",
+        "agent_turn": "completed",
+        "agent_session": "agent_session_68e24b420ae19ce6856eed71630e58ee",
+        "agent_answer": "[docs/MODEL.md:L1-L3]",
+        "agent_events": 24,
+        "event_stream_sha256": "e6e0317639f96a3a6217eebe082446dcd8883f6f97232cc2d7751565f28972e0",
+        "agent_arguments": {
+          "path": "docs/MODEL.md",
+          "start_line": 1,
+          "line_count": 3
+        },
+        "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "browser_item": "msg_d0c836eb05f93df3e32a4aa80a5071a8",
+        "browser_answer": "[docs/MODEL.md:L1-L3]",
+        "browser_exchanges": [
+          {
+            "type": "threads.create",
+            "status": 200,
+            "request_sha256": "9204eb69c15242dc9a2e565799fafeaa3577a384ce9560baf9529fbbec77cd0c",
+            "response_sha256": "ae560968f699752f79924be9f1df8ee14ee8c31d81e6a22163e617e334d19752"
+          },
+          {
+            "type": "items.list",
+            "status": 200,
+            "request_sha256": "efc97a5743bcc7f5520f8cb5b56aee730821321f78567f7ccf339e5038626a14",
+            "response_sha256": "c39e78d1794d91fa6527defbcab32c5aeaa167811478223726c87cd459923dfd"
+          },
+          {
+            "type": "threads.create",
+            "status": 404,
+            "request_sha256": "9204eb69c15242dc9a2e565799fafeaa3577a384ce9560baf9529fbbec77cd0c",
+            "response_sha256": "3c60433505663a96b680daff5ba5aad0b2e3049cb800ce338bb7dd1f4d9b9725"
+          }
+        ],
+        "history_matches": true,
+        "peer_status": 404,
+        "revoked_status": 404
+      },
+      "source": {
+        "path": "docs/MODEL.md",
+        "sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+        "start_line": 1,
+        "end_line": 3,
+        "citation": "[docs/MODEL.md:L1-L3]",
+        "text": "1: # MODEL.md \u2014 Qwen3.8-Flash-Next (qwen4_exp) \u67b6\u6784\u7b14\u8bb0\n2: \n3: > \u5bf9\u76ee\u6807\u6a21\u578b\u7684\u7406\u89e3\u7b14\u8bb0, \u968f\u7814\u8bfb\u6df1\u5165\u6301\u7eed\u66f4\u65b0\u3002",
+        "truncated": false
+      },
+      "peer": {
+        "checkpoints": {
+          "before_agent": {
+            "posts": 0,
+            "calls": 0,
+            "catalogs": 0,
+            "closed_sessions": 0
+          },
+          "after_agent": {
+            "posts": 5,
+            "calls": 1,
+            "catalogs": 1,
+            "closed_sessions": 0
+          },
+          "after_browser": {
+            "posts": 10,
+            "calls": 2,
+            "catalogs": 2,
+            "closed_sessions": 0
+          },
+          "before_revoked": {
+            "posts": 10,
+            "calls": 2,
+            "catalogs": 2,
+            "closed_sessions": 0
+          },
+          "after_revoked": {
+            "posts": 10,
+            "calls": 2,
+            "catalogs": 2,
+            "closed_sessions": 0
+          }
+        },
+        "methods": [
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "tools/call",
+          "resources/read",
+          "initialize",
+          "notifications/initialized",
+          "tools/list",
+          "tools/call",
+          "resources/read"
+        ],
+        "http_post_requests": 10,
+        "tool_calls": 2,
+        "linked_resource_reads": 2
+      },
+      "mtp_enabled": false,
+      "engine": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
+      "protocol": "b556a7ee4e8ac0eaa6bb502b183f738e980c61a0fe2a2e3a14a298dfbb67ac99",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "actor": "5076491ce385a64da1a8a8832291ef19ab1441de9d303a86fba248dcc5199b1d",
+      "parent_profile_manifest": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+      "lease_sha256": "d7a1ef5fd947fbe78b081956d06c8065daa2f29e6eed10d802b6b41df5a3a836",
+      "capacity_result": "a3f3ed9eb50ed2714c1352d762a5d0a4fbb684584e1c3ef470a4126529cb9a47",
+      "configuration": "d72efd3a3871b88a047f62d6587ccc6e675e102e335101d7882e66a39756aa78",
+      "capabilities": "32605809284be662a23a722d0caa2ebe2c827ade25cada01d4ba077eea7020f3",
+      "discovery_wire": {
+        "configuration": "976044382f218c521c55acc1d5ab0a8962ea6695a45145c9a01f13718acf2666",
+        "capabilities": "2f1bc066bce33a4dc3c39308d4822f503b13abb10f864b44eb8e279d4995581d"
+      },
+      "observed_process": 4143379,
+      "model_exit": 0,
+      "listeners_released": true
+    }
+  },
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 99,
+    "cleanup_complete": true,
+    "lease_result_sha256": "d7a1ef5fd947fbe78b081956d06c8065daa2f29e6eed10d802b6b41df5a3a836"
+  },
+  "worker_reaped": true,
+  "monitored_queries": 99,
+  "model_starts": 2,
+  "project_tool_calls": 4,
+  "linked_resource_reads": 4,
+  "setup_attempt": {
+    "status": "COMMAND_FAILED",
+    "cause": "peer PKI parent directory absent before model launch",
+    "starts": 0,
+    "sdk_requests": 0,
+    "queries": 3,
+    "gpu_pids": [],
+    "worker_reaped": true,
+    "private_receipt_sha256": "4173b2d7027d40869a271f3b6bf84dd2cf141a942578a19f455b84d61bd38a6a"
+  },
+  "initial_receipt_review": {
+    "original_checker": "9efd14cd168003d14c84855d325867993b38f4956fd1780fee7897df386935e8",
+    "initial_result": "REJECTED",
+    "assumption": "zero linked-resource reads",
+    "reason": "The fixture returns one scoped resource_link per MCP tool result. The runner resolves that URI for the model.",
+    "observed": {
+      "primary": {
+        "tool_calls": 2,
+        "linked_resource_reads": 2,
+        "result_sha256": "b028424d99440641dbe5474d7b9ab11c74ad4d3a25ca3911670ef3efb00eafa2"
+      },
+      "light": {
+        "tool_calls": 2,
+        "linked_resource_reads": 2,
+        "result_sha256": "a3f3ed9eb50ed2714c1352d762a5d0a4fbb684584e1c3ef470a4126529cb9a47"
+      }
+    }
+  },
+  "registered_during_test": {
+    "revision": 648,
+    "desired": "STOPPED"
+  },
+  "private_artifacts": {
+    "pair": "c7dae23b84bd7a7ec11b6fab28bcf914de3f40b0c306cd28bfbf79b37b19b5e8",
+    "lease": "d7a1ef5fd947fbe78b081956d06c8065daa2f29e6eed10d802b6b41df5a3a836",
+    "events": "68dd54542dad79850f48f6fbfa67b7ecb98cd7346b3b0402deb165e85002f40d",
+    "queries": "53195d44959cc9f13793d883a4dd3c66e04755d2e68fe1d13e936e28f1fd6a76",
+    "acceptance_driver": "dd4e65e3ef07da2238f784b2db4dfe4339b34ab13d5988a7950a3679890cb619",
+    "sdk_actor": "5076491ce385a64da1a8a8832291ef19ab1441de9d303a86fba248dcc5199b1d"
+  }
+}

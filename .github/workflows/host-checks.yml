@@ -243,7 +243,7 @@ jobs:
           tools.native_asr.test_auxiliary_service
           tools.native_asr.test_recovery_profiles.RecoveryProfiles
           tools.native_speaker.test_service
-      - name: Check native speech qualification and active cancellation contracts
+      - name: Check native speech, workflow MCP qualification and active cancellation contracts
         timeout-minutes: 3
         env:
           Q4T_TEST_OUTPUT_DIR: ${{ github.workspace }}/.q4t-work/tts-recovery-cpu
@@ -251,6 +251,7 @@ jobs:
           python3 -B -m unittest
           tools.serve_recovery.test_tts_profiles.TtsProfiles
           tools.serve_recovery.test_configured_speech_qualification
+          tools.serve_recovery.test_workflow_mcp_qualification
           tools.serve_service.test_tts_package.TtsPackage
           tools.native_tts.test_managed_service.ManagedSpeech
           tools.native_asr.test_active_cancellation.ActiveCancellation

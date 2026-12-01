@@ -4644,13 +4644,15 @@
         "main_pull_request": 247
       },
       "registered_chatkit_mcp_20261202": {
-        "stage": "cpu_verified",
+        "stage": "native_business_and_role_records_verified",
         "evidence": "evidence/serve-chatkit-registered-mcp-20261202/cpu.json",
         "remaining": [
-          "native_model_business",
-          "qualified_primary_and_fallback",
+          "standalone_and_managed_packages",
+          "managed_fault_application_closure",
           "stopped_publication"
-        ]
+        ],
+        "business": "evidence/serve-chatkit-registered-mcp-20261202/business.json",
+        "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
       }
     },
     {
@@ -8932,13 +8934,15 @@
         "main_pull_request": 247
       },
       "registered_chatkit_mcp_20261202": {
-        "stage": "cpu_verified",
+        "stage": "native_business_and_role_records_verified",
         "evidence": "evidence/serve-chatkit-registered-mcp-20261202/cpu.json",
         "remaining": [
-          "native_model_business",
-          "qualified_primary_and_fallback",
+          "standalone_and_managed_packages",
+          "managed_fault_application_closure",
           "stopped_publication"
-        ]
+        ],
+        "business": "evidence/serve-chatkit-registered-mcp-20261202/business.json",
+        "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
       }
     },
     {
