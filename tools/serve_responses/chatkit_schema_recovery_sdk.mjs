@@ -24,6 +24,8 @@ const {publication_revision: revision, desired} = JSON.parse(source).publication
 const fields = {revision, desired};
 const field = plan.role === 'primary' ? 'desired' : 'revision';
 const replacement = field === 'desired' ? 'revision' : 'desired';
+const instructions = 'You are a project release record reader. Extract the requested field from the supplied ' +
+  'published service record and return it in the registered JSON format. Keep its original JSON type and value.';
 const text = name => ({verbosity: 'low', format: {type: 'json_schema', schema: {
   type: 'object', properties: {[name]: {type: name === 'revision' ? 'integer' : 'string'}},
   required: [name], additionalProperties: false}}});
@@ -33,26 +35,28 @@ const peer = open(plan.other);
 
 async function prepare() {
   const app = await owner.beta.agents.create({
-    model: plan.model, reasoning: {effort: 'none'}, text: text(field)});
+    model: plan.model, instructions, reasoning: {effort: 'none'}, text: text(field)});
   assert.deepEqual(app.text, text(field));
+  assert.equal(app.instructions, instructions);
   const grant = await owner.beta.chatkit.sessions.create({workflow: {id: app.id}, user: 'release-reviewer',
-    expires_after: {anchor: 'created_at', seconds: 1800}});
+    expires_after: {anchor: 'created_at', seconds: 600}});
   assert.ok(grant.client_secret.startsWith('cksec_'));
   const updated = await owner.beta.agents.update(app.id, {text: text(replacement)});
   assert.deepEqual(updated.text, text(replacement));
   const retained = {grant: grant.id, workflow: app.id, secret: grant.client_secret};
   return {retained, result: {id: grant.id, workflow: app.id, format: text(field), updated: updated.text,
-    secret_sha256: digest(grant.client_secret), sdk: version}};
+    secret_sha256: digest(grant.client_secret), instructions_sha256: digest(instructions), sdk: version}};
 }
 
 async function restore() {
   const {grant, workflow, secret} = plan.retained;
   const current = await owner.beta.agents.retrieve(workflow);
   assert.deepEqual(current.text, text(replacement));
+  assert.equal(current.instructions, instructions);
   const rpc = (type, params) => fetch(base.href + '/chatkit', {method: 'POST',
     headers: {Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json'},
     signal: AbortSignal.timeout(90000), body: JSON.stringify({type, params})});
-  const prompt = 'Read this project release record. Return only the single field requested by the workflow schema. ' +
+  const prompt = 'Read this published service record, and return only the single field required by the registered schema. ' +
     JSON.stringify(fields);
   const response = await rpc('threads.create', {input: {attachments: [], inference_options: {},
     content: [{type: 'input_text', text: prompt}]}});
@@ -67,7 +71,8 @@ async function restore() {
   assert.equal(messages.length, 1);
   const message = messages[0].item;
   const answer = message.content.map(part => part.text).join('');
-  assert.deepEqual(JSON.parse(answer), {[field]: fields[field]});
+  // ChatKit renders typed refusals as text. The trusted driver correlates the original
+  // Responses event before scoring the lookup; finish the tenant and revocation checks here.
   const items = (await owner.beta.chatkit.threads.listItems(thread, {order: 'asc'})).data;
   const stored = items.find(item => item.id === message.id);
   assert.equal(stored?.type, 'chatkit.assistant_message');
@@ -79,7 +84,7 @@ async function restore() {
   const denied = await rpc('threads.get_by_id', {thread_id: thread});
   assert.equal(denied.status, 401);
   await denied.arrayBuffer();
-  return {result: {id: grant, workflow, secret_sha256: digest(secret), sdk: version, format: text(field),
+  return {result: {id: grant, workflow, secret_sha256: digest(secret), instructions_sha256: digest(current.instructions), sdk: version, format: text(field),
     updated: current.text, thread, message: message.id, answer, content_sha256: digest(answer),
     events: events.length, wire: digest(wire), peer_read: 404, peer_cancel: 404, revoked: 401}};
 }

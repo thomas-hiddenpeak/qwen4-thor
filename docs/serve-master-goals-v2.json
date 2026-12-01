@@ -1311,7 +1311,9 @@
         "registered_default_changed": false,
         "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
         "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
-        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json"
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false
       }
     },
     {
@@ -4711,7 +4713,9 @@
         "registered_default_changed": false,
         "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
         "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
-        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json"
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false
       }
     },
     {
@@ -14639,7 +14643,9 @@
         "registered_default_changed": false,
         "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
         "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
-        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json"
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false
       }
     },
     {
@@ -16430,7 +16436,9 @@
       "chatkit_output_schema_candidate_20261202": {
         "stage": "packaged",
         "evidence": "evidence/serve-chatkit-output-format-20261202/packages.json",
-        "installed": false
+        "installed": false,
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false
       }
     },
     {

@@ -325,6 +325,7 @@ jobs:
             tools.serve_realtime.test_mcp_finalizer \
             tools.serve_realtime.test_mcp_recovery_sdk \
             tools.serve_responses.test_agent_program_receipt \
+            tools.serve_responses.test_chatkit_schema_receipt \
             tools.serve_responses.test_mcp_business_peer \
             tools.serve_recovery.test_profile_mcp \
             tools.serve_recovery.test_profile_trace \
