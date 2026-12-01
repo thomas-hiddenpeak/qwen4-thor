@@ -28,6 +28,7 @@ import time
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.evalscope.nvml_process_query import verify_lease_samples
 from tools.serve_ops import contracts
 from tools.serve_recovery import bundle, profile_contract, profile_evidence, profile_voice, profile_consumer
 from tools.serve_recovery import profile_realtime
@@ -860,8 +861,10 @@ def environment(exit_record, queries, cleanups, *, expected_starts=2):
         exit_record.get('compute_backend') == 'nvml' and
         exit_record.get('lease_inherited_by_child') is True,
         'strict GPU environment not accepted')
-    require(queries and all(q.get('status') == 'OK' and q.get('returncode') == 0
-                            for q in queries), 'missing or failed NVML observation')
+    try:
+        verify_lease_samples(exit_record, queries)
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError('missing or failed NVML observation') from error
     require(type(expected_starts) is int and expected_starts in (1, 2) and
         len(cleanups) == expected_starts and all(c.get('remaining') == [] and
         c.get('model_exit') == 0 and c.get('ports_released') is True and

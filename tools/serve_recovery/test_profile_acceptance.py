@@ -14,7 +14,7 @@ from tools.serve_service import capacity, package
 class QualificationDriverTests(unittest.TestCase):
     def build_fixture(self):
         work = stage.ROOT/'.q4t-work/profile-build-cpu'
-        work.mkdir(exist_ok=True)
+        work.mkdir(parents=True, exist_ok=True)
         temp = tempfile.TemporaryDirectory(dir=work)
         self.addCleanup(temp.cleanup)
         directory = Path(temp.name)
@@ -125,6 +125,32 @@ class QualificationDriverTests(unittest.TestCase):
         profile_evidence.media_business(dict(request=row,response=dict(status='completed',
             usage=dict(input_tokens=100),output=[dict(type='message',role='assistant',content=[
                 dict(type='output_text',text='{"start":"red","end":"blue"}')])])))
+
+    def test_persistent_nvml_requires_fresh_samples_and_worker_shutdown(self):
+        query = dict(status='OK', worker_lifetime='lease', worker_pid=91,
+                     operation='query', request_id='1'*32, pids=[],
+                     device_count=1, process_memory=[], api_calls=[
+                         'import_pynvml', 'init', 'device_count', 'handle[0]',
+                         'compute_v3[0]'])
+        shutdown = dict(status='OK', worker_lifetime='lease', worker_pid=91,
+                        operation='shutdown', request_id='2'*32,
+                        api_calls=['shutdown'])
+        session = dict(worker_pid=91, status='OK', worker_reaped=True,
+                       worker_returncode=0, queries=1, completed_queries=1,
+                       shutdown=shutdown)
+        lease = dict(status='COMPLETED', child_returncode=0, compute_backend='nvml',
+                     lease_inherited_by_child=True, nvml_worker_lifetime='lease',
+                     nvml_session=session)
+        clean = dict(remaining=[], model_exit=0, ports_released=True,
+                     lease_continuously_held=True)
+        self.assertEqual(stage.environment(lease, [query], [clean, clean])['nvml_queries'], 1)
+        for change in (dict(worker_reaped=False), dict(completed_queries=0),
+                       dict(shutdown=dict(shutdown, request_id=query['request_id']))):
+            with self.subTest(change=change), self.assertRaises(RuntimeError):
+                stage.environment(dict(lease, nvml_session=dict(session, **change)),
+                                  [query], [clean, clean])
+        with self.assertRaises(RuntimeError):
+            stage.environment(lease, [dict(query, api_calls=['device_count'])], [clean, clean])
 
     def test_failed_or_missing_environment_cannot_certify_business(self):
         exit_record = dict(status='COMPLETED', child_returncode=0,

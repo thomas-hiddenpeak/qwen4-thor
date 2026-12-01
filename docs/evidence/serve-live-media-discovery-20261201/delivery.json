@@ -1,0 +1,169 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 642,
+    "version_revision": 250,
+    "profile_revision": 133,
+    "previous_profile_revision": 132,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+    "fallback": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795",
+    "engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 640,
+  "previous_delivery": "../serve-live-outbound-sip-20261201/delivery.json",
+  "signed_source": "803ed1cf24c4d6f76f4d7986e421a8cddb0d4a62",
+  "qualified_commit": "61d29bc718244ca2f7ab69c150c9afae40dcf75c",
+  "evidence_sha256": {
+    "capacities.json": "6d627bda7cfc8882670d63859a31751380dfa4fadcd6626dd811ec2bf3d10a3e",
+    "cpu.json": "c7160a8937c7e1747955ef4e5dd04f6f03e56a18e9dd64ec40bed894c88af3f4",
+    "guardian-environment.json": "d409cf2473e46a3b7ec817d48b2af4345dcdb04b9a22c32bb01131ce4fe82a63",
+    "http.json": "732766e103324f940b98bfc49a595439f506936b706554bf8bdf9b9ef10d04b9",
+    "managed.json": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6",
+    "packages.json": "cc70c34316eedf4e4acf4755ce08f9bbbc6037d9f8497708bc4a5cb5b27ee098",
+    "profiles.json": "0f8a149c701c6571c90ed04462a6e435e34cee8eeaa5a021a60c77203090baaa"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "3fb3b5117c591886558d3a5a1b913eb47048553ea21d7b382bc07d66784ac555",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "6f842b96976f15715ccd5141663622b5958d50e456826ef2247f5c55dccacd67",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-12-01T03:36:44.850548+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "803ed1cf24c4d6f76f4d7986e421a8cddb0d4a62",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/cold642-01/plan.json",
+    "plan_sha256": "0b7269022e7097224607868bf63bec71ab4c8c20b65e0d7585b925c9fbdf7e00",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "a80b162f25dfa399037a7cefe9d09a58e1a0738a872c25184dcdd6eaee9e88d1",
+      "samples": 2548,
+      "monitor_sha256": "2873f088913d5f4f0bb789f16934a965fb6c35001ca835130f4bf85f265ef9ae",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "693355af2e257ed9b8d2064017edc2a58a83318fbb3632abe4a2ef2b9ec538f9",
+      "samples": 2459,
+      "monitor_sha256": "3fe626fd54ac2252be285c9552e6a941f6e454698979437249cf04cb55a236ba",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "profile_migration": {
+    "from_revision": 132,
+    "to_revision": 133,
+    "request": "cd769029-fd45-4f73-86a2-7084327d0be0",
+    "migration_request": "ad53a261-1e1a-5d5a-9875-dbd18c967e54",
+    "bound_registry": "da0c88d17767283cae69aee333585dbe2845cf1f4a280d713aff2d75120f390e",
+    "policy": "b75e408ba491c788e6452387c0ae806e4fb31396c38bf4ca4c4508546a368694",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "afc70e3aed5d650e68c0597c8d07d80f1e7732583db715bd7bf6898d0aa1582f",
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "6743778c2cc7833dac70449ed950df4bd43be3c148e4355d653d0c144ddc0d78"
+        ],
+        "sha256": "e5e7a7a52acf2e4a8e0cd75c750cc9028d0665bef8392ebd33db8213c73f7745",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "3a308648-ef11-4e6b-a542-1781833f472d"
+        ],
+        "sha256": "9059ebc22335ee0afe58d11f910451f28d7753bc27afbf9f899e060976fbbb62",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "8d829c63-c448-4a61-a07a-53521af220c2"
+        ],
+        "sha256": "9abeb7674cb31cbc9d31f785cacc96f3ba909193cd10c107c65ead9034eac14f",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "fc32dc4a9faa721ef0f7a8c87bd79cdfd88b9e170570bd9f9a3f1b137756b159",
+      "fallback": "fc32dc4a9faa721ef0f7a8c87bd79cdfd88b9e170570bd9f9a3f1b137756b159"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "media_discovery": {
+    "software_modules": 12,
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "managed_qualified_model_starts": 4,
+    "qualified_calls": 4,
+    "independent_chats": 2,
+    "historical_attempts": 2,
+    "production_recording": false
+  },
+  "optional_units": {
+    "nvargus-daemon.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    },
+    "jtop.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    }
+  }
+}

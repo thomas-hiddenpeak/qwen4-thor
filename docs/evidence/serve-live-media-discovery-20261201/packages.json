@@ -1,0 +1,47 @@
+{
+  "status": "BUILT_AND_VERIFIED",
+  "predecessor_revision": 640,
+  "engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+  "engine_source": "2790cceae48ee2c4c7c9d8cdb4d6b9cc01fde772",
+  "guardian_source": "feaa7f852b09044cf8093ea435920003abf5d9534a8eadd571442c120364a889",
+  "profiles_receipt_sha256": "0f8a149c701c6571c90ed04462a6e435e34cee8eeaa5a021a60c77203090baaa",
+  "managed_receipt_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6",
+  "packages": {
+    "primary": {
+      "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+      "predecessor": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "engine_manifest": "58095e447cc1fb72a96cda4dfce5dfd76d6416e743fd523bc976d5551dfe546b",
+      "managed_origin": "883de529539919adb686645aee33c9a9f333f949c20193469802e8ea5214babe",
+      "managed_decision": "e4c7c045f8dd5c402d4d693b869fa3f70ebbbf953157f09dc80fe7b1c763792e",
+      "native_guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+      "native_gateway": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "engine_metadata": "fb46c66d1d27e69510ad9cb71bb81d159163b482b26832d62452adfd17ba249f"
+    },
+    "fallback": {
+      "manifest": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795",
+      "predecessor": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+      "engine_manifest": "96f632a51d973725f16b7790e8718ce023ceeda3772191435238d41a7107792f",
+      "managed_origin": "39e723029d7ad7db994d9d6366dfc7fcc0acbcaab2ec8f03c9a6dc1194ccff54",
+      "managed_decision": "13ac1fb4a747ebc12e5ca8e2f9ca47f5d955a5bb3ea64826c8ae396b53556067",
+      "native_guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+      "native_gateway": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "engine_metadata": "284941a0490d9040d7994cfbf5e94673a5be9430917bc54e7d6f85586bec5df3"
+    }
+  },
+  "optional_media_package": {
+    "artifact": "q4t-live-workers_0~20261201.1_arm64.deb",
+    "sha256": "8ca8daa17d9dfd93ca482c8606607c9bf17f339f5e5a793984bf84ac8a9184d4",
+    "version": "0~20261201.1",
+    "architecture": "arm64",
+    "depends": "gstreamer1.0-nice, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, libsofia-sip-ua0t64, libsrtp2-1, libssl3t64, libstdc++6, libgcc-s1, libc6",
+    "workers": {
+      "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+      "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+      "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+    },
+    "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+    "source_decision_sha256": "43b468931e4694a94b71d57d4c40adab523265c43d9d7c4f51be92aa044ecac1",
+    "installed_on_host": false
+  },
+  "previous_media_package_receipt": "18c1893f846aa636880ef99e5affbdbcde284d8f7e88ac6924afb79ae134fe8e"
+}

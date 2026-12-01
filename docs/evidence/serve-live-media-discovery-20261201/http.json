@@ -1,0 +1,110 @@
+{
+  "scope": "Thor private TLS ingress, SRTP/DTLS WebRTC and independent Chat, candidate on top of rev640",
+  "source_merge": {
+    "base": "3b9bdb41a4b65fcb6fa4abe112f76d222f4607e2",
+    "outbound": "6be44aaca1767a892dd33c254b93f1a40cba9519",
+    "policy": "bc6d29884a6640a23e9853ff07f44c4437d3e7e9",
+    "result_sha256": "6ee827d924cf20f7d1cb7ff73ca11cce3166ba7b4a44b0ca4224e8f010b9afd1"
+  },
+  "status": "PASS",
+  "build": {
+    "qualified_base": "fb64e3c66391d15c0a1f04f353a18fa66f15dc33",
+    "policy_candidate": "bc6d29884a6640a23e9853ff07f44c4437d3e7e9",
+    "application_source": "src/server/live_media_process.cpp",
+    "source_before": "7ed99e113f4e90ec4cba41017d3a849de1e93b000af185b0f6f654f65c581e28",
+    "source_after": "6ee827d924cf20f7d1cb7ff73ca11cce3166ba7b4a44b0ca4224e8f010b9afd1",
+    "qualified_engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+    "control_relink_identical": true,
+    "candidate_engine": "18fceabaf903d932ccabb49356e241e7313a55e8cf0cd3364f38a580bc054578",
+    "archive_members": 514,
+    "replaced_members": [
+      "live_media_process.cpp.o"
+    ],
+    "optional_workers": {
+      "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+      "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+      "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+    },
+    "model_starts": 0
+  },
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "calls": 1,
+    "sdk_requests": 4,
+    "roundtrips": 1,
+    "responses": 1,
+    "chats": 1,
+    "controls": 34
+  },
+  "seconds": 40.161,
+  "monitor_samples": 42,
+  "protected_files": 20,
+  "default_intent": "STOPPED",
+  "business": {
+    "call": {
+      "sdk": "python-3.55.1",
+      "id": "rtc_09281a36dffd711744deea70779dc291",
+      "session": "sess_174c4a6899f73462f4bf66b6f3a25c65",
+      "configured": true,
+      "initial_settings_accepted": true,
+      "protected_update": true,
+      "foreign": 404,
+      "hangup": 200,
+      "retired": 404,
+      "application_reply": "42",
+      "ice_loopback_candidates": 1,
+      "data_events": 16
+    },
+    "status": "PASS",
+    "fresh_worker_cache": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": [
+      "libgstapp.so",
+      "libgstaudioconvert.so",
+      "libgstaudioresample.so",
+      "libgstcoreelements.so",
+      "libgstdtls.so",
+      "libgstnice.so",
+      "libgstopus.so",
+      "libgstrtp.so",
+      "libgstrtpmanager.so",
+      "libgstsctp.so",
+      "libgstsrtp.so",
+      "libgstwebrtc.so"
+    ],
+    "default_plugin_directory_empty": true,
+    "egress": false,
+    "independent_chat": "42",
+    "sdk_statuses": [
+      201,
+      404,
+      200,
+      404
+    ],
+    "wire_sha256": "0f2a44965b875767b8da5723626449728d79b14eedfc29b2c230c29fae119382"
+  },
+  "lease": "COMPLETED",
+  "ports_released": true,
+  "sdk_http_request_ids": [
+    "req-a34aacafd56dece22bb5d49cde88cfde",
+    "req-761f97a212be679589d2ed2984571dbd",
+    "req-0d526c83c36920a901e3dcd1e80e6c94",
+    "req-424c09bcfa52d118ac85f6de1c494912"
+  ],
+  "model_exit": 0,
+  "receipt_sha256": {
+    "result.json": "9566a8de7c87cfa25a177c3f1c492c48429f621d21d88092d4458222c8301c5c",
+    "cleanup.json": "78d8856861a2244f88570d45ca633e96812ff4ba0803f12edebfe1a6cca82b08",
+    "business.json": "d07a0ad004fa7de9d8cc758e477bd0dc10028512a10238119e2039c34b8a2baf",
+    "sdk-wire.json": "0f2a44965b875767b8da5723626449728d79b14eedfc29b2c230c29fae119382",
+    "after-policy.wire": "ae017afcecc85bd598b23d0859cc0396daaa71183c4e6493cbbf15b1f33c7074",
+    "exit.json": "1711748d19470b0809a58a66202561747e35df5f5008911806e5a49b997459fa",
+    "nvml-queries.jsonl": "8ce5aef6364f2a01bbd99110274d71ceffa8d168065713be1bcc2443b088c017"
+  },
+  "previous_attempt": {
+    "run": "http-01",
+    "result": "Wrong worktree for the lease output; exited before model allocation",
+    "model_starts": 0
+  },
+  "publication_at_test": 640
+}

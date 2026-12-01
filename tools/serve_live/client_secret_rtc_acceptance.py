@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import sysconfig
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +16,31 @@ from tools.serve_live import media_create_acceptance as media
 from tools.serve_live import webrtc_media_acceptance as rtc
 from tools.serve_live.client_acceptance import phone_query_matches, retained_query
 from tools.serve_service.package import require, save, sha
+
+
+def software_plugins(directory, env, retained):
+    """Give the cold Opus fixture a registry containing only its media plugins."""
+    location = Path('/usr/lib') / sysconfig.get_config_var('MULTIARCH') / 'gstreamer-1.0'
+    system = env.get('GST_PLUGIN_SYSTEM_PATH_1_0', env.get('GST_PLUGIN_SYSTEM_PATH', str(location)))
+    extra = env.get('GST_PLUGIN_PATH_1_0', env.get('GST_PLUGIN_PATH', ''))
+    roots = [Path(path) for group in (extra, system) for path in group.split(os.pathsep) if path]
+    selected = {}
+    for module in ('coreelements', 'app', 'audioconvert', 'audioresample', 'opus', 'rtp',
+                   'rtpmanager', 'nice', 'dtls', 'srtp', 'sctp', 'webrtc'):
+        name = f'libgst{module}.so'
+        candidates = [path / name for path in roots]
+        if module == 'nice':
+            candidates.append(retained / name)
+        source = next((path for path in candidates if path.is_file()), None)
+        require(source is not None, f'WebRTC audio fixture requires {name}')
+        selected[name] = source.resolve(strict=True)
+    with tempfile.TemporaryDirectory(dir=directory.parent) as temporary:
+        staged = Path(temporary) / 'plugins'
+        staged.mkdir(mode=0o700)
+        for name, source in selected.items():
+            (staged / name).symlink_to(source)
+        staged.rename(directory)
+    env.update(GST_PLUGIN_PATH_1_0='', GST_PLUGIN_SYSTEM_PATH_1_0=str(directory))
 
 
 class Stage(media.Stage):
@@ -34,19 +61,28 @@ class Stage(media.Stage):
             # gst-inspect and the actual WebRTC handshake still check NICE.
             shutil.copyfile(seed, cache)
             env['GST_REGISTRY_UPDATE'] = 'no'
-        if not env.get('GST_PLUGIN_PATH_1_0') and (retained/'libgstnice.so').is_file():
-            env['GST_PLUGIN_PATH_1_0'] = str(retained)
+            if not env.get('GST_PLUGIN_PATH_1_0') and (retained/'libgstnice.so').is_file():
+                env['GST_PLUGIN_PATH_1_0'] = str(retained)
+        else:
+            software_plugins(out/'rtc-software-plugins', env, retained)
+            env.pop('GST_REGISTRY_UPDATE', None)
         inspect = subprocess.run(['gst-inspect-1.0','nicesrc'],env=env,text=True,
                                  capture_output=True,timeout=15,check=True)
         path = Path(re.search(r'^  Filename +(.+)$', inspect.stdout, re.M)[1])
         plan['ice_fixture'] = dict(plugin=str(path),sha256=sha(path),
                                    search=env.get('GST_PLUGIN_PATH_1_0',''),
-                                   registry=env['GST_REGISTRY_1_0'])
+                                   registry=env['GST_REGISTRY_1_0'], freeze=True)
+        if 'GST_PLUGIN_SYSTEM_PATH_1_0' in env:
+            plan['ice_fixture']['system_search'] = env['GST_PLUGIN_SYSTEM_PATH_1_0']
 
     def start(self):
         ice = self.plan['ice_fixture']
         require(sha(ice['plugin']) == ice['sha256'],'ICE fixture identity')
         os.environ.update(GST_PLUGIN_PATH_1_0=ice['search'],GST_REGISTRY_1_0=ice['registry'])
+        if 'system_search' in ice:
+            os.environ['GST_PLUGIN_SYSTEM_PATH_1_0'] = ice['system_search']
+        if ice.get('freeze'):
+            os.environ['GST_REGISTRY_UPDATE'] = 'no'
         super().start()
 
     def business(self):

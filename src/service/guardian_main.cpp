@@ -21,6 +21,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <memory>
@@ -42,6 +43,35 @@ void SignalHandler(int signum) {
     outer_loss_signal = 1;
   else
     stop_signal = 1;
+}
+
+// The launcher supplies discovery settings for local media plugins. Forward
+// them only to the controller that owns model execution. Retain SpawnProcess's
+// bounded exec contract even when an optional path is too large.
+void AppendMediaEnvironment(const std::vector<std::string>& command,
+                            std::vector<std::string>* env) {
+  auto bytes = [](const std::vector<std::string>& entries) {
+    size_t total = 0;
+    for (const auto& entry : entries) total += entry.size() + 1;
+    return total;
+  };
+  const size_t base = bytes(command) + bytes(*env);
+  constexpr size_t kExecBudget = 64 * 1024;
+  std::vector<std::string> settings;
+  for (const char* key : {"GST_PLUGIN_PATH_1_0", "GST_PLUGIN_SYSTEM_PATH_1_0",
+                          "GST_REGISTRY_1_0", "GST_REGISTRY_UPDATE"}) {
+    const char* value = std::getenv(key);
+    if (value == nullptr) continue;
+    settings.emplace_back(std::string(key) + "=" + value);
+    if (settings.back().size() > 8192 || base + bytes(settings) > kExecBudget) {
+      settings = {"GST_PLUGIN_SYSTEM_PATH_1_0=", "GST_REGISTRY_1_0=/dev/null",
+                  "GST_REGISTRY_UPDATE=no"};
+      break;
+    }
+  }
+  if (base + bytes(settings) <= kExecBudget) {
+    env->insert(env->end(), settings.begin(), settings.end());
+  }
 }
 
 int64_t Now() {
@@ -1658,7 +1688,7 @@ class Guardian {
     controller_registered_ = false;
     controller_ready_seen_ = false;
     controller_event_ = 0;
-    const std::vector<std::string> env{
+    std::vector<std::string> env{
         "Q4T_SERVICE_ID=" + config_.service_id,
         "Q4T_CONTROLLER_GENERATION=" + std::to_string(controller_generation_),
         "Q4T_CONTROL_FD=" + std::to_string(child.Get()),
@@ -1671,9 +1701,10 @@ class Guardian {
             (ColdProbeAvailable(now) ? "1" : "0"),
         "Q4T_GUARDIAN_PID=" + std::to_string(getpid()),
         "Q4T_GUARDIAN_START=" + std::to_string(self_.identity.start_ticks)};
-    const auto status = s::SpawnProcess(
-        versions_ ? versions_->Controller() : config_.controller, env,
-        {child.Get(), lease_.Get()}, &controller_, true);
+    const auto& command = versions_ ? versions_->Controller() : config_.controller;
+    AppendMediaEnvironment(command, &env);
+    const auto status = s::SpawnProcess(command, env, {child.Get(), lease_.Get()},
+                                        &controller_, true);
     if (!status.ok()) {
       Recover(now);
       return;

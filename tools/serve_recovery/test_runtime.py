@@ -56,7 +56,8 @@ class Service:
                  probe_only=False, aux_health=False, production=False,
                  usage_handoff=False, quota_restore=None, stop_handoff=False,
                  gateway_diagnostics=False, capacity_fingerprint=None,
-                 version_fixture=None, recovery_fixture=None, memory_stall=None):
+                 version_fixture=None, recovery_fixture=None, memory_stall=None,
+                 environment=None):
         self.directory = Path(tempfile.mkdtemp(prefix='service-', dir=output))
         if memory_stall is not None:
             assert memory_stall in ('memory.stall', 'memory.after-grant')
@@ -145,7 +146,7 @@ class Service:
                 pass_fds=(lease, bootstrap_child.fileno()) if daemon else (lease,),
                 start_new_session=daemon,
                 stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log,
-                env=dict(PATH='/q4t-test-no-system-tools', LANG='C.UTF-8'))
+                env=dict(PATH='/q4t-test-no-system-tools', LANG='C.UTF-8', **(environment or {})))
         finally:
             os.close(lease)
             if bootstrap_child is not None:
@@ -273,6 +274,32 @@ class GuardianFixture(unittest.TestCase):
 
 
 class RuntimeTests(GuardianFixture):
+    def test_only_model_controller_receives_live_media_environment(self):
+        settings = dict(GST_PLUGIN_PATH_1_0='/operator/plugins',
+                        GST_PLUGIN_SYSTEM_PATH_1_0='', GST_REGISTRY_1_0='/private/cache',
+                        GST_REGISTRY_UPDATE='no')
+        ambient = dict(settings, GST_DEBUG_FILE='/unrelated', OPENAI_API_KEY='fixture')
+        service = self.launch(models=True, gateway=True, environment=ambient)
+        current = service.wait(lambda s: s['business_ready'])
+        def selected(pid):
+            raw = Path(f'/proc/{pid}/environ').read_bytes().split(b'\0')
+            return {k: v for k, v in (s.decode().split('=',1) for s in raw if b'=' in s)
+                    if k in ambient}
+        self.assertEqual(selected(current['controller_pid']), settings)
+        self.assertEqual(selected(current['model_pid']), settings)
+        self.assertEqual(selected(current['gateway_pid']), {})
+        self.assertTrue(service.stop()['stop_durable'])
+
+    def test_oversized_media_path_preserves_core_startup(self):
+        service = self.launch(models=True, gateway=True, environment={
+            'GST_PLUGIN_SYSTEM_PATH_1_0':'x' * 8192})
+        current = service.wait(lambda s: s['business_ready'])
+        env = Path(f"/proc/{current['model_pid']}/environ").read_bytes().split(b'\0')
+        self.assertIn(b'GST_PLUGIN_SYSTEM_PATH_1_0=', env)
+        self.assertIn(b'GST_REGISTRY_1_0=/dev/null', env)
+        self.assertIn(b'GST_REGISTRY_UPDATE=no', env)
+        self.assertTrue(service.stop()['stop_durable'])
+
     def test_foreground_control_stop_and_lease_release(self):
         service = self.launch()
         current = service.ready()

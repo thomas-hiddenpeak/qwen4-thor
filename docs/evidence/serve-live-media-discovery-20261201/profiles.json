@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "predecessor_publication": 640,
+  "registry_sha256": "1219e554e0b384587da44bc00dd9a6956a8ca7a08a1c497e8c5b142ef9e8cbc6",
+  "capacities_sha256": "6d627bda7cfc8882670d63859a31751380dfa4fadcd6626dd811ec2bf3d10a3e",
+  "roles": {
+    "primary": {
+      "record_sha256": "279d5c35f858d32a00d117b6a15ac0f31bdf859b6b0ce9ed7bec398b992030d0",
+      "previous_record_sha256": "6342bb488d2493c11cce6346c2108c5e8747474701f5be14ce9e48d3a1535d74",
+      "retained_receipts": 103,
+      "business_sha256": "d6698f8d94629eaf40fe998f56c7ffcc1f573a9205f94b18be40cc76019cb06a",
+      "initial_format": "q4t-profile-business-v119",
+      "current_format": "q4t-profile-business-v120"
+    },
+    "light": {
+      "record_sha256": "5e50542b5642bbc7f21e4e02323eb9763b39b2925e05ed7a7e4e9e5b7e80177b",
+      "previous_record_sha256": "928c282efbade1ba5a2a0b091656ff8b7110889734d76b4211b47ee5ffb89972",
+      "retained_receipts": 105,
+      "business_sha256": "fb231c6431528a5b76d012c6efb93a1b8a402e1d33ad6c7b1959e321add82550",
+      "initial_format": "q4t-profile-business-v119",
+      "current_format": "q4t-profile-business-v120"
+    }
+  },
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 75,
+    "cleanup_complete": true,
+    "lease_result_sha256": "13d3812fb0a49514101fe4bc6fe96af06844365f0cdae15af2e952b03fbac4e8"
+  },
+  "rejected": [
+    {
+      "case": "engine",
+      "rejected": true,
+      "error": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "profile",
+      "rejected": true,
+      "error": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "previous evidence",
+      "rejected": true,
+      "error": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "recording policy",
+      "rejected": true,
+      "error": "profile differs from the qualified delivery handoff"
+    },
+    {
+      "case": "ingress",
+      "rejected": true,
+      "error": "installed ingress differs from the qualified Live business route"
+    }
+  ],
+  "cpu_test": "tools.serve_recovery.test_profile_acceptance",
+  "cpu_tests": 7,
+  "observation": "Default recording disabled. Role-specific request and registry receipts are in capacities.json.",
+  "delivery": "Candidate capacity evidence. Publication is a separate operation."
+}

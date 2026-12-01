@@ -1024,6 +1024,8 @@ WebRTC、NICE 与对应编解码插件。ICE 默认绑定回环，受控内网�
 `q4t serve --live-webrtc-address IPv4` 指定客户端可达的本机接口。
 此入口需要已配置的原生 ASR 与语音模型。[通话验收及边界](docs/evidence/serve-live-media-create-20261123/README.md)。
 
+只部署软件音频插件时，在启动 q4t 或 Guardian 的环境中将 `GST_PLUGIN_PATH_1_0` 设为实际插件目录，并显式设置 `GST_PLUGIN_SYSTEM_PATH_1_0=''`，即可限定插件扫描范围。`GST_REGISTRY_1_0` 指定服务用户可写的注册表缓存文件。部署预先生成并验证的缓存时，可设置 `GST_REGISTRY_UPDATE=no`。Guardian 在模型重建和网关切换后传递相同配置。Thor 在 jtop 与相机服务停用的情况下完成了软件 WebRTC 通话。 [托管通话实测](docs/evidence/serve-live-media-discovery-20261201/managed.json)
+
 后端用创建通话的具名客户端凭据，在官方 JS SDK 的 `openai/resources/live/sideband/ws` 模块中通过
 `new SidebandWS(client, {session_id: id, graceful_close: true})` 接入进行中的 WebRTC 会话。
 旁路先回放最近三秒，再接收实时事件。后端可读取静音前的输入 PCM 和带会话时间戳的输出 PCM，

@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -136,8 +137,7 @@
       "remaining_required": [
         "Remaining builtin voice/style coverage, reference-audio ICL and prompt voice/Live; registered sample Speech/Chat delivered rev326 and Base-only consumption qualified",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
-        "Remaining default/null, nested message and response projection parity",
-        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
+        "Remaining default/null, nested message and response projection parity"
       ],
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",
@@ -1242,7 +1242,14 @@
       "issued_outbound_sip_20261201": {
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65",
+        "issued_sdk_evidence": "evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json",
+        "issued_sdk_sha256": "b3e2891e7470dbbf3f7d1f6787b5a8ec4c1152c887e7d31eb3ef59340b53463e"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -4913,6 +4920,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -5118,11 +5126,10 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify profile migration and recovery, then deliver tested QuickTime track transfer modes. Additional format combinations remain.",
+        "Additional video format combinations beyond the transfer modes issued in rev622.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
-        "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs.",
-        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
+        "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
       ],
       "media_state_cache_plan": {
         "state": "cpu_pass_business_pending",
@@ -7683,15 +7690,14 @@
         "baseline": "evidence/serve-video-graphics-modes-20261129/baseline.json",
         "receipt": "evidence/serve-video-graphics-modes-20261129/cpu.json",
         "pixels": "evidence/serve-video-graphics-modes-20261129/pixels.json",
-        "remaining": [
-          "Confirm this change on main."
-        ],
+        "remaining": [],
         "alpha_receipt": "evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
         "native": "evidence/serve-video-graphics-modes-20261129/native-tls.json",
         "capacity": "evidence/serve-video-graphics-modes-20261129/capacity.json",
         "managed": "evidence/serve-video-graphics-modes-20261129/managed.json",
         "revision": 622,
-        "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
+        "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json",
+        "mainline_issuance_commit": "045f1b583c2f06b382c9a3ba8281a91ffaa907e4"
       },
       "issued_realtime_credentials_20261201": {
         "publication": 638,
@@ -7729,7 +7735,14 @@
       "issued_outbound_sip_20261201": {
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65",
+        "issued_sdk_evidence": "evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json",
+        "issued_sdk_sha256": "b3e2891e7470dbbf3f7d1f6787b5a8ec4c1152c887e7d31eb3ef59340b53463e"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -11628,6 +11641,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -11783,6 +11797,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -11796,6 +11815,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
@@ -12075,6 +12095,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -12186,10 +12211,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 640,
-        "receipt": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src/.q4t-work/cold640-01/plan.json",
-        "plan_sha256": "dd862884b13d5fd14de352f20db5e574cc0a29562a14e5ef0da328223c354173",
+        "revision": 642,
+        "receipt": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/cold642-01/plan.json",
+        "plan_sha256": "0b7269022e7097224607868bf63bec71ab4c8c20b65e0d7585b925c9fbdf7e00",
         "model_starts": 0,
         "executed": false
       },
@@ -12817,6 +12842,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -14273,12 +14299,17 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev640_delivered_remaining_deliveries",
+      "state": "rev642_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -14328,13 +14359,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 640,
+        "revision": 642,
         "state": "STOPPED",
-        "primary_manifest_sha256": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
-        "fallback_manifest_sha256": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
-        "binary_sha256": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+        "primary_manifest_sha256": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+        "fallback_manifest_sha256": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795",
+        "binary_sha256": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-live-outbound-sip-20261201/delivery.json"
+        "evidence": "evidence/serve-live-media-discovery-20261201/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -15998,6 +16029,15 @@
         "binary_sha256": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-realtime-credential-contract-20261130/delivery.json"
+      },
+      "release_revision_640": {
+        "revision": 640,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+        "fallback_manifest_sha256": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+        "binary_sha256": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-live-outbound-sip-20261201/delivery.json"
       }
     },
     {
@@ -16010,6 +16050,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-issued-upload-sdks-20261201/issued.json",
         "evidence/serve-live-incoming-fork-sdk-20261201/issued.json",
         "evidence/serve-realtime-call-controls-sdk-20261201/issued.json",
@@ -16165,22 +16206,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "9fc6d5541bbb6461283a74c92ff8f7b4f4e30fd603c7013e7e036d5e0d374afc",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "63087f2acc7a9effb160a893320fae3bb5cfe578d83070cbb2410b5ba87bec44",
-        "checked_at": "2026-12-01T00:48:41.352540+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "6f842b96976f15715ccd5141663622b5958d50e456826ef2247f5c55dccacd67",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "3fb3b5117c591886558d3a5a1b913eb47048553ea21d7b382bc07d66784ac555",
+        "checked_at": "2026-12-01T03:36:44.850548+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 640,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src",
+        "revision": 642,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-sip-primary-03/bundle",
-          "manifest_sha256": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-primary-04/bundle",
+          "manifest_sha256": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc"
         },
-        "source_commit": "4f0ba50b195923c8ce0ae0a995169c182ec5d41f",
-        "handoff_sha256": "84921db92cf9f8f0d8a980b594779e3349ac0058c8a61402658a967c2540d551",
-        "source_files": 716,
+        "source_commit": "803ed1cf24c4d6f76f4d7986e421a8cddb0d4a62",
+        "handoff_sha256": "b0e968d3e65a11857a4bd1563e82962047f7d6e2073b06002bbbef035fe0c0ae",
+        "source_files": 717,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -16589,9 +16630,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 640,
-        "receipt": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "plan_sha256": "9fc6d5541bbb6461283a74c92ff8f7b4f4e30fd603c7013e7e036d5e0d374afc",
+        "revision": 642,
+        "receipt": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "plan_sha256": "6f842b96976f15715ccd5141663622b5958d50e456826ef2247f5c55dccacd67",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -16724,6 +16765,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     }
   ],
