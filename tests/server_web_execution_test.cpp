@@ -425,6 +425,95 @@ Q4T_TEST(web_execution_result_content_and_global_image_budget) {
   return true;
 }
 
+Q4T_TEST(web_preview_image_selection_keeps_only_returned_sources) {
+  Directory directory;
+  Site provider, site;
+  const auto policy = Configured(ProviderConfig(provider, site));
+  for (const auto* path : {"/a", "/b", "/c", "/d"})
+    site.Page(path, "alpha text");
+  site.Page("/e", "alpha<img src='https://private.example/ignore.png'>");
+  site.Page("/f", "alpha<img src='/figure.png' alt='schematic'>");
+  provider.Discovery(
+      "alpha",
+      Results("alpha", {site.Url("/a"), site.Url("/b"), site.Url("/c"),
+                        site.Url("/d"), site.Url("/e"), site.Url("/f")}));
+  ObjectStore objects(directory.objects);
+  WebExecutionBudget budget;
+  WebExecutionResult result;
+  WebSearchOptions options;
+  options.text = false;
+  options.images = true;
+  options.context_size = "low";
+  options.blocked_domains = {"private.example"};
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, options)) &&
+            result.sources.size() == 1 &&
+            result.sources[0].url == site.Url("/f"));
+  const auto& results = result.context.GetArray("results")->array;
+  Q4T_CHECK(results.size() == 1 && !results[0].Has("text") &&
+            !results[0].Has("start_index"));
+  const auto& images = results[0].GetArray("images")->array;
+  Q4T_CHECK(images.size() == 1 &&
+            images[0].GetString("url") == site.Url("/figure.png"));
+  Q4T_CHECK(provider.requests == 1 && site.requests == 6);
+  WebAction find{WebAction::Kind::kFind, {}, site.Url("/f"), "alpha"};
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, options, find)) &&
+            result.cached && result.sources.size() == 1 &&
+            !result.context.GetArray("results")->array[0].Has("matches"));
+  find.url = site.Url("/e");
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, options, find)) &&
+            result.sources.empty() &&
+            result.context.GetArray("results")->array.empty());
+  options.text = true;
+  options.images = false;
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, options)) &&
+            result.sources.size() == 4 && result.cached &&
+            result.context.GetArray("results")->array[0].Has("text"));
+  Q4T_CHECK(provider.requests == 1 && site.requests == 6);
+  return true;
+}
+
+Q4T_TEST(web_preview_empty_selection_validates_without_fetch_or_cache) {
+  Directory directory;
+  Site site;
+  site.Page("/", "alpha<img src='/figure.png' alt='schematic'>");
+  const auto policy = site.Policy();
+  ObjectStore objects(directory.objects);
+  WebExecutionBudget budget;
+  WebExecutionResult result;
+  WebSearchOptions options;
+  options.text = false;
+  WebAction open{WebAction::Kind::kOpen, {}, site.Url(), {}};
+  WebAction find{WebAction::Kind::kFind, {}, site.Url(), "alpha"};
+  for (const auto& action : {Query(), open, find}) {
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, options, action)) &&
+              !result.cached && result.sources.empty() &&
+              result.context.GetArray("results")->array.empty());
+  }
+  Q4T_CHECK(budget.actions == 3 && budget.acquisition.used_files == 0 &&
+            budget.acquisition.used_bytes == 0 && site.requests == 0);
+  find.pattern.clear();
+  Q4T_CHECK(Run(objects, policy, &budget, &result, options, find).http_status ==
+            400);
+  options.blocked_domains = {"127.0.0.1"};
+  Q4T_CHECK(Run(objects, policy, &budget, &result, options, open).http_status ==
+            403);
+  Q4T_CHECK(site.requests == 0);
+  options.blocked_domains.clear();
+  options.images = true;
+  Q4T_CHECK(
+      Ok(Run(objects, policy, &budget, &result, options, Query("schematic"))) &&
+      result.sources.size() == 1 && result.sources[0].url == site.Url());
+  Q4T_CHECK(result.context.GetArray("results")
+                ->array[0]
+                .GetArray("images")
+                ->array[0]
+                .GetString("url") == site.Url("/figure.png"));
+  options.images = false;
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, options)) &&
+            !result.cached && result.sources.empty() && site.requests == 1);
+  return true;
+}
+
 Q4T_TEST(web_execution_context_budget_truncates_only_at_utf8_boundaries) {
   Directory directory;
   Site site;

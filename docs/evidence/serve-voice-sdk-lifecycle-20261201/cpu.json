@@ -1,0 +1,123 @@
+{
+  "status": "PASS_CPU_SDK_LOOPBACK_TLS",
+  "model_starts": 0,
+  "live_service_requests": 0,
+  "methods": 8,
+  "sdk_versions": 6,
+  "named_method_client_pairs": 27,
+  "generic_method_client_pairs": 21,
+  "tls_requests": 60,
+  "archived_response_replay": true,
+  "clients": {
+    "python-2.8.1": {
+      "requests": 10,
+      "validated": {
+        "voice_consents.create": "generic",
+        "voice_consents.list": "generic",
+        "voice_consents.retrieve": "generic",
+        "voice_consents.update": "generic",
+        "voices.create": "generic",
+        "speech.create": "named",
+        "voices.delete": "generic",
+        "voice_consents.delete": "generic"
+      },
+      "receipt_sha256": "ebbbb3e400d700e6da2b041090a546e232c9470a3a16a6a84edbc14080ae4c3e"
+    },
+    "python-2.33.0": {
+      "requests": 10,
+      "validated": {
+        "voice_consents.create": "generic",
+        "voice_consents.list": "generic",
+        "voice_consents.retrieve": "generic",
+        "voice_consents.update": "generic",
+        "voices.create": "generic",
+        "speech.create": "named",
+        "voices.delete": "generic",
+        "voice_consents.delete": "generic"
+      },
+      "receipt_sha256": "ebbbb3e400d700e6da2b041090a546e232c9470a3a16a6a84edbc14080ae4c3e"
+    },
+    "python-3.42.1": {
+      "requests": 10,
+      "validated": {
+        "voice_consents.create": "named",
+        "voice_consents.list": "named",
+        "voice_consents.retrieve": "named",
+        "voice_consents.update": "named",
+        "voices.create": "named",
+        "speech.create": "named",
+        "voices.delete": "named",
+        "voice_consents.delete": "named"
+      },
+      "receipt_sha256": "ebbbb3e400d700e6da2b041090a546e232c9470a3a16a6a84edbc14080ae4c3e"
+    },
+    "python-3.55.1": {
+      "requests": 10,
+      "validated": {
+        "voice_consents.create": "named",
+        "voice_consents.list": "named",
+        "voice_consents.retrieve": "named",
+        "voice_consents.update": "named",
+        "voices.create": "named",
+        "speech.create": "named",
+        "voices.delete": "named",
+        "voice_consents.delete": "named"
+      },
+      "receipt_sha256": "ebbbb3e400d700e6da2b041090a546e232c9470a3a16a6a84edbc14080ae4c3e"
+    },
+    "node-6.34.0": {
+      "requests": 10,
+      "validated": {
+        "voice_consents.create": "generic",
+        "voice_consents.list": "generic",
+        "voice_consents.retrieve": "generic",
+        "voice_consents.update": "generic",
+        "voices.create": "generic",
+        "speech.create": "named",
+        "voices.delete": "generic",
+        "voice_consents.delete": "generic"
+      },
+      "receipt_sha256": "583620f2d553962acf2f4b9d88f146af7919a1a350f0ae1aa96a8bd748d15b08"
+    },
+    "node-7.47.0": {
+      "requests": 10,
+      "validated": {
+        "voice_consents.create": "named",
+        "voice_consents.list": "named",
+        "voice_consents.retrieve": "named",
+        "voice_consents.update": "named",
+        "voices.create": "named",
+        "speech.create": "named",
+        "voices.delete": "named",
+        "voice_consents.delete": "named"
+      },
+      "receipt_sha256": "583620f2d553962acf2f4b9d88f146af7919a1a350f0ae1aa96a8bd748d15b08"
+    }
+  },
+  "negative_per_client": "Encoded slash in resource ID, typed 404, single request",
+  "independent_asr_per_client": "Uploaded exact archived Speech bytes through the named SDK method",
+  "sdk_shape_receipt": "1d1a4274848e363b0eec463a9296dca4450b627ad8d196c3906e04b85fb5d8be",
+  "sdk_surface": "81e1b967428cb53910655a102d203b8f08a497e89c51f7bfeaddf6af8ac17d97",
+  "archived_recordings": {
+    "consent": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+    "sample": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88"
+  },
+  "prior_node_failure": {
+    "result_sha256": "ebbbb3e400d700e6da2b041090a546e232c9470a3a16a6a84edbc14080ae4c3e",
+    "log_sha256": "f5cd3f95d9aee273e327f04d86af9955ad005c2035feea8cc2ce0a382ba038a9",
+    "cause": "6.34.0 is an unpacked official package; loader initially required node_modules/openai",
+    "failed_requests_sent": 0
+  },
+  "corrected_node_receipt": "583620f2d553962acf2f4b9d88f146af7919a1a350f0ae1aa96a8bd748d15b08",
+  "regression_cases": {
+    "python": 7,
+    "node": 9
+  },
+  "sources": {
+    "tools/native_tts/voice_sdk.py": "a04699fefb0498700525b2986178108a0868c8e85cd12e9aa846dade38bc8238",
+    "tools/native_tts/voice_sdk.mjs": "696bc3eed8efc15dda37f83daecb239c0dbc1e77017d8a1a480cb8b5ccf7e910",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_audit/voice_lifecycle_business.py": "41cfcbc82580eb285e6abed64ac1b03094b1e4a5c9ab154845733b73c4fee186"
+  },
+  "next": "Use the registered core and native TLS ingress for owned consent, custom Speech, independent ASR, revocation and tenant isolation."
+}

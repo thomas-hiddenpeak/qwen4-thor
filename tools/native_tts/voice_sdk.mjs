@@ -10,6 +10,23 @@ export const REQUEST_LIMIT = (10 << 20) + 65536;
 export const RESPONSE_LIMIT = 4 << 20;
 const sha = data => createHash('sha256').update(data).digest('hex');
 
+function legacyControl(client, action, fields) {
+  const consents = '/audio/voice_consents', voices = '/audio/voices';
+  if (action === 'consent_create' || action === 'voice_create') {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(fields)) body.set(key, value);
+    return client.post(action === 'consent_create' ? consents : voices, { body });
+  }
+  if (action === 'consent_list') return client.get(consents, { query: fields });
+  const { consent_id, voice_id, ...body } = fields;
+  const id = action === 'voice_delete' ? voice_id : consent_id;
+  assert.ok(typeof id === 'string' && id.length, 'a resource ID is required');
+  const path = (action === 'voice_delete' ? voices : consents) + '/' + encodeURIComponent(id);
+  if (action === 'consent_update') return client.post(path, { body });
+  if (action === 'consent_retrieve') return client.get(path);
+  return client.delete(path);
+}
+
 async function boundedBody(body, capacity) {
   if (!body) return Buffer.alloc(0);
   const reader = body.getReader(), chunks = [];
@@ -59,7 +76,7 @@ export async function execute(config, { fetchImpl = globalThis.fetch } = {}) {
       transcribe: 'file' }[config.action];
     body[field] = new File([bytes], basename(path), { type: 'audio/wav' });
   }
-  const { OpenAI, version } = loadSdk(config.sdk_directory);
+  const { OpenAI, version } = loadSdk(config.sdk_directory, config.expected_version);
   const exchanges = [], captured = [], requestWire = [];
   let responseBytes = 0;
   const client = new OpenAI({ baseURL: config.base_url, apiKey: config.api_key,
@@ -78,6 +95,9 @@ export async function execute(config, { fetchImpl = globalThis.fetch } = {}) {
       requestWire.push(raw);
       const row = { method: request.method, url: request.url,
         content_type: request.headers.get('content-type') ?? '',
+        accept: request.headers.get('accept') ?? '',
+        sdk_language: request.headers.get('x-stainless-lang'),
+        sdk_version: request.headers.get('x-stainless-package-version'),
         request_bytes: raw.length, request_sha256: sha(raw) };
       exchanges.push(row);
       const response = await fetchImpl(request);
@@ -104,10 +124,13 @@ export async function execute(config, { fetchImpl = globalThis.fetch } = {}) {
         statusText: response.statusText, headers: response.headers });
     },
   });
-  const result = { ok: false, version, exchanges };
+  const generic = version === '6.34.0' &&
+    (config.action.startsWith('consent_') || ['voice_create', 'voice_delete'].includes(config.action));
+  const result = { ok: false, version, exchanges, invocation: generic ? 'generic' : 'named' };
   try {
     let answer;
-    switch (config.action) {
+    if (generic) answer = await legacyControl(client, config.action, body);
+    else switch (config.action) {
       case 'consent_create':
         answer = await client.audio.voiceConsents.create(body); break;
       case 'consent_list':

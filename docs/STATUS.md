@@ -1,8 +1,28 @@
 # 当前状态（2026-12-01）
 
+已登记的 rev644 轻量配置通过六版官方 SDK 的授权录音、自定义语音和撤销闭环。两版 Node 发出 26 个请求，四版 Python 发出 54 个。每版都将自己刚收到的 WAV 原字节交给独立 ASR，转写得到完整目标句。80 个响应中有 54 个成功、24 个预期 404、2 个预期 400。两个模型分别完成独立 Chat 并回答 42，两次严格租约累计 282 次 NVML 查询通过。客户端矩阵新增 34 个实际成功组合，目前范围内 231 个方法中，219 个均有六版实机成功证据，共 1,314 个组合；依赖外部资源的 12 项继续待交付。 [两轮实机回执](evidence/serve-voice-sdk-lifecycle-20261201/issued.json) · [客户端矩阵](evidence/serve-sdk-business-index-20261128/business.csv)
+
+语音验收现在记录官方 SDK 发送的 Accept，同时核对响应类型、SDK 读取的原始字节和解码后的 WAV。六版 SDK 的 60 次本机 TLS 请求通过，六版 Speech 都明确请求 application/octet-stream。使用登记轻量容量的候选引擎完成前三版 Python 客户端共 41 个请求，三次独立 ASR 均得到完整目标句，撤销后合成返回 404。第四版已收 7 个响应，下一次 Speech 期间严格验收器因 NVML 超时终止。合计有 48 个真实响应，CPU 协议验证和候选局部业务分别记录，正式发行矩阵仍待核验。 [六版客户端](evidence/serve-voice-sdk-lifecycle-20261201/cpu-accept.json) · [反例](evidence/serve-voice-sdk-lifecycle-20261201/accept-controls.json) · [设备现场](evidence/serve-voice-sdk-lifecycle-20261201/candidate-light-accept.json)
+
+六版官方 SDK 的语音客户端通过 60 次本机 TLS 请求。三版较新客户端可直接调用八个语音方法，三版较旧客户端以通用请求调用七个授权录音和声音管理方法，Speech 均有具名方法。修正了 Node 6.34.0 独立安装目录的识别。测试核对了上传文件、合成音频字节、错误响应和 SDK 版本，使用已存响应回放；真实服务的六客户端业务覆盖数仍待本轮模型短验更新。 [客户端验证记录](evidence/serve-voice-sdk-lifecycle-20261201/cpu.json)
+
+Thor 已登记 rev644 主备包。搜索结果经过模型重建和主网关切换后仍可按客户取回，未配置搜索来源时普通 Chat 可用。登记时服务意图为 STOPPED，模型启动 0 次，13 份客户与恢复状态通过核对。24 小时长稳入口和 NVML 冷启动计划均已完成预检。 [发行与交接回执](evidence/serve-web-preview-content-20261201/delivery.json)
+
+网页搜索主、备包均已通过受监护恢复验收。模型进程退出后由原 Guardian 重建服务，主网关致命退出后由登记的回退包接管。两次恢复都读回了先前的两份搜索结果，所属客户查到版本 642，另一客户得到 404，新建 Chat 均答 42。两轮共 4 次模型启动、696 次完整 NVML 采样。原先的夹具错误和启动等待超时单独保留。 [故障、HTTP 与资源回执](evidence/serve-web-preview-content-20261201/managed.json)
+
+网页搜索修复已生成独立的主包和回退包。两包核对了 1,331 份构建输入、1,120 份协议输入，以及实际随包的应用 schema 和 OpenAPI。原生引擎有 3 份源码变化。Serve 源码清单的 1,419 项摘要与 40 个变异检查均已通过。两个包仍待受监护恢复验收。 [包与源码核对](evidence/serve-web-preview-content-20261201/packages.json)
+
 原生 VoiceDesign 现在按独立权重摘要选择模型，提示描述直接参与生成，语言前缀后省去预设说话人。41 项配置与生成用例、7 项真实元数据加载用例通过。官方生成代码在 CPU 上给出的 173 行预填充和 29 行后续文本与原生实现逐行一致。当前已检查模型头和元数据，完整权重、可复用的 Live 音色、跨客户隔离及真实发声仍待验收。 [配置与提示对照](evidence/serve-prompt-voice-20261201/conditioning.json)
 
 PR #252 的两组源码核对发现，媒体进程、Guardian、NVML 租约验收器和容量历史记录共 4 个文件仍引用旧摘要。已按 rev642 的实机回执复核这 4 项。当前 1,419 项源码摘要一致，40 项清单反例均通过。 [主机检查记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46569940768/job/142378290958)
+
+网页搜索候选的两套容量已取得发行资格。每份新记录均能重建 rev642 对应的原记录，9 项 CPU 检查通过，篡改引擎、容量、所属响应、结果数量、历史证据和入口的 7 项反例均被拒绝。按默认参数启动一次，未配置网站时搜索返回 503 和 web_search_not_configured，同一模型继续回答 42，就绪检查返回 200。此次短验共 35.392 秒，38 次 NVML 查询完整。 [容量资格](evidence/serve-web-preview-content-20261201/profiles.json) · [默认配置短验](evidence/serve-web-preview-content-20261201/default.json)
+
+预览网页搜索通过登记主、轻两种容量的原生 HTTPS 短验。主配置从项目归档找到了 pdf-low-1.png。切到轻量配置后，所属客户读回了相同的输出，另一客户收到 404。轻量配置的空选择返回完整 SSE 终态 NO_RESULTS，期间没有请求网站。两次独立 Chat 均答 42，82 次 NVML 采样均成功，模型进程和端口已释放，20 份部署文件摘要一致。 [两套容量与租约回执](evidence/serve-web-preview-content-20261201/capacities.json) 登记默认版本仍为 rev642。
+
+预览网页搜索候选通过 Thor 实际模型 HTTP 短验。模型从项目的 PDF 验收页面返回正确文件名 pdf-low-1.png，取回的 3696 字节 PNG 与仓库原件摘要一致。带日期别名的 SSE 请求选择空数组后没有访问网站，完整终态回答 NO_RESULTS。缺少位置类型返回 400 并指出具体字段，独立 Chat 答 42。本轮一次模型启动，耗时 57.05 秒，端口已释放，20 份部署文件保持原摘要。当前登记版为 rev642。 [HTTP 与租约回执](evidence/serve-web-preview-content-20261201/http.json)
+
+修复了 Responses 两个 `web_search_preview` 名称的结果类型与位置参数。发行版在 40 组合同对照中符合 18 组，修复版和随包 schema 均符合 40 组。15 项 C++ 检查和 2 项请求 schema 检查通过。实取网页时，只选图片会跳过无图页，选空数组时不会发起网络请求。正式 CMake 构建核对了 1120 项来源，3 项原生实现有变动。候选等待模型 HTTP 短验。 [输入对照和本机验证](evidence/serve-web-preview-content-20261201/cpu.json)
 
 六版官方 SDK 分别创建、读取、列出和取消 Batch。两个客户用真实发行资料各跑完一项任务，两个答案均为 642。另四项任务成功取消，六次跨客户读取均返回 404。实测 40 次 SDK 请求、16 次文件操作，独立 Chat 答 42。新增 18 个对应版本组合，当前 219/231 个方法有成功响应，其中 211 个已覆盖全部六版，累计 1280 个成功组合。 [设备回执](evidence/serve-issued-batch-sdks-20261201/issued.json)
 
@@ -2010,13 +2030,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev642**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev642 发行回执](evidence/serve-live-media-discovery-20261201/delivery.json)
+本机登记的发行版本为 **rev644**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev644 发行回执](evidence/serve-web-preview-content-20261201/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc` |
-| 回退服务包清单 | `20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795` |
-| 默认引擎 | `a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc` |
+| 主服务包清单 | `b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e` |
+| 回退服务包清单 | `ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f` |
+| 默认引擎 | `146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

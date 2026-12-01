@@ -1,0 +1,174 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 644,
+    "version_revision": 251,
+    "profile_revision": 134,
+    "previous_profile_revision": 133,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+    "fallback": "ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f",
+    "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 642,
+  "previous_delivery": "../serve-live-media-discovery-20261201/delivery.json",
+  "signed_source": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+  "qualified_commit": "00076642cf9a71c3f1f33fcdb0d200da59cf40f8",
+  "evidence_sha256": {
+    "capacities.json": "f05c07afece4866833d92709e206ad834cf96cf69f7164fc6dc508a6156c1833",
+    "cpu.json": "903125c72979087f576619269ff1bfd07f23bc6b09c0d880e89c3f79fa5eb4fa",
+    "default.json": "1a0037b33a37f7ce23500d686be459aec9641830da5fa2a53fa3699ba33606b4",
+    "http.json": "dc4beb32423a7b7306216b466625f8d9a32c2c112e522664df4bbe502619e542",
+    "managed.json": "c98175869caadaea38dddb28c2766693d98c70462479bc1bbbc893b6f777e4cc",
+    "packages.json": "b28e5c055c2f042e83c861b357e30828faaa472e5e9189aa038dea2119813548",
+    "profiles.json": "9e222fd5ca68e9550be4902c9f72faf4447b907bdb6b6f8d354475becec74bd0"
+  },
+  "day": {
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "f2a9b20a91ddaadd5e40896d99fe51d412f6d0728f20ffd271949de7a54c6872",
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "cdda1639e0d5aa68ee3825fe191f59b7a116bc0f75e3bf3c48ffc79280ea4b58",
+    "business_requests": 7250,
+    "first_hour_business": 304,
+    "checked_at": "2026-12-01T06:32:24.656923+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "source": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "audio_pairs": 25,
+    "hours_executed": 0
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src/.q4t-work/cold644-01/plan.json",
+    "plan_sha256": "2aa3989f77dac933f63c71aa23139f56002648c05b0c018bfa083496a651b18e",
+    "model_actions": 0,
+    "host_units_modified": false
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "5dff924ce7e0dcd9a7f292ca7c57aef3293a7db19cc20b0114bcdb44610b08e7",
+      "samples": 2610,
+      "monitor_sha256": "7760d7ea49729157d45fd87683c25e4b2afdaed8c8ae702289af2da7bfdbc4b7",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "ed231313ced8e3e09c78422c48bd497b1019639d0f408445a162be667e295e4b",
+      "samples": 2515,
+      "monitor_sha256": "517bc448bc0f6ba2f2a0214b0409c6e0fbe76008127adf473e7c4f0649ee9f17",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "profile_migration": {
+    "from_revision": 133,
+    "to_revision": 134,
+    "request": "175b00d4-4df9-4de3-98aa-73dbd2aba20b",
+    "migration_request": "781786de-c23c-5781-a890-408040a28f29",
+    "bound_registry": "c6befef5104cfd2c8265eeda6eaa972d8c58c0992c55593beea5b9cb02e4276a",
+    "policy": "7cf3f1a766951eb99f50b3685d35be5620346b5aa42c238a39efea063d58e4cb",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "08b2bfa8ca242f90bf5568d15d26d5cf4458de88fe748b1989bbd082bcdc2e07",
+  "frozen_publication_inputs": 110,
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "2070e7999f950e54a52605fe0f8bf5c969b0313a4a07c289af26a4c99c01c735"
+        ],
+        "sha256": "8208b2d7623dc0e17b8075e7e97c72c0e9e8d31598595e63bb78d12ce2610aad",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "08ddaba5-aca3-4d08-8a2b-2c75ef9da2c0"
+        ],
+        "sha256": "59c387090399a56a8a7b5882fed445bfb9307b7f67c5a5c699d4207edde5252d",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "71afc754-e030-4cff-9117-5d0e76fc6859"
+        ],
+        "sha256": "c6bb4186af956a9651ff41f33897024feb6614862c8062a4210f069d634e26c9",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "fallback": "159c7a0b907d5e69f8d41b88c0867a6d29c9a4a166577c82ea25d8439909d83d",
+      "primary": "159c7a0b907d5e69f8d41b88c0867a6d29c9a4a166577c82ea25d8439909d83d"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "selected_web_content": {
+    "original_contract_cases": 40,
+    "successfully_recovered_model_starts": 4,
+    "owned_project_responses": 2,
+    "regenerated_project_answers": [
+      "642",
+      "642"
+    ],
+    "independent_chats": [
+      "42",
+      "42"
+    ]
+  },
+  "optional_units": {
+    "nvargus-daemon.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    },
+    "jtop.service": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled",
+      "MainPID": "0",
+      "TriggeredBy": ""
+    }
+  }
+}

@@ -83,8 +83,8 @@ ObjectReply Index(ObjectStore& objects, const BinaryAccess& access,
                   std::span<const std::string> queries,
                   WebIndexSnapshot* snapshot, bool* cached, size_t* skipped,
                   GrammarControl control) {
-  // With no permitted sources there is nothing to fetch or read from cache.
-  if (options.empty_domain_allowlist) return {};
+  if (options.empty_domain_allowlist || (!options.text && !options.images))
+    return {};
   WebIndexStore index(objects);
   const auto base = WebIndexIdentity(policy, options);
   auto identity = base;
@@ -178,8 +178,9 @@ Json PageContext(const WebPage& page, const WebSearchOptions& options,
                  size_t text_budget, std::string_view pattern,
                  size_t* image_budget, size_t second = 0) {
   size_t begin = 0;
-  const size_t match =
-      pattern.empty() ? std::string::npos : page.text.find(pattern);
+  const size_t match = options.text && !pattern.empty()
+                           ? page.text.find(pattern)
+                           : std::string::npos;
   if (match != std::string::npos && match > text_budget / 3)
     begin = Boundary(page.text, match - text_budget / 3);
   const auto end =
@@ -195,7 +196,7 @@ Json PageContext(const WebPage& page, const WebSearchOptions& options,
       images.array.push_back(std::move(item));
     }
   bool match_limit = false;
-  if (!pattern.empty()) {
+  if (options.text && !pattern.empty()) {
     size_t at = 0;
     while ((at = page.text.find(pattern, at)) != std::string::npos) {
       if (matches.array.size() == 128) {
@@ -229,7 +230,7 @@ Json PageContext(const WebPage& page, const WebSearchOptions& options,
                     std::string_view(page.text).substr(0, second)))}})}));
     }
   }
-  if (!pattern.empty()) {
+  if (options.text && !pattern.empty()) {
     Set(&item, "matches", std::move(matches));
     Set(&item, "matches_truncated", Boolean(match_limit));
   }
@@ -283,6 +284,29 @@ ObjectReply ExecuteWebAction(ObjectStore& objects, const BinaryAccess& access,
   const size_t max_results = options.context_size == "low"      ? 4
                              : options.context_size == "medium" ? 8
                                                                 : 16;
+  auto add_page = [&](WebPage page, size_t bytes, std::string_view pattern,
+                      size_t second = 0) {
+    auto item =
+        PageContext(page, options, bytes, pattern, &image_budget, second);
+    if (!options.text && item.GetArray("images")->array.empty()) return;
+    next.sources.push_back(std::move(page));
+    results.array.push_back(std::move(item));
+  };
+  std::string url;
+  if (action.kind != WebAction::Kind::kSearch) {
+    if (!action.queries.empty() ||
+        (action.kind != WebAction::Kind::kOpen &&
+         action.kind != WebAction::Kind::kFind) ||
+        (action.kind == WebAction::Kind::kOpen && !action.pattern.empty()) ||
+        (action.kind == WebAction::Kind::kFind && !Text(action.pattern, 4096)))
+      return Invalid();
+    file_detail::Url parsed;
+    if (!file_detail::ParseUrl(action.url, &parsed)) return Invalid();
+    url = parsed.Text();
+    if (!WebSearchUrlAllowed(url, options) ||
+        !file_detail::AllowedUrl(parsed, deployment.fetch))
+      return Error(403, "file_url_forbidden", "Web source is not permitted");
+  }
   if (action.kind == WebAction::Kind::kSearch) {
     size_t remaining = 16384;
     if (!action.url.empty() || !action.pattern.empty() ||
@@ -327,37 +351,27 @@ ObjectReply ExecuteWebAction(ObjectStore& objects, const BinaryAccess& access,
           hits.begin(), hits.end(),
           [](const auto& a, const auto& b) { return a.score > b.score; });
     }
-    hits.resize(std::min(hits.size(), max_results));
-    const auto per_page = context_bytes / std::max<size_t>(1, hits.size());
+    const auto per_page =
+        context_bytes / std::clamp<size_t>(hits.size(), 1, max_results);
     for (const auto& hit : hits) {
-      next.sources.push_back(std::move(snapshot.pages[hit.page]));
+      if (next.sources.size() == max_results ||
+          (!options.text && !image_budget))
+        break;
+      auto& page = snapshot.pages[hit.page];
       size_t second = 0;
       if (options.text) {
         result = web_detail::SelectSearchPassage(
-            next.sources.back().text, per_page, action.queries, access, second);
+            page.text, per_page, action.queries, access, second);
         if (!result.ok()) return result;
       }
-      results.array.push_back(PageContext(next.sources.back(), options,
-                                          per_page, {}, &image_budget, second));
+      add_page(std::move(page), per_page, {}, second);
     }
-  } else {
-    if (!action.queries.empty() ||
-        (action.kind != WebAction::Kind::kOpen &&
-         action.kind != WebAction::Kind::kFind) ||
-        (action.kind == WebAction::Kind::kOpen && !action.pattern.empty()) ||
-        (action.kind == WebAction::Kind::kFind && !Text(action.pattern, 4096)))
-      return Invalid();
-    file_detail::Url parsed;
-    if (!file_detail::ParseUrl(action.url, &parsed)) return Invalid();
-    const auto url = parsed.Text();
-    if (!WebSearchUrlAllowed(url, options) ||
-        !file_detail::AllowedUrl(parsed, deployment.fetch))
-      return Error(403, "file_url_forbidden", "Web source is not permitted");
+  } else if (options.text || options.images) {
     const auto found =
         std::find_if(known_sources.begin(), known_sources.end(),
                      [&](const auto& page) { return page.url == url; });
     if (found != known_sources.end()) {
-      next.sources.push_back(*found);
+      add_page(*found, context_bytes, action.pattern);
       next.cached = true;
     } else {
       WebIndexSnapshot snapshot;
@@ -371,7 +385,7 @@ ObjectReply ExecuteWebAction(ObjectStore& objects, const BinaryAccess& access,
           std::find_if(snapshot.pages.begin(), snapshot.pages.end(),
                        [&](const auto& item) { return item.url == url; });
       if (page != snapshot.pages.end()) {
-        next.sources.push_back(*page);
+        add_page(std::move(*page), context_bytes, action.pattern);
         next.cached = true;
       } else {
         if (!options.external_web_access)
@@ -386,11 +400,9 @@ ObjectReply ExecuteWebAction(ObjectStore& objects, const BinaryAccess& access,
                               deployment.retention_seconds);
           if (!result.ok()) return result;
         }
-        next.sources.push_back(std::move(receipt.page));
+        add_page(std::move(receipt.page), context_bytes, action.pattern);
       }
     }
-    results.array.push_back(PageContext(next.sources[0], options, context_bytes,
-                                        action.pattern, &image_budget));
   }
   next.context =
       Object({{"coverage",

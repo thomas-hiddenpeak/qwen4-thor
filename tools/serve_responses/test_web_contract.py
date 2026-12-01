@@ -50,6 +50,26 @@ class WebContract(unittest.TestCase):
         tool['search_content_types'] = ['text']
         self.assertTrue(errors(dict(model='cpu', input='alpha', tools=[tool]), 'response_create'))
 
+    def test_preview_content_types_and_location_across_aliases(self):
+        for alias in ('web_search_preview', 'web_search_preview_2025_03_11'):
+            tool = {'type': alias}
+            request = dict(model='cpu', input='alpha', tools=[tool])
+            for values in ([], ['text'], ['image'], ['image', 'text', 'image']):
+                with self.subTest(alias=alias, values=values):
+                    tool['search_content_types'] = values
+                    self.assertFalse(errors(request, 'response_create'))
+            for values in (None, 'text', ['video'], ['image', 0]):
+                with self.subTest(alias=alias, values=values):
+                    tool['search_content_types'] = values
+                    self.assertTrue(errors(request, 'response_create'))
+            del tool['search_content_types']
+            for location in (None, {'type': 'approximate'},
+                             {'type': 'approximate', 'country': 'GB'}):
+                tool['user_location'] = location
+                self.assertFalse(errors(request, 'response_create'))
+            tool['user_location'] = {'country': 'GB'}
+            self.assertTrue(errors(request, 'response_create'))
+
     def test_optional_config_is_redacted_and_strict(self):
         value = json.loads((CAPTURES / 'config.json').read_text())
         schema = json.loads((ROOT / 'docs/serve-config-v1.schema.json').read_text())

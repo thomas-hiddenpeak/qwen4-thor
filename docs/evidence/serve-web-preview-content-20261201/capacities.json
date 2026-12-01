@@ -1,0 +1,191 @@
+{
+  "status": "PASS",
+  "build": {
+    "base_engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+    "base_protocol": "045590a02c4e0976e3358f701456288e05b829a2c00f41c9ea930926d39235c4",
+    "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+    "protocol": "5d89db7a5d7d2d5622ebf88f09d9c14dfd6450108befc6f9f433fae9568b3298",
+    "table_sha256": "f6ae287d0ec2076fd9d9ae7406cfa4e811cf1156f2983c4b561a06e0015eae0c",
+    "sources": 1120,
+    "changed_sources": {
+      "src/server/web_execution.cpp": {
+        "before": "7676d8249fbb3568a3443866d48b34c75ed49ebc6921a83719ebbd5d47d0179f",
+        "after": "22c2d689353b4bacd768cf4931e2f000343b58d76bc1e69244b07c0ca0b76098"
+      },
+      "src/server/web_search_contract.cpp": {
+        "before": "04a60e4fd572f36e10e6223502184a4cac51ab1bdb94357fdc1b58d7c5e58fd6",
+        "after": "becf6ef0ec9a67d5a8daac58e50b14fbfee327304dcc57ec7e7999db2a0289c6"
+      },
+      "src/server/web_search_rank.cpp": {
+        "before": "81ae2127e1873109198f7a1539398c1e75f7d9a8306b7dbfcea7329d7850600a",
+        "after": "c6def90776e81fa0e9a480bd6625a131d875680d2a0a64797237065cbad461f0"
+      }
+    },
+    "build_log_sha256": "7b7bd8af21194afdaade3dc90b685e9cce3e3f2f8e6e07f3bbd415fcca2c3489",
+    "model_actions": 0
+  },
+  "predecessor_revision": 642,
+  "roles": {
+    "primary": {
+      "previous_profile_sha256": "279d5c35f858d32a00d117b6a15ac0f31bdf859b6b0ce9ed7bec398b992030d0",
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "web_creates": 1,
+        "reads": 3,
+        "chats": 1,
+        "controls": 30
+      },
+      "case": {
+        "label": "web_search_preview",
+        "response": "resp_a800eae5b1c77abcdfb6c40001cd1963",
+        "item": "ws_fa8f70410e1ad90a466bb10fc43d6100",
+        "sources": [
+          "http://127.0.0.1:41355/archive/pdf-page"
+        ],
+        "retrieved_images": [
+          "http://127.0.0.1:41355/assets/pdf-low-1.png"
+        ],
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        },
+        "projected_context_sha256": "cf51c9d1403c9bcd097713fbb61ce9e677cb0b9164270ae9ea7259a00702fa9d",
+        "answer": "The file name, including its extension, that appears in the returned image URL is **pdf-low-1.png**.",
+        "answer_correct": true,
+        "record_sha256": "786fa1e959cb7498db0d3df2d295627465860a36c2a5724eb3a576b171694113",
+        "new_site_requests": [
+          "/archive/results",
+          "/archive/pdf-page"
+        ]
+      },
+      "owner_read": "resp_a800eae5b1c77abcdfb6c40001cd1963",
+      "foreign_status": 404,
+      "missing_status": 404,
+      "chat": "42",
+      "seconds": 42.164,
+      "receipts": {
+        "plan.json": "22d5d109ae3c073f8eeea4df2010979fbb9b48b5a0d416822c946f46989ecc52",
+        "configuration.json": "017b071b8373b843285f4388a33ffe40ac6caf57cd3679fa4d860edd0f5fe62c",
+        "capabilities.json": "e5c455954df426b3480355c24ce95cd8c7d933d836ed7ffe99cd8234dee85314",
+        "model-command.json": "a7b37f41122e6eeb08b02de99943420521042a5b524b99f89e0c3a13078bbc82",
+        "cleanup.json": "3155469cc8d66fdb6ded575901eb39fbe8f6cd52e60739e66ceba9da18a5bb27",
+        "business.json": "92318c263449305166a35b6c16f619c54f02ada651ec27dc990fb9799fc0feba",
+        "result.json": "aa5c3ebe6b5d5f57ee0945a16c444a946940b881e482a7f36f59a856936f74b0",
+        "wire.json": "a57537a72c25022facaf2f004bd2dbcd48471565b015ec254976f232bb3cef69",
+        "owner.wire": "32c07d4e7363f91916b3d0c022cfe577d4f38ca5e83d18613ce88d7bbd4b7ac6",
+        "foreign.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "missing.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "independent-chat.wire": "3b1a68538d05bc38708c7da00e7ae81c51a3cee02832b3d3e85900165fcae52c"
+      }
+    },
+    "light": {
+      "previous_profile_sha256": "5e50542b5642bbc7f21e4e02323eb9763b39b2925e05ed7a7e4e9e5b7e80177b",
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "web_creates": 1,
+        "reads": 3,
+        "chats": 1,
+        "controls": 28
+      },
+      "case": {
+        "label": "web_search_preview_2025_03_11",
+        "response": "resp_d1aeba0bbd620e74e80b5cf0c62b5676",
+        "item": "ws_e4c48b204ab3dd7fb595d213f8a54f15",
+        "sources": [],
+        "retrieved_images": [],
+        "location": {
+          "type": "approximate"
+        },
+        "projected_context_sha256": "8de428c07e28c6243a9d2db757bed8660b701fb866413cd7b8ccd2849aff145b",
+        "answer": "NO_RESULTS",
+        "answer_correct": true,
+        "record_sha256": "ca51f326b83d1d9f3409e9e1fa640c292226ec0b9f4710f82760c8caf18de038",
+        "new_site_requests": []
+      },
+      "owner_read": "resp_a800eae5b1c77abcdfb6c40001cd1963",
+      "foreign_status": 404,
+      "missing_status": 404,
+      "chat": "42",
+      "seconds": 37.999,
+      "receipts": {
+        "plan.json": "66a7160472cde6f0f99cfbafaa8b8e01f00b25e3ec8391608a3352254c7a2178",
+        "configuration.json": "c42b246ea5aab5ae30e2584a4cb0ddfdd1894f7bd373a2b13319e307dbccb3c9",
+        "capabilities.json": "ce0cee86e885b99e26974f7c576f8ddf18155e62eebcb202eefb4f013c55b6a6",
+        "model-command.json": "f505a5a77fa49256e63c4f70bafb09585371ed7e6e7065d48fd3d019c893dfe0",
+        "cleanup.json": "31e3b98f85fe620f14f942df0dd68ec715b673e67b97c7b65e339adbc06c556a",
+        "business.json": "9861c671d450de9ddb914114ec53ca6d51f6ce797f7cf9b94ec0d6f22e0823d6",
+        "result.json": "8cb1a4764203e7241f5800a52c5c572c34de8652253199d6688d68e9e032b598",
+        "wire.json": "98a30e328f32a30b7b058d13af6db638dbef1bf880cbd4121d09ff65dbe407ad",
+        "owner.wire": "32c07d4e7363f91916b3d0c022cfe577d4f38ca5e83d18613ce88d7bbd4b7ac6",
+        "foreign.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "missing.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "independent-chat.wire": "fa4d3f86c5313d94c826c8187fd6292fd206443306e2e4c4c31437502a737563"
+      }
+    }
+  },
+  "model_starts": 2,
+  "core_chats": 2,
+  "web_creates": 2,
+  "monitor_samples": 82,
+  "lease_sha256": "35fa297ed5e34850312632b83d7f7951c70e21a241b47140cc478b55e2556586",
+  "samples_sha256": "5dcd8a04d918500707d003a4a0dee74e8c0a05e43b3e7cc31357c86c0b37a102",
+  "healthy_exit": true,
+  "protected_files": 20,
+  "default_desired": "STOPPED",
+  "scope": "Native HTTPS over the registered primary and light capacities with a private loopback project archive and isolated tenant storage",
+  "predecessor_receipt_sha256": "47ffa30c776bf2ae95a2824dcb1a0be40c4479420c9a8585321ac215b9274af0",
+  "source_http_sha256": "dc4beb32423a7b7306216b466625f8d9a32c2c112e522664df4bbe502619e542",
+  "profile_qualification": "pending",
+  "publication": "pending",
+  "inputs": {
+    "capacity.py": "cdef76653f92eee2a0322f7aefff597c100de78d13e26c232ec6e202448f0d81",
+    "capacity.sh": "cf92f32fe3cdc5fc71b400ff32ce8c1939ce252a9f81b23e4e1c071c0d4d6fa8",
+    "http-business.py": "ad07966734df88299ec84d2683d6f78476f4595fff65ba87bc288dacc3cee9a0",
+    "formal-01/result.json": "0cf6123712e5b1ad2d54054092e72a4605f5d40b21fced878465c1df5f74004b",
+    "capacity-02/freeze.json": "4c55aac9e181233dc17d34b5aadff936a9cbc6bccefa6327cd09acd180f067a5",
+    "capacity-02/review.json": "9e77e62eeda4c91339d0acc6e44901e665e5333d461a279e48d92263169f8767"
+  },
+  "preparation_history": [
+    {
+      "phase": "capacity-01",
+      "model_starts": 0,
+      "reason": "The earlier harness could not read the issued profile record. Capacity-02 verified its identity with the issuing reader."
+    }
+  ]
+}

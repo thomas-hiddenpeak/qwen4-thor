@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "sdk_requests": 26,
+  "clients": [
+    {
+      "sdk": "node-6.34.0",
+      "role": "alpha",
+      "consent": "cons_0620d151c101bccbcaa71c287987d486",
+      "voice": "voice_df336bb9e0450d1986f8baa67b6b025b",
+      "requests": 13,
+      "wave": {
+        "file": "speech.wav",
+        "content_type": "audio/wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "transcript": "The blue train arrives at noon."
+    },
+    {
+      "sdk": "node-7.47.0",
+      "role": "beta",
+      "consent": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "voice": "voice_4c6e684c30b8d5fedc2619fb1b84b874",
+      "requests": 13,
+      "wave": {
+        "file": "speech.wav",
+        "content_type": "audio/wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "transcript": "The blue train arrives at noon."
+    }
+  ],
+  "publication": 644,
+  "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+  "chat": "42",
+  "wire_sha256": "9ddb1ef78a151e871f729b6d037af779c09a15a95278fa4e21e5077b130e95f5"
+}

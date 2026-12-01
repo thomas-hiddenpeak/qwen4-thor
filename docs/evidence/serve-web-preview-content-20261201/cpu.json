@@ -1,0 +1,998 @@
+{
+  "status": "PASS_TARGETED_NATIVE_CPU_AND_FORMAL_BUILD",
+  "source_base": "efe2b902c0bfd8e1546de195b4c59aae8f43e779",
+  "frozen_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "installed_sdks": {
+    "python-2.8.1": {
+      "declares_content_types": false,
+      "definition_sha256": "5bae244b6875726da563d3839e9fd8a0ba234728de8bd499ab6514ed7d80278f"
+    },
+    "python-2.33.0": {
+      "declares_content_types": true,
+      "definition_sha256": "7addfc9d423eab698496af3ef177b4bd579431bcd990e680d83e6b06be805af8"
+    },
+    "python-3.42.1": {
+      "declares_content_types": true,
+      "definition_sha256": "f81f5306296e20938d3cd8fc47b564e3ca42f42ef7dc990cf48c58324b496543"
+    },
+    "python-3.55.1": {
+      "declares_content_types": true,
+      "definition_sha256": "f81f5306296e20938d3cd8fc47b564e3ca42f42ef7dc990cf48c58324b496543"
+    },
+    "node-6.34.0": {
+      "declares_content_types": true,
+      "definition_sha256": "6c178ebb79616dea74baa4a5d0fbd6e4381a5841e7c79e41c5eaf3f52e6641e6"
+    },
+    "node-7.47.0": {
+      "declares_content_types": true,
+      "definition_sha256": "36e7fa75452efa336eaae2e8664a5f872073a8ce8522b62879de5bf3e53a56f8"
+    }
+  },
+  "cases": 40,
+  "baseline": {
+    "native_matches": 18,
+    "declaration_matches": 38
+  },
+  "candidate": {
+    "native_matches": 40,
+    "declaration_matches": 40
+  },
+  "selected_cpp": [
+    "web_execution_open_and_find_preserve_unicode_source_coordinates",
+    "web_execution_result_content_and_global_image_budget",
+    "web_preview_image_selection_keeps_only_returned_sources",
+    "web_preview_empty_selection_validates_without_fetch_or_cache",
+    "web_execution_context_budget_truncates_only_at_utf8_boundaries",
+    "web_execution_location_refines_query_matches_without_inventing_sources",
+    "web_provider_verified_sources_query_cache_and_offline_url",
+    "web_search_options_defaults_and_dated_aliases",
+    "web_search_preview_result_selection_and_explicit_location",
+    "web_search_options_nested_controls_and_chat_location",
+    "web_search_options_invalid_nested_values_do_not_publish_plan",
+    "web_search_legacy_preview_live_semantics_and_new_controls",
+    "web_search_cached_pages_rank_actual_english_and_chinese_without_io",
+    "web_search_filters_and_ties_keep_stable_real_source_identities",
+    "web_search_cancel_expiry_and_empty_results_remain_distinct"
+  ],
+  "checks": {
+    "native_log_sha256": "a3c64346f8dc6d1ac59e983356c5967a4e4a5d8e51e39cf670af417d45f586da",
+    "public_schema_tests": 2,
+    "public_schema_log_sha256": "646dda38f8f0004596bb1b9192b309b85a391f3c73d8085d79b82f0b2b104047",
+    "canonical_generators_checked": true,
+    "original_raw_sha256": "e015a88322cec104aa9240fdb86f9df5c7ba74267777ff4fae98a795b947bfd1",
+    "candidate_raw_sha256": "8b46a5351a3d895ca22a853b50971f8ee7704257e8a57a26638b5d0669ba6d16"
+  },
+  "formal": {
+    "base_engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+    "base_protocol": "045590a02c4e0976e3358f701456288e05b829a2c00f41c9ea930926d39235c4",
+    "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+    "protocol": "5d89db7a5d7d2d5622ebf88f09d9c14dfd6450108befc6f9f433fae9568b3298",
+    "table_sha256": "f6ae287d0ec2076fd9d9ae7406cfa4e811cf1156f2983c4b561a06e0015eae0c",
+    "sources": 1120,
+    "changed_sources": {
+      "src/server/web_execution.cpp": {
+        "before": "7676d8249fbb3568a3443866d48b34c75ed49ebc6921a83719ebbd5d47d0179f",
+        "after": "22c2d689353b4bacd768cf4931e2f000343b58d76bc1e69244b07c0ca0b76098"
+      },
+      "src/server/web_search_contract.cpp": {
+        "before": "04a60e4fd572f36e10e6223502184a4cac51ab1bdb94357fdc1b58d7c5e58fd6",
+        "after": "becf6ef0ec9a67d5a8daac58e50b14fbfee327304dcc57ec7e7999db2a0289c6"
+      },
+      "src/server/web_search_rank.cpp": {
+        "before": "81ae2127e1873109198f7a1539398c1e75f7d9a8306b7dbfcea7329d7850600a",
+        "after": "c6def90776e81fa0e9a480bd6625a131d875680d2a0a64797237065cbad461f0"
+      }
+    },
+    "build_log_sha256": "7b7bd8af21194afdaade3dc90b685e9cce3e3f2f8e6e07f3bbd415fcca2c3489",
+    "model_actions": 0
+  },
+  "runtime_http": "pending",
+  "source_files": {
+    "tests/server_web_execution_test.cpp": "5fc1d2cd901e88a393e8ba0fc946ab9e4c298b01069b55f4d59aa31dcbf3d8a5",
+    "tests/server_web_search_test.cpp": "427ea50e33a540609edade92684837b365ed025537db603b0ee5acf55411c368",
+    "tools/serve_responses/test_web_contract.py": "039cb14e752431fceebffbe767ba1fe9530713032493b3a785006782d1fc3fbc",
+    "tools/serve_responses/web_contract.py": "2668d91095dcc6d1cee267a59ffb414d6dc576813ae66e6f2f8edf36840b056b",
+    "docs/serve-application-v1.schema.json": "65a988cd398acc566326084516143ebbf240d4a8c88954840501b0d01d51c6d7",
+    "docs/serve-openapi-bundle-v1.json": "159c7a0b907d5e69f8d41b88c0867a6d29c9a4a166577c82ea25d8439909d83d"
+  },
+  "observations": [
+    {
+      "case": "web_search_preview-text",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "text"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-image",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "image"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": false,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-both",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "text",
+          "image"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-reversed",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "image",
+          "text"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-empty",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": []
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": false,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-repeat",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "image",
+          "image",
+          "text",
+          "text"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-missing",
+      "tool": {
+        "type": "web_search_preview"
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-null-location",
+      "tool": {
+        "type": "web_search_preview",
+        "user_location": null
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-neutral",
+      "tool": {
+        "type": "web_search_preview",
+        "user_location": {
+          "type": "approximate"
+        }
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-country",
+      "tool": {
+        "type": "web_search_preview",
+        "user_location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview-missing-location-type",
+      "tool": {
+        "type": "web_search_preview",
+        "user_location": {
+          "country": "GB"
+        }
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].user_location.type",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview-null",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": null
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview-wrong-value",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "video"
+        ]
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview-wrong-type",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": "image"
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview-mixed-invalid",
+      "tool": {
+        "type": "web_search_preview",
+        "search_content_types": [
+          "text",
+          7
+        ]
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview_2025_03_11-text",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "text"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-image",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "image"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": false,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-both",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "text",
+          "image"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-reversed",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "image",
+          "text"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-empty",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": []
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": false,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-repeat",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "image",
+          "image",
+          "text",
+          "text"
+        ]
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": true,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-missing",
+      "tool": {
+        "type": "web_search_preview_2025_03_11"
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-null-location",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "user_location": null
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-neutral",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "user_location": {
+          "type": "approximate"
+        }
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-country",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "user_location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_preview_2025_03_11-missing-location-type",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "user_location": {
+          "country": "GB"
+        }
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].user_location.type",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview_2025_03_11-null",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": null
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview_2025_03_11-wrong-value",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "video"
+        ]
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview_2025_03_11-wrong-type",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": "image"
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search_preview_2025_03_11-mixed-invalid",
+      "tool": {
+        "type": "web_search_preview_2025_03_11",
+        "search_content_types": [
+          "text",
+          7
+        ]
+      },
+      "native_before": true,
+      "schema_before": false,
+      "upstream": false,
+      "observed": {
+        "ok": false,
+        "error": "tools[0].search_content_types",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": false
+    },
+    {
+      "case": "web_search-omitted",
+      "tool": {
+        "type": "web_search"
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search-explicit-null",
+      "tool": {
+        "type": "web_search",
+        "user_location": null
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search-explicit-country",
+      "tool": {
+        "type": "web_search",
+        "user_location": {
+          "country": "GB"
+        }
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search-no-fallback",
+      "tool": {
+        "type": "web_search",
+        "user_location": {}
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_2025_08_26-omitted",
+      "tool": {
+        "type": "web_search_2025_08_26"
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_2025_08_26-explicit-null",
+      "tool": {
+        "type": "web_search_2025_08_26",
+        "user_location": null
+      },
+      "native_before": false,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "US"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_2025_08_26-explicit-country",
+      "tool": {
+        "type": "web_search_2025_08_26",
+        "user_location": {
+          "country": "GB"
+        }
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "web_search_2025_08_26-no-fallback",
+      "tool": {
+        "type": "web_search_2025_08_26",
+        "user_location": {}
+      },
+      "native_before": true,
+      "schema_before": true,
+      "upstream": true,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate"
+        }
+      },
+      "schema_after": true
+    },
+    {
+      "case": "chat-default",
+      "tool": {},
+      "native_before": true,
+      "schema_before": null,
+      "upstream": null,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": null
+      },
+      "schema_after": null
+    },
+    {
+      "case": "chat-country",
+      "tool": {
+        "user_location": {
+          "type": "approximate",
+          "approximate": {
+            "country": "GB"
+          }
+        }
+      },
+      "native_before": true,
+      "schema_before": null,
+      "upstream": null,
+      "observed": {
+        "ok": true,
+        "error": "",
+        "text": true,
+        "images": false,
+        "live": true,
+        "location": {
+          "type": "approximate",
+          "country": "GB"
+        }
+      },
+      "schema_after": null
+    }
+  ]
+}
