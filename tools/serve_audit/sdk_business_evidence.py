@@ -32,6 +32,9 @@ from .stream_sdk_evidence import stream_campaigns
 from .vector_batch_sdk_evidence import vector_batch_campaign
 from .issued_realtime_credentials import credential_campaign
 from .issued_sip_disposition import campaign as sip_disposition_campaign
+from .issued_upload_sdk import campaign as upload_handoff_campaign
+from .issued_webrtc_sdk import campaign as webrtc_call_campaign
+from .issued_incoming_sdk import campaign as incoming_call_campaign
 from .issued_outbound_sdk import campaign as outbound_sip_campaign
 from .video_character_sdk_evidence import video_character_campaign
 from .vector_file_sdk_evidence import vector_file_campaign
@@ -428,6 +431,18 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = sip_disposition_campaign(
         EVIDENCE / 'serve-sip-disposition-sdk-20261201', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = incoming_call_campaign(
+        EVIDENCE / 'serve-live-incoming-fork-sdk-20261201', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = upload_handoff_campaign(
+        EVIDENCE / 'serve-issued-upload-sdks-20261201', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = webrtc_call_campaign(
+        EVIDENCE / 'serve-realtime-call-controls-sdk-20261201', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = outbound_sip_campaign(

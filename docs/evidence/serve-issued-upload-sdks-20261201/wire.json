@@ -1,0 +1,968 @@
+[
+  {
+    "sdk": "python-3.42.1",
+    "action": "upload",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-3a970d2c5a806469662aac9f9db4e5b5",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "4debb20cfb1b50813cf0db65a9fb395f3e879790d0be8255b872ae639a5e0651",
+      "reply_sha256": "067b764834d836bd9a0f1a0bdc49e2efb404709f8d60f4965a89273d390d92db"
+    },
+    "data": {
+      "id": "upload_941841aad5d4106310e128b45b07fb19",
+      "bytes": 11758,
+      "created_at": 1796088998,
+      "expires_at": 1796092598,
+      "filename": "rev640-release-0.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-2.8.1",
+    "action": "part",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_941841aad5d4106310e128b45b07fb19/parts",
+      "query": "",
+      "status": 200,
+      "trace": "req-ad36c52826b20bb152460f084e73ad6b",
+      "lang": "python",
+      "version": "2.8.1",
+      "request_sha256": "b0dec8b478138fc83dd1b1b65ed7f43f4f6a6b0b4f562f58da3a8c6ec61f8d9a",
+      "reply_sha256": "708c1d6a65ee473de5b42f2c6f42362e7cfe0a354b9378901efbf268142d5b7a"
+    },
+    "data": {
+      "id": "part_5e0cc7bb03fac4fa7aa42cbf7d814255",
+      "created_at": 1796088998,
+      "object": "upload.part",
+      "upload_id": "upload_941841aad5d4106310e128b45b07fb19"
+    }
+  },
+  {
+    "sdk": "python-2.8.1",
+    "action": "part",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_941841aad5d4106310e128b45b07fb19/parts",
+      "query": "",
+      "status": 200,
+      "trace": "req-765c6c9c2c3c2c29ab805e42b61051ab",
+      "lang": "python",
+      "version": "2.8.1",
+      "request_sha256": "bd725cae802c790b113d9a9bd8be8053eaf0ea4a61e515ba152a1d810326e2bc",
+      "reply_sha256": "bf42dbb4433318dc5a5c848fa29593380f2b1f2e92e876fc8eef06b09caa1610"
+    },
+    "data": {
+      "id": "part_9d31cff036c3d09c54e50760e0fcf5b8",
+      "created_at": 1796088999,
+      "object": "upload.part",
+      "upload_id": "upload_941841aad5d4106310e128b45b07fb19"
+    }
+  },
+  {
+    "sdk": "python-2.33.0",
+    "action": "complete",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_941841aad5d4106310e128b45b07fb19/complete",
+      "query": "",
+      "status": 200,
+      "trace": "req-b6f1f998a59b79e0989877f201ef26d0",
+      "lang": "python",
+      "version": "2.33.0",
+      "request_sha256": "1f8128ff79ed36e7ce62cef44514cfea1686a6927b53ba835178fd3d83e7fd76",
+      "reply_sha256": "4fd05ee355bf37915801edac998c1c542e6425617823f2240496fc41801accb8"
+    },
+    "data": {
+      "id": "upload_941841aad5d4106310e128b45b07fb19",
+      "bytes": 11758,
+      "created_at": 1796088998,
+      "expires_at": 1796092598,
+      "filename": "rev640-release-0.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "completed",
+      "file": {
+        "id": "file_8a5e9521f2e10470503b4186334dba6b",
+        "bytes": 11758,
+        "created_at": 1796088999,
+        "filename": "rev640-release-0.txt",
+        "object": "file",
+        "purpose": "user_data",
+        "status": "processed"
+      }
+    }
+  },
+  {
+    "sdk": "python-2.8.1",
+    "action": "list",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files",
+      "query": "limit=50&purpose=user_data",
+      "status": 200,
+      "trace": "req-46744715a2ea586cce2c47a021721a35",
+      "lang": "python",
+      "version": "2.8.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "5448a19d9b04e39802d8dd7c321fb0a2fa8b76ee144b3ccdb53edb99ab641218"
+    },
+    "data": {
+      "ids": [
+        "file_8a5e9521f2e10470503b4186334dba6b"
+      ],
+      "has_more": false
+    }
+  },
+  {
+    "sdk": "python-2.8.1",
+    "action": "retrieve",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_8a5e9521f2e10470503b4186334dba6b",
+      "query": "",
+      "status": 200,
+      "trace": "req-2f78343827cdf84867bad132edfc440d",
+      "lang": "python",
+      "version": "2.8.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "2995fd1204c15a0342f03f2728378daade4a14f23f540a2c4a34c3f67811ff73"
+    },
+    "data": {
+      "id": "file_8a5e9521f2e10470503b4186334dba6b",
+      "bytes": 11758,
+      "created_at": 1796088999,
+      "filename": "rev640-release-0.txt",
+      "object": "file",
+      "purpose": "user_data",
+      "status": "processed"
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "list",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files",
+      "query": "limit=50&purpose=user_data",
+      "status": 200,
+      "trace": "req-2b24d7f937f916b4945951bc7ee62cc9",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "5448a19d9b04e39802d8dd7c321fb0a2fa8b76ee144b3ccdb53edb99ab641218"
+    },
+    "data": {
+      "ids": [
+        "file_8a5e9521f2e10470503b4186334dba6b"
+      ],
+      "has_more": false
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "retrieve",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_8a5e9521f2e10470503b4186334dba6b",
+      "query": "",
+      "status": 200,
+      "trace": "req-72f00aa11ac41f8c6c0426bbd99b13d7",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "2995fd1204c15a0342f03f2728378daade4a14f23f540a2c4a34c3f67811ff73"
+    },
+    "data": {
+      "id": "file_8a5e9521f2e10470503b4186334dba6b",
+      "bytes": 11758,
+      "created_at": 1796088999,
+      "filename": "rev640-release-0.txt",
+      "object": "file",
+      "purpose": "user_data",
+      "status": "processed"
+    }
+  },
+  {
+    "sdk": "python-2.33.0",
+    "action": "retrieve",
+    "role": "beta",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_8a5e9521f2e10470503b4186334dba6b",
+      "query": "",
+      "status": 404,
+      "trace": "req-9a10064370dbc473c187951f6260e9e9",
+      "lang": "python",
+      "version": "2.33.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    "data": {
+      "error": "object_not_found",
+      "status": 404
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "download",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_8a5e9521f2e10470503b4186334dba6b/content",
+      "query": "",
+      "status": 200,
+      "trace": "req-33fe2ff3a4cfa147168d272f1f28945d",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+    },
+    "data": {
+      "bytes": 11758,
+      "sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+    }
+  },
+  {
+    "sdk": "python-2.33.0",
+    "action": "delete",
+    "role": "alpha",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/files/file_8a5e9521f2e10470503b4186334dba6b",
+      "query": "",
+      "status": 200,
+      "trace": "req-164a1964c008529b30db3ff8f40068b2",
+      "lang": "python",
+      "version": "2.33.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "d96159c266d7a8531f48b10d0c828908ea09f43f19a8d509fab4b3ca0b448883"
+    },
+    "data": {
+      "id": "file_8a5e9521f2e10470503b4186334dba6b",
+      "deleted": true,
+      "object": "file"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "upload",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-5208e7e0cc6a254988edbbe2d6db3cd2",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "9709b2bf8b17fb31471bc951f44540a0f175ed3c0687fd40e015d458b64c0d35",
+      "reply_sha256": "7a1a2c84b3e4d9a275ba011362ce73c23abed9389be1e270a513e3485e550ec8"
+    },
+    "data": {
+      "id": "upload_571e4bba21adb30eff10d60e066ca3ac",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089004,
+      "expires_at": 1796092604,
+      "filename": "rev640-release-1.txt",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "part",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_571e4bba21adb30eff10d60e066ca3ac/parts",
+      "query": "",
+      "status": 200,
+      "trace": "req-39d2f0f1d00e12d69e3aa24c286e23cf",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "14727de7440bf84e75f6b0c66349f5b894387d411b279c9888b056437f059a53",
+      "reply_sha256": "d375be799634226bfc1c32cc261276c6a55cfe85883b14881637ab0e11ce280d"
+    },
+    "data": {
+      "id": "part_8ddc24977d5a20e77ae0c09aba695b40",
+      "created_at": 1796089004,
+      "object": "upload.part",
+      "upload_id": "upload_571e4bba21adb30eff10d60e066ca3ac"
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "part",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_571e4bba21adb30eff10d60e066ca3ac/parts",
+      "query": "",
+      "status": 200,
+      "trace": "req-70d7a87d4ea47b7dc37b1e3558e70162",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "ee2c344cf2a2715960332a45975e69bdf63e434fab06393ff47394160ca52d01",
+      "reply_sha256": "c5ef9adb54e82d20dac045888c38c46cf549beb582d5fe818caff6d43a353e4e"
+    },
+    "data": {
+      "id": "part_47bc72cb5cd09c7011dd7642750a64be",
+      "created_at": 1796089005,
+      "object": "upload.part",
+      "upload_id": "upload_571e4bba21adb30eff10d60e066ca3ac"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "complete",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_571e4bba21adb30eff10d60e066ca3ac/complete",
+      "query": "",
+      "status": 200,
+      "trace": "req-2eadb523f3e22019a209d97d49e0768e",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "a1befb008482a80c292bc5d949fbc42d9cd96c58b7a15b4969e6162a8b10644a",
+      "reply_sha256": "a951642ab173f75805775c1be264bf820ce6d9cd8f91e6eda51ef09877a5edda"
+    },
+    "data": {
+      "id": "upload_571e4bba21adb30eff10d60e066ca3ac",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089004,
+      "expires_at": 1796092604,
+      "filename": "rev640-release-1.txt",
+      "purpose": "user_data",
+      "status": "completed",
+      "file": {
+        "id": "file_f34a28c047ead8bb56416301b1e7a3ec",
+        "object": "file",
+        "bytes": 11758,
+        "created_at": 1796089005,
+        "filename": "rev640-release-1.txt",
+        "purpose": "user_data",
+        "status": "processed"
+      }
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "list",
+    "role": "beta",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files",
+      "query": "purpose=user_data&limit=50",
+      "status": 200,
+      "trace": "req-27f3ecb5ccbd8b5210a0ceb2515f0473",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "9f3c936afb287bc21bdf9d6035e8c1556db07609f19e57cd732ee06ca1f941d8"
+    },
+    "data": {
+      "ids": [
+        "file_f34a28c047ead8bb56416301b1e7a3ec"
+      ],
+      "has_more": false
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "retrieve",
+    "role": "beta",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_f34a28c047ead8bb56416301b1e7a3ec",
+      "query": "",
+      "status": 200,
+      "trace": "req-dc95fec515f2f5c700c15ad0e83651c0",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "81c9fbae1ca0d79dddbb90b3e8f00c71af4b10036bf40ddf5b17c947b69a51fd"
+    },
+    "data": {
+      "id": "file_f34a28c047ead8bb56416301b1e7a3ec",
+      "object": "file",
+      "bytes": 11758,
+      "created_at": 1796089005,
+      "filename": "rev640-release-1.txt",
+      "purpose": "user_data",
+      "status": "processed"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "retrieve",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_f34a28c047ead8bb56416301b1e7a3ec",
+      "query": "",
+      "status": 404,
+      "trace": "req-ad2adf3a3ccbbe65e750d05c39fa72e5",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    "data": {
+      "error": "object_not_found",
+      "status": 404
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "download",
+    "role": "beta",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_f34a28c047ead8bb56416301b1e7a3ec/content",
+      "query": "",
+      "status": 200,
+      "trace": "req-5d8f8fede34e695722d5aee674282474",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+    },
+    "data": {
+      "bytes": 11758,
+      "sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "delete",
+    "role": "beta",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/files/file_f34a28c047ead8bb56416301b1e7a3ec",
+      "query": "",
+      "status": 200,
+      "trace": "req-a897bb3aa53c85c02df7a4afd5fa95a0",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "589197dbb33b1bc55b945287a7402a38c9bd737605a96564999db7a69c96bb7f"
+    },
+    "data": {
+      "id": "file_f34a28c047ead8bb56416301b1e7a3ec",
+      "object": "file",
+      "deleted": true
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "upload",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-7730a9f9d9290a4a3caa0a628e3cebb8",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "08698ed4bea968328ed31d7309318be0ba742a2fe984c8a4ab23b58f5e0adbdc",
+      "reply_sha256": "03aa1dc9f9a1fb56a3b4ccd96876cef5f51a52813f6bfc3a9663d6d17fba1e28"
+    },
+    "data": {
+      "id": "upload_2129b5742624b893c7ff311fcf1dba6f",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089006,
+      "expires_at": 1796092606,
+      "filename": "rev640-release-2.txt",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-3.55.1",
+    "action": "part",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_2129b5742624b893c7ff311fcf1dba6f/parts",
+      "query": "",
+      "status": 200,
+      "trace": "req-994104cf62b804ea666534e25e8b1ec9",
+      "lang": "python",
+      "version": "3.55.1",
+      "request_sha256": "47beaad4b7cb3f5769efbd573dec76c129cbcd725cf7d6707554ceec9041f225",
+      "reply_sha256": "eaee24b11537d6a6a7f52d82e703b7c1d06590b2d8d1f9f2cbfe2ae842a64105"
+    },
+    "data": {
+      "id": "part_7641e8ce5914a07e8b4a45a7e8a00d13",
+      "created_at": 1796089006,
+      "object": "upload.part",
+      "upload_id": "upload_2129b5742624b893c7ff311fcf1dba6f"
+    }
+  },
+  {
+    "sdk": "python-3.55.1",
+    "action": "part",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_2129b5742624b893c7ff311fcf1dba6f/parts",
+      "query": "",
+      "status": 200,
+      "trace": "req-ff8b576c0be95b0dcad5a4abb4695885",
+      "lang": "python",
+      "version": "3.55.1",
+      "request_sha256": "562e6fbbf93d9f67b1675b5deba3ce3df35aaf0c92e90b4a10aed6f2c6c5a75d",
+      "reply_sha256": "e7004d3100111d06cca62bd6111e32206a2e28da7b40604bd9db160b3e143d03"
+    },
+    "data": {
+      "id": "part_0420d70e8c101a86700bff4b13e36a58",
+      "created_at": 1796089007,
+      "object": "upload.part",
+      "upload_id": "upload_2129b5742624b893c7ff311fcf1dba6f"
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "complete",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_2129b5742624b893c7ff311fcf1dba6f/complete",
+      "query": "",
+      "status": 200,
+      "trace": "req-8296f0ff3fb254e05b881409b7060f1a",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "b9420c5a4d7f11f0d517c7210a957aa7338046526ceef9d924d0570e29aafbe1",
+      "reply_sha256": "235038f9fd299026ff89ffc901b066360d8c82809826d48e1be8bd1ef3f9cbdf"
+    },
+    "data": {
+      "id": "upload_2129b5742624b893c7ff311fcf1dba6f",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089006,
+      "expires_at": 1796092606,
+      "filename": "rev640-release-2.txt",
+      "purpose": "user_data",
+      "status": "completed",
+      "file": {
+        "id": "file_d169b7144e7444a6e8a816dcecf26df6",
+        "object": "file",
+        "bytes": 11758,
+        "created_at": 1796089007,
+        "filename": "rev640-release-2.txt",
+        "purpose": "user_data",
+        "status": "processed"
+      }
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "list",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files",
+      "query": "purpose=user_data&limit=50",
+      "status": 200,
+      "trace": "req-6f1640e46bed44f6871b71375899d02f",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "f0c8e79f128a94e90aca5fd6e8031b7b7ba718e4a6b757fb8a8763026725f2c6"
+    },
+    "data": {
+      "ids": [
+        "file_d169b7144e7444a6e8a816dcecf26df6"
+      ],
+      "has_more": false
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "retrieve",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_d169b7144e7444a6e8a816dcecf26df6",
+      "query": "",
+      "status": 200,
+      "trace": "req-5ecde9ee93fa424c8d886b30aa39e075",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "b9262875b5e685e547deb87c0246bf0f3366deb66f6b3e7112ec4613e9c91fb9"
+    },
+    "data": {
+      "id": "file_d169b7144e7444a6e8a816dcecf26df6",
+      "object": "file",
+      "bytes": 11758,
+      "created_at": 1796089007,
+      "filename": "rev640-release-2.txt",
+      "purpose": "user_data",
+      "status": "processed"
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "retrieve",
+    "role": "beta",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_d169b7144e7444a6e8a816dcecf26df6",
+      "query": "",
+      "status": 404,
+      "trace": "req-19e3a4d429a77c16944414b249efc790",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    "data": {
+      "error": "object_not_found",
+      "status": 404
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "download",
+    "role": "alpha",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/files/file_d169b7144e7444a6e8a816dcecf26df6/content",
+      "query": "",
+      "status": 200,
+      "trace": "req-d667646182eb636fdb67b2d40e84c10a",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+    },
+    "data": {
+      "bytes": 11758,
+      "sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "delete",
+    "role": "alpha",
+    "wire": {
+      "method": "DELETE",
+      "path": "/v1/files/file_d169b7144e7444a6e8a816dcecf26df6",
+      "query": "",
+      "status": 200,
+      "trace": "req-fa3c5f5f22bf871c351606a100d0b1a4",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "88492deb037e411680f5e0aa4b35b8aaa5eb56e116ce977866c08236a0d54e15"
+    },
+    "data": {
+      "id": "file_d169b7144e7444a6e8a816dcecf26df6",
+      "object": "file",
+      "deleted": true
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "upload",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-0ecdbea7eab100e4a67b66807b3f5d8e",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "e01a2d0ef2c9c135654aa32467bba5a2486830fd14e4d3287ae8712a0f93ea1e",
+      "reply_sha256": "7c327ecf5dc745fd02d088530797ba568a740cea8b242cb5989e6e112b2245e6"
+    },
+    "data": {
+      "id": "upload_a0cb2b51dd88fdc4bbae0f4423587579",
+      "bytes": 11758,
+      "created_at": 1796089008,
+      "expires_at": 1796092608,
+      "filename": "cancel-rev640-release-0.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-2.8.1",
+    "action": "cancel",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_a0cb2b51dd88fdc4bbae0f4423587579/cancel",
+      "query": "",
+      "status": 404,
+      "trace": "req-4ac3b6a800ae593a2ba7dac4503bdc4c",
+      "lang": "python",
+      "version": "2.8.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    },
+    "data": {
+      "error": "object_not_found",
+      "status": 404
+    }
+  },
+  {
+    "sdk": "python-2.8.1",
+    "action": "cancel",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_a0cb2b51dd88fdc4bbae0f4423587579/cancel",
+      "query": "",
+      "status": 200,
+      "trace": "req-c2be4b3e7c9fd77a3d2a8789868cbf4f",
+      "lang": "python",
+      "version": "2.8.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "9a08eb325a948da14d84a5c7ddbae4117bbd000590941e3bd1594f27a89e5f5b"
+    },
+    "data": {
+      "id": "upload_a0cb2b51dd88fdc4bbae0f4423587579",
+      "bytes": 11758,
+      "created_at": 1796089008,
+      "expires_at": 1796092608,
+      "filename": "cancel-rev640-release-0.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "cancelled"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "upload",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-357d59b4812e2cf4727815eee32dba91",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "07a064093fde3a55f28a46e7108faebf008dc2d4a5effc146b6a4f3ce0793f75",
+      "reply_sha256": "adf7034e26377f0aea04da7803bda12e498a7ffd8f4552364f9342f5277082f3"
+    },
+    "data": {
+      "id": "upload_91a7aaf433b38c976758f0cd1d8f0338",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089010,
+      "expires_at": 1796092610,
+      "filename": "cancel-rev640-release-1.txt",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-2.33.0",
+    "action": "cancel",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_91a7aaf433b38c976758f0cd1d8f0338/cancel",
+      "query": "",
+      "status": 200,
+      "trace": "req-ce68829cf104a65da07e0bcbcbe327bd",
+      "lang": "python",
+      "version": "2.33.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "9baa91acca502113de5f29f408979c395cfc06736bf7c69e26eed5e6a21cf696"
+    },
+    "data": {
+      "id": "upload_91a7aaf433b38c976758f0cd1d8f0338",
+      "bytes": 11758,
+      "created_at": 1796089010,
+      "expires_at": 1796092610,
+      "filename": "cancel-rev640-release-1.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "cancelled"
+    }
+  },
+  {
+    "sdk": "node-7.47.0",
+    "action": "upload",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-ad70712e5fef13a3f5f9199e83ce7787",
+      "lang": "js",
+      "version": "7.47.0",
+      "request_sha256": "c639cddbcc91489a70ba651c223748581bd7c0e9cff13c4c59f405dbb05521ad",
+      "reply_sha256": "c9c9f27be759bfebbdc250e6f9ed58a32f65629b2c4d7e674fc8a3b0a5224370"
+    },
+    "data": {
+      "id": "upload_a46251eb0ac23437ce020e0d5664416c",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089011,
+      "expires_at": 1796092611,
+      "filename": "cancel-rev640-release-2.txt",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "cancel",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_a46251eb0ac23437ce020e0d5664416c/cancel",
+      "query": "",
+      "status": 200,
+      "trace": "req-1ec1b60f729b559628358439c73c37ce",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "e969ef6a28c9c196c8384f29176c8936d9a85e00cbc429e0b73cfccf0a06bc1f"
+    },
+    "data": {
+      "id": "upload_a46251eb0ac23437ce020e0d5664416c",
+      "bytes": 11758,
+      "created_at": 1796089011,
+      "expires_at": 1796092611,
+      "filename": "cancel-rev640-release-2.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "cancelled"
+    }
+  },
+  {
+    "sdk": "python-3.42.1",
+    "action": "upload",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-e7a003cf18391cb69b64170d413343db",
+      "lang": "python",
+      "version": "3.42.1",
+      "request_sha256": "0d529c28e649edd2e30482f89d93dd8ddd7d746745b4e66c561c5760ff9fb3dc",
+      "reply_sha256": "1af0c6528a707ad9dbcd2188e874a7231acecc6adc1e03ba54c768c11fdd9327"
+    },
+    "data": {
+      "id": "upload_f09fe7ffc6eaeb78628098e3707f6cdb",
+      "bytes": 11758,
+      "created_at": 1796089012,
+      "expires_at": 1796092612,
+      "filename": "cancel-rev640-release-3.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "python-3.55.1",
+    "action": "cancel",
+    "role": "beta",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_f09fe7ffc6eaeb78628098e3707f6cdb/cancel",
+      "query": "",
+      "status": 200,
+      "trace": "req-7c082ec77cdd6f014c9cd1814e10ff8f",
+      "lang": "python",
+      "version": "3.55.1",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "65b4ad57dfb99fbb36e90ee26dfcdc0c0c53b5b046fcae3a4929f879f03c4370"
+    },
+    "data": {
+      "id": "upload_f09fe7ffc6eaeb78628098e3707f6cdb",
+      "bytes": 11758,
+      "created_at": 1796089012,
+      "expires_at": 1796092612,
+      "filename": "cancel-rev640-release-3.txt",
+      "object": "upload",
+      "purpose": "user_data",
+      "status": "cancelled"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "upload",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads",
+      "query": "",
+      "status": 200,
+      "trace": "req-284531ac8b5266589c8fbd4078fa433b",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "d6e63a23a604ba13e43e3cab3b7616c7f74826e3f22ff53ba6830f0bd89f19bc",
+      "reply_sha256": "f437f53c8da1c6e87e169a32a629004465f8adcbfe99c3923cbce8c0307d10e9"
+    },
+    "data": {
+      "id": "upload_3ebaa4061ff8eb28ac6a6d315a50d96d",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089012,
+      "expires_at": 1796092612,
+      "filename": "cancel-rev640-release-4.txt",
+      "purpose": "user_data",
+      "status": "pending"
+    }
+  },
+  {
+    "sdk": "node-6.34.0",
+    "action": "cancel",
+    "role": "alpha",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/uploads/upload_3ebaa4061ff8eb28ac6a6d315a50d96d/cancel",
+      "query": "",
+      "status": 200,
+      "trace": "req-582c2f6f7667e2a32648e4905ce211ff",
+      "lang": "js",
+      "version": "6.34.0",
+      "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reply_sha256": "ae3ee2cceccbe19f73dfa6e6e6ff3ae4ca48cb5143e544e860be3577394db904"
+    },
+    "data": {
+      "id": "upload_3ebaa4061ff8eb28ac6a6d315a50d96d",
+      "object": "upload",
+      "bytes": 11758,
+      "created_at": 1796089012,
+      "expires_at": 1796092612,
+      "filename": "cancel-rev640-release-4.txt",
+      "purpose": "user_data",
+      "status": "cancelled"
+    }
+  }
+]

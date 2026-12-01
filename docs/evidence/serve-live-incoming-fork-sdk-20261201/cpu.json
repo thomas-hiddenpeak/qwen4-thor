@@ -1,0 +1,22 @@
+{
+  "schema": "stock SDK against a private HTTP fixture",
+  "synthetic": true,
+  "model_starts": 0,
+  "production_requests": 0,
+  "request_count": 48,
+  "sha256": "7177ccaac29e2d8863887582599a3b33c2d97782277d6eda3f07b5ebf25c71c3",
+  "unexpected_status": [
+    {
+      "sdk": "python-2.8.1",
+      "status": 503,
+      "error": "object_not_found",
+      "trace": "req-93bd3352ce194837824fad2ea9bc7242"
+    },
+    {
+      "sdk": "node-6.34.0",
+      "status": 503,
+      "error": "object_not_found",
+      "trace": "req-4533afb9c9f14d4ebaac236da2617dee"
+    }
+  ]
+}

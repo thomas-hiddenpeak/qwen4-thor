@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "revision": 640,
+  "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+  "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "docker_or_external_service": false,
+  "external_route": false,
+  "strict_lease": "COMPLETED",
+  "lease_sha256": "7555766dcc41f9429e776c539b268b3b3dcf8bb0a7580fe12b8410749afaa613",
+  "monitor_samples": 54,
+  "monitor_sha256": "cfef80838481a9c30d8e55d39fb216b056e178c7eb100bde3c683aa283f46026",
+  "worker_reaped": true,
+  "model_context_observed": true,
+  "model_starts": 1,
+  "ingress_starts": 1,
+  "sdk_requests": 40,
+  "chats": 1,
+  "seconds": 51.541,
+  "model_exit": 0,
+  "remaining": [],
+  "ports_released": true,
+  "lease_held_through_cleanup": true,
+  "protected_deployment_files": 20,
+  "deployment_unchanged": true,
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 40,
+    "chats": 1,
+    "controls": 32
+  },
+  "source_bytes": 11758,
+  "source_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b",
+  "business_sha256": "3dbb177b4763cf5fcd0e0f3be79ab7d5321d61a7d405eb808ddd7e5b7f90a2f6",
+  "wire_sha256": "1a9ec4b38ab8243bdf8f9e68b8529c8fe1109dd348eb41d5e5da62ba712f9d2d",
+  "actors": {
+    "stage.py": "580c2344dd0d9de44ce7bf64e4efd7bad70d75dca287bb1371a524b5289f0f93",
+    "namespace.sh": "2512dfc889cf5399f9c448713a35396658abaa6e163a9a314f3d57cae314677b",
+    "upload_business.py": "af53e23f2c95d0f5569d6447d138524436a85b0fce5979cff56bce653932c4bf",
+    "upload_business.mjs": "3ed32bda4208470ca892626cba9da6a343687d5f8b6be3641e258f42e69a196c"
+  },
+  "base_harness_sha256": "d654982262cf8927f5e857c0d7f1276a82164f0266d592a86ed08e692fe904e6",
+  "private_receipts": {
+    "plan.json": "7a3ff0a2232abf9597d3ee879c7d235ba9e4582cb9f7fd5c11f31f40d126c6e4",
+    "cleanup.json": "d258cbb172f214cde00451f3cbc11bf2b7e4a20e6cfc37df4467581aa13030d3",
+    "result.json": "a4d1fff3774515d5dad3cb2b676190bc4853ea61979a3262d92e8121f4b07ae0",
+    "model-identity.json": "822a4d200d4b6766b681e0800cb89aa26237306edf30020441cde77a4e15c182",
+    "after-uploads.wire": "baad00e777b56f43cdf0aadf7d66510eab426eccb369114c3dbafc2428579343"
+  }
+}
