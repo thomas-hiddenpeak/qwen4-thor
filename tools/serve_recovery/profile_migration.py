@@ -189,15 +189,19 @@ def tts_capabilities(value):
     asr = ({name: {} for name in package.ASR_AUXILIARY
             if transcription.get(name, {}).get('configured') is True}
            if transcription.get('configured') is True else None)
+    design = value.get('voice_registration', {}).get('prompt_voice_design', False)
+    ledger.require(type(design) is bool, 'invalid VoiceDesign activation')
     profile_contract.tts_capability_binding(
         package.NATIVE_TTS if builtin else None, value,
-        package.NATIVE_TTS_BASE if base else None, asr)
+        package.NATIVE_TTS_BASE if base else None, asr,
+        package.NATIVE_TTS_DESIGN if design else None)
     # The root model selects an active family. Normalize that selection
     # into a set of fixed qualified families, so adding Base does not replace
     # a previously accepted builtin family (or an inactive model declaration).
     speech['qualified_families'] = {}
     for name, active, fixed in [('builtin', builtin, package.NATIVE_TTS),
-                                 ('base', base, package.NATIVE_TTS_BASE)]:
+                                 ('base', base, package.NATIVE_TTS_BASE),
+                                 ('design', design, package.NATIVE_TTS_DESIGN)]:
         if active:
             speech['qualified_families'][name] = dict(fixed)
     for key in package.NATIVE_TTS:

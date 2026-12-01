@@ -1061,6 +1061,9 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"(,"prompt_voice_design":)" +
          (prompt_registration ? "true" : "false") +
          R"(,"prompt_voice_model":)" + Quote(kNativeTtsDesignModel) +
+         R"(,"prompt_voice_revision":)" + Quote(kNativeTtsDesignRevision) +
+         R"(,"prompt_voice_weight_sha256":)" +
+         Quote(kNativeTtsDesignWeightSha256) +
          R"(,"prompt_voice_consumption":"live","prompt_voice_limit":100,)"
          R"("independent_transcription":true,"same_speaker_verification":true,)"
          R"("owner_scoped":true,"recheck_consent_per_synthesis":true,)"

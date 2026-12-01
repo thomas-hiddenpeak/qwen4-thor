@@ -223,6 +223,7 @@ def main():
     p.add_argument('--embedding-model-dir', type=Path)
     p.add_argument('--tts-model-dir', type=Path)
     p.add_argument('--tts-base-model-dir', type=Path)
+    p.add_argument('--tts-design-model-dir', type=Path)
     for option in pkg.TTS_LIMITS:
         p.add_argument('--tts-'+option.replace('_', '-'), type=int)
     p.add_argument('--asr-model-dir', type=Path)
@@ -284,6 +285,7 @@ def main():
                              embedding_model_dir=args.embedding_model_dir,
                              tts_model_dir=args.tts_model_dir,
                              tts_base_model_dir=args.tts_base_model_dir,
+                             tts_design_model_dir=args.tts_design_model_dir,
                              tts_limits=({k:getattr(args, 'tts_'+k) for k in pkg.TTS_LIMITS
                                  if getattr(args, 'tts_'+k) is not None} or None),
                              asr_model_dir=args.asr_model_dir,

@@ -328,8 +328,9 @@ def voice_icl_enabled(identity, capabilities):
     ledger.require(package.same_json(speech['registered_voice_conditioning'],
                                     package.VOICE_CONDITIONING),
                    'unknown registered voice conditioning contract')
+    registration = caps.get('voice_registration', {})
     return (identity.get('native_tts_base') is not None and
-            caps.get('voice_registration', {}).get('enabled') is True)
+            registration.get('audio_sample_enabled', registration.get('enabled')) is True)
 
 
 def voice_reference(records, consent_id, voice_id):

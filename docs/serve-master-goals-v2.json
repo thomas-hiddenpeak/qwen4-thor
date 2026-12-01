@@ -1281,7 +1281,8 @@
         "pending": [
           "managed packages and rollback",
           "prompt-specific SDK flows"
-        ]
+        ],
+        "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json"
       }
     },
     {
@@ -7790,7 +7791,8 @@
         "pending": [
           "managed packages and rollback",
           "prompt-specific SDK flows"
-        ]
+        ],
+        "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json"
       }
     },
     {
@@ -10820,7 +10822,8 @@
         "pending": [
           "managed packages and rollback",
           "prompt-specific SDK flows"
-        ]
+        ],
+        "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json"
       }
     },
     {
@@ -16940,7 +16943,8 @@
         "pending": [
           "managed packages and rollback",
           "prompt-specific SDK flows"
-        ]
+        ],
+        "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json"
       }
     }
   ],

@@ -205,6 +205,9 @@ NATIVE_TTS = dict(profile='q4t-native-tts-v1',
 NATIVE_TTS_BASE = dict(NATIVE_TTS, model='qwen3-tts-12hz-1.7b-base',
     revision='fd4b254389122332181a7c3db7f27e918eec64e3',
     weight_sha256='38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c')
+NATIVE_TTS_DESIGN = dict(NATIVE_TTS, model='qwen3-tts-12hz-1.7b-voicedesign',
+    revision='5ecdb67327fd37bb2e042aab12ff7391903235d3',
+    weight_sha256='391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522')
 TTS_LIMITS = dict(max_text_tokens=16384, max_prefill_tokens=8192,
                   max_frames=4096, workspace_mib=8192, max_output_mib=64)
 ASR_LIMITS = dict(max_audio_seconds=30, max_context_tokens=4096,
@@ -357,8 +360,9 @@ def asr_settings(value, *, voice_registration=False):
     return dict(value, limits=dict(limits), **auxiliary)
 
 
-def tts_settings(value, *, base=False):
-    fixed = NATIVE_TTS_BASE if base else NATIVE_TTS
+def tts_settings(value, *, base=False, design=False):
+    require(not (base and design), 'ambiguous native TTS family')
+    fixed = NATIVE_TTS_DESIGN if design else NATIVE_TTS_BASE if base else NATIVE_TTS
     require(type(value) is dict and value.keys() == {*fixed, 'directory', 'limits'}
             and all(value[k] == v for k, v in fixed.items()),
             'invalid native TTS identity')
@@ -379,7 +383,7 @@ def tts_settings(value, *, base=False):
 def settings(port, restart_limit, critical_memory_mib=1024, operations_port=0,
              nvml_policy='strict', model_names=None, application_state=None,
              capacity_profile=None, native_embedding=None, native_asr=None,
-             native_tts=None, native_tts_base=None):
+             native_tts=None, native_tts_base=None, native_tts_design=None):
     require(type(nvml_policy) is str and nvml_policy in ('strict', 'degrade'),
             'invalid NVML policy')
     require(type(port) is int and 1024 <= port <= 65535, 'invalid port')
@@ -447,6 +451,15 @@ def settings(port, restart_limit, critical_memory_mib=1024, operations_port=0,
                 same_json(result['native_tts']['limits'], selected['limits']),
                 'native TTS families must share effective limits')
         result['native_tts_base'] = selected
+    if native_tts_design is not None:
+        selected = tts_settings(native_tts_design, design=True)
+        names = result.get('model_names', dict(name='qwen3.8-flash-next', aliases=[]))
+        require(selected['model'] not in [names['name'], *names['aliases']],
+                'native VoiceDesign model conflicts with Chat registry')
+        require(native_tts_base is not None and same_json(
+            result['native_tts_base']['limits'], selected['limits']),
+            'VoiceDesign requires the Base reference encoder with shared TTS limits')
+        result['native_tts_design'] = selected
     return result
 
 
@@ -834,7 +847,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             access_program_policy=None, file_input_policy=None,
             embedding_model_dir=None, mcp_policy=None, web_policy=None,
             asr_model_dir=None, asr_limits=None, asr_auxiliary=None,
-            tts_model_dir=None, tts_limits=None, tts_base_model_dir=None,
+            tts_model_dir=None, tts_limits=None, tts_base_model_dir=None, tts_design_model_dir=None,
             sip_trunks_file=None, live_webrtc_address=None, live_workers_dir=None,
             webhook_policy=None):
     check_python_runtime()
@@ -870,7 +883,11 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
                       native_tts_base=(dict(NATIVE_TTS_BASE,
                           directory=str(tts_base_model_dir),
                           limits=dict(TTS_LIMITS, **(tts_limits or {})))
-                          if tts_base_model_dir is not None else None))
+                          if tts_base_model_dir is not None else None),
+                      native_tts_design=(dict(NATIVE_TTS_DESIGN,
+                          directory=str(tts_design_model_dir),
+                          limits=dict(TTS_LIMITS, **(tts_limits or {})))
+                          if tts_design_model_dir is not None else None))
     policy_raw = None
     if host_resources is not None:
         from tools.serve_service import resources
@@ -938,7 +955,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         check_asr_declaration(metadata, config['native_asr'],
                               voice_registration='native_tts_base' in config)
     check_tts_declaration(metadata, config.get('native_tts'),
-                          config.get('native_tts_base'), config.get('native_asr'))
+                          config.get('native_tts_base'), config.get('native_asr'),
+                          config.get('native_tts_design'))
     if access_raw is not None:
         require(read(declarations/'capabilities.json').get('responses', {})
                 .get('access_programs', {}).get('enabled') is True,
@@ -1129,7 +1147,8 @@ def verify(package, digest):
                       config.get('model_names'), config.get('application_state'),
                       config['profile'] if manifest['version'] == 11 else None,
                       config.get('native_embedding'), config.get('native_asr'),
-                      config.get('native_tts'), config.get('native_tts_base'))
+                      config.get('native_tts'), config.get('native_tts_base'),
+                      config.get('native_tts_design'))
     require(manifest['version'] not in (7, 8, 9, 10) or config.get('nvml_policy') == 'degrade',
             'monitor package requires explicit degradation policy')
     require(manifest['version'] != 10 or 'host_resources' in manifest,
@@ -1274,7 +1293,8 @@ def verify(package, digest):
         check_asr_declaration(metadata, config['native_asr'],
                               voice_registration='native_tts_base' in config)
     check_tts_declaration(metadata, config.get('native_tts'),
-                          config.get('native_tts_base'), config.get('native_asr'))
+                          config.get('native_tts_base'), config.get('native_asr'),
+                          config.get('native_tts_design'))
     decision = read(package/'acceptance.json')
     accepted_release(metadata, decision)
     if 'live_workers' in manifest:
@@ -1341,7 +1361,7 @@ def check_asr_declaration(metadata, selected, *, voice_registration=False):
                 'accepted engine does not declare optional audio limits/identity: '+name)
 
 
-def check_tts_capabilities(capabilities, selected, base=None, asr=None):
+def check_tts_capabilities(capabilities, selected, base=None, asr=None, design=None):
     speech = capabilities.get('speech', {})
     chat = capabilities.get('chat_audio_output', {})
     registration = capabilities.get('voice_registration', {})
@@ -1366,7 +1386,19 @@ def check_tts_capabilities(capabilities, selected, base=None, asr=None):
     require(asr is None or type(asr) is dict, 'invalid native voice ASR binding')
     expected_registration = (base is not None and asr is not None and
                              {'speaker', 'vad'} <= asr.keys())
-    require(registration.get('enabled', False) is expected_registration,
+    prompt = design is not None
+    require(registration.get('prompt_voice_design', False) is prompt,
+            'package changes configured prompt voice registration')
+    if prompt:
+        require(base is not None and registration.get('prompt_voice_model') == NATIVE_TTS_DESIGN['model']
+                and registration.get('prompt_voice_revision') == NATIVE_TTS_DESIGN['revision']
+                and registration.get('prompt_voice_weight_sha256') == NATIVE_TTS_DESIGN['weight_sha256']
+                and registration.get('prompt_voice_consumption') == 'live'
+                and registration.get('prompt_voice_limit') == 100
+                and registration.get('audio_sample_enabled') is expected_registration
+                and 'prompt' in registration.get('types', []),
+                'accepted engine lacks the configured prompt voice identity or consumption contract')
+    require(registration.get('enabled', False) is (expected_registration or prompt),
             'package changes configured voice registration dependencies')
     if base is not None:
         require(speech.get('registered_voice_model') == NATIVE_TTS_BASE['model'] and
@@ -1380,18 +1412,18 @@ def check_tts_capabilities(capabilities, selected, base=None, asr=None):
                 'voice registration owner/revocation/isolation contract differs')
 
 
-def check_tts_declaration(metadata, selected, base=None, asr=None):
-    check_tts_capabilities(metadata.get('chat_protocol', {}), selected, base, asr)
+def check_tts_declaration(metadata, selected, base=None, asr=None, design=None):
+    check_tts_capabilities(metadata.get('chat_protocol', {}), selected, base, asr, design)
     configuration = metadata.get('observed_configuration', {})
-    for key, value, is_base in (('native_tts', selected, False),
-                                ('native_tts_base', base, True)):
+    for key, value in (('native_tts', selected), ('native_tts_base', base),
+                       ('native_tts_design', design)):
         health = configuration.get(key+'_health', {})
         require(type(health) is dict, 'invalid native TTS health')
         if value is None:
             require(health.get('state', 'disabled') == 'disabled',
                     'package drops configured native TTS backend: '+key)
             continue
-        value = tts_settings(value, base=is_base)
+        value = tts_settings(value, base=key == 'native_tts_base', design=key == 'native_tts_design')
         require(health.get('model') == value['model'] and
                 health.get('core_readiness_dependency') is False and
                 health.get('state') in ('configured', 'loading', 'metadata_ready',
@@ -1487,11 +1519,12 @@ def command(package, manifest, *, state_directory=None):
                 for key, value in selected[name]['limits'].items():
                     args += ['--'+prefix+'-'+key.replace('_', '-'), str(value)]
     tts_limits = None
-    for name, is_base, flag in (('native_tts', False, '--tts-model-dir'),
-                                ('native_tts_base', True, '--tts-base-model-dir')):
+    for name, flag in (('native_tts', '--tts-model-dir'),
+                       ('native_tts_base', '--tts-base-model-dir'),
+                       ('native_tts_design', '--tts-design-model-dir')):
         if name not in cfg:
             continue
-        selected = tts_settings(cfg[name], base=is_base)
+        selected = tts_settings(cfg[name], base=name == 'native_tts_base', design=name == 'native_tts_design')
         require(tts_limits is None or same_json(tts_limits, selected['limits']),
                 'native TTS families must share effective limits')
         tts_limits = selected['limits']

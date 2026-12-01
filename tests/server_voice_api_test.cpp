@@ -320,6 +320,13 @@ Q4T_TEST(
       Q4T_CHECK(registration->GetBool("audio_sample_enabled") == sample);
       Q4T_CHECK(registration->GetBool("prompt_voice_design") == design);
       Q4T_CHECK(registration->GetInt("prompt_voice_limit") == 100);
+      Q4T_CHECK(registration->GetString("prompt_voice_model") ==
+                kNativeTtsDesignModel);
+      Q4T_CHECK(registration->GetString("prompt_voice_revision") ==
+                kNativeTtsDesignRevision);
+      Q4T_CHECK(registration->GetString("prompt_voice_weight_sha256") ==
+                kNativeTtsDesignWeightSha256);
+      Q4T_CHECK(registration->GetString("prompt_voice_consumption") == "live");
     }
   }
   return true;
