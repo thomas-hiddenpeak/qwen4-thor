@@ -136,8 +136,7 @@
       "remaining_required": [
         "Remaining builtin voice/style coverage, reference-audio ICL and prompt voice/Live; registered sample Speech/Chat delivered rev326 and Base-only consumption qualified",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
-        "Remaining default/null, nested message and response projection parity",
-        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
+        "Remaining default/null, nested message and response projection parity"
       ],
       "chat_style_parity_20261116": {
         "state": "delivered_main_merged",
@@ -1242,7 +1241,9 @@
       "issued_outbound_sip_20261201": {
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65",
+        "issued_sdk_evidence": "evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json",
+        "issued_sdk_sha256": "b3e2891e7470dbbf3f7d1f6787b5a8ec4c1152c887e7d31eb3ef59340b53463e"
       }
     },
     {
@@ -5121,8 +5122,7 @@
         "Qualify profile migration and recovery, then deliver tested QuickTime track transfer modes. Additional format combinations remain.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
-        "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs.",
-        "Qualify the outbound SIP variant of POST /live/sessions through asynchronous signaling, private credentials, protected media and terminal cleanup."
+        "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
       ],
       "media_state_cache_plan": {
         "state": "cpu_pass_business_pending",
@@ -7729,7 +7729,9 @@
       "issued_outbound_sip_20261201": {
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+        "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65",
+        "issued_sdk_evidence": "evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json",
+        "issued_sdk_sha256": "b3e2891e7470dbbf3f7d1f6787b5a8ec4c1152c887e7d31eb3ef59340b53463e"
       }
     },
     {

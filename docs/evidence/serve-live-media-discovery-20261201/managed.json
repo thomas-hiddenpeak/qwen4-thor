@@ -1,0 +1,213 @@
+{
+  "status": "PASS",
+  "scenario": "Cold software GStreamer discovery across native managed recovery on Jetson Thor",
+  "recording_enabled": false,
+  "engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+  "roles": {
+    "primary": {
+      "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+      "status": "PASS",
+      "model_starts": 2,
+      "seconds": 460.269,
+      "calls": 2,
+      "independent_chat": "42",
+      "sdk_requests": 8,
+      "protected_files": 20,
+      "monitor_samples": 455,
+      "monitor_reaped": true,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+      "decision_sha256": "e4c7c045f8dd5c402d4d693b869fa3f70ebbbf953157f09dc80fe7b1c763792e",
+      "origin_sha256": "883de529539919adb686645aee33c9a9f333f949c20193469802e8ea5214babe",
+      "original_sources": {
+        "exit.json": "94a9450f8b6fa95b728d1c8187bad9380115e5e2e16c5d0660cd1274c968f5d5",
+        "nvml-queries.jsonl": "63e928e1f0513103178edefee24e702b0ea09a183f873c4f10b8a928610baba2",
+        "chat-after.wire": "92231b3189dc702bfde3aafe6214a0eb6eb192d28ceedcc08d1d90e0a6bb2d8f",
+        "interruption.json": "dcf4a042960db98fa4cf248b2467da85f0399704bfecdc6800c6894d19a53d4a",
+        "result.json": "4c444a003ddab39f0261e14776575f2d0e9301f346522ef5f7c6eead7870db4a",
+        "prepare-run.json": "2b1a81503c6cd87587a5b37864f9eb1468d536383aa8cddbe932ed0aab8af4c3",
+        "prepare-wire.json": "76caaac89ca645ddbca534df0dab46a287b5ef93d854f37b3b0b1b70a109da77",
+        "prepare-registry.bin": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+        "restore-run.json": "54f4b495d5511dfb6f312771bf275f285b91aba2083175dbf3f41d9bbe9660c1",
+        "restore-wire.json": "5b90daaba3d8e78f606939b2202366abccec3c9e98b9acd7090da835e889415f",
+        "restore-registry.bin": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+        "takeover.json": "4588ec76ac3f065c6a080156e5325ea0b452e2ab60c21772d02354f28b680e42"
+      },
+      "guardian_preserved": true,
+      "generations": [
+        1,
+        2
+      ],
+      "scope": "isolated native gateway and private loopback",
+      "attempt": "02",
+      "web_rtc": [
+        {
+          "generation": "prepare",
+          "worker_module_count": 12,
+          "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+          "system_plugins_empty": true,
+          "sdk": "python-3.55.1",
+          "data_events": 16,
+          "protected_session_updated": true,
+          "model_answer": "42",
+          "call_id": "rtc_a6c160a7de44341e5d89ffc4dca50390",
+          "status": [
+            201,
+            404,
+            200,
+            404
+          ]
+        },
+        {
+          "generation": "restore",
+          "worker_module_count": 12,
+          "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+          "system_plugins_empty": true,
+          "sdk": "python-3.55.1",
+          "data_events": 16,
+          "protected_session_updated": true,
+          "model_answer": "42",
+          "call_id": "rtc_befa77eb5797ed14e20835caa17b0778",
+          "status": [
+            201,
+            404,
+            200,
+            404
+          ]
+        }
+      ],
+      "incident": {
+        "fault": "native_process_signal",
+        "role": "gateway",
+        "signal": 6,
+        "probe_count": 1,
+        "selected": "fallback",
+        "fallback_consumed": true,
+        "serving_manifest": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795"
+      }
+    },
+    "fallback": {
+      "manifest": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795",
+      "status": "PASS",
+      "model_starts": 2,
+      "seconds": 243.656,
+      "calls": 2,
+      "independent_chat": "42",
+      "sdk_requests": 8,
+      "protected_files": 20,
+      "monitor_samples": 242,
+      "monitor_reaped": true,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+      "decision_sha256": "13ac1fb4a747ebc12e5ca8e2f9ca47f5d955a5bb3ea64826c8ae396b53556067",
+      "origin_sha256": "39e723029d7ad7db994d9d6366dfc7fcc0acbcaab2ec8f03c9a6dc1194ccff54",
+      "original_sources": {
+        "exit.json": "4fdbe3dc6bb0dc13a1199b5f080c521bef437c68710c66544ed49df571dcccb5",
+        "nvml-queries.jsonl": "fb36e028d5530003610746880ba08471f7880110bf1c7f6c7f615ac7ff9a2463",
+        "chat-after.wire": "d424502f77b5cd779d0aaa79b871b8de75c07e03cac6895d17795724808d1b40",
+        "interruption.json": "81a37058309ca413687d86b5dd7f8e20ebbda96b2bf7db8f396542d139c5031c",
+        "result.json": "b21ae4ac8c4f0989a5b6b8fb7ad3eb4258b7486be2aa2d94aae6e81400e5763f",
+        "prepare-run.json": "a0382a33c638f87774869ddce655152ad0ac1882ecb647e9c4f7392c7bc27dc9",
+        "prepare-wire.json": "bf288f7ff07389edacd81aba4a46d1c163245441e8898cff959221848dcdd94b",
+        "prepare-registry.bin": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+        "restore-run.json": "e7d7b411bc96b9f04ce435019e039c099edb25683d24b61cda3d186d6485d8ad",
+        "restore-wire.json": "4d2812e967025a8d5d63112c4a1751d9f20a4a0c46bad11bee3758de936de067",
+        "restore-registry.bin": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c"
+      },
+      "guardian_preserved": true,
+      "generations": [
+        1,
+        2
+      ],
+      "scope": "isolated native gateway and private loopback",
+      "attempt": "02",
+      "web_rtc": [
+        {
+          "generation": "prepare",
+          "worker_module_count": 12,
+          "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+          "system_plugins_empty": true,
+          "sdk": "python-3.55.1",
+          "data_events": 16,
+          "protected_session_updated": true,
+          "model_answer": "42",
+          "call_id": "rtc_5b57d5e893601f1cf6cd0969d8aad428",
+          "status": [
+            201,
+            404,
+            200,
+            404
+          ]
+        },
+        {
+          "generation": "restore",
+          "worker_module_count": 12,
+          "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+          "system_plugins_empty": true,
+          "sdk": "python-3.55.1",
+          "data_events": 16,
+          "protected_session_updated": true,
+          "model_answer": "42",
+          "call_id": "rtc_b00d44983edb33fcbdea74c4fdb84beb",
+          "status": [
+            201,
+            404,
+            200,
+            404
+          ]
+        }
+      ],
+      "incident": {
+        "fault": "test-owned model process exit",
+        "outcome": "same Guardian rebuilt its child and answered an independent request"
+      }
+    }
+  },
+  "totals": {
+    "qualified_model_starts": 4,
+    "qualified_calls": 4,
+    "qualified_sdk_requests": 16,
+    "qualified_independent_chats": 2,
+    "all_attempted_model_starts": 5
+  },
+  "earlier_attempts": [
+    {
+      "phase": "managed fallback before first media request",
+      "result": "FAIL",
+      "lease": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "model_starts": 1,
+      "model_reported_ready": true,
+      "default_unchanged": true,
+      "remaining": [],
+      "ports_free": true,
+      "failed_key": "GST_PLUGIN_PATH_1_0",
+      "result_sha256": "48c16140af52ba90ff24bdd46e94ff577dc7680ce8b7b81e39ca81d47cb30838",
+      "guard_sha256": "5df111399511a77b1e2e22b721fabd716aabdd136534ff26faad1327351fca5f",
+      "failure_log_sha256": "4c359fb9e17f35216fd3f3195ab3876f252e13fbd981e832cc3a5b040a9f3b25"
+    },
+    {
+      "result": "FAIL",
+      "cause": "The bounded fatal-gateway actor rejected a workspace name outside its allowed prefix before starting a model. The retry retained the original actor and used an eligible private workspace.",
+      "model_starts": 0,
+      "calls": 0,
+      "remaining": [],
+      "ports_free": true,
+      "result_sha256": "0a2c49dcf740095fc908db9f66b79a6e86fe379cd4932642012813dfaa44de6b",
+      "lease_sha256": "e6eb14c1c3f20044d867f530b6ddd0075944e427f5c2cc4d4d555a6bd6c0cb1a"
+    }
+  ],
+  "default_at_qualification": 640
+}
