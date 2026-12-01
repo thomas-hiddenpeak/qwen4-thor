@@ -1,0 +1,43 @@
+{
+  "revision": 640,
+  "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+  "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "worker": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+  "actors": {
+    "create_reader.py": "63e55e6a543e339748e26b21b6d1fd807301fd37e855e7846e1f2179aec114f2",
+    "create_reader.mjs": "774f26cf54dc810dfd13ab9a362f227df4b4710e7ecc2a906909da1950119984",
+    "hangup_reader.py": "67398db79472694d24b51d93214ec7937b5d61304f6a3f5ccca5a6244143d8a6",
+    "hangup_reader.mjs": "c7cdead89d48d7f86d1d32d08216dd550e37376f5ce3ce21005b8eb830707310",
+    "issued_calls.py": "d654982262cf8927f5e857c0d7f1276a82164f0266d592a86ed08e692fe904e6",
+    "issued_calls_namespace.sh": "3a7337679199a34d6e79c80898cfd70b822d178126537e1af545fcd20f3d0414"
+  },
+  "verification": {
+    "status": "PASS",
+    "lease": "COMPLETED",
+    "worker_reaped": true,
+    "monitor_samples": 52,
+    "model_context_observed": true,
+    "model_starts": 1,
+    "ingress_starts": 1,
+    "application_responses": 1,
+    "chats": 1,
+    "roundtrips": 6,
+    "calls": 6,
+    "sdk_requests": 24,
+    "ports_released": true,
+    "remaining": [],
+    "default_unchanged": true,
+    "egress": false,
+    "protected_files": 20,
+    "seconds": 50.11568332929164,
+    "wire_sha256": "99ff27865492ebbcb3f34a9b0e4da7c9cd5827f9ccaf44ffb0fe1361780688dc",
+    "lease_sha256": "1b39f9ada907f17f83d65f13ffbe7ca06a6c5693788ac04294158411e3cebb82",
+    "monitor_sha256": "557612726a844b5f222dc85c8dc3f3e5e60ee1ce080da10be71b9f55851f6bb3",
+    "result_sha256": "72e90cb8132eb7eeff24197aef5da661f7e12bcf95b918402a12837f73e94d5c",
+    "cleanup_sha256": "0822c4cb13e43ba9a2499d6148f4012140725b7f72f51650d623888b9c181cb3",
+    "independent_chat_sha256": "e3464a2ff1311ed43fddc789c0bfc9e1f32504d1b585b78a8986609e01ed9c17"
+  },
+  "cpu_sha256": "b8b0ff157d504772b08f0d04c1646d9e1a8e908794e7ada3204e33bbb2e8ef59",
+  "delivery_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b"
+}

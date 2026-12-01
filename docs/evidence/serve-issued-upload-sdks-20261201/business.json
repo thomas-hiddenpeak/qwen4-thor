@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "files": [
+    "file_8a5e9521f2e10470503b4186334dba6b",
+    "file_f34a28c047ead8bb56416301b1e7a3ec",
+    "file_d169b7144e7444a6e8a816dcecf26df6"
+  ],
+  "uploads": [
+    "upload_941841aad5d4106310e128b45b07fb19",
+    "upload_571e4bba21adb30eff10d60e066ca3ac",
+    "upload_2129b5742624b893c7ff311fcf1dba6f",
+    "upload_a0cb2b51dd88fdc4bbae0f4423587579",
+    "upload_91a7aaf433b38c976758f0cd1d8f0338",
+    "upload_a46251eb0ac23437ce020e0d5664416c",
+    "upload_f09fe7ffc6eaeb78628098e3707f6cdb",
+    "upload_3ebaa4061ff8eb28ac6a6d315a50d96d"
+  ],
+  "parts": [
+    "part_5e0cc7bb03fac4fa7aa42cbf7d814255",
+    "part_9d31cff036c3d09c54e50760e0fcf5b8",
+    "part_8ddc24977d5a20e77ae0c09aba695b40",
+    "part_47bc72cb5cd09c7011dd7642750a64be",
+    "part_7641e8ce5914a07e8b4a45a7e8a00d13",
+    "part_0420d70e8c101a86700bff4b13e36a58"
+  ],
+  "cancelled": [
+    "upload_a0cb2b51dd88fdc4bbae0f4423587579",
+    "upload_91a7aaf433b38c976758f0cd1d8f0338",
+    "upload_a46251eb0ac23437ce020e0d5664416c",
+    "upload_f09fe7ffc6eaeb78628098e3707f6cdb",
+    "upload_3ebaa4061ff8eb28ac6a6d315a50d96d"
+  ],
+  "source_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b",
+  "source_bytes": 11758,
+  "wire_sha256": "1a9ec4b38ab8243bdf8f9e68b8529c8fe1109dd348eb41d5e5da62ba712f9d2d",
+  "chat": "42"
+}
