@@ -1,0 +1,146 @@
+[
+  {
+    "role": "owner",
+    "method": "POST",
+    "path": "/v1/files",
+    "status": 200,
+    "trace": "req-024ac5184cac01581ee25dac54b3dd75",
+    "bytes": 192,
+    "sha256": "1d2a4350ca8296372a58951fb4e80f796678e3a4f94b9a790a11d8fe72376827"
+  },
+  {
+    "role": "owner",
+    "method": "POST",
+    "path": "/v1/files",
+    "status": 200,
+    "trace": "req-e018d76fccdf9ea4fa49a949b09d91d5",
+    "bytes": 198,
+    "sha256": "080c1d4b73d9aaa3a1ae0f9dd3924ea28090e9224922796dbefa0abef4f11735"
+  },
+  {
+    "role": "peer",
+    "method": "POST",
+    "path": "/v1/files",
+    "status": 200,
+    "trace": "req-788c2287055053eb94062d5af3262c16",
+    "bytes": 191,
+    "sha256": "89af3721a018ecd4e4c2161f7aad553e1d9f069cfee49be21c3ff1278b13daaf"
+  },
+  {
+    "role": "peer",
+    "method": "POST",
+    "path": "/v1/files",
+    "status": 200,
+    "trace": "req-ca971f9ef554f335aa61044ab688970e",
+    "bytes": 197,
+    "sha256": "8e2c9faba0ffd8660f2ed9c40bf02aaebba828e170685e246be3a6f0fae08d54"
+  },
+  {
+    "role": "owner",
+    "method": "GET",
+    "path": "/v1/files/file_6842b8dcd561361e34d68c811b5c417a/content",
+    "status": 200,
+    "trace": "req-4e283899c0feb196328e40edf9c1e867",
+    "bytes": 635,
+    "sha256": "8ef3416bb2890d676dae1c7a8f10914701e4ace413f406116258ba8fbf6dc42e"
+  },
+  {
+    "role": "peer",
+    "method": "GET",
+    "path": "/v1/files/file_8d85fcb147456b65e4a533a3ae6c25d9/content",
+    "status": 200,
+    "trace": "req-268431665242017a3607fe4e2001a29d",
+    "bytes": 634,
+    "sha256": "45971d8de60316bfae3eb408109fba78bac833c81e5c0b498f360bc4784771ee"
+  },
+  {
+    "role": "owner",
+    "method": "DELETE",
+    "path": "/v1/files/file_a3322a5a785c32c6e7b62d6f691899b4",
+    "status": 200,
+    "trace": "req-70718371dded9d4d7443a0799939ad1e",
+    "bytes": 77,
+    "sha256": "2eee7bd6371ff2cf3e4bd728f47df78f182dbadba175eacff28decdc00ba1606"
+  },
+  {
+    "role": "owner",
+    "method": "DELETE",
+    "path": "/v1/files/file_a559b6fab629c5914482e430cf354666",
+    "status": 200,
+    "trace": "req-93d95a6ccebe6c3d3c3271d4fea33acb",
+    "bytes": 77,
+    "sha256": "8cb71da30c521faca3dcb0e91e0307f03c8f6eab826218eb7e66b7ab00c74231"
+  },
+  {
+    "role": "peer",
+    "method": "DELETE",
+    "path": "/v1/files/file_69dc9d49bb43b5e3f2cd51bed970298f",
+    "status": 200,
+    "trace": "req-1c5e248f8872a20f4eb78733c105e315",
+    "bytes": 77,
+    "sha256": "1a5fec596ea722d7d82af547e7315f21240651d293a62a637f7a7e9cc2362089"
+  },
+  {
+    "role": "peer",
+    "method": "DELETE",
+    "path": "/v1/files/file_e0cf632791bb0385baa1993b1c051760",
+    "status": 200,
+    "trace": "req-0b2bcf124037262a7e93da5ccd659c7e",
+    "bytes": 77,
+    "sha256": "adacb1cc552ee82bf4abf0f14fac7eae6ddc73cceb770898b5a8b1f5a9d7417e"
+  },
+  {
+    "role": "owner",
+    "method": "DELETE",
+    "path": "/v1/files/file_6842b8dcd561361e34d68c811b5c417a",
+    "status": 200,
+    "trace": "req-b08ccaad4c8f012d75cdc96f76646ac5",
+    "bytes": 77,
+    "sha256": "d476d377f279b7140705e2c5ed9c2e8b11cef0f1bdc9e6a2880b6be26ce6407b"
+  },
+  {
+    "role": "peer",
+    "method": "DELETE",
+    "path": "/v1/files/file_8d85fcb147456b65e4a533a3ae6c25d9",
+    "status": 200,
+    "trace": "req-7ec380ea115b6f5b3ed514c074862c95",
+    "bytes": 77,
+    "sha256": "7538105bbd40e9bb841ae9c574406a97ae5a68d5cfd4c3bc0f9cd30e561c508d"
+  },
+  {
+    "role": "owner",
+    "method": "DELETE",
+    "path": "/v1/files/file_8e277c55f61346d5153714aa5241e38a",
+    "status": 200,
+    "trace": "req-03217bd57261501afa5ada1617a9c6ee",
+    "bytes": 77,
+    "sha256": "94786fe18684c90d3a0b3b653eb8cd55cd7dfc8f9bdaee46948c59a44da1800e"
+  },
+  {
+    "role": "peer",
+    "method": "DELETE",
+    "path": "/v1/files/file_1587e2319a62c84919128a189dc7de27",
+    "status": 200,
+    "trace": "req-12029ddb5d68a378ddb32158d606cab1",
+    "bytes": 77,
+    "sha256": "6a1a64cabd2dd53b8900c08fdf8a01be4c0727d8734db028f31f2507b4c65110"
+  },
+  {
+    "role": "owner",
+    "method": "DELETE",
+    "path": "/v1/files/file_f36c393e139c5acdec4cf80361749f25",
+    "status": 200,
+    "trace": "req-69fde48699b627eb19ccf0509e7d5b6f",
+    "bytes": 77,
+    "sha256": "ae9fdee6875556630422561d4c1f2749052d9a4e3b02eb2ca4dd19d1c87e5a4d"
+  },
+  {
+    "role": "peer",
+    "method": "DELETE",
+    "path": "/v1/files/file_08485b361d369ba3feec4cb779bd6533",
+    "status": 200,
+    "trace": "req-f86c077fd148270f576f885b36ecac9f",
+    "bytes": 77,
+    "sha256": "b377b060c6e82ebcf0aaa48324d2a15b7d50f04ac79e8893cfa709237b570ce3"
+  }
+]

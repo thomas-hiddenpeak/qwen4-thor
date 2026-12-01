@@ -1641,6 +1641,15 @@
       "receipt": "serve-project-review-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "8e36ade77da25d3f4d75956af08f791360c1b204e57770d7e341bbc26b81b458"
     },
+    "issued-project-batches": {
+      "revision": 642,
+      "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+      "requests": 40,
+      "transport": "Six stock Batch resources over authenticated native TLS with two scoped project outputs",
+      "receipt": "serve-issued-batch-sdks-20261201/issued.json",
+      "receipt_sha256": "867e425367ffdb471d580b0fea4912c81e7bd7c910412946858f9154d873d1d4",
+      "wire_sha256": "8eab586ef07e5313a57c1e76af5bd7137164f9144c1ad9f5c2389a3b0160fefd"
+    },
     "issued-response-records": {
       "revision": 642,
       "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
@@ -1653,10 +1662,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 3137,
-  "assigned_requests": 3136,
+  "source_requests": 3177,
+  "assigned_requests": 3176,
   "methods_with_success": 219,
-  "method_sdk_pairs_with_success": 1262,
+  "method_sdk_pairs_with_success": 1280,
   "unassigned": [
     {
       "suite": "uploads",
