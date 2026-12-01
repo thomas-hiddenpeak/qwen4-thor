@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+预览网页搜索通过登记主、轻两种容量的原生 HTTPS 短验。主配置从项目归档找到了 pdf-low-1.png。切到轻量配置后，所属客户读回了相同的输出，另一客户收到 404。轻量配置的空选择返回完整 SSE 终态 NO_RESULTS，期间没有请求网站。两次独立 Chat 均答 42，82 次 NVML 采样均成功，模型进程和端口已释放，20 份部署文件摘要一致。 [两套容量与租约回执](evidence/serve-web-preview-content-20261201/capacities.json) 登记默认版本仍为 rev642。
+
 预览网页搜索候选通过 Thor 实际模型 HTTP 短验。模型从项目的 PDF 验收页面返回正确文件名 pdf-low-1.png，取回的 3696 字节 PNG 与仓库原件摘要一致。带日期别名的 SSE 请求选择空数组后没有访问网站，完整终态回答 NO_RESULTS。缺少位置类型返回 400 并指出具体字段，独立 Chat 答 42。本轮一次模型启动，耗时 57.05 秒，端口已释放，20 份部署文件保持原摘要。当前登记版为 rev642。 [HTTP 与租约回执](evidence/serve-web-preview-content-20261201/http.json)
 
 修复了 Responses 两个 `web_search_preview` 名称的结果类型与位置参数。发行版在 40 组合同对照中符合 18 组，修复版和随包 schema 均符合 40 组。15 项 C++ 检查和 2 项请求 schema 检查通过。实取网页时，只选图片会跳过无图页，选空数组时不会发起网络请求。正式 CMake 构建核对了 1120 项来源，3 项原生实现有变动。候选等待模型 HTTP 短验。 [输入对照和本机验证](evidence/serve-web-preview-content-20261201/cpu.json)

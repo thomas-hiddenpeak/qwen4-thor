@@ -1253,11 +1253,12 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "candidate_http_verified",
+        "stage": "candidate_primary_light_tested",
         "upstream_cases": 40,
         "native_tests": 15,
         "http": "evidence/serve-web-preview-content-20261201/http.json",
-        "release": "pending"
+        "release": "pending",
+        "capacities": "evidence/serve-web-preview-content-20261201/capacities.json"
       }
     },
     {
@@ -10729,11 +10730,12 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "candidate_http_verified",
+        "stage": "candidate_primary_light_tested",
         "upstream_cases": 40,
         "native_tests": 15,
         "http": "evidence/serve-web-preview-content-20261201/http.json",
-        "release": "pending"
+        "release": "pending",
+        "capacities": "evidence/serve-web-preview-content-20261201/capacities.json"
       }
     },
     {
@@ -16793,11 +16795,12 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "candidate_http_verified",
+        "stage": "candidate_primary_light_tested",
         "upstream_cases": 40,
         "native_tests": 15,
         "http": "evidence/serve-web-preview-content-20261201/http.json",
-        "release": "pending"
+        "release": "pending",
+        "capacities": "evidence/serve-web-preview-content-20261201/capacities.json"
       }
     }
   ],
