@@ -397,16 +397,17 @@ ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
   for (const auto byte : entropy) seed = (seed << 8) | byte;
   const auto now = std::time(nullptr);
   Plaintext plaintext;
-  plaintext.bytes = OutputJson(
-      Object({{"version", Number(1)},
-              {"result_bound_calls", Boolean(true)},
-              {"application_owner", String(std::string(application_owner))},
-              {"program", item},
-              {"tools", std::move(tools)},
-              {"seed", Number(seed)},
-              {"parallel", Boolean(parallel)},
-              {"epoch_ms", Number(now * 1000)},
-              {"expires_at", Number(now + kLifetime)}}));
+  auto payload = Object({{"version", Number(1)},
+                         {"result_bound_calls", Boolean(true)},
+                         {"program", item},
+                         {"tools", std::move(tools)},
+                         {"seed", Number(seed)},
+                         {"parallel", Boolean(parallel)},
+                         {"epoch_ms", Number(now * 1000)},
+                         {"expires_at", Number(now + kLifetime)}});
+  if (!application_owner.empty())
+    Set(&payload, "application_owner", String(std::string(application_owner)));
+  plaintext.bytes = OutputJson(payload);
   if (plaintext.bytes.size() > kStateBytes)
     return Error(503, "program_state_capacity", "Program authority too large");
   std::string sealed;

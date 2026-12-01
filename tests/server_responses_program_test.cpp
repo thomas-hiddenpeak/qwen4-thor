@@ -534,6 +534,7 @@ Q4T_TEST(
   Q4T_CHECK(Ok(
       cipher.Open(parent.GetString("fingerprint"), binding, Access(), &plain)));
   auto payload = Parse(plain);
+  Q4T_CHECK(!payload.Has("application_owner"));
   Q4T_CHECK(std::erase_if(payload.object, [](const auto& field) {
               return field.first == "result_bound_calls";
             }) == 1);

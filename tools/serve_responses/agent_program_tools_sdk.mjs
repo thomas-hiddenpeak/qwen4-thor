@@ -94,6 +94,9 @@ while (finished.status === 'in_progress' && Date.now() < end) {
   finished = await sessions.retrieve(id);
 }
 assert.equal(finished.status, 'idle');
+const terminal = await sessions.turns.retrieve(action.turn_id, {session_id: id});
+assert.equal(terminal.id, action.turn_id);
+assert.equal(terminal.status, 'completed');
 const items = (await sessions.turns.items.list(action.turn_id, {session_id: id, order: 'asc'})).data;
 publicItems(items);
 const results = items.filter(i => i.type === 'function_call_output');
@@ -155,7 +158,7 @@ const revoked = await rpc('threads.create', request, 404);
 assert.equal(revoked.error.code, 'object_not_found');
 observe('after_revoked');
 process.stdout.write(JSON.stringify({version, agent_id: registered.id, thread, agent_session: id,
-  issued_session: grant.id, agent_turn: 'completed', agent_events: eventCount,
+  issued_session: grant.id, agent_turn: terminal.status, agent_turn_id: terminal.id, agent_events: eventCount,
   event_stream_sha256: streamHash.digest('hex'), agent_callback: action.call_id,
   browser_callback: call.call_id, agent_mcp: calls[0].id, agent_calls: 1, browser_tool_callbacks: 1,
   agent_arguments: calls[0].arguments, document_sha256: source.sha256, citation: source.citation,
