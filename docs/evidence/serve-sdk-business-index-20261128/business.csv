@@ -118,12 +118,12 @@ GET,/files/{file_id}/content,uploads/200=1 vector-file-batch-cancel/200=2 vector
 POST,/images/edits,,,,,,
 POST,/images/generations,,,,,,
 POST,/images/variations,,,,,,
-POST,/live/sessions,,,,,,
+POST,/live/sessions,outbound-sip-call-control/201=1,outbound-sip-call-control/201=1,outbound-sip-call-control/201=1,outbound-sip-call-control/201=1,outbound-sip-call-control/201=1,outbound-sip-call-control/201=1
 POST,/live/sessions/{session_id}/accept,,,,,,
 GET,/live/sessions/{session_id}/content,live-recording-rev574/200=2,live-recording-rev574/200=2,live-recording-rev574/200=2,live-recording-rev574/200=2,live-recording-rev574/200=2,live-recording-rev574/200=2
 POST,/live/sessions/{session_id}/fork,,,,,,
-POST,/live/sessions/{session_id}/hangup,,,,,,
-POST,/live/sessions/{session_id}/refer,,,,,,
+POST,/live/sessions/{session_id}/hangup,outbound-sip-call-control/200=1,outbound-sip-call-control/200=1,outbound-sip-call-control/200=1,outbound-sip-call-control/200=1,outbound-sip-call-control/200=1,outbound-sip-call-control/200=1
+POST,/live/sessions/{session_id}/refer,outbound-sip-call-control/200=1 outbound-sip-call-control/404=1,outbound-sip-call-control/200=1 outbound-sip-call-control/404=1,outbound-sip-call-control/200=1 outbound-sip-call-control/404=1,outbound-sip-call-control/200=1 outbound-sip-call-control/404=1,outbound-sip-call-control/200=1 outbound-sip-call-control/404=1,outbound-sip-call-control/200=1 outbound-sip-call-control/404=1
 POST,/live/sessions/{session_id}/reject,sip-carrier-disposition/200=1 sip-carrier-disposition/404=2,sip-carrier-disposition/200=1 sip-carrier-disposition/404=2,sip-carrier-disposition/200=1 sip-carrier-disposition/404=2,sip-carrier-disposition/200=1 sip-carrier-disposition/404=2,sip-carrier-disposition/200=1 sip-carrier-disposition/404=2,sip-carrier-disposition/200=1 sip-carrier-disposition/404=2
 GET,/models,inference-issued-python-2.8.1/200=1,inference-issued-python-2.33.0/200=1,inference-issued-python-3.42.1/200=1,inference-issued-python-3.55.1/200=1,inference-issued-node-6.34.0/200=1,inference-issued-node-7.47.0/200=1
 GET,/models/{model},inference-issued-python-2.8.1/200=1 inference-issued-python-2.8.1/404=1,inference-issued-python-2.33.0/200=1 inference-issued-python-2.33.0/404=1,inference-issued-python-3.42.1/200=1 inference-issued-python-3.42.1/404=1,inference-issued-python-3.55.1/200=1 inference-issued-python-3.55.1/404=1,inference-issued-node-6.34.0/200=1 inference-issued-node-6.34.0/404=1,inference-issued-node-7.47.0/200=1 inference-issued-node-7.47.0/404=1
