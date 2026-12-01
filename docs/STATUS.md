@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+修复了 Responses 两个 `web_search_preview` 名称的结果类型与位置参数。发行版在 40 组合同对照中符合 18 组，修复版和随包 schema 均符合 40 组。15 项 C++ 检查和 2 项请求 schema 检查通过。实取网页时，只选图片会跳过无图页，选空数组时不会发起网络请求。正式 CMake 构建核对了 1120 项来源，3 项原生实现有变动。候选等待模型 HTTP 短验。 [输入对照和本机验证](evidence/serve-web-preview-content-20261201/cpu.json)
+
 Thor 上的托管主包和回退包已通过故障恢复短验。主网关异常退出后，Guardian 切到登记的回退包。单独终止回退包的模型进程后，同一 Guardian 重建了模型。两轮合计 4 通加密通话、2 次独立 Chat 均答 42，4 次跨客户控制都返回 404。默认系统插件目录在隔离环境中为空，四代模型均从指定的 12 个软件插件建立了缓存。 [托管故障与清理回执](evidence/serve-live-media-discovery-20261201/managed.json)
 
 托管回退包首次就绪后，实机发现 Guardian 启动控制器时丢失 GStreamer 搜索设置。该次验收失败，模型和端口已正常释放。修复后，两项真实 CPU 进程测试分别验证四个设置只到达控制器和模型，以及超长插件路径下核心仍可就绪。 [托管启动与 CPU 回执](evidence/serve-live-media-discovery-20261201/guardian-environment.json)

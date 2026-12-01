@@ -107,10 +107,47 @@ Q4T_TEST(web_search_options_defaults_and_dated_aliases) {
                                     &options, &error));
     Q4T_CHECK(options.type == type && options.context_size == "medium" &&
               options.external_web_access && options.text && !options.images &&
-              !options.unlimited_return_tokens && options.location.IsNull());
+              !options.unlimited_return_tokens &&
+              options.location.GetString("type") == "approximate" &&
+              options.location.GetString("country") == "US");
   }
   Q4T_CHECK(ParseWebSearchOptions(Object(), true, &options, &error,
                                   "web_search_options"));
+  Q4T_CHECK(options.location.IsNull());
+  return true;
+}
+
+Q4T_TEST(web_search_preview_result_selection_and_explicit_location) {
+  for (const auto* alias :
+       {"web_search_preview", "web_search_preview_2025_03_11"}) {
+    WebSearchOptions options;
+    ChatPlanError error;
+    auto tool = Object({{"type", String(alias)}, {"user_location", Json{}}});
+    Q4T_CHECK(ParseWebSearchOptions(tool, false, &options, &error));
+    Q4T_CHECK(options.text && !options.images &&
+              options.location.GetString("country") == "US");
+    Set(&tool, "user_location", Object({{"type", String("approximate")}}));
+    for (const auto* values : {"[]", "[\"text\"]", "[\"image\"]",
+                               "[\"image\",\"text\",\"image\"]"}) {
+      Set(&tool, "search_content_types", JsonText(values));
+      Q4T_CHECK(ParseWebSearchOptions(tool, false, &options, &error));
+      const std::string_view selected(values);
+      Q4T_CHECK(options.text == (selected.find("text") != selected.npos) &&
+                options.images == (selected.find("image") != selected.npos) &&
+                options.location.GetString("type") == "approximate" &&
+                !options.location.Has("country"));
+    }
+    for (const auto* values :
+         {"null", "\"image\"", "[\"video\"]", "[\"text\", 1]"}) {
+      Set(&tool, "search_content_types", JsonText(values));
+      Q4T_CHECK(!ParseWebSearchOptions(tool, false, &options, &error));
+      Q4T_CHECK(error.param == "tools.search_content_types");
+    }
+    Set(&tool, "search_content_types", Array());
+    Set(&tool, "user_location", Object({{"country", String("GB")}}));
+    Q4T_CHECK(!ParseWebSearchOptions(tool, false, &options, &error));
+    Q4T_CHECK(error.param == "tools.user_location.type");
+  }
   return true;
 }
 

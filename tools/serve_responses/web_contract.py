@@ -10,7 +10,7 @@ def nullable(value):
     return dict(anyOf=[value, dict(type='null')])
 
 
-def location(chat):
+def location(chat, *, preview=False):
     text = dict(type='string', pattern=r'^[^\r\n\u0000]*$',
                 **{'x-q4t-max-utf8-bytes': 256})
     fields = {name: dict(text) for name in ('city', 'country', 'region', 'timezone')}
@@ -19,7 +19,8 @@ def location(chat):
         return nullable(obj(dict(type=dict(const='approximate'),
                                  approximate=obj(fields)), ('type', 'approximate')))
     return nullable(obj(dict(type=dict(const='approximate'),
-                             **{name: nullable(value) for name, value in fields.items()})))
+                             **{name: nullable(value) for name, value in fields.items()}),
+                        ('type',) if preview else ()))
 
 
 def chat_options():
@@ -49,9 +50,9 @@ def update_tools(definitions, graph):
         if not types or not all(str(value).startswith('web_search') for value in types):
             continue
         properties = definitions[str(index)]['properties']
-        properties['user_location'] = location(False)
-        # Preview deliberately retains its documented legacy parameter set.
-        if any(str(value).startswith('web_search_preview') for value in types):
+        preview = any(str(value).startswith('web_search_preview') for value in types)
+        properties['user_location'] = location(False, preview=preview)
+        if preview:
             continue
         domain = dict(type='string', minLength=1,
                       pattern=r'^[^/:?#@%\[\]\s]+$')
