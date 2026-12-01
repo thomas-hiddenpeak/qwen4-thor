@@ -1,0 +1,49 @@
+{
+  "stage": "capacity_records_verified",
+  "status": "PASS",
+  "predecessor_revision": 650,
+  "predecessor_primary": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
+  "predecessor_fallback": "2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040",
+  "business": "evidence/serve-application-programs-20261202/business.json",
+  "business_sha256": "b54ad9ff886885314d03e7c0a6288257d2e77b0dd9a3206b5b9bbce2498b4490",
+  "native_engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+  "protocol": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
+  "roles": {
+    "primary": {
+      "candidate": "847c1ac6cd83dad5ac458f1ce86c9a2eac34f7778476764a99b471f905afb90a",
+      "predecessor": "224075f4511c7721cd77b22299182da944069b5f292f3b4eb9fbe3abfce2c00e",
+      "witness": "bdfb114dd0cce317d9cd575e652aee9a996fb91b7da6f16fd85dfa0603070679",
+      "profile": "primary",
+      "mtp_enabled": true,
+      "sdk_callbacks": 2,
+      "mcp_calls": 2,
+      "config_wire_sha256": "345aadbf5dfb2bb5e5264797df05826a38476568ace576dcae7b9471419273f4",
+      "capabilities_wire_sha256": "1425a0c398761205386a55baca4f5a019ee77b18a9afaef945b848e6d02f0e08",
+      "capabilities_file_sha256": "5f18c4a5738db2223d259feaf724e6d1004fb96505e6722924c78f5489906bbb",
+      "restored_predecessor_exact": true
+    },
+    "light": {
+      "candidate": "eed49365eeb3aaf095ec1a242b14fe9f5f2ed612bb137f0fe4e55a7733034ef3",
+      "predecessor": "29323232ad0a067393207910f0bde0c35461b415f255d28688bd39b5a0abee44",
+      "witness": "18434251517168360194001458503f1209bd902cd24f371c7612f51454d89df6",
+      "profile": "light",
+      "mtp_enabled": false,
+      "sdk_callbacks": 2,
+      "mcp_calls": 2,
+      "config_wire_sha256": "f6939c31d7ce88ad29f1b564dd92fc0f8b2c89adbad94b676780f12dfd1e9831",
+      "capabilities_wire_sha256": "52dc433bbca068e7ea77999f237b9bdc16c10f716f5352ecc3835328099e82aa",
+      "capabilities_file_sha256": "5f7d0e2097b881b83529703da5f932d0cca8ba06fb2eb25b6b100e8cd61af7c7",
+      "restored_predecessor_exact": true
+    }
+  },
+  "registry_sha256": "e9e9309d0282ba50045be65be057c1cfbd82fbd080f2571fca5db8a00df4e792",
+  "strict_lease": "99e6de36c2b599b448a26b56bff15239e9c376d73c80067d812bd01e0c6f1c9b",
+  "attributed_nvml_samples": 254,
+  "new_model_starts": 0,
+  "default_changed": false,
+  "verification": {
+    "python_tests": 8,
+    "reviewed_sources": 1421,
+    "inventory_mutations": 41
+  }
+}
