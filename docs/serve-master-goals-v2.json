@@ -3748,6 +3748,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
         "evidence/serve-chatkit-registered-mcp-20261202/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
@@ -4658,7 +4659,7 @@
         "delivery": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "native_primary_light_business_verified",
+        "stage": "managed_faults_verified",
         "agent_and_chatkit": true,
         "registered_children": [
           "function",
@@ -4671,9 +4672,7 @@
           "two targeted capability migration checks"
         ],
         "pending": [
-          "native regressions on Thor",
-          "primary and light TLS business acceptance",
-          "rollback package and operator handoff"
+          "stopped publication and operator handoff"
         ],
         "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs",
         "evidence": "evidence/serve-application-programs-20261202/business.json",
@@ -4688,7 +4687,11 @@
         "false_positive_mutations": 3,
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
-        "issued_default": false
+        "issued_default": false,
+        "qualification": "evidence/serve-application-programs-20261202/qualification.json",
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
+        "managed": "evidence/serve-application-programs-20261202/managed.json",
+        "packages": "evidence/serve-application-programs-20261202/packages.json"
       }
     },
     {
@@ -7887,6 +7890,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
         "evidence/serve-chatkit-registered-mcp-20261202/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
@@ -8987,7 +8991,7 @@
         "delivery": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "native_primary_light_business_verified",
+        "stage": "managed_faults_verified",
         "agent_and_chatkit": true,
         "registered_children": [
           "function",
@@ -9000,9 +9004,7 @@
           "two targeted capability migration checks"
         ],
         "pending": [
-          "native regressions on Thor",
-          "primary and light TLS business acceptance",
-          "rollback package and operator handoff"
+          "stopped publication and operator handoff"
         ],
         "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs",
         "evidence": "evidence/serve-application-programs-20261202/business.json",
@@ -9017,7 +9019,11 @@
         "false_positive_mutations": 3,
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
-        "issued_default": false
+        "issued_default": false,
+        "qualification": "evidence/serve-application-programs-20261202/qualification.json",
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
+        "managed": "evidence/serve-application-programs-20261202/managed.json",
+        "packages": "evidence/serve-application-programs-20261202/packages.json"
       }
     },
     {
@@ -13118,6 +13124,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
@@ -14582,7 +14589,7 @@
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "native_primary_light_business_verified",
+        "stage": "managed_faults_verified",
         "evidence": "evidence/serve-application-programs-20261202/business.json",
         "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
         "protocol_source_sha256": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
@@ -14595,7 +14602,14 @@
         "false_positive_mutations": 3,
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
-        "issued_default": false
+        "issued_default": false,
+        "qualification": "evidence/serve-application-programs-20261202/qualification.json",
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
+        "managed": "evidence/serve-application-programs-20261202/managed.json",
+        "packages": "evidence/serve-application-programs-20261202/packages.json",
+        "pending": [
+          "stopped publication and operator handoff"
+        ]
       }
     },
     {
@@ -14608,6 +14622,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
         "evidence/serve-chatkit-registered-mcp-20261202/release-reference.json",
         "evidence/serve-retrieval-delivery-20261112/README.md",
@@ -16368,6 +16383,19 @@
         "binary_sha256": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-speech-voice-discovery-20261202/delivery.json"
+      },
+      "registered_programmatic_tools_candidate_20261202": {
+        "stage": "managed_faults_verified",
+        "receipt": "evidence/serve-application-programs-20261202/qualification.json",
+        "prior_revision": 650,
+        "canonical_predecessors": true,
+        "issued_default": false,
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
+        "packages": "evidence/serve-application-programs-20261202/packages.json",
+        "managed": "evidence/serve-application-programs-20261202/managed.json",
+        "pending": [
+          "stopped publication and operator handoff"
+        ]
       }
     },
     {
