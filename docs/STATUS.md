@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+同一 Agent 先后签发的两个 ChatKit 会话已通过原生 TLS 的真实结构化输出短验。工作流变更后，旧会话仍返回整数发布号，新会话返回服务意图。浏览器事件、管理接口和持久化 Responses 中的正文一致，两份实际执行的 schema 均开启严格约束。普通 Responses 缺少格式名仍返回 400，跨客户读取均返回 404，随后独立 Chat 返回 42。六项原生定向检查通过。 [实机记录](evidence/serve-chatkit-output-format-20261202/business.json)
+
 ChatKit 已签发工作流的结构化回复此前直接传入 Agent 配置，合法 schema 因缺少 Responses 内部所需的名称而失败。现在浏览器与 Agent 会话复用同一转换，约束保留在服务端，已签发工作流仍保存客户提交的公开配置。正在验证已签发工作流、普通文本和实际浏览器输出。
 
 Agent SDK 和 ChatKit 已在 Thor 主、轻两种配置分别完成程序化工具回填。四次业务调用均先取客户端所选文档，再通过已注册 MCP 读取实际内容，回答引用 [docs/MODEL.md:L1-L3]。已从各自持久化的 Response 复算四个 MCP 子调用 ID，确认它们绑定了实际回填。跨客户及撤销凭据请求返回 404，撤销后工具端无请求。16 项原生定向用例通过。短验使用 rev650 的两份容量配置和独立候选程序。 [业务回执](evidence/serve-application-programs-20261202/business.json)

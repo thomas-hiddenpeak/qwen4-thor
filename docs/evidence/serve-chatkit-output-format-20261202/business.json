@@ -1,0 +1,90 @@
+{
+  "stage": "verified_light_capacity_browser_schema_generation",
+  "status": "PASS",
+  "source_commit": "dc251de62cb47540788d908ad88af996a9008006",
+  "protocol_sha256": "b9ba836aedd77c5970f8a76b8f365f540fe1873750c07ab000d48aaf2714c955",
+  "engine_sha256": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
+  "compiled_source_count": 1121,
+  "actor_sha256": "b72763776461264e5ae81697bfba4b36252b23eca55f6a2e54f42e9842c9cfb5",
+  "reviewed_source_anchors": 1421,
+  "negative_inventory_controls": 41,
+  "focused_native_checks": 6,
+  "cpu_sha256": "50487d35a155e5384f8fdb482dde327b30a4fc4942d113da53a235f2064cff3c",
+  "schema_control": "The same nameless format submitted directly to Responses was rejected at text.format.name.",
+  "inspected_release_revision": 650,
+  "release_record_sha256": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+  "registered_revision": 650,
+  "registered_manifest": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
+  "protected_files": 20,
+  "sdk": "7.47.0",
+  "model_starts": 1,
+  "startup_seconds": 27.63,
+  "mtp_enabled": false,
+  "fresh_chat": "42",
+  "browser_grants": {
+    "old": {
+      "session": "cksess_3739e6ba9a871b4d13abb405c365d420f0d3f3bc8ca25cdd57b64f6237dc899f",
+      "thread": "cthr_be0c1d900f9f6d9046e459a6e94b5297",
+      "message": "msg_c90f221ab0683f42d0f8d826d604a10f",
+      "response": "resp_6a98d9f78c502a1393fc326cc848eddd",
+      "requested_schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "server_format_name": "agent_output",
+      "strict": true,
+      "response_verbosity": "low",
+      "output": {
+        "revision": 650
+      },
+      "sse_events": 19,
+      "sse_sha256": "5cd1bdb91d6df9b29d53637568cba7ff44fb1c8ecc39559c8511f4cd95172b75",
+      "text_sha256": "2f2d0aacce6a208b275bf254fc80b6963e19a2e936c6783a0125dc8737a01344",
+      "peer_status": 404
+    },
+    "current": {
+      "session": "cksess_2df6824c3538d93e45fce767f7824bcb56eeea45c3f90626aae2b8029860a069",
+      "thread": "cthr_6e88df29892c688224fb2ebef443c4ad",
+      "message": "msg_9808cefe586fdd2ef4e8c9a5ef54bc2e",
+      "response": "resp_7b570da66accae31c11e48233701ea08",
+      "requested_schema": {
+        "type": "object",
+        "properties": {
+          "desired": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "desired"
+        ],
+        "additionalProperties": false
+      },
+      "server_format_name": "agent_output",
+      "strict": true,
+      "response_verbosity": "low",
+      "output": {
+        "desired": "STOPPED"
+      },
+      "sse_events": 13,
+      "sse_sha256": "4d7055d714a9be48fb6c4798b33c4bee0295f72ba7c525be6033d38cef09e1ff",
+      "text_sha256": "47ee70bfd1d670912a0c4633057d693e819677a629e4238455d54efa131e93f2",
+      "peer_status": 404
+    }
+  },
+  "direct_raw_missing_name": 400,
+  "monitor_sha256": "60b236e1bf8acfa792cb8cdbd8ccd5a376be5e54b36e33bd181411558ff350af",
+  "strict_samples": 34,
+  "lease_sha256": "627ccc4ce0b6822cc2104af71c308ee818ff325814f752a92ec48859cd0379e9",
+  "raw_result_sha256": "92e05a698b17a307ce6ac4a0ec92abc860c1a6b1aef605a0b60d239a64182c67",
+  "input_plan_sha256": "761ad545073b1b8104c7832f0c264c5fdbf229eac811cad989790b129c4d6f26",
+  "remaining_listeners": [],
+  "changes_installed_default": false
+}
