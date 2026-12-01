@@ -4752,7 +4752,7 @@
     "src/server/live_frontend_work.cpp": "72ae585229e21118e524c78e053a8d3352cf64c75bcd64aca66e90363486686f",
     "src/server/live_media_call.cpp": "bf3c9e2681f5c2e19d0b4d16291829b64f85b0d3aacd44f2cd95c91f26508516",
     "src/server/live_media_policy.cpp": "c2e2f356ff605d3c3d03b70b212dcebd944b599d6062b41b745e96a389eeb1a9",
-    "src/server/live_media_process.cpp": "7ed99e113f4e90ec4cba41017d3a849de1e93b000af185b0f6f654f65c581e28",
+    "src/server/live_media_process.cpp": "6ee827d924cf20f7d1cb7ff73ca11cce3166ba7b4a44b0ca4224e8f010b9afd1",
     "src/server/live_native_backend.cpp": "14e9ec2541eb094f5dacb084679fa4411b70ba9282ac689d4d9c1450d0fabb3b",
     "src/server/live_recording.cpp": "b648b783e3ee659f8f0d1f963abf207b4494c9376e5fd493024e3733dec2b78e",
     "src/server/live_recording_store.cpp": "090725c583367a6c0e1fc9d5ac8425bc0c0c67f5d304f1fa6f2c56175c016da4",
@@ -5071,7 +5071,7 @@
     "src/service/device_control_main.cpp": "df56297c3469b0b60e5dcacd398ae747a31e3c66df8062641b02cf8f2b347fbc",
     "src/service/device_filter.cpp": "3c93ffea127653e58766cba4deb87680d50bb51f15d1e07a34303c77c2e09828",
     "src/service/guardian_journal.cpp": "88756a0a8f2bb91fb832ecc5ea4fce0ac0920c0014785add9b6cf93f805d13b6",
-    "src/service/guardian_main.cpp": "26d560ac9adb0cd51cb1284ca8f46865581d7019da9fe11dcdb8d425b7ac92ef",
+    "src/service/guardian_main.cpp": "feaa7f852b09044cf8093ea435920003abf5d9534a8eadd571442c120364a889",
     "src/service/guardian_process.cpp": "2a7ed6213ccb91c450365fa25b7d9ba322b07cf7df653e80489c788e32a7925c",
     "src/service/guardian_version.cpp": "6fb3c51bc9399f02abaa3a5211d80a1bfb5c369e9dedcf1b4b2f982c20e0165a",
     "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",
@@ -5196,7 +5196,7 @@
     "tools/serve_recovery/outer_tree.py": "da8d9c718cadccbcbf187e2a3fa267042b64e16247e859665319274fc300e50c",
     "tools/serve_recovery/ownership.py": "1cb0182ca06ee3c1ebbaab5d598895990ece2a7720aec741ea84ffde68792254",
     "tools/serve_recovery/policy.py": "db6e82bff6894c22bfe26a73e787c24362d1102a374bd18659eae81df4457bd2",
-    "tools/serve_recovery/profile_acceptance.py": "1992fe7b720fafca687d6fe33470a3289f55419fe3f23a6ca3ae5859b704a958",
+    "tools/serve_recovery/profile_acceptance.py": "94f1b33d27d68fb6485f6d96d7869dfb2c3e100dd3b4569829bcd0d30f39edbe",
     "tools/serve_recovery/profile_bundle.py": "1e8b7058d159329d7837174ebb9e6f1113ba0ee0a598f7e2a43a19f77ffc19a9",
     "tools/serve_recovery/profile_compat.py": "651686f522a5317a0832aebdff0a2184357ec096dec9635e4489e5ba989a1b0f",
     "tools/serve_recovery/profile_consumer.py": "d82bb42cd9756546984de77cd0e2b48fb5cc792602f45e63c15dce8b98b512fa",
@@ -5217,7 +5217,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "5d907dc240c873f85337ce9f36597f590731bcbc3cc19656f225a02a20f17337",
+    "tools/serve_recovery/profile_live_reuse.py": "4c6c534a9f73ec239c48d645e783c0a49bad8fc9cf87c1f265fa440e9ed923e8",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -14277,5 +14277,22 @@
         "light": "bd60688aa772a23be719b779a8c955832b79373f084408d60a43e7a132d38d31"
       }
     }
+  },
+  "media_plugin_discovery_review_20261201": {
+    "sources": [
+      "src/server/live_media_process.cpp",
+      "src/service/guardian_main.cpp",
+      "tools/serve_recovery/profile_acceptance.py",
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "evidence": [
+      "docs/evidence/serve-live-media-discovery-20261201/cpu.json",
+      "docs/evidence/serve-live-media-discovery-20261201/guardian-environment.json",
+      "docs/evidence/serve-live-media-discovery-20261201/capacities.json",
+      "docs/evidence/serve-live-media-discovery-20261201/profiles.json",
+      "docs/evidence/serve-live-media-discovery-20261201/managed.json",
+      "docs/evidence/serve-live-media-discovery-20261201/delivery.json"
+    ],
+    "review": "The controller and media workers forward the bounded plugin discovery settings. Both capacities retained the verified NVML lease, worker identities and prior profile observations through the rev642 release."
   }
 }
