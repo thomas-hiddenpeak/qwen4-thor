@@ -1,0 +1,162 @@
+{
+  "stage": "shipping_default_local_program_verified",
+  "status": "PASS",
+  "basis_revision": 650,
+  "default_changed": false,
+  "accepted_model_starts": 2,
+  "previous_model_starts": 2,
+  "setup_model_starts": 0,
+  "prior_failure": "default-initial.json",
+  "native_checks_reused": 16,
+  "sdk": "7.47.0",
+  "actor_sha256": "7a7e3e1cdac6f4516b211626d9bf42eb1209c4b51639ffeb9ef2d0527a8713a7",
+  "release_record_sha256": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+  "strict_lease": "36d496b97e4c5fcb8a3acede57865dbf53febf010540c974d669017b5a7dd003",
+  "monitor": "d6d762285a6920214b9fb146b82f316077ad734de31b7873ce4d383922d0ecef",
+  "samples": 111,
+  "protected_files": 13,
+  "roles": {
+    "primary": {
+      "role_receipt": "b59bedbd1bdae4beb2629a173d5ffe133ecad99b2614db1b646432329a1d4ab5",
+      "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+      "protocol": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "mtp_enabled": true,
+      "mcp_deployment_configured": false,
+      "mcp_failure": "mcp_target_mapping_required",
+      "release_response": {
+        "sdk": "7.47.0",
+        "source": {
+          "path": "docs/evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
+          "revision": 650,
+          "citation": "rev650"
+        },
+        "session": "agent_session_835941ed84b114275f840c0642d18c2e",
+        "turn": "turn_ff592e31b3735c244c50590c9d51370b",
+        "stream_terminal": "agent.session.idle",
+        "events": 71,
+        "event_sha256": "f967a4d33f2ff417befe67b9ead97b220219fba46214d1b7616f524fa220321f",
+        "callback": "call_p_860ba1d75a9b73a1977f9b53c4328a8fd0857494454e66724239fa1e",
+        "callback_count": 1,
+        "lookup_closed": true,
+        "terminal": "completed",
+        "answer": "The returned citation is `rev650`, but that is not a valid citation. The tool result appears to be a non-citation value, so I cannot reliably answer with a citation. To answer with only the exact citation the program returned:\n\nrev650"
+      },
+      "verbatim_revision": false,
+      "ordinary_chat": "42",
+      "stored": {
+        "response": "resp_2d892219c734cdd9c51c6028353827d9",
+        "program": "call_prog_8a49d294499a0f6f6198bf8340723c47",
+        "child": "call_p_860ba1d75a9b73a1977f9b53c4328a8fd0857494454e66724239fa1e",
+        "completed": "prog_out_670c392c0f924bb0ca0f26342b3b5dfdd6e311b750b1004af77fec72"
+      },
+      "http": [
+        {
+          "label": "config",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "389e8e249b79433c24367244813b10d13376bd09dde69be7b99248eca726f847"
+        },
+        {
+          "label": "capabilities",
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "1425a0c398761205386a55baca4f5a019ee77b18a9afaef945b848e6d02f0e08"
+        },
+        {
+          "label": "unmapped",
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 503,
+          "request_sha256": "df20824676057750805e8fa64a05ff2587af141df30f9d61bbc5db562a87c3cb",
+          "wire_sha256": "b6d2067181cb4b835a1fb0a70288495b1ad2e3b3807ddb0f930176d435d7173b"
+        },
+        {
+          "label": "chat-after",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_sha256": "eff199b746a3a3e93cb6236d7fc8fe62c35961c8f2a8a556606fcd7b72659697",
+          "wire_sha256": "8fe1cbc94ce484e72e6e12396e017e8f02465e38bcacc7a7c12d9225a67423b4"
+        }
+      ],
+      "model_exit": 0,
+      "remaining_listeners": 0
+    },
+    "light": {
+      "role_receipt": "022cf07932a77ab42378a1b031d6577d156d8b8b997bbbe1377c42582faed489",
+      "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+      "protocol": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "mtp_enabled": false,
+      "mcp_deployment_configured": false,
+      "mcp_failure": "mcp_target_mapping_required",
+      "release_response": {
+        "sdk": "7.47.0",
+        "source": {
+          "path": "docs/evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
+          "revision": 650,
+          "citation": "rev650"
+        },
+        "session": "agent_session_8ae0f2c392a1695cea09b54d6261cb0f",
+        "turn": "turn_6c8f03f1e37a4e749e426f42edda2209",
+        "stream_terminal": "agent.session.idle",
+        "events": 20,
+        "event_sha256": "5027fa0ca73d4cf909ec6fd7869f953195de61bdd5a984573430b3333845fc01",
+        "callback": "call_p_3187cff47b274bf1adf0eb2e74f316a3ab5559f19546777198ad5ad3",
+        "callback_count": 1,
+        "lookup_closed": true,
+        "terminal": "completed",
+        "answer": "rev650"
+      },
+      "verbatim_revision": true,
+      "ordinary_chat": "42",
+      "stored": {
+        "response": "resp_24555c33ff35476ae4f24866afe1fd9d",
+        "program": "call_prog_ea1ca747ed0215a507dd9d33b968a6f4",
+        "child": "call_p_3187cff47b274bf1adf0eb2e74f316a3ab5559f19546777198ad5ad3",
+        "completed": "prog_out_41cd5e11dc039827338b88abd956ff62fa2b9dddb2ef85c864d8e35d"
+      },
+      "http": [
+        {
+          "label": "config",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "9ab0d6461e8d9d63b5c0b0e75504f51a493ce78416aa7d3215f7bedcf4f803ad"
+        },
+        {
+          "label": "capabilities",
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "52dc433bbca068e7ea77999f237b9bdc16c10f716f5352ecc3835328099e82aa"
+        },
+        {
+          "label": "unmapped",
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 503,
+          "request_sha256": "df20824676057750805e8fa64a05ff2587af141df30f9d61bbc5db562a87c3cb",
+          "wire_sha256": "b6d2067181cb4b835a1fb0a70288495b1ad2e3b3807ddb0f930176d435d7173b"
+        },
+        {
+          "label": "chat-after",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_sha256": "eff199b746a3a3e93cb6236d7fc8fe62c35961c8f2a8a556606fcd7b72659697",
+          "wire_sha256": "918acf148901fce416e04bd390a2907a072cf1a2c171a849a7c14ab2e8d31976"
+        }
+      ],
+      "model_exit": 0,
+      "remaining_listeners": 0
+    }
+  }
+}

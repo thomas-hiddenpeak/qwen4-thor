@@ -1,0 +1,48 @@
+{
+  "stage": "first_default_program_pair",
+  "default_revision": 650,
+  "actor": "da9996cd23f982d32d5d2c6e7012e1e2afbf4db546657ad2418461d711076f3d",
+  "setup": {
+    "status": "SETUP_FAILED",
+    "error": "incorrect local evidence path in driver",
+    "model_starts": 0,
+    "requests": 0,
+    "compute_samples": 3,
+    "retained_lease": true
+  },
+  "strict_lease": {
+    "status": "COMMAND_FAILED",
+    "sha256": "7fdc16a228189f383c426a8c040c0924f6153ec811d9df30b7a081c043f2772a"
+  },
+  "primary": {
+    "status": "PASS",
+    "revision": 650,
+    "terminal": "completed",
+    "answer": "rev650\n",
+    "function_calls": 1,
+    "ordinary_chat": "42",
+    "model_exit": 0,
+    "result_sha256": "1211fd1f832ac3469ecb495c5a2eb293dd5d1089d2b8378e11bb5a8a36d53981"
+  },
+  "light": {
+    "status": "FAIL",
+    "scope": "light without a one-time lookup limit",
+    "model_starts": 1,
+    "model_exit": 0,
+    "listeners_after_cleanup": [],
+    "first_completed_result": "rev650",
+    "distinct_programs": [
+      "call_prog_dfd2d7d04f0e101ecfcee08952531a59",
+      "call_prog_702b985e9564d8a865975b53ff854329"
+    ],
+    "distinct_client_callback_ids": [
+      "call_p_92a192cd332ce922bb2783a4f13752a5411e64c50b08c9380ea93e30",
+      "call_p_29763a4a8f235ae533c27755c0a124ee156e880d9aba7644002b7618"
+    ],
+    "reason": "After receiving the exact release citation, the model requested a new program to run the same lookup; the client enforced one callback.",
+    "sampling_temperature": 1,
+    "model_selected_tool_choice": "auto",
+    "first_try_recorded": true
+  },
+  "light_receipt_sha256": "09463dc95e459f88c7d6c870059627f0b386031119bac60eb9496744c9a74ffe"
+}
