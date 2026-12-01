@@ -23,7 +23,8 @@ enum class ModelAssetProfile : uint64_t {
   kSeparator = 6,
   kTtsCustomVoice17B = 7,
   kTtsCodec = 8,
-  kTtsBase17B = 9
+  kTtsBase17B = 9,
+  kTtsVoiceDesign17B = 10
 };
 struct ModelAssetSpec {
   const char* name;

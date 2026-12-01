@@ -72,6 +72,19 @@ Status ValidateProcessor(const io::Json& p, bool codec) {
 }
 }  // namespace
 
+std::optional<detail::ModelAssetProfile> TtsAssetSelection::TalkerProfile()
+    const {
+  using Profile = detail::ModelAssetProfile;
+  using Variant = audio::TtsVariant;
+  if (variant == Variant::kBase17B && (!include_encoder || include_codec))
+    return Profile::kTtsBase17B;
+  if (include_codec && !include_encoder) {
+    if (variant == Variant::kCustomVoice17B) return Profile::kTtsCustomVoice17B;
+    if (variant == Variant::kVoiceDesign17B) return Profile::kTtsVoiceDesign17B;
+  }
+  return std::nullopt;
+}
+
 Status LoadTtsAssets(const std::string& directory, TtsHostAssets* out,
                      GrammarControl control, GrammarFailure* failure,
                      bool include_weights, size_t max_staging_bytes,
@@ -81,16 +94,13 @@ Status LoadTtsAssets(const std::string& directory, TtsHostAssets* out,
     if (failure) *failure = kind;
     return Status::Fail(message);
   };
-  if (!out || !selection.Valid() ||
-      !detail::ValidModelAssetDirectory(directory) ||
+  const auto profile = selection.TalkerProfile();
+  if (!out || !profile || !detail::ValidModelAssetDirectory(directory) ||
       (selection.include_codec &&
        !detail::ValidModelAssetDirectory(directory + "/speech_tokenizer")))
     return fail(GrammarFailure::kDependency, "invalid TTS asset destination");
   // Reject the aggregate before opening any asset or allocating either model.
-  const auto profile = selection.variant == audio::TtsVariant::kBase17B
-                           ? detail::ModelAssetProfile::kTtsBase17B
-                           : detail::ModelAssetProfile::kTtsCustomVoice17B;
-  std::vector<detail::ModelAssetProfile> profiles{profile};
+  std::vector<detail::ModelAssetProfile> profiles{*profile};
   if (selection.include_codec)
     profiles.push_back(detail::ModelAssetProfile::kTtsCodec);
   size_t total = 0;
@@ -135,7 +145,7 @@ Status LoadTtsAssets(const std::string& directory, TtsHostAssets* out,
                                            &next.tokenizer);
     };
     auto status = detail::ReadVerifiedModelAssets(
-        profile, directory, talker_metadata, &next.talker.bytes, control,
+        *profile, directory, talker_metadata, &next.talker.bytes, control,
         failure, include_weights, max_staging_bytes);
     if (!status) return status;
     if (include_weights && !ParseWeights(&next.talker, false, selection.variant,

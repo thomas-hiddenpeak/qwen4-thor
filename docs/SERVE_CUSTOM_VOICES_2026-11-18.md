@@ -1,5 +1,7 @@
 # 原生自定义音色实施计划
 
+2026-12-01 已核对官方 VoiceDesign 的 404 个张量描述、独立权重摘要和生成输入。原生读盘工作进程通过真实元数据验证，含相同尺寸的 CustomVoice 权重使用另一摘要。语义注册、Live 接续和音频验收待完成。 [提示词音色阶段记录](evidence/serve-prompt-voice-20261201/conditioning.json)
+
 承接Serve总计划A01/A10/A12。样本音色的真实授权、持久登记、
 Speech/Chat、客户隔离、撤销、SDK/TLS及主轻/实际恢复已验并进入
 [默认rev326](evidence/serve-voice-delivery-20261119/README.md)。

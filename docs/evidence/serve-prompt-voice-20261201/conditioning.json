@@ -1,0 +1,357 @@
+{
+  "status": "CPU_VERIFIED",
+  "scope": "native 1.7B VoiceDesign checkpoint selection, metadata worker and conditioning before neural inference",
+  "reference": {
+    "checkpoint": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "license": "apache-2.0",
+    "checkpoint_url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "official_model_source": "https://github.com/QwenLM/Qwen3-TTS/tree/022e286b98fbec7e1e916cb940cdf532cd9f488e",
+    "expected_full_talker_sha256": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522",
+    "expected_full_talker_bytes": 3833402552,
+    "shared_decoder_sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "official_config_sha256": "aecd2cc4c1fe9edef1cb7ca7c401685a43879ad43f3f9e883f1c6760b61731e0",
+    "header_sha256": "0e3594fc3c6c3fa05e2175fc7063bedbf9f55be7e9771f11e4770228cf9b2c26",
+    "tensor_count": 404,
+    "header_bytes": 49840,
+    "metadata_git_blobs": {
+      "config.json": {
+        "bytes": 4421,
+        "sha256": "aecd2cc4c1fe9edef1cb7ca7c401685a43879ad43f3f9e883f1c6760b61731e0",
+        "git_blob": "2c2c027c574a85c0d5a5d48e3cfed1a8a051ff9d"
+      },
+      "generation_config.json": {
+        "bytes": 245,
+        "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa",
+        "git_blob": "1872b16d4535564abf2db5d6debe6cddd82b7f2e"
+      },
+      "merges.txt": {
+        "bytes": 1671839,
+        "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "git_blob": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+      },
+      "preprocessor_config.json": {
+        "bytes": 127,
+        "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119",
+        "git_blob": "0525dd953bb9241912f7147666f0d535165d5d4f"
+      },
+      "tokenizer_config.json": {
+        "bytes": 7344,
+        "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670",
+        "git_blob": "6ff9fd60cc623bb54bbd603cbd418c97a11528d7"
+      },
+      "vocab.json": {
+        "bytes": 2776833,
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      },
+      "speech_tokenizer/config.json": {
+        "bytes": 2336,
+        "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+        "git_blob": "06cc8dc4c5ec8a1929086b71b98c313020d9268b"
+      },
+      "speech_tokenizer/configuration.json": {
+        "bytes": 76,
+        "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd",
+        "git_blob": "ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd"
+      },
+      "speech_tokenizer/preprocessor_config.json": {
+        "bytes": 234,
+        "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+        "git_blob": "ba40914f4f49ab98a8ca545d4892ef7291a39592"
+      }
+    }
+  },
+  "oracle": {
+    "status": "PASS",
+    "scope": "Exact structural conditioning before the first neural call",
+    "official_source_sha256": {
+      "configuration_qwen3_tts": "f52867f14fde06a416dd14864d503ce6d13d0a08d5f5da30191e1c80c13f5d18",
+      "modeling_qwen3_tts": "25c42656bcf810f06ef6bc1839bd7083f3c8cfedac3a147c4060b4262b1c96a0"
+    },
+    "weights_loaded": 0,
+    "gpu_contexts": 0,
+    "cases": [
+      {
+        "language": "auto",
+        "full_prefill": false,
+        "text_tokens": [
+          785,
+          5426,
+          10901,
+          518,
+          37145,
+          13
+        ],
+        "instruction_tokens": [
+          32,
+          19300,
+          11,
+          16878,
+          64171,
+          13
+        ],
+        "equal_prefill_rows": 19,
+        "equal_trailing_rows": 6,
+        "native_output_sha256": "86addfc6bf412787788655598be7007e3d41e957a52c11971e012ee5cc5ab3c4"
+      },
+      {
+        "language": "auto",
+        "full_prefill": true,
+        "text_tokens": [
+          785,
+          5426,
+          10901,
+          518,
+          37145,
+          13
+        ],
+        "instruction_tokens": [
+          32,
+          19300,
+          11,
+          16878,
+          64171,
+          13
+        ],
+        "equal_prefill_rows": 26,
+        "equal_trailing_rows": 1,
+        "native_output_sha256": "b72e94cd97577013e09597aab947f7b5f19585ccb62ca64b57d3e581e88b45db"
+      },
+      {
+        "language": "English",
+        "full_prefill": false,
+        "text_tokens": [
+          785,
+          6733,
+          15885,
+          518,
+          11627,
+          13
+        ],
+        "instruction_tokens": [],
+        "equal_prefill_rows": 9,
+        "equal_trailing_rows": 6,
+        "native_output_sha256": "cf41d04829f092736bcecfc7195b05275bee2908f46e3e66a2a5d5ae6c6d4049"
+      },
+      {
+        "language": "English",
+        "full_prefill": true,
+        "text_tokens": [
+          785,
+          6733,
+          15885,
+          518,
+          11627,
+          13
+        ],
+        "instruction_tokens": [],
+        "equal_prefill_rows": 16,
+        "equal_trailing_rows": 1,
+        "native_output_sha256": "b17f373bf165abd351582cc4c169569703adee09a7d67289d89c8cb84f2a2147"
+      },
+      {
+        "language": "Chinese",
+        "full_prefill": false,
+        "text_tokens": [
+          14880,
+          57553,
+          20221,
+          82587,
+          63703,
+          101301,
+          1773
+        ],
+        "instruction_tokens": [
+          99795,
+          5373,
+          101222,
+          29490,
+          100106,
+          57553,
+          1773
+        ],
+        "equal_prefill_rows": 21,
+        "equal_trailing_rows": 7,
+        "native_output_sha256": "706cd199100a59833c69418084049a71cbf5919179aa724c3fbd240ee8dc2feb"
+      },
+      {
+        "language": "Chinese",
+        "full_prefill": true,
+        "text_tokens": [
+          14880,
+          57553,
+          20221,
+          82587,
+          63703,
+          101301,
+          1773
+        ],
+        "instruction_tokens": [
+          99795,
+          5373,
+          101222,
+          29490,
+          100106,
+          57553,
+          1773
+        ],
+        "equal_prefill_rows": 29,
+        "equal_trailing_rows": 1,
+        "native_output_sha256": "e4efa8792c02f8c7e4b5e08ddf0a2c2a808fc559105008b7dbc809bd4f39a286"
+      },
+      {
+        "language": "French",
+        "full_prefill": false,
+        "text_tokens": [
+          2304,
+          5426,
+          17331,
+          3784,
+          54040,
+          13
+        ],
+        "instruction_tokens": [
+          55848,
+          4069,
+          941,
+          1185,
+          11998,
+          1842,
+          1133,
+          7888,
+          13
+        ],
+        "equal_prefill_rows": 23,
+        "equal_trailing_rows": 6,
+        "native_output_sha256": "ca0dda46c1a1707a13ff6147a78ca24f732e37e9faaa54bdb66ca2b4c54f11ba"
+      },
+      {
+        "language": "French",
+        "full_prefill": true,
+        "text_tokens": [
+          2304,
+          5426,
+          17331,
+          3784,
+          54040,
+          13
+        ],
+        "instruction_tokens": [
+          55848,
+          4069,
+          941,
+          1185,
+          11998,
+          1842,
+          1133,
+          7888,
+          13
+        ],
+        "equal_prefill_rows": 30,
+        "equal_trailing_rows": 1,
+        "native_output_sha256": "e83d776983696ce56ccf803bb3a9ab9e7c0917c183837742ae68ce2fafd59786"
+      }
+    ]
+  },
+  "oracle_method": "Each text and codec embedding ID is tagged in a separate CPU coordinate. The original upstream generate() dispatch is stopped before the first neural operation. Its complete input embedding rows and trailing text exactly match the native plan for each case.",
+  "cpp_tests": {
+    "build-test-02.log": {
+      "passed": 41,
+      "test_names": [
+        "tts_voice_design_checks_its_own_metadata_and_shared_tensor_layout",
+        "tts_fixed_configs_accept_official_profiles_and_reject_cross_binding",
+        "tts_config_rejects_attention_projection_and_execution_overrides",
+        "tts_voice_language_tokens_and_sampling_defaults_are_not_silent",
+        "tts_talker_graph_matches_both_independent_checkpoint_headers",
+        "tts_talker_header_rejects_dtype_missing_heads_and_wrong_projections",
+        "tts_codec_graph_matches_real_rvq_transformer_and_waveform_weights",
+        "tts_codec_header_checks_active_graph_and_all_inactive_storage",
+        "tts_weight_extents_reject_overlap_holes_fractional_and_unbounded",
+        "tts_voice_design_omits_speaker_in_streaming_and_full_prefill",
+        "tts_prompt_keeps_instruction_text_and_dual_tracks",
+        "tts_prompt_language_dialect_and_nonstreaming_are_explicit",
+        "tts_prompt_rejects_wrong_template_ids_and_context_exhaustion",
+        "tts_weight_layout_binds_only_verified_extents",
+        "tts_dense_workspace_covers_cache_temporaries_and_budget",
+        "tts_device_binding_rejects_bad_payload_and_preserves_projection",
+        "tts_generation_workspace_accounts_for_both_models_and_history",
+        "tts_weight_expansion_is_exact_bounded_and_transactional",
+        "tts_float_logits_preserve_close_choices_and_reject_overflow",
+        "tts_code_sampling_respects_suppression_penalty_and_top_k",
+        "tts_code_sampling_seed_top_p_and_invalid_values",
+        "tts_generation_state_requires_complete_frames_before_progress",
+        "tts_generation_state_eos_and_budget_do_not_return_partial_frames",
+        "tts_base_variant_requires_actual_base_config_and_header",
+        "tts_base_layout_selects_talker_and_keeps_speaker_prefix_distinct",
+        "tts_base_layout_rejects_prefix_overlap_gaps_and_wrong_storage",
+        "tts_base_workspace_charges_condition_without_changing_builtin_layout",
+        "tts_base_prompt_places_owned_vector_at_official_speaker_position",
+        "tts_base_nonstreaming_keeps_instruction_language_and_text_tracks",
+        "tts_base_invalid_condition_or_content_is_atomic",
+        "tts_base_prompt_rejects_missing_duplicate_and_misplaced_condition",
+        "tts_base_and_builtin_prompt_entrypoints_cannot_substitute_voices",
+        "tts_icl_nonstreaming_matches_official_two_track_sequence",
+        "tts_icl_streaming_short_reference_retains_remaining_target_and_eos",
+        "tts_icl_streaming_long_reference_pads_after_text_eos",
+        "tts_icl_keeps_instruction_language_and_owned_reference",
+        "tts_icl_rejects_missing_and_non_audio_reference_atomically",
+        "tts_icl_rejects_control_tokens_and_context_truncation",
+        "tts_icl_reference_frames_must_be_complete_ordered_and_base_only",
+        "tts_icl_full_reference_limit_is_bounded_without_truncation",
+        "tts_icl_workspace_charges_all_groups_and_embeddings_only_when_used"
+      ],
+      "log_sha256": "ca53f0c088ce19d1476d7cfa53f70bfc6d08f6b95823934dc4f2c2701139f09a"
+    },
+    "asset-cpu-01.log": {
+      "passed": 7,
+      "test_names": [
+        "tts_assets_metadata_publishes_both_profiles_without_opening_weights",
+        "tts_voice_design_worker_checks_own_catalog_and_preserves_output",
+        "tts_assets_combined_budget_cancel_and_deadline_start_no_child",
+        "tts_base_assets_metadata_selects_actual_profile_without_weights",
+        "tts_base_registration_metadata_needs_no_codec_directory",
+        "tts_base_cross_profile_and_codec_failure_preserve_atomic_output",
+        "tts_icl_assets_impossible_selection_rejected_before_worker"
+      ],
+      "log_sha256": "5c454d3546407b350c3cbe88d9ae85f9a79cebb1877827503d1320397e75cf57"
+    }
+  },
+  "translation_units": {
+    "src/audio/tts_model.cu": {
+      "source_sha256": "06c7a836130d355f62e9fc339973dacc2771ceb162cf2234567048fc7269e8e0",
+      "object_sha256": "2e0409436ad822dc9f78852b8dbd32b76665c974a7b42ada91af3e735edf5dc4"
+    },
+    "src/audio/tts_synthesis.cpp": {
+      "source_sha256": "55192ebf018bd1979ef351113b785b2a6b7485faedec9d438659ac3caebdc094",
+      "object_sha256": "eb87f1cc91a37119e6d266a56095ea3645fb81c69204568563e7f59ae53311e9"
+    }
+  },
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1420,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "initial_build": {
+    "result": "LINK_ERROR",
+    "missing_input": "src/audio/tts_codec_layout.cpp in the standalone test link",
+    "log_sha256": "22892f35169b035ee1f6e00bbdc7d12892af82ad0feb50919b249b9b1d1da441",
+    "resolved_by": "Relinked the same four suites with their existing codec-layout implementation."
+  },
+  "full_talker_weights_locally_verified": false,
+  "gpu_model_starts": 0,
+  "public_prompt_voice_creation_verified": false,
+  "public_live_voice_reuse_verified": false,
+  "installed_revision_observed": 644,
+  "remaining": [
+    "read and verify the complete distinct VoiceDesign weights and qualify real synthesis",
+    "wire prompt creation and persistence to Live, including tenant ownership, revocation and recovery",
+    "verify official SDK usage and qualify both release profiles"
+  ]
+}

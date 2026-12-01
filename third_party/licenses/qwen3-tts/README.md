@@ -7,6 +7,7 @@ The configuration constants in `src/audio/tts_config_data.h` and fixtures in
 
 - [CustomVoice 0.6B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice/tree/85e237c12c027371202489a0ec509ded67b5e4b5)
 - [CustomVoice 1.7B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice/tree/0c0e3051f131929182e2c023b9537f8b1c68adfe)
+- [VoiceDesign 1.7B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3). Its talker and predictor have the same tensor layout as CustomVoice 1.7B and different weights.
 - Their identical embedded speech tokenizer (12Hz, 24kHz output).
 
 Weights are not distributed in this repository. Tensor headers are downloaded

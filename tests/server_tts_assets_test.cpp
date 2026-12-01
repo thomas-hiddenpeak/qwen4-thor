@@ -20,9 +20,9 @@ namespace fs = std::filesystem;
 constexpr auto kTalker = detail::ModelAssetProfile::kTtsCustomVoice17B;
 constexpr auto kCodec = detail::ModelAssetProfile::kTtsCodec;
 
-fs::path Assets() {
-  const auto* env = std::getenv("Q4T_TTS_ASSETS");
-  if (!env) throw std::runtime_error("Q4T_TTS_ASSETS required");
+fs::path Assets(const char* variable = "Q4T_TTS_ASSETS") {
+  const auto* env = std::getenv(variable);
+  if (!env) throw std::runtime_error(std::string(variable) + " required");
   return fs::absolute(env);
 }
 struct Fixture {
@@ -52,25 +52,18 @@ struct Fixture {
       std::this_thread::sleep_for(1ms);
     fs::remove_all(directory);
   }
-  void Metadata() {
-    for (auto profile : {kTalker, kCodec}) {
-      const auto sub = profile == kTalker ? fs::path{} : "speech_tokenizer";
+  void Metadata(const fs::path& source = Assets(),
+                detail::ModelAssetProfile talker = kTalker) {
+    for (auto profile : {talker, kCodec}) {
+      const auto sub = profile == talker ? fs::path{} : "speech_tokenizer";
       const auto specs = detail::ModelAssetCatalog(profile);
       for (const auto& spec : specs.first(specs.size() - 1))
-        fs::copy_file(Assets() / sub / spec.name, directory / sub / spec.name);
+        fs::copy_file(source / sub / spec.name, directory / sub / spec.name);
     }
   }
   void BaseMetadata() {
-    const auto* env = std::getenv("Q4T_TTS_BASE_ASSETS");
-    if (!env) throw std::runtime_error("Q4T_TTS_BASE_ASSETS required");
-    for (auto profile : {detail::ModelAssetProfile::kTtsBase17B, kCodec}) {
-      const auto sub =
-          profile == kCodec ? fs::path("speech_tokenizer") : fs::path{};
-      const auto specs = detail::ModelAssetCatalog(profile);
-      for (const auto& spec : specs.first(specs.size() - 1))
-        fs::copy_file(fs::path(env) / sub / spec.name,
-                      directory / sub / spec.name);
-    }
+    Metadata(Assets("Q4T_TTS_BASE_ASSETS"),
+             detail::ModelAssetProfile::kTtsBase17B);
   }
   bool Rejected(TtsAssetSelection selection = {}) {
     return !LoadTtsAssets(directory, &output, control, &failure, false,
@@ -116,6 +109,43 @@ Q4T_TEST(tts_assets_metadata_publishes_both_profiles_without_opening_weights) {
   Q4T_CHECK(f.failure == GrammarFailure::kDependency &&
             f.output.tokenizer.get() == saved && f.output.talker.bytes.empty());
   Q4T_CHECK(f.Reaped());
+  return true;
+}
+
+Q4T_TEST(tts_voice_design_worker_checks_own_catalog_and_preserves_output) {
+  using V = q4t::audio::TtsVariant;
+  constexpr auto profile = detail::ModelAssetProfile::kTtsVoiceDesign17B;
+  const TtsAssetSelection design{V::kVoiceDesign17B};
+  Q4T_CHECK(design.TalkerProfile() == profile);
+  const auto expected = detail::ModelAssetCatalog(profile);
+  const auto custom = detail::ModelAssetCatalog(kTalker);
+  Q4T_CHECK(expected.size() == 7 && custom.size() == 7);
+  Q4T_CHECK(expected.back().bytes == custom.back().bytes);
+  Q4T_CHECK(std::string_view(expected.back().sha256) ==
+            kNativeTtsDesignWeightSha256);
+  Q4T_CHECK(std::string_view(expected.back().sha256) != custom.back().sha256);
+  Fixture f;
+  f.Metadata(Assets("Q4T_TTS_DESIGN_ASSETS"), profile);
+  for (auto sub : {"", "speech_tokenizer"})
+    Q4T_CHECK(!mkfifo((f.directory / sub / "model.safetensors").c_str(), 0600));
+  Q4T_CHECK(LoadTtsAssets(f.directory, &f.output, f.control, &f.failure, false,
+                          kTtsAssetStagingBytes, design));
+  Q4T_CHECK(f.output.variant == V::kVoiceDesign17B && f.output.tokenizer);
+  Q4T_CHECK(f.output.talker.bytes.empty() && f.output.codec.bytes.empty());
+  Q4T_CHECK(f.control.counters->started == 2 && f.Reaped());
+  const auto* saved = f.output.tokenizer.get();
+  const auto rejected = [&](TtsAssetSelection selection) {
+    return !LoadTtsAssets(f.directory, &f.output, f.control, &f.failure, false,
+                          kTtsAssetStagingBytes, selection) &&
+           f.failure == GrammarFailure::kDependency &&
+           f.output.tokenizer.get() == saved &&
+           f.output.variant == V::kVoiceDesign17B && f.Reaped();
+  };
+  Q4T_CHECK(rejected({}) && rejected({V::kBase17B}));
+  const auto workers = f.control.counters->started.load();
+  Q4T_CHECK(rejected({V::kVoiceDesign17B, false}));
+  Q4T_CHECK(rejected({V::kVoiceDesign17B, true, true}));
+  Q4T_CHECK(f.control.counters->started == workers);
   return true;
 }
 

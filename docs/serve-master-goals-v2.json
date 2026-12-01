@@ -1250,6 +1250,11 @@
         "publication": 642,
         "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
+      },
+      "prompt_voice_conditioning_20261201": {
+        "state": "native_checkpoint_and_conditioning_cpu_verified",
+        "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
+        "real_prompt_creation_and_live_reuse": "pending"
       }
     },
     {
@@ -7743,6 +7748,11 @@
         "publication": 642,
         "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
+      },
+      "prompt_voice_conditioning_20261201": {
+        "state": "native_checkpoint_and_conditioning_cpu_verified",
+        "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
+        "real_prompt_creation_and_live_reuse": "pending"
       }
     },
     {
@@ -10718,6 +10728,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "prompt_voice_conditioning_20261201": {
+        "state": "native_checkpoint_and_conditioning_cpu_verified",
+        "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
+        "real_prompt_creation_and_live_reuse": "pending"
       }
     },
     {
@@ -16774,6 +16789,11 @@
         "publication": 642,
         "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
+      },
+      "prompt_voice_conditioning_20261201": {
+        "state": "native_checkpoint_and_conditioning_cpu_verified",
+        "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
+        "real_prompt_creation_and_live_reuse": "pending"
       }
     }
   ],

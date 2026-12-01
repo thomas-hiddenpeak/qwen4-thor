@@ -13,12 +13,6 @@
 namespace q4t::audio {
 namespace {
 
-bool Variant(TtsVariant variant) {
-  return variant == TtsVariant::kCustomVoice06B ||
-         variant == TtsVariant::kCustomVoice17B ||
-         variant == TtsVariant::kBase17B;
-}
-
 Status Pack(const io::Json& header, size_t bytes,
             const std::vector<TtsTensorContract>& tensors,
             TtsWeightLayout* out) {
@@ -52,7 +46,7 @@ Status ParseTtsCodecWeightLayout(const io::Json& header, size_t bytes,
 
 Status ValidateTtsWeightLayout(const TtsWeightLayout& layout,
                                TtsVariant variant, bool codec) {
-  if (!Variant(variant)) return Status::Fail("TTS variant differs");
+  if (!IsTtsVariant(variant)) return Status::Fail("TTS variant differs");
   const auto specs =
       codec ? TtsCodecDecoderTensorContracts() : TtsTensorContracts(variant);
   if (layout.tensors.size() != specs.size())
@@ -172,7 +166,7 @@ Status BindTtsDeviceWeights(const void* data, size_t bytes,
 Status PlanTtsDenseWorkspace(TtsVariant variant, bool predictor, size_t rows,
                              size_t context, size_t max_bytes,
                              TtsDenseLayout* out) {
-  if (!out || !Variant(variant) || rows == 0 || rows > context ||
+  if (!out || !IsTtsVariant(variant) || rows == 0 || rows > context ||
       context > (predictor ? 16 : 32768))
     return Status::Fail("TTS dense dimensions exceed context");
   TtsDenseLayout w;
