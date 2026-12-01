@@ -35,6 +35,7 @@ from .issued_sip_disposition import campaign as sip_disposition_campaign
 from .issued_upload_sdk import campaign as upload_handoff_campaign
 from .issued_response_record import campaign as response_record_campaign
 from .batch_project_receipt import campaign as batch_project_campaign
+from .voice_lifecycle_receipt import campaign as voice_lifecycle_campaign
 from .issued_webrtc_sdk import campaign as webrtc_call_campaign
 from .issued_incoming_sdk import campaign as incoming_call_campaign
 from .issued_outbound_sdk import campaign as outbound_sip_campaign
@@ -477,6 +478,10 @@ def render():
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = project_review_campaign(
         EVIDENCE / 'serve-project-review-sdk-20261130', CLIENTS, catalog)
+    sources[name] = source
+    suites.append((name, (source['revision'], packets, statuses)))
+    name, packets, statuses, source = voice_lifecycle_campaign(
+        EVIDENCE / 'serve-voice-sdk-lifecycle-20261201', CLIENTS, catalog)
     sources[name] = source
     suites.append((name, (source['revision'], packets, statuses)))
     name, packets, statuses, source = batch_project_campaign(

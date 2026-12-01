@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+已登记的 rev644 轻量配置通过六版官方 SDK 的授权录音、自定义语音和撤销闭环。两版 Node 发出 26 个请求，四版 Python 发出 54 个。每版都将自己刚收到的 WAV 原字节交给独立 ASR，转写得到完整目标句。80 个响应中有 54 个成功、24 个预期 404、2 个预期 400。两个模型分别完成独立 Chat 并回答 42，两次严格租约累计 282 次 NVML 查询通过。客户端矩阵新增 34 个实际成功组合，目前范围内 231 个方法中，219 个均有六版实机成功证据，共 1,314 个组合；依赖外部资源的 12 项继续待交付。 [两轮实机回执](evidence/serve-voice-sdk-lifecycle-20261201/issued.json) · [客户端矩阵](evidence/serve-sdk-business-index-20261128/business.csv)
+
 语音验收现在记录官方 SDK 发送的 Accept，同时核对响应类型、SDK 读取的原始字节和解码后的 WAV。六版 SDK 的 60 次本机 TLS 请求通过，六版 Speech 都明确请求 application/octet-stream。使用登记轻量容量的候选引擎完成前三版 Python 客户端共 41 个请求，三次独立 ASR 均得到完整目标句，撤销后合成返回 404。第四版已收 7 个响应，下一次 Speech 期间严格验收器因 NVML 超时终止。合计有 48 个真实响应，CPU 协议验证和候选局部业务分别记录，正式发行矩阵仍待核验。 [六版客户端](evidence/serve-voice-sdk-lifecycle-20261201/cpu-accept.json) · [反例](evidence/serve-voice-sdk-lifecycle-20261201/accept-controls.json) · [设备现场](evidence/serve-voice-sdk-lifecycle-20261201/candidate-light-accept.json)
 
 六版官方 SDK 的语音客户端通过 60 次本机 TLS 请求。三版较新客户端可直接调用八个语音方法，三版较旧客户端以通用请求调用七个授权录音和声音管理方法，Speech 均有具名方法。修正了 Node 6.34.0 独立安装目录的识别。测试核对了上传文件、合成音频字节、错误响应和 SDK 版本，使用已存响应回放；真实服务的六客户端业务覆盖数仍待本轮模型短验更新。 [客户端验证记录](evidence/serve-voice-sdk-lifecycle-20261201/cpu.json)

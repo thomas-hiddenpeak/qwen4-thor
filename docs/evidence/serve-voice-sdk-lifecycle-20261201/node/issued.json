@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "family": "node",
+  "clients": [
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "revision": 644,
+  "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+  "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "profile": "light",
+  "qualified_profile_sha256": "8b67e6657570f3bb26401ff21931e924e66458e605341fd8c8ed5e11ec7b7b0d",
+  "publication_sha256": "052c15a6f9abfa7d882a241ad286805882b49ee57507fbd31070fd70306ce97f",
+  "cpu_sha256": "b7f58edfd7277931aeefe583b931a8859801d37d796fe3c2992cf30fce5ce617",
+  "source_commit": "a06bb6f8ab4cc9e866c555df70e352fb790e7e38",
+  "actors": {
+    "actors/capture_exchange.py": "733e42001dd8cc18a61698caf18e727f34b8fc0c5444de76a1a17e196e384a5d",
+    "actors/capture_business.py": "14ce8d1dde4fe2a9927afe800c946d5f5a509620beb444b8ffef0ce2a2f61195",
+    "actors/voice_lifecycle_receipt.py": "bd652d96dfcb1247b1147656b26c91e811d355e2a687e042ab63e6dda0e401f4",
+    "actors/voice_lifecycle_business.py": "14af57cc15d89d04b13e40569d98eec4dc04fcebffc4efca09c149b5a43f5960",
+    "actors/voice_sdk.py": "3b89d05d218cb3e52960da5231afdc30ff647b108a2de07e87c130d7873d31d4",
+    "actors/voice_sdk.mjs": "efe418d6cf1a33a961d699d3286bf4eef96a23b86e4b2e16f2472ad187693007",
+    "actors/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "node/actors/issued_light.py": "1bd437b5c0388130899bb97ff9fa3aaa618be4d3ce0a09149ebb9d58c88e1631",
+    "node/actors/namespace.sh": "bb41857d0986e9c45f0c4dbe45fa44fab535bb3e1628e02e36a451e3ac3e2173",
+    "node/actors/stage.py": "65507d8d964ed3a58713526689c4ac7c5c5b12a2b6d826fa794e6b1c52b5d081"
+  },
+  "clips": {
+    "consent": {
+      "file": "aiden-consent.wav",
+      "content_type": "audio/wav",
+      "bytes": 326444,
+      "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1"
+    },
+    "sample": {
+      "file": "aiden-sample.wav",
+      "content_type": "audio/wav",
+      "bytes": 215084,
+      "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88"
+    },
+    "different": {
+      "file": "fixture-different.wav",
+      "content_type": "audio/wav",
+      "bytes": 207404,
+      "sha256": "facd786ec5c836661e07a041719a2c89d8ddb8bfca285a951e6391402c951a0e"
+    },
+    "negated": {
+      "file": "fixture-negated.wav",
+      "content_type": "audio/wav",
+      "bytes": 395564,
+      "sha256": "d177f750e5650e6897676e62c348bcd79f3a2ba84897b9e375e4a0f82c8434b2"
+    }
+  },
+  "requests": 26,
+  "http_status_counts": {
+    "200": 18,
+    "404": 8
+  },
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 26,
+    "chats": 1,
+    "controls": 27
+  },
+  "seconds": 99.505,
+  "limits": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 26,
+    "chats": 1,
+    "controls": 500,
+    "seconds": 360
+  },
+  "chat": "42",
+  "lease_status": "COMPLETED",
+  "lease_sha256": "1f3d841b0f78ef2e3e50d16491673eb8b25f90d87e3e998c60c699e69370d641",
+  "queries_sha256": "2121ef1cb9f592060fed10d9c4c3d04c961c7b717a5238645cf33f248e1afe1d",
+  "all_samples": 101,
+  "sampler_reaped": true,
+  "start_utc": "2026-12-01T08:47:32.092447+00:00",
+  "finish_utc": "2026-12-01T08:49:13.055515+00:00",
+  "source_request_ids": 26,
+  "wire_sha256": "9ddb1ef78a151e871f729b6d037af779c09a15a95278fa4e21e5077b130e95f5",
+  "business_sha256": "16d5ad8f085b156198744a6b03e66ae8809c94f09e35ddb5d8db57238ea0c2b8",
+  "passive_host_observation": {
+    "samples": 8,
+    "scope": "supplemental procfs only",
+    "covers_startup": false,
+    "psi_available": false,
+    "kernel_nv_err_no_memory": 2,
+    "kernel_messages_sha256": "7eaca29ddc7547ef58d33d5284a47201a8594d6e94188929c01584930eef9e19",
+    "first_sample_seconds": 93.492,
+    "last_sample_seconds": 100.497,
+    "min_available_bytes": 31614427136,
+    "min_cma_free_bytes": 774144,
+    "raw_sha256": "56379c81ac2a311c241f93d87ff222083f4cfc176e1d3cfc19648bb44e2582f5",
+    "sampling_note": "PSI is absent in this kernel. The first auxiliary recorder omitted its rows; a separate best-effort procfs recorder covered the end of the run. The independent strict GPU queries covered the full run."
+  },
+  "protected_files": 20,
+  "ports_released": true,
+  "model_exit": 0,
+  "remaining_processes": 0,
+  "private_receipt_sha256": "aca34dfd741468d822b85e6775c45e3dd9f7ad35d4bc0693506c825257cf2634"
+}

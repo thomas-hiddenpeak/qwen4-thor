@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "Two independently completed strict GPU leases, one signed rev644 light profile and native TLS. Actual Node and Python SDK resource methods were replayed with per-client ownership and independent ASR.",
+  "revision": 644,
+  "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+  "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "profile": "light",
+  "profile_record_sha256": "8b67e6657570f3bb26401ff21931e924e66458e605341fd8c8ed5e11ec7b7b0d",
+  "publication_sha256": "052c15a6f9abfa7d882a241ad286805882b49ee57507fbd31070fd70306ce97f",
+  "cpu_sha256": "b7f58edfd7277931aeefe583b931a8859801d37d796fe3c2992cf30fce5ce617",
+  "group_receipts": {
+    "node": "c0a375dbd840c92fe9dc42890eeba80322fd2579c741e942d2d10779e3e9bdca",
+    "python": "6ae9196f83dd194a23d8864f560b8108f477f84e9291efad4668fb82ae77d64d"
+  },
+  "chronological_groups": [
+    "node",
+    "python"
+  ],
+  "requests": 80,
+  "http_status_counts": {
+    "200": 54,
+    "404": 24,
+    "400": 2
+  },
+  "distinct_sdks": 6,
+  "starts": 2,
+  "independent_chats": 2,
+  "wire_sha256": "0cbc73546cc96d5f06cacf6610e0d326f879bdb4bf0c5e6301d95c5a245022a6"
+}

@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "sdk_requests": 54,
+  "clients": [
+    {
+      "sdk": "python-2.8.1",
+      "role": "alpha",
+      "consent": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "voice": "voice_6610b7d614af8efabfd0849ac8d5377f",
+      "requests": 15,
+      "wave": {
+        "file": "speech.wav",
+        "content_type": "audio/wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "transcript": "The blue train arrives at noon."
+    },
+    {
+      "sdk": "python-2.33.0",
+      "role": "beta",
+      "consent": "cons_05eadb82b89644105df7f1b574ddf178",
+      "voice": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0",
+      "requests": 13,
+      "wave": {
+        "file": "speech.wav",
+        "content_type": "audio/wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "transcript": "The blue train arrives at noon."
+    },
+    {
+      "sdk": "python-3.42.1",
+      "role": "alpha",
+      "consent": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "voice": "voice_87f29b5569ec0a2224cd30c906e45180",
+      "requests": 13,
+      "wave": {
+        "file": "speech.wav",
+        "content_type": "audio/wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "transcript": "The blue train arrives at noon."
+    },
+    {
+      "sdk": "python-3.55.1",
+      "role": "beta",
+      "consent": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "voice": "voice_57a4de65b2a4da741bcf4a544f97a6cb",
+      "requests": 13,
+      "wave": {
+        "file": "speech.wav",
+        "content_type": "audio/wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "transcript": "The blue train arrives at noon."
+    }
+  ],
+  "publication": 644,
+  "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+  "chat": "42",
+  "wire_sha256": "bbe0549fc62ad54ea91b7ab1e24a6d9a709422ff04599f36abe350b7e6e74066"
+}

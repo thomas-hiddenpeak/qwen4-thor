@@ -1,0 +1,3417 @@
+[
+  {
+    "sdk": "node-6.34.0",
+    "label": "consent",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-2e079957a4d14dd062ef85da7cb22e17",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-5-consent",
+      "language": "en",
+      "recording": {
+        "file": "aiden-consent.wav",
+        "bytes": 326444,
+        "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "194405134cc5a609f755d6879a60db1fcf4344862ab6e326ed3b93f4d1ee53c6",
+    "request_bytes": 326822,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "object": "audio.voice_consent",
+      "created_at": 1796114887,
+      "name": "q4t-voice-5-consent",
+      "language": "en"
+    },
+    "response_sha256": "894e7111c7e02ccc21ac2cca9e67f712849770d97a9872f1abde36bd0dbc2009",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "object": "audio.voice_consent",
+      "created_at": 1796114887,
+      "name": "q4t-voice-5-consent",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "527ca970a857c79e87e579d35996cd0c2d9f0a7045e740e4fdfc984f6bda50ec"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "foreign-consent",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-d098c2fd131b552986bcd37509acd3cb",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_0620d151c101bccbcaa71c287987d486",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "662f561f3bc50a41f336e067a9ebe432f788d33f727ac933cf9007e7114299cb"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "rename",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-498425439a0878c5c464aae602a48329",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents/cons_0620d151c101bccbcaa71c287987d486",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-5-renamed"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "34c7cfa911f90f4b8f23a57035fa7d35d4e6abba42c60744988e5be09701bd28",
+    "request_bytes": 30,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "object": "audio.voice_consent",
+      "created_at": 1796114887,
+      "name": "q4t-voice-5-renamed",
+      "language": "en"
+    },
+    "response_sha256": "8115b3af4678d6090593d73cf327fe817a1c9562b0f9df7357bb880f23b27f78",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "object": "audio.voice_consent",
+      "created_at": 1796114887,
+      "name": "q4t-voice-5-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "85352798ea58368c7be90f3224b2fe4f13bc77aed69b2d2b3ad8da708f45d03d"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "list",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-455bf735a2fae52143e758392211feb5",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents",
+    "query": {
+      "limit": "4"
+    },
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_0620d151c101bccbcaa71c287987d486",
+          "object": "audio.voice_consent",
+          "created_at": 1796114887,
+          "name": "q4t-voice-5-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_0620d151c101bccbcaa71c287987d486",
+      "last_id": "cons_0620d151c101bccbcaa71c287987d486",
+      "has_more": false
+    },
+    "response_sha256": "6416538e04c31ffa147ab694b819b9fe237e8d27976c5008439185164d475793",
+    "response_bytes": 291,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_0620d151c101bccbcaa71c287987d486",
+          "object": "audio.voice_consent",
+          "created_at": 1796114887,
+          "name": "q4t-voice-5-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_0620d151c101bccbcaa71c287987d486",
+      "last_id": "cons_0620d151c101bccbcaa71c287987d486",
+      "has_more": false
+    },
+    "sdk_receipt_sha256": "dea1ed441a0d79a2946058ba3ea52fcb460b3bd62d1990808d837eb741dfc304"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "read",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-d10139cd40bc137e22fbba6ec3d37751",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_0620d151c101bccbcaa71c287987d486",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "object": "audio.voice_consent",
+      "created_at": 1796114887,
+      "name": "q4t-voice-5-renamed",
+      "language": "en"
+    },
+    "response_sha256": "8115b3af4678d6090593d73cf327fe817a1c9562b0f9df7357bb880f23b27f78",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "object": "audio.voice_consent",
+      "created_at": 1796114887,
+      "name": "q4t-voice-5-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "362e81c5e904e83f558f78792f112f59eb1628af36d6bc5300d3d7776e120af1"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "register",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-47c41dc9bc91840ae6e8ee0555251052",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-5-sample",
+      "type": "audio_sample",
+      "consent": "cons_0620d151c101bccbcaa71c287987d486",
+      "audio_sample": {
+        "file": "aiden-sample.wav",
+        "bytes": 215084,
+        "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "fd2a5285a96174ad176de471a4b3a7e29f3aacee1cbeca78a5600c0ce56afc6c",
+    "request_bytes": 215594,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_df336bb9e0450d1986f8baa67b6b025b",
+      "object": "audio.voice",
+      "created_at": 1796114898,
+      "name": "q4t-voice-5-sample",
+      "type": "audio_sample"
+    },
+    "response_sha256": "7fd1666ef3404bf980dbca89eedf634f44d2a1e3f9c2ceaa61fbc4c84b28a9ae",
+    "response_bytes": 144,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_df336bb9e0450d1986f8baa67b6b025b",
+      "object": "audio.voice",
+      "created_at": 1796114898,
+      "name": "q4t-voice-5-sample",
+      "type": "audio_sample"
+    },
+    "sdk_receipt_sha256": "09e81b368d9a57cb347a079e8e9f18177e1b2d2f7137f9b4c227a27ea8037b64"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "foreign-speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-008ff173d770014359b25ce952d1fc0c",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_df336bb9e0450d1986f8baa67b6b025b"
+      },
+      "input": "The blue train arrives at noon.",
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "4fc4fef2003bb476a9d60b98777ae20176fb163bb46b88def18c6b78f937cebc",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "82f2448f44aeefc8f0d15c35e3309854e29ee665e628e95fd5cf054e54484ce6"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-70b920b1b1969f275a9d55c9597a78e6",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_df336bb9e0450d1986f8baa67b6b025b"
+      },
+      "input": "The blue train arrives at noon.",
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "4fc4fef2003bb476a9d60b98777ae20176fb163bb46b88def18c6b78f937cebc",
+    "request_bytes": 158,
+    "status": 200,
+    "response_mime": "application/octet-stream",
+    "reply": null,
+    "response_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+    "response_bytes": 145964,
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_ok": true,
+    "sdk_result": {
+      "bytes": 145964,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_receipt_sha256": "8995e9ffb6fc1c8229f724a32c6afadf8d0d41b3831bf7e2b312d892249c13db"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "asr",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-ae91d1459c7ba238ec675b884f05dbd2",
+    "method": "POST",
+    "path": "/v1/audio/transcriptions",
+    "query": {},
+    "request": {
+      "model": "qwen3-asr-0.6b",
+      "response_format": "json",
+      "file": {
+        "file": "speech.wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "2fa680cd356e25834ace433a8d99c96284ed039ef51656168ded43179d344d19",
+    "request_bytes": 146335,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "response_sha256": "0ec3ebe0f7598e3be8522b058e53ab0548923b31f59d47ad6611586b3e6527e6",
+    "response_bytes": 210,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "sdk_receipt_sha256": "43b5f99bafb0c16fd98d9ad0e52e394ccc0176e0a554c9115f4ce1ab53e7af65"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "revoke",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-8a4c8bd486e5fc5a8e407b88ba2ac967",
+    "method": "DELETE",
+    "path": "/v1/audio/voice_consents/cons_0620d151c101bccbcaa71c287987d486",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "response_sha256": "1d9843a96662b74d12b11bd05d94fadc385320e0107d5014a4929c2034b93428",
+    "response_bytes": 92,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0620d151c101bccbcaa71c287987d486",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "821c3a324a6936c55e7dc12f13482a7b6a61bba281da9b7edc4bb7c4133753a4"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "revoked-speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-043ba42b983d7ce3da89cec155953c26",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_df336bb9e0450d1986f8baa67b6b025b"
+      },
+      "input": "The blue train arrives at noon.",
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "4fc4fef2003bb476a9d60b98777ae20176fb163bb46b88def18c6b78f937cebc",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "9dbeb59d5bff486d357a55bc15345044f61250619ab9361399e5997bf1f66017"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "delete-voice",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-e5c1fd4c98c8bab3aa597d6ae106f9e8",
+    "method": "DELETE",
+    "path": "/v1/audio/voices/voice_df336bb9e0450d1986f8baa67b6b025b",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_df336bb9e0450d1986f8baa67b6b025b",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "response_sha256": "20436e28cae0bc7ce847deccabc733e695cffd42dd33ac3a754f89d503560ac5",
+    "response_bytes": 93,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_df336bb9e0450d1986f8baa67b6b025b",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "sdk_receipt_sha256": "91757559cbf861fe6d8b6ff7334f85f0b9d468b9b1982ec5ad0d6beab15c6b5c"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "label": "deleted-consent",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "js",
+    "sdk_version": "6.34.0",
+    "trace": "req-8b250e81d7e2cad7074bfe388723854a",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_0620d151c101bccbcaa71c287987d486",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "25f5d5dbc364c07f10d8e8dab814b00c8ebb0e68d06fb01a27104464d949c4dc"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "consent",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-00953f92d8e46d29dad9d4bc86264ae6",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-6-consent",
+      "language": "en",
+      "recording": {
+        "file": "aiden-consent.wav",
+        "bytes": 326444,
+        "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "9e4766b6c7cd8ab76a3f6ed66040573270cac046058323e2225603b15d143566",
+    "request_bytes": 326822,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "object": "audio.voice_consent",
+      "created_at": 1796114920,
+      "name": "q4t-voice-6-consent",
+      "language": "en"
+    },
+    "response_sha256": "43ab59cc1eea0e89c8d4fad68dc6b988096797a3480ce6c181bc5317ac559f77",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "object": "audio.voice_consent",
+      "created_at": 1796114920,
+      "name": "q4t-voice-6-consent",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "8ab5d5797a0777d4716712873d2d78a26cd8bca241da82408f547bd570856fd4"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "foreign-consent",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-bc70147ca9998b8d6b56dc958236a6ed",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_0051ccf488995e84ddcd1ea0a612e34a",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "91809803363d8c7d714d870ec01a76a01174d0d05fa54bd20675604a6a9296a5"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "rename",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-d6f3bf101055045a3f43b9ad232b3b46",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents/cons_0051ccf488995e84ddcd1ea0a612e34a",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-6-renamed"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "39090d2d1c3fb61388e1dd8b2065aa6c1d25003fcf62a2ac5bedc56d76e19954",
+    "request_bytes": 30,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "object": "audio.voice_consent",
+      "created_at": 1796114920,
+      "name": "q4t-voice-6-renamed",
+      "language": "en"
+    },
+    "response_sha256": "5ab18075faf7e7c965fd1a02694977d009665c866db901a520851d603c13ef0a",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "object": "audio.voice_consent",
+      "created_at": 1796114920,
+      "name": "q4t-voice-6-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "8677b8c22ebe39b3be7ce81c6345087e1b3d20500564b9283fe310bb8424729d"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "list",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-560a0917d16f23fa3455da1527d206d7",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents",
+    "query": {
+      "limit": "4"
+    },
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+          "object": "audio.voice_consent",
+          "created_at": 1796114920,
+          "name": "q4t-voice-6-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "last_id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "has_more": false
+    },
+    "response_sha256": "49b9382741d927c87160e3b80e555354fcea22ff872475b6acbb3f913b1fb466",
+    "response_bytes": 291,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+          "object": "audio.voice_consent",
+          "created_at": 1796114920,
+          "name": "q4t-voice-6-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "last_id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "has_more": false
+    },
+    "sdk_receipt_sha256": "dc1f6f2504ea51cecb7c9a81ba4ec059ea75c2d5f10eedaafeb411268f969b6b"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "read",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-9cd4a093c28a2fec80696d4b00233fcb",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_0051ccf488995e84ddcd1ea0a612e34a",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "object": "audio.voice_consent",
+      "created_at": 1796114920,
+      "name": "q4t-voice-6-renamed",
+      "language": "en"
+    },
+    "response_sha256": "5ab18075faf7e7c965fd1a02694977d009665c866db901a520851d603c13ef0a",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "object": "audio.voice_consent",
+      "created_at": 1796114920,
+      "name": "q4t-voice-6-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "f623d8fb9d472f79efd5660816916933a436ac5eac27fbc337d577c08eca790d"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "register",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-88d09153f9170b74c8a784330f7f1b0c",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-6-sample",
+      "type": "audio_sample",
+      "consent": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "audio_sample": {
+        "file": "aiden-sample.wav",
+        "bytes": 215084,
+        "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "64d3100c010bbc6546d727c4542fb523311debb55bbf16ae3101c244154f3db1",
+    "request_bytes": 215594,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874",
+      "object": "audio.voice",
+      "created_at": 1796114931,
+      "name": "q4t-voice-6-sample",
+      "type": "audio_sample"
+    },
+    "response_sha256": "0c4f3ceb742d811a14a1fa77ad62df4a2f0683963c5b532bd77f039fc91b4651",
+    "response_bytes": 144,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874",
+      "object": "audio.voice",
+      "created_at": 1796114931,
+      "name": "q4t-voice-6-sample",
+      "type": "audio_sample"
+    },
+    "sdk_receipt_sha256": "f19ff917b0da13f9b17cc80001866bd8657e2d159f40d643e7752eda3bb02d4e"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "foreign-speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-c230e632679a2c5617d2d1169e6bf9ac",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874"
+      },
+      "input": "The blue train arrives at noon.",
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "77300cfef392a8971685b56be5a1e32a3dfd2091e47cd20eb97d4ff80cbb12ae",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "6e72070464952675534743a50c4edd1b0d732d6710daa130aa362f20b4d1ab29"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-5d2c863d010edf86a681c583e11230a6",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874"
+      },
+      "input": "The blue train arrives at noon.",
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "77300cfef392a8971685b56be5a1e32a3dfd2091e47cd20eb97d4ff80cbb12ae",
+    "request_bytes": 158,
+    "status": 200,
+    "response_mime": "application/octet-stream",
+    "reply": null,
+    "response_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+    "response_bytes": 145964,
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_ok": true,
+    "sdk_result": {
+      "bytes": 145964,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_receipt_sha256": "cb790c8425cc81e7e81515e4fe52b00bc2a4ef5df2d57f8c66846fe9a41b4768"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "asr",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-857f4334a8df4b54b2852b8ee403cac8",
+    "method": "POST",
+    "path": "/v1/audio/transcriptions",
+    "query": {},
+    "request": {
+      "model": "qwen3-asr-0.6b",
+      "response_format": "json",
+      "file": {
+        "file": "speech.wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "a101d89cc40d024c75d0e33e2b4d471873d96ca1013262a770b9ed89a1bb6441",
+    "request_bytes": 146335,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "response_sha256": "0ec3ebe0f7598e3be8522b058e53ab0548923b31f59d47ad6611586b3e6527e6",
+    "response_bytes": 210,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "sdk_receipt_sha256": "a168a3b3c6f5e83fdb70a2ee2ee6fb2edebb90671f7428e8bfc6f4ee1d5239f8"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "revoke",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-06787552a4e92f440d4042dca97ff6a4",
+    "method": "DELETE",
+    "path": "/v1/audio/voice_consents/cons_0051ccf488995e84ddcd1ea0a612e34a",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "response_sha256": "f82c9b79575c2648aee10dbceb83c1bfc3c16159bd4b1c544ebb596c79e40c81",
+    "response_bytes": 92,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_0051ccf488995e84ddcd1ea0a612e34a",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "5f49e81c480df0c71a0bb9574cb787e4cc1bed4aa961ecab0b397b576e10a81e"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "revoked-speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-dfe4586fa8b918ac3b256e5ea4dca577",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874"
+      },
+      "input": "The blue train arrives at noon.",
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "77300cfef392a8971685b56be5a1e32a3dfd2091e47cd20eb97d4ff80cbb12ae",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "5929f0e2de51824484d357ce91ef7a23f5edcbf8f0b5755667d993f10273b8a2"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "delete-voice",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-0a9abdb21d87ea0c962af7c86c03c871",
+    "method": "DELETE",
+    "path": "/v1/audio/voices/voice_4c6e684c30b8d5fedc2619fb1b84b874",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "response_sha256": "bc03f159084098d2d94561c1891384960a709916c4167ef3bee72b431b646cf0",
+    "response_bytes": 93,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_4c6e684c30b8d5fedc2619fb1b84b874",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "sdk_receipt_sha256": "01383ca751777edb200d5f0737b01015fcefaacc8054684b02ae586796fdff3f"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "label": "deleted-consent",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "js",
+    "sdk_version": "7.47.0",
+    "trace": "req-135481719f382c9b35b5a1dd6ca03a4f",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_0051ccf488995e84ddcd1ea0a612e34a",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "5954aff7c37b3ed0c6649cf0ecfaa22b18f72006feeea1074b4d4c4893611730"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "negated-consent",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-e68428af4a5f93aaab6e287c768d2104",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-1-consent",
+      "language": "en",
+      "recording": {
+        "file": "fixture-negated.wav",
+        "bytes": 395564,
+        "sha256": "d177f750e5650e6897676e62c348bcd79f3a2ba84897b9e375e4a0f82c8434b2",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "abffeedbff2a06db83e5755a90c8ae230ee1e9f0d26eb847dd8961d09d549ee5",
+    "request_bytes": 395944,
+    "status": 400,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Recording does not match the complete consent phrase",
+        "type": "invalid_request_error",
+        "code": "voice_consent_mismatch",
+        "param": null
+      }
+    },
+    "response_sha256": "2088195093b292cc87340761d05c70e6ad4d73771c9b1fcc65bbce87121f74d7",
+    "response_bytes": 152,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "1d47d5957f5f3d9b5e92edbf449e6d69a0e4735f173822803115c0fde48eca72"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "consent",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-153a298e9f71c7e9397e8be599117217",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-1-consent",
+      "language": "en",
+      "recording": {
+        "file": "aiden-consent.wav",
+        "bytes": 326444,
+        "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "a2ea6eb850210f008262f7aa10aa87f075c4dad5978555dc9ec75e084e7063f9",
+    "request_bytes": 326822,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "object": "audio.voice_consent",
+      "created_at": 1796115205,
+      "name": "q4t-voice-1-consent",
+      "language": "en"
+    },
+    "response_sha256": "403406e8e10f807254a2b01b76c5f12f884d9d5fdb2313dd680e9efa07d9940c",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "object": "audio.voice_consent",
+      "created_at": 1796115205,
+      "name": "q4t-voice-1-consent",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "8f317e04d21385b57d417a4eddaac4e4f6004d421956a09f91a769dd4e176532"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "foreign-consent",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-e49bdcc91ca314b897df93b0ee236464",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_bd9c33fc1a86896174c771071c3fc518",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "53d8f4f7431d0b20c2c0fb1327f90776d76e4861cdbdd87e4b7af54950128570"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "rename",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-0787ea077a9cec0eca9adc68645af7a8",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents/cons_bd9c33fc1a86896174c771071c3fc518",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-1-renamed"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "a104c8e1cb9b89b8ebc2790f4f3dc098208e41e439100d701093431f86054187",
+    "request_bytes": 30,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "object": "audio.voice_consent",
+      "created_at": 1796115205,
+      "name": "q4t-voice-1-renamed",
+      "language": "en"
+    },
+    "response_sha256": "c7da193c1c60f2963c6fbe79c1f622e2de22a711ee946a3feb4dc59275b3dc5d",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "object": "audio.voice_consent",
+      "created_at": 1796115205,
+      "name": "q4t-voice-1-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "84f7ff841449f588c540415cd25cf9f131c46facc9ea48ae2705f713fecabd8e"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "list",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-424951a547067c8b62cd5630dac64ed8",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents",
+    "query": {
+      "limit": "4"
+    },
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+          "object": "audio.voice_consent",
+          "created_at": 1796115205,
+          "name": "q4t-voice-1-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "last_id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "has_more": false
+    },
+    "response_sha256": "c48caaf4c2655692e73fa1a86819e10e5608bec2678288a3f0aa8a89584a3639",
+    "response_bytes": 291,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+          "object": "audio.voice_consent",
+          "created_at": 1796115205,
+          "name": "q4t-voice-1-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "last_id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "has_more": false
+    },
+    "sdk_receipt_sha256": "5fdf7ce3b73ba6c9144879cea7543f95db0862cebcc5ef7f28d26aafd69493be"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "read",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-90097818917c5cbecdf8c7a43a41ec7c",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_bd9c33fc1a86896174c771071c3fc518",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "object": "audio.voice_consent",
+      "created_at": 1796115205,
+      "name": "q4t-voice-1-renamed",
+      "language": "en"
+    },
+    "response_sha256": "c7da193c1c60f2963c6fbe79c1f622e2de22a711ee946a3feb4dc59275b3dc5d",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "object": "audio.voice_consent",
+      "created_at": 1796115205,
+      "name": "q4t-voice-1-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "750427806a0058a9bc87af1dfbf83fb9dfd91f1556b05c4086b68fcd8e9a09f4"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "speaker-mismatch",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-710544b17e21870dcd211f8e40aac190",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-1-sample",
+      "type": "audio_sample",
+      "consent": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "audio_sample": {
+        "file": "fixture-different.wav",
+        "bytes": 207404,
+        "sha256": "facd786ec5c836661e07a041719a2c89d8ddb8bfca285a951e6391402c951a0e",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "31abd98a8b31dfc33957c0e6ebd328c5c06cb121a3804276af35546f9e109793",
+    "request_bytes": 207919,
+    "status": 400,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Recording contains inconsistent speaker identities",
+        "type": "invalid_request_error",
+        "code": "voice_speaker_mismatch",
+        "param": null
+      }
+    },
+    "response_sha256": "6c02b146eb91db8d0736467848d9231eba0bdc61aa50da4013cde75a10e39ee3",
+    "response_bytes": 150,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "58fb1f294471de37343b15b64fe286bd459d8b4aaa8a40e1de9e6fb99335c602"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "register",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-56f06a7b8096763156c4116388ac725e",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-1-sample",
+      "type": "audio_sample",
+      "consent": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "audio_sample": {
+        "file": "aiden-sample.wav",
+        "bytes": 215084,
+        "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "de944e6ef174c9601ae3a3afb7ccf3622b321b9c95e1857b83dae10e20829b1d",
+    "request_bytes": 215594,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_6610b7d614af8efabfd0849ac8d5377f",
+      "object": "audio.voice",
+      "created_at": 1796115218,
+      "name": "q4t-voice-1-sample",
+      "type": "audio_sample"
+    },
+    "response_sha256": "616793f4e05722fc1ae03eb610daf59387b51d8dbbac79c9de5e00024501b0d5",
+    "response_bytes": 144,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_6610b7d614af8efabfd0849ac8d5377f",
+      "object": "audio.voice",
+      "created_at": 1796115218,
+      "name": "q4t-voice-1-sample",
+      "type": "audio_sample"
+    },
+    "sdk_receipt_sha256": "80783c85a817918c1c8625c5ca53fca47a51f4694c7c753f4d3b64d3cc1976b7"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "foreign-speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-e226f0111bb0afd0e96f60ce367f728e",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "input": "The blue train arrives at noon.",
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_6610b7d614af8efabfd0849ac8d5377f"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "b1cd590864cb9932184d61d661431b467140105b6376092ca2dc4471a841a409",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "2b8502b10b03fac466973cd7ed50bed05b7fbc4fcfa109ab655dd2b11ba1f6a8"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-a8295e748189d27c442d37159f5beaf2",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "input": "The blue train arrives at noon.",
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_6610b7d614af8efabfd0849ac8d5377f"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "b1cd590864cb9932184d61d661431b467140105b6376092ca2dc4471a841a409",
+    "request_bytes": 158,
+    "status": 200,
+    "response_mime": "application/octet-stream",
+    "reply": null,
+    "response_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+    "response_bytes": 145964,
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_ok": true,
+    "sdk_result": {
+      "bytes": 145964,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_receipt_sha256": "6ba46eb3b0ece9e864478fe87295814d4b3679debdbbb96f4bb9bdd6394b3d74"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "asr",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-995876f3911c242fe5ec7cad0d7f1d40",
+    "method": "POST",
+    "path": "/v1/audio/transcriptions",
+    "query": {},
+    "request": {
+      "model": "qwen3-asr-0.6b",
+      "response_format": "json",
+      "file": {
+        "file": "speech.wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "c9ca243c5bb6e292f2f88833e7b3dc778fc6d909451380566de458141086d6a3",
+    "request_bytes": 146335,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "response_sha256": "0ec3ebe0f7598e3be8522b058e53ab0548923b31f59d47ad6611586b3e6527e6",
+    "response_bytes": 210,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "text": "The blue train arrives at noon.",
+      "usage": {
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "type": "tokens",
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      },
+      "languages": [
+        {
+          "code": "en"
+        }
+      ]
+    },
+    "sdk_receipt_sha256": "146c39d4a380e8a5774faff4e3ed7f0fd81c59903233323b5c8e73e81a0c0e81"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "revoke",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-64c91c8b4f78dfef3136a8e0b05c6aca",
+    "method": "DELETE",
+    "path": "/v1/audio/voice_consents/cons_bd9c33fc1a86896174c771071c3fc518",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "response_sha256": "5ecc284cd73e43a8769e8f0d7366c79d70b83f97fed86655957bed26a4cc5ee1",
+    "response_bytes": 92,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_bd9c33fc1a86896174c771071c3fc518",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "5012867e210fab87457d3db424d0035ae39c9b8acad42453f6f674bc0db01522"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "revoked-speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-4ce6988be9a2d52936a9d15aba00fa6a",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "input": "The blue train arrives at noon.",
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_6610b7d614af8efabfd0849ac8d5377f"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "b1cd590864cb9932184d61d661431b467140105b6376092ca2dc4471a841a409",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "2df1bd49ecc19fa5eca97e7f1bce13120ee5b2a89063dd04f9d47a3e05dc8186"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "delete-voice",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-36b521b4e727a90d5d6c715e28e3ee04",
+    "method": "DELETE",
+    "path": "/v1/audio/voices/voice_6610b7d614af8efabfd0849ac8d5377f",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_6610b7d614af8efabfd0849ac8d5377f",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "response_sha256": "535401b7cce45f617923d2d2255afa08395ca1a3301a25bde7c14465e8c8fa4c",
+    "response_bytes": 93,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_6610b7d614af8efabfd0849ac8d5377f",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "sdk_receipt_sha256": "04d74d618eb5286e3f3a6f8e6bacc2ae59fa757ea6f540eac02ff35a61cc84e0"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "label": "deleted-consent",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.8.1",
+    "trace": "req-bb482be509065f8c0e1e9d4a1d3a3373",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_bd9c33fc1a86896174c771071c3fc518",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "a3f2f3be3ccc0f24b6f73d12cef56beb59e3492ada9e78c282a595e09f9bdc85"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "consent",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-dc943b17cb73f5224b559836f11fc489",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-2-consent",
+      "language": "en",
+      "recording": {
+        "file": "aiden-consent.wav",
+        "bytes": 326444,
+        "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "8ec1a240f8fb9f2a4c2ed68e0378cc7af6006704b6a1fd6ec7100af54061a9e5",
+    "request_bytes": 326822,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "object": "audio.voice_consent",
+      "created_at": 1796115242,
+      "name": "q4t-voice-2-consent",
+      "language": "en"
+    },
+    "response_sha256": "0ddb912110e92aba2b55fc19f205f3f06cc2be3e6d2d370be5a5bb207edc0b0a",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "object": "audio.voice_consent",
+      "created_at": 1796115242,
+      "name": "q4t-voice-2-consent",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "fc6fbc43970f96fed0cf63605c968905a03bc83b89d2a8a87345bd47d14dae43"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "foreign-consent",
+    "role": "alpha",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-1538d1e70dfc25af813d2e28ddebeb78",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_05eadb82b89644105df7f1b574ddf178",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "4cd831ccc962f4da5bc642e44657b0f9580f6042d9a272ff9c0de0e8f6dc5c07"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "rename",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-dd1e012a32f01ee28646eed9d150b64e",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents/cons_05eadb82b89644105df7f1b574ddf178",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-2-renamed"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "d0f7f2a6583a70a0290279c53286b8209c696d2f77937f54075dd6ba358e68ce",
+    "request_bytes": 30,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "object": "audio.voice_consent",
+      "created_at": 1796115242,
+      "name": "q4t-voice-2-renamed",
+      "language": "en"
+    },
+    "response_sha256": "647a700dca3ba15164e81da1b67a9c09a7f613c79fab3cbcc5dd359de557f5bc",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "object": "audio.voice_consent",
+      "created_at": 1796115242,
+      "name": "q4t-voice-2-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "f618d19056f4f21b9b6c9f518e4dd1c2f81d6b65a7787f7bb014eda8cad646d7"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "list",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-78e683c8b75f94b08accf83c74477075",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents",
+    "query": {
+      "limit": "4"
+    },
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_05eadb82b89644105df7f1b574ddf178",
+          "object": "audio.voice_consent",
+          "created_at": 1796115242,
+          "name": "q4t-voice-2-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "last_id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "has_more": false
+    },
+    "response_sha256": "867376dd78bca1d231878a846838faaf7cda87bd4001b6a0b2c93d83bab96981",
+    "response_bytes": 291,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_05eadb82b89644105df7f1b574ddf178",
+          "object": "audio.voice_consent",
+          "created_at": 1796115242,
+          "name": "q4t-voice-2-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "last_id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "has_more": false
+    },
+    "sdk_receipt_sha256": "8ad8cec24b0f8215341a8e6cfc8b86f36357b93805f28f8d8c5d6f24d8735f3c"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "read",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-f99ed866e75bcc93180b7da34e579e5c",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_05eadb82b89644105df7f1b574ddf178",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "object": "audio.voice_consent",
+      "created_at": 1796115242,
+      "name": "q4t-voice-2-renamed",
+      "language": "en"
+    },
+    "response_sha256": "647a700dca3ba15164e81da1b67a9c09a7f613c79fab3cbcc5dd359de557f5bc",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "object": "audio.voice_consent",
+      "created_at": 1796115242,
+      "name": "q4t-voice-2-renamed",
+      "language": "en"
+    },
+    "sdk_receipt_sha256": "ad01def5e478b4c8e115f1ab99205c368a47f82523250537d2d184455791f013"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "register",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-2befbdc6cd8e79f20e64e052355ee344",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-2-sample",
+      "type": "audio_sample",
+      "consent": "cons_05eadb82b89644105df7f1b574ddf178",
+      "audio_sample": {
+        "file": "aiden-sample.wav",
+        "bytes": 215084,
+        "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "18b532ac9063eeea9449a292c34cddeb89dc7f505b19b27e054acded6fb69d04",
+    "request_bytes": 215594,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0",
+      "object": "audio.voice",
+      "created_at": 1796115253,
+      "name": "q4t-voice-2-sample",
+      "type": "audio_sample"
+    },
+    "response_sha256": "fd3f95030a4dec99cb9795b647b1e60762f3eedfa48faf4d4ab70146d0313df4",
+    "response_bytes": 144,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0",
+      "object": "audio.voice",
+      "created_at": 1796115253,
+      "name": "q4t-voice-2-sample",
+      "type": "audio_sample"
+    },
+    "sdk_receipt_sha256": "0b92255f4ff7a6d005f80125bc13bc9428c826ea36b67669bfe789aaaff0a369"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "foreign-speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-243e44f1d7f1b5e2dbce2ec5b62fec70",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "input": "The blue train arrives at noon.",
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "5914824df0c0572cef658973f12a9623a12bf758a7d4629b8fa8da37113d0d55",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "56a8797e0d321c8d3a3f860014c66dff1a06e365eb0469c8f11061027cfeaa82"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-a746c0ca0e5036c6ad60a0faf477136e",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "input": "The blue train arrives at noon.",
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "5914824df0c0572cef658973f12a9623a12bf758a7d4629b8fa8da37113d0d55",
+    "request_bytes": 158,
+    "status": 200,
+    "response_mime": "application/octet-stream",
+    "reply": null,
+    "response_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+    "response_bytes": 145964,
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_ok": true,
+    "sdk_result": {
+      "bytes": 145964,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_receipt_sha256": "e91f0d977d147891442787b5b1db645e4aa98dc2339c598739e157ea7691ba0c"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "asr",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-d31811d49b5aab571dd41a9f72730a22",
+    "method": "POST",
+    "path": "/v1/audio/transcriptions",
+    "query": {},
+    "request": {
+      "model": "qwen3-asr-0.6b",
+      "response_format": "json",
+      "file": {
+        "file": "speech.wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "3c08839f52ec0fa3346cc96c4ff60ee77fd2e8c8877b30a899fa34ce0aa07096",
+    "request_bytes": 146335,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "response_sha256": "0ec3ebe0f7598e3be8522b058e53ab0548923b31f59d47ad6611586b3e6527e6",
+    "response_bytes": 210,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "text": "The blue train arrives at noon.",
+      "usage": {
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "type": "tokens",
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      },
+      "languages": [
+        {
+          "code": "en"
+        }
+      ]
+    },
+    "sdk_receipt_sha256": "2faf087947661260be5c5caf7ebe159f960786577d95574543e05e2f35a83e53"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "revoke",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-3efe051468322a3e4a2a902e537a21c8",
+    "method": "DELETE",
+    "path": "/v1/audio/voice_consents/cons_05eadb82b89644105df7f1b574ddf178",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "response_sha256": "02550b0cb35cfc75005dda53772ea0071eb3f331ad9cea86f1b027c0c0320b55",
+    "response_bytes": 92,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_05eadb82b89644105df7f1b574ddf178",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "93aaffce889a888592dad32e49a1e411cd2b703f947e75b12f7d88210459033b"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "revoked-speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-3e2a66ad6beb2610489af3279c041430",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "input": "The blue train arrives at noon.",
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "voice": {
+        "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "5914824df0c0572cef658973f12a9623a12bf758a7d4629b8fa8da37113d0d55",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "70ee773a020fe56b303b2bdc9451b48ca7a5d723da6d1bdb9c2f17769c3a9746"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "delete-voice",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-8fff1b8c4afc24808d536f8b768a250b",
+    "method": "DELETE",
+    "path": "/v1/audio/voices/voice_8bb46f82f7d2e87ba900a4b0d2c98cf0",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "response_sha256": "23683df835aef77018750b1ba76edcc0c358b5cb6e6d8c718bd3e83ed48c0d83",
+    "response_bytes": 93,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_8bb46f82f7d2e87ba900a4b0d2c98cf0",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "sdk_receipt_sha256": "d1e22d1c00b31b39f2bfa301bb3f8d076c1ce232a1545958232cd21bd13d785b"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "label": "deleted-consent",
+    "role": "beta",
+    "invocation": "generic",
+    "sdk_language": "python",
+    "sdk_version": "2.33.0",
+    "trace": "req-f5f2fb17713c3dc875560802441b71ad",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_05eadb82b89644105df7f1b574ddf178",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "a827b35f7f87eb47298f79a8011bc13527a33cd17ff6dd7c26fec563cbe8cbcf"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "consent",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-ce94a63b4c96256bcbdfdd12f572bcee",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "language": "en",
+      "name": "q4t-voice-3-consent",
+      "recording": {
+        "file": "aiden-consent.wav",
+        "bytes": 326444,
+        "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "2b52d29b578b8022752bebab85d491848ca95ce702bc80ecaacaf16e0f670ac0",
+    "request_bytes": 326822,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "object": "audio.voice_consent",
+      "created_at": 1796115277,
+      "name": "q4t-voice-3-consent",
+      "language": "en"
+    },
+    "response_sha256": "61d896c7ed66ef55b161e976ec8d20d88ccec542d891f5bceeede8ab967f6096",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "created_at": 1796115277,
+      "language": "en",
+      "name": "q4t-voice-3-consent",
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "f0ca7b0191de6e516cdc03fd460e7cef00b72c4819cf6cd95a2acf59303fab07"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "foreign-consent",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-011ddc730ae114f8d4d78fd0be203d35",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_8c10324634e8d08bb9022415e75b85a0",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "0f51b83caaa4ef8464da3ecb493c59d4b7f9cebe4af41d03d860ca36b2fd3a60"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "rename",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-64c82f86c39dd6e82acf182b4618332b",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents/cons_8c10324634e8d08bb9022415e75b85a0",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-3-renamed"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "4f2e498c180ef2c3f2be1c66f75e7738d72dc4ee6edb7478d0e50898e0caa751",
+    "request_bytes": 30,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "object": "audio.voice_consent",
+      "created_at": 1796115277,
+      "name": "q4t-voice-3-renamed",
+      "language": "en"
+    },
+    "response_sha256": "104f172927be161de2567f082c14cd1e0dc183a29dac30ebd2d0952bfb4b7fb9",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "created_at": 1796115277,
+      "language": "en",
+      "name": "q4t-voice-3-renamed",
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "8153bad457339536a687f391e1c023e92f5fa528984032f06546f3aaead0435d"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "list",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-1d7288a5ac0afcde15b5dcdb8f2230af",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents",
+    "query": {
+      "limit": "4"
+    },
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+          "object": "audio.voice_consent",
+          "created_at": 1796115277,
+          "name": "q4t-voice-3-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "last_id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "has_more": false
+    },
+    "response_sha256": "1ba0a2a05f6937cdcfe5036cc34c46a2fa9d2de5e39fbb2fff31d16d42d6c60d",
+    "response_bytes": 291,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "data": [
+        {
+          "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+          "created_at": 1796115277,
+          "language": "en",
+          "name": "q4t-voice-3-renamed",
+          "object": "audio.voice_consent"
+        }
+      ],
+      "has_more": false,
+      "object": "list",
+      "first_id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "last_id": "cons_8c10324634e8d08bb9022415e75b85a0"
+    },
+    "sdk_receipt_sha256": "51ced9ee3d86a373f185260e9cd027ee598dd1726e3c1fe60566c8ab0c41782b"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "read",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-771b35612ee5d4f014084a4a9d278c54",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_8c10324634e8d08bb9022415e75b85a0",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "object": "audio.voice_consent",
+      "created_at": 1796115277,
+      "name": "q4t-voice-3-renamed",
+      "language": "en"
+    },
+    "response_sha256": "104f172927be161de2567f082c14cd1e0dc183a29dac30ebd2d0952bfb4b7fb9",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "created_at": 1796115277,
+      "language": "en",
+      "name": "q4t-voice-3-renamed",
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "7ad749af22210b2fd871242d835d48b6d13155482227b36c1521fd85f41a2ff0"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "register",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-8739ddeed1e7cabe6016d5839d5837f2",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "consent": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "name": "q4t-voice-3-sample",
+      "type": "audio_sample",
+      "audio_sample": {
+        "file": "aiden-sample.wav",
+        "bytes": 215084,
+        "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "4d3e75602b15475bf680c95da52058604996f5e91d3cffb368efcc4c37172e86",
+    "request_bytes": 215594,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_87f29b5569ec0a2224cd30c906e45180",
+      "object": "audio.voice",
+      "created_at": 1796115290,
+      "name": "q4t-voice-3-sample",
+      "type": "audio_sample"
+    },
+    "response_sha256": "799e24014b11140069899978249d4b4a94308704bd37f5fee5977e1c1b0ff17d",
+    "response_bytes": 144,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_87f29b5569ec0a2224cd30c906e45180",
+      "created_at": 1796115290,
+      "name": "q4t-voice-3-sample",
+      "object": "audio.voice",
+      "type": "audio_sample"
+    },
+    "sdk_receipt_sha256": "af842da90480d6aabc31915ccdb0ef02d256d51b68e27557e04aab0cf3e8624c"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "foreign-speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-ed8b52a13c9535d470f4a9ee4ba39a76",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "input": "The blue train arrives at noon.",
+      "voice": {
+        "id": "voice_87f29b5569ec0a2224cd30c906e45180"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "cf6e7e8240f18c45fd91bbddd97fae6774835a770a7bc254484da8c248b29ecb",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "3cc9386f9b6f51a179299a2b8933a8e96511aaeaf3bbc9e4780d054ec55c6348"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-6da809b6b17e010dd0860d661c04b978",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "input": "The blue train arrives at noon.",
+      "voice": {
+        "id": "voice_87f29b5569ec0a2224cd30c906e45180"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "cf6e7e8240f18c45fd91bbddd97fae6774835a770a7bc254484da8c248b29ecb",
+    "request_bytes": 158,
+    "status": 200,
+    "response_mime": "application/octet-stream",
+    "reply": null,
+    "response_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+    "response_bytes": 145964,
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_ok": true,
+    "sdk_result": {
+      "bytes": 145964,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_receipt_sha256": "e4dc2d5cc43c719b823667be03157642fa2f919b0dbb86dbe9ab387764e87281"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "asr",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-a53d75721376e11d114ae0f3364514cd",
+    "method": "POST",
+    "path": "/v1/audio/transcriptions",
+    "query": {},
+    "request": {
+      "model": "qwen3-asr-0.6b",
+      "response_format": "json",
+      "file": {
+        "file": "speech.wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "c2a886f7826e729dc1709c0774ea78c01448cf1fb4537d83ddcf9d02c5437dc2",
+    "request_bytes": 146335,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "response_sha256": "0ec3ebe0f7598e3be8522b058e53ab0548923b31f59d47ad6611586b3e6527e6",
+    "response_bytes": 210,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "type": "tokens",
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "sdk_receipt_sha256": "04a2c69c58164c51fba8c4a03f53db205ee8fe61e9b1b97a18416651e7661ffa"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "revoke",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-ecc9ff429f54cc69f1f93aa5f3e795ac",
+    "method": "DELETE",
+    "path": "/v1/audio/voice_consents/cons_8c10324634e8d08bb9022415e75b85a0",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "response_sha256": "ce501e79f350c2d6c3a4a73fb05ed76b67275dea2ad568a75e9b345ce8709d07",
+    "response_bytes": 92,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_8c10324634e8d08bb9022415e75b85a0",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "3a9f443a3ba6821c0f6222e93d05329014cecc3b58a4b09cce1f59025dc62486"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "revoked-speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-c9f5cbea2d2ee5fc85a540d083b156ae",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "input": "The blue train arrives at noon.",
+      "voice": {
+        "id": "voice_87f29b5569ec0a2224cd30c906e45180"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "cf6e7e8240f18c45fd91bbddd97fae6774835a770a7bc254484da8c248b29ecb",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "86733a74736add09f283046c8dc4e6d6aac5f97978ca613d0481c57b75a62abe"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "delete-voice",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-544eecbddd6f8ea3a61f082f514cca6a",
+    "method": "DELETE",
+    "path": "/v1/audio/voices/voice_87f29b5569ec0a2224cd30c906e45180",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_87f29b5569ec0a2224cd30c906e45180",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "response_sha256": "baad93e89a4fc15314709302393f3f3c939093649481c0bd843d7f2804e4194a",
+    "response_bytes": 93,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_87f29b5569ec0a2224cd30c906e45180",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "sdk_receipt_sha256": "3f6f8d6934f213195c96ade5878a3ac5d875f32f4b6cc8cd724fae168297442b"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "label": "deleted-consent",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.42.1",
+    "trace": "req-8d83278c5501d4689a4bb3c3225f5c1e",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_8c10324634e8d08bb9022415e75b85a0",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "790b6da144f522896ec3a15be92fbbf85e2f7074bb29a6ae5592e99aa17b5591"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "consent",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-a2d88d68d4a22133cecbc1263c96345f",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents",
+    "query": {},
+    "request": {
+      "language": "en",
+      "name": "q4t-voice-4-consent",
+      "recording": {
+        "file": "aiden-consent.wav",
+        "bytes": 326444,
+        "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "e0873b803a183d622f51a5bd5c4ee18d0a8628699d2c234b93b27493d0595f62",
+    "request_bytes": 326822,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "object": "audio.voice_consent",
+      "created_at": 1796115314,
+      "name": "q4t-voice-4-consent",
+      "language": "en"
+    },
+    "response_sha256": "deabbe2389b17838915cdd5880c62b7a0ea4a82507041aa2cad4adf3832cc1e3",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "created_at": 1796115314,
+      "language": "en",
+      "name": "q4t-voice-4-consent",
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "9b86bddee5f433fc6b4d95f77222731fe36f887d9b23572eec80756ae3adfff7"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "foreign-consent",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-543ccfaea7b0a5c7ec81685ffb93e779",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_a13034fca7a233de5a9c040c5526cccb",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "b6aebc91b1695d8faf6bdb0b9872c5036534555e2d1b4c95278b2597b7383599"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "rename",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-b41033a7f66fb367e2067da0515600ff",
+    "method": "POST",
+    "path": "/v1/audio/voice_consents/cons_a13034fca7a233de5a9c040c5526cccb",
+    "query": {},
+    "request": {
+      "name": "q4t-voice-4-renamed"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "1d55a626b763fa3e0b6156a44aaed07cc3348fa243515966b7efffc6e7cb03a0",
+    "request_bytes": 30,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "object": "audio.voice_consent",
+      "created_at": 1796115314,
+      "name": "q4t-voice-4-renamed",
+      "language": "en"
+    },
+    "response_sha256": "92a824e70ae3a7a2f91e97070c6d4f59647c8f85916d3aad036154cd79319156",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "created_at": 1796115314,
+      "language": "en",
+      "name": "q4t-voice-4-renamed",
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "d9ff1ec26cbc76b9b521c30bc4446e61d14e9bd44e220449b055f497b080bbb7"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "list",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-0feda4c445b607418b07c1c3f318ac2f",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents",
+    "query": {
+      "limit": "4"
+    },
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+          "object": "audio.voice_consent",
+          "created_at": 1796115314,
+          "name": "q4t-voice-4-renamed",
+          "language": "en"
+        }
+      ],
+      "first_id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "last_id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "has_more": false
+    },
+    "response_sha256": "583130c6c3ff34838b241c698fc92972fd46f4b5cfb6a5cf9b2ddb68f1a36aa1",
+    "response_bytes": 291,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "data": [
+        {
+          "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+          "created_at": 1796115314,
+          "language": "en",
+          "name": "q4t-voice-4-renamed",
+          "object": "audio.voice_consent"
+        }
+      ],
+      "has_more": false,
+      "object": "list",
+      "first_id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "last_id": "cons_a13034fca7a233de5a9c040c5526cccb"
+    },
+    "sdk_receipt_sha256": "700ee72419e91a49ecd59c2997f7c6661c42a12e26ed0423e0eb06d52f15c34b"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "read",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-5f50989a8fe833b35141352b04df2c48",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_a13034fca7a233de5a9c040c5526cccb",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "object": "audio.voice_consent",
+      "created_at": 1796115314,
+      "name": "q4t-voice-4-renamed",
+      "language": "en"
+    },
+    "response_sha256": "92a824e70ae3a7a2f91e97070c6d4f59647c8f85916d3aad036154cd79319156",
+    "response_bytes": 146,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "created_at": 1796115314,
+      "language": "en",
+      "name": "q4t-voice-4-renamed",
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "fbc40cc8b37719e2f7f7484088bc909ed5bdea9ecc86b78f4b0da085f7cd3a15"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "register",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-37f6e554a69798adefc282b703269a21",
+    "method": "POST",
+    "path": "/v1/audio/voices",
+    "query": {},
+    "request": {
+      "consent": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "name": "q4t-voice-4-sample",
+      "type": "audio_sample",
+      "audio_sample": {
+        "file": "aiden-sample.wav",
+        "bytes": 215084,
+        "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "2fa079759f0cd8e4e93fc989d7ea301b479eee31dc26c08a32978db2b6cddaea",
+    "request_bytes": 215594,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb",
+      "object": "audio.voice",
+      "created_at": 1796115326,
+      "name": "q4t-voice-4-sample",
+      "type": "audio_sample"
+    },
+    "response_sha256": "f0de704c84c9f4f9a2a0fcd8771e2e53b706906cef27328b8d8bf05a293c3e81",
+    "response_bytes": 144,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb",
+      "created_at": 1796115326,
+      "name": "q4t-voice-4-sample",
+      "object": "audio.voice",
+      "type": "audio_sample"
+    },
+    "sdk_receipt_sha256": "427e63eac41b2c9226fe4d6266cac1e31afdecec0bc13a1eb5def8b468a332e3"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "foreign-speech",
+    "role": "alpha",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-bbe63497c98a750d3efb3b316b407203",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "input": "The blue train arrives at noon.",
+      "voice": {
+        "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "429634e3c22d522b526b1c4713b675fc1839122c09b076baae6175520bc0db14",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "c0fdbdd900c329e7eb7fc492564367b7a8dfb9c29ec5dfed2aa28a0b2612494d"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-af3c7be477ed02324a3290fbcae7b315",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "input": "The blue train arrives at noon.",
+      "voice": {
+        "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "429634e3c22d522b526b1c4713b675fc1839122c09b076baae6175520bc0db14",
+    "request_bytes": 158,
+    "status": 200,
+    "response_mime": "application/octet-stream",
+    "reply": null,
+    "response_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+    "response_bytes": 145964,
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_ok": true,
+    "sdk_result": {
+      "bytes": 145964,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "sdk_receipt_sha256": "22eb66c859cd0c1add6556bb7b95919b3c7570e5fcd7557242d69fcec2848df2"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "asr",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-23855d10eb3c2f3b18959062b4150816",
+    "method": "POST",
+    "path": "/v1/audio/transcriptions",
+    "query": {},
+    "request": {
+      "model": "qwen3-asr-0.6b",
+      "response_format": "json",
+      "file": {
+        "file": "speech.wav",
+        "bytes": 145964,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "content_type": "audio/wav"
+      }
+    },
+    "request_mime": "multipart/form-data",
+    "request_accept": "application/json",
+    "request_sha256": "a26f9b94c65018525eb8a98cc5c4806cc6eba189e9407d8c1c7af2b277dd163c",
+    "request_bytes": 146335,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "response_sha256": "0ec3ebe0f7598e3be8522b058e53ab0548923b31f59d47ad6611586b3e6527e6",
+    "response_bytes": 210,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "text": "The blue train arrives at noon.",
+      "languages": [
+        {
+          "code": "en"
+        }
+      ],
+      "usage": {
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "type": "tokens",
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    },
+    "sdk_receipt_sha256": "c6904303855919d5820e9c71532dc1f57d7fd9b8e71ee74d2b65418222fba068"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "revoke",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-36d49e628c95b4fa0cdb04ab0ed1b1f8",
+    "method": "DELETE",
+    "path": "/v1/audio/voice_consents/cons_a13034fca7a233de5a9c040c5526cccb",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "response_sha256": "965be4a91343881f921a289bf4bacdc6829d4d7b2341c881ef420016f4e4319d",
+    "response_bytes": 92,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "cons_a13034fca7a233de5a9c040c5526cccb",
+      "deleted": true,
+      "object": "audio.voice_consent"
+    },
+    "sdk_receipt_sha256": "d3faf7eca407b1c545584c5173bc9dee9fb39d435fc211f4d4b77336b504d1f6"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "revoked-speech",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-e7ce1f949bf19599a6e2fa38ed36faf6",
+    "method": "POST",
+    "path": "/v1/audio/speech",
+    "query": {},
+    "request": {
+      "model": "qwen3-tts-12hz-1.7b-base",
+      "input": "The blue train arrives at noon.",
+      "voice": {
+        "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb"
+      },
+      "response_format": "wav"
+    },
+    "request_mime": "application/json",
+    "request_accept": "application/octet-stream",
+    "request_sha256": "429634e3c22d522b526b1c4713b675fc1839122c09b076baae6175520bc0db14",
+    "request_bytes": 158,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "5229919f13a8bea3282ec9525c454ea561f7d25984f746d1efefcb0a0e64341d"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "delete-voice",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-88eb49487d09e0a3281ba0968eb14c92",
+    "method": "DELETE",
+    "path": "/v1/audio/voices/voice_57a4de65b2a4da741bcf4a544f97a6cb",
+    "query": {},
+    "request": null,
+    "request_mime": "application/json",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 200,
+    "response_mime": "application/json",
+    "reply": {
+      "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "response_sha256": "803702e2e28c54fd5232c3f3c9f0f9faf33154e2e7d655fef5bef0e64baeee65",
+    "response_bytes": 93,
+    "audio": null,
+    "sdk_ok": true,
+    "sdk_result": {
+      "id": "voice_57a4de65b2a4da741bcf4a544f97a6cb",
+      "deleted": true,
+      "object": "audio.voice.deleted"
+    },
+    "sdk_receipt_sha256": "72b714ba424f150c7f39c6ccfd434822e44cdeb6104a6bd30abf56fcf2aaeb8c"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "label": "deleted-consent",
+    "role": "beta",
+    "invocation": "named",
+    "sdk_language": "python",
+    "sdk_version": "3.55.1",
+    "trace": "req-bef79b51d3837f082793eb84a79a0d01",
+    "method": "GET",
+    "path": "/v1/audio/voice_consents/cons_a13034fca7a233de5a9c040c5526cccb",
+    "query": {},
+    "request": null,
+    "request_mime": "",
+    "request_accept": "application/json",
+    "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "request_bytes": 0,
+    "status": 404,
+    "response_mime": "application/json",
+    "reply": {
+      "error": {
+        "message": "Object not found",
+        "type": "invalid_request_error",
+        "code": "object_not_found",
+        "param": null
+      }
+    },
+    "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+    "response_bytes": 110,
+    "audio": null,
+    "sdk_ok": false,
+    "sdk_result": null,
+    "sdk_receipt_sha256": "94e175b56abf1ceff551579baf51fe0054bd6b022c3cf84c2777ffcdd27f70f5"
+  }
+]
