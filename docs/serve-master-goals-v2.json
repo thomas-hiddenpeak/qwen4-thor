@@ -1247,10 +1247,10 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "native_cpu_and_formal_build",
+        "stage": "candidate_http_verified",
         "upstream_cases": 40,
         "native_tests": 15,
-        "http": "pending",
+        "http": "evidence/serve-web-preview-content-20261201/http.json",
         "release": "pending"
       }
     },
@@ -10716,10 +10716,10 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "native_cpu_and_formal_build",
+        "stage": "candidate_http_verified",
         "upstream_cases": 40,
         "native_tests": 15,
-        "http": "pending",
+        "http": "evidence/serve-web-preview-content-20261201/http.json",
         "release": "pending"
       }
     },
@@ -16745,10 +16745,10 @@
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
-        "stage": "native_cpu_and_formal_build",
+        "stage": "candidate_http_verified",
         "upstream_cases": 40,
         "native_tests": 15,
-        "http": "pending",
+        "http": "evidence/serve-web-preview-content-20261201/http.json",
         "release": "pending"
       }
     }

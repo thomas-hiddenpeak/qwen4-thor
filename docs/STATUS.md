@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+预览网页搜索候选通过 Thor 实际模型 HTTP 短验。模型从项目的 PDF 验收页面返回正确文件名 pdf-low-1.png，取回的 3696 字节 PNG 与仓库原件摘要一致。带日期别名的 SSE 请求选择空数组后没有访问网站，完整终态回答 NO_RESULTS。缺少位置类型返回 400 并指出具体字段，独立 Chat 答 42。本轮一次模型启动，耗时 57.05 秒，端口已释放，20 份部署文件保持原摘要。当前登记版为 rev642。 [HTTP 与租约回执](evidence/serve-web-preview-content-20261201/http.json)
+
 修复了 Responses 两个 `web_search_preview` 名称的结果类型与位置参数。发行版在 40 组合同对照中符合 18 组，修复版和随包 schema 均符合 40 组。15 项 C++ 检查和 2 项请求 schema 检查通过。实取网页时，只选图片会跳过无图页，选空数组时不会发起网络请求。正式 CMake 构建核对了 1120 项来源，3 项原生实现有变动。候选等待模型 HTTP 短验。 [输入对照和本机验证](evidence/serve-web-preview-content-20261201/cpu.json)
 
 Thor 上的托管主包和回退包已通过故障恢复短验。主网关异常退出后，Guardian 切到登记的回退包。单独终止回退包的模型进程后，同一 Guardian 重建了模型。两轮合计 4 通加密通话、2 次独立 Chat 均答 42，4 次跨客户控制都返回 404。默认系统插件目录在隔离环境中为空，四代模型均从指定的 12 个软件插件建立了缓存。 [托管故障与清理回执](evidence/serve-live-media-discovery-20261201/managed.json)

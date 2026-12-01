@@ -1,0 +1,115 @@
+{
+  "status": "PASS_TARGETED_NATIVE_HTTP",
+  "source": "af58a58630fd1acae4b965d12744a8578bd89069",
+  "qualified_predecessor_revision": 642,
+  "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "protocol": "5d89db7a5d7d2d5622ebf88f09d9c14dfd6450108befc6f9f433fae9568b3298",
+  "declared_build_inputs": 1120,
+  "archived_project_sources": {
+    "docs/evidence/serve-file-pdf-cpu-20261110/README.md": "b91cde96572074b9ab10eba9f964520dbf2df58a000aa80a98910c1a590cc61a",
+    "docs/evidence/serve-file-pdf-cpu-20261110/decision.json": "c428db736a7de7a34988d135261e737902b778f4028355b1dbf6b4f359f2bb32",
+    "docs/evidence/serve-file-pdf-cpu-20261110/pdf-low-1.png": "2fc23e93399df8fb95424c17c2dc60075c620d122b693f9a4075701704813329"
+  },
+  "model_starts": 1,
+  "seconds": 57.05,
+  "chat": "42",
+  "model_exit": 0,
+  "negative_error_param": "tools[0].user_location.type",
+  "png": {
+    "bytes": 3696,
+    "sha256": "2fc23e93399df8fb95424c17c2dc60075c620d122b693f9a4075701704813329"
+  },
+  "cases": [
+    {
+      "label": "preview-image",
+      "response": "resp_5e5120bb918bb755a13f336bb64dff69",
+      "item": "ws_55d2be6ae436b3a728f0a3537016f055",
+      "sources": [
+        "http://127.0.0.1:43275/archive/pdf-page"
+      ],
+      "retrieved_images": [
+        "http://127.0.0.1:43275/assets/pdf-low-1.png"
+      ],
+      "location": {
+        "type": "approximate",
+        "country": "US"
+      },
+      "projected_context_sha256": "9e14520dd9a290fe71109eb1e0c7a5bb1162a8e196ce7b38ac04d0e8fc15fe5f",
+      "answer": "The file name, including its extension, that appears in the returned image URL is **pdf-low-1.png**.",
+      "answer_correct": true,
+      "record_sha256": "172e312af0f32cbf3e464be70324995c03c35f105507d914d58a574445925743",
+      "site_gets": [
+        "/archive/results",
+        "/archive/pdf-page"
+      ]
+    },
+    {
+      "label": "dated-empty-stream",
+      "response": "resp_7fd5e5a3486130d8f224e4e5fa6f932b",
+      "item": "ws_421d8ba5b8d1bfc753a26436af5fadfc",
+      "sources": [],
+      "retrieved_images": [],
+      "location": {
+        "type": "approximate"
+      },
+      "projected_context_sha256": "8de428c07e28c6243a9d2db757bed8660b701fb866413cd7b8ccd2849aff145b",
+      "answer": "NO_RESULTS",
+      "answer_correct": true,
+      "record_sha256": "2dcbf97ca5e0162d54fcf46d44e8e83e96b31ca8467344da4fa2d50402b3c7ee",
+      "site_gets": []
+    }
+  ],
+  "requests": [
+    {
+      "label": "config",
+      "path": "/v1/config",
+      "status": 200,
+      "mime": "application/json"
+    },
+    {
+      "label": "preview-image",
+      "path": "/v1/responses",
+      "status": 200,
+      "mime": "application/json"
+    },
+    {
+      "label": "dated-empty-stream",
+      "path": "/v1/responses",
+      "status": 200,
+      "mime": "text/event-stream"
+    },
+    {
+      "label": "missing-location-type",
+      "path": "/v1/responses",
+      "status": 400,
+      "mime": "application/json"
+    },
+    {
+      "label": "independent-chat",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "mime": "application/json"
+    }
+  ],
+  "ports_released": true,
+  "protected_files": 20,
+  "protected_unchanged": true,
+  "lease": "COMPLETED",
+  "retained_samples": 59,
+  "single_model_context": true,
+  "worker_reaped": true,
+  "release": "pending",
+  "raw_sha256": {
+    "plan.json": "daf4ed08f8fdd6af82218cfceddee7b9b469f610a27437b1fe17e9a0a2f8aa72",
+    "result.json": "60987732151ccf72dfe8552be7364377f6e7f666ff53f467c490150684304821",
+    "exit.json": "7f0ce29012dbfd3348a99c91dbada5c0d61115ef409692ecb3ef685e1e500c31",
+    "nvml-queries.jsonl": "3802ed3c4897bcbac784bc73bcbb85fe20e522048907b4e399ba3754fd54e9c9",
+    "http-business.py": "ad07966734df88299ec84d2683d6f78476f4595fff65ba87bc288dacc3cee9a0",
+    "http-namespace.sh": "07dd78a331d3f7ee2342a9420eb27e6e4d09e811b827e44fcadf55b5c7fa3f35",
+    "config.wire": "7e30db2f8e01e2de9f0f64356a91933867357988d46f18b9dd2034437328d008",
+    "preview-image.wire": "c022794b17b8c11eca03a2cd64ff1b755d8b38a8bc6f11074670920c56abfb6f",
+    "dated-empty-stream.wire": "4a6f71b3a12cb9673051728920085c1c145321420981ac51cf2cf388fdf01aa7",
+    "missing-location-type.wire": "990909e0c915c2494be8cb3530cdda270d708319d8992b80ad9957a6616ef0f4",
+    "independent-chat.wire": "69c16a35f6b05f90c97ba96dd177be5c508820597c5a7f43898d91b68fef4c98"
+  }
+}
