@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+rev640 上，六版 SDK 均从真实录音恢复出独立的加密会话，并完成 Live 和 Realtime 接听及 Realtime 转接。12 通入呼收到 24 份签名通知，六次转接均由对端确认，两个独立 Chat 均答 42。公开矩阵已核对 219/231 个方法、1220 个方法与 SDK 版本组合。余下 12 个方法等待图像、视频生成或内容来源检测资源。 [设备与 SDK 回执](evidence/serve-live-incoming-fork-sdk-20261201/issued.json)
+
 rev640 的六版 SDK 通过原生 HTTPS 各建了一通 WebRTC 并由原客户挂断。三份裸 SDP 和三份 multipart 请求均得到 201，六次跨客户和六次释放后挂断均得到 404。六条加密数据通道都完成会话更新。通话内的模型和另一客户的独立 Chat 均回答 42。累计 215/231 个方法、1196 个方法与 SDK 版本组合有成功响应。 [SDK 请求与释放回执](evidence/serve-realtime-call-controls-sdk-20261201/issued.json)
 
 rev640 的六版官方 SDK 各完成一次本地 TLS 中继外呼、转接和挂断。6 次创建返回 201，所属客户的 12 次控制返回 200，另外 6 次跨客户转接均返回 404。真实中继回送转接通知和挂断应答，独立 Chat 返回 42。累计 213/231 个方法、1184 个方法与 SDK 版本组合取得真实成功响应。 [SDK 请求与中继回执](evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json)

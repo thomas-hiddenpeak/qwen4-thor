@@ -1,0 +1,256 @@
+{
+  "revision": 640,
+  "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+  "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+  "workers": {
+    "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+    "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+    "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+  },
+  "delivery_sha256": "d0c5b5234a49769da53dbbdf955a5ae0bcbaffa62dcbbb384d6e82765a89068b",
+  "wire_sha256": "79ba7ae23f1577cec1d7558e37af2c21275a9fe3877b2308f887fe933566637d",
+  "cpu_sha256": "d84392f941c86c4ff1ce478b358851356bf3c0c16c9aa4809e3d209b0a1706c2",
+  "actors": {
+    "controls.mjs": "52e47b4e3627e98612ace63a0c921b6d6bbab16cd5621521c40281ff8cf95079",
+    "controls.py": "20bcffdbdcb99113dc96fa7709c20472304dd72c2759c3f47863be8bb93b7e46",
+    "fork_namespace.sh": "f59dcf6676b23090b77c2247eb1738cc1fe42ba9b6b16f03ef659c284c90e817",
+    "incoming_namespace.sh": "4626bdf693aa230a0b9b8f1717b33e1aea00f3670e80a40796c2ca7b94882046",
+    "issued_forks.py": "08bd63c60625e9a9fe16ef77864a2dfda956b0b2f96ed731204494f45f52eb79",
+    "issued_forks_before_drain.py": "13f475cdf1f776e7e7ebdcd57d1f7dab2cd6164bf39ef0c36625030a0a15d8e6",
+    "issued_incoming.py": "97142c0bb976808c3607026f4929335185ffc58f078285005642200f7f4efec3",
+    "wire_cpu.py": "43cbece820f9d4480ed8b3ebcf06d670c7c291f913014a401f6a10518b813a32"
+  },
+  "stages": [
+    {
+      "stage": "fork-01",
+      "revision": 640,
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "lease": "COMMAND_FAILED",
+      "result": "FAIL",
+      "model_starts": 1,
+      "http_requests": 2,
+      "monitor_samples": 38,
+      "seconds": 35.985,
+      "default_unchanged": true,
+      "protected_files": 20,
+      "ports_released": true,
+      "remaining": [],
+      "lease_sha256": "259b9919e52b2e3d4ed83c8f19f0d3037f1f8e6b20f93f99a16a25c4a420c335",
+      "monitor_sha256": "80443e813c8dba53e98e49f30cf646290252ed5eec9302db5b054db36f2f8e29",
+      "sha256": {
+        "result.json": "bde45405866d7813bfc03fc7de9d7ed4755f09f2d168d09bd1c94a560bb404ef",
+        "cleanup.json": "189f3f465adcc901c0ccd2cf4517aa094c52b42e0df713ff536d2cc6d70c5129",
+        "wire.json": "100045a94152e27b8e74d01afda0cefb613ce87d423d494b1291ae17128d25bf",
+        "counts.json": "4636491f8aac5b74a7f5cff346561b4bfe2c7f44eb139108b51f6dc81593b761",
+        "model.log": "96cafeb0f4fb0aa434c5ffb0556f7522139bc305b32414c7ce7ccf4262e34a83",
+        "model-command.json": "ec495e44d9bbc1e944cbbd850e4636286ae0611c9a909bfa1d0adac694a60fb0"
+      }
+    },
+    {
+      "stage": "fork-02",
+      "revision": 640,
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "lease": "COMMAND_FAILED",
+      "result": "FAIL",
+      "model_starts": 1,
+      "http_requests": 4,
+      "monitor_samples": 39,
+      "seconds": 37.091,
+      "default_unchanged": true,
+      "protected_files": 20,
+      "ports_released": true,
+      "remaining": [],
+      "lease_sha256": "f79b6d01a47218eb4e8cd9531894d89c5e1b22bafdf4f3a316b1ccdd706103cb",
+      "monitor_sha256": "41f5d56246db86c5e93b2665c2d3c969d5032158da86da987203c9290a853b48",
+      "sha256": {
+        "result.json": "92ae2178b8cad17dfcd0c76739777653d40f3fc0aafb3585db10bbdc9ea175db",
+        "cleanup.json": "0a4ff83304a8118f6d2c48375b953c6ec2ae87af87aa1c75afcd6816dd29c01f",
+        "wire.json": "3178670cedc87b54c99360ea03c2c88ecdb62d24852f19b8c69aed7ca818225e",
+        "counts.json": "853303928b6e0bd0de21a6d7abd19bf0567374b8a72bc2f9bd9c4ed0ef791d87",
+        "model.log": "7deb5787f3e5820597533b20492ceb75b3897d3a859bee08e9cf6eaf8376fc5e",
+        "model-command.json": "a9bdad671ac40bf67680524917cbb8f0c0b66a1eb0a641408afe60d45b9d2750"
+      }
+    },
+    {
+      "stage": "fork-03",
+      "revision": 640,
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "lease": "COMPLETED",
+      "result": "PASS",
+      "model_starts": 1,
+      "http_requests": 10,
+      "monitor_samples": 45,
+      "seconds": 43.149,
+      "default_unchanged": true,
+      "protected_files": 20,
+      "ports_released": true,
+      "remaining": [],
+      "lease_sha256": "d870681b7e4fa383ca7bb50acc429bc54bc492fa98dd4c84d30c5c453e93537a",
+      "monitor_sha256": "558d2ac57e04adc8d1fbf62d5a0bf55e3d8de552823e3d721f1782ca90a3036d",
+      "sha256": {
+        "result.json": "5ae96f73c6457a2e24266ab9a0857b40cd60fdfe2beeb6666f30265f24100b7f",
+        "cleanup.json": "3b417f15e413337b907d231ec0b0d1aee5b980ed323572f1b763c211480958c5",
+        "wire.json": "0a0c30162a354d285966d97709a2bf560c30e10d77193304090497a8ca25777e",
+        "counts.json": "e217f3ef7d898a5ce1cd4b343ff04c84920dd42f8cd4012c2145a1d0d9916379",
+        "model.log": "2e06904624bb42bba5643c66e93af7bc427cb7f408226e86c6cb833fa19dbe24",
+        "model-command.json": "189dae481bfe3428b60bbbc6849259d3d6bdf0175a0eeaaeda97185a5efd935f"
+      }
+    },
+    {
+      "stage": "incoming-01",
+      "revision": 640,
+      "engine": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+      "workers": {
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "lease": "COMPLETED",
+      "result": "PASS",
+      "model_starts": 1,
+      "http_requests": 36,
+      "monitor_samples": 54,
+      "seconds": 51.415,
+      "default_unchanged": true,
+      "protected_files": 20,
+      "ports_released": true,
+      "remaining": [],
+      "lease_sha256": "e457bbfaee493370aef9fbe568729ef10a54e3a3d7c5982de47029c5fb914958",
+      "monitor_sha256": "11524685251562ae26ebde8c5b85601b14a0e07b9600d0b8ab04c769fa355442",
+      "sha256": {
+        "result.json": "1847f248bfa9825a3bec26f619b9f53f2ab516c57944ea721b5b863276931dbb",
+        "cleanup.json": "cd8072a6db0de958eb6e491a06445f099feabd2a91bc66d14f9f7e269290cde8",
+        "wire.json": "6812ff24d6a7901b1717fc81001e96dc87d5c7e4f8e5cd66c26fb7f598f6ec53",
+        "counts.json": "c39541fce1c4e5a4a5fd4cfe10f04e353ee60cfea96919d3f25592967db8f6fb",
+        "model.log": "f2361f99bea294db984f8f1f48d804eee4096612e7f5330b067d6b896b71e9f6",
+        "model-command.json": "4623216581f83c9400cf63598f0711211a3a3f733bf0dbabb4ffb4f799c99bc2"
+      }
+    }
+  ],
+  "independent_chats": [
+    "42",
+    "42"
+  ],
+  "raw_sdk_requests": 52,
+  "paired_sdk_requests": 48,
+  "pairing_exclusions": {
+    "recording_disabled": [
+      {
+        "trace": "req-993153d1da1fbae1f8809598733b1248",
+        "status": 404,
+        "error": "object_not_found"
+      },
+      {
+        "trace": "req-8e9911a941aab9e2bee49b23291a7241",
+        "status": 404,
+        "error": "object_not_found"
+      }
+    ],
+    "prior_owner_still_draining": [
+      {
+        "family": "live",
+        "action": "fork",
+        "role": "beta",
+        "method": "POST",
+        "path": "/v1/live/sessions/live_6348609ad8919b21a6ee9bb3686e9333/fork",
+        "query": "",
+        "lang": "python",
+        "version": "2.33.0",
+        "trace": "req-c7aeb5b27fd3e5d2cb19a3b291ced139",
+        "status": 404,
+        "bytes": 110,
+        "request_sha256": "e0c72f8e737cd3bcf553431a2372e72c440854da3cbdcc9130194500e6721f42",
+        "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "sdk": "python-2.33.0",
+        "mode": "generic",
+        "error": "object_not_found"
+      },
+      {
+        "family": "live",
+        "action": "fork",
+        "role": "alpha",
+        "method": "POST",
+        "path": "/v1/live/sessions/live_6348609ad8919b21a6ee9bb3686e9333/fork",
+        "query": "",
+        "lang": "python",
+        "version": "2.33.0",
+        "trace": "req-437353b86ed79ae567e5a6a026679d24",
+        "status": 429,
+        "bytes": 115,
+        "request_sha256": "e0c72f8e737cd3bcf553431a2372e72c440854da3cbdcc9130194500e6721f42",
+        "reply_sha256": "3973b1ab1b6d086977a5b02938af5582d97d6e8e50f281c5dd7f23c3d71bf2a6",
+        "sdk": "python-2.33.0",
+        "mode": "generic",
+        "error": "client_capacity_exhausted"
+      }
+    ]
+  },
+  "receipts": {
+    "record_id": "live_6348609ad8919b21a6ee9bb3686e9333",
+    "state_answer": "rev426",
+    "source_objects": {
+      "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_243d0710634efae597de636350be9726.json": "74be79b8e633c8a87130839d283cd421a41e11d3b842bb2dfa0882a28659657d",
+      "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.live_recording.live_6348609ad8919b21a6ee9bb3686e9333.json": "f5839c0a3757552d3a24ebced935baedcd2238ec908b97688767afecdc9801cb",
+      ".q4t-format": "476afe567926b5f212c1cda4e7034d439e54c4680cd25c105bbe71b5a647e72b",
+      "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.live_fork_state.fork_ebfd401a2f282a3846b1f549d46a477a32ad154442a5b614ef0c449702ed0b45.json": "c7c3ce80749d74bede66b9eb10a9098330ffb422d60824f7bfa4c3d246e13681",
+      "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_891686d0a9a66e12a34f020dfff47dc7.json": "577fc261290dc56d1d123940378954c0eb75a65983a2f88c12d22f300be16f57",
+      "f50a634daeb67351b564a597bc90c212383b0bf07dc8cb7366bf0a816093e909.tool_run.tool_run_5ac8bc1c2bcd5bb9a723030b3631a30d.json": "b0fea836941d95143c2974f1c5d934c31b21d48323111195871700d4839fa49f",
+      ".q4t-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "retention_unchanged": true,
+    "drains": {
+      "python-3.42.1": {
+        "observations": 1,
+        "final_occupancy": 0,
+        "final_free_sequences": 1,
+        "sha256": "81113600aa0343c6df53b483bdc6f037fe210dc5914daf8750a0e922d2698212"
+      },
+      "python-3.55.1": {
+        "observations": 1,
+        "final_occupancy": 0,
+        "final_free_sequences": 1,
+        "sha256": "81113600aa0343c6df53b483bdc6f037fe210dc5914daf8750a0e922d2698212"
+      },
+      "node-7.47.0": {
+        "observations": 1,
+        "final_occupancy": 0,
+        "final_free_sequences": 1,
+        "sha256": "81113600aa0343c6df53b483bdc6f037fe210dc5914daf8750a0e922d2698212"
+      },
+      "python-2.33.0": {
+        "observations": 1,
+        "final_occupancy": 0,
+        "final_free_sequences": 1,
+        "sha256": "81113600aa0343c6df53b483bdc6f037fe210dc5914daf8750a0e922d2698212"
+      },
+      "node-6.34.0": {
+        "observations": 4,
+        "final_occupancy": 0,
+        "final_free_sequences": 1,
+        "sha256": "e7e29e185842039940db9464e1df65ba1b7fb1a221541a7bfe35e485bb89820a"
+      }
+    },
+    "sip_dialogs": 12,
+    "sip_authenticated_webhooks": 24,
+    "sip_onward_answered": 6
+  }
+}

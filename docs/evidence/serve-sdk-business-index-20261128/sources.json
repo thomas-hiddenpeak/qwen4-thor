@@ -1518,6 +1518,15 @@
       "receipt_sha256": "75e6734c03807440af9b90db4920ad89eff041f217783a7905cf100b8dda71f3",
       "wire_sha256": "4d24c75b8c88e2ca117907346eeac3b43c43fe583b3916c6f4ba5033667d08d3"
     },
+    "incoming-calls-and-recorded-forks": {
+      "revision": 640,
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "requests": 48,
+      "transport": "Native HTTPS, authenticated private SIP carrier and encrypted WebRTC forks",
+      "receipt": "serve-live-incoming-fork-sdk-20261201/issued.json",
+      "receipt_sha256": "08657e6e801b6f14e01cf3aeda729a608af0447c834e6a300d381f84785e600c",
+      "wire_sha256": "79ba7ae23f1577cec1d7558e37af2c21275a9fe3877b2308f887fe933566637d"
+    },
     "realtime-webrtc-call-controls": {
       "revision": 640,
       "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
@@ -1626,10 +1635,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 3007,
-  "assigned_requests": 3006,
-  "methods_with_success": 215,
-  "method_sdk_pairs_with_success": 1196,
+  "source_requests": 3055,
+  "assigned_requests": 3054,
+  "methods_with_success": 219,
+  "method_sdk_pairs_with_success": 1220,
   "unassigned": [
     {
       "suite": "uploads",
