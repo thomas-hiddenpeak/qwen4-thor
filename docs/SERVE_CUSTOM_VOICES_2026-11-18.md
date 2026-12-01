@@ -1,16 +1,15 @@
 # 原生自定义音色实施计划
 
-2026-12-01 提示词音色候选已通过真实创建和 Live 重用。启动时传入 `--tts-design-model-dir DIR --tts-base-model-dir BASE`，Live 音频输入还需 ASR 及对应输入配置。POST 请求可传 `script_hint` 指定台词，省略时由主模型生成。一套服务共可保存 100 个提示词音色，按客户隔离。该音色仅用于 Live，会话启动与每次输出都检查当前归属。正式发行还需可回退包及客户端验收。 [实机记录](evidence/serve-prompt-voice-20261201/business.json)
+2026-12-01 rev646 已登记提示词音色和主备恢复，实机通过创建、Live 重用、跨客户隔离和所有者撤销。启动时传入 `--tts-design-model-dir DIR --tts-base-model-dir BASE`，Live 音频输入还需 ASR 及对应输入配置。POST 请求可传 `script_hint` 指定台词，省略时由主模型生成。一套服务共可保存 100 个提示词音色，按客户隔离。该音色仅用于 Live，会话启动与每次输出都检查当前归属。[实机记录](evidence/serve-prompt-voice-20261201/business.json) · [发行回执](evidence/serve-prompt-voice-20261201/delivery.json)
 
-2026-12-01 已核对官方 VoiceDesign 的 404 个张量描述、独立权重摘要和生成输入。原生读盘工作进程通过真实元数据验证，含相同尺寸的 CustomVoice 权重使用另一摘要。语义注册、Live 接续和音频验收待完成。 [提示词音色阶段记录](evidence/serve-prompt-voice-20261201/conditioning.json)
+2026-12-01 已核对官方 VoiceDesign 的 404 个张量描述、独立权重摘要和生成输入。原生读盘工作进程通过真实元数据验证，含相同尺寸的 CustomVoice 权重使用另一摘要。此阶段只核过元数据，后续的注册、Live 接续和音频结果见上述发行回执。 [提示词音色阶段记录](evidence/serve-prompt-voice-20261201/conditioning.json)
 
 承接Serve总计划A01/A10/A12。样本音色的真实授权、持久登记、
 Speech/Chat、客户隔离、撤销、SDK/TLS及主轻/实际恢复已验并进入
 [默认rev326](evidence/serve-voice-delivery-20261119/README.md)。
 [Base-only已有音色消费](evidence/serve-voice-consumer-business-20261119/README.md)
 两档真实资格和可选封装也已完成，不依赖注册用ASR/VAD/speaker。
-参考音频ICL、提示词音色/Live、完整风格及听感/相似度继续；不推定
-与OpenAI专有音色音质或身份相同。以下实施分项及历史证据保留。
+参考音频 ICL 在 rev336 进入 Speech 和 Chat，提示词音色在 rev646 进入 Live。其余内置音色、风格、正常播放听感和相似度仍需验收。当前本地说话人使用 Qwen 权重中的名称。[ICL 发行回执](evidence/serve-icl-realtime-delivery-20261119/README.md)
 
 1. 固定Qwen3-TTS-12Hz-1.7B-Base配置、480张量与76张量声纹分支。
    官方revision `fd4b254389122332181a7c3db7f27e918eec64e3`，完整权重

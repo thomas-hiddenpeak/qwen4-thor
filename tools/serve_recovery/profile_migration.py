@@ -195,6 +195,17 @@ def tts_capabilities(value):
         package.NATIVE_TTS if builtin else None, value,
         package.NATIVE_TTS_BASE if base else None, asr,
         package.NATIVE_TTS_DESIGN if design else None)
+    if 'voices' in speech:
+        # Older binaries listed the compiled speakers even without CustomVoice.
+        # None of those names was a callable voice in that configuration.
+        voices = speech['voices']
+        ledger.require(type(voices) is list and
+                       all(type(name) is str and name for name in voices) and
+                       len(set(voices)) == len(voices), 'invalid builtin voice list')
+        if builtin:
+            speech['voices'] = {name: True for name in voices}
+        else:
+            del speech['voices']
     # The root model selects an active family. Normalize that selection
     # into a set of fixed qualified families, so adding Base does not replace
     # a previously accepted builtin family (or an inactive model declaration).

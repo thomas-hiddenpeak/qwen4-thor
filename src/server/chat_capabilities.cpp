@@ -1,4 +1,5 @@
 #include "q4t/server/chat_capabilities.h"
+#include "q4t/audio/tts_generation.h"
 #include "q4t/server/file_limits.h"
 #include "q4t/server/file_video.h"
 #include "q4t/server/embeddings_plan.h"
@@ -29,6 +30,17 @@ namespace q4t::server {
 namespace {
 std::string Quote(const std::string& value) {
   return '"' + detail::JsonEscape(value) + '"';
+}
+
+std::string BuiltinVoiceList(bool configured) {
+  std::string json = "[";
+  if (configured) {
+    for (const auto& voice : audio::kTtsBuiltinVoices) {
+      if (json.size() > 1) json += ',';
+      json += Quote(std::string(voice.name));
+    }
+  }
+  return json + ']';
 }
 }  // namespace
 
@@ -1024,8 +1036,7 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
                                               : kNativeTtsBaseWeightSha256) +
          R"(,"codec_weight_sha256":)" + Quote(kNativeTtsCodecWeightSha256) +
          R"(,"formats":["mp3","opus","aac","flac","wav","pcm"],)"
-         R"("voices":["serena","vivian","uncle_fu","ryan","aiden",)"
-         R"("ono_anna","sohee","eric","dylan"],)"
+         R"("voices":)" + BuiltinVoiceList(native_tts) + "," +
          R"("instructions":true,"speed_min":0.25,"speed_max":4,)"
          R"("sample_rate":24000,"channels":1,"pcm_format":"s16le",)"
          R"("stream_formats":["audio","sse"],)"

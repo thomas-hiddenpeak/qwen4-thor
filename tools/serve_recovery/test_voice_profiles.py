@@ -218,6 +218,7 @@ class VoiceProfiles(unittest.TestCase):
         before, after = map(migration.semantic_capabilities, (original, active))
         self.assertTrue(migration.explicit_extension(before, after))
         self.assertFalse(migration.explicit_extension(after, before))
+
         for change in (dict(types=['audio_sample', 'prompt', 'prompt']),
                        dict(types=['prompt']), dict(audio_sample_enabled=1),
                        dict(prompt_voice_consumption='speech'), dict(prompt_voice_weight_sha256='0'*64)):
@@ -225,6 +226,26 @@ class VoiceProfiles(unittest.TestCase):
             mutated['voice_registration'].update(change)
             with self.subTest(change=change), self.assertRaises((ValueError, RuntimeError)):
                 migration.semantic_capabilities(mutated)
+
+    def test_migration_retains_only_callable_builtin_voices(self):
+        def profile(builtin, voices):
+            caps = capabilities(builtin=builtin)
+            caps['speech']['voices'] = voices
+            return migration.semantic_capabilities(caps)
+
+        legacy_base = profile(False, ['vivian', 'ryan'])
+        current_base = profile(False, [])
+        self.assertEqual(legacy_base, current_base)
+        self.assertEqual(legacy_base, migration.semantic_capabilities(capabilities()))
+        both = profile(True, ['vivian', 'ryan'])
+        self.assertTrue(migration.extends(current_base, both))
+        self.assertFalse(migration.extends(both, current_base))
+        self.assertEqual(both, profile(True, ['ryan', 'vivian']))
+        self.assertFalse(migration.extends(both, profile(True, ['vivian'])))
+        for invalid in ('vivian', ['vivian', 'vivian'], [None]):
+            with self.subTest(voices=invalid):
+                with self.assertRaisesRegex(ValueError, 'invalid builtin voice list'):
+                    profile(False, invalid)
 
     def test_voice_migration_binds_target_design_and_base_limits(self):
         base = contract.tts_binding(selected(), base=True)

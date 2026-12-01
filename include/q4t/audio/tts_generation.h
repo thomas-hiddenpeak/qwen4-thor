@@ -38,6 +38,14 @@ struct TtsPrompt {
     return text_ids.size() + reference_codes.size() * TtsConfig::kCodeGroups;
   }
 };
+struct TtsBuiltinVoice {
+  std::string_view name;
+  int speaker_id;
+};
+inline constexpr TtsBuiltinVoice kTtsBuiltinVoices[] = {
+    {"serena", 3066}, {"vivian", 3065}, {"uncle_fu", 3010},
+    {"ryan", 3061},   {"aiden", 2861},  {"ono_anna", 2873},
+    {"sohee", 2864},  {"eric", 2875},   {"dylan", 2878}};
 int TtsBuiltinVoiceId(std::string_view voice);
 
 // Inputs are literal BPE content from the TTS tokenizer (special recognition

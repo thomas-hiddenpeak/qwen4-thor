@@ -5,6 +5,15 @@
 #include "q4t/server/voice_registry.h"
 
 namespace q4t::server {
+namespace {
+ObjectReply SpeechSelectionError(int status, const char* code,
+                                 const char* message, const char* param) {
+  auto reply = object_detail::Error(status, code, message);
+  reply.value = object_detail::Object({{"param", object_detail::String(param)}});
+  return reply;
+}
+}  // namespace
+
 ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
                                          const BinaryAccess& access,
                                          RequestDiagnostics& diagnostic,
@@ -20,8 +29,17 @@ ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
   const auto& catalog = design ? tts_design_catalog_
                         : base ? tts_base_catalog_
                                : tts_catalog_;
-  if (!catalog.Contains(request.model))
-    return Error(404, "model_not_found", "Speech model is not configured");
+  if (!catalog.Contains(request.model)) {
+    const auto& other = base ? tts_catalog_ : tts_base_catalog_;
+    if (!design && other.Contains(request.model))
+      return SpeechSelectionError(
+          400, "invalid_speech_voice",
+          base ? "This speech model requires a built-in voice name"
+               : "This speech model requires a registered voice ID",
+          "voice");
+    return SpeechSelectionError(404, "model_not_found",
+                                "Speech model is not configured", "model");
+  }
   const auto cancelled = [&] {
     return stop_requested_.load() ||
            std::chrono::steady_clock::now() >= access.deadline ||
@@ -43,7 +61,8 @@ ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
                                           : VoiceUse::kSpeech);
       if (!reply.ok()) return reply;
     } else if (!design && audio::TtsBuiltinVoiceId(request.voice) < 0) {
-      return Error(400, "invalid_speech_voice", "Voice is unavailable");
+      return SpeechSelectionError(400, "invalid_speech_voice",
+                                  "Voice is unavailable", "voice");
     }
     auto loaded = EnsureNativeTts(false, access, &diagnostic, variant);
     if (!loaded.ok()) return loaded;
