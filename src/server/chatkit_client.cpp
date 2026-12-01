@@ -231,9 +231,10 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
                          {"background", Boolean(true)},
                          {"store", Boolean(true)},
                          {"input", Array({std::move(model_message)})}});
-  for (const auto* key : {"instructions", "reasoning", "text"})
+  for (const auto* key : {"instructions", "reasoning"})
     if (const auto* v = definition.Find(key); v && !v->IsNull())
       Set(&request, key, *v);
+  ApplyAgentTextOptions(definition, &request);
   std::string_view mcp_session;
   if (const auto* registered = definition.GetArray("tools")) {
     auto tools = Array();
