@@ -4657,7 +4657,7 @@
         "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "implementation_candidate",
+        "stage": "native_primary_light_business_verified",
         "agent_and_chatkit": true,
         "registered_children": [
           "function",
@@ -4674,7 +4674,20 @@
           "primary and light TLS business acceptance",
           "rollback package and operator handoff"
         ],
-        "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs"
+        "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs",
+        "evidence": "evidence/serve-application-programs-20261202/business.json",
+        "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+        "protocol_source_sha256": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
+        "predecessor_revision": 650,
+        "model_starts": 2,
+        "callbacks": 4,
+        "remote_calls": 4,
+        "linked_reads": 4,
+        "targeted_native_checks": 16,
+        "false_positive_mutations": 3,
+        "real_direct_counterexamples": 4,
+        "tool_result_citation": "[docs/MODEL.md:L1-L3]",
+        "issued_default": false
       }
     },
     {
@@ -8972,7 +8985,7 @@
         "qualification": "evidence/serve-chatkit-registered-mcp-20261202/qualification.json"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "implementation_candidate",
+        "stage": "native_primary_light_business_verified",
         "agent_and_chatkit": true,
         "registered_children": [
           "function",
@@ -8989,7 +9002,20 @@
           "primary and light TLS business acceptance",
           "rollback package and operator handoff"
         ],
-        "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs"
+        "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs",
+        "evidence": "evidence/serve-application-programs-20261202/business.json",
+        "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+        "protocol_source_sha256": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
+        "predecessor_revision": 650,
+        "model_starts": 2,
+        "callbacks": 4,
+        "remote_calls": 4,
+        "linked_reads": 4,
+        "targeted_native_checks": 16,
+        "false_positive_mutations": 3,
+        "real_direct_counterexamples": 4,
+        "tool_result_citation": "[docs/MODEL.md:L1-L3]",
+        "issued_default": false
       }
     },
     {
@@ -14552,6 +14578,22 @@
         "publication": 642,
         "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
+      },
+      "registered_programmatic_tools_20261202": {
+        "stage": "native_primary_light_business_verified",
+        "evidence": "evidence/serve-application-programs-20261202/business.json",
+        "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+        "protocol_source_sha256": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
+        "predecessor_revision": 650,
+        "model_starts": 2,
+        "callbacks": 4,
+        "remote_calls": 4,
+        "linked_reads": 4,
+        "targeted_native_checks": 16,
+        "false_positive_mutations": 3,
+        "real_direct_counterexamples": 4,
+        "tool_result_citation": "[docs/MODEL.md:L1-L3]",
+        "issued_default": false
       }
     },
     {

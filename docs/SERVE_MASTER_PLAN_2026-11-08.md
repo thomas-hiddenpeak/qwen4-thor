@@ -1,8 +1,10 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Agent SDK 和 ChatKit 已在 Thor 主、轻两种配置分别完成程序化工具回填。四次业务调用均先取客户端所选文档，再通过已注册 MCP 读取实际内容，回答引用 [docs/MODEL.md:L1-L3]。已从各自持久化的 Response 复算四个 MCP 子调用 ID，确认它们绑定了实际回填。跨客户及撤销凭据请求返回 404，撤销后工具端无请求。16 项原生定向用例通过。短验使用 rev650 的两份容量配置和独立候选程序。 [业务回执](evidence/serve-application-programs-20261202/business.json)
+
 A08、A11 的注册程序化工具候选已接通 Agent 和 ChatKit。验收覆盖客户端
 回填后读取真实项目资料、已撤销声明下的远端调用次数、取消后另开一轮和
-两种发行配置。原生回归和实际 HTTP 结果仍待登记。
+两种发行配置。
 
 ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
 

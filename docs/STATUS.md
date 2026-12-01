@@ -1,15 +1,17 @@
 # 当前状态（2026-12-02）
 
-Agent 和 ChatKit 的注册程序化工具已进入候选验证。两个入口均复用原生
+Agent SDK 和 ChatKit 已在 Thor 主、轻两种配置分别完成程序化工具回填。四次业务调用均先取客户端所选文档，再通过已注册 MCP 读取实际内容，回答引用 [docs/MODEL.md:L1-L3]。已从各自持久化的 Response 复算四个 MCP 子调用 ID，确认它们绑定了实际回填。跨客户及撤销凭据请求返回 404，撤销后工具端无请求。16 项原生定向用例通过。短验使用 rev650 的两份容量配置和独立候选程序。 [业务回执](evidence/serve-application-programs-20261202/business.json)
+
+Agent 和 ChatKit 的注册程序化工具已完成候选短验。两个入口均复用原生
 Responses 程序执行器。客户端只提交工具结果，服务从所属会话的原调用恢复
 父子关系。用户取消或另起一问时，新轮次关闭挂起程序，原始调用可供查阅。
 回填期间若函数参数范围改变，新的子调用须同时满足原始和当前合同。
-能力迁移的两项 Python 检查已通过。短验客户端会读取实际 Agent 轮次状态，
+能力迁移的两项 Python 检查已通过。短验客户端已读取实际 Agent 轮次状态，
 再按回填内容和调用 ID 核对浏览器、Agent 各自的 MCP 子调用。已通过四个
 回执校验用例，包括独立 MCP 调用返回相同引用的反例。16 项原生回归全部
 通过。首次 Thor 短验中，模型发出正确的客户端子调用，验收客户端却等待
 流结束后才回填，最终超时。客户端已改为在原订阅内处理 `requires_action`，
-并核对续接后的轮次终态。两项 Node 用例通过，实机复验待登记。
+并核对续接后的轮次终态。两项 Node 用例通过，实机复验已通过。
 [首次实机记录](evidence/serve-application-programs-20261202/first-client-timeout.json)
 
 ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
