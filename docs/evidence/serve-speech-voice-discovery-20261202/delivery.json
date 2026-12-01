@@ -1,0 +1,206 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 648,
+    "version_revision": 253,
+    "profile_revision": 136,
+    "previous_profile_revision": 135,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+    "fallback": "b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722",
+    "engine": "e05175ff283d210b68964d97266893109b87c3a59242cfecb9a818debce9ce8c",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 646,
+  "previous_delivery": "../serve-prompt-voice-20261201/delivery.json",
+  "engine_source": "16f33802619ebcc0cf485256f955c559f78c1172",
+  "operator_source": "35c8abad88fb6e0e414d7124e0e6cb6fcdb5ab4b",
+  "qualified_commit": "e86326f79be5436968fde8e5e9033916d6d5737f",
+  "evidence_sha256": {
+    "capacity.json": "02ad17638e20b91e1d06a5223f380d7fa0253adc96f5ccac6e65873f9ab3a5bc",
+    "checks.json": "c26dacd9b8bb4edd88652a2c8354e516907b3a6ef1feb5d9f0c41320361a7811",
+    "managed.json": "6883eeeef9e08a741573aa09b208bbf4e0f7706ff814b13e597502e39853c689",
+    "qualified.json": "67c4cde7e5b0db3e0d07b884558f4bd99cba3860edf96279424e915e0ca30e97"
+  },
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "dc0b3bbb4e282766f7de5fb08c0df8000ef90965b8571b5f30b82302df8c56fb",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "3b1fd8d55d753a1314c263831db4351057502ce8434e19163214610f9b2da2bb",
+    "checked_at": "2026-12-01T19:06:36.144490+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "native_source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "source": "35c8abad88fb6e0e414d7124e0e6cb6fcdb5ab4b"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src/.q4t-work/cold648-01/plan.json",
+    "plan_sha256": "4f5edaebd3ef69bd3a6454146d43f0cc53159390ae86abf0fed3793997c30456",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7"
+  },
+  "selected_voices": true,
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "2118a9c5445701de77071fe7597165198c9c9e4cc857c5df17dd7af2ff44a7be",
+      "samples": 627,
+      "monitor_sha256": "bde3063f48dd76c4d8378e98772a25bd7501739dc3b1a5ee79e72e148b919240",
+      "model_contexts": 0,
+      "worker_reaped": true,
+      "interrupted_attempt": {
+        "status": "ENV_ABORT",
+        "reason": "competing workload during lease",
+        "receipt_sha256": "5367a3901bf03c6d14f5f293f621984e4a99d224945b19c0ddb206be980e5155",
+        "samples": 2093,
+        "model_contexts": 0,
+        "observed_competitor": "q4t_host_tests",
+        "worker_reaped": true
+      }
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "244501314df98936f34c66e70614619d329bf7e6b95c32f60b252f6303518c6f",
+      "samples": 2557,
+      "monitor_sha256": "fdcd814e03c8414824ad32b739817f828118452da1f0b1076c06fac3c04ed300",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "protected_files_during_fault": 20,
+  "profile_migration": {
+    "from_revision": 135,
+    "to_revision": 136,
+    "request": "da811594-5982-404f-aba5-194198271583",
+    "migration_request": "6d2c1cfa-126b-509c-ad70-1b7c99f59af3",
+    "bound_registry": "d74002eb6131f2866e9aaf8e15a260b6d363633b9a8f2dc3867093c618bb6672",
+    "policy": "f0e6177d475f4bef567ad3ab590ec082f24a39bf4ea49dd2b6948accc92d3d87",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "a11cf5cb73f86d80c7bd503d1384f60e6878ac6abd24fd8f8f188ff6729ee654",
+  "frozen_publication_inputs": 91,
+  "retained_native_provenance": {
+    "status": "REUSED_VERIFIED_NATIVE_PROVENANCE",
+    "source_acceptance": "ee8405ecb0daebe51d6e67818b1e268c8bcf5af14274d89af0b6817466306c9d",
+    "native_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "retained_distinct_tests": 37,
+    "retained_logs": {
+      "cold-native-cpu.log": "b091c6bc0f47d3993a7f183c755b407a04ce938ba99e8356d6e423e220790709",
+      "cold-native-owner-cpu.log": "201897b30cafe18c0d6164478a7bf56d07f83f98d43f81a1fe7f7706208654ea",
+      "cold-native-soak-cpu.log": "d325ce2fd873cb0d355e7d28f3df2ee679e3ee095f3e01a2da0f83c526018faf",
+      "cold-native-soak-cpu-02.log": "4e368aeafe5643d3dbe0ce6c43a01f77eb8498970d9a594080d0d174f936b516"
+    },
+    "roles": {
+      "primary": {
+        "manifest": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+        "predecessor": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+        "native_build": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+        "native_sources": 86,
+        "native_artifacts": {
+          "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+          "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+          "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+          "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+        }
+      },
+      "fallback": {
+        "manifest": "b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722",
+        "predecessor": "3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f",
+        "native_build": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca",
+        "native_sources": 86,
+        "native_artifacts": {
+          "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+          "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+          "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+          "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+        }
+      }
+    },
+    "source": "unchanged signed native build and identical actual executables in the issued and candidate role",
+    "new_low_level_tests": 0,
+    "model_starts": 0,
+    "physical_cold_executed": false
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "f8149c386299ffca9e61e7167d306c15f567539430e8302608f5405ab591d036"
+        ],
+        "sha256": "dfb5643efca633afb0b4b2e000f6d4e610a388718f7a41e8cd96c33cf8d124da",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "1c606b9e-1fee-4f17-8984-591ede4b0d74"
+        ],
+        "sha256": "3d1efc4fc079220749b5d0e6ff54e1a38e5bba1834d95cc915eba77968b11ac2",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "9c821cf0-5031-43f3-960b-a8dc297ce8c3"
+        ],
+        "sha256": "b709fd81a0c6db33f30e30b0792496f62abd00cf1f9096374157d38d383399d5",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 20,
+    "unchanged": true,
+    "model_starts": 0,
+    "resumed_after": "issue-maintenance-lease/exit.json"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "846e908b6aa9cd6ad5f66a2b1818e821bc102f0cbf5822a2679a3da750da692d",
+      "fallback": "846e908b6aa9cd6ad5f66a2b1818e821bc102f0cbf5822a2679a3da750da692d"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  }
+}

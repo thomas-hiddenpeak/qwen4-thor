@@ -1296,10 +1296,12 @@
         "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
       },
       "configured_speech_voice_discovery_20261202": {
-        "state": "candidate_verified_on_thor",
+        "state": "issued_rev648_recovery_verified",
         "evidence": "evidence/serve-speech-voice-discovery-20261202/checks.json",
         "control_revision": 646,
-        "scope": "Configured CustomVoice names, Base-only discovery, field-specific selection errors and recovery compatibility."
+        "scope": "Configured CustomVoice names, Base-only discovery, field-specific selection errors and recovery compatibility.",
+        "delivery": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
+        "managed": "evidence/serve-speech-voice-discovery-20261202/managed.json"
       }
     },
     {
@@ -7821,6 +7823,11 @@
         "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json",
         "revision": 646,
         "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
+      },
+      "configured_speech_voice_discovery_20261202": {
+        "state": "issued_rev648_recovery_verified",
+        "delivery": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
+        "scope": "Actual CustomVoice names, registered Base voice selection, field-specific model and voice errors, SDKs and both managed recovery paths."
       }
     },
     {
@@ -12377,10 +12384,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 646,
-        "receipt": "evidence/serve-prompt-voice-20261201/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src/.q4t-work/cold646-01/plan.json",
-        "plan_sha256": "e1908f7989ea266e408902101c86bcf643fea6984bd662258863258c8a8b0e64",
+        "revision": 648,
+        "receipt": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src/.q4t-work/cold648-01/plan.json",
+        "plan_sha256": "4f5edaebd3ef69bd3a6454146d43f0cc53159390ae86abf0fed3793997c30456",
         "model_starts": 0,
         "executed": false
       },
@@ -16409,22 +16416,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "3b29d93670e90de48d05119071adff3f40c2118a4cf00dcb29fb2051953370cc",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "5a295b7298a4a7954bc9016acb713ce4bda0dd7d479dafbb60e1578b6b650311",
-        "checked_at": "2026-12-01T14:59:18.467799+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "dc0b3bbb4e282766f7de5fb08c0df8000ef90965b8571b5f30b82302df8c56fb",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "3b1fd8d55d753a1314c263831db4351057502ce8434e19163214610f9b2da2bb",
+        "checked_at": "2026-12-01T19:06:36.144490+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 646,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src",
+        "revision": 648,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-selection-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-native-src/.q4t-work/prompt-voice-guardian-primary-01/bundle",
-          "manifest_sha256": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-voice-discovery-src/.q4t-work/voice-discovery-20261202/guardian-primary/bundle",
+          "manifest_sha256": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554"
         },
-        "source_commit": "6650273219a0e44e12975f76037c68fae9d4bf5a",
-        "handoff_sha256": "00449e65d50a373b31014f4eaef35111e1e24fec6002ca4979e5bd9d91ad6a65",
-        "source_files": 718,
+        "source_commit": "35c8abad88fb6e0e414d7124e0e6cb6fcdb5ab4b",
+        "handoff_sha256": "19869316b3004d4679328d150e45968a636d1d86239244c76ad2d2c24302baf6",
+        "source_files": 719,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -16833,9 +16840,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 646,
-        "receipt": "evidence/serve-prompt-voice-20261201/delivery.json",
-        "plan_sha256": "3b29d93670e90de48d05119071adff3f40c2118a4cf00dcb29fb2051953370cc",
+        "revision": 648,
+        "receipt": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
+        "plan_sha256": "dc0b3bbb4e282766f7de5fb08c0df8000ef90965b8571b5f30b82302df8c56fb",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
