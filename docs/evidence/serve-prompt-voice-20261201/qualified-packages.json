@@ -1,0 +1,120 @@
+{
+  "schema": "q4t-prompt-voice-managed-packages-v1",
+  "status": "QUALIFIED_AND_PACKAGED",
+  "environment": "Two separately replayed strict GPU leases for native TLS capacity qualification. Packaging, profile verification and controls are CPU only.",
+  "source_evidence": "4fb1d2c326bcede603f542e2d97ff397ecfee459293ba9c3a4b7e85e0bb30957",
+  "registry_sha256": "54b20ac01f954dec796cb924b3314943c5a8cad93b2e846afddf5cdf5e5c5203",
+  "profile_format": "q4t-profile-business-v122",
+  "roles": {
+    "primary": {
+      "profile_sha256": "a3f36a79e09867feca49344d4695bb55459eba6fd12ec34a4c527474aa5fa802",
+      "previous_profile_sha256": "5bc9d08e1dd0bad4f36884fac093597e31adc93db61c77ff1598967f5d197961",
+      "witness_sha256": "82cb0ef08c0e184b3972dcf4390b048f653addca9227e3055b3530034288d934",
+      "native_tls_lease": {
+        "status": "PASS",
+        "env_abort": false,
+        "all_queries_ok": true,
+        "nvml_queries": 98,
+        "cleanup_complete": true,
+        "lease_result_sha256": "fe7fdf4042f3f58bb0fb550a422840cc45b5807762f92681388508505205c514"
+      },
+      "standalone": "3a25518f0380377447007406c981f464a5dc52f58a7f5ee3d4a604b6cafe2925",
+      "isolated_verification_sha256": "535995103ff9a617b04449bf9a6c3bbcdf6f42b6874e565bfbd2d08596cfbce9",
+      "copied_command_options": 57,
+      "package_negative_controls": [
+        {
+          "case": "removed",
+          "reason": "package changes configured prompt voice registration"
+        },
+        {
+          "case": "changed",
+          "reason": "invalid native TTS identity"
+        }
+      ],
+      "mtp": true
+    },
+    "light": {
+      "profile_sha256": "c5c14e6323fe9ff0ee1b608997689f5dd153f4cc1800f28601e420b1d8ea4c20",
+      "previous_profile_sha256": "8b67e6657570f3bb26401ff21931e924e66458e605341fd8c8ed5e11ec7b7b0d",
+      "witness_sha256": "bdaf8a79e5f0e64274035e2192ee69e367ab49a5b10d53fadddf5e36d675c409",
+      "native_tls_lease": {
+        "status": "PASS",
+        "env_abort": false,
+        "all_queries_ok": true,
+        "nvml_queries": 78,
+        "cleanup_complete": true,
+        "lease_result_sha256": "9d919b904a8c621d65f1afe6f7ef46841ede501f5fb2f711b3be66b7aa776394"
+      },
+      "standalone": "6c5e09250e289d36dcb3ed9d1ff6f92b1ecff0fd4fbed85f72e5c796f7c6dc06",
+      "isolated_verification_sha256": "9532b4fd701a5295d10c2a48de16e15a7c487edaa325488a2b91e3c5ead8b8de",
+      "copied_command_options": 57,
+      "package_negative_controls": [
+        {
+          "case": "removed",
+          "reason": "package changes configured prompt voice registration"
+        },
+        {
+          "case": "changed",
+          "reason": "invalid native TTS identity"
+        }
+      ],
+      "mtp": false
+    }
+  },
+  "guardian_bundles": {
+    "primary": {
+      "manifest_sha256": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+      "previous_manifest_sha256": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+      "native_sources_sealed": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+      "source_witnesses": {
+        "profile_live_reuse.py": "89b5aa544e3e17d8086312f333bbd0ba681d7891d6865636ce63062d0cb82ab6",
+        "profile_evidence.py": "6fdbc348fea2035fccf71f084526d2af262ea1aed3eef47e06231073e5f26663"
+      },
+      "engine_manifest_sha256": "5188f2667253d951f8a356fd7ff55e4d2b3ba42ceb0f2bd05f8dfa388df0a9ee",
+      "recovery_accepted": false
+    },
+    "fallback": {
+      "manifest_sha256": "3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f",
+      "previous_manifest_sha256": "ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f",
+      "native_sources_sealed": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca",
+      "source_witnesses": {
+        "profile_live_reuse.py": "89b5aa544e3e17d8086312f333bbd0ba681d7891d6865636ce63062d0cb82ab6",
+        "profile_evidence.py": "6fdbc348fea2035fccf71f084526d2af262ea1aed3eef47e06231073e5f26663"
+      },
+      "engine_manifest_sha256": "5188f2667253d951f8a356fd7ff55e4d2b3ba42ceb0f2bd05f8dfa388df0a9ee",
+      "recovery_accepted": false
+    }
+  },
+  "full_record_controls": [
+    {
+      "case": "primary/omit_witness",
+      "reason": "unexpected record fields"
+    },
+    {
+      "case": "primary/rehash_transcript",
+      "reason": "prompt voice needs its witnessed issued predecessor"
+    },
+    {
+      "case": "primary/borrow_other_capacity",
+      "reason": "missing or changed capacity-specific prompt voice business"
+    },
+    {
+      "case": "light/omit_witness",
+      "reason": "unexpected record fields"
+    },
+    {
+      "case": "light/rehash_transcript",
+      "reason": "prompt voice needs its witnessed issued predecessor"
+    },
+    {
+      "case": "light/borrow_other_capacity",
+      "reason": "missing or changed capacity-specific prompt voice business"
+    }
+  ],
+  "tests": {
+    "passed": 42,
+    "log_sha256": "28a5250bb09baf9831de99324022485953f43d1f1bce57dea120a7a63569d2bc",
+    "first_failure": "Historical test expected manifest v18; existing writer and verifier implement v28. The assertion now follows the current source format and retains the registry and ingress comparisons."
+  },
+  "registered_revision": 644
+}

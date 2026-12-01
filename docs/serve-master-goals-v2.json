@@ -1279,8 +1279,8 @@
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Qualify and seal managed primary and fallback packages",
-          "Exercise Guardian handoff and publish a reversible release"
+          "Exercise Guardian model recovery and gateway takeover",
+          "Publish and verify the reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -1291,7 +1291,8 @@
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
-        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
       }
     },
     {
@@ -7798,8 +7799,8 @@
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Qualify and seal managed primary and fallback packages",
-          "Exercise Guardian handoff and publish a reversible release"
+          "Exercise Guardian model recovery and gateway takeover",
+          "Publish and verify the reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -7810,7 +7811,8 @@
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
-        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
       }
     },
     {
@@ -10838,8 +10840,8 @@
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Qualify and seal managed primary and fallback packages",
-          "Exercise Guardian handoff and publish a reversible release"
+          "Exercise Guardian model recovery and gateway takeover",
+          "Publish and verify the reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -10850,7 +10852,8 @@
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
-        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
       }
     },
     {
@@ -16974,8 +16977,8 @@
         "independent_asr_live_sessions": 2,
         "production_revision_unchanged": 644,
         "pending": [
-          "Qualify and seal managed primary and fallback packages",
-          "Exercise Guardian handoff and publish a reversible release"
+          "Exercise Guardian model recovery and gateway takeover",
+          "Publish and verify the reversible release"
         ],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
@@ -16986,7 +16989,8 @@
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
-        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json"
+        "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
+        "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
       }
     }
   ],
