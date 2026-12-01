@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+未配置外部 MCP 的默认模式下，主配置经客户端函数取回实际发行号 rev650 并完成后续 Chat。轻配置的第一次程序也拿到 rev650，模型随后重新发起同一请求，两个父程序和子调用 ID 均不同；要求只查询一次的客户端中止。下一项定向复验使用官方会话工具更新，在选择资料后收回函数授权。 [初次默认模式记录](evidence/serve-application-programs-20261202/default-initial.json)
+
 注册程序化工具的主、轻容量记录都已验证。每份记录绑定自己的模型程序、协议、SDK 业务和 GPU 租约，可逐字段还原 rev650 对应的原记录。八项定向检查通过，本步复用已有实机观测，新增模型启动为 0。默认发行仍为 rev650。 [容量证据](evidence/serve-application-programs-20261202/qualification.json)
 
 Agent SDK 和 ChatKit 已在 Thor 主、轻两种配置分别完成程序化工具回填。四次业务调用均先取客户端所选文档，再通过已注册 MCP 读取实际内容，回答引用 [docs/MODEL.md:L1-L3]。已从各自持久化的 Response 复算四个 MCP 子调用 ID，确认它们绑定了实际回填。跨客户及撤销凭据请求返回 404，撤销后工具端无请求。16 项原生定向用例通过。短验使用 rev650 的两份容量配置和独立候选程序。 [业务回执](evidence/serve-application-programs-20261202/business.json)
