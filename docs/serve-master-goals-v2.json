@@ -10857,6 +10857,15 @@
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
         "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
         "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
+      },
+      "current_method_sdk_success_index_20261201": {
+        "evidence": "evidence/serve-prompt-voice-20261201/sdk-coverage.json",
+        "methods": 231,
+        "all_six": 219,
+        "pairs": 1314,
+        "retained_media_methods": 12,
+        "requests_without_route_selector": 1,
+        "coverage": "Method successes across captured releases. Streaming, access controls, optional parameters and fault recovery have distinct evidence."
       }
     },
     {
@@ -17009,6 +17018,15 @@
         "targeted_cpu_cases": 37,
         "physical_cold": false,
         "soak_hours": 0
+      },
+      "current_method_sdk_success_index_20261201": {
+        "evidence": "evidence/serve-prompt-voice-20261201/sdk-coverage.json",
+        "methods": 231,
+        "all_six": 219,
+        "pairs": 1314,
+        "retained_media_methods": 12,
+        "requests_without_route_selector": 1,
+        "coverage": "Method successes across captured releases. Streaming, access controls, optional parameters and fault recovery have distinct evidence."
       }
     }
   ],

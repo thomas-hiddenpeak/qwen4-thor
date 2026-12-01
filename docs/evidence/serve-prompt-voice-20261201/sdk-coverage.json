@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "scope": "Existing recorded successful HTTP exchanges across historical releases. Streaming, optional parameters and fault recovery have separate witnesses.",
+  "methods": 231,
+  "declared_and_observed": 219,
+  "all_six": 219,
+  "successful_method_version_pairs": 1314,
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "source_groups": 116,
+  "source_requests": 3257,
+  "assigned_requests": 3256,
+  "unassigned_requests": 1,
+  "unassigned_reason": "query not present in wire receipt",
+  "retained_media_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "sources_sha256": {
+    "sources.json": "d3ca0f5de7d01817cd592dc6d28c0f2dd4c79f758b118101312ebd2f9393b951",
+    "business.csv": "a96c74b9983d0928a8baf979bafcdfbe34a6ae09d6366d34a368da430bf9aee5",
+    "actual-methods.json": "e644d9349c393657fbe7204f4629ccc52356c700cd175af5f70bdbfd2515109b",
+    "sdk.json": "59bd12580297bcd2fdda00b50fb31ec23332a54663b0da48b5348d933f1bd452",
+    "managed.json": "0ca4e6a49c1e352644e2d9ebec94bcb7be792da1ba9d3a3eba87cb65c0ebd418"
+  },
+  "prompt_voice": {
+    "sdk_http_requests": 17,
+    "success": 15,
+    "expected_not_found": 2,
+    "live_sdks": [
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-7.47.0"
+    ],
+    "registration_sdks": 6,
+    "managed_faults": 2
+  },
+  "additional_model_starts": 0
+}
