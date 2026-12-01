@@ -1,0 +1,37 @@
+{
+  "status": "VERIFIED_RECOVERY_CANDIDATES",
+  "source_acceptance_sha256": "02ad17638e20b91e1d06a5223f380d7fa0253adc96f5ccac6e65873f9ab3a5bc",
+  "registry_sha256": "23cfad5f5346ddf021b4f7604db590b23c19fc9af58664ec81d586d85395728b",
+  "profiles": {
+    "primary": "7b47bb60dd673c269642a7fce8715927e83929c428d326aceaff09b6b8e995db",
+    "light": "719a5bd4745628349da5b80718d6995f942da06aff971a98a7133b16a6d503be"
+  },
+  "issued_predecessor": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+  "recovered_predecessor_records": "both reconstructed byte for byte",
+  "packages": {
+    "primary": {
+      "manifest_sha256": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+      "engine_manifest_sha256": "33848a58aaa07fe3a0b48173d1b3985eafa96f5a0f5eb9e8442166aa5e56e977",
+      "qualifier_sha256": "dc2412213ffd067abc4144865e6b62bcca717b01dcda059155d12ae335b01286",
+      "previous": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f"
+    },
+    "fallback": {
+      "manifest_sha256": "b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722",
+      "engine_manifest_sha256": "33848a58aaa07fe3a0b48173d1b3985eafa96f5a0f5eb9e8442166aa5e56e977",
+      "qualifier_sha256": "dc2412213ffd067abc4144865e6b62bcca717b01dcda059155d12ae335b01286",
+      "previous": "3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f"
+    }
+  },
+  "alias": "standalone packages use primary/light capacities; managed primary and fallback each carry both",
+  "verification": {
+    "managed_package_and_qualified_profiles": "verified each with packaged role and capacity settings",
+    "negative_tests": [
+      "wrong role",
+      "wrong binary, protocol or lease",
+      "changed error field or PCM after rehash",
+      "missing predecessor"
+    ]
+  },
+  "managed_recovery_exercised": false,
+  "device_registration_at_verification": 646
+}

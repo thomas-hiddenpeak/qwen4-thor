@@ -1,5 +1,9 @@
 # 当前状态（2026-12-02）
 
+自监护候选已在两次故障后恢复业务。回退包的模型进程意外退出后重新就绪，主包的网关异常退出后经一次设备探测接管到回退包。两次均恢复原客户会话、拒绝其他客户读取，并生成与故障前一致的 86,400 样本音频。新的 Chat 都返回 `42`。 [进程恢复与接管回执](evidence/serve-speech-voice-discovery-20261202/managed.json)
+
+在发行的主、轻配置上，Python 3.55.1 和 Node 7.47.0 分别经原生 TLS 验证了语音模型选择、错误字段和 WAV。两份独立引擎包在迁移目录后用包内程序复验通过，自监护主包、回退包均能还原 rev646 的两份资格记录。两次隔离故障短验随后通过，登记操作开始前设备版本为 rev646。 [SDK 回执](evidence/serve-speech-voice-discovery-20261202/capacity.json) · [候选包](evidence/serve-speech-voice-discovery-20261202/qualified.json)
+
 语音能力发现候选已通过 Thor 短验。rev646 仅配置 Base 时仍列出九个内置音色，请求其中一个会把实际存在的模型报为 404。候选在该配置返回空列表，已配置模型与音色类型不匹配返回 400 并指出 `voice`，未知模型返回 404 并指出 `model`。CustomVoice 配置列出权重中的九个真实名称，使用 `ryan` 得到 3.6 秒单声道 WAV。三次启动、13 次业务 HTTP 和 105 次严格 NVML 查询均已核对。当前登记发行为 rev646。[对照与候选回执](evidence/serve-speech-voice-discovery-20261202/checks.json)
 
 Thor 已登记 rev646。两份包都在真实受监护故障后保留了客户的提示词音色，完成了 Live、独立转写、跨客户拒绝和所有者撤销。登记时服务意图为 STOPPED，13 份客户与恢复状态通过核对。长稳和冷启动的操作者入口均已预检。 [发行与交接回执](evidence/serve-prompt-voice-20261201/delivery.json)
