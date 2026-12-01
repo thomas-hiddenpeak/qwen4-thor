@@ -12381,6 +12381,13 @@
         "authenticated_chats": 3,
         "revision": 620,
         "delivery": "evidence/serve-resource-observer-replies-20261129/delivery.json"
+      },
+      "retained_native_source_preflight_20261201": {
+        "evidence": "evidence/serve-prompt-voice-20261201/native-source-preflight.json",
+        "verified_sources": 86,
+        "targeted_cpu_cases": 37,
+        "physical_cold": false,
+        "soak_hours": 0
       }
     },
     {
@@ -16991,6 +16998,13 @@
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
         "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json"
+      },
+      "retained_native_source_preflight_20261201": {
+        "evidence": "evidence/serve-prompt-voice-20261201/native-source-preflight.json",
+        "verified_sources": 86,
+        "targeted_cpu_cases": 37,
+        "physical_cold": false,
+        "soak_hours": 0
       }
     }
   ],

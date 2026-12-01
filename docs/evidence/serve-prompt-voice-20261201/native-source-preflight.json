@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "scope": "Operator tooling and two sealed candidates, CPU only",
+  "native_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+  "current_source_differs": [
+    "CMakeLists.txt",
+    "include/q4t/server/voice_request.h"
+  ],
+  "checks": {
+    "distinct_tests": 37,
+    "unprivileged_cold": 16,
+    "privileged_only_cold": 2,
+    "native_soak": 19,
+    "initial_soak_fixture_failure": "sparse checkout omitted the tracked pressure fixture",
+    "controls": [
+      "incorrect native blob",
+      "abbreviated or symbolic revision",
+      "tree object",
+      "unrelated commit",
+      "extra source",
+      "changed native binary",
+      "modified runtime control source"
+    ]
+  },
+  "private_log_sha256": {
+    "cold-native-cpu.log": "b091c6bc0f47d3993a7f183c755b407a04ce938ba99e8356d6e423e220790709",
+    "cold-native-owner-cpu.log": "201897b30cafe18c0d6164478a7bf56d07f83f98d43f81a1fe7f7706208654ea",
+    "cold-native-soak-cpu.log": "d325ce2fd873cb0d355e7d28f3df2ee679e3ee095f3e01a2da0f83c526018faf",
+    "cold-native-soak-cpu-02.log": "4e368aeafe5643d3dbe0ce6c43a01f77eb8498970d9a594080d0d174f936b516"
+  },
+  "roles": {
+    "primary": {
+      "manifest": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+      "native_build": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+      "native_sources": 86,
+      "native_artifacts": {
+        "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+        "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+        "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+        "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+      }
+    },
+    "fallback": {
+      "manifest": "3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f",
+      "native_build": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca",
+      "native_sources": 86,
+      "native_artifacts": {
+        "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+        "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+        "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+        "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+      }
+    }
+  },
+  "model_starts": 0,
+  "physical_cold_executed": false,
+  "soak_hours": 0
+}

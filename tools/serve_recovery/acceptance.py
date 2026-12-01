@@ -9,11 +9,13 @@ import copy
 from dataclasses import asdict
 import errno
 import fcntl
+import hashlib
 import http.client
 import importlib.machinery
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import signal
 import socket
@@ -132,6 +134,30 @@ def load_modules(plan=None):
     return bundle, child, control, journal, service, engine
 
 
+def verify_native_source_commit(root, commit, receipt, names, engine):
+    """Bind retained native binaries to every source blob at a reviewed ancestor."""
+    engine.require(isinstance(commit, str) and
+                   re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', commit),
+                   'full native source commit required')
+    git = ['git', '--no-replace-objects']
+    kind = subprocess.run([*git, 'cat-file', '-t', commit], cwd=root,
+                          capture_output=True, timeout=10)
+    engine.require(kind.returncode == 0 and kind.stdout == b'commit\n' and
+                   subprocess.run([*git, 'merge-base', '--is-ancestor', commit,
+                                   'HEAD'], cwd=root, capture_output=True,
+                                  timeout=15).returncode == 0,
+                   'native source commit is not a known ancestor')
+    expected = receipt.get('source_files')
+    engine.require(isinstance(expected, dict) and expected.keys() == names,
+                   'native source inventory differs')
+    for name in sorted(names):
+        blob = subprocess.run([*git, 'cat-file', 'blob', commit + ':' + name],
+                              cwd=root, capture_output=True, timeout=10)
+        engine.require(blob.returncode == 0 and
+                       hashlib.sha256(blob.stdout).hexdigest() == expected[name],
+                       'retained native source differs: ' + name)
+
+
 def verify(plan):
     bundle, _, _, _, _, engine = load_modules(plan)
     engine.require(plan['limits'] == limits_for(plan.get('scenario', 'full_recovery')),
@@ -144,7 +170,12 @@ def verify(plan):
         engine.require(engine.sha(row['path']) == row['sha256'],'prior failure evidence changed')
     for row in plan.get('tls_inputs', {}).values():
         engine.require(engine.sha(row['path']) == row['sha256'], 'TLS acceptance input changed')
-    return bundle.verify(plan['package']['package'], plan['package']['manifest_sha256'])
+    package = Path(plan['package']['package'])
+    manifest = bundle.verify(plan['package']['package'], plan['package']['manifest_sha256'])
+    if 'native_source_commit' in plan:
+        verify_native_source_commit(ROOT, plan['native_source_commit'],
+            engine.read(package/'native-build.json'), bundle.NATIVE_SOURCES, engine)
+    return manifest
 
 
 def prepare(args):

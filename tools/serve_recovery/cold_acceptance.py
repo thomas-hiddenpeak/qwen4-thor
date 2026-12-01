@@ -54,7 +54,7 @@ def guard(plan, path):
     os.execve(command[0], command, dict(os.environ))
 
 
-def reviewed_package(origin, bundle, engine):
+def reviewed_package(origin, bundle, engine, native_source_commit=None):
     """Reuse an exact sealed root; never substitute old build-directory files."""
     digest = engine.sha(origin/'manifest.json')
     manifest = bundle.verify(origin, digest)
@@ -64,9 +64,13 @@ def reviewed_package(origin, bundle, engine):
               if name.startswith('source/')}
     engine.require(actual == expected, 'cold runtime source identity differs')
     native = engine.read(origin/'native-build.json')
-    engine.require(native['source_files'] ==
-        {name: engine.sha(ROOT/name) for name in bundle.NATIVE_SOURCES},
-        'cold native source identity differs')
+    if native_source_commit is None:
+        engine.require(native['source_files'] ==
+            {name: engine.sha(ROOT/name) for name in bundle.NATIVE_SOURCES},
+            'cold native source identity differs')
+    else:
+        LEGACY['verify_native_source_commit'](ROOT, native_source_commit,
+            native, bundle.NATIVE_SOURCES, engine)
     for name, key in (('q4t-guardian', 'guardian_sha256'),
                       ('q4t-cuda-probe', 'cuda_probe_sha256'),
                       ('q4t-ingress', 'ingress_sha256'),
@@ -86,7 +90,8 @@ def prepare(args):
                    'new private cold acceptance directory required')
     out.mkdir(mode=0o700, parents=True)
     origin = args.package.resolve(strict=True)
-    old, receipt = reviewed_package(origin, bundle, engine)
+    native_commit = getattr(args, 'native_source_commit', None)
+    old, receipt = reviewed_package(origin, bundle, engine, native_commit)
     gateway = engine.read(origin/'gateway-policy.json')
     engine.require(old['ingress_mode'] == 'native' and not old['tls'] and
         gateway['listen_host'] == '127.0.0.1', 'loopback cold business scope')
@@ -123,6 +128,8 @@ def prepare(args):
         package_reused_unchanged=True,
         native_receipt_sha256=engine.sha(origin/'native-build.json'),
         host_root_filter_installed=False, other_services_modified=False)
+    if native_commit is not None:
+        plan['native_source_commit'] = native_commit
     save(out/'plan.json', plan)
     print(json.dumps(dict(plan=str(out/'plan.json'), service_id=plan['service_id'], limits=LIMITS,
                          manifest_sha256=receipt['manifest_sha256'], model_actions=False)))
@@ -263,8 +270,12 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('prepare','guard','run','launcher','controller'))
+    parser.add_argument('--native-source-commit',
+                        help='verified ancestor used to build retained native programs')
     for name in ('package','output','plan','config'): parser.add_argument('--'+name, type=Path)
     args = parser.parse_args()
+    if args.native_source_commit is not None and args.mode != 'prepare':
+        parser.error('--native-source-commit belongs to prepare')
     if args.mode == 'prepare': prepare(args); return 0
     plan = json.loads(args.plan.read_text())
     if args.mode == 'guard': return guard(plan, args.plan)

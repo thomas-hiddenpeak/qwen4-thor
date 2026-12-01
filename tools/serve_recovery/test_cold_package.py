@@ -1,6 +1,7 @@
 """Reject stale cold candidates without rebuilding or mutating sealed roots."""
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -95,6 +96,45 @@ class PackageTests(unittest.TestCase):
         self.bundle.verify.side_effect = ValueError('sealed identity rejected')
         with self.assertRaisesRegex(ValueError, 'sealed identity rejected'):
             self.review()
+
+    def test_retained_native_sources_require_exact_ancestor_and_artifacts(self):
+        def git(*args):
+            return subprocess.check_output(['git', '-c', 'user.name=CPU fixture',
+                '-c', 'user.email=cpu@localhost', *args], cwd=self.root,
+                stderr=subprocess.PIPE, text=True).strip()
+
+        git('init', '-q')
+        git('add', '--', 'guardian.cpp')
+        git('commit', '-qm', 'native build source')
+        retained = git('rev-parse', 'HEAD')
+        (self.root/'guardian.cpp').write_text('changed after the native build')
+        git('commit', '-qam', 'current source')
+        current = git('rev-parse', 'HEAD')
+        tree = git('rev-parse', 'HEAD^{tree}')
+        unrelated = git('commit-tree', tree, '-m', 'separate history')
+        def check(commit):
+            return driver.reviewed_package(self.origin, self.bundle, engine, commit)
+
+        self.assertEqual(check(retained)[1]['manifest_sha256'],
+                         engine.sha(self.origin/'manifest.json'))
+        with self.assertRaisesRegex(RuntimeError, 'native source identity'):
+            self.review()
+        for identity in (current, retained[:10], 'HEAD', tree, unrelated):
+            with self.subTest(identity=identity), self.assertRaisesRegex(
+                    RuntimeError, 'native source'):
+                check(identity)
+        self.native['source_files']['extra.cpp'] = '1'*64
+        self.persist()
+        with self.assertRaisesRegex(RuntimeError, 'native source inventory'):
+            check(retained)
+        del self.native['source_files']['extra.cpp']
+        self.persist()
+        (self.origin/'bin/q4t-ingress').write_text('other ingress binary')
+        with self.assertRaisesRegex(RuntimeError, 'native artifact'):
+            check(retained)
+        (self.root/'control.py').write_text('changed control code')
+        with self.assertRaisesRegex(RuntimeError, 'runtime source'):
+            check(retained)
 
 
 if __name__ == '__main__':
