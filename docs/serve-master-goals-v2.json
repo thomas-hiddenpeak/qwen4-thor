@@ -12469,6 +12469,17 @@
         "authenticated_chats": 3,
         "revision": 620,
         "delivery": "evidence/serve-resource-observer-replies-20261129/delivery.json"
+      },
+      "mtp_startup_weight_transfer_20261201": {
+        "state": "candidate_checked_device_bytes_primary_http_aborted",
+        "host_chunk_bytes": 16777216,
+        "runtime_peak": 118635525036,
+        "primary_loading_host": 62914560,
+        "cpu_contracts": 39,
+        "full_device_readback_bytes": 5033164800,
+        "candidate": "evidence/serve-mtp-startup-staging-20261201/contract.json",
+        "device": "evidence/serve-mtp-startup-staging-20261201/device.json",
+        "primary": "evidence/serve-mtp-startup-staging-20261201/startup.json"
       }
     },
     {
@@ -16831,6 +16842,12 @@
         "managed": "evidence/serve-web-preview-content-20261201/managed.json",
         "revision": 644,
         "delivery": "evidence/serve-web-preview-content-20261201/delivery.json"
+      },
+      "mtp_startup_weight_transfer_20261201": {
+        "state": "candidate_primary_reached_ready_no_successful_http_response",
+        "current_registered_revision": 644,
+        "completed_voice_sdk_requests": 0,
+        "receipt": "evidence/serve-mtp-startup-staging-20261201/startup.json"
       }
     }
   ],

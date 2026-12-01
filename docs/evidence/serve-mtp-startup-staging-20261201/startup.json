@@ -1,0 +1,236 @@
+{
+  "scope": "Registered rev644 and candidate with its primary options. Runtime affected-path acceptance is still open.",
+  "registered_successful_primary_starts": [
+    {
+      "model_log_sha256": "f3a2c1286c259d379b8f0e9c40823ee9f0f7b9eb6090b291644f65fe4026e612",
+      "stages_ms": {
+        "tokenizer": 316,
+        "budget": 478,
+        "model_load": 26254,
+        "mtp_load": 3031,
+        "vision_load": 1128,
+        "startup_total": 31209
+      },
+      "budget_bytes": {
+        "loading_host_peak": 3355443200,
+        "startup_envelope": 117444969944,
+        "runtime_peak": 118635525036,
+        "estimated_total": 118635525036
+      },
+      "allocation_admission": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123020402688
+      },
+      "ready_admission": {
+        "state": "admitted",
+        "estimate_bytes": null,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 2147483648,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 34110328832
+      }
+    },
+    {
+      "model_log_sha256": "4b761276200c63277e8d061567121d826237da436e375e80f8452051f9e59199",
+      "stages_ms": {
+        "tokenizer": 321,
+        "budget": 483,
+        "model_load": 25986,
+        "mtp_load": 3449,
+        "vision_load": 1097,
+        "startup_total": 31340
+      },
+      "budget_bytes": {
+        "loading_host_peak": 3355443200,
+        "startup_envelope": 117444969944,
+        "runtime_peak": 118635525036,
+        "estimated_total": 118635525036
+      },
+      "allocation_admission": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122989977600
+      },
+      "ready_admission": {
+        "state": "admitted",
+        "estimate_bytes": null,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 2147483648,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 34440650752
+      }
+    }
+  ],
+  "previous_aborted_starts": [
+    {
+      "stage": "stage-02",
+      "lease_status": "ENV_ABORT",
+      "nvml": 32,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 0,
+        "sdk_requests": 0,
+        "chats": 0,
+        "controls": 32
+      },
+      "load": {
+        "model_log_sha256": "cf57887f3476f2e4dd7caa90e8333a2c7ac5c23fac6e3dc57303328e8ba9ae4b",
+        "stages_ms": {
+          "tokenizer": 307,
+          "budget": 485,
+          "model_load": 26529
+        },
+        "budget_bytes": {
+          "loading_host_peak": 3355443200,
+          "startup_envelope": 117444969944,
+          "runtime_peak": 118635525036,
+          "estimated_total": 118635525036
+        },
+        "allocation_admission": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123347283968
+        },
+        "ready_admission": null
+      },
+      "lease_sha256": "2f0637c7e4958737f313df66bcaa5ef6eb5a3c7594533ba1b1a78e97510ce5c1"
+    },
+    {
+      "stage": "stage-03",
+      "lease_status": "ENV_ABORT",
+      "nvml": 31,
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 0,
+        "sdk_requests": 0,
+        "chats": 0,
+        "controls": 31
+      },
+      "load": {
+        "model_log_sha256": "5844a6faf87b36e6124257181b2ac168808cf2f62317e2cda07e87d0023cda19",
+        "stages_ms": {
+          "tokenizer": 309,
+          "budget": 476,
+          "model_load": 27596
+        },
+        "budget_bytes": {
+          "loading_host_peak": 3355443200,
+          "startup_envelope": 117444969944,
+          "runtime_peak": 118635525036,
+          "estimated_total": 118635525036
+        },
+        "allocation_admission": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123299540992
+        },
+        "ready_admission": null
+      },
+      "lease_sha256": "47d6e81aa6ff9326f6e127bed8998830a7f190878875e1f10e9fb8625816bb3b"
+    }
+  ],
+  "previous_clean_leases": [
+    {
+      "stage": "web-preview-managed-primary-02",
+      "status": "COMPLETED",
+      "successful_queries": 457,
+      "kernel_NV_ERR_NO_MEMORY_messages": 0,
+      "lease_sha256": "d2af50f5137fa164675f954dca18237c20a7187fb44b871f4c2829e6ef793648"
+    },
+    {
+      "stage": "web-preview-managed-fallback-02",
+      "status": "COMPLETED",
+      "successful_queries": 239,
+      "kernel_NV_ERR_NO_MEMORY_messages": 0,
+      "lease_sha256": "f3f67f87962a5cc10271f89ff2f4ae379e685d60012269c8f2467fea1447ef35"
+    }
+  ],
+  "candidate": {
+    "engine": "fe6dae688a98c4e325cdc5c52c0e5f217cae39e1e88c33cff82a3771b2f940d0",
+    "counts": {
+      "starts": 1,
+      "ingress_starts": 1,
+      "sdk_requests": 0,
+      "chats": 1,
+      "controls": 47
+    },
+    "load": {
+      "model_log_sha256": "d390cfca6d149b5eca19c3d07437d2ed8bfe1eb652277d315a895364ab777510",
+      "stages_ms": {
+        "tokenizer": 316,
+        "budget": 499,
+        "model_load": 26709,
+        "mtp_load": 2931,
+        "vision_load": 20625,
+        "startup_total": 51084
+      },
+      "budget_bytes": {
+        "loading_host_peak": 62914560,
+        "startup_envelope": 114152441304,
+        "runtime_peak": 118635525036,
+        "estimated_total": 118635525036
+      },
+      "allocation_admission": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123446841344
+      },
+      "ready_admission": {
+        "state": "admitted",
+        "estimate_bytes": null,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 2147483648,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 35473625088
+      }
+    },
+    "lease_status": "ENV_ABORT",
+    "nvml_completed": 56,
+    "nvml_attempts": 57,
+    "nvml_last": "TIMEOUT",
+    "kernel": {
+      "total": 30,
+      "first_utc": "2026-12-01T07:15:30.395145+00:00",
+      "last_utc": "2026-12-01T07:16:06.419141+00:00",
+      "distinct_messages": [
+        "NVRM: GPU0 nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1336"
+      ],
+      "records_sha256": "a130a877b94bf9be0a9532f9e0606c0a41925c9754227475bcbab77d349dd604"
+    },
+    "startup_memory_samples": 103,
+    "startup_min_observed_memavailable": 35474141184,
+    "startup_max_observed_process_rss_high_water": 1785528320,
+    "model_exit": 0,
+    "owned_processes_after_cleanup": [],
+    "ports_released": true,
+    "protected_deployment_records_matched": 20,
+    "first_chat": "Reached decode, cancelled on strict GPU lease shutdown before a successful HTTP response.",
+    "raw": {
+      "model.log": "d390cfca6d149b5eca19c3d07437d2ed8bfe1eb652277d315a895364ab777510",
+      "counts.json": "705be7d46dd5729bb575676b6ec40de639607d064476ea449f66026d304378c3",
+      "cleanup.json": "2b6dfaca1eedaeb8a22c20b13455c63dc9d3d0fab27791d8f77adb11d7ecfc72",
+      "result.json": "bfdd05c8e7d4fac3033efcd50b160b751bf1de27d4d3aa294b283d09be36fc80",
+      "startup-memory.jsonl": "8e92ba134e1def5e94af466f1b9d3570c044795d2b1cec6a8a2519613cc362d4",
+      "lease/events.jsonl": "513f7e41e66331218a1cdc490e0bc098f0595bc759a665afb5d3b246a1ab6235",
+      "lease/nvml-queries.jsonl": "7df87cd665db26d1ea521d8b986d417627bfae70a1b36c2b328c890bcec558fe",
+      "lease/exit.json": "75b3544e983506e5ad10c42ea773574c9ccf28be7a33415ea83bf507e6c31fd1"
+    }
+  },
+  "interpretation": "The bounded loader finished on the tested primary configuration. The driver still reported GPU0 allocation failures, and the strict validation lease stopped the candidate after its NVML timeout. The logs do not identify the allocating client or memory class. No causal claim, no issued voice SDK credit and no candidate deployment."
+}

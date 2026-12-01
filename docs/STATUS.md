@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+候选引擎已将 MTP 两个 BF16 专家权重的主机传输缓冲限制在每次 16 MiB。项目模型剩余 MTP 张量中最大的仍需 60 MiB，主配置运行期预算保持 118,635,525,036 字节。39 项 CPU 合同通过。Thor 上从 GPU 读回的 5,033,164,800 字节与模型文件摘要全部相符。主配置在 51.084 秒后就绪，首条 Chat 进入解码后，严格验收租约因 NVML 超时而中止。该窗口内核报告了 30 次 GPU0 内存分配失败，原因尚未定位。两项系统服务 jtop 和 nvargus-daemon 当时均已停用。当前登记版本仍为 rev644。 [加载与预算](evidence/serve-mtp-startup-staging-20261201/contract.json) · [GPU 读回](evidence/serve-mtp-startup-staging-20261201/device.json) · [主配置现场](evidence/serve-mtp-startup-staging-20261201/startup.json)
+
 Thor 已登记 rev644 主备包。搜索结果经过模型重建和主网关切换后仍可按客户取回，未配置搜索来源时普通 Chat 可用。登记时服务意图为 STOPPED，模型启动 0 次，13 份客户与恢复状态通过核对。24 小时长稳入口和 NVML 冷启动计划均已完成预检。 [发行与交接回执](evidence/serve-web-preview-content-20261201/delivery.json)
 
 网页搜索主、备包均已通过受监护恢复验收。模型进程退出后由原 Guardian 重建服务，主网关致命退出后由登记的回退包接管。两次恢复都读回了先前的两份搜索结果，所属客户查到版本 642，另一客户得到 404，新建 Chat 均答 42。两轮共 4 次模型启动、696 次完整 NVML 采样。原先的夹具错误和启动等待超时单独保留。 [故障、HTTP 与资源回执](evidence/serve-web-preview-content-20261201/managed.json)

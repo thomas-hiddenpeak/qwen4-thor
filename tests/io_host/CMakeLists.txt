@@ -35,7 +35,8 @@ target_link_options(q4t_io_contracts PRIVATE
   -Wl,--wrap=pread,--wrap=preadv,--wrap=close)
 q4t_io_contract(q4t_weight_loader_contracts ../weight_loader_contract_test.cpp)
 target_link_options(q4t_weight_loader_contracts PRIVATE
-  -Wl,--wrap=pread,--wrap=close,--wrap=cudaMemcpyAsync)
+  -Wl,--wrap=pread,--wrap=close,--wrap=cudaMemcpyAsync
+  -Wl,--wrap=cudaStreamSynchronize,--wrap=cudaGetErrorString)
 q4t_io_contract(q4t_safetensors_validation ../safetensors_validation_test.cpp)
 target_link_options(q4t_safetensors_validation PRIVATE
   -Wl,--wrap=mmap,--wrap=_Znwm)

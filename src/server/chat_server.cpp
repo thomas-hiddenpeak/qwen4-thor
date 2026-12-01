@@ -3,6 +3,7 @@
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/mtp/subset_head.h"
 #include "q4t/mtp/suffix_drafter.h"
+#include "q4t/mtp/weight_staging.h"
 // Existing ChatServer responsibilities; shared state stays in ChatServer.
 #include "chat_server_internal.h"
 #include "q4t/server/file_expansion.h"
@@ -603,8 +604,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
 #endif
         // Sum mapped tensor bytes from shard headers: the exported index's
         // total_size does not match the tensors listed in its MTP weight_map.
-        // The loader reads each weight through one host vector; gate_up
-        // retains its capacity while loading down_proj. No payload is read.
+        // Expert uploads reuse one bounded host buffer. Other tensors and
+        // the optional subset head keep their independent staging estimates.
         for (const auto& group : mtp_index->ShardGroups()) {
           for (const auto& name : group.second) {
             const io::TensorInfo* tensor = mtp_loader->FindTensor(name);
@@ -614,8 +615,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
                 std::numeric_limits<size_t>::max() - breq.mtp_weights_bytes)
               return Status::Fail("MTP budget weight bytes overflow");
             breq.mtp_weights_bytes += bytes;
-            breq.mtp_load_host_bytes =
-                std::max(breq.mtp_load_host_bytes, bytes);
+            breq.mtp_load_host_bytes = std::max(
+                breq.mtp_load_host_bytes, mtp::WeightStagingBytes(name, bytes));
           }
         }
       }

@@ -21,6 +21,7 @@
 
 #include "q4t/diagnostic/execution_observer.h"
 #include "q4t/model/linear.h"
+#include "q4t/mtp/weight_staging.h"
 
 namespace q4t {
 namespace mtp {
@@ -258,12 +259,13 @@ Status LoadMoeBf16(const io::WeightLoader& loader, const std::string& prefix,
     return Status::Fail("cudaMalloc down");
   }
 
-  // Each tensor owns its source through completion before the next read.
-  Status s = loader.LoadTensorToDevice(prefix + ".experts.gate_up_proj",
-                                       out->gu, gu_bytes, stream);
+  // The two complete device weights are resident; only the upload is chunked.
+  Status s =
+      loader.LoadTensorToDevice(prefix + ".experts.gate_up_proj", out->gu,
+                                gu_bytes, stream, kExpertUploadChunkBytes);
   if (!s.ok()) return s;
   s = loader.LoadTensorToDevice(prefix + ".experts.down_proj", out->down,
-                                 down_bytes, stream);
+                                down_bytes, stream, kExpertUploadChunkBytes);
   if (!s.ok()) return s;
   return Status();
 }

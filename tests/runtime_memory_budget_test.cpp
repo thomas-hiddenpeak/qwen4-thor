@@ -1,3 +1,4 @@
+#include "q4t/mtp/weight_staging.h"
 #include "q4t/runtime/memory_budget.h"
 #include "q4t/runtime/residency_config.h"
 #include "q4t/test.h"
@@ -269,6 +270,32 @@ Q4T_TEST(budget_mtp_accounts_for_loaded_and_lazy_allocations) {
   Q4T_CHECK(budget.loading_host_peak == 3355443200ULL);
   Q4T_CHECK(budget.estimated_total == budget.runtime_peak);
   Q4T_CHECK(budget.runtime_peak > budget.startup_peak);
+  return true;
+}
+
+Q4T_TEST(budget_mtp_chunks_only_packed_expert_uploads) {
+  using q4t::mtp::kExpertUploadChunkBytes;
+  using q4t::mtp::WeightStagingBytes;
+  constexpr size_t gate_up = 3355443200ULL;
+  constexpr size_t next_largest = 60ULL << 20;
+  Q4T_CHECK(WeightStagingBytes("mtp.layers.0.mlp.experts.gate_up_proj",
+                               gate_up) == kExpertUploadChunkBytes);
+  Q4T_CHECK(WeightStagingBytes("mtp.layers.0.mlp.experts.down_proj",
+                               gate_up / 2) == kExpertUploadChunkBytes);
+  Q4T_CHECK(WeightStagingBytes("mtp.layers.0.mlp.experts.down_proj", 17) == 17);
+  Q4T_CHECK(WeightStagingBytes("mtp.layers.0.self_attn.q_proj.weight",
+                               next_largest) == next_largest);
+  auto request = MtpRequest(8192);
+  request.mtp_load_host_bytes = next_largest;
+  auto budget = ComputeMemoryBudget(MtpParams(), request, kWeights, kRoom);
+  Q4T_CHECK(budget.feasible && budget.loading_host_peak == next_largest);
+  const auto known = budget;
+  request.mtp_load_host_bytes = 1;
+  budget = ComputeMemoryBudget(MtpParams(), request, kWeights, kRoom);
+  Q4T_CHECK(budget.feasible &&
+            budget.loading_host_peak == kExpertUploadChunkBytes);
+  Q4T_CHECK(budget.runtime_peak == known.runtime_peak &&
+            budget.mtp_weights == known.mtp_weights);
   return true;
 }
 

@@ -335,6 +335,15 @@ set(protocol_inputs
   src/server/responses_json.h
   include/q4t/model/sequence.h
   include/q4t/runtime/model_health.h
+  include/q4t/runtime/memory_budget.h
+  src/runtime/memory_budget.cpp
+  include/q4t/io/weight_loader.h
+  src/io/weight_loader.cpp
+  include/q4t/io/pending_host_storage.h
+  include/q4t/io/safetensors.h
+  src/io/safetensors.cpp
+  include/q4t/mtp/weight_staging.h
+  src/mtp/moe_bf16.cu
   include/q4t/server/service_health.h
   include/q4t/ple/page_reader.h
   include/q4t/ple/ple_embedding.h

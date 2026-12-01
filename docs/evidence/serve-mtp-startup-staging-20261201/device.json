@@ -1,0 +1,40 @@
+{
+  "scope": "Two complete candidate-uploaded BF16 tensors compared on actual Thor CUDA against checkpoint file offsets and SHA-256.",
+  "candidate_sha256": "fe6dae688a98c4e325cdc5c52c0e5f217cae39e1e88c33cff82a3771b2f940d0",
+  "probe_sha256": "eddedf9d2049e3cb9d133122f655d33d95113cdb54502781f794b151f311028a",
+  "probe_source_sha256": "003d86d6249b39a930ef3fd259aedd7688d3de3ee4d7c6b4e4aa558f4aef50d9",
+  "results": {
+    "status": "PASS",
+    "values": {
+      "mtp.layers.0.mlp.experts.gate_up_proj": [
+        3355443200,
+        "839e98f9642ebc884b178abd2090b6dc8b0bcd81ed92d7f7a08314c6a68f96d5"
+      ],
+      "mtp.layers.0.mlp.experts.down_proj": [
+        1677721600,
+        "539c46234f73bac70450f731f40e715f77ac32faf77def0f3f800e58aaabbbc0"
+      ]
+    },
+    "bytes": 5033164800,
+    "chunk_bytes": 16777216,
+    "independent_reader": "Python file offsets / hashlib",
+    "device_reader": "C++ CUDA readback / Sha256Stream"
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "elapsed_seconds": 13.372,
+    "completed_nvml_queries": 15,
+    "model_starts": 0,
+    "kernel": {
+      "total": 0
+    }
+  },
+  "protected_deployment_records_matched": 20,
+  "receipts": {
+    "weights.json": "d81ccd4a353ca12ddd5dd59724892bb99e861d1332c2cbb956bacd57664a11f2",
+    "device-readback.log": "212ac57a606946020d9466336d64cacea71aa6bfba1273e572ca01cf3a2a27b6",
+    "lease/events.jsonl": "797c9edd35232642dea58d9e96c8e6d6cc06b00d8ef08a9cff481ee4bcff8e1b",
+    "lease/nvml-queries.jsonl": "bc129805d74835915c48bbe6ed318062dffd77860d6fec75570f5e06d73d4cfe",
+    "lease/exit.json": "0b7b68bf8c98b9fbae73f7cf8c33d307d36e6aeb0346574c7b8d8ae5ffb54172"
+  }
+}

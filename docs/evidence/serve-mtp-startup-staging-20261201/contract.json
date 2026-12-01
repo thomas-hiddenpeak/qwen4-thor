@@ -1,0 +1,115 @@
+{
+  "scope": "R08 MTP loading allocation and exact device bytes, candidate only",
+  "formal": {
+    "parent_commit": "364f6f2fcd58c7d45d2a083e67b39557d56785ac",
+    "parent_revision": 644,
+    "parent_engine_sha256": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+    "candidate_sha256": "fe6dae688a98c4e325cdc5c52c0e5f217cae39e1e88c33cff82a3771b2f940d0",
+    "candidate_bytes": 41309808,
+    "candidate_protocol": "3bd38243af8c879ac35eaf11d9a1f1be2a623fba50b8981821378e1c590fd75a",
+    "source_table_sha256": "246173a519a84b16c79ca5721a3ff71cde969333739664f9e469a70f841474ac",
+    "source_table_entries": 1129,
+    "source_bytes_checked": {
+      "cmake/ChatProtocolIdentity.cmake": "c0090bb2c0516596685f8264b891bc9be8f79890edaa04125a29a51729615eff",
+      "include/q4t/io/weight_loader.h": "fed913d8385198202258b0959db084d6dbefed760c6d4c863f40472e29a303bf",
+      "src/io/weight_loader.cpp": "7f6eb7a3f23debff2adda9384e93690d083c7b4a7b23798413685977ed41899e",
+      "src/mtp/moe_bf16.cu": "cfd17229d8261874453563c8dd78bcc6070925113ec4608efa2cbf04a15fc98b",
+      "src/runtime/memory_budget.cpp": "bba80afd545ecc7ae3359a2b1fa3b1407b53672438aba190f97fde28915e94a4",
+      "src/server/chat_server.cpp": "7306416c5b63648bccc519da4bb0fe718b78f6da5dde2c3bcff1d938bdc65bfc",
+      "include/q4t/mtp/weight_staging.h": "f8358a2fafb4164e24e27558dfcc15b25e7058165cf8790c4727d9c009893a05"
+    },
+    "build": "Release, CUDA 13.3, SM110a, C++23; CMake-generated source table checked against independently constructed table.",
+    "receipts": {
+      "configure.log": "e5131930337679c464ed8acf16cc84db254b1721782a5d80244a40f26481b7de",
+      "build.log": "3d67d260afbfddeeb2d6661b36d11e31839b5882bc84782a2879441790e3240b",
+      "dry-run.log": "7bed46b5a15ce2f45001a12f59e199fe75da759f6c937df174df4e015d65e712"
+    }
+  },
+  "official_checkpoint": {
+    "tensors": 31,
+    "top_three": [
+      {
+        "name": "mtp.layers.0.mlp.experts.gate_up_proj",
+        "bytes": 3355443200
+      },
+      {
+        "name": "mtp.layers.0.mlp.experts.down_proj",
+        "bytes": 1677721600
+      },
+      {
+        "name": "mtp.layers.0.self_attn.q_proj.weight",
+        "bytes": 62914560
+      }
+    ],
+    "sum_device_weight_bytes": 5214301696,
+    "expert_host_limit": 16777216,
+    "remaining_largest": 62914560
+  },
+  "cpu": {
+    "weight_loader": [
+      "weight_loader_chunked_upload_drains_each_range_and_matches_tensor",
+      "weight_loader_chunked_upload_rejects_extent_and_stops_on_io_failure",
+      "weight_loader_concurrent_small_cache",
+      "weight_loader_device_enqueue_survives_eviction",
+      "weight_loader_device_read_survives_eviction",
+      "weight_loader_exact_read_rejects_before_destination_write",
+      "weight_loader_metadata_survives_eviction",
+      "weight_loader_missing_tensor_and_shard",
+      "weight_loader_read_survives_eviction"
+    ],
+    "memory_and_residency": [
+      "budget_agent_explicit_slots_are_atomic",
+      "budget_auto_minimum_preserves_requested_sequence_count",
+      "budget_auto_search_finds_largest_supported_capacity",
+      "budget_context_ceiling_is_applied_to_explicit_requests",
+      "budget_decode_rows_bound_explicit_and_automatic_sequences",
+      "budget_default_fraction_and_prefill_use_effective_parameters",
+      "budget_exact_fit_and_one_byte_short",
+      "budget_infeasible_capacity_never_becomes_a_minimum",
+      "budget_invalid_or_overflowed_estimate_fails_closed",
+      "budget_kv_page_rounding_matches_allocated_state",
+      "budget_minimum_boundaries_fail_without_capacity_fallback",
+      "budget_mtp_accounts_for_loaded_and_lazy_allocations",
+      "budget_mtp_chunk_bound_is_monotone_across_full_last_chunk",
+      "budget_mtp_chunks_only_packed_expert_uploads",
+      "budget_mtp_concurrent_held_trunks_and_pooled_scratch",
+      "budget_mtp_loading_and_request_peaks_are_separate",
+      "budget_mtp_loading_peak_exact_and_one_byte_short",
+      "budget_mtp_off_has_no_draft_reservation",
+      "budget_mtp_overflowed_weight_or_loading_peak_fails_closed",
+      "budget_mtp_requires_independent_weight_staging_and_workspace_inputs",
+      "budget_mtp_runtime_peak_caps_length_without_dropping_charges",
+      "budget_mtp_scope_rejects_unsupported_configurations",
+      "budget_ple_counts_all_ngram_heads_and_registered_pool",
+      "budget_runtime_workspace_sizes_override_reference_estimates",
+      "budget_sequence_cap_keeps_requested_and_effective_distinct",
+      "budget_text_baseline_tracks_resident_allocations",
+      "residency_capacity_counts_distinct_hot_experts",
+      "residency_capacity_empty_missing_and_nonuniform_layers",
+      "residency_capacity_file_errors_fail_before_loading",
+      "residency_capacity_rejects_ambiguous_or_invalid_lists"
+    ],
+    "distinct": 39,
+    "prior_fixture_failure": [
+      "residency_capacity_file_errors_fail_before_loading"
+    ],
+    "fixture_resolution": "The existing residency filesystem test uses .q4t-work as its temporary directory parent. Created the missing parent in this new worktree and reran that case only.",
+    "receipts": {
+      "io-cases.log": "e382bffa37580fcfd10d7fdae08a14c2ccc88368a372454cb512f6f0130c815d",
+      "budget-cases-02.log": "9cb51ac65b55b153f30e55162ab86d4bfcddd23ef96f894350cba1d4cbdef0c0",
+      "budget-fixture-retry.log": "7370d1cab6d224ca803fe9c3f985b95c25121dd78fccaef55cfbaba4e60f68f9",
+      "source-audit.json": "487da6639edcee220aeb25652d7dbca1b946f93ae634e5f2772a1a4023fea79b"
+    }
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1428,
+    "mutation_checks": 40,
+    "errors": []
+  }
+}

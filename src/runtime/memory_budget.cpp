@@ -10,6 +10,7 @@
 #include <sstream>
 #include <string>
 
+#include "q4t/mtp/weight_staging.h"
 #include "q4t/ple/page_reader.h"
 
 namespace q4t {
@@ -141,11 +142,13 @@ size_t MtpForwardTempBytes(const BudgetModelParams& p, int k, int seq) {
 size_t MtpLoadingHostBytes(const BudgetModelParams& p, const BudgetRequest& req,
                            int max_len) {
   if (!p.has_mtp) return 0;
-  // LoadMoeBf16 reuses one vector: down.resize retains gate_up capacity.
-  // Other tensor loaders use one temporary host vector at a time. The RoPE
-  // and page-table initialization vectors are also sequential, not additive.
+  // Expert uploads reuse one chunk. Other weights (including the optional
+  // subset head), RoPE and the page table use separate sequential stages.
   const size_t gate_up = Mul(Mul(Mul(p.mtp_experts, p.mtp_moe_is), p.hs), 4u);
-  return std::max({req.mtp_load_host_bytes, gate_up, Mul(max_len, 12u)});
+  if (gate_up == std::numeric_limits<size_t>::max()) return gate_up;
+  return std::max({req.mtp_load_host_bytes,
+                   std::min(gate_up, mtp::kExpertUploadChunkBytes),
+                   Mul(max_len, 12u)});
 }
 
 // One admitted sequence can own one prompt trunk. DraftExtend adds two int

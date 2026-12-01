@@ -103,6 +103,11 @@ class WeightLoader {
   // Reject a checkpoint tensor whose byte size differs from expected_bytes.
   Status LoadTensorToDevice(const std::string& name, void* device_dst,
                             size_t expected_bytes, cudaStream_t stream) const;
+  // For unpublished device weights, stream the tensor through a bounded
+  // host buffer. A later read/copy failure can leave a partial destination.
+  Status LoadTensorToDevice(const std::string& name, void* device_dst,
+                            size_t expected_bytes, cudaStream_t stream,
+                            size_t max_staging_bytes) const;
 
   // Number of cached shard handles (for diagnostics). Evicted shards can
   // remain open until their in-progress readers finish.

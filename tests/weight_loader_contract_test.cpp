@@ -9,6 +9,7 @@
 #include <array>
 #include <atomic>
 #include <barrier>
+#include <cerrno>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -125,6 +126,22 @@ thread_local ReadGate* read_gate = nullptr;
 thread_local CopyRecord* copy_record = nullptr;
 std::atomic<ReadGate*> close_gate{nullptr};
 
+// Record the source address at submission; consume its bytes only at drain.
+struct DeferredUpload {
+  static thread_local DeferredUpload* active;
+  DeferredUpload() { active = this; }
+  ~DeferredUpload() { active = nullptr; }
+  cudaStream_t stream = reinterpret_cast<cudaStream_t>(this);
+  const void* pending = nullptr;
+  void* output = nullptr;
+  std::vector<size_t> chunks;
+  size_t drains = 0;
+  bool fail_second_read = false;
+  bool fail_second_copy = false;
+  bool read_while_pending = false;
+};
+thread_local DeferredUpload* DeferredUpload::active = nullptr;
+
 void BlockAt(PauseAt point) {
   if (!read_gate || read_gate->pause_at != point) return;
   std::unique_lock<std::mutex> lock(read_gate->mu);
@@ -205,6 +222,13 @@ extern "C" ssize_t __real_pread(int, void*, size_t, off_t);
 extern "C" int __real_close(int);
 
 extern "C" ssize_t __wrap_pread(int fd, void* dst, size_t len, off_t offset) {
+  if (auto* upload = DeferredUpload::active) {
+    if (upload->pending) upload->read_while_pending = true;
+    if (upload->fail_second_read && upload->drains == 1) {
+      errno = EIO;
+      return -1;
+    }
+  }
   if (read_gate) read_gate->fd = fd;
   BlockAt(PauseAt::kRead);
   return __real_pread(fd, dst, len, offset);
@@ -219,6 +243,17 @@ extern "C" int __wrap_close(int fd) {
 extern "C" cudaError_t __wrap_cudaMemcpyAsync(void* dst, const void* src,
                                               size_t bytes, cudaMemcpyKind kind,
                                               cudaStream_t stream) {
+  if (auto* upload = DeferredUpload::active) {
+    if (stream != upload->stream || kind != cudaMemcpyHostToDevice ||
+        upload->pending)
+      return cudaErrorInvalidValue;
+    upload->pending = src;
+    upload->output = dst;
+    upload->chunks.push_back(bytes);
+    return upload->fail_second_copy && upload->chunks.size() == 2
+               ? cudaErrorMemoryAllocation
+               : cudaSuccess;
+  }
   if (!copy_record) return cudaErrorInvalidValue;
   ++copy_record->calls;
   copy_record->src = src;
@@ -231,6 +266,74 @@ extern "C" cudaError_t __wrap_cudaMemcpyAsync(void* dst, const void* src,
   // transfer semantics, staging lifetime after enqueue, or device completion.
   std::memcpy(dst, src, bytes);
   return cudaSuccess;
+}
+
+extern "C" cudaError_t __wrap_cudaStreamSynchronize(cudaStream_t stream) {
+  auto* upload = DeferredUpload::active;
+  if (!upload || upload->stream != stream || !upload->pending)
+    return cudaErrorInvalidValue;
+  std::memcpy(upload->output, upload->pending, upload->chunks.back());
+  upload->pending = nullptr;
+  ++upload->drains;
+  return cudaSuccess;
+}
+
+extern "C" const char* __wrap_cudaGetErrorString(cudaError_t) {
+  return "test CUDA failure";
+}
+
+Q4T_TEST(weight_loader_chunked_upload_drains_each_range_and_matches_tensor) {
+  Fixture fixture;
+  std::unique_ptr<WeightIndex> index;
+  std::unique_ptr<WeightLoader> loader;
+  Q4T_CHECK(OpenLoader(fixture, &index, &loader));
+  for (size_t limit : {size_t{1}, size_t{17}, kTensorBytes, kTensorBytes + 7}) {
+    DeferredUpload upload;
+    std::array<uint8_t, kTensorBytes + 2> output;
+    output.fill(0xcc);
+    Q4T_CHECK(loader->LoadTensorToDevice("tensor-3", output.data() + 1,
+                                         kTensorBytes, upload.stream, limit));
+    Q4T_CHECK(!upload.read_while_pending && !upload.pending);
+    Q4T_CHECK(upload.drains == (kTensorBytes + limit - 1) / limit &&
+              upload.chunks.size() == upload.drains);
+    size_t remaining = kTensorBytes;
+    for (size_t chunk : upload.chunks) {
+      Q4T_CHECK(chunk == std::min(remaining, limit));
+      remaining -= chunk;
+    }
+    Q4T_CHECK(remaining == 0 && output.front() == 0xcc &&
+              output.back() == 0xcc);
+    for (size_t i = 0; i < kTensorBytes; ++i) Q4T_CHECK(output[i + 1] == 3 + i);
+  }
+  return true;
+}
+
+Q4T_TEST(weight_loader_chunked_upload_rejects_extent_and_stops_on_io_failure) {
+  Fixture fixture;
+  std::unique_ptr<WeightIndex> index;
+  std::unique_ptr<WeightLoader> loader;
+  Q4T_CHECK(OpenLoader(fixture, &index, &loader));
+  Bytes output;
+  for (bool read_error : {true, false}) {
+    output.fill(0xcc);
+    DeferredUpload upload;
+    Q4T_CHECK(!loader->LoadTensorToDevice("tensor-1", output.data(),
+                                          kTensorBytes - 1, upload.stream, 17));
+    Q4T_CHECK(!loader->LoadTensorToDevice("tensor-1", output.data(),
+                                          kTensorBytes, upload.stream, 0));
+    Q4T_CHECK(upload.chunks.empty());
+    upload.fail_second_read = read_error;
+    upload.fail_second_copy = !read_error;
+    Q4T_CHECK(!loader->LoadTensorToDevice("tensor-1", output.data(),
+                                          kTensorBytes, upload.stream, 17));
+    Q4T_CHECK(!upload.read_while_pending && !upload.pending);
+    Q4T_CHECK(upload.drains == (read_error ? 1u : 2u) &&
+              upload.drains == upload.chunks.size());
+    for (size_t i = 0; i < 17; ++i) Q4T_CHECK(output[i] == 1 + i);
+    for (size_t i = upload.drains * 17; i < output.size(); ++i)
+      Q4T_CHECK(output[i] == 0xcc);
+  }
+  return true;
 }
 
 Q4T_TEST(weight_loader_metadata_survives_eviction) {

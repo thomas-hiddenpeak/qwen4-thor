@@ -1,6 +1,7 @@
 // Weight loading orchestration implementation.
 #include "q4t/io/weight_loader.h"
 
+#include <algorithm>
 #include <deque>
 #include <fstream>
 #include <sstream>
@@ -297,23 +298,45 @@ Status WeightLoader::LoadTensorToDevice(const std::string& name,
                                          void* device_dst,
                                          size_t expected_bytes,
                                          cudaStream_t stream) const {
-  const TensorInfo* info = FindTensor(name);
-  if (!device_dst || expected_bytes == 0 || !info ||
-      info->byte_size() != expected_bytes)
+  return LoadTensorToDevice(name, device_dst, expected_bytes, stream,
+                            expected_bytes);
+}
+
+Status WeightLoader::LoadTensorToDevice(const std::string& name,
+                                        void* device_dst, size_t expected_bytes,
+                                        cudaStream_t stream,
+                                        size_t max_staging_bytes) const {
+  const std::string* shard = impl_->index->ShardOf(name);
+  if (!device_dst || !expected_bytes || !max_staging_bytes || !shard)
+    return Status::Fail("load tensor: destination/size mismatch: " + name);
+  std::shared_ptr<SafetensorsFile> file;
+  if (auto s = impl_->EnsureOpen(*shard, &file); !s) return s;
+  const TensorInfo* info = file->Find(name);
+  if (!info || info->byte_size() != expected_bytes ||
+      info->data_end < info->data_start ||
+      info->data_end - info->data_start != expected_bytes)
     return Status::Fail("load tensor: destination/size mismatch: " + name);
   try {
-    PendingHostStorage<std::vector<uint8_t>> host(stream, expected_bytes);
-    Status status = ReadTensor(name, host.Get().data(), expected_bytes);
-    if (!status.ok()) return status;
-    host.MarkPending();
-    const cudaError_t error = cudaMemcpyAsync(
-        device_dst, host.Get().data(), expected_bytes, cudaMemcpyHostToDevice,
-        stream);
-    status = host.Drain();  // Also drain a failed, possibly submitted call.
-    if (!status.ok()) return status;
-    if (error != cudaSuccess)
-      return Status::Fail("load tensor H2D: " + name + ": " +
-                          cudaGetErrorString(error));
+    PendingHostStorage<std::vector<uint8_t>> host(
+        stream, std::min(expected_bytes, max_staging_bytes));
+    auto* dst = static_cast<uint8_t*>(device_dst);
+    for (size_t offset = 0; offset < expected_bytes;) {
+      const size_t n = std::min(host.Get().size(), expected_bytes - offset);
+      if (auto s =
+              file->ReadRange(info->data_start + offset, n, host.Get().data());
+          !s)
+        return s;
+      host.MarkPending();
+      const cudaError_t error = cudaMemcpyAsync(
+          dst + offset, host.Get().data(), n, cudaMemcpyHostToDevice, stream);
+      // Also drain on submission failure. Reuse the source only after the
+      // stream has completed this exact range.
+      if (auto s = host.Drain(); !s) return s;
+      if (error != cudaSuccess)
+        return Status::Fail("load tensor H2D: " + name + ": " +
+                            cudaGetErrorString(error));
+      offset += n;
+    }
     return Status();
   } catch (const std::bad_alloc&) {
     return Status::Fail("load tensor host allocation: " + name);
