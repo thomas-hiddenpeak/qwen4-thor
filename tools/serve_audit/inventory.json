@@ -5042,7 +5042,7 @@
     "src/server/voice_registry.cpp": "90a1a41dde4adc6b4c665350fad631a843156e13ba763d1c663c7c4069bdd5f1",
     "src/server/voice_request.cpp": "2baf14fecd21fe956885883b98b116224eda3aaabe800eb5e40779bf5bf0edbc",
     "src/server/voice_verification.cpp": "d4b13ed3aa93b327b0a82afea422bad41571d7cec91e08898c11b74fd8a2506d",
-    "src/server/web_execution.cpp": "7676d8249fbb3568a3443866d48b34c75ed49ebc6921a83719ebbd5d47d0179f",
+    "src/server/web_execution.cpp": "22c2d689353b4bacd768cf4931e2f000343b58d76bc1e69244b07c0ca0b76098",
     "src/server/web_index.cpp": "d67296dabe60979ca6298790cc5f21ad6f9a73ec16d4af09408e86ba5a9cf4bf",
     "src/server/web_page_html.cpp": "a5b89aaab933d87fe7880e2cc5bf9935287674083e51508273224c0ce7ce46c1",
     "src/server/web_page_internal.h": "e698fd2a8c135a1238107e77e4ab59056ebf2912b07f5d4f855600cad077f1cc",
@@ -5051,9 +5051,9 @@
     "src/server/web_policy.cpp": "836ac8c664ecb14f2aef1bd8dcb37bead942dc8d0441a7b7347f8fb48ad9307e",
     "src/server/web_provider.cpp": "5516a19976d3432f73f46d1b3c44fdc015416346b913a8046b8831b8994ad353",
     "src/server/web_provider.h": "8b52e1d7240f8dc298fd5a6ebbf269878aef79ee5507c379256f04d43fff1d3b",
-    "src/server/web_search_contract.cpp": "04a60e4fd572f36e10e6223502184a4cac51ab1bdb94357fdc1b58d7c5e58fd6",
+    "src/server/web_search_contract.cpp": "becf6ef0ec9a67d5a8daac58e50b14fbfee327304dcc57ec7e7999db2a0289c6",
     "src/server/web_search_fetch.cpp": "e477ebcc7abd243f437e9c2ad14cff2ce560702f424a8df74da65370c6ca5c55",
-    "src/server/web_search_rank.cpp": "81ae2127e1873109198f7a1539398c1e75f7d9a8306b7dbfcea7329d7850600a",
+    "src/server/web_search_rank.cpp": "c6def90776e81fa0e9a480bd6625a131d875680d2a0a64797237065cbad461f0",
     "src/server/webhook_dispatcher.cpp": "a070cefdc9cc0ca5fc66a1c549e3600bfc52e6c72a29483d54e2dd38b4f71040",
     "src/server/webhook_events.cpp": "ef0753fb9ae6cbd5f0b2138a2a9eaa27536c9963adaf48416d57425e0cd80303",
     "src/server/webhook_events.h": "1c99b2b446681376e4cd4d900cf625d4436dba92b8d05c0ed044aea38a81e7de",
@@ -5217,7 +5217,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "a00d63151b1537130321f5f2e98e635355cb896390377d11f1305054c3c57717",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "4c6c534a9f73ec239c48d645e783c0a49bad8fc9cf87c1f265fa440e9ed923e8",
+    "tools/serve_recovery/profile_live_reuse.py": "c8cd43a507843b82171397fc7f89ac5644fa4427b99e3a53829be7139ac90431",
     "tools/serve_recovery/profile_managed_acceptance.py": "01818ce38b46cd5eafb18b3c564e1f3dd8cbeb0259d0094cea62bbcbc73375c7",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -14294,5 +14294,24 @@
       "docs/evidence/serve-live-media-discovery-20261201/delivery.json"
     ],
     "review": "The controller and media workers forward the bounded plugin discovery settings. Both capacities retained the verified NVML lease, worker identities and prior profile observations through the rev642 release."
+  },
+  "preview_search_content_review_20261201": {
+    "routes": [
+      "POST /v1/responses",
+      "GET /v1/responses/{response_id}"
+    ],
+    "sources": [
+      "src/server/web_execution.cpp",
+      "src/server/web_search_contract.cpp",
+      "src/server/web_search_rank.cpp",
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "evidence": [
+      "docs/evidence/serve-web-preview-content-20261201/cpu.json",
+      "docs/evidence/serve-web-preview-content-20261201/http.json",
+      "docs/evidence/serve-web-preview-content-20261201/capacities.json",
+      "docs/evidence/serve-web-preview-content-20261201/default.json",
+      "docs/evidence/serve-web-preview-content-20261201/profiles.json"
+    ]
   }
 }

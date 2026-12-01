@@ -1,0 +1,52 @@
+{
+  "status": "SEALED_AWAITING_MANAGED_ACCEPTANCE",
+  "previous_publication": 642,
+  "roles": {
+    "fallback": {
+      "manifest": "ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f",
+      "role_predecessor": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795",
+      "source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+      "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+      "protocol": "5d89db7a5d7d2d5622ebf88f09d9c14dfd6450108befc6f9f433fae9568b3298",
+      "guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+      "entry": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "declarations": {
+        "application": "65a988cd398acc566326084516143ebbf240d4a8c88954840501b0d01d51c6d7",
+        "openapi": "159c7a0b907d5e69f8d41b88c0867a6d29c9a4a166577c82ea25d8439909d83d"
+      },
+      "decision_sha256": "536715efc4bbcaa1035a8c5ca66819638657ebd59e33929c6ea1947b3a577567",
+      "default_web_configured": false
+    },
+    "primary": {
+      "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+      "role_predecessor": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+      "source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+      "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+      "protocol": "5d89db7a5d7d2d5622ebf88f09d9c14dfd6450108befc6f9f433fae9568b3298",
+      "guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+      "entry": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "declarations": {
+        "application": "65a988cd398acc566326084516143ebbf240d4a8c88954840501b0d01d51c6d7",
+        "openapi": "159c7a0b907d5e69f8d41b88c0867a6d29c9a4a166577c82ea25d8439909d83d"
+      },
+      "decision_sha256": "60234ef08f2884cfbcaa4d46acf71846bf0cd2e4312be21cb1dbc2c10394f845",
+      "default_web_configured": false
+    }
+  },
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1419,
+    "mutation_checks": 40,
+    "errors": []
+  },
+  "verified_build_inputs": 1331,
+  "protocol_inputs": 1120,
+  "changed_engine_inputs": 3,
+  "profile_sha256": "9e222fd5ca68e9550be4902c9f72faf4447b907bdb6b6f8d354475becec74bd0",
+  "release_registered": false
+}

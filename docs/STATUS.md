@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+网页搜索修复已生成独立的主包和回退包。两包核对了 1,331 份构建输入、1,120 份协议输入，以及实际随包的应用 schema 和 OpenAPI。原生引擎有 3 份源码变化。Serve 源码清单的 1,419 项摘要与 40 个变异检查均已通过。两个包仍待受监护恢复验收。 [包与源码核对](evidence/serve-web-preview-content-20261201/packages.json)
+
 PR #252 的两组源码核对发现，媒体进程、Guardian、NVML 租约验收器和容量历史记录共 4 个文件仍引用旧摘要。已按 rev642 的实机回执复核这 4 项。当前 1,419 项源码摘要一致，40 项清单反例均通过。 [主机检查记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46569940768/job/142378290958)
 
 网页搜索候选的两套容量已取得发行资格。每份新记录均能重建 rev642 对应的原记录，9 项 CPU 检查通过，篡改引擎、容量、所属响应、结果数量、历史证据和入口的 7 项反例均被拒绝。按默认参数启动一次，未配置网站时搜索返回 503 和 web_search_not_configured，同一模型继续回答 42，就绪检查返回 200。此次短验共 35.392 秒，38 次 NVML 查询完整。 [容量资格](evidence/serve-web-preview-content-20261201/profiles.json) · [默认配置短验](evidence/serve-web-preview-content-20261201/default.json)
