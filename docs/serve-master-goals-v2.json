@@ -1271,6 +1271,17 @@
         "state": "native_checkpoint_and_conditioning_cpu_verified",
         "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
         "real_prompt_creation_and_live_reuse": "pending"
+      },
+      "prompt_voice_native_business_20261201": {
+        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "evidence": "evidence/serve-prompt-voice-20261201/business.json",
+        "public_create_with_and_without_script_hint": true,
+        "independent_asr_live_sessions": 2,
+        "production_revision_unchanged": 644,
+        "pending": [
+          "managed packages and rollback",
+          "prompt-specific SDK flows"
+        ]
       }
     },
     {
@@ -7769,6 +7780,17 @@
         "state": "native_checkpoint_and_conditioning_cpu_verified",
         "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
         "real_prompt_creation_and_live_reuse": "pending"
+      },
+      "prompt_voice_native_business_20261201": {
+        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "evidence": "evidence/serve-prompt-voice-20261201/business.json",
+        "public_create_with_and_without_script_hint": true,
+        "independent_asr_live_sessions": 2,
+        "production_revision_unchanged": 644,
+        "pending": [
+          "managed packages and rollback",
+          "prompt-specific SDK flows"
+        ]
       }
     },
     {
@@ -10788,6 +10810,17 @@
         "state": "native_checkpoint_and_conditioning_cpu_verified",
         "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
         "real_prompt_creation_and_live_reuse": "pending"
+      },
+      "prompt_voice_native_business_20261201": {
+        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "evidence": "evidence/serve-prompt-voice-20261201/business.json",
+        "public_create_with_and_without_script_hint": true,
+        "independent_asr_live_sessions": 2,
+        "production_revision_unchanged": 644,
+        "pending": [
+          "managed packages and rollback",
+          "prompt-specific SDK flows"
+        ]
       }
     },
     {
@@ -16897,6 +16930,17 @@
         "state": "native_checkpoint_and_conditioning_cpu_verified",
         "evidence": "evidence/serve-prompt-voice-20261201/conditioning.json",
         "real_prompt_creation_and_live_reuse": "pending"
+      },
+      "prompt_voice_native_business_20261201": {
+        "state": "candidate_light_http_creation_and_live_reopen_qualified",
+        "evidence": "evidence/serve-prompt-voice-20261201/business.json",
+        "public_create_with_and_without_script_hint": true,
+        "independent_asr_live_sessions": 2,
+        "production_revision_unchanged": 644,
+        "pending": [
+          "managed packages and rollback",
+          "prompt-specific SDK flows"
+        ]
       }
     }
   ],

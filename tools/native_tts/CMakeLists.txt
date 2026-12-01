@@ -67,6 +67,7 @@ target_include_directories(q4t_speech_tempo PRIVATE ${Q4T_ROOT}/include)
 target_compile_options(q4t_speech_tempo PRIVATE -Wall -Wextra -Werror)
 
 add_executable(q4t_tts_synthesis synthesis_replay.cpp
+  ${Q4T_ROOT}/src/audio/tts_speaker_layout.cpp
   ${Q4T_ROOT}/src/server/tts_assets.cpp
   ${Q4T_ROOT}/src/server/tts_upload.cpp
   ${Q4T_ROOT}/src/server/tts_service.cpp

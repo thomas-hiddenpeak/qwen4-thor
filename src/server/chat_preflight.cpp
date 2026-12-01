@@ -89,13 +89,14 @@ void ChatServer::HandleConfig(int fd) {
       R"(,"native_tts_health":)" + NativeTtsHealthJson() +
       R"(,"native_tts_base_health":)" +
       NativeTtsHealthJson(audio::TtsVariant::kBase17B) +
+      R"(,"native_tts_design_health":)" +
+      NativeTtsHealthJson(audio::TtsVariant::kVoiceDesign17B) +
       R"(,"native_voice_health":)" + NativeVoiceHealthJson() +
       R"(,"native_tts_limits":)" + TtsServiceLimitsJson(tts_limits_) +
-      R"(,"sip":)" + sip_service_.HealthJson() +
-      R"(,"native_asr_health":)" + NativeAsrHealthJson() +
-      R"(,"native_asr_limits":)" + AsrServiceLimitsJson(asr_limits_) +
-      R"(,"native_alignment_health":)" + NativeAlignerHealthJson() +
-      R"(,"native_alignment_limits":)" +
+      R"(,"sip":)" + sip_service_.HealthJson() + R"(,"native_asr_health":)" +
+      NativeAsrHealthJson() + R"(,"native_asr_limits":)" +
+      AsrServiceLimitsJson(asr_limits_) + R"(,"native_alignment_health":)" +
+      NativeAlignerHealthJson() + R"(,"native_alignment_limits":)" +
       AlignerServiceLimitsJson(aligner_limits_) +
       R"(,"native_speaker_health":)" + NativeSpeakerHealthJson() +
       R"(,"native_speaker_limits":)" +
@@ -107,9 +108,8 @@ void ChatServer::HandleConfig(int fd) {
       R"(,"native_vad_max_chunks":)" + std::to_string(vad_max_chunks_) +
       R"(,"application_startup":{"tracing":)" +
       ApplicationStartupJson(realtime_traces_.StartupHealth()) +
-      R"(,"responses":)" +
-      ApplicationStartupJson(background_.StartupHealth()) + R"(,"batches":)" +
-      ApplicationStartupJson(batches_.StartupHealth()) +
+      R"(,"responses":)" + ApplicationStartupJson(background_.StartupHealth()) +
+      R"(,"batches":)" + ApplicationStartupJson(batches_.StartupHealth()) +
       R"(,"vector_ingestion":)" +
       ApplicationStartupJson(vector_jobs_.StartupHealth()) +
       R"(,"response_scanner":)" +
@@ -124,9 +124,10 @@ void ChatServer::HandleConfig(int fd) {
       ApplicationStartupJson(environment_preparer_.StartupHealth()) + "}," +
       R"("evaluation_run_errors":)" +
       std::to_string(eval_dispatcher_ ? eval_dispatcher_->Errors() : 0) + "," +
-      (environment_preparer_ ? R"("environment_preparation":)" +
-                               OutputJson(environment_preparer_->Health()) + ","
-                             : "") +
+      (environment_preparer_
+           ? R"("environment_preparation":)" +
+                 OutputJson(environment_preparer_->Health()) + ","
+           : "") +
       (webhook_dispatcher_ ? R"("webhook_delivery":)" +
                                  OutputJson(webhook_dispatcher_->Health()) + ","
                            : "") +

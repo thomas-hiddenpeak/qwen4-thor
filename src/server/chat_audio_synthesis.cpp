@@ -60,7 +60,10 @@ ObjectReply ChatServer::SynthesizeChatAudio(
       return Error(502, "chat_audio_text_invalid",
                    "Generated utterance exceeds speech input contract");
     audio::TtsPrompt prompt;
-    auto planned = PlanNativeSpeech(request, access, diagnostic, &prompt);
+    auto planned = PlanNativeSpeech(request, access, diagnostic, &prompt,
+                                    native && native->live_session
+                                        ? SpeechPurpose::kLive
+                                        : SpeechPurpose::kSpeech);
     if (!planned.ok()) return planned;
     // One per-choice public completion limit covers both primary generation
     // and actual audio codes. Input transcription remains preparation usage.

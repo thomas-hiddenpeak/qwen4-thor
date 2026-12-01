@@ -17,15 +17,22 @@ constexpr uint64_t kHostMargin = 512ULL << 20;
 }  // namespace
 
 AsrHealth& ChatServer::TtsHealth(audio::TtsVariant variant) {
+  if (variant == audio::TtsVariant::kVoiceDesign17B) return tts_design_health_;
   return variant == audio::TtsVariant::kBase17B ? tts_base_health_
                                                 : tts_health_;
 }
 
 std::string ChatServer::NativeTtsHealthJson(audio::TtsVariant variant) const {
   const bool base = variant == audio::TtsVariant::kBase17B;
-  auto result = SpeechHealthJson(
-      (base ? tts_base_health_ : tts_health_).Snapshot(), gpu_healthy_.load(),
-      base ? kNativeTtsBaseModel : kNativeTtsModel, TtsFailureCode);
+  const bool design = variant == audio::TtsVariant::kVoiceDesign17B;
+  const auto& health = design ? tts_design_health_
+                       : base ? tts_base_health_
+                              : tts_health_;
+  const auto* model = design ? kNativeTtsDesignModel
+                      : base ? kNativeTtsBaseModel
+                             : kNativeTtsModel;
+  auto result = SpeechHealthJson(health.Snapshot(), gpu_healthy_.load(), model,
+                                 TtsFailureCode);
   result.pop_back();
   result += R"(,"asset_cleanup_pending":)";
   result += detail::IsolatedCleanupPending(IsolatedWorkerDomain::kModelAssets)
@@ -124,13 +131,15 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
                                         const BinaryAccess& access,
                                         RequestDiagnostics* diagnostic,
                                         audio::TtsVariant variant) {
-  if (variant != audio::TtsVariant::kCustomVoice17B &&
-      variant != audio::TtsVariant::kBase17B)
+  if (!audio::IsTts17BVariant(variant))
     return Error(400, "tts_variant_invalid", "TTS variant is unavailable");
   const bool base = variant == audio::TtsVariant::kBase17B;
   auto& health = TtsHealth(variant);
-  auto& tokenizer = base ? tts_base_tok_ : tts_tok_;
-  const auto& directory = base ? tts_base_model_dir_ : tts_model_dir_;
+  const bool design = variant == audio::TtsVariant::kVoiceDesign17B;
+  auto& tokenizer = design ? tts_design_tok_ : base ? tts_base_tok_ : tts_tok_;
+  const auto& directory = design ? tts_design_model_dir_
+                          : base ? tts_base_model_dir_
+                                 : tts_model_dir_;
   const auto cancelled = [&] {
     return stop_requested_.load() || Clock::now() >= access.deadline ||
            (access.cancelled && access.cancelled());

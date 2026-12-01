@@ -632,3 +632,154 @@ Q4T_TEST(voice_icl_full_minute_reference_roundtrips_without_dropping_groups) {
             out.reference_codes == expected.reference_codes);
   return true;
 }
+
+namespace {
+VoiceCreateRequest PromptVoice() {
+  VoiceCreateRequest request;
+  request.type = VoiceType::kPrompt;
+  request.name = "Public transit";
+  request.prompt = "A low, clear adult voice.";
+  request.script_hint = "The blue train arrives at noon.";
+  return request;
+}
+
+VoiceDesignEvidence DesignFixture() {
+  VoiceDesignEvidence result;
+  result.script = PromptVoice().script_hint;
+  result.pcm.assign(1920 * 2 * 2, 'p');
+  result.condition = Evidence("cpu-only").condition;
+  result.reference_codes.resize(2);
+  result.reference_codes.back().back() = 27;
+  return result;
+}
+}  // namespace
+
+Q4T_TEST(prompt_voice_owner_can_reuse_after_reopen_and_delete) {
+  Fixture f;
+  const auto request = PromptVoice();
+  const auto generated = DesignFixture();
+  std::string id;
+  {
+    ObjectStore store(f.options);
+    VoiceRegistry voices(store);
+    const auto created = voices.CreatePromptVoice(request, generated, Access());
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    Q4T_CHECK(id.starts_with("voice_") && created.value.object.size() == 6);
+    Q4T_CHECK(created.value.GetString("object") == "audio.voice");
+    Q4T_CHECK(created.value.GetString("type") == "prompt");
+    Q4T_CHECK(created.value.GetString("prompt") == request.prompt);
+    Q4T_CHECK(created.value.GetString("name") == request.name);
+    Q4T_CHECK(created.value.GetInt("created_at") > 0);
+    const auto record = Stored(store, ObjectKind::kVoice, id);
+    Q4T_CHECK(Ok(record));
+    const auto edges =
+        InspectObjectRetention("voice", *record.value.Find("data"));
+    Q4T_CHECK(!edges.uncertain && !edges.references.empty());
+    BinaryStore binary(store);
+    BinaryRead reader;
+    Q4T_CHECK(Ok(binary.Open(Access(), ObjectKind::kVoice, id, 60, &reader)));
+    std::string bytes;
+    Q4T_CHECK(Ok(binary.Read(Access(), reader, 0, &bytes)));
+    Q4T_CHECK(bytes == generated.pcm && Ok(binary.Close(Access(), &reader)));
+  }
+  ObjectStore reopened(f.options);
+  VoiceRegistry voices(reopened);
+  VoiceSynthesisBinding binding;
+  Q4T_CHECK(voices.Resolve(id, Access("client:peer"), &binding, VoiceUse::kLive)
+                .http_status == 404);
+  Q4T_CHECK(voices.DeleteVoice(id, Access("client:peer")).http_status == 404);
+  Q4T_CHECK(voices.Resolve(id, Access(), &binding).code ==
+            "voice_live_required");
+  Q4T_CHECK(Ok(voices.Resolve(id, Access(), &binding, VoiceUse::kLive)));
+  Q4T_CHECK(binding.reference_transcript == generated.script);
+  Q4T_CHECK(binding.condition == generated.condition &&
+            binding.reference_codes == generated.reference_codes);
+  Q4T_CHECK(binding.reference_samples == 3840 && binding.consent.empty());
+  Q4T_CHECK(Ok(voices.DeleteVoice(id, Access())));
+  Q4T_CHECK(
+      voices.Resolve(id, Access(), &binding, VoiceUse::kLive).http_status ==
+      404);
+  return true;
+}
+
+Q4T_TEST(prompt_voice_refuses_missing_or_unrelated_native_evidence) {
+  Fixture f;
+  ObjectStore store(f.options);
+  VoiceRegistry voices(store);
+  for (int mutation = 0; mutation < 7; ++mutation) {
+    auto r = PromptVoice();
+    auto e = DesignFixture();
+    switch (mutation) {
+      case 0:
+        e.condition.clear();
+        break;
+      case 1:
+        e.reference_codes.clear();
+        break;
+      case 2:
+        e.reference_codes[0][0] = 2048;
+        break;
+      case 3:
+        e.pcm.push_back('x');
+        break;
+      case 4:
+        r.model = "unknown";
+        break;
+      case 5:
+        e.script = "a different script";
+        break;
+      case 6:
+        e.pcm.resize(64);
+        break;
+    }
+    Q4T_CHECK(voices.CreatePromptVoice(r, e, Access()).http_status == 400);
+  }
+  return true;
+}
+
+Q4T_TEST(prompt_voice_capacity_is_atomic_across_customers_and_restarts) {
+  Fixture f;
+  std::string first, winning_id, winning_scope, rejected_scope;
+  {
+    ObjectStore store(f.options);
+    VoiceRegistry voices(store);
+    for (int n = 1; n < kMaxPromptVoices; ++n) {
+      const auto row =
+          voices.CreatePromptVoice(PromptVoice(), DesignFixture(), Access());
+      Q4T_CHECK(Ok(row));
+      if (first.empty()) first = row.value.GetString("id");
+    }
+    const auto consent = Create(voices);
+    Q4T_CHECK(Ok(consent));
+    std::array<ObjectReply, 2> reply;
+    const std::array<std::string, 2> owners{"client:peer", "client:second"};
+    {
+      std::jthread writers[2];
+      for (size_t i = 0; i < owners.size(); ++i)
+        writers[i] = std::jthread([&, i] {
+          reply[i] = voices.CreatePromptVoice(PromptVoice(), DesignFixture(),
+                                              Access(owners[i]));
+        });
+    }
+    Q4T_CHECK(reply[0].ok() != reply[1].ok());
+    const size_t won = reply[0].ok() ? 0 : 1;
+    Q4T_CHECK(reply[1 - won].code == "voice_quota_exceeded");
+    winning_id = reply[won].value.GetString("id");
+    winning_scope = owners[won];
+    rejected_scope = owners[1 - won];
+  }
+  ObjectStore reopened(f.options);
+  VoiceRegistry voices(reopened);
+  Q4T_CHECK(voices
+                .CreatePromptVoice(PromptVoice(), DesignFixture(),
+                                   Access(rejected_scope))
+                .code == "voice_quota_exceeded");
+  Q4T_CHECK(Ok(voices.DeleteVoice(first, Access())));
+  Q4T_CHECK(Ok(voices.CreatePromptVoice(PromptVoice(), DesignFixture(),
+                                        Access(rejected_scope))));
+  VoiceSynthesisBinding binding;
+  Q4T_CHECK(Ok(voices.Resolve(winning_id, Access(winning_scope), &binding,
+                              VoiceUse::kLive)));
+  return true;
+}

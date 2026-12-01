@@ -6,6 +6,7 @@
 
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/tts_assets.h"
 
 namespace q4t::server {
 namespace {
@@ -84,9 +85,10 @@ bool Reference(uint64_t samples, std::span<const audio::TtsCodes> codes,
       if (code < 0 || code >= audio::TtsConfig::kCodebook) return false;
   return true;
 }
-Json ReferenceJson(const VoiceSampleEvidence& evidence) {
+Json ReferenceJson(uint64_t samples,
+                   std::span<const audio::TtsCodes> reference) {
   auto frames = Array();
-  for (const auto& frame : evidence.reference_codes) {
+  for (const auto& frame : reference) {
     auto codes = Array();
     for (const auto code : frame) codes.array.push_back(Number(code));
     frames.array.push_back(std::move(codes));
@@ -94,7 +96,7 @@ Json ReferenceJson(const VoiceSampleEvidence& evidence) {
   return Object({{"format", String(kReferenceFormat)},
                  {"codec_sha256", String(kReferenceCodecSha256)},
                  {"sample_rate", Number(24000)},
-                 {"samples", Number(evidence.reference_samples)},
+                 {"samples", Number(samples)},
                  {"codes", std::move(frames)}});
 }
 bool ReadReference(const Json& data, uint64_t* samples,
@@ -168,10 +170,14 @@ Json Metadata(const Json& record, ObjectKind kind) {
                                                     : "audio.voice_consent")},
        {"created_at", Number(record.GetInt("created_at"))},
        {"name", String(data->GetString("name"))}});
-  if (kind == ObjectKind::kVoice)
-    Set(&result, "type", String("audio_sample"));
-  else
+  if (kind == ObjectKind::kVoice) {
+    const auto type = data->GetString("type");
+    Set(&result, "type", String(type));
+    if (type == "prompt")
+      Set(&result, "prompt", String(data->GetString("prompt")));
+  } else {
     Set(&result, "language", String(data->GetString("language")));
+  }
   return result;
 }
 ObjectRequest Request(ObjectKind kind, const std::string& id,
@@ -204,19 +210,33 @@ ObjectReply VoiceRegistry::Read(ObjectKind kind, const std::string& id,
   if (!result.ok()) return result;
   const auto* data = result.value.Find("data");
   const bool voice = kind == ObjectKind::kVoice;
-  if (!data ||
-      data->GetString("format") !=
-          (voice ? "q4t.voice.v1" : "q4t.voice_consent.v1") ||
-      !Text(data->GetString("name"), 256) ||
+  if (!data || !Text(data->GetString("name"), 256) ||
       !Hash(data->GetString("source_sha256")) ||
       result.value.GetInt("revision") < 1 ||
       result.value.GetInt("created_at") < 1)
     return Corrupt();
   BinaryManifest blob;
   const auto* manifest = data->Find("blob");
-  std::vector<float> vector;
   if (!manifest || !ParseBinaryManifest(*manifest, &blob) || !blob.bytes ||
-      blob.bytes > kVoiceAudioBytes ||
+      blob.bytes > kVoiceAudioBytes)
+    return Corrupt();
+  std::vector<float> vector;
+  const auto format = data->GetString("format");
+  if (voice && format == kPromptVoiceFormat) {
+    uint64_t samples = 0;
+    std::vector<audio::TtsCodes> codes;
+    if (data->GetString("type") != "prompt" || data->Has("consent") ||
+        !Text(data->GetString("prompt"), 4096) ||
+        !Text(data->GetString("transcript"), 2000) ||
+        data->GetString("design_weights") != kNativeTtsDesignWeightSha256 ||
+        data->GetString("condition_revision") != kConditionRevision ||
+        !ReadVector(*data, "condition", 2048, &vector) ||
+        !ReadReference(*data, &samples, &codes) || codes.empty() ||
+        blob.bytes != 2 * samples)
+      return Corrupt();
+    return result;
+  }
+  if (format != (voice ? "q4t.voice.v1" : "q4t.voice_consent.v1") ||
       !ReadVector(*data, "identity", 192, &vector) ||
       data->GetInt("duration_ns") < 53333333 ||
       data->GetInt("duration_ns") > 60000000000LL ||
@@ -382,24 +402,63 @@ ObjectReply VoiceRegistry::CreateSampleVoice(
   Set(&root.data, "condition_model", String(kConditionModel));
   Set(&root.data, "condition_revision", String(kConditionRevision));
   if (!evidence.reference_codes.empty())
-    Set(&root.data, "reference", ReferenceJson(evidence));
+    Set(&root.data, "reference",
+        ReferenceJson(evidence.reference_samples, evidence.reference_codes));
   return Publish(std::move(root), request.audio_sample.bytes, access,
                  {&parent, 1});
 }
 
+ObjectReply VoiceRegistry::CreatePromptVoice(
+    const VoiceCreateRequest& request, const VoiceDesignEvidence& evidence,
+    const BinaryAccess& access) {
+  const uint64_t samples = evidence.pcm.size() / 2;
+  const uint64_t duration = samples * 1000000000ULL / 24000;
+  if (request.type != VoiceType::kPrompt || !Text(request.name, 256) ||
+      !Text(request.prompt, 4096) || !Text(evidence.script, 2000) ||
+      (!request.script_hint.empty() &&
+       request.script_hint != evidence.script) ||
+      (request.model != "auto" && request.model != kNativeTtsDesignModel) ||
+      evidence.pcm.size() > kVoiceAudioBytes || evidence.pcm.size() % 2 ||
+      !Vector(evidence.condition, 2048) || evidence.reference_codes.empty() ||
+      !Reference(samples, evidence.reference_codes, duration))
+    return Invalid(
+        "Prompt voice requires generated speech and its native encoding");
+  auto root = Request(ObjectKind::kVoice, NewObjectId(ObjectKind::kVoice),
+                      access, ObjectOperation::kPut);
+  if (root.id.empty()) return Error(503, "voice_id_unavailable", "No voice ID");
+  root.data =
+      Object({{"format", String(kPromptVoiceFormat)},
+              {"type", String("prompt")},
+              {"name", String(request.name)},
+              {"prompt", String(request.prompt)},
+              {"transcript", String(evidence.script)},
+              {"source_sha256", String(Digest(evidence.pcm))},
+              {"duration_ns", Number(duration)},
+              {"design_weights", String(kNativeTtsDesignWeightSha256)},
+              {"condition_revision", String(kConditionRevision)},
+              {"condition", VectorJson(evidence.condition)},
+              {"reference", ReferenceJson(samples, evidence.reference_codes)}});
+  return Publish(std::move(root), evidence.pcm, access);
+}
+
 ObjectReply VoiceRegistry::Resolve(const std::string& id,
                                    const BinaryAccess& access,
-                                   VoiceSynthesisBinding* out) {
+                                   VoiceSynthesisBinding* out, VoiceUse use) {
   if (!out) return Invalid("Missing voice binding owner");
   auto saved = Read(ObjectKind::kVoice, id, access);
   if (!saved.ok()) return saved;
   const auto& data = *saved.value.Find("data");
-  auto consent =
-      Read(ObjectKind::kVoiceConsent, data.GetString("consent"), access);
-  if (!consent.ok()) return consent;
-  if (consent.value.Find("data")->GetString("source_sha256") !=
-      data.GetString("consent_source_sha256"))
-    return Corrupt();
+  if (data.GetString("format") == kPromptVoiceFormat) {
+    if (use != VoiceUse::kLive)
+      return Error(400, "voice_live_required", "Prompt voices require Live");
+  } else {
+    auto consent =
+        Read(ObjectKind::kVoiceConsent, data.GetString("consent"), access);
+    if (!consent.ok()) return consent;
+    if (consent.value.Find("data")->GetString("source_sha256") !=
+        data.GetString("consent_source_sha256"))
+      return Corrupt();
+  }
   VoiceSynthesisBinding next{access.scope,
                              id,
                              data.GetString("consent"),

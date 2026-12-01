@@ -25,6 +25,10 @@ inline constexpr char kNativeTtsBaseRevision[] =
     "fd4b254389122332181a7c3db7f27e918eec64e3";
 inline constexpr char kNativeTtsBaseWeightSha256[] =
     "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c";
+inline constexpr char kNativeTtsDesignModel[] =
+    "qwen3-tts-12hz-1.7b-voicedesign";
+inline constexpr char kNativeTtsDesignRevision[] =
+    "5ecdb67327fd37bb2e042aab12ff7391903235d3";
 inline constexpr char kNativeTtsDesignWeightSha256[] =
     "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522";
 inline constexpr size_t kNativeTtsBaseFileBytes = 3857413744;

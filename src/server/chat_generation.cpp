@@ -769,7 +769,10 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     VoiceSynthesisBinding voice;
     const auto resolved = VoiceRegistry(*objects_).Resolve(
         audio_output.speech.voice,
-        {chat_state_access.scope, deadline, cancelled}, &voice);
+        {chat_state_access.scope, deadline, cancelled}, &voice,
+        native && native->Speech() && native->Speech()->live_session
+            ? VoiceUse::kLive
+            : VoiceUse::kSpeech);
     if (!resolved.ok()) {
       diagnostic.Outcome("error", resolved.ClientCode());
       SendError(fd, resolved.http_status, resolved.ClientMessage(), {},

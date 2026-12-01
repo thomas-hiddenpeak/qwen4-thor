@@ -24,10 +24,8 @@ Status PlanTtsServiceResources(const TtsServiceLimits& limits,
                                size_t max_frames, TtsResourcePlan* out,
                                audio::TtsVariant variant,
                                size_t reference_frames) {
-  if (!out ||
-      (variant != audio::TtsVariant::kCustomVoice17B &&
-       variant != audio::TtsVariant::kBase17B) ||
-      !limits.Valid() || text_tokens > size_t(limits.max_text_tokens) ||
+  if (!out || !audio::IsTts17BVariant(variant) || !limits.Valid() ||
+      text_tokens > size_t(limits.max_text_tokens) ||
       prefill_tokens > size_t(limits.max_prefill_tokens) ||
       max_frames > size_t(limits.max_frames))
     return Status::Fail("TTS request exceeds service capacity");

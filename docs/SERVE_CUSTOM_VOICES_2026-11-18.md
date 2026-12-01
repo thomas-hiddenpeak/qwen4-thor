@@ -1,5 +1,7 @@
 # 原生自定义音色实施计划
 
+2026-12-01 提示词音色候选已通过真实创建和 Live 重用。启动时传入 `--tts-design-model-dir DIR --tts-base-model-dir BASE`，Live 音频输入还需 ASR 及对应输入配置。POST 请求可传 `script_hint` 指定台词，省略时由主模型生成。一套服务共可保存 100 个提示词音色，按客户隔离。该音色仅用于 Live，会话启动与每次输出都检查当前归属。正式发行还需可回退包及客户端验收。 [实机记录](evidence/serve-prompt-voice-20261201/business.json)
+
 2026-12-01 已核对官方 VoiceDesign 的 404 个张量描述、独立权重摘要和生成输入。原生读盘工作进程通过真实元数据验证，含相同尺寸的 CustomVoice 权重使用另一摘要。语义注册、Live 接续和音频验收待完成。 [提示词音色阶段记录](evidence/serve-prompt-voice-20261201/conditioning.json)
 
 承接Serve总计划A01/A10/A12。样本音色的真实授权、持久登记、

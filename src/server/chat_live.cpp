@@ -153,8 +153,39 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
       return Status::Fail(reply.message);
     }
     NativeLivePlan plan;
-    return PlanNativeLiveClient(configuration, planning, &plan, error, true,
-                                true, live_recordings_ && identity.Scoped(), transport);
+    auto planned =
+        PlanNativeLiveClient(configuration, planning, &plan, error, true, true,
+                             live_recordings_ && identity.Scoped(), transport);
+    if (!planned) return planned;
+    const auto& voice =
+        *plan.settings.Find("audio")->Find("output")->Find("voice");
+    ObjectReply selected;
+    if (voice.IsObject()) {
+      if (tts_base_model_dir_.empty() || !objects_) {
+        selected = Error(503, "live_processor_unavailable",
+                         "Registered speech model is unavailable");
+      } else {
+        const BinaryAccess access{
+            identity.Scoped() ? "client:" + std::string(identity.Id())
+                              : "local:anonymous",
+            Clock::now() + std::chrono::seconds(3), [&] {
+              return stop_requested_.load() || !clients_.OwnsIdentity(identity);
+            }};
+        VoiceSynthesisBinding binding;
+        selected = VoiceRegistry(*objects_).Resolve(
+            voice.GetString("id"), access, &binding, VoiceUse::kLive);
+      }
+    } else if (tts_model_dir_.empty()) {
+      selected = Error(
+          503, "live_processor_unavailable",
+          "Built-in speech model is unavailable; select a registered voice ID");
+    }
+    if (!selected.ok()) {
+      *error = {selected.code, "session.audio.output.voice",
+                selected.http_status};
+      return Status::Fail(selected.ClientMessage());
+    }
+    return Status{};
   };
   callbacks.validate_responses = [this, current_planning, client](
                                      const Json& settings,
@@ -230,7 +261,8 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
     native.release = [this](const auto& control) { requests_.Remove(control); };
     native.execute = [this, client](const auto& job, const auto& control,
                                     const auto& delta, const auto& speech) {
-      return RunRealtimeConversation(client, job, control, delta, speech);
+      return RunRealtimeConversation(client, job, control, delta, speech,
+                                     std::nullopt, VoiceUse::kLive);
     };
     LiveResponsesNative responses;
     responses.acquire = native.acquire;
@@ -322,7 +354,8 @@ void ChatServer::HandleLive(int fd, std::string_view path,
                       "invalid_request", "path");
     return;
   }
-  if (asr_model_dir_.empty() || tts_model_dir_.empty()) {
+  if (asr_model_dir_.empty() ||
+      (tts_model_dir_.empty() && tts_base_model_dir_.empty())) {
     detail::SendError(fd, 503, "Native Live requires ASR and speech assets", {},
                       "live_processor_unavailable");
     return;
@@ -394,7 +427,14 @@ void ChatServer::HandleLive(int fd, std::string_view path,
   connection.stopped = [this] { return stop_requested_.load(); };
   connection.cancel = [&] { session.Stop(); };
   connection.tick = [&] { return session.Alive(); };
-  connection.completed = [&] { return session.Finalized(); };
+  connection.completed = [&] {
+    if (!session.Finalized()) return false;
+    // The response is final and the socket owner is draining its close frame.
+    // A reconnect can now wait for this lease using the ordinary bounded
+    // handoff.
+    http->BeforeTerminal();
+    return true;
+  };
   connection.message_ready = [&](size_t bytes) {
     return session.CanAccept(bytes);
   };

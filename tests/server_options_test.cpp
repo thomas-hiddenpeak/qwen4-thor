@@ -547,3 +547,25 @@ Q4T_TEST(serve_voice_registration_does_not_require_unused_alignment_assets) {
                    "--separator-model-dir", "/separator"}, &options));
   return true;
 }
+
+Q4T_TEST(server_options_prompt_voice_requires_its_reference_encoder) {
+  q4t::server::ServerOptions options;
+  Q4T_CHECK(Parse({"--model-dir", "/model", "--tts-base-model-dir", "/base",
+                   "--tts-design-model-dir", "/design"},
+                  &options));
+  Q4T_CHECK(options.tts_model_dir.empty() &&
+            options.tts_design_model_dir == "/design");
+  ServerOptions no_base;
+  Q4T_CHECK(
+      !Parse({"--model-dir", "/model", "--tts-design-model-dir", "/design"},
+             &no_base));
+  Q4T_CHECK(no_base.tts_design_model_dir.empty());
+  Q4T_CHECK(!Parse({"--model-dir", "/model", "--tts-base-model-dir", "/base",
+                    "--tts-design-model-dir", "relative"},
+                   &options));
+  Q4T_CHECK(!Parse({"--model-dir", "/model", "--tts-base-model-dir", "/base",
+                    "--tts-design-model-dir", "/design", "--served-model-name",
+                    "qwen3-tts-12hz-1.7b-voicedesign"},
+                   &options));
+  return true;
+}

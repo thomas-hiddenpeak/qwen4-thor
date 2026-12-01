@@ -61,7 +61,7 @@ audio::TtsComputeResult UploadTtsWeights(const TtsHostAssets& assets,
   static_assert(std::endian::native == std::endian::little);
   const auto variant = assets.variant;
   const bool base = variant == audio::TtsVariant::kBase17B;
-  if (!base && variant != audio::TtsVariant::kCustomVoice17B)
+  if (!audio::IsTts17BVariant(variant))
     return Invalid("TTS upload variant differs");
   if (!out || talker_device.size() != kNativeTtsWeightBytes ||
       codec_device.size() != audio::TtsConfig::kCodecDecoderBytes ||

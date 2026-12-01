@@ -8,14 +8,19 @@ namespace q4t::server {
 ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
                                          const BinaryAccess& access,
                                          RequestDiagnostics& diagnostic,
-                                         audio::TtsPrompt* prompt) {
+                                         audio::TtsPrompt* prompt,
+                                         SpeechPurpose purpose) {
   using object_detail::Error;
   if (!prompt) return Error(500, "tts_prompt_invalid", "Speech owner missing");
-  const bool base = request.voice_id;
-  const auto variant =
-      base ? audio::TtsVariant::kBase17B : audio::TtsVariant::kCustomVoice17B;
-  if ((base ? tts_base_model_dir_ : tts_model_dir_).empty() ||
-      !(base ? tts_base_catalog_ : tts_catalog_).Contains(request.model))
+  const bool design = purpose == SpeechPurpose::kVoiceDesign;
+  const bool base = request.voice_id && !design;
+  const auto variant = design ? audio::TtsVariant::kVoiceDesign17B
+                       : base ? audio::TtsVariant::kBase17B
+                              : audio::TtsVariant::kCustomVoice17B;
+  const auto& catalog = design ? tts_design_catalog_
+                        : base ? tts_base_catalog_
+                               : tts_catalog_;
+  if (!catalog.Contains(request.model))
     return Error(404, "model_not_found", "Speech model is not configured");
   const auto cancelled = [&] {
     return stop_requested_.load() ||
@@ -32,10 +37,12 @@ ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
       if (!objects_)
         return Error(503, "object_store_unavailable",
                      "Voice store unavailable");
-      auto reply =
-          VoiceRegistry(*objects_).Resolve(request.voice, access, &voice);
+      auto reply = VoiceRegistry(*objects_).Resolve(
+          request.voice, access, &voice,
+          purpose == SpeechPurpose::kLive ? VoiceUse::kLive
+                                          : VoiceUse::kSpeech);
       if (!reply.ok()) return reply;
-    } else if (audio::TtsBuiltinVoiceId(request.voice) < 0) {
+    } else if (!design && audio::TtsBuiltinVoiceId(request.voice) < 0) {
       return Error(400, "invalid_speech_voice", "Voice is unavailable");
     }
     auto loaded = EnsureNativeTts(false, access, &diagnostic, variant);
@@ -48,7 +55,9 @@ ObjectReply ChatServer::PlanNativeSpeech(const SpeechRequest& request,
     auto lock = LockUnlessCancelled(tts_tok_mu_, cancelled);
     if (!lock.owns_lock() || cancelled())
       return Error(409, "tts_cancelled", "Speech tokenization cancelled");
-    auto& tokenizer = base ? tts_base_tok_ : tts_tok_;
+    auto& tokenizer = design ? tts_design_tok_
+                      : base ? tts_base_tok_
+                             : tts_tok_;
     auto status = tokenizer->Encode(
         request.input, &text,
         {.cancelled = cancelled, .recognize_special_tokens = false});

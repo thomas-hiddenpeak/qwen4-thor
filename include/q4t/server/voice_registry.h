@@ -18,6 +18,14 @@ struct VoiceSampleEvidence {
       0;  // Actual 24kHz encoder input, not a duration estimate.
   std::vector<audio::TtsCodes> reference_codes{};
 };
+// Native VoiceDesign waveform and the Base encoding of exactly that waveform.
+struct VoiceDesignEvidence {
+  std::string pcm, script;
+  std::vector<float> condition;
+  std::vector<audio::TtsCodes> reference_codes;
+};
+enum class VoiceUse { kSpeech, kLive };
+
 struct VoiceConsentBinding {
   std::string scope, id, source_sha256;
   int64_t revision = 0;
@@ -55,12 +63,16 @@ class VoiceRegistry {
                                 const VoiceSampleEvidence& evidence,
                                 const VoiceConsentBinding& consent,
                                 const BinaryAccess& access);
+  ObjectReply CreatePromptVoice(const VoiceCreateRequest& request,
+                                const VoiceDesignEvidence& evidence,
+                                const BinaryAccess& access);
   ObjectReply DeleteVoice(const std::string& id, const BinaryAccess& access);
   // Authorization snapshot for one bounded synthesis request. No process-wide
   // cache: every new resolution checks the live, same-owner consent. Deletion
   // does not cancel a request that already owns its authorized vector.
   ObjectReply Resolve(const std::string& id, const BinaryAccess& access,
-                      VoiceSynthesisBinding* out);
+                      VoiceSynthesisBinding* out,
+                      VoiceUse use = VoiceUse::kSpeech);
 
  private:
   ObjectReply Read(ObjectKind kind, const std::string& id,

@@ -100,9 +100,12 @@ def add_voice_routes(paths, response, error):
     prompt = obj(dict(type=dict(const='prompt'),name=name, model=name,
                       prompt=dict(type='string',minLength=1,maxLength=4096),
                       script_hint=dict(type='string',minLength=1,maxLength=2000)),['name','type','prompt'])
-    operation('post',voices,json_result(voice),body={
+    prompt_voice = obj(dict(props, object=dict(const='audio.voice'), type=dict(const='prompt'),
+                            prompt=prompt['properties']['prompt']),
+                       ['id','name','created_at','object','type','prompt'])
+    operation('post',voices,json_result(dict(oneOf=[voice,prompt_voice])),body={
         **content('multipart/form-data',dict(oneOf=[sample,prompt])),**content('application/json',prompt)},
-        description='Sample voices require verified consent and audio. Prompt voice requests currently return 503 voice_design_not_configured.')
+        description='Sample voices require verified consent and audio. A configured VoiceDesign model synthesizes a reusable Live voice from a description and an optional spoken script. Each deployment supports up to 100 prompt voices.')
     operation('delete',voices+'/{voice_id}',json_result(deleted('audio.voice.deleted')))
     upgrade = {'101':dict(description='Authenticated WebSocket upgrade',
         headers={'Upgrade':dict(schema=dict(const='websocket')),

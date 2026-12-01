@@ -249,3 +249,78 @@ Q4T_TEST(voice_capabilities_distinguish_synthesis_from_registration_assets) {
   }
   return true;
 }
+
+Q4T_TEST(
+    voice_api_prompt_uses_designer_and_only_publishes_complete_owner_evidence) {
+  Fixture f;
+  ObjectStore store(f.options);
+  constexpr auto body =
+      R"({"type":"prompt","name":"Station","prompt":"A calm speaker","script_hint":"Board at noon."})";
+  int calls = 0;
+  const VoiceDesigner designer = [&](const VoiceCreateRequest& req,
+                                     VoiceDesignEvidence* out) {
+    ++calls;
+    out->script = req.script_hint;
+    out->pcm.assign(3840, 'a');
+    out->condition.assign(2048, .125f);
+    out->reference_codes.resize(1);
+    return ObjectReply{};
+  };
+  const auto call = [&](std::string_view content, const VoiceDesigner& design) {
+    return HandleVoiceRequest(store, "POST", kVoices, "application/json",
+                              content, Access(), {}, design);
+  };
+  Q4T_CHECK(call(body, {}).code == "voice_design_not_configured");
+  const auto unknown = call(
+      R"({"type":"prompt","name":"Station","prompt":"Calm","model":"other"})",
+      designer);
+  Q4T_CHECK(unknown.http_status == 404 &&
+            unknown.value.GetString("param") == "model" && !calls);
+  const auto failed = call(body, [](const auto&, auto*) {
+    ObjectReply result;
+    result.http_status = 503;
+    result.code = "tts_model_unavailable";
+    return result;
+  });
+  Q4T_CHECK(failed.http_status == 503 &&
+            failed.code == "tts_model_unavailable");
+  Q4T_CHECK(call(body, [](const auto&, auto*) {
+              return ObjectReply{};
+            }).http_status == 400);
+  const auto created = call(body, designer);
+  Q4T_CHECK(created.ok() && calls == 1 &&
+            created.value.GetString("prompt") == "A calm speaker");
+  const auto id = created.value.GetString("id");
+  VoiceRegistry registry(store);
+  VoiceSynthesisBinding binding;
+  Q4T_CHECK(registry.Resolve(id, Access("client:b"), &binding, VoiceUse::kLive)
+                .http_status == 404);
+  Q4T_CHECK(registry.Resolve(id, Access(), &binding).code ==
+            "voice_live_required");
+  Q4T_CHECK(registry.Resolve(id, Access(), &binding, VoiceUse::kLive).ok() &&
+            binding.reference_transcript == "Board at noon.");
+  Q4T_CHECK(Call(store, f, "DELETE", std::string(kVoices) + "/" + id).ok() &&
+            !f.calls);
+  return true;
+}
+
+Q4T_TEST(
+    voice_api_capabilities_describe_design_and_sample_configuration_independently) {
+  for (bool sample : {false, true}) {
+    for (bool design : {false, true}) {
+      q4t::io::Json json;
+      Q4T_CHECK(q4t::io::ParseJson(
+          ChatCapabilitiesJson("test", false, false, 0, nullptr, false, sample,
+                               false, sample, 64, sample, false, false, true,
+                               design),
+          &json));
+      const auto* registration = json.Find("voice_registration");
+      Q4T_CHECK(registration &&
+                registration->GetBool("enabled") == (sample || design));
+      Q4T_CHECK(registration->GetBool("audio_sample_enabled") == sample);
+      Q4T_CHECK(registration->GetBool("prompt_voice_design") == design);
+      Q4T_CHECK(registration->GetInt("prompt_voice_limit") == 100);
+    }
+  }
+  return true;
+}

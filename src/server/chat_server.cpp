@@ -100,6 +100,7 @@ ChatServer::~ChatServer() {
   release(d_tts_codec_, "shutdown.native_tts_codec");
   tts_health_.Released();
   tts_base_health_.Released();
+  tts_design_health_.Released();
   release(d_voice_weights_, "shutdown.native_voice_weights");
   voice_health_.Released();
   release(d_asr_weights_, "shutdown.native_asr_weights");
@@ -409,7 +410,11 @@ Status ChatServer::Start(const ServerOptions& opts) {
                           kNativeEmbeddingFileBytes, embedding.bytes);
         if (!s) return s;
       }
-      if (!opts.tts_model_dir.empty() || !opts.tts_base_model_dir.empty()) {
+      const unsigned tts_profiles =
+          unsigned(!opts.tts_model_dir.empty()) +
+          unsigned(!opts.tts_base_model_dir.empty()) +
+          unsigned(!opts.tts_design_model_dir.empty());
+      if (tts_profiles) {
         TtsResourcePlan tts;
         s = PlanTtsServiceResources(
             opts.tts_limits, opts.tts_limits.max_text_tokens,
@@ -432,10 +437,7 @@ Status ChatServer::Start(const ServerOptions& opts) {
         // Retain the encoder child ceiling even after request completion;
         // its isolated worker slot persists until confirmed process reap.
         s = auxiliary.Add(
-            tts.resident_weight_bytes + tts.resident_host_bytes +
-                (!opts.tts_model_dir.empty() && !opts.tts_base_model_dir.empty()
-                     ? tts.resident_host_bytes
-                     : 0) +
+            tts.resident_weight_bytes + tts_profiles * tts.resident_host_bytes +
                 tts.encoder_address_space_limit,
             uint64_t(admission.inflight) *
                 (6ULL * opts.tts_limits.max_output_mib * (1ULL << 20)),
@@ -897,6 +899,13 @@ Status ChatServer::Start(const ServerOptions& opts) {
   if (!embedding_model_dir_.empty()) {
     s = embedding_catalog_.Configure(model::EmbeddingConfig::kModelId, {},
                                      static_cast<int64_t>(std::time(nullptr)));
+    if (!s) return s;
+  }
+  tts_design_model_dir_ = opts.tts_design_model_dir;
+  tts_design_health_.Configure(!tts_design_model_dir_.empty());
+  if (!tts_design_model_dir_.empty()) {
+    s = tts_design_catalog_.Configure(kNativeTtsDesignModel, {},
+                                      static_cast<int64_t>(std::time(nullptr)));
     if (!s) return s;
   }
   tts_base_model_dir_ = opts.tts_base_model_dir;

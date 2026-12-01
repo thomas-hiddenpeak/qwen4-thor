@@ -173,6 +173,16 @@ class VoiceContract(unittest.TestCase):
         self.assertIn('/$defs/decisions_decision',self.paths['/v1/decisions']['post']
             ['responses']['200']['content']['application/json']['schema']['$ref'])
 
+    def test_prompt_voice_response_preserves_description_and_hides_private_recording(self):
+        response = self.paths['/v1/audio/voices']['post']['responses']['200']
+        valid = Draft202012Validator(response['content']['application/json']['schema']).is_valid
+        common = dict(id='voice_station', object='audio.voice', name='Station', created_at=10)
+        self.assertTrue(valid(dict(common, type='audio_sample')))
+        self.assertTrue(valid(dict(common, type='prompt', prompt='Calm English')))
+        self.assertFalse(valid(dict(common, type='prompt')))
+        self.assertFalse(valid(dict(common, type='audio_sample', prompt='Calm English')))
+        self.assertFalse(valid(dict(common, type='prompt', prompt='Calm English', transcript='private')))
+
     def test_consent_page_declares_optional_nullable_cursors(self):
         result = self.paths['/v1/audio/voice_consents']['get']['responses']['200']
         schema = result['content']['application/json']['schema']

@@ -401,7 +401,8 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
     if (!reply.ok()) { failed(reply); return; }
   }
   const bool transcription = offer_type && request.GetString("type") == "transcription";
-  if (asr_model_dir_.empty() || (!transcription && tts_model_dir_.empty())) {
+  if (asr_model_dir_.empty() || (!transcription && tts_model_dir_.empty() &&
+                                 tts_base_model_dir_.empty())) {
     detail::SendError(fd, 503, transcription ? "Native transcription requires ASR assets" : "Native Live requires ASR and speech assets", {},
                       "live_processor_unavailable");
     return;

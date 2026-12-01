@@ -153,6 +153,19 @@ Status ValidateServerOptions(const ServerOptions& options) {
       return Status::Fail(
           "Base TTS model name conflicts with Chat model names");
   }
+  if (!options.tts_design_model_dir.empty()) {
+    if (!model::ValidEmbeddingAssetDirectory(options.tts_design_model_dir))
+      return Status::Fail(
+          "tts-design-model-dir must be an absolute asset path");
+    if (options.tts_base_model_dir.empty())
+      return Status::Fail(
+          "tts-design-model-dir requires tts-base-model-dir for reusable voice "
+          "conditioning");
+    if (IsServedModel(kNativeTtsDesignModel, options.served_model_name,
+                      options.model_aliases))
+      return Status::Fail(
+          "VoiceDesign model name conflicts with Chat model names");
+  }
   if (!options.asr_limits.Valid())
     return Status::Fail("invalid ASR duration/context/output/workspace limits");
   if (!options.aligner_limits.Valid())
@@ -406,10 +419,11 @@ Status ParseServerOptions(std::span<const std::string_view> args,
     if (key == "--object-max-total-objects")
       integer = &parsed.object_max_total_objects;
     if (key == "--object-io-timeout-ms") integer = &parsed.object_io_timeout_ms;
-    if (!integer && !wide && key != "--host" && key != "--live-webrtc-address" && key != "--model-dir" &&
+    if (!integer && !wide && key != "--host" &&
+        key != "--live-webrtc-address" && key != "--model-dir" &&
         key != "--embedding-model-dir" && key != "--asr-model-dir" &&
         key != "--tts-model-dir" && key != "--tts-base-model-dir" &&
-        key != "--aligner-model-dir" &&
+        key != "--tts-design-model-dir" && key != "--aligner-model-dir" &&
         key != "--vad-model-dir" && key != "--speaker-model-dir" &&
         key != "--separator-model-dir" && key != "--mem-fraction" &&
         key != "--moe-trace-dir" && key != "--moe-trace-workload" &&
@@ -418,9 +432,10 @@ Status ParseServerOptions(std::span<const std::string_view> args,
         key != "--session-cache-dir" && key != "--prefix-cache-dir" &&
         key != "--prefix-cache-checkpoints" && key != "--client-policy-file" &&
         key != "--access-program-policy-file" &&
-        key != "--webhook-policy-file" && key != "--file-input-policy-file" && key != "--mcp-policy-file" &&
-        key != "--sip-trunks-file" && key != "--sip-trunks-sha256" &&
-        key != "--live-worker-sha256" && key != "--web-policy-file" && key != "--served-model-name" &&
+        key != "--webhook-policy-file" && key != "--file-input-policy-file" &&
+        key != "--mcp-policy-file" && key != "--sip-trunks-file" &&
+        key != "--sip-trunks-sha256" && key != "--live-worker-sha256" &&
+        key != "--web-policy-file" && key != "--served-model-name" &&
         key != "--model-alias" && key != "--object-store-dir")
       return Status::Fail("unknown serve option: " + std::string(key));
     if (++i == args.size() || args[i].empty() || args[i].starts_with("--"))
@@ -505,6 +520,8 @@ Status ParseServerOptions(std::span<const std::string_view> args,
       parsed.tts_model_dir = value;
     } else if (key == "--tts-base-model-dir") {
       parsed.tts_base_model_dir = value;
+    } else if (key == "--tts-design-model-dir") {
+      parsed.tts_design_model_dir = value;
     } else if (key == "--asr-model-dir") {
       parsed.asr_model_dir = value;
     } else if (key == "--aligner-model-dir") {

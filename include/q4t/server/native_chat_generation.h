@@ -22,6 +22,7 @@ struct NativeChatSpeech {
   // Actual synthesis work, independently of waveform delivery/EOF. Borrowed
   // from the response owner; only categorical reporting, never a rate lease.
   ActualUsageCounter* usage = nullptr;
+  bool live_session = false;
 };
 // Borrowed native proofs. The execution owner keeps the prepared plan and
 // accounting alive through generation; no HTTP field may construct these.

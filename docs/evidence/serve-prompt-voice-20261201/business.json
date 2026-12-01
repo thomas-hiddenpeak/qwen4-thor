@@ -1,0 +1,580 @@
+{
+  "schema": "q4t-prompt-voice-native-business-v1",
+  "status": "PASS_CANDIDATE_ENGINE",
+  "date": "2026-12-01",
+  "profile": "local authenticated HTTP and WebSocket; light no-MTP; released rev644 remains registered",
+  "native_component": {
+    "status": "PASS",
+    "scope": "two native utterances, same English text, separate description; reference conditioning and speaker perception are separate checks",
+    "assets": {
+      "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+      "license": "apache-2.0",
+      "weight_bytes": 3833402552,
+      "tensors": 404,
+      "files": {
+        "config.json": "aecd2cc4c1fe9edef1cb7ca7c401685a43879ad43f3f9e883f1c6760b61731e0",
+        "generation_config.json": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa",
+        "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "preprocessor_config.json": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119",
+        "tokenizer_config.json": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "speech_tokenizer/config.json": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+        "speech_tokenizer/configuration.json": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd",
+        "speech_tokenizer/preprocessor_config.json": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+        "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+        "model.safetensors": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522"
+      }
+    },
+    "limits": {
+      "seconds": 600,
+      "native_seconds": 180,
+      "asr_seconds": 180,
+      "max_frames": 160,
+      "advances": 75000,
+      "synthesis_models": 1,
+      "codecs": 1,
+      "asr_models": 1,
+      "main_model_loads": 0,
+      "http_requests": 0
+    },
+    "contract": {
+      "natural_eos": true,
+      "exact_normalized_asr": true,
+      "distinct_codes_and_pcm": true,
+      "acoustic_pitch_report_only": true,
+      "sample_rate": 24000,
+      "minimum_rms": 0.0001,
+      "minimum_peak": 0.01
+    },
+    "executable_sha256": "2180f37e77766b55934cead313a2e09f08f7f62b1cd70352da615d49372bc0ec",
+    "asr_sha256": "e1f93133b7e4977d066332b84409ba0c008231612687734522619d141a87a57b",
+    "frozen_plan": "b0d7fa054f8933f2e5cd3e4a668a000e761fa4856e8a9de7cc7afa873ec0e976",
+    "native": {
+      "status": "PASS_SYNTHESIS_PENDING_CONTENT",
+      "cases": 2,
+      "cancellation_and_frame_limit": true,
+      "gpu_talker_loads": 1,
+      "gpu_codec_loads": 1,
+      "asset_workers_reaped": 2,
+      "allocated": 10,
+      "released": 10,
+      "advances": 9193
+    },
+    "words_and_pitch": [
+      {
+        "case": 0,
+        "frames": 26,
+        "voice_description": "An adult man speaking American English in a low, steady, resonant voice with a relaxed pace.",
+        "pcm_sha256": "cfb450d6399b01377f83cb05ac606e26987719ebf36e4c35039a43ee34f0f8f9",
+        "codes_sha256": "ca6f4161a938404f448ad5e132b313e32dfdc17a9eb64cc0c3a4e5a4afa1296e",
+        "pitch": {
+          "voiced_windows": 158,
+          "median_hz": 83.04
+        },
+        "expected": "The blue train arrives at noon.",
+        "transcript": "The blue train arrives at noon.",
+        "passed": true
+      },
+      {
+        "case": 1,
+        "frames": 23,
+        "voice_description": "An adult woman speaking American English in a higher pitch with a light, bright tone and a lively pace.",
+        "pcm_sha256": "446bc51e09be2272ece7dec643e09ae2e682b42f726b1e40eeedc38315732b6b",
+        "codes_sha256": "d0d2f5a258a02017a99d55a18238f7e22ec9d296c8eeee230af6c0b95b912b66",
+        "pitch": {
+          "voiced_windows": 142,
+          "median_hz": 260.87
+        },
+        "expected": "The blue train arrives at noon.",
+        "transcript": "The blue train arrives at noon.",
+        "passed": true
+      }
+    ],
+    "runs": [
+      {
+        "name": "native",
+        "code": 0,
+        "seconds": 15.834
+      },
+      {
+        "name": "asr",
+        "code": 0,
+        "seconds": 2.976
+      }
+    ],
+    "lease": {
+      "status": "COMPLETED",
+      "returncode": 0,
+      "nvml_queries": 23,
+      "session_reaped": true,
+      "sampled_gpu_pids": [
+        3974799,
+        3974838
+      ],
+      "exit_sha256": "e798801824b16a05a29b95e41482f092fbbf4c008153b32233ef80abde4a31e9",
+      "nvml_samples_sha256": "948eb2084b1c1ea5c4cd5bd55b931990160b4ea6f76b78209fb638bc9d510e09",
+      "events_sha256": "3b536f88d28301b1ee965c73e0035216b403e7ac6e98a96a0f636766c6259518",
+      "competition_observed": false
+    },
+    "first_attempt": {
+      "native": {
+        "status": "PASS_SYNTHESIS_PENDING_CONTENT",
+        "cases": 2,
+        "cancellation_and_frame_limit": true,
+        "gpu_talker_loads": 1,
+        "gpu_codec_loads": 1,
+        "asset_workers_reaped": 2,
+        "allocated": 10,
+        "released": 10,
+        "advances": 9193
+      },
+      "error": "ModuleNotFoundError(\"No module named 'soxr'\")",
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "returncode": 1,
+        "nvml_queries": 20,
+        "session_reaped": true,
+        "sampled_gpu_pids": [
+          3974544
+        ],
+        "exit_sha256": "7b6725e4e11ee133636eb565bd90f95f0c203df28a7add07165014ba37095e2c",
+        "nvml_samples_sha256": "569b8c0519c4e75ed9e183fac8b7904418c9e25f71724fde97812302ae47fc64",
+        "events_sha256": "8a2fbbdea65a199af6d9a438fda76012b284fe0348731a1dae5047d361e0e803",
+        "competition_observed": false
+      }
+    }
+  },
+  "voices": [
+    {
+      "id": "voice_1308a38ac21f0455ac0213b345f17333",
+      "script": "The blue train arrives at noon.",
+      "description": "An adult man speaking English in a calm, low, resonant voice.",
+      "pcm_sha256": "93a00db30812329cf387b3481baf52d3cc431f109dfa79e73568ada783821f6b",
+      "samples": 51840,
+      "reference_frames": 27,
+      "condition_dimensions": 2048,
+      "record_sha256": "9b87a24ae62982a93e803d6da9bb8453aaf2cb6c6b50d3b07fcbe99dfe053ceb"
+    },
+    {
+      "id": "voice_0cb3095fae606db53a8bf6eba7ede686",
+      "script": "And so, the little star danced across the sky!",
+      "description": "A cheerful adult English-speaking storyteller with a bright voice.",
+      "pcm_sha256": "991f78527288437037aff076569443f77b1aae61a00f6e32759b0cd3d2420d12",
+      "samples": 90240,
+      "reference_frames": 47,
+      "condition_dimensions": 2048,
+      "record_sha256": "61ea910ab659d5c8281868a92c10e1178f5555e6548f030e9a7529cc4eed181f"
+    }
+  ],
+  "http_attempts": {
+    "1": {
+      "engine": "3102277d65b52d25b8b6e1d190324ad75727ff7b8db4ead3eebbb0b4ff69b0df",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/voices",
+          "status": 404,
+          "client": "alpha",
+          "code": "model_not_found"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/voices",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/voices",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/audio/voices/voice_1308a38ac21f0455ac0213b345f17333",
+          "status": 404,
+          "client": "beta",
+          "code": "object_not_found"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 400,
+          "client": "alpha",
+          "code": "voice_live_required"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 404,
+          "client": "beta",
+          "code": "object_not_found"
+        }
+      ],
+      "sessions": [
+        {
+          "voice": "voice_1308a38ac21f0455ac0213b345f17333",
+          "events": {},
+          "bytes": 0
+        }
+      ],
+      "engine_exit": 0,
+      "duration_seconds": 83.38,
+      "protected_unchanged": true,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "returncode": 1,
+        "nvml_queries": 84,
+        "session_reaped": true,
+        "sampled_gpu_pids": [
+          3980315
+        ],
+        "exit_sha256": "5221fe81dd5d48aa292e293427fbf07d1509003b10f81abe47ea6d6ad13e1cd9",
+        "nvml_samples_sha256": "6265be70376081bd0083c115e01dc2a5b004b1ede53d5785ebb0dd28c4ea3598",
+        "events_sha256": "905a6275a538c3450e364726f92279d48c6113bbc815528dc82326034659842b",
+        "competition_observed": false
+      },
+      "failure": "WebSocketBadStatusException('Handshake status 503 Service Unavailable -+-+- {\\'content-type\\': \\'application/json\\', \\'content-length\\': \\'150\\', \\'x-request-id\\': \\'req-f031b32ae3d681018f8baa4af4ce21a6\\', \\'connection\\': \\'close\\'} -+-+- b\\'{\"error\":{\"message\":\"Native Live requires ASR and speech assets\",\"type\":\"service_unavailable_error\",\"code\":\"live_processor_unavailable\",\"param\":null}}\\'')"
+    },
+    "2": {
+      "engine": "48ac0bb2d0714c9c61c0f45db18a266d3137110996021e80c1a91d9046608ce0",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/voices",
+          "status": 404,
+          "client": "alpha",
+          "code": "model_not_found"
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/audio/voices/voice_1308a38ac21f0455ac0213b345f17333",
+          "status": 404,
+          "client": "beta",
+          "code": "object_not_found"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 400,
+          "client": "alpha",
+          "code": "voice_live_required"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 404,
+          "client": "beta",
+          "code": "object_not_found"
+        }
+      ],
+      "sessions": [
+        {
+          "voice": "voice_1308a38ac21f0455ac0213b345f17333",
+          "events": {
+            "session.started": 1,
+            "session.usage.updated": 19,
+            "session.input_transcript.delta": 7,
+            "session.output_audio.delta": 58,
+            "session.output_transcript.delta": 1,
+            "session.closed": 1
+          },
+          "bytes": 99840,
+          "session_id": "live_f9547ff5ceec3e920515b9b132cbfafd",
+          "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+          "transcript": [
+            "The blue train arrives at noon."
+          ],
+          "input_transcript": [
+            "The",
+            " blue",
+            " train",
+            " arrives",
+            " at",
+            " noon",
+            "."
+          ]
+        },
+        {
+          "voice": "voice_1308a38ac21f0455ac0213b345f17333",
+          "events": {},
+          "bytes": 0
+        }
+      ],
+      "engine_exit": 0,
+      "duration_seconds": 50.22,
+      "protected_unchanged": true,
+      "lease": {
+        "status": "COMMAND_FAILED",
+        "returncode": 1,
+        "nvml_queries": 52,
+        "session_reaped": true,
+        "sampled_gpu_pids": [
+          3983030
+        ],
+        "exit_sha256": "ad61d68f0c07261189c8fbb9b41a075ea1b64c59277612436ab8df93f6a49997",
+        "nvml_samples_sha256": "4168771a90fa3d39cf62576eb4a9697d20f1fa382673e2fca94e878eee7118fd",
+        "events_sha256": "63c3be2ae7d6ced6aea500588c0f26567cb9986b669ada58440d00376f0b7a20",
+        "competition_observed": false
+      },
+      "failure": "WebSocketBadStatusException('Handshake status 429 Too Many Requests -+-+- {\\'content-type\\': \\'application/json\\', \\'content-length\\': \\'115\\', \\'x-request-id\\': \\'req-79033b17eaa31e75f885344669bcbbb1\\', \\'connection\\': \\'close\\'} -+-+- b\\'{\"error\":{\"message\":\"Too Many Requests\",\"type\":\"rate_limit_error\",\"code\":\"client_capacity_exhausted\",\"param\":null}}\\'')",
+      "reopened": {
+        "files": 6,
+        "previous": 3980315,
+        "source_result": "dac063b67a820b82d4a76892b3cee7bd0957ac288a3052cc4a9b098f34e1a69a",
+        "state_sha256": "2525b4a52550d2d94a5bcb20ae6d4bb5ce03e00bd93ab215da2395f23acee94a"
+      }
+    },
+    "3": {
+      "engine": "2b95bf867e26a6721c13897f731b06ac3f93d8235eb34579211bcaacc927d2cb",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/voices",
+          "status": 404,
+          "client": "alpha",
+          "code": "model_not_found"
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/audio/voices/voice_1308a38ac21f0455ac0213b345f17333",
+          "status": 404,
+          "client": "beta",
+          "code": "object_not_found"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 400,
+          "client": "alpha",
+          "code": "voice_live_required"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 404,
+          "client": "beta",
+          "code": "object_not_found"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/transcriptions",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/transcriptions",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/audio/voices/voice_1308a38ac21f0455ac0213b345f17333",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/audio/voices/voice_0cb3095fae606db53a8bf6eba7ede686",
+          "status": 200,
+          "client": "alpha",
+          "code": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/audio/speech",
+          "status": 404,
+          "client": "alpha",
+          "code": "object_not_found"
+        }
+      ],
+      "sessions": [
+        {
+          "voice": "voice_1308a38ac21f0455ac0213b345f17333",
+          "events": {
+            "session.started": 1,
+            "session.usage.updated": 20,
+            "session.input_transcript.delta": 7,
+            "session.output_audio.delta": 58,
+            "session.output_transcript.delta": 1,
+            "session.closed": 1
+          },
+          "bytes": 99840,
+          "session_id": "live_eced86603449a31100b9a7178889c950",
+          "websocket_close": 1000,
+          "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+          "transcript": [
+            "The blue train arrives at noon."
+          ],
+          "input_transcript": [
+            "The",
+            " blue",
+            " train",
+            " arrives",
+            " at",
+            " noon",
+            "."
+          ],
+          "independent_asr": "The blue train arrives at noon."
+        },
+        {
+          "voice": "voice_1308a38ac21f0455ac0213b345f17333",
+          "events": {
+            "session.started": 1,
+            "session.usage.updated": 19,
+            "session.input_transcript.delta": 7,
+            "session.output_audio.delta": 58,
+            "session.output_transcript.delta": 1,
+            "session.closed": 1
+          },
+          "bytes": 99840,
+          "session_id": "live_9af211ab7fdff798c956866f4b61538b",
+          "websocket_close": 1000,
+          "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+          "transcript": [
+            "The blue train arrives at noon."
+          ],
+          "input_transcript": [
+            "The",
+            " blue",
+            " train",
+            " arrives",
+            " at",
+            " noon",
+            "."
+          ],
+          "independent_asr": "The blue train arrives at noon."
+        }
+      ],
+      "engine_exit": 0,
+      "duration_seconds": 74.61,
+      "protected_unchanged": true,
+      "lease": {
+        "status": "COMPLETED",
+        "returncode": 0,
+        "nvml_queries": 76,
+        "session_reaped": true,
+        "sampled_gpu_pids": [
+          3984694
+        ],
+        "exit_sha256": "4153f07808f1fb531f3a64595f98bfff75a74d5c714f284875fd6df422e31c5b",
+        "nvml_samples_sha256": "636df6660ebe43b41b1387cf3b54525f7a9c6a8de14109ea21cb02d73b40e2ac",
+        "events_sha256": "182ea2dc246d3ef63da04002437548dcf62fb1a787c5edb29737a8e0b6b0b8f7",
+        "competition_observed": false
+      },
+      "reopened": {
+        "files": 6,
+        "previous": 3980315,
+        "source_result": "dac063b67a820b82d4a76892b3cee7bd0957ac288a3052cc4a9b098f34e1a69a",
+        "state_sha256": "2525b4a52550d2d94a5bcb20ae6d4bb5ce03e00bd93ab215da2395f23acee94a"
+      }
+    }
+  },
+  "targeted_cpu": {
+    "unique_host_tests": 62,
+    "required": [
+      "voice_registry_persists_exact_condition_and_private_recordings",
+      "voice_registry_every_lookup_mutation_and_list_is_owner_scoped",
+      "voice_registry_revocation_blocks_new_resolution_keeps_owned_snapshot",
+      "voice_registry_consent_rename_is_cas_and_preserves_evidence",
+      "voice_registry_concurrent_creates_commit_only_one_matched_revision",
+      "voice_registry_source_mismatch_nonfinite_and_wrong_speaker_fail_closed",
+      "voice_registry_quota_failure_does_not_publish_voice_or_touch_consent",
+      "voice_registry_deadline_and_cancellation_leave_no_public_consent",
+      "voice_registry_pagination_projects_metadata_without_biometrics",
+      "voice_registry_retention_keeps_audio_edges_and_corruption_is_local",
+      "voice_registry_uncertain_staging_keeps_ids_without_replaying",
+      "voice_icl_persists_exact_reference_with_legacy_vector_and_private_metadata",
+      "voice_icl_absent_reference_keeps_existing_xvector_records",
+      "voice_icl_invalid_encoder_evidence_never_publishes_or_changes_consent",
+      "voice_icl_malformed_saved_reference_fails_locally_without_silent_downgrade",
+      "voice_icl_keeps_owner_isolation_revocation_and_owned_condition",
+      "voice_icl_full_minute_reference_roundtrips_without_dropping_groups",
+      "prompt_voice_owner_can_reuse_after_reopen_and_delete",
+      "prompt_voice_refuses_missing_or_unrelated_native_evidence",
+      "prompt_voice_capacity_is_atomic_across_customers_and_restarts",
+      "voice_api_sample_consent_lifecycle_persists_and_revokes",
+      "voice_api_cross_owner_is_rejected_before_audio_execution",
+      "voice_api_revoke_during_verification_cannot_publish_voice",
+      "voice_api_closed_methods_queries_and_malformed_forms_do_not_execute",
+      "voice_api_failed_or_wrong_phrase_evidence_never_creates_consent",
+      "voice_api_prompt_uses_designer_and_only_publishes_complete_owner_evidence",
+      "voice_api_capabilities_describe_design_and_sample_configuration_independently",
+      "tts_base_synthesis_resources_include_real_source_and_owned_condition",
+      "tts_design_uses_its_complete_weights_without_a_reference_condition",
+      "live_outbound_recording_stage_survives_ringing_and_finalization",
+      "live_native_concrete_session_runs_input_speech_mute_and_close",
+      "live_native_close_quiet_tail_has_no_extra_work_or_transcript",
+      "live_frontend_close_drains_owned_work_without_starting_queue",
+      "live_client_context_close_cancels_pending_ack_without_invented_completion",
+      "live_fixture_native_wire_formats_and_normal_close_are_real",
+      "live_fixture_disconnect_has_no_played_or_closed_claim",
+      "live_fork_normal_close_captures_separate_tool_and_frontend_history",
+      "live_recording_storage_failure_keeps_voice_and_normal_close",
+      "live_audio_input_close_after_vad_silence_avoids_second_asr",
+      "live_audio_input_close_pending_vad_is_nonblocking_and_drains_once",
+      "live_audio_input_close_quiet_input_never_starts_asr",
+      "live_audio_input_close_unscored_signal_preserves_exact_waveform",
+      "live_audio_input_close_active_speech_never_pads_or_drops_samples",
+      "live_audio_input_close_waits_actual_borrower_and_output_drain",
+      "live_audio_input_disconnect_cancels_join_without_closed_or_replay",
+      "live_audio_input_close_fractional_asr_tail_keeps_clock_without_fake_work",
+      "live_session_close_waits_for_actual_drain_and_final_usage",
+      "live_session_disconnect_joins_without_inventing_closed",
+      "live_responses_backpressure_before_commit_and_close_drains_checker",
+      "live_media_frontend_authority_and_bidirectional_audio_after_close",
+      "live_session_pump_finalization_drains_wire_and_discards_queued_tail",
+      "client_handoff_keeps_quota_until_cleanup_then_admits_successor",
+      "client_handoff_stalled_terminal_has_fixed_wait_and_retains_charge",
+      "client_handoff_http_terminal_publishes_without_releasing_owner",
+      "serve_base_tts_assets_are_independent_and_name_conflicts_are_atomic",
+      "server_options_prompt_voice_requires_its_reference_encoder",
+      "websocket_session_initial_fragment_ping_and_close_are_ordered",
+      "websocket_session_protocol_failures_emit_one_close_without_dispatch",
+      "websocket_session_partial_writes_keep_exact_bytes_and_close_boundary",
+      "websocket_session_final_peak_includes_producer_racing_cancellation",
+      "websocket_session_ticks_without_peer_input_and_closes_on_tick_failure",
+      "websocket_session_completion_drains_all_frames_before_normal_close"
+    ],
+    "original_log_sha256": "4fe66e6c2430797615f79fdbf3f0aa6682bb0de0b9585ec1cf235baa76959a6c",
+    "fixed_test": "server_options_prompt_voice_requires_its_reference_encoder",
+    "fixed_log_sha256": "f3582a4676d356a2ad0fa4647da8a0c967fdff361c86e8341c2d8c0fb948603e",
+    "fix": "independent options instance for missing Base test; the parser inherits existing options",
+    "protocol_schema_tests": 13
+  },
+  "long_run": false,
+  "protected_publication_files": 20,
+  "remaining": [
+    "managed primary and light packaging, qualification and rollback with VoiceDesign",
+    "public SDK verification of prompt-voice creation, Live voice selection and deletion",
+    "listening quality beyond these synthetic examples"
+  ]
+}

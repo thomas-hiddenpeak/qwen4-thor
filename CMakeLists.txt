@@ -451,6 +451,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/chat_voice_execution.cpp
   src/server/chat_voice_evidence.cpp
   src/server/chat_voices.cpp
+  src/server/chat_voice_design.cpp
   src/server/speech_codec_stream_worker.cpp
   src/server/file_video_worker.cpp
   src/server/file_video_sandbox.cpp
