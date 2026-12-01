@@ -1,0 +1,129 @@
+{
+  "scope": "Single diagnostic MTP Chat, candidate with vision input off. Isolated ports, state and credentials. All other model and capacity switches match the primary.",
+  "candidate": "fe6dae688a98c4e325cdc5c52c0e5f217cae39e1e88c33cff82a3771b2f940d0",
+  "primary_revision": 644,
+  "option_removed": "--allow-media",
+  "status": "PASS",
+  "chat": "42",
+  "finish_reason": "stop",
+  "readiness_after_chat": 200,
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 0,
+    "chats": 1,
+    "controls": 31
+  },
+  "protected": 20,
+  "load": {
+    "model_log_sha256": "2eb7354cde91b7303b6e4cf408c837cfaf5dba830a4b500f362b857e16f8c6a5",
+    "stages_ms": {
+      "tokenizer": 313,
+      "budget": 466,
+      "startup_resource_plan": 3223,
+      "model_load": 26172,
+      "mtp_load": 2808,
+      "startup_total": 32985
+    },
+    "budget_bytes": {
+      "loading_host_peak": 62914560,
+      "startup_envelope": 114152441304,
+      "runtime_peak": 118635525036,
+      "estimated_total": 118635525036
+    },
+    "allocation_admission": {
+      "state": "admitted",
+      "estimate_bytes": 118635525036,
+      "headroom_bytes": 2147483648,
+      "required_bytes": 120783008684,
+      "observed_total_bytes": 131920637952,
+      "observed_available_bytes": 123539697664
+    },
+    "ready_admission": {
+      "state": "admitted",
+      "estimate_bytes": null,
+      "headroom_bytes": 2147483648,
+      "required_bytes": 2147483648,
+      "observed_total_bytes": 131920637952,
+      "observed_available_bytes": 34502610944
+    }
+  },
+  "strict_lease": {
+    "status": "COMPLETED",
+    "seconds": 38.869,
+    "queries": 40,
+    "all_queries_completed": true,
+    "kernel_memory_errors": {
+      "total": 2,
+      "first_utc": "2026-12-01T07:29:50.971202+00:00",
+      "last_utc": "2026-12-01T07:29:50.987150+00:00",
+      "distinct_messages": [
+        "NVRM: GPU0 nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1336"
+      ],
+      "records_sha256": "766ed15e1ebe084aa06eae2b18dbcb6478ff721684537d30e2a612d38328ce77"
+    }
+  },
+  "reservation": {
+    "prepared": {
+      "status": "PASS",
+      "count": 1606,
+      "device_bytes": 85541278088,
+      "allocated": 1606,
+      "consumed": 0,
+      "freed": 0,
+      "unhanded_remaining": 1606,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "strategy": "stable_descending_bytes"
+    },
+    "startup_complete": {
+      "status": "PASS",
+      "count": 1606,
+      "device_bytes": 85541278088,
+      "allocated": 1606,
+      "consumed": 1606,
+      "freed": 0,
+      "unhanded_remaining": 0,
+      "handed_live": 1606,
+      "release_unknown": 0,
+      "strategy": "stable_descending_bytes"
+    },
+    "finalized": {
+      "status": "PASS",
+      "count": 1606,
+      "device_bytes": 85541278088,
+      "allocated": 1606,
+      "consumed": 1606,
+      "freed": 1606,
+      "unhanded_remaining": 0,
+      "handed_live": 0,
+      "release_unknown": 0,
+      "strategy": "stable_descending_bytes"
+    }
+  },
+  "primary_with_media": {
+    "startup_plan": "auto, inactive",
+    "reported_reason": "startup plan: media and router capture unsupported",
+    "official_vision_weights": 333,
+    "official_vision_weight_bytes": 897862112
+  },
+  "observations": {
+    "passive_host_samples": 37,
+    "minimum_memavailable": 33667182592,
+    "highest_sampled_process_hwm": 1906454528
+  },
+  "interpretation": "Disabling visual inputs also activates the existing size-ordered startup reservation. A successful answer in this mode distinguishes the two tested profiles but does not identify whether vision allocations, allocation order, or other device state caused the earlier failure.",
+  "receipts": {
+    "model.log": "2eb7354cde91b7303b6e4cf408c837cfaf5dba830a4b500f362b857e16f8c6a5",
+    "counts.json": "88271edc9bf1d6ecc9d275a7e587b7854dcf6e87445dbab49fff0fb52739c2a4",
+    "cleanup.json": "273c7336cc2bedf27ad1ccc458d0bca5a523d980229cfd16a1547d83f9021a93",
+    "result.json": "e02fd680ab0516cb946fc9b8953bbb740847cfe9534b4cdba7c74833b7d6468d",
+    "accepted.json": "a82feedc5af8771e9349c0a30dd83a3f696f2da797c8b6342985b4f58a3e753c",
+    "model-command.json": "2aa368fc1b15686c2b497e6b4665cde6c081ea1d9746145dc07fd93444d03857",
+    "text-chat.wire": "daa034de2d54adce77bfda233500b903731742e854971947311208560a35ea3f",
+    "memory.jsonl": "b863dcf06240c96a5ffa36dee32a6a2ab247c924cedb19791c46378243cbfbe2",
+    "lease/exit.json": "de4c807e4a2eecdb514b1fb9be35ce394d17cf19680cca1f7c3418b35d97a0b8",
+    "lease/events.jsonl": "c4c8ae9de40f851d08bdcae0dafb9c431f8183bf7bb42f02baa853d1bc9fd23e",
+    "lease/nvml-queries.jsonl": "fc30a3a57f8524be83e5c4972408975181ca742fc384420867eb7fd506ea6423"
+  }
+}

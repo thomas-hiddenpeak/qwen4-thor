@@ -12479,7 +12479,14 @@
         "full_device_readback_bytes": 5033164800,
         "candidate": "evidence/serve-mtp-startup-staging-20261201/contract.json",
         "device": "evidence/serve-mtp-startup-staging-20261201/device.json",
-        "primary": "evidence/serve-mtp-startup-staging-20261201/startup.json"
+        "primary": "evidence/serve-mtp-startup-staging-20261201/startup.json",
+        "text_control": {
+          "status": "PASS",
+          "chat": "42",
+          "nvml_success": 40,
+          "kernel_allocation_errors": 2,
+          "receipt": "evidence/serve-mtp-startup-staging-20261201/text.json"
+        }
       }
     },
     {
@@ -16847,7 +16854,14 @@
         "state": "candidate_primary_reached_ready_no_successful_http_response",
         "current_registered_revision": 644,
         "completed_voice_sdk_requests": 0,
-        "receipt": "evidence/serve-mtp-startup-staging-20261201/startup.json"
+        "receipt": "evidence/serve-mtp-startup-staging-20261201/startup.json",
+        "text_control": {
+          "status": "PASS",
+          "chat": "42",
+          "nvml_success": 40,
+          "kernel_allocation_errors": 2,
+          "receipt": "evidence/serve-mtp-startup-staging-20261201/text.json"
+        }
       }
     }
   ],
