@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "predecessor_revision": 642,
+  "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "protocol": "5d89db7a5d7d2d5622ebf88f09d9c14dfd6450108befc6f9f433fae9568b3298",
+  "business": {
+    "status": "PASS",
+    "optional_status": 503,
+    "error": "web_search_not_configured",
+    "chat": "42",
+    "ready": 200,
+    "model_generation": 1,
+    "wire_sha256": "31921ce110a3405143f6151077fac2a67b96ba610d8ec27692f2fff96ea60d59"
+  },
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "optional_requests": 1,
+    "chats": 1,
+    "controls": 32
+  },
+  "samples": 38,
+  "seconds": 35.392,
+  "protected_files": 20,
+  "lease_sha256": "2f7cbe6ff110ce26f59612721716f7c3483917e322a098eb9b2ec6c509be27fc",
+  "samples_sha256": "e6e0e1628dfb885697cad1e3be3f000d2dd0b6dc126f8e536325414a3a1c5626",
+  "receipts": {
+    "configuration.json": "6b360c14a368de048a2b508f91b2ab2ae0b27832af263eaee85864b99738d9ec",
+    "capabilities.json": "e5c455954df426b3480355c24ce95cd8c7d933d836ed7ffe99cd8234dee85314",
+    "business.json": "476ddb770b6e9d3aaa1b298c03911e32aa0c0e7911fd689d27ad4782be5e3238",
+    "cleanup.json": "41223d2533e89fee836c2e21c1fe360b5a37e1180d022b0c5a941ee0ac37f202",
+    "result.json": "9ad9bf938e4b0ac3a37155a1b2db1e243644e939ae84c018fbcdbba029666ddd",
+    "plan.json": "48777f62ad6ec97379e13290dd194aa5f4b7e00f2b40ebc6f31483df861cb176",
+    "model-command.json": "2d9b5412da0c0ceb65fdf9aa83808bdbd4a21014dff93f55111868beb4252e2b",
+    "wire.json": "31921ce110a3405143f6151077fac2a67b96ba610d8ec27692f2fff96ea60d59",
+    "disabled-web.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+    "healthy-chat.wire": "8583cb38a006fec4216739075502923733c6c584041a53f63c87227217e85f6c"
+  },
+  "earlier_attempts": [
+    {
+      "attempt": "default-01",
+      "model_starts": 0,
+      "reason": "The lease starts the child in the candidate repository. The first harness required the starting directory used at preparation.",
+      "lease_sha256": "d491acfda1ee607538180200d1213e81fb176b8fe8f492ce81c036e1be15a285"
+    },
+    {
+      "attempt": "default-02",
+      "model_starts": 0,
+      "reason": "The sparse checkout now includes the Python helpers. Its path took precedence over the frozen harness and its private reader sources.",
+      "lease_sha256": "4f106dd1169c5a8cc7a82a0a77440e9516d5c09ab36c7306a1a91c2f32795bec"
+    }
+  ]
+}

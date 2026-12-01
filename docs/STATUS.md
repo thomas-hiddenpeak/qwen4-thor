@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+网页搜索候选的两套容量已取得发行资格。每份新记录均能重建 rev642 对应的原记录，9 项 CPU 检查通过，篡改引擎、容量、所属响应、结果数量、历史证据和入口的 7 项反例均被拒绝。按默认参数启动一次，未配置网站时搜索返回 503 和 web_search_not_configured，同一模型继续回答 42，就绪检查返回 200。此次短验共 35.392 秒，38 次 NVML 查询完整。 [容量资格](evidence/serve-web-preview-content-20261201/profiles.json) · [默认配置短验](evidence/serve-web-preview-content-20261201/default.json)
+
 预览网页搜索通过登记主、轻两种容量的原生 HTTPS 短验。主配置从项目归档找到了 pdf-low-1.png。切到轻量配置后，所属客户读回了相同的输出，另一客户收到 404。轻量配置的空选择返回完整 SSE 终态 NO_RESULTS，期间没有请求网站。两次独立 Chat 均答 42，82 次 NVML 采样均成功，模型进程和端口已释放，20 份部署文件摘要一致。 [两套容量与租约回执](evidence/serve-web-preview-content-20261201/capacities.json) 登记默认版本仍为 rev642。
 
 预览网页搜索候选通过 Thor 实际模型 HTTP 短验。模型从项目的 PDF 验收页面返回正确文件名 pdf-low-1.png，取回的 3696 字节 PNG 与仓库原件摘要一致。带日期别名的 SSE 请求选择空数组后没有访问网站，完整终态回答 NO_RESULTS。缺少位置类型返回 400 并指出具体字段，独立 Chat 答 42。本轮一次模型启动，耗时 57.05 秒，端口已释放，20 份部署文件保持原摘要。当前登记版为 rev642。 [HTTP 与租约回执](evidence/serve-web-preview-content-20261201/http.json)
