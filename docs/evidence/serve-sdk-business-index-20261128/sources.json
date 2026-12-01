@@ -1518,6 +1518,15 @@
       "receipt_sha256": "75e6734c03807440af9b90db4920ad89eff041f217783a7905cf100b8dda71f3",
       "wire_sha256": "4d24c75b8c88e2ca117907346eeac3b43c43fe583b3916c6f4ba5033667d08d3"
     },
+    "realtime-webrtc-call-controls": {
+      "revision": 640,
+      "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+      "requests": 24,
+      "transport": "Native HTTPS, private loopback ICE, encrypted WebRTC data channel",
+      "receipt": "serve-realtime-call-controls-sdk-20261201/issued.json",
+      "receipt_sha256": "938e63dbf06f98ce68ae038efe46f821728bc751084c1dc9596e2b571fc4df26",
+      "wire_sha256": "99ff27865492ebbcb3f34a9b0e4da7c9cd5827f9ccaf44ffb0fe1361780688dc"
+    },
     "outbound-sip-call-control": {
       "revision": 640,
       "manifest": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
@@ -1617,10 +1626,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 2983,
-  "assigned_requests": 2982,
-  "methods_with_success": 213,
-  "method_sdk_pairs_with_success": 1184,
+  "source_requests": 3007,
+  "assigned_requests": 3006,
+  "methods_with_success": 215,
+  "method_sdk_pairs_with_success": 1196,
   "unassigned": [
     {
       "suite": "uploads",

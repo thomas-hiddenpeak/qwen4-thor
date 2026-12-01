@@ -1,0 +1,79 @@
+{
+  "scope": "CPU wire/input validation and real native loopback media; excludes released model/API business counts",
+  "model_starts": 0,
+  "production_requests": 0,
+  "integrated_clients": [
+    "node-6.34.0",
+    "node-7.47.0",
+    "python-2.33.0",
+    "python-2.8.1",
+    "python-3.42.1",
+    "python-3.55.1"
+  ],
+  "offer": {
+    "parser_source": "src/server/realtime_webrtc_request.cpp",
+    "source_commit": "a7ba821e1166ffe3c0c8641137ecfe071090d85f",
+    "source_sha256": "092614d2ac2c40ade2886c753cebf27c7f51aee849f12b189decb04be9b10eaf",
+    "parser_object_sha256": "b9cb419512aba968c8bb9c25bec443ad8549fcbb8275f145719fedc58af4fbe8",
+    "linked_reader_sha256": "51028fb0dadc5de4a770a5980556091892bdbcb3a7b7794009be80df4c5c230c",
+    "raw": 6,
+    "configured_multipart": 6,
+    "nested_settings_preserved": true,
+    "stock_resource_requests": 10,
+    "stock_generic_requests": 2
+  },
+  "hangup": {
+    "client_owner_empty": 6,
+    "client_foreign_404": 6,
+    "first_passed": 10,
+    "original_fixture_failures": 2,
+    "original_reason": "The local fixture omitted the Content-Type header on empty 200 responses. Both Node SDKs returned an empty string. The native route sends application/json and Content-Length 0. The two affected SDKs returned undefined with those native headers."
+  },
+  "media": {
+    "worker_sha256": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+    "modules": {
+      "libgstcoreelements.so": "57edab6d67f277537cffb2c2f0e5448392541298412a0693651365f4f0206be0",
+      "libgstapp.so": "1f20e9dbdeaed90e45e9a98d86b3826a19f09c5ea5538514408aacd213144ef6",
+      "libgstaudioconvert.so": "7704e780e4235315539cb2a7b06ae15a224b1b351a20ac8f0991bcbd4b4d27f3",
+      "libgstaudioresample.so": "59f87060452c223c681e139257088705cc7a17c8ac31fb28a0f8b1f5f9884694",
+      "libgstopus.so": "6d794ac8042062932cd5fa6c49762e874ecd8cd355cd73c22757fedd3484eed4",
+      "libgstrtp.so": "cd87b8a997318decf256b5b8f6196298320ced548bd4e17c1f121118d2fbccc3",
+      "libgstrtpmanager.so": "2d7226d35b74b0e292590082d2dc868da8a51b092cc94e405f01e9427d326116",
+      "libgstnice.so": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42",
+      "libgstdtls.so": "ef93e42b35b340e97d67f7d3e63af08c4c6fbde2a1e750ad482d8da1449ba0ce",
+      "libgstsrtp.so": "5ea1021d084a0ed1f6105801b7659cac31e99c7bd2766174aec24fd81be877b0",
+      "libgstsctp.so": "77e2305fd3f14a0e7f657e79ee7c478cfe638e40912ecd60cd61a74dad49d32d",
+      "libgstwebrtc.so": "910a298f8ac419be62fad1073c138ae579b9bc3919073e4978ffd9f4428c5f50"
+    },
+    "codec": "OPUS",
+    "payload": 111,
+    "inbound_samples": 28768,
+    "outbound_samples": 28288,
+    "amplitudes": [
+      9000,
+      9018
+    ],
+    "loopback_ice_candidates": 1,
+    "data_messages": 2,
+    "audio_after_data_channel_close": true,
+    "camera_socket_or_gpu_device_accesses": 0,
+    "trace_includes_peer_worker_and_scanner": true
+  },
+  "runtime_view": {
+    "private_network": true,
+    "private_mounts": true,
+    "readonly": true,
+    "egress": false,
+    "software_plugins": 12,
+    "model_starts": 0
+  },
+  "raw_sha256": {
+    "parse-01/wire.json": "172c7daecb672fae1a948263a7f2989eb1855c920796ab7298538846e4458739",
+    "control-01/wire.json": "9120aee2da64d0e6a75e6ae804ed2658d9a842b4f388522a530e175c2ab00cb7",
+    "control-02/wire.json": "c9e5d9b23dfd60351d400f14db786c806cff1e9dd396454c9a3e4394f014878b",
+    "namespace-01.json": "29bd809012d708433cef62f53d295fbf83936acad1432da4f806d28c006ebbfe",
+    "software-media-01/modules.json": "68acba47f0453161846b57b20089d54d56df1c308e4881e58095a9e7715b7a6e",
+    "software-media-01/devices.trace": "31717ca6babb7498dfee52ce22d9b5a50f5fceec3e16848bfd440493137fb170",
+    "software-media-01/media.stdout": "de6c0773f30eece7f327e2c4ac7d398d58ed2abf0d449ce47c3f35720d62bd0a"
+  }
+}

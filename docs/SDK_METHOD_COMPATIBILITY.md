@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+rev640 的六版 SDK 通过原生 HTTPS 各建了一通 WebRTC 并由原客户挂断。三份裸 SDP 和三份 multipart 请求均得到 201，六次跨客户和六次释放后挂断均得到 404。六条加密数据通道都完成会话更新。通话内的模型和另一客户的独立 Chat 均回答 42。累计 215/231 个方法、1196 个方法与 SDK 版本组合有成功响应。 [SDK 请求与释放回执](evidence/serve-realtime-call-controls-sdk-20261201/issued.json)
+
 rev640 的六版官方 SDK 各完成一次本地 TLS 中继外呼、转接和挂断。6 次创建返回 201，所属客户的 12 次控制返回 200，另外 6 次跨客户转接均返回 404。真实中继回送转接通知和挂断应答，独立 Chat 返回 42。累计 213/231 个方法、1184 个方法与 SDK 版本组合取得真实成功响应。 [SDK 请求与中继回执](evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json)
 
 rev638 上六版 SDK 用 12 通独立 TLS 入呼验证了 Live 与 Realtime 拒接。运营商确认收到 486 并回送 ACK 后，归属客户端成功 12 次，跨客户和释放后查询各返回 12 次 404。随后 Chat 返回 42。累计 210/231 个方法、1166 个方法与 SDK 版本组合有真实成功响应。 [入呼、SDK 与清理回执](evidence/serve-sip-disposition-sdk-20261201/issued.json)
