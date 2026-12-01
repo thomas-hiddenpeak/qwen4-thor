@@ -1309,6 +1309,18 @@
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false
+      },
+      "chatkit_quoted_input_20261202": {
+        "stage": "native_input_fix_and_upstream_reference",
+        "reference": "docs/evidence/serve-chatkit-message-input-20261202/reference.json",
+        "source_scope": [
+          "threads.create",
+          "threads.add_user_message"
+        ],
+        "upstream_accepted": 8,
+        "upstream_rejected": 8,
+        "native_http_pending": true,
+        "issued": false
       }
     },
     {
@@ -4706,6 +4718,18 @@
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false
+      },
+      "chatkit_quoted_input_20261202": {
+        "stage": "native_input_fix_and_upstream_reference",
+        "reference": "docs/evidence/serve-chatkit-message-input-20261202/reference.json",
+        "source_scope": [
+          "threads.create",
+          "threads.add_user_message"
+        ],
+        "upstream_accepted": 8,
+        "upstream_rejected": 8,
+        "native_http_pending": true,
+        "issued": false
       }
     },
     {
@@ -10999,6 +11023,18 @@
         "accepted_ambiguous_posts": 12,
         "duplicate_submissions": 0,
         "model_starts": 0
+      },
+      "chatkit_quoted_input_20261202": {
+        "stage": "native_input_fix_and_upstream_reference",
+        "reference": "docs/evidence/serve-chatkit-message-input-20261202/reference.json",
+        "source_scope": [
+          "threads.create",
+          "threads.add_user_message"
+        ],
+        "upstream_accepted": 8,
+        "upstream_rejected": 8,
+        "native_http_pending": true,
+        "issued": false
       }
     },
     {
