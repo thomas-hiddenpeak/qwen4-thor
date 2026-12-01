@@ -1,0 +1,2482 @@
+[
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": {
+        "completion_window": "24h",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.8.1",
+          "purpose": "query"
+        }
+      },
+      "status": 200,
+      "trace": "req-510cabd83c0b7ad2c99a408970bad38b",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_20e64a79310029a826c729818943a9e5",
+        "object": "batch",
+        "status": "validating",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+        "completion_window": "24h",
+        "created_at": 1796097028,
+        "expires_at": 1796183428,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.8.1",
+          "purpose": "query"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0
+        }
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "4839d22e5b69e9b9ebe8d8fe99492b00ffe26316dd3ede891935548487255f96"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_20e64a79310029a826c729818943a9e5",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-103ec66045bfe8b6e669b8adab6fb3a6",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_20e64a79310029a826c729818943a9e5",
+        "object": "batch",
+        "status": "in_progress",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+        "completion_window": "24h",
+        "created_at": 1796097028,
+        "expires_at": 1796183428,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.8.1",
+          "purpose": "query"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 1,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097028
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "e71a9f83f521aa64ba72b3f7015939e383feae618b4c5184011bb97024722c8d"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_20e64a79310029a826c729818943a9e5",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-f499f20823f94b4f0565d1f2b606256a",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_20e64a79310029a826c729818943a9e5",
+        "object": "batch",
+        "status": "completed",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+        "completion_window": "24h",
+        "created_at": 1796097028,
+        "expires_at": 1796183428,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.8.1",
+          "purpose": "query"
+        },
+        "output_file_id": "file_6842b8dcd561361e34d68c811b5c417a",
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 1,
+          "completed": 1,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097028,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 4,
+          "total_tokens": 311,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "finalizing_at": 1796097029,
+        "completed_at": 1796097029
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "6ac18009f18bef293522af9933e32b82e960947e4972a11747738c1b0ce0edab"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": {
+        "completion_window": "24h",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.33.0",
+          "purpose": "query"
+        }
+      },
+      "status": 200,
+      "trace": "req-db9be68ef425273d112fa7ab08797428",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "object": "batch",
+        "status": "validating",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+        "completion_window": "24h",
+        "created_at": 1796097030,
+        "expires_at": 1796183430,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.33.0",
+          "purpose": "query"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0
+        }
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "61d766826365e26e2c570448ca29502f075c9f59c1921222a7e216b251a193ee"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_e5af759eaaf3e95aa6975445d8d11541",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-ae75758e4faeeae3839c6c317cc92382",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "object": "batch",
+        "status": "in_progress",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+        "completion_window": "24h",
+        "created_at": 1796097030,
+        "expires_at": 1796183430,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.33.0",
+          "purpose": "query"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 1,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097030
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "572e23186ce2eae66d65bc6b74075f4af4838ffd5d13748a94766e4d24d052ae"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_e5af759eaaf3e95aa6975445d8d11541",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-e339b7279490b680ef06bfbfdaf09fd6",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "object": "batch",
+        "status": "completed",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+        "completion_window": "24h",
+        "created_at": 1796097030,
+        "expires_at": 1796183430,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.33.0",
+          "purpose": "query"
+        },
+        "output_file_id": "file_8d85fcb147456b65e4a533a3ae6c25d9",
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 1,
+          "completed": 1,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097030,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 4,
+          "total_tokens": 311,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "finalizing_at": 1796097030,
+        "completed_at": 1796097030
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "0ab7412240e4e7c990cdac49317158a1ed9412e4bb831b0f7040a8f715bae3dc"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": {
+        "completion_window": "24h",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        }
+      },
+      "status": 200,
+      "trace": "req-d55a248ef5db4c004dfdc463702f9e1b",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "validating",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0
+        }
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "ec4dabd2efe5cab2b08be3c1d3748a3ce592fd965ea33df038bebbb690674df1"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae/cancel",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-3459b647e258d334c5deb7993483adcf",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097031,
+        "cancelling_at": 1796097031
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "3fb5fdd45769f31da23d62f11dface09b701225780b3a72e0242992348055df7"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-135d2050fa0e4847239b4ef569da1c1c",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097031,
+        "cancelling_at": 1796097031
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "3fb5fdd45769f31da23d62f11dface09b701225780b3a72e0242992348055df7"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-e22f95277be5dc185bd6661bb79a9838",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097031,
+        "cancelling_at": 1796097031,
+        "finalizing_at": 1796097032,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097032
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "816e57f5c4271d87aa9327a8a82b55920a61060abad1a8dfe72ae63892fddcf6"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": {
+        "completion_window": "24h",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        }
+      },
+      "status": 200,
+      "trace": "req-9c32bd00690c476fe033f61ae8601e4f",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "validating",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0
+        }
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "552886d12a2b379591e7357ee163fb31eb01f966ec8d030bb151b2c2e1a2a844"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190/cancel",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-5bf52efed856bff54a21e08d8118aea2",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097033,
+        "cancelling_at": 1796097033
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "187efd9196ba0c11c598af7767c7b29a546d476ad684acd7b62eff90e9c6fd94"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-ec4826ab24f7b0eb0a71d4f4b91b3758",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097033,
+        "cancelling_at": 1796097033
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "187efd9196ba0c11c598af7767c7b29a546d476ad684acd7b62eff90e9c6fd94"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-fb7598287d96c756ed2f4f83bb569c26",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097033,
+        "cancelling_at": 1796097033,
+        "finalizing_at": 1796097033,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097033
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "cea45338083143e59b4cd1dcc3fcdc6fe10564965a5737eeb9f8a6f22a0bd8b1"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": {
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "endpoint": "/v1/chat/completions",
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        }
+      },
+      "status": 200,
+      "trace": "req-497a2a1b22db8d5fb9cb0c693ec88cb2",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "object": "batch",
+        "status": "validating",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097035,
+        "expires_at": 1796183435,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0
+        }
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "1af370d20cd86408016e959d7bcc46b0927b0b8d13123ec735cf06dbe04ef45f"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_9187ba01b0d877b4740c5d5ceae0b138/cancel",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-b469b080ba5cf0f78e4641e354ac8a65",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097035,
+        "expires_at": 1796183435,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097035,
+        "cancelling_at": 1796097035
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "329c6fc5988f5d613ebd9d88f48c88dfcde3f828f74d6ba2d4048e5ed0dc43a1"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_9187ba01b0d877b4740c5d5ceae0b138",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-60d82261a93dcb99c4aff55795a5fde6",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097035,
+        "expires_at": 1796183435,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097035,
+        "cancelling_at": 1796097035
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "329c6fc5988f5d613ebd9d88f48c88dfcde3f828f74d6ba2d4048e5ed0dc43a1"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_9187ba01b0d877b4740c5d5ceae0b138",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-cf6932b9eede97fbd90609caca5261fc",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097035,
+        "expires_at": 1796183435,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_f36c393e139c5acdec4cf80361749f25",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097035,
+        "cancelling_at": 1796097035,
+        "finalizing_at": 1796097035,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097035
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "5d497a6f50af97ff774fbbed75943b70bc00a66687e1826bb676fb73673b793f"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": {
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "endpoint": "/v1/chat/completions",
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        }
+      },
+      "status": 200,
+      "trace": "req-0c122b9c576fc6a8f041614233772f0e",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "object": "batch",
+        "status": "validating",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097036,
+        "expires_at": 1796183436,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 0,
+          "completed": 0,
+          "failed": 0
+        }
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "3dff06a95720dda645077726395c43400a437f5c8524f28e2852cf8f52168252"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_4a9429d97b2a8dee76299667ed386da9/cancel",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-aa6834b1802be7f6e46cb8d86b3c7f21",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097036,
+        "expires_at": 1796183436,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097036,
+        "cancelling_at": 1796097036
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f5c1aea4c9b4d79b18fa5c0b5cebd90774cd7bbb5c6c3278eba5d60dbf76136b"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_4a9429d97b2a8dee76299667ed386da9",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-f5143b7518e8f8994463e263f40b214f",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "object": "batch",
+        "status": "cancelling",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097036,
+        "expires_at": 1796183436,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097036,
+        "cancelling_at": 1796097036
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f5c1aea4c9b4d79b18fa5c0b5cebd90774cd7bbb5c6c3278eba5d60dbf76136b"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches/batch_4a9429d97b2a8dee76299667ed386da9",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-cfe757475b5c2fc734734bd6f4a5b8b5",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097036,
+        "expires_at": 1796183436,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_08485b361d369ba3feec4cb779bd6533",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097036,
+        "cancelling_at": 1796097036,
+        "finalizing_at": 1796097037,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097037
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "3b8db684c303429fa5623af2fd40639f813428c2d5b69895822bc6abda6e13d0"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches",
+      "query": "limit=10",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-a238930a85d101a3d4238bf4eae2495d",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+            "completion_window": "24h",
+            "created_at": 1796097035,
+            "expires_at": 1796183435,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "node-6.34.0",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_f36c393e139c5acdec4cf80361749f25",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097035,
+            "cancelling_at": 1796097035,
+            "finalizing_at": 1796097035,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097035
+          },
+          {
+            "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+            "completion_window": "24h",
+            "created_at": 1796097031,
+            "expires_at": 1796183431,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-3.42.1",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097031,
+            "cancelling_at": 1796097031,
+            "finalizing_at": 1796097032,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097032
+          },
+          {
+            "id": "batch_20e64a79310029a826c729818943a9e5",
+            "object": "batch",
+            "status": "completed",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+            "completion_window": "24h",
+            "created_at": 1796097028,
+            "expires_at": 1796183428,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-2.8.1",
+              "purpose": "query"
+            },
+            "output_file_id": "file_6842b8dcd561361e34d68c811b5c417a",
+            "error_file_id": null,
+            "errors": null,
+            "request_counts": {
+              "total": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097028,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 4,
+              "total_tokens": 311,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "finalizing_at": 1796097029,
+            "completed_at": 1796097029
+          }
+        ],
+        "first_id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "last_id": "batch_20e64a79310029a826c729818943a9e5",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "b91c684b3957a1fad15160b971aa711851940be4266c4780345041e1def33937"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae/cancel",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 404,
+      "trace": "req-7517f92af503d411103b3e9e81e91449",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-2.8.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae/cancel",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-a2081778fa17681548430dd841b1bdd1",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097031,
+        "cancelling_at": 1796097031,
+        "finalizing_at": 1796097032,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097032
+      },
+      "lang": "python",
+      "version": "2.8.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "816e57f5c4271d87aa9327a8a82b55920a61060abad1a8dfe72ae63892fddcf6"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches",
+      "query": "limit=10",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-c1c305da32bffec1da41437a9fee224a",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+            "completion_window": "24h",
+            "created_at": 1796097036,
+            "expires_at": 1796183436,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "node-7.47.0",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_08485b361d369ba3feec4cb779bd6533",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097036,
+            "cancelling_at": 1796097036,
+            "finalizing_at": 1796097037,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097037
+          },
+          {
+            "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+            "completion_window": "24h",
+            "created_at": 1796097033,
+            "expires_at": 1796183433,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-3.55.1",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097033,
+            "cancelling_at": 1796097033,
+            "finalizing_at": 1796097033,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097033
+          },
+          {
+            "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+            "object": "batch",
+            "status": "completed",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+            "completion_window": "24h",
+            "created_at": 1796097030,
+            "expires_at": 1796183430,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-2.33.0",
+              "purpose": "query"
+            },
+            "output_file_id": "file_8d85fcb147456b65e4a533a3ae6c25d9",
+            "error_file_id": null,
+            "errors": null,
+            "request_counts": {
+              "total": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097030,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 4,
+              "total_tokens": 311,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "finalizing_at": 1796097030,
+            "completed_at": 1796097030
+          }
+        ],
+        "first_id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "last_id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f34d26a98c9381782e8616bdad1889ed26d813f59235fb92a91fd2f1905fbf0b"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190/cancel",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 404,
+      "trace": "req-d1440d86b7a4e7426bd3d612feefc9ca",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-2.33.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190/cancel",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-b7b86075c3bcfa60157b6fe3981d7e33",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097033,
+        "cancelling_at": 1796097033,
+        "finalizing_at": 1796097033,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097033
+      },
+      "lang": "python",
+      "version": "2.33.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "cea45338083143e59b4cd1dcc3fcdc6fe10564965a5737eeb9f8a6f22a0bd8b1"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches",
+      "query": "limit=10",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-3ae79f31884c2b6397137daaba46792a",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+            "completion_window": "24h",
+            "created_at": 1796097035,
+            "expires_at": 1796183435,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "node-6.34.0",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_f36c393e139c5acdec4cf80361749f25",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097035,
+            "cancelling_at": 1796097035,
+            "finalizing_at": 1796097035,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097035
+          },
+          {
+            "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+            "completion_window": "24h",
+            "created_at": 1796097031,
+            "expires_at": 1796183431,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-3.42.1",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097031,
+            "cancelling_at": 1796097031,
+            "finalizing_at": 1796097032,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097032
+          },
+          {
+            "id": "batch_20e64a79310029a826c729818943a9e5",
+            "object": "batch",
+            "status": "completed",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+            "completion_window": "24h",
+            "created_at": 1796097028,
+            "expires_at": 1796183428,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-2.8.1",
+              "purpose": "query"
+            },
+            "output_file_id": "file_6842b8dcd561361e34d68c811b5c417a",
+            "error_file_id": null,
+            "errors": null,
+            "request_counts": {
+              "total": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097028,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 4,
+              "total_tokens": 311,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "finalizing_at": 1796097029,
+            "completed_at": 1796097029
+          }
+        ],
+        "first_id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "last_id": "batch_20e64a79310029a826c729818943a9e5",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "b91c684b3957a1fad15160b971aa711851940be4266c4780345041e1def33937"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_9187ba01b0d877b4740c5d5ceae0b138/cancel",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 404,
+      "trace": "req-d2fd4d691c93d4db693645558eb1884a",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.42.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_9187ba01b0d877b4740c5d5ceae0b138/cancel",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 200,
+      "trace": "req-21778feb5692eb2e1f7646c06fffefcb",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097035,
+        "expires_at": 1796183435,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_f36c393e139c5acdec4cf80361749f25",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097035,
+        "cancelling_at": 1796097035,
+        "finalizing_at": 1796097035,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097035
+      },
+      "lang": "python",
+      "version": "3.42.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "5d497a6f50af97ff774fbbed75943b70bc00a66687e1826bb676fb73673b793f"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches",
+      "query": "limit=10",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-4e9eb1fd6a7cc65033b8fb99618112d7",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+            "completion_window": "24h",
+            "created_at": 1796097036,
+            "expires_at": 1796183436,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "node-7.47.0",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_08485b361d369ba3feec4cb779bd6533",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097036,
+            "cancelling_at": 1796097036,
+            "finalizing_at": 1796097037,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097037
+          },
+          {
+            "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+            "completion_window": "24h",
+            "created_at": 1796097033,
+            "expires_at": 1796183433,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-3.55.1",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097033,
+            "cancelling_at": 1796097033,
+            "finalizing_at": 1796097033,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097033
+          },
+          {
+            "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+            "object": "batch",
+            "status": "completed",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+            "completion_window": "24h",
+            "created_at": 1796097030,
+            "expires_at": 1796183430,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-2.33.0",
+              "purpose": "query"
+            },
+            "output_file_id": "file_8d85fcb147456b65e4a533a3ae6c25d9",
+            "error_file_id": null,
+            "errors": null,
+            "request_counts": {
+              "total": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097030,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 4,
+              "total_tokens": 311,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "finalizing_at": 1796097030,
+            "completed_at": 1796097030
+          }
+        ],
+        "first_id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "last_id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "has_more": false
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f34d26a98c9381782e8616bdad1889ed26d813f59235fb92a91fd2f1905fbf0b"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_4a9429d97b2a8dee76299667ed386da9/cancel",
+      "query": "",
+      "beta": null,
+      "role": "owner",
+      "body": null,
+      "status": 404,
+      "trace": "req-a1c18e440a2a5f61377267c66ea03a1e",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "python-3.55.1",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_4a9429d97b2a8dee76299667ed386da9/cancel",
+      "query": "",
+      "beta": null,
+      "role": "peer",
+      "body": null,
+      "status": 200,
+      "trace": "req-df03c0fe0003c0306bb166758e5525bd",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097036,
+        "expires_at": 1796183436,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_08485b361d369ba3feec4cb779bd6533",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097036,
+        "cancelling_at": 1796097036,
+        "finalizing_at": 1796097037,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097037
+      },
+      "lang": "python",
+      "version": "3.55.1"
+    },
+    "accessor": "resource",
+    "sdk_projection": "3b8db684c303429fa5623af2fd40639f813428c2d5b69895822bc6abda6e13d0"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches",
+      "query": "limit=10",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-0b03ff187c086baaf83de3018212fb59",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+            "completion_window": "24h",
+            "created_at": 1796097035,
+            "expires_at": 1796183435,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "node-6.34.0",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_f36c393e139c5acdec4cf80361749f25",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097035,
+            "cancelling_at": 1796097035,
+            "finalizing_at": 1796097035,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097035
+          },
+          {
+            "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+            "completion_window": "24h",
+            "created_at": 1796097031,
+            "expires_at": 1796183431,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-3.42.1",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097031,
+            "cancelling_at": 1796097031,
+            "finalizing_at": 1796097032,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097032
+          },
+          {
+            "id": "batch_20e64a79310029a826c729818943a9e5",
+            "object": "batch",
+            "status": "completed",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+            "completion_window": "24h",
+            "created_at": 1796097028,
+            "expires_at": 1796183428,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-2.8.1",
+              "purpose": "query"
+            },
+            "output_file_id": "file_6842b8dcd561361e34d68c811b5c417a",
+            "error_file_id": null,
+            "errors": null,
+            "request_counts": {
+              "total": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097028,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 4,
+              "total_tokens": 311,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "finalizing_at": 1796097029,
+            "completed_at": 1796097029
+          }
+        ],
+        "first_id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "last_id": "batch_20e64a79310029a826c729818943a9e5",
+        "has_more": false
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "b91c684b3957a1fad15160b971aa711851940be4266c4780345041e1def33937"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae/cancel",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 404,
+      "trace": "req-51303bd5cf24e5e3a4479388aad66e99",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "node-6.34.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_f95341862eb85bca0c97f9f368f1ffae/cancel",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-726bb44cf0ff3fd9ffca9df5659d7d54",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097031,
+        "cancelling_at": 1796097031,
+        "finalizing_at": 1796097032,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097032
+      },
+      "lang": "js",
+      "version": "6.34.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "816e57f5c4271d87aa9327a8a82b55920a61060abad1a8dfe72ae63892fddcf6"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "GET",
+      "path": "/v1/batches",
+      "query": "limit=10",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-71b177a1309c5173d93429d500dba219",
+      "mime": "application/json",
+      "reply": {
+        "object": "list",
+        "data": [
+          {
+            "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+            "completion_window": "24h",
+            "created_at": 1796097036,
+            "expires_at": 1796183436,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "node-7.47.0",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_08485b361d369ba3feec4cb779bd6533",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097036,
+            "cancelling_at": 1796097036,
+            "finalizing_at": 1796097037,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097037
+          },
+          {
+            "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+            "object": "batch",
+            "status": "cancelled",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+            "completion_window": "24h",
+            "created_at": 1796097033,
+            "expires_at": 1796183433,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-3.55.1",
+              "purpose": "withdrawal"
+            },
+            "output_file_id": null,
+            "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+            "errors": null,
+            "request_counts": {
+              "total": 12,
+              "completed": 0,
+              "failed": 12
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097033,
+            "cancelling_at": 1796097033,
+            "finalizing_at": 1796097033,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 0,
+              "total_tokens": 307,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "cancelled_at": 1796097033
+          },
+          {
+            "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+            "object": "batch",
+            "status": "completed",
+            "endpoint": "/v1/chat/completions",
+            "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+            "completion_window": "24h",
+            "created_at": 1796097030,
+            "expires_at": 1796183430,
+            "metadata": {
+              "project": "q4t",
+              "publication": "642",
+              "writer": "python-2.33.0",
+              "purpose": "query"
+            },
+            "output_file_id": "file_8d85fcb147456b65e4a533a3ae6c25d9",
+            "error_file_id": null,
+            "errors": null,
+            "request_counts": {
+              "total": 1,
+              "completed": 1,
+              "failed": 0
+            },
+            "model": "qwen3.8-flash-next",
+            "in_progress_at": 1796097030,
+            "usage": {
+              "input_tokens": 307,
+              "output_tokens": 4,
+              "total_tokens": 311,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            },
+            "finalizing_at": 1796097030,
+            "completed_at": 1796097030
+          }
+        ],
+        "first_id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "last_id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "has_more": false
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "f34d26a98c9381782e8616bdad1889ed26d813f59235fb92a91fd2f1905fbf0b"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190/cancel",
+      "query": "",
+      "role": "owner",
+      "beta": null,
+      "body": null,
+      "status": 404,
+      "trace": "req-5302a8dafee9e1f65aa1e97cdd25ae48",
+      "mime": "application/json",
+      "reply": {
+        "error": {
+          "message": "Object not found",
+          "type": "invalid_request_error",
+          "code": "object_not_found",
+          "param": null
+        }
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+    "sdk": "node-7.47.0",
+    "wire": {
+      "method": "POST",
+      "path": "/v1/batches/batch_a0b3ff0d1e43f4b0774ba528bfd3c190/cancel",
+      "query": "",
+      "role": "peer",
+      "beta": null,
+      "body": null,
+      "status": 200,
+      "trace": "req-b662b6c93c5b40294c9c36446bcb21c4",
+      "mime": "application/json",
+      "reply": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097033,
+        "cancelling_at": 1796097033,
+        "finalizing_at": 1796097033,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097033
+      },
+      "lang": "js",
+      "version": "7.47.0"
+    },
+    "accessor": "resource",
+    "sdk_projection": "cea45338083143e59b4cd1dcc3fcdc6fe10564965a5737eeb9f8a6f22a0bd8b1"
+  }
+]

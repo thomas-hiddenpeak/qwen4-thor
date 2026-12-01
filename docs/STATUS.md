@@ -4,6 +4,12 @@
 
 修复了 Responses 两个 `web_search_preview` 名称的结果类型与位置参数。发行版在 40 组合同对照中符合 18 组，修复版和随包 schema 均符合 40 组。15 项 C++ 检查和 2 项请求 schema 检查通过。实取网页时，只选图片会跳过无图页，选空数组时不会发起网络请求。正式 CMake 构建核对了 1120 项来源，3 项原生实现有变动。候选等待模型 HTTP 短验。 [输入对照和本机验证](evidence/serve-web-preview-content-20261201/cpu.json)
 
+六版官方 SDK 分别创建、读取、列出和取消 Batch。两个客户用真实发行资料各跑完一项任务，两个答案均为 642。另四项任务成功取消，六次跨客户读取均返回 404。实测 40 次 SDK 请求、16 次文件操作，独立 Chat 答 42。新增 18 个对应版本组合，当前 219/231 个方法有成功响应，其中 211 个已覆盖全部六版，累计 1280 个成功组合。 [设备回执](evidence/serve-issued-batch-sdks-20261201/issued.json)
+
+六版官方 SDK 交叉写入和读取了六份 rev642 发行记录查询。六次模型回答均为 642，标准与 Beta 入口给出相同的输入 token 数，两条原始消息按提交顺序读回。跨客户删除和删除后读取分别 6 次返回 404，独立 Chat 回答 42。这 42 次原生 HTTPS 请求新增 20 个成功组合。219/231 个方法已有成功响应，其中 207 个覆盖全部六版 SDK，累计成功组合 1262 个。 [原始回执](evidence/serve-issued-response-records-20261201/issued.json)
+
+rev642 已在 Thor 登记主包和独立回退包。模型重建和主网关切换后，指定的软件插件均能从空缓存建立加密通话，4 通电话和 2 次独立 Chat 均答 42。登记时启动模型 0 次，13 份客户与恢复状态完成核对。本版的 24 小时音频长稳入口与 NVML 不可用冷启动计划均已预检。 [发行回执](evidence/serve-live-media-discovery-20261201/delivery.json)
+
 Thor 上的托管主包和回退包已通过故障恢复短验。主网关异常退出后，Guardian 切到登记的回退包。单独终止回退包的模型进程后，同一 Guardian 重建了模型。两轮合计 4 通加密通话、2 次独立 Chat 均答 42，4 次跨客户控制都返回 404。默认系统插件目录在隔离环境中为空，四代模型均从指定的 12 个软件插件建立了缓存。 [托管故障与清理回执](evidence/serve-live-media-discovery-20261201/managed.json)
 
 托管回退包首次就绪后，实机发现 Guardian 启动控制器时丢失 GStreamer 搜索设置。该次验收失败，模型和端口已正常释放。修复后，两项真实 CPU 进程测试分别验证四个设置只到达控制器和模型，以及超长插件路径下核心仍可就绪。 [托管启动与 CPU 回执](evidence/serve-live-media-discovery-20261201/guardian-environment.json)
@@ -2004,13 +2010,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev640**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev640 发行回执](evidence/serve-live-outbound-sip-20261201/delivery.json)
+本机登记的发行版本为 **rev642**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev642 发行回执](evidence/serve-live-media-discovery-20261201/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc` |
-| 回退服务包清单 | `d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e` |
-| 默认引擎 | `8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc` |
+| 主服务包清单 | `1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc` |
+| 回退服务包清单 | `20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795` |
+| 默认引擎 | `a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

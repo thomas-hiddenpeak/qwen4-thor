@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -1244,6 +1245,11 @@
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65",
         "issued_sdk_evidence": "evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json",
         "issued_sdk_sha256": "b3e2891e7470dbbf3f7d1f6787b5a8ec4c1152c887e7d31eb3ef59340b53463e"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
@@ -4922,6 +4928,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -5127,7 +5134,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify profile migration and recovery, then deliver tested QuickTime track transfer modes. Additional format combinations remain.",
+        "Additional video format combinations beyond the transfer modes issued in rev622.",
         "Audio/Realtime/image-generation/video-generation model assets and actual backend execution",
         "Recorded model quality failures remain unresolved; never relabelled by other input/mode successes",
         "The historical SIP named-tool 502 lacks its raw arguments and detailed terminal. An independently reproduced XML enum-padding failure is fixed and verified with the original call flow. Compare detailed receipts if the incident recurs."
@@ -7691,15 +7698,14 @@
         "baseline": "evidence/serve-video-graphics-modes-20261129/baseline.json",
         "receipt": "evidence/serve-video-graphics-modes-20261129/cpu.json",
         "pixels": "evidence/serve-video-graphics-modes-20261129/pixels.json",
-        "remaining": [
-          "Confirm this change on main."
-        ],
+        "remaining": [],
         "alpha_receipt": "evidence/serve-video-graphics-modes-20261129/alpha-cpu.json",
         "native": "evidence/serve-video-graphics-modes-20261129/native-tls.json",
         "capacity": "evidence/serve-video-graphics-modes-20261129/capacity.json",
         "managed": "evidence/serve-video-graphics-modes-20261129/managed.json",
         "revision": 622,
-        "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json"
+        "delivery": "evidence/serve-video-graphics-modes-20261129/delivery.json",
+        "mainline_issuance_commit": "045f1b583c2f06b382c9a3ba8281a91ffaa907e4"
       },
       "issued_realtime_credentials_20261201": {
         "publication": 638,
@@ -7740,6 +7746,11 @@
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65",
         "issued_sdk_evidence": "evidence/serve-live-outbound-sip-20261201/issued-dial-sdk.json",
         "issued_sdk_sha256": "b3e2891e7470dbbf3f7d1f6787b5a8ec4c1152c887e7d31eb3ef59340b53463e"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -8862,6 +8873,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-issued-batch-sdks-20261201/issued.json",
+        "evidence/serve-issued-response-records-20261201/issued.json",
         "evidence/serve-issued-upload-sdks-20261201/issued.json",
         "evidence/serve-live-incoming-fork-sdk-20261201/issued.json",
         "evidence/serve-realtime-call-controls-sdk-20261201/issued.json",
@@ -10464,12 +10477,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 3095,
+        "source_requests": 3177,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 1242,
+        "method_sdk_pairs_with_success": 1280,
         "methods_with_success": 219,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session. Native Assistants Runs with tool settlement, final messages, cancellation and cross-tenant reads in all six SDKs on rev628. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes 24 distinct issued Realtime credential requests and 24 separately verified WebSocket redemptions. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes six real video character registrations and owner and peer reads against issued rev636. Includes 12 authenticated responses for the original Live recording on both rev574 capacity profiles. Includes the six-SDK Live and Realtime scoped SIP rejection campaign with 12 physical carrier acknowledgements. Includes six released native SIP dial, transfer and hangup calls. Six cross-client 404 responses are recorded separately from the eighteen successes. Includes six issued WebRTC call creations, owner hangups and encrypted session updates. Includes paired SDK controls on six recorded-session forks and twelve incoming SIP dialogs with verified carrier ACKs and transfer notifications. Includes six SDKs handling multipart uploads and scoped file access to the same issued project record.",
-        "assigned_requests": 3094
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session. Native Assistants Runs with tool settlement, final messages, cancellation and cross-tenant reads in all six SDKs on rev628. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes 24 distinct issued Realtime credential requests and 24 separately verified WebSocket redemptions. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes six real video character registrations and owner and peer reads against issued rev636. Includes 12 authenticated responses for the original Live recording on both rev574 capacity profiles. Includes the six-SDK Live and Realtime scoped SIP rejection campaign with 12 physical carrier acknowledgements. Includes six released native SIP dial, transfer and hangup calls. Six cross-client 404 responses are recorded separately from the eighteen successes. Includes six issued WebRTC call creations, owner hangups and encrypted session updates. Includes paired SDK controls on six recorded-session forks and twelve incoming SIP dialogs with verified carrier ACKs and transfer notifications. Includes six SDKs handling multipart uploads and scoped file access to the same issued project record. Includes six cross-version stored Responses, token counts, scoped input pages, deletes and denied tenant access. Includes four public Batch operations across six clients, two answered project records and four owner cancellations.",
+        "assigned_requests": 3176
       },
       "stored_chat_sdk_handoff_20261128": {
         "evidence": "evidence/serve-stored-chat-sdk-20261128/business.json",
@@ -11646,6 +11659,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -11801,6 +11815,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -11814,6 +11833,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
         "evidence/serve-vector-batch-presentation-20261130/delivery.json",
@@ -12093,6 +12113,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
@@ -12204,10 +12229,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 640,
-        "receipt": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src/.q4t-work/cold640-01/plan.json",
-        "plan_sha256": "dd862884b13d5fd14de352f20db5e574cc0a29562a14e5ef0da328223c354173",
+        "revision": 642,
+        "receipt": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/cold642-01/plan.json",
+        "plan_sha256": "0b7269022e7097224607868bf63bec71ab4c8c20b65e0d7585b925c9fbdf7e00",
         "model_starts": 0,
         "executed": false
       },
@@ -12835,6 +12860,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -14291,12 +14317,17 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev640_delivered_remaining_deliveries",
+      "state": "rev642_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -14346,13 +14377,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 640,
+        "revision": 642,
         "state": "STOPPED",
-        "primary_manifest_sha256": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
-        "fallback_manifest_sha256": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
-        "binary_sha256": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+        "primary_manifest_sha256": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
+        "fallback_manifest_sha256": "20e9f015988d572827a193eca93ab1ee75c55a15eeabf91e8cbe91089cc3b795",
+        "binary_sha256": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-live-outbound-sip-20261201/delivery.json"
+        "evidence": "evidence/serve-live-media-discovery-20261201/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16016,6 +16047,15 @@
         "binary_sha256": "3eafc59d409620083158a0c32b2c9c7577843b4bcebef767e6c487edd0c71ce4",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-realtime-credential-contract-20261130/delivery.json"
+      },
+      "release_revision_640": {
+        "revision": 640,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc",
+        "fallback_manifest_sha256": "d320f3f26c321e4e6ff92a4ea86e7663dc8332cb5b4c4070088118c048cd6a5e",
+        "binary_sha256": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-live-outbound-sip-20261201/delivery.json"
       }
     },
     {
@@ -16028,6 +16068,9 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-issued-batch-sdks-20261201/issued.json",
+        "evidence/serve-issued-response-records-20261201/issued.json",
+        "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-issued-upload-sdks-20261201/issued.json",
         "evidence/serve-live-incoming-fork-sdk-20261201/issued.json",
         "evidence/serve-realtime-call-controls-sdk-20261201/issued.json",
@@ -16183,22 +16226,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "9fc6d5541bbb6461283a74c92ff8f7b4f4e30fd603c7013e7e036d5e0d374afc",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "63087f2acc7a9effb160a893320fae3bb5cfe578d83070cbb2410b5ba87bec44",
-        "checked_at": "2026-12-01T00:48:41.352540+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "6f842b96976f15715ccd5141663622b5958d50e456826ef2247f5c55dccacd67",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "3fb3b5117c591886558d3a5a1b913eb47048553ea21d7b382bc07d66784ac555",
+        "checked_at": "2026-12-01T03:36:44.850548+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 640,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-day-src",
+        "revision": 642,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/outbound-sip-primary-03/bundle",
-          "manifest_sha256": "745365fcdee45dbdb09f75f5ff1acd39ce8421beba461d9595b1911e026a8edc"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/media-discovery-primary-04/bundle",
+          "manifest_sha256": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc"
         },
-        "source_commit": "4f0ba50b195923c8ce0ae0a995169c182ec5d41f",
-        "handoff_sha256": "84921db92cf9f8f0d8a980b594779e3349ac0058c8a61402658a967c2540d551",
-        "source_files": 716,
+        "source_commit": "803ed1cf24c4d6f76f4d7986e421a8cddb0d4a62",
+        "handoff_sha256": "b0e968d3e65a11857a4bd1563e82962047f7d6e2073b06002bbbef035fe0c0ae",
+        "source_files": 717,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -16607,9 +16650,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 640,
-        "receipt": "evidence/serve-live-outbound-sip-20261201/delivery.json",
-        "plan_sha256": "9fc6d5541bbb6461283a74c92ff8f7b4f4e30fd603c7013e7e036d5e0d374afc",
+        "revision": 642,
+        "receipt": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "plan_sha256": "6f842b96976f15715ccd5141663622b5958d50e456826ef2247f5c55dccacd67",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -16659,12 +16702,12 @@
       "sdk_business_evidence_20261128": {
         "matrix": "evidence/serve-sdk-business-index-20261128/business.csv",
         "sources": "evidence/serve-sdk-business-index-20261128/sources.json",
-        "source_requests": 3095,
+        "source_requests": 3177,
         "unassigned": 1,
-        "method_sdk_pairs_with_success": 1242,
+        "method_sdk_pairs_with_success": 1280,
         "methods_with_success": 219,
-        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session. Native Assistants Runs with tool settlement, final messages, cancellation and cross-tenant reads in all six SDKs on rev628. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes 24 distinct issued Realtime credential requests and 24 separately verified WebSocket redemptions. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes six real video character registrations and owner and peer reads against issued rev636. Includes 12 authenticated responses for the original Live recording on both rev574 capacity profiles. Includes the six-SDK Live and Realtime scoped SIP rejection campaign with 12 physical carrier acknowledgements. Includes six released native SIP dial, transfer and hangup calls. Six cross-client 404 responses are recorded separately from the eighteen successes. Includes six issued WebRTC call creations, owner hangups and encrypted session updates. Includes paired SDK controls on six recorded-session forks and twelve incoming SIP dialogs with verified carrier ACKs and transfer notifications. Includes six SDKs handling multipart uploads and scoped file access to the same issued project record.",
-        "assigned_requests": 3094
+        "scope": "Authenticated Conversations, Uploads, vector Files, stored Chat and Responses, Batch recovery, and SDK stream creation and recovery. Mixed-speech SDK requests across TLS, capacities, model recovery and gateway takeover. Interpreter creation, streamed output, owned and foreign reads on six issued SDK clients. Six issued clients completed all nine container/file operations. The short projection and both recovery scenarios contribute 30 stock Python requests from the engine subsequently registered as rev606. Model catalogue and lookup, seeded legacy text completions and vectors in both encodings through all six SDKs. Sixteen stock Python completions across both sides of model recovery and native gateway takeover on the packages issued as revision 608. Vector store pagination, nullable names and file lifecycle on the release 610 candidate, plus native model and gateway recovery on both subsequently issued packages. Four direct controls excluded. Six typed SDK versions against the registered rev610 engine exercised scoped Assistants, Threads and Messages, followed by Chat using the stored release excerpt. Voice consent retrieval and consent/voice deletion include 19 candidate TLS SDK calls and 28 SDK calls around model and gateway recovery of the packages registered as rev614. Workspace creation, file cursor continuation, wrong order, foreign ownership and session deletion across native TLS and both rev616 recovery paths. Four direct controls excluded. All eleven Skills methods through four Python and two Node SDKs on issued revision 618 with 96 Skills requests and a companion Chat. All twelve Evals methods on issued revision 618. Legacy cancel calls retain their actual wire path, and all six SDKs paged and graded the same project counts. All eight Webhook methods on issued rev620; six SDKs checked eighteen signed deliveries, key rollover and subscriber response status. Six ChatKit methods on six SDKs read back six browser tool conversations on rev620, with grant revocation and tenant isolation. Five Agent registry operations on six SDKs, including paginated two-tenant CRUD and config readback on rev624. Fifteen vault, credential and linked session operations across six SDKs on issued rev626, with rotation, tenant isolation, filtered reads and archival. Manual and scheduled Agent automation across six SDKs on issued rev628, including the two generated turns in the same session. Native Assistants Runs with tool settlement, final messages, cancellation and cross-tenant reads in all six SDKs on rev628. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes 24 distinct issued Realtime credential requests and 24 separately verified WebSocket redemptions. Includes release-file attach, lookup, filters and detach qualified on the native binaries subsequently issued in rev632. Includes the real release workspace, six accepted event posts and six live subscriptions for rev632. Includes six issued-service reads of the same two historical parent/child turns, with explicit per-method tenant denials. Includes project-scoped Safety alert/case retrieval, original Response lookup, native Decisions and text Moderations in six SDKs. Includes 18 original custom voice exchanges from Python 3.55.1 on the engine and ingress issued as rev326. Also includes six SDK uploads translating the original Mandarin project query on the registered rev634 engine. Includes six real standard and beta compaction windows per method, with owner continuation and foreign rejection. Includes 12 live cancellations after consumed model text across both Responses selectors, with cursor resumption, persisted partial usage, idempotence and independent Chat. Includes six SDKs listing, reading, downloading and deleting original turn artifacts; all 84 historical CPU requests are tracked separately. Includes six real active vector batch cancellations and independent project file search on the engine and ingress issued in rev636. Four ordinary HTTP presentation controls are accounted separately. Includes six real video character registrations and owner and peer reads against issued rev636. Includes 12 authenticated responses for the original Live recording on both rev574 capacity profiles. Includes the six-SDK Live and Realtime scoped SIP rejection campaign with 12 physical carrier acknowledgements. Includes six released native SIP dial, transfer and hangup calls. Six cross-client 404 responses are recorded separately from the eighteen successes. Includes six issued WebRTC call creations, owner hangups and encrypted session updates. Includes paired SDK controls on six recorded-session forks and twelve incoming SIP dialogs with verified carrier ACKs and transfer notifications. Includes six SDKs handling multipart uploads and scoped file access to the same issued project record. Includes six cross-version stored Responses, token counts, scoped input pages, deletes and denied tenant access. Includes four public Batch operations across six clients, two answered project records and four owner cancellations.",
+        "assigned_requests": 3176
       },
       "environment_file_pages_20261129": {
         "phase": "issued",
@@ -16742,6 +16785,11 @@
         "publication": 640,
         "delivery": "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "managed_source_sha256": "3b41ebd5e2dcf95d76c3b247d805d5dbc9f474b9e610aff6c40b82ae189b2d65"
+      },
+      "issued_media_discovery_20261201": {
+        "publication": 642,
+        "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
+        "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       },
       "preview_web_search_content_20261201": {
         "evidence": "evidence/serve-web-preview-content-20261201/cpu.json",
