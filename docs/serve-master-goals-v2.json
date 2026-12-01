@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
@@ -1274,26 +1275,25 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "both_guardian_faults_passed_publication_pending",
+        "state": "issued_with_model_recovery_and_registered_takeover",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
-        "production_revision_unchanged": 644,
-        "pending": [
-          "Publish and verify the reversible release and operator entries"
-        ],
+        "pending": [],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
         "official_sdk_versions": 6,
         "named_live_sdks": 3,
-        "release": "rev644 remains registered",
+        "release": "rev646 registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
         "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
-        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json",
+        "revision": 646,
+        "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
       }
     },
     {
@@ -4964,6 +4964,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
@@ -7795,26 +7796,25 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "both_guardian_faults_passed_publication_pending",
+        "state": "issued_with_model_recovery_and_registered_takeover",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
-        "production_revision_unchanged": 644,
-        "pending": [
-          "Publish and verify the reversible release and operator entries"
-        ],
+        "pending": [],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
         "official_sdk_versions": 6,
         "named_live_sdks": 3,
-        "release": "rev644 remains registered",
+        "release": "rev646 registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
         "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
-        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json",
+        "revision": 646,
+        "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
       }
     },
     {
@@ -8937,6 +8937,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
@@ -10837,26 +10838,25 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "both_guardian_faults_passed_publication_pending",
+        "state": "issued_with_model_recovery_and_registered_takeover",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
-        "production_revision_unchanged": 644,
-        "pending": [
-          "Publish and verify the reversible release and operator entries"
-        ],
+        "pending": [],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
         "official_sdk_versions": 6,
         "named_live_sdks": 3,
-        "release": "rev644 remains registered",
+        "release": "rev646 registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
         "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
-        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json",
+        "revision": 646,
+        "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
       },
       "current_method_sdk_success_index_20261201": {
         "evidence": "evidence/serve-prompt-voice-20261201/sdk-coverage.json",
@@ -12371,10 +12371,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 644,
-        "receipt": "evidence/serve-web-preview-content-20261201/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src/.q4t-work/cold644-01/plan.json",
-        "plan_sha256": "2aa3989f77dac933f63c71aa23139f56002648c05b0c018bfa083496a651b18e",
+        "revision": 646,
+        "receipt": "evidence/serve-prompt-voice-20261201/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src/.q4t-work/cold646-01/plan.json",
+        "plan_sha256": "e1908f7989ea266e408902101c86bcf643fea6984bd662258863258c8a8b0e64",
         "model_starts": 0,
         "executed": false
       },
@@ -14482,7 +14482,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev644_delivered_remaining_deliveries",
+      "state": "rev646_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -14532,13 +14532,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 644,
+        "revision": 646,
         "state": "STOPPED",
-        "primary_manifest_sha256": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
-        "fallback_manifest_sha256": "ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f",
-        "binary_sha256": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+        "primary_manifest_sha256": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f",
+        "fallback_manifest_sha256": "3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f",
+        "binary_sha256": "12c1a0fab888eca461f67f8c17ca0ff57e22507412ad6e66b5670c88fc54069d",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-web-preview-content-20261201/delivery.json"
+        "evidence": "evidence/serve-prompt-voice-20261201/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16220,6 +16220,15 @@
         "binary_sha256": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-live-media-discovery-20261201/delivery.json"
+      },
+      "release_revision_644": {
+        "revision": 644,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+        "fallback_manifest_sha256": "ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f",
+        "binary_sha256": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-web-preview-content-20261201/delivery.json"
       }
     },
     {
@@ -16232,6 +16241,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
@@ -16393,22 +16403,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "cdda1639e0d5aa68ee3825fe191f59b7a116bc0f75e3bf3c48ffc79280ea4b58",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "f2a9b20a91ddaadd5e40896d99fe51d412f6d0728f20ffd271949de7a54c6872",
-        "checked_at": "2026-12-01T06:32:24.656923+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "3b29d93670e90de48d05119071adff3f40c2118a4cf00dcb29fb2051953370cc",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "5a295b7298a4a7954bc9016acb713ce4bda0dd7d479dafbb60e1578b6b650311",
+        "checked_at": "2026-12-01T14:59:18.467799+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 644,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-day-src",
+        "revision": 646,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/preview-search-primary-01/bundle",
-          "manifest_sha256": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/prompt-voice-native-src/.q4t-work/prompt-voice-guardian-primary-01/bundle",
+          "manifest_sha256": "aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f"
         },
-        "source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
-        "handoff_sha256": "ec37a6ba45227201b014eaa27957c0ddb16b7a3bcf325805a42001cfa2c08d83",
-        "source_files": 717,
+        "source_commit": "6650273219a0e44e12975f76037c68fae9d4bf5a",
+        "handoff_sha256": "00449e65d50a373b31014f4eaef35111e1e24fec6002ca4979e5bd9d91ad6a65",
+        "source_files": 718,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -16817,9 +16827,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 644,
-        "receipt": "evidence/serve-web-preview-content-20261201/delivery.json",
-        "plan_sha256": "cdda1639e0d5aa68ee3825fe191f59b7a116bc0f75e3bf3c48ffc79280ea4b58",
+        "revision": 646,
+        "receipt": "evidence/serve-prompt-voice-20261201/delivery.json",
+        "plan_sha256": "3b29d93670e90de48d05119071adff3f40c2118a4cf00dcb29fb2051953370cc",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -17001,26 +17011,25 @@
         "real_prompt_creation_and_live_reuse": "pending"
       },
       "prompt_voice_native_business_20261201": {
-        "state": "both_guardian_faults_passed_publication_pending",
+        "state": "issued_with_model_recovery_and_registered_takeover",
         "evidence": "evidence/serve-prompt-voice-20261201/business.json",
         "public_create_with_and_without_script_hint": true,
         "independent_asr_live_sessions": 2,
-        "production_revision_unchanged": 644,
-        "pending": [
-          "Publish and verify the reversible release and operator entries"
-        ],
+        "pending": [],
         "package_configuration_cpu": "evidence/serve-prompt-voice-20261201/package-contract.json",
         "official_sdk": "evidence/serve-prompt-voice-20261201/sdk.json",
         "official_sdk_versions": 6,
         "named_live_sdks": 3,
-        "release": "rev644 remains registered",
+        "release": "rev646 registered",
         "capacity_handoff": "evidence/serve-prompt-voice-20261201/capacity-handoff.json",
         "primary": "Full MTP capacity passed persisted Live, no-hint ASR, voice issue, isolation, revocation and Chat with 98 strict NVML samples.",
         "light": "The same engine with MTP off returned identical complete PCM and passed issue, isolation, revocation and Chat with 78 strict NVML samples.",
         "sealed_light_candidate": "evidence/serve-prompt-voice-20261201/sealed-light.json",
         "speech_weight_memory": "evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
         "qualified_guardian_packages": "evidence/serve-prompt-voice-20261201/qualified-packages.json",
-        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json"
+        "managed_faults": "evidence/serve-prompt-voice-20261201/managed.json",
+        "revision": 646,
+        "delivery": "evidence/serve-prompt-voice-20261201/delivery.json"
       },
       "retained_native_source_preflight_20261201": {
         "evidence": "evidence/serve-prompt-voice-20261201/native-source-preflight.json",

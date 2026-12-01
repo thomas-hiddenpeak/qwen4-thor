@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+Thor 已登记 rev646。两份包都在真实受监护故障后保留了客户的提示词音色，完成了 Live、独立转写、跨客户拒绝和所有者撤销。登记时服务意图为 STOPPED，13 份客户与恢复状态通过核对。长稳和冷启动的操作者入口均已预检。 [发行与交接回执](evidence/serve-prompt-voice-20261201/delivery.json)
+
 PR #257 的能力清单检查发现 16 个语音与恢复源文件摘要已变化。已逐项核对权重身份、Live 音色消费、租户撤销、内存计量、恢复记录和操作者预检，更新原生入口和核心路由的能力说明。清单的 1,421 项源码摘要和 41 项反例检查均已通过。 [清单复核](evidence/serve-prompt-voice-20261201/source-inventory.json)
 
 六版官方 SDK 在原生与可选 nginx 入口完成 36 个重试场景，实发 84 次 HTTP 请求。经上游接收后中断的 12 次写入各只提交一次；准入前的配额与恢复拒绝均能在条件恢复后重试成功。 [重试回执](evidence/serve-inference-http-errors-20261127/sdk-retries-six-20261201.json)
@@ -2054,13 +2056,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev644**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev644 发行回执](evidence/serve-web-preview-content-20261201/delivery.json)
+本机登记的发行版本为 **rev646**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev646 发行回执](evidence/serve-prompt-voice-20261201/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e` |
-| 回退服务包清单 | `ae991a40d2dca3ff1e92adf84cd1fcf082b0d173d755e5e0e34e591ad481ab9f` |
-| 默认引擎 | `146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9` |
+| 主服务包清单 | `aef8eb6b67bcc4e916ecf194c148d111635c393577e7f49920b8f381c9b8306f` |
+| 回退服务包清单 | `3832f42a3a1feaf0316d94f2efbf4cacc9884c58e942325160ba4b8c09160b5f` |
+| 默认引擎 | `12c1a0fab888eca461f67f8c17ca0ff57e22507412ad6e66b5670c88fc54069d` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
