@@ -491,7 +491,7 @@ bool IsAgentOperationResult(const Json& item) {
 
 bool IsPrivateAgentOutput(const Json& item) {
   const auto type = item.GetString("type");
-  return IsAgentDiscoveryItem(type) || IsChildAgentOutput(item) ||
+  return IsInternalAgentItem(type) || IsChildAgentOutput(item) ||
          (type == "function_call" && IsManagedAgentOperation(item)) ||
          type == "multi_agent_call" ||
          (type == "multi_agent_call_output" &&

@@ -55,7 +55,9 @@ const char* SessionErrorCode(std::string_view code) {
 
 ObjectReply NativeRequest(const Json& session, Json input, bool tool_search) {
   const auto& agent = *session.Find("agent");
-  const auto& session_tools = agent.GetArray("tools")->array;
+  const auto& registered = *agent.GetArray("tools");
+  const auto& session_tools = registered.array;
+  const bool programs = AgentProgramsEnabled(registered);
   auto tools = Array();
   // The registration enables discovery, but the session owner can revoke its
   // last deferred function while the current call is waiting for a result.
@@ -71,21 +73,14 @@ ObjectReply NativeRequest(const Json& session, Json input, bool tool_search) {
       tools.array.push_back(automation_detail::SessionTool());
       continue;
     }
-    if (tool.GetString("type") == "web_search") {
-      auto native = NativeAgentWebSearch(tool);
-      if (!native.IsNull()) tools.array.push_back(std::move(native));
-      continue;
-    }
-    if (tool.GetString("type") == "mcp") {
-      auto native = NativeAgentMcp(tool);
-      if (!native.ok()) return native;
-      tools.array.push_back(std::move(native.value));
-      continue;
-    }
-    if (tool.GetString("type") != "function")
+    const auto type = tool.GetString("type");
+    if (type != "function" && type != "mcp" && type != "web_search" &&
+        type != "programmatic_tool_calling")
       return Error(503, "agent_tool_executor_unavailable",
                    "Session tool executor is unavailable");
-    tools.array.push_back(tool);
+    auto native = NativeAgentTool(tool, programs);
+    if (!native.ok()) return native;
+    if (!native.value.IsNull()) tools.array.push_back(std::move(native.value));
   }
   const auto reader = agent_detail::SkillReaderVariant(session);
   if (reader)
@@ -166,16 +161,17 @@ ObjectReply ReconcileSessionDiscovery(const Json& tools, Json* history) {
   return {};
 }
 
-bool IsAgentDiscoveryItem(std::string_view type) {
+bool IsInternalAgentItem(std::string_view type) {
   return type == "mcp_list_tools" || type == "tool_search_call" ||
-         type == "tool_search_output";
+         type == "tool_search_output" || type == "program" ||
+         type == "program_output";
 }
 ObjectReply ProjectItem(const Json& from, const std::string& turn_id,
                         Json* items, Json* actions, bool completed) {
   const auto type = from.GetString("type");
-  // Server-side discovery has no public AgentSessionItem. Its durable
-  // Responses items remain available to the next model step.
-  if (IsAgentDiscoveryItem(type)) return {};
+  // Internal orchestration stays in Responses history. The SDK exposes the
+  // actual child tool calls and their results as AgentSessionItems.
+  if (IsInternalAgentItem(type)) return {};
   Json item = Object({{"type", String(type)},
                       {"turn_id", String(turn_id)},
                       {"id", Copy(from, "id")},

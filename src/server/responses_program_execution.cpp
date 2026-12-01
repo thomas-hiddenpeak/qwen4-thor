@@ -130,8 +130,9 @@ ObjectReply ResponsesExecution::RunPrograms(
     for (const auto& item : output_.Snapshot().GetArray("output")->array)
       history.array.push_back(item);
     std::vector<ResponsesProgramState> opened;
-    auto result = OpenResponsesPrograms(cipher_, history, cipher_config_,
-                                        access_, &opened, mcp_state_.get());
+    auto result =
+        OpenResponsesPrograms(cipher_, history, cipher_config_, access_,
+                              &opened, mcp_state_.get(), ProgramOwner());
     if (!result.ok()) return result;
     const auto found =
         std::find_if(opened.begin(), opened.end(), [&](const auto& value) {
@@ -176,6 +177,19 @@ ObjectReply ResponsesExecution::RunPrograms(
       auto emitted = Array();
       auto result = AdvanceResponsesProgram(program, access_, &emitted);
       if (!result.ok()) return result;
+      if (!ProgramOwner().empty()) {
+        for (const auto& call : emitted.array) {
+          if (call.GetString("type") != "function_call") continue;
+          const auto name = call.GetString("name");
+          if (std::ranges::none_of(program_tools_.array, [&](const Json& tool) {
+                return tool.GetString("type") == "function" &&
+                       tool.GetString("name") == name &&
+                       ResponsesToolAllows(tool, "programmatic");
+              }))
+            return Error(403, "program_tool_denied",
+                         "The workflow no longer authorizes this function");
+        }
+      }
       const auto terminal = std::find_if(
           emitted.array.begin(), emitted.array.end(), [](const auto& item) {
             return item.GetString("type") == "program_output";
@@ -248,11 +262,12 @@ ObjectReply ResponsesExecution::RunPrograms(
     auto result = CreateResponsesProgram(
         cipher_, arguments.GetString("code"), program_tools_, cipher_config_,
         access_, &item, envelope_.options.GetBool("parallel_tool_calls", true),
-        &mcp_bindings_);
+        &mcp_bindings_, ProgramOwner());
     if (!result.ok()) return result;
     std::vector<ResponsesProgramState> opened;
-    result = OpenResponsesPrograms(cipher_, Array({item}), cipher_config_,
-                                   access_, &opened, mcp_state_.get());
+    result =
+        OpenResponsesPrograms(cipher_, Array({item}), cipher_config_, access_,
+                              &opened, mcp_state_.get(), ProgramOwner());
     if (!result.ok()) return result;
     result = execute(opened.front(), true);
     if (!result.ok()) return result;

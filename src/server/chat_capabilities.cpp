@@ -566,6 +566,8 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("client_tools":"serial","thread_history":true,"direct_document_upload":true,)"
          R"("workflow_mcp":{"connection_origin":"service","transport":"http",)"
          R"("tool_choice_id":"server_label","vault_auth":"explicit_credential_id"},)"
+         R"("workflow_programmatic_tools":{"tool_choice_id":"programmatic_tool_calling",)"
+         R"("children":["function","mcp"]},)"
          R"("item_feedback":true,"entity_mentions":true,"two_phase_document_upload":true,)"
          R"("input_transcribe":{"operation":"input.transcribe","configured":)" +
          (native_asr ? "true}}" : "false}}") +
@@ -715,7 +717,8 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("write_only":true,"rotation":true,"archive_cascade":true}},)"
          R"("agent_sessions":{"selector":"agents=v1",)"
          R"("endpoint":"/v1/agents/sessions","environments":["none","openai_hosted"],)"
-         R"("tool_types":["function","mcp","tool_search","web_search","automations"],"stream":true,)"
+         R"("tool_types":["function","mcp","tool_search","web_search","automations",)"
+         R"("programmatic_tool_calling"],"stream":true,)"
          R"("time_awareness":"utc_at_each_model_step",)"
          R"("mcp":{"connection_origin":"service","transport":"http",)"
          R"("vault_auth":["static_bearer","mcp_oauth_access_token","mcp_oauth_refresh"]},)"
@@ -1038,7 +1041,8 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
                                               : kNativeTtsBaseWeightSha256) +
          R"(,"codec_weight_sha256":)" + Quote(kNativeTtsCodecWeightSha256) +
          R"(,"formats":["mp3","opus","aac","flac","wav","pcm"],)"
-         R"("voices":)" + BuiltinVoiceList(native_tts) + "," +
+         R"("voices":)" +
+         BuiltinVoiceList(native_tts) + "," +
          R"("instructions":true,"speed_min":0.25,"speed_max":4,)"
          R"("sample_rate":24000,"channels":1,"pcm_format":"s16le",)"
          R"("stream_formats":["audio","sse"],)"

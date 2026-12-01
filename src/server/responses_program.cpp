@@ -65,6 +65,18 @@ Json Caller(const Json& program) {
   return Object(
       {{"type", String("program")}, {"caller_id", *program.Find("call_id")}});
 }
+
+Json ProgramOutput(const Json& program, std::string status,
+                   std::string result) {
+  auto item = Object({{"type", String("program_output")},
+                      {"call_id", *program.Find("call_id")},
+                      {"status", String(std::move(status))},
+                      {"result", String(std::move(result))}});
+  // Sibling responses can return different results to the same program.
+  Set(&item, "id",
+      String("prog_out_" + Digest(OutputJson(item)).substr(0, 56)));
+  return item;
+}
 std::string InvocationDigest(std::string_view parent, size_t index,
                              std::string_view context) {
   auto input = std::string(parent) + ':' + std::to_string(index);
@@ -223,6 +235,23 @@ ObjectReply CallsContract(const ResponsesProgramState& program,
 }
 }  // namespace
 
+void InterruptResponsesPrograms(Json* history, std::string_view reason) {
+  std::unordered_set<std::string> ended;
+  for (const auto& item : history->array)
+    if (item.GetString("type") == "program_output")
+      ended.insert(item.GetString("call_id"));
+  const auto count = history->array.size();
+  for (size_t i = 0; i < count; ++i) {
+    const auto& item = history->array[i];
+    if (item.GetString("type") == "program" && item.Has("call_id") &&
+        !ended.contains(item.GetString("call_id"))) {
+      auto error = Object({{"error", String(std::string(reason))}});
+      history->array.push_back(
+          ProgramOutput(item, "incomplete", OutputJson(error)));
+    }
+  }
+}
+
 std::string ResponsesMcpProgramCallId(std::string_view program_call_id,
                                       size_t index,
                                       std::string_view result_context) {
@@ -259,10 +288,13 @@ bool ResponsesToolAllows(const Json& definition, std::string_view caller) {
                      [&](const auto& value) { return value.str == caller; });
 }
 
-ObjectReply CreateResponsesProgram(
-    StateCipher& cipher, std::string code, const Json& active_tools,
-    const ChatPlanConfig& config, const StateAccess& access, Json* program,
-    bool parallel, const std::vector<ResponsesMcpBinding>* mcp) {
+ObjectReply CreateResponsesProgram(StateCipher& cipher, std::string code,
+                                   const Json& active_tools,
+                                   const ChatPlanConfig& config,
+                                   const StateAccess& access, Json* program,
+                                   bool parallel,
+                                   const std::vector<ResponsesMcpBinding>* mcp,
+                                   std::string_view application_owner) {
   auto active = Active(access);
   if (!active.ok()) return active;
   if (!program || !active_tools.IsArray() || active_tools.array.size() > 128 ||
@@ -358,15 +390,16 @@ ObjectReply CreateResponsesProgram(
   for (const auto byte : entropy) seed = (seed << 8) | byte;
   const auto now = std::time(nullptr);
   Plaintext plaintext;
-  plaintext.bytes =
-      OutputJson(Object({{"version", Number(1)},
-                         {"result_bound_calls", Boolean(true)},
-                         {"program", item},
-                         {"tools", std::move(tools)},
-                         {"seed", Number(seed)},
-                         {"parallel", Boolean(parallel)},
-                         {"epoch_ms", Number(now * 1000)},
-                         {"expires_at", Number(now + kLifetime)}}));
+  plaintext.bytes = OutputJson(
+      Object({{"version", Number(1)},
+              {"result_bound_calls", Boolean(true)},
+              {"application_owner", String(std::string(application_owner))},
+              {"program", item},
+              {"tools", std::move(tools)},
+              {"seed", Number(seed)},
+              {"parallel", Boolean(parallel)},
+              {"epoch_ms", Number(now * 1000)},
+              {"expires_at", Number(now + kLifetime)}}));
   if (plaintext.bytes.size() > kStateBytes)
     return Error(503, "program_state_capacity", "Program authority too large");
   std::string sealed;
@@ -385,7 +418,8 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
                                   const ChatPlanConfig& config,
                                   const StateAccess& access,
                                   std::vector<ResponsesProgramState>* programs,
-                                  ResponsesMcpState* mcp) {
+                                  ResponsesMcpState* mcp,
+                                  std::string_view application_owner) {
   if (!programs || !history.IsArray() || history.array.size() > 4096 ||
       OutputJson(history).size() > kHistoryBytes)
     return Invalid("Program history exceeds working set");
@@ -465,6 +499,11 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
           !payload.GetArray("tools") || !payload.Has("seed") ||
           !payload.Has("epoch_ms") || !payload.Has("expires_at"))
         return Invalid("Program differs from authenticated origin", path);
+      // Earlier generic Responses fingerprints have no application owner.
+      // Managed execution binds the original Agent session or browser thread.
+      if (payload.GetString("application_owner") != application_owner)
+        return Error(403, "program_scope_mismatch",
+                     "Program belongs to another execution context");
       ResponsesProgramState state;
       state.legacy_child_ids = !payload.Has("result_bound_calls");
       state.program = item;
@@ -743,15 +782,9 @@ ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,
       if (!encoded)
         return Error(502, "program_output_invalid", encoded.message());
     }
-    auto terminal = Object({{"type", String("program_output")},
-                            {"call_id", *program.program.Find("call_id")},
-                            {"status", *executed.value.Find("status")},
-                            {"result", String(std::move(output))}});
-    // Sibling responses can return different results to the same program.
-    // Content-address the immutable terminal item while retaining its parent.
-    Set(&terminal, "id",
-        String("prog_out_" + Digest(OutputJson(terminal)).substr(0, 56)));
-    result.array.push_back(std::move(terminal));
+    result.array.push_back(ProgramOutput(program.program,
+                                         executed.value.GetString("status"),
+                                         std::move(output)));
   }
   *emitted = std::move(result);
   return {};

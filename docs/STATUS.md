@@ -1,5 +1,10 @@
 # 当前状态（2026-12-02）
 
+Agent 和 ChatKit 的注册程序化工具已进入候选验证。两个入口均复用原生
+Responses 程序执行器。客户端只提交工具结果，服务从所属会话的原调用恢复
+父子关系。用户取消或另起一问时，新轮次关闭挂起程序，原始调用可供查阅。
+能力迁移的两项 Python 检查已通过。原生回归和 Thor 实际业务结果待登记。
+
 ChatKit 与 Agent 会话已在 Thor 主、轻配置上调用同一个已注册 HTTP MCP 工具。两个入口都返回了项目文档的准确出处。共执行 4 次工具调用和 4 次关联资源读取。跨客户访问和凭据撤销均返回 404，工具端请求计数保持不变。两份容量记录都能还原 rev648 的原始记录。当前默认仍是 rev648，ChatKit 候选待打包及受监护故障短验。 [业务回执](evidence/serve-chatkit-registered-mcp-20261202/business.json) · [容量记录](evidence/serve-chatkit-registered-mcp-20261202/qualification.json)
 
 Thor 已登记 rev648 的自监护主包和回退包。两次独立故障分别触发模型重建和版本接管，两者恢复后都能生成与故障前逐字节相同的 3.6 秒语音，指出错误的 `voice` 字段，按客户取回原会话并完成新的 Chat。登记时服务保持停止，13 份客户与恢复状态通过复核。长稳和 NVML 失能冷启动的操作入口已针对新包复核。 [发行与交接回执](evidence/serve-speech-voice-discovery-20261202/delivery.json)

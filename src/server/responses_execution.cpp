@@ -121,9 +121,12 @@ ObjectReply ResponsesExecution::BindChatKitThread(ObjectRequest mutation) {
       !envelope_.background || plan_.chatkit_thread_write ||
       plan_.agent_session_write || !plan_.assistant_writes.empty() ||
       mutation.operation != ObjectOperation::kPut ||
-      mutation.kind != ObjectKind::kChatKitThread || mutation.scope != Scope() ||
-      !mutation.id.starts_with("cthr_") || !ValidId(mutation.id) ||
-      !thread || thread->GetString("id") != mutation.id ||
+      mutation.kind != ObjectKind::kChatKitThread ||
+      mutation.scope != Scope() ||
+      (!plan_.chatkit_thread_id.empty() &&
+       plan_.chatkit_thread_id != mutation.id) ||
+      !mutation.id.starts_with("cthr_") || !ValidId(mutation.id) || !thread ||
+      thread->GetString("id") != mutation.id ||
       mutation.data.GetString("pending_response") != Id())
     return Error(500, "chatkit_binding_invalid", "Invalid ChatKit thread handoff");
   plan_.chatkit_thread_id = mutation.id;
@@ -325,6 +328,7 @@ ObjectReply ResponsesExecution::Prepare(
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
   if (!resolved.ok()) return resolved;
+  plan_.chatkit_thread_id = chatkit_thread;
   if (!chatkit_mcp_session.empty()) {
     if (chatkit_thread.empty() || !chatkit_mcp_session.starts_with("cksess_") ||
         !ValidId(chatkit_mcp_session))
@@ -508,8 +512,9 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                            (caller && caller->GetString("type") == "program");
                   })) {
     ResponsesMcpState authority(objects_, config, plan_.id);
-    auto opened = OpenResponsesPrograms(cipher_, generation_history_, config,
-                                        access_, &programs_, &authority);
+    auto opened =
+        OpenResponsesPrograms(cipher_, generation_history_, config, access_,
+                              &programs_, &authority, ProgramOwner());
     if (!opened.ok()) return opened;
     for (const auto& program : programs_) {
       auto bound = BindResponsesProgramContracts(program, generation_history_,
@@ -543,6 +548,9 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   }
   status = BindActiveTools(tools.active, &error);
   if (!status) return Error(error.http_status, error.code, status.message());
+  if (!ProgramOwner().empty() && !program_enabled_ && PendingProgramResume())
+    return Error(403, "program_tool_disabled",
+                 "The current workflow does not enable program execution");
   auto result_contracts = plan_.tool_contracts;
   if (encrypted_input) {
     // Opening an authenticated compaction may expand consumed historical
@@ -696,10 +704,11 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
       plan_.chatkit_mcp_session_id.empty()) {
     const auto* tools = envelope_.request.GetArray("tools");
     if (tools && std::ranges::any_of(tools->array, [](const Json& tool) {
-          return tool.GetString("type") == "mcp";
+          const auto type = tool.GetString("type");
+          return type == "mcp" || type == "programmatic_tool_calling";
         }))
       return Error(503, "chatkit_binding_invalid",
-                   "Queued ChatKit MCP work requires its admitting session");
+                   "Queued ChatKit tool work requires its admitting session");
   }
   // Queued work may resume only with the original actual treatment. A new
   // grant/default/policy must not silently alter previously accepted work.

@@ -302,6 +302,10 @@ class ResponsesExecution {
   Status Capture(std::string_view wire, io::Json* events, size_t* bytes) const;
   ObjectReply BindMutationResult(ObjectReply reply);
   ObjectReply RequiredExecutors(bool background_executor) const;
+  const std::string& ProgramOwner() const {
+    return agent_session_id_.empty() ? plan_.chatkit_thread_id
+                                     : agent_session_id_;
+  }
   ObjectReply PlanGeneration(const ChatPlanConfig& config, int64_t created,
                              const char* frozen_input_error = nullptr);
   ObjectReply BuildPreparedGeneration(const ChatPlanConfig& config);

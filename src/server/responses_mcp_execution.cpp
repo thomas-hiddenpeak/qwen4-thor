@@ -228,6 +228,9 @@ ObjectReply ResponsesExecution::ExecuteProgramMcp(
         return value.declaration.GetString("server_label") ==
                source.GetString("server_label");
       });
+  if (!ProgramOwner().empty() && current == mcp_definitions_.end())
+    return Error(403, "mcp_tool_denied",
+                 "The workflow no longer authorizes this MCP server");
   auto definition = current == mcp_definitions_.end() ? original : *current;
   resolved = ResolveMcpDeploymentTarget(cipher_config_.mcp_policy.get(),
                                         access_.scope, &definition);
