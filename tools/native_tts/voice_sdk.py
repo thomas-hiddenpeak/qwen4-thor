@@ -9,19 +9,50 @@ import json
 from pathlib import Path
 import ssl
 import sys
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 VERSION = '3.55.1'
+LEGACY_VERSIONS = ('2.8.1', '2.33.0')
+VERSIONS = (*LEGACY_VERSIONS, '3.42.1', VERSION)
+VOICE_CONTROLS = ('consent_create', 'consent_list', 'consent_retrieve',
+                  'consent_update', 'consent_delete', 'voice_create', 'voice_delete')
 REQUEST_LIMIT = (10 << 20) + 65536
 RESPONSE_LIMIT = 4 << 20
 
 
+def legacy_control(client, action, body):
+    consents = '/audio/voice_consents'
+    voices = '/audio/voices'
+    if action in ('consent_create', 'voice_create'):
+        path, field = ((consents, 'recording') if action == 'consent_create'
+                       else (voices, 'audio_sample'))
+        file = body.pop(field)
+        return client.post(path, cast_to=object, files={field: file}, body=body,
+                           options={'headers': {'Content-Type': 'multipart/form-data'}})
+    if action == 'consent_list':
+        return client.get(consents, cast_to=object, options={'params': body})
+    field = 'voice_id' if action == 'voice_delete' else 'consent_id'
+    ident = body.pop(field)
+    if not isinstance(ident, str) or not ident:
+        raise ValueError('a resource ID is required')
+    path = (voices if field == 'voice_id' else consents) + '/' + quote(ident, safe='')
+    if action == 'consent_update':
+        return client.post(path, cast_to=object, body=body)
+    if action == 'consent_retrieve':
+        return client.get(path, cast_to=object)
+    return client.delete(path, cast_to=object)
+
+
 def execute(config, *, transport=None):
-    import httpx2 as httpx
     import openai
 
-    if openai.__version__ != VERSION:
+    version = config.get('expected_version', VERSION)
+    if version not in VERSIONS or openai.__version__ != version:
         raise RuntimeError('Voice SDK version drift')
+    if version in LEGACY_VERSIONS:
+        import httpx
+    else:
+        import httpx2 as httpx
     parsed = urlparse(config['base_url'])
     if (parsed.hostname not in ('127.0.0.1', '::1') or
             parsed.scheme not in ('http', 'https') or parsed.username or
@@ -62,6 +93,8 @@ def execute(config, *, transport=None):
             request_wire.append(raw)
             row = dict(method=request.method, url=str(request.url),
                        content_type=request.headers.get('content-type', ''),
+                       sdk_language=request.headers.get('x-stainless-lang'),
+                       sdk_version=request.headers.get('x-stainless-package-version'),
                        request_bytes=len(raw),
                        request_sha256=hashlib.sha256(raw).hexdigest())
             exchanges.append(row)
@@ -78,7 +111,9 @@ def execute(config, *, transport=None):
     def dump(value):
         return value.model_dump(mode='json', exclude_unset=True)
 
-    result = dict(ok=False, version=VERSION, exchanges=exchanges)
+    generic = version in LEGACY_VERSIONS and config['action'] in VOICE_CONTROLS
+    result = dict(ok=False, version=version, exchanges=exchanges,
+                  invocation='generic' if generic else 'named')
     with ExitStack() as stack:
         capture = BoundedTransport()
         http = stack.enter_context(httpx.Client(transport=capture,
@@ -99,7 +134,9 @@ def execute(config, *, transport=None):
                      'transcribe': 'file'}[action]
             body[field] = (path.name, raw, 'audio/wav')
         try:
-            if action == 'consent_create':
+            if generic:
+                answer = legacy_control(client, action, body)
+            elif action == 'consent_create':
                 answer = client.audio.voice_consents.create(**body)
             elif action == 'consent_list':
                 answer = client.audio.voice_consents.list(**body)
@@ -143,7 +180,7 @@ def execute(config, *, transport=None):
             else:
                 raise ValueError('unknown Voice SDK action')
             if answer is not None:
-                result['result'] = answer if isinstance(answer, str) else dump(answer)
+                result['result'] = answer if isinstance(answer, (dict, str)) else dump(answer)
             if len(exchanges) != 1:
                 raise RuntimeError('expected one actual SDK exchange')
             result['ok'] = True
