@@ -66,6 +66,30 @@ class ReleaseHandoffTest(unittest.TestCase):
             self.run_refresh()
         self.assertEqual(self.original, self.status.read_text())
 
+    def test_installed_release_updates_delivery_task_and_retains_its_prior_entry(self):
+        matrix = self.docs/'serve-master-goals-v2.json'
+        prior = dict(revision=22, evidence='previous/delivery.json')
+        other = dict(id='Q03', current_day_handoff={'revision': 22})
+        matrix.write_text(json.dumps({'tasks': [
+            dict(id='Q02', state='rev22_delivered_remaining_deliveries', latest_release=prior), other]}))
+        self.run_refresh()
+        stored = matrix.read_bytes()
+        delivery, retained = json.loads(stored)['tasks']
+        self.assertEqual(delivery['latest_release'], dict(
+            revision=24, state='STOPPED', primary_manifest_sha256=self.primary,
+            fallback_manifest_sha256=self.fallback, binary_sha256=self.publication['engine'],
+            new_gpu_starts=0, evidence='delivery.json'))
+        self.assertEqual(delivery['release_revision_22'], prior)
+        self.assertEqual(delivery['state'], 'rev24_delivered_remaining_deliveries')
+        self.assertEqual(retained, other)
+        self.assertNotIn('长稳计划已交接', self.status.read_text())
+        self.run_refresh()
+        self.assertEqual(matrix.read_bytes(), stored)
+        self.persist('service-publication', self.publish | {'phase': 'prepared'})
+        with self.assertRaisesRegex(ValueError, 'registration'):
+            self.run_refresh()
+        self.assertEqual(matrix.read_bytes(), stored)
+
     def test_inflight_publication_preserves_handoff(self):
         self.persist('service-publication', self.publish | {'phase': 'prepared'})
         with self.assertRaisesRegex(ValueError, 'registration'):

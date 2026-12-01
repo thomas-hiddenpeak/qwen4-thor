@@ -1,0 +1,14 @@
+{
+  "status": "VERIFIED_STALE_DELIVERY_POINTER_REPAIRED",
+  "previously_listed_revision": 646,
+  "verified_installed_revision": 648,
+  "previous_entry_preserved": true,
+  "installed_sha256": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+  "publication_evidence": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
+  "targeted_tests": 10,
+  "tests_sha256": "2b0c992cbc8d01860744089761d600464726fd4d30f8b29a0653eae5392357c2",
+  "reviewed_protocol_sources": 1421,
+  "negative_source_mutations": 41,
+  "inventory_sha256": "0742f52e29b7dd8711a01d382f23ebc4bab3a4ddc51a1b075e6a9228b9f32d94",
+  "model_starts_for_handoff_repair": 0
+}
