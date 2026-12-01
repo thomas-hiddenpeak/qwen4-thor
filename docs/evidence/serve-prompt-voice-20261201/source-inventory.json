@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "checks": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1421,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "previous_failure": "PR 257 host contracts required renewed review of 16 source anchors",
+  "reviewed_sources": [
+    "include/q4t/server/chat_server.h",
+    "include/q4t/server/tts_assets.h",
+    "src/server/chat_asr_backend.cpp",
+    "src/server/chat_server.cpp",
+    "src/server/chat_speech_prompt.cpp",
+    "src/server/chat_tts_backend.cpp",
+    "src/server/chat_voice_backend.cpp",
+    "src/server/cuda_memory_backend.h",
+    "src/server/tts_assets.cpp",
+    "tools/serve_recovery/acceptance.py",
+    "tools/serve_recovery/cold_acceptance.py",
+    "tools/serve_recovery/profile_evidence.py",
+    "tools/serve_recovery/profile_live_reuse.py",
+    "tools/serve_recovery/profile_migration.py",
+    "tools/serve_service/package.py",
+    "tools/serve_soak/native_stage.py"
+  ],
+  "inventory_sha256": "74a3f921d59bab2bf629046db4cea829b4ac382e5581c077c6e6c9dbccb85156",
+  "private_check_sha256": "0742f52e29b7dd8711a01d382f23ebc4bab3a4ddc51a1b075e6a9228b9f32d94",
+  "model_starts": 0
+}

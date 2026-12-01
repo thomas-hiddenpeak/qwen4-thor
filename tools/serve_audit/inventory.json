@@ -1622,7 +1622,7 @@
     },
     "POST /v1/audio/speech": {
       "semantics": "原生TTS实际模型加载/隔离健康、共享GPU准入、真实配额、PCM/WAV/MP3/AAC/Opus/FLAC及speech SSE。",
-      "boundary": "24CPU与真实六格式/双SDK/SSE、8条原文内容、隔离恢复/取消已过，速度1；默认未交付。4倍内容、全部voice/style、注册voice、Chat音频历史及TLS/恢复/发行仍是必做任务。",
+      "boundary": "内置音色与客户已授权的样本音色有发行业务回执。提示词音色供 Live 使用。4 倍语速的原速听感仍待人工验收。",
       "evidence": [
         "docs/SERVE_NATIVE_TTS_2026-11-18.md",
         "src/server/chat_speech.cpp",
@@ -1630,7 +1630,9 @@
         "src/server/chat_tts_execution.cpp",
         "tests/server_speech_output_test.cpp",
         "tests/server_http_session_test.cpp",
-        "docs/evidence/serve-speech-http-20261118/README.md"
+        "docs/evidence/serve-speech-http-20261118/README.md",
+        "docs/evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
+        "docs/evidence/serve-prompt-voice-20261201/business.json"
       ]
     },
     "DELETE /v1/audio/voice_consents/{consent_id}": {
@@ -1646,8 +1648,8 @@
       ]
     },
     "DELETE /v1/audio/voices/{voice_id}": {
-      "semantics": "签发客户可删除样本及提示词音色，随后新的音色解析返回 404。",
-      "boundary": "rev644 具有样本语音的实际 SDK 证据；提示词音色在本地候选完成 HTTP 与两个连续 Live 会话，正式发行与客户端短验继续。",
+      "semantics": "客户可撤销自己签发的样本或提示词音色。跨客户撤销与重复撤销均返回 404。",
+      "boundary": "六版官方 SDK 已完成提示词音色签发和撤销。两档原生 TLS 配置、模型重建、网关故障后由注册备用包接管，均有独立 Live 转写与租户隔离记录。",
       "evidence": [
         "src/server/voice_api.cpp",
         "src/server/chat_voices.cpp",
@@ -1655,7 +1657,9 @@
         "src/server/voice_registry.cpp",
         "tests/server_voice_api_test.cpp",
         "docs/SERVE_CUSTOM_VOICES_2026-11-18.md",
-        "docs/evidence/serve-prompt-voice-20261201/business.json"
+        "docs/evidence/serve-prompt-voice-20261201/business.json",
+        "docs/evidence/serve-prompt-voice-20261201/sdk.json",
+        "docs/evidence/serve-prompt-voice-20261201/managed.json"
       ]
     },
     "GET /v1/audio/voice_consents": {
@@ -1707,8 +1711,8 @@
       ]
     },
     "POST /v1/audio/voices": {
-      "semantics": "样本音色按同一客户的授权录音核验。提示词音色生成私有样本和真实参考编码，可在 Live 按签发 ID 复用。",
-      "boundary": "rev644 具有样本语音的实际 SDK 证据；提示词音色在本地候选完成 HTTP 与两个连续 Live 会话，正式发行与客户端短验继续。",
+      "semantics": "样本音色按同一客户的授权录音核验。提示词音色由已配置的 VoiceDesign 生成私有样本及参考编码，可在 Live 按签发 ID 复用。",
+      "boundary": "六版官方 SDK 已完成提示词音色签发和撤销。两档原生 TLS 配置、模型重建、网关故障后由注册备用包接管，均有独立 Live 转写与租户隔离记录。",
       "evidence": [
         "src/server/voice_api.cpp",
         "src/server/chat_voices.cpp",
@@ -1716,7 +1720,9 @@
         "src/server/voice_registry.cpp",
         "tests/server_voice_api_test.cpp",
         "docs/SERVE_CUSTOM_VOICES_2026-11-18.md",
-        "docs/evidence/serve-prompt-voice-20261201/business.json"
+        "docs/evidence/serve-prompt-voice-20261201/business.json",
+        "docs/evidence/serve-prompt-voice-20261201/sdk.json",
+        "docs/evidence/serve-prompt-voice-20261201/managed.json"
       ]
     },
     "GET /v1/realtime?intent=transcription": {
@@ -4056,7 +4062,7 @@
     "include/q4t/server/chat_plan_error.h": "cfd647bd93badba6118dcd294a31ce0882a95b1726edbbaa32221699e5da58b7",
     "include/q4t/server/chat_prompt.h": "e0d5f7d80b7ef10e5ef5bc43b1999044d7cff3febc5a15ede441469f8e155d1a",
     "include/q4t/server/chat_response_parser.h": "41cb0b22b3703269bbbae0127f8aceb7c056b2acfca417ea5808b091f8c7cae7",
-    "include/q4t/server/chat_server.h": "898ee50da71639aec004828d557573664f7c4d6bc6bc07791c146406d72240e4",
+    "include/q4t/server/chat_server.h": "474e63aa73f2554f81100bd20b284d772b24e2acbe8b7735b4eafe842c3fa88c",
     "include/q4t/server/chat_storage.h": "69f2a0bd43af6615866c93c4c29865ebc47625d6a5ffd054c00531cc75a7551f",
     "include/q4t/server/chat_template.h": "f40c73d841fe76c09c8e6d75b5098c33291c3e53532ce8a4ed83d8d4e32ec79c",
     "include/q4t/server/chat_tool_history.h": "655110859390e1dcb8b8aa87dc64887d0a5ce7f169175001cf62596178f0fc0c",
@@ -4303,7 +4309,7 @@
     "include/q4t/server/token_logprobs.h": "39e07ab03385abbae505cb35c8948e564fff26419f050fb8d99dc121b5f28da2",
     "include/q4t/server/tool_result_contracts.h": "a55f00b2efae3172356bd27afe04db1f95a781642132bb28f5a8160a4f0cd770",
     "include/q4t/server/tool_result_schema.h": "9b458aff192168e0872f67f4e1fc4c7aec16a3044b74e0f345612814305d57fa",
-    "include/q4t/server/tts_assets.h": "dd4f149c6d34a0389360a61e74c1973c8fa32bf5d92c5cafd28c844faa87dfaa",
+    "include/q4t/server/tts_assets.h": "a26e811c6680f7bf9e6fc31178a4a6c1641a0c9fe579a0629bbb2c2d01f4e147",
     "include/q4t/server/tts_service.h": "f333a7f2c11e9f9c1aefdb9851e0704a7346874ffea12e019846e20256e4e42e",
     "include/q4t/server/tts_upload.h": "0730301f20e20be39e12e2fbce41334a0a45eedc5157cec583d881fee257c238",
     "include/q4t/server/uploads.h": "f80063e995a42a742bcd614b47de9ab987892f33f9697d934ce794626e6c1bb6",
@@ -4526,7 +4532,7 @@
     "src/server/chat_aligner_execution.cpp": "2ed5d14cbaf8a69d30ff1cdc13adc5ee68835551dd07c61b565a65c8884c6a38",
     "src/server/chat_asr.cpp": "585e7965dba7e51429c8469a6580199922f44e95afc7e928a7af3a045912bf73",
     "src/server/chat_asr_alignment.cpp": "364dec1d4bce93dd4f408317dff4d3f110b5fab443d59dc224ff97ea39189a1b",
-    "src/server/chat_asr_backend.cpp": "290164200f6b9d410c0d2e9bc3d7a0a10e7f7371ce487fd678a5bccadf8fadbe",
+    "src/server/chat_asr_backend.cpp": "1fbbecf9fe55ea3f8bb2fbfbb0b7c2f409c1da3ae94b4fb352f221b171980790",
     "src/server/chat_asr_execution.cpp": "5ea3a522b3aada1d76bf906dc15e44049c4d3256151ec449fb418450bf3a4a52",
     "src/server/chat_audio_execution.cpp": "9a7ded7af79c0915ed9cc2179c1aed3bb41223677b11df681da52c76f3eedb4b",
     "src/server/chat_audio_history.cpp": "1fa4824f3e5580a872523ec1fa689694552dd5e40acd5b8316894bc59103ab4b",
@@ -4569,23 +4575,23 @@
     "src/server/chat_scheduler.cpp": "a0844e61f23629d574b1ef9515cf59427cbddf55058453e95f07eda2917f42f6",
     "src/server/chat_separator_backend.cpp": "092770259109e29b5fc6c9c68310d3202116bd23ffe28f34375bdc0ddd3e4adf",
     "src/server/chat_separator_execution.cpp": "abde3a4315e87a79f6d33a9f89c5074e3e0fcda2454408d79295f46d7aa559dd",
-    "src/server/chat_server.cpp": "e5236cabb307928a4775a639ab8705b5223574c327544a874761a6696056ad11",
+    "src/server/chat_server.cpp": "90b414c131d82d4f659bb962ffd629725f47a97ac7078f753a5fce01f04be805",
     "src/server/chat_server_internal.h": "859b6c008c0f26f5461abc5e71ca04f3cde6d2b24f7ea9491fceda58e76202c6",
     "src/server/chat_speaker_backend.cpp": "c6bbd91640521f96d26051f8e2b5320dd756ce35b631ed367439b230945d906f",
     "src/server/chat_speaker_execution.cpp": "d53c92b11221302bae76287203569667ba770914d0f4dd103a0347f799c000a0",
     "src/server/chat_speaker_turns.cpp": "e2579cea71db5b497da0d953f90877aa9b2f020ebc5e9edff853ce839d05a09f",
     "src/server/chat_speech.cpp": "3bdd2f71881a5634c7d9ff66b844986b1eec31536ec36b63a21f2fc50db3346b",
-    "src/server/chat_speech_prompt.cpp": "bb1aa0fecd31b1d936b52dea6ae6a27ce2aef75db399a24b8d9b259c197747cc",
+    "src/server/chat_speech_prompt.cpp": "60eb1a09125919ee57035988750e40a68383af292d838a31acb9c533600e7332",
     "src/server/chat_storage.cpp": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e",
     "src/server/chat_storage_options.cpp": "44a9da20f7f72b2fc448a02d09fdfb112c38b7cb0a9c8eca3296e43d5c32d99c",
     "src/server/chat_template.cpp": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
     "src/server/chat_tool_history.cpp": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
-    "src/server/chat_tts_backend.cpp": "b2e1781f2b3e4efdaf64b311bbbbdd653e2cc4f1e2e1eb3718ff8018f0a8e9f9",
+    "src/server/chat_tts_backend.cpp": "3cdcc2dab265845f1d2d447343dcd4d7635a5d86d20d7408eb679c9d5f2c89dc",
     "src/server/chat_tts_execution.cpp": "5135266ea21bd21ea5760c9317fd352ad8b541af4a790f6df7fe17aa99f2c78b",
     "src/server/chat_vad_backend.cpp": "6a84890c85d7053c1e94aa027f28b19e3eab1773c5a5dd6d9ab30ac255ea9f80",
     "src/server/chat_vector_ingestion.cpp": "c7d68161d44dddc3c60d0a9e13cc262f201df3de4a71358cf5c0c4e9a847c5dd",
     "src/server/chat_vector_search.cpp": "0a94a751cbd930e7186b3e8141299d40ca9e89d88291652139d1a57d7398c263",
-    "src/server/chat_voice_backend.cpp": "1fb46a670c39589c8bb05ab09b22f84514fe1626b1e26668b1ee28030fe0b1ce",
+    "src/server/chat_voice_backend.cpp": "c4837838fefb6d1d0ec7f85b664eb7e1cce7bd85b0ce8bdd2647e6f76ae54a1f",
     "src/server/chat_voice_design.cpp": "88f5de82f9dc14164c58ba64d1d9c88898a089f4d6503cc71f136cd65d722e2d",
     "src/server/chat_voice_evidence.cpp": "76c60aaa17e53fcbf20e2bebed83c66c9c2bcbc3fbcf7dfa249294903f4757bf",
     "src/server/chat_voice_execution.cpp": "c320fcf36617c571f144fae0e658edf3c4cc5ec410f673ab203ed6c4c3331037",
@@ -4642,7 +4648,7 @@
     "src/server/contracts/openai_webhook_types_v1.json": "eb26dfeed54d544ca1d820ab2d95b19c3ac811cef50a4f5746839b5b74e9f739",
     "src/server/conversation_api.cpp": "ec65f0359467c68ac58ef07e63142604966072bb1900d4ff1dd2b95a36d8b832",
     "src/server/conversation_state.cpp": "dfeded16d6a0a489cb32dabf13e3a3f1312c56b398b0e6a06a4a02326a7c6a50",
-    "src/server/cuda_memory_backend.h": "aabc6d78d2925ec5280e270964d79d3164ce706732a674b88215554a34d0e6a5",
+    "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
     "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
     "src/server/custom_regex.cpp": "eb8ab53b44dbb9ec2011676a854a18e38244975e76955b74a441829bdd67031a",
     "src/server/custom_regex.h": "4916fea56e31101ba2352675c918b82fe76b785b8559c87683d8cc531c3624d5",
@@ -5012,7 +5018,7 @@
     "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
     "src/server/translation_media_call.cpp": "cf67d573dc652ba02820b144e4a42183077f2d0a512957afeabbba7109856d02",
     "src/server/translation_media_call.h": "debbe4707b370f19ec750f7a4c9ab912361103a24e3e966b0444ef643b6c3f95",
-    "src/server/tts_assets.cpp": "b4b011e896c86e11c0a1fdb12e5e1c3f2fcc2361aff99ccbc88e40f3e4539c04",
+    "src/server/tts_assets.cpp": "32d5fff512d9606ee7343b8adbd28335953f6ee777c5d3d78bd3a3d33926de95",
     "src/server/tts_service.cpp": "c687ee37449efe0561ed3541aeaa36a41b66df1014b6900644ec9e05656edd22",
     "src/server/tts_upload.cpp": "0afa3fa3704b2c2a07ad3fa93916e64f85d66b703de20f987d9ce047ac0d4986",
     "src/server/uploads.cpp": "fb613555a81eefbeea0a7b0151208ee516e08eee27483b70c59df0619b6477f9",
@@ -5126,7 +5132,7 @@
     "tools/serve_gateway/gateway.py": "41cf46a51f0939df2fe50ad1dfd5205b6f4c41e4dcef41fa3c62c61625ae89a0",
     "tools/serve_host/native.py": "e79c3523879c90adba893c69ced359c2eef8dd3c7b6f53615610f3f4c00ca8c3",
     "tools/serve_recovery/__init__.py": "33c953cdec79c42cfed4cc996815e673ad3084470aa0dfbcb6077077617463d7",
-    "tools/serve_recovery/acceptance.py": "37e1d9e04a7dd5077c6a282721ebed93bf0a4d395b520f8dc90585a934a9b268",
+    "tools/serve_recovery/acceptance.py": "bd787667507611e1e823a89f62395690d97aa67644d8bf8b4a97e2029ff25db9",
     "tools/serve_recovery/acceptance_owner.py": "2da6981b72904f80638a6f81d38e56c9301d42a143db36b264d3d4bc8205f3fb",
     "tools/serve_recovery/access_control.py": "3f65d1257735880343990cca6e5c16409ab18b60a707bd901ff0a0dd4c957b1a",
     "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
@@ -5137,7 +5143,7 @@
     "tools/serve_recovery/build_tools.py": "01719007624aadaa2837f71854e6dc1f9de912a80a8036d79629f5e9ed1c22cc",
     "tools/serve_recovery/bundle.py": "5c81343e292005e439400f87ead7161931cdd396e9281491bd7b6b163d6d38da",
     "tools/serve_recovery/child.py": "2e2f579ec0df2497892532e71a9d585eefb5a92323ac3d7697bd4ff9919e3fda",
-    "tools/serve_recovery/cold_acceptance.py": "1ff54a437fc8b757ee9559dbe1770419723dea5cb3ca810173a09ba340179c82",
+    "tools/serve_recovery/cold_acceptance.py": "94c5bab85d3d2b0932505e4af35d728b02b9b4116ad5a7b96e662d0f656a7b1b",
     "tools/serve_recovery/cold_admission.py": "f5d449ee8b45963906de91a3cdee8c7c168243dbac8b8393185feb5d86b8ee72",
     "tools/serve_recovery/cold_authority.py": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807",
     "tools/serve_recovery/cold_channel.py": "e27649148f17f667aa105046c5d84f7817a78f213f584c7c39488239f1fe130f",
@@ -5219,9 +5225,9 @@
     "tools/serve_recovery/profile_duplex_reuse.py": "bc859bb6d52dcd06b2ce4dd00474dd1edd9a93c504944f4f64333c3f7eda0361",
     "tools/serve_recovery/profile_duplex_source.py": "b05094553f2aa4db55da549e5c08e3cb3a038726fa101610745ecd3b26d8da13",
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
-    "tools/serve_recovery/profile_evidence.py": "d36e8647f148f2e3ca99d53c8fbdc131607cb6d992ad8512fccc8fd74d449918",
+    "tools/serve_recovery/profile_evidence.py": "6fdbc348fea2035fccf71f084526d2af262ea1aed3eef47e06231073e5f26663",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "c8cd43a507843b82171397fc7f89ac5644fa4427b99e3a53829be7139ac90431",
+    "tools/serve_recovery/profile_live_reuse.py": "89b5aa544e3e17d8086312f333bbd0ba681d7891d6865636ce63062d0cb82ab6",
     "tools/serve_recovery/profile_managed_acceptance.py": "40afc88e4332ff604a0a7cf77af865eab06fd43857f2832bc2d5c588792903a5",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",
@@ -5229,7 +5235,7 @@
     "tools/serve_recovery/profile_mcp_reuse.py": "c1da2ae33277ca9e250bdaabf29c5d4ed4490981a4d3aa297845088207490f3d",
     "tools/serve_recovery/profile_mcp_source.py": "ca8f30b89a355623bc7d2ae8a3d3bb8b63fe797c49699ff5ec8e65746e0efff6",
     "tools/serve_recovery/profile_memory.py": "b7681b4d41eb3f378aa33d0b52ddcf6eb9610d9e592ef7e9bd98bd7e507e04a5",
-    "tools/serve_recovery/profile_migration.py": "1ef655fb67185f3aca5c2c2096baa5e70563c4d78a4682cc1b53fbe00c8c2971",
+    "tools/serve_recovery/profile_migration.py": "e882e928519c9d060abaa003f4e9f4320a9d299b187ea5d1a3dad0aa89d5febe",
     "tools/serve_recovery/profile_policy.py": "8ab6134b788a109d4ace974e23a268c5ea785d60e26141c3106b43e3eb3fc34b",
     "tools/serve_recovery/profile_primary_review.py": "0d3f063119af8fac2b29e4342f3ff431975b2ffa33795f8a3421d6807bbd8292",
     "tools/serve_recovery/profile_prompt.py": "b4f27fb5f9dc9dcb267638a47d08aa98577886a800e20b2c41ba424987a7bf47",
@@ -5321,7 +5327,7 @@
     "tools/serve_service/monitor_control.py": "4dbf6bc178df8dac83fbb9ed801ecf7d63ecc0bd28360f8b92c9a8555ca37788",
     "tools/serve_service/nvml_acceptance.py": "8db02e4ed57a83f13c8b69d91d1176934fb686895f990ad91eabc75400338e5c",
     "tools/serve_service/nvml_policy.py": "817b2500044cd2eeed4277ad95d2686bf11f4785282ea1149beb63d62b0ef9a6",
-    "tools/serve_service/package.py": "f753a6e133cbb51c2f93cf768ec95795ac4ff6d6082717aa91dbb5d94a1315e3",
+    "tools/serve_service/package.py": "e257c3682baa5d1a60f8858436fd81b8d5c051685294c1c813ebda46372c4926",
     "tools/serve_service/resource_cpu.py": "429be87556272388bf3a4f163b8f77f590da25187f8e7f2a4bfbf7752fd205e1",
     "tools/serve_service/resource_driver_cpu.py": "92830ecaff6f6f9403659127e4ded50d524a84db87af8b47644092f37203855c",
     "tools/serve_service/resource_kernel.py": "6ccf288aebf24c4a7ea3646898cc05d4ba03618c53dc738e026490ef6e1bdd34",
@@ -5340,7 +5346,7 @@
     "tools/serve_soak/native_contract.py": "53f1f1a256f8621a746a97e673d1700ceb50aa256fa414e77575513357ca30c2",
     "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
     "tools/serve_soak/native_report.py": "db8e62faaa5ef6178ce62737e551435cda7b86d892d7eae7e11db3ac4b594c3c",
-    "tools/serve_soak/native_stage.py": "13391d90185c760014c047bc7788dc7a58397280a0a39791537fe2b501cfa1eb"
+    "tools/serve_soak/native_stage.py": "d0adca006d0b665dc80c78e3719d4d38a4af2f4d0541137683db51ec51da20e7"
   },
   "input_contract_review": "docs/SERVE_INPUT_CONTRACT_2026-11-02.md",
   "resource_review": "docs/SERVE_RESOURCE_BOUNDARIES_2026-11-02.md",
@@ -7222,14 +7228,16 @@
     },
     "POST /v1/audio/speech": {
       "semantics": "原生可选TLS入口按业务准入转发Speech JSON/二进制/SSE；无强制外部代理。",
-      "boundary": "24项CPU已过；当前HTTP/SDK/真实内容待验，未交付默认。4倍内容、注册voice、Chat音频历史仍是必做任务。",
+      "boundary": "内置音色与客户已授权的样本音色有发行业务回执。提示词音色供 Live 使用。4 倍语速的原速听感仍待人工验收。",
       "evidence": [
         "docs/SERVE_NATIVE_TTS_2026-11-18.md",
         "src/server/chat_speech.cpp",
         "src/server/chat_tts_backend.cpp",
         "src/server/chat_tts_execution.cpp",
         "tests/server_speech_output_test.cpp",
-        "tests/server_http_session_test.cpp"
+        "tests/server_http_session_test.cpp",
+        "docs/evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
+        "docs/evidence/serve-prompt-voice-20261201/business.json"
       ]
     },
     "OPTIONS /v1/audio/speech": {
@@ -7257,15 +7265,17 @@
       ]
     },
     "DELETE /v1/audio/voices/{voice_id}": {
-      "semantics": "原生样本音色/consent生命周期，鉴权客户域、独立音频核验、原子同人关联及撤销。",
-      "boundary": "源码与针对CPU已验证，真实音频/HTTP及有状态回退仍待验。提示词音色另有后端任务；不能由样本路径替代。",
+      "semantics": "客户可撤销自己签发的样本或提示词音色。跨客户撤销与重复撤销均返回 404。",
+      "boundary": "六版官方 SDK 已完成提示词音色签发和撤销。两档原生 TLS 配置、模型重建、网关故障后由注册备用包接管，均有独立 Live 转写与租户隔离记录。",
       "evidence": [
         "src/server/voice_api.cpp",
         "src/server/chat_voices.cpp",
         "src/server/chat_voice_evidence.cpp",
         "src/server/voice_registry.cpp",
         "tests/server_voice_api_test.cpp",
-        "docs/SERVE_CUSTOM_VOICES_2026-11-18.md"
+        "docs/SERVE_CUSTOM_VOICES_2026-11-18.md",
+        "docs/evidence/serve-prompt-voice-20261201/sdk.json",
+        "docs/evidence/serve-prompt-voice-20261201/managed.json"
       ]
     },
     "GET /v1/audio/voice_consents": {
@@ -7365,15 +7375,17 @@
       ]
     },
     "POST /v1/audio/voices": {
-      "semantics": "原生样本音色/consent生命周期，鉴权客户域、独立音频核验、原子同人关联及撤销。",
-      "boundary": "源码与针对CPU已验证，真实音频/HTTP及有状态回退仍待验。提示词音色另有后端任务；不能由样本路径替代。",
+      "semantics": "样本音色按同一客户的授权录音核验。提示词音色由已配置的 VoiceDesign 生成私有样本及参考编码，可在 Live 按签发 ID 复用。",
+      "boundary": "六版官方 SDK 已完成提示词音色签发和撤销。两档原生 TLS 配置、模型重建、网关故障后由注册备用包接管，均有独立 Live 转写与租户隔离记录。",
       "evidence": [
         "src/server/voice_api.cpp",
         "src/server/chat_voices.cpp",
         "src/server/chat_voice_evidence.cpp",
         "src/server/voice_registry.cpp",
         "tests/server_voice_api_test.cpp",
-        "docs/SERVE_CUSTOM_VOICES_2026-11-18.md"
+        "docs/SERVE_CUSTOM_VOICES_2026-11-18.md",
+        "docs/evidence/serve-prompt-voice-20261201/sdk.json",
+        "docs/evidence/serve-prompt-voice-20261201/managed.json"
       ]
     },
     "OPTIONS /v1/realtime": {
@@ -14316,6 +14328,38 @@
       "docs/evidence/serve-web-preview-content-20261201/capacities.json",
       "docs/evidence/serve-web-preview-content-20261201/default.json",
       "docs/evidence/serve-web-preview-content-20261201/profiles.json"
+    ]
+  },
+  "prompt_voice_resources_and_recovery_20261201": {
+    "routes": [
+      "POST /v1/audio/voices",
+      "DELETE /v1/audio/voices/{voice_id}",
+      "POST /v1/audio/speech"
+    ],
+    "sources": [
+      "include/q4t/server/chat_server.h",
+      "include/q4t/server/tts_assets.h",
+      "src/server/chat_asr_backend.cpp",
+      "src/server/chat_server.cpp",
+      "src/server/chat_speech_prompt.cpp",
+      "src/server/chat_tts_backend.cpp",
+      "src/server/chat_voice_backend.cpp",
+      "src/server/cuda_memory_backend.h",
+      "src/server/tts_assets.cpp",
+      "tools/serve_recovery/acceptance.py",
+      "tools/serve_recovery/cold_acceptance.py",
+      "tools/serve_recovery/profile_evidence.py",
+      "tools/serve_recovery/profile_live_reuse.py",
+      "tools/serve_recovery/profile_migration.py",
+      "tools/serve_service/package.py",
+      "tools/serve_soak/native_stage.py"
+    ],
+    "evidence": [
+      "docs/evidence/serve-prompt-voice-20261201/sdk.json",
+      "docs/evidence/serve-prompt-voice-20261201/speech-weight-memory.json",
+      "docs/evidence/serve-prompt-voice-20261201/qualified-packages.json",
+      "docs/evidence/serve-prompt-voice-20261201/managed.json",
+      "docs/evidence/serve-prompt-voice-20261201/native-source-preflight.json"
     ]
   }
 }
