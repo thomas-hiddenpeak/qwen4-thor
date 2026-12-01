@@ -470,6 +470,7 @@ set(protocol_inputs
   src/server/chat_voice_execution.cpp
   src/server/chat_voice_evidence.cpp
   src/server/chat_voices.cpp
+  src/server/chat_voice_design.cpp
   src/server/speech_codec_stream_protocol.h
   src/server/speech_codec_stream.cpp
   src/server/speech_codec_stream_worker.cpp

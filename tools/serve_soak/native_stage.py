@@ -74,7 +74,8 @@ def prepare(args):
                    'new private output required; preserve prior evidence')
     package = args.package.resolve(strict=True)
     refresh = runpy.run_path(str(ROOT/'tools/serve_recovery/cold_acceptance.py'))
-    manifest, receipt = refresh['reviewed_package'](package, bundle, engine)
+    native_commit = getattr(args, 'native_source_commit', None)
+    manifest, receipt = refresh['reviewed_package'](package, bundle, engine, native_commit)
     policy = engine.read(package/'gateway-policy.json')
     clients = engine.read(package/'engine/client-policy.json')['clients']
     alpha = next((c for c in clients if c['id'] == 'alpha'), None)
@@ -112,6 +113,8 @@ def prepare(args):
         requests=CONTRACT.requests(args.model), automatic_request_replay=False,
         day_run_owner='user', performance_acceptance=False,
         package_reused_unchanged=True, default_changed=False)
+    if native_commit is not None:
+        plan['native_source_commit'] = native_commit
     save(out/'plan.json', plan)
     save(out/'handoff.json', dict(plan=str(out/'plan.json'),
         status=[str(package/'bin/q4t'), 'service', 'status', '--state',
@@ -387,6 +390,8 @@ def main():
     parser.add_argument('mode', choices=('prepare', 'check', 'run', 'actor',
                                         'launcher', 'controller'))
     parser.add_argument('--package', type=Path, default=ROOT/'build/service')
+    parser.add_argument('--native-source-commit',
+                        help='verified ancestor used to build retained native programs')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--profile', choices=tuple(CONTRACT.PROFILES), default='short')
     parser.add_argument('--audio', action='store_true',
@@ -395,6 +400,8 @@ def main():
     parser.add_argument('--plan', type=Path)
     parser.add_argument('--config', type=Path)
     args = parser.parse_args()
+    if args.native_source_commit is not None and args.mode != 'prepare':
+        parser.error('--native-source-commit belongs to prepare')
     if args.audio and args.mode != 'prepare':
         parser.error('--audio selects the workload during prepare')
     if args.mode == 'prepare':

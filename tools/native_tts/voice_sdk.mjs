@@ -12,6 +12,9 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 
 function legacyControl(client, action, fields) {
   const consents = '/audio/voice_consents', voices = '/audio/voices';
+  if (action === 'voice_create' && fields.type === 'prompt') {
+    return client.post(voices, { body: fields });
+  }
   if (action === 'consent_create' || action === 'voice_create') {
     const body = new FormData();
     for (const [key, value] of Object.entries(fields)) body.set(key, value);
@@ -64,7 +67,10 @@ export async function execute(config, { fetchImpl = globalThis.fetch } = {}) {
     'speech', 'chat', 'chat_retrieve', 'transcribe'];
   assert.ok(actions.includes(config.action), 'unknown Voice SDK action');
   const body = { ...config.request };
-  if (['consent_create', 'voice_create', 'transcribe'].includes(config.action)) {
+  const promptVoice = config.action === 'voice_create' && body.type === 'prompt';
+  if (promptVoice) assert.ok(!('audio' in config), 'prompt voice SDK input contains an audio fixture');
+  if (['consent_create', 'transcribe'].includes(config.action) ||
+      (config.action === 'voice_create' && !promptVoice)) {
     const { path, sha256 } = config.audio;
     assert.ok(isAbsolute(path), 'absolute fixed SDK input required');
     const st = fs.lstatSync(path);

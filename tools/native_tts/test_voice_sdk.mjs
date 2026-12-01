@@ -75,6 +75,24 @@ test('official voice and consent create preserve multipart bytes and fields', as
   }
 });
 
+test('named prompt voice keeps optional text and sends no audio file', async () => {
+  for (const optional of [{}, { model: 'auto', script_hint: 'Good morning.' }]) {
+    const request = { type: 'prompt', name: 'Local voice', prompt: '平静、自然。', ...optional };
+    const answer = { ...voice, name: request.name, type: request.type, prompt: request.prompt };
+    const { result, seen } = await call(config('voice_create', request), answer);
+    assert.equal(result.ok, true);
+    assert.equal(result.invocation, 'named');
+    assert.deepEqual(result.result, answer);
+    assert.equal(seen.url.pathname, '/voice-test/v1/audio/voices');
+    const fields = await new Response(seen.raw, {
+      headers: { 'content-type': seen.content_type },
+    }).formData();
+    assert.deepEqual([...fields].sort(), Object.entries(request).sort());
+    await assert.rejects(call({ ...config('voice_create', request), audio: {} }, answer),
+      /audio fixture/);
+  }
+});
+
 test('metadata uses original SDK IDs and verbs without automatic pagination', async () => {
   const list = { object: 'list', data: [consent], has_more: true,
     first_id: consent.id, last_id: consent.id };

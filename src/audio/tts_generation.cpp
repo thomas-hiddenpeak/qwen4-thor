@@ -49,10 +49,7 @@ Status PlanPrompt(TtsVariant variant, std::span<const int32_t> text,
                   bool non_streaming, size_t max_context, TtsPrompt* out) {
   if (!out || text.empty() || text.size() > 32700 ||
       instruction.size() > 32700 || !Content(text) || !Content(instruction) ||
-      max_context > 32768 ||
-      (variant != TtsVariant::kCustomVoice06B &&
-       variant != TtsVariant::kCustomVoice17B &&
-       variant != TtsVariant::kBase17B))
+      max_context > 32768 || !IsTtsVariant(variant))
     return Status::Fail("TTS literal content or context invalid");
   if (variant == TtsVariant::kCustomVoice06B && !instruction.empty())
     return Status::Fail("TTS instructions require the qualified 1.7B model");
@@ -72,15 +69,18 @@ Status PlanPrompt(TtsVariant variant, std::span<const int32_t> text,
       {"sichuan_dialect", 2062}};
   const auto speaker = Lower(voice), lang = Lower(language);
   const bool base = variant == TtsVariant::kBase17B;
+  const bool design = variant == TtsVariant::kVoiceDesign17B;
   if ((base && (!voice.empty() || !SpeakerEmbedding(embedding))) ||
-      (!base && !embedding.empty()))
+      (design && !voice.empty()) || (!base && !embedding.empty()))
     return Status::Fail("TTS speaker condition differs from model");
   const int speaker_id =
       base ? TtsPromptRow::kSpeakerCondition : TtsBuiltinVoiceId(voice);
   int language_id = -2;
   for (const auto& [name, id] : languages)
     if (name == lang) language_id = id;
-  if ((!base && speaker_id < 0) || language_id == -2)
+  if ((!base && !design && speaker_id < 0) || language_id == -2 ||
+      ((base || design) &&
+       (lang == "sichuan_dialect" || lang == "beijing_dialect")))
     return Status::Fail("TTS voice or language is not in the pinned model");
   if (lang == "auto" || lang == "chinese") {
     if (speaker == "eric") language_id = 2062;
@@ -108,7 +108,9 @@ Status PlanPrompt(TtsVariant variant, std::span<const int32_t> text,
     prefix = {2155, 2156, 2157};
   else
     prefix = {2154, 2156, language_id, 2157};
-  prefix.push_back(speaker_id);
+  // VoiceDesign has no trained speaker table or reference embedding. Its
+  // official codec prefill goes directly from the language prefix to BOS.
+  if (!design) prefix.push_back(speaker_id);
   for (const auto id : prefix) p.prefill.push_back({p.pad_index, id});
   p.prefill.push_back({bos, 2148});
   if (non_streaming) {
@@ -259,6 +261,23 @@ Status ValidateTtsPrompt(const TtsPrompt& p) {
     return Status::Fail("TTS speaker condition ownership invalid");
   for (const auto i : p.trailing_text)
     if (!index(i)) return Status::Fail("TTS trailing text outside storage");
+  return {};
+}
+
+Status ValidateTtsPrompt(const TtsPrompt& p, TtsVariant variant) {
+  if (auto status = ValidateTtsPrompt(p); !status) return status;
+  if (!IsTtsVariant(variant) ||
+      (variant == TtsVariant::kBase17B) != !p.speaker_embedding.empty())
+    return Status::Fail("TTS condition and trained weight variant differ");
+  const auto bos = std::find_if(
+      p.prefill.begin(), p.prefill.end(), [&](const TtsPromptRow& row) {
+        return row.codec_id == 2148 && p.text_ids[row.text_index] == 151672;
+      });
+  const bool design_prefix = bos != p.prefill.end() &&
+                             bos != p.prefill.begin() &&
+                             (bos - 1)->codec_id == 2157;
+  if ((variant == TtsVariant::kVoiceDesign17B) != design_prefix)
+    return Status::Fail("TTS speaker prefix and trained weight variant differ");
   return {};
 }
 

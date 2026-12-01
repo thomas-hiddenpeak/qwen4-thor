@@ -23,6 +23,7 @@ def native_token_observer(generation):
 
 def native_live_binding(realtime, live):
     """Review concrete primary ownership; wire shapes alone are not execution."""
+    live = ' '.join(live.split())
     if 'HandleLive(fd, path, headers, initial, accept)' not in realtime or \
             'path.substr(0, path.find(\'?\')) == "/v1/live/sessions"' not in realtime or \
             not all(marker in live for marker in (
@@ -33,10 +34,10 @@ def native_live_binding(realtime, live):
                 'MapLiveStartupHistory(', 'PrepareChatPrompt(',
                 'PlanNativeLiveClient(', 'requests_.Register(',
                 'requests_.Remove(control)',
-                'RunRealtimeConversation(client, job, control, delta, speech)',
+                'RunRealtimeConversation(client, job, control, delta, speech, std::nullopt, VoiceUse::kLive)',
                 'std::make_unique<NativeLiveClientBackend>',
                 'clients_.Authenticate(headers.client_id, headers.gateway_token)',
-                'return session.Finalized()', 'session.Join()')):
+                'if (!session.Finalized()) return false;', 'http->BeforeTerminal();', 'session.Join()')):
         raise ValueError('review native Live primary execution and ownership')
 
 
@@ -822,11 +823,11 @@ def mutation_checks(inventory, actual):
             raise ValueError('native output omission escaped review')
     realtime = (ROOT / 'src/server/chat_realtime.cpp').read_text()
     live = (ROOT / 'src/server/chat_live.cpp').read_text()
-    for marker in ('RunRealtimeConversation(client, job, control, delta, speech)',
+    for marker in ('RunRealtimeConversation(client, job, control, delta, speech, std::nullopt, VoiceUse::kLive)',
                    'clients_.OwnsIdentity(client)', 'tok_->Encode(',
-                   'return session.Finalized()'):
+                   'if (!session.Finalized()) return false;'):
         try:
-            native_live_binding(realtime, live.replace(marker, 'omitted'))
+            native_live_binding(realtime, ' '.join(live.split()).replace(marker, 'omitted'))
         except ValueError:
             pass
         else:

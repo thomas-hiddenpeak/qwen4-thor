@@ -17,6 +17,8 @@ python3 -B tools/serve_soak/native_stage.py check \
   --plan .q4t-work/operator-native-soak/day-01/plan.json
 ```
 
+如果发行包复用先前构建的原生程序，在 `prepare` 时可传入 `--native-source-commit <完整提交哈希>`。该提交须为当前源码的祖先。准备和后续检查会逐一核对该提交中的原生文件，控制代码与当前服务包仍逐文件核对。同一参数也适用于 `tools/serve_recovery/cold_acceptance.py prepare`。
+
 选择新的目录保留每次计划；来源/包/默认变化会拒绝旧plan，不删掉旧
 execution重试。已接受short且你准备好长时间占用GPU后，显式执行：
 

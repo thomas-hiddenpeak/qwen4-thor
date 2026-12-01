@@ -189,15 +189,19 @@ def tts_capabilities(value):
     asr = ({name: {} for name in package.ASR_AUXILIARY
             if transcription.get(name, {}).get('configured') is True}
            if transcription.get('configured') is True else None)
+    design = value.get('voice_registration', {}).get('prompt_voice_design', False)
+    ledger.require(type(design) is bool, 'invalid VoiceDesign activation')
     profile_contract.tts_capability_binding(
         package.NATIVE_TTS if builtin else None, value,
-        package.NATIVE_TTS_BASE if base else None, asr)
+        package.NATIVE_TTS_BASE if base else None, asr,
+        package.NATIVE_TTS_DESIGN if design else None)
     # The root model selects an active family. Normalize that selection
     # into a set of fixed qualified families, so adding Base does not replace
     # a previously accepted builtin family (or an inactive model declaration).
     speech['qualified_families'] = {}
     for name, active, fixed in [('builtin', builtin, package.NATIVE_TTS),
-                                 ('base', base, package.NATIVE_TTS_BASE)]:
+                                 ('base', base, package.NATIVE_TTS_BASE),
+                                 ('design', design, package.NATIVE_TTS_DESIGN)]:
         if active:
             speech['qualified_families'][name] = dict(fixed)
     for key in package.NATIVE_TTS:
@@ -209,7 +213,11 @@ def tts_capabilities(value):
     if registration is not None:
         ledger.require(type(registration.get('enabled')) is bool,
                        'invalid voice registration activation')
-        registration['enabled'] = dict(enabled=True) if registration['enabled'] else {}
+        for key in ('enabled', 'prompt_voice_design', 'audio_sample_enabled'):
+            if key in registration:
+                registration[key] = dict(enabled=True) if registration[key] else {}
+        if 'types' in registration:
+            registration['types'] = {name: True for name in registration['types']}
     for item in (speech, chat):
         item['enabled'] = dict(enabled=True) if enabled else {}
 
@@ -786,6 +794,16 @@ def permit(previous, target, previous_evidence, target_evidence,
         (old_base is None and new_base is not None and extension and
          allow_capability_extension and not automatic),
         'migration would change or remove qualified TTS Base identity/capacity')
+    old_design, new_design = (registry['identity'].get('native_tts_design')
+                              for registry in (previous, target))
+    if old_design is not None:
+        ledger.require(new_design is not None and
+            all(old_design[k] == new_design[k] for k in package.NATIVE_TTS_DESIGN) and
+            (old_design['limits'] == new_design['limits'] or base_capacity),
+            'migration would remove or replace qualified VoiceDesign')
+    elif new_design is not None:
+        ledger.require(extension and allow_capability_extension and not automatic,
+                       'VoiceDesign activation requires an explicit qualified extension')
     old_asr, new_asr = (registry['identity'].get('native_asr')
                         for registry in (previous, target))
     audio_extension, asr_capacity = (audio_change(old_asr, new_asr,
@@ -854,7 +872,10 @@ def permit(previous, target, previous_evidence, target_evidence,
         **(dict(from_native_tts=copy.deepcopy(old_tts),
                 to_native_tts=copy.deepcopy(new_tts)) if voice or tts_capacity else {}),
         **(dict(from_native_tts_base=copy.deepcopy(old_base),
-                to_native_tts_base=copy.deepcopy(new_base)) if voice else {})))
+                to_native_tts_base=copy.deepcopy(new_base)) if voice else {}),
+        **(dict(from_native_tts_design=copy.deepcopy(old_design),
+                to_native_tts_design=copy.deepcopy(new_design))
+           if voice and (old_design is not None or new_design is not None) else {})))
 
 
 def voice_transition(value):
@@ -870,7 +891,16 @@ def voice_transition(value):
         ledger.require(builtin is None or base is None or
             builtin['limits'] == base['limits'],
             'voice migration families must share effective limits')
+        design = value.get(prefix+'_native_tts_design')
+        if design is not None:
+            profile_contract.tts_configuration(design, design=True)
+            ledger.require(base is not None and design['limits'] == base['limits'],
+                           'VoiceDesign migration requires the corresponding Base capacity')
         contexts.append(base is not None)
+    if 'from_native_tts_design' in value:
+        ledger.require(value['to_native_tts_design'] is not None,
+                       'voice migration would remove qualified VoiceDesign')
+        added |= value['from_native_tts_design'] is None
     ledger.require(any(contexts), 'voice migration lacks a Base binding')
     for name in ('tts', 'tts_base'):
         before, after = (value[prefix+'_native_'+name] for prefix in ('from', 'to'))
@@ -911,7 +941,9 @@ def validate(value):
         *(('target_capabilities_sha256',) if extension or backend or audio or tts or voice else ()),
         *(('from_native_asr', 'to_native_asr') if backend or audio or tts or voice else ()),
         *(('from_native_tts', 'to_native_tts') if tts or voice else ()),
-        *(('from_native_tts_base', 'to_native_tts_base') if voice else ())))
+        *(('from_native_tts_base', 'to_native_tts_base') if voice else ()),
+        *(('from_native_tts_design', 'to_native_tts_design') if voice and
+          ('from_native_tts_design' in value or 'to_native_tts_design' in value) else ())))
     ledger.require(value['format'] in (FORMAT, CAPACITY_FORMAT, EXTENSION_FORMAT,
                                       BACKEND_CAPACITY_FORMAT, AUDIO_EXTENSION_FORMAT,
                                       TTS_CAPACITY_FORMAT, VOICE_FORMAT) and

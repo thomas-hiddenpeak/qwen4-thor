@@ -103,10 +103,8 @@ TtsComputeResult TtsGenerationRun::Begin(
   for (size_t i = 0; i < 15; ++i)
     if (!weights.code_embeddings[i] || !weights.code_heads[i])
       return Invalid("TTS synthesis code-predictor weights missing");
-  if (auto s = ValidateTtsPrompt(prompt); !s) return {s, cudaSuccess};
-  if ((weights.variant == TtsVariant::kBase17B) !=
-      !prompt.speaker_embedding.empty())
-    return Invalid("TTS condition and trained weight variant differ");
+  if (auto s = ValidateTtsPrompt(prompt, weights.variant); !s)
+    return {s, cudaSuccess};
   if (auto s = PlanTtsGenerationWorkspace(
           weights.variant, prompt.text_ids.size(), prompt.prefill.size(),
           max_frames, bytes, &layout_, prompt.reference_codes.size());

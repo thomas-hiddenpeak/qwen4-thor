@@ -118,6 +118,8 @@ def prepare(args):
                        if base['settings'].get('native_tts') else None),
         tts_base_model_dir=(Path(base['settings']['native_tts_base']['directory'])
                             if base['settings'].get('native_tts_base') else None),
+        tts_design_model_dir=(Path(base['settings']['native_tts_design']['directory'])
+                            if base['settings'].get('native_tts_design') else None),
         tts_limits=(base['settings'].get('native_tts') or
                     base['settings'].get('native_tts_base', {})).get('limits'),
         asr_model_dir=(Path(base['settings']['native_asr']['directory'])

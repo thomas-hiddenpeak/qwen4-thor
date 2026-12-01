@@ -1,0 +1,360 @@
+{
+  "format": "q4t-prompt-voice-official-sdk-v1",
+  "status": "PASS",
+  "date": "2026-12-01",
+  "mode": "Candidate engine, media-disabled light test configuration, PID-bound admission fixture and real native TLS ingress",
+  "scope": "Six actual voice create/delete methods or generic official requests and three named Live sessions. Registered capacities and Guardian recovery are separate.",
+  "candidate_engine": "6193e395947109ac58c9c8ea5c0d9be436d14ee6b4c9e485bc70674beadddfc5",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "client_attempts": {
+    "python-2.8.1": [
+      {
+        "action": "voice_create",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "generic",
+        "method": "POST",
+        "path": "/audio/voices",
+        "request_mime": "application/json",
+        "request_sha256": "1e633bce465a2a934c2e73a4f7769b143acd686ec8ff480241f066a42e246f60",
+        "response_sha256": "a3b5cbec2f8ef7e5b84cbb870e86883ab8d3ba44fa2fe8136a5b2e5cab03c14f",
+        "voice": "voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+        "optional": [
+          "script_hint"
+        ]
+      },
+      {
+        "action": "voice_delete",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "generic",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+        "request_mime": "application/json",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "daada668780441301c00dd1ec21142d4efe16c32a5bacd563268c623038482d2"
+      },
+      {
+        "action": "voice_delete",
+        "label": "already-deleted",
+        "role": "alpha",
+        "status": 404,
+        "invocation": "generic",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+        "request_mime": "application/json",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ],
+    "python-2.33.0": [
+      {
+        "action": "voice_create",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "generic",
+        "method": "POST",
+        "path": "/audio/voices",
+        "request_mime": "application/json",
+        "request_sha256": "79a62a45cd94f25f9410d5aee53bc4fcfbe72cede055310f78e85e06d0510a57",
+        "response_sha256": "2505f3e6ff21b5821dd3918556b016abb474f5bf7f685231702546ea108f2c63",
+        "voice": "voice_8bc1ae1863168da6a9e6f536b8b9a88b",
+        "optional": [
+          "model",
+          "script_hint"
+        ]
+      },
+      {
+        "action": "voice_delete",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "generic",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_8bc1ae1863168da6a9e6f536b8b9a88b",
+        "request_mime": "application/json",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "aad4fbf3f735c04bdb7b90d089315a04c7fecd54f3b0a3a79a63122d3248f7a7"
+      }
+    ],
+    "python-3.42.1": [
+      {
+        "action": "voice_create",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "POST",
+        "path": "/audio/voices",
+        "request_mime": "multipart/form-data",
+        "request_sha256": "df9fb5a83e3e5a7873523a5b95fd4255a0e31e1c02c0acfa2255190efb085597",
+        "response_sha256": "22f38aea8dcfbd93bba1c02a3144552c74ec4dfcb8e3c05544c41ef9b4f6f925",
+        "voice": "voice_94d1fe4e2c867221ff3be0374611a5f1",
+        "optional": [
+          "script_hint"
+        ]
+      },
+      {
+        "action": "transcribe",
+        "label": "live-asr",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "request_mime": "multipart/form-data",
+        "request_sha256": "cfb0575abb75f3f083868151910e1b2e2b04623c8b0f7824be69d56dd7aff3c6",
+        "response_sha256": "8f72979b337a53492271d4998a00da46d6ee33c59ede7d722d47a0c7075fe7bc"
+      },
+      {
+        "action": "voice_delete",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_94d1fe4e2c867221ff3be0374611a5f1",
+        "request_mime": "application/json",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "0589d5bea17446cbf86fde6769e65509c954d7ad67ef528624bb7d366db0633e"
+      }
+    ],
+    "python-3.55.1": [
+      {
+        "action": "voice_create",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "POST",
+        "path": "/audio/voices",
+        "request_mime": "multipart/form-data",
+        "request_sha256": "39d86917cfe97cbbb9ac12cf0982cd0f41b9fb355b2983d172157e9599595c4b",
+        "response_sha256": "2b217624484177f9aeeac89b31d99507ef84e0f873876430306f2334a1b465c4",
+        "voice": "voice_1c06b9a05ddaeff41fb9e3e38c4fbf31",
+        "optional": [
+          "model",
+          "script_hint"
+        ]
+      },
+      {
+        "action": "transcribe",
+        "label": "live-asr",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "request_mime": "multipart/form-data",
+        "request_sha256": "4628d9aace3310e96a2b54355b1b70f28c6858b844347ed0e06b96559c6bf8d8",
+        "response_sha256": "8f72979b337a53492271d4998a00da46d6ee33c59ede7d722d47a0c7075fe7bc"
+      },
+      {
+        "action": "voice_delete",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_1c06b9a05ddaeff41fb9e3e38c4fbf31",
+        "request_mime": "application/json",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "cdc32da2845cc66e988d8c9bab93f405e98f9155d66dd3723cdb0f9c9a5eff6c"
+      }
+    ],
+    "node-6.34.0": [
+      {
+        "action": "voice_create",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "generic",
+        "method": "POST",
+        "path": "/audio/voices",
+        "request_mime": "application/json",
+        "request_sha256": "460c8067ccea85f6e6aa61be7576e9dfb38d0b2918421e3faa435c06179af38f",
+        "response_sha256": "a28f237ea4babc47e9b69ac245992e7c7369a3e3105a6a599d1fce35e8a6376b",
+        "voice": "voice_f41e3c6309b97946ca463b8a4e4df628",
+        "optional": [
+          "script_hint"
+        ]
+      },
+      {
+        "action": "voice_delete",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "generic",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_f41e3c6309b97946ca463b8a4e4df628",
+        "request_mime": "",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "d685e5a21f590039302b34acc729f06927ba28cea1e6742b3380c3e43b7b366c"
+      }
+    ],
+    "node-7.47.0": [
+      {
+        "action": "voice_create",
+        "label": "create",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "POST",
+        "path": "/audio/voices",
+        "request_mime": "multipart/form-data",
+        "request_sha256": "4ba96f4e2874056b11a76288ca5a91e717fdd531a4fb2ae383d71be104bf13eb",
+        "response_sha256": "ad01599b7add2d9e4b5e377557b2712d2280bee3a0cf0b657f69d5c3356790aa",
+        "voice": "voice_fe571571ea0334109f772b7b0c00b001",
+        "optional": [
+          "model"
+        ]
+      },
+      {
+        "action": "voice_delete",
+        "label": "peer-delete",
+        "role": "beta",
+        "status": 404,
+        "invocation": "named",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+        "request_mime": "",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "action": "transcribe",
+        "label": "live-asr",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "request_mime": "multipart/form-data",
+        "request_sha256": "7c472f5166ea2bfdfb1bbcf5f307896e5b4b22ea722b69a4a4e9fb757fb394d9",
+        "response_sha256": "8f72979b337a53492271d4998a00da46d6ee33c59ede7d722d47a0c7075fe7bc"
+      },
+      {
+        "action": "voice_delete",
+        "label": "delete",
+        "role": "alpha",
+        "status": 200,
+        "invocation": "named",
+        "method": "DELETE",
+        "path": "/audio/voices/voice_fe571571ea0334109f772b7b0c00b001",
+        "request_mime": "",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "response_sha256": "2efec469594e3653671e9be6363fd7e5da807a7e41d2ff782d9faa332766dba3"
+      }
+    ]
+  },
+  "http_total": 17,
+  "status_counts": {
+    "200": 15,
+    "404": 2
+  },
+  "live": [
+    {
+      "session": "live_d4c16d05af5b51a86f509ef2eb50eda5",
+      "voice": "voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+      "close_code": 1000,
+      "events": {
+        "session.started": 1,
+        "session.usage.updated": 19,
+        "session.input_transcript.delta": 7,
+        "session.output_audio.delta": 58,
+        "session.output_transcript.delta": 1,
+        "session.closed": 1
+      },
+      "input": "The blue train arrives at noon.",
+      "output": "The blue train arrives at noon.",
+      "bytes": 99840,
+      "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+      "sdk": "python-3.42.1",
+      "independent_asr": "The blue train arrives at noon."
+    },
+    {
+      "session": "live_78278d6e11ace3791c9f675d863ce3c8",
+      "voice": "voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+      "close_code": 1000,
+      "events": {
+        "session.started": 1,
+        "session.input_transcript.delta": 7,
+        "session.usage.updated": 16,
+        "session.output_audio.delta": 58,
+        "session.output_transcript.delta": 1,
+        "session.closed": 1
+      },
+      "input": "The blue train arrives at noon.",
+      "output": "The blue train arrives at noon.",
+      "bytes": 99840,
+      "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+      "sdk": "python-3.55.1",
+      "independent_asr": "The blue train arrives at noon."
+    },
+    {
+      "session": "live_d1d31bdbbbc13bc791a261bc07fea90f",
+      "voice": "voice_44f856515bc4ea0e30b8e2b6a7c6bc19",
+      "close_code": 1000,
+      "events": {
+        "session.started": 1,
+        "session.input_transcript.delta": 7,
+        "session.usage.updated": 19,
+        "session.output_audio.delta": 58,
+        "session.output_transcript.delta": 1,
+        "session.closed": 1
+      },
+      "input": "The blue train arrives at noon.",
+      "output": "The blue train arrives at noon.",
+      "bytes": 99840,
+      "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+      "sdk": "node-7.47.0",
+      "independent_asr": "The blue train arrives at noon."
+    }
+  ],
+  "fixtures": {
+    "waveform": "0536b0d20314488ce6932c6a762f34fba461d9f63aec6ca05fde1d180017fc7e",
+    "python_websocket_version": "16.0"
+  },
+  "exclusive": {
+    "samples": 233,
+    "exit_sha256": "c2110038c3f77e32468467078061ec85f2bf817dad849b31a97648a027be4d1a",
+    "queries_sha256": "69b5711e3110cfb648aae5742823ee0feaf44b5bf3ad9ae267dd62f87f8996e5",
+    "seconds": 241.5,
+    "engine_exit": 0,
+    "preserved_publication_files": 20
+  },
+  "targeted_cpu": {
+    "python": 8,
+    "node": 10,
+    "receipt": 2,
+    "live_transports": [
+      {
+        "sdk": "python-3.42.1",
+        "code": 1000
+      },
+      {
+        "sdk": "python-3.55.1",
+        "code": 1000
+      },
+      {
+        "sdk": "node-7.47.0",
+        "code": 1000
+      }
+    ]
+  },
+  "private_receipts": {
+    "result": "6636ffbb86c1c2fee4f457247355c5053d21c5ad0285adb3b1d9a191896696c1",
+    "plan": "02297022f00e57e93c641dea28663b4231bb465d2d6d70974e927c4f8011fbf9"
+  },
+  "sources": {
+    "build/prompt-voice/sdk_stage.py": "c6a6a0bd9ce02c5ad22357f10cbb0fbc73c3c1b228622f52e91f924d0f6edfd3",
+    "tools/native_tts/voice_sdk.py": "ecbf3ad42365cecfb98bbda5422432f4e14c941249d4b75457114d22c10a4b2c",
+    "tools/native_tts/voice_sdk.mjs": "d73fd129261e1421647bf45cfc9867bb4d0e95cb330570919de0bd2f13c5fb8b",
+    "tools/native_tts/prompt_voice_acceptance.py": "527ce22c44f4b87c50d9e5f136474f4a056f91c4f3aa511c315af860854b5d5d",
+    "tools/serve_live/prompt_voice_sdk.py": "bfe629a8b81ae68c745007a426edcc77b77fe961acecb42d6ab6b6e1caf296dc",
+    "tools/serve_live/prompt_voice_sdk.mjs": "433242238403b084c6c2f5c5cbd8ddf9aafe0df114468b0f0ab306fd30a2e247"
+  }
+}

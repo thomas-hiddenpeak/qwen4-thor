@@ -263,17 +263,20 @@ class ChatServer {
   ObjectReply ReleaseNativeTts(const std::function<bool()>& cancelled);
   std::string NativeTtsHealthJson(
       audio::TtsVariant variant = audio::TtsVariant::kCustomVoice17B) const;
+  enum class SpeechPurpose { kSpeech, kLive, kVoiceDesign };
   ObjectReply PlanNativeSpeech(const SpeechRequest& request,
                                const BinaryAccess& access,
                                RequestDiagnostics& diagnostic,
-                               audio::TtsPrompt* prompt);
+                               audio::TtsPrompt* prompt,
+                               SpeechPurpose purpose = SpeechPurpose::kSpeech);
   ObjectReply RunNativeTts(
       int fd, const SpeechRequest& request, const audio::TtsPrompt& prompt,
       size_t max_frames, const std::shared_ptr<RequestControl>& control,
       RequestDiagnostics& diagnostic, ClientRateLease& rate,
       ActualUsageCounter& usage,
       const std::function<ObjectReply(std::string_view)>& sink,
-      SpeechEncodingReceipt* receipt);
+      SpeechEncodingReceipt* receipt,
+      SpeechPurpose purpose = SpeechPurpose::kSpeech);
   ObjectReply EnsureNativeVoice(const BinaryAccess& access,
                                 RequestDiagnostics& diagnostic);
   std::string NativeVoiceHealthJson() const;
@@ -282,6 +285,12 @@ class ChatServer {
       const std::shared_ptr<RequestControl>& control,
       RequestDiagnostics& diagnostic, std::vector<float>* condition,
       std::vector<audio::TtsCodes>* reference_codes);
+  ObjectReply PreparePromptVoice(int fd, const VoiceCreateRequest& request,
+                                 const BinaryAccess& access,
+                                 const std::shared_ptr<RequestControl>& control,
+                                 RequestDiagnostics& diagnostic,
+                                 ClientRateLease& rate,
+                                 VoiceDesignEvidence* evidence);
   ObjectReply PrepareVoiceEvidence(
       int fd, const VoiceAudio& audio, std::string_view consent_language,
       const std::shared_ptr<RequestControl>& control,
@@ -399,7 +408,8 @@ class ChatServer {
       const ClientIdentity& client, const RealtimeConversationJob& job,
       const std::shared_ptr<RequestControl>& control,
       const RealtimeDeltaSink& emit, const RealtimeSpeechSink& speech,
-      std::optional<double> legacy_temperature = std::nullopt);
+      std::optional<double> legacy_temperature = std::nullopt,
+      VoiceUse voice_use = VoiceUse::kSpeech);
   ObjectReply RunRealtimeTranscription(
       const ClientIdentity& client, const RealtimeTranscriptionJob& job,
       std::span<const float> pcm, const std::shared_ptr<RequestControl>& control,
@@ -761,14 +771,14 @@ class ChatServer {
   std::atomic<uint64_t> embedding_load_failures_{0};
   // Protected by embedding_mu_. Request-driven retries only, no model restart.
   std::chrono::steady_clock::time_point embedding_retry_after_{};
-  ModelCatalog tts_catalog_, tts_base_catalog_;
-  std::string tts_model_dir_, tts_base_model_dir_;
+  ModelCatalog tts_catalog_, tts_base_catalog_, tts_design_catalog_;
+  std::string tts_model_dir_, tts_base_model_dir_, tts_design_model_dir_;
   TtsServiceLimits tts_limits_;
-  AsrHealth tts_health_, tts_base_health_;
+  AsrHealth tts_health_, tts_base_health_, tts_design_health_;
   std::mutex tts_mu_, tts_tok_mu_;
-  // Metadata/tokenizers are immutable once published. Both variants have
-  // separate ownership; they share a cancellable tokenizer execution mutex.
-  std::unique_ptr<text::Tokenizer> tts_tok_, tts_base_tok_;
+  // The three pinned text vocabularies, merges and token configurations are
+  // byte-identical. Each family verifies its own assets before use.
+  std::unique_ptr<text::Tokenizer> tts_tok_;
   uint8_t* d_tts_talker_ = nullptr;
   uint8_t* d_tts_codec_ = nullptr;
   TtsBoundWeights tts_weights_;

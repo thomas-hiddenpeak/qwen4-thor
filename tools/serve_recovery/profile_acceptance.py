@@ -386,7 +386,7 @@ def prepare(args):
     plan.update(base=base, profiles=profiles,
         identity=profile_contract.binding(base['files']['q4t'], base['protocol_sha256'],
             base['model_files'], manifest['model_assets'], base['settings']['native_embedding'],
-            asr, tts, voice))
+            asr, tts, voice, base['settings'].get('native_tts_design')))
     plan['sources'][DOCUMENT] = sha(ROOT/DOCUMENT)
     if media:
         plan['sources'][profile_evidence.MEDIA_FILE] = sha(ROOT/profile_evidence.MEDIA_FILE)

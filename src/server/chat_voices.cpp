@@ -107,8 +107,13 @@ void ChatServer::HandleVoices(int fd, std::string_view method,
       return PrepareVoiceEvidence(fd, audio, language, control, diagnostic,
                                   rate, evidence, phrase);
     };
-    const auto reply = HandleVoiceRequest(*objects_, method, target,
-                                          content_type, body, access, verify);
+    const auto design = [&](const VoiceCreateRequest& request,
+                            VoiceDesignEvidence* evidence) {
+      return PreparePromptVoice(fd, request, access, control, diagnostic, rate,
+                                evidence);
+    };
+    const auto reply = HandleVoiceRequest(
+        *objects_, method, target, content_type, body, access, verify, design);
     if (reply.ok()) {
       success = detail::SendSimple(fd, reply.http_status, "OK",
                                    OutputJson(reply.value), "application/json",

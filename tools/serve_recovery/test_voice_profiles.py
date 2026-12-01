@@ -197,12 +197,51 @@ class VoiceProfiles(unittest.TestCase):
         normalized = migration.semantic_capabilities(caps)
         self.assertEqual(normalized['voice_registration']['enabled'], dict(enabled=True))
         self.assertTrue(caps['voice_registration']['enabled'])
+
         inactive = capabilities()
         inactive['speech'].update(enabled=False, registered_custom_voices=False,
             builtin_enabled=False, **package.NATIVE_TTS)
         inactive['chat_audio_output']['enabled'] = False
         self.assertTrue(migration.extends(migration.semantic_capabilities(inactive),
                                          migration.semantic_capabilities(capabilities())))
+
+    def test_prompt_activation_extends_legacy_registration_in_one_direction(self):
+        original = capabilities()
+        original['voice_registration'].update(types=['audio_sample'], prompt_voice_design=False)
+        active = copy.deepcopy(original)
+        model = package.NATIVE_TTS_DESIGN
+        registration = active['voice_registration']
+        registration.update(enabled=True, audio_sample_enabled=False, prompt_voice_design=True,
+            types=['audio_sample', 'prompt'], prompt_voice_model=model['model'],
+            prompt_voice_revision=model['revision'], prompt_voice_weight_sha256=model['weight_sha256'],
+            prompt_voice_consumption='live', prompt_voice_limit=100)
+        before, after = map(migration.semantic_capabilities, (original, active))
+        self.assertTrue(migration.explicit_extension(before, after))
+        self.assertFalse(migration.explicit_extension(after, before))
+        for change in (dict(types=['audio_sample', 'prompt', 'prompt']),
+                       dict(types=['prompt']), dict(audio_sample_enabled=1),
+                       dict(prompt_voice_consumption='speech'), dict(prompt_voice_weight_sha256='0'*64)):
+            mutated = copy.deepcopy(active)
+            mutated['voice_registration'].update(change)
+            with self.subTest(change=change), self.assertRaises((ValueError, RuntimeError)):
+                migration.semantic_capabilities(mutated)
+
+    def test_voice_migration_binds_target_design_and_base_limits(self):
+        base = contract.tts_binding(selected(), base=True)
+        design = dict(package.NATIVE_TTS_DESIGN, limits=copy.deepcopy(base['limits']))
+        receipt = dict(from_native_tts=None, to_native_tts=None,
+                       from_native_tts_base=base, to_native_tts_base=base,
+                       from_native_tts_design=None, to_native_tts_design=design,
+                       from_native_asr=None, to_native_asr=None,
+                       capabilities_sha256='1'*64, target_capabilities_sha256='2'*64,
+                       profiles={}, target_profiles={})
+        migration.voice_transition(receipt)
+        for change in (dict(from_native_tts_design=design, to_native_tts_design=None),
+                       dict(to_native_tts_base=None), dict(target_capabilities_sha256='1'*64),
+                       dict(to_native_tts_design=dict(design, revision='0'*40)),
+                       dict(to_native_tts_design=dict(design, limits=dict(design['limits'], max_frames=2)))):
+            with self.subTest(change=change), self.assertRaises((ValueError, RuntimeError)):
+                migration.voice_transition(dict(receipt, **change))
 
     def test_base_capacity_change_keeps_consumed_budget_pending_and_original_identity(self):
         registry, rows = self.voice_registry()

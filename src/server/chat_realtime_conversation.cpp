@@ -291,7 +291,7 @@ RealtimeGenerationResult ChatServer::RunRealtimeConversation(
     const ClientIdentity& original, const RealtimeConversationJob& job,
     const std::shared_ptr<RequestControl>& control,
     const RealtimeDeltaSink& emit, const RealtimeSpeechSink& speech,
-    std::optional<double> temperature) {
+    std::optional<double> temperature, VoiceUse voice_use) {
   RealtimeGenerationResult result;
   const auto client = clients_.RecoveryIdentity(original.Index());
   if (!clients_.OwnsIdentity(original) || !client.Allowed() ||
@@ -496,6 +496,7 @@ RealtimeGenerationResult ChatServer::RunRealtimeConversation(
       plan.generation.chat.audio_output = plan.speech.chat;
       speech_usage.Enable();
       native_speech.usage = &speech_usage;
+      native_speech.live_session = voice_use == VoiceUse::kLive;
       native_speech.append = [&](std::string_view pcm) {
         return delivery->Append(pcm);
       };

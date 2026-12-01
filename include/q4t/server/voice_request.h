@@ -12,6 +12,8 @@
 namespace q4t::server {
 inline constexpr size_t kVoiceAudioBytes = 10ULL << 20;
 inline constexpr size_t kVoiceFormBytes = kVoiceAudioBytes + 64 * 1024;
+inline constexpr char kPromptVoiceFormat[] = "q4t.voice.prompt.v1";
+inline constexpr int kMaxPromptVoices = 100;
 enum class VoiceType { kAudioSample, kPrompt };
 struct VoiceAudio {
   std::string bytes, filename, content_type;

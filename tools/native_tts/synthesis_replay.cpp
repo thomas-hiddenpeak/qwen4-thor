@@ -72,7 +72,8 @@ void Save(const fs::path& path, std::span<const T> values) {
   file.close();
   Require(file.good(), "artifact write failed");
 }
-audio::TtsPrompt Prompt(text::Tokenizer& tokenizer, const io::Json& item) {
+audio::TtsPrompt Prompt(text::Tokenizer& tokenizer, const io::Json& item,
+                        audio::TtsVariant variant) {
   std::vector<uint32_t> text, instruction;
   Check(tokenizer.Encode(item.GetString("text"), &text,
                          {.recognize_special_tokens = false}));
@@ -80,8 +81,7 @@ audio::TtsPrompt Prompt(text::Tokenizer& tokenizer, const io::Json& item) {
                          {.recognize_special_tokens = false}));
   audio::TtsPrompt result;
   Check(audio::PlanTtsPrompt(
-      audio::TtsVariant::kCustomVoice17B,
-      std::vector<int32_t>(text.begin(), text.end()),
+      variant, std::vector<int32_t>(text.begin(), text.end()),
       std::vector<int32_t>(instruction.begin(), instruction.end()),
       item.GetString("voice"), item.GetString("language"),
       item.GetBool("non_streaming"), 512, &result));
@@ -107,6 +107,14 @@ void Execute(const fs::path& directory, const fs::path& plan_file,
             "synthesis step/deadline budget");
   };
   const auto plan = ReadJson(plan_file);
+  const auto* selected = plan.Find("variant");
+  const bool design =
+      selected && selected->IsString() && selected->str == "voice_design";
+  Require(!selected || design ||
+              (selected->IsString() && selected->str == "custom_voice"),
+          "unknown synthesis fixture variant");
+  const auto variant = design ? audio::TtsVariant::kVoiceDesign17B
+                              : audio::TtsVariant::kCustomVoice17B;
   const auto* cases = plan.GetArray("cases");
   Require(cases && cases->array.size() == 2, "two fixed utterances required");
   Require(!fs::exists(output) && fs::create_directories(output),
@@ -114,7 +122,8 @@ void Execute(const fs::path& directory, const fs::path& plan_file,
   auto counters = std::make_shared<server::GrammarWorkerCounters>();
   {
     server::TtsResourcePlan resources;
-    Check(server::PlanTtsServiceResources({}, 512, 512, 160, &resources));
+    Check(server::PlanTtsServiceResources({}, 512, 512, 160, &resources,
+                                          variant));
     Require(runtime::ReadSystemMemory().CanAllocate(
                 resources.load_peak_bytes + resources.request_device_bytes +
                 (32ULL << 20)),
@@ -125,7 +134,8 @@ void Execute(const fs::path& directory, const fs::path& plan_file,
     control.cancelled = expired;
     control.compile_deadline = start + std::chrono::seconds(60);
     control.counters = counters;
-    Check(server::LoadTtsAssets(directory, &assets, control, &failure));
+    Check(server::LoadTtsAssets(directory, &assets, control, &failure, true,
+                                server::kTtsAssetStagingBytes, {variant}));
     Require(counters->started == 2 && counters->reaped == 2 &&
                 counters->active == 0,
             "asset children not reaped");
@@ -147,12 +157,13 @@ void Execute(const fs::path& directory, const fs::path& plan_file,
       const bool cancellation = index == 2;
       const bool frame_limit = index == 3;
       const size_t max_frames = frame_limit ? 2 : 160;
-      const auto prompt = Prompt(*assets.tokenizer, cases->array[index % 2]);
+      const auto prompt =
+          Prompt(*assets.tokenizer, cases->array[index % 2], variant);
       audio::TtsGenerationLayout generation;
       audio::TtsCodecLayout waveform;
-      Check(audio::PlanTtsGenerationWorkspace(
-          audio::TtsVariant::kCustomVoice17B, prompt.text_ids.size(),
-          prompt.prefill.size(), max_frames, 512ULL << 20, &generation));
+      Check(audio::PlanTtsGenerationWorkspace(variant, prompt.text_ids.size(),
+                                              prompt.prefill.size(), max_frames,
+                                              512ULL << 20, &generation));
       Check(audio::PlanTtsCodecWorkspace(std::min(max_frames, size_t{41}),
                                          1ULL << 30, &waveform));
       Device generation_device(generation.bytes), codec_device(waveform.bytes);

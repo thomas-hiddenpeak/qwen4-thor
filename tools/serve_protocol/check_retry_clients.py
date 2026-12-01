@@ -77,7 +77,9 @@ def one_case(argv, version, language, status, accepted, out):
             assert err['retry'] == ('false' if accepted else None)
             assert err['name'] == ('RateLimitError' if status == 429 else 'InternalServerError')
             assert err['type'] == ('gateway_error' if status == 429 else 'service_error')
-            if not accepted:
+            if accepted:
+                assert err['code'] == 'service_binding_unavailable'
+            else:
                 assert err['code'] == ('gateway_rate_limit' if status == 429 else 'service_recovering')
             assert len(stack.requests) == before + 1 and stack.requests[-1]['body']['model'] == 'cpu-contract'
             return dict(language=language, version=version, status=status, accepted_before_error=accepted,

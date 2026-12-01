@@ -7,6 +7,7 @@
 #include <unordered_set>
 
 #include "object_protocol.h"
+#include "q4t/server/voice_request.h"
 #include "q4t/io/base64.h"
 
 namespace q4t::server {
@@ -95,17 +96,20 @@ bool Root(const ObjectRequest& root) {
          (root.kind == ObjectKind::kEvalRun && format == "q4t.eval_run.v1") ||
          (root.kind == ObjectKind::kVoiceConsent &&
           format == "q4t.voice_consent.v1") ||
-         (root.kind == ObjectKind::kVoice && format == "q4t.voice.v1") ||
+         (root.kind == ObjectKind::kVoice &&
+          (format == "q4t.voice.v1" || format == kPromptVoiceFormat)) ||
          (root.kind == ObjectKind::kLiveRecording &&
           format == "q4t.live_recording.v1") ||
-         (root.kind == ObjectKind::kSkillVersion && format == "q4t.skill_version.v1") ||
+         (root.kind == ObjectKind::kSkillVersion &&
+          format == "q4t.skill_version.v1") ||
          (root.kind == ObjectKind::kContainerFile &&
           format == "q4t.container_file.v1") ||
          (root.kind == ObjectKind::kFile && format == "q4t.file.v1") ||
          (root.kind == ObjectKind::kBatch && format == "q4t.batch.v1") ||
          (root.kind == ObjectKind::kToolRun &&
           (format == "q4t.upload_part.v1" || format == "q4t.batch_result.v1" ||
-           format == "q4t.agent_artifact.v1" || format == "q4t.container_skill.v1")) ||
+           format == "q4t.agent_artifact.v1" ||
+           format == "q4t.container_skill.v1")) ||
          (root.kind == ObjectKind::kInputSnapshot &&
           format == "q4t.input_snapshot.v1");
 }

@@ -98,6 +98,15 @@ constexpr ModelAssetSpec kTtsBase[]{
     kTts[4],
     kTts[5],
     {"model.safetensors", kNativeTtsBaseFileBytes, kNativeTtsBaseWeightSha256}};
+constexpr ModelAssetSpec kTtsDesign[]{
+    {"config.json", 4421,
+     "aecd2cc4c1fe9edef1cb7ca7c401685a43879ad43f3f9e883f1c6760b61731e0"},
+    kTts[1],
+    kTts[2],
+    kTts[3],
+    kTts[4],
+    kTts[5],
+    {"model.safetensors", kNativeTtsFileBytes, kNativeTtsDesignWeightSha256}};
 constexpr ModelAssetSpec kTtsCodec[]{
     {"config.json", 2336,
      "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167"},
@@ -188,6 +197,8 @@ std::span<const ModelAssetSpec> ModelAssetCatalog(ModelAssetProfile profile) {
       return kTtsCodec;
     case ModelAssetProfile::kTtsBase17B:
       return kTtsBase;
+    case ModelAssetProfile::kTtsVoiceDesign17B:
+      return kTtsDesign;
   }
   return {};
 }

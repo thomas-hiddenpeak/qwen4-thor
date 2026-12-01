@@ -20359,34 +20359,75 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "created_at": {
+                          "type": "integer"
+                        },
+                        "object": {
+                          "const": "audio.voice"
+                        },
+                        "type": {
+                          "const": "audio_sample"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "name",
+                        "created_at",
+                        "object",
+                        "type"
+                      ]
                     },
-                    "name": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 256
-                    },
-                    "created_at": {
-                      "type": "integer"
-                    },
-                    "object": {
-                      "const": "audio.voice"
-                    },
-                    "type": {
-                      "const": "audio_sample"
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "created_at": {
+                          "type": "integer"
+                        },
+                        "object": {
+                          "const": "audio.voice"
+                        },
+                        "type": {
+                          "const": "prompt"
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "name",
+                        "created_at",
+                        "object",
+                        "type",
+                        "prompt"
+                      ]
                     }
-                  },
-                  "additionalProperties": false,
-                  "required": [
-                    "id",
-                    "name",
-                    "created_at",
-                    "object",
-                    "type"
                   ]
                 }
               }
@@ -20424,7 +20465,7 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         },
-        "description": "Sample voices require verified consent and audio. Prompt voice requests currently return 503 voice_design_not_configured.",
+        "description": "Sample voices require verified consent and audio. A configured VoiceDesign model synthesizes a reusable Live voice from a description and an optional spoken script. Each deployment supports up to 100 prompt voices.",
         "requestBody": {
           "required": true,
           "content": {

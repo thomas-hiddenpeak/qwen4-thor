@@ -90,7 +90,7 @@ def capability_pair(primary, light):
 
 
 def binding(binary, protocol, model_files, model_assets, native_embedding=None,
-            native_asr=None, native_tts=None, native_tts_base=None):
+            native_asr=None, native_tts=None, native_tts_base=None, native_tts_design=None):
     """Asset paths can relocate; actual fixed model identities cannot change."""
     for value in (binary, protocol):
         ledger.require(type(value) is str and ledger.HASH.fullmatch(value),
@@ -135,28 +135,33 @@ def binding(binary, protocol, model_files, model_assets, native_embedding=None,
         ledger.require(native_tts is None or package.same_json(
             result['native_tts']['limits'], result['native_tts_base']['limits']),
             'qualified TTS families must share effective limits')
+    if native_tts_design is not None:
+        result['native_tts_design'] = tts_binding(native_tts_design, design=True)
+        ledger.require(native_tts_base is not None and package.same_json(
+            result['native_tts_base']['limits'], result['native_tts_design']['limits']),
+            'qualified VoiceDesign requires Base with shared TTS limits')
     return result
 
 
-def tts_binding(value, *, base=False):
-    selected = package.tts_settings(value, base=base)
+def tts_binding(value, *, base=False, design=False):
+    selected = package.tts_settings(value, base=base, design=design)
     del selected['directory']
     return selected
 
 
-def tts_configuration(value, *, base=False):
+def tts_configuration(value, *, base=False, design=False):
     ledger.keys(value, (*package.NATIVE_TTS, 'limits'))
     return package.tts_settings(dict(value, directory='/qualified/tts-assets'),
-                                base=base)
+                                base=base, design=design)
 
 
-def tts_capability_binding(fixed, capability, base=None, asr=None):
+def tts_capability_binding(fixed, capability, base=None, asr=None, design=None):
     speech = capability.get('speech', {})
     ledger.require(type(speech) is dict and not (
         fixed is None and base is None and speech.get('enabled') is True),
         'configured TTS backend lacks qualification binding')
     try:
-        package.check_tts_capabilities(capability, fixed, base, asr)
+        package.check_tts_capabilities(capability, fixed, base, asr, design)
     except RuntimeError as error:
         raise ValueError('qualified TTS backend identity/isolation differs: '+str(error)) from error
 
@@ -196,7 +201,8 @@ def identity(value):
                        'model_assets', 'native_embedding',
                        *(('native_asr',) if 'native_asr' in value else ()),
                        *(('native_tts',) if 'native_tts' in value else ()),
-                       *(('native_tts_base',) if 'native_tts_base' in value else ())))
+                       *(('native_tts_base',) if 'native_tts_base' in value else ()),
+                       *(('native_tts_design',) if 'native_tts_design' in value else ())))
     native = value['native_embedding']
     # The qualification omits deployment paths; reuse fixed-asset validation
     # with a synthetic absolute path without reading any file.
@@ -210,8 +216,10 @@ def identity(value):
     tts = tts_configuration(value['native_tts']) if 'native_tts' in value else None
     base = (tts_configuration(value['native_tts_base'], base=True)
             if 'native_tts_base' in value else None)
+    design = (tts_configuration(value['native_tts_design'], design=True)
+              if 'native_tts_design' in value else None)
     return binding(value['binary_sha256'], value['protocol_sha256'],
-                   value['model_files'], value['model_assets'], native, asr, tts, base)
+                   value['model_files'], value['model_assets'], native, asr, tts, base, design)
 
 
 def qualification(name, selected, fixed, capability, observed, memory, evidence):
@@ -232,7 +240,8 @@ def qualification(name, selected, fixed, capability, observed, memory, evidence)
     ledger.require(capability.get('protocol_source_sha256') ==
                    fixed['protocol_sha256'], 'qualified protocol observation differs')
     tts_capability_binding(fixed.get('native_tts'), capability,
-                           fixed.get('native_tts_base'), fixed.get('native_asr'))
+                           fixed.get('native_tts_base'), fixed.get('native_asr'),
+                           fixed.get('native_tts_design'))
     asr = fixed.get('native_asr')
     declared = capability.get('transcriptions', {})
     ledger.require(type(declared) is dict, 'invalid qualified ASR capability')

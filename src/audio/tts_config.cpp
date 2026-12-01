@@ -9,6 +9,7 @@
 
 #include "tts_base_config_data.h"
 #include "tts_config_data.h"
+#include "tts_voice_design_config_data.h"
 
 namespace q4t::audio {
 namespace {
@@ -16,12 +17,6 @@ using io::Json;
 
 Status Fail(const std::string& path) {
   return Status::Fail("Qwen3 TTS contract differs: " + path);
-}
-
-bool ValidVariant(TtsVariant variant) {
-  return variant == TtsVariant::kCustomVoice06B ||
-         variant == TtsVariant::kCustomVoice17B ||
-         variant == TtsVariant::kBase17B;
 }
 
 // Configuration is a fixed checkpoint contract, not a permissive model-class
@@ -207,8 +202,10 @@ Status Header(const Json& header, uint64_t data_bytes,
 }  // namespace
 
 Status ValidateTtsConfig(const Json& config, TtsVariant variant) {
-  if (!ValidVariant(variant)) return Fail("variant");
+  if (!IsTtsVariant(variant)) return Fail("variant");
   if (variant == TtsVariant::kBase17B) return ValidateTtsBaseConfig(config);
+  if (variant == TtsVariant::kVoiceDesign17B)
+    return Config(config, tts_detail::kVoiceDesignConfig17B);
   return Config(config, variant == TtsVariant::kCustomVoice06B
                             ? tts_detail::kConfig06B
                             : tts_detail::kConfig17B);
@@ -257,7 +254,7 @@ Status ValidateTtsCodecConfig(const Json& config) {
 }
 
 std::vector<TtsTensorContract> TtsTensorContracts(TtsVariant variant) {
-  if (!ValidVariant(variant)) return {};
+  if (!IsTtsVariant(variant)) return {};
   const int hidden = variant == TtsVariant::kCustomVoice06B ? 1024 : 2048;
   TensorGraph graph(2);
   graph.Add("talker.model.text_embedding.weight", {151936, 2048});
@@ -345,7 +342,7 @@ std::vector<TtsTensorContract> TtsCodecDecoderTensorContracts() {
 
 Status ValidateTtsTensorHeader(const Json& header, uint64_t data_bytes,
                                TtsVariant variant) {
-  if (!ValidVariant(variant)) return Fail("variant");
+  if (!IsTtsVariant(variant)) return Fail("variant");
   if (variant == TtsVariant::kBase17B)
     return ValidateTtsBaseTensorHeader(header, data_bytes);
   return Header(header, data_bytes, TtsTensorContracts(variant), false);

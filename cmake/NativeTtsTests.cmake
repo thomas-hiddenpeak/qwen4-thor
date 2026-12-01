@@ -1,5 +1,18 @@
 # Metadata qualification has no CUDA or model-weight dependency.
 set(tts_test_root "${CMAKE_CURRENT_LIST_DIR}/..")
+if(CUDAToolkit_FOUND)
+  add_executable(q4t_speech_weight_memory_tests EXCLUDE_FROM_ALL
+    ${tts_test_root}/tests/test_main.cpp
+    ${tts_test_root}/tests/server_device_memory_test.cpp
+    ${tts_test_root}/tests/server_speech_weight_memory_test.cpp)
+  target_include_directories(q4t_speech_weight_memory_tests PRIVATE
+    ${tts_test_root}/include ${tts_test_root}/src/server
+    ${CUDAToolkit_INCLUDE_DIRS})
+  target_compile_definitions(q4t_speech_weight_memory_tests PRIVATE
+    Q4T_STARTUP_RESERVATION)
+  target_compile_options(q4t_speech_weight_memory_tests PRIVATE
+    -Wall -Wextra -Werror)
+endif()
 add_executable(q4t_speech_contract_tests EXCLUDE_FROM_ALL
   ${tts_test_root}/tests/test_main.cpp
   ${tts_test_root}/tests/server_speech_request_test.cpp

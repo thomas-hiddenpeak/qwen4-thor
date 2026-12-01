@@ -33,6 +33,52 @@ q4t::io::Json Header(const char* name) {
 uint16_t Bf16(float x) { return std::bit_cast<uint32_t>(x) >> 16; }
 }  // namespace
 
+Q4T_TEST(tts_voice_design_omits_speaker_in_streaming_and_full_prefill) {
+  constexpr auto design = TtsVariant::kVoiceDesign17B;
+  const std::array<int32_t, 3> text{9707, 11, 1879};
+  const std::array<int32_t, 2> instruction{123, 456};
+  const std::vector<int32_t> text_prefix{151644, 872, 198,    123,   456,
+                                         151645, 198, 151644, 77091, 198};
+  for (const bool full : {false, true}) {
+    for (const bool english : {false, true}) {
+      TtsPrompt p;
+      Q4T_CHECK(PlanTtsPrompt(design, text, instruction, "",
+                              english ? "English" : "Auto", full, 64, &p));
+      Q4T_CHECK(ValidateTtsPrompt(p, design));
+      Q4T_CHECK(!ValidateTtsPrompt(p, kLarge));
+      Q4T_CHECK(!ValidateTtsPrompt(p, TtsVariant::kBase17B));
+      Q4T_CHECK(std::equal(text_prefix.begin(), text_prefix.end(),
+                           p.text_ids.begin()));
+      std::vector<int> codec = english
+                                   ? std::vector<int>{2154, 2156, 2050, 2157}
+                                   : std::vector<int>{2155, 2156, 2157};
+      codec.push_back(2148);
+      if (full) codec.insert(codec.end(), text.size() + 1, 2148);
+      codec.push_back(2149);
+      Q4T_CHECK(p.prefill.size() == text_prefix.size() + codec.size());
+      for (size_t i = 0; i < codec.size(); ++i)
+        Q4T_CHECK(p.prefill[text_prefix.size() + i].codec_id == codec[i]);
+      std::vector<int32_t> trailing;
+      for (auto index : p.trailing_text) trailing.push_back(p.text_ids[index]);
+      Q4T_CHECK(trailing == (full ? std::vector<int32_t>{151671}
+                                  : std::vector<int32_t>{11, 1879, 151673}));
+    }
+  }
+  TtsPrompt p;
+  Q4T_CHECK(
+      PlanTtsPrompt(kLarge, text, instruction, "ryan", "auto", false, 64, &p));
+  Q4T_CHECK(!ValidateTtsPrompt(p, design));
+  const auto before = p.text_ids;
+  Q4T_CHECK(
+      !PlanTtsPrompt(design, text, instruction, "ryan", "auto", false, 64, &p));
+  Q4T_CHECK(
+      !PlanTtsPrompt(design, text, {}, "", "sichuan_dialect", false, 64, &p));
+  Q4T_CHECK(
+      !PlanTtsPrompt(design, text, instruction, "", "auto", false, 14, &p));
+  Q4T_CHECK(p.text_ids == before);
+  return true;
+}
+
 Q4T_TEST(tts_prompt_keeps_instruction_text_and_dual_tracks) {
   TtsPrompt p;
   const std::array<int32_t, 3> text{9707, 11, 1879};

@@ -116,7 +116,8 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
         }
       });
       const auto memory = detail::AllocateCudaMemory(
-          pending, assets.WeightBytes().size(), "native_asr.weights");
+          pending, assets.WeightBytes().size(), "native_asr.weights", nullptr,
+          detail::CudaStorage::kReadOnlySpeechWeights);
       RecordDeviceMemoryFailure(memory, "native_asr.weights");
       if (!memory.ok()) {
         if (memory.state == DeviceMemoryState::kFailure)
@@ -125,14 +126,20 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
             memory.exhausted() ? AsrFailure::kResource : AsrFailure::kDevice,
             "ASR weight allocation unavailable");
       }
-      auto copied = cudaMemcpyAsync(pending, assets.WeightBytes().data(),
-                                    assets.WeightBytes().size(),
-                                    cudaMemcpyHostToDevice, nullptr);
-      const auto drained = cudaStreamSynchronize(nullptr);
-      if (copied == cudaSuccess) copied = drained;
-      if (copied != cudaSuccess) {
-        AbortBackendExecution();
-        return fail(AsrFailure::kDevice, "ASR weight upload failed");
+      constexpr size_t kUploadBytes = 4ULL << 20;
+      const auto source = assets.WeightBytes();
+      for (size_t offset = 0; offset < source.size();) {
+        if (cancelled()) return interrupted();
+        const auto bytes = std::min(kUploadBytes, source.size() - offset);
+        const auto copied = cudaMemcpyAsync(pending + offset,
+                                            source.data() + offset, bytes,
+                                            cudaMemcpyHostToDevice, nullptr);
+        const auto drained = cudaStreamSynchronize(nullptr);
+        if (copied != cudaSuccess || drained != cudaSuccess) {
+          AbortBackendExecution();
+          return fail(AsrFailure::kDevice, "ASR weight upload failed");
+        }
+        offset += bytes;
       }
       audio::AsrDeviceWeights bound;
       if (!audio::BindAsrDeviceWeights(pending, assets.WeightBytes().size(),

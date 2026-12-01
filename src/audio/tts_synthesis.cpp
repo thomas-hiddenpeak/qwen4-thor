@@ -35,7 +35,7 @@ TtsComputeResult TtsSynthesisRun::Begin(
     return Invalid("TTS streaming synthesis buffers or chunk size invalid");
   if (max_frames < 2 || max_frames > 4096)
     return Invalid("TTS synthesis frame budget invalid");
-  if (auto status = ValidateTtsPrompt(prompt); !status)
+  if (auto status = ValidateTtsPrompt(prompt, weights.variant); !status)
     return {status, cudaSuccess};
   TtsCodecLayout layout;
   const auto status = PlanTtsCodecWorkspace(

@@ -1,0 +1,706 @@
+{
+  "schema": "q4t-native-speech-weight-memory-v1",
+  "date": "2026-12-01",
+  "status": "BOTH_CAPACITIES_PASSED_NATIVE_TLS",
+  "default_revision": 644,
+  "scope": "One primary and one light service, each with one authenticated Live session and seven official SDK HTTP calls. Native ingress with a private PID-bound admission fixture. No production registration or managed recovery in this record.",
+  "driver_timing": "CUPTI captured runtime allocation entry and exit (at least 16 MiB). The final NVML log append and elapsed duration bound the query window. Journal realtime and monotonic diagnostics match the spans. The source timestamp is inside the monolithic allocation and 2.02 ms after the block allocation returned. No internal NVML call attribution.",
+  "predecessor": {
+    "monolithic": {
+      "status": "ENV_ABORT",
+      "engine": "27c90428aa993e247defc0df1a7e5ac37bce226f8aaaf0716965502b4990445f",
+      "lease": {
+        "status": "ENV_ABORT",
+        "queries": 49,
+        "successful": 48,
+        "worker_reaped": true,
+        "exit_sha256": "725efcc5fd912421117575e3ebbfe95fa4e801cf760637d97d2e41f16e78297b",
+        "samples_sha256": "6764e85ac0e6bc6746ba8f20a61f588e4e93fccb84340ea636cb1300c1a3878c",
+        "query_seconds": 5.005263850092888,
+        "api_scope": [
+          "device_count",
+          "handle[0]",
+          "compute_v3[0]"
+        ],
+        "query_end_file_mtime_ns": 1796127887527501384,
+        "estimated_query_start_ns": 1796127882522237534,
+        "matched_allocation": {
+          "api": "cudaMalloc",
+          "bytes": 7666705408,
+          "start_ns": 1796127881895808524,
+          "end_ns": 1796127888472276292,
+          "duration_ms": 6576.468
+        }
+      },
+      "completed_live": null,
+      "completed_http": [],
+      "driver_match": {
+        "time_ns": 1796127888195154000,
+        "matches": [
+          {
+            "api": "cudaMalloc",
+            "bytes": 7666705408,
+            "duration_ms": 6576.468
+          }
+        ],
+        "monotonic_match": true,
+        "source_us_relative_to_return": -272410.9,
+        "same_on_three_clocks": true
+      },
+      "exit": 0,
+      "protected_files": 20,
+      "raw_sha256": {
+        "plan.json": "49f98cbfdad8f034f86f8e57202cf75f6489ff14c5e3b6b1515201c9f1d11656",
+        "result.json": "36ced886298fb9d260e601ff0ad98b1437acc9bb7a0f9b10dfd213bbf19dc104",
+        "allocation.bin": "4947fccbe9708930a5c029663747aa255453480130cd1c6c2dffc7aa870ccba7",
+        "timeline.jsonl": "591f5b1e2cf0b9752717f62cd58308d17af5a1ade689dc6ce39490297093252c",
+        "host.jsonl": "710df8fd540ff01f38df3451ce6fa102a084faa3e0067582880fc98368348019",
+        "engine.log": "2b0757b632f8c1effd1d03074ce2ca36ffea327461fd31163a883757fd8210ad",
+        "config.json": "b62cc00bdb295b883029eb62d8440d00f8940a7d7ae10e3c61584168bb746423",
+        "capabilities.json": "c78bc0f9f59d9b6a3a95bd0176b56ec93c9f0f1e9d2e5614b22332d34f4996ca"
+      }
+    },
+    "tensor_blocks": {
+      "status": "ENV_ABORT",
+      "engine": "f92f7ab3a7786931554e381fd4939bf53753d559ab062aab80cf40b3834e62ba",
+      "lease": {
+        "status": "ENV_ABORT",
+        "queries": 70,
+        "successful": 69,
+        "worker_reaped": true,
+        "exit_sha256": "0e37278ed4e94f599a970bc902727d1f454c6aa8fe7c560443961a8886ae7757",
+        "samples_sha256": "c5d768d80d81e0dff97b4278d986c3c8b82426c32a60bf656a5a60a89f516776",
+        "query_seconds": 5.005179901607335,
+        "api_scope": [
+          "device_count",
+          "handle[0]",
+          "compute_v3[0]"
+        ],
+        "query_end_file_mtime_ns": 1796128439259337997,
+        "estimated_query_start_ns": 1796128434254158095,
+        "matched_allocation": {
+          "api": "cudaMalloc",
+          "bytes": 251675648,
+          "start_ns": 1796128433568422042,
+          "end_ns": 1796128439686062851,
+          "duration_ms": 6117.641
+        }
+      },
+      "completed_live": {
+        "session": "live_4d1f3bbb7cc248087882a27ed9e73a2a",
+        "voice": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+        "close_code": 1000,
+        "events": {
+          "session.started": 1,
+          "session.usage.updated": 19,
+          "session.input_transcript.delta": 7,
+          "session.output_audio.delta": 58,
+          "session.output_transcript.delta": 1,
+          "session.closed": 1
+        },
+        "input": "The blue train arrives at noon.",
+        "output": "The blue train arrives at noon.",
+        "bytes": 99840,
+        "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+        "independent_transcription": "The blue train arrives at noon.",
+        "identical_to_prior_light": true
+      },
+      "completed_http": [
+        [
+          "live-asr",
+          200
+        ],
+        [
+          "peer-delete",
+          404
+        ]
+      ],
+      "driver_match": {
+        "time_ns": 1796128439683160000,
+        "matches": [
+          {
+            "api": "cudaMalloc",
+            "bytes": 251675648,
+            "duration_ms": 6117.641
+          }
+        ],
+        "monotonic_match": true,
+        "source_us_relative_to_return": 2021.5,
+        "same_on_three_clocks": false
+      },
+      "exit": 0,
+      "protected_files": 20,
+      "raw_sha256": {
+        "plan.json": "1a88b5137228a475095d73c053cf1b5f181798609f7190e1d64482a50f1a0a83",
+        "result.json": "d1a23feaab365fac7c94c5fe0e5023285774d9412012f7358432222bf3004c5e",
+        "allocation.bin": "392b832a92603f7e7c11c53d3c80ac84d4888a6626514da10850ef21392627e0",
+        "timeline.jsonl": "fe0363fd130aa3882e9826356a8add50c81a6a0ed9521fa44570afa30ee5d7ee",
+        "host.jsonl": "f18acc5d7d846ffa77bbce3ea3c2366e3a2b897be3c99d1ad00cf404b5278376",
+        "engine.log": "a30a104e97bdb26e0b99b4ad62b59c0cb9131b8bf772e8b3ba411537ce1d334d",
+        "config.json": "250d900fc0c77ce4fac290f2a9ddc3257804f9c63074135ed3b3a6c4680162af",
+        "capabilities.json": "2dc8eac9ea0cc562964956d83cf48a8fc20374d133534a2804482bbca73507e5"
+      }
+    },
+    "tensor_blocks_applied_to_final": false,
+    "tensor_blocks_patch_sha256": "09f13d9441f597c898f850809a4ee87dbc7396b518f713f391796c50bb9c755f",
+    "diagnostic_adapters": {
+      "primary_live_diagnostic.py": "56f9cf8dbde0f44cc93d1f6e9357e0754a4753ff0f651e41c818f199a73a0b80",
+      "managed_live_diagnostic.py": "53040104582ecd679bac1cfde7a45ef2ef82ea9a82c44ff48caac1def6190f5a",
+      "speech_memory_receipt.py": "c94fd5bb782dc9af4ba5a6670ea28036c594653383a90c5526efb32da0a66ca5"
+    }
+  },
+  "implementation": {
+    "runtime_source_sha256": {
+      "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
+      "src/server/chat_tts_backend.cpp": "3cdcc2dab265845f1d2d447343dcd4d7635a5d86d20d7408eb679c9d5f2c89dc",
+      "src/server/chat_asr_backend.cpp": "1fbbecf9fe55ea3f8bb2fbfbb0b7c2f409c1da3ae94b4fb352f221b171980790"
+    },
+    "strategy": "Read-only native ASR, TTS Talker and codec use quota-charged global managed allocation on integrated devices with concurrent managed access; all checkpoint bytes are uploaded and drained. Other devices retain their original allocation path. ASR upload maximum 4 MiB per step. This is unified RAM residency.",
+    "reference": "https://docs.nvidia.com/cuda/cuda-for-tegra-appnote/index.html",
+    "observer": {
+      "source": "d6e622d7a2845bf46beaf5109348c4908786a3e37ecdd9172e6eda64569c818c",
+      "library": "df24b3889a03df3f81e7d359389518e3ca6b7289b0eecef9fe977257ca9c3227",
+      "cupti": "6c6cfec85a8c08ff5abb230a4233e71b2a991ae0b0e8196bb7e64b7e2699becc",
+      "host_procfs": "93ee5c25f47349c492f75861d92b7f178276421121ed7f0727f56c6afda6c103",
+      "min_bytes": 16777216,
+      "capacity": 4096
+    }
+  },
+  "cpu": {
+    "passed": 10,
+    "failed": 0,
+    "log_sha256": "c1e4ab93db42b50fdb626b0440aa1d4d6badf3d16bd83fbad9ff450d1a226c99",
+    "tests": [
+      "device_memory_success_preserves_ownership_and_error_state",
+      "device_memory_oom_consumes_only_known_capacity_error",
+      "device_memory_oom_cannot_hide_another_pending_failure",
+      "device_memory_non_capacity_failure_never_falls_back",
+      "device_memory_unknown_allocation_never_transfers_ownership",
+      "device_memory_failed_release_is_not_retried",
+      "device_memory_fatal_service_state_is_monotonic",
+      "speech_weight_storage_selects_only_capable_integrated_devices",
+      "speech_weight_storage_propagates_driver_and_allocation_errors",
+      "speech_weight_storage_preserves_quota_error_and_clears_stale_state"
+    ],
+    "separate_cupti_cpu": "849cb4e3c5cedbff69be558c7f9c646dc60ec0d34abb4d002f665b6d3c7e7be1"
+  },
+  "roles": {
+    "primary": {
+      "profile": "primary",
+      "sdk": "python-3.55.1",
+      "engine": "12c1a0fab888eca461f67f8c17ca0ff57e22507412ad6e66b5670c88fc54069d",
+      "protocol": "4cb374ed96e2d6964ecd57cf70c7220acc83302284cc933e8976d202131df8b1",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "lease": {
+        "status": "COMPLETED",
+        "queries": 98,
+        "successful": 98,
+        "worker_reaped": true,
+        "exit_sha256": "fe7fdf4042f3f58bb0fb550a422840cc45b5807762f92681388508505205c514",
+        "samples_sha256": "fb31cefdc49ed38a5d987bf0e3f60ebd7c9b429dd557f30dccd82f26640b8447"
+      },
+      "source_object_receipt": "0e1778c8ec1a83f71254de964322f88b6d73f2a391d0f0d9d76ebab68dd44106",
+      "reopened_id": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+      "issued_id": "voice_c08b39d7d6af08c8a1c0bb84d9480300",
+      "live": {
+        "session": "live_19d9f4231b4f8d01b8ea332cb15c99a0",
+        "voice": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+        "close_code": 1000,
+        "events": {
+          "session.started": 1,
+          "session.usage.updated": 29,
+          "session.input_transcript.delta": 7,
+          "session.output_audio.delta": 58,
+          "session.output_transcript.delta": 1,
+          "session.closed": 1
+        },
+        "input": "The blue train arrives at noon.",
+        "output": "The blue train arrives at noon.",
+        "bytes": 99840,
+        "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+        "independent_transcription": "The blue train arrives at noon.",
+        "identical_to_prior_light": true
+      },
+      "core_reply": "42",
+      "http": [
+        {
+          "sdk": "python-3.55.1",
+          "label": "live-asr",
+          "role": "alpha",
+          "action": "transcribe",
+          "invocation": "named",
+          "status": 200,
+          "method": "POST",
+          "path": "/audio/transcriptions",
+          "request_sha256": "c0ac0176cd7d44e2399f351d5801638298d8f5885602f05875915d2db0220629",
+          "response_sha256": "8f72979b337a53492271d4998a00da46d6ee33c59ede7d722d47a0c7075fe7bc",
+          "request_mime": "multipart/form-data"
+        },
+        {
+          "sdk": "python-3.55.1",
+          "label": "peer-delete",
+          "role": "beta",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 404,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_1eef1c97ef19b0762965c3153f8c8d2a",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_mime": "application/json"
+        },
+        {
+          "sdk": "python-3.55.1",
+          "label": "create",
+          "role": "alpha",
+          "action": "voice_create",
+          "invocation": "named",
+          "status": 200,
+          "method": "POST",
+          "path": "/audio/voices",
+          "request_sha256": "4ff65c433c26a47ca2072730da49e395c4c7daf19ff21bb563cad25c491e938f",
+          "response_sha256": "78dc51494329f85117dd1de61af98bb3bfe83cff98e56f34cd1c34cb8c64fcc2",
+          "request_mime": "multipart/form-data"
+        },
+        {
+          "sdk": "python-3.55.1",
+          "label": "delete",
+          "role": "alpha",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 200,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_c08b39d7d6af08c8a1c0bb84d9480300",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "42b73dbab63414809daf1126a078f296fc3277593156969b14c9ab28d1e0b7b0",
+          "request_mime": "application/json"
+        },
+        {
+          "sdk": "python-3.55.1",
+          "label": "delete-persisted",
+          "role": "alpha",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 200,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_1eef1c97ef19b0762965c3153f8c8d2a",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "3f0b4a1b2eaee9b2b5e9e2273a98229ae24a83df25ed53aa4a34af00dc8f85c8",
+          "request_mime": "application/json"
+        },
+        {
+          "sdk": "python-3.55.1",
+          "label": "already-deleted",
+          "role": "alpha",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 404,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_1eef1c97ef19b0762965c3153f8c8d2a",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_mime": "application/json"
+        },
+        {
+          "sdk": "python-3.55.1",
+          "label": "core",
+          "role": "alpha",
+          "action": "chat",
+          "invocation": "named",
+          "status": 200,
+          "method": "POST",
+          "path": "/chat/completions",
+          "request_sha256": "7bc3e9a03ec704a7d1d55586bb139d809830302bcc83ef86f76fb6118eb4e2ea",
+          "response_sha256": "e574b45bdb3a9e447e885bd7a1865dd2a178b91c704b7a174cb36da7fc49d1c2",
+          "request_mime": "application/json"
+        }
+      ],
+      "cuda_process_quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 107387136,
+        "live_bytes": 107387136,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 95061335300,
+        "entries": 6,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "stages": [
+        {
+          "name": "live",
+          "begin_ns": 1796128956437929351,
+          "end_ns": 1796128986885962281,
+          "large_calls": 10,
+          "slowest_ms": 14.463,
+          "managed_bytes": [
+            1876017152,
+            7666705408,
+            457292548
+          ]
+        },
+        {
+          "name": "live-asr",
+          "begin_ns": 1796128986887695249,
+          "end_ns": 1796128992913129954,
+          "large_calls": 3,
+          "slowest_ms": 1.509,
+          "managed_bytes": [
+            1876017152
+          ]
+        },
+        {
+          "name": "peer-delete",
+          "begin_ns": 1796128992917544931,
+          "end_ns": 1796128993406341201,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "create",
+          "begin_ns": 1796128993406661790,
+          "end_ns": 1796129018675915494,
+          "large_calls": 6,
+          "slowest_ms": 12.88,
+          "managed_bytes": [
+            7666705408,
+            457292548
+          ]
+        },
+        {
+          "name": "delete",
+          "begin_ns": 1796129018678102367,
+          "end_ns": 1796129019291162062,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "delete-persisted",
+          "begin_ns": 1796129019291509134,
+          "end_ns": 1796129019790966068,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "already-deleted",
+          "begin_ns": 1796129019791309955,
+          "end_ns": 1796129020286121853,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "core",
+          "begin_ns": 1796129020286407407,
+          "end_ns": 1796129021260391539,
+          "large_calls": 2,
+          "slowest_ms": 3.637,
+          "managed_bytes": []
+        }
+      ],
+      "managed_calls": 6,
+      "driver_memory_diagnostics": 0,
+      "model_exit": 0,
+      "protected_files": 20,
+      "raw_sha256": {
+        "plan.json": "de3d937e5e6121ff4746d7f550fbd4217b9f61a2e1d8a0b5f4c650e7354d1b24",
+        "result.json": "33cd60b014bd7c4a396ebae7ea396e24f7d012c1b7410e50d17faeb0b93e2d81",
+        "allocation.bin": "71b4ef14dd70fff450f10ae168008a6e1c9a00be2c93b00f2441ab6f51f14751",
+        "timeline.jsonl": "a663153fbee8f58cd04cca09176ead9dc56a793de8ab4fee55fdbf22220a31d1",
+        "host.jsonl": "970cebeb7f22d4f9b08a8ff7428feba8027bcd8898f72775bf320539adc8460a",
+        "engine.log": "ab55fa6f26739f73215dbb9d80d6559f77e41ad4008687a34ba8c5ec4c60d0d9",
+        "config.json": "1b1b40590a43a0f7c47d877cf61391e6e08f2f8968d501bea7729df1d73c219e",
+        "capabilities.json": "0d36aaed5893e9eb05aba5a22a88131a52f1ed1acd60d642fb86f902baf66697"
+      }
+    },
+    "light": {
+      "profile": "light",
+      "sdk": "node-7.47.0",
+      "engine": "12c1a0fab888eca461f67f8c17ca0ff57e22507412ad6e66b5670c88fc54069d",
+      "protocol": "4cb374ed96e2d6964ecd57cf70c7220acc83302284cc933e8976d202131df8b1",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "lease": {
+        "status": "COMPLETED",
+        "queries": 78,
+        "successful": 78,
+        "worker_reaped": true,
+        "exit_sha256": "9d919b904a8c621d65f1afe6f7ef46841ede501f5fb2f711b3be66b7aa776394",
+        "samples_sha256": "db9381f881d6e7bfba64f753bb9bd3bcfee1c1d2444cc0a65e224f650817c9f4"
+      },
+      "source_object_receipt": "0e1778c8ec1a83f71254de964322f88b6d73f2a391d0f0d9d76ebab68dd44106",
+      "reopened_id": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+      "issued_id": "voice_a29996b9a9c0ed3054f61da0a90e2c02",
+      "live": {
+        "session": "live_18b3b3045f532ccbf88088703d10af51",
+        "voice": "voice_1eef1c97ef19b0762965c3153f8c8d2a",
+        "close_code": 1000,
+        "events": {
+          "session.started": 1,
+          "session.usage.updated": 19,
+          "session.input_transcript.delta": 7,
+          "session.output_audio.delta": 58,
+          "session.output_transcript.delta": 1,
+          "session.closed": 1
+        },
+        "input": "The blue train arrives at noon.",
+        "output": "The blue train arrives at noon.",
+        "bytes": 99840,
+        "pcm_sha256": "2994446a80c90762f48774dd81b481c00235bb33fcbdbe630c51ff3eee4566ec",
+        "independent_transcription": "The blue train arrives at noon.",
+        "identical_to_prior_light": true
+      },
+      "core_reply": "42",
+      "http": [
+        {
+          "sdk": "node-7.47.0",
+          "label": "live-asr",
+          "role": "alpha",
+          "action": "transcribe",
+          "invocation": "named",
+          "status": 200,
+          "method": "POST",
+          "path": "/audio/transcriptions",
+          "request_sha256": "4d5f18a96ce567078d5f254adbf74ddffc9f9f08dce4c9190dfc950fa93f55d6",
+          "response_sha256": "8f72979b337a53492271d4998a00da46d6ee33c59ede7d722d47a0c7075fe7bc",
+          "request_mime": "multipart/form-data"
+        },
+        {
+          "sdk": "node-7.47.0",
+          "label": "peer-delete",
+          "role": "beta",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 404,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_1eef1c97ef19b0762965c3153f8c8d2a",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_mime": ""
+        },
+        {
+          "sdk": "node-7.47.0",
+          "label": "create",
+          "role": "alpha",
+          "action": "voice_create",
+          "invocation": "named",
+          "status": 200,
+          "method": "POST",
+          "path": "/audio/voices",
+          "request_sha256": "4c3dc5e6aeb8dcee06f6b46fcf5e3a2f142e5349f2d32a132bedf675e6c4954b",
+          "response_sha256": "b782486836ea9c2a5e8f9b799a37e85d6a60e02d27e6f48e9a906c6e628d7563",
+          "request_mime": "multipart/form-data"
+        },
+        {
+          "sdk": "node-7.47.0",
+          "label": "delete",
+          "role": "alpha",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 200,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_a29996b9a9c0ed3054f61da0a90e2c02",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "e2e6c71eee53b753d071be52ebdcc95c7932353b3c3071887efe98c7cf2db22a",
+          "request_mime": ""
+        },
+        {
+          "sdk": "node-7.47.0",
+          "label": "delete-persisted",
+          "role": "alpha",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 200,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_1eef1c97ef19b0762965c3153f8c8d2a",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "3f0b4a1b2eaee9b2b5e9e2273a98229ae24a83df25ed53aa4a34af00dc8f85c8",
+          "request_mime": ""
+        },
+        {
+          "sdk": "node-7.47.0",
+          "label": "already-deleted",
+          "role": "alpha",
+          "action": "voice_delete",
+          "invocation": "named",
+          "status": 404,
+          "method": "DELETE",
+          "path": "/audio/voices/voice_1eef1c97ef19b0762965c3153f8c8d2a",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_mime": ""
+        },
+        {
+          "sdk": "node-7.47.0",
+          "label": "core",
+          "role": "alpha",
+          "action": "chat",
+          "invocation": "named",
+          "status": 200,
+          "method": "POST",
+          "path": "/chat/completions",
+          "request_sha256": "c2cfd219fb2576ea3376bee34a754dfc154a5cf6ddb7668c8c6ea4e9f4e577f9",
+          "response_sha256": "a480d2e5f605e67cdc2e2a4fca1e7fae44732aa94bfccb221d8193aba0a644d4",
+          "request_mime": "application/json"
+        }
+      ],
+      "cuda_process_quota": {
+        "event": "server_destroyed",
+        "enabled": true,
+        "limit_bytes": 118728574156,
+        "charged_bytes": 109327616,
+        "live_bytes": 109327616,
+        "pending_bytes": 0,
+        "unknown_bytes": 0,
+        "peak_bytes": 88899255044,
+        "entries": 8,
+        "poisoned": false,
+        "byte_rejections": 0,
+        "entry_rejections": 0,
+        "stream_rejections": 0,
+        "contract_failures": 0,
+        "backend_failures": 0,
+        "scope": "process_requested_cuda_bytes",
+        "physical_ram_limit": false
+      },
+      "stages": [
+        {
+          "name": "live",
+          "begin_ns": 1796129098709792278,
+          "end_ns": 1796129118875705732,
+          "large_calls": 10,
+          "slowest_ms": 5.803,
+          "managed_bytes": [
+            1876017152,
+            7666705408,
+            457292548
+          ]
+        },
+        {
+          "name": "live-asr",
+          "begin_ns": 1796129118876956992,
+          "end_ns": 1796129123733665664,
+          "large_calls": 3,
+          "slowest_ms": 1.938,
+          "managed_bytes": [
+            1876017152
+          ]
+        },
+        {
+          "name": "peer-delete",
+          "begin_ns": 1796129123737754894,
+          "end_ns": 1796129123920694167,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "create",
+          "begin_ns": 1796129123920985646,
+          "end_ns": 1796129145895974358,
+          "large_calls": 6,
+          "slowest_ms": 5.312,
+          "managed_bytes": [
+            7666705408,
+            457292548
+          ]
+        },
+        {
+          "name": "delete",
+          "begin_ns": 1796129145898011566,
+          "end_ns": 1796129146076851204,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "delete-persisted",
+          "begin_ns": 1796129146077131248,
+          "end_ns": 1796129146252730215,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "already-deleted",
+          "begin_ns": 1796129146252983565,
+          "end_ns": 1796129146436654475,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        },
+        {
+          "name": "core",
+          "begin_ns": 1796129146436895714,
+          "end_ns": 1796129146949709309,
+          "large_calls": 0,
+          "slowest_ms": 0,
+          "managed_bytes": []
+        }
+      ],
+      "managed_calls": 6,
+      "driver_memory_diagnostics": 0,
+      "model_exit": 0,
+      "protected_files": 20,
+      "raw_sha256": {
+        "plan.json": "543062bca4b827b2be56940d05e694475b97f47c6de7feb6245ee8e372884f69",
+        "result.json": "236ef5e044866b8a063cfb16fa7f8d135a8e411842a368a161afc31e3b4521c6",
+        "allocation.bin": "a9ce1a9ce0b207a9eb0c7dd74f01577f7418380f95c90641d2018620256a749e",
+        "timeline.jsonl": "1997372367199b3685f99af6427d2b77d9052757681f541a723a860234d86e0a",
+        "host.jsonl": "e3f714230d6bbd35e54f9d0380e82d681e89e88478eeec8f74a579a6eb5bee99",
+        "engine.log": "9129f475531dd4787af28df026aa4239bd188bf6e03ff24c19fa53decbe4eb79",
+        "config.json": "9da8c154f763c11a3027d46f81cfa17466edbb532538bc94e8c1775e978e04e9",
+        "capabilities.json": "7a03d6d279878b412a83ab2bc39db6522a79ffb339fba7a372ee66159ccb6640"
+      }
+    }
+  },
+  "remaining": [
+    "Managed profile qualification and registration",
+    "24-hour stability run belongs to the user",
+    "Physical NVML-unavailable cold start deferred"
+  ]
+}

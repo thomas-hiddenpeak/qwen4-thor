@@ -1,0 +1,21 @@
+{
+  "status": "PASS_PACKAGE_CONTRACT_CPU",
+  "scope": "optional service and self-supervisor package bindings; synthetic package fixture and actual C++ capabilities",
+  "date": "2026-12-01",
+  "engine_business_commit": "cc6a86e2d",
+  "new_tests": {
+    "python_command": "python3 -m unittest tools.serve_service.test_voice_package tools.serve_recovery.test_profile_voice tools.serve_recovery.test_profile_migration tools.serve_service.test_tts_package",
+    "python": 83,
+    "log_sha256": "c74738d35eee62120ae52641a28c9c80da18a3c622d58830e42f12dc647e1237",
+    "capability_function_test": "voice_api_capabilities_describe_design_and_sample_configuration_independently",
+    "capability_log_sha256": "9b2091e5147a87e1645f248a3d5460d1981eecbbddd55d36ad6ab201ec047550"
+  },
+  "checks": [
+    "ordinary package create/verify/argv and structurally independent recovery configuration",
+    "fixed assets, directory relocation, both CLI arguments, shared limits, wrong revision/weight, missing Base, catalog identity and rollback refusal",
+    "independent enablement of recording-based registration and prompt voices"
+  ],
+  "preliminary_fixture_errors": "sparse development checkout omitted the older embedding configuration and two manifests; restored the tracked fixture files and ran all 83 cases successfully",
+  "native_run_for_this_package": false,
+  "issued_primary_and_fallback": false
+}

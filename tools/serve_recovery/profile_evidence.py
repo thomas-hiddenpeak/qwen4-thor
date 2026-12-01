@@ -328,8 +328,9 @@ def voice_icl_enabled(identity, capabilities):
     ledger.require(package.same_json(speech['registered_voice_conditioning'],
                                     package.VOICE_CONDITIONING),
                    'unknown registered voice conditioning contract')
+    registration = caps.get('voice_registration', {})
     return (identity.get('native_tts_base') is not None and
-            caps.get('voice_registration', {}).get('enabled') is True)
+            registration.get('audio_sample_enabled', registration.get('enabled')) is True)
 
 
 def voice_reference(records, consent_id, voice_id):
@@ -1535,6 +1536,7 @@ def business(value, identity, selected=None, capabilities=None):
                        (('chat_audio',) if chat_audio else ()) +
                        (('tts',) if identity.get('native_tts') is not None else ()) +
                        (('voice',) if identity.get('native_tts_base') is not None else ()) +
+                       (('prompt_voice',) if identity.get('native_tts_design') is not None else ()) +
                        (('realtime',) if realtime_enabled(identity, capabilities) else ()) +
                        (('semantic_vad',) if semantic_vad_enabled(identity, capabilities) else ()) +
                        (('conversation',) if conversation_enabled(capabilities) else ()) +
@@ -1544,6 +1546,10 @@ def business(value, identity, selected=None, capabilities=None):
                        (('realtime_mcp',) if mcp_enabled(capabilities) else ()) +
                        (('realtime_tracing',) if tracing_enabled(capabilities) else ()) +
                        (('live',) if 'live' in (capabilities or {}) else ()))
+    if identity.get('native_tts_design') is not None:
+        from tools.serve_recovery import profile_live_reuse as live
+        role = 'primary' if (selected or {}).get('mtp_enabled') else 'light'
+        live.prompt_voice_witness(value, role)
     if tracing_enabled(capabilities):
         from tools.serve_recovery import profile_trace_evidence as tracing
         tracing.business(value['realtime_tracing'])

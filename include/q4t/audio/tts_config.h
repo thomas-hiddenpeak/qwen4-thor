@@ -11,7 +11,22 @@
 
 namespace q4t::audio {
 
-enum class TtsVariant { kCustomVoice06B, kCustomVoice17B, kBase17B };
+enum class TtsVariant {
+  kCustomVoice06B,
+  kCustomVoice17B,
+  kBase17B,
+  kVoiceDesign17B,
+};
+
+constexpr bool IsTts17BVariant(TtsVariant variant) {
+  return variant == TtsVariant::kCustomVoice17B ||
+         variant == TtsVariant::kBase17B ||
+         variant == TtsVariant::kVoiceDesign17B;
+}
+
+constexpr bool IsTtsVariant(TtsVariant variant) {
+  return variant == TtsVariant::kCustomVoice06B || IsTts17BVariant(variant);
+}
 
 struct TtsTensorContract {
   std::string name;

@@ -47,6 +47,25 @@ uint64_t Bytes(const std::vector<TtsTensorContract>& tensors) {
 }
 }  // namespace
 
+Q4T_TEST(tts_voice_design_checks_its_own_metadata_and_shared_tensor_layout) {
+  constexpr auto variant = TtsVariant::kVoiceDesign17B;
+  const auto design = Fixture("voice-design-17b-config.json");
+  Q4T_CHECK(ValidateTtsConfig(design, variant));
+  Q4T_CHECK(!ValidateTtsConfig(design, kLarge));
+  Q4T_CHECK(!ValidateTtsConfig(design, TtsVariant::kBase17B));
+  auto custom = Fixture("config-17b.json");
+  Q4T_CHECK(!ValidateTtsConfig(custom, variant));
+  Field(custom, "tts_model_type").str = "voice_design";
+  Q4T_CHECK(!ValidateTtsConfig(custom, variant));
+  const auto header = Fixture("talker-17b-header.json");
+  const auto tensors = TtsTensorContracts(variant);
+  Q4T_CHECK(tensors.size() == 404 &&
+            Bytes(tensors) == Bytes(TtsTensorContracts(kLarge)));
+  Q4T_CHECK(ValidateTtsTensorHeader(header, Bytes(tensors), variant));
+  Q4T_CHECK(!ValidateTtsTensorHeader(header, Bytes(tensors) - 1, variant));
+  return true;
+}
+
 Q4T_TEST(tts_fixed_configs_accept_official_profiles_and_reject_cross_binding) {
   auto small = Fixture("config-06b.json"), large = Fixture("config-17b.json");
   Q4T_CHECK(ValidateTtsConfig(small, kSmall));

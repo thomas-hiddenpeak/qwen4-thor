@@ -92,6 +92,11 @@ def check_target(current, target, *, history=None):
         selected = new_core['settings'].get('native_tts_base', {})
         ledger.require(all(selected.get(k) == base[k] for k in engine.NATIVE_TTS_BASE),
                        'deployment would remove or change accepted TTS Base model/codec')
+    design = old_core['settings'].get('native_tts_design')
+    if design is not None:
+        selected = new_core['settings'].get('native_tts_design', {})
+        ledger.require(all(selected.get(k) == design[k] for k in engine.NATIVE_TTS_DESIGN),
+                       'deployment would remove or change the accepted VoiceDesign model/codec')
     asr = old_core['settings'].get('native_asr')
     if asr is not None:
         selected = new_core['settings'].get('native_asr', {})

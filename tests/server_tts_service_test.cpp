@@ -422,6 +422,21 @@ Q4T_TEST(tts_base_synthesis_resources_include_real_source_and_owned_condition) {
   return true;
 }
 
+Q4T_TEST(tts_design_uses_its_complete_weights_without_a_reference_condition) {
+  using q4t::audio::TtsVariant;
+  TtsResourcePlan design, builtin;
+  Q4T_CHECK(PlanTtsServiceResources({}, 32, 48, 160, &design,
+                                    TtsVariant::kVoiceDesign17B));
+  Q4T_CHECK(PlanTtsServiceResources({}, 32, 48, 160, &builtin));
+  Q4T_CHECK(design.resident_weight_bytes == builtin.resident_weight_bytes);
+  Q4T_CHECK(design.load_peak_bytes == builtin.load_peak_bytes);
+  Q4T_CHECK(design.request_device_bytes == builtin.request_device_bytes);
+  Q4T_CHECK(design.reference_host_bytes == 0);
+  Q4T_CHECK(!PlanTtsServiceResources({}, 32, 48, 160, &design,
+                                     TtsVariant::kVoiceDesign17B, 1));
+  return true;
+}
+
 Q4T_TEST(tts_voice_registration_resources_bound_features_without_talker) {
   TtsVoiceResourcePlan small, large;
   Q4T_CHECK(PlanTtsVoiceResources(1280, 300ULL << 20, &small));

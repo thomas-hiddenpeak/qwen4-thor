@@ -32,12 +32,18 @@ std::string Quote(const std::string& value) {
 }
 }  // namespace
 
-std::string ChatCapabilitiesJson(
-    const std::string& model, bool allow_media, bool mtp_enabled,
-    uint64_t media_attention_shared_bytes, const AccessProgramPolicy* access,
-    bool native_embedding, bool native_asr, bool native_aligner,
-    bool native_vad, int vad_max_chunks, bool native_speaker,
-    bool native_separator, bool native_tts, bool native_tts_base) {
+std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
+                                 bool mtp_enabled,
+                                 uint64_t media_attention_shared_bytes,
+                                 const AccessProgramPolicy* access,
+                                 bool native_embedding, bool native_asr,
+                                 bool native_aligner, bool native_vad,
+                                 int vad_max_chunks, bool native_speaker,
+                                 bool native_separator, bool native_tts,
+                                 bool native_tts_base, bool native_tts_design) {
+  const bool sample_registration =
+      native_tts_base && native_asr && native_speaker && native_vad;
+  const bool prompt_registration = native_tts_design && native_tts_base;
   const bool constrained = kStructuredDecodingAvailable;
 #ifdef Q4T_HAVE_GSTREAMER_HEADERS
   const bool video_decoder = true;
@@ -176,10 +182,12 @@ std::string ChatCapabilitiesJson(
          R"("sip_inbound_trunks":"configured_file",)"
          R"("sip_outbound":{"trunk":"transport.trunk","scheme":"sips",)"
          R"("ring_timeout_seconds":)" +
-         std::to_string(std::chrono::duration_cast<std::chrono::seconds>(
-                            kSipRingTimeout).count()) +
+         std::to_string(
+             std::chrono::duration_cast<std::chrono::seconds>(kSipRingTimeout)
+                 .count()) +
          R"(,"connected_timeout_seconds":)" +
-         std::to_string(kSipConnectedLifetime.count()) + R"(},)"
+         std::to_string(kSipConnectedLifetime.count()) +
+         R"(},)"
          R"("sip_requires_trunks":true,"media_readiness_dependency":false},)"
          R"("translations":{"endpoint":"/v1/audio/translations",)"
          R"("models":["whisper-1","qwen3-asr-0.6b"],)"
@@ -1041,13 +1049,22 @@ std::string ChatCapabilitiesJson(
          R"("builtin_enabled":)" +
          (native_tts ? "true" : "false") + "}," +
          R"("voice_registration":{"enabled":)" +
-         (native_tts_base && native_asr && native_speaker && native_vad
-              ? "true"
-              : "false") +
+         (sample_registration || prompt_registration ? "true" : "false") +
          R"(,"voices":"/v1/audio/voices",)"
          R"("consents":"/v1/audio/voice_consents",)"
          R"("sample_audio_bytes":10485760,"sample_seconds":60,)"
-         R"("types":["audio_sample"],"prompt_voice_design":false,)"
+         R"("types":)" +
+         (prompt_registration ? R"(["audio_sample","prompt"])"
+                              : R"(["audio_sample"])") +
+         R"(,"audio_sample_enabled":)" +
+         (sample_registration ? "true" : "false") +
+         R"(,"prompt_voice_design":)" +
+         (prompt_registration ? "true" : "false") +
+         R"(,"prompt_voice_model":)" + Quote(kNativeTtsDesignModel) +
+         R"(,"prompt_voice_revision":)" + Quote(kNativeTtsDesignRevision) +
+         R"(,"prompt_voice_weight_sha256":)" +
+         Quote(kNativeTtsDesignWeightSha256) +
+         R"(,"prompt_voice_consumption":"live","prompt_voice_limit":100,)"
          R"("independent_transcription":true,"same_speaker_verification":true,)"
          R"("owner_scoped":true,"recheck_consent_per_synthesis":true,)"
          R"("metadata_requires_healthy_model":false,)"

@@ -2,6 +2,8 @@
 import hashlib
 import importlib.util
 import json
+from email import policy
+from email.parser import BytesParser
 from pathlib import Path
 import tempfile
 import unittest
@@ -77,6 +79,26 @@ class VoiceSdk(unittest.TestCase):
                  'DELETE', '/v1/audio/voices/voice_actual')):
             result, request = self.call(action, body, response)
             self.assertTrue(result['ok']); self.assertEqual((request.method, request.url.path),(method,path))
+
+    def test_prompt_voice_sends_only_text_through_named_method(self):
+        for optional in ({}, {'model': 'auto', 'script_hint': 'Good morning.'}):
+            body = dict(type='prompt', name='Local voice', prompt='平静、自然。', **optional)
+            answer = dict(self.voice, name=body['name'], type='prompt', prompt=body['prompt'])
+            result, request = self.call('voice_create', body, answer)
+            self.assertTrue(result['ok'])
+            self.assertEqual(result['invocation'], 'named')
+            self.assertEqual(result['result'], answer)
+            self.assertEqual((request.method, request.url.path), ('POST', '/v1/audio/voices'))
+            header = request.headers['content-type'].encode()
+            form = BytesParser(policy=policy.default).parsebytes(
+                b'Content-Type: ' + header + b'\r\n\r\n' + request.content)
+            parts = list(form.iter_parts())
+            self.assertTrue(all(p.get_filename() is None for p in parts))
+            self.assertCountEqual(
+                [(p.get_param('name', header='content-disposition'),
+                  p.get_payload(decode=True).decode()) for p in parts], body.items())
+        with self.assertRaisesRegex(ValueError, 'audio fixture'):
+            self.call('voice_create', body, answer, audio=True)
 
     def test_error_statuses_preserve_wire_and_do_not_retry(self):
         for status, code in ((400,'voice_consent_mismatch'),(404,'object_not_found'),

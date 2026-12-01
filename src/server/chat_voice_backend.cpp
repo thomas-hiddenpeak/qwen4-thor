@@ -78,9 +78,9 @@ ObjectReply ChatServer::EnsureNativeVoice(const BinaryAccess& access,
     control.compile_deadline = std::min(
         access.deadline,
         Clock::now() + std::chrono::milliseconds(kModelAssetTimeoutMs));
-    const auto loaded = LoadTtsAssets(tts_base_model_dir_, &assets, control,
-                                      &cause, true, kTtsAssetStagingBytes,
-                                      {audio::TtsVariant::kBase17B, true, true});
+    const auto loaded = LoadTtsAssets(
+        tts_base_model_dir_, &assets, control, &cause, true,
+        kTtsAssetStagingBytes, {audio::TtsVariant::kBase17B, true, true, false});
     if (!loaded) {
       if (cancelled() || cause == GrammarFailure::kCancelled)
         return interrupted();

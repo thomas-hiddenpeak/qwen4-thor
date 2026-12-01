@@ -20,8 +20,10 @@ ObjectReply ChatServer::RunNativeTts(
     RequestDiagnostics& diagnostic, ClientRateLease& rate,
     ActualUsageCounter& usage,
     const std::function<ObjectReply(std::string_view)>& sink,
-    SpeechEncodingReceipt* receipt) {
-  const auto variant = prompt.speaker_embedding.empty()
+    SpeechEncodingReceipt* receipt, SpeechPurpose purpose) {
+  const auto variant = purpose == SpeechPurpose::kVoiceDesign
+                           ? audio::TtsVariant::kVoiceDesign17B
+                       : prompt.speaker_embedding.empty()
                            ? audio::TtsVariant::kCustomVoice17B
                            : audio::TtsVariant::kBase17B;
   auto& health = TtsHealth(variant);

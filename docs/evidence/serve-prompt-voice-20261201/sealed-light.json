@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "kind": "standalone light service candidate",
+  "source_commit": "ffa32779af46606912da60910955780c1e9ee6f9",
+  "manifest_sha256": "4e5b8aec91c6c1b285c51ebd066f4109a5c4fb522e0f19b5f8961cc3af7314eb",
+  "engine": "27c90428aa993e247defc0df1a7e5ac37bce226f8aaaf0716965502b4990445f",
+  "protocol": "8338c8acf45855fe55e73f60038ca0c7f441d46e41240eceb663b04c11c2a740",
+  "decision_sha256": "ff6e7a6202c86ca9cee1d591fec7afd347ca1b4955ef936ae1156ba90986a4a1",
+  "capacity": {
+    "name": "native-managed-capacity-v2",
+    "host": "127.0.0.1",
+    "max_seq": 1,
+    "max_len": 8192,
+    "max_prefill": 2048,
+    "max_tokens": 256,
+    "mtp_k": 3,
+    "max_inflight_requests": 8,
+    "max_queued_requests": 3,
+    "min_available_memory_mib": 2048,
+    "memory_recovery_margin_mib": 512,
+    "startup_memory_headroom_mib": 2048,
+    "mtp_enabled": false,
+    "request_deadline_ms": 1200000,
+    "allow_media": true
+  },
+  "sources": 1332,
+  "protocol_sources": 1121,
+  "program_workers": {
+    "engine_sha256": "27c90428aa993e247defc0df1a7e5ac37bce226f8aaaf0716965502b4990445f",
+    "files": {
+      "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+      "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+      "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+    },
+    "profile": "q4t-live-workers-v1"
+  },
+  "design": {
+    "profile": "q4t-native-tts-v1",
+    "model": "qwen3-tts-12hz-1.7b-voicedesign",
+    "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+    "weight_sha256": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522",
+    "codec_weight_sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "limits": {
+      "max_text_tokens": 512,
+      "max_prefill_tokens": 512,
+      "max_frames": 200,
+      "workspace_mib": 2048,
+      "max_output_mib": 16
+    }
+  },
+  "base": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c",
+  "earlier_capture": "7f10949feb90846eb9160fbf8c85a26b34bef0a37433b9fb772b0cf0dec94d66",
+  "protected_files": 20,
+  "schema": "q4t-prompt-voice-sealed-light-package-v1",
+  "registered_revision": 644,
+  "registered_package_changed": false,
+  "retained_package": ".q4t-work/prompt-voice-light-package-01/engine",
+  "configuration": "full light profile with VoiceDesign, Base, builtin TTS, media workers and ASR",
+  "verified_copy": {
+    "status": "PASS",
+    "original_receipt": "ae8ea145c28e15167f5a3451ba3848d97929d2c4d6ee0968d9a9bbf1cdb5e8c2",
+    "copy_own_verifier": true,
+    "official_client_artifact_check": "PASS",
+    "client_check_sha256": "c3719650516ebc10f25fbaf087cba3bd86bf71461b85a017fef257347df41433",
+    "command_changed_only": [
+      "--client-policy-file",
+      "--object-store-dir",
+      "--operations-port",
+      "--port"
+    ],
+    "negative_controls": [
+      {
+        "case": "removed",
+        "reason": "package changes configured prompt voice registration"
+      },
+      {
+        "case": "changed",
+        "reason": "invalid native TTS identity"
+      }
+    ],
+    "protected_publication_files": 20,
+    "model_starts": 0
+  },
+  "preparation_receipt": "ae8ea145c28e15167f5a3451ba3848d97929d2c4d6ee0968d9a9bbf1cdb5e8c2",
+  "replay_receipt": "77937079e75d1cf2d5a92ed7a8cca936ed18ef14afdfd2330b1e0b6faa31e949",
+  "pending": [
+    "MTP Live acceptance under a complete exclusive lease",
+    "Guardian gateway and model recovery with the optional voice settings",
+    "formal primary and fallback registration"
+  ]
+}

@@ -43,6 +43,7 @@ int TtsBuiltinVoiceId(std::string_view voice);
 // Inputs are literal BPE content from the TTS tokenizer (special recognition
 // disabled). Structural role/turn markers are inserted here, not by callers.
 // This retains spoken control-like text without permitting template injection.
+// VoiceDesign takes an empty voice and uses the instruction for conditioning.
 Status PlanTtsPrompt(TtsVariant variant, std::span<const int32_t> text,
                      std::span<const int32_t> instruction,
                      std::string_view voice, std::string_view language,
@@ -65,6 +66,7 @@ Status PlanTtsBaseIclPrompt(std::span<const int32_t> text,
                             std::string_view language, bool non_streaming,
                             size_t max_context, TtsPrompt* out);
 Status ValidateTtsPrompt(const TtsPrompt& prompt);
+Status ValidateTtsPrompt(const TtsPrompt& prompt, TtsVariant variant);
 
 struct TtsSampling {
   bool sample = true;

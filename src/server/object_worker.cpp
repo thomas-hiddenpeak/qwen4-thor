@@ -24,6 +24,7 @@
 
 #include "agent_environment_journal.h"
 #include "object_protocol.h"
+#include "q4t/server/voice_request.h"
 #include "q4t/server/application_payload.h"
 #include "q4t/server/grammar_process.h"
 #include "q4t/server/object_retention.h"
@@ -178,8 +179,13 @@ struct Metadata {
   std::string last_response{};
   bool waiting_tool = false;
   int64_t cancelled_at = 0;
+  bool prompt_voice = false;
 };
-void IndexWebhookState(Metadata* metadata, const Json& data) {
+bool IsPromptVoice(std::string_view kind, const Json& data) {
+  return kind == "voice" && data.GetString("format") == kPromptVoiceFormat;
+}
+void IndexRecordState(Metadata* metadata, const Json& data) {
+  metadata->prompt_voice = IsPromptVoice(metadata->kind, data);
   if (metadata->kind == "webhook_endpoint") {
     metadata->webhook_subscriptions = webhook_detail::Subscriptions(data);
   } else if (webhook_detail::IsEventSource(metadata->kind)) {
@@ -1206,6 +1212,7 @@ class DiskStore {
     if (!Hex(owner, 64))
       return Error(400, "invalid_object_request", "Invalid transaction owner");
     auto projected = total_;
+    auto projected_prompt_voices = prompt_voices_;
     const auto client = clients_.find(owner);
     auto client_projected = client == clients_.end() ? Usage{} : client->second;
     const auto client_original = client_projected;
@@ -1250,6 +1257,7 @@ class DiskStore {
            errno != ENOENT))
         return IoError();
       if (exists) {
+        projected_prompt_voices -= found->second.prompt_voice;
         projected.bytes -= found->second.bytes;
         client_projected.bytes -= found->second.bytes;
         --projected.count;
@@ -1261,6 +1269,7 @@ class DiskStore {
         const auto* data = mutation.Find("data");
         if (!data || ttl < 0 || ttl > options_.max_ttl_seconds)
           return Error(400, "invalid_object_request", "Invalid object write");
+        projected_prompt_voices += IsPromptVoice(kind, *data);
         if (kind == "input_snapshot") {
           auto immutable = ImmutableSnapshot(
               *data, exists ? previous.Find("data") : nullptr);
@@ -1342,6 +1351,10 @@ class DiskStore {
     }
     auto budget = BatchBudgets(changes, owner);
     if (!budget.ok()) return budget;
+    if (projected_prompt_voices > kMaxPromptVoices &&
+        projected_prompt_voices > prompt_voices_)
+      return Error(429, "voice_quota_exceeded",
+                   "Prompt voice capacity reached");
     if ((projected.bytes > options_.max_total_bytes &&
          projected.bytes > total_.bytes) ||
         (projected.count > options_.max_total_objects &&
@@ -1479,7 +1492,7 @@ class DiskStore {
                                         *content->Find("data")),
                  InspectBatchQueueCharge(content->GetString("kind"),
                                          *content->Find("data"))};
-    IndexWebhookState(metadata, *content->Find("data"));
+    IndexRecordState(metadata, *content->Find("data"));
     *record = *content;
     return true;
   }
@@ -1518,6 +1531,7 @@ class DiskStore {
            metadata.digest == digest;
   }
   void Add(const std::string& name, Metadata metadata) {
+    prompt_voices_ += metadata.prompt_voice;
     batch_quota_.Add(metadata.owner, metadata.batch_charge);
     if (metadata.retention.Bytes() > 64 * 1024 * 1024 - retention_bytes_) {
       metadata.retention.uncertain = true;
@@ -1544,6 +1558,7 @@ class DiskStore {
     }
     if (found->second.environment_wake > 0)
       environment_timers_.erase({found->second.environment_wake, found->first});
+    prompt_voices_ -= found->second.prompt_voice;
     batch_quota_.Remove(found->second.owner, found->second.batch_charge);
     retention_bytes_ -= found->second.retention.Bytes();
     auto client = clients_.find(found->second.owner);
@@ -1677,6 +1692,8 @@ class DiskStore {
       return next != records_.end() && next->first.starts_with(prefix);
     };
     if (pending || kind == "batch" || needs_notice() ||
+        (proposed && IsPromptVoice(kind, *proposed)) ||
+        (found != records_.end() && found->second.prompt_voice) ||
         (proposed && IsBatchPage(*proposed)) ||
         request.GetInt("mutate_before", 0)) {
       auto reply = Batch(Object({{"mutations", Array({request})}}));
@@ -1772,7 +1789,7 @@ class DiskStore {
     Metadata metadata{owner, request.GetString("kind"), request.GetString("id"),
                       digest, revision + 1, created, expires, text.size(),
                       InspectObjectRetention(request.GetString("kind"), *data)};
-    IndexWebhookState(&metadata, *data);
+    IndexRecordState(&metadata, *data);
     Add(name, std::move(metadata));
     if (fsync(root_.Get())) return IoError(true);
     ObjectReply result;
@@ -2082,6 +2099,9 @@ class DiskStore {
   std::map<std::string, Usage> clients_;
   BatchQueueQuota batch_quota_;
   Usage total_;
+  // One organization's deployment can serve multiple independently scoped keys.
+  // Add/Remove account durable records during normal writes and cold replay.
+  int64_t prompt_voices_ = 0;
   size_t retention_bytes_ = 0;
   int64_t webhook_capacity_deferrals_ = 0, webhook_capacity_losses_ = 0;
   int64_t environment_expiry_retries_ = 0;
