@@ -12497,7 +12497,11 @@
         "vision_weight_bytes": 897862112,
         "contract": "evidence/serve-media-startup-reservation-20261201/contract.json",
         "primary_http": "evidence/serve-media-startup-reservation-20261201/http.json",
-        "voice_attempts": "evidence/serve-media-startup-reservation-20261201/voice.json"
+        "voice_attempts": "evidence/serve-media-startup-reservation-20261201/voice.json",
+        "speech_pressure": "evidence/serve-media-startup-reservation-20261201/speech-pressure.json",
+        "issued_light_positive_speech": 6,
+        "issued_gpu_diagnostics_during_speech": 6,
+        "root_allocation_site": "unidentified"
       }
     },
     {

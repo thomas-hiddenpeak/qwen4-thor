@@ -1,0 +1,260 @@
+{
+  "scope": "R08 correlation only, generated from observed HTTP and journal data with no new GPU execution",
+  "issued_revision": 644,
+  "issued_source": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+  "issued_business_receipt_sha256": "43ce3d3847a83e99725b7f21d8e74616afbc0effa66cb57d0284234314ed699c",
+  "candidate_business_receipt_sha256": "f09c26f413a3d3a006539f97899857b144245ef77b7d4b42806e751a5b8e5e87",
+  "issued_python": {
+    "lease_status": "COMPLETED",
+    "actor_calls": 54,
+    "successful_http": 54,
+    "kernel_messages": 4,
+    "kernel_type": [
+      "NVRM: GPU0 nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1336"
+    ],
+    "device_events": [
+      {
+        "sdk": "python-2.8.1",
+        "request": 10,
+        "label": "speech",
+        "seconds_after_lease": 60.374,
+        "seconds_after_actor_open": 8.784,
+        "actor_total_seconds": 15.0,
+        "http_status": 200,
+        "trace": "req-a8295e748189d27c442d37159f5beaf2",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "bracket": [
+          {
+            "seconds_from_message": -0.9209,
+            "cma_free_bytes": 12242944,
+            "available_bytes": 35565060096,
+            "request": 10
+          },
+          {
+            "seconds_from_message": 0.0797,
+            "cma_free_bytes": 12759040,
+            "available_bytes": 28730576896,
+            "request": 10
+          }
+        ]
+      },
+      {
+        "sdk": "python-2.33.0",
+        "request": 23,
+        "label": "speech",
+        "seconds_after_lease": 95.91,
+        "seconds_after_actor_open": 8.537,
+        "actor_total_seconds": 14.56,
+        "http_status": 200,
+        "trace": "req-a746c0ca0e5036c6ad60a0faf477136e",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "bracket": [
+          {
+            "seconds_from_message": -0.4363,
+            "cma_free_bytes": 1290240,
+            "available_bytes": 36405055488,
+            "request": 23
+          },
+          {
+            "seconds_from_message": 0.5643,
+            "cma_free_bytes": 10260480,
+            "available_bytes": 28435894272,
+            "request": 23
+          }
+        ]
+      },
+      {
+        "sdk": "python-3.42.1",
+        "request": 36,
+        "label": "speech",
+        "seconds_after_lease": 132.034,
+        "seconds_after_actor_open": 8.497,
+        "actor_total_seconds": 14.524,
+        "http_status": 200,
+        "trace": "req-6da809b6b17e010dd0860d661c04b978",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "bracket": [
+          {
+            "seconds_from_message": -0.5389,
+            "cma_free_bytes": 724992,
+            "available_bytes": 36250943488,
+            "request": 36
+          },
+          {
+            "seconds_from_message": 0.4615,
+            "cma_free_bytes": 614400,
+            "available_bytes": 27554177024,
+            "request": 36
+          }
+        ]
+      },
+      {
+        "sdk": "python-3.55.1",
+        "request": 49,
+        "label": "speech",
+        "seconds_after_lease": 167.934,
+        "seconds_after_actor_open": 8.417,
+        "actor_total_seconds": 14.46,
+        "http_status": 200,
+        "trace": "req-af3c7be477ed02324a3290fbcae7b315",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+        "bracket": [
+          {
+            "seconds_from_message": -0.4198,
+            "cma_free_bytes": 4096,
+            "available_bytes": 36431593472,
+            "request": 49
+          },
+          {
+            "seconds_from_message": 0.5806,
+            "cma_free_bytes": 2445312,
+            "available_bytes": 28457926656,
+            "request": 49
+          }
+        ]
+      }
+    ],
+    "strict_queries": 181,
+    "strict_query_success": 181,
+    "raw_sha256": {
+      "model": "8f2dadd4d79b1f9e155f8fe9bc25ca71cfd51815a872322af7583e2e4db684db",
+      "wire": "bbe0549fc62ad54ea91b7ab1e24a6d9a709422ff04599f36abe350b7e6e74066",
+      "lease": "00bddce462aae06fb54b9cc42d5c3fab75775de74c2dbde77e6254aaf72d0540"
+    }
+  },
+  "issued_node": {
+    "lease_status": "COMPLETED",
+    "actor_calls": 26,
+    "successful_http": 26,
+    "kernel_messages": 2,
+    "kernel_type": [
+      "NVRM: GPU0 nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1336"
+    ],
+    "device_events": [
+      {
+        "sdk": "node-6.34.0",
+        "request": 8,
+        "label": "speech",
+        "seconds_after_lease": 55.387,
+        "seconds_after_actor_open": 8.702,
+        "actor_total_seconds": 14.848,
+        "http_status": 200,
+        "trace": "req-70b920b1b1969f275a9d55c9597a78e6",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "request": 21,
+        "label": "speech",
+        "seconds_after_lease": 87.683,
+        "seconds_after_actor_open": 8.39,
+        "actor_total_seconds": 14.448,
+        "http_status": 200,
+        "trace": "req-5d2c863d010edf86a681c583e11230a6",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      }
+    ],
+    "strict_queries": 101,
+    "strict_query_success": 101,
+    "raw_sha256": {
+      "model": "ef759eff88d19824803adb2dd5a15a4f2eda2a7cc3f5d43d10a6328bb7ed2afa",
+      "wire": "9ddb1ef78a151e871f729b6d037af779c09a15a95278fa4e21e5077b130e95f5",
+      "lease": "1f3d841b0f78ef2e3e50d16491673eb8b25f90d87e3e998c60c699e69370d641"
+    }
+  },
+  "interrupted_candidate": {
+    "lease_status": "ENV_ABORT",
+    "actor_calls": 49,
+    "successful_http": 48,
+    "kernel_messages": 4,
+    "kernel_type": [
+      "NVRM: GPU0 nvCheckOkFailedNoLog: Check failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from _memdescAllocInternal(pMemDesc) @ mem_desc.c:1336"
+    ],
+    "device_events": [
+      {
+        "sdk": "python-2.8.1",
+        "request": 10,
+        "label": "speech",
+        "seconds_after_lease": 63.608,
+        "seconds_after_actor_open": 9.021,
+        "actor_total_seconds": 15.344,
+        "http_status": 200,
+        "trace": "req-ec26b80c5b2e563c0dc3714adb8a3237",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      {
+        "sdk": "python-2.33.0",
+        "request": 23,
+        "label": "speech",
+        "seconds_after_lease": 99.881,
+        "seconds_after_actor_open": 8.794,
+        "actor_total_seconds": 15.076,
+        "http_status": 200,
+        "trace": "req-1156f4277ef89eb67c97fc4fe2a69141",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      {
+        "sdk": "python-3.42.1",
+        "request": 36,
+        "label": "speech",
+        "seconds_after_lease": 136.632,
+        "seconds_after_actor_open": 8.625,
+        "actor_total_seconds": 14.828,
+        "http_status": 200,
+        "trace": "req-54e07734eda9eb0296787c50dcc07181",
+        "wave_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      {
+        "sdk": "python-3.55.1",
+        "request": 49,
+        "label": "speech",
+        "seconds_after_lease": 178.62,
+        "seconds_after_actor_open": 14.221,
+        "actor_total_seconds": 15.803,
+        "http_status": null
+      }
+    ],
+    "strict_queries": 172,
+    "strict_query_success": 171,
+    "raw_sha256": {
+      "model": "71467543b0277493b8542ae5940f5061f3ebd9b7541dabfcb609438be9ab9ba2",
+      "wire": "a0304bc462db6de200b437423ae33714d93e08f08aab2994177b99579b057bb9",
+      "lease": "ca9436b62f55056f6dc97ca7a390fc7b4965d6b7682819b90554a9e4123a585c"
+    }
+  },
+  "host": {
+    "samples": 180,
+    "raw_sha256": "6f0c842c0ccf18e1f5e7ade21150dc5297dd282a73721c1ba8bad33e2b5891c9",
+    "cma_zero_samples": 1,
+    "zero_before_first_request": true,
+    "available_at_zero": 68216721408,
+    "min_available": 27538079744,
+    "counter_deltas": {
+      "oom_kill": 0,
+      "compact_stall": 44,
+      "compact_fail": 44,
+      "compact_success": 0
+    }
+  },
+  "checked_source_sha256": {
+    "include/q4t/server/tts_assets.h": "41589bad6446cd94f943de6ae93696fe1303bc7a79133e901202d635eeb2fcf1",
+    "include/q4t/audio/tts_config.h": "dc5754e0e8ebd194165658c3164120ef73655d853f1218c7b4e82d009d9b0ef9",
+    "src/server/chat_tts_backend.cpp": "4cbd1c256e1a949a9b05fb52664706af09c13247cc25bcca72b8d173a3790946",
+    "src/server/chat_tts_execution.cpp": "8adb04490a52a5d353ba3e3497ad1acc252bd057b9eee7220942bd354cf64f1f",
+    "src/server/tts_assets.cpp": "8f002812b6886f151100ea5ac643ed2ac57dc1fb6a6b986af17cf3a44f300e7f",
+    "src/server/tts_upload.cpp": "2e6134b5607f814f1ec1dc2fda179169ec3e2a7c5415052a067aa5a505436ba4"
+  },
+  "file_bytes": {
+    "base_talker": 3857413744,
+    "codec": 682293092
+  },
+  "device_weight_bytes": {
+    "talker": 7666705408,
+    "decoder": 457292548
+  },
+  "interpretation": [
+    "All six issued GPU0 allocation messages occurred during six distinct custom Speech calls. Every one returned a valid WAV and passed independent ASR. The four Python events are independently bracketed by procfs snapshots with the same SDK call counter.",
+    "The candidate timed out during its fourth Speech; three preceding calls completed. Prior primary startup messages occurred before audio and require a separate explanation.",
+    "As coded, speech and ASR switch auxiliary weight families. The Base path verifies host checkpoint data, allocates the Talker and decoder, and then allocates request workspaces. The journal does not identify which allocation produced the diagnostic, its caller PID, or the owner of an NVML lock. A CMA or MemAvailable cutoff cannot be inferred."
+  ]
+}

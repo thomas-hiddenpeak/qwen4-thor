@@ -1,5 +1,7 @@
 # 当前状态（2026-12-01）
 
+将 rev644 轻量配置两轮实机的内核时间戳与逐次 SDK 请求对齐，6 条 GPU0 内存分配诊断分别落在 6 次自定义 Speech 调用内，全部返回有效 WAV 并通过独立 ASR。Python 的 4 条记录另有前后主机采样印证。一个启动样本的 CMA 空闲量为零，后续整轮 181 次 NVML 查询均成功。候选的另一次短验在第 4 次 Speech 期间发生 NVML 超时；主配置还有早于首个语音请求的分配诊断。代码中存在辅助权重切换和请求工作区分配，目前尚缺触发诊断的具体分配点。 [逐请求时间与已发行源码](evidence/serve-media-startup-reservation-20261201/speech-pressure.json)
+
 启用视觉的候选主配置已完成真实图表与文本两条 Chat，分别读出最高柱 phase-04、回答 42，随后就绪返回 200。预分配和原生视觉加载器共用 333 个 BF16 权重的布局，覆盖 897,862,112 字节。11 项配置选择和 9 项完整计划的 CPU 检查通过。主配置在两次退出时均释放 1,939 项，轻量配置释放 1,874 项。主配置的独立语音短验因 NVML 超时中止。轻量配置已通过 Python SDK 收到 3.04 秒的 WAV，第十条响应触发旧验收器的 MIME 限制，后续 ASR 尚待该配置续验。主配置窗口仍有驱动内存分配错误，当前登记版本为 rev644。 [布局与反例](evidence/serve-media-startup-reservation-20261201/contract.json) · [视觉实测](evidence/serve-media-startup-reservation-20261201/http.json) · [语音与退出现场](evidence/serve-media-startup-reservation-20261201/voice.json)
 
 同一 MTP 候选关闭可选视觉输入后，首条真实 Chat 完整回答 42，就绪返回 200。该次严格租约的 40 次 NVML 查询均成功，内核仍记录了 2 次 GPU0 分配错误。源码和运行日志显示，关闭视觉还会启用已有的启动预分配，1,606 项分配均已消费和释放。此前启用视觉时记录了 30 次驱动错误并在首条 Chat 期间中止。两次对照尚不能区分视觉常驻内存、分配次序和当时的设备状态。 [文本对照](evidence/serve-mtp-startup-staging-20261201/text.json)
