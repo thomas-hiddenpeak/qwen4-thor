@@ -1,0 +1,667 @@
+{
+  "status": "PASS",
+  "scope": "Official SDK retries on explicit HTTP responses from real loopback ingress backed by a controlled CPU peer",
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "gateways": {
+    "native": {
+      "source_sha256": "3f4b8e3f2cf6c4451de53af20804691601119ade0cfaf3847e30524b9073a423",
+      "gateway_sha256": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "cases": [
+        {
+          "language": "python",
+          "version": "2.8.1",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.8.1",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.8.1",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "python",
+          "version": "2.33.0",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.33.0",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.33.0",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "python",
+          "version": "3.42.1",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.42.1",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.42.1",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "python",
+          "version": "3.55.1",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.55.1",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.55.1",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "node",
+          "version": "6.34.0",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "6.34.0",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "6.34.0",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "node",
+          "version": "7.47.0",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "7.47.0",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "7.47.0",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        }
+      ],
+      "http_attempts": 42,
+      "backend_submissions": 18
+    },
+    "nginx": {
+      "source_sha256": "7fb91b1f6ff09ebef3ea93fcea20fae5d615fa80cfbaca60065080ad5dfaa567",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "cases": [
+        {
+          "language": "python",
+          "version": "2.8.1",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.8.1",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.8.1",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "python",
+          "version": "2.33.0",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.33.0",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "2.33.0",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "python",
+          "version": "3.42.1",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.42.1",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.42.1",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "python",
+          "version": "3.55.1",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.55.1",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "python",
+          "version": "3.55.1",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "node",
+          "version": "6.34.0",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "6.34.0",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "6.34.0",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        },
+        {
+          "language": "node",
+          "version": "7.47.0",
+          "status": 429,
+          "accepted_before_error": false,
+          "attempts": [
+            429,
+            429,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "RateLimitError",
+          "type": "gateway_error",
+          "code": "gateway_rate_limit",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "7.47.0",
+          "status": 503,
+          "accepted_before_error": false,
+          "attempts": [
+            503,
+            503,
+            200
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_recovering",
+          "retry_after": "1",
+          "should_retry": null
+        },
+        {
+          "language": "node",
+          "version": "7.47.0",
+          "status": 503,
+          "accepted_before_error": true,
+          "attempts": [
+            503
+          ],
+          "backend_submissions": 1,
+          "trace_verified": true,
+          "error_class": "InternalServerError",
+          "type": "service_error",
+          "code": "service_binding_unavailable",
+          "retry_after": null,
+          "should_retry": "false"
+        }
+      ],
+      "http_attempts": 42,
+      "backend_submissions": 18
+    }
+  },
+  "total_cases": 36,
+  "total_http_attempts": 84,
+  "accepted_ambiguous_posts": 12,
+  "duplicate_backend_submissions": 0,
+  "model_starts": 0,
+  "previous_receipt_sha256": "ad2789a17e31610f3e57db4ba2d6355909e598c207fc1f65b21318ec6c73b57f",
+  "sources": {
+    "tools/serve_protocol/check_retry_clients.py": "265e6e62fededc7768971af2524873879ae123751a0193865b0b8961174a93c2",
+    "tools/serve_protocol/retry_client.py": "07b9497927b6eafee3a0c0822f643777b3b4dd1d32da30119f793c7d9a99e751",
+    "tools/serve_protocol/retry_client.mjs": "569b9da934ccfc3fe4f9d315948e2373c9fee8badd030d3bbc1d1f3a2436ec8a",
+    "tools/serve_recovery/test_native_ingress.py": "091bf5b958fbf579cc73c89711b0bf800de46793863c2ca0ca2ea2d045f061f5",
+    "tools/serve_recovery/test_gateway_nginx.py": "78d815aa72f6d905860f925fbebad42e40f52bf5984ea95fd2aadb3783062ad9"
+  }
+}

@@ -2,13 +2,13 @@
 
 ### 推理请求的重试与结果核对
 
-原生入口与可选 nginx 入口在以下三种场景返回相同的客户端合同。已在 Python SDK 2.8.1、3.55.1 和 Node SDK 6.34.0、7.47.0 上通过真实 HTTP 核对。
+原生入口与可选 nginx 入口在以下三种场景返回相同的客户端合同。四版 Python SDK（2.8.1、2.33.0、3.42.1、3.55.1）和两版 Node SDK（6.34.0、7.47.0）均已通过真实 HTTP 核对。来自两种入口的 12 次转交后中断均只到达上游一次。 [六版重试回执](evidence/serve-inference-http-errors-20261127/sdk-retries-six-20261201.json)
 
 | 入口返回错误时的状态 | HTTP 与错误码 | SDK 行为 |
 |---|---|---|
 | 请求在转交前触发配额 | `429 gateway_rate_limit`，附 `Retry-After: 1` | 开启重试后，配额恢复时可以成功提交。 |
 | 服务正在恢复，请求尚未转交 | `503 service_recovering`，附 `Retry-After: 1` | 开启重试后，服务就绪时可以成功提交。 |
-| 上游已收到写请求，随后应答中断 | `503 service_binding_unavailable`，附 `X-Should-Retry: false` | 即使允许一次自动重试，四个 SDK 都只发送了一次 POST。业务执行结果仍待核对。 |
+| 上游已收到写请求，随后应答中断 | `503 service_binding_unavailable`，附 `X-Should-Retry: false` | 即使允许一次自动重试，六个 SDK 都只发送了一次 POST。业务执行结果仍待核对。 |
 
 客户端收到错误响应时可以通过请求 ID 关联服务记录。如果连接在收到任何 HTTP 响应前断开，客户端无法读取重试提示；对已取得对象 ID 的操作，可以先按 ID 查询状态再决定是否重发。正在消费 SSE 时，已取得的响应 ID 和事件序号可用于支持断点续读的 Responses 接口。 [重试实测](evidence/serve-inference-http-errors-20261127/sdk-retries.json) · [真实工具调用和续读](evidence/serve-inference-http-errors-20261127/foreground.json)
 

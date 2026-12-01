@@ -10866,6 +10866,16 @@
         "retained_media_methods": 12,
         "requests_without_route_selector": 1,
         "coverage": "Method successes across captured releases. Streaming, access controls, optional parameters and fault recovery have distinct evidence."
+      },
+      "explicit_http_retries_six_sdks_20261201": {
+        "evidence": "evidence/serve-inference-http-errors-20261127/sdk-retries-six-20261201.json",
+        "official_sdks": 6,
+        "real_ingress_modes": 2,
+        "controlled_cpu_peer": true,
+        "requests": 84,
+        "accepted_ambiguous_posts": 12,
+        "duplicate_submissions": 0,
+        "model_starts": 0
       }
     },
     {
@@ -17027,6 +17037,16 @@
         "retained_media_methods": 12,
         "requests_without_route_selector": 1,
         "coverage": "Method successes across captured releases. Streaming, access controls, optional parameters and fault recovery have distinct evidence."
+      },
+      "explicit_http_retries_six_sdks_20261201": {
+        "evidence": "evidence/serve-inference-http-errors-20261127/sdk-retries-six-20261201.json",
+        "official_sdks": 6,
+        "real_ingress_modes": 2,
+        "controlled_cpu_peer": true,
+        "requests": 84,
+        "accepted_ambiguous_posts": 12,
+        "duplicate_submissions": 0,
+        "model_starts": 0
       }
     }
   ],
