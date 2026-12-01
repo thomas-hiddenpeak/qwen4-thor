@@ -1,0 +1,47 @@
+{
+  "result": "PASS_CPU",
+  "issue": "The native Guardian constructed a new controller environment without operator-selected GStreamer discovery settings.",
+  "original_failure": {
+    "phase": "managed fallback before first media request",
+    "result": "FAIL",
+    "lease": "COMMAND_FAILED",
+    "child_returncode": 1,
+    "model_starts": 1,
+    "model_reported_ready": true,
+    "default_unchanged": true,
+    "remaining": [],
+    "ports_free": true,
+    "failed_key": "GST_PLUGIN_PATH_1_0",
+    "result_sha256": "48c16140af52ba90ff24bdd46e94ff577dc7680ce8b7b81e39ca81d47cb30838",
+    "guard_sha256": "5df111399511a77b1e2e22b721fabd716aabdd136534ff26faad1327351fca5f",
+    "failure_log_sha256": "4c359fb9e17f35216fd3f3195ab3876f252e13fbd981e832cc3a5b040a9f3b25"
+  },
+  "correction": {
+    "role": "model controller",
+    "fields": [
+      "GST_PLUGIN_PATH_1_0",
+      "GST_PLUGIN_SYSTEM_PATH_1_0",
+      "GST_REGISTRY_1_0",
+      "GST_REGISTRY_UPDATE"
+    ],
+    "native_guardian_sha256": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+    "previous_guardian_sha256": "c99198a4ba62bfbb8e4a4fdf977bf5ca7938f13fedd08c6ab7555999388a1223",
+    "guardian_source": "feaa7f852b09044cf8093ea435920003abf5d9534a8eadd571442c120364a889",
+    "engine_sha256": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+    "build_log_sha256": "95d0c54e9d05eb8b39ebab183f391b2a6e27e872282e7e8c7d7cf586a53e49a2"
+  },
+  "cpu": {
+    "cases": [
+      "test_only_model_controller_receives_live_media_environment",
+      "test_oversized_media_path_preserves_core_startup"
+    ],
+    "observations": [
+      "Controller and CPU model receive the four selected fields and preserve the explicitly empty system path.",
+      "Gateway receives none of the selected fields. Unrelated variables are absent in the model, controller and gateway.",
+      "An oversized optional path disables discovery with an empty system path and /dev/null registry. Core business readiness and stop succeed."
+    ],
+    "log_sha256": "5746b5261c0d65cffa44f9763d9708995d8bea668510aa13dc9579a7056bddd5",
+    "gpu_model_starts": 0
+  },
+  "managed_requalification": "pending at this receipt"
+}
