@@ -1,0 +1,141 @@
+{
+  "status": "ENV_ABORT",
+  "scope": "Candidate engine with the signed rev644 light profile and all native media assets on private native TLS; partial business results only",
+  "engine": "4d6fa3be0b04bce001ae3d85288a081f280ba7710a6c501363f1199db6fb5cbb",
+  "parent_revision": 644,
+  "source_commit": "36edbad18d0a4ade98f903034c0a43592576b87f",
+  "cpu_accept_sha256": "b7f58edfd7277931aeefe583b931a8859801d37d796fe3c2992cf30fce5ce617",
+  "registered_matrix_credit": 0,
+  "real_http_responses": 48,
+  "sdk_attempts": 49,
+  "fully_observed_clients": [
+    {
+      "sdk": "python-2.8.1",
+      "role": "alpha",
+      "requests": 15,
+      "wav_bytes": 145964,
+      "generated_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+      "transcribed_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+      "independent_asr": "The blue train arrives at noon.",
+      "response_mime": "application/octet-stream",
+      "request_accept": "application/octet-stream",
+      "revoked_speech_status": 404,
+      "sample": {
+        "samples": 72960,
+        "rate": 24000,
+        "seconds": 3.04,
+        "peak": 0.60614013671875,
+        "rms": 0.09190269002280818,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "speech_request_id": "req-ec26b80c5b2e563c0dc3714adb8a3237",
+      "asr_request_id": "req-d1e262c15c25291b0964849139244e90"
+    },
+    {
+      "sdk": "python-2.33.0",
+      "role": "beta",
+      "requests": 13,
+      "wav_bytes": 145964,
+      "generated_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+      "transcribed_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+      "independent_asr": "The blue train arrives at noon.",
+      "response_mime": "application/octet-stream",
+      "request_accept": "application/octet-stream",
+      "revoked_speech_status": 404,
+      "sample": {
+        "samples": 72960,
+        "rate": 24000,
+        "seconds": 3.04,
+        "peak": 0.60614013671875,
+        "rms": 0.09190269002280818,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "speech_request_id": "req-1156f4277ef89eb67c97fc4fe2a69141",
+      "asr_request_id": "req-039118dbfb810c8fec0d171c7b7d0777"
+    },
+    {
+      "sdk": "python-3.42.1",
+      "role": "alpha",
+      "requests": 13,
+      "wav_bytes": 145964,
+      "generated_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+      "transcribed_sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b",
+      "independent_asr": "The blue train arrives at noon.",
+      "response_mime": "application/octet-stream",
+      "request_accept": "application/octet-stream",
+      "revoked_speech_status": 404,
+      "sample": {
+        "samples": 72960,
+        "rate": 24000,
+        "seconds": 3.04,
+        "peak": 0.60614013671875,
+        "rms": 0.09190269002280818,
+        "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+      },
+      "speech_request_id": "req-54e07734eda9eb0296787c50dcc07181",
+      "asr_request_id": "req-83c12a724eac710a9a467234c318d9af"
+    }
+  ],
+  "partial_sdk": "python-3.55.1",
+  "partial_http": [
+    {
+      "label": "consent",
+      "status": 200
+    },
+    {
+      "label": "foreign-consent",
+      "status": 404
+    },
+    {
+      "label": "rename",
+      "status": 200
+    },
+    {
+      "label": "list",
+      "status": 200
+    },
+    {
+      "label": "read",
+      "status": 200
+    },
+    {
+      "label": "register",
+      "status": 200
+    },
+    {
+      "label": "foreign-speech",
+      "status": 404
+    }
+  ],
+  "interruption": "The strict GPU observer timed out during the fourth client’s speech call and interrupted the test. The core recorded 409 tts_cancelled during shutdown. No HTTP result is attributed to that call.",
+  "ignored_historical_mime_failure": false,
+  "core_chat_reached": false,
+  "complete_campaign": false,
+  "observed_nvml": {
+    "queries": 172,
+    "complete": 171,
+    "timeout_seconds": 5.005288313142955,
+    "worker_reaped": true
+  },
+  "device_kernel_errors": {
+    "messages": 4,
+    "earliest_seconds": 63.608,
+    "records_sha256": "da62bdb005b8a87f28bfcfa07a152edc939b2f257010d415be10a97dec1912ef"
+  },
+  "device_quota_peak_bytes": 88868830468,
+  "device_quota_live_bytes_on_exit": 0,
+  "device_reservations_freed": 1874,
+  "exit_code": 0,
+  "ports_released": true,
+  "protected_deployment_records": 20,
+  "originals": {
+    "wire.json": "a0304bc462db6de200b437423ae33714d93e08f08aab2994177b99579b057bb9",
+    "clients.json": "fd8aa983c6c01aed0347dfa0b940fa246ce0d7ea3907a4babed68b5c9e4ddfbe",
+    "result.json": "2f86cfca1ae16df2bef746bf6b13cd938de6d07daf9fa6f0ce44bad395cc0ce8",
+    "cleanup.json": "d40db4495d963df13ce100de4c1ca39a127e78aeca5adcdf78f69cfe7e166b41",
+    "model.log": "71467543b0277493b8542ae5940f5061f3ebd9b7541dabfcb609438be9ab9ba2",
+    "candidate.json": "edbf8fd43d4e6740b0a1a1e990fb7d336c03a9e512bb324311d5476db2ba8081"
+  },
+  "lease_sha256": "ca9436b62f55056f6dc97ca7a390fc7b4965d6b7682819b90554a9e4123a585c",
+  "nvml_queries_sha256": "1236d575c7257edf13fb49c47163de0267581e10c7259f0f5cd129fdcb2e9a5e"
+}

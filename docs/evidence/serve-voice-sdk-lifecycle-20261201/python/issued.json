@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "family": "python",
+  "clients": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1"
+  ],
+  "revision": 644,
+  "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+  "engine": "146dba27765f01bb8f604a8a204f9cfa1d647fb19abfe579cce0642e74e02cd9",
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "profile": "light",
+  "qualified_profile_sha256": "8b67e6657570f3bb26401ff21931e924e66458e605341fd8c8ed5e11ec7b7b0d",
+  "publication_sha256": "052c15a6f9abfa7d882a241ad286805882b49ee57507fbd31070fd70306ce97f",
+  "cpu_sha256": "b7f58edfd7277931aeefe583b931a8859801d37d796fe3c2992cf30fce5ce617",
+  "source_commit": "a06bb6f8ab4cc9e866c555df70e352fb790e7e38",
+  "actors": {
+    "actors/capture_exchange.py": "733e42001dd8cc18a61698caf18e727f34b8fc0c5444de76a1a17e196e384a5d",
+    "actors/capture_business.py": "14ce8d1dde4fe2a9927afe800c946d5f5a509620beb444b8ffef0ce2a2f61195",
+    "actors/voice_lifecycle_receipt.py": "bd652d96dfcb1247b1147656b26c91e811d355e2a687e042ab63e6dda0e401f4",
+    "actors/voice_lifecycle_business.py": "14af57cc15d89d04b13e40569d98eec4dc04fcebffc4efca09c149b5a43f5960",
+    "actors/voice_sdk.py": "3b89d05d218cb3e52960da5231afdc30ff647b108a2de07e87c130d7873d31d4",
+    "actors/voice_sdk.mjs": "efe418d6cf1a33a961d699d3286bf4eef96a23b86e4b2e16f2472ad187693007",
+    "actors/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "python/actors/issued_light.py": "07148a7903feb212dc1f541d17658b7b3a96bedd76fd054f98f8de1b13df5ee8",
+    "python/actors/namespace.sh": "8bb5a81fd16eeca41fa60f8ef77ec2892ab7ffe4abc54d1af11cdb3da92b076b",
+    "python/actors/stage.py": "fe0888b43093b3d26a6724b7f8b3f1bc74782ed1ed67c94fcee261e77b7f3b2f",
+    "python/actors/host_metrics.py": "93ee5c25f47349c492f75861d92b7f178276421121ed7f0727f56c6afda6c103"
+  },
+  "clips": {
+    "consent": {
+      "file": "aiden-consent.wav",
+      "content_type": "audio/wav",
+      "bytes": 326444,
+      "sha256": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1"
+    },
+    "sample": {
+      "file": "aiden-sample.wav",
+      "content_type": "audio/wav",
+      "bytes": 215084,
+      "sha256": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88"
+    },
+    "different": {
+      "file": "fixture-different.wav",
+      "content_type": "audio/wav",
+      "bytes": 207404,
+      "sha256": "facd786ec5c836661e07a041719a2c89d8ddb8bfca285a951e6391402c951a0e"
+    },
+    "negated": {
+      "file": "fixture-negated.wav",
+      "content_type": "audio/wav",
+      "bytes": 395564,
+      "sha256": "d177f750e5650e6897676e62c348bcd79f3a2ba84897b9e375e4a0f82c8434b2"
+    }
+  },
+  "requests": 54,
+  "http_status_counts": {
+    "400": 2,
+    "200": 36,
+    "404": 16
+  },
+  "counts": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 54,
+    "chats": 1,
+    "controls": 27
+  },
+  "seconds": 181.287,
+  "limits": {
+    "starts": 1,
+    "ingress_starts": 1,
+    "sdk_requests": 54,
+    "chats": 1,
+    "controls": 500,
+    "seconds": 450
+  },
+  "chat": "42",
+  "lease_status": "COMPLETED",
+  "lease_sha256": "00bddce462aae06fb54b9cc42d5c3fab75775de74c2dbde77e6254aaf72d0540",
+  "queries_sha256": "6f9a69874fa8199d2fcaadbc697af564b3973edd97af160b3a1f1fe2ae5e5eea",
+  "all_samples": 181,
+  "sampler_reaped": true,
+  "start_utc": "2026-12-01T08:52:47.204850+00:00",
+  "finish_utc": "2026-12-01T08:55:49.661554+00:00",
+  "source_request_ids": 54,
+  "wire_sha256": "bbe0549fc62ad54ea91b7ab1e24a6d9a709422ff04599f36abe350b7e6e74066",
+  "business_sha256": "b001782c51f27d790788cf54021aafda724968301e9af4b24b1458b9970aeb09",
+  "passive_host_observation": {
+    "samples": 180,
+    "scope": "supplemental procfs only",
+    "covers_startup": true,
+    "psi_available": false,
+    "kernel_nv_err_no_memory": 4,
+    "kernel_messages_sha256": "3d5faa0b17199d788c81a1f5f6efad9efaba4e1b483cec06bede0c98e5e7d6d5",
+    "first_sample_seconds": 2.419,
+    "last_sample_seconds": 181.521,
+    "min_available_bytes": 27538079744,
+    "min_cma_free_bytes": 0,
+    "raw_sha256": "6f0c842c0ccf18e1f5e7ade21150dc5297dd282a73721c1ba8bad33e2b5891c9",
+    "sampling_note": "PSI is optional for each sample. Other counters are recorded independently."
+  },
+  "protected_files": 20,
+  "ports_released": true,
+  "model_exit": 0,
+  "remaining_processes": 0,
+  "private_receipt_sha256": "c7bca7800cd1cb191a748a9293f2e940fd1235dd538f1b56358fdeac4617b793"
+}

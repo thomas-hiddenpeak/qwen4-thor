@@ -1,0 +1,98 @@
+{
+  "status": "PASS_CPU_STOCK_SDK_NEGOTIATION",
+  "model_starts": 0,
+  "live_service_requests": 0,
+  "tls_requests": 60,
+  "sdk_versions": 6,
+  "transport": "CPU-only loopback TLS replay of the archived response bytes",
+  "clients": {
+    "python-2.8.1": {
+      "request_accept": "application/octet-stream",
+      "response_mime": "application/octet-stream",
+      "encoded": "wav",
+      "sdk_method": "named",
+      "bytes": 111404,
+      "raw_sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+      "sdk_receipt_sha256": "2899487b7066c2934e6bbbed4b3ea1c22ad5e36119e89994235f004086b5290d"
+    },
+    "python-2.33.0": {
+      "request_accept": "application/octet-stream",
+      "response_mime": "application/octet-stream",
+      "encoded": "wav",
+      "sdk_method": "named",
+      "bytes": 111404,
+      "raw_sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+      "sdk_receipt_sha256": "56e6e7ac8a8fbe8ef52dc0d881d88c45298856e3999ffdaf388087672114d21b"
+    },
+    "python-3.42.1": {
+      "request_accept": "application/octet-stream",
+      "response_mime": "application/octet-stream",
+      "encoded": "wav",
+      "sdk_method": "named",
+      "bytes": 111404,
+      "raw_sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+      "sdk_receipt_sha256": "e5f4d3a583d62b53d9ca88b7ac78be50feb8cabfdcb952d5050121da33cff06f"
+    },
+    "python-3.55.1": {
+      "request_accept": "application/octet-stream",
+      "response_mime": "application/octet-stream",
+      "encoded": "wav",
+      "sdk_method": "named",
+      "bytes": 111404,
+      "raw_sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+      "sdk_receipt_sha256": "58c43ec4e06e3585149b8281f259784558d35fbe014cf391358d7c72100be42f"
+    },
+    "node-6.34.0": {
+      "request_accept": "application/octet-stream",
+      "response_mime": "application/octet-stream",
+      "encoded": "wav",
+      "sdk_method": "named",
+      "bytes": 111404,
+      "raw_sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+      "sdk_receipt_sha256": "e1313f5dd5bf4fafb4ee197f14c4c9f8b19e70bb3595d4e0ac412b0bbd83a35b"
+    },
+    "node-7.47.0": {
+      "request_accept": "application/octet-stream",
+      "response_mime": "application/octet-stream",
+      "encoded": "wav",
+      "sdk_method": "named",
+      "bytes": 111404,
+      "raw_sha256": "58dd9c9389ce28237d37c612e6a1208739bdaf8dd5ec3fcf2db0cbaae3c3176d",
+      "sdk_receipt_sha256": "b75cfece434cc2f2bed9d25ba05e20073153c54d0a2b2c11f5be01af8c342e5d"
+    }
+  },
+  "source_result_sha256": "9272ce19f2f1f16305753f557058b1cd05d5f354d85ab02d8baaf2c5e2b9a020",
+  "sources": {
+    "tools/native_tts/voice_sdk.py": "3b89d05d218cb3e52960da5231afdc30ff647b108a2de07e87c130d7873d31d4",
+    "tools/native_tts/voice_sdk.mjs": "efe418d6cf1a33a961d699d3286bf4eef96a23b86e4b2e16f2472ad187693007",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_audit/voice_lifecycle_business.py": "14af57cc15d89d04b13e40569d98eec4dc04fcebffc4efca09c149b5a43f5960"
+  },
+  "archived_recordings": {
+    "consent": "f07f5bb483a614d5edc4ad29f786c58963c816c40a3d590c3aca3b5d09713dd1",
+    "sample": "a0edb0a022ae9e22d57e3a710654a2cfb13f5cea070abddf2a78b663e3b6ad88"
+  },
+  "prior_cpu_sha256": "ec36352e1980812fb22616d98ad4f0e85c73e1e1a2a623c7a96b572ad8b6554b",
+  "local_tools_sha256": {
+    "cpu_clients.py": "ee352caa2f3d56427e1d01e539b988d6b9bf00d88bd4d6eb5beee03466f2cff0",
+    "capture_exchange.py": "733e42001dd8cc18a61698caf18e727f34b8fc0c5444de76a1a17e196e384a5d"
+  },
+  "observations": "The TLS fixture recorded the received Accept independently; every trace, header and request and response body digest was matched against its stock SDK transport.",
+  "previous_actual": {
+    "scope": "candidate light; verifier rejected the successful Speech before independent ASR",
+    "http": 200,
+    "response_mime": "application/octet-stream",
+    "audio": {
+      "samples": 72960,
+      "rate": 24000,
+      "seconds": 3.04,
+      "peak": 0.60614013671875,
+      "rms": 0.09190269002280818,
+      "sha256": "4619806fca459450a68f802cdb2e56cf9573dc227f6105fb33b3d154d9c3702b"
+    },
+    "bytes": 145964,
+    "packet_sha256": "c88c62b9a7403375e5f63ee8b3c1bf48b742c21204813db68cbf33390ba4b023",
+    "recorded_request_accept": false
+  },
+  "focused_unit_tests": 6
+}

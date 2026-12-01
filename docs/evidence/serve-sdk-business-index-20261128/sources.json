@@ -1641,6 +1641,15 @@
       "receipt": "serve-project-review-sdk-20261130/issued-six-sdk.json",
       "receipt_sha256": "8e36ade77da25d3f4d75956af08f791360c1b204e57770d7e341bbc26b81b458"
     },
+    "issued-custom-voices": {
+      "revision": 644,
+      "manifest": "b44484c093ed96ac2959c2cbead376867a198816a7018b7c87227748b040317e",
+      "requests": 80,
+      "transport": "Six stock SDKs on native TLS using the issued light profile; owned Speech independently transcribed and revoked",
+      "receipt": "serve-voice-sdk-lifecycle-20261201/issued.json",
+      "receipt_sha256": "43ce3d3847a83e99725b7f21d8e74616afbc0effa66cb57d0284234314ed699c",
+      "wire_sha256": "0cbc73546cc96d5f06cacf6610e0d326f879bdb4bf0c5e6301d95c5a245022a6"
+    },
     "issued-project-batches": {
       "revision": 642,
       "manifest": "1162307c0741522f5176f2cb83664eca0b9442425e94c80089649ae6c35949bc",
@@ -1662,10 +1671,10 @@
   },
   "methods": 231,
   "sdk_versions": 6,
-  "source_requests": 3177,
-  "assigned_requests": 3176,
+  "source_requests": 3257,
+  "assigned_requests": 3256,
   "methods_with_success": 219,
-  "method_sdk_pairs_with_success": 1280,
+  "method_sdk_pairs_with_success": 1314,
   "unassigned": [
     {
       "suite": "uploads",
