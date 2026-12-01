@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "stage": "registered_chatkit_output_profiles_verified",
+  "source": "141f200560076d99b03c3f1d152d3b64d710df2655e375f92fe33b5112281968",
+  "discovery_sha256": "7496584c6050d9cf627d0f96afe4fd33d09a64c7cf4dc60279ee7e641d1fb997",
+  "native_engine": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
+  "compiled_protocol": "b9ba836aedd77c5970f8a76b8f365f540fe1873750c07ab000d48aaf2714c955",
+  "predecessor_manifests": {
+    "primary": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7",
+    "fallback": "1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca"
+  },
+  "registry": "13dfba13bfe29f67977345e71d0ebb1127baaea363c601ad4527fef100531792",
+  "roles": {
+    "primary": {
+      "candidate": "0df08655d09e2b999b592e31a6d0b4f2727d8ec1d05975afa9d19502dbd3e342",
+      "predecessor": "847c1ac6cd83dad5ac458f1ce86c9a2eac34f7778476764a99b471f905afb90a",
+      "witness": "e6442a2de143a414eb9d08c7319839a23da1ed50bfb01242eca4c91c9e135897",
+      "mtp": true,
+      "generation_lease": "469bdf34ea2c3048f28160f14f53414714d7d8ef660a18e17e4dbd37146ac9f5",
+      "discovery_lease": "469bdf34ea2c3048f28160f14f53414714d7d8ef660a18e17e4dbd37146ac9f5",
+      "capabilities_wire": "e855ad183ab3402969dc5991342a6303ffc67ab14dd943a216b0f0a557765c39",
+      "generation_config": "97ffeb0b4cc28d9efcc674c2e2ad9ec281c5f3527e0d9422e16d974dc6b147be",
+      "restored_exact": true
+    },
+    "light": {
+      "candidate": "cd0d190a94a1b761755f1a31ed4362c6063a948aaee4977912a1516c81acdfec",
+      "predecessor": "eed49365eeb3aaf095ec1a242b14fe9f5f2ed612bb137f0fe4e55a7733034ef3",
+      "witness": "b9b897658e8a4f09674c4b2262f8057db87e289d83136377663a0cb4204aea20",
+      "mtp": false,
+      "generation_lease": "627ccc4ce0b6822cc2104af71c308ee818ff325814f752a92ec48859cd0379e9",
+      "discovery_lease": "1a6f0b8a3eeeff8b7bee9341b03a19e8f8c6da05545030c77a8a1df408f582cc",
+      "capabilities_wire": "72db0357ce78f5257257b5f905d07670a9ad89445b0874b81510b142371ba30e",
+      "generation_config": "3d08529f4460eb17571399fc9a8409fea25652bfbe6b73ec2adeb68ccc339a1d",
+      "restored_exact": true
+    }
+  },
+  "targeted_python_tests": 11,
+  "source_anchors": 1421,
+  "mutation_checks": 41,
+  "profile_assembly_model_starts": 0,
+  "registered_default_changed": false
+}

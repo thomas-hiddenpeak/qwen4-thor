@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+轻配置在新的进程里从原验收数据的私有副本读回两条 ChatKit 消息和两份 Responses。正文、严格 schema 和对象 ID 均相符，另一客户的四次读取均返回 404，独立 Chat 答 42。首次检查误用了浏览器事件的类型名，管理接口实际按 SDK 返回 `chatkit.assistant_message`，修正客户端后通过。主、轻配置均已保存实际 HTTPS 能力声明，两份容量记录可还原各自 v125 前身。11 项定向 Python 检查通过。 [实机与容量回执](evidence/serve-chatkit-output-format-20261202/qualification.json)
+
 默认 MTP 主配置和关闭 MTP 的轻配置均已验证已签发工作流的严格 JSON 输出。四个独立会话得到各自的 schema、消息及持久化 Response，两项独立 Chat 均答 42。首次主配置的验收脚本误要求候选上报旧程序的源码摘要，在进入浏览器业务前退出。修正后逐项核对能力声明，只有已复算的源码摘要改变。 [容量实测](evidence/serve-chatkit-output-format-20261202/primary-light.json)
 
 同一 Agent 先后签发的两个 ChatKit 会话已通过原生 TLS 的真实结构化输出短验。工作流变更后，旧会话仍返回整数发布号，新会话返回服务意图。浏览器事件、管理接口和持久化 Responses 中的正文一致，两份实际执行的 schema 均开启严格约束。普通 Responses 缺少格式名仍返回 400，跨客户读取均返回 404，随后独立 Chat 返回 42。六项原生定向检查通过。 [实机记录](evidence/serve-chatkit-output-format-20261202/business.json)

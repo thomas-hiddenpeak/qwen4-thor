@@ -1305,11 +1305,13 @@
         "managed": "evidence/serve-speech-voice-discovery-20261202/managed.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false,
-        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json"
+        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
+        "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json"
       }
     },
     {
@@ -4703,11 +4705,13 @@
         "packages": "evidence/serve-application-programs-20261202/packages.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false,
-        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json"
+        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
+        "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json"
       }
     },
     {
@@ -14629,11 +14633,13 @@
         ]
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false,
-        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json"
+        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
+        "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json"
       }
     },
     {
