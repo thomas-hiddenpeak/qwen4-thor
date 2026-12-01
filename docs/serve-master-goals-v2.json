@@ -16376,12 +16376,13 @@
         "evidence": "evidence/serve-speech-voice-discovery-20261202/delivery.json"
       },
       "registered_programmatic_tools_candidate_20261202": {
-        "stage": "capacity_records_verified",
+        "stage": "packages_verified",
         "receipt": "evidence/serve-application-programs-20261202/qualification.json",
         "prior_revision": 650,
         "canonical_predecessors": true,
         "issued_default": false,
-        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json"
+        "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
+        "packages": "evidence/serve-application-programs-20261202/packages.json"
       }
     },
     {

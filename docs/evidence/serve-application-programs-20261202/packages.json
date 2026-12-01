@@ -1,0 +1,89 @@
+{
+  "stage": "standalone_and_managed_packages_verified",
+  "status": "PASS",
+  "baseline_revision": 650,
+  "default_changed": false,
+  "standalone": {
+    "primary": {
+      "manifest": "5e368954492f3d6844e616d4ab99396ee9efb0807c4f4209f3bb5c243929fed8",
+      "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+      "decision": "58a2bd31fdbeecd40a2fe98a9b122b527eb17164641ba8f3d9dd831742465b96",
+      "role_http": "b59bedbd1bdae4beb2629a173d5ffe133ecad99b2614db1b646432329a1d4ab5",
+      "relocation": {
+        "own_verifier": true,
+        "verified_client_artifacts": true,
+        "actual_options": 57,
+        "changed_runtime_locations": [
+          "--client-policy-file",
+          "--object-store-dir",
+          "--operations-port",
+          "--port"
+        ],
+        "rejected": {
+          "wrong_manifest_pin": "package manifest changed",
+          "altered_declaration": "package file changed: declarations/capabilities.json"
+        },
+        "pinned_manifest": "5e368954492f3d6844e616d4ab99396ee9efb0807c4f4209f3bb5c243929fed8",
+        "source_receipt": "e38a8cab0fa6127c3958c492b1402f435ca36e4323e4380001b4664f345e2abc",
+        "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2"
+      },
+      "source_count": 1332,
+      "compiled": 1121
+    },
+    "light": {
+      "manifest": "e29bf1e9e072190fa94d1bbf6a5c29ba951d99c296aa4f7a0164d4ce246b87fc",
+      "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+      "decision": "595f1c86bb46e24120591f4d30ca80139d749422cb1caa4119f42c352ebb60a0",
+      "role_http": "022cf07932a77ab42378a1b031d6577d156d8b8b997bbbe1377c42582faed489",
+      "relocation": {
+        "own_verifier": true,
+        "verified_client_artifacts": true,
+        "actual_options": 57,
+        "changed_runtime_locations": [
+          "--client-policy-file",
+          "--object-store-dir",
+          "--operations-port",
+          "--port"
+        ],
+        "rejected": {
+          "wrong_manifest_pin": "package manifest changed",
+          "altered_declaration": "package file changed: declarations/capabilities.json"
+        },
+        "pinned_manifest": "e29bf1e9e072190fa94d1bbf6a5c29ba951d99c296aa4f7a0164d4ce246b87fc",
+        "source_receipt": "3a662b04f9fa8d2641b433c367e4308ed17ca8f4b0efacfaa6a339743cf80268",
+        "engine": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2"
+      },
+      "source_count": 1332,
+      "compiled": 1121
+    }
+  },
+  "managed": {
+    "primary": {
+      "manifest": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7",
+      "engine_manifest": "d904a95d8a044f6b4abe06d58eb2f56af54e395e14dc1206920b18d48e2f5c2f",
+      "issued_predecessor": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
+      "native_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "capacity_records": {
+        "primary": "847c1ac6cd83dad5ac458f1ce86c9a2eac34f7778476764a99b471f905afb90a",
+        "light": "eed49365eeb3aaf095ec1a242b14fe9f5f2ed612bb137f0fe4e55a7733034ef3"
+      }
+    },
+    "fallback": {
+      "manifest": "1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca",
+      "engine_manifest": "d904a95d8a044f6b4abe06d58eb2f56af54e395e14dc1206920b18d48e2f5c2f",
+      "issued_predecessor": "2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040",
+      "native_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "capacity_records": {
+        "primary": "847c1ac6cd83dad5ac458f1ce86c9a2eac34f7778476764a99b471f905afb90a",
+        "light": "eed49365eeb3aaf095ec1a242b14fe9f5f2ed612bb137f0fe4e55a7733034ef3"
+      }
+    }
+  },
+  "runtime_sources": 1332,
+  "reviewed_changes": 17,
+  "compiled_sources": 1121,
+  "prior_receipt": "1876bd7e2d661712819aa21883cebcc545eb9295205010eec107fa969f4a74a6",
+  "default_receipt": "1b6b801c4ca6809866840b0bd5915006829c3ac1ed7d36cb7855636e881d6075",
+  "recovery_sdk_actor": "f8b3239804fdf8c035d96d56bc4b952e49a61fe3742817e8cc983a14c47ff6fe",
+  "managed_fault_accepted": false
+}
