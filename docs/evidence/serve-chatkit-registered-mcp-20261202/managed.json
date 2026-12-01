@@ -1,0 +1,326 @@
+{
+  "status": "ACCEPT_MANAGED_REGISTERED_CHATKIT_MCP_RECOVERY",
+  "previous_revision": 648,
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
+      "model_starts": 2,
+      "seconds": 470.3437871001661,
+      "original_generation": 1,
+      "recovered_generation": 2,
+      "strict_nvml_queries": 465,
+      "sdk_requests": 11,
+      "independent_chats": 1,
+      "fresh_chat": "42",
+      "owner_recovered": true,
+      "peer_read_status": 404,
+      "revoked_tool_status": 404,
+      "revoked_error": "object_not_found",
+      "sentinel_connections": 0,
+      "grant_id": "cksess_55cab026b6daf525885c51821130409c42b9b83a6611aecdd40b9ca1b77e60ea",
+      "thread": "cthr_8eef8c84fbaf3b3ec07fbfba74e9464a",
+      "browser_item": "msg_492405a4c3d4e080a4b73dae00043d68",
+      "tool_item": "mcp_4c67e543497d5e8ee78bbff7bfefe477",
+      "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+      "citation": "[docs/MODEL.md:L1-L3]",
+      "agent_trace": "9c67a88a8d08676ab4bf5aab4e819d14d615bd0b24850185482800ea43b62676",
+      "browser_transcript": "d6bca30ab6c899661e2303cf5714aec08785dafe3decfa7d5bf21400a82527ea",
+      "seed_business": "b028424d99440641dbe5474d7b9ab11c74ad4d3a25ca3911670ef3efb00eafa2",
+      "probe_count": 1,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease_sha256": "2d08efe285134f950acf05d50a7a3b28fc6097a9fd5d7b548c62b55d26ebabe3",
+      "samples_sha256": "7b3fa94557133dd839f1b1effb0b3ab8583c70995d2b2407f1fc44060dea9f75",
+      "result_sha256": "f3b4b1338d1467bcaab53e06d165739f01a87a8f32cabe405c4fa4438c6f2ada",
+      "decision_sha256": "4bd4fe4c35051dedc4eafd7768e2b849771df191808d1e8c4465191747925681",
+      "release_sha256": "cd512e071cecdb6cdd8c04c0e9a03811f56ace61ab346350889cd92ad90781b9",
+      "origin_sha256": "d6887c2ede7c68ff7f513339057e151995fa7c94e6435f1b818ee1798006fd81",
+      "accepted_sha256": "b8a81924f4be28f493c64f657f1d65112d45e6e16c59235e64d93ca57108cb1e",
+      "mechanism": "fatal primary gateway exit with probed fallback takeover",
+      "original_document_result": "b028424d99440641dbe5474d7b9ab11c74ad4d3a25ca3911670ef3efb00eafa2",
+      "public_ingress": [
+        {
+          "sdk": "7.47.0",
+          "id": "cthr_8eef8c84fbaf3b3ec07fbfba74e9464a",
+          "grant": "cksess_55cab026b6daf525885c51821130409c42b9b83a6611aecdd40b9ca1b77e60ea",
+          "browser_item": "msg_492405a4c3d4e080a4b73dae00043d68",
+          "answer": "[docs/MODEL.md:L1-L3]",
+          "browser_items_sha256": "d6bca30ab6c899661e2303cf5714aec08785dafe3decfa7d5bf21400a82527ea",
+          "agent_items_sha256": "9c67a88a8d08676ab4bf5aab4e819d14d615bd0b24850185482800ea43b62676",
+          "tool_item": "mcp_4c67e543497d5e8ee78bbff7bfefe477",
+          "tool_name": "read_project_record",
+          "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+          "citation": "[docs/MODEL.md:L1-L3]",
+          "revoked": "object_not_found",
+          "peer": 404,
+          "exchanges": [
+            {
+              "method": "GET",
+              "path": "/v1/capabilities",
+              "status": 200,
+              "response_sha256": "e18f3a0b72eb678bec121b50bd00f26467a347735c18513139d99ffc8815e3c9"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "response_sha256": "6c6bf1635c90561a7cf2b4cb2b75cdd4f851bf36970393d11fee4e1887a8101f"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 200,
+              "response_sha256": "4044a8578710e2d0969147488bd129755daf855deb862cb4c985ee2b314f608c"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/agents/sessions/agent_session_82a7c21bbe14c03b116894babe735292/items",
+              "status": 200,
+              "response_sha256": "bac1a2a95853ea715adec3edfd7b14f8faa376eb16cc4c1198abb2b913f38bb2"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/chatkit/threads/cthr_8eef8c84fbaf3b3ec07fbfba74e9464a",
+              "status": 404,
+              "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 404,
+              "response_sha256": "3c60433505663a96b680daff5ba5aad0b2e3049cb800ce338bb7dd1f4d9b9725"
+            }
+          ],
+          "mode": "prepare",
+          "source_role": "primary",
+          "sentinel_connections": 0,
+          "sentinel_listeners": 2
+        },
+        {
+          "sdk": "7.47.0",
+          "id": "cthr_8eef8c84fbaf3b3ec07fbfba74e9464a",
+          "grant": "cksess_55cab026b6daf525885c51821130409c42b9b83a6611aecdd40b9ca1b77e60ea",
+          "browser_item": "msg_492405a4c3d4e080a4b73dae00043d68",
+          "answer": "[docs/MODEL.md:L1-L3]",
+          "browser_items_sha256": "d6bca30ab6c899661e2303cf5714aec08785dafe3decfa7d5bf21400a82527ea",
+          "agent_items_sha256": "9c67a88a8d08676ab4bf5aab4e819d14d615bd0b24850185482800ea43b62676",
+          "tool_item": "mcp_4c67e543497d5e8ee78bbff7bfefe477",
+          "tool_name": "read_project_record",
+          "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+          "citation": "[docs/MODEL.md:L1-L3]",
+          "revoked": "object_not_found",
+          "peer": 404,
+          "exchanges": [
+            {
+              "method": "GET",
+              "path": "/v1/capabilities",
+              "status": 200,
+              "response_sha256": "e18f3a0b72eb678bec121b50bd00f26467a347735c18513139d99ffc8815e3c9"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 200,
+              "response_sha256": "4044a8578710e2d0969147488bd129755daf855deb862cb4c985ee2b314f608c"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/agents/sessions/agent_session_82a7c21bbe14c03b116894babe735292/items",
+              "status": 200,
+              "response_sha256": "bac1a2a95853ea715adec3edfd7b14f8faa376eb16cc4c1198abb2b913f38bb2"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/chatkit/threads/cthr_8eef8c84fbaf3b3ec07fbfba74e9464a",
+              "status": 404,
+              "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 404,
+              "response_sha256": "3c60433505663a96b680daff5ba5aad0b2e3049cb800ce338bb7dd1f4d9b9725"
+            }
+          ],
+          "mode": "restore",
+          "source_role": "primary",
+          "sentinel_connections": 0,
+          "sentinel_listeners": 2
+        }
+      ]
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040",
+      "model_starts": 2,
+      "seconds": 242.21577360015363,
+      "original_generation": 1,
+      "recovered_generation": 2,
+      "strict_nvml_queries": 241,
+      "sdk_requests": 11,
+      "independent_chats": 1,
+      "fresh_chat": "42",
+      "owner_recovered": true,
+      "peer_read_status": 404,
+      "revoked_tool_status": 404,
+      "revoked_error": "object_not_found",
+      "sentinel_connections": 0,
+      "grant_id": "cksess_a639819f6a7371510f141cead1bb0dfd681f9c2e77bc4b8068682e75870dd4a0",
+      "thread": "cthr_963fbbbb104c3ee69efdaf1fe7af4fd6",
+      "browser_item": "msg_d0c836eb05f93df3e32a4aa80a5071a8",
+      "tool_item": "mcp_469fe39ae7903ad357411b2d9e8eddea",
+      "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+      "citation": "[docs/MODEL.md:L1-L3]",
+      "agent_trace": "bd7eb93554bad859206509b087813201b1defca75dfe49fc3de134a54d60cdb0",
+      "browser_transcript": "5b71ff59d5ca652e6c71160b69fe1336147aa7b56995e2eb56f0dd5c6903d18d",
+      "seed_business": "a3f3ed9eb50ed2714c1352d762a5d0a4fbb684584e1c3ef470a4126529cb9a47",
+      "probe_count": 0,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease_sha256": "1fe7ff86ccb8c4571b00576b3866f94c204743678888bfd0d09c221fa7616e37",
+      "samples_sha256": "afd48690f4981b62dadc69ca68687291bfc805874f5fdf6644847f5a5199b4c6",
+      "result_sha256": "ef150a49e1073ddcb4d5ae0714c2eafc02dcb6afffcf8bca5b9a9c0aa88800a8",
+      "decision_sha256": "5b81541d2a0d084926ca0fc53312d72f0bc733487dd87180140b6384faabb867",
+      "release_sha256": "da065dfa97d79634f5b9bf04046dd1fca495d84ae5825bb0a2050fee069bed7e",
+      "origin_sha256": "3fe118ab8fdd994aa2f26d1181ead88020769043f136d272bf0d7de9fd88df81",
+      "accepted_sha256": "25c7dcd1f92686c5a645c03789e051f4b4251e83c1642b5af288560f64886c1c",
+      "mechanism": "retained supervisor restarts its model after an unexpected exit",
+      "original_document_result": "a3f3ed9eb50ed2714c1352d762a5d0a4fbb684584e1c3ef470a4126529cb9a47",
+      "public_ingress": [
+        {
+          "sdk": "7.47.0",
+          "id": "cthr_963fbbbb104c3ee69efdaf1fe7af4fd6",
+          "grant": "cksess_a639819f6a7371510f141cead1bb0dfd681f9c2e77bc4b8068682e75870dd4a0",
+          "browser_item": "msg_d0c836eb05f93df3e32a4aa80a5071a8",
+          "answer": "[docs/MODEL.md:L1-L3]",
+          "browser_items_sha256": "5b71ff59d5ca652e6c71160b69fe1336147aa7b56995e2eb56f0dd5c6903d18d",
+          "agent_items_sha256": "bd7eb93554bad859206509b087813201b1defca75dfe49fc3de134a54d60cdb0",
+          "tool_item": "mcp_469fe39ae7903ad357411b2d9e8eddea",
+          "tool_name": "read_project_record",
+          "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+          "citation": "[docs/MODEL.md:L1-L3]",
+          "revoked": "object_not_found",
+          "peer": 404,
+          "exchanges": [
+            {
+              "method": "GET",
+              "path": "/v1/capabilities",
+              "status": 200,
+              "response_sha256": "e18f3a0b72eb678bec121b50bd00f26467a347735c18513139d99ffc8815e3c9"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "response_sha256": "0d80afa62c52693d7012763f978b97be9d56b56e83fc288acf52efcae0e3fe44"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 200,
+              "response_sha256": "c39e78d1794d91fa6527defbcab32c5aeaa167811478223726c87cd459923dfd"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/agents/sessions/agent_session_68e24b420ae19ce6856eed71630e58ee/items",
+              "status": 200,
+              "response_sha256": "233be82e0c024f1df567df3c2cfe52242d90cc0728ad9fcaa5db4d051869f335"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/chatkit/threads/cthr_963fbbbb104c3ee69efdaf1fe7af4fd6",
+              "status": 404,
+              "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 404,
+              "response_sha256": "3c60433505663a96b680daff5ba5aad0b2e3049cb800ce338bb7dd1f4d9b9725"
+            }
+          ],
+          "mode": "prepare",
+          "source_role": "light",
+          "sentinel_connections": 0,
+          "sentinel_listeners": 2
+        },
+        {
+          "sdk": "7.47.0",
+          "id": "cthr_963fbbbb104c3ee69efdaf1fe7af4fd6",
+          "grant": "cksess_a639819f6a7371510f141cead1bb0dfd681f9c2e77bc4b8068682e75870dd4a0",
+          "browser_item": "msg_d0c836eb05f93df3e32a4aa80a5071a8",
+          "answer": "[docs/MODEL.md:L1-L3]",
+          "browser_items_sha256": "5b71ff59d5ca652e6c71160b69fe1336147aa7b56995e2eb56f0dd5c6903d18d",
+          "agent_items_sha256": "bd7eb93554bad859206509b087813201b1defca75dfe49fc3de134a54d60cdb0",
+          "tool_item": "mcp_469fe39ae7903ad357411b2d9e8eddea",
+          "tool_name": "read_project_record",
+          "document_sha256": "7409269429d9e61ac6f560e829acd0613906d29e03e902c84af3a8db2d17a97c",
+          "citation": "[docs/MODEL.md:L1-L3]",
+          "revoked": "object_not_found",
+          "peer": 404,
+          "exchanges": [
+            {
+              "method": "GET",
+              "path": "/v1/capabilities",
+              "status": 200,
+              "response_sha256": "e18f3a0b72eb678bec121b50bd00f26467a347735c18513139d99ffc8815e3c9"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 200,
+              "response_sha256": "c39e78d1794d91fa6527defbcab32c5aeaa167811478223726c87cd459923dfd"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/agents/sessions/agent_session_68e24b420ae19ce6856eed71630e58ee/items",
+              "status": 200,
+              "response_sha256": "233be82e0c024f1df567df3c2cfe52242d90cc0728ad9fcaa5db4d051869f335"
+            },
+            {
+              "method": "GET",
+              "path": "/v1/chatkit/threads/cthr_963fbbbb104c3ee69efdaf1fe7af4fd6",
+              "status": 404,
+              "response_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+            },
+            {
+              "method": "POST",
+              "path": "/v1/chatkit",
+              "status": 404,
+              "response_sha256": "3c60433505663a96b680daff5ba5aad0b2e3049cb800ce338bb7dd1f4d9b9725"
+            }
+          ],
+          "mode": "restore",
+          "source_role": "light",
+          "sentinel_connections": 0,
+          "sentinel_listeners": 2
+        }
+      ]
+    }
+  },
+  "registered_files_unchanged": 20,
+  "sdk_requests": 22,
+  "fresh_chats": 2,
+  "model_starts": 4,
+  "positive_document_calls_from_original_qualification": 4,
+  "replay_dials_to_original_project_fixture": 0,
+  "include_physical_nvml_loss": false,
+  "source_sha256": {
+    "plan": "dac0a66cc339f91232b45e1f5df9cfe4c986aab88f0abdd154ef72f009d08b09",
+    "verifier": "717c9fbe316ca3266fed97795ad8719d9718abee6db76945ba4f495196eb4b62",
+    "packages": "413746c5d4a3bf5dfc7d4f3c8be4decaa12a3311892a05aa338149e68141ff6c",
+    "original_business": "206981ef3c4a9afc57902179fbe721f002d67bf878498d53dc1415d47a922e2e",
+    "sdk_actor": "08ee06673ca7cf20ead2a1e1e4216039a4f74b9cead273e1b19ddc3215c1f0be"
+  }
+}

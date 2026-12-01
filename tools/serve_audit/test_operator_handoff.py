@@ -25,7 +25,8 @@ class OperatorHandoffTest(unittest.TestCase):
         self.docs = self.root / "docs"
         self.docs.mkdir()
         self.matrix = self.docs / "serve-master-goals-v2.json"
-        write(self.matrix, {"tasks": [{"id": "Q03", "current_day_handoff": {"revision": 2}},
+        write(self.matrix, {"tasks": [{"id": "Q02", "latest_release": {"revision": 2}},
+                                      {"id": "Q03", "current_day_handoff": {"revision": 2}},
                                       {"id": "R07", "current_cold_preflight": {"revision": 2}}]})
         self.status = self.docs / "STATUS.md"
         self.status.write_text("## 当前实际默认\n\nold\n\n## 全部任务进展与剩余缺口\n\n| Q02/Q03 | old |\n")
@@ -75,6 +76,9 @@ class OperatorHandoffTest(unittest.TestCase):
 
     def test_both_entries_and_workspace_follow_registered_primary(self):
         rows = self.update()
+        self.assertEqual(rows["Q02"]["latest_release"]["revision"], 4)
+        self.assertEqual(rows["Q02"]["latest_release"]["primary_manifest_sha256"],
+                         self.descriptor["manifest_sha256"])
         self.assertEqual(rows["Q03"]["current_native_day_handoff"]["package"], self.descriptor)
         self.assertEqual(rows["Q03"]["current_native_day_handoff"]["workspace"], str(self.root))
         self.assertEqual(rows["Q03"]["current_day_handoff"]["revision"], 4)

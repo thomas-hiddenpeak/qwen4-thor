@@ -1,0 +1,214 @@
+{
+  "status": "VERIFIED_PACKAGES_AND_DEFAULT_INGRESS",
+  "registered_revision_at_test": 648,
+  "business_sha256": "206981ef3c4a9afc57902179fbe721f002d67bf878498d53dc1415d47a922e2e",
+  "qualification_sha256": "b383dbbe8650fcec89caf286380f6e0d9490d674bf7f6dbc164f1cd8b39bee87",
+  "standalone": {
+    "primary": {
+      "status": "PASS",
+      "kind": "standalone native candidate",
+      "role": "primary",
+      "source_commit": "ce59771c8aeaece2b67425e7c9011148bb0ce3e3",
+      "manifest_sha256": "d812a1bcd8811eb74187e84126d98953ef1b2ba9cdbcdc22d3ed9e2dad0780c5",
+      "engine_sha256": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
+      "protocol_sha256": "b556a7ee4e8ac0eaa6bb502b183f738e980c61a0fe2a2e3a14a298dfbb67ac99",
+      "decision_sha256": "d49dd004818a9114620a95c0102e68d77f201d1dcc7127360615e4754516d27c",
+      "source_count": 1332,
+      "compiled_protocol_inputs": 1121,
+      "role_http": "65295feb98d6c83306bcaeb32e38c053a20ac44e2c8f2a4f76a24903abc730a9",
+      "stable_options": 57,
+      "default_registered": false,
+      "managed_recovery_accepted": false,
+      "relocation": {
+        "own_verifier": true,
+        "verified_client_artifacts": true,
+        "actual_options": 57,
+        "changed_runtime_locations": [
+          "--client-policy-file",
+          "--object-store-dir",
+          "--operations-port",
+          "--port"
+        ],
+        "rejected": {
+          "wrong_manifest_pin": "package manifest changed",
+          "altered_declaration": "package file changed: declarations/capabilities.json"
+        },
+        "pinned_manifest": "d812a1bcd8811eb74187e84126d98953ef1b2ba9cdbcdc22d3ed9e2dad0780c5",
+        "source_receipt": "5c45e5f97054e52751dbbf41f42817198c17d28cc261fa6004df2fb52a618ca5",
+        "engine": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8"
+      }
+    },
+    "light": {
+      "status": "PASS",
+      "kind": "standalone native candidate",
+      "role": "light",
+      "source_commit": "ce59771c8aeaece2b67425e7c9011148bb0ce3e3",
+      "manifest_sha256": "c9745660a7b4d5001e4669e784b86be2cc7687c7cda46b1f7e85518546982148",
+      "engine_sha256": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
+      "protocol_sha256": "b556a7ee4e8ac0eaa6bb502b183f738e980c61a0fe2a2e3a14a298dfbb67ac99",
+      "decision_sha256": "d390e7667ca1ba4894082374191aad21aac46be4d332956feba1e199ad0177af",
+      "source_count": 1332,
+      "compiled_protocol_inputs": 1121,
+      "role_http": "5962cd32e14732ea2e39faa8218da3312b9e1e2cfae4c0898c1cda834ac5b597",
+      "stable_options": 57,
+      "default_registered": false,
+      "managed_recovery_accepted": false,
+      "relocation": {
+        "own_verifier": true,
+        "verified_client_artifacts": true,
+        "actual_options": 57,
+        "changed_runtime_locations": [
+          "--client-policy-file",
+          "--object-store-dir",
+          "--operations-port",
+          "--port"
+        ],
+        "rejected": {
+          "wrong_manifest_pin": "package manifest changed",
+          "altered_declaration": "package file changed: declarations/capabilities.json"
+        },
+        "pinned_manifest": "c9745660a7b4d5001e4669e784b86be2cc7687c7cda46b1f7e85518546982148",
+        "source_receipt": "eb2d97571db5275dd34d7ddd4bcf70a8dac7d34e267b8ab7f4de692b01312fa6",
+        "engine": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8"
+      }
+    }
+  },
+  "default_observations": {
+    "primary": {
+      "source": "65295feb98d6c83306bcaeb32e38c053a20ac44e2c8f2a4f76a24903abc730a9",
+      "requests": [
+        {
+          "label": "config",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "cba849153e0162432cdc7ec04653be8b7bc9282e2b2d2865405d1ed7ab5bd907"
+        },
+        {
+          "label": "capabilities",
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "e18f3a0b72eb678bec121b50bd00f26467a347735c18513139d99ffc8815e3c9"
+        },
+        {
+          "label": "unmapped",
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 503,
+          "request_sha256": "df20824676057750805e8fa64a05ff2587af141df30f9d61bbc5db562a87c3cb",
+          "wire_sha256": "b6d2067181cb4b835a1fb0a70288495b1ad2e3b3807ddb0f930176d435d7173b"
+        },
+        {
+          "label": "chat-after",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_sha256": "eff199b746a3a3e93cb6236d7fc8fe62c35961c8f2a8a556606fcd7b72659697",
+          "wire_sha256": "a2659d94caa5d491f53b460dfa00f847f165a08766f989a528c50c1d79b509ef"
+        }
+      ],
+      "selected_targets": 0,
+      "missing_route": "mcp_target_mapping_required",
+      "chat": "42",
+      "mtp": true,
+      "owned_model_exit": 0,
+      "listeners_after_cleanup": []
+    },
+    "light": {
+      "source": "5962cd32e14732ea2e39faa8218da3312b9e1e2cfae4c0898c1cda834ac5b597",
+      "requests": [
+        {
+          "label": "config",
+          "method": "GET",
+          "path": "/v1/config",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "dcca4a4e57fc662c2dd76431fce30a757076c0df46b1617c763853ef25842da9"
+        },
+        {
+          "label": "capabilities",
+          "method": "GET",
+          "path": "/v1/capabilities",
+          "status": 200,
+          "request_sha256": null,
+          "wire_sha256": "2f1bc066bce33a4dc3c39308d4822f503b13abb10f864b44eb8e279d4995581d"
+        },
+        {
+          "label": "unmapped",
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 503,
+          "request_sha256": "df20824676057750805e8fa64a05ff2587af141df30f9d61bbc5db562a87c3cb",
+          "wire_sha256": "b6d2067181cb4b835a1fb0a70288495b1ad2e3b3807ddb0f930176d435d7173b"
+        },
+        {
+          "label": "chat-after",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_sha256": "eff199b746a3a3e93cb6236d7fc8fe62c35961c8f2a8a556606fcd7b72659697",
+          "wire_sha256": "2987d7cc444426eabbd95530a2162561f5052ab9b9c29fd0faf84c55900a910c"
+        }
+      ],
+      "selected_targets": 0,
+      "missing_route": "mcp_target_mapping_required",
+      "chat": "42",
+      "mtp": false,
+      "owned_model_exit": 0,
+      "listeners_after_cleanup": []
+    }
+  },
+  "default_lease": {
+    "status": "PASS",
+    "role_results": {
+      "primary": "65295feb98d6c83306bcaeb32e38c053a20ac44e2c8f2a4f76a24903abc730a9",
+      "light": "5962cd32e14732ea2e39faa8218da3312b9e1e2cfae4c0898c1cda834ac5b597"
+    },
+    "queries": 62,
+    "lease": "583967026a756c23cb18816172d3cf3c34ad3348ed279fe30feeec0f2859665c",
+    "samples": "594a31df64ea0e4a98cacf3180c28e5e7bcd7e7944cbe07fd0e3ff12a95cebdb",
+    "plan": "92b641a3db4a949cd8a33b8a4291a33ba97c094959bcc6e964e6e8050d646217",
+    "core_chats": 2,
+    "unconfigured_rejections": 2,
+    "default_revision": 648,
+    "protected_files": 13,
+    "model_starts": 2
+  },
+  "managed_packages": {
+    "primary": {
+      "status": "PASS_VERIFIED_GUARDIAN_PACKAGE",
+      "role": "primary",
+      "manifest_sha256": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
+      "engine_manifest_sha256": "26f374f52449c06e583c4efbeb56d4316280ea997340594214ed88ada5884e79",
+      "previous": "407e3ef6cb78d9be7adfea18f826a79b478da960fd6612664fd65296102a0554",
+      "pkg_profiles": {
+        "primary": "224075f4511c7721cd77b22299182da944069b5f292f3b4eb9fbe3abfce2c00e",
+        "light": "29323232ad0a067393207910f0bde0c35461b415f255d28688bd39b5a0abee44"
+      },
+      "qualifier_sha256": "7eb62d8b71b6304e5b0fd87b66da473fb44d509d2c476ebd729689913f00ca99",
+      "registration": "unchanged rev648",
+      "managed_fault_run": false
+    },
+    "fallback": {
+      "status": "PASS_VERIFIED_GUARDIAN_PACKAGE",
+      "role": "fallback",
+      "manifest_sha256": "2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040",
+      "engine_manifest_sha256": "26f374f52449c06e583c4efbeb56d4316280ea997340594214ed88ada5884e79",
+      "previous": "b91fea6c44727fdf0275f3c1582f479a386ce8f05d769ecea0c64911735b5722",
+      "pkg_profiles": {
+        "primary": "224075f4511c7721cd77b22299182da944069b5f292f3b4eb9fbe3abfce2c00e",
+        "light": "29323232ad0a067393207910f0bde0c35461b415f255d28688bd39b5a0abee44"
+      },
+      "qualifier_sha256": "7eb62d8b71b6304e5b0fd87b66da473fb44d509d2c476ebd729689913f00ca99",
+      "registration": "unchanged rev648",
+      "managed_fault_run": false
+    }
+  },
+  "public_requests_and_operations_queries": 8,
+  "opt_in_route_bundled": false,
+  "host_process_faults": "qualified separately",
+  "candidate_registration": "separate stopped publication"
+}
