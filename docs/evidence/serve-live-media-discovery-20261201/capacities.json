@@ -1,0 +1,174 @@
+{
+  "build": {
+    "source_commit": "2790cceae48ee2c4c7c9d8cdb4d6b9cc01fde772",
+    "updated_files": [
+      "src/server/live_media_process.cpp"
+    ],
+    "protocol": "045590a02c4e0976e3358f701456288e05b829a2c00f41c9ea930926d39235c4",
+    "engine": "a3dc2f2de0ed7b85d515b1a8188283b6a874059447745da971fc2362157dd0dc",
+    "base": "8c5e2529bad9bc8859ac044a29ef8bbfd093936e53345f12c95ad93f2db831fc",
+    "table": "3ecee9428ef45e97f5c9f466dd5bb2a97cacef8a610069f54c72659955d1ff48",
+    "source": "6ee827d924cf20f7d1cb7ff73ca11cce3166ba7b4a44b0ca4224e8f010b9afd1",
+    "workers": {
+      "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+      "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+      "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+    }
+  },
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "sdk_requests": 4,
+        "roundtrips": 1,
+        "responses": 1,
+        "chats": 1,
+        "controls": 32
+      },
+      "seconds": 37.676,
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "previous_profile_sha256": "6342bb488d2493c11cce6346c2108c5e8747474701f5be14ce9e48d3a1535d74",
+      "wire_sha256": "db24185a3df9a5ae3560f446f29fe410795def7a8284ccdef670b249c2dda381",
+      "registry_sha256": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+      "business": "42",
+      "chat": "42",
+      "sdk_statuses": [
+        201,
+        404,
+        200,
+        404
+      ],
+      "software_modules": [
+        "libgstapp.so",
+        "libgstaudioconvert.so",
+        "libgstaudioresample.so",
+        "libgstcoreelements.so",
+        "libgstdtls.so",
+        "libgstnice.so",
+        "libgstopus.so",
+        "libgstrtp.so",
+        "libgstrtpmanager.so",
+        "libgstsctp.so",
+        "libgstsrtp.so",
+        "libgstwebrtc.so"
+      ],
+      "receipts": {
+        "configuration.json": "fa8f5ead0cca0e8cc6b421d79fb72368bfb3c60e33dce1debd0fc195a6c871a0",
+        "capabilities.json": "ab176a453063b5f1901b8aaef51ddc78525c72516276fb0339a85d55bf65b76e",
+        "result.json": "74c463e52989b07d530b409912b4593a7aa322619d066637e044bb5850437905",
+        "cleanup.json": "c996c02c6254effc33b56b1018b38c8760c841def6595dc5e43a98aebdaa8884",
+        "business.json": "d6698f8d94629eaf40fe998f56c7ffcc1f573a9205f94b18be40cc76019cb06a",
+        "model-command.json": "63f351d2346d971b352e5b08b477fd3931419b1f274125792ca16db4b8836cc2",
+        "after-policy.wire": "ecd274302bf3c2b8b9b9a8a960fb022dc9da5602a7e4b628440630d8a2b51c16"
+      }
+    },
+    "light": {
+      "status": "PASS",
+      "counts": {
+        "starts": 1,
+        "ingress_starts": 1,
+        "calls": 1,
+        "sdk_requests": 4,
+        "roundtrips": 1,
+        "responses": 1,
+        "chats": 1,
+        "controls": 30
+      },
+      "seconds": 35.297,
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "previous_profile_sha256": "928c282efbade1ba5a2a0b091656ff8b7110889734d76b4211b47ee5ffb89972",
+      "wire_sha256": "8d40c81f06e2123a7ac11a02edb05d5e565c446463ec3149e9a78a7505a30475",
+      "registry_sha256": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+      "business": "42",
+      "chat": "42",
+      "sdk_statuses": [
+        201,
+        404,
+        200,
+        404
+      ],
+      "software_modules": [
+        "libgstapp.so",
+        "libgstaudioconvert.so",
+        "libgstaudioresample.so",
+        "libgstcoreelements.so",
+        "libgstdtls.so",
+        "libgstnice.so",
+        "libgstopus.so",
+        "libgstrtp.so",
+        "libgstrtpmanager.so",
+        "libgstsctp.so",
+        "libgstsrtp.so",
+        "libgstwebrtc.so"
+      ],
+      "receipts": {
+        "configuration.json": "e8e34ce28f09edcd86e8f7958868efc1a416e9150f10e17675ab0a1eef9a5871",
+        "capabilities.json": "b1e691c3409d1ccea65acb2718511e673f51dd069d8555f15320099f8fb7aecf",
+        "result.json": "0d37efd54352207454b845bbbaf145f777798cff0bb63ec306fb37bb45e5df39",
+        "cleanup.json": "bda0bec120ba674604ac84c96ab12327a5bb47d35f7601b146f5eefa57a1afe8",
+        "business.json": "fb231c6431528a5b76d012c6efb93a1b8a402e1d33ad6c7b1959e321add82550",
+        "model-command.json": "4681e062abc71de3ab5f8abd8d13daa601492812efd1a3b3b6e68df662b8f904",
+        "after-policy.wire": "1cc4216c76dae77c1bcded85db42e58c455e7b59553c45bd65571c0853e2097c"
+      }
+    }
+  },
+  "lease": "COMPLETED",
+  "ports_released": true,
+  "protected_files": 20,
+  "default_intent": "STOPPED",
+  "total_model_starts": 2,
+  "monitor_samples": 75,
+  "lease_sha256": "13d3812fb0a49514101fe4bc6fe96af06844365f0cdae15af2e952b03fbac4e8",
+  "monitor_sha256": "5cad8633057329dbf63a255ebdc32a8ff1ac8b365696d0d97c1a5186d3bd48a4",
+  "source_build": {
+    "scope": "CMake Release with a private copy of the rev640 build directory",
+    "changed_protocol_source": "src/server/live_media_process.cpp",
+    "source_commit": "2790cceae48ee2c4c7c9d8cdb4d6b9cc01fde772",
+    "generated_source_count": 1120,
+    "base_release": 640,
+    "log_sha256": "aa3161496a21572c1ebe70f14fd8aa981925ae3c96a874b17a236d490fa9dbc8",
+    "first_attempt": "Preparation expected an explicit disabled-recording field. The registered package omits it by default. No model started on that attempt."
+  },
+  "harness_sha256": {
+    "formal_capacity.py": "267f8834a078ad30d96e40f86e01993d578242343ea9081ffc7429641ca937a6",
+    "formal_capacity.sh": "fc39b26abc40a1dcdc76095b23ecf4ebadc6ad468ed1f4e3394c89c5784f62b8",
+    "policy_http.py": "836f8a89a135be018052a25534d6988dda682849068f9101755a7d94f2a92674",
+    "cmake-release.sh": "fbfe3c57d0716a82fe4dc9774d9afd84535d38fd62839f9e93b5106a5885647f"
+  },
+  "delivery_state": "Candidate verified on both registered capacities. The device default at verification was rev640."
+}
