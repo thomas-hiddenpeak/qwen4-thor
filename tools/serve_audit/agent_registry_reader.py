@@ -30,6 +30,9 @@ def main():
                              body=json.loads(req.content) if req.content else None,
                              status=response.status_code, trace=response.headers['x-request-id'],
                              mime=response.headers['content-type'].split(';')[0], reply=json.loads(payload) if payload else None))
+        if cfg.get('capture_sdk_headers'):
+            observed[-1].update(lang=req.headers['x-stainless-lang'],
+                                version=req.headers['x-stainless-package-version'])
         if cfg.get('capture_request_size'):
             observed[-1]['request_body_bytes'] = len(req.content)
         if response.status_code == 202:
@@ -65,7 +68,8 @@ def main():
                     if callable(method):
                         args = [cmd['ident']] if cmd['ident'] else []
                         result = method(*args, **fields)
-                        parsed = result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+                        parsed = (result.model_dump(mode='json', by_alias=True, exclude_unset=True)
+                                  if result is not None else None)
                     else:
                         options = {'body': fields} if cmd['verb'] == 'POST' and not cmd.get('bodyless') else {}
                         parsed = getattr(api, cmd['verb'].lower())(

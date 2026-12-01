@@ -32,6 +32,10 @@ async function capture(input, init) {
           beta: req.headers.get('openai-beta'), body: body ? JSON.parse(body) : null,
           status: res.status, trace: res.headers.get('x-request-id'),
           mime: res.headers.get('content-type').split(';')[0], reply: payload.length ? JSON.parse(payload.toString()) : null};
+  if (cfg.capture_sdk_headers) {
+    wire.lang = req.headers.get('x-stainless-lang');
+    wire.version = req.headers.get('x-stainless-package-version');
+  }
   if (cfg.capture_request_size) wire.request_body_bytes = Buffer.byteLength(body);
   if (res.status === 202) wire.body_bytes = payload.length;
   return res;
@@ -56,7 +60,9 @@ for await (const line of lines) {
       const resource = c.resource_path.reduce((parent, name) => parent?.[name], api);
       accessor = typeof resource?.[c.op] === 'function' ? 'resource' : 'generic';
       if (accessor === 'resource') {
-        parsed = c.ident ? await resource[c.op](c.ident) : await resource[c.op](c.fields);
+        const args = c.ident ? [c.ident] : [];
+        if (!c.ident || Object.keys(c.fields).length) args.push(c.fields);
+        parsed = await resource[c.op](...args);
       } else {
         const options = c.verb === 'POST' && !c.bodyless ? {body: c.fields} : {};
         parsed = await api[c.verb.toLowerCase()](c.path, options);
@@ -114,7 +120,8 @@ for await (const line of lines) {
         (error.status === c.expected_error || (perMethod && cfg.capture_http_errors && wire)))) throw error;
     parsed = null;
   }
-  if (c.resource === 'events' && c.op === 'create' && wire?.status === 202 && parsed === undefined) parsed = null;
+  if (parsed === undefined && ((c.resource === 'events' && c.op === 'create' && wire?.status === 202) ||
+      (perMethod && c.verb === 'DELETE' && wire?.status === 200))) parsed = null;
   assert.ok(wire?.trace);
   send(perMethod ? {wire, parsed, accessor} : {wire, parsed});
 }

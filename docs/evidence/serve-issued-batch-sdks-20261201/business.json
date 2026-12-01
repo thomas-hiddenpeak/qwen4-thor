@@ -1,0 +1,401 @@
+{
+  "status": "PASS",
+  "publication": 642,
+  "files": {
+    "owner": {
+      "query": "file_a3322a5a785c32c6e7b62d6f691899b4",
+      "withdrawal": "file_a559b6fab629c5914482e430cf354666"
+    },
+    "peer": {
+      "query": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+      "withdrawal": "file_e0cf632791bb0385baa1993b1c051760"
+    }
+  },
+  "source_sha256": "47ffa30c776bf2ae95a2824dcb1a0be40c4479420c9a8585321ac215b9274af0",
+  "input_bytes": {
+    "file_a3322a5a785c32c6e7b62d6f691899b4": {
+      "bytes": 678,
+      "sha256": "427d7af5d61f579f5f089d8def316af6df35c90666d4f83d3c8496a996afff3a"
+    },
+    "file_a559b6fab629c5914482e430cf354666": {
+      "bytes": 8198,
+      "sha256": "a7ca89a5d891fd884693ab9db018678457b1366688c466d02441f643b8ba52f0"
+    },
+    "file_69dc9d49bb43b5e3f2cd51bed970298f": {
+      "bytes": 677,
+      "sha256": "caf786332f36b95510c0f84e920394f04ea91080aaf59b928aceba602b26e83a"
+    },
+    "file_e0cf632791bb0385baa1993b1c051760": {
+      "bytes": 8186,
+      "sha256": "07c32ccbcff3a647b5f8706b7179fa1986b8eae248b41ff889f36a01b61361cd"
+    }
+  },
+  "handoff": {
+    "jobs": [
+      {
+        "id": "batch_20e64a79310029a826c729818943a9e5",
+        "role": "owner",
+        "kind": "query",
+        "fields": {
+          "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+          "completion_window": "24h",
+          "endpoint": "/v1/chat/completions",
+          "metadata": {
+            "project": "q4t",
+            "publication": "642",
+            "writer": "python-2.8.1",
+            "purpose": "query"
+          }
+        }
+      },
+      {
+        "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "role": "peer",
+        "kind": "query",
+        "fields": {
+          "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+          "completion_window": "24h",
+          "endpoint": "/v1/chat/completions",
+          "metadata": {
+            "project": "q4t",
+            "publication": "642",
+            "writer": "python-2.33.0",
+            "purpose": "query"
+          }
+        }
+      },
+      {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "role": "owner",
+        "kind": "withdrawal",
+        "fields": {
+          "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+          "completion_window": "24h",
+          "endpoint": "/v1/chat/completions",
+          "metadata": {
+            "project": "q4t",
+            "publication": "642",
+            "writer": "python-3.42.1",
+            "purpose": "withdrawal"
+          }
+        }
+      },
+      {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "role": "peer",
+        "kind": "withdrawal",
+        "fields": {
+          "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+          "completion_window": "24h",
+          "endpoint": "/v1/chat/completions",
+          "metadata": {
+            "project": "q4t",
+            "publication": "642",
+            "writer": "python-3.55.1",
+            "purpose": "withdrawal"
+          }
+        }
+      },
+      {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "role": "owner",
+        "kind": "withdrawal",
+        "fields": {
+          "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+          "completion_window": "24h",
+          "endpoint": "/v1/chat/completions",
+          "metadata": {
+            "project": "q4t",
+            "publication": "642",
+            "writer": "node-6.34.0",
+            "purpose": "withdrawal"
+          }
+        }
+      },
+      {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "role": "peer",
+        "kind": "withdrawal",
+        "fields": {
+          "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+          "completion_window": "24h",
+          "endpoint": "/v1/chat/completions",
+          "metadata": {
+            "project": "q4t",
+            "publication": "642",
+            "writer": "node-7.47.0",
+            "purpose": "withdrawal"
+          }
+        }
+      }
+    ],
+    "terminal": {
+      "batch_20e64a79310029a826c729818943a9e5": {
+        "id": "batch_20e64a79310029a826c729818943a9e5",
+        "object": "batch",
+        "status": "completed",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a3322a5a785c32c6e7b62d6f691899b4",
+        "completion_window": "24h",
+        "created_at": 1796097028,
+        "expires_at": 1796183428,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.8.1",
+          "purpose": "query"
+        },
+        "output_file_id": "file_6842b8dcd561361e34d68c811b5c417a",
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 1,
+          "completed": 1,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097028,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 4,
+          "total_tokens": 311,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "finalizing_at": 1796097029,
+        "completed_at": 1796097029
+      },
+      "batch_e5af759eaaf3e95aa6975445d8d11541": {
+        "id": "batch_e5af759eaaf3e95aa6975445d8d11541",
+        "object": "batch",
+        "status": "completed",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_69dc9d49bb43b5e3f2cd51bed970298f",
+        "completion_window": "24h",
+        "created_at": 1796097030,
+        "expires_at": 1796183430,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-2.33.0",
+          "purpose": "query"
+        },
+        "output_file_id": "file_8d85fcb147456b65e4a533a3ae6c25d9",
+        "error_file_id": null,
+        "errors": null,
+        "request_counts": {
+          "total": 1,
+          "completed": 1,
+          "failed": 0
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097030,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 4,
+          "total_tokens": 311,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "finalizing_at": 1796097030,
+        "completed_at": 1796097030
+      },
+      "batch_f95341862eb85bca0c97f9f368f1ffae": {
+        "id": "batch_f95341862eb85bca0c97f9f368f1ffae",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097031,
+        "expires_at": 1796183431,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.42.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_8e277c55f61346d5153714aa5241e38a",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097031,
+        "cancelling_at": 1796097031,
+        "finalizing_at": 1796097032,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097032
+      },
+      "batch_a0b3ff0d1e43f4b0774ba528bfd3c190": {
+        "id": "batch_a0b3ff0d1e43f4b0774ba528bfd3c190",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097033,
+        "expires_at": 1796183433,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "python-3.55.1",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_1587e2319a62c84919128a189dc7de27",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097033,
+        "cancelling_at": 1796097033,
+        "finalizing_at": 1796097033,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097033
+      },
+      "batch_9187ba01b0d877b4740c5d5ceae0b138": {
+        "id": "batch_9187ba01b0d877b4740c5d5ceae0b138",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_a559b6fab629c5914482e430cf354666",
+        "completion_window": "24h",
+        "created_at": 1796097035,
+        "expires_at": 1796183435,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-6.34.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_f36c393e139c5acdec4cf80361749f25",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097035,
+        "cancelling_at": 1796097035,
+        "finalizing_at": 1796097035,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097035
+      },
+      "batch_4a9429d97b2a8dee76299667ed386da9": {
+        "id": "batch_4a9429d97b2a8dee76299667ed386da9",
+        "object": "batch",
+        "status": "cancelled",
+        "endpoint": "/v1/chat/completions",
+        "input_file_id": "file_e0cf632791bb0385baa1993b1c051760",
+        "completion_window": "24h",
+        "created_at": 1796097036,
+        "expires_at": 1796183436,
+        "metadata": {
+          "project": "q4t",
+          "publication": "642",
+          "writer": "node-7.47.0",
+          "purpose": "withdrawal"
+        },
+        "output_file_id": null,
+        "error_file_id": "file_08485b361d369ba3feec4cb779bd6533",
+        "errors": null,
+        "request_counts": {
+          "total": 12,
+          "completed": 0,
+          "failed": 12
+        },
+        "model": "qwen3.8-flash-next",
+        "in_progress_at": 1796097036,
+        "cancelling_at": 1796097036,
+        "finalizing_at": 1796097037,
+        "usage": {
+          "input_tokens": 307,
+          "output_tokens": 0,
+          "total_tokens": 307,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "cancelled_at": 1796097037
+      }
+    },
+    "sdk_requests": 40
+  },
+  "outputs": {
+    "owner": {
+      "file": "file_6842b8dcd561361e34d68c811b5c417a",
+      "sha256": "8ef3416bb2890d676dae1c7a8f10914701e4ace413f406116258ba8fbf6dc42e",
+      "text": "{\"id\":\"batch_req_tool_run_8581be095016f2bd164be9512c0adf11\",\"custom_id\":\"owner-query-0\",\"response\":{\"status_code\":200,\"request_id\":\"req_tool_run_651cd8789059f2fffc2b941141fcd239\",\"body\":{\"id\":\"chatcmpl-auto-60442e6c083924ba48d21d99277fe021\",\"object\":\"chat.completion\",\"created\":1796097028,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"642\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":307,\"completion_tokens\":4,\"total_tokens\":311,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":0}}}},\"error\":null}\n"
+    },
+    "peer": {
+      "file": "file_8d85fcb147456b65e4a533a3ae6c25d9",
+      "sha256": "45971d8de60316bfae3eb408109fba78bac833c81e5c0b498f360bc4784771ee",
+      "text": "{\"id\":\"batch_req_tool_run_fb0bb17a30762d584ababd45669f033c\",\"custom_id\":\"peer-query-0\",\"response\":{\"status_code\":200,\"request_id\":\"req_tool_run_a16e609d5c396a1294444b53fc88b248\",\"body\":{\"id\":\"chatcmpl-auto-c461564e10f5047334aedfd215d192ba\",\"object\":\"chat.completion\",\"created\":1796097030,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"642\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":307,\"completion_tokens\":4,\"total_tokens\":311,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":0}}}},\"error\":null}\n"
+    }
+  },
+  "retired": [
+    "file_a3322a5a785c32c6e7b62d6f691899b4",
+    "file_a559b6fab629c5914482e430cf354666",
+    "file_69dc9d49bb43b5e3f2cd51bed970298f",
+    "file_e0cf632791bb0385baa1993b1c051760",
+    "file_6842b8dcd561361e34d68c811b5c417a",
+    "file_8d85fcb147456b65e4a533a3ae6c25d9",
+    "file_8e277c55f61346d5153714aa5241e38a",
+    "file_1587e2319a62c84919128a189dc7de27",
+    "file_f36c393e139c5acdec4cf80361749f25",
+    "file_08485b361d369ba3feec4cb779bd6533"
+  ],
+  "chat": "42",
+  "wire_sha256": "8eab586ef07e5313a57c1e76af5bd7137164f9144c1ad9f5c2389a3b0160fefd",
+  "file_wire_sha256": "59c1a4e84cf756f8954b5e85465299f746eda99a2cc150f4a5a9d88502c8bfef"
+}

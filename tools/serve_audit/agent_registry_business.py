@@ -22,11 +22,11 @@ def projection(value):
 
 
 @contextmanager
-def reader(sdk, runtime, config, errors):
+def reader(sdk, runtime, config, errors, *, node='node'):
     language, version = sdk.split('-', 1)
     script = Path(__file__).with_name('agent_registry_reader.py')
     command = ([runtime, '-I', '-B', script] if language == 'python'
-               else ['node', script.with_suffix('.mjs'), runtime])
+               else [node, script.with_suffix('.mjs'), runtime])
     env = dict(os.environ, NODE_EXTRA_CA_CERTS=config['certificate'])
     env.pop('NODE_TLS_REJECT_UNAUTHORIZED', None)
     child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
