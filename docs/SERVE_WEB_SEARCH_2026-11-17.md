@@ -250,3 +250,23 @@ provider.fetch 只约束索引连接，默认 HTTPS，索引请求禁止跳转�
 离线搜索按客户、部署、域名过滤及原查询序列读取，open/find 可用
 已核验的最终 URL 重读同客户页面。提供方策略与 seeds 互斥；凭据、
 端点和来源范围由部署掌握。当前适配器覆盖无需凭据的查询。
+
+## 按部署选择 MediaWiki 标题索引
+
+配置 `mediawiki_opensearch` 后，Chat 和 Responses 可查询选定 Wiki 的页面标题。部署方提供 Action API 地址，将可查询的客户写入 `scopes`。下面的例子允许一个客户使用公开 MediaWiki，索引连接和页面抓取均限定在同一 HTTPS 主机。 [接口说明](https://www.mediawiki.org/wiki/API:Opensearch)
+
+```json
+{
+  "version": 1,
+  "scopes": ["client:research"],
+  "provider": {
+    "type": "mediawiki_opensearch",
+    "endpoint": "https://www.mediawiki.org/w/api.php",
+    "fetch": {"allow_http": false, "allowed_hosts": ["www.mediawiki.org"], "ports": [443]}
+  },
+  "fetch": {"allow_http": false, "allowed_hosts": ["www.mediawiki.org"], "ports": [443]},
+  "max_pages": 4
+}
+```
+
+使用内网 Wiki 时，在相应的两份 `fetch.allowed_networks` 中填写实际服务网段。程序校验索引回显的查询及标题、描述、URL 三列，按 `max_pages` 请求最多 32 个候选。引用的 URL、标题和摘要来自随后单独抓取的页面。离线查询需要同一客户、提供方配置、过滤条件和查询已有缓存。索引故障只影响本次搜索，普通 Chat 可继续提供服务。 [Thor 原生验证](evidence/serve-mediawiki-search-20261202/cpu.json)

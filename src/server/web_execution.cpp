@@ -406,7 +406,8 @@ ObjectReply ExecuteWebAction(ObjectStore& objects, const BinaryAccess& access,
   }
   next.context =
       Object({{"coverage",
-               String(deployment.provider ? "mwmbl_v2" : "configured_sites")},
+               String(deployment.provider ? deployment.provider->Name()
+                                          : "configured_sites")},
               {"cached", Boolean(next.cached)},
               {"user_location", options.location},
               {"results", std::move(results)}});

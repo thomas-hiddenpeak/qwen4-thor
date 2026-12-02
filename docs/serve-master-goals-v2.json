@@ -2214,7 +2214,9 @@
         "evidence/serve-native-maintenance-delivery-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/delivery.json",
-        "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json"
+        "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
+        "evidence/serve-mediawiki-search-20261202/cpu.json",
+        "evidence/serve-mediawiki-search-20261202/business.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3781,6 +3783,12 @@
         "remaining": [
           "main integration"
         ]
+      },
+      "mediawiki_search_20261202": {
+        "status": "native_tls_dual_capacity_passed",
+        "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
+        "verified_upstream_bytes": 107106,
+        "business": "docs/evidence/serve-mediawiki-search-20261202/business.json"
       }
     },
     {
@@ -8025,7 +8033,9 @@
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
-        "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json"
+        "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
+        "evidence/serve-mediawiki-search-20261202/cpu.json",
+        "evidence/serve-mediawiki-search-20261202/business.json"
       ],
       "release": null,
       "security_requirements": [
@@ -9116,6 +9126,12 @@
         "managed": "evidence/serve-application-programs-20261202/managed.json",
         "packages": "evidence/serve-application-programs-20261202/packages.json",
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
+      },
+      "mediawiki_search_20261202": {
+        "status": "native_tls_dual_capacity_passed",
+        "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
+        "verified_upstream_bytes": 107106,
+        "business": "docs/evidence/serve-mediawiki-search-20261202/business.json"
       }
     },
     {
@@ -9223,7 +9239,9 @@
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
-        "evidence/serve-live-outbound-sip-20261201/profiles.json"
+        "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "evidence/serve-mediawiki-search-20261202/cpu.json",
+        "evidence/serve-mediawiki-search-20261202/business.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11106,6 +11124,12 @@
         "status": "native_tls_primary_light_passed",
         "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
         "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+      },
+      "mediawiki_search_20261202": {
+        "status": "native_tls_dual_capacity_passed",
+        "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
+        "verified_upstream_bytes": 107106,
+        "business": "docs/evidence/serve-mediawiki-search-20261202/business.json"
       }
     },
     {
@@ -13314,7 +13338,9 @@
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json"
+        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-mediawiki-search-20261202/cpu.json",
+        "evidence/serve-mediawiki-search-20261202/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -14777,6 +14803,12 @@
         "status": "native_tls_primary_light_passed",
         "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
         "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+      },
+      "mediawiki_search_20261202": {
+        "status": "native_tls_dual_capacity_passed",
+        "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
+        "verified_upstream_bytes": 107106,
+        "business": "docs/evidence/serve-mediawiki-search-20261202/business.json"
       }
     },
     {

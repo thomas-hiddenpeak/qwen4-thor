@@ -131,7 +131,10 @@ class Site {
              std::to_string(body.size()) + "\r\n\r\n" + body);
   }
   void Discovery(std::string query, std::string body) {
-    Wire("/api/search/?q=" + query,
+    JsonReply("/api/search/?q=" + query, std::move(body));
+  }
+  void JsonReply(std::string path, std::string body) {
+    Wire(std::move(path),
          "HTTP/1.1 200 OK\r\nContent-Type: "
          "application/json\r\nContent-Length: " +
              std::to_string(body.size()) + "\r\n\r\n" + body);
@@ -777,6 +780,99 @@ Q4T_TEST(web_provider_private_selection_and_redaction) {
   return true;
 }
 
+Q4T_TEST(web_mediawiki_provider_verifies_pages_and_scopes_cached_queries) {
+  Directory directory;
+  Site index, page, outside;
+  auto config = ProviderConfig(index, page);
+  Set(&config, "max_pages", Number(3));
+  const auto old = Configured(config);
+  Set(&Field(config, "provider"), "type", String("mediawiki_opensearch"));
+  const auto policy = Configured(config);
+  const auto description = WebDeploymentPolicyDescription(&policy);
+  Q4T_CHECK(description.GetString("backend") == "mediawiki_opensearch" &&
+            !description.GetBool("model_restart_on_error") &&
+            policy.sha256 != old.sha256);
+  const std::string query = "alpha 中文 &?";
+  const auto url = page.Url("/record");
+  const std::string body =
+      "<title>Source title</title><p>alpha 中文 record</p>";
+  page.Page("/record", body);
+  const auto titles =
+      Array({String("UNVERIFIED"), String("two"), String("three")});
+  const auto summaries = Array({String("UNVERIFIED"), String(""), String("")});
+  const auto urls =
+      Array({String(outside.Url()), String(url), String(url + "#again")});
+  index.JsonReply(
+      "/api/search/?action=opensearch&format=json&limit=3"
+      "&search=alpha%20%E4%B8%AD%E6%96%87%20%26%3F",
+      OutputJson(Array({String(query), titles, summaries, urls})));
+  WebExecutionBudget budget;
+  WebExecutionResult output;
+  {
+    ObjectStore objects(directory.objects);
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &output, {}, Query(query))) &&
+              !output.cached && output.sources.size() == 1 &&
+              output.sources[0].url == url &&
+              output.sources[0].source_sha256 == Digest(body) &&
+              output.sources[0].title == "Source title" &&
+              output.context.GetString("coverage") == "mediawiki_opensearch" &&
+              OutputJson(output.context).find("UNVERIFIED") == std::string::npos);
+  }
+  ObjectStore reopened(directory.objects);
+  WebSearchOptions offline;
+  offline.external_web_access = false;
+  Q4T_CHECK(
+      Ok(Run(reopened, policy, &budget, &output, offline, Query(query))) &&
+      output.cached && output.sources[0].source_sha256 == Digest(body));
+  Q4T_CHECK(Run(reopened, old, &budget, &output, offline, Query(query)).code ==
+                "web_index_unavailable" &&
+            Run(reopened, policy, &budget, &output, offline, Query(query),
+                Access("client:web-b"))
+                    .code == "web_index_unavailable");
+  Q4T_CHECK(index.requests == 1 && page.requests == 1 &&
+            outside.requests == 0 && budget.acquisition.used_files == 2);
+  return true;
+}
+
+Q4T_TEST(web_mediawiki_provider_rejects_invalid_columns_before_page_fetch) {
+  Directory directory;
+  Site index, page;
+  auto config = ProviderConfig(index, page);
+  Set(&config, "max_pages", Number(1));
+  Set(&Field(config, "provider"), "type", String("mediawiki_opensearch"));
+  const auto policy = Configured(config);
+  const auto path =
+      "/api/search/?action=opensearch&format=json&limit=1&search=alpha";
+  ObjectStore objects(directory.objects);
+  WebExecutionBudget budget;
+  WebExecutionResult output;
+  const auto valid = Array({String("alpha"), Array({String("Page")}),
+                            Array({String("")}), Array({String(page.Url())})});
+  auto wrong_query = valid, mismatched = valid, bad_title = valid;
+  auto bad_url = valid, bad_description = valid;
+  wrong_query.array[0] = String("different");
+  mismatched.array[2] = Array();
+  bad_title.array[1].array[0] = Number(1);
+  bad_description.array[2].array[0] = Object();
+  bad_url.array[3].array[0] = String("");
+  for (const auto& invalid : {wrong_query, mismatched, bad_title,
+                              bad_description, bad_url, Object(), Array()}) {
+    index.JsonReply(path, OutputJson(invalid));
+    auto result = Run(objects, policy, &budget, &output);
+    Q4T_CHECK(result.http_status == 502 &&
+              result.code == "web_search_provider_invalid");
+  }
+  WebSearchOptions offline;
+  offline.external_web_access = false;
+  Q4T_CHECK(Run(objects, policy, &budget, &output, offline).code ==
+            "web_index_unavailable");
+  index.JsonReply(path, R"(["alpha",[],[],[]])");
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &output)) &&
+            output.sources.empty() && page.requests == 0 &&
+            index.requests == 8);
+  return true;
+}
+
 Q4T_TEST(web_provider_verified_sources_query_cache_and_offline_url) {
   Directory directory;
   Site provider, page;
@@ -967,9 +1063,14 @@ Q4T_TEST(web_provider_source_preflight) {
   const auto* policy_path = std::getenv("Q4T_WEB_PROVIDER_PREFLIGHT_POLICY");
   const auto* source_path = std::getenv("Q4T_WEB_PROVIDER_PREFLIGHT_SOURCE");
   const auto* source_url = std::getenv("Q4T_WEB_PROVIDER_PREFLIGHT_URL");
-  const std::string query = "RFC 2606 reserved example domains";
+  const auto* public_query = std::getenv("Q4T_WEB_PROVIDER_PREFLIGHT_QUERY");
+  const auto* passage = std::getenv("Q4T_WEB_PROVIDER_PREFLIGHT_TEXT");
   Q4T_CHECK(bool(policy_path) == bool(source_path) &&
-            bool(policy_path) == bool(source_url));
+            bool(policy_path) == bool(source_url) &&
+            bool(public_query) == bool(passage) &&
+            (!public_query || (policy_path && *public_query && *passage)));
+  const std::string query =
+      public_query ? public_query : "RFC 2606 reserved example domains";
   std::string body = "<title>Example Domains</title><p>documentation</p>";
   std::string expected = local_page.Url();
   WebDeploymentPolicy policy;
@@ -1002,8 +1103,8 @@ Q4T_TEST(web_provider_source_preflight) {
     Q4T_CHECK(!output.cached && output.sources.size() == 1 &&
               output.sources[0].url == expected &&
               output.sources[0].source_sha256 == Digest(body) &&
-              output.sources[0].text.find("documentation") !=
-                  std::string::npos &&
+              output.sources[0].text.find(
+                  passage ? passage : "documentation") != std::string::npos &&
               budget.acquisition.used_files == 2);
   }
   const auto bytes = budget.acquisition.used_bytes;

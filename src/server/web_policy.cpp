@@ -33,7 +33,7 @@ Json Policy(const WebDeploymentPolicy& value) {
               {"retention_seconds", Number(value.retention_seconds)}});
   if (value.provider)
     Set(&policy, "provider",
-        Object({{"type", String("mwmbl_v2")},
+        Object({{"type", String(value.provider->Name())},
                 {"endpoint", String(value.provider->endpoint)},
                 {"fetch", file_detail::OptionsJson(value.provider->fetch)}}));
   return policy;
@@ -63,9 +63,14 @@ Status ParseWebDeploymentPolicy(std::string_view raw,
     if (!ParseFileFetchOptions(*fetch, &next.fetch).ok()) return Invalid();
   if (const auto* value_provider = value.Find("provider")) {
     if (!InputFields(*value_provider, {"type", "endpoint", "fetch"}, &field) ||
-        value_provider->GetString("type") != "mwmbl_v2" || value.Has("seeds"))
+        value.Has("seeds"))
       return Invalid();
     auto& provider = next.provider.emplace();
+    const auto type = value_provider->GetString("type");
+    if (type == "mediawiki_opensearch")
+      provider.kind = WebSearchProvider::Kind::kMediaWikiOpenSearch;
+    else if (type != "mwmbl_v2")
+      return Invalid();
     const auto* fetch = value_provider->Find("fetch");
     if (fetch && !ParseFileFetchOptions(*fetch, &provider.fetch).ok())
       return Invalid();
@@ -143,7 +148,7 @@ Json WebDeploymentPolicyDescription(const WebDeploymentPolicy* policy) {
        {"configured", Boolean(policy && !policy->sha256.empty())},
        {"sha256", policy ? String(policy->sha256) : Json()},
        {"backend",
-        String(policy && policy->provider ? "mwmbl_v2"
+        String(policy && policy->provider ? policy->provider->Name()
                                           : "native_configured_sites")},
        {"seed_count", Number(policy ? policy->seeds.size() : 0)},
        {"scope_count", Number(policy ? policy->scopes.size() : 0)},
