@@ -2,6 +2,8 @@
 
 两次 GitHub 主机检查在测试夹具跨过整秒时失败。批处理用例现由存储工作进程计算一秒 TTL，并按实际写回的到期时间验证保留与清理。向量任务用例让两个真实取得的所有权先到期，再验证恢复扫描保护存活和未知的所有者。三个关联用例均通过，未启动模型。 [原始检查与定向复验](evidence/serve-ci-expiry-20261202/targeted.json)
 
+Thor 已登记 rev656 主包和回退包。浏览器可以只提交引文，在同一线程追问和重试。主、轻配置均通过真实资料查询；故障恢复后已签发的凭据也能完成指明字段的查询。首次含糊指令触发的模型拒答已保留。发布期间启动模型 0 次，13 份客户与恢复文件通过逐字节核对，长稳和独立冷启动的操作计划均已刷新。 [发行与交接回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
+
 常规发行的 `q4t serve` 默认启用 CUDA 申请配额。可从 `/v1/config` 查询生效上限。原独立探针说明已改为指向生产入口，并说明流同步后内存池仍可能保留物理内存。 [额度配置](../tools/serve_cuda_quota_integration/README.md) · [Thor 计量回执](evidence/serve-resource-pool-quota-20261202/device.json)
 
 Thor 上的实测区分了两种内存不足。池内已有 24 MiB 时，32 MiB 的 CUDA 池拒绝了第二条流的 12 MiB 申请。池外 12 MiB 分配成功，再申请 8 MiB 才由 q4t 的 40 MiB 配额拒绝。匹配流同步后申请计数降为 12 MiB，池仍保留 32 MiB，trim 后降为 0。两个拒绝均可恢复，重新分配的数据已逐字节核对。探针启动模型 0 次，9 份发行与恢复文件摘要一致。整机统一 DRAM 上限仍待验证。 [设备验收](evidence/serve-resource-pool-quota-20261202/device.json)
@@ -2146,13 +2148,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev654**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev654 发行回执](evidence/serve-chatkit-output-format-20261202/delivery.json)
+本机登记的发行版本为 **rev656**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev656 发行回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2` |
-| 回退服务包清单 | `7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f` |
-| 默认引擎 | `f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a` |
+| 主服务包清单 | `39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d` |
+| 回退服务包清单 | `178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5` |
+| 默认引擎 | `b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
