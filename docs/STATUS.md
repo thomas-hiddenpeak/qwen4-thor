@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+常规发行的 `q4t serve` 默认启用 CUDA 申请配额。可从 `/v1/config` 查询生效上限。原独立探针说明已改为指向生产入口，并说明流同步后内存池仍可能保留物理内存。 [额度配置](../tools/serve_cuda_quota_integration/README.md) · [Thor 计量回执](evidence/serve-resource-pool-quota-20261202/device.json)
+
 Thor 上的实测区分了两种内存不足。池内已有 24 MiB 时，32 MiB 的 CUDA 池拒绝了第二条流的 12 MiB 申请。池外 12 MiB 分配成功，再申请 8 MiB 才由 q4t 的 40 MiB 配额拒绝。匹配流同步后申请计数降为 12 MiB，池仍保留 32 MiB，trim 后降为 0。两个拒绝均可恢复，重新分配的数据已逐字节核对。探针启动模型 0 次，9 份发行与恢复文件摘要一致。整机统一 DRAM 上限仍待验证。 [设备验收](evidence/serve-resource-pool-quota-20261202/device.json)
 
 资源配额的 CPU 验收夹具已恢复构建。语音权重改用托管内存后，旧夹具缺少三个 CUDA 符号，无法链接。修复后，6 项 CPU 用例通过，其中语音权重达到配额时会在申请前拒绝，释放后额度归零。用于联合验证 32 MiB 内存池与 40 MiB 申请配额的设备探针已构建，等待独占租约。 [针对性构建与 CPU 验收](evidence/serve-resource-pool-quota-20261202/cpu.json)
