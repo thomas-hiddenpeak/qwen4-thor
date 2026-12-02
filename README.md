@@ -642,6 +642,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 | `--embedding-model-dir` | 可选固定Qwen3-Embedding-0.6B资产绝对路径；原生执行，32～1024维、每条最多8192 token，独立延迟加载/健康，不要求外部推理服务 |
 | `--mem-fraction` | `0.90`，启动分配估算占总内存的比例，不是物理预留 |
 | `--cuda-allocation-limit-mib` | `auto`，生产wrapper请求字节额度为mem_fraction×MemTotal；0显式关闭，正整数指定MiB，独立于`--no-budget`。不覆盖DSO内部/host堆/driver/文件缓存/CUDA池保留，不是整机RAM硬限额；交付状态见STATUS |
+| `--cuda-async-pool-limit-mib` | 默认 `0`，沿用设备分配策略。正整数（MiB）限制 q4t 链接的 `cudaMallocAsync` 私有池，例如 `1024` 表示 1 GiB。可在 `/v1/config` 中核对生效值。 [分配范围与监护配置](docs/SERVE_CUDA_QUOTA_INTEGRATION_2026-11-04.md#服务异步内存池) |
 | `--startup-memory-headroom-mib` | `2048`，大分配前要求真实MemAvailable容纳估算总量及余量；元数据前/ready前复查余量，0禁用，`--no-budget`同时绕过此估算检查 |
 | `--min-available-memory-mib` | `2048`，运行时全局内存准入门限；0显式禁用，独立于`--no-budget` |
 | `--memory-recovery-margin-mib` | `512`，正数；关闭后需达到门限+余量才恢复；门限0时忽略 |
