@@ -1,5 +1,9 @@
 # 当前状态（2026-12-02）
 
+主、轻两个独立包迁移后均重建实测的 57 项启动选项。两份包内的应用 schema 和 OpenAPI 与已验收提交逐字节相同，替换成彼此一致的旧声明会被拒绝。两份自监护候选也已绑定各自的回退包。下一步登记发行并验证恢复。 [候选服务包](evidence/serve-chatkit-browser-contract-20261202/packages.json)
+
+ChatKit 浏览器请求校验已生成主、轻两份容量记录。每份记录都绑定对应实机 TLS 请求、模型程序和 GPU 租约，并完整还原上一版本。8 项测试覆盖改写字段错误、角色或租约不匹配等情形。下一步将这两份记录装入可迁移的服务包。 [容量校验](evidence/serve-chatkit-browser-contract-20261202/qualification.json)
+
 ChatKit 浏览器的 16 个操作已在 Thor 主、轻配置上通过真实 TLS 短验。每个配置都拒绝了 16 组错误参数以及 2 次携带错误 metadata 的写入，SDK 读回的原线程和两条历史消息一致。合法改名成功，跨项目读取返回 404，撤销后返回 401，独立 Chat 答 42。两次租约各启动一次模型，均已释放。此次验证时设备登记版本为 rev652。 [双配置验收](evidence/serve-chatkit-browser-contract-20261202/business.json)
 
 ChatKit 浏览器的 16 个操作现在共用从参考实现生成的输入合同。旧入口收到数组型 metadata 后返回 200 并实际改写线程标题。新入口在同一请求上返回 400，线程内容保持一致，合法改名仍返回 200。96 项公开合同对照和 9 项原生用例已通过，下一步验证真实 TLS 客户端。 [输入合同验收](evidence/serve-chatkit-browser-contract-20261202/cpu.json)

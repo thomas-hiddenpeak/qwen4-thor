@@ -1343,7 +1343,8 @@
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
         "status": "native_tls_primary_light_passed",
-        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json"
+        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
       }
     },
     {
@@ -4775,7 +4776,8 @@
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
         "status": "native_tls_primary_light_passed",
-        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json"
+        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
       }
     },
     {
@@ -11096,7 +11098,8 @@
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
         "status": "native_tls_primary_light_passed",
-        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json"
+        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
       }
     },
     {
@@ -14763,7 +14766,8 @@
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
         "status": "native_tls_primary_light_passed",
-        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json"
+        "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
       }
     },
     {
@@ -16578,6 +16582,9 @@
         "binary_sha256": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
+      },
+      "chatkit_browser_input_20261202": {
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
       }
     },
     {

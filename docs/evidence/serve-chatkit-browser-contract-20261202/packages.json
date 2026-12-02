@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "scope": "Relocated engine packages and independently sealed self-supervised pair",
+  "engine": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+  "protocol": "420241235f6d1ee0222be086a0911d6ed92a76b5dbf17fafeb31c38179766513",
+  "qualification": "02fbbb1a5905c890687c7a213436980f029a551734724a4c8390941c46a57ae9",
+  "source_schema_sha256": {
+    "schemas/application.json": "0e3a7e917c23b1f940dd1a74bfc701073b6944628e0f5bc72f3c4eec694dc2bb",
+    "schemas/openapi.json": "c5f85e57e6c5f080d7ac0d57050573bfc202b3b58621df34de44dbee372b9b58"
+  },
+  "standalone": {
+    "primary": {
+      "manifest": "4008abf85419aa9def0bf39ac6977539bc1e933e1de115da448dfca4d5bb4153",
+      "role_http": "73389a59cd3c4e46e3bc946473057e2a4d84353543c7d15c9d26bfc1cdaee93e",
+      "stable_options": 57,
+      "source_files": 1333,
+      "compiled": 1122,
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json",
+        "previous_browser_schemas": "package file changed: declarations/schemas/application.json"
+      },
+      "verified_client_artifacts": true
+    },
+    "light": {
+      "manifest": "2f12f93c70241592560f015be460eddd7a20f071523d74f94514f5c47ce68ecf",
+      "role_http": "2ad6043adbf5e8628f722312866d8124b44f4edd9daf3982e70a84f2f83091cf",
+      "stable_options": 57,
+      "source_files": 1333,
+      "compiled": 1122,
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json",
+        "previous_browser_schemas": "package file changed: declarations/schemas/application.json"
+      },
+      "verified_client_artifacts": true
+    }
+  },
+  "managed": {
+    "primary": {
+      "manifest": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
+      "engine_manifest": "dd621bf898ac917166bf03fe32310653568776dd02c58c5eae85adcfe7963a81",
+      "previous": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+      "profiles": {
+        "primary": "33d0f3d7bd4fc15df4a9912bf580ed4c8066d240430ead83faf3cb0963f454ed",
+        "light": "321ea2859176236d8a9ba07e337317c57bc8856a2f54fbf618360c18bc22ef5c"
+      }
+    },
+    "fallback": {
+      "manifest": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
+      "engine_manifest": "dd621bf898ac917166bf03fe32310653568776dd02c58c5eae85adcfe7963a81",
+      "previous": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+      "profiles": {
+        "primary": "33d0f3d7bd4fc15df4a9912bf580ed4c8066d240430ead83faf3cb0963f454ed",
+        "light": "321ea2859176236d8a9ba07e337317c57bc8856a2f54fbf618360c18bc22ef5c"
+      }
+    }
+  },
+  "model_starts_during_packaging": 0,
+  "default_registration": false,
+  "managed_fault_run": false
+}
