@@ -1,0 +1,41 @@
+{
+  "stage": "quoted_browser_history_profile_qualification",
+  "status": "PASS",
+  "pair": "57b3da8be8c80a77e6b382439aa0a964dd4fa3ac05a988d2b51afae0dee2fa32",
+  "native_engine": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+  "compiled_protocol": "7dc4e95a86293cc0e85340a9e4ce36b83bf9ed1560a3c8cbacf89572bbcbd9f7",
+  "registry": "cd7092c261a07b3fa5f607a56a2fb527372dfba1b40423a98e4e55eb4b820433",
+  "roles": {
+    "primary": {
+      "candidate": "c2e288aabafeca714cf4e05320125b5e237f5a3d91ab4106dad1c31ddb9b60bc",
+      "predecessor": "0df08655d09e2b999b592e31a6d0b4f2727d8ec1d05975afa9d19502dbd3e342",
+      "witness": "5e906ab004c71aa4835de1648d4d3e9670a98d7d73452bc937904a06a68fc1d6",
+      "mtp": true,
+      "generation_lease": "f7d4b7f33d3de5fc953e8e467a543ad6dacea5346eac35757c35586fe8f61727",
+      "discovery_wire": "f77ee7ff57985a6920f469bc0a434d804dcb2766af0ce4be49322edf39c20ca4",
+      "config_wire": "8128475515a693187c73448222cac50abb2f1381e729fb134762b69477745704",
+      "source_revision": 652,
+      "restored_exact": true
+    },
+    "light": {
+      "candidate": "308ac9e1400ac4953e74a923b2c66c77f544e9c35f5a8afb5a971e7ea536ba46",
+      "predecessor": "cd0d190a94a1b761755f1a31ed4362c6063a948aaee4977912a1516c81acdfec",
+      "witness": "807a213349e32e3b8b177ae999664ab7d9f0d6685c6183c105621b8e90a4a3b4",
+      "mtp": false,
+      "generation_lease": "28b9ae4ba5166fb2c7342720a1aab5cfe2cbbed88082738ee513a758f58a9d0c",
+      "discovery_wire": "ff639203b8ebb59b004bd51c7480db4718bea4d861d672258de6895ca6db55f5",
+      "config_wire": "14b5510c3698dbf45ed10b38e575c2ac3763da2c0032b3e96c8e1a62d767d789",
+      "source_revision": 650,
+      "restored_exact": true
+    }
+  },
+  "predecessor_manifests": {
+    "primary": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+    "fallback": "7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f"
+  },
+  "focused_python_tests": 11,
+  "reviewed_sources": 1421,
+  "inventory_controls": 41,
+  "additional_model_starts": 0,
+  "issued": false
+}

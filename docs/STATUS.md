@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+ChatKit 引文接入的主、轻容量记录已分别绑定实际模型程序、TLS 能力声明和各自的 GPU 租约。两份记录都能逐字节重建前一版资格；交换角色或改写历史、回答、租约的反例均被拒绝。11 项针对性 CPU 测试通过，组装与复核使用两次已有实机记录，新增模型启动为 0。下一步验证可回退服务包。 [容量与回退回执](evidence/serve-chatkit-message-input-20261202/qualification.json)
+
 模型被终止和主网关致命退出后，两个原浏览器授权均能执行故障前签发的严格 schema。工作流已被修改，原授权分别得到原登记版本号和服务意图。另一个客户的读取、取消各返回 404，所有者撤销后的原凭据返回 401，两项独立 Chat 均答 42。第一次请求的会话有效期为 1800 秒，服务按官方上限 600 秒返回 400，记录已保留。 [受控故障回执](evidence/serve-chatkit-output-format-20261202/managed.json)
 
 一次托管模型重建后，原授权、严格 schema 和历史都已确认。模型拒绝了没有登记资料查询指令的工作流，原始 Responses 内容和 `response.refusal.done` 事件均为拒答，ChatKit 管理接口按 SDK 格式呈现其文本。本次业务查询失败。同一判定器复核了此前四份实际 JSON 输出，四项 CPU 对照还会拒绝被重标的事件和伪装成拒答的无效输出。 [原始失败与对照](evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json)

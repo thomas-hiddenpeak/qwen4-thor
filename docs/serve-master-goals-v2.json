@@ -1319,7 +1319,7 @@
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -1334,7 +1334,8 @@
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false
+        "installed_default_replaced": false,
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
       }
     },
     {
@@ -4742,7 +4743,7 @@
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -4757,7 +4758,8 @@
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false
+        "installed_default_replaced": false,
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
       }
     },
     {
@@ -11054,7 +11056,7 @@
         "model_starts": 0
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -11069,7 +11071,8 @@
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false
+        "installed_default_replaced": false,
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
       }
     },
     {
@@ -14712,7 +14715,7 @@
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "both_capacities_verified",
+        "stage": "role_profiles_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -14727,7 +14730,8 @@
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false
+        "installed_default_replaced": false,
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
       }
     },
     {
@@ -16523,6 +16527,11 @@
         "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
         "original_refusal_business_pass": false,
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
+      },
+      "chatkit_quoted_input_candidate_20261202": {
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
+        "stage": "role_profiles_verified",
+        "issued": false
       }
     },
     {
