@@ -12,8 +12,17 @@ LIMIT_MIB = 128
 def kernel_oom(before, after, exit_code):
     for counters in (before, after):
         pool.integers(counters, ('max', 'oom', 'oom_kill'))
+        if 'oom_group_kill' in counters:
+            pool.integers(counters, ('oom_group_kill',))
+    if ('oom_group_kill' in before) != ('oom_group_kill' in after):
+        return False
+    kills = after['oom_kill'] - before['oom_kill']
+    groups = after.get('oom_group_kill', 0) - before.get('oom_group_kill', 0)
+    # The private leaf contains a single verified PID. With group OOM enabled,
+    # its victim can be counted once directly and once in the group walk.
+    single_victim = (kills, groups) in ((1, 0), (1, 1), (2, 1))
     return (exit_code == -signal.SIGKILL and after['max'] > before['max']
-            and after['oom'] > before['oom'] and after['oom_kill'] == before['oom_kill'] + 1)
+            and after['oom'] > before['oom'] and single_victim)
 
 
 def anonymous_control(binary, folder, scope):

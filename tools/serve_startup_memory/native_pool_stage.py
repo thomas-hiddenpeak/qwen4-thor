@@ -118,6 +118,9 @@ def run(binary, output, hard_limit=False):
         result = subprocess.run(command,
                                 stdin=receiver, stdout=subprocess.PIPE, stderr=errors, check=True)
     record = json.loads(result.stdout)
+    if hard_limit:
+        # Retain the kernel counters even if the comparison rejects the run.
+        package.save(output/'measurements.json', record)
     rows = record['observations']
     expected = ['async-retained'] if hard_limit else ['async', 'async-retained']
     if [row['mode'] for row in rows] != expected:

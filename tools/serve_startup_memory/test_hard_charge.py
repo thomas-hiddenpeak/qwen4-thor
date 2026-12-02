@@ -55,6 +55,17 @@ class HardChargeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'same device'):
             hard_charge.compare(control, row)
 
+    def test_single_victim_group_walk_must_match_the_group_counter(self):
+        before = dict(max=6, oom=1, oom_kill=2, oom_group_kill=1)
+        for kills, groups, expected in ((1, 0, True), (1, 1, True), (2, 1, True),
+                                        (2, 0, False), (3, 1, False), (2, 2, False)):
+            with self.subTest(kills=kills, groups=groups):
+                after = dict(max=7, oom=2, oom_kill=2+kills, oom_group_kill=1+groups)
+                self.assertEqual(hard_charge.kernel_oom(before, after, -signal.SIGKILL), expected)
+                self.assertFalse(hard_charge.kernel_oom(before, after, 0))
+        del after['oom_group_kill']
+        self.assertFalse(hard_charge.kernel_oom(before, after, -signal.SIGKILL))
+
     def test_missing_gpu_trim_or_other_service_limit_is_rejected(self):
         control, row = comparison()
         del row['phases']['trimmed']
