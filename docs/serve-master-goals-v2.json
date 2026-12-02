@@ -12965,7 +12965,10 @@
         "standalone_text_packages": "evidence/serve-private-async-pool-20261202/packages.json",
         "pool_default_mib": 0,
         "older_packages_reject_explicit_argument": true,
-        "full_default_capacities": "evidence/serve-private-async-pool-20261202/complete-profiles.json"
+        "full_default_capacities": "evidence/serve-private-async-pool-20261202/complete-profiles.json",
+        "qualified_capacity_leases": "evidence/serve-private-async-pool-20261202/capacity.json",
+        "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
+        "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json"
       },
       "cgroup_memory_max_and_gpu_20261202": {
         "state": "bounded_thor_charge_control_verified",
@@ -14945,6 +14948,13 @@
     },
     {
       "id": "Q02",
+      "async_pool_qualification_20261202": {
+        "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
+        "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json",
+        "source_revision": 660,
+        "qualified_capacity_roles": ["primary", "light"],
+        "automatic_recovery_preserves_allocator_scope": true
+      },
       "required": true,
       "state": "rev660_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",

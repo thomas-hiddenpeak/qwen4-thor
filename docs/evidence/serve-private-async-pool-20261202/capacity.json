@@ -1,0 +1,213 @@
+{
+  "roles": {
+    "primary": {
+      "role": "primary",
+      "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+      "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+      "lease_sha256": "5370ba2a58e893b995dedfaf3d66ed243da625663fbffde04ad13ef8f3658e6c",
+      "business": {
+        "actual_default_pool": {
+          "profile": "q4t-linked-cuda-async-pool-v1",
+          "requested_mib": 0,
+          "effective_limit_bytes": 0,
+          "source": "builtin_default",
+          "whole_server_ram_limit": false
+        },
+        "full_profile_manifest": "259cfacfb6cc9566b4fb929b6ded91523661619fd9d46124ef5baa8675ddc3e7",
+        "prior_role_record": "5e0e5fcf06e43ccd40b88d8ecf97b39fdb775b69251fe4a24e34a0515db69158",
+        "sdk": {
+          "sdk": "7.47.0",
+          "denial": {
+            "status": 503,
+            "code": "web_search_not_configured"
+          },
+          "answers": [
+            "42",
+            "42"
+          ]
+        },
+        "qualified_role": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "default_lease_environment": {
+          "status": "PASS",
+          "env_abort": false,
+          "all_queries_ok": true,
+          "nvml_queries": 35,
+          "cleanup_complete": true,
+          "lease_result_sha256": "5370ba2a58e893b995dedfaf3d66ed243da625663fbffde04ad13ef8f3658e6c"
+        },
+        "default_monitor_sha256": "43b4e7733470f2280fc921d470dadaafc89bbf6ee2165805c27539d3aab63dfa",
+        "zero_default_pool_allocations": true,
+        "native_models": [
+          "qwen3-embedding-0.6b",
+          "qwen3-asr-0.6b",
+          "qwen3-tts-12hz-1.7b-customvoice",
+          "qwen3-tts-12hz-1.7b-base",
+          "qwen3-tts-12hz-1.7b-voicedesign"
+        ],
+        "workers": {
+          "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+          "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+          "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+        },
+        "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+        "sealed_process": true,
+        "raw_sha256": {
+          "command.json": "5d729931292974e6791af3d07afb09fe9d24dbae833884fb5e1b3d155a4af575",
+          "config.wire": "9692cf2a7f7d3b07cfeaa37b6b3ab727c290ffbad5d24ea2d79d4680f454579b",
+          "capabilities.wire": "6cf9de8cdd9f6d6b4ab03773cafd5be005aa230ef9f2167da6a3252b96cf4439",
+          "default-sdk.json": "8308ea46ef78324fe598a4526d25f1ed4d84a5e067fa363387ed0a4ee98dd7b5",
+          "result.json": "5d593a82c941abbd30054607409fe80b35db25e783c21811a48e78ca55b2eddd"
+        },
+        "opt_in_chat_allocations": 1124,
+        "opt_in_limit_bytes": 1073741824,
+        "opt_in_answers": [
+          {
+            "stream": false,
+            "answer": "42"
+          },
+          {
+            "stream": true,
+            "answer": "42"
+          }
+        ],
+        "opt_in_wire": {
+          "json.wire": "41107fd1ee14f88dd59e438f5884a8adbd837f20d3774b40292d6fe69cbe942e",
+          "sse.wire": "507e0011c46b4b9c96ec6454ba205ed85150029cbe35558b2d713a03ecd3dbee"
+        },
+        "opt_in_lease_sha256": "ef5c075b5a8d7d8f26e6a50b4f475a597a769d752ca3f6df25cfbd0d7086b1f8",
+        "cleanup": {
+          "process_gone": true,
+          "ports_free": true,
+          "lease_released": true
+        }
+      }
+    },
+    "light": {
+      "role": "light",
+      "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+      "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+      "lease_sha256": "72dfa6858824c994fa20b682680c944fcc80710f6b973f30d42e706a39dc7b11",
+      "business": {
+        "actual_default_pool": {
+          "profile": "q4t-linked-cuda-async-pool-v1",
+          "requested_mib": 0,
+          "effective_limit_bytes": 0,
+          "source": "builtin_default",
+          "whole_server_ram_limit": false
+        },
+        "full_profile_manifest": "ed108058ca40a818388144b5a96086908783e794d8db38443c92fceede9c89cc",
+        "prior_role_record": "8b463646b4aa046c442e4d029127cfdc1675d0e8be035e161c204c22a59b3005",
+        "sdk": {
+          "sdk": "7.47.0",
+          "denial": {
+            "status": 503,
+            "code": "web_search_not_configured"
+          },
+          "answers": [
+            "42",
+            "42"
+          ]
+        },
+        "qualified_role": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "default_lease_environment": {
+          "status": "PASS",
+          "env_abort": false,
+          "all_queries_ok": true,
+          "nvml_queries": 32,
+          "cleanup_complete": true,
+          "lease_result_sha256": "72dfa6858824c994fa20b682680c944fcc80710f6b973f30d42e706a39dc7b11"
+        },
+        "default_monitor_sha256": "ce2423ea93566ded9bb10932057cf925052c59ceac8698a86a8d5becbf6c3775",
+        "zero_default_pool_allocations": true,
+        "native_models": [
+          "qwen3-embedding-0.6b",
+          "qwen3-asr-0.6b",
+          "qwen3-tts-12hz-1.7b-customvoice",
+          "qwen3-tts-12hz-1.7b-base",
+          "qwen3-tts-12hz-1.7b-voicedesign"
+        ],
+        "workers": {
+          "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+          "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+          "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+        },
+        "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+        "sealed_process": false,
+        "raw_sha256": {
+          "command.json": "9eb1177b81d0f03aa6335d2368f29fcf41b59f5a7051962cb1c5105b2ca1b50e",
+          "config.wire": "709f889f1c8d4b4720ac8d0a68d26ad393697dcea9fe9eb477c1eff47bcd8863",
+          "capabilities.wire": "7911be0bc8ed3af00c0a62fc2f7e1a7c029b346d9cf0985efb3958774a213815",
+          "default-sdk.json": "8308ea46ef78324fe598a4526d25f1ed4d84a5e067fa363387ed0a4ee98dd7b5",
+          "result.json": "6aafbb5bdff4e0e5abb7d87a29bae24d96a53af540ae4f072513e770edea6bb6"
+        },
+        "opt_in_chat_allocations": 1596,
+        "opt_in_limit_bytes": 1073741824,
+        "opt_in_answers": [
+          {
+            "stream": false,
+            "answer": "42"
+          },
+          {
+            "stream": true,
+            "answer": "42"
+          }
+        ],
+        "opt_in_wire": {
+          "json.wire": "5eefcd1c6a593c5daa5b020cae8364597033725792faa9831c1eb76ad4a64e53",
+          "sse.wire": "d536f3b5ac30e9a4dd96418943f6f008c27b7f948a8e6b3cb32b6ad2cf66fbfb"
+        },
+        "opt_in_lease_sha256": "ef5c075b5a8d7d8f26e6a50b4f475a597a769d752ca3f6df25cfbd0d7086b1f8",
+        "cleanup": {
+          "process_gone": true,
+          "ports_free": true,
+          "lease_released": true
+        }
+      }
+    }
+  },
+  "source": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+  "declarations": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+  "release_revision": 660,
+  "status": "PASS",
+  "complete_default": "9ea38cfe3bb668c314e7b2a33b7a0b9f7af8a0e7bc05aa10346f4cbd9e81e48b",
+  "positive_configuration": "6a3e69d5eb827554e64e5386d22b249ff66f19edcb9ae59f0072ca904a36e81c",
+  "originally_failed_joint_lease": "aca248d236d3f2007f2ddf37ab3856686f1bb10422901fce80462a4e682f9e46",
+  "sealed_primary_receipt": "ce8b5f97ad91ea32a53d098b5be5dec7ee31c7c200b88cf8a7e5a72524f854de",
+  "additional_model_starts": 1,
+  "additional_successful_chats": 2,
+  "additional_expected_denials": 1,
+  "new_managed_recovery_accepted": false,
+  "physical_default_changed": false
+}

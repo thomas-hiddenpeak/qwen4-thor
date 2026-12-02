@@ -1,0 +1,109 @@
+{
+  "status": "PASS",
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "58859dc504082156df6f1509c4290c755a646fb7d82b02559138719e91680ab2",
+      "managed_fault": "gateway_sigabrt_fallback",
+      "model_starts": 2,
+      "seconds": 500.37075418327004,
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "strict_samples": 494,
+      "stored_response": "resp_08e107fd039a234d27477b63b4027add",
+      "owner_answer": "42",
+      "fresh_chat": "42",
+      "other_client": 404,
+      "replay": {
+        "type": "response.completed",
+        "id": "resp_08e107fd039a234d27477b63b4027add",
+        "sequence": 9
+      },
+      "default_pool": {
+        "profile": "q4t-linked-cuda-async-pool-v1",
+        "requested_mib": 0,
+        "effective_limit_bytes": 0,
+        "source": "builtin_default",
+        "whole_server_ram_limit": false
+      },
+      "fresh_metrics": {
+        "async_pool_limit_bytes": 0,
+        "async_pool_allocations_total": 0,
+        "poisoned": 0,
+        "byte_rejections_total": 0,
+        "backend_failures_total": 0
+      },
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "06e06fbbd1aa45ebe46d872a3012a52ad1b15f39a172e75cef47ac208aa4ca69",
+      "monitor": "13e6b6901d54ba05a1cb075ea4444b008784af4c14f44d836771dfc8b85d8f6d",
+      "result": "000961378904c139b0933539b897510e3385a431d6eacef1a178056f492daf7e",
+      "origin": "32ff7c702c2184cb5a23aa4bf2ca2142de08b093095ba51908bb66e9023124bd",
+      "registered_revision": 660
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "2dc79b5e2a467bf13b56f8177a74a846cfaff39d48f17a2ce00f45333f26c3d5",
+      "managed_fault": "model_sigkill_recovery",
+      "model_starts": 2,
+      "seconds": 255.29634067136794,
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "strict_samples": 253,
+      "stored_response": "resp_6a4f3bea360590218534849621d699ed",
+      "owner_answer": "42",
+      "fresh_chat": "42",
+      "other_client": 404,
+      "replay": {
+        "type": "response.completed",
+        "id": "resp_6a4f3bea360590218534849621d699ed",
+        "sequence": 9
+      },
+      "default_pool": {
+        "profile": "q4t-linked-cuda-async-pool-v1",
+        "requested_mib": 0,
+        "effective_limit_bytes": 0,
+        "source": "builtin_default",
+        "whole_server_ram_limit": false
+      },
+      "fresh_metrics": {
+        "async_pool_limit_bytes": 0,
+        "async_pool_allocations_total": 0,
+        "poisoned": 0,
+        "byte_rejections_total": 0,
+        "backend_failures_total": 0
+      },
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "d6a3218273ae1680a421e5d25aeec0886b915c64aaefc6c400760699801f68fc",
+      "monitor": "ae3293e9408aa9c9e7c892ca172955c7f427d0ec64c4c59619d1e5bad20d4fcb",
+      "result": "3312e9d10b38bd3be628d1891d16dc8e2f584b60b6a2ce4f9e220a1cd35e77be",
+      "origin": "0badf1c37a70a68e8b918de0ce22539ab017364d6ad154b137d580776cfb6e4a",
+      "registered_revision": 660
+    }
+  },
+  "model_starts": 4,
+  "generation_requests": 4,
+  "recovered_responses": 2,
+  "foreign_access_status": 404,
+  "new_chats": 2,
+  "source_registration": 660,
+  "protected_files": 20,
+  "qualification_sha256": "afe61d0c041ef05a7ef5631123866d47a41ea33f3b7be5f4bc9277610eba06e6",
+  "allocator_capacity_receipt": "5ba1e9d1910d00a57b713b376bc6c2f74fdfd67e6f4a8e765ecdb004c02113bc",
+  "real_registered_default_modified": false,
+  "explicit_nonzero_limit_in_faults": false,
+  "full_model_quality": false
+}
