@@ -1,0 +1,264 @@
+{
+  "comparison": {
+    "memory_max_bytes": 134217728,
+    "anonymous_oom_kills": 1,
+    "gpu_outcome": "gpu_payload_exceeds_memory_max",
+    "gpu_oom_kills": 0,
+    "gpu_written_bytes": 268435456,
+    "held_memory_current_bytes": [
+      57049088,
+      56721408
+    ],
+    "retained_after_free_bytes": 268435456,
+    "retained_after_trim_bytes": 0
+  },
+  "device": {
+    "driver": 13020,
+    "runtime": 13030,
+    "major": 11,
+    "minor": 0,
+    "integrated": 1,
+    "pageable_memory_access": 1,
+    "concurrent_managed_access": 1
+  },
+  "cpu_checks": 12,
+  "native_probe_sha256": "85837625d316db09eb93b778a75fdc183275f10d185770ff4f383a19da9bfed3",
+  "source_commit": "f1a1472f85d1a05176d9a7653075253f659d2b89",
+  "source_sha256": {
+    "tools/serve_startup_memory/native_pool_stage.py": "075396e863dbc74712af2d45914a4a29458391098388e3cef3a639c1af8b5a9f",
+    "tools/serve_startup_memory/pool_accounting.py": "63b754e4af3710634a0b8515fcf1b6719d51a5a2488e92bc67404b9386e3d177",
+    "tools/serve_startup_memory/hard_charge.py": "252d067aa3cdc669ce436b771b8b1e75216c623fdc3eb27199f387cd13dab24e",
+    "tools/serve_startup_memory/memory_probe.cu": "dee0bfc922480ec66f120c36b63e497beb5b813a79e3278687426a3b2c8b0c8c",
+    "tools/serve_startup_memory/test_hard_charge.py": "d135b897f283e252521240295750f63e89bc8a71948e8c3d712f32d8af61ad8b",
+    "tools/serve_startup_memory/test_pool_accounting.py": "3782cd5c4011ab7c95920ecf6d0e8359d540a894a5e5d17b094d41f4af81a960",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf"
+  },
+  "raw_sha256": "d647c70e207dfd82da338a9d5235333f60b3d861c1e91e48c19b62ccb6e8cf15",
+  "measurements_sha256": "7e94488cc1bec03426d1893316e651670883d2376265387fac1a8864100bfae7",
+  "prior_failed_guard_sha256": "2d63023a5b52d415902aba061e23522adf746e5425bf9a68d13038079d9a0259",
+  "lease_sha256": "f1ac55e0ae46689d8eb818a58194b32520497dc8a881efd2441aacdfa9cc2096",
+  "monitor_sha256": "129db8ce6d2b45177bfa06cadde29183ec490e4579b5e077cf60b620f9d2b931",
+  "effects": {
+    "owned_processes": 2,
+    "owned_domains_reclaimed": 1,
+    "model_starts": 0,
+    "protected_registration_files": 20,
+    "revision": 660,
+    "strict_samples": 5,
+    "samples_observing_gpu_writer": 1
+  },
+  "kernel": {
+    "service": {
+      "memory_high_bytes": 134217728,
+      "memory_max_bytes": 134217728,
+      "pids_max": 64
+    },
+    "outer": {
+      "memory_high_bytes": 402653184,
+      "memory_max_bytes": 536870912,
+      "pids_max": 64
+    },
+    "swap_max_bytes": 0,
+    "oom_group": true,
+    "physical_ram_limit": false
+  },
+  "cpu_exit": -9,
+  "cpu_events_before": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "cpu_events_after": {
+    "low": 0,
+    "high": 0,
+    "max": 38,
+    "oom": 1,
+    "oom_kill": 2,
+    "oom_group_kill": 1
+  },
+  "cpu_baseline_memory_current": 42684416,
+  "physical_dram_hard_limit_proved": false,
+  "kernel_release": "6.8.12-1021-tegra",
+  "anonymous_baseline": {
+    "monotonic_ns": 4402393390251390,
+    "rss_bytes": 72843264,
+    "current_bytes": 42684416,
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "observed_gpu_phases": {
+    "baseline": {
+      "native": {
+        "kind": "async-retained",
+        "phase": "baseline",
+        "bytes": 268435456,
+        "touch": "context_initialized",
+        "cuda_free_bytes": 102484750336,
+        "cuda_total_bytes": 131920637952,
+        "pool_used_bytes": 0,
+        "pool_reserved_bytes": 0,
+        "pool_release_threshold_bytes": 268435456
+      },
+      "samples": [
+        {
+          "monotonic_ns": 4402393818501266,
+          "rss_bytes": 73007104,
+          "current_bytes": 43384832,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        },
+        {
+          "monotonic_ns": 4402394068922816,
+          "rss_bytes": 73007104,
+          "current_bytes": 42893312,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        }
+      ]
+    },
+    "held": {
+      "native": {
+        "kind": "async-retained",
+        "phase": "held",
+        "bytes": 268435456,
+        "touch": "gpu_all_words_verified_edges",
+        "cuda_free_bytes": 102193143808,
+        "cuda_total_bytes": 131920637952,
+        "pool_used_bytes": 268435456,
+        "pool_reserved_bytes": 268435456,
+        "pool_release_threshold_bytes": 268435456
+      },
+      "samples": [
+        {
+          "monotonic_ns": 4402394099451637,
+          "rss_bytes": 89542656,
+          "current_bytes": 57049088,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        },
+        {
+          "monotonic_ns": 4402394350068126,
+          "rss_bytes": 89542656,
+          "current_bytes": 56721408,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        }
+      ]
+    },
+    "freed": {
+      "native": {
+        "kind": "async-retained",
+        "phase": "freed",
+        "bytes": 268435456,
+        "touch": "release_returned_success",
+        "cuda_free_bytes": 102192623616,
+        "cuda_total_bytes": 131920637952,
+        "pool_used_bytes": 0,
+        "pool_reserved_bytes": 268435456,
+        "pool_release_threshold_bytes": 268435456
+      },
+      "samples": [
+        {
+          "monotonic_ns": 4402394380612732,
+          "rss_bytes": 89542656,
+          "current_bytes": 56721408,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        },
+        {
+          "monotonic_ns": 4402394631303985,
+          "rss_bytes": 89542656,
+          "current_bytes": 56700928,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        }
+      ]
+    },
+    "trimmed": {
+      "native": {
+        "kind": "async-retained",
+        "phase": "trimmed",
+        "bytes": 268435456,
+        "touch": "pool_trim_returned_success",
+        "cuda_free_bytes": 102455779328,
+        "cuda_total_bytes": 131920637952,
+        "pool_used_bytes": 0,
+        "pool_reserved_bytes": 0,
+        "pool_release_threshold_bytes": 268435456
+      },
+      "samples": [
+        {
+          "monotonic_ns": 4402394661925046,
+          "rss_bytes": 89542656,
+          "current_bytes": 56700928,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        },
+        {
+          "monotonic_ns": 4402394912419987,
+          "rss_bytes": 89542656,
+          "current_bytes": 56647680,
+          "events": {
+            "low": 0,
+            "high": 0,
+            "max": 38,
+            "oom": 1,
+            "oom_kill": 2,
+            "oom_group_kill": 1
+          }
+        }
+      ]
+    }
+  }
+}
