@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+Thor 已登记 rev656 主包和回退包。浏览器可以只提交引文，在同一线程追问和重试。主、轻配置均通过真实资料查询；故障恢复后已签发的凭据也能完成指明字段的查询。首次含糊指令触发的模型拒答已保留。发布期间启动模型 0 次，13 份客户与恢复文件通过逐字节核对，长稳和独立冷启动的操作计划均已刷新。 [发行与交接回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
+
 Thor 上主、轻两个配置均通过原生 TLS 的真实 Wiki 查询。OpenAI Node SDK 通过 Chat、在线 Responses 和离线 Responses SSE 得到正确参数名 `search`，六个回答的引用位置均与官方页面吻合。两次流各有 33 个连续事件。两名独立客户的越权搜索均返回 403，跨客户读取均返回 404，后续普通 Chat 均答 42。共启动两次模型，20 份登记文件逐项复核。下一步将这份能力纳入可回退发行。 [真实业务回执](evidence/serve-mediawiki-search-20261202/business.json)
 
 原生网页搜索已接入部署方选定的 MediaWiki 标题索引。Thor 从公开服务取得 92 字节索引和 107106 字节页面，正文摘要与独立下载逐字节一致。重开存储后，离线查询和页内查找均复用了同一来源。8 项原生用例、6 项迁移及 2 项封包检查通过。已登记的 rev654 对同一配置返回错误，真实模型的 Chat 与 Responses 短验待执行。 [来源与验证回执](evidence/serve-mediawiki-search-20261202/cpu.json)
@@ -2138,13 +2140,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev654**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev654 发行回执](evidence/serve-chatkit-output-format-20261202/delivery.json)
+本机登记的发行版本为 **rev656**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev656 发行回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2` |
-| 回退服务包清单 | `7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f` |
-| 默认引擎 | `f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a` |
+| 主服务包清单 | `39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d` |
+| 回退服务包清单 | `178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5` |
+| 默认引擎 | `b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
