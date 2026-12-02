@@ -8,6 +8,8 @@ ChatKit 引文输入的主、轻服务包均通过迁移校验。两份包内工
 
 ChatKit 引文接入的主、轻容量记录已分别绑定实际模型程序、TLS 能力声明和各自的 GPU 租约。两份记录都能逐字节重建前一版资格；交换角色或改写历史、回答、租约的反例均被拒绝。11 项针对性 CPU 测试通过，组装与复核使用两次已有实机记录，新增模型启动为 0。下一步验证可回退服务包。 [容量与回退回执](evidence/serve-chatkit-message-input-20261202/qualification.json)
 
+Thor 已登记 rev654 主包和回退包。ChatKit 现按签发时的工作流严格约束模型输出，模型重建和网关切换后原浏览器凭据均完成了实际请求。本次发布保持 STOPPED，13 份客户及恢复状态通过逐字节比对。24 小时长稳和设备级 NVML 冷启动的操作计划已刷新。 [发行与交接回执](evidence/serve-chatkit-output-format-20261202/delivery.json)
+
 模型被终止和主网关致命退出后，两个原浏览器授权均能执行故障前签发的严格 schema。工作流已被修改，原授权分别得到原登记版本号和服务意图。另一个客户的读取、取消各返回 404，所有者撤销后的原凭据返回 401，两项独立 Chat 均答 42。第一次请求的会话有效期为 1800 秒，服务按官方上限 600 秒返回 400，记录已保留。 [受控故障回执](evidence/serve-chatkit-output-format-20261202/managed.json)
 
 一次托管模型重建后，原授权、严格 schema 和历史都已确认。模型拒绝了没有登记资料查询指令的工作流，原始 Responses 内容和 `response.refusal.done` 事件均为拒答，ChatKit 管理接口按 SDK 格式呈现其文本。本次业务查询失败。同一判定器复核了此前四份实际 JSON 输出，四项 CPU 对照还会拒绝被重标的事件和伪装成拒答的无效输出。 [原始失败与对照](evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json)
@@ -2124,13 +2126,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev652**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev652 发行回执](evidence/serve-application-programs-20261202/delivery.json)
+本机登记的发行版本为 **rev654**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev654 发行回执](evidence/serve-chatkit-output-format-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7` |
-| 回退服务包清单 | `1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca` |
-| 默认引擎 | `6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2` |
+| 主服务包清单 | `fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2` |
+| 回退服务包清单 | `7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f` |
+| 默认引擎 | `f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
