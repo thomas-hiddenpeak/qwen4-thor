@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "qualification": {
+    "status": "PASS",
+    "reviewed": {
+      "primary": "edcce6140a2a83a4a8fb1ee31ac5821b5d3407256605b7a9484dd4731cb87a16",
+      "light": "657e582f672060f06d0f26dbd832f24d5f9b4bb17705dcdd686a03416017018b"
+    },
+    "prior_records": {
+      "primary": "5e0e5fcf06e43ccd40b88d8ecf97b39fdb775b69251fe4a24e34a0515db69158",
+      "light": "8b463646b4aa046c442e4d029127cfdc1675d0e8be035e161c204c22a59b3005"
+    },
+    "registry": "66fd92046aab90ba811d4b088c49b9af397cec2734a46f757aa4197624242648",
+    "capacity": "5ba1e9d1910d00a57b713b376bc6c2f74fdfd67e6f4a8e765ecdb004c02113bc",
+    "actual_leases": {
+      "primary": "5370ba2a58e893b995dedfaf3d66ed243da625663fbffde04ad13ef8f3658e6c",
+      "light": "72dfa6858824c994fa20b682680c944fcc80710f6b973f30d42e706a39dc7b11"
+    },
+    "reader": "efe43c4628c3ad4a5de6efbff8daedf59d795697b51ea64020648629f8cb65d1",
+    "rollback_complete": true,
+    "additional_model_starts": 0
+  },
+  "model_starts_during_cpu_verification": 0,
+  "targeted_unit_tests": 11,
+  "unit_result_sha256": "4247be93ac27fd74f111d7c91cc168f4207432f5985e23ba5ca3eba96fa522ba",
+  "source_registration": 660,
+  "immutable_rollback_profiles": {
+    "primary": "5e0e5fcf06e43ccd40b88d8ecf97b39fdb775b69251fe4a24e34a0515db69158",
+    "light": "8b463646b4aa046c442e4d029127cfdc1675d0e8be035e161c204c22a59b3005"
+  },
+  "immutable_current_profiles": {
+    "primary": "edcce6140a2a83a4a8fb1ee31ac5821b5d3407256605b7a9484dd4731cb87a16",
+    "light": "657e582f672060f06d0f26dbd832f24d5f9b4bb17705dcdd686a03416017018b"
+  },
+  "sealed_guardian_manifests": {
+    "primary": "58859dc504082156df6f1509c4290c755a646fb7d82b02559138719e91680ab2",
+    "fallback": "2dc79b5e2a467bf13b56f8177a74a846cfaff39d48f17a2ce00f45333f26c3d5"
+  },
+  "embedded_default": "primary",
+  "runtime_capacity_roles": [
+    "primary",
+    "light"
+  ],
+  "approved_migration": "4b0d9f6765272308085bac75af2985a1a54c7861f554924f12362c10583feaa0",
+  "automatic_fallback": "bef8d2597c0422ec0c9bd3680872aa8b20581f3dfb4bf961398cabb75a193f45",
+  "blocked_transitions": {
+    "automatic_feature_gain": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "automatic_feature_loss": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "explicit_feature_loss": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+  },
+  "capacity_thresholds_and_history_preserved": true,
+  "protected_files_count": 20,
+  "physical_registration_changed": false,
+  "managed_fault_accepted": false
+}
