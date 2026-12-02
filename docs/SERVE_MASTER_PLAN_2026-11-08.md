@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev658 及独立回退包。模型重建和主网关退出后，原浏览器凭据均能读回故障前的线程和两条消息。两次恢复各拒绝了三次错误写入，合法改名写入持久存储，独立 Chat 均答 42。发布过程启动模型 0 次，13 份客户和恢复文件通过逐字节核对。 [发行与交接回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
+
 主、轻两个独立包迁移后均重建实测的 57 项启动选项。两份包内的应用 schema 和 OpenAPI 与已验收提交逐字节相同，替换成彼此一致的旧声明会被拒绝。两份自监护候选也已绑定各自的回退包。下一步登记发行并验证恢复。 [候选服务包](evidence/serve-chatkit-browser-contract-20261202/packages.json)
 
 ChatKit 浏览器请求校验已生成主、轻两份容量记录。每份记录都绑定对应实机 TLS 请求、模型程序和 GPU 租约，并完整还原上一版本。8 项测试覆盖改写字段错误、角色或租约不匹配等情形。下一步将这两份记录装入可迁移的服务包。 [容量校验](evidence/serve-chatkit-browser-contract-20261202/qualification.json)

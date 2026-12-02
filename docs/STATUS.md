@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+Thor 已登记 rev658 及独立回退包。模型重建和主网关退出后，原浏览器凭据均能读回故障前的线程和两条消息。两次恢复各拒绝了三次错误写入，合法改名写入持久存储，独立 Chat 均答 42。发布过程启动模型 0 次，13 份客户和恢复文件通过逐字节核对。 [发行与交接回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
+
 主、轻两个独立包迁移后均重建实测的 57 项启动选项。两份包内的应用 schema 和 OpenAPI 与已验收提交逐字节相同，替换成彼此一致的旧声明会被拒绝。两份自监护候选也已绑定各自的回退包。下一步登记发行并验证恢复。 [候选服务包](evidence/serve-chatkit-browser-contract-20261202/packages.json)
 
 ChatKit 浏览器请求校验已生成主、轻两份容量记录。每份记录都绑定对应实机 TLS 请求、模型程序和 GPU 租约，并完整还原上一版本。8 项测试覆盖改写字段错误、角色或租约不匹配等情形。下一步将这两份记录装入可迁移的服务包。 [容量校验](evidence/serve-chatkit-browser-contract-20261202/qualification.json)
@@ -2136,13 +2138,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev656**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev656 发行回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
+本机登记的发行版本为 **rev658**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev658 发行回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d` |
-| 回退服务包清单 | `178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5` |
-| 默认引擎 | `b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954` |
+| 主服务包清单 | `9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37` |
+| 回退服务包清单 | `6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9` |
+| 默认引擎 | `8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
