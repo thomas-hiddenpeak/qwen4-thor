@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev664 主包和回退包。模型进程终止后，监护器重建了模型。主网关异常退出后，服务完成一次设备探测并切到已验收的备用包。两种故障前签发的同一凭据均能继续原子助手，追问和重试都返回 663。两次独立 Chat 均返回 42。隔离验收客户使用 8,192 token 输入配额，原始 4,096 与 6,144 的实际拒绝均已保留。发布时服务处于 STOPPED，模型启动 0 次，13 份客户与恢复状态通过核对。rev662 主、备用包均可回退。 [故障与限额回执](evidence/serve-chatkit-agent-workflow-20261203/managed.json) · [发行与操作交接](evidence/serve-chatkit-agent-workflow-20261203/delivery.json)
+
 已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)
 
 主、轻两种容量均通过原生 TLS 和 OpenAI Node SDK 验证已签发工作流的委派。子助手读取真实发行号 662，追问与重试各返回 663。新凭据关闭委派后返回 STOPPED。八份原生 Response 已逐项核对父子调用、等待结果、浏览器终态和重试后的历史。跨项目及跨用户均返回 404，撤销后返回 401，两条独立 Chat 均答 42。通过的租约有 138 次 NVML 采样。两次驱动前置失败另有记录，当前默认发行仍为 rev662。 [业务回执](evidence/serve-chatkit-agent-workflow-20261203/business.json)
