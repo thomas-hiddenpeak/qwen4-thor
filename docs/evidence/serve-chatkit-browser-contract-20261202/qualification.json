@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "scope": "Both measured browser admission capacities matched to their original rollback records",
+  "engine": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+  "protocol": "420241235f6d1ee0222be086a0911d6ed92a76b5dbf17fafeb31c38179766513",
+  "compiled": 1122,
+  "source": "c13b83244da6fe974bdd3f6973ee4d48b7bce334",
+  "binary_starts_during_qualification": 0,
+  "source_pins": "2db4a87d1128776d4e729e6ac51f44581c42e9a004181cf433792eec2a7deb18",
+  "source_files_per_role": 1333,
+  "modified_native_sources": [
+    "cmake/ChatProtocolIdentity.cmake",
+    "cmake/chatkit_types.h.in",
+    "include/q4t/server/chatkit.h",
+    "src/server/chatkit_client.cpp",
+    "src/server/contracts/openai_chatkit_browser_input_v1.json",
+    "src/server/responses_item_shape.cpp"
+  ],
+  "registry_sha256": "78af81811a95103f63c9804c3f4db8b66c6036fa6f144c434e01a25c7812acc0",
+  "source_reader_sha256": "7264514fc0663bd74229a3f3b0ac2bf1fd6ff7e48c2d67cc4eec18095678bf48",
+  "business_sha256": "d07e581b8a4184971f769a1ff626c7d5beb3280e7f16f016d320c60904d95bbb",
+  "prior_role_format": "q4t-profile-business-v127",
+  "candidate_role_format": "q4t-profile-business-v128",
+  "roles": {
+    "primary": {
+      "current": "33d0f3d7bd4fc15df4a9912bf580ed4c8066d240430ead83faf3cb0963f454ed",
+      "previous": "c2e288aabafeca714cf4e05320125b5e237f5a3d91ab4106dad1c31ddb9b60bc",
+      "rollback_manifest": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d"
+    },
+    "light": {
+      "current": "321ea2859176236d8a9ba07e337317c57bc8856a2f54fbf618360c18bc22ef5c",
+      "previous": "308ac9e1400ac4953e74a923b2c66c77f544e9c35f5a8afb5a971e7ea536ba46",
+      "rollback_manifest": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5"
+    }
+  },
+  "negative_and_positive_tests": 8,
+  "default_published": false
+}
