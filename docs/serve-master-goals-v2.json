@@ -2214,7 +2214,9 @@
         "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
         "evidence/serve-mediawiki-search-20261202/cpu.json",
         "evidence/serve-mediawiki-search-20261202/business.json",
-        "evidence/serve-mediawiki-search-20261202/qualification.json"
+        "evidence/serve-mediawiki-search-20261202/qualification.json",
+        "evidence/serve-mediawiki-search-20261202/default.json",
+        "evidence/serve-mediawiki-search-20261202/packages.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3787,7 +3789,9 @@
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
+        "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
       }
     },
     {
@@ -8032,7 +8036,9 @@
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-mediawiki-search-20261202/cpu.json",
         "evidence/serve-mediawiki-search-20261202/business.json",
-        "evidence/serve-mediawiki-search-20261202/qualification.json"
+        "evidence/serve-mediawiki-search-20261202/qualification.json",
+        "evidence/serve-mediawiki-search-20261202/default.json",
+        "evidence/serve-mediawiki-search-20261202/packages.json"
       ],
       "release": null,
       "security_requirements": [
@@ -9129,7 +9135,9 @@
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
+        "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
       }
     },
     {
@@ -9240,7 +9248,9 @@
         "evidence/serve-live-outbound-sip-20261201/profiles.json",
         "evidence/serve-mediawiki-search-20261202/cpu.json",
         "evidence/serve-mediawiki-search-20261202/business.json",
-        "evidence/serve-mediawiki-search-20261202/qualification.json"
+        "evidence/serve-mediawiki-search-20261202/qualification.json",
+        "evidence/serve-mediawiki-search-20261202/default.json",
+        "evidence/serve-mediawiki-search-20261202/packages.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11129,7 +11139,9 @@
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
+        "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
       }
     },
     {
@@ -13340,7 +13352,9 @@
         "evidence/serve-chatkit-output-format-20261202/business.json",
         "evidence/serve-mediawiki-search-20261202/cpu.json",
         "evidence/serve-mediawiki-search-20261202/business.json",
-        "evidence/serve-mediawiki-search-20261202/qualification.json"
+        "evidence/serve-mediawiki-search-20261202/qualification.json",
+        "evidence/serve-mediawiki-search-20261202/default.json",
+        "evidence/serve-mediawiki-search-20261202/packages.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -14807,7 +14821,9 @@
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
+        "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
       }
     },
     {
@@ -14849,7 +14865,9 @@
         "evidence/serve-agent-workspaces-20261124/delivery.json",
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
         "evidence/serve-evals-20261125/stored-sources.json",
-        "evidence/serve-mediawiki-search-20261202/qualification.json"
+        "evidence/serve-mediawiki-search-20261202/qualification.json",
+        "evidence/serve-mediawiki-search-20261202/default.json",
+        "evidence/serve-mediawiki-search-20261202/packages.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -16628,7 +16646,9 @@
         "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
       },
       "mediawiki_search_20261202": {
-        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
+        "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
       }
     },
     {
