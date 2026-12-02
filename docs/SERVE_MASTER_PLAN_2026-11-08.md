@@ -4,6 +4,10 @@ Thor 上的实测区分了两种内存不足。池内已有 24 MiB 时，32 MiB 
 
 资源配额的 CPU 验收夹具已恢复构建。语音权重改用托管内存后，旧夹具缺少三个 CUDA 符号，无法链接。修复后，6 项 CPU 用例通过，其中语音权重达到配额时会在申请前拒绝，释放后额度归零。用于联合验证 32 MiB 内存池与 40 MiB 申请配额的设备探针已构建，等待独占租约。 [针对性构建与 CPU 验收](evidence/serve-resource-pool-quota-20261202/cpu.json)
 
+Thor 上主、轻两个配置均通过原生 TLS 的真实 Wiki 查询。OpenAI Node SDK 通过 Chat、在线 Responses 和离线 Responses SSE 得到正确参数名 `search`，六个回答的引用位置均与官方页面吻合。两次流各有 33 个连续事件。两名独立客户的越权搜索均返回 403，跨客户读取均返回 404，后续普通 Chat 均答 42。共启动两次模型，20 份登记文件逐项复核。下一步将这份能力纳入可回退发行。 [真实业务回执](evidence/serve-mediawiki-search-20261202/business.json)
+
+原生网页搜索已接入部署方选定的 MediaWiki 标题索引。Thor 从公开服务取得 92 字节索引和 107106 字节页面，正文摘要与独立下载逐字节一致。重开存储后，离线查询和页内查找均复用了同一来源。8 项原生用例、6 项迁移及 2 项封包检查通过。已登记的 rev654 对同一配置返回错误，真实模型的 Chat 与 Responses 短验待执行。 [来源与验证回执](evidence/serve-mediawiki-search-20261202/cpu.json)
+
 主、轻两个独立包迁移后均重建实测的 57 项启动选项。两份包内的应用 schema 和 OpenAPI 与已验收提交逐字节相同，替换成彼此一致的旧声明会被拒绝。两份自监护候选也已绑定各自的回退包。下一步登记发行并验证恢复。 [候选服务包](evidence/serve-chatkit-browser-contract-20261202/packages.json)
 
 ChatKit 浏览器请求校验已生成主、轻两份容量记录。每份记录都绑定对应实机 TLS 请求、模型程序和 GPU 租约，并完整还原上一版本。8 项测试覆盖改写字段错误、角色或租约不匹配等情形。下一步将这两份记录装入可迁移的服务包。 [容量校验](evidence/serve-chatkit-browser-contract-20261202/qualification.json)
@@ -11,6 +15,8 @@ ChatKit 浏览器请求校验已生成主、轻两份容量记录。每份记录
 ChatKit 浏览器的 16 个操作已在 Thor 主、轻配置上通过真实 TLS 短验。每个配置都拒绝了 16 组错误参数以及 2 次携带错误 metadata 的写入，SDK 读回的原线程和两条历史消息一致。合法改名成功，跨项目读取返回 404，撤销后返回 401，独立 Chat 答 42。两次租约各启动一次模型，均已释放。此次验证时设备登记版本为 rev652。 [双配置验收](evidence/serve-chatkit-browser-contract-20261202/business.json)
 
 ChatKit 浏览器的 16 个操作现在共用从参考实现生成的输入合同。旧入口收到数组型 metadata 后返回 200 并实际改写线程标题。新入口在同一请求上返回 400，线程内容保持一致，合法改名仍返回 200。96 项公开合同对照和 9 项原生用例已通过，下一步验证真实 TLS 客户端。 [输入合同验收](evidence/serve-chatkit-browser-contract-20261202/cpu.json)
+
+Thor 已登记 rev654 主包和回退包。ChatKit 现按签发时的工作流严格约束模型输出，模型重建和网关切换后原浏览器凭据均完成了实际请求。本次发布保持 STOPPED，13 份客户及恢复状态通过逐字节比对。24 小时长稳和设备级 NVML 冷启动的操作计划已刷新。 [发行与交接回执](evidence/serve-chatkit-output-format-20261202/delivery.json)
 
 Thor 已登记 rev652 主包和回退包。Agent 与 ChatKit 的程序可以调用已授权的客户端函数和 MCP 工具。两项实际故障中，原 Agent 轮次均在接管后完成了一次工具回填，独立 Chat 均答 42。发布时服务保持 STOPPED，13 份原有客户和恢复记录逐字节核对通过。24 小时长稳与 NVML 冷启动均已刷新预检。 [发行与操作交接回执](evidence/serve-application-programs-20261202/delivery.json)
 

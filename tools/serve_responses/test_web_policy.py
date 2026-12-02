@@ -52,10 +52,16 @@ class WebPolicyPackage(unittest.TestCase):
             self.assertNotIn(secret, result.stdout.decode())
 
     def test_provider_seals_private_endpoint_only_with_matching_capabilities(self):
+        self.check_provider_package('mwmbl_v2')
+
+    def test_mediawiki_seals_the_selected_provider_for_both_clients(self):
+        self.check_provider_package('mediawiki_opensearch')
+
+    def check_provider_package(self, provider):
         path = self.policy()
         value = pkg.read(path)
         del value['seeds']
-        value['provider'] = dict(type='mwmbl_v2', endpoint='https://private.example/search')
+        value['provider'] = dict(type=provider, endpoint='https://private.example/search')
         pkg.save(path, value)
         binary, release, model = self.native_fixture()
         target = self.root/'package'
@@ -64,8 +70,8 @@ class WebPolicyPackage(unittest.TestCase):
         meta = pkg.read(release)
         caps_path = Path(meta['release_declarations']['directory'])/'capabilities.json'
         caps = pkg.read(caps_path)
-        caps['web_search']['optional_providers'] = {'mwmbl_v2': True}
-        caps.setdefault('responses', {})['web_search'] = dict(optional_providers={'mwmbl_v2': True})
+        caps['web_search']['optional_providers'] = {provider: True}
+        caps.setdefault('responses', {})['web_search'] = dict(optional_providers={provider: True})
         pkg.save(caps_path, caps)
         meta['release_declarations']['files']['capabilities.json'] = pkg.sha(caps_path)
         pkg.save(release, meta)
@@ -73,7 +79,7 @@ class WebPolicyPackage(unittest.TestCase):
         path.unlink()
         manifest = pkg.verify(target, receipt['manifest_sha256'])
         binding = manifest['web_policy']
-        self.assertEqual(binding['backend'], 'mwmbl_v2')
+        self.assertEqual(binding['backend'], provider)
         self.assertEqual(binding['source_sha256'], pkg.sha(target/'web-policy.json'))
         self.assertNotIn('private.example', json.dumps(manifest))
         self.assertIn(str(target/'web-policy.json'), pkg.command(target, manifest))

@@ -1,0 +1,183 @@
+{
+  "status": "native_tls_dual_capacity_passed",
+  "model_starts": 2,
+  "evidence_source": "4a8d26c6462ee44ab555efea41a22b7fe53cd959",
+  "cpu_evidence_sha256": "f8f27b935ad4a865b7e5d4f040057fb578cf5a1ef2e31d1e6f845acd02f50810",
+  "optional_provider": "mediawiki_opensearch",
+  "reference": {
+    "http": 200,
+    "mime": "text/html",
+    "sha256": "42fabfa715abd628a4bdc7a50771491f7a3c16032f8959e88219dc334c2d178f",
+    "bytes": 107106,
+    "url": "https://www.mediawiki.org/wiki/API:Opensearch"
+  },
+  "protocol": "f9cd525b2ff8629e6aaa264e8a61178bb77dae8a7ed0810f3d334df17d9c734a",
+  "engine": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+  "roles": {
+    "primary": {
+      "startup_seconds": 30.648,
+      "elapsed_seconds": 75.719,
+      "source_commit": "4a8d26c6462ee44ab555efea41a22b7fe53cd959",
+      "registered_revision": 654,
+      "registered_manifest": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+      "sdk": "7.47.0",
+      "sdk_artifacts_verified": 4063,
+      "verified_prompt_sha256": "78e9124899e95b2ff783b213423f55df49ac8d7e68aceded7fc1aa5f0eba1d6b",
+      "live_and_offline_restored": true,
+      "stored_responses_read": 2,
+      "cross_project_read": [
+        404,
+        404
+      ],
+      "other_client_search": 403,
+      "independent_chat": "42",
+      "stream_events": 33,
+      "results": {
+        "sdk-chat": {
+          "text": "search[source](<https://www.mediawiki.org/wiki/API:Opensearch>)",
+          "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "characters": [
+            [
+              6,
+              63
+            ]
+          ]
+        },
+        "sdk-live": {
+          "text": "search [source](<https://www.mediawiki.org/wiki/API:Opensearch>)",
+          "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "characters": [
+            [
+              7,
+              64
+            ]
+          ]
+        },
+        "sdk-offline": {
+          "text": "search [source](<https://www.mediawiki.org/wiki/API:Opensearch>)",
+          "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "characters": [
+            [
+              7,
+              64
+            ]
+          ]
+        }
+      },
+      "lease": {
+        "status": "PASS",
+        "model_starts": 1,
+        "protected_files": 20,
+        "registered_revision": 654,
+        "observations": 77,
+        "lease_sha256": "110f050de37bc07cec08ab8a5c63b04d803a580ca36af795b927d9fc52508cc5",
+        "monitor": "8349a07f50ded78c1dd7719cbf1e26ee757737abe589b87254c83cbdd7eeb63d",
+        "actual_compute_samples": 73,
+        "verified_source_commit": "4a8d26c6462ee44ab555efea41a22b7fe53cd959"
+      },
+      "cleanup": {
+        "engine_exit": 0,
+        "remaining_listeners": []
+      },
+      "hashes": {
+        "plan.json": "8ead4ae207babca3e5a72496f0f70cee769be3bff6f24bb96aa7c39ff3d7ee51",
+        "capabilities.wire": "39cf92cd385793a6c96ac5a6b33df39e18dc9d50f191e56016abc0fca97fcf0b",
+        "config.wire": "c6a43e0469a1cf50cb62b2dfd820fba8fe1cb12c3a94cf54efce747d5b2e782b",
+        "sdk-chat.json": "d406def8ff74199fffc4f2c380ca61daadd70dc887b49d5d9e420cce28448029",
+        "sdk-live.json": "d12daaeb1538557a308d90c565855f764b66b594c2031d4f19b17173003628ee",
+        "sdk-offline-events.json": "ec8b2bb872e8b8693212da8fd622ef5d6a46b81dba225d45f0fce3ba738f1811",
+        "sdk-offline.json": "336d79de82881c0272445a188bba6fbfced7ed94aad8dfa5a6d91d64867ae11c",
+        "sdk-independent.json": "478da1d3ca270d3a4d24bff150f300836e52e095c97660f8e4eb51d6ce5df079",
+        "sdk-business.json": "51aa937120e889064f355f1f01c9b636244313d0eb0daa0f1a52e87764bc86bd",
+        "result.json": "8fd6857e6f2f17164eb1f42aea4570839926ff413f66ad3f08b6fddd95b77238",
+        "checked.json": "46de15fb2d1472202128f2dd3086538a9ea819ab0bb3a738df5ab01bfeb41a62",
+        "lease/exit.json": "110f050de37bc07cec08ab8a5c63b04d803a580ca36af795b927d9fc52508cc5",
+        "lease/nvml-queries.jsonl": "8349a07f50ded78c1dd7719cbf1e26ee757737abe589b87254c83cbdd7eeb63d"
+      }
+    },
+    "light": {
+      "startup_seconds": 28.608,
+      "elapsed_seconds": 77.64,
+      "source_commit": "4a8d26c6462ee44ab555efea41a22b7fe53cd959",
+      "registered_revision": 654,
+      "registered_manifest": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+      "sdk": "7.47.0",
+      "sdk_artifacts_verified": 4063,
+      "verified_prompt_sha256": "78e9124899e95b2ff783b213423f55df49ac8d7e68aceded7fc1aa5f0eba1d6b",
+      "live_and_offline_restored": true,
+      "stored_responses_read": 2,
+      "cross_project_read": [
+        404,
+        404
+      ],
+      "other_client_search": 403,
+      "independent_chat": "42",
+      "stream_events": 33,
+      "results": {
+        "sdk-chat": {
+          "text": "search[source](<https://www.mediawiki.org/wiki/API:Opensearch>)",
+          "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "characters": [
+            [
+              6,
+              63
+            ]
+          ]
+        },
+        "sdk-live": {
+          "text": "search [source](<https://www.mediawiki.org/wiki/API:Opensearch>)",
+          "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "characters": [
+            [
+              7,
+              64
+            ]
+          ]
+        },
+        "sdk-offline": {
+          "text": "search [source](<https://www.mediawiki.org/wiki/API:Opensearch>)",
+          "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "characters": [
+            [
+              7,
+              64
+            ]
+          ]
+        }
+      },
+      "lease": {
+        "status": "PASS",
+        "model_starts": 1,
+        "protected_files": 20,
+        "registered_revision": 654,
+        "observations": 79,
+        "lease_sha256": "f587dfe37c430400055e6c87385300716c70838df625fbcea632d0b324d0b371",
+        "monitor": "91e326ef5a8cbeb241c3619a41ff6f6aef59acf2c0beab1b780238e30b42d942",
+        "actual_compute_samples": 75,
+        "verified_source_commit": "4a8d26c6462ee44ab555efea41a22b7fe53cd959"
+      },
+      "cleanup": {
+        "engine_exit": 0,
+        "remaining_listeners": []
+      },
+      "hashes": {
+        "plan.json": "a61d08fd0ad95cdaa8c9f244b5e8f03ad0b45575591b9b965baf5fe7426190b7",
+        "capabilities.wire": "317771cc0271594486d68d9d462049aa4f1ab3da0d729332d04d6d32a1e674e9",
+        "config.wire": "36215c2973860c598b80ca083fbfc62f48f775a1c0aee6bcaabfc7172887f4a0",
+        "sdk-chat.json": "7b06668800619dd26260d8d01ac7c1f582a24737f7e9985465c2178071a524a3",
+        "sdk-live.json": "943d141ead918b8fa9bbbd1a6cc48f79c69e716f5d92b180a71fd6cf01fe9612",
+        "sdk-offline-events.json": "16098736a39c9f1d7e29084c2fe964d870f89ffefc150f67cdaa96046823b912",
+        "sdk-offline.json": "d2304f3519ca7ff0d7614d95279df1abf336cfa4fd6c4e8169f6e3c28cda5372",
+        "sdk-independent.json": "859d00fd180d1bf467088cca0621ea494fa63f0e0fef388ffafd378c52777f4a",
+        "sdk-business.json": "b9b6a4e497f3e4a25676172a79ce733a83650ad5cba857eed7df5814c63e70fb",
+        "result.json": "1806ef8713acd46fe8c4b6d0c7a625b97dd7890a695553d948a0f4f7b9df442a",
+        "checked.json": "1a565993c22389d7c649110e093dc756b2566fb5f93e2087320cbbf37bcffb69",
+        "lease/exit.json": "f587dfe37c430400055e6c87385300716c70838df625fbcea632d0b324d0b371",
+        "lease/nvml-queries.jsonl": "91e326ef5a8cbeb241c3619a41ff6f6aef59acf2c0beab1b780238e30b42d942"
+      }
+    }
+  },
+  "pending": [
+    "qualified reversible release on the registered pair"
+  ]
+}

@@ -7,8 +7,14 @@
 
 namespace q4t::server {
 struct WebSearchProvider {
+  enum class Kind { kMwmblV2, kMediaWikiOpenSearch };
   std::string endpoint;
   FileFetchOptions fetch;
+  Kind kind = Kind::kMwmblV2;
+  const char* Name() const {
+    return kind == Kind::kMediaWikiOpenSearch ? "mediawiki_opensearch"
+                                              : "mwmbl_v2";
+  }
 };
 struct WebDeploymentPolicy {
   FileFetchOptions fetch;
