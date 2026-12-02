@@ -466,11 +466,14 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
   };
   const auto empty = Parse(
       R"({"content":[],"attachments":[],"inference_options":{}})");
-  const char* const quotes[] = {nullptr, "", "发布记录 rev650"};
+  const char* const quotes[] = {"发布记录 rev650", "", nullptr};
   for (const auto* quote : quotes) {
     auto input = empty;
     if (quote) Set(&input, "quoted_text", object_detail::String(quote));
     const auto wire = submit(input);
+    if (!wire.starts_with("HTTP/1.1 200"))
+      std::fprintf(stderr, "ChatKit create returned %s\n",
+                   wire.substr(0, wire.find("\r\n")).c_str());
     Q4T_CHECK(wire.starts_with("HTTP/1.1 200") &&
               wire.find("actual worker output") != wire.npos);
     const auto event = wire.find("data: ");
