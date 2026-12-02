@@ -1,0 +1,360 @@
+{
+  "status": "PASS",
+  "source_registration": 662,
+  "business_sha256": "4f068201f7719d482e53aa0dba1bc12c9a56330d7a7b4753d123dda3627b6ff2",
+  "packaging_sha256": "0f8223dcad1df384117ac48a125c1bdec70c1ceb467cd3b5f3709c62f3bcfe65",
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+      "managed_fault": "gateway_sigabrt_fallback",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "model_starts": 2,
+      "probe_window": {
+        "observed": true,
+        "other_contexts": 1,
+        "transient_pid": 455516,
+        "consecutive_samples": 1,
+        "first_model_last_sample": 495,
+        "transient_first_sample": 496,
+        "transient_last_sample": 496,
+        "replacement_first_sample": 553,
+        "poll_seconds": 1.0,
+        "probe_binary_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+        "source": "Exclusive owner checks, the sealed probe in the launcher and one successful device probe between the two model contexts. The post-reap status has no probe PID.",
+        "negative_controls": [
+          "another_pid",
+          "after_replacement",
+          "overlapping_contexts",
+          "unsealed_probe"
+        ],
+        "device_probe_count": 1
+      },
+      "original_reader_rejection": "4f909c479d8a4eba51052df75295936021b5f2be40e855889ff29b60803b2cba",
+      "seconds": 647.331027077511,
+      "lease": "68dca8eac8946965e90306ff79a0c660fc576ce1aecaa7a5b081c97fe0f07878",
+      "monitor": "3bfb7f5f02dab2e5a7831a5c17f08a57111406e38cff89d21041bd34697d322b",
+      "samples": 639,
+      "grant": "cksess_20c5cd5e73795411147c4084874cc4d67b59cfe8aad0cb64402e50d694e6fe43",
+      "workflow": "agent_b405ee9f1ca1d50797ee3a1924c80398",
+      "grant_hash": "180798f1fed1c128681829a4a66e530d592559cb7b0272c35ee848de55eb9ec5",
+      "receipts": {
+        "thread": "cthr_6dab83483f822cb6573032819cde8b01",
+        "turns": {
+          "ordinary": {
+            "response": "resp_586233a133db77ce4dd0a6f0b1809830",
+            "assistant": "msg_29819aeb7110b396ddb854e47c9f4f4e",
+            "root_text": "STOPPED",
+            "child_messages": 0,
+            "child_text": [],
+            "actions": [],
+            "child_history_length": 4,
+            "requested_tier": "default",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 8,
+            "browser_wire_sha256": "90a8af31c74861277c1cc120647e04667760e383c47e57f81b856953a67ac353",
+            "native_journal_sha256": "30f7e91951d8700d45c5f83f6c3dcd888213acb05cc1a785b4f1a56ce64671db"
+          },
+          "follow": {
+            "response": "resp_3e58b17195b000d5382253ba55969b96",
+            "assistant": "msg_3ffa187bd65be1f203b184dc2095f4a3",
+            "root_text": "663",
+            "child_messages": 1,
+            "child_text": [
+              "663"
+            ],
+            "actions": [
+              "followup_task",
+              "wait_agent"
+            ],
+            "child_history_length": 4,
+            "requested_tier": "priority",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 9,
+            "browser_wire_sha256": "0f2e2b1eec94386e4abe047425c6533923bda226f753a9f73289e5b694208cbf",
+            "native_journal_sha256": "ae7eb5d8f373bb9239ee85b19725fc2b9060a41dea2f9856702e18e01d1b582e"
+          },
+          "retry": {
+            "response": "resp_9bbc658e478d77bd60822f238300d871",
+            "assistant": "msg_9c45e85beb16ed60555bb6c7e80fe503",
+            "root_text": "663",
+            "child_messages": 1,
+            "child_text": [
+              "663"
+            ],
+            "actions": [
+              "followup_task",
+              "wait_agent"
+            ],
+            "child_history_length": 4,
+            "requested_tier": "priority",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 8,
+            "browser_wire_sha256": "5bb8d002ad2283404c506e5dce2481f63df54c57b4fa33bd35f266663af65f0b",
+            "native_journal_sha256": "9e18609071ce389aeb2d88b9894024819abea07999cc6da9c5db3378f4be2600"
+          },
+          "first": {
+            "response": "resp_b6329b4557b6e9151b737a0191667873",
+            "assistant": "msg_7e1babcdc22a5230a3238300935e7d8e",
+            "root_text": "662",
+            "child_messages": 1,
+            "child_text": [
+              "662"
+            ],
+            "actions": [
+              "spawn_agent",
+              "wait_agent"
+            ],
+            "child_history_length": 2,
+            "requested_tier": "priority",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 10,
+            "browser_wire_sha256": "44db9eea8173cf8f304d4279745df3a845159b9d548f7995fcef89bb6f3097a5",
+            "native_journal_sha256": "5a17cbac780d289d4024a7a1266e4de3e4e04275b222bb04ff181ebc972bf726"
+          }
+        },
+        "retained_answers": 3,
+        "prefix_messages": 2,
+        "history_checkpoints": 2,
+        "foreign_project": 404,
+        "foreign_user": 404,
+        "cancelled_credential": 401
+      },
+      "client_prompt_limits": {
+        "alpha": 8192,
+        "beta": 4096
+      },
+      "quota_changed_before_start": true,
+      "quota_negative": [
+        "09a745c3ab94b4c2d7428b5b199118cb8ccbeb39fd9a203d3689e3a3730ec0c2",
+        "725570c31679a6ef43169cc7bb3df42d8ee8c1d7179e63a0a5b3c263eb304c28"
+      ],
+      "first_field_projection": [
+        "publication_revision"
+      ],
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "origin": "3989d46cca2df634f6b5ad4479561ee470f5261bee673000254ee3c9e27aaa10",
+      "registered_revision": 662
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+      "managed_fault": "model_sigkill_recovery",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "model_starts": 2,
+      "seconds": 403.61586355790496,
+      "lease": "c1a7f24d9f6a4bc8f8b03b98f9164ee9db5a1db0e19dce08d8310e306308280d",
+      "monitor": "b75400807e63b65c7c9f731eb0f2f7dc0f0a7b79d48c4fd3552ac64941fdd6e4",
+      "samples": 399,
+      "grant": "cksess_0efce2604e474fa0c66777caf22a71ecc2444bf1817c3392455f216709b64aa4",
+      "workflow": "agent_852705df4a5597ce1883abdd0378ac99",
+      "grant_hash": "8e1301b406a1ffc41dfde7e0e2d733391bb67d36326c840b043f4a7626fc98b9",
+      "receipts": {
+        "thread": "cthr_1f65e0f036704a8ecb73aede69274766",
+        "turns": {
+          "first": {
+            "response": "resp_38381b9b4386daab54e06aa2a9339783",
+            "assistant": "msg_b6b994fbfd3da841237f46af5c8417ea",
+            "root_text": "662",
+            "child_messages": 1,
+            "child_text": [
+              "662"
+            ],
+            "actions": [
+              "spawn_agent",
+              "wait_agent"
+            ],
+            "child_history_length": 2,
+            "requested_tier": "priority",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 10,
+            "browser_wire_sha256": "8410067d79bc130dd84ba2d34bd4b0d9c1f3cb4245135eecdc43058b5dcaeffe",
+            "native_journal_sha256": "f19524ed6675078f5ea53498b2ec58722f54032a8a55de9ded70fe62c09eea2b"
+          },
+          "ordinary": {
+            "response": "resp_1a9419d527af7c3448c3af2c50c16a72",
+            "assistant": "msg_0e3df09a49aceb3a0e65091a1fff6f46",
+            "root_text": "STOPPED",
+            "child_messages": 0,
+            "child_text": [],
+            "actions": [],
+            "child_history_length": 6,
+            "requested_tier": "default",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 8,
+            "browser_wire_sha256": "5a04875d10bd86bcf23bc7ef7d679da3846b4615ff45ddd664e82e7ba14b2bd5",
+            "native_journal_sha256": "e7e837c106d77d54a8cd398ab47bc6ffbc67a68047ba19b31bc8d3d44a22e2ad"
+          },
+          "retry": {
+            "response": "resp_7f39a2b4279e5ef250755321901489aa",
+            "assistant": "msg_97d986faa8d074b6ba2166d87f7c78f4",
+            "root_text": "663",
+            "child_messages": 1,
+            "child_text": [
+              "Let me re-verify against the source record before answering: {\"publication_revision\":662} \u2014 662 + 1 = 663.\n\n663"
+            ],
+            "actions": [
+              "followup_task",
+              "wait_agent"
+            ],
+            "child_history_length": 6,
+            "requested_tier": "priority",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 8,
+            "browser_wire_sha256": "3246788ba1c8bf9b2926232dad752c14a8affd8a50d6b4ce9d3d5700d3d273cc",
+            "native_journal_sha256": "dea8bdede928543f25cf1942e01a43383bf011fc7235b8abde22f59bd64a36e7"
+          },
+          "follow": {
+            "response": "resp_da92bc1db8522aff8aa4e694365efc81",
+            "assistant": "msg_2dfb82f74d6784c194cf280a36a189ca",
+            "root_text": "663",
+            "child_messages": 1,
+            "child_text": [
+              "663"
+            ],
+            "actions": [
+              "followup_task",
+              "wait_agent"
+            ],
+            "child_history_length": 4,
+            "requested_tier": "priority",
+            "delivered_tier": "default",
+            "terminal": "response.completed",
+            "browser_events": 9,
+            "browser_wire_sha256": "c32b2745b489dc16e7ab594a313fc10eac144128a9a2eed273fe580f05a9e76b",
+            "native_journal_sha256": "c26a4694ce228ef20c68f577c418e66a98e0e1c7c054e441ba5e0a79ad14006e"
+          }
+        },
+        "retained_answers": 3,
+        "prefix_messages": 2,
+        "history_checkpoints": 2,
+        "foreign_project": 404,
+        "foreign_user": 404,
+        "cancelled_credential": 401
+      },
+      "client_prompt_limits": {
+        "alpha": 8192,
+        "beta": 4096
+      },
+      "quota_changed_before_start": true,
+      "quota_negative": [
+        "09a745c3ab94b4c2d7428b5b199118cb8ccbeb39fd9a203d3689e3a3730ec0c2",
+        "725570c31679a6ef43169cc7bb3df42d8ee8c1d7179e63a0a5b3c263eb304c28"
+      ],
+      "first_field_projection": [
+        "publication_revision"
+      ],
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "origin": "d0a446695b1168573973b259a27d9ad4e654388190cf434cb1b14f9a1cb92bea",
+      "registered_revision": 662
+    }
+  },
+  "original_quota_attempts": [
+    {
+      "status": "EXPECTED_QUOTA_DENIAL_OBSERVED_DURING_RESTORE",
+      "original_control": "b611d75fd37d21f87019721eb2c45a6dc927c8872782e479cabfd366714a7378",
+      "positive": "11cdff87678c7db4794b6bcce3e4996e7cc567c26821fc5760e7fb30b20f0974",
+      "negative": "037d1248b22cb4d92892ce37fad98bde00e927d7f296e94a539aaac0e15ad52d",
+      "error": {
+        "code": "client_prompt_limit_exceeded",
+        "message": "Internal step exceeds cumulative client input limit"
+      },
+      "cumulative_limit": 4096,
+      "first_child": "662",
+      "restored_child": "663",
+      "used_before_denied_step": 3169,
+      "normal_continuations": {
+        "primary": [
+          4666,
+          4669
+        ],
+        "light": [
+          4681,
+          4690
+        ]
+      },
+      "requested_capacity_for_followup": 6144,
+      "model_starts": 2,
+      "ports_free": true,
+      "production_unchanged": true,
+      "lease": "e275865e5db98e3667ceba12ad56845bc4fd11c839acc62d55b5978fdd149f5d",
+      "result": "d44dac7cf589a35484bcf99f098d00767c7c0bf8786da49410c8b4421cf5c60a"
+    },
+    {
+      "status": "QUOTA_DENIED_AFTER_MODEL_CORRECTED_FIELD",
+      "original_control": "4dfcd304ea66192cbf8e3115212e1e0a9f8646e67a579f29a5b56a781a3ab55a",
+      "cumulative_limit": 6144,
+      "model_starts": 1,
+      "used_before_denied_step": 5624,
+      "actions": [
+        "spawn_agent",
+        "wait_agent",
+        "followup_task",
+        "wait_agent"
+      ],
+      "child_answers": [
+        "STOPPED",
+        "662"
+      ],
+      "wrong_field": "desired",
+      "correction_target": "publication_revision",
+      "error": {
+        "code": "client_prompt_limit_exceeded",
+        "message": "Internal step exceeds cumulative client input limit"
+      },
+      "negative": "75018f58762a11df3524ebd565f2cf79bab5c22b30b5e6f316db9131a2ccb9a9",
+      "policy": "5fa8a863070ba4bd1d40a50308edb31c568113384346ccbde2ceb84147a6949c",
+      "lease": "84ce65ce5b9e78a46a780e085882f62bcbb2a33403e7e62078a43d95b4ea7a20",
+      "result": "6bdc36135da7563b5576f406a1798a0b4fa588e820092a9c82dd705d9b02b0f9",
+      "ports_free": true,
+      "production_unchanged": true,
+      "next_scope": "Delegate only the actual requested field; use the existing 8192-token test client quota."
+    }
+  ],
+  "client_scope": {
+    "original_alpha": 4096,
+    "control_beta": 4096,
+    "isolated_alpha": 8192,
+    "production_change": false
+  },
+  "first_recovery_input_fields": [
+    "publication_revision"
+  ],
+  "fresh_grant_input_fields": [
+    "publication_revision",
+    "desired"
+  ],
+  "successful_managed_model_starts": 4,
+  "preceding_managed_model_starts": 3,
+  "accepted_browser_generations": 8,
+  "independent_chats": 2,
+  "protected_files": 20,
+  "installed_during_fault": "STOPPED",
+  "long_soak_hours": 0,
+  "systemwide_nvml_filter": false
+}

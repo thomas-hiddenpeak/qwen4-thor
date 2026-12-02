@@ -4,6 +4,8 @@
 
 22 个服务文件中的 32 处可选内存申请已同时检查整机可用量和可见 cgroup v2 祖先的剩余额度。在真实 128 MiB、无交换的服务域，旧的整机检查对 32 和 256 MiB 均放行，新入口放行 32 MiB、在分配前拒绝 256 MiB。无限额对照均放行，5 项 CPU 检查通过，OOM 计数未增加，临时内核域已删除。普通文本已有独立准入。下一步用同一真实服务进程验证语音受限、Chat 可用和额度恢复后的转写。 [内核实测](evidence/serve-optional-memory-20261203/kernel.json)
 
+Thor 已登记 rev664 主包和回退包。模型进程终止后，监护器重建了模型。主网关异常退出后，服务完成一次设备探测并切到已验收的备用包。两种故障前签发的同一凭据均能继续原子助手，追问和重试都返回 663。两次独立 Chat 均返回 42。隔离验收客户使用 8,192 token 输入配额，原始 4,096 与 6,144 的实际拒绝均已保留。发布时服务处于 STOPPED，模型启动 0 次，13 份客户与恢复状态通过核对。rev662 主、备用包均可回退。 [故障与限额回执](evidence/serve-chatkit-agent-workflow-20261203/managed.json) · [发行与操作交接](evidence/serve-chatkit-agent-workflow-20261203/delivery.json)
+
 已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)
 
 主、轻两份容量记录已绑定实际浏览器回合、引擎、协议和 GPU 租约，并能逐项恢复 rev662 记录。旧读取器能打开原记录，遇到新格式会拒绝；新读取器通过两种配置和篡改反例的定向验证。两种容量的线上部署仍登记为 rev662。 [容量回执](evidence/serve-chatkit-agent-workflow-20261203/qualification.json)
@@ -2206,13 +2208,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev662**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev662 发行回执](evidence/serve-observed-startup-floor-20261202/delivery.json)
+本机登记的发行版本为 **rev664**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev664 发行回执](evidence/serve-chatkit-agent-workflow-20261203/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac` |
-| 回退服务包清单 | `faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d` |
-| 默认引擎 | `9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e` |
+| 主服务包清单 | `413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5` |
+| 回退服务包清单 | `acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374` |
+| 默认引擎 | `89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
