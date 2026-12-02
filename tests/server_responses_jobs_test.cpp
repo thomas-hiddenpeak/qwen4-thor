@@ -552,6 +552,7 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
 
 Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   constexpr std::string_view marker = "Current UTC time: ";
+  constexpr std::string_view permission = "You may share this clock value";
   std::atomic<int> calls{0};
   std::atomic<bool> original_prompt{false};
   std::atomic<bool> updated_prompt{false};
@@ -568,16 +569,18 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     const auto public_request = OutputJson(job.run->Envelope().request);
     const auto task_input = OutputJson(task.messages);
     if ((child_prompt.find(marker) != child_prompt.npos) != enabled ||
+        child_prompt.contains(permission) != enabled ||
+        prompt.contains(permission) != enabled ||
         child_prompt.contains(kAgentClockUnavailable) == enabled ||
         prompt.contains(kAgentClockUnavailable) == enabled ||
-        task_input.contains(marker) ||
+        task_input.contains(marker) || task_input.contains(permission) ||
         task_input.contains(kAgentClockUnavailable))
       child_mismatch.store(true);
     if (calls.fetch_add(1) == 0)
       original_prompt.store(enabled);
     else
       updated_prompt.store(enabled);
-    if (public_request.contains(marker) ||
+    if (public_request.contains(marker) || public_request.contains(permission) ||
         public_request.contains(kAgentClockUnavailable))
       public_marker.store(true);
     Complete(job);
@@ -595,7 +598,8 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   const auto completed = [&](const std::string& wire) {
     return wire.starts_with("HTTP/1.1 200") &&
            wire.find("actual worker output") != wire.npos &&
-           !wire.contains(marker) && !wire.contains(kAgentClockUnavailable);
+           !wire.contains(marker) && !wire.contains(permission) &&
+           !wire.contains(kAgentClockUnavailable);
   };
   Q4T_CHECK(completed(f.Send(turn, original)));
   const auto threads =
