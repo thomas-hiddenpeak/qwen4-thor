@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev660 主包和回退包。网页查询由部署方显式配置。模型重建和网关故障接管后，六版官方 SDK 均能取回此前的引用和流式终态。显式配置的部署在上游断连时仍可查询有效缓存。发布期间模型启动 0 次，13 份客户及恢复文件内容一致。24 小时运行计划和独立冷启动预检均已更新。 [发行与交接回执](evidence/serve-mediawiki-search-20261202/delivery.json)
+
 显式配置 Wiki 搜索的服务在上游断连后对新在线查询返回 503。模型进程被终止并重建前后，客户都能从有效缓存查到 search 和正确引用，恢复后也能读回原回答。跨客户查询返回 403，读取他人的对象返回 404。两代模型均已回收，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
 
 原生服务在模型重建和主网关故障接管后均能读回原 Wiki 引用。搜索索引已过期，客户仍可对保留的 Responses 追问参数名，得到 search，并从原游标续读最后两个事件。四版 Python SDK 严格解析和两版 Node SDK 的读取通过；其他客户读取返回 404，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
