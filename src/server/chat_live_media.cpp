@@ -416,7 +416,7 @@ void ChatServer::HandleLiveMediaCreate(int fd, std::string_view source,
        kRealtimeConversationHostBytes + kRealtimeConversationInputHostBytes) +
       (16ULL << 20) + (source.empty() ? 0 : 3 * kLiveForkStateBytes);
   if (!owner->memory.Acquire(host_bytes) ||
-      !runtime::ReadSystemMemory().CanAllocate(host_bytes + (512ULL << 20))) {
+      !runtime::CanAllocateOptionalMemory(host_bytes + (512ULL << 20))) {
     detail::SendError(fd, 503, "Live host memory unavailable", {},
                       "memory_pressure");
     return;

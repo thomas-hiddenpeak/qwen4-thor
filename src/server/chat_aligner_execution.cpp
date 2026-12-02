@@ -147,7 +147,7 @@ ObjectReply ChatServer::RunNativeAligner(
     const auto shared = ObserveHealth();
     if (!shared.Healthy())
       return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-    if (!runtime::ReadSystemMemory().CanAllocate(
+    if (!runtime::CanAllocateOptionalMemory(
             encoder_layout.bytes + decoder_layout.bytes + kMargin))
       return failed(AsrFailure::kResource,
                     "alignment workspace memory unavailable");

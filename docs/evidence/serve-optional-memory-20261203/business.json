@@ -1,0 +1,206 @@
+{
+  "status": "PASS",
+  "source": "f521c749463438a2851471bfa31ccc78b0297f34",
+  "protocol": "f92fd5c46b194c3779251a6bdfbfbb4a990a7fdb42f3a8ee4a72b855d1f4b6f2",
+  "engine": "0b989d8657fc600ae40a84ff43ee2987e52adcef07b845016571b4277027b73f",
+  "cpu": "9ddc1104408f9650242eeb7f5f6c184237ec21579545a9ddb5f05bb0e2531d79",
+  "compiled": 1122,
+  "stage": "private resource-domain ASR and independent Chat",
+  "model_starts": 1,
+  "business_requests": 3,
+  "client": {
+    "status": "PASS",
+    "model_starts": 1,
+    "request_count": 3,
+    "mtp_enabled": false,
+    "audio": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+    "pid": 503823,
+    "start_ticks": 443916782,
+    "startup_seconds": 28.157,
+    "sdk": "2.8.1",
+    "before": {
+      "state": "configured",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 0,
+      "load_failures": 0,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    },
+    "rejected": {
+      "state": "degraded",
+      "reason": "asr_resource_exhausted",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 0,
+      "load_attempts": 2,
+      "load_failures": 1,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    },
+    "recovered": {
+      "state": "ready",
+      "reason": "none",
+      "core_readiness_dependency": false,
+      "model": "qwen3-asr-0.6b",
+      "device_bytes": 1876017152,
+      "load_attempts": 3,
+      "load_failures": 1,
+      "compute_failures": 0,
+      "recovery": "request_driven",
+      "retry_delay_ms": 5000,
+      "asset_cleanup_pending": false
+    },
+    "chat": "42",
+    "transcript": "甚至出现交易几乎停滞的情况。",
+    "resource_status": 503,
+    "resource_code": "asr_resource_exhausted",
+    "protocol": "f92fd5c46b194c3779251a6bdfbfbb4a990a7fdb42f3a8ee4a72b855d1f4b6f2",
+    "same_process": true,
+    "core_ready_during_failure": true,
+    "cap_bytes": 2430148608,
+    "restored_cap": "max",
+    "captures": {
+      "after-chat.wire": "d60f8df2ce4d3f006f5a7677876e76257c181ec19ea15d553c9f47c9d085b0f7",
+      "after-recovery.wire": "b844c8b358287896f88d22d2c16434d210e2e53af56b970ec9b56bb9af642401",
+      "after-rejection.wire": "d60f8df2ce4d3f006f5a7677876e76257c181ec19ea15d553c9f47c9d085b0f7",
+      "before.wire": "2591233f57107a142d0ea3f9b427acb4b31934a6f1c73cf5f43bf3c81ded4de9",
+      "chat.wire": "f0c9d80fc514eb8cd31d251f62284176d0b6832961a4baa0a94110927d324dba",
+      "limited.wire": "5522b2353f719609f7617adb67ccdf5d682621a24613478a1e4109e54be6788a",
+      "recovered.wire": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+    },
+    "exit": 0,
+    "listeners": [],
+    "elapsed": 40.294
+  },
+  "kernel_transitions": [
+    {
+      "action": "tighten",
+      "pid": 503823,
+      "before": {
+        "current": 819535872,
+        "cap": "max",
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "service_current": 803205120
+      },
+      "set_cap": 2430148608,
+      "after": {
+        "current": 819535872,
+        "cap": "2430148608",
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "service_current": 803205120
+      }
+    },
+    {
+      "action": "restore",
+      "pid": 503823,
+      "before": {
+        "current": 1094135808,
+        "cap": "2430148608",
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "service_current": 1077022720
+      },
+      "set_cap": "max",
+      "after": {
+        "current": 1094135808,
+        "cap": "max",
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "service_current": 1077022720
+      }
+    }
+  ],
+  "domain_removed": true,
+  "gpu_queries": 42,
+  "monitor_sha256": "7c1d80864c3ed9d7d54764ea190d4a04bd8bd2e25c7b079b8e25331ca24c1feb",
+  "lease_sha256": "a1307097d26c2e520d6aa2b5a825dc154bba108c2cded0ed8db5b798533752ed",
+  "domain_result_sha256": "f9ba40ef082ec50405395d6e7589d157f4fe56ea0a9d747950ee555f4ccea5f3",
+  "plan_sha256": "f4c50669a346ec490bd68642b8f66cc892019b4373eab7ee6cff616306ba9dc4",
+  "client_sha256": "f81ffd3b1e3ecd14c242e82ea7837450323f3e98300b9a6f285e488bff770d29",
+  "protected_equal": 20,
+  "registered_revision": 664,
+  "hard_physical_limit_proved": false,
+  "attempt": "http-02",
+  "first_attempt": {
+    "status": "FAIL",
+    "stage": "client_import_before_first_request",
+    "http_requests": 0,
+    "model_starts": 1,
+    "pid": 502317,
+    "owned_exit": 0,
+    "controlled_model_ready_seconds": 27.781,
+    "cause": "Selected SDK environment lacks httpx; no HTTP transaction reached the service.",
+    "registered_revision": 664,
+    "protected_equal": 20,
+    "strict_queries": 31,
+    "raw": {
+      "plan.json": "7ce9bbda49323aaa73eb0a984e79c75af6ad1d03b3932fbc1539781dae4b221c",
+      "after.json": "e6c8669d0e701899fe798dcfcb6fcbb7792f1274dabb81e6889b4b4b70825263",
+      "lease/exit.json": "7e8906c610cafdcb3288f88192ad5eac2de9a66ac4f20f9ea4042aff034653d7",
+      "client/result.json": "c8c9abc00089ccfdb66871f16064c38afb049de954874581ad18f488d36e7843",
+      "client/limited-error.log": "224b98be85c0a877e178268ecab9f8f262af182052f3db2e3fee754b6a991a06",
+      "domain.stderr": "62f29de2ccbebdfe5f783adaf02db097b0ba70b9ad1f22638b069f404ffb473b"
+    }
+  },
+  "window_seconds": 40.294,
+  "actors": {
+    "build/optional-headroom/resource_business_domain.py": "c54ca4a9e0a59c59838e292e872e2762bb025be625cc3f479e4ee0a54016d332",
+    "build/optional-headroom/optional_business.py": "c2b1fc1d142fa6445890c011c73ee0935577a075c55da735d9434095b5a9b82b",
+    "build/optional-headroom/run_business.py": "e080a20bf45b1aedbb3f3dca3988b800cc6a906b038cb9263c123bee9cf712bf",
+    "tools/native_asr/transcription_sdk.py": "7848528c92c44b8fd023925dd1dd1c62ee3e6f3487eedc513e3a9aae21df55fb",
+    "tools/native_asr/chat_sdk.py": "c3a16ae6bdd3faa6ed3ccbc624197acd049f932f8e05e3d8efd76d323a427897",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf"
+  },
+  "audio_fixture": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "cpu_kernel_reference": "kernel.json",
+  "oom_events_before": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oom_events_after": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "private_cpu_slack_mib": 1536
+}

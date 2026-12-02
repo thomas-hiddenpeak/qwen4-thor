@@ -111,7 +111,7 @@ ObjectReply ChatServer::RunNativeSpeaker(
       const auto shared = ObserveHealth();
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-      if (!runtime::ReadSystemMemory().CanAllocate(layout.bytes +
+      if (!runtime::CanAllocateOptionalMemory(layout.bytes +
                                                    (512ULL << 20)))
         return failed(AsrFailure::kResource, "Speaker memory unavailable");
       RequestDiagnostics::ExecutionScope work(diagnostic,

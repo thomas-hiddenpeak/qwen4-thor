@@ -12788,6 +12788,8 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-optional-memory-20261203/business.json",
+        "evidence/serve-optional-memory-20261203/kernel.json",
         "evidence/serve-resource-pageable-charge-20261203/device.json",
         "evidence/serve-resource-pageable-charge-20261203/cpu.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
@@ -13024,6 +13026,22 @@
         "model_starts": 0,
         "outcome": "gpu_payload_exceeds_memory_max",
         "full_physical_limit_proved": false
+      },
+      "optional_model_memory_admission_20261203": {
+        "state": "native_asr_overload_chat_and_recovery_verified",
+        "optional_admission_sites": 32,
+        "source_files": 22,
+        "requested_mib": [
+          32,
+          256
+        ],
+        "actual_leaf_limit_mib": 128,
+        "true_model_business_verified": true,
+        "physical_service_hard_limit_proved": false,
+        "evidence": "evidence/serve-optional-memory-20261203/kernel.json",
+        "http_evidence": "evidence/serve-optional-memory-20261203/business.json",
+        "real_model_starts": 1,
+        "raw_http_requests": 3
       },
       "pageable_gpu_memory_20261203": {
         "state": "same_leaf_pageable_device_observed",

@@ -154,7 +154,7 @@ void ChatServer::HandleRealtimeTranslation(int fd, std::string_view path,
   const auto bytes = kRealtimeConversationHostBytes + kRealtimeSessionHostBytes;
   HttpBodyLease memory(realtime_host_budget_);
   if (!memory.Acquire(bytes) ||
-      !runtime::ReadSystemMemory().CanAllocate(bytes + (512ULL << 20))) {
+      !runtime::CanAllocateOptionalMemory(bytes + (512ULL << 20))) {
     detail::SendError(fd, 503, "Translation session memory unavailable", {},
                       "memory_pressure");
     return;

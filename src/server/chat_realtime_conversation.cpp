@@ -221,7 +221,7 @@ void ChatServer::HandleRealtimeConversation(int fd, std::string_view path,
       (native_input ? kRealtimeConversationInputHostBytes : 0);
   HttpBodyLease memory(realtime_host_budget_);
   if (!memory.Acquire(host_bytes) ||
-      !runtime::ReadSystemMemory().CanAllocate(host_bytes + (512ULL << 20))) {
+      !runtime::CanAllocateOptionalMemory(host_bytes + (512ULL << 20))) {
     detail::SendError(fd, 503, "Realtime host memory unavailable", {},
                       "memory_pressure");
     return;
