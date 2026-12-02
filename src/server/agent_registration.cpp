@@ -231,6 +231,21 @@ ObjectReply NormalizeSessionAgent(Json settings, const Json& overrides,
   return result;
 }
 
+void ApplyAgentTextOptions(const io::Json& agent, io::Json* request) {
+  const auto* options = agent.Find("text");
+  if (!options || options->IsNull()) return;
+  auto native = *options;
+  if (const auto* format = native.Find("format");
+      format && format->GetString("type") == "json_schema") {
+    // Agent registration only exposes the schema. Responses also uses a
+    // format name and a strictness flag to constrain generation.
+    auto& schema_format = Field(native, "format");
+    Set(&schema_format, "name", String("agent_output"));
+    Set(&schema_format, "strict", Boolean(true));
+  }
+  Set(request, "text", std::move(native));
+}
+
 io::Json NativeAgentWebSearch(const io::Json& tool) {
   const auto mode = tool.GetString("mode");
   if (mode == "disabled") return {};

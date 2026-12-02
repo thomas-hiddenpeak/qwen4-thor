@@ -114,7 +114,8 @@
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
-        "evidence/serve-live-outbound-sip-20261201/profiles.json"
+        "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "evidence/serve-chatkit-output-format-20261202/business.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1302,6 +1303,12 @@
         "scope": "Configured CustomVoice names, Base-only discovery, field-specific selection errors and recovery compatibility.",
         "delivery": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
         "managed": "evidence/serve-speech-voice-discovery-20261202/managed.json"
+      },
+      "chatkit_registered_output_schema_20261202": {
+        "stage": "light_native_tls_verified",
+        "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
+        "valid_schema": "registered Agent schema translated privately at browser generation",
+        "registered_default_changed": false
       }
     },
     {
@@ -3807,7 +3814,8 @@
         "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
         "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
-        "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json"
+        "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
+        "evidence/serve-chatkit-output-format-20261202/business.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -4692,6 +4700,12 @@
         "managed": "evidence/serve-application-programs-20261202/managed.json",
         "packages": "evidence/serve-application-programs-20261202/packages.json",
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
+      },
+      "chatkit_registered_output_schema_20261202": {
+        "stage": "light_native_tls_verified",
+        "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
+        "valid_schema": "registered Agent schema translated privately at browser generation",
+        "registered_default_changed": false
       }
     },
     {
@@ -13188,7 +13202,8 @@
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-chatkit-output-format-20261202/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -14610,6 +14625,12 @@
         "packages": "evidence/serve-application-programs-20261202/packages.json",
         "pending": [],
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
+      },
+      "chatkit_registered_output_schema_20261202": {
+        "stage": "light_native_tls_verified",
+        "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
+        "valid_schema": "registered Agent schema translated privately at browser generation",
+        "registered_default_changed": false
       }
     },
     {

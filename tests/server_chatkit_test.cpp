@@ -21,6 +21,7 @@
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/realtime_client_ticket.h"
 #include "q4t/server/responses_item_shape.h"
+#include "q4t/server/responses_plan.h"
 #include "q4t/test.h"
 
 #include <sys/socket.h>
@@ -75,6 +76,78 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access, int limit,
                                         {"max_file_size", Number(1)}})}}));
   return HandleChatKit(objects, access, "POST", "/v1/chatkit/sessions",
                        OutputJson(wire), {kBinding, kIssuer});
+}
+
+Q4T_TEST(chatkit_registered_schema_constrains_generation_from_issued_workflow) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ChatPlanConfig config;
+  config.model = "model-cpu";
+  config.max_len = 8192;
+  config.token_vocab = 512;
+  config.structured = true;
+  const auto agent = HandleAgentRegistration(
+      objects, "POST", "/v1/agents",
+      R"({"model":"model-cpu","text":{"verbosity":"low","format":{
+          "type":"json_schema","schema":{"type":"object","properties":{
+          "revision":{"type":"integer"}},"required":["revision"],
+          "additionalProperties":false}}}})", config, Access());
+  Q4T_CHECK(agent.ok());
+  const auto create = Object(
+      {{"workflow", Object({{"id", String(agent.value.GetString("id"))}})},
+       {"user", String("reader")}});
+  const auto issued = HandleChatKit(objects, Access(), "POST",
+      "/v1/chatkit/sessions", OutputJson(create), {kBinding, kIssuer});
+  Q4T_CHECK(issued.ok());
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(chatkit_detail::Redeem(objects, Access(),
+      issued.value.GetString("client_secret"), std::time(nullptr), &grant).ok());
+  Json workflow;
+  Q4T_CHECK(chatkit_detail::OpenWorkflow(objects, Access(), grant,
+                                         &workflow).ok());
+  const auto* public_text = workflow.Find("text");
+  Q4T_CHECK(public_text && public_text->Find("format"));
+  const auto* public_format = public_text->Find("format");
+  Q4T_CHECK(public_format->Find("schema"));
+  const auto original = OutputJson(*public_text);
+  auto request = Object({{"model", String(config.model)},
+                         {"input", String("Return the revision.")}});
+  Set(&request, "text", *public_text);
+  ResponsesEnvelope envelope;
+  ChatPlanError error;
+  Q4T_CHECK(!ParseResponsesEnvelope(request, config, &envelope, &error) &&
+            error.param == "text.format.name");
+  ApplyAgentTextOptions(workflow, &request);
+  Q4T_CHECK(OutputJson(*public_text) == original);
+  Q4T_CHECK(!public_format->Has("name") && !public_format->Has("strict"));
+  Q4T_CHECK(ParseResponsesEnvelope(request, config, &envelope, &error) &&
+            envelope.verbosity == "low");
+  const auto* text = envelope.options.Find("text");
+  Q4T_CHECK(text && text->Find("format"));
+  const auto* format = text->Find("format");
+  Q4T_CHECK(format->GetString("name") == "agent_output" &&
+            format->GetBool("strict") && format->Find("schema") &&
+            OutputJson(*format->Find("schema")) ==
+                OutputJson(*public_format->Find("schema")));
+  ResponsesGenerationPlan generation;
+  Q4T_CHECK(PrepareResponsesGeneration(envelope, *request.Find("input"),
+                                        config, &generation, &error));
+  Q4T_CHECK(generation.chat.constraints.active &&
+            generation.chat.constraints.json_output);
+  return true;
+}
+
+Q4T_TEST(chatkit_plain_and_omitted_text_keep_their_workflow_defaults) {
+  auto request = Object();
+  ApplyAgentTextOptions(Object(), &request);
+  ApplyAgentTextOptions(Object({{"text", Json{}}}), &request);
+  Q4T_CHECK(!request.Has("text"));
+  const auto plain = Object({{"format", Object({{"type", String("text")}})},
+                             {"verbosity", String("high")}});
+  ApplyAgentTextOptions(Object({{"text", plain}}), &request);
+  Q4T_CHECK(request.Find("text") &&
+            OutputJson(*request.Find("text")) == OutputJson(plain));
+  return true;
 }
 
 Q4T_TEST(chatkit_forwarded_ticket_binds_current_gateway_key_owner_and_expiry) {
