@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "stage": "signed browser delegation capacity qualification",
+  "engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "protocol": "b6443ef7674e2b9998bac8c38308024ae3b6132e21bf79daedd8b8fd9e04cad8",
+  "business": "4f068201f7719d482e53aa0dba1bc12c9a56330d7a7b4753d123dda3627b6ff2",
+  "registry": "30ad933e02c756a3c43c6d815555252dfb8217b4022bbd3d5e0ec06beacd4c97",
+  "roles": {
+    "primary": {
+      "candidate": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+      "predecessor": "edcce6140a2a83a4a8fb1ee31ac5821b5d3407256605b7a9484dd4731cb87a16",
+      "witness": "563e27edfc3fc9ab274ec7335ae52124437ec00ceab1030bfb99f6cdc1359edc",
+      "mtp": true,
+      "lease": "05dedee939a2f57109526380545797323413502a54dab1c87c94425883ae6f01",
+      "config": "248953c5ea12742d2fce0b857727b21e5c454cf21cf0847bb15a1b8959d1a33b",
+      "capabilities": "64a8c84475c1dcaba81e740c29d3663256f6c3e399bba43e904a6d19e60cb443",
+      "restored_previous_exactly": true
+    },
+    "light": {
+      "candidate": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03",
+      "predecessor": "657e582f672060f06d0f26dbd832f24d5f9b4bb17705dcdd686a03416017018b",
+      "witness": "3e1c2d335945cd25a6d0ac70f481337eb08a23557c7b310c360c584fa8ab97f1",
+      "mtp": false,
+      "lease": "05dedee939a2f57109526380545797323413502a54dab1c87c94425883ae6f01",
+      "config": "2a69f157c2e265a373430e585ca25f740479240de7d7c636ff39fe79540f2cf3",
+      "capabilities": "c640edf32e4af006112bda5a08f7bbf57323d2c91042ba7ae5f00de20982470b",
+      "restored_previous_exactly": true
+    }
+  },
+  "predecessor_manifests": {
+    "primary": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac",
+    "fallback": "faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d"
+  },
+  "reader_sha256": "7a1e10cf37163640527ebdee63ce55bb9d0ba0beb14f291906f3b5816899acfb",
+  "cpu_cases": 10,
+  "cpu_log": "ab084f98a358d9757ea7a308722db79722a572518974604110d2e65315f1d055",
+  "prior_reader": "194c0e5dc785648225a9f815228ebb68313e138a3f56b4c7fad74a2453fbcbe3",
+  "source_anchors": 1422,
+  "mutation_checks": 41,
+  "qualification_model_starts": 0,
+  "registered_revision": 662,
+  "deployed": false
+}

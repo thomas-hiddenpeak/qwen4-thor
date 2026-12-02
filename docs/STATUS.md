@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+主、轻两份容量记录已绑定实际浏览器回合、引擎、协议和 GPU 租约，并能逐项恢复 rev662 记录。旧读取器能打开原记录，遇到新格式会拒绝；新读取器通过两种配置和篡改反例的定向验证。两种容量的线上部署仍登记为 rev662。 [容量回执](evidence/serve-chatkit-agent-workflow-20261203/qualification.json)
+
 主、轻两种容量均通过原生 TLS 和 OpenAI Node SDK 验证已签发工作流的委派。子助手读取真实发行号 662，追问与重试各返回 663。新凭据关闭委派后返回 STOPPED。八份原生 Response 已逐项核对父子调用、等待结果、浏览器终态和重试后的历史。跨项目及跨用户均返回 404，撤销后返回 401，两条独立 Chat 均答 42。通过的租约有 138 次 NVML 采样。两次驱动前置失败另有记录，当前默认发行仍为 rev662。 [业务回执](evidence/serve-chatkit-agent-workflow-20261203/business.json)
 
 已在 rev662 复现已签发的 ChatKit 工作流丢失委派设置和服务层级偏好，浏览器回合可用的委派工具数为 0。候选复用 Agent 入参转换并按用户消息保留子任务历史的前缀摘要。10 项 CPU 检查通过，覆盖旧凭据、关闭委派的新凭据、独立客户和删除旧 Response 后的重试。下一步在 Thor 上通过原生 TLS 验证模型的实际委派和浏览器回填。 [CPU 回执](evidence/serve-chatkit-agent-workflow-20261203/cpu.json)
