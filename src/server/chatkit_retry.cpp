@@ -1,6 +1,8 @@
 #include "chatkit_retry.h"
 
 #include <algorithm>
+#include <iterator>
+#include <unordered_map>
 #include <unordered_set>
 
 #include "chatkit_attachments.h"
@@ -22,7 +24,93 @@ bool IsUser(const Json& item) {
   return item.GetString("type") == "message" &&
          item.GetString("role") == "user";
 }
+
+// A new child turn appends to the predecessor's committed messages. Save
+// its prefix length and identity so retry needs only the current owned
+// journal, even after a user deletes an older Response.
+ObjectReply MakeAgentCheckpoint(const Json& tree, Json* checkpoint) {
+  *checkpoint = Array();
+  for (const auto& child : tree.array) {
+    const auto* messages = child.GetArray("messages");
+    std::string digest;
+    if (!messages || !InputValueIdentity(*messages, &digest)) return Corrupt();
+    auto row = Object();
+    for (const auto& field : child.object)
+      if (field.first != "messages") row.object.push_back(field);
+    Set(&row, "message_count", Number(messages->array.size()));
+    Set(&row, "messages_sha256", String(std::move(digest)));
+    checkpoint->array.push_back(std::move(row));
+  }
+  return {};
+}
+
+ObjectReply RewindAgents(const Json& checkpoint, const Json& record,
+                         Json* tree) {
+  const auto* current = record.GetArray("agent_tree");
+  if (!checkpoint.IsArray() || !current) return Corrupt();
+  std::unordered_map<std::string, const Json*> children;
+  for (const auto& child : current->array) {
+    const auto name = child.GetString("name");
+    if (name.empty() || !children.emplace(name, &child).second)
+      return Corrupt();
+  }
+  auto restored = Array();
+  for (const auto& row : checkpoint.array) {
+    const auto found = children.find(row.GetString("name"));
+    if (found == children.end()) return Corrupt();
+    const auto* messages = found->second->GetArray("messages");
+    const auto count = row.GetInt("message_count", -1);
+    if (!messages || count < 1 ||
+        static_cast<size_t>(count) > messages->array.size())
+      return Corrupt();
+    auto prefix = Array();
+    prefix.array.assign(messages->array.begin(),
+                        messages->array.begin() + count);
+    std::string digest;
+    if (!InputValueIdentity(prefix, &digest) ||
+        digest != row.GetString("messages_sha256"))
+      return Corrupt();
+    auto child = row;
+    std::erase_if(child.object, [](const auto& field) {
+      return field.first == "message_count" || field.first == "messages_sha256";
+    });
+    Set(&child, "messages", std::move(prefix));
+    restored.array.push_back(std::move(child));
+    children.erase(found);
+  }
+  *tree = std::move(restored);
+  return {};
+}
 }  // namespace
+
+ObjectReply RememberAgentTree(const Json& tree, Json* thread_data) {
+  if (tree.IsNull() || (tree.IsArray() && tree.array.empty())) return {};
+  const auto* items = thread_data->GetArray("items");
+  if (!tree.IsArray() || !items || items->array.empty()) return Corrupt();
+  const auto& user = items->array.back();
+  if (user.GetString("type") != "chatkit.user_message") return {};
+  const auto id = user.GetString("id");
+  if (id.empty()) return Corrupt();
+  Json checkpoint;
+  auto captured = MakeAgentCheckpoint(tree, &checkpoint);
+  if (!captured.ok()) return captured;
+  const auto* checkpoints = thread_data->Find("agent_checkpoints");
+  if (checkpoints) {
+    if (!checkpoints->IsObject()) return Corrupt();
+    // Consecutive ordinary turns share the same checkpoint.
+    for (auto it = items->array.rbegin(); it != items->array.rend(); ++it) {
+      const auto* prior = checkpoints->Find(it->GetString("id"));
+      if (!prior) continue;
+      if (!prior->IsArray()) return Corrupt();
+      if (OutputJson(*prior) == OutputJson(checkpoint)) return {};
+      break;
+    }
+  } else {
+    Set(thread_data, "agent_checkpoints", Object());
+  }
+  Set(&Field(*thread_data, "agent_checkpoints"), id, std::move(checkpoint));
+  return {};
+}
 
 ObjectReply SelectRetryHistory(const Json& record, std::string_view item_id,
                                Json* thread_data, Json* user,
@@ -107,17 +195,32 @@ ObjectReply SelectRetryHistory(const Json& record, std::string_view item_id,
                            &history->web_content);
   if (!valid.ok()) return valid;
 
+  history->agent_tree = {};
+  if (const auto* checkpoints = thread_data->Find("agent_checkpoints")) {
+    if (!checkpoints->IsObject()) return Corrupt();
+    for (auto it = std::make_reverse_iterator(target + 1);
+         it != visible.array.rend(); ++it) {
+      const auto* checkpoint = checkpoints->Find(it->GetString("id"));
+      if (!checkpoint) continue;
+      auto restored = RewindAgents(*checkpoint, record, &history->agent_tree);
+      if (!restored.ok()) return restored;
+      break;
+    }
+  }
   *user = *target;
   visible.array.erase(target + 1, visible.array.end());
-  if (thread_data->Has("feedback")) {
-    auto& feedback = Field(*thread_data, "feedback");
-    if (!feedback.IsObject()) return Corrupt();
+  if (thread_data->Has("feedback") || thread_data->Has("agent_checkpoints")) {
     std::unordered_set<std::string> retained;
     for (const auto& item : visible.array)
       retained.insert(item.GetString("id"));
-    std::erase_if(feedback.object, [&](const auto& entry) {
-      return !retained.contains(entry.first);
-    });
+    for (const auto* key : {"feedback", "agent_checkpoints"}) {
+      if (!thread_data->Has(key)) continue;
+      auto& entries = Field(*thread_data, key);
+      if (!entries.IsObject()) return Corrupt();
+      std::erase_if(entries.object, [&](const auto& entry) {
+        return !retained.contains(entry.first);
+      });
+    }
   }
   return {};
 }
@@ -159,6 +262,7 @@ ObjectReply ApplyRetryHistory(const RetryHistory& history,
       saved != admitted)
     return Corrupt();
   plan->history = history.items;
+  plan->agent_tree = history.agent_tree;
   auto valid = MergeInputSnapshots(history.snapshots, plan->history,
                                    &plan->input_snapshots);
   if (!valid.ok()) return valid;

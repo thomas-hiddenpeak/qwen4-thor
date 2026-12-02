@@ -129,6 +129,9 @@ ObjectReply ResponsesExecution::BindChatKitThread(ObjectRequest mutation) {
       thread->GetString("id") != mutation.id ||
       mutation.data.GetString("pending_response") != Id())
     return Error(500, "chatkit_binding_invalid", "Invalid ChatKit thread handoff");
+  auto saved =
+      chatkit_detail::RememberAgentTree(plan_.agent_tree, &mutation.data);
+  if (!saved.ok()) return saved;
   plan_.chatkit_thread_id = mutation.id;
   plan_.chatkit_thread_write = std::move(mutation);
   return {};
@@ -175,6 +178,7 @@ size_t ResponsesExecution::RetainedInputBytes() const {
                      : 0;
   if (plan_.chatkit_thread_write)
     bytes += OutputJson(plan_.chatkit_thread_write->data).size();
+  if (!plan_.agent_tree.IsNull()) bytes += OutputJson(plan_.agent_tree).size();
   if (plan_.automation_delivery_write)
     bytes += OutputJson(plan_.automation_delivery_write->data).size();
   for (const auto& write : plan_.assistant_writes)
@@ -448,7 +452,8 @@ ObjectReply ResponsesExecution::FitContext(const ChatPlanConfig& config,
 ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                int64_t created,
                                                const char* frozen_input_error) {
-  envelope_.managed_agent_tools = !agent_session_id_.empty();
+  envelope_.managed_agent_tools =
+      !agent_session_id_.empty() || !plan_.chatkit_thread_id.empty();
   envelope_.session_automations = session_automations_;
   envelope_.session_skill_reader = skill_reader_;
   if (const auto* agents = envelope_.request.Find("multi_agent");
@@ -459,7 +464,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
     agents_.emplace(count ? static_cast<size_t>(std::min<double>(
                                 count->number, ResponsesOutput::kMaxItems)) : 3);
   }
-  if (agents_ && !agent_session_id_.empty() && !plan_.agent_tree.IsNull()) {
+  if (agents_ && envelope_.managed_agent_tools && !plan_.agent_tree.IsNull()) {
     auto restored = agents_->RestoreSession(plan_.agent_tree);
     if (!restored) return Error(503, "agent_state_invalid", restored.message());
   }
@@ -469,11 +474,18 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   cipher_config_.model = config.model;
   cipher_config_.count_input_only = config.count_input_only;
   auto history = plan_.history;
-  if (!agent_session_id_.empty()) {
+  if (envelope_.managed_agent_tools) {
     // A child may answer between the root's wait call and its result. Only
     // the owner's wait result belongs in the root model's tool exchange.
     // Preserve every native item in the independently queryable record.
-    std::erase_if(history.array, agent_detail::IsChildAgentOutput);
+    std::erase_if(history.array, [&](const Json& item) {
+      if (agent_detail::IsChildAgentOutput(item)) return true;
+      if (plan_.chatkit_thread_id.empty() || agents_) return false;
+      // A newer signed deployment may disable delegation on this thread.
+      const auto type = item.GetString("type");
+      return type == "multi_agent_call" || type == "multi_agent_call_output" ||
+             agent_detail::IsManagedAgentOperation(item);
+    });
   }
   compaction_trigger_ =
       !plan_.own_input.array.empty() &&

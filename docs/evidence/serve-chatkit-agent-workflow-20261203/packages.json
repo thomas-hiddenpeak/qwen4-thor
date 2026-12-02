@@ -1,0 +1,114 @@
+{
+  "status": "PASS",
+  "stage": "offline verification of reversible payloads and supervised bundles",
+  "engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "protocol": "b6443ef7674e2b9998bac8c38308024ae3b6132e21bf79daedd8b8fd9e04cad8",
+  "registered_revision": 662,
+  "installed": false,
+  "capacity": "72e569390859c2f7c4829dc399cbc275e8269576e3e1afbf674aee43aaab2002",
+  "business": "4f068201f7719d482e53aa0dba1bc12c9a56330d7a7b4753d123dda3627b6ff2",
+  "standalone": {
+    "primary": {
+      "role": "primary",
+      "manifest": "27aeba09a78665101ada45f0cdd402a87bff48e8f5f5870fdae87ec99280323c",
+      "engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+      "protocol": "b6443ef7674e2b9998bac8c38308024ae3b6132e21bf79daedd8b8fd9e04cad8",
+      "receipt": "96ca35119e489fd6f658ba2c54e4feb7bb1fe1bce90a6d86189da32407b8713d",
+      "previous": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac",
+      "source_files": 1350,
+      "native_changes": [
+        "include/q4t/server/agent_registration.h",
+        "include/q4t/server/responses_agent_tree.h",
+        "src/server/agent_registration.cpp",
+        "src/server/agent_session_turn.cpp",
+        "src/server/chatkit_client.cpp",
+        "src/server/chatkit_retry.cpp",
+        "src/server/chatkit_retry.h",
+        "src/server/chatkit_thread_state.cpp",
+        "src/server/responses_agent_execution.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/responses_state.cpp"
+      ],
+      "packaging_changes": [
+        "tools/serve_audit/inventory.json",
+        "tools/serve_service/supervisor.py"
+      ],
+      "sealed_options": 57,
+      "launch_driver": "98593568098e11755171bcffebb2640b649dabb4e2b600551ddf877c9e5a52e2",
+      "standalone_verified": true,
+      "model_starts": 0
+    },
+    "light": {
+      "role": "light",
+      "manifest": "bdc9542566f453201c378674cb332556ebca19201f25e7feff3f1c4bcb7912aa",
+      "engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+      "protocol": "b6443ef7674e2b9998bac8c38308024ae3b6132e21bf79daedd8b8fd9e04cad8",
+      "receipt": "be2b6ebb496b177e9e0757f5ce54d5811df2af2f651c6f99a69a4b3f8ffe4cb0",
+      "previous": "faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d",
+      "source_files": 1350,
+      "native_changes": [
+        "include/q4t/server/agent_registration.h",
+        "include/q4t/server/responses_agent_tree.h",
+        "src/server/agent_registration.cpp",
+        "src/server/agent_session_turn.cpp",
+        "src/server/chatkit_client.cpp",
+        "src/server/chatkit_retry.cpp",
+        "src/server/chatkit_retry.h",
+        "src/server/chatkit_thread_state.cpp",
+        "src/server/responses_agent_execution.cpp",
+        "src/server/responses_execution.cpp",
+        "src/server/responses_state.cpp"
+      ],
+      "packaging_changes": [
+        "tools/serve_audit/inventory.json",
+        "tools/serve_service/supervisor.py"
+      ],
+      "sealed_options": 57,
+      "launch_driver": "98593568098e11755171bcffebb2640b649dabb4e2b600551ddf877c9e5a52e2",
+      "standalone_verified": true,
+      "model_starts": 0
+    }
+  },
+  "guardians": {
+    "primary": {
+      "status": "PASS_VERIFIED_GUARDIAN_PACKAGE",
+      "role": "primary",
+      "manifest_sha256": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+      "engine_manifest_sha256": "a9910150bbad4309dbaaa1ff13ad13d5fc255b1714f6456a65cfbd0941a308dc",
+      "previous": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac",
+      "pkg_profiles": {
+        "primary": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+        "light": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03"
+      },
+      "qualifier_sha256": "f78a799f406741f19643d80d4bc135b38d88de3a2b1df891ec22f40b5f7fb824",
+      "embedded_default": "primary",
+      "managed_fault_run": false
+    },
+    "fallback": {
+      "status": "PASS_VERIFIED_GUARDIAN_PACKAGE",
+      "role": "fallback",
+      "manifest_sha256": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+      "engine_manifest_sha256": "a9910150bbad4309dbaaa1ff13ad13d5fc255b1714f6456a65cfbd0941a308dc",
+      "previous": "faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d",
+      "pkg_profiles": {
+        "primary": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+        "light": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03"
+      },
+      "qualifier_sha256": "f78a799f406741f19643d80d4bc135b38d88de3a2b1df891ec22f40b5f7fb824",
+      "embedded_default": "primary",
+      "managed_fault_run": false
+    }
+  },
+  "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "initial_reader": "7a1e10cf37163640527ebdee63ce55bb9d0ba0beb14f291906f3b5816899acfb",
+  "corrected_reader": "f78a799f406741f19643d80d4bc135b38d88de3a2b1df891ec22f40b5f7fb824",
+  "prior_gpu_business_reused": true,
+  "initial_incomplete_worker_decision": "dc6cbff3def76862ee7c3efcdaa552ea93f39e7ee10e7ffe2ee0f5fee66d70d7",
+  "original_deployment_reader_failure": "0cc337d2655556552a98f4eedc3d5045a8a7aead908daa9e9ac02b81ee9ad355",
+  "baseline_cpu": "61e7b3d9135a823db48304d2ee1ae8d4f235221f7219e5503297150458109e53",
+  "cpu_regressions": 12,
+  "cpu_log": "6d73b55aa5a549f5a0204dc2a8291427631af6d92616dabb0caa9582edafb08c",
+  "source_anchors": 1422,
+  "negative_controls": 41,
+  "packaging_model_starts": 0
+}

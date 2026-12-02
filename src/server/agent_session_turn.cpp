@@ -92,12 +92,7 @@ ObjectReply NativeRequest(const Json& session, Json input, bool tool_search) {
                          {"tools", std::move(tools)}});
   if (const auto* options = session.Find("prompt_cache_options"))
     Set(&result.value, "prompt_cache_options", *options);
-  if (agent.Find("multi_agent")->GetBool("enabled"))
-    Set(&result.value, "multi_agent", *agent.Find("multi_agent"));
-  for (const auto* key :
-       {"model", "instructions", "reasoning", "service_tier"})
-    if (Nonnull(agent, key)) Set(&result.value, key, *agent.Find(key));
-  ApplyAgentTextOptions(agent, &result.value);
+  ApplyAgentGenerationOptions(agent, &result.value);
   return result;
 }
 

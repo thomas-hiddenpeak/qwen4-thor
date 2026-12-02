@@ -300,22 +300,33 @@ std::string Exchange(
 struct BrowserFixture {
   Fixture fixture;
   ObjectStore objects{fixture.options};
-  ResponsesJobs jobs{objects, {}, Complete};
-  const ChatPlanConfig config = Config();
+  ResponsesJobs jobs;
+  const ChatPlanConfig config;
   const std::string binding = std::string(64, 'b');
   const std::string issuer = std::string(64, 'c');
+  std::string agent_id;
   std::string secret;
 
-  BrowserFixture() {
-    const auto agent = HandleAgentRegistration(
-        objects, "POST", "/v1/agents", R"({"model":"cpu"})", config, Access());
+  explicit BrowserFixture(std::string definition = R"({"model":"cpu"})",
+                          ResponsesJobs::Executor executor = Complete,
+                          ChatPlanConfig capabilities = Config())
+      : jobs(objects, {}, std::move(executor)),
+        config(std::move(capabilities)) {
+    const auto agent = HandleAgentRegistration(objects, "POST", "/v1/agents",
+                                               definition, config, Access());
     if (!Ok(agent)) throw std::runtime_error("ChatKit fixture agent");
-    auto create = Parse(R"({"user":"reader","workflow":{}})");
-    Set(Field(&create, "workflow"), "id", *agent.value.Find("id"));
+    agent_id = agent.value.GetString("id");
+    secret = Issue("reader");
+  }
+
+  std::string Issue(const std::string& user) {
+    auto create = Parse(R"({"workflow":{}})");
+    Set(&create, "user", object_detail::String(user));
+    Set(Field(&create, "workflow"), "id", object_detail::String(agent_id));
     const auto grant = HandleChatKit(objects, Access(), "POST",
         "/v1/chatkit/sessions", OutputJson(create), {binding, issuer});
     if (!Ok(grant)) throw std::runtime_error("ChatKit fixture grant");
-    secret = grant.value.GetString("client_secret");
+    return grant.value.GetString("client_secret");
   }
 
   std::string Send(const Json& request, std::string_view token) {
@@ -535,6 +546,148 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
            R"({"content":[],"attachments":[]})",
            R"({"content":[],"attachments":[],"inference_options":{},"quoted_text":2})"})
     Q4T_CHECK(submit(Parse(invalid)).starts_with("HTTP/1.1 400"));
+  return true;
+}
+
+Q4T_TEST(chatkit_http_delegates_from_signed_workflow_and_rewinds_child) {
+  std::atomic<int> generation{0};
+  auto capabilities = Config();
+  capabilities.structured = true;  // The browser requests serial tool calls.
+  const auto worker = [&](ResponsesJobs::Job& job) {
+    auto& run = *job.run;
+    const int turn = generation++;
+    const auto& options = run.Envelope().request;
+    const auto* tools = run.Generation().generation_request.GetArray("tools");
+    if (turn == 3) {
+      if (options.Has("multi_agent") ||
+          options.GetString("service_tier") != "default" ||
+          (tools && !tools->array.empty()) ||
+          OutputJson(run.Generation().input.messages).find("child-private") !=
+              std::string::npos)
+        throw std::runtime_error("Disabled workflow retained delegation");
+      Complete(job);
+      return;
+    }
+    if (options.GetString("service_tier") != "priority" ||
+        run.Output().Snapshot().GetString("service_tier") != "default" ||
+        !options.Find("multi_agent") ||
+        options.Find("multi_agent")->GetInt("max_concurrent_subagents") != 1 ||
+        !tools || tools->array.size() != 8) {
+      std::fprintf(stderr,
+                   "Signed browser turn: tier=%s delegation=%d "
+                   "available_tools=%zu\n",
+                   options.GetString("service_tier", "omitted").c_str(),
+                   options.Has("multi_agent"), tools ? tools->array.size() : 0);
+      throw std::runtime_error("Signed delegation settings missing");
+    }
+    const bool spawn = turn == 0 || turn == 4;
+    int children = 0;
+    const auto child = [&](const ResponsesAgentTree::Turn& task, bool,
+                           Json* answer, bool* completed) {
+      if (task.name != "root/reader" ||
+          task.messages.array.size() != (spawn ? 1U : 3U) ||
+          (!spawn &&
+           task.messages.array[1].GetString("content") != "child-private-0"))
+        throw std::runtime_error("Retry restored the wrong child generation");
+      ++children;
+      *answer = Parse(R"({"role":"assistant"})");
+      Set(answer, "content",
+          object_detail::String("child-private-" + std::to_string(turn)));
+      *completed = true;
+      return ObjectReply{};
+    };
+    const auto act = [&](const std::string& action, const char* arguments) {
+      ResponseDelta delta;
+      delta.kind = ResponseDelta::Kind::kTool;
+      delta.call = {0, "call_" + action + std::to_string(turn),
+                    "multi_agent_" + action, arguments};
+      std::string wire;
+      ResponsesGenerationPlan next;
+      if (!run.Append(delta, {}, &wire) || !Ok(run.RunAgents(1, child, {})) ||
+          !Ok(run.ContinueFileSearch(4, capabilities, {}, &next)))
+        throw std::runtime_error("Hosted action failed: " + action);
+    };
+    const char* target = R"({"target":"root/reader"})";
+    if (spawn) {
+      act("spawn_agent", R"({"name":"reader","task":"read the record"})");
+    } else {
+      act("close_subagent", target);
+      act("resume_subagent", target);
+      act("followup_task", R"({"target":"root/reader","task":"read again"})");
+    }
+    act("wait_agent", target);
+    if (children != 1) throw std::runtime_error("Child did not run once");
+    Complete(job);
+  };
+  BrowserFixture f(R"({"model":"cpu","service_tier":"priority",
+      "multi_agent":{"enabled":true,"max_concurrent_subagents":1}})",
+                   worker, capabilities);
+  const auto old = f.secret;
+  Q4T_CHECK(Ok(HandleAgentRegistration(
+      f.objects, "POST", "/v1/agents/" + f.agent_id,
+      R"({"multi_agent":{"enabled":false},"service_tier":"default"})", f.config,
+      Access())));
+  const auto fresh = f.Issue("reader");
+  const auto stranger = f.Issue("another-reader");
+  auto create = Parse(R"({"type":"threads.create","params":{"input":{
+      "content":[{"type":"input_text","text":"read the record"}],
+      "attachments":[],"inference_options":{}}}})");
+  const auto check_turn = [&](const Json& req, const std::string& secret) {
+    const auto wire = f.Send(req, secret);
+    return wire.starts_with("HTTP/1.1 200") &&
+           wire.find("actual worker output") != wire.npos &&
+           wire.find("child-private") == wire.npos &&
+           wire.find("multi_agent_") == wire.npos &&
+           wire.find("\"type\":\"error\"") == wire.npos;
+  };
+  Q4T_CHECK(check_turn(create, old));
+  const auto threads =
+      HandleChatKit(f.objects, Access(), "GET", "/v1/chatkit/threads", "");
+  const auto* rows = threads.value.GetArray("data");
+  Q4T_CHECK(Ok(threads) && rows && rows->array.size() == 1);
+  const auto id = rows->array.front().GetString("id");
+  const auto list = "/v1/chatkit/threads/" + id + "/items?order=asc";
+  const auto last_response = [&] {
+    ObjectRequest read;
+    read.kind = ObjectKind::kChatKitThread;
+    read.scope = Access().scope;
+    read.id = id;
+    const auto row = f.objects.Execute(read, Access().deadline);
+    if (!Ok(row)) throw std::runtime_error("Missing native browser thread");
+    return row.value.Find("data")->GetString("last_response");
+  };
+  const auto initial = last_response();
+  auto add = create;
+  Set(&add, "type", object_detail::String("threads.add_user_message"));
+  Set(Field(&add, "params"), "thread_id", object_detail::String(id));
+  Q4T_CHECK(f.Send(add, stranger).starts_with("HTTP/1.1 404"));
+  Q4T_CHECK(check_turn(add, old));
+  auto page = HandleChatKit(f.objects, Access(), "GET", list, "");
+  const auto* items = page.value.GetArray("data");
+  Q4T_CHECK(Ok(page) && items && items->array.size() == 4 &&
+            OutputJson(page.value).find("child-private") == std::string::npos);
+  auto retry = Parse(R"({"type":"threads.retry_after_item","params":{}})");
+  auto* params = Field(&retry, "params");
+  Set(params, "thread_id", object_detail::String(id));
+  Set(params, "item_id", *items->array[2].Find("id"));
+  ResponsesState state(f.objects);
+  const auto journal = state.ReadRecord(last_response(), Access());
+  const auto* tree = journal.value.GetArray("agent_tree");
+  Q4T_CHECK(Ok(journal) && tree && tree->array.size() == 1 &&
+            tree->array.front().GetArray("messages") &&
+            tree->array.front().GetArray("messages")->array.size() == 4);
+  Q4T_CHECK(Ok(state.Erase(initial, Access())));
+  Q4T_CHECK(check_turn(retry, old));
+  Q4T_CHECK(check_turn(add, fresh));
+  Set(params, "item_id", *items->array.front().Find("id"));
+  Q4T_CHECK(check_turn(retry, old));
+  Q4T_CHECK(generation == 5);
+  page = HandleChatKit(f.objects, Access(), "GET", list, "");
+  Q4T_CHECK(Ok(page) && page.value.GetArray("data") &&
+            page.value.GetArray("data")->array.size() == 2);
+  Q4T_CHECK(
+      HandleChatKit(f.objects, Access("beta"), "GET", list, "").http_status ==
+      404);
   return true;
 }
 

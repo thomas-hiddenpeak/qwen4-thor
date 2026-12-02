@@ -95,7 +95,7 @@ Status ResponsesExecution::AppendAgent(const ResponseDelta& delta,
   auto found = pending.find(call.index);
   if (delta.tool_start && !session_call &&
       (!agents_ ||
-       ResponsesAgentTree::ActionName(call.name, !agent_session_id_.empty())
+       ResponsesAgentTree::ActionName(call.name, envelope_.managed_agent_tools)
            .empty()))
     return {};
   if (!delta.tool_start && found == pending.end()) return {};
@@ -285,7 +285,7 @@ const PromptCacheOptions* ResponsesExecution::ConfigureAgentModelStep(
     const ResponsesAgentTree::Turn& turn, bool allow_tools,
     Json* request) const {
   auto messages = turn.messages;
-  if (!agent_session_id_.empty()) {
+  if (envelope_.managed_agent_tools) {
     auto instructions = Object(
         {{"role", String("system")},
          {"content",
@@ -297,8 +297,8 @@ const PromptCacheOptions* ResponsesExecution::ConfigureAgentModelStep(
   Set(request, "messages", std::move(messages));
   if (allow_tools)
     Set(request, "tools",
-        agent_session_id_.empty() ? ResponsesAgentTree::ModelTools()
-                                  : agents_->ChildTools(turn.name));
+        envelope_.managed_agent_tools ? agents_->ChildTools(turn.name)
+                                      : ResponsesAgentTree::ModelTools());
   return AgentStepCache();
 }
 
@@ -311,7 +311,7 @@ ObjectReply ResponsesExecution::RunAgentLifecycle(
   if (available) {
     int64_t opened = 0;
     const auto target = args.GetString("target");
-    if (tree.OpenedAt(target) == 0) {
+    if (tree.OpenedAt(target) == 0 && !plan_.agent_session_id.empty()) {
       auto old = agent_detail::ReadSubagentOpening(
           objects_, plan_.agent_session_id, target, access_, &opened);
       if (!old.ok()) return old;
@@ -348,10 +348,12 @@ ObjectReply ResponsesExecution::RunAgentLifecycle(
   output_ = std::move(candidate);
   *agents_ = std::move(tree);
   plan_.agent_tree = agents_->SaveSession();
-  if (!plan_.agent_item_times.IsObject()) plan_.agent_item_times = Object();
-  const auto at = Number(std::time(nullptr));
-  for (const auto* item : {&call, &receipt})
-    Set(&plan_.agent_item_times, item->GetString("id"), at);
+  if (!plan_.agent_session_id.empty()) {
+    if (!plan_.agent_item_times.IsObject()) plan_.agent_item_times = Object();
+    const auto at = Number(std::time(nullptr));
+    for (const auto* item : {&call, &receipt})
+      Set(&plan_.agent_item_times, item->GetString("id"), at);
+  }
   first += last;
   status = RecordOutput(status, &first);
   if (!status)
@@ -391,10 +393,11 @@ ObjectReply ResponsesExecution::RunAgents(
           if (action == "spawn_agent") at = agents_->OpenedAt(target);
         }
       }
-      plan_.agent_tree = agents_->SaveSession();
       if (!plan_.agent_item_times.IsObject()) plan_.agent_item_times = Object();
       Set(&plan_.agent_item_times, item.GetString("id"), Number(at));
     }
+    if (envelope_.managed_agent_tools)
+      plan_.agent_tree = agents_->SaveSession();
     status = RecordOutput(status, &wire);
     if (!status)
       return Error(503, "response_storage_exhausted", status.message());
@@ -408,26 +411,30 @@ ObjectReply ResponsesExecution::RunAgents(
       std::min<uint64_t>(kMaxNativeToolCalls,
                          envelope_.options.GetInt("max_tool_calls", INT64_MAX));
   const AgentClaim claim = [&](const std::string& target) -> ObjectReply {
-    if (plan_.agent_session_id.empty()) return {};
-    const auto found = agent_queued_items_.find(target);
-    if (found == agent_queued_items_.end())
-      return Error(503, "agent_state_invalid", "Missing queued child dispatch");
-    if (!plan_.agent_claim_times.IsObject()) plan_.agent_claim_times = Object();
-    Set(&plan_.agent_claim_times, found->second,
-        Object({{"at", Number(std::time(nullptr))},
-                {"sequence", Number(events_.array.size())}}));
-    if (const auto* cache = AgentStepCache()) {
-      if (!plan_.agent_claim_cache_ttls.IsObject())
-        plan_.agent_claim_cache_ttls = Object();
-      Set(&plan_.agent_claim_cache_ttls, found->second,
-          String(cache->ttl_seconds == 43200 ? "12h" : "30m"));
+    if (!envelope_.managed_agent_tools) return {};
+    if (!plan_.agent_session_id.empty()) {
+      const auto found = agent_queued_items_.find(target);
+      if (found == agent_queued_items_.end())
+        return Error(503, "agent_state_invalid",
+                     "Missing queued child dispatch");
+      if (!plan_.agent_claim_times.IsObject())
+        plan_.agent_claim_times = Object();
+      Set(&plan_.agent_claim_times, found->second,
+          Object({{"at", Number(std::time(nullptr))},
+                  {"sequence", Number(events_.array.size())}}));
+      if (const auto* cache = AgentStepCache()) {
+        if (!plan_.agent_claim_cache_ttls.IsObject())
+          plan_.agent_claim_cache_ttls = Object();
+        Set(&plan_.agent_claim_cache_ttls, found->second,
+            String(cache->ttl_seconds == 43200 ? "12h" : "30m"));
+      }
+      agent_queued_items_.erase(found);
     }
-    agent_queued_items_.erase(found);
     plan_.agent_tree = agents_->SaveSession();
     return Checkpoint();
   };
   LifecycleCall lifecycle;
-  if (!plan_.agent_session_id.empty()) {
+  if (envelope_.managed_agent_tools) {
     lifecycle = [&](const std::string& owner, const std::string& call_id,
                     std::string_view action, const Json& args,
                     const std::string& arguments, bool available,

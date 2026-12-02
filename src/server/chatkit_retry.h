@@ -11,7 +11,12 @@ struct RetryHistory {
   io::Json snapshots;
   io::Json contracts;
   io::Json web_content;
+  io::Json agent_tree;
 };
+
+// Capture the state before a browser user message in the thread's private
+// data. Older Response journals can then be deleted without breaking retry.
+ObjectReply RememberAgentTree(const io::Json& tree, io::Json* thread_data);
 
 // A missing item in an accessible thread produces the reference server's
 // empty stream. Only the caller's proposed thread revision is modified.
