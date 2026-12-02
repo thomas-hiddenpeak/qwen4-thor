@@ -45,7 +45,7 @@ ObjectReply ChatServer::PrepareVoiceEvidence(
   // admitted under the existing sequence/auxiliary ownership discipline.
   constexpr uint64_t kPending =
       (24ULL << 20) + 60 * (16000 + 24000) * sizeof(float) + (32ULL << 20);
-  if (!runtime::ReadSystemMemory().CanAllocate(kPending))
+  if (!runtime::CanAllocateOptionalMemory(kPending))
     return Error(503, "voice_resource_exhausted",
                  "Voice host memory unavailable");
   if (cancelled()) return interrupted();

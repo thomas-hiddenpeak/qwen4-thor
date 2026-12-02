@@ -161,7 +161,7 @@ ObjectReply ChatServer::RunNativeAsr(
     const auto shared = ObserveHealth();
     if (!shared.Healthy())
       return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-    if (!runtime::ReadSystemMemory().CanAllocate(
+    if (!runtime::CanAllocateOptionalMemory(
             encoder_layout.bytes + decoder_layout.bytes + kMargin))
       return failed(AsrFailure::kResource, "ASR workspace memory unavailable");
     RequestDiagnostics::ExecutionScope work(diagnostic, ProgressStage::kCache);

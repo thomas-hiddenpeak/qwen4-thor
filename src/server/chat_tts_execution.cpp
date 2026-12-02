@@ -158,7 +158,7 @@ ObjectReply ChatServer::RunNativeTts(
     const auto shared = ObserveHealth();
     if (!shared.Healthy())
       return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-    if (!runtime::ReadSystemMemory().CanAllocate(
+    if (!runtime::CanAllocateOptionalMemory(
             resources.request_device_bytes + resources.request_host_bytes))
       return failed(AsrFailure::kResource, "TTS request memory unavailable");
     RequestDiagnostics::ExecutionScope work(diagnostic, ProgressStage::kCache);
