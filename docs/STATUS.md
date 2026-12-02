@@ -4,6 +4,8 @@ Wiki 搜索的主、轻独立发行包均重建了实机启动参数。两个配
 
 Wiki 搜索的主、轻容量记录已分别绑定真实 TLS 回答、引用、GPU 租约及程序版本。两个记录均能完整重建对应的前版。15 项迁移与反例检查通过，包括篡改答案、交换角色以及仅一侧声明新提供方。下一步验证发行包默认关闭外部查询时的服务行为。 [容量与回退回执](evidence/serve-mediawiki-search-20261202/qualification.json)
 
+两次 GitHub 主机检查在测试夹具跨过整秒时失败。批处理用例现由存储工作进程计算一秒 TTL，并按实际写回的到期时间验证保留与清理。向量任务用例让两个真实取得的所有权先到期，再验证恢复扫描保护存活和未知的所有者。三个关联用例均通过，未启动模型。 [原始检查与定向复验](evidence/serve-ci-expiry-20261202/targeted.json)
+
 常规发行的 `q4t serve` 默认启用 CUDA 申请配额。可从 `/v1/config` 查询生效上限。原独立探针说明已改为指向生产入口，并说明流同步后内存池仍可能保留物理内存。 [额度配置](../tools/serve_cuda_quota_integration/README.md) · [Thor 计量回执](evidence/serve-resource-pool-quota-20261202/device.json)
 
 Thor 上的实测区分了两种内存不足。池内已有 24 MiB 时，32 MiB 的 CUDA 池拒绝了第二条流的 12 MiB 申请。池外 12 MiB 分配成功，再申请 8 MiB 才由 q4t 的 40 MiB 配额拒绝。匹配流同步后申请计数降为 12 MiB，池仍保留 32 MiB，trim 后降为 0。两个拒绝均可恢复，重新分配的数据已逐字节核对。探针启动模型 0 次，9 份发行与恢复文件摘要一致。整机统一 DRAM 上限仍待验证。 [设备验收](evidence/serve-resource-pool-quota-20261202/device.json)
