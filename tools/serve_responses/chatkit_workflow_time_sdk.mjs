@@ -23,7 +23,9 @@ const browser = owner.beta.chatkit;
 const guidance = 'When asked for the current UTC minute, read the Current UTC time ' +
   'line in your system instructions. Return only the minute as YYYY-MM-DDTHH:MMZ. ' +
   'If that line is absent, reply only NO_CLOCK. When explicitly asked to delegate, ' +
-  'give reader the task without any date or time value, wait for it, and return its answer.';
+  'call multi_agent_spawn_agent with name reader and a task containing no numeric date or time. ' +
+  'Then call multi_agent_wait_agent with the canonical target root/reader from the spawn result. ' +
+  'Do not use list_agents or send any text before the tools finish. Return only the child answer.';
 const agent = await agents.create({ model: plan.model, instructions: guidance,
   reasoning: { effort: 'none' }, experimental: { time_awareness: true },
   multi_agent: { enabled: true, max_concurrent_subagents: 1 } });
@@ -86,7 +88,7 @@ const question = 'Read the current UTC minute from your own system instructions.
 const direct = await turn(original, question, true);
 const child = await turn(original, 'Delegate to reader. Start reader with the task: ' +
   '"Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ." ' +
-  'Do not send it a time value. Wait for reader and copy its answer.', true);
+  'Use only tool calls until the wait on root/reader completes. Then copy only its answer.', true);
 const disabled = await turn(fresh, question, false);
 assert.equal(new Set([direct.thread, child.thread, disabled.thread]).size, 3);
 await browser.sessions.cancel(original.id);

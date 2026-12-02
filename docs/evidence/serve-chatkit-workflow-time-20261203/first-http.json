@@ -1,0 +1,63 @@
+{
+  "status": "FAIL",
+  "source": "3f740e41984f0368e71574a6f14606d5310441cb",
+  "previous_actor": "f5281e3c0715fc130a1e28b32c220dd67c3b28b8d624ca0645fcb594ca99a07c",
+  "protocol": "5da75afb46d22a347ea069d668ed19a1a5ffdc92372d54fa8ce4ec8301ac64f3",
+  "engine": "f68204bde6f364b1521dd01f84b2401a4d184fed729a2c650e92918a073e6505",
+  "attempted_role": "primary",
+  "model_starts": 1,
+  "browser_generations": 2,
+  "light_run": false,
+  "disabled_control_run": false,
+  "strict_queries": 54,
+  "full_equality_of_protected_files": 20,
+  "owned_model_exited": true,
+  "primary_result": "2a0a227670cc4743455f5590be81af96637c75a43afc182c8366a8d05daf3ad1",
+  "first_lease": "18174edca14b8ad573eac77789637f4f04ae8bf0d81025298fc7309449e6ee1b",
+  "first_client_error": "12a5fb4c3aab0990e97b31e15e40f666ffcf467e7354f72e0f369e0711add319",
+  "original_call_results": [
+    {
+      "response": "resp_c5be39a0035df415be205454a8dd389a",
+      "thread": "cthr_7bb2fe4670f50cc0e62aec2ca27147ba",
+      "root_messages": [
+        "2026-12-02T21:55Z"
+      ],
+      "response_record_sha": "d24a06471cfea343301e0a8410f49ad57350907b8a083615897223385f5be132",
+      "delegated": false
+    },
+    {
+      "response": "resp_680448a4f9f61cac575bf7f52d493e68",
+      "thread": "cthr_46a3a6df481fcd11bc71f1be4a5a274f",
+      "root_messages": [
+        "I'll delegate this to the reader agent.",
+        "2026-12-02T21:55Z"
+      ],
+      "response_record_sha": "1b512133eab321ebfce1d0a97c7c5c07e16e6dc8acaf0e17458507af24cf00b3",
+      "delegated": true,
+      "private_child_text": "2026-12-02T21:55Z",
+      "private_child_absent_from_browser": true,
+      "called_actions": [
+        [
+          "spawn_agent",
+          {
+            "name": "reader",
+            "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ."
+          }
+        ],
+        [
+          "wait_agent",
+          {
+            "target": "reader"
+          }
+        ],
+        [
+          "list_agents",
+          {}
+        ]
+      ],
+      "wait_error": "Unknown agent",
+      "final_answer_recovered_through": "list_agents",
+      "extra_root_message_count": 1
+    }
+  ]
+}
