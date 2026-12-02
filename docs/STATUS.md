@@ -36,6 +36,8 @@ CUDA 内存池实机驱动会先核对业务和运维两个回环监听端口的
 
 生产 `q4t serve` 新增可选的 `--cuda-async-pool-limit-mib`。显式设置后，启动时核对 CUDA 实际接受的池上限，监护与轻量回退核对同一配置。保留的旧包仍按原参数启动。32 项分配器 CPU 用例和 28 项封包、观测及驱动用例通过。下一步在独占租约内核对池满拒绝、主轻配置的实际分配和 HTTP 回答。 [源码与 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
 
+R08 已准备同一 128 MiB 资源域内的分页内存对照。探针用 CPU 填充 32 或 256 MiB 的匿名映射，再让 GPU 原地修改，逐字核对结果，并在 CPU 读回前采集映射驻留量。Thor 的命名映射接口返回 EINVAL，改用保护页界定精确地址范围。21 项定向 CPU 检查通过，设备上的 CUDA 结果待短验。 [开发与 CPU 记录](evidence/serve-resource-pageable-charge-20261203/cpu.json)
+
 Thor 在同一 128 MiB 服务叶拒绝了逐页写入的 256 MiB 匿名分配，实际回收 1 个探针，oom_kill 计数为 2、组回收计数为 1。随后 GPU 写遍 256 MiB 的 CUDA 池分配，持有时服务叶两次读数分别为 54.41、54.09 MiB。同步释放后池还保留 256 MiB，trim 后实测 0 MiB。该内核上的 memory.max 无法单独限制这条 CUDA 路径。本次启动模型 0 次，两个探针和临时资源域已回收。 [内核与设备记录](evidence/serve-resource-pool-quota-20261202/memory-max.json)
 
 Thor 在 128 MiB 服务叶内回收了匿名探针。内核日志对同一 PID 记录了两次回收，初版验收将计数增量固定为 1，未通过。驱动现在保存判定前的读数，并同时核对组回收次数、服务叶成员和退出信号。12 项针对性 CPU 检查通过，实际 GPU 写入的判定待复验。

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "stage": "pageable_cpu_and_probe_preparation",
+  "baseline_source": "cbe84dc108dc4603694703aeac5e97bcbc681232",
+  "prior_cuda_pool_boundary": "10141f353bc5827cc4018e4d95238967f47307af6a2b1c1a7afe064d1eb3bdcf",
+  "prior_pool_bytes_over_limit": 268435456,
+  "kernel": "6.8.12-1021-tegra",
+  "cgroup_controllers": [
+    "cpuset",
+    "cpu",
+    "io",
+    "memory",
+    "hugetlb",
+    "pids"
+  ],
+  "jetson_linux": "R39.2.1",
+  "driver_branch": "r595_00",
+  "cuda_toolkit": "13.3.33",
+  "target_architecture": "sm_110a",
+  "focused_cpu_tests": 21,
+  "pageable_tests": 9,
+  "prior_charge_and_pool_tests": 12,
+  "cpu_log": "deb858e4f9f55ab06c21075737c8669290a6a3c2595164b677496262b193c81e",
+  "original_named_mapping": {
+    "errno": "EINVAL",
+    "failed_cpu_log": "5096253b98346e7a1190c9151f1276836aa5863b2312e52c9e574fea438b4a4e",
+    "failing_tests": 1,
+    "passing_tests": 19
+  },
+  "measurement_path": "private anonymous guarded range, identified by exact mapped extent in the owned process smaps",
+  "cpu_kernel_result": "reserved with zero RSS, every CPU page resident after first touch, then unmapped",
+  "native_probe_sha256": "118db5dcc6745a83140e664dfc593fdecab8170377f1ec551089ddac8185812c",
+  "warnings": 0,
+  "compiler_options": [
+    "-std=c++23",
+    "-ccbin",
+    "g++-14",
+    "-arch=sm_110a",
+    "-Xcompiler=-Wall,-Wextra,-Werror"
+  ],
+  "sources": {
+    "tools/serve_startup_memory/memory_probe.cu": "d53c67925563e4b0d8f39f5981818edb83d4e4c80fe897a4acfcbfcd0974b644",
+    "tools/serve_startup_memory/native_pool_stage.py": "9f64b18b6ef45617613f615ef7f858fe20102ac5d0b37ea030af3706846aab1c",
+    "tools/serve_startup_memory/pool_accounting.py": "b2cf4268178a4a562d0aa547ab019675829425e98859d72dd58cd128a327ef3e",
+    "tools/serve_startup_memory/hard_charge.py": "252d067aa3cdc669ce436b771b8b1e75216c623fdc3eb27199f387cd13dab24e",
+    "tools/serve_startup_memory/pageable_charge.py": "126a6dffb3f9f63a6ff7244a84378bec04dc421e7ef446c328e7b5f87b7cd87a",
+    "tools/serve_startup_memory/test_pageable_charge.py": "857ae617d06a6829803840a12333e6bd4e9262db25d10ff80712f7c668dc1f80",
+    "tools/serve_startup_memory/test_hard_charge.py": "d135b897f283e252521240295750f63e89bc8a71948e8c3d712f32d8af61ad8b",
+    "tools/serve_startup_memory/test_pool_accounting.py": "3782cd5c4011ab7c95920ecf6d0e8359d540a894a5e5d17b094d41f4af81a960"
+  },
+  "device_plan": {
+    "leaf_max_mib": 128,
+    "mapping_sizes_mib": [
+      32,
+      256
+    ],
+    "native_cuda_processes": 2,
+    "model_starts": 0,
+    "requires_gpu_lease": true,
+    "full_cpu_readback": true,
+    "checks_before_cpu_readback": true
+  },
+  "direct_device_execution": false,
+  "production_allocator_changed": false,
+  "physical_service_limit_proved": false,
+  "platform_references": [
+    "https://docs.nvidia.com/cuda/archive/13.3.0/cuda-for-tegra-appnote/index.html",
+    "https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html",
+    "https://docs.nvidia.com/jetson/archives/r39.2.1/DeveloperGuide/SD/MiG.html"
+  ]
+}
