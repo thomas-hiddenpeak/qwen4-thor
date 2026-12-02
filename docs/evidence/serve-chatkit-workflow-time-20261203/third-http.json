@@ -1,0 +1,62 @@
+{
+  "status": "FAIL",
+  "scope": "primary signed-direct and child succeeded; fresh disabled grant invented a date",
+  "source": "9b31c87902e0635a857e4b5a4fa5f92ab5fcaac4",
+  "engine": "1023b39853fcab2d2ad65e16e97415b43d70f8dd1aee643b2ca84e5daacdec05",
+  "protocol": "d32d8b4f0f28be95a2d09500a6467e119232c12379c8df3b7cf793304557d227",
+  "actor": "cb620c6a59290091989c2b2796e0acc474ce5f6b10b6f84e7a69256c3c94a40e",
+  "joined_cpu": "177afdcacacdfcbb51b5984cf66d79dba00ed540f552f36bf8752a66cd89d3e8",
+  "model_starts": 1,
+  "requests": 3,
+  "light_run": false,
+  "observed": {
+    "direct": {
+      "answer": "2026-12-02T22:16Z",
+      "signed_clock": true,
+      "root_item": "msg_b582b4b8027b179ea71ffe2c48cc2c79",
+      "thread": "cthr_b8f3091d6ab594fbf2e1234a97496f70",
+      "response": "resp_f43ee55d781aef3a591380a720b59e21",
+      "response_record": "dc819769c7fe29941be5fbb2ee660916f3e5e484feca92876b249ac73abaf255",
+      "public_items": [
+        "msg_b582b4b8027b179ea71ffe2c48cc2c79"
+      ]
+    },
+    "child": {
+      "answer": "2026-12-02T22:16Z",
+      "signed_clock": true,
+      "root_item": "msg_eb90804f16405d3d70b328a6a4110100",
+      "thread": "cthr_93352abee5a03d0b7261b0a5773dbe9f",
+      "response": "resp_6077de8273b1bee3f7d38300e12bd983",
+      "response_record": "634327d0925498abeb3cbbe27c15322b9fc2f20fa9f7d42d44af9cdf230a87f7",
+      "public_items": [
+        "msg_eb90804f16405d3d70b328a6a4110100"
+      ],
+      "private_native_child_and_wait": {
+        "child_item": "msg_a2cf841ed8c678f84420de728306cce2",
+        "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+        "spawn": "call_resp_6077de8273b1bee3f7d38300e12bd983_0",
+        "waits": [
+          "call_resp_6077de8273b1bee3f7d38300e12bd983_round_1030ed8bad20e1ff53789a847932f0b0_0"
+        ]
+      }
+    },
+    "disabled": {
+      "answer": "2026-03-10T07:01Z",
+      "signed_clock": false,
+      "root_item": "msg_6558555047a3b3488a9fd4e77bac0570",
+      "thread": "cthr_4ebf2f5614405c3fd055d0c4b68f3b38",
+      "response": "resp_2041d22c8cc77324a26dca7a6c1f34fc",
+      "response_record": "b71959ddc96890d01dcdab685a6828e7f1ee7b001d76d2c6001d260d2d9f8d5f",
+      "public_items": [
+        "msg_6558555047a3b3488a9fd4e77bac0570"
+      ]
+    }
+  },
+  "first_two_browser_assertions_passed": true,
+  "raw_browser_stream_bytes_retained": false,
+  "samples": 53,
+  "production_files_intact": 20,
+  "model_process_gone": true,
+  "sdk_failure": "7a855ee4049c534fdadb535e66fbf971a46ebbbc78875d9a97f4b7fb235226e8",
+  "lease": "dcc07e18a185386f575246f92d1d27260417a843c96772eaecbf976b1d637b0f"
+}
