@@ -1,0 +1,37 @@
+{
+  "status": "verified_dual_capacity_and_prior_record_reconstruction",
+  "engine": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+  "protocol": "f9cd525b2ff8629e6aaa264e8a61178bb77dae8a7ed0810f3d334df17d9c734a",
+  "source": "4a8d26c6462ee44ab555efea41a22b7fe53cd959",
+  "compiled_protocol_files": 1122,
+  "source_pins_sha256": "474f264c018f2661e14a31559b0b00b35d018a08c79b0a01acd96d66c1bc8a64",
+  "native_sources_per_role": 1333,
+  "changed_runtime_sources": [
+    "include/q4t/server/web_execution.h",
+    "src/server/chat_capabilities.cpp",
+    "src/server/web_execution.cpp",
+    "src/server/web_policy.cpp",
+    "src/server/web_provider.cpp"
+  ],
+  "additional_model_starts": 0,
+  "targeted_tests": 15,
+  "roles": {
+    "primary": {
+      "current": "5e0e5fcf06e43ccd40b88d8ecf97b39fdb775b69251fe4a24e34a0515db69158",
+      "predecessor": "33d0f3d7bd4fc15df4a9912bf580ed4c8066d240430ead83faf3cb0963f454ed",
+      "rollback_manifest": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37"
+    },
+    "light": {
+      "current": "8b463646b4aa046c442e4d029127cfdc1675d0e8be035e161c204c22a59b3005",
+      "predecessor": "321ea2859176236d8a9ba07e337317c57bc8856a2f54fbf618360c18bc22ef5c",
+      "rollback_manifest": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9"
+    }
+  },
+  "registry_sha256": "5664164c60bcbb1ae995e473522657995e4db000ff6fc527d324dbdb6b1f52f8",
+  "reader_sha256": "0ea8a63aab5eaeb4e088e29484ed24d54c017d4a141958ed4f806742566a76fe",
+  "business_sha256": "6f350ab897305c90d374753df75a2bb07edc27f707786c2ae6f4d71f72318c96",
+  "source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/273",
+  "prior_record_format": "q4t-profile-business-v128",
+  "candidate_format": "q4t-profile-business-v129",
+  "default_registered": false
+}
