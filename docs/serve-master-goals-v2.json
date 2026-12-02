@@ -61,9 +61,8 @@
       "depends_on": [],
       "evidence": [
         "evidence/serve-chatkit-message-input-20261202/managed.json",
-        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
@@ -118,7 +117,8 @@
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
-        "evidence/serve-live-outbound-sip-20261201/profiles.json"
+        "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "evidence/serve-chatkit-output-format-20261202/business.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3785,9 +3785,9 @@
       ],
       "evidence": [
         "evidence/serve-chatkit-message-input-20261202/managed.json",
-        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
         "evidence/serve-chatkit-registered-mcp-20261202/managed.json",
@@ -3846,7 +3846,8 @@
         "evidence/serve-sdk-routes-20261126/background-cancel-20261130.json",
         "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
-        "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json"
+        "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
+        "evidence/serve-chatkit-output-format-20261202/business.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -4699,7 +4700,7 @@
         "delivery": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "managed_faults_verified",
+        "stage": "issued_rev652_recovery_verified",
         "agent_and_chatkit": true,
         "registered_children": [
           "function",
@@ -4711,9 +4712,7 @@
           "route inventory with 41 mutation controls",
           "two targeted capability migration checks"
         ],
-        "pending": [
-          "stopped publication and operator handoff"
-        ],
+        "pending": [],
         "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs",
         "evidence": "evidence/serve-application-programs-20261202/business.json",
         "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
@@ -4727,11 +4726,12 @@
         "false_positive_mutations": 3,
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
-        "issued_default": false,
+        "issued_default": true,
         "qualification": "evidence/serve-application-programs-20261202/qualification.json",
         "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
         "managed": "evidence/serve-application-programs-20261202/managed.json",
-        "packages": "evidence/serve-application-programs-20261202/packages.json"
+        "packages": "evidence/serve-application-programs-20261202/packages.json",
+        "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_registered_output_schema_20261202": {
         "stage": "managed_recovery_verified",
@@ -7962,6 +7962,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
         "evidence/serve-chatkit-registered-mcp-20261202/managed.json",
@@ -9063,7 +9064,7 @@
         "delivery": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "managed_faults_verified",
+        "stage": "issued_rev652_recovery_verified",
         "agent_and_chatkit": true,
         "registered_children": [
           "function",
@@ -9075,9 +9076,7 @@
           "route inventory with 41 mutation controls",
           "two targeted capability migration checks"
         ],
-        "pending": [
-          "stopped publication and operator handoff"
-        ],
+        "pending": [],
         "sdk_actor": "tools/serve_responses/agent_program_tools_sdk.mjs",
         "evidence": "evidence/serve-application-programs-20261202/business.json",
         "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
@@ -9091,11 +9090,12 @@
         "false_positive_mutations": 3,
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
-        "issued_default": false,
+        "issued_default": true,
         "qualification": "evidence/serve-application-programs-20261202/qualification.json",
         "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
         "managed": "evidence/serve-application-programs-20261202/managed.json",
-        "packages": "evidence/serve-application-programs-20261202/packages.json"
+        "packages": "evidence/serve-application-programs-20261202/packages.json",
+        "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       }
     },
     {
@@ -12574,10 +12574,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 650,
-        "receipt": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/registered-mcp-day-src/.q4t-work/cold650-01/plan.json",
-        "plan_sha256": "43a383dc628c5bb0e213a55fafe624dd83f7e3ed84c2d3892e7f962540ad8c0e",
+        "revision": 652,
+        "receipt": "evidence/serve-application-programs-20261202/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src/.q4t-work/cold652-01/plan.json",
+        "plan_sha256": "21353ad6d598069d36a04841b89e991a9336db84d038c831f9fa850846623e36",
         "model_starts": 0,
         "executed": false
       },
@@ -13219,9 +13219,9 @@
       ],
       "evidence": [
         "evidence/serve-chatkit-message-input-20261202/managed.json",
-        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
@@ -13285,7 +13285,8 @@
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-chatkit-output-format-20261202/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -14687,7 +14688,7 @@
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
       },
       "registered_programmatic_tools_20261202": {
-        "stage": "managed_faults_verified",
+        "stage": "issued_rev652_recovery_verified",
         "evidence": "evidence/serve-application-programs-20261202/business.json",
         "engine_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
         "protocol_source_sha256": "b56e157e847382f27800f926b55ad61c2cccd747a77d0ef12c8644a090777cbe",
@@ -14700,14 +14701,13 @@
         "false_positive_mutations": 3,
         "real_direct_counterexamples": 4,
         "tool_result_citation": "[docs/MODEL.md:L1-L3]",
-        "issued_default": false,
+        "issued_default": true,
         "qualification": "evidence/serve-application-programs-20261202/qualification.json",
         "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
         "managed": "evidence/serve-application-programs-20261202/managed.json",
         "packages": "evidence/serve-application-programs-20261202/packages.json",
-        "pending": [
-          "stopped publication and operator handoff"
-        ]
+        "pending": [],
+        "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_registered_output_schema_20261202": {
         "stage": "managed_recovery_verified",
@@ -14745,7 +14745,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev650_delivered_remaining_deliveries",
+      "state": "rev652_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -14755,6 +14755,7 @@
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/packages.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
         "evidence/serve-chatkit-registered-mcp-20261202/release-reference.json",
@@ -14801,13 +14802,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 650,
+        "revision": 652,
         "state": "STOPPED",
-        "primary_manifest_sha256": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
-        "fallback_manifest_sha256": "2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040",
-        "binary_sha256": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
+        "primary_manifest_sha256": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7",
+        "fallback_manifest_sha256": "1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca",
+        "binary_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
+        "evidence": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16518,17 +16519,16 @@
         "evidence": "evidence/serve-speech-voice-discovery-20261202/delivery.json"
       },
       "registered_programmatic_tools_candidate_20261202": {
-        "stage": "managed_faults_verified",
+        "stage": "issued_rev652_recovery_verified",
         "receipt": "evidence/serve-application-programs-20261202/qualification.json",
         "prior_revision": 650,
         "canonical_predecessors": true,
-        "issued_default": false,
+        "issued_default": true,
         "shipping_default_business": "evidence/serve-application-programs-20261202/default.json",
         "packages": "evidence/serve-application-programs-20261202/packages.json",
         "managed": "evidence/serve-application-programs-20261202/managed.json",
-        "pending": [
-          "stopped publication and operator handoff"
-        ]
+        "pending": [],
+        "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_output_schema_candidate_20261202": {
         "stage": "managed_recovery_verified",
@@ -16545,6 +16545,15 @@
         "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
         "installed": false,
         "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+      },
+      "release_revision_650": {
+        "revision": 650,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0",
+        "fallback_manifest_sha256": "2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040",
+        "binary_sha256": "858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
       }
     },
     {
@@ -16719,22 +16728,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/registered-mcp-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "e1db521b6b83ea5676138044207ac05546ea7de8b76cc0bd4d13d8e1ff8bc807",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/registered-mcp-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "07b378a0e64de72cf30bc1507e172aa55cb46f4e8c43765ee53ccdb8d05967b0",
-        "checked_at": "2026-12-01T21:35:36.817509+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "05287687508719a0d572595605fddd4224fd90ccb16533870369fee759b2cdcc",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "d565bc14b84dcd88d4d15b15766cc41b8fb2dc3f8c27fd57aae0349fe3d49d20",
+        "checked_at": "2026-12-02T01:07:33.742428+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 650,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/registered-mcp-day-src",
+        "revision": 652,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-mcp-workflow-src/.q4t-work/registered-mcp-20261202/guardian-primary/bundle",
-          "manifest_sha256": "ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/agent-program-tools-src/.q4t-work/agent-program-tools-20261202/guardian-primary/bundle",
+          "manifest_sha256": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7"
         },
-        "source_commit": "8709b6e4c4addfecd072f36ccd0732aa8d3f779c",
-        "handoff_sha256": "8b7194ea3ae034b5d810645301703de4c766066ee7122f1c870a96c92d2f10ae",
-        "source_files": 720,
+        "source_commit": "f37190618b45b0d0987645df10a0949213cea4d7",
+        "handoff_sha256": "78838ff6d664d4e63f45f3675fdd4c25c87ad0a1b6742e4d3127009d80d3062f",
+        "source_files": 721,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -17143,9 +17152,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 650,
-        "receipt": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
-        "plan_sha256": "e1db521b6b83ea5676138044207ac05546ea7de8b76cc0bd4d13d8e1ff8bc807",
+        "revision": 652,
+        "receipt": "evidence/serve-application-programs-20261202/delivery.json",
+        "plan_sha256": "05287687508719a0d572595605fddd4224fd90ccb16533870369fee759b2cdcc",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
