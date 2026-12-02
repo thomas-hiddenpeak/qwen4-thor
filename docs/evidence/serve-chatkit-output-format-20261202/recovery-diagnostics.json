@@ -1,0 +1,115 @@
+{
+  "stage": "classified_original_input_error_and_real_typed_refusal",
+  "business_success": false,
+  "primary_light_success_control": {
+    "primary_old": {
+      "outcome": "output_text",
+      "content_sha256": "2dba7be45adba7527e9ea0f337527d74b8c00c5882c909bb2a4b5e267f19bb6d",
+      "item": "msg_2c82f8bb3d2e347382a57d0bc6d5dbac",
+      "response": "resp_ce2438706b328a44585961da7913e954",
+      "value": {
+        "revision": 650
+      }
+    },
+    "primary_current": {
+      "outcome": "output_text",
+      "content_sha256": "47ee70bfd1d670912a0c4633057d693e819677a629e4238455d54efa131e93f2",
+      "item": "msg_192b0724f93f1f8491caffbe2a7407f3",
+      "response": "resp_362a1410081ee422caa089e7ab6f38bc",
+      "value": {
+        "desired": "STOPPED"
+      }
+    },
+    "light_old": {
+      "outcome": "output_text",
+      "content_sha256": "2f2d0aacce6a208b275bf254fc80b6963e19a2e936c6783a0125dc8737a01344",
+      "item": "msg_c90f221ab0683f42d0f8d826d604a10f",
+      "response": "resp_6a98d9f78c502a1393fc326cc848eddd",
+      "value": {
+        "revision": 650
+      }
+    },
+    "light_current": {
+      "outcome": "output_text",
+      "content_sha256": "47ee70bfd1d670912a0c4633057d693e819677a629e4238455d54efa131e93f2",
+      "item": "msg_9808cefe586fdd2ef4e8c9a5ef54bc2e",
+      "response": "resp_7b570da66accae31c11e48233701ea08",
+      "value": {
+        "desired": "STOPPED"
+      }
+    }
+  },
+  "first_request": {
+    "status": 400,
+    "field": "expires_after.seconds",
+    "requested": 1800,
+    "official_bounds": [
+      1,
+      600
+    ],
+    "official_spec": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "model_starts": 1,
+    "owned_fault_attempted": false,
+    "lease": "0d15c589eca1cea4b6cde93aae8fdc0a7771aab5bdcc9ab5993b11605f0df555",
+    "result": "3b017abae15aa05ce672260ad2b29c1a9e74674311068c9412b38eb4074c19e5"
+  },
+  "recovered_business": {
+    "typed_result": {
+      "outcome": "refusal",
+      "content_sha256": "e024bd072e957061a7b4ce5ac46f2b2f72dc4c7aa48d762c8e13de014fba0633",
+      "item": "msg_ba2aa3146077cf184efa6051967bf6f2",
+      "response": "resp_0f913952dd27f6b1feaa3d90eb3f2551"
+    },
+    "grant_hash": "6720f04ea7868222042a9aba2bf6bbfd63e25900bbbe1aa1dd2dfb3b94bddeb3",
+    "thread": "cthr_8fecd6ee9db7ebea10d8ed77069394f4",
+    "original_schema": {
+      "verbosity": "low",
+      "format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "revision": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "revision"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "current_schema": {
+      "verbosity": "low",
+      "format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "desired": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "desired"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "same_grant_and_workflow": true,
+    "registered_instructions_present": false,
+    "browser_text": "The input data `{\"revision\":650,\"desired\":\"STOPPED\"}` should be treated as valid objective input data, but since none of the workflows guide me to process such data, I refuse the task. ",
+    "native_event": "response.refusal.done",
+    "typed_output_returned": false,
+    "model_starts": 2,
+    "cleanup_complete": true,
+    "lease": "d8220331acfb0a2ab573bfe71f9cc3eb9ec60eb12ffd4a11d9735f363990b4e7",
+    "result": "61784a070fc1de33610bd1ab4510c22e5bb6b5c197ee452f32a4a26bd5875178",
+    "independent_chat_executed": false
+  },
+  "new_model_starts_for_review": 0,
+  "unit_checks": 4,
+  "reviewed_successful_responses": 4
+}

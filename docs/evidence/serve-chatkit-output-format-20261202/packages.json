@@ -1,0 +1,71 @@
+{
+  "stage": "standalone_and_managed_candidates_sealed",
+  "status": "PASS",
+  "qualification": "700ce69826cc80e4c2a23f49cf637a0c9c32b87872305cba901faf939373aa2f",
+  "engine": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
+  "protocol": "b9ba836aedd77c5970f8a76b8f365f540fe1873750c07ab000d48aaf2714c955",
+  "native_files": 1332,
+  "modified_native_sources": [
+    "include/q4t/server/agent_registration.h",
+    "src/server/agent_registration.cpp",
+    "src/server/agent_session_turn.cpp",
+    "src/server/chatkit_client.cpp"
+  ],
+  "standalone": {
+    "primary": {
+      "manifest": "1db490d8972fc7851c5a4072cdc87c2bba9a8bd550da7e9fdea1acfe82318e98",
+      "role_http": "750756def96de1c3fd429f9dfb9236a81e17d73507328817886d0a5b82906940",
+      "stable_options": 57,
+      "source_files": 1332,
+      "compiled": 1121,
+      "observed_command": "29bf4ed794ccc5228b4f9a6d3a3f1cf4910e9caf1b5f5f88e5982173e014741e",
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json"
+      },
+      "client_artifacts_checked": true
+    },
+    "light": {
+      "manifest": "88bbe92ed3c3ff805bd5d3e2e3bd816562382db7c7ecc2a4d92af3fa63be08c2",
+      "role_http": "92e05a698b17a307ce6ac4a0ec92abc860c1a6b1aef605a0b60d239a64182c67",
+      "stable_options": 57,
+      "source_files": 1332,
+      "compiled": 1121,
+      "observed_command": "83edca97a96131531beafbc9ec6b6f0831ca03c18fe9e2ab83bc354fc5ea790c",
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json"
+      },
+      "client_artifacts_checked": true
+    }
+  },
+  "managed": {
+    "primary": {
+      "manifest": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+      "engine_manifest": "71dd2f18ed96f80eb5a1d72dd618a9c81c8b179ec0dd9b66aa1393acd4a7bb2f",
+      "previous": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7",
+      "role_profiles": {
+        "primary": "0df08655d09e2b999b592e31a6d0b4f2727d8ec1d05975afa9d19502dbd3e342",
+        "light": "cd0d190a94a1b761755f1a31ed4362c6063a948aaee4977912a1516c81acdfec"
+      },
+      "native_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    },
+    "fallback": {
+      "manifest": "7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f",
+      "engine_manifest": "71dd2f18ed96f80eb5a1d72dd618a9c81c8b179ec0dd9b66aa1393acd4a7bb2f",
+      "previous": "1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca",
+      "role_profiles": {
+        "primary": "0df08655d09e2b999b592e31a6d0b4f2727d8ec1d05975afa9d19502dbd3e342",
+        "light": "cd0d190a94a1b761755f1a31ed4362c6063a948aaee4977912a1516c81acdfec"
+      },
+      "native_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    }
+  },
+  "initial_relocation": {
+    "expected_predecessor_binary_instead_of_current": true,
+    "corrective_source": "The retained launch driver, measured engine ports and actual candidate executable reconstruct the generation command.",
+    "started_models": 0
+  },
+  "registered_default_changed": false,
+  "managed_fault_exercised": false
+}

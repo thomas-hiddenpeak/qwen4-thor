@@ -253,6 +253,7 @@ jobs:
           tools.serve_recovery.test_configured_speech_qualification
           tools.serve_recovery.test_workflow_mcp_qualification
           tools.serve_recovery.test_workflow_program_qualification
+          tools.serve_recovery.test_chatkit_schema_qualification
           tools.serve_service.test_tts_package.TtsPackage
           tools.native_tts.test_managed_service.ManagedSpeech
           tools.native_asr.test_active_cancellation.ActiveCancellation
@@ -324,6 +325,7 @@ jobs:
             tools.serve_realtime.test_mcp_finalizer \
             tools.serve_realtime.test_mcp_recovery_sdk \
             tools.serve_responses.test_agent_program_receipt \
+            tools.serve_responses.test_chatkit_schema_receipt \
             tools.serve_responses.test_mcp_business_peer \
             tools.serve_recovery.test_profile_mcp \
             tools.serve_recovery.test_profile_trace \

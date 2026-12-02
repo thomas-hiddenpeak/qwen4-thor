@@ -1,0 +1,132 @@
+{
+  "stage": "verified_pre_fault_signed_schema_after_model_and_gateway_recovery",
+  "status": "PASS",
+  "accepted_model_starts": 4,
+  "diagnostic_model_starts": 3,
+  "original_grants_executed": 2,
+  "independent_chats": 2,
+  "protected_files_during_fault": 20,
+  "input_document": "docs/evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
+  "input_revision": 650,
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+      "model_starts": 2,
+      "seconds": 482.6315382188186,
+      "managed_fault": "gateway_sigabrt_version_takeover",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "strict_samples": 477,
+      "original_grant": "cksess_43e2cd0847d71b4397edcd5a4b2018d63e313083ef6aa764dce26c6ea35eced4",
+      "workflow": "agent_eadb8c2deff02e6526ec663e72adc2c0",
+      "updated_field": "revision",
+      "retained_field": "desired",
+      "original_grant_hash": "ddcb85bf02b7a05d0c11281597fe10e1b18f31a713abcb71603fb7febb7cd539",
+      "instructions_sha256": "720d7201a0eee752532043db3d60e27ec43c794e6f6a31093eaafeabdf3a493b",
+      "typed_output": "output_text",
+      "thread": "cthr_f4f64d88f62666bc8b00f35eb286db30",
+      "response": "resp_24be8776132647ee8711d332c3e5471a",
+      "item": "msg_7a3aa62c1f05e82b41d829070b8e1c91",
+      "answer": {
+        "desired": "STOPPED"
+      },
+      "strict": true,
+      "content": "47ee70bfd1d670912a0c4633057d693e819677a629e4238455d54efa131e93f2",
+      "events": 13,
+      "stream": "12cdae89c47db033ecbfb88027b76ec41c9e31c016d7ccaaefab8cf5c59f3cc3",
+      "cross_project": [
+        404,
+        404
+      ],
+      "cancelled": 401,
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "f4cc1645900864dbe0c9043e0260cf95711a870a5bafd5cc4fdcff4d43b3c2d6",
+      "monitor": "3e8b7ac2f7d3e1ccf5ce904da8a28e94b7e37ec2faedd0de527901b98c4a5abb",
+      "result": "8c2a33d037b0a3b746b2ecf2a6a67cb7b8fca793127361f5bb28cc38d5882357",
+      "origin": "3f64da4a32ed3e3ecef1a636d440e0cdacdbd12d3e358d3777b13bd43d431dfa",
+      "registered_revision": 652,
+      "accepted_sha256": "8c95266944e5b041db167be4903a3e3ceb834f5abcc4b27c93153441856c92fb"
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f",
+      "model_starts": 2,
+      "seconds": 247.81834720261395,
+      "managed_fault": "model_sigkill_same_guardian",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "strict_samples": 246,
+      "original_grant": "cksess_bdcd8a34de769fbc036c92ef8de45de535ab75f2d5933c3cf6bab9d0de45862d",
+      "workflow": "agent_2010e1450f41a548612c51a7990336ff",
+      "updated_field": "desired",
+      "retained_field": "revision",
+      "original_grant_hash": "1edb471fe0a74b98e474b5c05f74cc441c69d4ab63edd6cb76c5aed32dabd197",
+      "instructions_sha256": "720d7201a0eee752532043db3d60e27ec43c794e6f6a31093eaafeabdf3a493b",
+      "typed_output": "output_text",
+      "thread": "cthr_6fe66bf8ea7f7b0ddd044766ff1fa77c",
+      "response": "resp_fdb33a396338e247153acf629cd84858",
+      "item": "msg_eabfd94753043c5c4e9eae767b78836a",
+      "answer": {
+        "revision": 650
+      },
+      "strict": true,
+      "content": "2dba7be45adba7527e9ea0f337527d74b8c00c5882c909bb2a4b5e267f19bb6d",
+      "events": 14,
+      "stream": "88f0bfa741dfb2306ebe3c6ef085fb8934fd12820b9ce44ff4b3d88bf776dbbb",
+      "cross_project": [
+        404,
+        404
+      ],
+      "cancelled": 401,
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "dfcec8e761ee535d964da89f5be37e5e72dda11fbf812065bc95c0a0475b5d6e",
+      "monitor": "ba95d1e14e677a2c9a045f2bc76d2ccfef943c00c86bf3bddf56b11ce4cc1023",
+      "result": "d051060da53ff34e3b7a99161d284b2399592efcef187c9c30485110d5933675",
+      "origin": "7e181c301055de0bcfa81fea3bdb1c90e848964754c45bb99e9a97c5233c233d",
+      "registered_revision": 652,
+      "accepted_sha256": "0a47ab6b7652c2a35135c6dd92c267c4201df5b3d5b9cde8735f546e7ddf67fd"
+    }
+  },
+  "packages_sha256": "34f1cae28ec85b7054a9dc9004f8a11b6d610e5b32a3164f3006fbf5773b26a5",
+  "first_fallback_attempt": {
+    "status": "COMMAND_FAILED",
+    "kind": "HTTP 400 before fault",
+    "param": "expires_after.seconds",
+    "limit": [
+      1,
+      600
+    ],
+    "requested": 1800,
+    "corrected": 600,
+    "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "stopped_clean": true,
+    "model_starts": 1,
+    "lease": "0d15c589eca1cea4b6cde93aae8fdc0a7771aab5bdcc9ab5993b11605f0df555",
+    "result": "3b017abae15aa05ce672260ad2b29c1a9e74674311068c9412b38eb4074c19e5"
+  },
+  "prior_business_refusal": {
+    "evidence_sha256": "7af4f061dd29ad8bb66f495b540e65909cc722701749fad9172aa4fc9e41f05a",
+    "business_success": false,
+    "typed_output_returned": false,
+    "model_starts": 2
+  },
+  "physical_nvml_loss_exercised": false,
+  "changed_registered_service": false
+}

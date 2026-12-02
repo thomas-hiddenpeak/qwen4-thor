@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-web-preview-content-20261201/delivery.json",
@@ -1305,10 +1306,16 @@
         "managed": "evidence/serve-speech-voice-discovery-20261202/managed.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "light_native_tls_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
-        "registered_default_changed": false
+        "registered_default_changed": false,
+        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
+        "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false,
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       }
     },
     {
@@ -3755,6 +3762,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
@@ -4702,10 +4710,16 @@
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "light_native_tls_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
-        "registered_default_changed": false
+        "registered_default_changed": false,
+        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
+        "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false,
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       }
     },
     {
@@ -13138,6 +13152,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
@@ -14627,10 +14642,16 @@
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "light_native_tls_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
-        "registered_default_changed": false
+        "registered_default_changed": false,
+        "capacity_evidence": "evidence/serve-chatkit-output-format-20261202/primary-light.json",
+        "qualification": "evidence/serve-chatkit-output-format-20261202/qualification.json",
+        "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false,
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       }
     },
     {
@@ -14643,6 +14664,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
@@ -16417,6 +16439,14 @@
         "managed": "evidence/serve-application-programs-20261202/managed.json",
         "pending": [],
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
+      },
+      "chatkit_output_schema_candidate_20261202": {
+        "stage": "managed_recovery_verified",
+        "evidence": "evidence/serve-chatkit-output-format-20261202/packages.json",
+        "installed": false,
+        "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
+        "original_refusal_business_pass": false,
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "release_revision_650": {
         "revision": 650,
