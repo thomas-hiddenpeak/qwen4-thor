@@ -32,7 +32,7 @@ ObjectReply ChatServer::RunNativeSeparator(
   if (cancelled()) return interrupted();
   SeparatorResourcePlan resources;
   auto status = PlanSeparatorServiceResources(separator_limits_, &resources);
-  if (!status || !runtime::ReadSystemMemory().CanAllocate(
+  if (!status || !runtime::CanAllocateOptionalMemory(
                      resources.request_host_bytes + (512ULL << 20)))
     return Error(503, "separator_resource_exhausted",
                  "Separator host memory unavailable");
@@ -120,7 +120,7 @@ ObjectReply ChatServer::RunNativeSeparator(
       const auto shared = ObserveHealth();
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-      if (!runtime::ReadSystemMemory().CanAllocate(layout.bytes +
+      if (!runtime::CanAllocateOptionalMemory(layout.bytes +
                                                    (512ULL << 20)))
         return failed(AsrFailure::kResource, "Separator memory unavailable");
       RequestDiagnostics::ExecutionScope work(diagnostic,

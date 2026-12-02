@@ -93,7 +93,7 @@ ObjectReply ChatServer::EnsureNativeEmbedding(bool weights,
     // These are estimates, not a reservation or a guarantee against host OOM.
     const uint64_t estimate =
         kHostMargin + (weights ? 2 * kNativeEmbeddingFileBytes : 0);
-    if (!runtime::ReadSystemMemory().CanAllocate(estimate))
+    if (!runtime::CanAllocateOptionalMemory(estimate))
       return fail(EmbeddingFailure::kResource, "embedding_resource_exhausted",
                   "Embedding host memory admission unavailable");
     embedding_load_attempts_.fetch_add(1);
@@ -129,7 +129,7 @@ ObjectReply ChatServer::EnsureNativeEmbedding(bool weights,
       if (!healthy)
         return fail(EmbeddingFailure::kDevice, "gpu_unhealthy",
                     "Shared GPU is unavailable");
-      if (!runtime::ReadSystemMemory().CanAllocate(assets.WeightBytes().size() +
+      if (!runtime::CanAllocateOptionalMemory(assets.WeightBytes().size() +
                                                    kHostMargin))
         return fail(EmbeddingFailure::kResource, "embedding_resource_exhausted",
                     "Embedding device memory admission unavailable");
@@ -297,7 +297,7 @@ ObjectReply ChatServer::RunNativeEmbeddingInput(
     });
     model::EmbeddingComputeResult step;
     if (phase == -1) {
-      if (!runtime::ReadSystemMemory().CanAllocate(layout.bytes + kHostMargin))
+      if (!runtime::CanAllocateOptionalMemory(layout.bytes + kHostMargin))
         return Error(503, "embedding_resource_exhausted",
                      "Embedding workspace memory admission unavailable");
       const auto memory = detail::AllocateCudaMemory(
