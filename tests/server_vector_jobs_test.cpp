@@ -267,17 +267,33 @@ Q4T_TEST(vector_jobs_live_and_unknown_owners_are_never_stolen) {
   Fixture f;
   ObjectStore objects(f.objects);
   const auto live = Seed(objects), unknown = Seed(objects);
-  VectorIngestionClaim first, second;
   VectorStores stores(objects);
-  Q4T_CHECK(Ok(stores.Claim(Access(), live.store, live.file,
-                            OutputJson(CurrentResponseOwner()), 1, &first)));
-  Q4T_CHECK(Ok(stores.Claim(Access(), unknown.store, unknown.file,
-                            "unavailable-process-monitor", 1, &second)));
+  const auto expire_claim = [&](const Seeded& seed, const std::string& owner) {
+    VectorIngestionClaim claim;
+    auto acquired =
+        stores.Claim(Access(), seed.store, seed.file, owner, 60, &claim);
+    if (!acquired.ok()) return acquired;
+    auto record = stores.LoadRecord(Access(), seed.store, seed.file);
+    if (!record.ok()) return record;
+    ObjectRequest write;
+    write.operation = ObjectOperation::kPut;
+    write.kind = ObjectKind::kVectorStoreFile;
+    write.scope = Access().scope;
+    write.id = seed.member;
+    write.expected_revision = record.value.GetInt("revision");
+    write.created_at = record.value.GetInt("created_at");
+    write.expires_at = record.value.GetInt("expires_at");
+    write.data = *record.value.Find("data");
+    Set(&Field(write.data, "job"), "deadline_at",
+        Number(std::time(nullptr) - 1));
+    return objects.Execute(write, Access().deadline);
+  };
+  // Recovery reads two persisted, expired claims with their real owner IDs.
+  Q4T_CHECK(Ok(expire_claim(live, OutputJson(CurrentResponseOwner()))));
+  Q4T_CHECK(Ok(expire_claim(unknown, "unavailable-process-monitor")));
   std::atomic<int> calls{0};
   VectorJobs jobs(objects, f.clients, f.jobs, Encode, Embed(calls));
   Q4T_CHECK(Wait([&] { return jobs.Health().recovery_pending == 2; }));
-  // Even expired ownership remains protected while its death is unproven.
-  Q4T_CHECK(Wait([&] { return std::time(nullptr) > first.deadline_at; }));
   Q4T_CHECK(calls == 0 && jobs.Health().owned == 0);
   Q4T_CHECK(Status(objects, live) == "in_progress");
   Q4T_CHECK(Status(objects, unknown) == "in_progress");

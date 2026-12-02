@@ -1072,10 +1072,12 @@ Q4T_TEST(
     request.operation = ObjectOperation::kPut;
     request.expected_revision = loaded.value.GetInt("revision");
     request.created_at = loaded.value.GetInt("created_at");
-    request.expires_at = std::time(nullptr) + 1;
-    expires = request.expires_at;
+    request.ttl_seconds = 1;
     request.data = *loaded.value.Find("data");
-    Q4T_CHECK(Ok(objects.Execute(request, Access().deadline)));
+    auto written = objects.Execute(request, Access().deadline);
+    Q4T_CHECK(Ok(written));
+    expires = written.value.GetInt("expires_at");
+    Q4T_CHECK(expires > written.value.GetInt("created_at"));
   }
   const auto until = Clock::now() + 2s;
   while (std::time(nullptr) < expires && Clock::now() < until)

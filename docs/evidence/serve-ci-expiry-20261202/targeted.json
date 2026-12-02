@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "under_test": "test fixtures only",
+  "original_ci_failures": [
+    {
+      "pull_request": 271,
+      "job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46812489534/job/143225933218",
+      "test": "batch_recovery_scan_preserves_expired_active_root_until_terminal_cleanup",
+      "error": "object_not_found: Object retention has expired",
+      "original_job_log_sha256": "c1aaf09320fe18e7dcc3d506620a75b3bda578e4c10954b818ebd5b0c47d7cd5"
+    },
+    {
+      "pull_request": 272,
+      "job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46813990935/job/143230913809",
+      "test": "vector_jobs_live_and_unknown_owners_are_never_stolen",
+      "error": "object_mutation_expired",
+      "original_job_log_sha256": "f87871fbdc728958a85903670941b27189200575adc050f372a278a578b09ade"
+    }
+  ],
+  "tests": {
+    "batch_recovery_scan_preserves_expired_active_root_until_terminal_cleanup": "c32c358d317711eef6d7b1576f085c8375166d4fe4f4c8f73ad6b2059db1dcde",
+    "vector_jobs_live_and_unknown_owners_are_never_stolen": "ac40c035c79b891014c78ee984a40841ca5bb750a5a4a10748f6bdc0aa2ccf97",
+    "vector_jobs_dead_process_is_recovered_with_original_attempt_budget": "1286ace18f171b0bcd613bcaa85662fe1c69ccaf75371f31046b24610c506cfd"
+  },
+  "host_test_binary_sha256": "b96f22822237dad74ccb4ee5d63a97b385d56d758138fc50f5a7a04076d69b9b",
+  "writes_to_registered_service": 0,
+  "model_starts": 0
+}
