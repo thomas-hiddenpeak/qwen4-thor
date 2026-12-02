@@ -1,0 +1,255 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 664,
+    "version_revision": 261,
+    "profile_revision": 144,
+    "previous_profile_revision": 143,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+    "fallback": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+    "engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 662,
+  "previous_delivery": "f0abd12c9e09b8834c8708cae337448c6b68067f8a95487a678f1e25657b1b77",
+  "engine_source": "afe9f71d615311515da50de8c9207c0ed8dbd824",
+  "reviewed_source": {
+    "state": "MERGED",
+    "head": "45ad35fe422f40d99a70817208023b8155ff5b5c",
+    "merge": "cbe84dc108dc4603694703aeac5e97bcbc681232",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/284",
+    "head_in_main": true,
+    "checks": [
+      {
+        "id": 143702404986,
+        "name": "host-contracts",
+        "event": "pull_request",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46948273882/job/143702404986"
+      },
+      {
+        "id": 143702322220,
+        "name": "host-contracts",
+        "event": "push",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/46948249315/job/143702322220"
+      }
+    ]
+  },
+  "operator_source": "45ad35fe422f40d99a70817208023b8155ff5b5c",
+  "evidence_sha256": {
+    "cpu.json": "3828e8f9cedf08b8e11505142f1c3ef2b6a369e0d21701c6bff5e2fa7904543e",
+    "business.json": "4f068201f7719d482e53aa0dba1bc12c9a56330d7a7b4753d123dda3627b6ff2",
+    "qualification.json": "72e569390859c2f7c4829dc399cbc275e8269576e3e1afbf674aee43aaab2002",
+    "packages.json": "0f8223dcad1df384117ac48a125c1bdec70c1ceb467cd3b5f3709c62f3bcfe65"
+  },
+  "managed_acceptance": "f062fbbcb39321f58d591d56d373b4a706e794db4f1a0d74d3809ae71946317b",
+  "managed_model_starts": 4,
+  "earlier_managed_starts": 3,
+  "protected_files_during_fault": 20,
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-delegation-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "07f9ca9d65fd2d6aeffc4e8194cfc1bd70b6b28f8dfe4be74d2e43727bf3b297",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-delegation-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "7254e2215b5f22a35d5bf4f2ca9a7273b1a5507b917e459c8dddf8a9b7de38f7",
+    "checked_at": "2026-12-02T21:45:59.169677+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "software_modules": 12,
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "source": "45ad35fe422f40d99a70817208023b8155ff5b5c"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-delegation-day-src/.q4t-work/cold664-01/plan.json",
+    "plan_sha256": "0bfa89a2eb376fd8fdb88521a5905b4277dd92f80e5d9ab6d5436d2c8c1f01c7",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7"
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "4ce13cc2b06340ccb82508d13833458584dd041b106e7e39e77048f2faf9a2b5",
+      "samples": 2937,
+      "monitor_sha256": "2eed2219bf738bb0f714541a0c8d020f73b405442b8536e33d6e9cfe83112bc9",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "00a525a98d9ff881b33f169f43822d5fef82e68bf1f76c66a22b0ebb8122b21d",
+      "samples": 2841,
+      "monitor_sha256": "b98267d95a65ea13e3beb5a44466e3d6c3e89d132c807f1cc815565e37121c5f",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "1afa7e46cb7f1c2d037ee8c85ec5a9b22b49bf27944a907503bd4322fcc2537a"
+        ],
+        "sha256": "7a326c07bf550716d0b4b5188fd38ed886b67db966c5018dbeac9df6b7a245f8",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "9829806b-6de7-4a4c-9863-3724dc934a5d"
+        ],
+        "sha256": "0bb276848e28de6afecf2843850e9df123f89b17eb8f55ef0a059a264f9c49c4",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "5749504e-dcfc-49b7-97be-5ba86b1a42f0"
+        ],
+        "sha256": "75137af7888c46d2f7c10ea335490f77bc2a9bd7a6f19c710574cfe9f40eff4e",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "profile_migration": {
+    "from_revision": 143,
+    "to_revision": 144,
+    "request": "11ec8044-b786-49fd-9cf6-f2f3453fea6a",
+    "migration_request": "0b8747dd-d805-50d6-b718-77c77b2452e1",
+    "bound_registry": "6d9e5800331a177812f0d432a93fc748175044be8ce53aa937c4bd55d93498f6",
+    "policy": "c56d273953a0fbc16aac2fb6ed78cedf0218712c7d0031e2bff20fb29af06c1f",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "retained_native_provenance": {
+    "status": "REUSED_VERIFIED_NATIVE_PROVENANCE",
+    "source_acceptance": "aa79a39f76aefae566dfa3f379fc60ec352229ef3b3a314ef1cd5c09b5b6bfc7",
+    "native_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "retained_distinct_tests": 37,
+    "retained_logs": {
+      "cold-native-cpu.log": "b091c6bc0f47d3993a7f183c755b407a04ce938ba99e8356d6e423e220790709",
+      "cold-native-owner-cpu.log": "201897b30cafe18c0d6164478a7bf56d07f83f98d43f81a1fe7f7706208654ea",
+      "cold-native-soak-cpu.log": "d325ce2fd873cb0d355e7d28f3df2ee679e3ee095f3e01a2da0f83c526018faf",
+      "cold-native-soak-cpu-02.log": "4e368aeafe5643d3dbe0ce6c43a01f77eb8498970d9a594080d0d174f936b516"
+    },
+    "roles": {
+      "primary": {
+        "manifest": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+        "predecessor": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac",
+        "native_build": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+        "native_sources": 86,
+        "native_artifacts": {
+          "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+          "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+          "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+          "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+        },
+        "historical_inputs_differing_from_current": [
+          "CMakeLists.txt",
+          "include/q4t/server/voice_request.h"
+        ]
+      },
+      "fallback": {
+        "manifest": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+        "predecessor": "faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d",
+        "native_build": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca",
+        "native_sources": 86,
+        "native_artifacts": {
+          "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+          "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+          "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+          "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+        },
+        "historical_inputs_differing_from_current": [
+          "CMakeLists.txt",
+          "include/q4t/server/voice_request.h"
+        ]
+      }
+    },
+    "new_low_level_tests": 0,
+    "model_starts": 0,
+    "physical_cold_executed": false
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+      "fallback": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "inspection_inputs_sha256": "d3fada33eac56327a0f356763dcb887399b9fa6f31a88af4c512597bc40d0a3f",
+  "frozen_publication_inputs": 145,
+  "tenant_prompt_limit_tested": 8192,
+  "other_tenant_limit_preserved": 4096,
+  "issued_client_policy_unchanged": true,
+  "systemwide_nvml_cold_executed": false,
+  "soak_hours_executed": 0,
+  "first_maintenance_attempt": {
+    "status": "ENV_ABORT",
+    "phase": "pre_maintenance_bundle_verification",
+    "reason": "competing workload during lease",
+    "source": "Explicit CPU-only q4t_host_tests still matches the strict q4t test process guard.",
+    "lease": "609efd2cb9e2682389c1915ae0f85a11a4a6abc23b801c27cae497e056f935c9",
+    "monitor": "8196c0e9267b58c1744639b5016b2234be199ade8f7f43c371aabc860a4c0223",
+    "events": "6afb39a0c0757bc9c37c3c8d80a09c3bf48c271a5d13d2d5aab1555f26032a18",
+    "log": "0ecbf33a3b207bf9b880d39bee312c6afec7f66ca617f503f6ef619d722e4bb7",
+    "original_inputs": "7552b1f5c70c7944b13c5424bedef09ce82d3b4df3cf7a8cf2c9adfd9fb93f51",
+    "cpu_receipt": "8c7a3964d21b48fafb7a085cffcb7d7d3228ca902022aeefec44328f26e55f2d",
+    "cpu_fixture": "c4e2d4b0cd930b51d95d7bc87f3e55d73b89516b0f1ebfef46ecac5e35c07a15",
+    "samples": 15,
+    "nvml_model_contexts": 0,
+    "conflicts": 2,
+    "owned_fixture_finished": true,
+    "maintenance_files_written": 0,
+    "publication_intent_created": false,
+    "registered_revision": 662,
+    "protected_files": 20,
+    "remediation": "Run these host fixtures and managed issuances under the same operator lock; retain the original strict GPU guard."
+  }
+}

@@ -1,5 +1,11 @@
 # N04 原生密钥、客户端策略与配额连续性
 
+## ChatKit 委派工作流的客户输入配额
+
+`max_prompt_tokens` 约束一次逻辑请求内所有模型步骤的累计输入。父助手选择工具、子助手执行任务、父助手读取工具结果时，都可能再次向模型提交历史。如果下一步会超限，原生 Response 标记为 `failed`，`error.code` 为 `client_prompt_limit_exceeded`。`usage.input_tokens` 记录已经执行的步骤，因此该值可能低于触发拒绝的上限。
+
+这次工作流在 4,096 token 的客户配额下完成了子助手计算，父助手回填时被拒绝。另一回合在 6,144 token 配额下多了一次纠错，也触发了上限。只有隔离客户通过 `q4t service limits-propose` 和 `limits-apply` 调到 8,192 token。另一客户仍为 4,096，服务发行沿用原有客户配额。 [两次拒绝与故障后的实际结果](evidence/serve-chatkit-agent-workflow-20261203/managed.json)
+
 ## Files 容量策略与旧包回退（2026-11-10，A09接入中）
 
 Files 独立容量使用私有客户端策略 v4 的 `max_file_body_bytes`，
