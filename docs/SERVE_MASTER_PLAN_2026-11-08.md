@@ -12,6 +12,8 @@ Thor 的 q4t 私有池在 32 MiB 上限下拒绝了第二条流的 12 MiB 申请
 
 R08 的可选私有池已接入原生启动、封包、配置观测和恢复资格。配置单位为 MiB。监护拒绝缺失、取整后不符或恢复时丢失的生效上限。独立的整机统一 DRAM 边界仍待解决。 [CPU 验证](evidence/serve-private-async-pool-20261202/cpu.json)
 
+Thor 在同一 128 MiB 服务叶拒绝了逐页写入的 256 MiB 匿名分配，实际回收 1 个探针，oom_kill 计数为 2、组回收计数为 1。随后 GPU 写遍 256 MiB 的 CUDA 池分配，持有时服务叶两次读数分别为 54.41、54.09 MiB。同步释放后池还保留 256 MiB，trim 后实测 0 MiB。该内核上的 memory.max 无法单独限制这条 CUDA 路径。本次启动模型 0 次，两个探针和临时资源域已回收。 [内核与设备记录](evidence/serve-resource-pool-quota-20261202/memory-max.json)
+
 Thor 已登记 rev660 主包和回退包。网页查询由部署方显式配置。模型重建和网关故障接管后，六版官方 SDK 均能取回此前的引用和流式终态。显式配置的部署在上游断连时仍可查询有效缓存。发布期间模型启动 0 次，13 份客户及恢复文件内容一致。24 小时运行计划和独立冷启动预检均已更新。 [发行与交接回执](evidence/serve-mediawiki-search-20261202/delivery.json)
 
 显式配置 Wiki 搜索的服务在上游断连后对新在线查询返回 503。模型进程被终止并重建前后，客户都能从有效缓存查到 search 和正确引用，恢复后也能读回原回答。跨客户查询返回 403，读取他人的对象返回 404。两代模型均已回收，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
