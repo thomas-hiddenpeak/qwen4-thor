@@ -1,0 +1,40 @@
+{
+  "source": {
+    "repository": "openai/chatkit-python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "files": {
+      "chatkit/types.py": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "chatkit/server.py": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+      "LICENSE": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    }
+  },
+  "routes": {
+    "threads.create": {
+      "accepted": 4,
+      "rejected": 4
+    },
+    "threads.add_user_message": {
+      "accepted": 4,
+      "rejected": 4
+    }
+  },
+  "input": {
+    "content": [],
+    "attachments": [],
+    "inference_options": {}
+  },
+  "quote_forms": [
+    "omitted",
+    "null",
+    "empty",
+    "nonempty"
+  ],
+  "invalid": [
+    "missing content",
+    "missing attachments",
+    "missing inference_options",
+    "numeric quote"
+  ],
+  "record_type": "pinned_upstream_cpu_input_contract",
+  "native_runtime_evidence": false
+}

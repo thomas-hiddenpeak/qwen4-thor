@@ -1,0 +1,211 @@
+{
+  "stage": "chatkit_quoted_input_and_cross_capacity_history",
+  "status": "PASS",
+  "engine": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+  "protocol": "7dc4e95a86293cc0e85340a9e4ce36b83bf9ed1560a3c8cbacf89572bbcbd9f7",
+  "compiled_source": "15ae1ad905dc16a6cca8e14f06940b039e9ef951",
+  "initial_business": "7fccc903ec8b9732eca2394c510e1c23caac86949836bdaeea8a3542d8befc41",
+  "source_table": "fbbd65c7059e361cd3ddebd2fa16ecf0fe75badc83f97f868f2bf53aad128277",
+  "accepted_model_starts": 2,
+  "independent_chats": 2,
+  "generations": {
+    "light": 3,
+    "primary": 1
+  },
+  "registered_revision": 652,
+  "installed_default_replaced": false,
+  "roles": {
+    "light": {
+      "role": "light",
+      "mtp_enabled": false,
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+      "protocol": "7dc4e95a86293cc0e85340a9e4ce36b83bf9ed1560a3c8cbacf89572bbcbd9f7",
+      "actor": "c18a6b68fc6b9a582b92ed7bb3a71b53ed7db6ec2b8e9f7a3d452a11f6525f4a",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "28b9ae4ba5166fb2c7342720a1aab5cfe2cbbed88082738ee513a758f58a9d0c",
+      "monitor": "095bc50201e3d50b44767870387c211426ecf32796843f912a5eb3a274d4f3a4",
+      "strict_samples": 35,
+      "config_wire": "14b5510c3698dbf45ed10b38e575c2ac3763da2c0032b3e96c8e1a62d767d789",
+      "discovery": {
+        "wire": "ff639203b8ebb59b004bd51c7480db4718bea4d861d672258de6895ca6db55f5",
+        "previous": "cd0d190a94a1b761755f1a31ed4362c6063a948aaee4977912a1516c81acdfec",
+        "source_wire": "72db0357ce78f5257257b5f905d07670a9ad89445b0874b81510b142371ba30e",
+        "lease": "28b9ae4ba5166fb2c7342720a1aab5cfe2cbbed88082738ee513a758f58a9d0c"
+      },
+      "raw_result": "de6e025cb062ad549b16c9c1a98fbb01af118d8acfdffb57d0cecb6e51496850",
+      "plan": "829c8956b7aa7732903ba9971e75fd18ed655f9941d044f0b4ddf6877fa37870",
+      "source_record": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+      "protected_files": 20,
+      "startup_seconds": 28.586,
+      "elapsed_seconds": 33.125,
+      "fresh_chat": "42",
+      "exit": 0,
+      "remaining_listeners": [],
+      "business": {
+        "source_revision": 650,
+        "quoted_input": "176f1202bfb074657b3d4c20b7172e83b68b02b34daea7ed3625b91f278901e7",
+        "native_turns": {
+          "retry": {
+            "response": "resp_b4712cf8c2cdf623f9fbec436b9aade4",
+            "assistant": "msg_7439880d764f47e69334ac408d48791c",
+            "users": [
+              "item_38db220bfb3260fc721a3d0340d2486a"
+            ],
+            "content_lengths": [
+              1
+            ],
+            "journal_sha256": "54dc4a3112fc2b0aad74e7ae339a0c4c97c16929c052cbae56ba3f2cea4da316",
+            "terminal": "response.completed",
+            "previous_response": null,
+            "sse_sha256": "eadd1ace80c5de6e65afdbb14e268d1c421dd5c7fd02c87314a20d7a44ca1dec"
+          },
+          "create": {
+            "response": "resp_1214b3f058a451ea3ad93aa13eab7adf",
+            "assistant": "msg_8fce31c65bb6d4b569f7fb56c85b3fdd",
+            "users": [
+              "item_38db220bfb3260fc721a3d0340d2486a"
+            ],
+            "content_lengths": [
+              1
+            ],
+            "journal_sha256": "9a736124d36c33e9430cc76a1d5a15ac2b64ad3a7c9684e9fe866f668cfc9151",
+            "terminal": "response.completed",
+            "previous_response": null,
+            "sse_sha256": "0692be511863399262dc8ac1f731e2f0aa294e5e898bb9950c3461e54dcff26b"
+          },
+          "append": {
+            "response": "resp_a75c1967048bfeec87218e181a84e691",
+            "assistant": "msg_8aff80c37754e60626729d7c72845a59",
+            "users": [
+              "item_38db220bfb3260fc721a3d0340d2486a",
+              "item_e7f5a7728cc1d726b28b428c1f04a537"
+            ],
+            "content_lengths": [
+              1,
+              0
+            ],
+            "journal_sha256": "5493bebc75415d6018084d9681e1a99ef898eaeee7066e4bd5cab9fa4a3edd84",
+            "terminal": "response.completed",
+            "previous_response": "resp_1214b3f058a451ea3ad93aa13eab7adf",
+            "sse_sha256": "e7a460e38392c8fd7238bfb85494d9c6579af7fbb9d67f7654a5336c7ed8b11f"
+          }
+        },
+        "thread": "cthr_3b2610a6fe208850c1bb0270433ef494",
+        "visible": [
+          "item_a721c6620c6767051b432e6d09227fb8",
+          "msg_7439880d764f47e69334ac408d48791c"
+        ],
+        "peer": 404,
+        "malformed": 400,
+        "revoked": 401,
+        "native_http_controls": 5,
+        "old_http": 400
+      }
+    },
+    "primary": {
+      "role": "primary",
+      "mtp_enabled": true,
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+      "protocol": "7dc4e95a86293cc0e85340a9e4ce36b83bf9ed1560a3c8cbacf89572bbcbd9f7",
+      "actor": "6d220407ea0cc417844b6555faba54e16cfbd5dd7d507c7764b6177cf87fd2c7",
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "f7d4b7f33d3de5fc953e8e467a543ad6dacea5346eac35757c35586fe8f61727",
+      "monitor": "0ba6bc26835f77f1ff79932d92658792c8da36869efaca50e4ecbd08f0f1198c",
+      "strict_samples": 37,
+      "config_wire": "8128475515a693187c73448222cac50abb2f1381e729fb134762b69477745704",
+      "discovery": {
+        "wire": "f77ee7ff57985a6920f469bc0a434d804dcb2766af0ce4be49322edf39c20ca4",
+        "previous": "0df08655d09e2b999b592e31a6d0b4f2727d8ec1d05975afa9d19502dbd3e342",
+        "source_wire": "e855ad183ab3402969dc5991342a6303ffc67ab14dd943a216b0f0a557765c39",
+        "lease": "f7d4b7f33d3de5fc953e8e467a543ad6dacea5346eac35757c35586fe8f61727"
+      },
+      "raw_result": "d0ad79c2474115659fa80dd901ca1efb1fde9507fade4ed6c76facbbc60c7db5",
+      "plan": "fb15462aa707a26ba9ae0eb0b7e29ae30a375e3d17cafc25d86f36cb71611624",
+      "source_record": "bb1cbe1ab007512b8c0265f93e1fb97f4c2e3305872d3692a60b441d53c94033",
+      "protected_files": 20,
+      "startup_seconds": 31.629,
+      "elapsed_seconds": 34.482,
+      "fresh_chat": "42",
+      "exit": 0,
+      "remaining_listeners": [],
+      "business": {
+        "source_revision": 652,
+        "quoted_input": "1dce0e0457c208dc64d656aa2f59cd4d73caca937114bf7e0544d3e46f4b5809",
+        "source_record": "bb1cbe1ab007512b8c0265f93e1fb97f4c2e3305872d3692a60b441d53c94033",
+        "model_text": "{\"revision\":652}",
+        "original_files": 14,
+        "original_results": [
+          {
+            "id": "resp_b4712cf8c2cdf623f9fbec436b9aade4",
+            "assistant": "msg_7439880d764f47e69334ac408d48791c",
+            "text_sha256": "2dba7be45adba7527e9ea0f337527d74b8c00c5882c909bb2a4b5e267f19bb6d",
+            "denied": 404
+          },
+          {
+            "id": "resp_1214b3f058a451ea3ad93aa13eab7adf",
+            "assistant": "msg_8fce31c65bb6d4b569f7fb56c85b3fdd",
+            "text_sha256": "1f761f66ca62bf9972a1dab7adfd6a4a4b99d649100018068c5ab3a31d794274",
+            "denied": 404
+          },
+          {
+            "id": "resp_a75c1967048bfeec87218e181a84e691",
+            "assistant": "msg_8aff80c37754e60626729d7c72845a59",
+            "text_sha256": "1f761f66ca62bf9972a1dab7adfd6a4a4b99d649100018068c5ab3a31d794274",
+            "denied": 404
+          }
+        ],
+        "prior_thread_denied": 404,
+        "thread": "cthr_3b2610a6fe208850c1bb0270433ef494",
+        "visible": [
+          "item_a721c6620c6767051b432e6d09227fb8",
+          "msg_7439880d764f47e69334ac408d48791c",
+          "item_2650fced781fcce5b30eb6bcbd42d49b",
+          "msg_18b4933b47b6611344a6e6cdb63a77de"
+        ],
+        "new_user": "item_2650fced781fcce5b30eb6bcbd42d49b",
+        "new_assistant": "msg_18b4933b47b6611344a6e6cdb63a77de",
+        "new_response": "resp_96ee10f6f37be0a5462076d9c29589f7",
+        "previous_response": "resp_b4712cf8c2cdf623f9fbec436b9aade4",
+        "native_response": "d21cc06feb40c5ff7933dd68cc187ab699d2f0b8877ea7457083c275ce90baaa",
+        "terminal": "response.completed",
+        "sse": "9b539d8b87b27cec74da83bfc6f3a4b90dc31100d5a39d47a6d366bcad39916a",
+        "malformed": 400,
+        "revoked": 401
+      }
+    }
+  }
+}

@@ -18,6 +18,9 @@
 #include <mutex>
 #include <thread>
 
+#include "q4t/server/agent_registration.h"
+#include "q4t/server/chatkit.h"
+#include "../src/server/object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/lifetime.h"
@@ -430,6 +433,97 @@ int ResponsesJobsFixture(int argc, char** argv) {
     std::fprintf(stderr, "Responses jobs fixture: %s\n", error.what());
     return 1;
   }
+}
+
+Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto config = Config();
+  const auto access = Access();
+  const std::string binding(64, 'b'), issuer(64, 'c');
+  const auto agent = HandleAgentRegistration(
+      objects, "POST", "/v1/agents", R"({"model":"cpu"})", config, access);
+  Q4T_CHECK(Ok(agent));
+  auto create = Parse(R"({"user":"reader","workflow":{}})");
+  Set(Field(&create, "workflow"), "id", *agent.value.Find("id"));
+  const auto grant = HandleChatKit(objects, access, "POST",
+      "/v1/chatkit/sessions", OutputJson(create), {binding, issuer});
+  Q4T_CHECK(Ok(grant));
+  ResponsesJobs jobs(objects, {}, Complete);
+  const auto submit = [&](const Json& input) {
+    auto request = Parse(R"({"type":"threads.create","params":{}})");
+    Set(Field(&request, "params"), "input", input);
+    return Exchange([&](int fd) {
+      const auto client = f.Identity();
+      ClientLease permit;
+      if (!permit.Acquire(f.clients, client, ClientLane::kData))
+        throw std::runtime_error("ChatKit fixture admission");
+      detail::HttpResponseContext::Current(fd)->SetClient(client, &permit);
+      ServeChatKitClient(fd, objects, &jobs, config, Access(),
+                         grant.value.GetString("client_secret"),
+                         OutputJson(request), {binding, issuer}, {}, {});
+    });
+  };
+  const auto empty = Parse(
+      R"({"content":[],"attachments":[],"inference_options":{}})");
+  const char* const quotes[] = {"发布记录 rev650", "", nullptr};
+  for (const auto* quote : quotes) {
+    auto input = empty;
+    if (quote) Set(&input, "quoted_text", object_detail::String(quote));
+    const auto wire = submit(input);
+    if (!wire.starts_with("HTTP/1.1 200"))
+      std::fprintf(stderr, "ChatKit create returned %s\n",
+                   wire.substr(0, wire.find("\r\n")).c_str());
+    Q4T_CHECK(wire.starts_with("HTTP/1.1 200") &&
+              wire.find("actual worker output") != wire.npos);
+    const auto event = wire.find("data: ");
+    Q4T_CHECK(event != wire.npos);
+    const auto start = event + 6;
+    const auto created =
+        Parse(wire.substr(start, wire.find('\r', start) - start));
+    Q4T_CHECK(created.GetString("type") == "thread.created");
+    const auto* info = created.Find("thread");
+    Q4T_CHECK(info && !info->GetString("id").empty());
+    const auto thread = info->GetString("id");
+    const auto items = HandleChatKit(objects, Access(), "GET",
+        "/v1/chatkit/threads/" + thread + "/items?order=asc", "");
+    const auto* page = items.value.GetArray("data");
+    Q4T_CHECK(Ok(items) && page && page->array.size() == 2);
+    const auto& user = page->array.front();
+    const auto* parts = user.GetArray("content");
+    Q4T_CHECK(parts && parts->array.size() == (quote ? 1U : 0U));
+    if (quote) {
+      Q4T_CHECK(parts->array[0].GetString("type") == "quoted_text" &&
+                parts->array[0].GetString("text") == quote);
+      Q4T_CHECK(wire.find("\"quoted_text\":" + OutputJson(object_detail::String(quote)))
+                != wire.npos);
+    }
+    ObjectRequest read;
+    read.kind = ObjectKind::kChatKitThread;
+    read.scope = access.scope;
+    read.id = thread;
+    const auto row = objects.Execute(read, Access().deadline);
+    Q4T_CHECK(Ok(row));
+    const auto id = row.value.Find("data")->GetString("last_response");
+    const auto saved = ResponsesState(objects).ReadRecord(id, Access());
+    Q4T_CHECK(Ok(saved));
+    const auto* journal = saved.value.GetArray("history");
+    Q4T_CHECK(journal && !journal->array.empty());
+    const auto& history = journal->array.front();
+    const auto* content = history.GetArray("content");
+    Q4T_CHECK(history.GetString("role") == "user" && content &&
+              content->array.size() == (quote ? 1U : 0U));
+    if (quote)
+      Q4T_CHECK(content->array[0].GetString("type") == "input_text" &&
+                content->array[0].GetString("text") == quote);
+  }
+  for (const auto* invalid : {
+           R"({"attachments":[],"inference_options":{}})",
+           R"({"content":[],"inference_options":{}})",
+           R"({"content":[],"attachments":[]})",
+           R"({"content":[],"attachments":[],"inference_options":{},"quoted_text":2})"})
+    Q4T_CHECK(submit(Parse(invalid)).starts_with("HTTP/1.1 400"));
+  return true;
 }
 
 Q4T_TEST(
