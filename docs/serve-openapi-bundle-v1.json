@@ -111953,6 +111953,15 @@
             },
             "unevaluatedProperties": false
           },
+          "native_tts_design_health": {
+            "$ref": "#/components/schemas/serve-config-v1.schema.json/$defs/tts_health",
+            "properties": {
+              "model": {
+                "const": "qwen3-tts-12hz-1.7b-voicedesign"
+              }
+            },
+            "unevaluatedProperties": false
+          },
           "native_voice_health": {
             "$ref": "#/components/schemas/serve-config-v1.schema.json/$defs/tts_health",
             "properties": {

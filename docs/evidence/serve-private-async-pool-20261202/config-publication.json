@@ -1,0 +1,26 @@
+{
+  "device_source": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+  "profiles": {
+    "primary": {
+      "http_config_sha256": "9ec88e2e6c8514ea45c9c86a3df300b41b7af700e530bc27e6cca96b1baa4480",
+      "published_fields": 60,
+      "design_model": "qwen3-tts-12hz-1.7b-voicedesign",
+      "state": "disabled"
+    },
+    "light": {
+      "http_config_sha256": "fd23f14087e5493385aa74d7f95a480a11a2f2d583fc1eaead5cac373239cbb2",
+      "published_fields": 60,
+      "design_model": "qwen3-tts-12hz-1.7b-voicedesign",
+      "state": "disabled"
+    }
+  },
+  "previous_schema_failure": "native_tts_design_health was undeclared in both returned configurations",
+  "original_failure_sha256": "43521e0b4885514279803b59e38ba506b9d10b6b55320721b258d1f926bf5a06",
+  "new_schema_sha256": "e6e06d7a7e1aa2a6046a075bcb14708ba374d596f080116e96481f465e473e1a",
+  "new_openapi_sha256": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+  "strict_device_lease_sha256": "ef5c075b5a8d7d8f26e6a50b4f475a597a769d752ca3f6df25cfbd0d7086b1f8",
+  "schema_cpu_cases": 3,
+  "standalone_and_openapi_validated": true,
+  "model_starts_for_schema_correction": 0,
+  "original_business": 4
+}
