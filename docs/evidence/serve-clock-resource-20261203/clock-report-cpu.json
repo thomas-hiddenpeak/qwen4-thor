@@ -1,0 +1,78 @@
+{
+  "status": "PASS_TARGETED_CLOCK_PROMPT_CPU",
+  "source": "ae0f0e353f19b37c6cf3782f8623054b650a9ce6",
+  "engine": "867cad332900b28c3f195836f92fcf51a8d56e10bf22c1130e8a234f9b2b3c1e",
+  "protocol": "5d232874013398974810424e0a0af45296c6df9edcbd437f91adf3ec0ed2a135",
+  "previous_engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+  "native_cases": [
+    "agent_session_time_reminders_refresh_only_in_the_model_prompt",
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "chatkit_queued_clock_restores_its_admitted_setting",
+    "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+    "prompt_queue_restores_frozen_version_after_registry_change_and_delete",
+    "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery",
+    "chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker",
+    "agent_utc_refresh_preserves_other_times_in_both_model_plans",
+    "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+    "unavailable_agent_clock_is_private_and_scoped_to_managed_turns",
+    "refusal_parser_every_split_preserves_text_and_source_offsets",
+    "refusal_parser_marker_data_and_natural_language_are_not_signals",
+    "refusal_parser_requires_independent_matching_receipt"
+  ],
+  "focused_sha256": "e657bd38b4095139369731553e6d4b9463df7ba4af4be60d4d8d9e232fc698fa",
+  "previous_failed_assertion": "07826a5fdb18dcdbb1c1164c3cddbd1c6421bcd8160203ab1ba26cffa46395a3",
+  "source_changes_among_1122": [
+    "src/server/responses_plan.cpp"
+  ],
+  "native_inputs": [
+    {
+      "response": "resp_6a7c4cd00fb4711d2bde37359545ddb2",
+      "enabled": true,
+      "before_tokens": 1025,
+      "after_tokens": 1060,
+      "before_prompt": "07a2066626a8b50fed6fd3af57d8c90432798149f2e0fbf092fbcc4f66851ea5",
+      "after_prompt": "4347883536b5741cc16841acc35d5c8f9645b25345033b4ced66be9b2b52efb1"
+    },
+    {
+      "response": "resp_ea50f93d4786adb62e735f9d1caea2ca",
+      "enabled": true,
+      "before_tokens": 1025,
+      "after_tokens": 1060,
+      "before_prompt": "07a2066626a8b50fed6fd3af57d8c90432798149f2e0fbf092fbcc4f66851ea5",
+      "after_prompt": "4347883536b5741cc16841acc35d5c8f9645b25345033b4ced66be9b2b52efb1"
+    },
+    {
+      "response": "resp_46860eb5f4b0f6ead5eaa8c758ab3a6d",
+      "enabled": true,
+      "before_tokens": 329,
+      "after_tokens": 364,
+      "before_prompt": "c878affcd9ceeb93f25cc5012dd7f0f7338400228675429717e45a4f564a6cde",
+      "after_prompt": "2175eec9d975a14ead7408553c8c17bcb816e502fc63c8fd823e0fa1d154e921"
+    },
+    {
+      "response": "resp_afa079a8603c30acecb2490a5e6f05b4",
+      "enabled": true,
+      "before_tokens": 329,
+      "after_tokens": 364,
+      "before_prompt": "c878affcd9ceeb93f25cc5012dd7f0f7338400228675429717e45a4f564a6cde",
+      "after_prompt": "2175eec9d975a14ead7408553c8c17bcb816e502fc63c8fd823e0fa1d154e921"
+    },
+    {
+      "response": "resp_dea596faf8d63bf59d75285129dddebe",
+      "enabled": false,
+      "before_tokens": 323,
+      "after_tokens": 323,
+      "before_prompt": "dc153f0be37f9f51a560e541a4649023ef6f55eceed6203adda9e57c55c6e6b5",
+      "after_prompt": "dc153f0be37f9f51a560e541a4649023ef6f55eceed6203adda9e57c55c6e6b5"
+    }
+  ],
+  "historical_model_inputs_captured": false,
+  "changed_enabled_tokens": 35,
+  "changed_disabled_tokens": 0,
+  "inventory": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+  "mutation_checks": 41,
+  "model_starts": 0,
+  "initial_comparator_failure": "3c504ca1f3ba7a482fbabbd03772aba6f4b84712922dc8f28cf1b83764b28a06",
+  "comparison_fix": "Normalize the matched clock line, preserving the caller-authored NO_CLOCK literal."
+}
