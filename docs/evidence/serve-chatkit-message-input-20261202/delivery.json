@@ -1,0 +1,270 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 656,
+    "version_revision": 257,
+    "profile_revision": 140,
+    "previous_profile_revision": 139,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+    "fallback": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+    "engine": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 654,
+  "previous_delivery": "../serve-chatkit-output-format-20261202/delivery.json",
+  "engine_source": "15ae1ad905dc16a6cca8e14f06940b039e9ef951",
+  "reviewed_source": {
+    "state": "MERGED",
+    "head": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
+    "merge": "287c2197b1df87a4756f49e94f7306b3edbf3f22",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/267",
+    "head_in_main": true,
+    "checks": [
+      {
+        "name": "host-contracts",
+        "conclusion": "SUCCESS"
+      },
+      {
+        "name": "host-contracts",
+        "conclusion": "SUCCESS"
+      }
+    ]
+  },
+  "qualified_source": {
+    "state": "MERGED",
+    "head": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
+    "merge": "287c2197b1df87a4756f49e94f7306b3edbf3f22",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/267",
+    "head_in_main": true,
+    "checks": [
+      {
+        "name": "host-contracts",
+        "conclusion": "SUCCESS"
+      },
+      {
+        "name": "host-contracts",
+        "conclusion": "SUCCESS"
+      }
+    ]
+  },
+  "operator_source": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
+  "evidence_sha256": {
+    "business.json": "7fccc903ec8b9732eca2394c510e1c23caac86949836bdaeea8a3542d8befc41",
+    "managed.json": "fd006433700985ab90badc5b0cf9aeac67d3dcc69bcd8d285e3e188a2a3a4ab1",
+    "packages.json": "f19536328319559c0d2b7caa4acbefeebfc8448a976db2dff0c993c9331a5b2e",
+    "primary-light.json": "57b3da8be8c80a77e6b382439aa0a964dd4fa3ac05a988d2b51afae0dee2fa32",
+    "qualification.json": "d2472a3fb324dd816c6bf5750f691f8dc0c7963e573232c4c6e65a42aa6d401f",
+    "recovered-quote-refusal.json": "1d6a6b9c14c7849df02f89e2236ccac8cd4c98568581c853af004ec3da8a4c8e",
+    "reference.json": "67d31a32e04250a31c0274ecb6764a7e49487c26a923b8db26dce22847795d5f"
+  },
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "b1a56948fbe533f90ad7cbbb1dc6ada4390d87032321216713fe95983f945e31",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "47d55f93e0d39d64a94b883116e91f8cae137d9e535d261c25669a6c975da707",
+    "checked_at": "2026-12-02T07:17:27.174866+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "native_source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "source": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/cold656-01/plan.json",
+    "plan_sha256": "284b03e7735a6ee5292756dc4f41a0cfb60adaa356e43ee79e00f394ce911f30",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7"
+  },
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "12b0e824968bd68578bafcc00d7783918d38c87d55bb0b621d96b9d2b4c4c879",
+      "samples": 2519,
+      "monitor_sha256": "82c833f2f5c61e5f6569c77450874206ba932c3330ee27f4079b59ee1f9b1983",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "preflight_failure": {
+        "status": "COMMAND_FAILED",
+        "reason": "publisher looked for the continued retirement beside the original unexecuted plan",
+        "no_publication_started": true,
+        "original_lease": "c7663f0fe1c4333fd1a1fff428e08cad46b0fc09db0e322745d79ffeb62fab99",
+        "original_log": "4cc07f95190a169d2881552572fd5dddcb51c51e0715e11e9869e42896612666",
+        "executed_frozen_publisher": "6fbdb03cd6d38d447abd8b57395cb4dcc25d09e0789915e1b1ac1914edd5ac9d",
+        "continued_publisher": "df728a0f3802b1626e6f0a7317c0db6757152d1dcc3114edd78057085c2cf9ee",
+        "native_retired_receipt": "f0e262aabfb784c0c6641ff5865264cba5923a6063075a34c5a39552428f1c02",
+        "native_final_status": "25f678c67d12329eaa2d06cdc34bb1ffd8ebfd752e360d3ecca54aa914a86fa5"
+      },
+      "status": "COMPLETED",
+      "receipt_sha256": "7ecbea473009c9476d6a62145556255bcd58ddaed26aef59cdb724adbd8fac84",
+      "samples": 2674,
+      "monitor_sha256": "c77523f6da8fa646286ee7e5d51f1807a02f50e76a0ed86177e5c8bab9d7b2e3",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "protected_files_during_fault": 20,
+  "profile_migration": {
+    "from_revision": 139,
+    "to_revision": 140,
+    "request": "5de5cdbe-2435-48e0-8741-fa7c1aaaf2b6",
+    "migration_request": "81b631f8-ab88-5fdc-8480-3c9ebe89a7c1",
+    "bound_registry": "95dc296090337c8a47b33906680532a445c9aea441f602e5a5265923a9a68904",
+    "policy": "2e5d72f06c93c68565a9c5a4b21206639732a59be07c8980e64bb0aa98c7e95a",
+    "capacities_unchanged": true,
+    "thresholds_and_budgets_unchanged": true,
+    "protected_runtime_fields": [
+      "selected",
+      "clock",
+      "pending",
+      "not_before_ns",
+      "light_since_ns",
+      "history"
+    ],
+    "protected_file_count": 13,
+    "model_starts": 0
+  },
+  "inspection_inputs_sha256": "cbfa64fe5d0cbba9ad8952e6c4b051fff093bd4618a131d12ae08bfa4cbde577",
+  "frozen_publication_inputs": 107,
+  "retained_native_provenance": {
+    "status": "REUSED_VERIFIED_NATIVE_PROVENANCE",
+    "source_acceptance": "27e8c022218ac9647e19297808a16fdbd994ed18f3b3949e40dd3acbac696ddb",
+    "native_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "retained_distinct_tests": 37,
+    "retained_logs": {
+      "cold-native-cpu.log": "b091c6bc0f47d3993a7f183c755b407a04ce938ba99e8356d6e423e220790709",
+      "cold-native-owner-cpu.log": "201897b30cafe18c0d6164478a7bf56d07f83f98d43f81a1fe7f7706208654ea",
+      "cold-native-soak-cpu.log": "d325ce2fd873cb0d355e7d28f3df2ee679e3ee095f3e01a2da0f83c526018faf",
+      "cold-native-soak-cpu-02.log": "4e368aeafe5643d3dbe0ce6c43a01f77eb8498970d9a594080d0d174f936b516"
+    },
+    "roles": {
+      "primary": {
+        "manifest": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+        "predecessor": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+        "native_build": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+        "native_sources": 86,
+        "native_artifacts": {
+          "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+          "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+          "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+          "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+        }
+      },
+      "fallback": {
+        "manifest": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+        "predecessor": "7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f",
+        "native_build": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca",
+        "native_sources": 86,
+        "native_artifacts": {
+          "q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+          "q4t-ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+          "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f",
+          "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5"
+        }
+      }
+    },
+    "source": "unchanged signed native build and identical actual executables in the issued and candidate role",
+    "new_low_level_tests": 0,
+    "model_starts": 0,
+    "physical_cold_executed": false
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "2bf6f2a5fff9dee08269ba3a5feb6ff43f17be133a5117bcd8aa41382b3866c3"
+        ],
+        "sha256": "731a492d7dd509fb7260d31c76d47d93081003d5097517968152f14e2464a17f",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "cbc7f64c-070d-422a-8a4e-ddd7f4f49e4f"
+        ],
+        "sha256": "8c6213e8383ef4c6f7d08d6fd4ff63456787f334d2acab93dc05432a172ade5a",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "88f18de3-363b-468f-a8dc-62aa0a3b14ac"
+        ],
+        "sha256": "6cad90ed8311084c700f41bf7078b02d7d3fd61e455632dfb30b4251a5fdf421",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0,
+    "initial_interruption": {
+      "status": "ENV_ABORT",
+      "reason": "competing workload during lease",
+      "found_process": "q4t_host_tests",
+      "compute_contexts_observed": 0,
+      "nvml_queries": 1787,
+      "worker_reaped": true,
+      "receipt_sha256": "d30cd36a365547b20362f8e0ea8823e43e51ca41f520f76f20b944131c5e9cee",
+      "monitor_sha256": "1063b73ce2d413b5b848158d87d5147651c7b5b9bb913d2f6399e0b5eb5293d0",
+      "events_sha256": "50530754668a45d824f3b27a05d1bbf97ee6b8fb4b284e0b7c02ad3bb12c2cdc",
+      "generation_plan": "731a492d7dd509fb7260d31c76d47d93081003d5097517968152f14e2464a17f",
+      "generation_retirement": "8a8bc8d9744350bdb021c97e99cd4439c6180bebc217a8e3f72ce1005c245ac2",
+      "versions_plan_before_change": "65e201b57f226c4f110e6054f5dc4365c277fe6cddb84e6d0591c86f135e8299"
+    },
+    "fixture_attempt": {
+      "status": "COMMAND_FAILED",
+      "receipt_sha256": "a592a1108611724b47d99f24cc8e5d28ab9f470c0762a4218eb9fc8092103ae6",
+      "log_sha256": "b91dd20080b96763cb84271516ebee1b794ecbf634b68c40cf2d1fc22741b69f",
+      "diagnostic": "isolated bundle import assertion before any maintenance command",
+      "model_actions": 0
+    },
+    "continuation": {
+      "driver_sha256": "3a45e933390d768a8c3888ee8658576b76261ffb135bc73dcf6ef5d3031cfc3e",
+      "frozen_driver": "bf93c45faae9d0a034ba7b52b49a70ede11daff8b660200129dc972e5e6b29e0",
+      "frozen_body_with_output_relocated": "89892ec81cef72ca73411fa162cd5227fc16d69ae603415a14b9d4e6893719ca",
+      "independently_checked_result": "16d85ec6a3d1fe56f15b031f454166b0835b836b348c394c4395d00ed865dc80",
+      "protected_files": 20
+    }
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "846e908b6aa9cd6ad5f66a2b1818e821bc102f0cbf5822a2679a3da750da692d",
+      "fallback": "846e908b6aa9cd6ad5f66a2b1818e821bc102f0cbf5822a2679a3da750da692d"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  }
+}
