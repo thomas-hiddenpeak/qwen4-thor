@@ -34,6 +34,10 @@ destroy不冒充完成，默认流同步不能消掉其他流pending。
 
 已有进程申请额度继续核算 live 与 pending 请求字节。在池上限内，CUDA 可以保留已经同步释放的物理 backing；设备专用池的增长由驱动执行上限。两项限制可独立配置。 [针对性 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
 
+替代模型启动前，监护器会复用同一主机、同一容量在上一次成功启动时通过的内存需求。若状态显示 `WAIT_DEPENDENCY`、原因是 `startup_memory_floor`，可将 Linux 的 `MemAvailable` 与此前 `/v1/config` 中 `startup_memory.checks.before_allocations.required_bytes` 对照。低于该值时等待内核回收。达到该值但仍处在上一次进程的启动开销量级内时，最多再等待已配置的 `unavailable_seconds`，随后由原生内存检查决定是否放行。已有就绪模型继续处理请求。 [Thor 模型重建记录](evidence/serve-observed-startup-floor-20261202/recovery.json)
+
+本机 R39.2.1 / CUDA 13.3 上，128 MiB 的服务 cgroup 会回收写满 256 MiB 匿名页的进程；同一限制下，CUDA 成功写满 256 MiB 池分配，服务域只记录约 54 MiB。因此 R08 的整机统一内存硬上限仍待交付。NVIDIA 已公布的 MPS v3 设备内存分区要求 CUDA 13.4 及以上、非 MIG 设备，并对托管内存另有计量限制。后续平台需分别验证普通设备、托管、锁页与宿主页的分配拒绝和释放。 [Thor 对照实验](evidence/serve-resource-pool-quota-20261202/memory-max.json) · [平台条件](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md) · [NVIDIA 内存分区说明](https://docs.nvidia.com/deploy/mps/latest/mpsv3-memory-partitioning.html)
+
 ## 成组验收
 
 先完成原wrapper fake CUDA、纯host选项/配置/指标与协议schema核对，

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -12696,10 +12696,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 660,
-        "receipt": "evidence/serve-mediawiki-search-20261202/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src/.q4t-work/cold660-01/plan.json",
-        "plan_sha256": "84ccc14eeb92244964c5976ee343b0743feab1f921442de3cf83f3a4d4daf16e",
+        "revision": 662,
+        "receipt": "evidence/serve-observed-startup-floor-20261202/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/async-pool-day-src/.q4t-work/cold662-01/plan.json",
+        "plan_sha256": "f8752f629216858d8850fc189d2b058371ff26c146dbc277c4385398891558e0",
         "model_starts": 0,
         "executed": false
       },
@@ -12748,6 +12748,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-observed-startup-floor-20261202/delivery.json",
         "evidence/serve-private-async-pool-20261202/cpu.json",
         "evidence/serve-private-async-pool-20261202/business.json",
         "evidence/serve-private-async-pool-20261202/capture-fix.json",
@@ -12970,7 +12971,10 @@
         "observed_startup_floor": "evidence/serve-observed-startup-floor-20261202/recovery.json",
         "qualified_capacity_leases": "evidence/serve-private-async-pool-20261202/capacity.json",
         "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
-        "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json"
+        "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json",
+        "issued_revision": 662,
+        "registered_default_pool_mib": 0,
+        "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "cgroup_memory_max_and_gpu_20261202": {
         "state": "bounded_thor_charge_control_verified",
@@ -14956,17 +14960,24 @@
         "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
         "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json",
         "source_revision": 660,
-        "qualified_capacity_roles": ["primary", "light"],
-        "automatic_recovery_preserves_allocator_scope": true
+        "qualified_capacity_roles": [
+          "primary",
+          "light"
+        ],
+        "automatic_recovery_preserves_allocator_scope": true,
+        "issued_revision": 662,
+        "registered_default_pool_mib": 0,
+        "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev660_delivered_remaining_deliveries",
+      "state": "rev662_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-observed-startup-floor-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
@@ -15027,13 +15038,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 660,
+        "revision": 662,
         "state": "STOPPED",
-        "primary_manifest_sha256": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
-        "fallback_manifest_sha256": "accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2",
-        "binary_sha256": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+        "primary_manifest_sha256": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac",
+        "fallback_manifest_sha256": "faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d",
+        "binary_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-mediawiki-search-20261202/delivery.json"
+        "evidence": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16834,6 +16845,15 @@
         "binary_sha256": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
+      },
+      "release_revision_660": {
+        "revision": 660,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
+        "fallback_manifest_sha256": "accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2",
+        "binary_sha256": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-mediawiki-search-20261202/delivery.json"
       }
     },
     {
@@ -17008,22 +17028,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "fca5642cd6ccfb4ae501b4e8c9f387c9ad03ed7be05213563e0d95c5482518fe",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "31102a3590e9526762ae74f43b16175488d606712bc0b8f5bbd4f8feb5a9b6c6",
-        "checked_at": "2026-12-02T11:32:12.986007+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/async-pool-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "4e1463f20858d4ed714071449a7220b023db2b165a356228b046507b6af882c4",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/async-pool-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "25c7e3e69c534c9ef97dac5817b81b0140c2095a650e48e6b6f75f5cb6425301",
+        "checked_at": "2026-12-02T17:00:45.643678+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 660,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src",
+        "revision": 662,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/async-pool-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-search-src/.q4t-work/mediawiki-search-20261202/guardian-primary/bundle",
-          "manifest_sha256": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/observed-startup-floor-src/.q4t-work/async-pool-release/guardian-primary/bundle",
+          "manifest_sha256": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac"
         },
-        "source_commit": "7f62aab6b74ceba42e1ef778c168d83f70a2c258",
-        "handoff_sha256": "3315a4dc2f569d8f9099cda81760347d98b2df0f2bb310ec648b5dd99c17429e",
-        "source_files": 725,
+        "source_commit": "0a719f115f4388afe5d53950bdb04d2820ab9326",
+        "handoff_sha256": "b80209e6b625c4c31331f2fc2dc0ee925be8b00a75b29aa37f8bdaf9d5bf7877",
+        "source_files": 728,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -17432,9 +17452,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 660,
-        "receipt": "evidence/serve-mediawiki-search-20261202/delivery.json",
-        "plan_sha256": "fca5642cd6ccfb4ae501b4e8c9f387c9ad03ed7be05213563e0d95c5482518fe",
+        "revision": 662,
+        "receipt": "evidence/serve-observed-startup-floor-20261202/delivery.json",
+        "plan_sha256": "4e1463f20858d4ed714071449a7220b023db2b165a356228b046507b6af882c4",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
