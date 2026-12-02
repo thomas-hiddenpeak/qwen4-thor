@@ -2183,6 +2183,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-mediawiki-search-20261202/delivery.json",
         "SERVE_RESPONSES_2026-11-08.md",
         "evidence/serve-responses-core-20261108/README.md",
         "evidence/serve-responses-context-cpu-20261109/README.md",
@@ -2227,7 +2228,9 @@
         "evidence/serve-mediawiki-search-20261202/business.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
-        "evidence/serve-mediawiki-search-20261202/packages.json"
+        "evidence/serve-mediawiki-search-20261202/packages.json",
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3796,13 +3799,17 @@
         ]
       },
       "mediawiki_search_20261202": {
-        "status": "native_tls_dual_capacity_passed",
+        "status": "issued_rev660",
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
-        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
+        "external_search_default": false
       }
     },
     {
@@ -8012,6 +8019,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
@@ -8060,7 +8068,9 @@
         "evidence/serve-mediawiki-search-20261202/business.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
-        "evidence/serve-mediawiki-search-20261202/packages.json"
+        "evidence/serve-mediawiki-search-20261202/packages.json",
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": null,
       "security_requirements": [
@@ -9153,13 +9163,17 @@
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "mediawiki_search_20261202": {
-        "status": "native_tls_dual_capacity_passed",
+        "status": "issued_rev660",
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
-        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
+        "external_search_default": false
       }
     },
     {
@@ -9182,6 +9196,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
@@ -9275,7 +9290,9 @@
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
-        "evidence/serve-live-outbound-sip-20261201/profiles.json"
+        "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11165,13 +11182,17 @@
         "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "mediawiki_search_20261202": {
-        "status": "native_tls_dual_capacity_passed",
+        "status": "issued_rev660",
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
-        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
+        "external_search_default": false
       }
     },
     {
@@ -11806,7 +11827,8 @@
         "evidence/serve-cache-progress-delivery-20261109/delivery-01/result.json",
         "evidence/serve-memory-isolation-delivery-20261111/README.md",
         "evidence/serve-cache-route-delivery-20261112/README.md",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -11957,6 +11979,9 @@
         "managed_receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/managed.json",
         "issued": true,
         "delivery": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json"
+      },
+      "mediawiki_search_20261202": {
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       }
     },
     {
@@ -12292,7 +12317,8 @@
         "evidence/serve-version-delivery-20261112/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
-        "evidence/serve-vector-batch-presentation-20261130/managed.json"
+        "evidence/serve-vector-batch-presentation-20261130/managed.json",
+        "evidence/serve-mediawiki-search-20261202/managed.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -12556,6 +12582,9 @@
         "publication": 642,
         "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
+      },
+      "mediawiki_search_20261202": {
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
       }
     },
     {
@@ -12667,10 +12696,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 658,
-        "receipt": "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src/.q4t-work/cold658-01/plan.json",
-        "plan_sha256": "4b0df75f1175e7ac6ff66e74238847451b7bd170dc2017d2a4f29e2e2726a85f",
+        "revision": 660,
+        "receipt": "evidence/serve-mediawiki-search-20261202/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src/.q4t-work/cold660-01/plan.json",
+        "plan_sha256": "84ccc14eeb92244964c5976ee343b0743feab1f921442de3cf83f3a4d4daf16e",
         "model_starts": 0,
         "executed": false
       },
@@ -13321,6 +13350,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
@@ -13398,7 +13428,9 @@
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json"
+        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -14868,25 +14900,30 @@
         "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "mediawiki_search_20261202": {
-        "status": "native_tls_dual_capacity_passed",
+        "status": "issued_rev660",
         "evidence": "docs/evidence/serve-mediawiki-search-20261202/cpu.json",
         "verified_upstream_bytes": 107106,
         "business": "docs/evidence/serve-mediawiki-search-20261202/business.json",
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
-        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
+        "external_search_default": false
       }
     },
     {
       "id": "Q02",
       "required": true,
-      "state": "rev658_delivered_remaining_deliveries",
+      "state": "rev660_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
@@ -14922,7 +14959,9 @@
         "evidence/serve-agent-environments-20261124/delivery.json",
         "evidence/serve-agent-workspaces-20261124/delivery.json",
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
-        "evidence/serve-evals-20261125/stored-sources.json"
+        "evidence/serve-evals-20261125/stored-sources.json",
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -14944,13 +14983,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 658,
+        "revision": 660,
         "state": "STOPPED",
-        "primary_manifest_sha256": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
-        "fallback_manifest_sha256": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
-        "binary_sha256": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+        "primary_manifest_sha256": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
+        "fallback_manifest_sha256": "accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2",
+        "binary_sha256": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
+        "evidence": "evidence/serve-mediawiki-search-20261202/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16709,7 +16748,12 @@
       "mediawiki_search_20261202": {
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
-        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json"
+        "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "status": "issued_rev660",
+        "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
+        "external_search_default": false
       },
       "release_revision_652": {
         "revision": 652,
@@ -16737,6 +16781,15 @@
         "binary_sha256": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-message-input-20261202/delivery.json"
+      },
+      "release_revision_658": {
+        "revision": 658,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
+        "fallback_manifest_sha256": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
+        "binary_sha256": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       }
     },
     {
@@ -16911,22 +16964,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "7a8cb47b5c3a2976679dc97680c1663481a8ccd32a47b4082e4ac290fe1deb8c",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "888765753432b72a41cc02129c576757142e35c7a0856b77390f577d327f9b6c",
-        "checked_at": "2026-12-02T08:55:36.197009+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "fca5642cd6ccfb4ae501b4e8c9f387c9ad03ed7be05213563e0d95c5482518fe",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "31102a3590e9526762ae74f43b16175488d606712bc0b8f5bbd4f8feb5a9b6c6",
+        "checked_at": "2026-12-02T11:32:12.986007+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 658,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src",
+        "revision": 660,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-browser-contract-src/.q4t-work/browser-contract/guardian-primary/bundle",
-          "manifest_sha256": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-search-src/.q4t-work/mediawiki-search-20261202/guardian-primary/bundle",
+          "manifest_sha256": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0"
         },
-        "source_commit": "2bd0dbf2af8ce3c8383f47e1ee328113089eb8dd",
-        "handoff_sha256": "c2bd18bebd80db916bd1497fd002ff991d7d9d451868e400d208d50d00d02a93",
-        "source_files": 724,
+        "source_commit": "7f62aab6b74ceba42e1ef778c168d83f70a2c258",
+        "handoff_sha256": "3315a4dc2f569d8f9099cda81760347d98b2df0f2bb310ec648b5dd99c17429e",
+        "source_files": 725,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -17335,9 +17388,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 658,
-        "receipt": "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
-        "plan_sha256": "7a8cb47b5c3a2976679dc97680c1663481a8ccd32a47b4082e4ac290fe1deb8c",
+        "revision": 660,
+        "receipt": "evidence/serve-mediawiki-search-20261202/delivery.json",
+        "plan_sha256": "fca5642cd6ccfb4ae501b4e8c9f387c9ad03ed7be05213563e0d95c5482518fe",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,

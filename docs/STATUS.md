@@ -1,5 +1,11 @@
 # 当前状态（2026-12-02）
 
+Thor 已登记 rev660 主包和回退包。网页查询由部署方显式配置。模型重建和网关故障接管后，六版官方 SDK 均能取回此前的引用和流式终态。显式配置的部署在上游断连时仍可查询有效缓存。发布期间模型启动 0 次，13 份客户及恢复文件内容一致。24 小时运行计划和独立冷启动预检均已更新。 [发行与交接回执](evidence/serve-mediawiki-search-20261202/delivery.json)
+
+显式配置 Wiki 搜索的服务在上游断连后对新在线查询返回 503。模型进程被终止并重建前后，客户都能从有效缓存查到 search 和正确引用，恢复后也能读回原回答。跨客户查询返回 403，读取他人的对象返回 404。两代模型均已回收，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
+
+原生服务在模型重建和主网关故障接管后均能读回原 Wiki 引用。搜索索引已过期，客户仍可对保留的 Responses 追问参数名，得到 search，并从原游标续读最后两个事件。四版 Python SDK 严格解析和两版 Node SDK 的读取通过；其他客户读取返回 404，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
+
 Thor 已登记 rev658 及独立回退包。模型重建和主网关退出后，原浏览器凭据均能读回故障前的线程和两条消息。两次恢复各拒绝了三次错误写入，合法改名写入持久存储，独立 Chat 均答 42。发布过程启动模型 0 次，13 份客户和恢复文件通过逐字节核对。 [发行与交接回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
 
 Wiki 搜索的主、轻独立发行包均重建了实机启动参数。两个配置在关闭网页搜索时对搜索请求返回 503，同一客户和另一客户的普通 Chat 都答出 42。两组包均拒绝错误摘要、被改写的声明和旧的网页 schema。两份自监护候选已绑定各自的上一版回退包。 [默认行为](evidence/serve-mediawiki-search-20261202/default.json) [封包回执](evidence/serve-mediawiki-search-20261202/packages.json)
@@ -2154,13 +2160,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev658**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev658 发行回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
+本机登记的发行版本为 **rev660**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev660 发行回执](evidence/serve-mediawiki-search-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37` |
-| 回退服务包清单 | `6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9` |
-| 默认引擎 | `8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32` |
+| 主服务包清单 | `442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0` |
+| 回退服务包清单 | `accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2` |
+| 默认引擎 | `97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
