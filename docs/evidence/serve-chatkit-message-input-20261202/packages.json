@@ -1,0 +1,64 @@
+{
+  "stage": "standalone_and_managed_candidates_sealed",
+  "status": "PASS",
+  "qualification": "d2472a3fb324dd816c6bf5750f691f8dc0c7963e573232c4c6e65a42aa6d401f",
+  "engine": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+  "protocol": "7dc4e95a86293cc0e85340a9e4ce36b83bf9ed1560a3c8cbacf89572bbcbd9f7",
+  "native_files": 1332,
+  "modified_native_sources": [
+    "src/server/chatkit_client.cpp"
+  ],
+  "standalone": {
+    "primary": {
+      "manifest": "78c14ccf69efba6563f3fa680e4c3d7c647dc42137ecce711cf52e633a56c6e2",
+      "role_http": "d0ad79c2474115659fa80dd901ca1efb1fde9507fade4ed6c76facbbc60c7db5",
+      "stable_options": 57,
+      "source_files": 1332,
+      "compiled": 1121,
+      "observed_command": "2f9528855c34c7ef97ef6c2aa19c769747769a358e13982c870b8ef8844d1eba",
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json"
+      },
+      "client_artifacts_checked": true
+    },
+    "light": {
+      "manifest": "9eab5d7fe07a48b2d60eef18e98bce0dc4e244f562f7dff9c6ae9d31b7efb49b",
+      "role_http": "de6e025cb062ad549b16c9c1a98fbb01af118d8acfdffb57d0cecb6e51496850",
+      "stable_options": 57,
+      "source_files": 1332,
+      "compiled": 1121,
+      "observed_command": "7790625fb04a13542e4f82426fe431ebaa4102e38dbfc521031de03940acfa18",
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json"
+      },
+      "client_artifacts_checked": true
+    }
+  },
+  "managed": {
+    "primary": {
+      "manifest": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+      "engine_manifest": "6d670f1ce036c4f05927f95c6fb02341eb7c31558b1e8f0e8c33c1af3ebd3854",
+      "previous": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+      "role_profiles": {
+        "primary": "c2e288aabafeca714cf4e05320125b5e237f5a3d91ab4106dad1c31ddb9b60bc",
+        "light": "308ac9e1400ac4953e74a923b2c66c77f544e9c35f5a8afb5a971e7ea536ba46"
+      },
+      "native_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    },
+    "fallback": {
+      "manifest": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+      "engine_manifest": "6d670f1ce036c4f05927f95c6fb02341eb7c31558b1e8f0e8c33c1af3ebd3854",
+      "previous": "7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f",
+      "role_profiles": {
+        "primary": "c2e288aabafeca714cf4e05320125b5e237f5a3d91ab4106dad1c31ddb9b60bc",
+        "light": "308ac9e1400ac4953e74a923b2c66c77f544e9c35f5a8afb5a971e7ea536ba46"
+      },
+      "native_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    }
+  },
+  "relocation_models_started": 0,
+  "registered_default_changed": false,
+  "managed_fault_exercised": false
+}

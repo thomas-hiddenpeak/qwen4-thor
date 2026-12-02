@@ -14744,6 +14744,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/packages.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/managed.json",
         "evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
@@ -16530,8 +16531,10 @@
       },
       "chatkit_quoted_input_candidate_20261202": {
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "stage": "role_profiles_verified",
-        "issued": false
+        "stage": "packaged",
+        "issued": false,
+        "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
+        "installed": false
       }
     },
     {
