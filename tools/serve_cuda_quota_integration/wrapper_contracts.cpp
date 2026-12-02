@@ -146,6 +146,23 @@ void ServeReason() {
   Check(result.exhausted() && result.quota_exhausted && allocations == 0 &&
             std::string(result.Reason()) == "cuda_allocation_quota_exhausted",
         "serve quota reason");
+  using q4t::server::detail::AllocateCudaMemory;
+  using q4t::server::detail::CudaStorage;
+  constexpr auto storage = CudaStorage::kReadOnlySpeechWeights;
+  unsigned char* weights = nullptr;
+  Check(
+      AllocateCudaMemory(weights, 8, "speech.weights", nullptr, storage).ok() &&
+          observed_flags == cudaMemAttachGlobal && allocations == 1,
+      "managed weights use the linked allocator");
+  Charged(8);
+  unsigned char* extra = nullptr;
+  result = AllocateCudaMemory(extra, 1, "speech.weights", nullptr, storage);
+  Check(result.exhausted() && result.quota_exhausted && !extra &&
+            allocations == 1,
+        "managed weight overflow rejected before backend allocation");
+  Check(q4t::server::detail::ReleaseCudaMemory(weights, "speech.weights").ok(),
+        "managed weight release");
+  Charged(0);
   pending_error = cudaErrorIllegalAddress;
   result = q4t::server::detail::AllocateCudaMemory(p, 9, "test");
   Check(!result.exhausted() && !result.quota_exhausted &&
@@ -457,6 +474,25 @@ extern "C" cudaError_t __real_cudaEventDestroy(cudaEvent_t) {
 // to the exact production wrapper, without loading libcudart in this fixture.
 extern "C" cudaError_t cudaMalloc(void** p, size_t n) {
   return __wrap_cudaMalloc(p, n);
+}
+extern "C" cudaError_t cudaGetDevice(int* device) {
+  if (!device) return cudaErrorInvalidValue;
+  *device = 0;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaDeviceGetAttribute(int* value, cudaDeviceAttr which,
+                                              int device) {
+  if (!value || device != 0 ||
+      (which != cudaDevAttrIntegrated &&
+       which != cudaDevAttrConcurrentManagedAccess)) {
+    return cudaErrorInvalidValue;
+  }
+  *value = 1;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaMallocManaged(void** p, size_t bytes,
+                                         unsigned flags) {
+  return __wrap_cudaMallocManaged(p, bytes, flags);
 }
 extern "C" cudaError_t cudaFree(void* p) { return __wrap_cudaFree(p); }
 extern "C" cudaError_t cudaPeekAtLastError() {
