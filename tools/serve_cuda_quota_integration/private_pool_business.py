@@ -1,7 +1,7 @@
 """Bounded Thor acceptance of a private CUDA async pool in the text service."""
 import argparse
 from contextlib import closing, ExitStack
-import http.client
+from http.client import HTTPConnection
 import io
 import json
 import os
@@ -30,7 +30,7 @@ def ports():
 
 
 def http(port, path, *, body=None, timeout=5):
-    with closing(http.client.HTTPConnection('127.0.0.1', port, timeout=timeout)) as conn:
+    with closing(HTTPConnection('127.0.0.1', port, timeout=timeout)) as conn:
         payload = json.dumps(body).encode() if body is not None else None
         conn.request('POST' if body is not None else 'GET', path, body=payload,
                      headers={'Content-Type': 'application/json'} if payload else {})
