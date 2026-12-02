@@ -788,6 +788,9 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
     // time. Keep the reminder out of stored messages and SDK item history.
     result.agent_utc_offset = guidance.size();
     guidance += CurrentAgentUtcReminder() + '\n';
+  } else if (envelope.managed_agent_tools) {
+    guidance += kAgentClockUnavailable;
+    guidance += '\n';
   }
   if (envelope.personality == "friendly")
     guidance +=
@@ -813,16 +816,16 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   }
   if (!guidance.empty()) {
     auto& messages = Field(chat, "messages").array;
-    if (result.agent_utc_offset && envelope.managed_agent_tools &&
+    if (envelope.managed_agent_tools &&
         !result.input.message_paths.empty() &&
         result.input.message_paths.front() == "instructions" &&
         !messages.empty() &&
         messages.front().GetString("role") == "developer") {
-      // The signed workflow and its live context share one model system turn.
+      // The signed workflow and its clock context share one model system turn.
       // Only the instructions field has this origin. Caller-supplied input
       // messages keep their own roles, content and cache boundaries.
       auto text = messages.front().GetString("content") + '\n';
-      *result.agent_utc_offset += text.size();
+      if (result.agent_utc_offset) *result.agent_utc_offset += text.size();
       text += guidance;
       Set(&messages.front(), "role", String("system"));
       Set(&messages.front(), "content", String(std::move(text)));

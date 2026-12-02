@@ -565,14 +565,20 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     auto child = Parse("{}");
     job.run->ConfigureAgentModelStep(task, false, &child);
     const auto child_prompt = OutputJson(child);
+    const auto public_request = OutputJson(job.run->Envelope().request);
+    const auto task_input = OutputJson(task.messages);
     if ((child_prompt.find(marker) != child_prompt.npos) != enabled ||
-        OutputJson(task.messages).find(marker) != child_prompt.npos)
+        child_prompt.contains(kAgentClockUnavailable) == enabled ||
+        prompt.contains(kAgentClockUnavailable) == enabled ||
+        task_input.contains(marker) ||
+        task_input.contains(kAgentClockUnavailable))
       child_mismatch.store(true);
     if (calls.fetch_add(1) == 0)
       original_prompt.store(enabled);
     else
       updated_prompt.store(enabled);
-    if (OutputJson(job.run->Envelope().request).find(marker) != prompt.npos)
+    if (public_request.contains(marker) ||
+        public_request.contains(kAgentClockUnavailable))
       public_marker.store(true);
     Complete(job);
   };
@@ -589,7 +595,7 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   const auto completed = [&](const std::string& wire) {
     return wire.starts_with("HTTP/1.1 200") &&
            wire.find("actual worker output") != wire.npos &&
-           wire.find(marker) == wire.npos;
+           !wire.contains(marker) && !wire.contains(kAgentClockUnavailable);
   };
   Q4T_CHECK(completed(f.Send(turn, original)));
   const auto threads =
@@ -734,7 +740,9 @@ Q4T_TEST(chatkit_workflow_instructions_and_live_clock_share_one_system_turn) {
       plan.chat.Request(plan.generation_request).GetArray("messages")->array;
   Q4T_CHECK(!plan.agent_utc_offset && disabled.size() == 3 &&
             disabled[0].GetString("content") ==
-                request.GetString("instructions"));
+                prefix + kAgentClockUnavailable + '\n' &&
+            disabled[1].GetString("content") == "Caller-supplied note." &&
+            disabled[2].GetString("content") == "Which minute?");
   // A developer item in input cannot become the signed workflow prefix.
   auto only_input = request;
   std::erase_if(only_input.object, [](const auto& field) {
@@ -750,6 +758,38 @@ Q4T_TEST(chatkit_workflow_instructions_and_live_clock_share_one_system_turn) {
   Q4T_CHECK(separate.size() == 3 && separate[0].GetString("role") == "system" &&
             separate[1].GetString("role") == "developer" &&
             separate[1].GetString("content") == "Caller-supplied note.");
+  return true;
+}
+
+Q4T_TEST(unavailable_agent_clock_is_private_and_scoped_to_managed_turns) {
+  const auto request = Parse(R"({"model":"cpu","instructions":"Read my note.",
+      "input":"The meeting starts at 14:00. What time is the meeting?"})");
+  const auto config = Config();
+  ResponsesEnvelope envelope;
+  ChatPlanError error;
+  Q4T_CHECK(ParseResponsesEnvelope(request, config, &envelope, &error));
+  for (bool managed : {false, true}) {
+    envelope.managed_agent_tools = managed;
+    ResponsesGenerationPlan plan;
+    Q4T_CHECK(PrepareResponsesGeneration(envelope, *request.Find("input"),
+                                         config, &plan, &error));
+    const auto before = OutputJson(plan.generation_request);
+    Q4T_CHECK(!plan.agent_utc_offset && plan.RefreshAgentUtc() &&
+              OutputJson(plan.generation_request) == before);
+    const auto& messages =
+        plan.chat.Request(plan.generation_request).GetArray("messages")->array;
+    Q4T_CHECK(
+        messages.size() == 2 &&
+        messages[0].GetString("role") == (managed ? "system" : "developer") &&
+        messages[0].GetString("content").contains(kAgentClockUnavailable) ==
+            managed &&
+        messages[1].GetString("content") == request.GetString("input"));
+    Q4T_CHECK(
+        !before.contains("Current UTC time: ") &&
+        !before.contains("NO_CLOCK") &&
+        !OutputJson(plan.input.messages).contains(kAgentClockUnavailable) &&
+        !OutputJson(envelope.request).contains(kAgentClockUnavailable));
+  }
   return true;
 }
 

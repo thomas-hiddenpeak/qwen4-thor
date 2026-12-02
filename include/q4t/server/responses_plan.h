@@ -112,6 +112,9 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
 
 // Sample UTC for one model step. Persist only the decision to add this prompt.
 std::string CurrentAgentUtcReminder();
+inline constexpr char kAgentClockUnavailable[] =
+    "No live UTC clock reading was supplied for this step. "
+    "Do not guess the current date or time.";
 
 // resolved_input includes the authorized previous/conversation history and
 // resolved media. No I/O here. Instructions always belong to the new request.

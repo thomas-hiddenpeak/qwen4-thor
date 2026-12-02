@@ -290,8 +290,9 @@ const PromptCacheOptions* ResponsesExecution::ConfigureAgentModelStep(
         "You are the delegated agent " + turn.name +
         ". Complete the assigned task and return your answer to your "
         "parent. Use a tool only when the task needs one.";
-    if (envelope_.agent_time_awareness)
-      guidance += '\n' + CurrentAgentUtcReminder();
+    guidance += '\n';
+    guidance += envelope_.agent_time_awareness ? CurrentAgentUtcReminder()
+                                               : kAgentClockUnavailable;
     auto instructions = Object(
         {{"role", String("system")}, {"content", String(std::move(guidance))}});
     messages.array.insert(messages.array.begin(), std::move(instructions));
