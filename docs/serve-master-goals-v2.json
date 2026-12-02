@@ -12780,6 +12780,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-resource-pageable-charge-20261203/device.json",
         "evidence/serve-resource-pageable-charge-20261203/cpu.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
         "evidence/serve-private-async-pool-20261202/cpu.json",
@@ -13017,11 +13018,14 @@
         "full_physical_limit_proved": false
       },
       "pageable_gpu_memory_20261203": {
-        "state": "probe_prepared_cpu_verified",
+        "state": "same_leaf_pageable_device_observed",
         "evidence": "evidence/serve-resource-pageable-charge-20261203/cpu.json",
         "model_starts": 0,
-        "device_verified": false,
-        "complete_service_hard_limit_proved": false
+        "device_verified": true,
+        "complete_service_hard_limit_proved": false,
+        "device_evidence": "evidence/serve-resource-pageable-charge-20261203/device.json",
+        "large_mapping_outcome": "kernel_oom_before_host",
+        "small_verified_bytes": 33554432
       }
     },
     {

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+Thor 的 32 MiB 匿名映射经 CPU 初始化后，GPU 原地变换了 8,388,608 个字。GPU 同步后、CPU 再次访问前，两次内核采样均表明整段映射驻留，随后 CPU 逐字读回通过。同一资源叶的 256 MiB 请求在 CPU 填充阶段被内核回收。硬限额为 128 MiB，两个短进程和临时资源域均已回收，模型启动 0 次。后续把已实测的分配路径与实际应用的配额、释放和恢复接通。 [设备与内核回执](evidence/serve-resource-pageable-charge-20261203/device.json)
+
 32 MiB 映射首次运行时，CPU 写入前后两次采样的驻留分别为 0 和 32 MiB。采集器随后把设备属性文件误读成 GPU 完成检查点，首轮中止，未得到 GPU 写入后的样本。探针现将完成检查点单独保存为 transformed.json。22 项针对性 CPU 检查通过，原始记录保留，下一步复验两种映射大小。 [首次设备记录和修复验证](evidence/serve-resource-pageable-charge-20261203/checkpoint.json)
 
 已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)

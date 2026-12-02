@@ -256,3 +256,5 @@ python3 -B tools/evalscope/gpu_exclusive.py --compute-backend nvml --nvml-sessio
 ```
 
 每个探针使用同样的私有匿名映射，分别申请 32 和 256 MiB。映射两端的保护页让观察进程按实际地址范围读取 `smaps`。CPU 写入每个字，GPU 原地变换。GPU 同步后、CPU 再次访问前，观察进程读取已驻留匿名页和资源域计量。随后 CPU 逐字复核并解除映射。如果内核回收超额进程，回执同时记录受保护的 PID、退出信号、资源域内 OOM 事件和最后到达的阶段。完整服务的物理 DRAM 上限仍需覆盖其他分配器和子进程。[CPU 和构建记录](evidence/serve-resource-pageable-charge-20261203/cpu.json)
+
+Thor 的 32 MiB 匿名映射经 CPU 初始化后，GPU 原地变换了 8,388,608 个字。GPU 同步后、CPU 再次访问前，两次内核采样均表明整段映射驻留，随后 CPU 逐字读回通过。同一资源叶的 256 MiB 请求在 CPU 填充阶段被内核回收。硬限额为 128 MiB，两个短进程和临时资源域均已回收，模型启动 0 次。后续把已实测的分配路径与实际应用的配额、释放和恢复接通。 [实机记录](evidence/serve-resource-pageable-charge-20261203/device.json)
