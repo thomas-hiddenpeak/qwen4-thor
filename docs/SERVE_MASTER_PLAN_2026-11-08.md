@@ -2,6 +2,12 @@
 
 Thor 在同一 128 MiB 服务叶拒绝了逐页写入的 256 MiB 匿名分配，实际回收 1 个探针，oom_kill 计数为 2、组回收计数为 1。随后 GPU 写遍 256 MiB 的 CUDA 池分配，持有时服务叶两次读数分别为 54.41、54.09 MiB。同步释放后池还保留 256 MiB，trim 后实测 0 MiB。该内核上的 memory.max 无法单独限制这条 CUDA 路径。本次启动模型 0 次，两个探针和临时资源域已回收。 [内核与设备记录](evidence/serve-resource-pool-quota-20261202/memory-max.json)
 
+Thor 已登记 rev658 及独立回退包。模型重建和主网关退出后，原浏览器凭据均能读回故障前的线程和两条消息。两次恢复各拒绝了三次错误写入，合法改名写入持久存储，独立 Chat 均答 42。发布过程启动模型 0 次，13 份客户和恢复文件通过逐字节核对。 [发行与交接回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
+
+Wiki 搜索的主、轻独立发行包均重建了实机启动参数。两个配置在关闭网页搜索时对搜索请求返回 503，同一客户和另一客户的普通 Chat 都答出 42。两组包均拒绝错误摘要、被改写的声明和旧的网页 schema。两份自监护候选已绑定各自的上一版回退包。 [默认行为](evidence/serve-mediawiki-search-20261202/default.json) [封包回执](evidence/serve-mediawiki-search-20261202/packages.json)
+
+Wiki 搜索的主、轻容量记录已分别绑定真实 TLS 回答、引用、GPU 租约及程序版本。两个记录均能完整重建对应的前版。15 项迁移与反例检查通过，包括篡改答案、交换角色以及仅一侧声明新提供方。下一步验证发行包默认关闭外部查询时的服务行为。 [容量与回退回执](evidence/serve-mediawiki-search-20261202/qualification.json)
+
 Thor 已登记 rev656 主包和回退包。浏览器可以只提交引文，在同一线程追问和重试。主、轻配置均通过真实资料查询；故障恢复后已签发的凭据也能完成指明字段的查询。首次含糊指令触发的模型拒答已保留。发布期间启动模型 0 次，13 份客户与恢复文件通过逐字节核对，长稳和独立冷启动的操作计划均已刷新。 [发行与交接回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
 
 Thor 上的实测区分了两种内存不足。池内已有 24 MiB 时，32 MiB 的 CUDA 池拒绝了第二条流的 12 MiB 申请。池外 12 MiB 分配成功，再申请 8 MiB 才由 q4t 的 40 MiB 配额拒绝。匹配流同步后申请计数降为 12 MiB，池仍保留 32 MiB，trim 后降为 0。两个拒绝均可恢复，重新分配的数据已逐字节核对。探针启动模型 0 次，9 份发行与恢复文件摘要一致。整机统一 DRAM 上限仍待验证。 [设备验收](evidence/serve-resource-pool-quota-20261202/device.json)

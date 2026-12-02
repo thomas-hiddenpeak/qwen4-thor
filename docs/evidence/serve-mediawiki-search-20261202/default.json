@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "Default native TLS behavior without a configured web provider",
+  "source": "4a8d26c6462ee44ab555efea41a22b7fe53cd959",
+  "registered_revision_during_test": 654,
+  "protocol": "f9cd525b2ff8629e6aaa264e8a61178bb77dae8a7ed0810f3d334df17d9c734a",
+  "engine": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+  "roles": {
+    "primary": {
+      "mtp": true,
+      "provider_configured": false,
+      "official_node_sdk": "7.47.0",
+      "web_search": {
+        "status": 503,
+        "code": "web_search_not_configured"
+      },
+      "owner_chat": "42",
+      "second_client_chat": "42",
+      "clean_exit": 0,
+      "remaining_listeners": [],
+      "result_sha256": "4f6bef6099eb8901e10636179ae14911282436bd226e80642f1310e44e696e56",
+      "command_sha256": "1b94ec065f8697ac5cf631cd5b0fefccadf5ddccbd69d1678039e02bf85a1854",
+      "config_sha256": "dd1a913bb0fb87ee0729ad5083574b3aa225e90a55bba825259e5805db47be1f",
+      "capabilities_sha256": "39cf92cd385793a6c96ac5a6b33df39e18dc9d50f191e56016abc0fca97fcf0b"
+    },
+    "light": {
+      "mtp": false,
+      "provider_configured": false,
+      "official_node_sdk": "7.47.0",
+      "web_search": {
+        "status": 503,
+        "code": "web_search_not_configured"
+      },
+      "owner_chat": "42",
+      "second_client_chat": "42",
+      "clean_exit": 0,
+      "remaining_listeners": [],
+      "result_sha256": "b2175d256816d8e3c08fe87f19cae51cc48de7c8c946f2c15a6dbce04002c422",
+      "command_sha256": "3a5f25d3142b7a82be339bd63453b5c00fd446912491037a6b15567bb11c294d",
+      "config_sha256": "9154aa778948ce1c86cb9676ceb7354c2f982750a50fbdf9c9fcc3d498ca5569",
+      "capabilities_sha256": "317771cc0271594486d68d9d462049aa4f1ab3da0d729332d04d6d32a1e674e9"
+    }
+  },
+  "model_starts": 2,
+  "protected_files": 20,
+  "lease_sha256": "d15b6a5b14a7cd4d066caa55c9b3deaca8cc4e0b4d822b5d1ec2c1c24c7a9a97",
+  "nvml_monitor_sha256": "037a481f11ac740d1ed186edfbcad5e0cbdc5cbbea5ead89970832cb037e0901",
+  "nvml_samples": 65,
+  "optional_provider_business_sha256": "6f350ab897305c90d374753df75a2bb07edc27f707786c2ae6f4d71f72318c96",
+  "pair_acceptance_sha256": "8d5706354bbf3979e7ee490a204a103d40f96f8eabf3b4557a28d6f20709b000"
+}

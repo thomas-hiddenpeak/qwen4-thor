@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "scope": "Relocatable standalone and self-supervised packages",
+  "engine": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+  "protocol": "f9cd525b2ff8629e6aaa264e8a61178bb77dae8a7ed0810f3d334df17d9c734a",
+  "roles": {
+    "primary": {
+      "standalone": "b48409d310b97b734e9869d9579309404419ce9c7c944e9093a946d3061ca866",
+      "options": 57,
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json",
+        "previous_web_schemas": "package file changed: declarations/schemas/config.json"
+      },
+      "guardian": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
+      "engine": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+      "previous": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
+      "qualified": "5e0e5fcf06e43ccd40b88d8ecf97b39fdb775b69251fe4a24e34a0515db69158"
+    },
+    "light": {
+      "standalone": "5433288c2fbea663b15b37e3881866e042d0d1bbc9be58dec73c7dc9c4cfbd1d",
+      "options": 57,
+      "rejected": {
+        "wrong_manifest_pin": "package manifest changed",
+        "altered_declaration": "package file changed: declarations/capabilities.json",
+        "previous_web_schemas": "package file changed: declarations/schemas/config.json"
+      },
+      "guardian": "accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2",
+      "engine": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+      "previous": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
+      "qualified": "8b463646b4aa046c442e4d029127cfdc1675d0e8be035e161c204c22a59b3005"
+    }
+  },
+  "source_schemas": {
+    "schemas/config.json": "38cc9e15cd0729833b675e79210f96689f5f73840c619865a1875f1e11922de7",
+    "schemas/openapi.json": "dd0145dde8f84528ea2663b6a16e73da9625babe3f2cc30fa0a458d578b0ed69"
+  },
+  "qualification_sha256": "3feb8152b571adbf285b5fd38599d07b8cfd75ed5b5f4f554fd831137efe6f86",
+  "default_business_sha256": "bdabd96dc5cb76715139c07025bcd00ab22d598f1dec012434c9f0afa8a6358f",
+  "opt_in_business_sha256": "6f350ab897305c90d374753df75a2bb07edc27f707786c2ae6f4d71f72318c96",
+  "model_starts_during_packaging": 0,
+  "registered": false,
+  "managed_fault_run": false
+}
