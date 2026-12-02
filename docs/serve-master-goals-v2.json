@@ -60,6 +60,8 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/qualification.json",
+        "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
@@ -1385,6 +1387,13 @@
         "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "original_typed_refusal_retained": true,
         "issued": false
+      },
+      "clock_resource_qualification_20261203": {
+        "state": "qualified_combined_engine_before_issuance",
+        "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+        "prior_revision": 664,
+        "business": "evidence/serve-clock-resource-20261203/business.json",
+        "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
       }
     },
     {
@@ -3852,6 +3861,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/qualification.json",
+        "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
@@ -4887,6 +4898,13 @@
         "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "original_typed_refusal_retained": true,
         "issued": false
+      },
+      "clock_resource_qualification_20261203": {
+        "state": "qualified_combined_engine_before_issuance",
+        "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+        "prior_revision": 664,
+        "business": "evidence/serve-clock-resource-20261203/business.json",
+        "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
       }
     },
     {
@@ -12814,6 +12832,8 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/qualification.json",
+        "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
         "evidence/serve-optional-memory-20261203/kernel.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
@@ -13066,6 +13086,13 @@
         "http_evidence": "evidence/serve-optional-memory-20261203/business.json",
         "real_model_starts": 1,
         "raw_http_requests": 3
+      },
+      "clock_resource_qualification_20261203": {
+        "state": "qualified_combined_engine_before_issuance",
+        "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+        "prior_revision": 664,
+        "business": "evidence/serve-clock-resource-20261203/business.json",
+        "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
       }
     },
     {
@@ -13473,6 +13500,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/qualification.json",
+        "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
@@ -15071,6 +15100,13 @@
         "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "original_typed_refusal_retained": true,
         "issued": false
+      },
+      "clock_resource_qualification_20261203": {
+        "state": "qualified_combined_engine_before_issuance",
+        "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+        "prior_revision": 664,
+        "business": "evidence/serve-clock-resource-20261203/business.json",
+        "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
       }
     },
     {
@@ -15098,6 +15134,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/qualification.json",
+        "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
@@ -16984,6 +17022,13 @@
         "binary_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-observed-startup-floor-20261202/delivery.json"
+      },
+      "clock_resource_qualification_20261203": {
+        "state": "qualified_combined_engine_before_issuance",
+        "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+        "prior_revision": 664,
+        "business": "evidence/serve-clock-resource-20261203/business.json",
+        "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
       }
     },
     {
