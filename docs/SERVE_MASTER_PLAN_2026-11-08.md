@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+ChatKit 浏览器的 16 个操作已在 Thor 主、轻配置上通过真实 TLS 短验。每个配置都拒绝了 16 组错误参数以及 2 次携带错误 metadata 的写入，SDK 读回的原线程和两条历史消息一致。合法改名成功，跨项目读取返回 404，撤销后返回 401，独立 Chat 答 42。两次租约各启动一次模型，均已释放。此次验证时设备登记版本为 rev652。 [双配置验收](evidence/serve-chatkit-browser-contract-20261202/business.json)
+
 ChatKit 浏览器的 16 个操作现在共用从参考实现生成的输入合同。旧入口收到数组型 metadata 后返回 200 并实际改写线程标题。新入口在同一请求上返回 400，线程内容保持一致，合法改名仍返回 200。96 项公开合同对照和 9 项原生用例已通过，下一步验证真实 TLS 客户端。 [输入合同验收](evidence/serve-chatkit-browser-contract-20261202/cpu.json)
 
 Thor 已登记 rev652 主包和回退包。Agent 与 ChatKit 的程序可以调用已授权的客户端函数和 MCP 工具。两项实际故障中，原 Agent 轮次均在接管后完成了一次工具回填，独立 Chat 均答 42。发布时服务保持 STOPPED，13 份原有客户和恢复记录逐字节核对通过。24 小时长稳与 NVML 冷启动均已刷新预检。 [发行与操作交接回执](evidence/serve-application-programs-20261202/delivery.json)

@@ -19,3 +19,5 @@ commit and content digest. [OpenAPI source](https://github.com/openai/openai-ope
 The self-hosted ChatKit endpoint follows the request and event shapes of the upstream Python SDK. q4t implements this protocol in C++. [ChatKit server and types at the reviewed revision](https://github.com/openai/chatkit-python/tree/dacc133c280b39b9334d06ea73f0f1c199e59927/chatkit)
 
 The browser output schema is generated from the reviewed chatkit-python revision with Pydantic 2.13.4. The extractor removes descriptive metadata, requires discriminators on wire objects, and records the input digests. The checked-in schema is used to build public declarations. [Upstream license](../openai-chatkit-python/LICENSE)
+
+The browser input graph is generated from the same reviewed revision. The native validator and the published request schema both use this graph. Regeneration uses Pydantic 2.13.4. The native service loads the compiled declarations. [Input extractor](../../../tools/serve_responses/extract_chatkit_browser_input.py)
