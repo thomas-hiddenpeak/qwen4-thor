@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-agent-workflow-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/cpu.json",
         "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
         "evidence/serve-chatkit-browser-contract-20261202/managed.json",
@@ -1359,10 +1360,14 @@
         "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "signed_workflow_delegation_20261203": {
-        "state": "source_and_cpu_verified",
+        "state": "both_capacity_business_verified",
         "installed_revision": 662,
         "cpu": "evidence/serve-chatkit-agent-workflow-20261203/cpu.json",
-        "real_tls_gpu": "pending"
+        "real_tls_gpu": "passed",
+        "business": "evidence/serve-chatkit-agent-workflow-20261203/business.json",
+        "native_http_pending": false,
+        "protected_files": 20,
+        "issued": false
       }
     },
     {
@@ -3830,6 +3835,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-agent-workflow-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/cpu.json",
         "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
         "evidence/serve-chatkit-browser-contract-20261202/managed.json",
@@ -4831,10 +4837,14 @@
         "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "signed_workflow_delegation_20261203": {
-        "state": "source_and_cpu_verified",
+        "state": "both_capacity_business_verified",
         "installed_revision": 662,
         "cpu": "evidence/serve-chatkit-agent-workflow-20261203/cpu.json",
-        "real_tls_gpu": "pending"
+        "real_tls_gpu": "passed",
+        "business": "evidence/serve-chatkit-agent-workflow-20261203/business.json",
+        "native_http_pending": false,
+        "protected_files": 20,
+        "issued": false
       }
     },
     {
@@ -13403,6 +13413,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-agent-workflow-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/cpu.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
@@ -14967,10 +14978,14 @@
         "external_search_default": false
       },
       "signed_workflow_delegation_20261203": {
-        "state": "source_and_cpu_verified",
+        "state": "both_capacity_business_verified",
         "installed_revision": 662,
         "cpu": "evidence/serve-chatkit-agent-workflow-20261203/cpu.json",
-        "real_tls_gpu": "pending"
+        "real_tls_gpu": "passed",
+        "business": "evidence/serve-chatkit-agent-workflow-20261203/business.json",
+        "native_http_pending": false,
+        "protected_files": 20,
+        "issued": false
       }
     },
     {
