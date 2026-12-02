@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 上主、轻两个配置均通过原生 TLS 的真实 Wiki 查询。OpenAI Node SDK 通过 Chat、在线 Responses 和离线 Responses SSE 得到正确参数名 `search`，六个回答的引用位置均与官方页面吻合。两次流各有 33 个连续事件。两名独立客户的越权搜索均返回 403，跨客户读取均返回 404，后续普通 Chat 均答 42。共启动两次模型，20 份登记文件逐项复核。下一步将这份能力纳入可回退发行。 [真实业务回执](evidence/serve-mediawiki-search-20261202/business.json)
+
 原生网页搜索已接入部署方选定的 MediaWiki 标题索引。Thor 从公开服务取得 92 字节索引和 107106 字节页面，正文摘要与独立下载逐字节一致。重开存储后，离线查询和页内查找均复用了同一来源。8 项原生用例、6 项迁移及 2 项封包检查通过。已登记的 rev654 对同一配置返回错误，真实模型的 Chat 与 Responses 短验待执行。 [来源与验证回执](evidence/serve-mediawiki-search-20261202/cpu.json)
 
 主、轻两个独立包迁移后均重建实测的 57 项启动选项。两份包内的应用 schema 和 OpenAPI 与已验收提交逐字节相同，替换成彼此一致的旧声明会被拒绝。两份自监护候选也已绑定各自的回退包。下一步登记发行并验证恢复。 [候选服务包](evidence/serve-chatkit-browser-contract-20261202/packages.json)
