@@ -947,6 +947,7 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
     require(isinstance(protocol, str) and len(protocol) == 64 and
             all(c in '0123456789abcdef' for c in protocol), 'invalid protocol')
     declarations = verify_declarations(metadata, required=True, check_bundle=True)
+    check_pool_declaration(declarations, config['profile'])
     live = live_transport_binding(binary, live_webrtc_address, sip_trunks_file)
     check_media_declaration(metadata, config['profile'])
     if 'native_embedding' in config:
@@ -1231,8 +1232,9 @@ def verify(package, digest):
     if 'release_declarations' in manifest:
         require(manifest['release_declarations'] == metadata['release_declarations']['profile'],
                 'package declaration profile differs')
-    verify_declarations(metadata, package/'declarations',
-                        required='release_declarations' in manifest)
+    declarations = verify_declarations(metadata, package/'declarations',
+                                       required='release_declarations' in manifest)
+    check_pool_declaration(declarations, config['profile'])
     check_media_declaration(metadata, config['profile'])
     metrics = metadata.get('chat_protocol', {}).get('evals', {}).get('text_similarity', [])
     if 'meteor' in metrics:
@@ -1455,6 +1457,29 @@ def check_tts_declaration(metadata, selected, base=None, asr=None, design=None):
                 voice.get('state') in ('configured', 'loading', 'metadata_ready',
                                        'ready', 'degraded'),
                 'accepted engine does not declare isolated native voice condition')
+
+
+def supports_async_pool(capabilities):
+    pool = capabilities.get('cuda_async_pool')
+    return (type(pool) is dict and pool.get('profile') == 'q4t-linked-cuda-async-pool-v1' and
+            pool.get('scope') == 'linked_cudaMallocAsync' and
+            pool.get('device_default_changed') is False and
+            pool.get('graph_capture') == 'reject_when_capped' and
+            pool.get('whole_server_ram_limit') is False)
+
+
+def check_pool_declaration(declarations, profile):
+    if 'cuda_async_pool_limit_mib' in profile:
+        from tools.serve_ops import contracts
+        require(declarations is not None and
+                supports_async_pool(read(declarations/'capabilities.json')),
+                'accepted engine does not declare the linked CUDA async pool')
+        contracts.async_pool_limit(read(declarations/'configuration.json').get('cuda_async_pool'))
+        schema = read(declarations/'schemas/config.json').get('properties', {}).get('cuda_async_pool', {})
+        require(schema.get('properties', {}).get('profile', {}).get('const') ==
+                'q4t-linked-cuda-async-pool-v1' and
+                {'requested_mib', 'effective_limit_bytes', 'source', 'whole_server_ram_limit', 'profile'}
+                <= set(schema.get('required', [])), 'accepted configuration schema omits the CUDA async pool')
 
 
 def check_media_declaration(metadata, profile):

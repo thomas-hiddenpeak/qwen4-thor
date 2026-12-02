@@ -107,6 +107,8 @@ def expected_configuration(profile=None):
             p['memory_recovery_margin_mib'] if p['min_available_memory_mib'] else 0))
     if 'allow_media' in p:
         result['media_enabled'] = p['allow_media']
+    if 'cuda_async_pool_limit_mib' in p:
+        result['cuda_async_pool_limit_mib'] = p['cuda_async_pool_limit_mib']
     return result
 
 
@@ -143,6 +145,9 @@ def classify(probe, protocol, binary, client_policy=None, operations_port=0,
         except RuntimeError as error:
             raise BindingMismatch('gateway_capacity_mismatch',
                                   'effective capacity differs') from error
+    elif 'cuda_async_pool_limit_mib' in probe['configuration']:
+        binding_require(pkg.same_json(probe['configuration']['cuda_async_pool_limit_mib'], 0),
+                        'gateway_capacity_mismatch', 'unexpected CUDA pool maximum')
     if client_policy is not None:
         from tools.serve_gateway import client_policy as cp
         try:

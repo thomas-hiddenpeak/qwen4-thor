@@ -242,6 +242,18 @@ def readiness(value, http_status, *, liveness=False):
     return value
 
 
+def async_pool_limit(value):
+    if (type(value) is not dict or
+            value.get('profile') != 'q4t-linked-cuda-async-pool-v1' or
+            value.get('source') not in ('builtin_default', 'server_options', 'cli') or
+            value.get('whole_server_ram_limit') is not False):
+        raise InvalidObservation('invalid_cuda_async_pool')
+    requested = integer(value.get('requested_mib'), 0, 1048576)
+    if integer(value.get('effective_limit_bytes')) != requested << 20:
+        raise InvalidObservation('invalid_cuda_async_pool')
+    return requested
+
+
 def configuration(value, *, version=3):
     """No model name, paths, argv, credentials or arbitrary strings in bundle."""
     try:
@@ -286,6 +298,8 @@ def configuration(value, *, version=3):
             result['startup_memory_headroom_mib'] = integer(
                 value['startup_memory']['headroom_mib']['effective'],
                 maximum=1048576)
+        if 'cuda_async_pool' in value:
+            result['cuda_async_pool_limit_mib'] = async_pool_limit(value['cuda_async_pool'])
         if version in (4, 5):
             limits = value['limits']
             for name in ('business_connections', 'observation_connections',

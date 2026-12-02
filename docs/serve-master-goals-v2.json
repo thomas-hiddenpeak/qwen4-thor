@@ -12742,7 +12742,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-live-stability-handoff-20261123/README.md",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-private-async-pool-20261202/cpu.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -12914,6 +12915,15 @@
         "physical_dram_limit_proved": false,
         "device": "evidence/serve-resource-pool-quota-20261202/device.json",
         "models_started": 0
+      },
+      "native_async_pool_20261202": {
+        "cpu": "evidence/serve-private-async-pool-20261202/cpu.json",
+        "scope": "q4t-linked cudaMallocAsync",
+        "default_mib": 0,
+        "verified_cpu_wrapper_cases": 32,
+        "verified_python_cases": 28,
+        "actual_business": "pending",
+        "whole_server_dram_limit": false
       }
     },
     {

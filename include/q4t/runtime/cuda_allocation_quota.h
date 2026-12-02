@@ -14,6 +14,8 @@ struct CudaQuotaSnapshot {
   quota::Summary memory;
   bool configured = false;
   bool enabled = false;
+  uint64_t async_pool_limit_bytes = 0;
+  uint64_t async_pool_allocations = 0;
   uint64_t byte_rejections = 0;
   uint64_t entry_rejections = 0;
   uint64_t stream_rejections = 0;
@@ -27,6 +29,10 @@ struct CudaQuotaSnapshot {
 // The ledger survives ChatServer destruction: process caches remain charged.
 // This does not reserve physical RAM or intercept calls inside external DSOs.
 Status ConfigureCudaAllocationQuota(uint64_t limit_bytes);
+// A nonzero pool limit selects a private CUDA pool for linked stream-ordered
+// allocations, independently of the requested-byte ledger.
+Status ConfigureCudaAllocationQuota(uint64_t limit_bytes,
+                                    uint64_t async_pool_limit_bytes);
 CudaQuotaSnapshot ReadCudaAllocationQuota() noexcept;
 CudaQuotaRejection LastCudaQuotaRejection() noexcept;
 void ClearCudaQuotaRejection() noexcept;

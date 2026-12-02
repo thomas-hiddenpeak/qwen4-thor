@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-02",
+  "scope": "CPU allocator, package, observation and recovery contracts; native binaries built on Thor",
+  "wrapper": {
+    "gpu": false,
+    "foreign_cuda_link": false,
+    "wrapper_sha256": "29d516db35f26fbfda3248043d1c8f2c57e2b6a8bba0ec88bb84a4be14e51f22",
+    "cases": [
+      {
+        "case": "unconfigured",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "disabled",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "mixed",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "zero",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "backend_failure",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "ambiguous_failure",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "serve_reason",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "startup",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "startup_reject",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "stream_flags",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "stream_generations",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "stream_sync_race",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "stream_limit",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "entry_limit",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "concurrent",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "per_thread",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "release_failure",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "null_success",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "zero_owner",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "duplicate_owner",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "stream_backend_failure",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "stream_duplicate",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "unknown_stream",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "private_pool",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "pool_without_quota",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "pool_mismatch",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "disabled_pool",
+        "passed": true,
+        "exit": 0
+      },
+      {
+        "case": "fatal_async_free",
+        "passed": true,
+        "exit": 1
+      },
+      {
+        "case": "fatal_sync",
+        "passed": true,
+        "exit": 1
+      },
+      {
+        "case": "fatal_destroy",
+        "passed": true,
+        "exit": 1
+      },
+      {
+        "case": "fatal_type",
+        "passed": true,
+        "exit": 1
+      },
+      {
+        "case": "fatal_planned_async",
+        "passed": true,
+        "exit": 1
+      }
+    ]
+  },
+  "python_cases": [
+    "tools.serve_cuda_quota_integration.test_stage.DriverContracts.test_changed_retained_identity_is_not_accepted",
+    "tools.serve_cuda_quota_integration.test_stage.DriverContracts.test_concurrent_request_budget_counts_before_attempt",
+    "tools.serve_cuda_quota_integration.test_stage.DriverContracts.test_probe_requires_exact_result_and_full_buffers",
+    "tools.serve_cuda_quota_integration.test_stage.DriverContracts.test_quota_partition_refusals_and_unknowns",
+    "tools.serve_cuda_quota_integration.test_stage.DriverContracts.test_real_child_retained_until_guard_ack_and_reaped",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_actual_primary_configuration_and_memory_are_bound",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_asset_binding_keeps_all_fixed_models_and_rejects_unsafe_paths",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_capability_equivalence_does_not_hide_media_tools_or_embedding_loss",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_explicit_async_pool_qualification_binds_capability_and_effective_limit",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_light_profile_cannot_reduce_service_contract",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_pair_digest_binds_source_identity_and_only_explicit_fields",
+    "tools.serve_recovery.test_profile_contract.ProfileContractTests.test_receipts_reject_unqualified_capacity_assets_and_single_evidence",
+    "tools.serve_service.test_async_pool_capacity.AsyncPoolCapacityTests.test_normalized_and_fallback_identity",
+    "tools.serve_service.test_async_pool_capacity.AsyncPoolCapacityTests.test_old_release_and_tampered_sealed_profile_cannot_enable_new_option",
+    "tools.serve_service.test_async_pool_capacity.AsyncPoolCapacityTests.test_raw_and_flattened_observations_bind_the_effective_maximum",
+    "tools.serve_service.test_async_pool_capacity.AsyncPoolCapacityTests.test_sealed_package_uses_actual_capability_and_retains_explicit_option",
+    "tools.serve_service.test_capacity.CapacityTests.test_command_uses_selected_profile_and_explicit_disabled_switches",
+    "tools.serve_service.test_capacity.CapacityTests.test_configurable_profile_cannot_masquerade_as_historical_version",
+    "tools.serve_service.test_capacity.CapacityTests.test_custom_package_executes_its_own_verifier_without_checkout_modules",
+    "tools.serve_service.test_capacity.CapacityTests.test_fair_queue_matches_durable_policy_and_rejects_overcommit",
+    "tools.serve_service.test_capacity.CapacityTests.test_malformed_capacity_fails_before_package_creation",
+    "tools.serve_service.test_capacity.CapacityTests.test_old_package_needs_no_new_module_and_rejects_boolean_config_alias",
+    "tools.serve_service.test_capacity.CapacityTests.test_omitted_fields_preserve_defaults_without_mutating_input",
+    "tools.serve_service.test_capacity.CapacityTests.test_optional_host_resources_remain_bound_to_capacity_package",
+    "tools.serve_service.test_capacity.CapacityTests.test_real_archived_configuration_projection_includes_capacity_fields",
+    "tools.serve_service.test_capacity.CapacityTests.test_selected_observation_rejects_fixed_defaults_missing_and_wrong_types",
+    "tools.serve_service.test_capacity.CapacityTests.test_supervisor_uses_custom_profile_with_same_real_cpu_child",
+    "tools.serve_service.test_capacity.CapacityTests.test_unknown_fields_types_and_all_numeric_boundaries_rejected"
+  ],
+  "python_checks": 28,
+  "generated_contracts_current": true,
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "compiled": {
+    "engine": "a797fdad96117cbf0dbec51aef756494407e1ee7696228dc77e217b0d3ca391d",
+    "host": "02d13ac1e2feca7a9d20e6997801b282ada61a98c935028a8dbba6ce5f907710",
+    "native_probe": "05b8061ea982feb9a2e94c2cf66b9a20e24808a01c84f6183129acbbaaf8a1f0"
+  },
+  "protocol_sources": 1122,
+  "protocol_sha256": "05528e12cc06710bc19738c6fccd2dfd0c3cacda21e8918928bd52081d9112ab",
+  "tested_source_sha256": {
+    "include/q4t/runtime/cuda_allocation_quota.h": "6a510cf29c3c282a09eb49002e4d90069f75c19566eaf3bad3cc22e2126d6c14",
+    "include/q4t/server/chat_plan.h": "8b9089845901e1600ed63133e5e279010b072f6e716b3331ea7faa251f97d79b",
+    "include/q4t/server/chat_server.h": "3215702d7ebe9b93da0f7da60fc9e3d4976e1db44732b7624374fc4128c479ac",
+    "include/q4t/server/cuda_quota_metrics.h": "86c3b55ddcdaa47ec9293114be4e91e9a9c9c2d7f2a7399d6f6bc7b091bc6a56",
+    "include/q4t/server/server_options.h": "e37ac1f6bda0720536fea2d3e115b31f7c0a9e4f9114a9acb3cce0beeaeaf91a",
+    "src/main.cpp": "a4857583d688b49c1329841ccb3b6dce96058e224440cb88678688e352089b60",
+    "src/runtime/cuda_allocation_quota.cpp": "e1485c63a3caad6b240b93b4ee5a096d80776f5895204fa17572b738f4bd88f3",
+    "src/server/chat_capabilities.cpp": "605f9f0e488d90626ec111028236af0d9f086c51695d135be14fdbe88a1fa459",
+    "src/server/chat_plan.cpp": "db93190a0f1f3e98d59a6b02f4ca0406cdccbfc093e5893ef68b3d057d03f31b",
+    "src/server/chat_preflight.cpp": "4dac54723cc29336a0871ee69755804aae0c58375539113e39dbeee79d24d283",
+    "src/server/chat_server.cpp": "9dfed760edf65474d14648fe7b74a046acf7d41d8e98061de012c1abf39abb98",
+    "src/server/server_options.cpp": "a5cad7389d26f06cb5323a5654fad7638c2f879c8537e6d8d8bd1925e7fbbea7",
+    "tests/server_cuda_quota_test.cpp": "9b1c34d3e484f1b2dd4a6732c181d6c973e6e11c3c1fea770acfc3247d8b9993",
+    "tools/serve_audit/inventory.json": "e9cb92b6134ee9c54d8d4280208dd6419b016a54dbb0a30fc4ba38076de30832",
+    "tools/serve_cuda_quota_integration/common.py": "e65a736b096c323ef8a81fc0399865258710499231a19d7ec91f36c7252863ee",
+    "tools/serve_cuda_quota_integration/private_pool_business.py": "94baf4022f4ef11dde140c79c56a8b4ae6ce8d59157434e8bc1016fcc2c7f82b",
+    "tools/serve_cuda_quota_integration/probe.cpp": "b3ddbdf3e5099fb61d04af03c3316dac7e72d736a50eaa56d8181f5a6c371276",
+    "tools/serve_cuda_quota_integration/wrapper_contracts.cpp": "3419c848c7c74d34397eec92e3cbaa2467a34c21bc1ee7b8cc75a1085c63e3f0",
+    "tools/serve_ops/contracts.py": "55c9df369dd2e155ff184ee151cbcfdd29e6ba26ba5f85c0fc5774023fdd274a",
+    "tools/serve_protocol/build_contract.py": "d64d5a811a986486500151fa9c681cba9f645ba87cb1c3216b532e0b023266dd",
+    "tools/serve_recovery/profile_contract.py": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
+    "tools/serve_recovery/test_profile_contract.py": "03d0203b695580bc62da0f9c86d1044f8d43abee82c7fce0f8ef22dd86bedd96",
+    "tools/serve_service/capacity.py": "c3ddcfa205a5a2dc3fe8f42ef472090b6959c10c98c9563a9cebede11efe47f4",
+    "tools/serve_service/package.py": "4ca914f00754634ca4a92af90bd5e8af9991a1cc7c713e93ffbdea89f60934a7",
+    "tools/serve_service/supervisor.py": "67b8f089b5e4519e60a762e1ee9990ac20e68cdb036afabed8ef67d89a2dd6f5",
+    "tools/serve_service/test_async_pool_capacity.py": "df91072e8b87cbaf746b98be262add2574dbaa764b6e8c65ff0a7b88cc57aa44"
+  },
+  "prior_environment_errors": {
+    "sparse_fixture": "Initial configuration test could not read a tracked historical fixture. Its original file was restored to the sparse checkout.",
+    "driver_directory": "Five existing driver tests need their disposable working directory. It was created and those exact five cases passed.",
+    "initial_log_sha256": "91860edd5324aec6a685bff364c5e0f9107b155208ca678e7a99b829213ebd81",
+    "combined_log_sha256": "c573ca6ddc0df721e96be59e9b3fa3f1ad8984073e71d850829ef9d20f56efae",
+    "direct_rerun_sha256": "735bece42ce05178faf1132e6da54c71fa547405dca55ab400ccf3262f2e1483"
+  },
+  "model_starts": 0,
+  "device_probe_executions": 0,
+  "installed_default_changed": false,
+  "physical_dram_limit_proved": false
+}

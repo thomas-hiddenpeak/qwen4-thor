@@ -31,6 +31,13 @@ int observed_priority = 0, observed_variant = -1;
 uintptr_t stream_value = 4096;
 void* fixed_pointer = nullptr;
 void (*sync_hook)() = nullptr;
+int pool_creates = 0, pool_destroys = 0, pool_allocations = 0;
+std::atomic<int> default_async_allocations{0};
+int stream_device = 0;
+bool round_pool_max = false;
+uint64_t pool_max = 0;
+cudaStreamCaptureStatus capture_status = cudaStreamCaptureStatusNone;
+const auto private_pool = reinterpret_cast<cudaMemPool_t>(uintptr_t{16});
 
 void Check(bool value, const char* message) {
   if (!value) throw std::runtime_error(message);
@@ -74,6 +81,80 @@ void Passthrough(bool disabled) {
   Check(!Snapshot().enabled && Snapshot().configured == disabled,
         "disabled state");
   Check(allocations == 1 && frees == 1, "passthrough");
+}
+
+void PrivatePool(bool ledger) {
+  Check(rt::ConfigureCudaAllocationQuota(ledger ? 96 : 0, 64).ok(),
+        "private pool configuration");
+  Check(pool_creates == 1 && Snapshot().enabled == ledger &&
+            Snapshot().async_pool_limit_bytes == 64,
+        "effective pool maximum");
+  const auto stream = Stream();
+  void* p = nullptr;
+  Ok(__wrap_cudaMallocAsync(&p, 48, stream));
+  Check(p && pool_allocations == 1 && Snapshot().async_pool_allocations == 1 &&
+            !default_async_allocations,
+        "private allocation dispatch");
+  Charged(ledger ? 48 : 0);
+  void* refused = p;
+  allocation_error = cudaErrorMemoryAllocation;
+  Check(__wrap_cudaMallocAsync(&refused, 16, stream) ==
+                cudaErrorMemoryAllocation &&
+            !refused &&
+            rt::LastCudaQuotaRejection() == CudaQuotaRejection::kNone,
+        "backend refusal");
+  allocation_error = 0;
+  for (const auto status :
+       {cudaStreamCaptureStatusActive, cudaStreamCaptureStatusInvalidated}) {
+    capture_status = status;
+    refused = p;
+    Check(__wrap_cudaMallocAsync(&refused, 16, stream) ==
+                  cudaErrorStreamCaptureUnsupported &&
+              !refused,
+          "capture must not allocate outside the pool");
+  }
+  capture_status = cudaStreamCaptureStatusNone;
+  stream_device = 1;
+  refused = p;
+  Check(
+      __wrap_cudaMallocAsync(&refused, 16, stream) == cudaErrorInvalidDevice &&
+          !refused,
+      "foreign device stream");
+  stream_device = 0;
+  Check(pool_allocations == 2 && Snapshot().async_pool_allocations == 1 &&
+            !default_async_allocations && !pool_destroys,
+        "no implicit fallback");
+  Ok(__wrap_cudaFreeAsync(p, stream));
+  Charged(ledger ? 48 : 0, ledger ? 48 : 0);
+  Ok(__wrap_cudaStreamSynchronize(stream));
+  Charged(0);
+  Ok(__wrap_cudaStreamDestroy(stream));
+}
+
+void PoolMaximumMismatch() {
+  round_pool_max = true;
+  Check(!rt::ConfigureCudaAllocationQuota(96, 63).ok(),
+        "rounded maximum accepted");
+  Check(pool_creates == 1 && pool_destroys == 1 && !Snapshot().enabled &&
+            !Snapshot().async_pool_limit_bytes,
+        "partial configuration published");
+  void* p = reinterpret_cast<void*>(uintptr_t{1});
+  Check(__wrap_cudaMallocAsync(&p, 1, nullptr) == cudaErrorNotPermitted && !p &&
+            !default_async_allocations && !pool_allocations,
+        "failed pool silently used the default");
+}
+
+void DisabledPool() {
+  Configure();
+  void* p = nullptr;
+  Ok(__wrap_cudaMallocAsync(&p, 8, nullptr));
+  Check(p && !pool_creates && !pool_allocations &&
+            default_async_allocations == 1 &&
+            !Snapshot().async_pool_limit_bytes,
+        "old allocator dispatch");
+  Ok(__wrap_cudaFreeAsync(p, nullptr));
+  Ok(__wrap_cudaStreamSynchronize(nullptr));
+  Charged(0);
 }
 void Mixed() {
   Configure();
@@ -420,7 +501,48 @@ extern "C" cudaError_t __real_cudaMallocHost(void** p, size_t n) {
 }
 extern "C" cudaError_t __real_cudaMallocAsync(void** p, size_t n,
                                               cudaStream_t) {
+  ++default_async_allocations;
   return __real_cudaMalloc(p, n);
+}
+extern "C" cudaError_t cudaMemPoolCreate(cudaMemPool_t* pool,
+                                         const cudaMemPoolProps* props) {
+  if (!pool || !props || props->location.type != cudaMemLocationTypeDevice ||
+      props->location.id != 0 ||
+      props->allocType != cudaMemAllocationTypePinned)
+    return cudaErrorInvalidValue;
+  ++pool_creates;
+  pool_max = props->maxSize + (round_pool_max ? 1 : 0);
+  *pool = private_pool;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaMemPoolDestroy(cudaMemPool_t pool) {
+  if (pool != private_pool) return cudaErrorInvalidValue;
+  ++pool_destroys;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaMemPoolGetAttribute(cudaMemPool_t pool,
+                                               cudaMemPoolAttr attr,
+                                               void* value) {
+  if (pool != private_pool || !value || attr != cudaMemPoolAttrMaxPoolSize)
+    return cudaErrorInvalidValue;
+  *static_cast<uint64_t*>(value) = pool_max;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaStreamGetDevice(cudaStream_t, int* device) {
+  *device = stream_device;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaStreamIsCapturing(cudaStream_t,
+                                             cudaStreamCaptureStatus* status) {
+  *status = capture_status;
+  return cudaSuccess;
+}
+extern "C" cudaError_t cudaMallocFromPoolAsync(void** p, size_t bytes,
+                                               cudaMemPool_t pool,
+                                               cudaStream_t) {
+  if (pool != private_pool) return cudaErrorInvalidValue;
+  ++pool_allocations;
+  return __real_cudaMalloc(p, bytes);
 }
 extern "C" cudaError_t __real_cudaFree(void*) {
   ++frees;
@@ -506,7 +628,13 @@ int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const std::string mode = argv[1];
   try {
-    if (mode == "unconfigured")
+    if (mode == "private_pool" || mode == "pool_without_quota")
+      PrivatePool(mode == "private_pool");
+    else if (mode == "pool_mismatch")
+      PoolMaximumMismatch();
+    else if (mode == "disabled_pool")
+      DisabledPool();
+    else if (mode == "unconfigured")
       Passthrough(false);
     else if (mode == "disabled")
       Passthrough(true);

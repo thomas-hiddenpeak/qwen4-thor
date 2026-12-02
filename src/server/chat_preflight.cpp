@@ -50,6 +50,7 @@ ChatPlanConfig ChatServer::PlanningConfig(int fd) const {
           .capacities = seq_capacities_,
           .checkpoints = prefix_cache_checkpoints_,
           .cuda_quota_limit_bytes = cuda_quota_limit_bytes_,
+          .cuda_async_pool_limit_bytes = cuda_async_pool_limit_bytes_,
           .client_policy_sha256 = policy ? policy->sha256 : std::string(),
           .client_policy_content_sha256 =
               policy ? ClientPolicyDigest(*policy) : std::string(),

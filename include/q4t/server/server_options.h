@@ -117,6 +117,9 @@ struct ServerOptions {
   // Process-lived quota for project-linked CUDA requested bytes. -1 = auto
   // mem_fraction x MemTotal; 0 explicitly disables; independent of no_budget.
   int cuda_allocation_limit_mib = -1;
+  // 0 keeps the original stream allocator. Positive values bound the backing
+  // of the private pool used by q4t's linked cudaMallocAsync calls.
+  int cuda_async_pool_limit_mib = 0;
   // Before large allocations require MemAvailable >= estimated_total + this
   // headroom. 0 disables the check; ignored with no_budget. Not a hard limit.
   int startup_memory_headroom_mib = 2048;

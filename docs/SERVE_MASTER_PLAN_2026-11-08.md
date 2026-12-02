@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R08 的可选私有池已接入原生启动、封包、配置观测和恢复资格。配置单位为 MiB。监护拒绝缺失、取整后不符或恢复时丢失的生效上限。独立的整机统一 DRAM 边界仍待解决。 [CPU 验证](evidence/serve-private-async-pool-20261202/cpu.json)
+
 Thor 已登记 rev658 及独立回退包。模型重建和主网关退出后，原浏览器凭据均能读回故障前的线程和两条消息。两次恢复各拒绝了三次错误写入，合法改名写入持久存储，独立 Chat 均答 42。发布过程启动模型 0 次，13 份客户和恢复文件通过逐字节核对。 [发行与交接回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)
 
 Wiki 搜索的主、轻独立发行包均重建了实机启动参数。两个配置在关闭网页搜索时对搜索请求返回 503，同一客户和另一客户的普通 Chat 都答出 42。两组包均拒绝错误摘要、被改写的声明和旧的网页 schema。两份自监护候选已绑定各自的上一版回退包。 [默认行为](evidence/serve-mediawiki-search-20261202/default.json) [封包回执](evidence/serve-mediawiki-search-20261202/packages.json)

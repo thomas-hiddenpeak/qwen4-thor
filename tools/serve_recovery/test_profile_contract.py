@@ -53,6 +53,19 @@ class ProfileContractTests(unittest.TestCase):
             with self.assertRaises((ValueError,RuntimeError)):
                 contract.profiles(dict(self.primary,mtp_enabled=enabled))
 
+    def test_explicit_async_pool_qualification_binds_capability_and_effective_limit(self):
+        from tools.serve_service.test_async_pool_capacity import capability
+        selected = dict(self.primary, cuda_async_pool_limit_mib=32)
+        observed = dict(self.observed, cuda_async_pool_limit_mib=32)
+        caps = dict(self.caps, cuda_async_pool=capability())
+        args = ('primary', selected, self.fixed)
+        receipt = contract.qualification(*args, caps, observed, self.memory, 'a'*64)
+        self.assertEqual(receipt['capacity_sha256'], ledger.digest(selected))
+        with self.assertRaisesRegex(ValueError, 'pool capability'):
+            contract.qualification(*args, self.caps, observed, self.memory, 'a'*64)
+        with self.assertRaisesRegex(ValueError, 'capacity differs'):
+            contract.qualification(*args, caps, self.observed, self.memory, 'a'*64)
+
     def test_capability_equivalence_does_not_hide_media_tools_or_embedding_loss(self):
         light = copy.deepcopy(self.caps);light['runtime']['mtp_enabled'] = False
         self.assertEqual(len(contract.capability_pair(self.caps,light)),64)

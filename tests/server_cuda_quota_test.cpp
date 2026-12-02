@@ -54,6 +54,39 @@ Q4T_TEST(cuda_quota_options_reject_ambiguous_or_out_of_range) {
   return true;
 }
 
+Q4T_TEST(cuda_quota_async_pool_option_and_verified_configuration) {
+  Q4T_CHECK(Defaults().cuda_async_pool_limit_mib == 0);
+  for (const auto value : {"-1"sv, "auto"sv, "true"sv, "1.5"sv, "1048577"sv}) {
+    auto options = Defaults();
+    const std::string_view args[] = {"--cuda-async-pool-limit-mib", value};
+    Q4T_CHECK(!ParseServerOptions(args, &options).ok());
+  }
+  for (const auto value : {"0"sv, "32"sv, "1048576"sv}) {
+    auto options = Defaults();
+    const std::string_view args[] = {"--no-budget",
+                                     "--cuda-allocation-limit-mib", "0",
+                                     "--cuda-async-pool-limit-mib", value};
+    Q4T_CHECK(ParseServerOptions(args, &options).ok());
+    const int expected = value == "0" ? 0 : value == "32" ? 32 : 1048576;
+    Q4T_CHECK(options.no_budget && options.cuda_allocation_limit_mib == 0 &&
+              options.cuda_async_pool_limit_mib == expected);
+    ChatPlanConfig config;
+    config.cuda_async_pool_limit_bytes = uint64_t(expected) << 20;
+    io::Json root;
+    Q4T_CHECK(
+        io::ParseJson(
+            EffectiveServeConfigJson(options, config, false, false, 8), &root)
+            .ok());
+    const auto* pool = root.Find("cuda_async_pool");
+    Q4T_CHECK(pool && pool->GetInt("requested_mib") == expected &&
+              pool->GetInt("effective_limit_bytes") ==
+                  (int64_t(expected) << 20) &&
+              pool->GetString("source") == "cli" &&
+              !pool->GetBool("whole_server_ram_limit", true));
+  }
+  return true;
+}
+
 Q4T_TEST(cuda_quota_auto_uses_total_and_requires_valid_observation) {
   uint64_t bytes = 0;
   runtime::SystemMemory memory;
@@ -120,6 +153,8 @@ Q4T_TEST(cuda_quota_config_preserves_source_and_independent_limit) {
 Q4T_TEST(cuda_quota_metrics_report_complete_partition_and_failures) {
   runtime::CudaQuotaSnapshot value;
   value.enabled = true;
+  value.async_pool_limit_bytes = 32 << 20;
+  value.async_pool_allocations = 17;
   value.memory.limit_bytes = 100;
   value.memory.charged_bytes = 15;
   value.memory.reserved_bytes = 1;
@@ -136,12 +171,14 @@ Q4T_TEST(cuda_quota_metrics_report_complete_partition_and_failures) {
   value.backend_failures = 10;
   const auto metrics = CudaQuotaMetrics(value);
   for (const auto line :
-       {"charged_bytes 15\n", "reserved_bytes 1\n", "live_bytes 2\n",
-        "releasing_bytes 3\n", "pending_bytes 4\n", "unknown_bytes 5\n",
-        "peak_bytes 99\n", "entry_capacity 16384\n", "stream_capacity 256\n",
-        "poisoned 1\n", "byte_rejections_total 6\n",
-        "entry_rejections_total 7\n", "stream_rejections_total 8\n",
-        "contract_failures_total 9\n", "backend_failures_total 10\n"})
+       {"async_pool_limit_bytes 33554432\n",
+        "async_pool_allocations_total 17\n", "charged_bytes 15\n",
+        "reserved_bytes 1\n", "live_bytes 2\n", "releasing_bytes 3\n",
+        "pending_bytes 4\n", "unknown_bytes 5\n", "peak_bytes 99\n",
+        "entry_capacity 16384\n", "stream_capacity 256\n", "poisoned 1\n",
+        "byte_rejections_total 6\n", "entry_rejections_total 7\n",
+        "stream_rejections_total 8\n", "contract_failures_total 9\n",
+        "backend_failures_total 10\n"})
     Q4T_CHECK(metrics.find(std::string("q4t_cuda_quota_") + line) !=
               std::string::npos);
   return true;

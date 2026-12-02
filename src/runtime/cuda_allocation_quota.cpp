@@ -5,7 +5,9 @@
 #include <array>
 #include <atomic>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
+#include <memory>
 #include <mutex>
 #include <new>
 
@@ -59,8 +61,80 @@ struct State {
 // discard their charges. The OS owns the fixed metadata allocation at exit.
 constinit std::atomic<State*> state{nullptr};
 constinit std::atomic<bool> configured{false};
+constinit std::atomic<uint64_t> async_pool_limit{0};
+constinit std::atomic<uint64_t> async_pool_allocations{0};
+constinit std::atomic<cudaMemPool_t> async_pool{nullptr};
+int async_pool_device = 0;
 thread_local CudaQuotaRejection last_rejection = CudaQuotaRejection::kNone;
 thread_local uint64_t per_thread_stream = 0;
+
+void DestroyAsyncPool(cudaMemPool_t pool) {
+  const auto error = cudaMemPoolDestroy(pool);
+  if (error != cudaSuccess)
+    std::fprintf(stderr, "[q4t][cuda-pool] destroy failed (%d)\n", error);
+}
+
+void CloseAsyncPool() {
+  // CUDA releases the backing after outstanding frees finish. Keep the
+  // configured limit so later teardown code cannot fall back to another pool.
+  if (auto pool = async_pool.exchange(nullptr)) DestroyAsyncPool(pool);
+}
+
+Status ConfigureAsyncPool(uint64_t bytes) {
+  if (!bytes) return {};
+  async_pool_limit.store(bytes);
+  cudaMemPoolProps properties{};
+  properties.allocType = cudaMemAllocationTypePinned;
+  properties.location.type = cudaMemLocationTypeDevice;
+  properties.maxSize = bytes;
+  auto error = cudaGetDevice(&properties.location.id);
+  if (error != cudaSuccess)
+    return Status::Fail("CUDA pool device lookup failed: " +
+                        std::to_string(error));
+  cudaMemPool_t pool = nullptr;
+  error = cudaMemPoolCreate(&pool, &properties);
+  if (error != cudaSuccess || !pool)
+    return Status::Fail("CUDA pool creation failed: " + std::to_string(error));
+  uint64_t actual = 0;
+  error = cudaMemPoolGetAttribute(pool, cudaMemPoolAttrMaxPoolSize, &actual);
+  if (error != cudaSuccess || actual != bytes) {
+    DestroyAsyncPool(pool);
+    return Status::Fail("CUDA pool maximum differs from requested " +
+                        std::to_string(bytes) + " bytes (reported " +
+                        std::to_string(actual) + ", CUDA " +
+                        std::to_string(error) + ")");
+  }
+  if (std::atexit(CloseAsyncPool) != 0) {
+    DestroyAsyncPool(pool);
+    return Status::Fail("cannot register CUDA pool cleanup");
+  }
+  async_pool_device = properties.location.id;
+  async_pool.store(pool, std::memory_order_release);
+  return {};
+}
+
+cudaError_t AllocateAsync(void** pointer, size_t bytes, cudaStream_t stream) {
+  if (!async_pool_limit.load(std::memory_order_relaxed))
+    return __real_cudaMallocAsync(pointer, bytes, stream);
+  if (!pointer) return cudaErrorInvalidValue;
+  *pointer = nullptr;
+  const auto pool = async_pool.load(std::memory_order_acquire);
+  if (!pool) return cudaErrorNotPermitted;
+  int device = -1;
+  auto error = cudaStreamGetDevice(stream, &device);
+  if (error != cudaSuccess) return error;
+  if (device != async_pool_device) return cudaErrorInvalidDevice;
+  // During capture CUDA would create a graph-owned allocation outside the pool.
+  cudaStreamCaptureStatus capture;
+  error = cudaStreamIsCapturing(stream, &capture);
+  if (error != cudaSuccess) return error;
+  if (capture != cudaStreamCaptureStatusNone)
+    return cudaErrorStreamCaptureUnsupported;
+  error = cudaMallocFromPoolAsync(pointer, bytes, pool, stream);
+  if (error == cudaSuccess && bytes && *pointer)
+    async_pool_allocations.fetch_add(1, std::memory_order_relaxed);
+  return error;
+}
 
 cudaError_t Translate(State* value, quota::Result result) noexcept {
   switch (result.error) {
@@ -149,14 +223,22 @@ cudaError_t Free(void* pointer, Release release, uint64_t queue, Call call) {
 }  // namespace
 
 Status ConfigureCudaAllocationQuota(uint64_t limit_bytes) {
+  return ConfigureCudaAllocationQuota(limit_bytes, 0);
+}
+
+Status ConfigureCudaAllocationQuota(uint64_t limit_bytes,
+                                    uint64_t async_pool_limit_bytes) {
   if (configured.exchange(true))
     return Status::Fail("CUDA allocation quota is configured once per process");
+  std::unique_ptr<State> created;
   if (limit_bytes) {
-    State* created = new (std::nothrow) State(limit_bytes);
+    created.reset(new (std::nothrow) State(limit_bytes));
     if (!created)
       return Status::Fail("CUDA allocation quota metadata allocation");
-    state.store(created, std::memory_order_release);
   }
+  auto status = ConfigureAsyncPool(async_pool_limit_bytes);
+  if (!status.ok()) return status;
+  state.store(created.release(), std::memory_order_release);
   ReportCudaAllocationQuota("configured");
   return {};
 }
@@ -164,6 +246,10 @@ Status ConfigureCudaAllocationQuota(uint64_t limit_bytes) {
 CudaQuotaSnapshot ReadCudaAllocationQuota() noexcept {
   CudaQuotaSnapshot result;
   result.configured = configured.load();
+  if (async_pool.load(std::memory_order_acquire))
+    result.async_pool_limit_bytes = async_pool_limit.load();
+  result.async_pool_allocations =
+      async_pool_allocations.load(std::memory_order_relaxed);
   if (State* value = state.load(std::memory_order_acquire)) {
     result.enabled = true;
     result.memory = value->ledger.Snapshot();
@@ -238,9 +324,8 @@ cudaError_t QuotaCudaMallocAsync(void** pointer, size_t bytes,
       return StreamRejection(value);
     }
   }
-  return Allocate(Kind::kAsyncDevice, pointer, bytes, [=] {
-    return __real_cudaMallocAsync(pointer, bytes, stream);
-  });
+  return Allocate(Kind::kAsyncDevice, pointer, bytes,
+                  [=] { return AllocateAsync(pointer, bytes, stream); });
 }
 
 cudaError_t QuotaCudaFree(void* pointer) {

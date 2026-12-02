@@ -109150,6 +109150,64 @@
               "checks"
             ]
           },
+          "cuda_async_pool": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "profile": {
+                "const": "q4t-linked-cuda-async-pool-v1"
+              },
+              "requested_mib": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1048576
+              },
+              "effective_limit_bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1099511627776,
+                "multipleOf": 1048576
+              },
+              "source": {
+                "enum": [
+                  "builtin_default",
+                  "server_options",
+                  "cli"
+                ]
+              },
+              "whole_server_ram_limit": {
+                "const": false
+              }
+            },
+            "required": [
+              "profile",
+              "requested_mib",
+              "effective_limit_bytes",
+              "source",
+              "whole_server_ram_limit"
+            ],
+            "if": {
+              "properties": {
+                "requested_mib": {
+                  "const": 0
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "effective_limit_bytes": {
+                  "const": 0
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "effective_limit_bytes": {
+                  "minimum": 1048576
+                }
+              }
+            }
+          },
           "cuda_allocation_quota": {
             "type": "object",
             "properties": {
