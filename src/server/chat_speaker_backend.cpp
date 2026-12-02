@@ -67,7 +67,7 @@ ObjectReply ChatServer::EnsureNativeSpeaker(bool weights,
   try {
     const uint64_t estimate =
         kHostMargin + (weights ? 2 * audio::SpeakerConfig::kFileBytes : 0);
-    if (!runtime::ReadSystemMemory().CanAllocate(estimate))
+    if (!runtime::CanAllocateOptionalMemory(estimate))
       return fail(AsrFailure::kResource,
                   "Speaker host memory admission unavailable");
     SpeakerHostAssets assets;
@@ -101,7 +101,7 @@ ObjectReply ChatServer::EnsureNativeSpeaker(bool weights,
         return fail(AsrFailure::kDevice, "Shared GPU is unavailable");
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Primary backend is unavailable");
-      if (!runtime::ReadSystemMemory().CanAllocate(assets.WeightBytes().size() +
+      if (!runtime::CanAllocateOptionalMemory(assets.WeightBytes().size() +
                                                    kHostMargin))
         return fail(AsrFailure::kResource,
                     "Speaker device memory admission unavailable");

@@ -318,7 +318,7 @@ LiveSessionCallbacks ChatServer::MakeLiveCallbacks(
       auto recording_memory =
           std::make_unique<HttpBodyLease>(realtime_host_budget_);
       if (!recording_memory->Acquire(kLiveRecordingHostBytes) ||
-          !runtime::ReadSystemMemory().CanAllocate(kLiveRecordingHostBytes +
+          !runtime::CanAllocateOptionalMemory(kLiveRecordingHostBytes +
                                                    (512ULL << 20)))
         return Error(503, "memory_pressure",
                      "Live recording memory unavailable");
@@ -369,7 +369,7 @@ void ChatServer::HandleLive(int fd, std::string_view path,
                             (source.empty() ? 0 : 3 * kLiveForkStateBytes);
   HttpBodyLease memory(realtime_host_budget_);
   if (!memory.Acquire(host_bytes) ||
-      !runtime::ReadSystemMemory().CanAllocate(host_bytes + (512ULL << 20))) {
+      !runtime::CanAllocateOptionalMemory(host_bytes + (512ULL << 20))) {
     detail::SendError(fd, 503, "Live host memory unavailable", {},
                       "memory_pressure");
     return;

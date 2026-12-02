@@ -184,7 +184,7 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
                        kNativeTtsWeightBytes +
                        audio::TtsConfig::kCodecDecoderBytes + (6ULL << 20)
                  : 0);
-    if (!runtime::ReadSystemMemory().CanAllocate(estimate))
+    if (!runtime::CanAllocateOptionalMemory(estimate))
       return fail(AsrFailure::kResource, "TTS unified memory unavailable");
     TtsHostAssets assets;
     GrammarFailure cause;
@@ -215,7 +215,7 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
         return fail(AsrFailure::kDevice, "Shared GPU is unavailable");
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Primary backend is unavailable");
-      if (!runtime::ReadSystemMemory().CanAllocate(
+      if (!runtime::CanAllocateOptionalMemory(
               kNativeTtsWeightBytes + audio::TtsConfig::kCodecDecoderBytes +
               kHostMargin + (6ULL << 20)))
         return fail(AsrFailure::kResource, "TTS device memory unavailable");

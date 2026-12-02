@@ -100,7 +100,7 @@ ObjectReply ChatServer::RunNativeVoiceCondition(
       const auto shared = ObserveHealth();
       if (!shared.Healthy())
         return Error(503, shared.ErrorCode(), "Shared backend unavailable");
-      if (!runtime::ReadSystemMemory().CanAllocate(
+      if (!runtime::CanAllocateOptionalMemory(
               resources.device_workspace_bytes + (512ULL << 20) +
               resources.host_feature_bytes))
         return failed(AsrFailure::kResource, "Voice memory unavailable");

@@ -1098,7 +1098,7 @@ void ChatServer::RecoverApplicationJobs() noexcept {
   // the model, at most three failures per minute. Existing sessions obtain
   // its stable address lazily; unavailable capture never changes readiness.
   realtime_traces_.TryStart([this] {
-    if (!runtime::ReadSystemMemory().CanAllocate(640ULL << 20))
+    if (!runtime::CanAllocateOptionalMemory(640ULL << 20))
       throw std::bad_alloc();
     return std::make_unique<RealtimeTraceStore>(realtime_trace_options_);
   });
