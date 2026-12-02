@@ -12712,7 +12712,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
         "evidence/serve-live-stability-handoff-20261123/README.md",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-resource-pool-quota-20261202/memory-max.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -12884,6 +12885,13 @@
         "physical_dram_limit_proved": false,
         "device": "evidence/serve-resource-pool-quota-20261202/device.json",
         "models_started": 0
+      },
+      "cgroup_memory_max_and_gpu_20261202": {
+        "state": "bounded_thor_charge_control_verified",
+        "evidence": "evidence/serve-resource-pool-quota-20261202/memory-max.json",
+        "model_starts": 0,
+        "outcome": "gpu_payload_exceeds_memory_max",
+        "full_physical_limit_proved": false
       }
     },
     {
