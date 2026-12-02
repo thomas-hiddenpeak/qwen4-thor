@@ -1,0 +1,108 @@
+{
+  "status": "cpu_and_real_upstream_source_passed",
+  "reference": {
+    "reference": "https://www.mediawiki.org/wiki/API:Opensearch",
+    "api": {
+      "http": 200,
+      "mime": "application/json",
+      "sha256": "35653521557e153c6770d46f4387d283463cf7990a1b67d0cec9f8f62002a4e2",
+      "bytes": 92,
+      "url": "https://www.mediawiki.org/w/api.php?action=opensearch&format=json&limit=1&search=API%3AOpensearch"
+    },
+    "page": {
+      "http": 200,
+      "mime": "text/html",
+      "sha256": "42fabfa715abd628a4bdc7a50771491f7a3c16032f8959e88219dc334c2d178f",
+      "bytes": 107106,
+      "url": "https://www.mediawiki.org/wiki/API:Opensearch"
+    },
+    "exact_title": "API:Opensearch",
+    "prior": {
+      "binary_sha256": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
+      "revision": 654,
+      "exit": 2,
+      "error": "Invalid web search deployment policy"
+    }
+  },
+  "prior_deployed_behavior": "registered binary rejected this same deployment policy before model startup",
+  "candidate": {
+    "base_commit": "71f7f27a3ef7f295561d3a4dc20f7f8bdbbf4b79",
+    "binary_sha256": "97e51723c7109722f4309a35d65d1ca529449460c575f7f78ce08f567867f442",
+    "host_test_sha256": "55b9002405cbd8f54236f2de75eca67ac66848b927c94d17df459fd84aa629f7",
+    "protocol_sha256": "f9cd525b2ff8629e6aaa264e8a61178bb77dae8a7ed0810f3d334df17d9c734a",
+    "protocol_files": 1122,
+    "compiled_source_manifest_sha256": "139de40ffb30db69bce703486d8b3ce9298b18702e069f42815859bb9c22130e",
+    "changed_runtime_sources": {
+      "include/q4t/server/web_execution.h": "8357a61e2a94554c16eedbe038d135b5b4409ca6694fb2015a7424906c804a46",
+      "src/server/chat_capabilities.cpp": "90ec65e4b548bfc348c5e5d5fc741106a50d67663017c56511662550c4e452e9",
+      "src/server/web_execution.cpp": "b75bdf8843814febbf2a78dc27d42363f68c625234a07c02b18c31c87f9841d3",
+      "src/server/web_policy.cpp": "043e86093942abe02485307321e582028362a89d18f33cbbc33d53656c845afb",
+      "src/server/web_provider.cpp": "beb243db6752cafe368c3ef57b4cd1b8f0de56a181ab49e7474bd84ec497eb83"
+    },
+    "policy_check": {
+      "profile": "q4t-web-deployment-policy-v1",
+      "configured": true,
+      "sha256": "704e2f9983fd09ad169f99195315f3de501d4590cd33ea8adac29ad09dfb872e",
+      "backend": "mediawiki_opensearch",
+      "seed_count": 0,
+      "scope_count": 1,
+      "max_pages": 1,
+      "max_download_bytes": 16777216,
+      "request_override": false,
+      "core_readiness_dependency": false,
+      "model_restart_on_error": false,
+      "source_sha256": "f85a63518992711c9dc62bbf387401f4a6fda186a39b5f6e0b60b2ee6f68b376"
+    }
+  },
+  "native": {
+    "distinct_cases": [
+      "web_mediawiki_provider_verifies_pages_and_scopes_cached_queries",
+      "web_mediawiki_provider_rejects_invalid_columns_before_page_fetch",
+      "web_provider_private_selection_and_redaction",
+      "web_provider_verified_sources_query_cache_and_offline_url",
+      "web_provider_failure_and_partial_search_keep_complete_cache",
+      "web_provider_egress_budget_redirect_and_cancellation",
+      "web_provider_unavailable_is_distinct_from_an_empty_result",
+      "web_provider_source_preflight"
+    ],
+    "initial_pass": 7,
+    "initial_failure": "second ObjectStore opened while first still owned the directory",
+    "corrected_fixture": "release the first controller before readback after restart",
+    "targeted_recheck": "web_mediawiki_provider_verifies_pages_and_scopes_cached_queries",
+    "public_https": {
+      "query": "API:Opensearch",
+      "index_bytes": 92,
+      "page_bytes": 107106,
+      "acquired_bytes": 107198,
+      "transfers": 2,
+      "native_page_sha256": "42fabfa715abd628a4bdc7a50771491f7a3c16032f8959e88219dc334c2d178f",
+      "independently_fetched_bytes_equal": true,
+      "reopened_offline_query_and_find": true
+    }
+  },
+  "checks": {
+    "migrations": 6,
+    "sealed_package_cases": 2,
+    "optional_backends": [
+      "native_configured_sites",
+      "mwmbl_v2",
+      "mediawiki_opensearch"
+    ],
+    "standalone_bundle_generated_bytes_equal": true,
+    "source_anchors": 1422,
+    "inventory_mutations": 41
+  },
+  "evidence_sha256": {
+    "native-tests.log": "a1d31746991468369604101c8fa07a186983ecfb497e3f8fca49d1defbf09233",
+    "native-cache-restart.log": "ebf6de7e31fe6876d7da3983b701eac51af062c5c6474c58f80ddfb9f96a1b3f",
+    "upstream-native.log": "60282e8c34fdb28096ff74b6894b43113b8da019a955c625ae476cae6cdd8f4b",
+    "host-migration-tests-complete.log": "0d0711185f25014f39b302eb75290bb99f560517daa61588e5d8646042f8ba94",
+    "package-tests.log": "9273201d07112e23432a0bcccc48b6d0aaaf12af8def25f0d394ac02ee71cadf",
+    "inventory-after.log": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a"
+  },
+  "model_starts": 0,
+  "pending": [
+    "model-backed native TLS Chat and Responses, including streaming, stored lookup and client isolation",
+    "registered reversible release"
+  ]
+}

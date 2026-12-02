@@ -11,9 +11,15 @@ namespace {
 using namespace object_detail;
 constexpr uint64_t kResponseBytes = 512U << 10;
 
-std::string QueryUrl(const std::string& endpoint, std::string_view query) {
+std::string QueryUrl(const WebSearchProvider& provider, std::string_view query,
+                     size_t limit) {
   static constexpr char hex[] = "0123456789ABCDEF";
-  std::string url = endpoint + "?q=";
+  auto url = provider.endpoint;
+  if (provider.kind == WebSearchProvider::Kind::kMediaWikiOpenSearch)
+    url += "?action=opensearch&format=json&limit=" + std::to_string(limit) +
+           "&search=";
+  else
+    url += "?q=";
   for (unsigned char c : query) {
     if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
         (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_' ||
@@ -28,12 +34,29 @@ std::string QueryUrl(const std::string& endpoint, std::string_view query) {
   return url;
 }
 
+// The Action API returns the query and parallel title, description and URL
+// columns. Only a subsequent, separately authorized page fetch supplies text.
+const Json* OpenSearchUrls(const Json& data, const std::string& query) {
+  if (!data.IsArray() || data.array.size() != 4 ||
+      !data.array[0].IsString() || data.array[0].str != query)
+    return nullptr;
+  const auto& urls = data.array[3];
+  if (!urls.IsArray()) return nullptr;
+  for (size_t i = 1; i < data.array.size(); ++i) {
+    const auto& column = data.array[i];
+    if (!column.IsArray() || column.array.size() != urls.array.size() ||
+        !std::ranges::all_of(column.array, &Json::IsString))
+      return nullptr;
+  }
+  return &urls;
+}
+
 ObjectReply Discover(const WebDeploymentPolicy& policy,
                      const WebSearchOptions& options, const std::string& query,
                      const BinaryAccess& access, FileInputBudget* budget,
                      std::vector<std::string>* urls, GrammarControl control) {
   const auto& provider = *policy.provider;
-  const std::string url = QueryUrl(provider.endpoint, query);
+  const std::string url = QueryUrl(provider, query, policy.max_pages);
   FileInputSource source;
   source.kind = FileInputSource::Kind::kUrl;
   source.value = url;
@@ -68,13 +91,19 @@ ObjectReply Discover(const WebDeploymentPolicy& policy,
                      {.max_depth = 16,
                       .max_values = 32768,
                       .max_string_bytes = kResponseBytes,
-                      .reject_duplicate_keys = true}) ||
-      data.GetString("query") != query || !data.GetArray("results"))
+                      .reject_duplicate_keys = true}))
+    return Error(502, "web_search_provider_invalid",
+                 "Invalid search provider response");
+  const bool wiki =
+      provider.kind == WebSearchProvider::Kind::kMediaWikiOpenSearch;
+  const auto* results = wiki ? OpenSearchUrls(data, query)
+                             : data.GetArray("results");
+  if (!results || (!wiki && data.GetString("query") != query))
     return Error(502, "web_search_provider_invalid",
                  "Invalid search provider response");
   std::set<std::string> unique;
-  for (const auto& item : data.GetArray("results")->array) {
-    const auto raw = item.GetString("url");
+  for (const auto& item : results->array) {
+    const auto raw = wiki ? item.str : item.GetString("url");
     if (raw.empty())
       return Error(502, "web_search_provider_invalid",
                    "Missing search result URL");

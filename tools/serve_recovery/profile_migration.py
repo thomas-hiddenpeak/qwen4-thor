@@ -58,9 +58,11 @@ def web_search_capabilities(value):
         all(web.get(k) == v for k, v in web_values.items()),
         'invalid native web source or citation contract')
     if 'optional_providers' in chat or 'optional_providers' in web:
-        expected = {'mwmbl_v2': True}
-        ledger.require(all(package.same_json(owner.get('optional_providers'), expected)
-                           for owner in (chat, web)),
+        providers = chat.get('optional_providers')
+        original = {'mwmbl_v2': True}
+        ledger.require(package.same_json(providers, web.get('optional_providers')) and
+                       any(package.same_json(providers, supported) for supported in
+                           (original, dict(original, mediawiki_opensearch=True))),
                        'inconsistent optional web discovery provider')
     for object_, enabled, disabled in (
         (chat, ('pre_answer_search', 'json', 'stream', 'url_citations',

@@ -72,6 +72,28 @@ class WebMigrationTests(unittest.TestCase):
         self.assertFalse(migration.explicit_extension(new, old))
         self.assertNotEqual(old, new)
 
+    def test_mediawiki_extension_requires_matching_exact_boolean_capabilities(self):
+        caps = copy.deepcopy(self.records['primary']['capabilities'])
+        chat = caps['web_search']
+        responses = caps['responses']['web_search']
+        for owner in (chat, responses):
+            owner['optional_providers'] = {'mwmbl_v2': True}
+        old = migration.semantic_capabilities(caps)
+        chat['optional_providers']['mediawiki_opensearch'] = True
+        with self.assertRaises(ValueError):
+            migration.semantic_capabilities(caps)
+        responses['optional_providers']['mediawiki_opensearch'] = True
+        new = migration.semantic_capabilities(caps)
+        self.assertTrue(migration.explicit_extension(old, new))
+        self.assertFalse(migration.explicit_extension(new, old))
+        for invalid in ({'mediawiki_opensearch': True},
+                        {'mwmbl_v2': True, 'mediawiki_opensearch': 1},
+                        {'mwmbl_v2': True, 'other': True}):
+            for owner in (chat, responses):
+                owner['optional_providers'] = invalid
+            with self.assertRaises(ValueError):
+                migration.semantic_capabilities(caps)
+
     def test_pending_history_and_consumed_budget_survive_upgrade(self):
         base = self.base
         grant = base.extended_permit(base.new, self.evidence, allow_capability_extension=True)
