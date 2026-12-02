@@ -10,6 +10,8 @@ ChatKit 结构化输出修复已生成两个独立服务包和两个自监护候
 
 默认 MTP 主配置和关闭 MTP 的轻配置均已验证已签发工作流的严格 JSON 输出。四个独立会话得到各自的 schema、消息及持久化 Response，两项独立 Chat 均答 42。首次主配置的验收脚本误要求候选上报旧程序的源码摘要，在进入浏览器业务前退出。修正后逐项核对能力声明，只有已复算的源码摘要改变。 [容量实测](evidence/serve-chatkit-output-format-20261202/primary-light.json)
 
+Thor 已登记 rev652 主包和回退包。Agent 与 ChatKit 的程序可以调用已授权的客户端函数和 MCP 工具。两项实际故障中，原 Agent 轮次均在接管后完成了一次工具回填，独立 Chat 均答 42。发布时服务保持 STOPPED，13 份原有客户和恢复记录逐字节核对通过。24 小时长稳与 NVML 冷启动均已刷新预检。 [发行与操作交接回执](evidence/serve-application-programs-20261202/delivery.json)
+
 同一 Agent 先后签发的两个 ChatKit 会话已通过原生 TLS 的真实结构化输出短验。工作流变更后，旧会话仍返回整数发布号，新会话返回服务意图。浏览器事件、管理接口和持久化 Responses 中的正文一致，两份实际执行的 schema 均开启严格约束。普通 Responses 缺少格式名仍返回 400，跨客户读取均返回 404，随后独立 Chat 返回 42。六项原生定向检查通过。 [实机记录](evidence/serve-chatkit-output-format-20261202/business.json)
 
 ChatKit 已签发工作流的结构化回复此前直接传入 Agent 配置，合法 schema 因缺少 Responses 内部所需的名称而失败。现在浏览器与 Agent 会话复用同一转换，约束保留在服务端，已签发工作流仍保存客户提交的公开配置。正在验证已签发工作流、普通文本和实际浏览器输出。
@@ -2108,13 +2110,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev650**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev650 发行回执](evidence/serve-chatkit-registered-mcp-20261202/delivery.json)
+本机登记的发行版本为 **rev652**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev652 发行回执](evidence/serve-application-programs-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0` |
-| 回退服务包清单 | `2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040` |
-| 默认引擎 | `858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8` |
+| 主服务包清单 | `bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7` |
+| 回退服务包清单 | `1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca` |
+| 默认引擎 | `6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

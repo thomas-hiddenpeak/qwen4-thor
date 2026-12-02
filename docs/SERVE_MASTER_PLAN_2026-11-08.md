@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev652 主包和回退包。Agent 与 ChatKit 的程序可以调用已授权的客户端函数和 MCP 工具。两项实际故障中，原 Agent 轮次均在接管后完成了一次工具回填，独立 Chat 均答 42。发布时服务保持 STOPPED，13 份原有客户和恢复记录逐字节核对通过。24 小时长稳与 NVML 冷启动均已刷新预检。 [发行与操作交接回执](evidence/serve-application-programs-20261202/delivery.json)
+
 同一 Agent 先后签发的两个 ChatKit 会话已通过原生 TLS 的真实结构化输出短验。工作流变更后，旧会话仍返回整数发布号，新会话返回服务意图。浏览器事件、管理接口和持久化 Responses 中的正文一致，两份实际执行的 schema 均开启严格约束。普通 Responses 缺少格式名仍返回 400，跨客户读取均返回 404，随后独立 Chat 返回 42。六项原生定向检查通过。 [实机记录](evidence/serve-chatkit-output-format-20261202/business.json)
 
 回退包模型被终止、主网关致命退出后，两个隔离服务都保留了故障前等待中的 Agent 会话、轮次、工具调用 ID 和历史。两个所有者各回填了一次真实 rev650 发布记录，程序完成，随后的独立 Chat 均答 42。其他客户读取或回填均收到 404。模型退出由同一监护器重建；主网关退出后经一次探测切换回退包。两项实机短验合计启动四代模型。 [托管恢复证据](evidence/serve-application-programs-20261202/managed.json)
