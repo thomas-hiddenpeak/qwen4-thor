@@ -701,6 +701,58 @@ Q4T_TEST(agent_utc_refresh_preserves_other_times_in_both_model_plans) {
   return true;
 }
 
+Q4T_TEST(chatkit_workflow_instructions_and_live_clock_share_one_system_turn) {
+  const auto request = Parse(R"({
+    "model":"cpu","instructions":"样例 Current UTC time: 1999-01-01T00:00:00Z.",
+    "input":[{"role":"developer","content":"Caller-supplied note."},
+             {"role":"user","content":"Which minute?"}]
+  })");
+  const auto config = Config();
+  ResponsesEnvelope envelope;
+  ChatPlanError error;
+  Q4T_CHECK(ParseResponsesEnvelope(request, config, &envelope, &error));
+  envelope.managed_agent_tools = true;
+  envelope.agent_time_awareness = true;
+  ResponsesGenerationPlan plan;
+  Q4T_CHECK(PrepareResponsesGeneration(envelope, *request.Find("input"), config,
+                                       &plan, &error));
+  Q4T_CHECK(plan.RefreshAgentUtc());
+  const auto& messages =
+      plan.chat.Request(plan.generation_request).GetArray("messages")->array;
+  const auto prefix = request.GetString("instructions") + '\n';
+  Q4T_CHECK(messages.size() == 3 && messages[0].GetString("role") == "system" &&
+            plan.agent_utc_offset == prefix.size() &&
+            messages[0].GetString("content").starts_with(prefix +
+                                                         "Current UTC time: "));
+  Q4T_CHECK(messages[1].GetString("role") == "developer" &&
+            messages[1].GetString("content") == "Caller-supplied note." &&
+            messages[2].GetString("content") == "Which minute?");
+  envelope.agent_time_awareness = false;
+  Q4T_CHECK(PrepareResponsesGeneration(envelope, *request.Find("input"), config,
+                                       &plan, &error));
+  const auto& disabled =
+      plan.chat.Request(plan.generation_request).GetArray("messages")->array;
+  Q4T_CHECK(!plan.agent_utc_offset && disabled.size() == 3 &&
+            disabled[0].GetString("content") ==
+                request.GetString("instructions"));
+  // A developer item in input cannot become the signed workflow prefix.
+  auto only_input = request;
+  std::erase_if(only_input.object, [](const auto& field) {
+    return field.first == "instructions";
+  });
+  Q4T_CHECK(ParseResponsesEnvelope(only_input, config, &envelope, &error));
+  envelope.managed_agent_tools = true;
+  envelope.agent_time_awareness = true;
+  Q4T_CHECK(PrepareResponsesGeneration(envelope, *only_input.Find("input"),
+                                       config, &plan, &error));
+  const auto& separate =
+      plan.chat.Request(plan.generation_request).GetArray("messages")->array;
+  Q4T_CHECK(separate.size() == 3 && separate[0].GetString("role") == "system" &&
+            separate[1].GetString("role") == "developer" &&
+            separate[1].GetString("content") == "Caller-supplied note.");
+  return true;
+}
+
 Q4T_TEST(chatkit_queued_clock_restores_its_admitted_setting) {
   Fixture f;
   ObjectStore objects(f.options);

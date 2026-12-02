@@ -812,12 +812,27 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
     guidance += '\n';
   }
   if (!guidance.empty()) {
-    Field(chat, "messages")
-        .array.insert(Field(chat, "messages").array.begin(),
-                      Object({{"role", String("system")},
-                              {"content", String(guidance)}}));
-    for (auto& boundary : result.input.cache_boundaries)
-      ++boundary.message_index;
+    auto& messages = Field(chat, "messages").array;
+    if (result.agent_utc_offset && envelope.managed_agent_tools &&
+        !result.input.message_paths.empty() &&
+        result.input.message_paths.front() == "instructions" &&
+        !messages.empty() &&
+        messages.front().GetString("role") == "developer") {
+      // The signed workflow and its live context share one model system turn.
+      // Only the instructions field has this origin. Caller-supplied input
+      // messages keep their own roles, content and cache boundaries.
+      auto text = messages.front().GetString("content") + '\n';
+      *result.agent_utc_offset += text.size();
+      text += guidance;
+      Set(&messages.front(), "role", String("system"));
+      Set(&messages.front(), "content", String(std::move(text)));
+    } else {
+      messages.insert(
+          messages.begin(),
+          Object({{"role", String("system")}, {"content", String(guidance)}}));
+      for (auto& boundary : result.input.cache_boundaries)
+        ++boundary.message_index;
+    }
   }
   if (envelope.reasoning_context == "current_turn") {
     auto& messages = Field(chat, "messages").array;
