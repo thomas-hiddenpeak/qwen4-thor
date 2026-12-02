@@ -894,6 +894,7 @@ set(protocol_inputs
   cmake/chatkit_types.h.in
   include/q4t/server/chatkit.h
   src/server/contracts/openai_chatkit_types_v1.json
+  src/server/contracts/openai_chatkit_browser_input_v1.json
   src/server/contracts/openai_chatkit_browser_output_v1.json
   cmake/webhook_types.h.in
   include/q4t/server/webhook.h
@@ -1277,7 +1278,10 @@ configure_file("${CMAKE_CURRENT_LIST_DIR}/eval_types.h.in"
 file(READ "${Q4T_PROTOCOL_ROOT}/src/server/contracts/openai_chatkit_types_v1.json"
   Q4T_CHATKIT_TYPES)
 string(FIND "${Q4T_CHATKIT_TYPES}" ")q4t_types\"" chatkit_delimiter)
-if(NOT chatkit_delimiter EQUAL -1)
+file(READ "${Q4T_PROTOCOL_ROOT}/src/server/contracts/openai_chatkit_browser_input_v1.json"
+  Q4T_CHATKIT_BROWSER_INPUT)
+string(FIND "${Q4T_CHATKIT_BROWSER_INPUT}" ")q4t_types\"" chatkit_browser_delimiter)
+if(NOT chatkit_delimiter EQUAL -1 OR NOT chatkit_browser_delimiter EQUAL -1)
   message(FATAL_ERROR "ChatKit type graph collides with C++ raw string delimiter")
 endif()
 configure_file("${CMAKE_CURRENT_LIST_DIR}/chatkit_types.h.in"

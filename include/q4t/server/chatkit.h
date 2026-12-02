@@ -19,6 +19,7 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
                         const std::function<void(const io::Json&)>& transcribe);
 Status ParseChatKitTranscription(const io::Json& params, AsrRequest* request,
                                  ChatPlanError* error);
+Status ValidateChatKitBrowserRequest(const io::Json& value, ChatPlanError* error);
 Status ValidateChatKit(const io::Json& value, const char* root,
                        ChatPlanError* error);
 ObjectReply HandleChatKit(ObjectStore& objects, const StateAccess& access,

@@ -30,6 +30,19 @@ class BrowserOutputTest(unittest.TestCase):
         self.assertTrue(all(ref == self.media['text/event-stream']['x-q4t-event-schema']
                             for ref in self.events.values()))
 
+    def test_request_params_and_metadata_for_every_browser_operation(self):
+        samples = json.loads((DOCS.parent / 'tests/fixtures/chatkit_browser_requests.json').read_bytes())
+        self.assertEqual(samples.keys(), self.results.keys() | self.events.keys())
+        declaration = self.operation['requestBody']['content']['application/json']['schema']
+        for operation, row in samples.items():
+            with self.subTest(operation=operation):
+                request = dict(type=operation, params=row['valid'])
+                self.assertTrue(self.valid(declaration, request))
+                self.assertTrue(self.valid(declaration, dict(request, metadata={'nested': []}, extension=7)))
+                self.assertFalse(self.valid(declaration, dict(request, params=row['invalid'])))
+                for bad in (None, [], 'unexpected'):
+                    self.assertFalse(self.valid(declaration, dict(request, metadata=bad)))
+
     def test_upload_completion_accepts_file_or_image_with_preview(self):
         document = dict(id='file_a', type='file', name='note.txt', mime_type='text/plain')
         image = dict(id='file_b', type='image', name='picture.png', mime_type='image/png',

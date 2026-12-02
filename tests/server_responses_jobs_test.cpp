@@ -297,6 +297,39 @@ std::string Exchange(
   if (error) std::rethrow_exception(error);
   return wire;
 }
+struct BrowserFixture {
+  Fixture fixture;
+  ObjectStore objects{fixture.options};
+  ResponsesJobs jobs{objects, {}, Complete};
+  const ChatPlanConfig config = Config();
+  const std::string binding = std::string(64, 'b');
+  const std::string issuer = std::string(64, 'c');
+  std::string secret;
+
+  BrowserFixture() {
+    const auto agent = HandleAgentRegistration(
+        objects, "POST", "/v1/agents", R"({"model":"cpu"})", config, Access());
+    if (!Ok(agent)) throw std::runtime_error("ChatKit fixture agent");
+    auto create = Parse(R"({"user":"reader","workflow":{}})");
+    Set(Field(&create, "workflow"), "id", *agent.value.Find("id"));
+    const auto grant = HandleChatKit(objects, Access(), "POST",
+        "/v1/chatkit/sessions", OutputJson(create), {binding, issuer});
+    if (!Ok(grant)) throw std::runtime_error("ChatKit fixture grant");
+    secret = grant.value.GetString("client_secret");
+  }
+
+  std::string Send(const Json& request, std::string_view token) {
+    return Exchange([&](int fd) {
+      const auto client = fixture.Identity();
+      ClientLease permit;
+      if (!permit.Acquire(fixture.clients, client, ClientLane::kData))
+        throw std::runtime_error("ChatKit fixture admission");
+      detail::HttpResponseContext::Current(fd)->SetClient(client, &permit);
+      ServeChatKitClient(fd, objects, &jobs, config, Access(), token,
+                         OutputJson(request), {binding, issuer}, {}, {});
+    });
+  }
+};
 }  // namespace
 
 // Actual shared native handlers and owned jobs, with explicitly synthetic CPU
@@ -436,33 +469,12 @@ int ResponsesJobsFixture(int argc, char** argv) {
 }
 
 Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
-  Fixture f;
-  ObjectStore objects(f.options);
-  const auto config = Config();
-  const auto access = Access();
-  const std::string binding(64, 'b'), issuer(64, 'c');
-  const auto agent = HandleAgentRegistration(
-      objects, "POST", "/v1/agents", R"({"model":"cpu"})", config, access);
-  Q4T_CHECK(Ok(agent));
-  auto create = Parse(R"({"user":"reader","workflow":{}})");
-  Set(Field(&create, "workflow"), "id", *agent.value.Find("id"));
-  const auto grant = HandleChatKit(objects, access, "POST",
-      "/v1/chatkit/sessions", OutputJson(create), {binding, issuer});
-  Q4T_CHECK(Ok(grant));
-  ResponsesJobs jobs(objects, {}, Complete);
+  BrowserFixture f;
+  auto& objects = f.objects;
   const auto submit = [&](const Json& input) {
     auto request = Parse(R"({"type":"threads.create","params":{}})");
     Set(Field(&request, "params"), "input", input);
-    return Exchange([&](int fd) {
-      const auto client = f.Identity();
-      ClientLease permit;
-      if (!permit.Acquire(f.clients, client, ClientLane::kData))
-        throw std::runtime_error("ChatKit fixture admission");
-      detail::HttpResponseContext::Current(fd)->SetClient(client, &permit);
-      ServeChatKitClient(fd, objects, &jobs, config, Access(),
-                         grant.value.GetString("client_secret"),
-                         OutputJson(request), {binding, issuer}, {}, {});
-    });
+    return f.Send(request, f.secret);
   };
   const auto empty = Parse(
       R"({"content":[],"attachments":[],"inference_options":{}})");
@@ -500,7 +512,7 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
     }
     ObjectRequest read;
     read.kind = ObjectKind::kChatKitThread;
-    read.scope = access.scope;
+    read.scope = Access().scope;
     read.id = thread;
     const auto row = objects.Execute(read, Access().deadline);
     Q4T_CHECK(Ok(row));
@@ -523,6 +535,57 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
            R"({"content":[],"attachments":[]})",
            R"({"content":[],"attachments":[],"inference_options":{},"quoted_text":2})"})
     Q4T_CHECK(submit(Parse(invalid)).starts_with("HTTP/1.1 400"));
+  return true;
+}
+
+Q4T_TEST(chatkit_http_rejects_malformed_requests_before_thread_mutation) {
+  BrowserFixture f;
+  const auto create = Parse(R"({"type":"threads.create","params":{"input":{
+      "content":[],"quoted_text":"revision","attachments":[],
+      "inference_options":{}}}})");
+  Q4T_CHECK(f.Send(create, f.secret).starts_with("HTTP/1.1 200"));
+  const auto threads = HandleChatKit(
+      f.objects, Access(), "GET", "/v1/chatkit/threads", "");
+  const auto* rows = threads.value.GetArray("data");
+  Q4T_CHECK(Ok(threads) && rows && rows->array.size() == 1);
+  const auto id = rows->array.front().GetString("id");
+  const auto path = "/v1/chatkit/threads/" + id;
+  const auto read = [&] {
+    return HandleChatKit(f.objects, Access(), "GET", path, "");
+  };
+  const auto original = read();
+  Q4T_CHECK(Ok(original));
+  auto update = Parse(R"({"type":"threads.update","metadata":[],
+      "params":{"title":"new title"}})");
+  Set(Field(&update, "params"), "thread_id", object_detail::String(id));
+  const auto rejected = f.Send(update, f.secret);
+  const auto after = read();
+  if (!rejected.starts_with("HTTP/1.1 400"))
+    std::fprintf(stderr, "Malformed update returned %s; stored title=%s\n",
+                 rejected.substr(0, rejected.find("\r\n")).c_str(),
+                 after.value.GetString("title").c_str());
+  Q4T_CHECK(rejected.starts_with("HTTP/1.1 400") &&
+            rejected.find("\"param\":\"metadata\"") != rejected.npos &&
+            Ok(after) && OutputJson(after.value) == OutputJson(original.value));
+  auto remove = Parse(R"({"type":"threads.delete","metadata":null,"params":{}})");
+  Set(Field(&remove, "params"), "thread_id", object_detail::String(id));
+  Q4T_CHECK(f.Send(remove, f.secret).starts_with("HTTP/1.1 400") &&
+            OutputJson(read().value) == OutputJson(original.value));
+  Q4T_CHECK(f.Send(remove, "invalid-token").starts_with("HTTP/1.1 401"));
+  auto tool = Parse(R"({"type":"threads.add_client_tool_output","params":{}})");
+  Set(Field(&tool, "params"), "thread_id", object_detail::String(id));
+  const auto missing = f.Send(tool, f.secret);
+  Q4T_CHECK(missing.starts_with("HTTP/1.1 400") &&
+            missing.find("\"param\":\"params.result\"") != missing.npos);
+  Set(Field(&tool, "params"), "result", Json{});
+  Q4T_CHECK(f.Send(tool, f.secret).starts_with("HTTP/1.1 409"));
+  const auto absent = Parse(R"({"type":"threads.get_by_id",
+      "params":{"thread_id":"cthr_missing"}})");
+  Q4T_CHECK(f.Send(absent, f.secret).starts_with("HTTP/1.1 404"));
+  Set(&update, "metadata", Parse(R"({"client":{"index":2}})"));
+  Set(&update, "extension", Parse("true"));
+  Q4T_CHECK(f.Send(update, f.secret).starts_with("HTTP/1.1 200") &&
+            read().value.GetString("title") == "new title");
   return true;
 }
 

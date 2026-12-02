@@ -108,6 +108,8 @@ class Validator {
       return value.IsNull() || Fail(path, "Expected null", failure);
     if (kind == "string")
       return value.IsString() || Fail(path, "Expected text", failure);
+    if (kind == "integer")
+      return IsInputInteger(value) || Fail(path, "Expected an integer", failure);
     if (kind == "number")
       return value.IsNumber() || Fail(path, "Expected number", failure);
     if (kind == "boolean")
@@ -466,6 +468,22 @@ Status ValidateChatKit(const Json& value, const char* root,
                        ChatPlanError* error) {
   static const Graph graph(chatkit_types::kData, "q4t-openai-chatkit-types-v1");
   return Validate(graph, value, root, error, "", true);
+}
+
+Status ValidateChatKitBrowserRequest(const Json& value, ChatPlanError* error) {
+  static const Graph graph(chatkit_types::kBrowserInput,
+                           "q4t-openai-chatkit-browser-input-v1");
+  if (!error) return Status::Fail("Missing browser validation error owner");
+  const auto* type = value.Find("type");
+  if (graph.status && (!type || !type->IsString() ||
+                       !graph.value.Find("roots")->Has(type->str))) {
+    *error = {"invalid_request", "type", 400};
+    return Status::Fail("Expected a known ChatKit browser operation");
+  }
+  // The ASR decoder distinguishes bad encoding, size (413) and MIME (415).
+  const auto operation = value.GetString("type");
+  return Validate(graph, value, operation.c_str(), error, "",
+                  operation != "input.transcribe");
 }
 
 Status ValidateWebhook(const Json& value, const char* root,

@@ -19,6 +19,7 @@
 #include "q4t/server/object_retention.h"
 #include "q4t/server/http_connection.h"
 #include "q4t/server/agent_registration.h"
+#include "q4t/server/chatkit.h"
 #include "q4t/server/realtime_client_ticket.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_plan.h"
@@ -31,6 +32,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <optional>
 
 namespace q4t::server {
@@ -76,6 +78,43 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access, int limit,
                                         {"max_file_size", Number(1)}})}}));
   return HandleChatKit(objects, access, "POST", "/v1/chatkit/sessions",
                        OutputJson(wire), {kBinding, kIssuer});
+}
+
+Q4T_TEST(chatkit_browser_request_shapes_cover_every_operation) {
+  const auto path = std::filesystem::path(__FILE__).parent_path() /
+                    "fixtures/chatkit_browser_requests.json";
+  std::ifstream input(path);
+  Q4T_CHECK(input.is_open());
+  Json rows;
+  const std::string bytes{std::istreambuf_iterator<char>(input), {}};
+  Q4T_CHECK(io::ParseJson(bytes, &rows, true) && rows.object.size() == 16);
+  ChatPlanError error;
+  for (const auto& [operation, row] : rows.object) {
+    auto request = Object({{"type", String(operation)},
+                           {"params", *row.Find("valid")}});
+    Q4T_CHECK(ValidateChatKitBrowserRequest(request, &error));
+    Set(&request, "metadata", Object({{"nested", Array()}}));
+    Set(&request, "extension", Number(7));
+    Q4T_CHECK(ValidateChatKitBrowserRequest(request, &error));
+    Set(&request, "params", *row.Find("invalid"));
+    const auto invalid = ValidateChatKitBrowserRequest(request, &error);
+    if (invalid || error.param != row.GetString("param"))
+      std::fprintf(stderr, "%s returned %d %s\n", operation.c_str(),
+                   error.http_status, error.param.c_str());
+    Q4T_CHECK(!invalid && error.http_status == 400 &&
+              error.param == row.GetString("param"));
+    Set(&request, "params", *row.Find("valid"));
+    for (const auto& bad : {Json{}, Array(), String("unexpected")}) {
+      Set(&request, "metadata", bad);
+      Q4T_CHECK(!ValidateChatKitBrowserRequest(request, &error) &&
+                error.http_status == 400 && error.param == "metadata");
+    }
+  }
+  for (const auto& type : {Json{}, Number(4), String("unknown")}) {
+    Q4T_CHECK(!ValidateChatKitBrowserRequest(Object({{"type", type}}), &error)
+              && error.http_status == 400 && error.param == "type");
+  }
+  return true;
 }
 
 Q4T_TEST(chatkit_registered_schema_constrains_generation_from_issued_workflow) {
