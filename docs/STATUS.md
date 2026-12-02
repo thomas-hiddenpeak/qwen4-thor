@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+显式配置 Wiki 搜索的服务在上游断连后对新在线查询返回 503。模型进程被终止并重建前后，客户都能从有效缓存查到 search 和正确引用，恢复后也能读回原回答。跨客户查询返回 403，读取他人的对象返回 404。两代模型均已回收，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
+
 原生服务在模型重建和主网关故障接管后均能读回原 Wiki 引用。搜索索引已过期，客户仍可对保留的 Responses 追问参数名，得到 search，并从原游标续读最后两个事件。四版 Python SDK 严格解析和两版 Node SDK 的读取通过；其他客户读取返回 404，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
 
 Wiki 搜索的主、轻独立发行包均重建了实机启动参数。两个配置在关闭网页搜索时对搜索请求返回 503，同一客户和另一客户的普通 Chat 都答出 42。两组包均拒绝错误摘要、被改写的声明和旧的网页 schema。两份自监护候选已绑定各自的上一版回退包。 [默认行为](evidence/serve-mediawiki-search-20261202/default.json) [封包回执](evidence/serve-mediawiki-search-20261202/packages.json)

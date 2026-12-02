@@ -2224,7 +2224,8 @@
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3800,7 +3801,8 @@
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
         "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
-        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       }
     },
     {
@@ -8055,7 +8057,8 @@
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": null,
       "security_requirements": [
@@ -9155,7 +9158,8 @@
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
         "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
-        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       }
     },
     {
@@ -9270,7 +9274,8 @@
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-live-outbound-sip-20261201/profiles.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11165,7 +11170,8 @@
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
         "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
-        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       }
     },
     {
@@ -11800,7 +11806,8 @@
         "evidence/serve-cache-progress-delivery-20261109/delivery-01/result.json",
         "evidence/serve-memory-isolation-delivery-20261111/README.md",
         "evidence/serve-cache-route-delivery-20261112/README.md",
-        "SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -11951,6 +11958,9 @@
         "managed_receipt": "evidence/serve-vector-ingestion-diagnostics-20261128/managed.json",
         "issued": true,
         "delivery": "evidence/serve-vector-ingestion-diagnostics-20261128/delivery.json"
+      },
+      "mediawiki_search_20261202": {
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       }
     },
     {
@@ -13395,7 +13405,8 @@
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-chatkit-output-format-20261202/business.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -14870,7 +14881,8 @@
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
         "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
-        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       }
     },
     {
@@ -14917,7 +14929,8 @@
         "evidence/serve-agent-workspaces-20261124/delivery.json",
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
         "evidence/serve-evals-20261125/stored-sources.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -16702,7 +16715,8 @@
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
         "default_business": "docs/evidence/serve-mediawiki-search-20261202/default.json",
         "sealed_packages": "docs/evidence/serve-mediawiki-search-20261202/packages.json",
-        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+        "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json",
+        "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       },
       "release_revision_652": {
         "revision": 652,
