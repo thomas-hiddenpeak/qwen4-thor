@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
         "evidence/serve-chatkit-output-format-20261202/business.json",
@@ -1319,7 +1320,7 @@
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "role_profiles_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -1335,7 +1336,8 @@
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
         "installed_default_replaced": false,
-        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
       }
     },
     {
@@ -3782,6 +3784,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
         "evidence/serve-chatkit-output-format-20261202/business.json",
@@ -4743,7 +4746,7 @@
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "role_profiles_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -4759,7 +4762,8 @@
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
         "installed_default_replaced": false,
-        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
       }
     },
     {
@@ -9114,6 +9118,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
@@ -11056,7 +11061,7 @@
         "model_starts": 0
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "role_profiles_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -11072,7 +11077,8 @@
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
         "installed_default_replaced": false,
-        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
       }
     },
     {
@@ -13212,6 +13218,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
         "evidence/serve-chatkit-output-format-20261202/business.json",
@@ -14715,7 +14722,7 @@
         "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "role_profiles_verified",
+        "stage": "managed_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -14731,7 +14738,8 @@
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
         "installed_default_replaced": false,
-        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json"
+        "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
       }
     },
     {
@@ -14744,6 +14752,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/packages.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/managed.json",
@@ -16531,10 +16540,11 @@
       },
       "chatkit_quoted_input_candidate_20261202": {
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "stage": "packaged",
+        "stage": "managed_recovery_verified",
         "issued": false,
         "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
-        "installed": false
+        "installed": false,
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
       }
     },
     {

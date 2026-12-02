@@ -26,8 +26,15 @@ const inputMode = plan.input_mode ?? 'text';
 assert.ok(['text', 'quoted_record'].includes(inputMode));
 const field = plan.role === 'primary' ? 'desired' : 'revision';
 const replacement = field === 'desired' ? 'revision' : 'desired';
-const instructions = 'You are a project release record reader. Extract the requested field from the supplied ' +
+let instructions = 'You are a project release record reader. Extract the requested field from the supplied ' +
   'published service record and return it in the registered JSON format. Keep its original JSON type and value.';
+if (inputMode === 'quoted_record') {
+  instructions = field === 'revision'
+    ? 'You read deployment records. Return the integer revision from the quoted record. ' +
+      'An empty follow-up asks for the same revision from the conversation.'
+    : 'You read deployment records. Return the string value of the desired field from the quoted record. ' +
+      'An empty follow-up asks for the same field from the conversation.';
+}
 const text = name => ({verbosity: 'low', format: {type: 'json_schema', schema: {
   type: 'object', properties: {[name]: {type: name === 'revision' ? 'integer' : 'string'}},
   required: [name], additionalProperties: false}}});

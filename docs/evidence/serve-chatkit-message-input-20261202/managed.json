@@ -1,0 +1,123 @@
+{
+  "stage": "actual_quote_only_browser_after_model_recovery_and_version_takeover",
+  "status": "PASS",
+  "original_grants_executed": 2,
+  "accepted_model_starts": 4,
+  "independent_chats": 2,
+  "protected_files_during_fault": 20,
+  "input_document": "docs/evidence/serve-chatkit-registered-mcp-20261202/delivery.json",
+  "input_document_sha256": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+  "quote_sha256": "176f1202bfb074657b3d4c20b7172e83b68b02b34daea7ed3625b91f278901e7",
+  "input_revision": 650,
+  "packages_sha256": "f19536328319559c0d2b7caa4acbefeebfc8448a976db2dff0c993c9331a5b2e",
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+      "model_starts": 2,
+      "seconds": 486.4609152590856,
+      "managed_fault": "gateway_sigabrt_version_takeover",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "strict_samples": 481,
+      "original_grant": "cksess_69e67ececaa1cb9c7d336acc3b9485212d6e32e5c14499cf1be510e3d4ec8062",
+      "workflow": "agent_29b3611cfcf953f2ce9142900254b59a",
+      "updated_field": "revision",
+      "retained_field": "desired",
+      "browser_user": "item_dcf3d8bbfd8aa02ab567a14658c67db3",
+      "quote_sha256": "176f1202bfb074657b3d4c20b7172e83b68b02b34daea7ed3625b91f278901e7",
+      "quoted_native_input": true,
+      "original_grant_hash": "7c9fa84afbdc499afbb8737297428871376252de4e5dcf72e70ca5ddebf2b7f0",
+      "instructions_sha256": "d8c3ace5da4771fe47005ea65f286f858e087840188ad5340ec02a1763af9539",
+      "typed_output": "output_text",
+      "thread": "cthr_c269a84c9e4bd8c8cc7b121b573a0fe8",
+      "response": "resp_334d0c53780981ad181d59a452b398ed",
+      "item": "msg_8ffd2038232ca0c24bda4dd66a7a0e4e",
+      "answer": {
+        "desired": "STOPPED"
+      },
+      "strict": true,
+      "content": "c9193907e4692f90be268a6ecee105c46bccc36577537d5932b4068fbfc88d3a",
+      "events": 14,
+      "stream": "8e1c967da78d1754470084ccad1dd679bfcdc597a82dbe1559cb3195c7869942",
+      "cross_project": [
+        404,
+        404
+      ],
+      "cancelled": 401,
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "d471b60b44e7dc5c3d65f21a9966b8b5574e9cd9d7bbdd777eb05493556f79c2",
+      "monitor": "9efd2b018c45dc5b517088a256dfb7de7cac557f4bc4114871cb94634476e770",
+      "result": "1f40d4d27cae88fd8ef6a8f6fe62385eac8b9490e22b4fe95b95f7eab1d8fcca",
+      "origin": "024f84828030c33502985801ee976f3b7eb1862b52f1e76aa043e67c9439c984",
+      "registered_revision": 652,
+      "accepted_sha256": "67288b5f5b7d6fe72dd258892044a4473ea2490d1dda6705b152958da2ae1e1c"
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+      "model_starts": 2,
+      "seconds": 249.6899521825835,
+      "managed_fault": "model_sigkill_same_guardian",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "strict_samples": 248,
+      "original_grant": "cksess_cad4dd345ccca7f6efce616b25fa91dc77792a26bb8b1e0068ae4519f2a55640",
+      "workflow": "agent_38743d2db82c0fbe5af77b0f15b30211",
+      "updated_field": "desired",
+      "retained_field": "revision",
+      "browser_user": "item_5ea4a112695a13dea582603ac3e2de05",
+      "quote_sha256": "176f1202bfb074657b3d4c20b7172e83b68b02b34daea7ed3625b91f278901e7",
+      "quoted_native_input": true,
+      "original_grant_hash": "6a2435b8d527eea7d8d1a74f2eaf4e9f009b0d3614983e0446c7d9b914448c0d",
+      "instructions_sha256": "51adadae0b7282fcb5e72cabc418056908548a7ea7235d15c173fb7541892635",
+      "typed_output": "output_text",
+      "thread": "cthr_c24eb7d11e70d71a39068ab8b56b119f",
+      "response": "resp_8cbd752af38dfbdad792ecd3fb646ef0",
+      "item": "msg_41e7b0554a82dd29a725ad3f2f68ff54",
+      "answer": {
+        "revision": 650
+      },
+      "strict": true,
+      "content": "1f761f66ca62bf9972a1dab7adfd6a4a4b99d649100018068c5ab3a31d794274",
+      "events": 15,
+      "stream": "44c772b9d6c1aac728d506e01a509604ca9955a27abf7b775a0bf4ee5eb5e7f7",
+      "cross_project": [
+        404,
+        404
+      ],
+      "cancelled": 401,
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "5d417ca97944b24d104d8c2797fe7b78fe38e85770d9bd8839300adc0fdf4b14",
+      "monitor": "f854d40d0390c6f5625557275fe9bf1206a14c50ad097e1eb6af2f23606d855b",
+      "result": "e7c281186d91b35ffaa0e94a056f4b4d524562fcdd7db56bcbb5d5b51ff09679",
+      "origin": "3f0bcff7652f97f986a7fecf6f85d4125f8484047e9f6cab18640ee8c99c3a9e",
+      "registered_revision": 652,
+      "accepted_sha256": "c88f7842e9d86070a7e9344af99bdb773b887e0e56b0cfe0b6cc7ff3cc196661"
+    }
+  },
+  "first_lookup": {
+    "status": "LOOKUP_FAILED",
+    "typed_part": "refusal",
+    "model_starts": 2,
+    "evidence_sha256": "1d6a6b9c14c7849df02f89e2236ccac8cd4c98568581c853af004ec3da8a4c8e"
+  },
+  "physical_nvml_loss_exercised": false,
+  "changed_registered_service": false
+}
