@@ -232,3 +232,9 @@ python3 -B tools/evalscope/gpu_exclusive.py --compute-backend nvml --inherit-lea
 ```
 
 Thor 上两次 256 MiB 的 cudaMallocAsync 已由 GPU 全量写入。默认阈值下同步释放后池在用量与保留量均回到基线。阈值设为 256 MiB 时，同步释放后在用增量为零，池仍保留 256 MiB，主动 trim 后保留增量才回到零。两次持有分配期间，服务 cgroup 的四个 memory.current 样本仅比基线高 13.0～13.5 MiB。内存池在用量、保留量及 memcg 应分别读取。下一步仍需解决整机物理 DRAM 的硬边界。使用单一租约、两个独立进程，模型启动 0 次，临时资源域已清理，默认服务状态和文件摘要保持一致。[设备回执](evidence/serve-resource-charge-20261126/device.json)
+
+### 同一资源域的硬上限对照
+
+在上述驱动命令中加入 `--hard-limit-control`，并为本次运行选择新的租约和输出目录。驱动为两个短进程新建同一个 128 MiB 的服务叶，将 `memory.swap.max` 设为零。每个探针在自己的 CUDA 上下文内只申请一次 256 MiB。
+
+第一个探针逐字写入匿名页。观察者位于另一资源叶，核对该进程已进入专有服务叶，记录内核的 `max`、`oom` 和 `oom_kill` 事件及进程退出信号。第二个探针通过 CUDA 池申请相同字节数，在 GPU 上写遍负载，读回首尾数据，同时记录 `memory.current`、池在用量和保留量。同步释放及 trim 各有独立检查点。结束时驱动核对原服务叶和观察者叶均已回收。

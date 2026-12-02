@@ -1,4 +1,4 @@
-"""Run two isolated pool observations under a held GPU lease with zero models."""
+"""Observe CUDA pool accounting in an owned service leaf under the GPU lease."""
 import argparse
 import json
 import os
@@ -13,6 +13,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT/'tools/evalscope')]
 from tools.serve_recovery import resource_kernel as kernel
+from tools.serve_startup_memory import hard_charge
 from tools.serve_startup_memory import pool_accounting as pool
 
 
@@ -39,15 +40,16 @@ def receive_device_lease():
         raise
 
 
-def owned_domain(binary, output):
+def owned_domain(binary, output, hard_limit=False):
     if os.geteuid() != 0:
         raise ValueError('temporary kernel resource setup requires root')
     uid, gid = int(os.environ['SUDO_UID']), int(os.environ['SUDO_GID'])
     if uid <= 0 or gid <= 0:
         raise ValueError('expected an unprivileged invoking user')
     user = pwd.getpwuid(uid)
+    limits = (hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB) if hard_limit else (1536, 2048)
     record = kernel.create(str(uuid.uuid4()), str(uuid.uuid4()), uid,
-                           kernel.policy(1536, 2048, 64))
+                           kernel.policy(*limits, 64))
     root = Path(record['root'])
     try:
         with kernel.Scope(record) as scope:
@@ -63,12 +65,16 @@ def owned_domain(binary, output):
                     os.setresgid(gid,gid,gid)
                     os.setresuid(uid,uid,uid)
                     lease_fd = receive_device_lease()
-                    rows = []
-                    for mode in ('async','async-retained'):
-                        rows.append(pool.observe(binary,output/mode,mode,scope))
+                    result = dict(record=record)
+                    if hard_limit:
+                        result['anonymous_control'] = hard_charge.anonymous_control(
+                            binary, output/'anonymous', scope)
+                    modes = ('async-retained',) if hard_limit else ('async','async-retained')
+                    result['observations'] = [pool.observe(binary, output/mode, mode, scope)
+                                              for mode in modes]
                     verify_device_lease(lease_fd)
                     os.close(lease_fd)
-                    print(json.dumps(dict(record=record,observations=rows)),flush=True)
+                    print(json.dumps(result),flush=True)
                     os._exit(0)
                 except BaseException:
                     traceback.print_exc()
@@ -86,7 +92,7 @@ def owned_domain(binary, output):
         root.rmdir()
 
 
-def run(binary, output):
+def run(binary, output, hard_limit=False):
     from tools.serve_service import memory, package
     uid = os.getuid()
     if not uid or os.geteuid() != uid:
@@ -99,23 +105,31 @@ def run(binary, output):
     output = output.absolute()
     output.mkdir(mode=0o700)
     hashes = {str(p):package.sha(p) for p in
-              (binary,Path(__file__),Path(pool.__file__),Path(kernel.__file__),
+              (binary,Path(__file__),Path(pool.__file__),Path(hard_charge.__file__),Path(kernel.__file__),
                Path(__file__).with_name('memory_probe.cu'))}
     sender, receiver = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
     with sender, receiver, (output/'root.stderr').open('xb') as errors:
         socket.send_fds(sender, [b'L'], [lease_fd])
-        result = subprocess.run(['sudo','-n','/usr/bin/python3','-I','-B',__file__,
-                                 '--domain','--binary',binary,'--output',output],
+        command = ['sudo','-n','/usr/bin/python3','-I','-B',__file__,
+                   '--domain','--binary',binary,'--output',output]
+        if hard_limit:
+            command.append('--hard-limit-control')
+        result = subprocess.run(command,
                                 stdin=receiver, stdout=subprocess.PIPE, stderr=errors, check=True)
     record = json.loads(result.stdout)
     rows = record['observations']
-    if [row['mode'] for row in rows] != ['async', 'async-retained']:
+    expected = ['async-retained'] if hard_limit else ['async', 'async-retained']
+    if [row['mode'] for row in rows] != expected:
         raise ValueError('unexpected pool modes or order')
-    if rows[0]['device'] != rows[1]['device']:
+    if any(row['device'] != rows[0]['device'] for row in rows):
         raise ValueError('device identity changed between probes')
     for row in rows:
         if pool.summarize(row['mode'], row['phases']) != row['deltas_from_baseline']:
             raise ValueError('recorded pool deltas differ from measurements')
+    if hard_limit:
+        if record['record']['policy'] != kernel.policy(hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB, 64):
+            raise ValueError('kernel resource record identifies a different hard limit')
+        record['hard_charge_comparison'] = hard_charge.compare(record['anonymous_control'], rows[0])
     if Path(record['record']['root']).exists() or any(
             package.sha(p) != value for p,value in hashes.items()):
         raise ValueError('resource cleanup or input identity changed')
@@ -128,6 +142,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--hard-limit-control', action='store_true',
+                        help='compare an anonymous allocation and GPU pool under a 128 MiB memory.max')
     parser.add_argument('--domain', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
-    (owned_domain if args.domain else run)(args.binary,args.output)
+    (owned_domain if args.domain else run)(args.binary,args.output,args.hard_limit_control)

@@ -3,6 +3,7 @@
 The caller owns the GPU lease and output directory. Each new probe process uses
 the existing checkpoint protocol; the observer stays outside its service leaf.
 """
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -84,7 +85,8 @@ def summarize(mode, phases):
     return deltas
 
 
-def observe(binary, folder, mode, scope):
+@contextmanager
+def probe_process(binary, folder, mode, scope):
     folder.mkdir(mode=0o700)
     with (folder/'probe.stderr').open('xb') as log:
         def enter():
@@ -95,31 +97,40 @@ def observe(binary, folder, mode, scope):
                 os.close(entry)
         proc = subprocess.Popen([binary, mode, folder], preexec_fn=enter,
                                 stderr=log, stdin=subprocess.DEVNULL)
-        phases = {}
         try:
-            for name in PHASES:
-                receipt = folder/(name+'.json')
-                deadline = time.monotonic()+20
-                while not receipt.exists():
-                    if proc.poll() is not None or time.monotonic() >= deadline:
-                        raise RuntimeError('probe exited or timed out before '+name)
-                    time.sleep(.03)
-                native = json.loads(receipt.read_bytes())
-                check_native(native, mode, name)
-                first = kernel_sample(scope, proc.pid)
-                time.sleep(.25)
-                phases[name] = dict(native=native, samples=[first,kernel_sample(scope, proc.pid)])
-                (folder/(name+'.continue')).touch(exist_ok=False)
-            if proc.wait(timeout=10):
-                raise RuntimeError('probe failed after its last checkpoint')
+            yield proc
         finally:
             if proc.poll() is None:
                 proc.kill()
             proc.wait()
+
+
+def checkpoint(proc, folder, name):
+    receipt = folder/(name+'.json')
+    deadline = time.monotonic()+20
+    while not receipt.exists():
+        if proc.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError('probe exited or timed out before '+name)
+        time.sleep(.03)
+    return json.loads(receipt.read_bytes())
+
+
+def observe(binary, folder, mode, scope):
+    phases = {}
+    with probe_process(binary, folder, mode, scope) as proc:
+        for name in PHASES:
+            native = checkpoint(proc, folder, name)
+            check_native(native, mode, name)
+            first = kernel_sample(scope, proc.pid)
+            time.sleep(.25)
+            phases[name] = dict(native=native, samples=[first,kernel_sample(scope, proc.pid)])
+            (folder/(name+'.continue')).touch(exist_ok=False)
+        if proc.wait(timeout=10):
+            raise RuntimeError('probe failed after its last checkpoint')
     if json.loads((folder/'result.json').read_bytes()) != dict(
             passed=True, bytes=PAYLOAD_BYTES, allocations=1, releases=1):
         raise ValueError('allocation and release receipt differs')
     if not scope.empty('service'):
         raise RuntimeError('owned service leaf still populated')
-    return dict(mode=mode, phases=phases, deltas_from_baseline=summarize(mode, phases),
+    return dict(mode=mode, pid=proc.pid, phases=phases, deltas_from_baseline=summarize(mode, phases),
                 device=json.loads((folder/'device.json').read_bytes()))
