@@ -12966,7 +12966,8 @@
         "older_packages_reject_explicit_argument": true,
         "full_default_capacities": "evidence/serve-private-async-pool-20261202/complete-profiles.json",
         "qualified_capacity_leases": "evidence/serve-private-async-pool-20261202/capacity.json",
-        "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json"
+        "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
+        "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json"
       }
     },
     {
@@ -14941,6 +14942,7 @@
       "id": "Q02",
       "async_pool_qualification_20261202": {
         "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
+        "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json",
         "source_revision": 660,
         "qualified_capacity_roles": ["primary", "light"],
         "automatic_recovery_preserves_allocator_scope": true
