@@ -1,0 +1,183 @@
+{
+  "stage": "pre_fault_browser_thread_recovered_and_admission_preserved",
+  "status": "PASS",
+  "roles": {
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
+      "model_starts": 2,
+      "seconds": 250.1011968785897,
+      "managed_fault": "model_sigkill_same_guardian",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "strict_samples": 248,
+      "original_grant": "cksess_65cf74730c540f74f86c7d19d8ffd805db22b55f535d954ffca6d23f9291091a",
+      "workflow": "agent_ef252e9bb0c214e8f2c7454b37f91f68",
+      "updated_field": "desired",
+      "retained_field": "revision",
+      "browser_user": "item_dc1f6a5f02eb32cfdfa08a1d2aba99de",
+      "quote_sha256": "176f1202bfb074657b3d4c20b7172e83b68b02b34daea7ed3625b91f278901e7",
+      "quoted_native_input": true,
+      "original_grant_hash": "965d87642a0c60ed6bba3967d485deec2305e275a613e5f12bd1f9c79515c33d",
+      "instructions_sha256": "51adadae0b7282fcb5e72cabc418056908548a7ea7235d15c173fb7541892635",
+      "typed_output": "output_text",
+      "thread": "cthr_92ff67ec117a9350a33d523a91c4dacc",
+      "response": "resp_258cad01817f76dc44133713f0de8bac",
+      "item": "msg_52fc529808e421c5dfee826babec88c0",
+      "answer": {
+        "revision": 650
+      },
+      "strict": true,
+      "content": "2dba7be45adba7527e9ea0f337527d74b8c00c5882c909bb2a4b5e267f19bb6d",
+      "events": 14,
+      "stream": "85eb38c7c66c36baa0c1ee5c0dce04046cadb35851aedb1a4f7bb10df90f1608",
+      "cross_project": [
+        404,
+        404
+      ],
+      "cancelled": 401,
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "b56a177f30a464b86882466b100425522eb3014d4169501b8433683312e5e0de",
+      "monitor": "4a398ba283a8a0478f1733cae70559ecc2ca3c1c5e953752732e86fe4be2daa9",
+      "result": "dcfcdc0d473b07d59a6513a31b114c293fa94f87e569ce1c59f142643f95d635",
+      "origin": "d25729ce7228ca5f11e31e0e3efaaea42b03ca60c04ca62a192234124fd7d0c4",
+      "admission": {
+        "original_thread": "cthr_92ff67ec117a9350a33d523a91c4dacc",
+        "previous_state_sha256": "f52606546db9265cf2939c2c06ae65583003f2932973c0d8b3cca3d32cd47e68",
+        "recovered_state_sha256": "f52606546db9265cf2939c2c06ae65583003f2932973c0d8b3cca3d32cd47e68",
+        "previous_history_sha256": "be1b9c3cfb11858a12c857c9e08dc91d4fe0cc439dee32a9417d887e3c7be364",
+        "history_after_rename_sha256": "be1b9c3cfb11858a12c857c9e08dc91d4fe0cc439dee32a9417d887e3c7be364",
+        "item_ids": [
+          "item_dc1f6a5f02eb32cfdfa08a1d2aba99de",
+          "msg_52fc529808e421c5dfee826babec88c0"
+        ],
+        "rejected": [
+          {
+            "op": "threads.update",
+            "field": "metadata",
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "op": "threads.delete",
+            "field": "metadata",
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "op": "threads.update",
+            "field": "params.title",
+            "status": 400,
+            "code": "invalid_request"
+          }
+        ],
+        "persisted_title": "Recovered fallback record"
+      },
+      "registered_revision": 654,
+      "accepted_sha256": "ad0cd274fc892a86551ddbe19df9b994c8bcf581015aa2980713d33608762a5d"
+    },
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
+      "model_starts": 2,
+      "seconds": 489.4082489218563,
+      "managed_fault": "gateway_sigabrt_version_takeover",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "strict_samples": 483,
+      "original_grant": "cksess_ebe0b74d46f04f1341f57c6aba0c07a89d71cbf8dca4e20a9b63f635cf4b948e",
+      "workflow": "agent_9bd1e2d5a4cf5464e37667fadb3503a6",
+      "updated_field": "revision",
+      "retained_field": "desired",
+      "browser_user": "item_75beeedc886e77d026c0897ccd8e7cd4",
+      "quote_sha256": "176f1202bfb074657b3d4c20b7172e83b68b02b34daea7ed3625b91f278901e7",
+      "quoted_native_input": true,
+      "original_grant_hash": "5e0f77b22a922b4707947750625eccb6493af10518e6bb9fd2fc878c594f2072",
+      "instructions_sha256": "d8c3ace5da4771fe47005ea65f286f858e087840188ad5340ec02a1763af9539",
+      "typed_output": "output_text",
+      "thread": "cthr_bb8b2910d2abb2fa9353424c37a49c65",
+      "response": "resp_86be023c5538dbb028d056117f9aa98d",
+      "item": "msg_70947bba12ce9625f774fe47a78942e5",
+      "answer": {
+        "desired": "STOPPED"
+      },
+      "strict": true,
+      "content": "a7b3dac58b7e95169cca87d26a25b1c00fbffa53f3e70234830c2a2bb51d72a6",
+      "events": 19,
+      "stream": "e08e7379f46fcb0365a6b894099bdd483f4e14000aaafc3161f9d8d7dbc4d6c4",
+      "cross_project": [
+        404,
+        404
+      ],
+      "cancelled": 401,
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "db1a2f0aee3f76d6c379bd10a3a4a7c0815e3951b661ae62fe335900b125ca3c",
+      "monitor": "e06b222bbab704e17b393b63ee99b479300526f57aa616ee99f4313ddfbc4413",
+      "result": "55d10af9f373a9ab4e458a4c9d33ca2a2141069dfa3fa30db747a84caadbd903",
+      "origin": "c4e42ee531f003791b830e65909243b62668064d49b48e6b6b1ae42f3ebddcda",
+      "admission": {
+        "original_thread": "cthr_bb8b2910d2abb2fa9353424c37a49c65",
+        "previous_state_sha256": "0839a47c8ceac9081b3bcd54641580ccd9ccd296a4b9ac904775d1b37d3cca1b",
+        "recovered_state_sha256": "0839a47c8ceac9081b3bcd54641580ccd9ccd296a4b9ac904775d1b37d3cca1b",
+        "previous_history_sha256": "2629f22569894ed257a8725ad28332756bd3ff42097b9a9aadb720021aeb2c92",
+        "history_after_rename_sha256": "2629f22569894ed257a8725ad28332756bd3ff42097b9a9aadb720021aeb2c92",
+        "item_ids": [
+          "item_75beeedc886e77d026c0897ccd8e7cd4",
+          "msg_70947bba12ce9625f774fe47a78942e5"
+        ],
+        "rejected": [
+          {
+            "op": "threads.update",
+            "field": "metadata",
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "op": "threads.delete",
+            "field": "metadata",
+            "status": 400,
+            "code": "invalid_request"
+          },
+          {
+            "op": "threads.update",
+            "field": "params.title",
+            "status": 400,
+            "code": "invalid_request"
+          }
+        ],
+        "persisted_title": "Recovered primary record"
+      },
+      "registered_revision": 654,
+      "accepted_sha256": "dd897c2088aa5b544be52bd132e5b67a843818ff67102427b6a52d9aea27a0f4"
+    }
+  },
+  "accepted_model_starts": 4,
+  "independent_chats": 2,
+  "protected_files_during_fault": 20,
+  "original_threads_and_grants": 2,
+  "input_document_source_sha256": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+  "fault_actor_sha256": "dd081caf970db399a201ca157209a6a212d03b66bf6a3f9e7cd1d0be877f15ea",
+  "readback_verifier_sha256": "fe1dab53f02d0a5424dd3b1cf1d3dbf758c53f32f5a2735c48b5acac08b1fc5c",
+  "scoped_cpu_checks": 7,
+  "cpu_proof_sha256": "75470254e91fc4224dd603b15f95e360011c3e3ab5f9cfe4e02210a7ba857fe0",
+  "packages_sha256": "135a1f318a9956aeeed28b8b5aefbe57e6cb14192e7d620e930478b430a66e5f",
+  "public_tls_business_sha256": "d07e581b8a4184971f769a1ff626c7d5beb3280e7f16f016d320c60904d95bbb",
+  "physical_nvml_loss_exercised": false,
+  "changed_registered_service": false
+}
