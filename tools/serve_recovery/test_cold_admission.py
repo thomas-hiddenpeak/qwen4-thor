@@ -33,9 +33,12 @@ class ControllerTests(unittest.TestCase):
         actor.monitor = SimpleNamespace(job=None, visibility='UNKNOWN')
         actor.profiles = None
         actor.startup_memory_floors = {}
+        actor.startup_bootstrap_bytes = {}
+        actor.startup_settle_until = {}
         actor.base = dict(model_dir=str(self.path))
         actor.manifest = dict(model_assets={})
-        actor.settings = {}
+        actor.settings = dict(memory_unknown_seconds=1, critical_memory_mib=1024,
+                              unavailable_seconds=30)
         actor.need_cuda_probe = actor.probe_passed = actor.continuous = False
         actor.cold_device_recovery = True
         actor.transaction = mock.Mock(return_value=dict(ok=False, result=dict(reason='probe_not_authorized')))
@@ -46,7 +49,7 @@ class ControllerTests(unittest.TestCase):
         actor.lease_fd = self.lease
         stack = self.enterContext(ExitStack())
         stack.enter_context(mock.patch.object(controller.memory, 'read',
-            return_value=dict(available_bytes=5*1024**3)))
+            return_value=dict(total_bytes=16*1024**3, available_bytes=5*1024**3)))
         stack.enter_context(mock.patch.object(controller.bundle, 'check_assets'))
         stack.enter_context(mock.patch.object(controller.supervisor, 'preflight_ports'))
 

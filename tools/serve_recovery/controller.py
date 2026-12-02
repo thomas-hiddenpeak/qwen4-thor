@@ -19,7 +19,7 @@ from tools.serve_gateway import client_policy as cp, gateway as ingress
 from tools.serve_ops import transport
 from tools.serve_recovery import binding, bundle, child, control, core_http, jobs
 from tools.serve_recovery import journal, ledger, monitor, observation_io, ownership, policy
-from tools.serve_recovery import progress
+from tools.serve_recovery import profile_contract, progress
 from tools.serve_service import memory, package as engine, supervisor
 
 
@@ -77,6 +77,9 @@ class Controller:
         self.monitor = monitor.Monitor(self.lease_fd)
         self.observations = observation_io.Observations()
         self.startup_memory_floors = {}
+        self.startup_bootstrap_bytes = {}
+        self.startup_settle_until = {}
+        self.prelaunch_memory = None
         self.model, self.grant, self.probe_job = None, None, None
         self.ready = False
         self.frozen = False
@@ -271,11 +274,47 @@ class Controller:
                 return False
         capacity = self.profiles.launch if self.profiles is not None else None
         floor = self.startup_memory_floors.get(capacity)
-        if (floor is not None and floor[0] == sample['total_bytes'] and
-                sample['available_bytes'] < floor[1]):
-            self.phase, self.reason = 'WAIT_DEPENDENCY', 'startup_memory_floor'
-            return False
+        if floor is not None and floor[0] == sample['total_bytes']:
+            available = sample['available_bytes']
+            if available < floor[1]:
+                self.startup_settle_until.pop(capacity, None)
+                self.phase, self.reason = 'WAIT_DEPENDENCY', 'startup_memory_floor'
+                return False
+            # Immediately after a killed backend, RAM can still be returning.
+            # The retry delay can expire while the kernel is reclaiming RAM.
+            # Near the floor, wait up to the deployment's unavailability window
+            # for the observed bootstrap cost. The native check still decides.
+            if available < floor[1] + self.startup_bootstrap_bytes.get(capacity, 0):
+                now = time.monotonic()
+                until = self.startup_settle_until.setdefault(
+                    capacity, now + self.settings['unavailable_seconds'])
+                if now < until:
+                    self.phase, self.reason = 'WAIT_DEPENDENCY', 'startup_memory_floor'
+                    return False
+        self.prelaunch_memory = sample
         return True
+
+    def remember_startup_memory(self, observation):
+        """Retain an admitted cold allocation requirement for this exact capacity."""
+        if (type(observation) is not dict or observation.get('enabled') is not True
+                or observation.get('source') != 'linux_global_mem_available'
+                or type(observation.get('checks')) is not dict or self.prelaunch_memory is None):
+            return
+        check = observation['checks'].get('before_allocations')
+        headroom = self.settings['profile'].get('startup_memory_headroom_mib')
+        try:
+            required = profile_contract.startup_memory(check)
+        except ValueError:
+            return
+        if (not ledger.integer(headroom, minimum=1) or
+                check['headroom_bytes'] != headroom * 1024**2 or
+                check['observed_total_bytes'] != self.prelaunch_memory['total_bytes']):
+            return
+        capacity = self.profiles.launch if self.profiles is not None else None
+        self.startup_memory_floors[capacity] = (check['observed_total_bytes'], required)
+        self.startup_bootstrap_bytes[capacity] = max(
+            0, self.prelaunch_memory['available_bytes'] - check['observed_available_bytes'])
+        self.startup_settle_until.pop(capacity, None)
 
     def preflight(self):
         self.tick()
@@ -480,11 +519,13 @@ class Controller:
                                       stopped=self.tick)
                 if reply['http_status'] == 200:
                     value = supervisor.probe(self.model.pid, self.settings['port'],
-                        self.settings['operations_port'], stopped=self.tick, include_metrics=False)
+                        self.settings['operations_port'], stopped=self.tick, include_metrics=False,
+                        include_startup_memory=True)
                     state = self.classify_loaded(value, raw)
                     if state is None:
                         return False
                     if state == 'READY':
+                        startup_memory = value.get('startup_memory')
                         break
             except (OSError, ValueError, RuntimeError):
                 pass
@@ -550,6 +591,7 @@ class Controller:
             self.frozen = True
             return False
         self.ready = True
+        self.remember_startup_memory(startup_memory)
         if self.profiles is not None:
             self.profiles.started(self.grant['generation'])
         self.phase, self.reason = 'READY', 'serving'
@@ -711,6 +753,7 @@ class Controller:
                     if floor is not None:
                         capacity = self.profiles.launch if self.profiles is not None else None
                         self.startup_memory_floors[capacity] = floor
+                        self.startup_settle_until.pop(capacity, None)
                 if self.profiles is not None:
                     self.profiles.startup_pressure(self.grant['generation'])
             else:

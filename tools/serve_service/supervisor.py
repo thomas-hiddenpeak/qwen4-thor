@@ -176,7 +176,7 @@ def classify(probe, protocol, binary, client_policy=None, operations_port=0,
 
 
 def probe(pid, port, operations_port=0, *, deadline=None, stopped=None,
-          include_metrics=True):
+          include_metrics=True, include_startup_memory=False):
     started = time.monotonic()
     until = min(started+8, deadline if deadline is not None else float('inf'))
     def get(path):
@@ -228,6 +228,8 @@ def probe(pid, port, operations_port=0, *, deadline=None, stopped=None,
                        if raw_config['client_policy'].get('mutable') is True else ()))}
                     if type(raw_config.get('client_policy')) is dict else None),
                 configuration=configuration,
+                **({'startup_memory': raw_config.get('startup_memory')}
+                   if include_startup_memory and ops is not None else {}),
                 ready=value['ready'], health_status=value['status'],
                 metrics=metrics, metrics_collection=(
                     'COLLECTED' if include_metrics else 'INDEPENDENT'))

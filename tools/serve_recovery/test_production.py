@@ -369,6 +369,8 @@ class ControllerTests(unittest.TestCase):
         actor.settings = dict(memory_unknown_seconds=.3, critical_memory_mib=64)
         actor.profiles = None
         actor.startup_memory_floors = {None: (16 << 30, 10 << 30)}
+        actor.startup_bootstrap_bytes = {}
+        actor.startup_settle_until = {}
         actor.tick = mock.Mock(return_value=False)
         actor.transaction = mock.Mock()
         candidates = [(None, 'memory_unknown'), (2 << 30, 'memory_headroom'),
