@@ -22,6 +22,8 @@ const source = readFileSync(new URL(
 assert.equal(digest(source), plan.record_sha256);
 const {publication_revision: revision, desired} = JSON.parse(source).publication;
 const fields = {revision, desired};
+const inputMode = plan.input_mode ?? 'text';
+assert.ok(['text', 'quoted_record'].includes(inputMode));
 const field = plan.role === 'primary' ? 'desired' : 'revision';
 const replacement = field === 'desired' ? 'revision' : 'desired';
 const instructions = 'You are a project release record reader. Extract the requested field from the supplied ' +
@@ -58,8 +60,10 @@ async function restore() {
     signal: AbortSignal.timeout(90000), body: JSON.stringify({type, params})});
   const prompt = 'Read this published service record, and return only the single field required by the registered schema. ' +
     JSON.stringify(fields);
-  const response = await rpc('threads.create', {input: {attachments: [], inference_options: {},
-    content: [{type: 'input_text', text: prompt}]}});
+  const quoted = inputMode === 'quoted_record';
+  const quote = JSON.stringify(fields);
+  const input = quoted ? {content: [], quoted_text: quote} : {content: [{type: 'input_text', text: prompt}]};
+  const response = await rpc('threads.create', {input: {...input, attachments: [], inference_options: {}}});
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /text\/event-stream/);
   const wire = await response.text();
@@ -74,6 +78,18 @@ async function restore() {
   // ChatKit renders typed refusals as text. The trusted driver correlates the original
   // Responses event before scoring the lookup; finish the tenant and revocation checks here.
   const items = (await owner.beta.chatkit.threads.listItems(thread, {order: 'asc'})).data;
+  let quotedInput = {};
+  if (quoted) {
+    const users = events.filter(event => event.type === 'thread.item.done' && event.item.type === 'user_message');
+    assert.equal(users.length, 1);
+    const user = users[0].item;
+    assert.deepEqual(user.content, []);
+    assert.equal(user.quoted_text, quote);
+    const storedUser = items.find(item => item.id === user.id);
+    assert.equal(storedUser?.type, 'chatkit.user_message');
+    assert.deepEqual(storedUser.content, [{type: 'quoted_text', text: quote}]);
+    quotedInput = {quoted_user: user.id, quote_sha256: digest(quote)};
+  }
   const stored = items.find(item => item.id === message.id);
   assert.equal(stored?.type, 'chatkit.assistant_message');
   assert.equal(stored.content.map(part => part.text).join(''), answer);
@@ -85,7 +101,7 @@ async function restore() {
   assert.equal(denied.status, 401);
   await denied.arrayBuffer();
   return {result: {id: grant, workflow, secret_sha256: digest(secret), instructions_sha256: digest(current.instructions), sdk: version, format: text(field),
-    updated: current.text, thread, message: message.id, answer, content_sha256: digest(answer),
+    updated: current.text, thread, message: message.id, answer, content_sha256: digest(answer), ...quotedInput,
     events: events.length, wire: digest(wire), peer_read: 404, peer_cancel: 404, revoked: 401}};
 }
 
