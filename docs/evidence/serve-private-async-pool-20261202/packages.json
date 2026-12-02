@@ -1,0 +1,130 @@
+{
+  "candidate_source": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+  "device_source": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+  "device_acceptance_sha256": "38968cc348b36495b10661821169035bf5991ca7e5dbadf6b313e8629224154c",
+  "profiles": {
+    "primary": {
+      "manifest_sha256": "53454b5051d61212815846ef6f7eb60c95615ec385f88045150d1f2ee9e45097",
+      "binary_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+      "role": "primary",
+      "capability_sha256": "f3b9419f36d7e55cdc121d9f44c74c282e6afab2e735872c5d6606418baa07ca",
+      "config_sha256": "9ec88e2e6c8514ea45c9c86a3df300b41b7af700e530bc27e6cca96b1baa4480",
+      "config_schema_sha256": "e6e06d7a7e1aa2a6046a075bcb14708ba374d596f080116e96481f465e473e1a",
+      "openapi_sha256": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+      "verified_with_packaged_source": true,
+      "profile": {
+        "name": "text-managed-capacity-v1",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 2,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "cuda_async_pool_limit_mib": 1024
+      },
+      "empty_worker_set_explicitly_pinned": true,
+      "extra_argv": [
+        "--live-worker-sha256",
+        "none"
+      ],
+      "loopback_ports_equal": true,
+      "actual_schema_checked": true,
+      "previous_engine_manifest_sha256": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+      "relative_package": "engine"
+    },
+    "light": {
+      "manifest_sha256": "f3f6a71a90e411f8ea510b0a068afc19ae0305b5cfadff82ec21708c5e11ef81",
+      "binary_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+      "role": "light",
+      "capability_sha256": "200a5f1594dd7f1dc196f789d3958ef3c02fc4b9b524c4eb9b9f276a0201c6c3",
+      "config_sha256": "fd23f14087e5493385aa74d7f95a480a11a2f2d583fc1eaead5cac373239cbb2",
+      "config_schema_sha256": "e6e06d7a7e1aa2a6046a075bcb14708ba374d596f080116e96481f465e473e1a",
+      "openapi_sha256": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+      "verified_with_packaged_source": true,
+      "profile": {
+        "name": "text-managed-capacity-v1",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 2,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "cuda_async_pool_limit_mib": 1024
+      },
+      "empty_worker_set_explicitly_pinned": true,
+      "extra_argv": [
+        "--live-worker-sha256",
+        "none"
+      ],
+      "loopback_ports_equal": true,
+      "actual_schema_checked": true,
+      "previous_engine_manifest_sha256": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+      "relative_package": "engine"
+    }
+  },
+  "previous_release_check": {
+    "revision": 658,
+    "physical_receipt_sha256": "21ffebee4ed45b12541574361300326630ccb9c3fd644003791bb2cc39f0a9a7",
+    "checked_by_commit": "81dda5c6bfaa587d1c1ff7d4d4ba555f3155f951",
+    "roles": {
+      "primary": {
+        "bundle_sha256": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
+        "engine_manifest_sha256": "dd621bf898ac917166bf03fe32310653568776dd02c58c5eae85adcfe7963a81",
+        "binary_sha256": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+        "option_absent_from_original_argv": true,
+        "explicit_option_refused_mib": [
+          0,
+          32
+        ],
+        "partial_package_directories": 0
+      },
+      "fallback": {
+        "bundle_sha256": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
+        "engine_manifest_sha256": "dd621bf898ac917166bf03fe32310653568776dd02c58c5eae85adcfe7963a81",
+        "binary_sha256": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+        "option_absent_from_original_argv": true,
+        "explicit_option_refused_mib": [
+          0,
+          32
+        ],
+        "partial_package_directories": 0
+      }
+    },
+    "model_starts": 0,
+    "device_calls": 0
+  },
+  "current_default_modified": false,
+  "scope": "independent text-only test packages, sealed-source verification",
+  "additional_model_starts": 0,
+  "sealed_inputs": {
+    "primary": {
+      "files": 1333,
+      "digest": "49fb0b87d2a26658d70737f5eb61a00b2450711ef5a041587c343ea7cb3bf7ba",
+      "decision": "58528fee61979a5d89817e024c63cd4e1787313655c8bec8c8f1b9a5889a346a"
+    },
+    "light": {
+      "files": 1333,
+      "digest": "49fb0b87d2a26658d70737f5eb61a00b2450711ef5a041587c343ea7cb3bf7ba",
+      "decision": "44068c2342ffed4ee5ad1ed654101894d65db428cf197e580f48d7890a4599c4"
+    }
+  },
+  "status": "PASS",
+  "physical_revision_verified": 660,
+  "public_runtime_replacement": false,
+  "actual_device_http_sha256": "6a3e69d5eb827554e64e5386d22b249ff66f19edcb9ae59f0072ca904a36e81c",
+  "packager_check_sha256": "5cd73ef01c2ca3aad5e4756ed406bcbd552e4e9134926a292a5420351380ea95"
+}
