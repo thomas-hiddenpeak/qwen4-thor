@@ -1,8 +1,9 @@
 # CUDA申请额度核心
 
-本目录验证`include/q4t/runtime/allocation_quota.h`，当前**尚未接入
-serve默认程序**。它是未来入口的申请字节额度，不是物理RAM限额。
-合同、预算与下一步见[SRV-02j1](../../docs/SERVE_CUDA_QUOTA_CORE_2026-11-04.md)。
+本目录保留 CUDA 申请额度账本的独立探针和 2026-11-04 的验收记录。
+常规发行的 `q4t serve` 已接入该账本。`--cuda-allocation-limit-mib`
+默认取 `auto`，按 `mem_fraction` 和 Linux 报告的总内存计算本进程的申请字节上限。
+可在 `/v1/config` 读取生效值。支持的申请接口、显式配置和指标见[生产接入说明](../serve_cuda_quota_integration/README.md)。
 
 2026-11-04已完成[核心限定验收](../../docs/SERVE_CUDA_QUOTA_CORE_RESULT_2026-11-04.md)：
 26有效CPU/4驱动/6保管CPU，修正后4 native/112MiB/14检查点通过；
@@ -47,10 +48,9 @@ handle。异步free保留pending，只有先capture再成功同步覆盖到的
 账目才退额。event/stream销毁、后发free或失败同步均不能冒充完成。
 async分配要求async free加同步，不把其cudaFree当作隐式完成保证。
 
-后续02j2还需完成真实wrapper接线、stream代次管理、零大小兼容、
-CLI/config/metrics、明确错误归类和真实HTTP/工具验收；不能因为本
-核心通过就宣称所有CUDA分配或serve受到限制。driver/库内部、普通
-host堆、文件缓存和池保留是独立边界，不计入本账本。
+生产入口经链接包装器计量 CUDA 申请。驱动或动态库内部的申请、普通 host 堆、
+文件缓存和内存池保留的后备存储属于其他计量范围。流同步可以释放本进程的
+申请额度，此时 CUDA 池仍可能保留相应的物理内存。[Thor 池与配额实测](../../docs/evidence/serve-resource-pool-quota-20261202/device.json)
 
 初轮25 CPU/4驱动通过的`cpu/`和`build/`保持。随后定向复现释放
 已到达CUDA、尚未发布账本时的合法地址复用误判，原失败保存在

@@ -1,0 +1,48 @@
+{
+  "stage": "focused_cpu_contract_and_compiled_device_probe",
+  "state": "PASS",
+  "baseline": "287c2197b1df87a4756f49e94f7306b3edbf3f22",
+  "previous_cpu_fixture": {
+    "result": "LINK_FAILED",
+    "undefined_symbols": [
+      "cudaGetDevice",
+      "cudaDeviceGetAttribute",
+      "cudaMallocManaged"
+    ],
+    "linker_output_sha256": "b19fef3b9f916261ae2f2d27ec99c1bb75eaa9746008ffb9250c6764c791a37f",
+    "source_blob": "e03d9ff8a2e70e09ff92dece7341d8cae13854ee"
+  },
+  "corrected_cpu": {
+    "status": "PASS",
+    "cases": {
+      "mixed": "4fef0d2755c07076b1f528eb3de6416638e6242b23e9cdac673c0bd61fed9690",
+      "backend_failure": "139af4bc095a5809c38322783f6e6210665e31f4d0a06176ce8f372dd82b1ec4",
+      "ambiguous_failure": "bf5620319917f0ea91cb791386f618e264e95d977e3860453594bf5e5660ca0e",
+      "serve_reason": "30317ef3e7cc7f0489815b733cab4afa5844a26314c5f049b2ca8a80b7ece24d",
+      "stream_generations": "fe57239ec1976c35475279bcbf594943a4781b8e52f01fda852f11dcf1dcc51e",
+      "release_failure": "c4874c75f044ef9b35a54ab6e67ccd70444f91ea02d1c686cd697cf560742449"
+    },
+    "libcudart_linked": false,
+    "model_starts": 0,
+    "device_calls": 0,
+    "source": "6009035ac89ec44b0413a9623acaafece8f4cc7aedda462edb4a9c8167e19b27"
+  },
+  "build": {
+    "probe": "bf449ead36dc673d0d33b2198c48bb847f3c0138eff52f4fb75a4f022168ab49",
+    "cpu": "8be2ed84122a555f96facbc86a24457d17f96f655a3a4014c834e59b8e1a3dff",
+    "diagnostics_sha256": "b85218c4aa2470b3f7159b575ddfb7aa5046d2b3724d3a06ee9570e774f77bc0",
+    "warnings": 0
+  },
+  "sources": {
+    "tools/serve_cuda_quota_integration/probe.cpp": "29209527eb767fec22221d97d51cfdd6e6336121283c0d0de32ba3591e88b34c",
+    "tools/serve_cuda_quota_integration/wrapper_contracts.cpp": "6009035ac89ec44b0413a9623acaafece8f4cc7aedda462edb4a9c8167e19b27",
+    "src/runtime/cuda_allocation_quota.cpp": "d19e53e7ec20b5924d01482760b638df74fbf5c7ef4aec7647dc2dffe8e760c5",
+    "src/runtime/startup_reservation.cpp": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+    "include/q4t/runtime/allocation_quota.h": "f3707f500c3dc5492bcd56e434c52e98b64cdfb83113139d32161ee3ddbb381c",
+    "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
+    "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec"
+  },
+  "gpu_execution": false,
+  "real_model_starts": 0,
+  "physical_dram_limit_proved": false
+}

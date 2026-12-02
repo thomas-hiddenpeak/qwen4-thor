@@ -1,0 +1,185 @@
+{
+  "status": "PASS",
+  "scope": "Linked requested-byte quota with a private size-limited CUDA pool and ordinary allocations",
+  "source": "1ca3ba0d1d7aab3078e24abd403a820a1f08fe30",
+  "device": {
+    "event": "device",
+    "runtime": 13030,
+    "driver": 13020,
+    "sm_major": 11,
+    "sm_minor": 0,
+    "integrated": 1
+  },
+  "observed": {
+    "event": "sized_pool",
+    "pool_limit": 33554432,
+    "quota_limit": 41943040,
+    "outside": 12582912,
+    "pool_used": 25165824,
+    "reserved": 33554432,
+    "retained": 33554432,
+    "trimmed": 0,
+    "backend_failures": 1,
+    "byte_rejections": 1
+  },
+  "checkpoints": [
+    {
+      "event": "quota",
+      "label": "pool_refused",
+      "enabled": true,
+      "charged": 25165824,
+      "pending": 0,
+      "live": 25165824,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 1,
+      "byte_rejections": 0,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "quota",
+      "label": "ordinary_refused",
+      "enabled": true,
+      "charged": 37748736,
+      "pending": 0,
+      "live": 37748736,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 2,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "quota",
+      "label": "pool_release_pending",
+      "enabled": true,
+      "charged": 37748736,
+      "pending": 25165824,
+      "live": 12582912,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 2,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "quota",
+      "label": "pool_release_completed",
+      "enabled": true,
+      "charged": 12582912,
+      "pending": 0,
+      "live": 12582912,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 1,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "quota",
+      "label": "pool_trimmed",
+      "enabled": true,
+      "charged": 12582912,
+      "pending": 0,
+      "live": 12582912,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 1,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "quota",
+      "label": "pool_and_quota_closed",
+      "enabled": true,
+      "charged": 0,
+      "pending": 0,
+      "live": 0,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 0,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    }
+  ],
+  "verification": {
+    "event": "result",
+    "mode": "sized_pool",
+    "passed": true,
+    "verified_buffers": 3,
+    "verified_bytes": 62914560,
+    "checkpoints": 6
+  },
+  "source_digests": {
+    "tools/serve_cuda_quota_integration/probe.cpp": "29209527eb767fec22221d97d51cfdd6e6336121283c0d0de32ba3591e88b34c",
+    "tools/serve_cuda_quota_integration/wrapper_contracts.cpp": "6009035ac89ec44b0413a9623acaafece8f4cc7aedda462edb4a9c8167e19b27",
+    "src/runtime/cuda_allocation_quota.cpp": "d19e53e7ec20b5924d01482760b638df74fbf5c7ef4aec7647dc2dffe8e760c5",
+    "src/runtime/startup_reservation.cpp": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+    "include/q4t/runtime/allocation_quota.h": "f3707f500c3dc5492bcd56e434c52e98b64cdfb83113139d32161ee3ddbb381c",
+    "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
+    "cmake/CudaCleanupBoundary.cmake": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec"
+  },
+  "binary_sha256": "bf449ead36dc673d0d33b2198c48bb847f3c0138eff52f4fb75a4f022168ab49",
+  "models_started": 0,
+  "actual_probe_processes": 1,
+  "deployment_revision": 654,
+  "protected_deployment_files": {
+    "build/q4t": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
+    "build/q4t.release.json": "210f3c02cd7688921aebd8b4e83177af00fb71dacf6c2f9d8ad4a45d5c97b70c",
+    "build/service/manifest.json": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+    "build/service.release.json": "97eb4aceae3f5cfb5eb6bd1312e47c5bbf5eddc786aa80a898ce4e0bbe972641",
+    "build/service-native-state/service.json": "a23c1b1782797e9b8aada1de1b5df8c60560bb31ac926ef054e21e5368a091d1",
+    "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "build/service-native-state/service-publication/policy.json": "efa0b968f3385c8d2d82fef0239dc9e817520a57ac3915f8e6b4a26d46ff4e74",
+    "build/service-native-state/version-selection/policy.json": "5110f67d9b63d37db948904f3b656267a09f2557efc3d02bc4b87cf04ec6717c",
+    "build/service-native-state/profile-selection/policy.json": "4005e059c5c305dbda9f3ad67ea331d8c0ee54d339ced6b8cd5363811b67f6a6"
+  },
+  "unchanged": true,
+  "released_lock": true,
+  "strict_monitor_samples": 3,
+  "samples_observing_probe": 0,
+  "lease_sha256": "23dcf67baacc45dc6d87140a4125cd8336811bfde2bf52478dcc33af0bee8ddc",
+  "monitor_sha256": "3bbc879f689c954874085d27b818db573618f9ea47830345023d2cce43ef1b96",
+  "raw_sha256": "d2f48743bf05a441ae27620b3a33289bed0472a7566109567af6230e9e837f70",
+  "stderr_sha256": "f173c40864048f72d4874142a189878a3884f6d402d79cd81483812ee0476281",
+  "plan_sha256": "13dc636ce51529f77c4524e9eb02cb141d1121c211158920bbfa5efc1a538756",
+  "physical_dram_limit_proved": false,
+  "registered_quota_source": {
+    "source": "dc251de62cb47540788d908ad88af996a9008006",
+    "tested_manifest": "3acdd1e06665fc7cd9e0996bb6a8358d607aff04d89236a7489006fb44143456",
+    "sources": {
+      "src/runtime/cuda_allocation_quota.cpp": {
+        "sha256": "d19e53e7ec20b5924d01482760b638df74fbf5c7ef4aec7647dc2dffe8e760c5",
+        "tested_source_entry": true
+      },
+      "src/runtime/startup_reservation.cpp": {
+        "sha256": "3c979fd0e8eb5dec8185148c77677ddad246f401faa92641d2a5f1ec2c033e09",
+        "tested_source_entry": true
+      },
+      "include/q4t/runtime/allocation_quota.h": {
+        "sha256": "f3707f500c3dc5492bcd56e434c52e98b64cdfb83113139d32161ee3ddbb381c",
+        "tested_source_entry": true
+      },
+      "src/server/cuda_memory_backend.h": {
+        "sha256": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
+        "tested_source_entry": true
+      },
+      "cmake/CudaCleanupBoundary.cmake": {
+        "sha256": "585ceb009c8c1eeb47964ddf89b11c4a0aadbc394a43bf7cf6f218efccd53aec",
+        "tested_source_entry": true
+      }
+    }
+  }
+}
