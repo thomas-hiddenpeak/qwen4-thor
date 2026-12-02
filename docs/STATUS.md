@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+CUDA 内存池实机驱动会先核对业务和运维两个回环监听端口的进程、套接字及候选程序摘要。新增 CPU 用例验证端口重复、错误进程和错误程序均被拒绝。 [监听归属与二进制符号](evidence/serve-private-async-pool-20261202/listener-binding.json)
+
 生产 `q4t serve` 新增可选的 `--cuda-async-pool-limit-mib`。显式设置后，启动时核对 CUDA 实际接受的池上限，监护与轻量回退核对同一配置。保留的旧包仍按原参数启动。32 项分配器 CPU 用例和 28 项封包、观测及驱动用例通过。下一步在独占租约内核对池满拒绝、主轻配置的实际分配和 HTTP 回答。 [源码与 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
 
 Thor 已登记 rev658 及独立回退包。模型重建和主网关退出后，原浏览器凭据均能读回故障前的线程和两条消息。两次恢复各拒绝了三次错误写入，合法改名写入持久存储，独立 Chat 均答 42。发布过程启动模型 0 次，13 份客户和恢复文件通过逐字节核对。 [发行与交接回执](evidence/serve-chatkit-browser-contract-20261202/delivery.json)

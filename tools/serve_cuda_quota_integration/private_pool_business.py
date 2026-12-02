@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.evalscope import gpu_exclusive
 from tools.examples.chat_client import read_json, read_sse
-from tools.serve_ops import contracts
+from tools.serve_ops import contracts, identity
 from tools.serve_recovery import child, profile_contract
 from tools.serve_service import capacity, package
 
@@ -57,6 +57,15 @@ def pool_metrics(port):
     return values
 
 
+def owned_listeners(pid, public, ops, engine_sha):
+    owner = identity.process(pid, public)
+    observer = identity.operations(owner, ops)
+    package.require(owner['executable_sha256'] == engine_sha and owner['listener_scope'] == 'loopback',
+                    'business listener does not belong to the candidate')
+    return dict(pid=pid, start_ticks=owner['start_ticks'], public_inode=owner['listener_inode'],
+                operations_inode=observer['listener_inode'], executable_sha256=engine_sha)
+
+
 def serve(output, engine, model, profile, lease):
     output.mkdir(mode=0o700)
     public, ops = ports()
@@ -67,6 +76,7 @@ def serve(output, engine, model, profile, lease):
                            state_directory=output)
     package.require(Path(args[0]) == engine, 'unexpected executable')
     package.save(output/'argv.json', args)
+    engine_sha = package.sha(engine)
     with (output/'engine.log').open('xb') as log:
         process = subprocess.Popen(args, cwd=ROOT, stdout=log, stderr=log, pass_fds=(lease,))
     result = dict(pid=process.pid, passed=False)
@@ -75,8 +85,13 @@ def serve(output, engine, model, profile, lease):
         while time.monotonic() < deadline:
             package.require(process.poll() is None, 'engine stopped during startup')
             try:
+                if 'listeners' not in result:
+                    result['listeners'] = owned_listeners(process.pid, public, ops, engine_sha)
                 if http(ops, '/readyz', timeout=1)[0] == 200:
                     break
+            except contracts.InvalidObservation as error:
+                if error.code != 'listener_owner_unverified':
+                    raise
             except OSError:
                 pass
             time.sleep(.4)
@@ -113,6 +128,8 @@ def serve(output, engine, model, profile, lease):
                             and turn.usage['completion_tokens'] > 0, 'incomplete or incorrect chat')
             answers.append(dict(answer=turn.message['content'].strip(), usage=turn.usage,
                                 stream=stream, finish_reason=turn.finish_reason))
+        package.require(owned_listeners(process.pid, public, ops, engine_sha) == result['listeners'],
+                        'business listener owner changed')
         after = pool_metrics(ops)
         package.require(before['async_pool_limit_bytes'] == after['async_pool_limit_bytes'] == maximum and
                         after['async_pool_allocations_total'] > before['async_pool_allocations_total'] and
