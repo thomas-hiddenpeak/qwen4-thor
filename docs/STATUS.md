@@ -4,6 +4,10 @@
 
 22 个服务文件中的 32 处可选内存申请已同时检查整机可用量和可见 cgroup v2 祖先的剩余额度。在真实 128 MiB、无交换的服务域，旧的整机检查对 32 和 256 MiB 均放行，新入口放行 32 MiB、在分配前拒绝 256 MiB。无限额对照均放行，5 项 CPU 检查通过，OOM 计数未增加，临时内核域已删除。普通文本已有独立准入。下一步用同一真实服务进程验证语音受限、Chat 可用和额度恢复后的转写。 [内核实测](evidence/serve-optional-memory-20261203/kernel.json)
 
+Thor 的 32 MiB 匿名映射经 CPU 初始化后，GPU 原地变换了 8,388,608 个字。GPU 同步后、CPU 再次访问前，两次内核采样均表明整段映射驻留，随后 CPU 逐字读回通过。同一资源叶的 256 MiB 请求在 CPU 填充阶段被内核回收。硬限额为 128 MiB，两个短进程和临时资源域均已回收，模型启动 0 次。后续把已实测的分配路径与实际应用的配额、释放和恢复接通。 [设备与内核回执](evidence/serve-resource-pageable-charge-20261203/device.json)
+
+32 MiB 映射首次运行时，CPU 写入前后两次采样的驻留分别为 0 和 32 MiB。采集器随后把设备属性文件误读成 GPU 完成检查点，首轮中止，未得到 GPU 写入后的样本。探针现将完成检查点单独保存为 transformed.json。22 项针对性 CPU 检查通过，原始记录保留，下一步复验两种映射大小。 [首次设备记录和修复验证](evidence/serve-resource-pageable-charge-20261203/checkpoint.json)
+
 Thor 已登记 rev664 主包和回退包。模型进程终止后，监护器重建了模型。主网关异常退出后，服务完成一次设备探测并切到已验收的备用包。两种故障前签发的同一凭据均能继续原子助手，追问和重试都返回 663。两次独立 Chat 均返回 42。隔离验收客户使用 8,192 token 输入配额，原始 4,096 与 6,144 的实际拒绝均已保留。发布时服务处于 STOPPED，模型启动 0 次，13 份客户与恢复状态通过核对。rev662 主、备用包均可回退。 [故障与限额回执](evidence/serve-chatkit-agent-workflow-20261203/managed.json) · [发行与操作交接](evidence/serve-chatkit-agent-workflow-20261203/delivery.json)
 
 已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)
@@ -41,6 +45,8 @@ Thor 的 CUDA 流正在录制计算图时，查询设备号会令调用方无法
 CUDA 内存池实机驱动会先核对业务和运维两个回环监听端口的进程、套接字及候选程序摘要。新增 CPU 用例验证端口重复、错误进程和错误程序均被拒绝。 [监听归属与二进制符号](evidence/serve-private-async-pool-20261202/listener-binding.json)
 
 生产 `q4t serve` 新增可选的 `--cuda-async-pool-limit-mib`。显式设置后，启动时核对 CUDA 实际接受的池上限，监护与轻量回退核对同一配置。保留的旧包仍按原参数启动。32 项分配器 CPU 用例和 28 项封包、观测及驱动用例通过。下一步在独占租约内核对池满拒绝、主轻配置的实际分配和 HTTP 回答。 [源码与 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
+
+R08 已准备同一 128 MiB 资源域内的分页内存对照。探针用 CPU 填充 32 或 256 MiB 的匿名映射，再让 GPU 原地修改，逐字核对结果，并在 CPU 读回前采集映射驻留量。Thor 的命名映射接口返回 EINVAL，改用保护页界定精确地址范围。21 项定向 CPU 检查通过，设备上的 CUDA 结果待短验。 [开发与 CPU 记录](evidence/serve-resource-pageable-charge-20261203/cpu.json)
 
 Thor 在同一 128 MiB 服务叶拒绝了逐页写入的 256 MiB 匿名分配，实际回收 1 个探针，oom_kill 计数为 2、组回收计数为 1。随后 GPU 写遍 256 MiB 的 CUDA 池分配，持有时服务叶两次读数分别为 54.41、54.09 MiB。同步释放后池还保留 256 MiB，trim 后实测 0 MiB。该内核上的 memory.max 无法单独限制这条 CUDA 路径。本次启动模型 0 次，两个探针和临时资源域已回收。 [内核与设备记录](evidence/serve-resource-pool-quota-20261202/memory-max.json)
 

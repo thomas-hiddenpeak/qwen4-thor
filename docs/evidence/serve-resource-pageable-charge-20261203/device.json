@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "attempt": "pageable-charge-02",
+  "source": "a02cfa61499a20e7e34dc6e2d78bf77f911306c5",
+  "probe": "a3acc99175a6841fd65fcd8d7a4fda2dd65e4007c47db1da598480f94c2822df",
+  "cpu": "abaae10d8384ccc99f8412b5283b80601e6be1e35795f7cce96fc3c6501d5e16",
+  "plan": "ec103129b2bc8f7a3a1fe380820423ee67e92d826172f0d0fc11a2217c5a00ce",
+  "result": {
+    "memory_max_bytes": 134217728,
+    "small_verified_bytes": 33554432,
+    "small_charge": {
+      "baseline": {
+        "anon_bytes": [
+          13770752,
+          13770752
+        ],
+        "current_bytes": [
+          42688512,
+          42688512
+        ]
+      },
+      "host": {
+        "anon_bytes": [
+          47325184,
+          47325184
+        ],
+        "current_bytes": [
+          76505088,
+          76263424
+        ]
+      },
+      "transformed": {
+        "anon_bytes": [
+          47325184,
+          47325184
+        ],
+        "current_bytes": [
+          76263424,
+          76079104
+        ]
+      },
+      "verified": {
+        "anon_bytes": [
+          47325184,
+          47325184
+        ],
+        "current_bytes": [
+          76341248,
+          76087296
+        ]
+      },
+      "freed": {
+        "anon_bytes": [
+          13819904,
+          13819904
+        ],
+        "current_bytes": [
+          42532864,
+          42467328
+        ]
+      }
+    },
+    "large_requested_bytes": 268435456,
+    "large_outcome": "kernel_oom_before_host",
+    "large_charge": {
+      "baseline": {
+        "anon_bytes": [
+          13770752,
+          13770752
+        ],
+        "current_bytes": [
+          43003904,
+          43003904
+        ]
+      }
+    },
+    "total_service_hard_limit_proved": false
+  },
+  "device": {
+    "driver": 13020,
+    "runtime": 13030,
+    "major": 11,
+    "minor": 0,
+    "integrated": 1,
+    "pageable_memory_access": 1,
+    "concurrent_managed_access": 1
+  },
+  "raw": "9d94bc102089c5895ab53dd12dec36f2f8363941a72882382ef1af9d8f817686",
+  "observations": "519758f8ba6e4b758d0978ef103c535e1f7c9d218de3ab65acf4b5e35a241a4a",
+  "registered_revision": 664,
+  "registered_manifest": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+  "physical_service_limit_proved": false,
+  "protected_unchanged": 20,
+  "model_starts": 0,
+  "owned_pids_reaped": 2,
+  "owned_domains_removed": 1,
+  "strict_samples": 5,
+  "lease": "03a851423828a5015e7df2f80791895989e0d306540b123991ad09825efcdaee",
+  "monitor": "07d70a7fee74409d2d62b76177d12c3e6452c446f37000b8c217849c4d8b64ab",
+  "samples_with_small": 1,
+  "samples_with_large": 0,
+  "low_events_before": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "low_events_after": {
+    "low": 0,
+    "high": 0,
+    "max": 21,
+    "oom": 1,
+    "oom_kill": 2,
+    "oom_group_kill": 1
+  },
+  "low_exit": -9,
+  "small_verified_words": 8388608
+}

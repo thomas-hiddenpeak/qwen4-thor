@@ -4,6 +4,8 @@
 
 真实语音请求在服务祖先只剩约 1.5 GiB 余量时返回 503 和 asr_resource_exhausted。ASR 权重仍为 0 字节，独立文本请求在同一 PID 答出 42。恢复额度并经过原有冷却后，同一录音完整转写为“甚至出现交易几乎停滞的情况。”，设备上读取到 1,876,017,152 字节语音权重。官方 Python SDK 经原生 TLS 发出 3 次请求，模型共启动 1 次，耗时 40.294 秒。临时域及监听均已回收，20 份生产文件逐字节一致。下一步合入并制作可回退的服务包。 [原生 TLS 验证](evidence/serve-optional-memory-20261203/business.json)
 
+Thor 的 32 MiB 匿名映射经 CPU 初始化后，GPU 原地变换了 8,388,608 个字。GPU 同步后、CPU 再次访问前，两次内核采样均表明整段映射驻留，随后 CPU 逐字读回通过。同一资源叶的 256 MiB 请求在 CPU 填充阶段被内核回收。硬限额为 128 MiB，两个短进程和临时资源域均已回收，模型启动 0 次。后续把已实测的分配路径与实际应用的配额、释放和恢复接通。 [设备与内核回执](evidence/serve-resource-pageable-charge-20261203/device.json)
+
 Thor 已登记 rev664 主包和回退包。模型进程终止后，监护器重建了模型。主网关异常退出后，服务完成一次设备探测并切到已验收的备用包。两种故障前签发的同一凭据均能继续原子助手，追问和重试都返回 663。两次独立 Chat 均返回 42。隔离验收客户使用 8,192 token 输入配额，原始 4,096 与 6,144 的实际拒绝均已保留。发布时服务处于 STOPPED，模型启动 0 次，13 份客户与恢复状态通过核对。rev662 主、备用包均可回退。 [故障与限额回执](evidence/serve-chatkit-agent-workflow-20261203/managed.json) · [发行与操作交接](evidence/serve-chatkit-agent-workflow-20261203/delivery.json)
 
 已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)

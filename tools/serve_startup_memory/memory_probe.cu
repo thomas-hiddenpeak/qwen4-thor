@@ -10,12 +10,14 @@
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 
 namespace {
 constexpr size_t kBytes = size_t{256} << 20;
 constexpr size_t kWords = kBytes / sizeof(uint32_t);
 constexpr uint32_t kMask = 0x5a5a5a5a;
+constexpr uint32_t kDeviceMask = 0x3c781f29;
 
 void Check(cudaError_t status) {
   if (status != cudaSuccess) throw std::runtime_error(cudaGetErrorString(status));
@@ -27,12 +29,18 @@ __global__ void Touch(uint32_t* data, size_t words) {
     data[i] = static_cast<uint32_t>(i) ^ kMask;
 }
 
-void CpuTouch(void* pointer) {
+__global__ void TransformPageable(uint32_t* data, size_t words) {
+  for (size_t i = blockIdx.x * blockDim.x + threadIdx.x; i < words;
+       i += size_t{gridDim.x} * blockDim.x)
+    data[i] ^= kDeviceMask;
+}
+
+void CpuTouch(void* pointer, size_t words = kWords) {
   auto* data = static_cast<volatile uint32_t*>(pointer);
-  for (size_t i = 0; i < kWords; ++i)
+  for (size_t i = 0; i < words; ++i)
     data[i] = static_cast<uint32_t>(i) ^ kMask;
   if (data[0] != kMask ||
-      data[kWords - 1] != (static_cast<uint32_t>(kWords - 1) ^ kMask))
+      data[words - 1] != (static_cast<uint32_t>(words - 1) ^ kMask))
     throw std::runtime_error("host payload verification failed");
 }
 
@@ -77,12 +85,12 @@ std::string PoolCounters(cudaMemPool_t pool) {
 
 void Checkpoint(const std::filesystem::path& folder, const std::string& phase,
                 const std::string& kind, const std::string& touch,
-                cudaMemPool_t pool = nullptr) {
+                cudaMemPool_t pool = nullptr, size_t bytes = kBytes) {
   size_t free = 0, total = 0;
   Check(cudaMemGetInfo(&free, &total));
   Publish(folder / (phase + ".json"),
           "{\"kind\":\"" + kind + "\",\"phase\":\"" + phase +
-              "\",\"bytes\":" + std::to_string(kBytes) +
+              "\",\"bytes\":" + std::to_string(bytes) +
               ",\"touch\":\"" + touch + "\",\"cuda_free_bytes\":" +
               std::to_string(free) + ",\"cuda_total_bytes\":" +
               std::to_string(total) + PoolCounters(pool) + "}\n");
@@ -99,12 +107,13 @@ void Checkpoint(const std::filesystem::path& folder, const std::string& phase,
 struct Allocation {
   std::string kind;
   void* pointer = nullptr;
+  size_t bytes = kBytes;
   void Release() {
     void* current = pointer;
     pointer = nullptr;  // Never retry an allocation release of unknown outcome.
     if (!current) return;
-    if (kind == "anonymous") {
-      if (munmap(current, kBytes)) throw std::runtime_error("munmap failed");
+    if (kind == "anonymous" || kind == "pageable") {
+      if (munmap(current, bytes)) throw std::runtime_error("munmap failed");
     } else if (kind == "async" || kind == "async-retained") {
       Check(cudaFreeAsync(current, nullptr));
     } else if (kind == "pinned") {
@@ -121,16 +130,62 @@ struct Allocation {
     }
   }
 };
+
+void ProbePageable(const std::filesystem::path& folder, size_t bytes) {
+  const auto phase = [&](const char* name, const char* touch) {
+    Checkpoint(folder, name, "pageable", touch, nullptr, bytes);
+  };
+  const long page = sysconf(_SC_PAGESIZE);
+  if (page <= 0 || bytes % page)
+    throw std::runtime_error("invalid page size for bounded mapping");
+  const size_t span = bytes + 2 * static_cast<size_t>(page);
+  void* base = mmap(nullptr, span, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS,
+                    -1, 0);
+  if (base == MAP_FAILED) throw std::runtime_error("mmap failed");
+  Allocation allocation{"pageable", base, span};
+  // Guard pages distinguish this anonymous allocation from adjacent VMAs.
+  auto* mapping = static_cast<char*>(base) + page;
+  if (mprotect(mapping, bytes, PROT_READ | PROT_WRITE))
+    throw std::runtime_error("cannot enable pageable mapping");
+  Publish(folder / "mapping.json",
+          "{\"address\":" + std::to_string(reinterpret_cast<uintptr_t>(mapping)) +
+              ",\"bytes\":" + std::to_string(bytes) + "}\n");
+  phase("baseline", "pageable_mapping_reserved_untouched");
+  const size_t words = bytes / sizeof(uint32_t);
+  CpuTouch(mapping, words);
+  phase("host", "cpu_initialized_all_words");
+  auto* data = reinterpret_cast<uint32_t*>(mapping);
+  TransformPageable<<<256, 256>>>(data, words);
+  Check(cudaGetLastError());
+  Check(cudaDeviceSynchronize());
+  // Let the observer inspect residency before the CPU reads the GPU's output.
+  phase("transformed", "gpu_transform_synchronized");
+  for (size_t i = 0; i < words; ++i)
+    if (data[i] != (static_cast<uint32_t>(i) ^ kMask ^ kDeviceMask))
+      throw std::runtime_error("pageable CPU readback differs");
+  phase("verified", "cpu_verified_every_gpu_word");
+  allocation.Release();
+  phase("freed", "release_returned_success");
+  Publish(folder / "result.json", "{\"passed\":true,\"bytes\":" +
+              std::to_string(bytes) + ",\"verified_words\":" +
+              std::to_string(words) + ",\"allocations\":1,\"releases\":1}\n");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
   try {
-    if (argc != 3) throw std::runtime_error("KIND EXISTING_OUTPUT_DIR required");
+    if (argc < 3 || argc > 4)
+      throw std::runtime_error("KIND EXISTING_OUTPUT_DIR [PAGEABLE_MIB]");
     const std::string kind = argv[1];
     const std::filesystem::path folder(argv[2]);
     const bool async = kind == "async" || kind == "async-retained";
+    const bool pageable = kind == "pageable";
+    if (pageable != (argc == 4) ||
+        (pageable && std::string_view(argv[3]) != "32" &&
+         std::string_view(argv[3]) != "256"))
+      throw std::runtime_error("pageable probe requires 32 or 256 MiB");
     if ((kind != "anonymous" && kind != "device" && kind != "pinned" &&
-         kind != "managed" && !async) || !folder.is_absolute() ||
+         kind != "managed" && !async && !pageable) || !folder.is_absolute() ||
         !std::filesystem::is_directory(folder))
       throw std::runtime_error("invalid bounded probe arguments");
     Check(cudaSetDevice(0));
@@ -150,6 +205,14 @@ int main(int argc, char** argv) {
                 std::to_string(properties.pageableMemoryAccess) +
                 ",\"concurrent_managed_access\":" +
                 std::to_string(properties.concurrentManagedAccess) + "}\n");
+    if (pageable) {
+      if (!properties.integrated || !properties.pageableMemoryAccess)
+        throw std::runtime_error("integrated GPU lacks pageable access");
+      const size_t bytes = std::string_view(argv[3]) == "32" ? 32ul << 20
+                                                            : kBytes;
+      ProbePageable(folder, bytes);
+      return 0;
+    }
     cudaMemPool_t pool = nullptr;
     if (async) {
       Check(cudaDeviceGetMemPool(&pool, 0));

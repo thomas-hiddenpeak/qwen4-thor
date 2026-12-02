@@ -86,7 +86,7 @@ def summarize(mode, phases):
 
 
 @contextmanager
-def probe_process(binary, folder, mode, scope):
+def probe_process(binary, folder, mode, scope, *arguments):
     folder.mkdir(mode=0o700)
     with (folder/'probe.stderr').open('xb') as log:
         def enter():
@@ -95,7 +95,7 @@ def probe_process(binary, folder, mode, scope):
                 scope.join_self('service', entry)
             finally:
                 os.close(entry)
-        proc = subprocess.Popen([binary, mode, folder], preexec_fn=enter,
+        proc = subprocess.Popen([binary, mode, folder, *arguments], preexec_fn=enter,
                                 stderr=log, stdin=subprocess.DEVNULL)
         try:
             yield proc

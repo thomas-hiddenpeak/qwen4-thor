@@ -13,7 +13,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT/'tools/evalscope')]
 from tools.serve_recovery import resource_kernel as kernel
-from tools.serve_startup_memory import hard_charge
+from tools.serve_startup_memory import hard_charge, pageable_charge
 from tools.serve_startup_memory import pool_accounting as pool
 
 
@@ -40,14 +40,14 @@ def receive_device_lease():
         raise
 
 
-def owned_domain(binary, output, hard_limit=False):
+def owned_domain(binary, output, hard_limit=False, pageable=False):
     if os.geteuid() != 0:
         raise ValueError('temporary kernel resource setup requires root')
     uid, gid = int(os.environ['SUDO_UID']), int(os.environ['SUDO_GID'])
     if uid <= 0 or gid <= 0:
         raise ValueError('expected an unprivileged invoking user')
     user = pwd.getpwuid(uid)
-    limits = (hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB) if hard_limit else (1536, 2048)
+    limits = (hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB) if hard_limit or pageable else (1536, 2048)
     record = kernel.create(str(uuid.uuid4()), str(uuid.uuid4()), uid,
                            kernel.policy(*limits, 64))
     root = Path(record['root'])
@@ -66,13 +66,18 @@ def owned_domain(binary, output, hard_limit=False):
                     os.setresuid(uid,uid,uid)
                     lease_fd = receive_device_lease()
                     result = dict(record=record)
-                    if hard_limit:
-                        result['anonymous_control'] = hard_charge.anonymous_control(
-                            binary, output/'anonymous', scope)
-                    modes = ('async-retained',) if hard_limit else ('async','async-retained')
-                    result['observations'] = [pool.observe(binary, output/mode, mode, scope,
-                                                          hard_limit=hard_limit)
-                                              for mode in modes]
+                    if pageable:
+                        result['observations'] = [
+                            pageable_charge.observe(binary, output/f'pageable-{mib}', mib, scope)
+                            for mib in pageable_charge.SIZES_MIB]
+                    else:
+                        if hard_limit:
+                            result['anonymous_control'] = hard_charge.anonymous_control(
+                                binary, output/'anonymous', scope)
+                        modes = ('async-retained',) if hard_limit else ('async','async-retained')
+                        result['observations'] = [pool.observe(binary, output/mode, mode, scope,
+                                                              hard_limit=hard_limit)
+                                                  for mode in modes]
                     verify_device_lease(lease_fd)
                     os.close(lease_fd)
                     print(json.dumps(result),flush=True)
@@ -93,7 +98,7 @@ def owned_domain(binary, output, hard_limit=False):
         root.rmdir()
 
 
-def run(binary, output, hard_limit=False):
+def run(binary, output, hard_limit=False, pageable=False):
     from tools.serve_service import memory, package
     uid = os.getuid()
     if not uid or os.geteuid() != uid:
@@ -108,6 +113,8 @@ def run(binary, output, hard_limit=False):
     hashes = {str(p):package.sha(p) for p in
               (binary,Path(__file__),Path(pool.__file__),Path(hard_charge.__file__),Path(kernel.__file__),
                Path(__file__).with_name('memory_probe.cu'))}
+    if pageable:
+        hashes[str(pageable_charge.__file__)] = package.sha(pageable_charge.__file__)
     sender, receiver = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
     with sender, receiver, (output/'root.stderr').open('xb') as errors:
         socket.send_fds(sender, [b'L'], [lease_fd])
@@ -115,22 +122,29 @@ def run(binary, output, hard_limit=False):
                    '--domain','--binary',binary,'--output',output]
         if hard_limit:
             command.append('--hard-limit-control')
+        if pageable:
+            command.append('--pageable-control')
         result = subprocess.run(command,
                                 stdin=receiver, stdout=subprocess.PIPE, stderr=errors, check=True)
     record = json.loads(result.stdout)
-    if hard_limit:
+    if hard_limit or pageable:
         # Retain the kernel counters even if the comparison rejects the run.
         package.save(output/'measurements.json', record)
     rows = record['observations']
     expected = ['async-retained'] if hard_limit else ['async', 'async-retained']
-    if [row['mode'] for row in rows] != expected:
+    if not pageable and [row['mode'] for row in rows] != expected:
         raise ValueError('unexpected pool modes or order')
     if any(row['device'] != rows[0]['device'] for row in rows):
         raise ValueError('device identity changed between probes')
-    if hard_limit:
+    if hard_limit or pageable:
         if record['record']['policy'] != kernel.policy(hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB, 64):
             raise ValueError('kernel resource record identifies a different hard limit')
-        record['hard_charge_comparison'] = hard_charge.compare(record['anonymous_control'], rows[0])
+        if pageable:
+            if len(rows) != len(pageable_charge.SIZES_MIB):
+                raise ValueError('missing pageable observation')
+            record['pageable_comparison'] = pageable_charge.compare(*rows)
+        else:
+            record['hard_charge_comparison'] = hard_charge.compare(record['anonymous_control'], rows[0])
     else:
         for row in rows:
             if pool.summarize(row['mode'], row['phases']) != row['deltas_from_baseline']:
@@ -147,8 +161,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--hard-limit-control', action='store_true',
-                        help='compare an anonymous allocation and GPU pool under a 128 MiB memory.max')
+    control = parser.add_mutually_exclusive_group()
+    control.add_argument('--hard-limit-control', action='store_true',
+                         help='compare an anonymous allocation and GPU pool under a 128 MiB memory.max')
+    control.add_argument('--pageable-control', action='store_true',
+                         help='GPU-transform CPU-populated mappings in one 128 MiB leaf')
     parser.add_argument('--domain', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
-    (owned_domain if args.domain else run)(args.binary,args.output,args.hard_limit_control)
+    (owned_domain if args.domain else run)(args.binary, args.output, args.hard_limit_control,
+                                          args.pageable_control)

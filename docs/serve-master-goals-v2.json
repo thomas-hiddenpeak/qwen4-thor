@@ -12790,6 +12790,8 @@
       "evidence": [
         "evidence/serve-optional-memory-20261203/business.json",
         "evidence/serve-optional-memory-20261203/kernel.json",
+        "evidence/serve-resource-pageable-charge-20261203/device.json",
+        "evidence/serve-resource-pageable-charge-20261203/cpu.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
         "evidence/serve-private-async-pool-20261202/cpu.json",
         "evidence/serve-private-async-pool-20261202/business.json",
@@ -13040,6 +13042,16 @@
         "http_evidence": "evidence/serve-optional-memory-20261203/business.json",
         "real_model_starts": 1,
         "raw_http_requests": 3
+      },
+      "pageable_gpu_memory_20261203": {
+        "state": "same_leaf_pageable_device_observed",
+        "evidence": "evidence/serve-resource-pageable-charge-20261203/cpu.json",
+        "model_starts": 0,
+        "device_verified": true,
+        "complete_service_hard_limit_proved": false,
+        "device_evidence": "evidence/serve-resource-pageable-charge-20261203/device.json",
+        "large_mapping_outcome": "kernel_oom_before_host",
+        "small_verified_bytes": 33554432
       }
     },
     {

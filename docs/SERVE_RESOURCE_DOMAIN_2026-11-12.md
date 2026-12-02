@@ -250,3 +250,21 @@ Thor 上两次 256 MiB 的 cudaMallocAsync 已由 GPU 全量写入。默认阈�
 第一个探针逐字写入匿名页。观察者位于另一资源叶，核对该进程已进入专有服务叶，记录内核的 `max`、`oom` 和 `oom_kill` 事件及进程退出信号。第二个探针通过 CUDA 池申请相同字节数，在 GPU 上写遍负载，读回首尾数据，同时记录 `memory.current`、池在用量和保留量。同步释放及 trim 各有独立检查点。结束时驱动核对原服务叶和观察者叶均已回收。
 
 若同一内核也在 GPU 探针到达持有检查点前触发专有资源叶 OOM，驱动记录这次内核拒绝、退出信号和事件增量。仅有进程退出、超时或普通 CUDA 错误时保留失败现场。两种分配的结果只能说明这两个实际路径。
+
+### GPU 直接读写系统分页内存
+
+Thor 上的 CUDA 13.3 可以在设备报告 `pageableMemoryAccess=1` 时访问由操作系统分配的分页内存。已有的 CUDA 池实测中，256 MiB 的 GPU 负载能够越过服务叶的 128 MiB 限额。分页对照用于检验另一条实际分配路径，所有页面仍属于 Thor 的统一物理内存。[CUDA for Tegra 13.3](https://docs.nvidia.com/cuda/archive/13.3.0/cuda-for-tegra-appnote/index.html) · [既有 CUDA 池实测](evidence/serve-resource-pool-quota-20261202/memory-max.json)
+
+构建前述探针后，在新的输出目录运行分页对照。单个严格租约覆盖两个独立 CUDA 进程。驱动在自己的资源域内设置 128 MiB `memory.max`、零交换空间和整组 OOM。
+
+```bash
+python3 -B tools/evalscope/gpu_exclusive.py --compute-backend nvml --nvml-session --inherit-lease \
+  --output .q4t-work/pageable-charge-01/lease -- \
+  python3 -I -B tools/serve_startup_memory/native_pool_stage.py \
+  --binary build/pool/memory-probe --pageable-control \
+  --output .q4t-work/pageable-charge-01/observations
+```
+
+每个探针使用同样的私有匿名映射，分别申请 32 和 256 MiB。映射两端的保护页让观察进程按实际地址范围读取 `smaps`。CPU 写入每个字，GPU 原地变换。GPU 同步后、CPU 再次访问前，观察进程读取已驻留匿名页和资源域计量。随后 CPU 逐字复核并解除映射。如果内核回收超额进程，回执同时记录受保护的 PID、退出信号、资源域内 OOM 事件和最后到达的阶段。完整服务的物理 DRAM 上限仍需覆盖其他分配器和子进程。[CPU 和构建记录](evidence/serve-resource-pageable-charge-20261203/cpu.json)
+
+Thor 的 32 MiB 匿名映射经 CPU 初始化后，GPU 原地变换了 8,388,608 个字。GPU 同步后、CPU 再次访问前，两次内核采样均表明整段映射驻留，随后 CPU 逐字读回通过。同一资源叶的 256 MiB 请求在 CPU 填充阶段被内核回收。硬限额为 128 MiB，两个短进程和临时资源域均已回收，模型启动 0 次。后续把已实测的分配路径与实际应用的配额、释放和恢复接通。 [实机记录](evidence/serve-resource-pageable-charge-20261203/device.json)

@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "stage": "pageable_distinct_native_checkpoint_cpu",
+  "baseline_source": "dd8ec2fa07e7b83a4f900f590834f61ba1766bba",
+  "prior_cuda_pool_boundary": "10141f353bc5827cc4018e4d95238967f47307af6a2b1c1a7afe064d1eb3bdcf",
+  "prior_pool_bytes_over_limit": 268435456,
+  "kernel": "6.8.12-1021-tegra",
+  "cgroup_controllers": [
+    "cpuset",
+    "cpu",
+    "io",
+    "memory",
+    "hugetlb",
+    "pids"
+  ],
+  "jetson_linux": "R39.2.1",
+  "driver_branch": "r595_00",
+  "cuda_toolkit": "13.3.33",
+  "target_architecture": "sm_110a",
+  "focused_cpu_tests": 22,
+  "pageable_tests": 10,
+  "prior_charge_and_pool_tests": 12,
+  "cpu_log": "c0c14792e834a41e3e9c9f6846acd84956171e91444df87c76bf7cf8440d1fbe",
+  "original_named_mapping": {
+    "errno": "EINVAL",
+    "failed_cpu_log": "5096253b98346e7a1190c9151f1276836aa5863b2312e52c9e574fea438b4a4e",
+    "failing_tests": 1,
+    "passing_tests": 19
+  },
+  "measurement_path": "private anonymous guarded range, identified by exact mapped extent in the owned process smaps",
+  "cpu_kernel_result": "reserved with zero RSS, every CPU page resident after first touch, then unmapped",
+  "native_probe_sha256": "a3acc99175a6841fd65fcd8d7a4fda2dd65e4007c47db1da598480f94c2822df",
+  "warnings": 0,
+  "compiler_options": [
+    "-std=c++23",
+    "-ccbin",
+    "g++-14",
+    "-arch=sm_110a",
+    "-Xcompiler=-Wall,-Wextra,-Werror"
+  ],
+  "sources": {
+    "tools/serve_startup_memory/memory_probe.cu": "ac83de45baa61e231c3de5f536cff34fa1b4a1f1c57060f590e37e11598bcf23",
+    "tools/serve_startup_memory/native_pool_stage.py": "9f64b18b6ef45617613f615ef7f858fe20102ac5d0b37ea030af3706846aab1c",
+    "tools/serve_startup_memory/pool_accounting.py": "b2cf4268178a4a562d0aa547ab019675829425e98859d72dd58cd128a327ef3e",
+    "tools/serve_startup_memory/hard_charge.py": "252d067aa3cdc669ce436b771b8b1e75216c623fdc3eb27199f387cd13dab24e",
+    "tools/serve_startup_memory/pageable_charge.py": "6a583ea0633e1cc661839664165b15e16fa91dbcf44e4f6bb288df317d9965ab",
+    "tools/serve_startup_memory/test_pageable_charge.py": "0b8a1ecce766102546bd3f43a300fa089a4a8c96f2b35595c53d410e8dac9bfb",
+    "tools/serve_startup_memory/test_hard_charge.py": "d135b897f283e252521240295750f63e89bc8a71948e8c3d712f32d8af61ad8b",
+    "tools/serve_startup_memory/test_pool_accounting.py": "3782cd5c4011ab7c95920ecf6d0e8359d540a894a5e5d17b094d41f4af81a960"
+  },
+  "device_plan": {
+    "leaf_max_mib": 128,
+    "mapping_sizes_mib": [
+      32,
+      256
+    ],
+    "native_cuda_processes": 2,
+    "model_starts": 0,
+    "requires_gpu_lease": true,
+    "full_cpu_readback": true,
+    "checks_before_cpu_readback": true
+  },
+  "direct_device_execution": false,
+  "production_allocator_changed": false,
+  "physical_service_limit_proved": false,
+  "platform_references": [
+    "https://docs.nvidia.com/cuda/archive/13.3.0/cuda-for-tegra-appnote/index.html",
+    "https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html",
+    "https://docs.nvidia.com/jetson/archives/r39.2.1/DeveloperGuide/SD/MiG.html"
+  ],
+  "prior_cpu_sha256": "2d5682b11a809ec691080e22b3f4a037ba486e0799d342e1fefd2726fd8df13c",
+  "first_device_attempt": {
+    "status": "COMMAND_FAILED",
+    "source_sha256": "d53c67925563e4b0d8f39f5981818edb83d4e4c80fe897a4acfcbfcd0974b644",
+    "binary_sha256": "118db5dcc6745a83140e664dfc593fdecab8170377f1ec551089ddac8185812c",
+    "root_error": "GPU checkpoint and device-properties file shared the name device.json",
+    "probe_pids": [
+      483349
+    ],
+    "observed_queries": 4,
+    "worker_reaped": true,
+    "old_pid_gone": true,
+    "model_starts": 0,
+    "protected_equal": true,
+    "cap_bytes": 134217728,
+    "completed_observations": [
+      "baseline",
+      "host"
+    ],
+    "baseline_rss": [
+      0,
+      0
+    ],
+    "populated_rss": [
+      33554432,
+      33554432
+    ],
+    "authentic_files": {
+      "after.json": "3b4dbb21f08bddbb6bdaa805da553be0759efdf8771d37d54b49005873c7f598",
+      "plan.json": "fbcf70c2e1a9a19d3e3cbe41701a74f738bbcb922a5d8c1592c830e936ee7b9d",
+      "lease/exit.json": "ce496378709fb7237e9887d57f0ac3a2dc668aed254b8d1681589ba642d5cfcb",
+      "lease/nvml-queries.jsonl": "6ff3aec3312af3b418cbd62144b7b2d2457d711880801467546675faaeae7cf9",
+      "observations/root.stderr": "a45308ab18eba766684fac682eb88c0064723edb9f8466e3d704e869a1665485",
+      "observations/pageable-32/device.json": "e0e06197c0023dc8013b6cf8571059ca2aa92eb94b86d907893f88195942d0d5",
+      "observations/pageable-32/baseline-samples.json": "d70955ec45ede1d2ea9c02e495a3e7100d8590b7b8b7388fbfd17c8defc5fe05",
+      "observations/pageable-32/host-samples.json": "f487162aaeb54444f9cafad0085e340c70a3f1b7d4ddc03871dee3db06aae3c1"
+    }
+  },
+  "correction": "Preserve device.json as immutable platform identity. The GPU completion checkpoint is transformed.json."
+}
