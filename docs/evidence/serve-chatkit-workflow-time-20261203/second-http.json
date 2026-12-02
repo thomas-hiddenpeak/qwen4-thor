@@ -1,0 +1,119 @@
+{
+  "status": "FAIL",
+  "scope": "signed root returned NO_CLOCK despite enabled grant",
+  "source": "05dd572526c3923a06f2bfa7b4a9b0673605829a",
+  "native": "f68204bde6f364b1521dd01f84b2401a4d184fed729a2c650e92918a073e6505",
+  "protocol": "5da75afb46d22a347ea069d668ed19a1a5ffdc92372d54fa8ce4ec8301ac64f3",
+  "original_sdk": "cb620c6a59290091989c2b2796e0acc474ce5f6b10b6f84e7a69256c3c94a40e",
+  "model_starts": 1,
+  "browser_generations": 1,
+  "light_run": false,
+  "disabled_control_run": false,
+  "private_durable_protected": 20,
+  "process_clean": true,
+  "queries": 35,
+  "source_wire": {
+    "primary": "9b9a1ac532c0aa0a03448ff0b6acef7333db6999abd859caaaaf8c3785cefa90"
+  },
+  "first_http": "a6cb1dee690fb65f70d78d06be2e54da48fee62bba5a6d7fa946530f07feed79",
+  "raw_lease": "a171d12f6b60e2f14b650a93076725ba5a43ff37ac88d8509c4bdf43c6d5db11",
+  "template_replay": {
+    "status": "PASS",
+    "scope": "render and tokenize the authenticated original inputs with the same native target",
+    "original_http_engine": "f68204bde6f364b1521dd01f84b2401a4d184fed729a2c650e92918a073e6505",
+    "protocol": "5da75afb46d22a347ea069d668ed19a1a5ffdc92372d54fa8ce4ec8301ac64f3",
+    "source": "6706fd391ef65513314d52da32cf4ca709f0ebfbc92562190f3f41f102929b2e",
+    "replay": "8749d2b7bcbc4a75c647d95ae24f8e17c53ebf828ea557188805616fa54cf0ee",
+    "runtime_replay_model_starts": 0,
+    "original_http_samples": [
+      {
+        "attempt": "http-01",
+        "enabled": true,
+        "http_answer": "2026-12-02T21:55Z",
+        "source_record": "d24a06471cfea343301e0a8410f49ad57350907b8a083615897223385f5be132",
+        "tokens": 997,
+        "prompt": "d25dead9ee727652e501193f3940ac7d88d1988c8d5abbe0b310f4cd183f1c9b",
+        "clock_block": [
+          0
+        ],
+        "instructions_block": [
+          1
+        ],
+        "roles": [
+          "system",
+          "system",
+          "user"
+        ],
+        "current_render_time": [
+          "2026-12-02T22:10:55Z"
+        ],
+        "request_instruction_sha": "0feb72b7f22d26316b9ed5228cea17bf977ff32ed17bf4b2581dfaea8946cefd",
+        "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+      },
+      {
+        "attempt": "http-01",
+        "enabled": false,
+        "http_answer": "2026-12-02T21:55Z",
+        "source_record": "d24a06471cfea343301e0a8410f49ad57350907b8a083615897223385f5be132",
+        "tokens": 966,
+        "prompt": "f5ed23e712961bba72e435aca631ba58005f641091725ab271f6c61c19d509f6",
+        "clock_block": [],
+        "instructions_block": [
+          0
+        ],
+        "roles": [
+          "system",
+          "user"
+        ],
+        "current_render_time": [],
+        "request_instruction_sha": "0feb72b7f22d26316b9ed5228cea17bf977ff32ed17bf4b2581dfaea8946cefd",
+        "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+      },
+      {
+        "attempt": "http-02",
+        "enabled": true,
+        "http_answer": "NO_CLOCK",
+        "source_record": "377362333349b11e2d781c6d94b314d758a1da50e6fba8d9a6b998939c2460a7",
+        "tokens": 1033,
+        "prompt": "2771b8dd9c436bd57730cb0752837e507e9eff8ed27cd0a4560b4e970bb0614c",
+        "clock_block": [
+          0
+        ],
+        "instructions_block": [
+          1
+        ],
+        "roles": [
+          "system",
+          "system",
+          "user"
+        ],
+        "current_render_time": [
+          "2026-12-02T22:10:55Z"
+        ],
+        "request_instruction_sha": "2e8eeaa2923f319495c8501215a03535ef787e7941fb7e90c8281f3c0b2e6570",
+        "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+      },
+      {
+        "attempt": "http-02",
+        "enabled": false,
+        "http_answer": "NO_CLOCK",
+        "source_record": "377362333349b11e2d781c6d94b314d758a1da50e6fba8d9a6b998939c2460a7",
+        "tokens": 1002,
+        "prompt": "eba45875f904a5f92d906e88f1d94857628dcead3def9c971f27eeec0d4d19e5",
+        "clock_block": [],
+        "instructions_block": [
+          0
+        ],
+        "roles": [
+          "system",
+          "user"
+        ],
+        "current_render_time": [],
+        "request_instruction_sha": "2e8eeaa2923f319495c8501215a03535ef787e7941fb7e90c8281f3c0b2e6570",
+        "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+      }
+    ],
+    "exact_past_model_input_captured": false
+  },
+  "original_model_input_was_not_recorded": true
+}
