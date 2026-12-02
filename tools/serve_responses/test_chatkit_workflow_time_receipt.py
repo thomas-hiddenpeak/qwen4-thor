@@ -3,7 +3,9 @@
 import json
 import unittest
 
-from tools.serve_responses.chatkit_workflow_time_receipt import verify_child
+from tools.serve_responses.chatkit_workflow_time_receipt import (
+    assistant_text, verify_child, verify_selected,
+)
 
 
 class DelegatedTimeEvidenceTest(unittest.TestCase):
@@ -37,6 +39,20 @@ class DelegatedTimeEvidenceTest(unittest.TestCase):
     def test_independent_child_result(self):
         proof = verify_child(self.transcript(), self.minute)
         self.assertEqual((proof["child_item"], proof["waits"]), ("child-message", ["wait"]))
+
+    def test_correct_minute_in_a_refusal_is_not_a_text_answer(self):
+        item = self.transcript()["response"]["output"][2]
+        item["content"] = [{"type": "refusal", "refusal": self.minute}]
+        with self.assertRaisesRegex(RuntimeError, "nontext"):
+            assistant_text(item)
+        item["content"] = []
+        with self.assertRaisesRegex(RuntimeError, "nontext"):
+            assistant_text(item)
+
+    def test_turn_selection_rejects_empty_duplicate_and_unknown_names(self):
+        for labels in ((), ("direct", "direct"), ("alternate",)):
+            with self.subTest(labels=labels), self.assertRaisesRegex(RuntimeError, "selection"):
+                verify_selected(None, {}, labels)
 
     def test_parent_supplied_time(self):
         with self.assertRaisesRegex(RuntimeError, "concrete time"):

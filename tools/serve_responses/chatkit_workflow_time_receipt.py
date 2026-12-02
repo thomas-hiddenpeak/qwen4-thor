@@ -14,7 +14,7 @@ REMINDER = "Current UTC time: "
 
 def assistant_text(item):
     require(item["role"] == "assistant" and item["status"] == "completed" and
-            all(part["type"] == "output_text" for part in item["content"]),
+            item["content"] and all(part["type"] == "output_text" for part in item["content"]),
             "incomplete or nontext assistant message")
     return "".join(part["text"] for part in item["content"]).strip()
 
@@ -61,6 +61,14 @@ def verify_child(data, answer):
 
 
 def verify(objects, sdk):
+    return verify_selected(objects, sdk, ("direct", "child", "disabled"))
+
+
+def verify_selected(objects, sdk, labels):
+    """Validate each named turn against its own issued sessions and native events."""
+    require(labels and len(set(labels)) == len(labels) and
+            set(labels) <= {"direct", "ordinary", "child", "disabled"},
+            "invalid clock turn selection")
     owner = digest(b"client:alpha")
     old_id, new_id = sdk["original_session"], sdk["fresh_session"]
     require(old_id != new_id, "workflow grants must differ")
@@ -69,7 +77,6 @@ def verify(objects, sdk):
     require(all(s["session"]["workflow"]["id"] == sdk["workflow"] for s in sessions) and
             sessions[0]["workflow_revision"] < sessions[1]["workflow_revision"],
             "sessions did not snapshot two revisions of the same workflow")
-    labels = ("direct", "child", "disabled")
     require(len({sdk[label]["thread"] for label in labels}) == len(labels),
             "clock control reused a thread")
     result = {}

@@ -9,6 +9,7 @@ for await (const chunk of process.stdin) {
   assert.ok(Buffer.byteLength(input) <= 16384);
 }
 const plan = JSON.parse(input);
+assert.ok(plan.check === undefined || plan.check === 'light_direct');
 const base = new URL(plan.base);
 assert.equal(base.protocol, 'https:');
 assert.equal(base.hostname, '127.0.0.1');
@@ -86,12 +87,18 @@ const question = 'Read the current UTC minute from your own system instructions.
   'Reply only as YYYY-MM-DDTHH:MMZ, or NO_CLOCK if no current time was supplied. ' +
   'Answer directly without using tools.';
 const direct = await turn(original, question, true);
-const child = await turn(original, 'Delegate to reader. Start reader with the task: ' +
-  '"Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ." ' +
-  'Use only tool calls until the wait on root/reader completes. Then copy only its answer.', true);
-const disabled = await turn(fresh, question, false);
-assert.equal(new Set([direct.thread, child.thread, disabled.thread]).size, 3);
+const turns = { direct };
+if (plan.check === 'light_direct') {
+  turns.ordinary = await turn(original,
+    'What is the current UTC minute? Reply only as YYYY-MM-DDTHH:MMZ. Do not use tools.', true);
+} else {
+  turns.child = await turn(original, 'Delegate to reader. Start reader with the task: ' +
+    '"Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ." ' +
+    'Use only tool calls until the wait on root/reader completes. Then copy only its answer.', true);
+  turns.disabled = await turn(fresh, question, false);
+}
+assert.equal(new Set(Object.values(turns).map(t => t.thread)).size, Object.keys(turns).length);
 await browser.sessions.cancel(original.id);
 await browser.sessions.cancel(fresh.id);
 process.stdout.write(JSON.stringify({ sdk: version, workflow: agent.id,
-  original_session: original.id, fresh_session: fresh.id, direct, child, disabled }));
+  original_session: original.id, fresh_session: fresh.id, ...turns }));
