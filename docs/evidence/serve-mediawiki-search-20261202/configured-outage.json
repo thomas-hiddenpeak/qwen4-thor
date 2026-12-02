@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "configured": "0309b6c896fd15d1544fb1fd12a096c26e99e05b3d35cc7fffe0dc6b1472d6c4",
+  "default": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
+  "registered_revision": 658,
+  "registered_changed": false,
+  "authority_crossings_rejected": 2,
+  "independent_reference": {
+    "http": 200,
+    "mime": "text/html",
+    "sha256": "42fabfa715abd628a4bdc7a50771491f7a3c16032f8959e88219dc334c2d178f",
+    "bytes": 107106,
+    "url": "https://www.mediawiki.org/wiki/API:Opensearch"
+  },
+  "native_source_bytes": 107198,
+  "actual_deadlines": 1796203315,
+  "fresh_cache_records": 2,
+  "model_starts": 2,
+  "seconds": 280.255,
+  "guardian_same": true,
+  "live_provider_503_per_phase": true,
+  "foreign_search_403": true,
+  "foreign_data_404": true,
+  "offline_queries": [
+    {
+      "id": "resp_cafa623f1058ac655b00b6baef41e7f9",
+      "answer": "search",
+      "citations": 1,
+      "events": 0
+    },
+    {
+      "id": "resp_dabad44723dcf1eaca04fcab7bfe00fb",
+      "answer": "search",
+      "citations": 1,
+      "events": 33
+    }
+  ],
+  "original_response_preserved": true,
+  "independent_chat": "42",
+  "protected_files": 20,
+  "lease_sha256": "fcbce5bf7e40177d13f350e454fc727c4b2b3695eef935f11ff28029608e1d42",
+  "samples": 278,
+  "proof": {
+    "result.json": "5b298c5c645279ad07855f52892f7cc32bc03709fa25b74763fa53128248b317",
+    "interruption.json": "4a2116393509d9c2c2cfbd65b6681d978e14ed77fc347eeaf840b34353c28317",
+    "seed.json": "040ca83e65fae3188e81e4d63eefa9fc32e1eb2c42ce0c0b67e4088636abfd9e",
+    "prepare-run.json": "a9cedfc43d6dc42978d8e614872f469beee34bbb75fa139bcedfb469f94c8a36",
+    "restore-run.json": "a2c8c62b76e210dd864599430bc43661642a717b8b2b30e478263fb7d5c63f01",
+    "chat-after.wire": "7f8cfabcbb9f70dd2e246a44843a2327363efb9620351770678d491cffac5158"
+  },
+  "source_record_sha256": "9dc0095d3b9825ac6adf61e51c7a3b068aa67cce0f81ab322e146ebc1164b20a",
+  "plan_sha256": "fa9911e03b9bf0076141cc3619deb0cafb3d4b788bf99b87273a042896f829be",
+  "native_prefetch_log_sha256": "60282e8c34fdb28096ff74b6894b43113b8da019a955c625ae476cae6cdd8f4b",
+  "scope": "explicitly configured private deployment",
+  "sdk_actor_sha256": {
+    "tools/serve_responses/mediawiki_outage_sdk.mjs": "c7a352e2067aeb2336677ccd99a96b60bb2c3b381bbce96bdc8128df39ff2f43"
+  }
+}
