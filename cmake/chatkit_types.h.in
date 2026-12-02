@@ -3,4 +3,5 @@
 #include <string_view>
 namespace q4t::server::chatkit_types {
 inline constexpr std::string_view kData = R"q4t_types(@Q4T_CHATKIT_TYPES@)q4t_types";
+inline constexpr std::string_view kBrowserInput = R"q4t_types(@Q4T_CHATKIT_BROWSER_INPUT@)q4t_types";
 }

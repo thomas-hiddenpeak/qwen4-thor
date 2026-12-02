@@ -1,0 +1,286 @@
+{
+  "status": "PASS",
+  "scope": "Signed ChatKit request admission, durable state and independent Chat on both capacities",
+  "source_commit": "c13b83244da6fe974bdd3f6973ee4d48b7bce334",
+  "cpu_evidence_sha256": "30bf0312ad7c83f4b64441ada4295ac05e7d87ca9c04c49e87d6ba0b26c9f4fb",
+  "actor_sha256": "aa2e59c018d91c01c31443a3d72e5996c39b09bcaaad6f75616b549980645cc9",
+  "cases_sha256": "da08cd41fb48b44cb80ff1da97dd585f988529212ad021db09edeebdddf3666c",
+  "roles": {
+    "primary": {
+      "engine": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+      "protocol": "420241235f6d1ee0222be086a0911d6ed92a76b5dbf17fafeb31c38179766513",
+      "mtp_enabled": true,
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "signed_capacity": "847c1ac6cd83dad5ac458f1ce86c9a2eac34f7778476764a99b471f905afb90a",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "model_starts": 1,
+      "sdk": "7.47.0",
+      "revision": 650,
+      "source_record_sha256": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+      "sse_events": 19,
+      "rejected": {
+        "attachments.create": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.size"
+        },
+        "attachments.delete": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.attachment_id"
+        },
+        "input.transcribe": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.audio_base64"
+        },
+        "items.feedback": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.kind"
+        },
+        "items.list": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.order"
+        },
+        "threads.add_client_tool_output": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.result"
+        },
+        "threads.add_structured_input": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.input.answers.q.values[0]"
+        },
+        "threads.add_user_message": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.input.inference_options.model"
+        },
+        "threads.create": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.input.inference_options.tool_choice.id"
+        },
+        "threads.custom_action": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.action.type"
+        },
+        "threads.delete": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.thread_id"
+        },
+        "threads.get_by_id": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.thread_id"
+        },
+        "threads.list": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.limit"
+        },
+        "threads.retry_after_item": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.item_id"
+        },
+        "threads.sync_custom_action": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.item_id"
+        },
+        "threads.update": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.title"
+        }
+      },
+      "invalid_metadata_writes_rejected": 2,
+      "state_equal_after_rejections": true,
+      "original_items": [
+        "item_4c32de5e06744ba3acdb8c57a88eca2b",
+        "msg_6c38df8f77a96d6b4c46391fdffd6d48"
+      ],
+      "original_title": null,
+      "new_title": "Accepted project record",
+      "explicit_null_result": {
+        "status": 409,
+        "code": "chatkit_no_pending_tool",
+        "param": null
+      },
+      "missing_thread": {
+        "status": 404,
+        "code": "object_not_found",
+        "param": null
+      },
+      "cross_project": 404,
+      "revoked_session": {
+        "status": 401,
+        "code": "invalid_client_secret",
+        "param": null
+      },
+      "fresh_chat": "42",
+      "seconds": 33.991,
+      "startup_seconds": 30.57,
+      "exit": 0,
+      "remaining_listeners": [],
+      "protected_files": 20,
+      "registered_revision": 652,
+      "strict_samples": 36,
+      "lease": "690c7c53e5f3cf244148ec419ed7fde8a4837a50b94cc57580bc6ed932667f2e",
+      "monitor": "f6dfa53be4465f3f4410de158ab0796aad51141ed1805d7d74f35890ff8f0ab9",
+      "config_wire": "a74d90ffc149de9cad192a8ee6cbe5d6baca7309aa1844e86440bf141f74281e",
+      "capabilities_wire": "adc7e930e1a5e527f3cf17d850fb6031ab128d95f74745acebd94f3e21744c89",
+      "result": "73389a59cd3c4e46e3bc946473057e2a4d84353543c7d15c9d26bfc1cdaee93e",
+      "plan": "2ca1365ae3a38b5738d8687fbf0eb3f24a4c0fd1ab99d5f866038d1c9dfa30ce",
+      "compiled_source_count": 1122
+    },
+    "light": {
+      "engine": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
+      "protocol": "420241235f6d1ee0222be086a0911d6ed92a76b5dbf17fafeb31c38179766513",
+      "mtp_enabled": false,
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "signed_capacity": "eed49365eeb3aaf095ec1a242b14fe9f5f2ed612bb137f0fe4e55a7733034ef3",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "model_starts": 1,
+      "sdk": "7.47.0",
+      "revision": 650,
+      "source_record_sha256": "d513d95186245dcdbf90a8d6d97f664a5fbc67e64ff4aa48f84828b964458f54",
+      "sse_events": 15,
+      "rejected": {
+        "attachments.create": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.size"
+        },
+        "attachments.delete": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.attachment_id"
+        },
+        "input.transcribe": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.audio_base64"
+        },
+        "items.feedback": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.kind"
+        },
+        "items.list": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.order"
+        },
+        "threads.add_client_tool_output": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.result"
+        },
+        "threads.add_structured_input": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.input.answers.q.values[0]"
+        },
+        "threads.add_user_message": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.input.inference_options.model"
+        },
+        "threads.create": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.input.inference_options.tool_choice.id"
+        },
+        "threads.custom_action": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.action.type"
+        },
+        "threads.delete": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.thread_id"
+        },
+        "threads.get_by_id": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.thread_id"
+        },
+        "threads.list": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.limit"
+        },
+        "threads.retry_after_item": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.item_id"
+        },
+        "threads.sync_custom_action": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.item_id"
+        },
+        "threads.update": {
+          "status": 400,
+          "code": "invalid_request",
+          "param": "params.title"
+        }
+      },
+      "invalid_metadata_writes_rejected": 2,
+      "state_equal_after_rejections": true,
+      "original_items": [
+        "item_b54fa6d7981f5e62280f72040ef79c1d",
+        "msg_8946bb891a3e5e4f9c4416a2dba56576"
+      ],
+      "original_title": null,
+      "new_title": "Accepted project record",
+      "explicit_null_result": {
+        "status": 409,
+        "code": "chatkit_no_pending_tool",
+        "param": null
+      },
+      "missing_thread": {
+        "status": 404,
+        "code": "object_not_found",
+        "param": null
+      },
+      "cross_project": 404,
+      "revoked_session": {
+        "status": 401,
+        "code": "invalid_client_secret",
+        "param": null
+      },
+      "fresh_chat": "42",
+      "seconds": 30.948,
+      "startup_seconds": 27.801,
+      "exit": 0,
+      "remaining_listeners": [],
+      "protected_files": 20,
+      "registered_revision": 652,
+      "strict_samples": 33,
+      "lease": "8529a3e517f4780997d18a0d1f060641d5f50492e362085f57443e38c1cc96fa",
+      "monitor": "517cdea3c83c3d5fce647b9ce50c69c9c66a8bf28c51a0bbdaa4aea4bf12c199",
+      "config_wire": "b85112a4c121029106a25f1d089a68b3de62cc02d2b885e33ef894c50e8ff48b",
+      "capabilities_wire": "e20015f961515c64186f591a8701b3bc5a9b7fb6f61b8f443a1a0a05676c2137",
+      "result": "2ad6043adbf5e8628f722312866d8124b44f4edd9daf3982e70a84f2f83091cf",
+      "plan": "63d6948592b667ae3c978bb3335b4390e4da79ba1024fa19071f487682006058",
+      "compiled_source_count": 1122
+    }
+  }
+}

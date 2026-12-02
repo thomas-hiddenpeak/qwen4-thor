@@ -60,7 +60,7 @@ def graph_definitions(graph, prefix='', roots=None):
             continue
         node = graph['nodes'][index]
         kind = node['kind']
-        if kind in ('string', 'number', 'boolean', 'null'):
+        if kind in ('string', 'number', 'integer', 'boolean', 'null'):
             value = dict(type=kind)
         elif kind == 'any':
             value = {}
@@ -219,61 +219,20 @@ def schema(graph):
     for name in ('thread_query', 'item_query'):
         query = definitions['chatkit_' + str(chatkit['roots'][name])]
         query['properties']['limit']['default'] = 20
-    definitions['chatkit_client_request'] = obj(dict(type=dict(type='string', enum=[
-        'threads.create', 'threads.add_user_message', 'threads.add_client_tool_output',
-        'threads.custom_action', 'threads.sync_custom_action',
-        'threads.retry_after_item', 'threads.add_structured_input', 'threads.get_by_id',
-        'threads.list', 'threads.delete', 'threads.update', 'items.list', 'items.feedback', 'attachments.create', 'attachments.delete', 'input.transcribe']),
-        params=dict(type='object'), metadata=dict(type='object')), ['type', 'params'])
+    browser_input = json.loads((ROOT/'src/server/contracts/openai_chatkit_browser_input_v1.json').read_bytes())
+    if browser_input['profile'] != 'q4t-openai-chatkit-browser-input-v1':
+        raise ValueError('Unexpected ChatKit browser input graph')
+    prefix = 'chatkit_browser_input_'
+    definitions.update(graph_definitions(browser_input, prefix))
+    for name, index in browser_input['aliases'].items():
+        definitions['chatkit_browser_' + name] = ref(prefix + str(index))
+    operations = list(browser_input['roots'])
+    definitions['chatkit_client_request'] = dict(type='object', required=['type', 'params'],
+        properties=dict(type=dict(type='string', enum=operations),
+                        params=dict(type='object'), metadata=dict(type='object')),
+        allOf=[{'if': {'properties': {'type': {'const': name}}}, 'then': ref(prefix + name)}
+               for name in operations])
     string = dict(type='string')
-    def browser_fields(properties, required):
-        return dict(type='object', properties=properties, required=required)
-
-    definitions['chatkit_browser_content'] = dict(oneOf=[
-        browser_fields(dict(type=dict(const='input_text'), text=string), ['type', 'text']),
-        browser_fields(dict(type=dict(const='input_tag'), id=string, text=string,
-                            data=dict(type='object'), group=nullable(string),
-                            interactive=dict(type='boolean')), ['type', 'id', 'text', 'data'])])
-    definitions['chatkit_browser_message'] = browser_fields(dict(
-        content=dict(type='array', items=ref('chatkit_browser_content')),
-        attachments=dict(type='array', items=string), quoted_text=nullable(string),
-        inference_options=dict(type='object')), ['content', 'attachments', 'inference_options'])
-    message = ref('chatkit_browser_message')
-    action_params = browser_fields(dict(thread_id=string, item_id=nullable(string),
-        action=browser_fields(dict(type=dict(type='string', minLength=1), payload={}), ['type'])),
-        ['thread_id', 'action'])
-    form_answer = browser_fields(dict(values=dict(type='array', items=string),
-                                      skipped=dict(type='boolean')), [])
-    form_input = browser_fields(dict(status=dict(enum=['answered', 'skipped']),
-        answers=dict(type='object', additionalProperties=form_answer)), [])
-    feedback = browser_fields(dict(thread_id=string, item_ids=dict(type='array', items=string),
-                                   kind=dict(enum=['positive', 'negative'])), ['thread_id', 'item_ids', 'kind'])
-    browser_page = dict(
-        limit=dict(anyOf=[dict(type='integer', minimum=0, maximum=100), dict(type='null')],
-                   default=20, description='Zero or null selects the default of 20.'),
-        order=dict(enum=['asc', 'desc'], default='desc'), after=nullable(string))
-    definitions['chatkit_client_request']['allOf'] = [
-        {'if': {'properties': {'type': {'const': name}}},
-         'then': {'properties': {'params': params}}}
-        for name, params in [
-            ('attachments.create', browser_fields(dict(name=dict(type='string', minLength=1),
-                size=dict(type='integer', minimum=0), mime_type=string), ['name', 'size', 'mime_type'])),
-            ('input.transcribe', obj(dict(
-                audio_base64=dict(type='string', minLength=4, maxLength=34952536,
-                                  contentEncoding='base64'),
-                mime_type=dict(type='string', minLength=1, maxLength=255)),
-                ['audio_base64', 'mime_type'])),
-            ('threads.list', browser_fields(browser_page, [])),
-            ('items.list', browser_fields(dict(browser_page, thread_id=string), ['thread_id'])),
-            ('threads.custom_action', action_params),
-            ('threads.sync_custom_action', action_params),
-            ('threads.add_structured_input', browser_fields(
-                dict(thread_id=string, item_id=string, input=form_input),
-                ['thread_id', 'item_id', 'input'])),
-            ('threads.retry_after_item', browser_fields(
-                dict(thread_id=string, item_id=string), ['thread_id', 'item_id'])),
-            ('items.feedback', feedback), ('threads.create', browser_fields({'input': message}, ['input'])),
-            ('threads.add_user_message', browser_fields(dict(input=message, thread_id=string), ['input', 'thread_id']))]]
     browser = json.loads((ROOT/'src/server/contracts/openai_chatkit_browser_output_v1.json').read_bytes())
     definitions.update(browser['definitions'])
     definitions['chatkit_empty_result'] = obj({})

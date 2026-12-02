@@ -4,6 +4,10 @@ Thor 上的实测区分了两种内存不足。池内已有 24 MiB 时，32 MiB 
 
 资源配额的 CPU 验收夹具已恢复构建。语音权重改用托管内存后，旧夹具缺少三个 CUDA 符号，无法链接。修复后，6 项 CPU 用例通过，其中语音权重达到配额时会在申请前拒绝，释放后额度归零。用于联合验证 32 MiB 内存池与 40 MiB 申请配额的设备探针已构建，等待独占租约。 [针对性构建与 CPU 验收](evidence/serve-resource-pool-quota-20261202/cpu.json)
 
+ChatKit 浏览器的 16 个操作已在 Thor 主、轻配置上通过真实 TLS 短验。每个配置都拒绝了 16 组错误参数以及 2 次携带错误 metadata 的写入，SDK 读回的原线程和两条历史消息一致。合法改名成功，跨项目读取返回 404，撤销后返回 401，独立 Chat 答 42。两次租约各启动一次模型，均已释放。此次验证时设备登记版本为 rev652。 [双配置验收](evidence/serve-chatkit-browser-contract-20261202/business.json)
+
+ChatKit 浏览器的 16 个操作现在共用从参考实现生成的输入合同。旧入口收到数组型 metadata 后返回 200 并实际改写线程标题。新入口在同一请求上返回 400，线程内容保持一致，合法改名仍返回 200。96 项公开合同对照和 9 项原生用例已通过，下一步验证真实 TLS 客户端。 [输入合同验收](evidence/serve-chatkit-browser-contract-20261202/cpu.json)
+
 浏览器沿用故障前签发的凭据，只提交一段实际发行记录的引文。模型重建后返回原记录的整数版本号；主网关退出、回退包接手后返回原记录的服务意图。两次均核对了浏览器事件、管理历史、原生 Responses 输入和终态；两项独立 Chat 均答 42。 [故障恢复记录](evidence/serve-chatkit-message-input-20261202/managed.json)
 
 第一次恢复后的引文查询未答出版本号。持久化记录显示完整引文和严格 schema 均到达 Responses，模型将服务状态误解为控制请求并返回了带类型的拒答。模型重建、所有权检查、撤销和独立 Chat 均已复核。保留原回答，后续使用先前真实业务已验证的、明确命名查询字段的工作流作对照。 [原始拒答与核验](evidence/serve-chatkit-message-input-20261202/recovered-quote-refusal.json)
