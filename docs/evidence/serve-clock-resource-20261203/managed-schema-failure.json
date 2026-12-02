@@ -1,0 +1,71 @@
+{
+  "status": "FAIL_SIGNED_SCHEMA_NATIVE_REFUSAL_AFTER_RECOVERY",
+  "role": "fallback",
+  "source_revision": 664,
+  "native_turns": [
+    {
+      "response": "resp_46860eb5f4b0f6ead5eaa8c758ab3a6d",
+      "kind": "output_text",
+      "native_done": "response.output_text.done",
+      "raw": "{\"minute\":\"2026-12-02T23:16Z\"}",
+      "value": "2026-12-02T23:16Z",
+      "native_record": "6de2fcfc39251b42f957fd8f429f2c6a9c4fb1c767cc0196ba08c1f1861b11de",
+      "created": 1796253396,
+      "completed": 1796253398
+    },
+    {
+      "response": "resp_afa079a8603c30acecb2490a5e6f05b4",
+      "kind": "refusal",
+      "native_done": "response.refusal.done",
+      "raw": "{\"minute\": \"2026-12-02T23:17Z\"}",
+      "value": "2026-12-02T23:17Z",
+      "native_record": "bc02a65d83e7869762841b0ff1a5fc0779fcb1aef2b991a74d63a059fabd113f",
+      "created": 1796253460,
+      "completed": 1796253463
+    },
+    {
+      "response": "resp_dea596faf8d63bf59d75285129dddebe",
+      "kind": "output_text",
+      "native_done": "response.output_text.done",
+      "raw": "{\"minute\":\"NO_CLOCK\"}",
+      "value": "NO_CLOCK",
+      "native_record": "1d1737d99c96718eda49d62f9fbce31bf08acd28d5d9c881aad17e3df18709d1",
+      "created": 1796253463,
+      "completed": 1796253464
+    }
+  ],
+  "normal_text_results": 2,
+  "typed_refusal_results": 1,
+  "model_starts": 2,
+  "sdk": "7.47.0",
+  "schema": {
+    "type": "json_schema",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "minute": {
+          "type": "string",
+          "pattern": "^(NO_CLOCK|[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z)$"
+        }
+      },
+      "required": [
+        "minute"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "original_history_read": true,
+  "both_grants_cancelled": true,
+  "previous_plain_failure": "718660a3f893a9746abf4e077b3d4d223bd28ad100745a0b5bde4d8da18d4743",
+  "historical_model_input_captured": false,
+  "equal_enabled_projections_outside_ephemeral_time": true,
+  "raw_model_token_trace_captured": false,
+  "replay": "11de1b01d10ab7b474cd393199ee75581e8497572a50cd946cb4f19502f23b71",
+  "independent_chat_executed": false,
+  "protected_files": 20,
+  "cleaned": true,
+  "private_runtime": "4719d214582e9557521447b3f9a6543f1ca4999e5a3dc8d38c04bd4020b4d040",
+  "hardware_lease": "5d53de23d1b29a000c2d94aa0a0fccd5a8f4fc29fbb75cda3ae30dc0d7fca08a",
+  "samples": 263,
+  "seconds": 264.58775311522186
+}

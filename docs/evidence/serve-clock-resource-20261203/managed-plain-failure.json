@@ -1,0 +1,54 @@
+{
+  "status": "FAIL_PLAIN_TEXT_FORMAT_AFTER_REAL_RECOVERY",
+  "source_revision": 664,
+  "role": "fallback",
+  "model_starts": 2,
+  "issued_grant_preserved": true,
+  "independent_chat_executed": false,
+  "disabled_control_executed": false,
+  "native_responses": [
+    {
+      "response": "resp_6a7c4cd00fb4711d2bde37359545ddb2",
+      "thread": "cthr_5e7041b511c14042efbcb15f0cafe895",
+      "item": "msg_69457591d02663b90571bfa9cdc4b165",
+      "answer": "2026-12-02T23:05Z",
+      "start": 1796252735,
+      "end": 1796252738,
+      "record": "699aaa6cc0665f52e480137a3ab433627e01984070444cf25511453fd338fdb8"
+    },
+    {
+      "response": "resp_ea50f93d4786adb62e735f9d1caea2ca",
+      "thread": "cthr_2da6a71335b1005633fe1c4624e2ea08",
+      "item": "msg_aad85cbce07a3aa16970c22dbe1f5a51",
+      "answer": "<q4t_answer>2026-12-02T23:06Z</q4t_answer>",
+      "start": 1796252800,
+      "end": 1796252804,
+      "record": "24229398b39553c497ba03200f5f978b1f7d00a31c3c55f1f50fb46a87969b79"
+    }
+  ],
+  "identical_native_request": true,
+  "sdk": "openai-node@7.47.0",
+  "temperature": 1,
+  "top_p": 1,
+  "restored_clock_minute_correct": true,
+  "bare_text_contract_met": false,
+  "extra_markup_in_native_deltas": true,
+  "replayed_request_count": 2,
+  "rendered_token_counts": [
+    1025,
+    1025
+  ],
+  "markup_in_rendered_prompt": false,
+  "rendered_inputs_equal_except_ephemeral_time": true,
+  "historical_model_input_captured": false,
+  "normalized_rendering": "40d9189a6885d18e9b9aa33f5ea41caba0a14ff7f45091cb2c51abc30ecc90bb",
+  "renderer": "11de1b01d10ab7b474cd393199ee75581e8497572a50cd946cb4f19502f23b71",
+  "tokenizer": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "actor_error": "ebbcbe424dafbc45b378c610df8ce53ce67c9d17637eae2d8dc4b9be63c45165",
+  "seconds": 263.56248387135565,
+  "samples": 262,
+  "private_runtime": "f9b35d56d51342cdf87b34a1574399df97189282ab7e201ff220ad4c6bc1a8b6",
+  "hardware_lease": "5ae2f1f6a5530fbee0429bce8ac335e897fd61e582be7348bd50df3973626e9d",
+  "owned_cleanup": true,
+  "protected_files": 20
+}
