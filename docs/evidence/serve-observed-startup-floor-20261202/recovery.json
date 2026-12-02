@@ -1,0 +1,189 @@
+{
+  "status": "PASS",
+  "workload": "isolated_single_capacity_explicit_cuda_pool",
+  "failed_device_runs": [
+    {
+      "stage": "existing_controller",
+      "source_package": "2c4ab68b496007c2e010141918cbc5e6c9f26a46b92fc1a38dfe48893164bf1b",
+      "known_model_starts": 3,
+      "actual_lease_status": "COMMAND_FAILED",
+      "lease_sha256": "d860e229d61d56f690fa48e82c135cdd48c1f2cbc661ac985ce1fc9050099c65",
+      "result_sha256": "3034a37ebad6c908d4891491d285a0db801e57788e8b8c54bda206b609cfc70a",
+      "source_logs": {
+        "model-1": "9f5ee3ab62c29f7852aa87f42b5528c1d68e4b2b9d0d52d9eb7ea4b4848c1c45",
+        "model-2": "0792d5caa8ca56bdac6221e5ae33aa265bd0f89cc2729dd550895dc18e70c72c",
+        "model-3": "cadaa685e2bd128cf350d4aebd9a17a5fcb6af9356a2005fe2913d8d337fe40c"
+      },
+      "admission_refusals": [
+        {
+          "generation": "model-2",
+          "required": 120783008684,
+          "available": 119918317568,
+          "shortage_bytes": 864691116
+        },
+        {
+          "generation": "model-3",
+          "required": 120783008684,
+          "available": 120711008256,
+          "shortage_bytes": 72000428
+        }
+      ],
+      "cleanup_confirmed": true
+    },
+    {
+      "stage": "first_settling_window",
+      "source_package": "65f06c5d465b4093e3e5a360cffd4b9b5a49aa17627d329f2f345209c134c88c",
+      "known_model_starts": 3,
+      "actual_lease_status": "COMMAND_FAILED",
+      "lease_sha256": "9138fee5737701b1b645f67d18abada2f35cc66a3c86a5e47ead89f17e004476",
+      "result_sha256": "d0527d607c3eaa3c0fae29b2cea6b81e24ff4473dc50bb070d3d6d21e2b6800d",
+      "source_logs": {
+        "model-1": "17516829c6ad7b27b263f339476d9e5d6ba98b901e4da47cbde6b63490adea71",
+        "model-2": "f070cbcdd7586d02d01bfe5312dbdc43cdc1f1a3ba30fc071d0eb3f31da9ece6",
+        "model-3": "41906a43a4c55331897c225cd9f6f0a6ea8a89e416383dc5207f054cad81e35e"
+      },
+      "admission_refusals": [
+        {
+          "generation": "model-2",
+          "required": 120783008684,
+          "available": 120624115712,
+          "shortage_bytes": 158892972
+        }
+      ],
+      "cleanup_confirmed": true
+    }
+  ],
+  "failed_postflight": {
+    "stage": "observer_name_collision_after_successful_requests",
+    "lease_status": "COMMAND_FAILED",
+    "lease_sha256": "55c3264fa5cfe424669010f2d87ad6869446d55248aea99b9f21c500c7923940",
+    "source_package": "599fbd7ed5876e189e5caa4c1ddfa719a72bad9236a2c2f790723b63636c8cd4",
+    "completed_requests_reused_as_accepted": false,
+    "model_generations": 2
+  },
+  "accepted": {
+    "status": "PASS",
+    "source": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+    "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+    "candidate": "599fbd7ed5876e189e5caa4c1ddfa719a72bad9236a2c2f790723b63636c8cd4",
+    "registered_revision_during_acceptance": 660,
+    "published_candidate": false,
+    "configured_mib": 1024,
+    "previous_generation": 1,
+    "new_generation": 2,
+    "model_starts": 2,
+    "first_generation_allocations": 562,
+    "replacement_allocations": 562,
+    "stored_answer": "42",
+    "fresh_answer": "42",
+    "peer": 404,
+    "replay": {
+      "type": "response.completed",
+      "id": "resp_40134cfb45d64e92108f1a599ec8a25e",
+      "sequence": 9
+    },
+    "sdk": "7.47.0",
+    "cleanup": {
+      "ports_free": true,
+      "owned_processes_gone": true,
+      "lease_released": true
+    },
+    "retained_default_files": 20,
+    "strict_samples": 110,
+    "lease_sha256": "a6bc0537b8550746de5e1f4bf78299a3e53da5d7db7472fe4c108e5a7d82409f",
+    "monitor_sha256": "6ea36c37c11f87b4d9edb259233bc4db4deead31ee769d4af5c3f01456e956ea",
+    "frozen_plan_sha256": "60159f3fa22de1db6c8d39928959d66e0def3b194489cf73ac8c0c328eb698dd",
+    "source_sha256": {
+      "prepare-config.wire": "9827fb4724e1244a5eef9e838144b4c569e0fd9879d90cc270962db9b6ba1b57",
+      "restore-config.wire": "fb257403a13e8b0568d3212893c1d8870e9d494b9e141adc8df29652ef8b610d",
+      "prepare-run.json": "849abb772e6b1c9c2eb0ff3c105223a589319964d3816cd2d9510e6e358a808d",
+      "restore-run.json": "d7f7c41095c42cd134bf8226c9cc50c4b83a2a86cf4a92200be624b163defc16",
+      "post-chat-pool.json": "ec87146ffd092ff7aff6b582680c7b8b6739a69975c4ab05e7227fcad596bcb9",
+      "interruption.json": "d92751026d616de1b8f4898f6f2f71b8b0ac8f172c32dcb63335e3f1e4a3e7a9",
+      "result.json": "267491a8289cd49c2ebe73c0b5ec3f5c164d7d33604168cf5fb89c8296bde0d7",
+      "chat-after.wire": "7ca9c52be3b5a0b815cef345d6b4300f569a2bd16d8120e7cd8a58281410fff1"
+    },
+    "managed_reader": "7deb690eb6972d145a8648aa47d234d40e7fd830fb942229b2f66439ec0ecf20",
+    "whole_server_ram_limit": false,
+    "model_quality_matrix_run": false
+  },
+  "source_sha256": {
+    "tools/serve_recovery/controller.py": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750",
+    "tools/serve_service/supervisor.py": "01e0e38740d288f5e862f43c0f02d2e0b7a35e762806cab493e4cf7c41a53f23"
+  },
+  "earlier_source_sha256": {
+    "tools/serve_recovery/controller.py": "c9e14d949a3c86fe07005ab058b03e993be7ad863998f0e5b40c579c77999fe1",
+    "tools/serve_service/supervisor.py": "67b8f089b5e4519e60a762e1ee9990ac20e68cdb036afabed8ef67d89a2dd6f5"
+  },
+  "unchanged_engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+  "unchanged_headroom_mib": 2048,
+  "optional_fields_unavailable_do_not_block_service": true,
+  "cold_floor_wait_observed_in_accepted_run": true,
+  "observed_wait_samples": 32,
+  "observed_wait_trace_sha256": "1df4928aa4b9354c9075d862f44adbf2353f2d8fdd08e5db218e3654889b7d3f",
+  "accepted_startup_snapshots": [
+    {
+      "generation": "model-1",
+      "log_sha256": "706a7316e549696268b04d195e952cfe60022f49b2eb4cf0603c053e1838abde",
+      "checks": {
+        "before_metadata": {
+          "state": "admitted",
+          "estimate_bytes": null,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 2147483648,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123809853440
+        },
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123401175040
+        },
+        "before_ready": {
+          "state": "admitted",
+          "estimate_bytes": null,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 2147483648,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 31855357952
+        }
+      }
+    },
+    {
+      "generation": "model-2",
+      "log_sha256": "1caf9c9ed845c6a6b9337fdd1cf3d300ae2db44a4c35e85ab974e5c0a95d29d9",
+      "checks": {
+        "before_metadata": {
+          "state": "admitted",
+          "estimate_bytes": null,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 2147483648,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 121310232576
+        },
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 121124663296
+        },
+        "before_ready": {
+          "state": "admitted",
+          "estimate_bytes": null,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 2147483648,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 34442280960
+        }
+      }
+    }
+  ],
+  "first_targeted_cpu_count": 13,
+  "final_affected_cpu_count": 5,
+  "physical_default_changed": false
+}
