@@ -110,8 +110,8 @@ void PrivatePool(bool ledger) {
     refused = p;
     Check(__wrap_cudaMallocAsync(&refused, 16, stream) ==
                   cudaErrorStreamCaptureUnsupported &&
-              !refused,
-          "capture must not allocate outside the pool");
+              !refused && capture_status == status,
+          "refused allocation must preserve the caller's capture");
   }
   capture_status = cudaStreamCaptureStatusNone;
   stream_device = 1;
@@ -529,6 +529,10 @@ extern "C" cudaError_t cudaMemPoolGetAttribute(cudaMemPool_t pool,
   return cudaSuccess;
 }
 extern "C" cudaError_t cudaStreamGetDevice(cudaStream_t, int* device) {
+  if (capture_status == cudaStreamCaptureStatusActive) {
+    capture_status = cudaStreamCaptureStatusInvalidated;
+    return cudaErrorStreamCaptureUnsupported;
+  }
   *device = stream_device;
   return cudaSuccess;
 }

@@ -4,7 +4,7 @@
   "wrapper": {
     "gpu": false,
     "foreign_cuda_link": false,
-    "wrapper_sha256": "29d516db35f26fbfda3248043d1c8f2c57e2b6a8bba0ec88bb84a4be14e51f22",
+    "wrapper_sha256": "f18d287e75fbdd6bb4abe2c50d5e9ac4068f431b7ba4534127448a038bb9299b",
     "cases": [
       {
         "case": "unconfigured",
@@ -212,12 +212,12 @@
     "errors": []
   },
   "compiled": {
-    "engine": "a797fdad96117cbf0dbec51aef756494407e1ee7696228dc77e217b0d3ca391d",
-    "host": "02d13ac1e2feca7a9d20e6997801b282ada61a98c935028a8dbba6ce5f907710",
-    "native_probe": "05b8061ea982feb9a2e94c2cf66b9a20e24808a01c84f6183129acbbaaf8a1f0"
+    "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+    "host": "f74268399131f3c29270aae7b59cc1cf7f35f27d60319bfa7686080af2b69bfe",
+    "native_probe": "ec1e6ac0958b4ed8ac4757bf1570341ab3c4510bb8266e56061dd6caa630fff9"
   },
   "protocol_sources": 1122,
-  "protocol_sha256": "05528e12cc06710bc19738c6fccd2dfd0c3cacda21e8918928bd52081d9112ab",
+  "protocol_sha256": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
   "tested_source_sha256": {
     "include/q4t/runtime/cuda_allocation_quota.h": "6a510cf29c3c282a09eb49002e4d90069f75c19566eaf3bad3cc22e2126d6c14",
     "include/q4t/server/chat_plan.h": "8b9089845901e1600ed63133e5e279010b072f6e716b3331ea7faa251f97d79b",
@@ -225,18 +225,18 @@
     "include/q4t/server/cuda_quota_metrics.h": "86c3b55ddcdaa47ec9293114be4e91e9a9c9c2d7f2a7399d6f6bc7b091bc6a56",
     "include/q4t/server/server_options.h": "e37ac1f6bda0720536fea2d3e115b31f7c0a9e4f9114a9acb3cce0beeaeaf91a",
     "src/main.cpp": "a4857583d688b49c1329841ccb3b6dce96058e224440cb88678688e352089b60",
-    "src/runtime/cuda_allocation_quota.cpp": "e1485c63a3caad6b240b93b4ee5a096d80776f5895204fa17572b738f4bd88f3",
+    "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
     "src/server/chat_capabilities.cpp": "605f9f0e488d90626ec111028236af0d9f086c51695d135be14fdbe88a1fa459",
     "src/server/chat_plan.cpp": "db93190a0f1f3e98d59a6b02f4ca0406cdccbfc093e5893ef68b3d057d03f31b",
     "src/server/chat_preflight.cpp": "4dac54723cc29336a0871ee69755804aae0c58375539113e39dbeee79d24d283",
     "src/server/chat_server.cpp": "9dfed760edf65474d14648fe7b74a046acf7d41d8e98061de012c1abf39abb98",
     "src/server/server_options.cpp": "a5cad7389d26f06cb5323a5654fad7638c2f879c8537e6d8d8bd1925e7fbbea7",
     "tests/server_cuda_quota_test.cpp": "9b1c34d3e484f1b2dd4a6732c181d6c973e6e11c3c1fea770acfc3247d8b9993",
-    "tools/serve_audit/inventory.json": "e9cb92b6134ee9c54d8d4280208dd6419b016a54dbb0a30fc4ba38076de30832",
+    "tools/serve_audit/inventory.json": "bb23ff3e5ba9a293190407c394e8e4b6d7dc6828102b938e8f2c79ea9edf579d",
     "tools/serve_cuda_quota_integration/common.py": "e65a736b096c323ef8a81fc0399865258710499231a19d7ec91f36c7252863ee",
-    "tools/serve_cuda_quota_integration/private_pool_business.py": "94baf4022f4ef11dde140c79c56a8b4ae6ce8d59157434e8bc1016fcc2c7f82b",
+    "tools/serve_cuda_quota_integration/private_pool_business.py": "6453a2926222bf966b725e1cbf777e1a7c76aacbc630df278d0d083ea6ca49b0",
     "tools/serve_cuda_quota_integration/probe.cpp": "b3ddbdf3e5099fb61d04af03c3316dac7e72d736a50eaa56d8181f5a6c371276",
-    "tools/serve_cuda_quota_integration/wrapper_contracts.cpp": "3419c848c7c74d34397eec92e3cbaa2467a34c21bc1ee7b8cc75a1085c63e3f0",
+    "tools/serve_cuda_quota_integration/wrapper_contracts.cpp": "f02b842fa1bf0f5d216d24a31b07c2fa1b37c61fa9ade96b6ddf2939853bfd53",
     "tools/serve_ops/contracts.py": "55c9df369dd2e155ff184ee151cbcfdd29e6ba26ba5f85c0fc5774023fdd274a",
     "tools/serve_protocol/build_contract.py": "d64d5a811a986486500151fa9c681cba9f645ba87cb1c3216b532e0b023266dd",
     "tools/serve_recovery/profile_contract.py": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
@@ -256,5 +256,23 @@
   "model_starts": 0,
   "device_probe_executions": 0,
   "installed_default_changed": false,
-  "physical_dram_limit_proved": false
+  "physical_dram_limit_proved": false,
+  "capture_fix": {
+    "prior_revision": "81dda5c6bfaa587d1c1ff7d4d4ba555f3155f951",
+    "prior_cpu_receipt_sha256": "1b31b60a3b6efb50f85c31c9592fae21c593a9327db01b8ad1dbb285c403a30b",
+    "source_changes": [
+      "src/runtime/cuda_allocation_quota.cpp",
+      "tools/serve_audit/inventory.json",
+      "tools/serve_cuda_quota_integration/private_pool_business.py",
+      "tools/serve_cuda_quota_integration/wrapper_contracts.cpp"
+    ],
+    "unchanged_python_cases_reused": 28,
+    "build_logs": {
+      "engine-capture-fix-build.log": "972d4a0cd107a23ed2b8fef209adcb9cb71b32ba9abf71271a36d46169778b24",
+      "host-capture-fix-build.log": "c7dc68ebbe311c396db510e983633b746084d52c00aa776701d008f70a0a790e",
+      "wrapper-capture-fix-build.log": "37e3f4818f37a20bd723304338cd3a739d97ba15f94c3d55741609f7c1696c3e",
+      "capture-contract-engine-build.log": "c2ed93ffd93c840755c0e91392ae593b1b52de9b7aaf6c208123feaceb1dde2e",
+      "capture-contract-host-build.log": "c2ed93ffd93c840755c0e91392ae593b1b52de9b7aaf6c208123feaceb1dde2e"
+    }
+  }
 }

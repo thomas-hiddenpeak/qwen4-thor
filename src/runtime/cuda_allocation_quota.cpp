@@ -120,16 +120,17 @@ cudaError_t AllocateAsync(void** pointer, size_t bytes, cudaStream_t stream) {
   *pointer = nullptr;
   const auto pool = async_pool.load(std::memory_order_acquire);
   if (!pool) return cudaErrorNotPermitted;
-  int device = -1;
-  auto error = cudaStreamGetDevice(stream, &device);
-  if (error != cudaSuccess) return error;
-  if (device != async_pool_device) return cudaErrorInvalidDevice;
-  // During capture CUDA would create a graph-owned allocation outside the pool.
+  // Query capture first. A device query on a capturing stream can invalidate
+  // its graph, even when we decline the allocation without issuing a node.
   cudaStreamCaptureStatus capture;
-  error = cudaStreamIsCapturing(stream, &capture);
+  auto error = cudaStreamIsCapturing(stream, &capture);
   if (error != cudaSuccess) return error;
   if (capture != cudaStreamCaptureStatusNone)
     return cudaErrorStreamCaptureUnsupported;
+  int device = -1;
+  error = cudaStreamGetDevice(stream, &device);
+  if (error != cudaSuccess) return error;
+  if (device != async_pool_device) return cudaErrorInvalidDevice;
   error = cudaMallocFromPoolAsync(pointer, bytes, pool, stream);
   if (error == cudaSuccess && bytes && *pointer)
     async_pool_allocations.fetch_add(1, std::memory_order_relaxed);

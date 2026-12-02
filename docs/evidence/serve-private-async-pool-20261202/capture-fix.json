@@ -1,0 +1,85 @@
+{
+  "parent": "81dda5c6bfaa587d1c1ff7d4d4ba555f3155f951",
+  "original_native_failure": {
+    "guard_sha256": "46f13ab9428ce769de7bdd1417021ea4b0367d5716c1d278cb4a38aa129c9fc2",
+    "returncode": 1,
+    "native_stderr_sha256": "7ce219381c011f055a231e8849dd54eb5f642b48a4602067e333376008739fda",
+    "lease_sha256": "3020ebc1d1952064a8ab88ef278d503184729097317b98b298a99a7b7428d716",
+    "stage_receipt_sha256": "b00858fcafed6e7fe5a453a7a3003a77f84c57dda32fa53f4a48b496bec9f9a9",
+    "model_starts": 0,
+    "registered_files_restored": true
+  },
+  "device_queries": [
+    {
+      "queries": [],
+      "end": 0,
+      "graph_issued": true,
+      "nodes": 0
+    },
+    {
+      "queries": [
+        [
+          "cudaStreamIsCapturing",
+          0,
+          1
+        ]
+      ],
+      "end": 0,
+      "graph_issued": true,
+      "nodes": 0
+    },
+    {
+      "queries": [
+        [
+          "cudaStreamGetDevice",
+          900,
+          -1
+        ]
+      ],
+      "end": 901,
+      "graph_issued": false,
+      "nodes": 0
+    },
+    {
+      "queries": [
+        [
+          "cudaStreamGetDevice",
+          900,
+          -1
+        ],
+        [
+          "cudaStreamIsCapturing",
+          0,
+          2
+        ]
+      ],
+      "end": 901,
+      "graph_issued": false,
+      "nodes": 0
+    },
+    {
+      "queries": [
+        [
+          "cudaStreamIsCapturing",
+          0,
+          1
+        ],
+        [
+          "cudaStreamGetDevice",
+          900,
+          -1
+        ]
+      ],
+      "end": 901,
+      "graph_issued": false,
+      "nodes": 0
+    }
+  ],
+  "query_source_sha256": "3e606a1c350d679cf0cb3b6ee02394630d26836ecb9ce3b80d00177f7112ec90",
+  "diagnostic_lease_sha256": "ba962f77c20a32952eff474f6955078557281992e89a96f9064637d019c69afa",
+  "diagnostic_samples": 3,
+  "actual_cuda_calls": true,
+  "diagnostic_model_starts": 0,
+  "cpu_receipt_sha256": "54564ed12c0fb47e8ea2ae0bcfd5cd5fe085b27899804f034230a20fe632d12a",
+  "listener_receipt_sha256": "e0676fc9ff2759e6280e2250513b08d8abde5924db886604831c4b41750de9cc"
+}

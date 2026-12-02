@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+Thor 的 CUDA 流正在录制计算图时，查询设备号会令调用方无法结束录制。q4t 私有内存池已改为先查询录制状态，再决定是否查询设备号。两种配额模式均有回归覆盖，32 项包装器检查通过；业务短验待用修复后的程序完成。 [设备查询与原失败](evidence/serve-private-async-pool-20261202/capture-fix.json)
+
 CUDA 内存池实机驱动会先核对业务和运维两个回环监听端口的进程、套接字及候选程序摘要。新增 CPU 用例验证端口重复、错误进程和错误程序均被拒绝。 [监听归属与二进制符号](evidence/serve-private-async-pool-20261202/listener-binding.json)
 
 生产 `q4t serve` 新增可选的 `--cuda-async-pool-limit-mib`。显式设置后，启动时核对 CUDA 实际接受的池上限，监护与轻量回退核对同一配置。保留的旧包仍按原参数启动。32 项分配器 CPU 用例和 28 项封包、观测及驱动用例通过。下一步在独占租约内核对池满拒绝、主轻配置的实际分配和 HTTP 回答。 [源码与 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
