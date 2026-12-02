@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+Thor 的 q4t 私有池在 32 MiB 上限下拒绝了第二条流的 12 MiB 申请，普通 CUDA 分配成功，40 MiB 进程配额独立生效。主、轻文本服务均使用 1 GiB 私有池，两个 JSON 和两个 SSE 请求均答出 42。请求期间实际从池内成功分配 1124 和 1596 次。8 项主机合同通过，结束时子进程和监听均已清理，rev660 的 20 份登记文件保持一致。 整机统一 DRAM 的硬限额仍为 R08 未完成项。 [设备回执](evidence/serve-private-async-pool-20261202/business.json)
+
 主、轻配置的实际 `/v1/config` 都返回 VoiceDesign 健康状态。发行 schema 漏列该字段，已补齐模型身份、健康状态和扩展字段约束，并同步独立 OpenAPI。两份原始 HTTP 响应均通过修订后的两种声明，复核期间启动模型 0 次。 [配置与声明回执](evidence/serve-private-async-pool-20261202/config-publication.json)
 
 修复后的 Thor 私有池探针已完成 60 MiB 逐字节核验，拒绝分配后调用方正常结束空图。随后验收客户端首次连接时因同名导入失败，未发出 Chat 请求。客户端已修复，两个真实回环用例通过。 [设备探针与客户端记录](evidence/serve-private-async-pool-20261202/http-transport.json)
