@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+资源配额的 CPU 验收夹具已恢复构建。语音权重改用托管内存后，旧夹具缺少三个 CUDA 符号，无法链接。修复后，6 项 CPU 用例通过，其中语音权重达到配额时会在申请前拒绝，释放后额度归零。用于联合验证 32 MiB 内存池与 40 MiB 申请配额的设备探针已构建，等待独占租约。 [针对性构建与 CPU 验收](evidence/serve-resource-pool-quota-20261202/cpu.json)
+
 Thor 已登记 rev652 主包和回退包。Agent 与 ChatKit 的程序可以调用已授权的客户端函数和 MCP 工具。两项实际故障中，原 Agent 轮次均在接管后完成了一次工具回填，独立 Chat 均答 42。发布时服务保持 STOPPED，13 份原有客户和恢复记录逐字节核对通过。24 小时长稳与 NVML 冷启动均已刷新预检。 [发行与操作交接回执](evidence/serve-application-programs-20261202/delivery.json)
 
 同一 Agent 先后签发的两个 ChatKit 会话已通过原生 TLS 的真实结构化输出短验。工作流变更后，旧会话仍返回整数发布号，新会话返回服务意图。浏览器事件、管理接口和持久化 Responses 中的正文一致，两份实际执行的 schema 均开启严格约束。普通 Responses 缺少格式名仍返回 400，跨客户读取均返回 404，随后独立 Chat 返回 42。六项原生定向检查通过。 [实机记录](evidence/serve-chatkit-output-format-20261202/business.json)

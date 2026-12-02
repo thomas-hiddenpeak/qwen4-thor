@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -165,6 +166,113 @@ void Async(bool destroy) {
   Cuda(cudaStreamDestroy(first));
   Cuda(cudaStreamDestroy(other));
 }
+uint64_t PoolBytes(cudaMemPool_t pool, cudaMemPoolAttr attribute) {
+  uint64_t bytes = 0;
+  Cuda(cudaMemPoolGetAttribute(pool, attribute, &bytes));
+  return bytes;
+}
+
+void SizedPool() {
+  constexpr size_t pool_limit = 32 * kMiB;
+  constexpr size_t allocation_limit = 40 * kMiB;
+  constexpr size_t pooled = 24 * kMiB;
+  constexpr size_t outside = 12 * kMiB;
+  size_t available = 0;
+  size_t total = 0;
+  Cuda(cudaMemGetInfo(&available, &total));
+  Check(available >= 512 * kMiB, "insufficient free device memory");
+  Configure(allocation_limit);
+
+  int device = -1;
+  Cuda(cudaGetDevice(&device));
+  cudaMemPool_t original{}, pool{};
+  Cuda(cudaDeviceGetMemPool(&original, device));
+  cudaMemPoolProps props{};
+  props.allocType = cudaMemAllocationTypePinned;
+  props.location.type = cudaMemLocationTypeDevice;
+  props.location.id = device;
+  props.maxSize = pool_limit;
+  Cuda(cudaMemPoolCreate(&pool, &props));
+  Check(PoolBytes(pool, cudaMemPoolAttrMaxPoolSize) == pool_limit,
+        "unexpected pool limit");
+  uint64_t threshold = pool_limit;
+  Cuda(cudaMemPoolSetAttribute(pool, cudaMemPoolAttrReleaseThreshold,
+                               &threshold));
+  Cuda(cudaDeviceSetMemPool(device, pool));
+  cudaStream_t first{}, second{};
+  Cuda(cudaStreamCreateWithFlags(&first, cudaStreamNonBlocking));
+  Cuda(cudaStreamCreateWithFlags(&second, cudaStreamNonBlocking));
+
+  void* a = nullptr;
+  Cuda(cudaMallocAsync(&a, pooled, first));
+  Verify(a, pooled, 61, first);
+  void* refused = nullptr;
+  Check(
+      cudaMallocAsync(&refused, outside, second) == cudaErrorMemoryAllocation &&
+          !refused &&
+          rt::LastCudaQuotaRejection() == rt::CudaQuotaRejection::kNone,
+      "expected the CUDA pool to refuse a quota-admissible allocation");
+  auto snapshot = rt::ReadCudaAllocationQuota();
+  Check(snapshot.backend_failures == 1 && snapshot.byte_rejections == 0,
+        "pool refusal attributed to the wrong limit");
+  (void)cudaGetLastError();
+  Record("pool_refused", pooled);
+
+  void* b = nullptr;
+  Cuda(cudaMalloc(&b, outside));
+  Verify(b, outside, 62, second);
+  const auto used = PoolBytes(pool, cudaMemPoolAttrUsedMemCurrent);
+  const auto reserved = PoolBytes(pool, cudaMemPoolAttrReservedMemCurrent);
+  Check(used == pooled && reserved >= used && reserved <= pool_limit,
+        "ordinary allocation changed pool usage");
+  Check(cudaMalloc(&refused, 8 * kMiB) == cudaErrorMemoryAllocation &&
+            !refused &&
+            rt::LastCudaQuotaRejection() == rt::CudaQuotaRejection::kBytes,
+        "expected the process quota to refuse an ordinary allocation");
+  snapshot = rt::ReadCudaAllocationQuota();
+  Check(snapshot.backend_failures == 1 && snapshot.byte_rejections == 1,
+        "quota refusal attributed to the CUDA backend");
+  Record("ordinary_refused", pooled + outside);
+  Cuda(cudaFreeAsync(a, first));
+  Cuda(cudaStreamSynchronize(second));
+  Record("pool_release_pending", pooled + outside, pooled);
+  Cuda(cudaStreamSynchronize(first));
+  Record("pool_release_completed", outside);
+  const auto retained = PoolBytes(pool, cudaMemPoolAttrReservedMemCurrent);
+  Check(PoolBytes(pool, cudaMemPoolAttrUsedMemCurrent) == 0 &&
+            retained == reserved,
+        "pool backing after the matching fence");
+  Cuda(cudaMemPoolTrimTo(pool, 0));
+  const auto trimmed = PoolBytes(pool, cudaMemPoolAttrReservedMemCurrent);
+  Check(trimmed == 0, "trim did not release idle pool backing");
+  Record("pool_trimmed", outside);
+
+  Cuda(cudaMallocAsync(&a, pooled, second));
+  Verify(a, pooled, 63, second);
+  Cuda(cudaFreeAsync(a, second));
+  Cuda(cudaStreamSynchronize(second));
+  Cuda(cudaFree(b));
+  Record("pool_and_quota_closed", 0);
+  Cuda(cudaDeviceSetMemPool(device, original));
+  cudaMemPool_t current{};
+  Cuda(cudaDeviceGetMemPool(&current, device));
+  Check(current == original, "previous pool was not restored");
+  Cuda(cudaStreamDestroy(second));
+  Cuda(cudaStreamDestroy(first));
+  Cuda(cudaMemPoolDestroy(pool));
+  std::printf(
+      "{\"event\":\"sized_pool\",\"pool_limit\":%zu,\"quota_limit\":%zu,"
+      "\"outside\":%zu,\"pool_used\":%llu,\"reserved\":%llu,"
+      "\"retained\":%llu,\"trimmed\":%llu,\"backend_failures\":%llu,"
+      "\"byte_rejections\":%llu}\n",
+      pool_limit, allocation_limit, outside,
+      static_cast<unsigned long long>(used),
+      static_cast<unsigned long long>(reserved),
+      static_cast<unsigned long long>(retained),
+      static_cast<unsigned long long>(trimmed),
+      static_cast<unsigned long long>(snapshot.backend_failures),
+      static_cast<unsigned long long>(snapshot.byte_rejections));
+}
 void Startup(bool reject) {
   Configure(16 * kMiB);
   rt::StartupReservation owner;
@@ -227,6 +335,8 @@ int main(int argc, char** argv) {
     Async(false);
   else if (!std::strcmp(argv[1], "stream_reuse"))
     Async(true);
+  else if (!std::strcmp(argv[1], "sized_pool"))
+    SizedPool();
   else if (!std::strcmp(argv[1], "startup"))
     Startup(false);
   else if (!std::strcmp(argv[1], "startup_reject"))
