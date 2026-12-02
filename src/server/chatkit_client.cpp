@@ -511,9 +511,16 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
     return;
   }
   Json input;
-  if (!io::ParseJson(body, &input, true, kApplicationJsonLimits) ||
-      !input.Find("params") || !input.Find("params")->IsObject()) {
-    Fail(fd, access, Invalid("Expected a ChatKit request with params"));
+  if (!io::ParseJson(body, &input, true, kApplicationJsonLimits)) {
+    Fail(fd, access, Invalid("Expected a ChatKit request object"));
+    return;
+  }
+  ChatPlanError shape;
+  const auto valid = ValidateChatKitBrowserRequest(input, &shape);
+  if (!valid) {
+    auto failure = Error(shape.http_status, shape.code, valid.message());
+    failure.value = Object({{"param", String(shape.param)}});
+    Fail(fd, access, failure);
     return;
   }
   const auto& params = *input.Find("params");

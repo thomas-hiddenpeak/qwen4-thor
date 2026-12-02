@@ -62689,28 +62689,1032 @@
           "chatkit_items": {
             "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_61"
           },
+          "chatkit_browser_input_0": {},
+          "chatkit_browser_input_1": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_2": {
+            "const": "attachments.create"
+          },
+          "chatkit_browser_input_3": {
+            "type": "string"
+          },
+          "chatkit_browser_input_4": {
+            "type": "integer"
+          },
+          "chatkit_browser_input_5": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3",
+                "minLength": 1
+              },
+              "size": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_4",
+                "minimum": 0
+              },
+              "mime_type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "name",
+              "size",
+              "mime_type"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_6": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_2"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_5"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_7": {
+            "const": "attachments.delete"
+          },
+          "chatkit_browser_input_8": {
+            "type": "object",
+            "properties": {
+              "attachment_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "attachment_id"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_9": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_7"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_8"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_10": {
+            "const": "input.transcribe"
+          },
+          "chatkit_browser_input_11": {
+            "type": "object",
+            "properties": {
+              "audio_base64": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3",
+                "contentEncoding": "base64",
+                "maxLength": 34952536,
+                "minLength": 4
+              },
+              "mime_type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3",
+                "maxLength": 255,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "audio_base64",
+              "mime_type"
+            ],
+            "additionalProperties": false
+          },
+          "chatkit_browser_input_12": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_10"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_11"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_13": {
+            "const": "items.feedback"
+          },
+          "chatkit_browser_input_14": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+            }
+          },
+          "chatkit_browser_input_15": {
+            "const": "positive"
+          },
+          "chatkit_browser_input_16": {
+            "const": "negative"
+          },
+          "chatkit_browser_input_17": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_15"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_16"
+              }
+            ]
+          },
+          "chatkit_browser_input_18": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "item_ids": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_14"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_17"
+              }
+            },
+            "required": [
+              "thread_id",
+              "item_ids",
+              "kind"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_19": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_13"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_18"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_20": {
+            "const": "items.list"
+          },
+          "chatkit_browser_input_21": {
+            "type": "null"
+          },
+          "chatkit_browser_input_22": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_4"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_21"
+              }
+            ]
+          },
+          "chatkit_browser_input_23": {
+            "const": "asc"
+          },
+          "chatkit_browser_input_24": {
+            "const": "desc"
+          },
+          "chatkit_browser_input_25": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_23"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_24"
+              }
+            ]
+          },
+          "chatkit_browser_input_26": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_21"
+              }
+            ]
+          },
+          "chatkit_browser_input_27": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "limit": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_22",
+                "default": 20,
+                "description": "Zero or null selects the default of 20.",
+                "maximum": 100,
+                "minimum": 0
+              },
+              "order": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_25",
+                "default": "desc"
+              },
+              "after": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_26"
+              }
+            },
+            "required": [
+              "thread_id"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_28": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_20"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_27"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_29": {
+            "const": "threads.add_client_tool_output"
+          },
+          "chatkit_browser_input_30": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "result": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+              }
+            },
+            "required": [
+              "thread_id",
+              "result"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_31": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_29"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_30"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_32": {
+            "const": "threads.add_structured_input"
+          },
+          "chatkit_browser_input_33": {
+            "const": "answered"
+          },
+          "chatkit_browser_input_34": {
+            "const": "skipped"
+          },
+          "chatkit_browser_input_35": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_33"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_34"
+              }
+            ]
+          },
+          "chatkit_browser_input_36": {
+            "type": "boolean"
+          },
+          "chatkit_browser_input_37": {
+            "type": "object",
+            "properties": {
+              "values": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_14"
+              },
+              "skipped": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_36"
+              }
+            },
+            "required": [],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_38": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_37"
+            }
+          },
+          "chatkit_browser_input_39": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_35"
+              },
+              "answers": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_38"
+              }
+            },
+            "required": [],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_40": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "item_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "input": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_39"
+              }
+            },
+            "required": [
+              "thread_id",
+              "item_id",
+              "input"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_41": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_32"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_40"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_42": {
+            "const": "threads.add_user_message"
+          },
+          "chatkit_browser_input_43": {
+            "const": "input_text"
+          },
+          "chatkit_browser_input_44": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_43"
+              },
+              "text": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_45": {
+            "const": "input_tag"
+          },
+          "chatkit_browser_input_46": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_45"
+              },
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "text": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "data": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "group": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_26"
+              },
+              "interactive": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_36"
+              }
+            },
+            "required": [
+              "type",
+              "id",
+              "text",
+              "data"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_47": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_44"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_46"
+              }
+            ]
+          },
+          "chatkit_browser_input_48": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_47"
+            }
+          },
+          "chatkit_browser_input_49": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_50": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_49"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_21"
+              }
+            ]
+          },
+          "chatkit_browser_input_51": {
+            "type": "object",
+            "properties": {
+              "tool_choice": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_50"
+              },
+              "model": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_26"
+              }
+            },
+            "required": [],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_52": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_48"
+              },
+              "attachments": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_14"
+              },
+              "quoted_text": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_26"
+              },
+              "inference_options": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_51"
+              }
+            },
+            "required": [
+              "content",
+              "attachments",
+              "inference_options"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_53": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_52"
+              },
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "input",
+              "thread_id"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_54": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_42"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_53"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_55": {
+            "const": "threads.create"
+          },
+          "chatkit_browser_input_56": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_52"
+              }
+            },
+            "required": [
+              "input"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_57": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_55"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_56"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_58": {
+            "const": "threads.custom_action"
+          },
+          "chatkit_browser_input_59": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3",
+                "minLength": 1
+              },
+              "payload": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_60": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "item_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_26"
+              },
+              "action": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_59"
+              }
+            },
+            "required": [
+              "thread_id",
+              "action"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_61": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_58"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_60"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_62": {
+            "const": "threads.delete"
+          },
+          "chatkit_browser_input_63": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "thread_id"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_64": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_62"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_63"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_65": {
+            "const": "threads.get_by_id"
+          },
+          "chatkit_browser_input_66": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_65"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_63"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_67": {
+            "const": "threads.list"
+          },
+          "chatkit_browser_input_68": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_22",
+                "default": 20,
+                "description": "Zero or null selects the default of 20.",
+                "maximum": 100,
+                "minimum": 0
+              },
+              "order": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_25",
+                "default": "desc"
+              },
+              "after": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_26"
+              }
+            },
+            "required": [],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_69": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_67"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_68"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_70": {
+            "const": "threads.retry_after_item"
+          },
+          "chatkit_browser_input_71": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "item_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "thread_id",
+              "item_id"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_72": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_70"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_71"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_73": {
+            "const": "threads.sync_custom_action"
+          },
+          "chatkit_browser_input_74": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_73"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_60"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_75": {
+            "const": "threads.update"
+          },
+          "chatkit_browser_input_76": {
+            "type": "object",
+            "properties": {
+              "thread_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              },
+              "title": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_3"
+              }
+            },
+            "required": [
+              "thread_id",
+              "title"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_77": {
+            "type": "object",
+            "properties": {
+              "metadata": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_1"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_75"
+              },
+              "params": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_76"
+              }
+            },
+            "required": [
+              "type",
+              "params"
+            ],
+            "additionalProperties": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_0"
+            }
+          },
+          "chatkit_browser_input_attachments.create": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_6"
+          },
+          "chatkit_browser_input_attachments.delete": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_9"
+          },
+          "chatkit_browser_input_input.transcribe": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_12"
+          },
+          "chatkit_browser_input_items.feedback": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_19"
+          },
+          "chatkit_browser_input_items.list": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_28"
+          },
+          "chatkit_browser_input_threads.add_client_tool_output": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_31"
+          },
+          "chatkit_browser_input_threads.add_structured_input": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_41"
+          },
+          "chatkit_browser_input_threads.add_user_message": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_54"
+          },
+          "chatkit_browser_input_threads.create": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_57"
+          },
+          "chatkit_browser_input_threads.custom_action": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_61"
+          },
+          "chatkit_browser_input_threads.delete": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_64"
+          },
+          "chatkit_browser_input_threads.get_by_id": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_66"
+          },
+          "chatkit_browser_input_threads.list": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_69"
+          },
+          "chatkit_browser_input_threads.retry_after_item": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_72"
+          },
+          "chatkit_browser_input_threads.sync_custom_action": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_74"
+          },
+          "chatkit_browser_input_threads.update": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_77"
+          },
+          "chatkit_browser_content": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_47"
+          },
+          "chatkit_browser_message": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_52"
+          },
           "chatkit_client_request": {
             "type": "object",
+            "required": [
+              "type",
+              "params"
+            ],
             "properties": {
               "type": {
                 "type": "string",
                 "enum": [
-                  "threads.create",
-                  "threads.add_user_message",
-                  "threads.add_client_tool_output",
-                  "threads.custom_action",
-                  "threads.sync_custom_action",
-                  "threads.retry_after_item",
-                  "threads.add_structured_input",
-                  "threads.get_by_id",
-                  "threads.list",
-                  "threads.delete",
-                  "threads.update",
-                  "items.list",
-                  "items.feedback",
                   "attachments.create",
                   "attachments.delete",
-                  "input.transcribe"
+                  "input.transcribe",
+                  "items.feedback",
+                  "items.list",
+                  "threads.add_client_tool_output",
+                  "threads.add_structured_input",
+                  "threads.add_user_message",
+                  "threads.create",
+                  "threads.custom_action",
+                  "threads.delete",
+                  "threads.get_by_id",
+                  "threads.list",
+                  "threads.retry_after_item",
+                  "threads.sync_custom_action",
+                  "threads.update"
                 ]
               },
               "params": {
@@ -62720,11 +63724,6 @@
                 "type": "object"
               }
             },
-            "required": [
-              "type",
-              "params"
-            ],
-            "additionalProperties": false,
             "allOf": [
               {
                 "if": {
@@ -62735,29 +63734,19 @@
                   }
                 },
                 "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_attachments.create"
+                }
+              },
+              {
+                "if": {
                   "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "size": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "mime_type": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "name",
-                        "size",
-                        "mime_type"
-                      ]
+                    "type": {
+                      "const": "attachments.delete"
                     }
                   }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_attachments.delete"
                 }
               },
               {
@@ -62769,317 +63758,7 @@
                   }
                 },
                 "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "audio_base64": {
-                          "type": "string",
-                          "minLength": 4,
-                          "maxLength": 34952536,
-                          "contentEncoding": "base64"
-                        },
-                        "mime_type": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 255
-                        }
-                      },
-                      "required": [
-                        "audio_base64",
-                        "mime_type"
-                      ],
-                      "additionalProperties": false
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "type": {
-                      "const": "threads.list"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "limit": {
-                          "anyOf": [
-                            {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 100
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "default": 20,
-                          "description": "Zero or null selects the default of 20."
-                        },
-                        "order": {
-                          "enum": [
-                            "asc",
-                            "desc"
-                          ],
-                          "default": "desc"
-                        },
-                        "after": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      },
-                      "required": []
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "type": {
-                      "const": "items.list"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "limit": {
-                          "anyOf": [
-                            {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 100
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "default": 20,
-                          "description": "Zero or null selects the default of 20."
-                        },
-                        "order": {
-                          "enum": [
-                            "asc",
-                            "desc"
-                          ],
-                          "default": "desc"
-                        },
-                        "after": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "thread_id": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "thread_id"
-                      ]
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "type": {
-                      "const": "threads.custom_action"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "thread_id": {
-                          "type": "string"
-                        },
-                        "item_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "action": {
-                          "type": "object",
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "payload": {}
-                          },
-                          "required": [
-                            "type"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "thread_id",
-                        "action"
-                      ]
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "type": {
-                      "const": "threads.sync_custom_action"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "thread_id": {
-                          "type": "string"
-                        },
-                        "item_id": {
-                          "anyOf": [
-                            {
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        },
-                        "action": {
-                          "type": "object",
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "minLength": 1
-                            },
-                            "payload": {}
-                          },
-                          "required": [
-                            "type"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "thread_id",
-                        "action"
-                      ]
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "type": {
-                      "const": "threads.add_structured_input"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "thread_id": {
-                          "type": "string"
-                        },
-                        "item_id": {
-                          "type": "string"
-                        },
-                        "input": {
-                          "type": "object",
-                          "properties": {
-                            "status": {
-                              "enum": [
-                                "answered",
-                                "skipped"
-                              ]
-                            },
-                            "answers": {
-                              "type": "object",
-                              "additionalProperties": {
-                                "type": "object",
-                                "properties": {
-                                  "values": {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "skipped": {
-                                    "type": "boolean"
-                                  }
-                                },
-                                "required": []
-                              }
-                            }
-                          },
-                          "required": []
-                        }
-                      },
-                      "required": [
-                        "thread_id",
-                        "item_id",
-                        "input"
-                      ]
-                    }
-                  }
-                }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "type": {
-                      "const": "threads.retry_after_item"
-                    }
-                  }
-                },
-                "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "thread_id": {
-                          "type": "string"
-                        },
-                        "item_id": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "thread_id",
-                        "item_id"
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_input.transcribe"
                 }
               },
               {
@@ -63091,57 +63770,43 @@
                   }
                 },
                 "then": {
-                  "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "thread_id": {
-                          "type": "string"
-                        },
-                        "item_ids": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "kind": {
-                          "enum": [
-                            "positive",
-                            "negative"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "thread_id",
-                        "item_ids",
-                        "kind"
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_items.feedback"
                 }
               },
               {
                 "if": {
                   "properties": {
                     "type": {
-                      "const": "threads.create"
+                      "const": "items.list"
                     }
                   }
                 },
                 "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_items.list"
+                }
+              },
+              {
+                "if": {
                   "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "input": {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_message"
-                        }
-                      },
-                      "required": [
-                        "input"
-                      ]
+                    "type": {
+                      "const": "threads.add_client_tool_output"
                     }
                   }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.add_client_tool_output"
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.add_structured_input"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.add_structured_input"
                 }
               },
               {
@@ -63153,115 +63818,105 @@
                   }
                 },
                 "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.add_user_message"
+                }
+              },
+              {
+                "if": {
                   "properties": {
-                    "params": {
-                      "type": "object",
-                      "properties": {
-                        "input": {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_message"
-                        },
-                        "thread_id": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "input",
-                        "thread_id"
-                      ]
+                    "type": {
+                      "const": "threads.create"
                     }
                   }
-                }
-              }
-            ]
-          },
-          "chatkit_browser_content": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "const": "input_text"
-                  },
-                  "text": {
-                    "type": "string"
-                  }
                 },
-                "required": [
-                  "type",
-                  "text"
-                ]
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.create"
+                }
               },
               {
-                "type": "object",
-                "properties": {
-                  "type": {
-                    "const": "input_tag"
-                  },
-                  "id": {
-                    "type": "string"
-                  },
-                  "text": {
-                    "type": "string"
-                  },
-                  "data": {
-                    "type": "object"
-                  },
-                  "group": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "interactive": {
-                    "type": "boolean"
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.custom_action"
+                    }
                   }
                 },
-                "required": [
-                  "type",
-                  "id",
-                  "text",
-                  "data"
-                ]
-              }
-            ]
-          },
-          "chatkit_browser_message": {
-            "type": "object",
-            "properties": {
-              "content": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_content"
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.custom_action"
                 }
               },
-              "attachments": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "quoted_text": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.delete"
+                    }
                   }
-                ]
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.delete"
+                }
               },
-              "inference_options": {
-                "type": "object"
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.get_by_id"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.get_by_id"
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.list"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.list"
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.retry_after_item"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.retry_after_item"
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.sync_custom_action"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.sync_custom_action"
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "threads.update"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_threads.update"
+                }
               }
-            },
-            "required": [
-              "content",
-              "attachments",
-              "inference_options"
             ]
           },
           "chatkit_browser_output_ActionConfig": {

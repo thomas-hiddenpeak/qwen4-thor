@@ -1338,6 +1338,12 @@
         "installed_default_replaced": false,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
         "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+      },
+      "chatkit_browser_input_20261202": {
+        "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
+        "operations": 16,
+        "status": "targeted_cpu_passed",
+        "real_tls": "pending"
       }
     },
     {
@@ -4764,6 +4770,12 @@
         "installed_default_replaced": false,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
         "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+      },
+      "chatkit_browser_input_20261202": {
+        "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
+        "operations": 16,
+        "status": "targeted_cpu_passed",
+        "real_tls": "pending"
       }
     },
     {
@@ -11079,6 +11091,12 @@
         "installed_default_replaced": false,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
         "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+      },
+      "chatkit_browser_input_20261202": {
+        "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
+        "operations": 16,
+        "status": "targeted_cpu_passed",
+        "real_tls": "pending"
       }
     },
     {
@@ -14740,6 +14758,12 @@
         "installed_default_replaced": false,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
         "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+      },
+      "chatkit_browser_input_20261202": {
+        "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
+        "operations": 16,
+        "status": "targeted_cpu_passed",
+        "real_tls": "pending"
       }
     },
     {

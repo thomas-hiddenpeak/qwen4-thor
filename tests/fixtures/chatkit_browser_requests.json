@@ -1,0 +1,82 @@
+{
+  "attachments.create": {
+    "valid": {"name": "n", "size": 0, "mime_type": "text/plain"},
+    "invalid": {"name": "n", "size": {}, "mime_type": "text/plain"},
+    "param": "params.size"
+  },
+  "attachments.delete": {
+    "valid": {"attachment_id": "file_test"},
+    "invalid": {"attachment_id": null},
+    "param": "params.attachment_id"
+  },
+  "input.transcribe": {
+    "valid": {"audio_base64": "UklGRg==", "mime_type": "audio/wav"},
+    "invalid": {"audio_base64": 12, "mime_type": "audio/wav"},
+    "param": "params.audio_base64"
+  },
+  "items.feedback": {
+    "valid": {"thread_id": "cthr_test", "item_ids": ["item_test"], "kind": "positive"},
+    "invalid": {"thread_id": "cthr_test", "item_ids": ["item_test"], "kind": "up"},
+    "param": "params.kind"
+  },
+  "items.list": {
+    "valid": {"thread_id": "cthr_test", "limit": null},
+    "invalid": {"thread_id": "cthr_test", "order": "sideways"},
+    "param": "params.order"
+  },
+  "threads.add_client_tool_output": {
+    "valid": {"thread_id": "cthr_test", "result": null},
+    "invalid": {"thread_id": "cthr_test"},
+    "param": "params.result"
+  },
+  "threads.add_structured_input": {
+    "valid": {"thread_id": "cthr_test", "item_id": "item_test", "input": {}},
+    "invalid": {"thread_id": "cthr_test", "item_id": "item_test", "input": {"answers": {"q": {"values": [6]}}}},
+    "param": "params.input.answers.q.values[0]"
+  },
+  "threads.add_user_message": {
+    "valid": {"thread_id": "cthr_test", "input": {"content": [], "attachments": [], "inference_options": {}}},
+    "invalid": {"thread_id": "cthr_test", "input": {"content": [], "attachments": [], "inference_options": {"model": 3}}},
+    "param": "params.input.inference_options.model"
+  },
+  "threads.create": {
+    "valid": {"input": {"content": [], "attachments": [], "inference_options": {}, "quoted_text": "rev652"}},
+    "invalid": {"input": {"content": [], "attachments": [], "inference_options": {"tool_choice": {"id": null}}}},
+    "param": "params.input.inference_options.tool_choice.id"
+  },
+  "threads.custom_action": {
+    "valid": {"thread_id": "cthr_test", "action": {"type": "lookup", "payload": null}},
+    "invalid": {"thread_id": "cthr_test", "action": {}},
+    "param": "params.action.type"
+  },
+  "threads.delete": {
+    "valid": {"thread_id": "cthr_test"},
+    "invalid": {},
+    "param": "params.thread_id"
+  },
+  "threads.get_by_id": {
+    "valid": {"thread_id": "cthr_test"},
+    "invalid": {"thread_id": []},
+    "param": "params.thread_id"
+  },
+  "threads.list": {
+    "valid": {"after": null, "order": "desc", "limit": 0},
+    "invalid": {"limit": []},
+    "param": "params.limit"
+  },
+  "threads.retry_after_item": {
+    "valid": {"thread_id": "cthr_test", "item_id": "item_test"},
+    "invalid": {"thread_id": "cthr_test", "item_id": null},
+    "param": "params.item_id"
+  },
+  "threads.sync_custom_action": {
+    "valid": {"thread_id": "cthr_test", "action": {"type": "lookup"}},
+    "invalid": {"thread_id": "cthr_test", "item_id": 5, "action": {"type": "lookup"}},
+    "param": "params.item_id"
+  },
+  "threads.update": {
+    "valid": {"thread_id": "cthr_test", "title": "changed"},
+    "invalid": {"thread_id": "cthr_test", "title": null},
+    "param": "params.title"
+  }
+}

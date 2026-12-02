@@ -1,0 +1,85 @@
+{
+  "status": "targeted_cpu_passed",
+  "reference": {
+    "reference": "openai/chatkit-python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "pydantic": "2.13.4",
+    "operations": 16,
+    "checks": 96,
+    "schema_passed": 96,
+    "upstream_agreements": 95,
+    "previous_accepted_invalid_params": [
+      "attachments.delete",
+      "threads.add_client_tool_output",
+      "threads.add_user_message",
+      "threads.create",
+      "threads.delete",
+      "threads.get_by_id",
+      "threads.update"
+    ],
+    "base_commit": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
+    "previous_extension_rejections": 16,
+    "known_reference_difference": "Generic action type default is a Python TypeVar; the native dispatcher requires an explicit action name.",
+    "graph_sha256": "879eb1061106995e67ec87a2404600f3d80e637f53620b7f5c9092933964afaa"
+  },
+  "cpu": {
+    "baseline_commit": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
+    "baseline_client_source_sha256": "af975c9bba69edf7c186157434358525db10d822f165dc156972468d98815651",
+    "isolated_previous_object_sha256": "f6951aa167e97fdfc93cc04e4f28f81289a29362c5c3e49b709970e6520245e0",
+    "baseline_binary_sha256": "f778f582c48c8cc95d45d8d6b18353a8cb1cfbaa7db6bf7a380c42b2871663c2",
+    "baseline_status": 200,
+    "baseline_stored_title": "new title",
+    "baseline_log_sha256": "f351a9babe4c694fda67990b1edf91299345065e5a8ee57932cffdd41fe230ed",
+    "candidate_binary_sha256": "cb8d4bcb8cae095cb6185159dd114da318651738cf2a273e1bc94173ee61a300",
+    "candidate_log_sha256": "362e2d795fbfb39fcbdff9e541ed56b5e76838c5f5c45c7fc0e6162b65e27a0e",
+    "status": "PASS",
+    "cases": [
+      "chatkit_http_rejects_malformed_requests_before_thread_mutation",
+      "chatkit_browser_request_shapes_cover_every_operation",
+      "chatkit_http_preserves_quoted_and_empty_browser_messages",
+      "chatkit_composer_audio_uses_native_asr_and_preserves_failed_input",
+      "chatkit_actions_bind_owner_and_commit_state_with_widget",
+      "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+      "chatkit_entity_mentions_preserve_browser_sdk_and_model_contracts",
+      "chatkit_retry_selects_legacy_user_identity_and_discards_only_future",
+      "responses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent"
+    ],
+    "passed": 9,
+    "model_starts": 0,
+    "source_graph_sha256": "879eb1061106995e67ec87a2404600f3d80e637f53620b7f5c9092933964afaa"
+  },
+  "fixture_sha256": "da08cd41fb48b44cb80ff1da97dd585f988529212ad021db09edeebdddf3666c",
+  "application_schema_sha256": "0e3a7e917c23b1f940dd1a74bfc701073b6944628e0f5bc72f3c4eec694dc2bb",
+  "http_bundle_sha256": "c5f85e57e6c5f080d7ac0d57050573bfc202b3b58621df34de44dbee372b9b58",
+  "generator_check": true,
+  "openapi_unittests": 6,
+  "existing_chatkit_request_unittests": 4,
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "http_state_checks": {
+    "previous": {
+      "status": 200,
+      "persisted_title": "new title"
+    },
+    "candidate": {
+      "invalid_metadata_update": 400,
+      "invalid_metadata_delete": 400,
+      "stored_thread_equal": true,
+      "missing_result": 400,
+      "explicit_null_without_pending_tool": 409,
+      "absent_thread": 404,
+      "invalid_session": 401,
+      "valid_metadata_and_extension_update": 200
+    }
+  },
+  "real_model_starts": 0
+}
