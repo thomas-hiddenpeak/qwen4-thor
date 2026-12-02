@@ -12748,7 +12748,8 @@
         "evidence/serve-private-async-pool-20261202/capture-fix.json",
         "evidence/serve-private-async-pool-20261202/http-transport.json",
         "evidence/serve-private-async-pool-20261202/config-publication.json",
-        "evidence/serve-private-async-pool-20261202/packages.json"
+        "evidence/serve-private-async-pool-20261202/packages.json",
+        "evidence/serve-private-async-pool-20261202/complete-profiles.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -12933,7 +12934,8 @@
         "installed_default_activated": false,
         "standalone_text_packages": "evidence/serve-private-async-pool-20261202/packages.json",
         "pool_default_mib": 0,
-        "older_packages_reject_explicit_argument": true
+        "older_packages_reject_explicit_argument": true,
+        "full_default_capacities": "evidence/serve-private-async-pool-20261202/complete-profiles.json"
       }
     },
     {

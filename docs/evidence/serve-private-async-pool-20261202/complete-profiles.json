@@ -1,0 +1,267 @@
+{
+  "roles": {
+    "primary": {
+      "result": {
+        "status": "PASS",
+        "model_starts": 1,
+        "role": "primary",
+        "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+        "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+        "pid": 349091,
+        "listeners": {
+          "pid": 349091,
+          "start_ticks": 440481228,
+          "public_inode": 94026442,
+          "operations_inode": 94026443,
+          "executable_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e"
+        },
+        "startup_seconds": 31.336,
+        "native_health_fields": [
+          "native_alignment_health",
+          "native_asr_health",
+          "native_embedding_health",
+          "native_separator_health",
+          "native_speaker_health",
+          "native_tts_base_health",
+          "native_tts_design_health",
+          "native_tts_health",
+          "native_vad_health",
+          "native_voice_health"
+        ],
+        "sdk": {
+          "sdk": "7.47.0",
+          "denial": {
+            "status": 503,
+            "code": "web_search_not_configured"
+          },
+          "answers": [
+            "42",
+            "42"
+          ]
+        },
+        "pool_before": {
+          "async_pool_limit_bytes": 0,
+          "async_pool_allocations_total": 0,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "pool_after": {
+          "async_pool_limit_bytes": 0,
+          "async_pool_allocations_total": 0,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "prior_engine_manifest": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+        "exit": 0,
+        "remaining_listeners": [],
+        "seconds": 33.266
+      },
+      "actual_config_sha256": "7042938b91e7711bfa665bec479a28423ea0dc1877aeeadd1a724f21386b7d09",
+      "actual_capabilities_sha256": "6cf9de8cdd9f6d6b4ab03773cafd5be005aa230ef9f2167da6a3252b96cf4439",
+      "actual_argv_sha256": "75f437ef4c74a1f912105f2229fe5210a7824c698860adfddc00b129e5a77ddb",
+      "official_sdk_sha256": "8308ea46ef78324fe598a4526d25f1ed4d84a5e067fa363387ed0a4ee98dd7b5",
+      "reference": {
+        "reference_config_sha256": "dd1a913bb0fb87ee0729ad5083574b3aa225e90a55bba825259e5805db47be1f",
+        "reference_capabilities_sha256": "39cf92cd385793a6c96ac5a6b33df39e18dc9d50f191e56016abc0fca97fcf0b"
+      },
+      "prior_bundle_manifest": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
+      "raw_result_sha256": "8426bec9290acef2847c69b3d6d50197f9544e67b3679842dc44b74df7e83b46"
+    },
+    "light": {
+      "result": {
+        "status": "PASS",
+        "model_starts": 1,
+        "role": "light",
+        "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+        "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+        "pid": 351177,
+        "listeners": {
+          "pid": 351177,
+          "start_ticks": 440516335,
+          "public_inode": 94031647,
+          "operations_inode": 94031648,
+          "executable_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e"
+        },
+        "startup_seconds": 28.195,
+        "native_health_fields": [
+          "native_alignment_health",
+          "native_asr_health",
+          "native_embedding_health",
+          "native_separator_health",
+          "native_speaker_health",
+          "native_tts_base_health",
+          "native_tts_design_health",
+          "native_tts_health",
+          "native_vad_health",
+          "native_voice_health"
+        ],
+        "sdk": {
+          "sdk": "7.47.0",
+          "denial": {
+            "status": 503,
+            "code": "web_search_not_configured"
+          },
+          "answers": [
+            "42",
+            "42"
+          ]
+        },
+        "pool_before": {
+          "async_pool_limit_bytes": 0,
+          "async_pool_allocations_total": 0,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "pool_after": {
+          "async_pool_limit_bytes": 0,
+          "async_pool_allocations_total": 0,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "prior_engine_manifest": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+        "exit": 0,
+        "remaining_listeners": [],
+        "seconds": 29.814
+      },
+      "actual_config_sha256": "709f889f1c8d4b4720ac8d0a68d26ad393697dcea9fe9eb477c1eff47bcd8863",
+      "actual_capabilities_sha256": "7911be0bc8ed3af00c0a62fc2f7e1a7c029b346d9cf0985efb3958774a213815",
+      "actual_argv_sha256": "9eb1177b81d0f03aa6335d2368f29fcf41b59f5a7051962cb1c5105b2ca1b50e",
+      "official_sdk_sha256": "8308ea46ef78324fe598a4526d25f1ed4d84a5e067fa363387ed0a4ee98dd7b5",
+      "reference": {
+        "reference_config_sha256": "9154aa778948ce1c86cb9676ceb7354c2f982750a50fbdf9c9fcc3d498ca5569",
+        "reference_capabilities_sha256": "317771cc0271594486d68d9d462049aa4f1ab3da0d729332d04d6d32a1e674e9"
+      },
+      "prior_bundle_manifest": "accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2",
+      "raw_result_sha256": "6aafbb5bdff4e0e5abb7d87a29bae24d96a53af540ae4f072513e770edea6bb6"
+    }
+  },
+  "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+  "source": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+  "declarations": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+  "capabilities_sha256": "3e63d1bb0b685992949660faa77b0fb4c7517e987226d0947fa5302c80eeec37",
+  "full_worker_files": 3,
+  "configured_native_models": 5,
+  "successful_chats": 4,
+  "expected_web_denials": 2,
+  "accepted_model_starts": 2,
+  "total_model_start_attempts": 3,
+  "original_guard_status": "COMMAND_FAILED",
+  "original_cause": "fallback container embeds primary capability declaration; compare the recorded light service response",
+  "original_light_response_matched_after_same_role_lookup": true,
+  "first_lease": "aca248d236d3f2007f2ddf37ab3856686f1bb10422901fce80462a4e682f9e46",
+  "first_monitor": "f8bdc9375ff7cfefe3f18740311157992d0d9cf3b2f06527b35acec6c79ff72d",
+  "first_monitor_samples": 65,
+  "supplement_lease": "72dfa6858824c994fa20b682680c944fcc80710f6b973f30d42e706a39dc7b11",
+  "supplement_monitor": "ce2423ea93566ded9bb10932057cf925052c59ceac8698a86a8d5becbf6c3775",
+  "supplement_monitor_samples": 32,
+  "physical_revision": 660,
+  "registered_files": 20,
+  "default_modified": false,
+  "production_model_starts": 0,
+  "status": "PASS",
+  "native_lease_outcomes": [
+    "COMMAND_FAILED",
+    "COMPLETED"
+  ],
+  "device_acceptance_sha256": "e67f0dcd7cb1ce3880033e292e59a6d6f281fab8aa16d4765b142bf0d135ab5f",
+  "previous_source_default": "docs/evidence/serve-mediawiki-search-20261202/default.json",
+  "candidate_positive_pool": "docs/evidence/serve-private-async-pool-20261202/business.json",
+  "full_standalone_packages": {
+    "roles": {
+      "primary": {
+        "role": "primary",
+        "manifest_sha256": "259cfacfb6cc9566b4fb929b6ded91523661619fd9d46124ef5baa8675ddc3e7",
+        "prior_engine": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+        "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+        "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+        "sealed_source_commit": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+        "native_source_commit": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+        "schema_sha256": "e6e06d7a7e1aa2a6046a075bcb14708ba374d596f080116e96481f465e473e1a",
+        "openapi_sha256": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+        "source_files": 1350,
+        "compiled_protocol_files": 1122,
+        "protected_model_descriptors": 11,
+        "worker_sha256": {
+          "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+          "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+          "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+        },
+        "native_models": [
+          "qwen3-embedding-0.6b",
+          "qwen3-asr-0.6b",
+          "qwen3-tts-12hz-1.7b-customvoice",
+          "qwen3-tts-12hz-1.7b-base",
+          "qwen3-tts-12hz-1.7b-voicedesign"
+        ],
+        "options": 57,
+        "actual_argv_sha256": "75f437ef4c74a1f912105f2229fe5210a7824c698860adfddc00b129e5a77ddb",
+        "policy_unchanged": true,
+        "verified_by_packaged_source": true,
+        "isolated_bindings": [
+          "--port",
+          "--operations-port",
+          "--client-policy-file",
+          "--object-store-dir"
+        ]
+      },
+      "light": {
+        "role": "light",
+        "manifest_sha256": "ed108058ca40a818388144b5a96086908783e794d8db38443c92fceede9c89cc",
+        "prior_engine": "144af1014ded514812bfb4f5122534978fad2b7fb9bdafe32f66b726406b5247",
+        "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+        "protocol": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+        "sealed_source_commit": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+        "native_source_commit": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+        "schema_sha256": "e6e06d7a7e1aa2a6046a075bcb14708ba374d596f080116e96481f465e473e1a",
+        "openapi_sha256": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+        "source_files": 1350,
+        "compiled_protocol_files": 1122,
+        "protected_model_descriptors": 11,
+        "worker_sha256": {
+          "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+          "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+          "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+        },
+        "native_models": [
+          "qwen3-embedding-0.6b",
+          "qwen3-asr-0.6b",
+          "qwen3-tts-12hz-1.7b-customvoice",
+          "qwen3-tts-12hz-1.7b-base",
+          "qwen3-tts-12hz-1.7b-voicedesign"
+        ],
+        "options": 57,
+        "actual_argv_sha256": "9eb1177b81d0f03aa6335d2368f29fcf41b59f5a7051962cb1c5105b2ca1b50e",
+        "policy_unchanged": true,
+        "verified_by_packaged_source": true,
+        "isolated_bindings": [
+          "--port",
+          "--operations-port",
+          "--client-policy-file",
+          "--object-store-dir"
+        ]
+      }
+    },
+    "status": "PASS",
+    "source": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+    "declarations": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+    "device_witness": "e67f0dcd7cb1ce3880033e292e59a6d6f281fab8aa16d4765b142bf0d135ab5f",
+    "physical_default_revision": 660,
+    "prospective_installation": false,
+    "managed_recovery_accepted": false,
+    "package_validation_model_starts": 0
+  },
+  "complete_package_stage_sha256": "4344ce312e15dd56ec5c8f2a4327f36c16673c0ded2d72a5ca27e27b6a3c5107",
+  "new_auxiliary_media_requests": 0,
+  "source_inspections": {
+    "full_profile_stage.py": "292567cafc804742f5ce10c7c51f48fd1617dc9dca715a6042fa1af85cef0d53",
+    "full_default_http.py": "4c83ee9e716c75ddb145722beb440f8565659f58a880dcffa8af57417ba78fd6",
+    "resume_full_light.py": "b0c5979ed267c37ac078f9e7d1faadb6c5a63a707695e6b3dbd9ca3c2f42c064",
+    "full_default_light_http.py": "ce1151ca8a58992d8f9cdc435c7dcc4367c5679f622664bbd61ff7d0896a09d0",
+    "full_profile_sdk.mjs": "6e3099ed97c948c5045937cef7c8418d9098974630903c962b9c8fb9c33a7203",
+    "seal_complete_capacity.py": "8a5b8ec786116ebacc6719099d53e8c836011b08c02e5e9c9d62a49371c8e6a9"
+  }
+}
