@@ -60,8 +60,10 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
+        "evidence/serve-chatkit-output-format-20261202/delivery.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
@@ -1308,7 +1310,7 @@
         "managed": "evidence/serve-speech-voice-discovery-20261202/managed.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev654_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false,
@@ -1317,10 +1319,12 @@
         "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
         "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
         "original_refusal_business_pass": false,
-        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-output-format-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-output-format-20261202/delivery.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev656_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -1331,13 +1335,16 @@
         "upstream_rejected": 8,
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
-        "issued": false,
+        "issued": true,
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false,
+        "installed_default_replaced": true,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-message-input-20261202/delivery.json",
+        "initial_test_replaced_registered_default": false
       },
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
@@ -3791,8 +3798,10 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
+        "evidence/serve-chatkit-output-format-20261202/delivery.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
@@ -4741,7 +4750,7 @@
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev654_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false,
@@ -4750,10 +4759,12 @@
         "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
         "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
         "original_refusal_business_pass": false,
-        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-output-format-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-output-format-20261202/delivery.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev656_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -4764,13 +4775,16 @@
         "upstream_rejected": 8,
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
-        "issued": false,
+        "issued": true,
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false,
+        "installed_default_replaced": true,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-message-input-20261202/delivery.json",
+        "initial_test_replaced_registered_default": false
       },
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
@@ -9132,6 +9146,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
@@ -11075,7 +11090,7 @@
         "model_starts": 0
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev656_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -11086,13 +11101,16 @@
         "upstream_rejected": 8,
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
-        "issued": false,
+        "issued": true,
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false,
+        "installed_default_replaced": true,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-message-input-20261202/delivery.json",
+        "initial_test_replaced_registered_default": false
       },
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
@@ -12595,10 +12613,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 652,
-        "receipt": "evidence/serve-application-programs-20261202/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src/.q4t-work/cold652-01/plan.json",
-        "plan_sha256": "21353ad6d598069d36a04841b89e991a9336db84d038c831f9fa850846623e36",
+        "revision": 656,
+        "receipt": "evidence/serve-chatkit-message-input-20261202/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/cold656-01/plan.json",
+        "plan_sha256": "284b03e7735a6ee5292756dc4f41a0cfb60adaa356e43ee79e00f394ce911f30",
         "model_starts": 0,
         "executed": false
       },
@@ -13239,8 +13257,10 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
+        "evidence/serve-chatkit-output-format-20261202/delivery.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
@@ -14731,7 +14751,7 @@
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_registered_output_schema_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev654_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/business.json",
         "valid_schema": "registered Agent schema translated privately at browser generation",
         "registered_default_changed": false,
@@ -14740,10 +14760,12 @@
         "discovery": "evidence/serve-chatkit-output-format-20261202/discovery.json",
         "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
         "original_refusal_business_pass": false,
-        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-output-format-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-output-format-20261202/delivery.json"
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev656_recovery_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -14754,13 +14776,16 @@
         "upstream_rejected": 8,
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
-        "issued": false,
+        "issued": true,
         "old_admission_status": 400,
         "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
         "retained_responses": 3,
-        "installed_default_replaced": false,
+        "installed_default_replaced": true,
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-message-input-20261202/delivery.json",
+        "initial_test_replaced_registered_default": false
       },
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
@@ -14773,15 +14798,17 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev652_delivered_remaining_deliveries",
+      "state": "rev656_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/packages.json",
+        "evidence/serve-chatkit-output-format-20261202/delivery.json",
         "evidence/serve-chatkit-output-format-20261202/managed.json",
         "evidence/serve-application-programs-20261202/delivery.json",
         "evidence/serve-application-programs-20261202/managed.json",
@@ -14830,13 +14857,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 652,
+        "revision": 656,
         "state": "STOPPED",
-        "primary_manifest_sha256": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7",
-        "fallback_manifest_sha256": "1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca",
-        "binary_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+        "primary_manifest_sha256": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+        "fallback_manifest_sha256": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+        "binary_sha256": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-application-programs-20261202/delivery.json"
+        "evidence": "evidence/serve-chatkit-message-input-20261202/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16559,20 +16586,23 @@
         "delivery": "evidence/serve-application-programs-20261202/delivery.json"
       },
       "chatkit_output_schema_candidate_20261202": {
-        "stage": "managed_recovery_verified",
+        "stage": "issued_rev654_recovery_verified",
         "evidence": "evidence/serve-chatkit-output-format-20261202/packages.json",
-        "installed": false,
+        "installed": true,
         "recovery_diagnostics": "evidence/serve-chatkit-output-format-20261202/recovery-diagnostics.json",
         "original_refusal_business_pass": false,
-        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json"
+        "managed": "evidence/serve-chatkit-output-format-20261202/managed.json",
+        "packages": "evidence/serve-chatkit-output-format-20261202/packages.json",
+        "delivery": "evidence/serve-chatkit-output-format-20261202/delivery.json"
       },
       "chatkit_quoted_input_candidate_20261202": {
         "qualification": "evidence/serve-chatkit-message-input-20261202/qualification.json",
-        "stage": "managed_recovery_verified",
-        "issued": false,
+        "stage": "issued_rev656_recovery_verified",
+        "issued": true,
         "packages": "evidence/serve-chatkit-message-input-20261202/packages.json",
-        "installed": false,
-        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json"
+        "installed": true,
+        "managed": "evidence/serve-chatkit-message-input-20261202/managed.json",
+        "delivery": "evidence/serve-chatkit-message-input-20261202/delivery.json"
       },
       "release_revision_650": {
         "revision": 650,
@@ -16585,6 +16615,24 @@
       },
       "chatkit_browser_input_20261202": {
         "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+      },
+      "release_revision_652": {
+        "revision": 652,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7",
+        "fallback_manifest_sha256": "1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca",
+        "binary_sha256": "6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-application-programs-20261202/delivery.json"
+      },
+      "release_revision_654": {
+        "revision": 654,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "fdbfb4860b1ba399cd682b2b9adea5665a5d555a175487d50c96f2a8bb5a33c2",
+        "fallback_manifest_sha256": "7eebdcc8ee913e6eaa6d679af79f9d2bb66647016e2ea8416e686851c442596f",
+        "binary_sha256": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chatkit-output-format-20261202/delivery.json"
       }
     },
     {
@@ -16759,22 +16807,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "05287687508719a0d572595605fddd4224fd90ccb16533870369fee759b2cdcc",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "d565bc14b84dcd88d4d15b15766cc41b8fb2dc3f8c27fd57aae0349fe3d49d20",
-        "checked_at": "2026-12-02T01:07:33.742428+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "b1a56948fbe533f90ad7cbbb1dc6ada4390d87032321216713fe95983f945e31",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "47d55f93e0d39d64a94b883116e91f8cae137d9e535d261c25669a6c975da707",
+        "checked_at": "2026-12-02T07:17:27.174866+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 652,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/application-program-day-src",
+        "revision": 656,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/agent-program-tools-src/.q4t-work/agent-program-tools-20261202/guardian-primary/bundle",
-          "manifest_sha256": "bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-capacity-src/.q4t-work/quoted-input-capacity-20261202/guardian-primary/bundle",
+          "manifest_sha256": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d"
         },
-        "source_commit": "f37190618b45b0d0987645df10a0949213cea4d7",
-        "handoff_sha256": "78838ff6d664d4e63f45f3675fdd4c25c87ad0a1b6742e4d3127009d80d3062f",
-        "source_files": 721,
+        "source_commit": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
+        "handoff_sha256": "0e000877d75a2475a071a9e76f8d3ff4b8ed0acb8ad9636e7368402184dd37c7",
+        "source_files": 723,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -17183,9 +17231,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 652,
-        "receipt": "evidence/serve-application-programs-20261202/delivery.json",
-        "plan_sha256": "05287687508719a0d572595605fddd4224fd90ccb16533870369fee759b2cdcc",
+        "revision": 656,
+        "receipt": "evidence/serve-chatkit-message-input-20261202/delivery.json",
+        "plan_sha256": "b1a56948fbe533f90ad7cbbb1dc6ada4390d87032321216713fe95983f945e31",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,

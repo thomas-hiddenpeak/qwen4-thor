@@ -8,6 +8,8 @@ ChatKit 浏览器的 16 个操作已在 Thor 主、轻配置上通过真实 TLS 
 
 ChatKit 浏览器的 16 个操作现在共用从参考实现生成的输入合同。旧入口收到数组型 metadata 后返回 200 并实际改写线程标题。新入口在同一请求上返回 400，线程内容保持一致，合法改名仍返回 200。96 项公开合同对照和 9 项原生用例已通过，下一步验证真实 TLS 客户端。 [输入合同验收](evidence/serve-chatkit-browser-contract-20261202/cpu.json)
 
+Thor 已登记 rev656 主包和回退包。浏览器可以只提交引文，在同一线程追问和重试。主、轻配置均通过真实资料查询；故障恢复后已签发的凭据也能完成指明字段的查询。首次含糊指令触发的模型拒答已保留。发布期间启动模型 0 次，13 份客户与恢复文件通过逐字节核对，长稳和独立冷启动的操作计划均已刷新。 [发行与交接回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
+
 浏览器沿用故障前签发的凭据，只提交一段实际发行记录的引文。模型重建后返回原记录的整数版本号；主网关退出、回退包接手后返回原记录的服务意图。两次均核对了浏览器事件、管理历史、原生 Responses 输入和终态；两项独立 Chat 均答 42。 [故障恢复记录](evidence/serve-chatkit-message-input-20261202/managed.json)
 
 第一次恢复后的引文查询未答出版本号。持久化记录显示完整引文和严格 schema 均到达 Responses，模型将服务状态误解为控制请求并返回了带类型的拒答。模型重建、所有权检查、撤销和独立 Chat 均已复核。保留原回答，后续使用先前真实业务已验证的、明确命名查询字段的工作流作对照。 [原始拒答与核验](evidence/serve-chatkit-message-input-20261202/recovered-quote-refusal.json)
@@ -15,6 +17,8 @@ ChatKit 浏览器的 16 个操作现在共用从参考实现生成的输入合�
 ChatKit 引文输入的主、轻服务包均通过迁移校验。两份包内工具能重建实机使用的 57 项启动选项，错误清单摘要和被改写的能力声明均被拒绝。两个自监护候选已分别绑定对应的上一版回退来源，下一步核验故障恢复后的原凭据和引文输入。 [发布候选回执](evidence/serve-chatkit-message-input-20261202/packages.json)
 
 ChatKit 引文接入的主、轻容量记录已分别绑定实际模型程序、TLS 能力声明和各自的 GPU 租约。两份记录都能逐字节重建前一版资格；交换角色或改写历史、回答、租约的反例均被拒绝。11 项针对性 CPU 测试通过，组装与复核使用两次已有实机记录，新增模型启动为 0。下一步验证可回退服务包。 [容量与回退回执](evidence/serve-chatkit-message-input-20261202/qualification.json)
+
+Thor 已登记 rev654 主包和回退包。ChatKit 现按签发时的工作流严格约束模型输出，模型重建和网关切换后原浏览器凭据均完成了实际请求。本次发布保持 STOPPED，13 份客户及恢复状态通过逐字节比对。24 小时长稳和设备级 NVML 冷启动的操作计划已刷新。 [发行与交接回执](evidence/serve-chatkit-output-format-20261202/delivery.json)
 
 模型被终止和主网关致命退出后，两个原浏览器授权均能执行故障前签发的严格 schema。工作流已被修改，原授权分别得到原登记版本号和服务意图。另一个客户的读取、取消各返回 404，所有者撤销后的原凭据返回 401，两项独立 Chat 均答 42。第一次请求的会话有效期为 1800 秒，服务按官方上限 600 秒返回 400，记录已保留。 [受控故障回执](evidence/serve-chatkit-output-format-20261202/managed.json)
 
@@ -2132,13 +2136,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev652**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev652 发行回执](evidence/serve-application-programs-20261202/delivery.json)
+本机登记的发行版本为 **rev656**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev656 发行回执](evidence/serve-chatkit-message-input-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7` |
-| 回退服务包清单 | `1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca` |
-| 默认引擎 | `6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2` |
+| 主服务包清单 | `39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d` |
+| 回退服务包清单 | `178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5` |
+| 默认引擎 | `b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
