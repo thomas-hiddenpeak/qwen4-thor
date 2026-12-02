@@ -1,5 +1,7 @@
 # 当前状态（2026-12-02）
 
+Thor 已登记 rev652 主包和回退包。Agent 与 ChatKit 的程序可以调用已授权的客户端函数和 MCP 工具。两项实际故障中，原 Agent 轮次均在接管后完成了一次工具回填，独立 Chat 均答 42。发布时服务保持 STOPPED，13 份原有客户和恢复记录逐字节核对通过。24 小时长稳与 NVML 冷启动均已刷新预检。 [发行与操作交接回执](evidence/serve-application-programs-20261202/delivery.json)
+
 回退包模型被终止、主网关致命退出后，两个隔离服务都保留了故障前等待中的 Agent 会话、轮次、工具调用 ID 和历史。两个所有者各回填了一次真实 rev650 发布记录，程序完成，随后的独立 Chat 均答 42。其他客户读取或回填均收到 404。模型退出由同一监护器重建；主网关退出后经一次探测切换回退包。两项实机短验合计启动四代模型。 [托管恢复证据](evidence/serve-application-programs-20261202/managed.json)
 
 主、轻两个独立候选包从其他目录运行时均复现了 57 项启动选项。校验器拒绝了替换声明及错误清单摘要。两份自监护候选也已绑定对应的 rev650 回退来源，接下来验证故障发生时尚待回填的真实工具调用。 [打包回执](evidence/serve-application-programs-20261202/packages.json)
@@ -2094,13 +2096,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev650**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev650 发行回执](evidence/serve-chatkit-registered-mcp-20261202/delivery.json)
+本机登记的发行版本为 **rev652**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev652 发行回执](evidence/serve-application-programs-20261202/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `ad0a86d6e9f00ec386a0c835ede728148679f8f437095ef3cdf176b3af2237f0` |
-| 回退服务包清单 | `2584e978a5358785ef675cee95405b9f17bfac34e468154cbf3cbeea7905e040` |
-| 默认引擎 | `858c9744bbeb1efee1e22fbfcb996295b70600dba7112136cad8f42b17b1afa8` |
+| 主服务包清单 | `bc1a43c83790429cbb169c4c568e3cb676444f3c17801980a5e1e91c87e8bda7` |
+| 回退服务包清单 | `1da4dffe4fdde817db67bd0bd94dffe69621fe92feafcd9cfbdbf6c3a436c5ca` |
+| 默认引擎 | `6e7dff326dab5664235d5e2214658bb63c2af5bf48e2eb0d313b84b6c3bfdea2` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
