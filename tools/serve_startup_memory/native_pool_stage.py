@@ -70,7 +70,8 @@ def owned_domain(binary, output, hard_limit=False):
                         result['anonymous_control'] = hard_charge.anonymous_control(
                             binary, output/'anonymous', scope)
                     modes = ('async-retained',) if hard_limit else ('async','async-retained')
-                    result['observations'] = [pool.observe(binary, output/mode, mode, scope)
+                    result['observations'] = [pool.observe(binary, output/mode, mode, scope,
+                                                          hard_limit=hard_limit)
                                               for mode in modes]
                     verify_device_lease(lease_fd)
                     os.close(lease_fd)
@@ -123,13 +124,14 @@ def run(binary, output, hard_limit=False):
         raise ValueError('unexpected pool modes or order')
     if any(row['device'] != rows[0]['device'] for row in rows):
         raise ValueError('device identity changed between probes')
-    for row in rows:
-        if pool.summarize(row['mode'], row['phases']) != row['deltas_from_baseline']:
-            raise ValueError('recorded pool deltas differ from measurements')
     if hard_limit:
         if record['record']['policy'] != kernel.policy(hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB, 64):
             raise ValueError('kernel resource record identifies a different hard limit')
         record['hard_charge_comparison'] = hard_charge.compare(record['anonymous_control'], rows[0])
+    else:
+        for row in rows:
+            if pool.summarize(row['mode'], row['phases']) != row['deltas_from_baseline']:
+                raise ValueError('recorded pool deltas differ from measurements')
     if Path(record['record']['root']).exists() or any(
             package.sha(p) != value for p,value in hashes.items()):
         raise ValueError('resource cleanup or input identity changed')

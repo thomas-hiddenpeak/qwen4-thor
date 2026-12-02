@@ -26,6 +26,7 @@ class HardChargeTest(unittest.TestCase):
     def test_same_limit_rejects_anonymous_but_allows_larger_device_allocation(self):
         result = hard_charge.compare(*comparison())
         self.assertEqual(result['anonymous_oom_kills'], 1)
+        self.assertEqual(result['gpu_outcome'], 'gpu_payload_exceeds_memory_max')
         self.assertEqual(result['gpu_written_bytes'], 2 * result['memory_max_bytes'])
         self.assertEqual(result['retained_after_trim_bytes'], 0)
 
@@ -56,11 +57,30 @@ class HardChargeTest(unittest.TestCase):
 
     def test_missing_gpu_trim_or_other_service_limit_is_rejected(self):
         control, row = comparison()
-        row['phases']['trimmed']['native']['pool_reserved_bytes'] = pool.PAYLOAD_BYTES
-        row['deltas_from_baseline'] = pool.summarize(row['mode'], row['phases'])
-        with self.assertRaisesRegex(ValueError, 'charge boundary'):
+        del row['phases']['trimmed']
+        with self.assertRaisesRegex(ValueError, 'incomplete'):
             hard_charge.compare(control, row)
         control, row = comparison()
         control['limits']['memory.max'] = 2 << 30
         with self.assertRaisesRegex(ValueError, 'anonymous'):
             hard_charge.compare(control, row)
+
+    def test_kernel_can_charge_the_gpu_allocation_on_another_platform(self):
+        control, row = comparison()
+        row['phases'] = {'baseline': row['phases']['baseline']}
+        row.pop('deltas_from_baseline')
+        row.update(exit_code=-signal.SIGKILL, events_after=dict(max=8, oom=2, oom_kill=2))
+        result = hard_charge.compare(control, row)
+        self.assertEqual(result['gpu_outcome'], 'kernel_oom_before_held')
+        self.assertNotIn('gpu_written_bytes', result)
+        row['events_after']['oom_kill'] = 1
+        with self.assertRaisesRegex(ValueError, 'matching kernel OOM'):
+            hard_charge.compare(control, row)
+
+    def test_pool_retention_is_reported_independently_of_memory_max(self):
+        control, row = comparison()
+        row['phases']['freed']['native']['pool_reserved_bytes'] = 0
+        row['deltas_from_baseline'] = pool.summarize(row['mode'], row['phases'])
+        result = hard_charge.compare(control, row)
+        self.assertEqual(result['retained_after_free_bytes'], 0)
+        self.assertEqual(result['gpu_outcome'], 'gpu_payload_exceeds_memory_max')

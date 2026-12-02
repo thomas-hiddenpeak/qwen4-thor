@@ -105,21 +105,33 @@ def probe_process(binary, folder, mode, scope):
             proc.wait()
 
 
-def checkpoint(proc, folder, name):
+def checkpoint(proc, folder, name, *, allow_exit=False):
     receipt = folder/(name+'.json')
     deadline = time.monotonic()+20
     while not receipt.exists():
-        if proc.poll() is not None or time.monotonic() >= deadline:
-            raise RuntimeError('probe exited or timed out before '+name)
+        if proc.poll() is not None:
+            if receipt.exists():
+                break
+            if allow_exit:
+                return None
+            raise RuntimeError('probe exited before '+name)
+        if time.monotonic() >= deadline:
+            raise RuntimeError('probe timed out before '+name)
         time.sleep(.03)
     return json.loads(receipt.read_bytes())
 
 
-def observe(binary, folder, mode, scope):
+def observe(binary, folder, mode, scope, *, hard_limit=False):
     phases = {}
     with probe_process(binary, folder, mode, scope) as proc:
         for name in PHASES:
-            native = checkpoint(proc, folder, name)
+            native = checkpoint(proc, folder, name, allow_exit=hard_limit and name=='held')
+            if native is None:
+                if not scope.empty('service'):
+                    raise ValueError('exited CUDA probe still has service members')
+                return dict(mode=mode, pid=proc.pid, phases=phases, exit_code=proc.returncode,
+                            device=json.loads((folder/'device.json').read_bytes()),
+                            events_after=kernel.counters(kernel.read(scope.fds['service'], 'memory.events')))
             check_native(native, mode, name)
             first = kernel_sample(scope, proc.pid)
             time.sleep(.25)
