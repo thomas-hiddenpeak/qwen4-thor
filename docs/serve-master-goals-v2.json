@@ -12626,6 +12626,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-resource-pool-quota-20261202/device.json",
         "evidence/serve-resource-pool-quota-20261202/cpu.json",
         "evidence/serve-live-outbound-sip-20261201/managed.json",
         "evidence/serve-resource-kernel-cpu-20261112/README.md",
@@ -12814,10 +12815,12 @@
         "light_queries": 78
       },
       "sized_pool_and_linked_quota_20261202": {
-        "stage": "cpu_contract_and_native_probe_built",
+        "stage": "bounded_thor_pool_and_quota_verified",
         "cpu": "evidence/serve-resource-pool-quota-20261202/cpu.json",
-        "device_tested": false,
-        "physical_dram_limit_proved": false
+        "device_tested": true,
+        "physical_dram_limit_proved": false,
+        "device": "evidence/serve-resource-pool-quota-20261202/device.json",
+        "models_started": 0
       }
     },
     {

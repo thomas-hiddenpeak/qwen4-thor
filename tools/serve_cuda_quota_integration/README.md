@@ -36,3 +36,18 @@ MemAvailable准入/托管退场保护继续独立工作。
 通过后复用既有default pair事务封存回退、安装同一ELF并核对版本；
 外层guard完成后再finalize。长验由用户开展，旧day包保持独立，
 新默认的交接必须重新绑定来源，不能沿用旧版本的验收结论。
+
+## CUDA 内存池与进程配额
+
+在仓库根目录执行以下命令可复核两种拒绝及释放后的额度。设备检查使用一个小型进程和两条流。
+
+```bash
+cmake -S tools/serve_cuda_quota_integration -B build/quota-probe -DCMAKE_CXX_COMPILER=g++-14
+cmake --build build/quota-probe --target quota_wrapper_probe quota_wrapper_contracts
+build/quota-probe/quota_wrapper_contracts serve_reason
+python3 -B tools/evalscope/gpu_exclusive.py --output .q4t-work/quota-pool-replay/lease \
+  --compute-backend nvml --nvml-session --inherit-lease -- \
+  python3 -c 'import os, subprocess; subprocess.run(["build/quota-probe/quota_wrapper_probe", "sized_pool", str(os.getpid())], check=True)'
+```
+
+输出中的 `sized_pool` 给出 CUDA 池使用与保留的字节数、一次后端拒绝和一次 q4t 配额拒绝。六条 `quota` 记录给出每次操作对应的已计费和待释放字节。池外分配、驱动内存以及宿主进程都要计入整机资源评估。[Thor 联合验证](../../docs/evidence/serve-resource-pool-quota-20261202/device.json)
