@@ -1312,7 +1312,7 @@
         "registered_default_changed": false
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "native_browser_business_verified",
+        "stage": "both_capacities_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -1324,7 +1324,10 @@
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
         "issued": false,
-        "old_admission_status": 400
+        "old_admission_status": 400,
+        "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
+        "retained_responses": 3,
+        "installed_default_replaced": false
       }
     },
     {
@@ -4725,7 +4728,7 @@
         "registered_default_changed": false
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "native_browser_business_verified",
+        "stage": "both_capacities_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -4737,7 +4740,10 @@
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
         "issued": false,
-        "old_admission_status": 400
+        "old_admission_status": 400,
+        "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
+        "retained_responses": 3,
+        "installed_default_replaced": false
       }
     },
     {
@@ -11034,7 +11040,7 @@
         "model_starts": 0
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "native_browser_business_verified",
+        "stage": "both_capacities_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -11046,7 +11052,10 @@
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
         "issued": false,
-        "old_admission_status": 400
+        "old_admission_status": 400,
+        "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
+        "retained_responses": 3,
+        "installed_default_replaced": false
       }
     },
     {
@@ -14682,7 +14691,7 @@
         "registered_default_changed": false
       },
       "chatkit_quoted_input_20261202": {
-        "stage": "native_browser_business_verified",
+        "stage": "both_capacities_verified",
         "evidence": "evidence/serve-chatkit-message-input-20261202/business.json",
         "reference": "evidence/serve-chatkit-message-input-20261202/reference.json",
         "source_scope": [
@@ -14694,7 +14703,10 @@
         "upstream_item_roundtrips": 8,
         "native_http_pending": false,
         "issued": false,
-        "old_admission_status": 400
+        "old_admission_status": 400,
+        "capacity_evidence": "evidence/serve-chatkit-message-input-20261202/primary-light.json",
+        "retained_responses": 3,
+        "installed_default_replaced": false
       }
     },
     {
