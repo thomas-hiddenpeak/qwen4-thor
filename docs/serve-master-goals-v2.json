@@ -60,6 +60,8 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "evidence/serve-chatkit-browser-contract-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
@@ -1349,9 +1351,11 @@
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
-        "status": "native_tls_primary_light_passed",
+        "status": "issued_rev658_recovery_verified",
         "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-browser-contract-20261202/managed.json",
+        "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       }
     },
     {
@@ -3812,6 +3816,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "evidence/serve-chatkit-browser-contract-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
@@ -4803,9 +4809,11 @@
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
-        "status": "native_tls_primary_light_passed",
+        "status": "issued_rev658_recovery_verified",
         "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-browser-contract-20261202/managed.json",
+        "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       }
     },
     {
@@ -9179,6 +9187,8 @@
         "evidence/serve-mediawiki-search-20261202/packages.json",
         "evidence/serve-mediawiki-search-20261202/cpu.json",
         "evidence/serve-mediawiki-search-20261202/business.json",
+        "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "evidence/serve-chatkit-browser-contract-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
@@ -11148,9 +11158,11 @@
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
-        "status": "native_tls_primary_light_passed",
+        "status": "issued_rev658_recovery_verified",
         "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-browser-contract-20261202/managed.json",
+        "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "mediawiki_search_20261202": {
         "status": "native_tls_dual_capacity_passed",
@@ -12655,10 +12667,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 656,
-        "receipt": "evidence/serve-chatkit-message-input-20261202/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/cold656-01/plan.json",
-        "plan_sha256": "284b03e7735a6ee5292756dc4f41a0cfb60adaa356e43ee79e00f394ce911f30",
+        "revision": 658,
+        "receipt": "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src/.q4t-work/cold658-01/plan.json",
+        "plan_sha256": "4b0df75f1175e7ac6ff66e74238847451b7bd170dc2017d2a4f29e2e2726a85f",
         "model_starts": 0,
         "executed": false
       },
@@ -13314,6 +13326,8 @@
         "evidence/serve-mediawiki-search-20261202/packages.json",
         "evidence/serve-mediawiki-search-20261202/cpu.json",
         "evidence/serve-mediawiki-search-20261202/business.json",
+        "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "evidence/serve-chatkit-browser-contract-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/business.json",
@@ -14847,9 +14861,11 @@
       "chatkit_browser_input_20261202": {
         "evidence": "docs/evidence/serve-chatkit-browser-contract-20261202/cpu.json",
         "operations": 16,
-        "status": "native_tls_primary_light_passed",
+        "status": "issued_rev658_recovery_verified",
         "real_tls": "docs/evidence/serve-chatkit-browser-contract-20261202/business.json",
-        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json",
+        "managed": "evidence/serve-chatkit-browser-contract-20261202/managed.json",
+        "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "mediawiki_search_20261202": {
         "status": "native_tls_dual_capacity_passed",
@@ -14864,7 +14880,7 @@
     {
       "id": "Q02",
       "required": true,
-      "state": "rev656_delivered_remaining_deliveries",
+      "state": "rev658_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -14874,6 +14890,8 @@
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
+        "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "evidence/serve-chatkit-browser-contract-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/delivery.json",
         "evidence/serve-chatkit-message-input-20261202/managed.json",
         "evidence/serve-chatkit-message-input-20261202/packages.json",
@@ -14926,13 +14944,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 656,
+        "revision": 658,
         "state": "STOPPED",
-        "primary_manifest_sha256": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
-        "fallback_manifest_sha256": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
-        "binary_sha256": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+        "primary_manifest_sha256": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37",
+        "fallback_manifest_sha256": "6bdc4e5919e5f4b3315237c2df390258b273b958cfadb89f033dd625313015b9",
+        "binary_sha256": "8f0e7d95a13fc36113a97089c74dfbffa3dcfe039222ce5b711b6e29abd25e32",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chatkit-message-input-20261202/delivery.json"
+        "evidence": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -16683,7 +16701,10 @@
         "evidence": "evidence/serve-chatkit-registered-mcp-20261202/delivery.json"
       },
       "chatkit_browser_input_20261202": {
-        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json"
+        "capacity_qualification": "docs/evidence/serve-chatkit-browser-contract-20261202/qualification.json",
+        "status": "issued_rev658_recovery_verified",
+        "managed": "evidence/serve-chatkit-browser-contract-20261202/managed.json",
+        "delivery": "evidence/serve-chatkit-browser-contract-20261202/delivery.json"
       },
       "mediawiki_search_20261202": {
         "capacity_qualification": "docs/evidence/serve-mediawiki-search-20261202/qualification.json",
@@ -16707,6 +16728,15 @@
         "binary_sha256": "f8283908825c67af720f317f73f981e8b17c5a2f5c87c08e34cfefb38d005f6a",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-output-format-20261202/delivery.json"
+      },
+      "release_revision_656": {
+        "revision": 656,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d",
+        "fallback_manifest_sha256": "178e64581e849a09ff0dae38b997e94e6a268279d02d6bb8a6347c2ce98e13d5",
+        "binary_sha256": "b70453bd68f37bfa11339cac7ac8dc6c44395f8af340df12db1205648a1a6954",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chatkit-message-input-20261202/delivery.json"
       }
     },
     {
@@ -16881,22 +16911,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "b1a56948fbe533f90ad7cbbb1dc6ada4390d87032321216713fe95983f945e31",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "47d55f93e0d39d64a94b883116e91f8cae137d9e535d261c25669a6c975da707",
-        "checked_at": "2026-12-02T07:17:27.174866+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "7a8cb47b5c3a2976679dc97680c1663481a8ccd32a47b4082e4ac290fe1deb8c",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "888765753432b72a41cc02129c576757142e35c7a0856b77390f577d327f9b6c",
+        "checked_at": "2026-12-02T08:55:36.197009+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 656,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-day-src",
+        "revision": 658,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-admission-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-quote-capacity-src/.q4t-work/quoted-input-capacity-20261202/guardian-primary/bundle",
-          "manifest_sha256": "39c6bab0862c2ed695418464b3c1cb53e2d96bad58357d2c5ab076e04fe3a11d"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-browser-contract-src/.q4t-work/browser-contract/guardian-primary/bundle",
+          "manifest_sha256": "9c117b2e2a5e147e8b60c38f05b25647624c83d5b17a4a41ce3bae05cd4ebf37"
         },
-        "source_commit": "e35b3d27afe46b1a53e8d298fa76038e8e4acbd6",
-        "handoff_sha256": "0e000877d75a2475a071a9e76f8d3ff4b8ed0acb8ad9636e7368402184dd37c7",
-        "source_files": 723,
+        "source_commit": "2bd0dbf2af8ce3c8383f47e1ee328113089eb8dd",
+        "handoff_sha256": "c2bd18bebd80db916bd1497fd002ff991d7d9d451868e400d208d50d00d02a93",
+        "source_files": 724,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -17305,9 +17335,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 656,
-        "receipt": "evidence/serve-chatkit-message-input-20261202/delivery.json",
-        "plan_sha256": "b1a56948fbe533f90ad7cbbb1dc6ada4390d87032321216713fe95983f945e31",
+        "revision": 658,
+        "receipt": "evidence/serve-chatkit-browser-contract-20261202/delivery.json",
+        "plan_sha256": "7a8cb47b5c3a2976679dc97680c1663481a8ccd32a47b4082e4ac290fe1deb8c",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
