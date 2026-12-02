@@ -1,0 +1,245 @@
+{
+  "status": "passed_default_retained_responses_after_two_owned_failures",
+  "roles": {
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "accdfdf3c1c9deec88c17189453358b747e95006f5abb89252a8ca19c3586fe2",
+      "model_starts": 2,
+      "seconds": 260.2488547200337,
+      "managed_fault": "model_sigkill_same_guardian",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "strict_samples": 258,
+      "business": {
+        "parent": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+        "follow": "resp_bdf92791a753de2f692b677fe0740fd8",
+        "answer": "search",
+        "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+        "citations": 1,
+        "expired_search_cache_entries": 2,
+        "durable_records_copied": 10,
+        "original_tls_lease": "f587dfe37c430400055e6c87385300716c70838df625fbcea632d0b324d0b371",
+        "response_output_sha256": "5e98b4c800c6e9896968c5de411d26ea59caa60b3fe0f3eaddffbfa2ad30ccdd",
+        "stream_tail": [
+          {
+            "type": "response.output_item.done",
+            "sequence": 31
+          },
+          {
+            "type": "response.completed",
+            "sequence": 32
+          }
+        ],
+        "sdk_node": [
+          "6.34.0",
+          "7.47.0"
+        ],
+        "sdk_python": [
+          "2.33.0",
+          "2.8.1",
+          "3.42.1",
+          "3.55.1"
+        ],
+        "default_search": {
+          "status": 503,
+          "code": "web_search_not_configured"
+        },
+        "owner_inputs": [
+          "item_c143c0da8b1c007f711160255ce47cd7"
+        ],
+        "peer_status": 404,
+        "wire_cache_retention": {
+          "2.8.1": "in-memory",
+          "2.33.0": "in_memory",
+          "3.42.1": "in_memory",
+          "3.55.1": "in_memory",
+          "7.47.0": "in_memory",
+          "6.34.0": "in-memory"
+        }
+      },
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "95d99cd3c1a0adf932b5e19b9b0be82f462b12925d397e7f8d01d575838de459",
+      "monitor": "3b07cc12f71074f6a9d88b96da2453084427b35fa2aac063af4815fd49f107da",
+      "result": "e6453b6b41547c8a178bc3b0ab9a7496fddb4bb0db4af550e560ad235e4008ab",
+      "origin": "641a78564beada0301b5e389bdb1c5151670c0141edb19d93367eb5c1fa8a0dd",
+      "registered_revision": 658,
+      "source_record": "947d0c39b4f743d795830e5fd9962d153fc1cd39c1890062b12604a7eb3d52d1",
+      "sdk_sources": {
+        "python": {
+          "2.8.1": {
+            "files": 991,
+            "sha256": "f96be88ba9dc3376e0b51b58357a0ab3937927d1907590c5c4af6c58081e6f8d",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          },
+          "2.33.0": {
+            "files": 1080,
+            "sha256": "985eb1d36b163729a25a8ae8ff197499cda1ee9edfa53e80805e5ac489b6fe32",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          },
+          "3.42.1": {
+            "files": 2057,
+            "sha256": "48fc9f8fa122fd8d7aba4f654ece81b14e986c3549681058307bacf8b6791994",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          },
+          "3.55.1": {
+            "files": 2077,
+            "sha256": "51311715d7a35864ca0da85ad69a6ca137f5a067dfad5c7335ee8f505563bd1c",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          }
+        },
+        "node": {
+          "7.47.0": 4062,
+          "6.34.0": 2082
+        }
+      },
+      "plan_sha256": "fa5b1e08bb051bebe31696f799b82d252f765109044273bc3ae3b7d9d89eb9fd"
+    },
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "442628b7f9e69162fd3a986bd7e5178f69188a5083e0e7ab9928f8c32c48b8b0",
+      "model_starts": 2,
+      "seconds": 502.5306187560782,
+      "managed_fault": "gateway_sigabrt_version_takeover",
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "strict_samples": 496,
+      "business": {
+        "parent": "resp_c45b9a2744ffbf00b8c425dd3461dde2",
+        "follow": "resp_2a33b57918315cc4540d19c245612e4c",
+        "answer": "search",
+        "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+        "citations": 1,
+        "expired_search_cache_entries": 2,
+        "durable_records_copied": 10,
+        "original_tls_lease": "110f050de37bc07cec08ab8a5c63b04d803a580ca36af795b927d9fc52508cc5",
+        "response_output_sha256": "cacfb2d87825f93fcf49e22527ae64c011e071f4e73bc794c197a6bb3e883cf1",
+        "stream_tail": [
+          {
+            "type": "response.output_item.done",
+            "sequence": 31
+          },
+          {
+            "type": "response.completed",
+            "sequence": 32
+          }
+        ],
+        "sdk_node": [
+          "6.34.0",
+          "7.47.0"
+        ],
+        "sdk_python": [
+          "2.33.0",
+          "2.8.1",
+          "3.42.1",
+          "3.55.1"
+        ],
+        "default_search": {
+          "status": 503,
+          "code": "web_search_not_configured"
+        },
+        "owner_inputs": [
+          "item_d7dbbb67bde08781fdeb22f16f339654"
+        ],
+        "peer_status": 404,
+        "wire_cache_retention": {
+          "2.8.1": "in-memory",
+          "2.33.0": "in_memory",
+          "3.42.1": "in_memory",
+          "3.55.1": "in_memory",
+          "7.47.0": "in_memory",
+          "6.34.0": "in-memory"
+        }
+      },
+      "fresh_chat": "42",
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "e5e9c3203262c2cc821646dafc91ea2d3462a8b62fe374723a813a190223e3d0",
+      "monitor": "8e9529ee9fc27aa2f7cbdb02088f59cec6629258892ca5589d322d1779e839df",
+      "result": "6558b8e50387590a27b32baeb60664f03c427885f0828e9e881f23e4a65f9f57",
+      "origin": "40e03b1a00f8fd096235a5af65df981f33401246676fa97b665e6cdc999d46eb",
+      "registered_revision": 658,
+      "source_record": "b1fa2586083355290383ff3e4cf88b42b856d02ffceef91c7fca1995522a96d0",
+      "sdk_sources": {
+        "python": {
+          "2.8.1": {
+            "files": 991,
+            "sha256": "f96be88ba9dc3376e0b51b58357a0ab3937927d1907590c5c4af6c58081e6f8d",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          },
+          "2.33.0": {
+            "files": 1080,
+            "sha256": "985eb1d36b163729a25a8ae8ff197499cda1ee9edfa53e80805e5ac489b6fe32",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          },
+          "3.42.1": {
+            "files": 2057,
+            "sha256": "48fc9f8fa122fd8d7aba4f654ece81b14e986c3549681058307bacf8b6791994",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          },
+          "3.55.1": {
+            "files": 2077,
+            "sha256": "51311715d7a35864ca0da85ad69a6ca137f5a067dfad5c7335ee8f505563bd1c",
+            "interpreter_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960"
+          }
+        },
+        "node": {
+          "7.47.0": 4062,
+          "6.34.0": 2082
+        }
+      },
+      "plan_sha256": "b789fac4867ebeb8ac4836f1e9fb7c572b1e46653761990762d55e69c71c4146"
+    }
+  },
+  "package_receipt_sha256": "440125f6eba5553d437e0c6ae9b71cb744b08ffcaa4007d594d25038c9ccb30a",
+  "model_starts": 4,
+  "production_started": false,
+  "six_sdk_retrieval": true,
+  "reference": {
+    "http": 200,
+    "mime": "text/html",
+    "sha256": "42fabfa715abd628a4bdc7a50771491f7a3c16032f8959e88219dc334c2d178f",
+    "bytes": 107106,
+    "url": "https://www.mediawiki.org/wiki/API:Opensearch"
+  },
+  "controls": {
+    "fixture": "captured modern SDK wire replay without client-specific projection",
+    "passed": 28,
+    "total": 30,
+    "negative": [
+      [
+        "python-2.8.1",
+        "response_strict"
+      ],
+      [
+        "python-2.8.1",
+        "events_strict"
+      ]
+    ],
+    "reason": "The strict 2.8.1 Python client uses in-memory. Its actual server responses select that spelling.",
+    "inputs": {
+      "sdk-chat.json": "d406def8ff74199fffc4f2c380ca61daadd70dc887b49d5d9e420cce28448029",
+      "sdk-offline.json": "336d79de82881c0272445a188bba6fbfced7ed94aad8dfa5a6d91d64867ae11c",
+      "sdk-offline-events.json": "ec8b2bb872e8b8693212da8fd622ef5d6a46b81dba225d45f0fce3ba738f1811"
+    },
+    "observations_sha256": "7e77c3e6c995a6730d9cda02e225df8e3e12b04fc670ee01f8b22f5b7c1d8d53"
+  },
+  "sdk_actor_sha256": {
+    "tools/serve_responses/mediawiki_search_recovery_sdk.mjs": "85398ed2b4a1bf47bb2f87ac95308eb1ca5a7cdd461d43d53e6cc20abf00343a",
+    "tools/serve_responses/mediawiki_recovery_reader.py": "1e66a7fca7e69289c848d4edd5e92cf1d8812718624cbcdd397abecc20358e60",
+    "tools/serve_responses/mediawiki_readback_sdk.mjs": "157ca808591424762ceb25bca125d511a5348cefc2aa15cc1d87b36d95926437"
+  }
+}

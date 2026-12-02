@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+原生服务在模型重建和主网关故障接管后均能读回原 Wiki 引用。搜索索引已过期，客户仍可对保留的 Responses 追问参数名，得到 search，并从原游标续读最后两个事件。四版 Python SDK 严格解析和两版 Node SDK 的读取通过；其他客户读取返回 404，独立 Chat 答 42。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
+
 Wiki 搜索的主、轻独立发行包均重建了实机启动参数。两个配置在关闭网页搜索时对搜索请求返回 503，同一客户和另一客户的普通 Chat 都答出 42。两组包均拒绝错误摘要、被改写的声明和旧的网页 schema。两份自监护候选已绑定各自的上一版回退包。 [默认行为](evidence/serve-mediawiki-search-20261202/default.json) [封包回执](evidence/serve-mediawiki-search-20261202/packages.json)
 
 Wiki 搜索的主、轻容量记录已分别绑定真实 TLS 回答、引用、GPU 租约及程序版本。两个记录均能完整重建对应的前版。15 项迁移与反例检查通过，包括篡改答案、交换角色以及仅一侧声明新提供方。下一步验证发行包默认关闭外部查询时的服务行为。 [容量与回退回执](evidence/serve-mediawiki-search-20261202/qualification.json)

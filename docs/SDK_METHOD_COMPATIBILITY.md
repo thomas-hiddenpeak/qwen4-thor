@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+托管故障后可按原 ID 读取带引用的 Responses，并按 sequence_number 续流。Python 2.8.1 与 Node 6.34.0 收到 in-memory，其他四版收到 in_memory。离线把新版原始响应直接交给 Python 2.8.1 严格解析时保留了两条失败记录。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
+
 截至 2026-12-01，231 个范围内方法中有 219 个在六版官方 SDK 上均有已收录的成功回包，共 1,314 个方法与版本组合。逐格复核了 116 组记录的 3,256 次已归属请求，另有 1 次请求因缺少查询参数记录保留为未归属。剩余 12 个方法对应媒体生成或内容来源检测，待真实后端资源。 [逐方法与版本矩阵](evidence/serve-sdk-business-index-20261128/business.csv) · [来源与未归属记录](evidence/serve-sdk-business-index-20261128/sources.json)
 
 提示词音色在六版 SDK 上均完成签发和撤销。三版提供具名 Live 的客户端还返回了完整音频，独立转写与输入一致。流式协议、可选参数和故障后的资源归属分别按对应业务记录验收。 [音色与故障回执](evidence/serve-prompt-voice-20261201/sdk-coverage.json)

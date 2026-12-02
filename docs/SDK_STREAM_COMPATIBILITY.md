@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+托管故障后可按原 ID 读取带引用的 Responses，并按 sequence_number 续流。Python 2.8.1 与 Node 6.34.0 收到 in-memory，其他四版收到 in_memory。离线把新版原始响应直接交给 Python 2.8.1 严格解析时保留了两条失败记录。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
+
 ### 推理请求的重试与结果核对
 
 原生入口与可选 nginx 入口在以下三种场景返回相同的客户端合同。四版 Python SDK（2.8.1、2.33.0、3.42.1、3.55.1）和两版 Node SDK（6.34.0、7.47.0）均已通过真实 HTTP 核对。来自两种入口的 12 次转交后中断均只到达上游一次。 [六版重试回执](evidence/serve-inference-http-errors-20261127/sdk-retries-six-20261201.json)
