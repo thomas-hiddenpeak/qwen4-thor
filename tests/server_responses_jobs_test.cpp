@@ -549,6 +549,124 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
   return true;
 }
 
+Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
+  constexpr std::string_view marker = "Current UTC time: ";
+  std::atomic<int> calls{0};
+  std::atomic<bool> original_prompt{false};
+  std::atomic<bool> updated_prompt{false};
+  std::atomic<bool> public_marker{false};
+  std::atomic<bool> child_mismatch{false};
+  auto worker = [&](ResponsesJobs::Job& job) {
+    const auto prompt = OutputJson(job.run->Generation().generation_request);
+    const bool enabled = prompt.find(marker) != prompt.npos;
+    const ResponsesAgentTree::Turn task{
+        "root/reader", 1, Parse(R"([{"role":"user","content":"read"}])")};
+    auto child = Parse("{}");
+    job.run->ConfigureAgentModelStep(task, false, &child);
+    const auto child_prompt = OutputJson(child);
+    if ((child_prompt.find(marker) != child_prompt.npos) != enabled ||
+        OutputJson(task.messages).find(marker) != child_prompt.npos)
+      child_mismatch.store(true);
+    if (calls.fetch_add(1) == 0)
+      original_prompt.store(enabled);
+    else
+      updated_prompt.store(enabled);
+    if (OutputJson(job.run->Envelope().request).find(marker) != prompt.npos)
+      public_marker.store(true);
+    Complete(job);
+  };
+  BrowserFixture f(R"({"model":"cpu","experimental":{"time_awareness":true}})",
+                   worker);
+  const auto original = f.secret;
+  Q4T_CHECK(Ok(HandleAgentRegistration(
+      f.objects, "POST", "/v1/agents/" + f.agent_id,
+      R"({"experimental":{"time_awareness":false}})", f.config, Access())));
+  const auto updated = f.Issue("reader");
+  const auto turn = Parse(R"({"type":"threads.create","params":{"input":{
+      "content":[{"type":"input_text","text":"Tell me the time"}],
+      "attachments":[],"inference_options":{}}}})");
+  const auto completed = [&](const std::string& wire) {
+    return wire.starts_with("HTTP/1.1 200") &&
+           wire.find("actual worker output") != wire.npos &&
+           wire.find(marker) == wire.npos;
+  };
+  Q4T_CHECK(completed(f.Send(turn, original)));
+  const auto threads =
+      HandleChatKit(f.objects, Access(), "GET", "/v1/chatkit/threads", "");
+  const auto* list = threads.value.GetArray("data");
+  Q4T_CHECK(Ok(threads) && list && list->array.size() == 1);
+  auto follow = turn;
+  Set(&follow, "type", object_detail::String("threads.add_user_message"));
+  Set(Field(&follow, "params"), "thread_id", *list->array.front().Find("id"));
+  Q4T_CHECK(completed(f.Send(follow, updated)));
+  Q4T_CHECK(calls.load() == 2 && original_prompt.load() &&
+            !updated_prompt.load() && !public_marker.load() &&
+            !child_mismatch.load());
+  return true;
+}
+
+Q4T_TEST(chatkit_queued_clock_restores_its_admitted_setting) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto access = Access();
+  const auto config = Config();
+  const std::string marker = "Current UTC time: ";
+  const std::string thread = "cthr_clock";
+  ResponsesExecution queued(objects);
+  queued.ConfigureAgentTimeAwareness(
+      Parse(R"({"experimental":{"time_awareness":true}})"));
+  auto request = Parse(R"({"model":"cpu","input":"What time is it?",
+                           "background":true,"store":true})");
+  Q4T_CHECK(Ok(queued.Prepare(request, config, access, std::time(nullptr), true,
+                              nullptr, nullptr, nullptr, thread)));
+  ObjectRequest write;
+  write.operation = ObjectOperation::kPut;
+  write.kind = ObjectKind::kChatKitThread;
+  write.scope = access.scope;
+  write.id = thread;
+  write.data = Parse(R"({"thread":{"id":"cthr_clock"},"items":[]})");
+  Set(&write.data, "pending_response", object_detail::String(queued.Id()));
+  Q4T_CHECK(Ok(queued.BindChatKitThread(std::move(write))));
+  std::string wire;
+  Q4T_CHECK(Ok(queued.Begin(&wire)));
+  const auto row = Raw(objects, queued.Id(), access.scope);
+  const auto* data = row.value.Find("data");
+  Q4T_CHECK(Ok(row) && data && data->GetBool("chatkit_time_awareness") &&
+            OutputJson(*data).find(marker) == std::string::npos);
+  ResponsesExecution recovered(objects);
+  Q4T_CHECK(Ok(recovered.RestoreQueued(queued.Id(), config, access)));
+  Q4T_CHECK(
+      OutputJson(recovered.Generation().generation_request).find(marker) !=
+      std::string::npos);
+  EditRecord(objects, queued.Id(), access.scope, [](Json& value) {
+    std::erase_if(value.object, [](const auto& entry) {
+      return entry.first == "chatkit_time_awareness";
+    });
+  });
+  ResponsesExecution legacy(objects);
+  Q4T_CHECK(Ok(legacy.RestoreQueued(queued.Id(), config, access)));
+  Q4T_CHECK(OutputJson(legacy.Generation().generation_request).find(marker) ==
+            std::string::npos);
+  EditRecord(objects, queued.Id(), access.scope, [](Json& value) {
+    Set(&value, "chatkit_time_awareness", object_detail::String("true"));
+  });
+  ResponsesExecution invalid(objects);
+  const auto bad_type = invalid.RestoreQueued(queued.Id(), config, access);
+  Q4T_CHECK(bad_type.code == "response_state_invalid" &&
+            bad_type.message == "Invalid ChatKit clock setting");
+  EditRecord(objects, queued.Id(), access.scope, [](Json& value) {
+    Set(&value, "chatkit_time_awareness", object_detail::Boolean(true));
+    std::erase_if(value.object, [](const auto& entry) {
+      return entry.first == "chatkit_thread_id";
+    });
+  });
+  ResponsesExecution unbound(objects);
+  const auto bad_owner = unbound.RestoreQueued(queued.Id(), config, access);
+  Q4T_CHECK(bad_owner.code == "response_state_invalid" &&
+            bad_owner.message == "Invalid ChatKit clock setting");
+  return true;
+}
+
 Q4T_TEST(chatkit_http_delegates_from_signed_workflow_and_rewinds_child) {
   std::atomic<int> generation{0};
   auto capabilities = Config();

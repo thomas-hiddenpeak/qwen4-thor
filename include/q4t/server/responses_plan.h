@@ -106,6 +106,9 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
                                     io::Json* effective_tools,
                                     ChatPlanError* error);
 
+// Sample UTC for one model step. Persist only the decision to add this prompt.
+std::string CurrentAgentUtcReminder();
+
 // resolved_input includes the authorized previous/conversation history and
 // resolved media. No I/O here. Instructions always belong to the new request.
 Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,

@@ -713,6 +713,12 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
   return {};
 }
 
+std::string CurrentAgentUtcReminder() {
+  const auto now = std::chrono::floor<std::chrono::seconds>(
+      std::chrono::system_clock::now());
+  return std::format("Current UTC time: {:%FT%TZ}.", now);
+}
+
 Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
                                   const io::Json& resolved_input,
                                   const ChatPlanConfig& config,
@@ -752,9 +758,7 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   if (envelope.agent_time_awareness) {
     // Each new model step, including a tool continuation, gets the live UTC
     // time. Keep the reminder out of stored messages and SDK item history.
-    const auto now = std::chrono::floor<std::chrono::seconds>(
-        std::chrono::system_clock::now());
-    guidance += std::format("Current UTC time: {:%FT%TZ}.\n", now);
+    guidance += CurrentAgentUtcReminder() + '\n';
   }
   if (envelope.personality == "friendly")
     guidance +=

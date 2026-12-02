@@ -309,6 +309,7 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
     Set(&write.data, "pending_workflow_id", *previous->Find("id"));
   }
   auto run = std::make_unique<ResponsesExecution>(objects, &jobs, true);
+  run->ConfigureAgentTimeAwareness(definition);
   auto selected = config;
   selected.responses_multi_agent = request.Has("multi_agent");
   auto result =

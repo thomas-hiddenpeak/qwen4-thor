@@ -286,12 +286,14 @@ const PromptCacheOptions* ResponsesExecution::ConfigureAgentModelStep(
     Json* request) const {
   auto messages = turn.messages;
   if (envelope_.managed_agent_tools) {
+    auto guidance =
+        "You are the delegated agent " + turn.name +
+        ". Complete the assigned task and return your answer to your "
+        "parent. Use a tool only when the task needs one.";
+    if (envelope_.agent_time_awareness)
+      guidance += '\n' + CurrentAgentUtcReminder();
     auto instructions = Object(
-        {{"role", String("system")},
-         {"content",
-          String("You are the delegated agent " + turn.name +
-                 ". Complete the assigned task and return your answer to your "
-                 "parent. Use a tool only when the task needs one.")}});
+        {{"role", String("system")}, {"content", String(std::move(guidance))}});
     messages.array.insert(messages.array.begin(), std::move(instructions));
   }
   Set(request, "messages", std::move(messages));
