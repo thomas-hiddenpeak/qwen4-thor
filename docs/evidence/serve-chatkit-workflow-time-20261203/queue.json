@@ -1,0 +1,70 @@
+{
+  "stage": "native_cpu_queued_workflow_clock",
+  "status": "PASS",
+  "previous_head": "aa5ea6bdfe21c048f4aa97073c8ee2c0879b3085",
+  "predecessor_cpu": "8c7a3964d21b48fafb7a085cffcb7d7d3228ca902022aeefec44328f26e55f2d",
+  "original": {
+    "status": "stale_admission_time_at_dispatch",
+    "source": "aa5ea6bdfe21c048f4aa97073c8ee2c0879b3085",
+    "admitted_by": "2026-12-02T21:47:26Z",
+    "released": "2026-12-02T21:47:28Z",
+    "model_prompt": "2026-12-02T21:47:26Z",
+    "finished": "2026-12-02T21:47:28Z",
+    "browser_model_requests": 0,
+    "cpu_worker_turns": 2,
+    "fixture_sha256": "50ea73714750f01330dd242c5eafd51eba622046ec185f880071f8e88c3a35e9",
+    "binary_sha256": "cab8256ab6e20ee6532dd0da6789e378cb403f0d0005217e0e2f65cef635c902",
+    "log_sha256": "22e77e8883e9ac5e819a2e3409f750b6822d9ef78b16e6d4e0d79df1d0c37669"
+  },
+  "corrected": {
+    "admitted_by": "2026-12-02T21:47:31Z",
+    "worker_released": "2026-12-02T21:47:33Z",
+    "model_prompt": "2026-12-02T21:47:33Z",
+    "finished": "2026-12-02T21:47:33Z",
+    "private_reminder": true
+  },
+  "tests": [
+    "agent_session_time_reminders_refresh_only_in_the_model_prompt",
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "chatkit_queued_clock_restores_its_admitted_setting",
+    "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+    "prompt_queue_restores_frozen_version_after_registry_change_and_delete",
+    "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery",
+    "chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker",
+    "agent_utc_refresh_preserves_other_times_in_both_model_plans"
+  ],
+  "cpu_log": "89442e7324d2bd41585a02e364e5cadac82da92610d13fa2be0d0d7c19d22e48",
+  "host_binary": "e65decb22a0dcb3ef2dd4ed3d2952c18ed8f6bf80d378e01981e62dde40227dc",
+  "compiler_log": "bbf23ccb19b25fcd7a7d49597522f2d62c812cd49e77e79faa3e48505b7be0b3",
+  "warnings": 0,
+  "source_files": {
+    "include/q4t/server/responses_execution.h": "ff7383354e53af5336e603ca65bffe44cf8be9fd065cf27337459f7004194ebd",
+    "include/q4t/server/responses_plan.h": "5b5b983587ff4bbaaa0bf36e3eb1b6d377c336ed15a8b95c81a94646f457d3ee",
+    "include/q4t/server/responses_state.h": "d401cdc6c7bf38f8d70b7f3f6aba2b145c04f061b98136e736d2df98a2f719f0",
+    "src/server/agent_session_mcp.cpp": "b6ef0ddd5670bf6392aa5487b8ed3b45836f46f1c2c915ea6ddead486fb3d6b8",
+    "src/server/chatkit_client.cpp": "8d9f6028f9d80e7ff5511bc5331cb929368e72aa47cb66a208f1651820ac91f4",
+    "src/server/responses_agent_execution.cpp": "5e1878e495042657f7f3e4fc8a1f091ef04681152f33e2891c862e0c870cf6cd",
+    "src/server/responses_execution.cpp": "817e01fd579331ba26092e9dc785842f94f054fc60b421c0ea517eb71f9bfa38",
+    "src/server/responses_plan.cpp": "885a7f57920d9c83973b7c0af0ef9164e71747b29d36c4551bc370b4b2078e55",
+    "src/server/responses_state.cpp": "6dbba227241eccfb7ff1b5a61c097abc095e36095da50e78eb050121153230ee"
+  },
+  "test_source": "f7dba1eaa9e96d9ce798b6212ffbe7734b61cdca654b1c24fc691063f07f5b8f",
+  "inventory_sha256": "ecb49e657c096b0bb0c005d63a2235bfb5ee57083b27329373592bb30651e3a1",
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "separate_normalized_plan_checked": true,
+  "untrusted_example_unchanged": true,
+  "corrupt_second_plan_rejected_before_mutation": true,
+  "total_model_starts": 0,
+  "real_gpu_business": false
+}

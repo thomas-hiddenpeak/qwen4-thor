@@ -907,6 +907,9 @@ ObjectReply ResponsesExecution::StartRunning(std::string* wire) {
   wire->clear();
   if (!begun_ || plan_.finished || commit_unknown_)
     return Error(500, "response_state_invalid", "Invalid response start");
+  // A prepared background request can spend minutes behind earlier work.
+  if (!generation_.RefreshAgentUtc())
+    return Error(503, "response_state_invalid", "Queued UTC guidance changed");
   if (!plan_.assistant_thread_id.empty()) {
     auto budget = assistant_detail::LoadRunPromptBudget(
         objects_, access_, plan_, &assistant_prompt_remaining_);

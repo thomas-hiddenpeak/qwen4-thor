@@ -13,6 +13,7 @@
 #include <cstdlib>
 #include <cerrno>
 #include <ctime>
+#include <format>
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -602,6 +603,101 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   Q4T_CHECK(calls.load() == 2 && original_prompt.load() &&
             !updated_prompt.load() && !public_marker.load() &&
             !child_mismatch.load());
+  return true;
+}
+
+Q4T_TEST(chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker) {
+  std::atomic<bool> holding{false};
+  std::atomic<bool> release{false};
+  std::atomic<bool> observed{false};
+  std::string received, wire;
+  bool kept_private = false;
+  const auto now = [] {
+    return std::chrono::floor<std::chrono::seconds>(
+        std::chrono::system_clock::now());
+  };
+  const auto stamp = [](auto time) { return std::format("{:%FT%TZ}", time); };
+  constexpr std::string_view marker = "Current UTC time: ";
+  BrowserFixture browser(
+      R"({"model":"cpu","experimental":{"time_awareness":true}})",
+      [&](ResponsesJobs::Job& job) {
+        if (!job.run->Envelope().agent_time_awareness) {
+          holding.store(true);
+          Wait([&] { return release.load(); });
+        } else {
+          const auto& plan = job.run->Generation();
+          const auto& model = plan.chat.Request(plan.generation_request);
+          const auto* messages = model.GetArray("messages");
+          if (messages && !messages->array.empty() &&
+              messages->array.front().GetString("role") == "system") {
+            const auto text = messages->array.front().GetString("content");
+            const auto pos = text.find(marker);
+            if (pos != text.npos)
+              received = text.substr(pos + marker.size(), 20);
+          }
+          kept_private = !job.run->Envelope().truncate &&
+                         OutputJson(job.run->Envelope().request).find(marker) ==
+                             std::string::npos;
+          observed.store(true);
+        }
+        Complete(job);
+      });
+  Q4T_CHECK(Ok(browser.fixture.Submit(browser.jobs, browser.objects)));
+  Q4T_CHECK(Wait([&] { return holding.load(); }));
+  const auto turn = Parse(R"({"type":"threads.create","params":{"input":{
+      "content":[{"type":"input_text","text":"Tell me the time"}],
+      "attachments":[],"inference_options":{}}}})");
+  std::jthread client([&] { wire = browser.Send(turn, browser.secret); });
+  const bool queued = Wait([&] { return browser.jobs.Health().queued == 1; });
+  const auto by = now();
+  if (queued) std::this_thread::sleep_until(by + 2s);
+  const auto earliest = stamp(now());
+  release.store(true);
+  client.join();
+  Q4T_CHECK(observed.load());
+  const auto latest = stamp(now());
+  std::fprintf(stderr,
+               "queued=%d admitted_by=%s released=%s model_prompt=%s "
+               "finished=%s private=%d\n",
+               queued, stamp(by).c_str(), earliest.c_str(), received.c_str(),
+               latest.c_str(), kept_private);
+  Q4T_CHECK(queued && kept_private && wire.starts_with("HTTP/1.1 200") &&
+            wire.find("actual worker output") != wire.npos &&
+            wire.find(marker) == wire.npos && received.size() == 20);
+  Q4T_CHECK(received >= earliest && received <= latest);
+  return true;
+}
+
+Q4T_TEST(agent_utc_refresh_preserves_other_times_in_both_model_plans) {
+  const std::string example =
+      "Example: Current UTC time: 1980-01-01T00:00:00Z.\n";
+  const std::string old = "Current UTC time: 1999-01-01T00:00:00Z.\n";
+  const std::string tail = "Keep the example unchanged.";
+  ResponsesGenerationPlan plan;
+  plan.agent_utc_offset = example.size();
+  plan.generation_request = Parse(R"({"messages":[{"role":"system"},
+                                      {"role":"user"}]})");
+  auto& messages = Field(&plan.generation_request, "messages")->array;
+  Set(&messages.front(), "content",
+      object_detail::String(example + old + tail));
+  Set(&messages.back(), "content", object_detail::String(old));
+  plan.chat.normalized_request = plan.generation_request;
+  auto broken = plan;
+  auto& other =
+      Field(&*broken.chat.normalized_request, "messages")->array.front();
+  Set(&other, "role", object_detail::String("user"));
+  const auto before = OutputJson(broken.generation_request);
+  Q4T_CHECK(!broken.RefreshAgentUtc() &&
+            OutputJson(broken.generation_request) == before);
+  Q4T_CHECK(plan.RefreshAgentUtc());
+  const auto text = messages.front().GetString("content");
+  Q4T_CHECK(text.starts_with(example + "Current UTC time: ") &&
+            text.ends_with(tail) &&
+            text.size() == example.size() + old.size() + tail.size() &&
+            text.find(old) == text.npos &&
+            messages.back().GetString("content") == old);
+  Q4T_CHECK(OutputJson(plan.generation_request) ==
+            OutputJson(*plan.chat.normalized_request));
   return true;
 }
 

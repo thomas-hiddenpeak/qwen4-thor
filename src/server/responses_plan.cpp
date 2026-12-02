@@ -29,6 +29,7 @@
 namespace q4t::server {
 namespace {
 using namespace responses_detail;
+constexpr std::string_view kAgentUtcPrefix = "Current UTC time: ";
 Status Invalid(ChatPlanError* error, std::string path, std::string message) {
   *error = {"invalid_request", std::move(path)};
   return Status::Fail(std::move(message));
@@ -716,7 +717,34 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
 std::string CurrentAgentUtcReminder() {
   const auto now = std::chrono::floor<std::chrono::seconds>(
       std::chrono::system_clock::now());
-  return std::format("Current UTC time: {:%FT%TZ}.", now);
+  return std::format("{}{:%FT%TZ}.", kAgentUtcPrefix, now);
+}
+
+bool ResponsesGenerationPlan::RefreshAgentUtc() {
+  if (!agent_utc_offset) return true;
+  const auto reminder = CurrentAgentUtcReminder();
+  const auto slot = [&](io::Json& request) -> std::string* {
+    const auto* messages = request.GetArray("messages");
+    if (!messages || messages->array.empty()) return nullptr;
+    const auto& first = messages->array.front();
+    const auto* content = first.Find("content");
+    if (first.GetString("role") != "system" || !content ||
+        !content->IsString() || *agent_utc_offset > content->str.size())
+      return nullptr;
+    const auto line = std::string_view(content->str).substr(*agent_utc_offset);
+    if (!line.starts_with(kAgentUtcPrefix) || line.size() <= reminder.size() ||
+        line[reminder.size()] != '\n')
+      return nullptr;
+    return &Field(Field(request, "messages").array.front(), "content").str;
+  };
+  auto* text = slot(generation_request);
+  auto* normalized =
+      chat.normalized_request ? slot(*chat.normalized_request) : nullptr;
+  if (!text || (chat.normalized_request && !normalized)) return false;
+  text->replace(*agent_utc_offset, reminder.size(), reminder);
+  if (normalized)
+    normalized->replace(*agent_utc_offset, reminder.size(), reminder);
+  return true;
 }
 
 Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
@@ -758,6 +786,7 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   if (envelope.agent_time_awareness) {
     // Each new model step, including a tool continuation, gets the live UTC
     // time. Keep the reminder out of stored messages and SDK item history.
+    result.agent_utc_offset = guidance.size();
     guidance += CurrentAgentUtcReminder() + '\n';
   }
   if (envelope.personality == "friendly")

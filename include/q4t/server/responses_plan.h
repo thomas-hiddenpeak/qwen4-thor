@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -72,6 +73,9 @@ struct ResponsesGenerationPlan {
   ChatRequestPlan chat;
   size_t truncated_items = 0;
   std::vector<size_t> input_source_indices;
+  // Byte offset in the service-authored first system message.
+  std::optional<size_t> agent_utc_offset;
+  bool RefreshAgentUtc();
 };
 
 struct ResponsesSummaryPlan {
