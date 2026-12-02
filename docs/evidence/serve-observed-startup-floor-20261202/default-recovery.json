@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "307486e3caca8fa5f3500aa1a787112628ef9802722bcfc0cfd7050071d955ac",
+      "managed_fault": "gateway_sigabrt_fallback",
+      "model_starts": 2,
+      "seconds": 501.02174751926214,
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 1,
+      "strict_samples": 495,
+      "stored_response": "resp_3fce7549ac8610e7b3192ecaa0f57798",
+      "owner_answer": "42",
+      "fresh_chat": "42",
+      "other_client": 404,
+      "replay": {
+        "type": "response.completed",
+        "id": "resp_3fce7549ac8610e7b3192ecaa0f57798",
+        "sequence": 9
+      },
+      "default_pool": {
+        "profile": "q4t-linked-cuda-async-pool-v1",
+        "requested_mib": 0,
+        "effective_limit_bytes": 0,
+        "source": "builtin_default",
+        "whole_server_ram_limit": false
+      },
+      "fresh_metrics": {
+        "async_pool_limit_bytes": 0,
+        "async_pool_allocations_total": 0,
+        "poisoned": 0,
+        "byte_rejections_total": 0,
+        "backend_failures_total": 0
+      },
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "9bfcfb12aa920eb62511f720eac130fcb6538c0a7bd506ae1a889303f995dc22",
+      "monitor": "5d337a551b1f852af4177ab9e1c338c7c0739402e523f0dccf4e0ab0b6b36eb6",
+      "result": "28497269eb76c92a7bf74d7e1d17339174ac2c03f4d72ce3f6d979f09f26ecd6",
+      "origin": "9a275cd720c93041e28882cc939beec1b556f1203760df1ff6b85c558685b81d",
+      "registered_revision": 660
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "faf619846c191287d74ca2962e69d5cf5d931d852313398f665050cf7dbfec7d",
+      "managed_fault": "model_sigkill_recovery",
+      "model_starts": 2,
+      "seconds": 255.27322497870773,
+      "old_generation": 1,
+      "new_generation": 2,
+      "probe_count": 0,
+      "strict_samples": 253,
+      "stored_response": "resp_b38c33ff420836221d720afba4c739b4",
+      "owner_answer": "42",
+      "fresh_chat": "42",
+      "other_client": 404,
+      "replay": {
+        "type": "response.completed",
+        "id": "resp_b38c33ff420836221d720afba4c739b4",
+        "sequence": 9
+      },
+      "default_pool": {
+        "profile": "q4t-linked-cuda-async-pool-v1",
+        "requested_mib": 0,
+        "effective_limit_bytes": 0,
+        "source": "builtin_default",
+        "whole_server_ram_limit": false
+      },
+      "fresh_metrics": {
+        "async_pool_limit_bytes": 0,
+        "async_pool_allocations_total": 0,
+        "poisoned": 0,
+        "byte_rejections_total": 0,
+        "backend_failures_total": 0
+      },
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "lease": "4c10c0f0d96cbd68041d529aa1d155059c3c59237bd8830b6608e365cecb881b",
+      "monitor": "876cfbe5af8788fea66b68e14e401d71c5f91409447f468dae498558e5f7d41a",
+      "result": "8fc473674faeb60e556e37c18ed1f4f13b8dc913b020079e35a899e8e8eb239c",
+      "origin": "02fd1250fae9af092115d69a9d5fa45c510c7cb657a6f01011ab4561fe4856f2",
+      "registered_revision": 660
+    }
+  },
+  "model_starts": 4,
+  "generation_requests": 4,
+  "recovered_responses": 2,
+  "foreign_access_status": 404,
+  "new_chats": 2,
+  "source_registration": 660,
+  "protected_files": 20,
+  "qualification_sha256": "afe61d0c041ef05a7ef5631123866d47a41ea33f3b7be5f4bc9277610eba06e6",
+  "allocator_capacity_receipt": "5ba1e9d1910d00a57b713b376bc6c2f74fdfd67e6f4a8e765ecdb004c02113bc",
+  "observed_startup_floor_sources": {
+    "tools/serve_recovery/controller.py": "97ac9b96a509fcfc4a8a4973e7899908d66fe23087cbe71567cbeb21caa74750",
+    "tools/serve_service/supervisor.py": "01e0e38740d288f5e862f43c0f02d2e0b7a35e762806cab493e4cf7c41a53f23"
+  },
+  "configured_incident_sha256": "d20c86d981b6f35021cea9ed26049cf1c06d473945c3946736874afe341fd1fd",
+  "real_registered_default_modified": false,
+  "explicit_nonzero_limit_in_faults": false,
+  "full_model_quality": false,
+  "targeted_cpu": {
+    "tests": 13,
+    "model_starts": 0,
+    "result_sha256": "158064a7eade6de51e058231122c30d56d947c99dde215c89381b1b609a215be",
+    "lease_sha256": "72b8841f46124b6897caea27a25d7412c8131fdb99002540326ab74922ab6b8f",
+    "monitor_sha256": "d4dc69d8a19c132919b3cb1ee4a94904e283720160689f3bf0bc8035c2773d37"
+  }
+}

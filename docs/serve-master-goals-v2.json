@@ -12966,6 +12966,7 @@
         "pool_default_mib": 0,
         "older_packages_reject_explicit_argument": true,
         "full_default_capacities": "evidence/serve-private-async-pool-20261202/complete-profiles.json",
+        "default_recovery_after_startup_floor_fix": "evidence/serve-observed-startup-floor-20261202/default-recovery.json",
         "observed_startup_floor": "evidence/serve-observed-startup-floor-20261202/recovery.json",
         "qualified_capacity_leases": "evidence/serve-private-async-pool-20261202/capacity.json",
         "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
@@ -14950,6 +14951,7 @@
     {
       "id": "Q02",
       "async_pool_qualification_20261202": {
+        "default_recovery_after_startup_floor_fix": "evidence/serve-observed-startup-floor-20261202/default-recovery.json",
         "explicit_pool_model_recovery": "evidence/serve-observed-startup-floor-20261202/recovery.json",
         "registry_migration": "evidence/serve-private-async-pool-20261202/qualification.json",
         "default_managed_faults": "evidence/serve-private-async-pool-20261202/managed.json",
