@@ -38,9 +38,7 @@ ObjectReply UserInput(ObjectStore& objects, const StateAccess& access,
   const auto* parts = input.GetArray("content");
   const auto* attachments = input.GetArray("attachments");
   const auto* options = input.Find("inference_options");
-  if (!parts || !attachments ||
-      (parts->array.empty() && attachments->array.empty()) || !options ||
-      !options->IsObject())
+  if (!parts || !attachments || !options || !options->IsObject())
     return Invalid(
         "Expected message content, attachments and inference options");
   Json content = Array(), model = Array(), files = Array();

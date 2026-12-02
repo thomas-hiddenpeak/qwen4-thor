@@ -254,6 +254,7 @@ jobs:
           tools.serve_recovery.test_workflow_mcp_qualification
           tools.serve_recovery.test_workflow_program_qualification
           tools.serve_recovery.test_chatkit_schema_qualification
+          tools.serve_recovery.test_chatkit_quote_qualification
           tools.serve_service.test_tts_package.TtsPackage
           tools.native_tts.test_managed_service.ManagedSpeech
           tools.native_asr.test_active_cancellation.ActiveCancellation
