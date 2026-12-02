@@ -44,6 +44,14 @@ class SignedChatKitWorkflow(unittest.TestCase):
         with self.assertRaises(ValueError):
             live.chatkit_delegation_witness(value)
 
+    def test_package_requires_the_ingress_that_served_the_workflow(self):
+        for role in ('primary', 'light'):
+            saved = capacity(role)['business']['live']
+            with self.subTest(role=role):
+                live.verify_ingress(saved, saved['observation']['ingress'], live.CHATKIT_DELEGATION_REVIEWED[role])
+                with self.assertRaises(ValueError):
+                    live.verify_ingress(saved, '0' * 64, live.CHATKIT_DELEGATION_REVIEWED[role])
+
     def test_lease_and_worker_role_cannot_be_transposed(self):
         for field, key in [('identity', 'binary_sha256'), ('identity', 'protocol_sha256'),
                            ('environment', 'lease_result_sha256')]:

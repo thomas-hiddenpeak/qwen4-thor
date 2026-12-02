@@ -1192,6 +1192,8 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    CHATKIT_DELEGATION_ACCEPTANCE:
+        'c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad',
     ASYNC_POOL_ACCEPTANCE:
         'c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad',
     MEDIAWIKI_ACCEPTANCE:

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)
+
 主、轻两种容量均通过原生 TLS 和 OpenAI Node SDK 验证已签发工作流的委派。子助手读取真实发行号 662，追问与重试各返回 663。新凭据关闭委派后返回 STOPPED。八份原生 Response 已逐项核对父子调用、等待结果、浏览器终态和重试后的历史。跨项目及跨用户均返回 404，撤销后返回 401，两条独立 Chat 均答 42。通过的租约有 138 次 NVML 采样。两次驱动前置失败另有记录，当前默认发行仍为 rev662。 [业务回执](evidence/serve-chatkit-agent-workflow-20261203/business.json)
 
 已在 rev662 复现已签发的 ChatKit 工作流丢失委派设置和服务层级偏好，浏览器回合可用的委派工具数为 0。候选复用 Agent 入参转换并按用户消息保留子任务历史的前缀摘要。10 项 CPU 检查通过，覆盖旧凭据、关闭委派的新凭据、独立客户和删除旧 Response 后的重试。下一步在 Thor 上通过原生 TLS 验证模型的实际委派和浏览器回填。 [CPU 回执](evidence/serve-chatkit-agent-workflow-20261203/cpu.json)
