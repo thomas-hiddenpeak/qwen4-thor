@@ -63,6 +63,9 @@ Status ValidateServerOptions(const ServerOptions& options) {
       options.cuda_allocation_limit_mib > 1048576)
     return Status::Fail(
         "cuda-allocation-limit-mib must be auto or [0,1048576]");
+  if (options.cuda_async_pool_limit_mib < 0 ||
+      options.cuda_async_pool_limit_mib > 1048576)
+    return Status::Fail("cuda-async-pool-limit-mib must be in [0,1048576]");
   if (options.startup_memory_headroom_mib < 0 ||
       options.startup_memory_headroom_mib > 1048576)
     return Status::Fail("startup memory headroom must be in [0,1048576] MiB");
@@ -393,6 +396,8 @@ Status ParseServerOptions(std::span<const std::string_view> args,
       integer = &parsed.startup_memory_headroom_mib;
     if (key == "--cuda-allocation-limit-mib")
       integer = &parsed.cuda_allocation_limit_mib;
+    if (key == "--cuda-async-pool-limit-mib")
+      integer = &parsed.cuda_async_pool_limit_mib;
     if (key == "--moe-trace-max-mib") integer = &parsed.moe_trace_max_mib;
     if (key == "--moe-resident-slots") integer = &parsed.moe_resident_slots;
     if (key == "--request-deadline-ms") integer = &parsed.request_deadline_ms;

@@ -1,0 +1,279 @@
+{
+  "source_commit": "2735f1280478bde72cb63a589cb0797ecbfb2112",
+  "declarations_source_commit": "7d43e7d4df8fea043ef4c629aebb217f7c2958b1",
+  "config_publication_sha256": "88c1da42f60eefe6c82b680f56b4d9b7da56088d03edd2618dc5bdada612f6c8",
+  "compiled": {
+    "engine": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+    "host": "f74268399131f3c29270aae7b59cc1cf7f35f27d60319bfa7686080af2b69bfe",
+    "native_probe": "ec1e6ac0958b4ed8ac4757bf1570341ab3c4510bb8266e56061dd6caa630fff9"
+  },
+  "cpu_receipt": "54564ed12c0fb47e8ea2ae0bcfd5cd5fe085b27899804f034230a20fe632d12a",
+  "protocol_sha256": "39566e3b3fbade64baf2439c930d980695ea7915ba3d13af8f5f3c85e2ba6d21",
+  "publication_revision": 660,
+  "protected_files": 20,
+  "desired": "STOPPED",
+  "host_cases": 8,
+  "host_log_sha256": "95e45afff759fab447706fa16ac201d1a111f07dbbe52767587366bf555771a1",
+  "model_starts": 2,
+  "chat_requests": 4,
+  "profiles": {
+    "primary": {
+      "result": {
+        "pid": 343445,
+        "passed": true,
+        "listeners": {
+          "pid": 343445,
+          "start_ticks": 440320798,
+          "public_inode": 94029610,
+          "operations_inode": 94029611,
+          "executable_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e"
+        },
+        "before": {
+          "async_pool_limit_bytes": 1073741824,
+          "async_pool_allocations_total": 0,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "after": {
+          "async_pool_limit_bytes": 1073741824,
+          "async_pool_allocations_total": 1124,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "answers": [
+          {
+            "answer": "42",
+            "usage": {
+              "prompt_tokens": 98,
+              "completion_tokens": 3,
+              "total_tokens": 101
+            },
+            "stream": false,
+            "finish_reason": "stop"
+          },
+          {
+            "answer": "42",
+            "usage": {
+              "prompt_tokens": 98,
+              "completion_tokens": 3,
+              "total_tokens": 101
+            },
+            "stream": true,
+            "finish_reason": "stop"
+          }
+        ],
+        "exit": 0,
+        "listeners_remaining": []
+      },
+      "config_sha256": "9ec88e2e6c8514ea45c9c86a3df300b41b7af700e530bc27e6cca96b1baa4480",
+      "capabilities_sha256": "f3b9419f36d7e55cdc121d9f44c74c282e6afab2e735872c5d6606418baa07ca",
+      "command_sha256": "4d1c3a966e3247112be21ddc36eed2ada4756ea4a9c25297de496c02ae134da4",
+      "wire_sha256": {
+        "json.wire": "41107fd1ee14f88dd59e438f5884a8adbd837f20d3774b40292d6fe69cbe942e",
+        "sse.wire": "507e0011c46b4b9c96ec6454ba205ed85150029cbe35558b2d713a03ecd3dbee"
+      },
+      "matched_pool": {
+        "profile": "q4t-linked-cuda-async-pool-v1",
+        "requested_mib": 1024,
+        "effective_limit_bytes": 1073741824,
+        "source": "cli",
+        "whole_server_ram_limit": false
+      },
+      "mtp": true
+    },
+    "light": {
+      "result": {
+        "pid": 344234,
+        "passed": true,
+        "listeners": {
+          "pid": 344234,
+          "start_ticks": 440324108,
+          "public_inode": 94002155,
+          "operations_inode": 94002156,
+          "executable_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e"
+        },
+        "before": {
+          "async_pool_limit_bytes": 1073741824,
+          "async_pool_allocations_total": 0,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "after": {
+          "async_pool_limit_bytes": 1073741824,
+          "async_pool_allocations_total": 1596,
+          "poisoned": 0,
+          "byte_rejections_total": 0,
+          "backend_failures_total": 0
+        },
+        "answers": [
+          {
+            "answer": "42",
+            "usage": {
+              "prompt_tokens": 98,
+              "completion_tokens": 3,
+              "total_tokens": 101
+            },
+            "stream": false,
+            "finish_reason": "stop"
+          },
+          {
+            "answer": "42",
+            "usage": {
+              "prompt_tokens": 98,
+              "completion_tokens": 3,
+              "total_tokens": 101
+            },
+            "stream": true,
+            "finish_reason": "stop"
+          }
+        ],
+        "exit": 0,
+        "listeners_remaining": []
+      },
+      "config_sha256": "fd23f14087e5493385aa74d7f95a480a11a2f2d583fc1eaead5cac373239cbb2",
+      "capabilities_sha256": "200a5f1594dd7f1dc196f789d3958ef3c02fc4b9b524c4eb9b9f276a0201c6c3",
+      "command_sha256": "f506d223a2ca8c3f24a1199f42915cd48c72d44e424a35ca04db07ba91fe9db6",
+      "wire_sha256": {
+        "json.wire": "5eefcd1c6a593c5daa5b020cae8364597033725792faa9831c1eb76ad4a64e53",
+        "sse.wire": "d536f3b5ac30e9a4dd96418943f6f008c27b7f948a8e6b3cb32b6ad2cf66fbfb"
+      },
+      "matched_pool": {
+        "profile": "q4t-linked-cuda-async-pool-v1",
+        "requested_mib": 1024,
+        "effective_limit_bytes": 1073741824,
+        "source": "cli",
+        "whole_server_ram_limit": false
+      },
+      "mtp": false
+    }
+  },
+  "native": [
+    {
+      "event": "device",
+      "runtime": 13030,
+      "driver": 13020,
+      "sm_major": 11,
+      "sm_minor": 0,
+      "integrated": 1
+    },
+    {
+      "event": "verified",
+      "bytes": 25165824,
+      "pattern": 61,
+      "host": false,
+      "full_buffer": true
+    },
+    {
+      "event": "quota",
+      "label": "private_pool_refused",
+      "enabled": true,
+      "charged": 25165824,
+      "pending": 0,
+      "live": 25165824,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 1,
+      "byte_rejections": 0,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "verified",
+      "bytes": 12582912,
+      "pattern": 62,
+      "host": false,
+      "full_buffer": true
+    },
+    {
+      "event": "quota",
+      "label": "private_pool_pending",
+      "enabled": true,
+      "charged": 37748736,
+      "pending": 25165824,
+      "live": 12582912,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 2,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "quota",
+      "label": "private_pool_credited",
+      "enabled": true,
+      "charged": 12582912,
+      "pending": 0,
+      "live": 12582912,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 1,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "verified",
+      "bytes": 25165824,
+      "pattern": 63,
+      "host": false,
+      "full_buffer": true
+    },
+    {
+      "event": "quota",
+      "label": "private_pool_closed",
+      "enabled": true,
+      "charged": 0,
+      "pending": 0,
+      "live": 0,
+      "peak": 37748736,
+      "limit": 41943040,
+      "entries": 0,
+      "byte_rejections": 1,
+      "stream_entries": 2,
+      "unknown": 0,
+      "poisoned": false
+    },
+    {
+      "event": "private_pool",
+      "pool_limit": 33554432,
+      "quota_limit": 41943040,
+      "default_unchanged": true,
+      "captured_nodes": 0
+    },
+    {
+      "event": "result",
+      "mode": "private_pool",
+      "passed": true,
+      "verified_buffers": 3,
+      "verified_bytes": 62914560,
+      "checkpoints": 4
+    }
+  ],
+  "lease": {
+    "sha256": "ef5c075b5a8d7d8f26e6a50b4f475a597a769d752ca3f6df25cfbd0d7086b1f8",
+    "monitor_sha256": "eaf24a7ca4a86f5317ee84e546d854d33cab1a812e127fbd23190a5167e17b66",
+    "samples": 66,
+    "worker_reaped": true,
+    "released": true
+  },
+  "whole_server_dram_limit_proved": false,
+  "accepted_raw_sha256": "38968cc348b36495b10661821169035bf5991ca7e5dbadf6b313e8629224154c",
+  "listener_receipt_sha256": "a253fdf3ba6808534dca1c89af905c0eaf6dcbb9cd7c88f898006073dfd3b865",
+  "capabilities_sha256": "69183fb08fb8af6dc3d059cf00ad74d4fb85c8e9136ae4b3b5857d970b468290",
+  "checks_reused": {
+    "wrapper_cpu": 32,
+    "managed_and_driver_cpu": 28,
+    "listener_and_transport_cpu": 2
+  },
+  "chat_pool_allocations": {
+    "primary": 1124,
+    "light": 1596
+  }
+}

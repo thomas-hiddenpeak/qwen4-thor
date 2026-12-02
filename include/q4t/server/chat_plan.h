@@ -80,6 +80,7 @@ struct ChatPlanConfig {
   std::vector<int> capacities;
   std::vector<int> checkpoints;
   uint64_t cuda_quota_limit_bytes = 0;
+  uint64_t cuda_async_pool_limit_bytes = 0;
   std::string client_policy_sha256;
   std::string client_policy_content_sha256;
   uint64_t client_policy_revision = 0;

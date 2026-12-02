@@ -18,6 +18,11 @@ inline std::string CudaQuotaMetrics(const runtime::CudaQuotaSnapshot& value) {
   const auto& m = value.memory;
   append("enabled", "Project-linked requested-byte quota enabled.",
          value.enabled);
+  append("async_pool_limit_bytes", "Verified private CUDA async pool maximum.",
+         value.async_pool_limit_bytes);
+  append("async_pool_allocations_total",
+         "Successful nonzero allocations from the private CUDA async pool.",
+         value.async_pool_allocations, "counter");
   append("limit_bytes", "Requested-byte limit; not physical RAM.",
          m.limit_bytes);
   append("charged_bytes", "All outstanding requested bytes.", m.charged_bytes);

@@ -718,9 +718,15 @@ Status ChatServer::Start(const ServerOptions& opts) {
                                 : runtime::SystemMemory{},
                             &cuda_quota_limit_bytes_);
   if (!s.ok()) return s;
-  s = runtime::ConfigureCudaAllocationQuota(cuda_quota_limit_bytes_);
+  const uint64_t pool_limit =
+      static_cast<uint64_t>(opts.cuda_async_pool_limit_mib) << 20;
+  s = runtime::ConfigureCudaAllocationQuota(cuda_quota_limit_bytes_,
+                                            pool_limit);
   if (!s.ok()) return s;
+  cuda_async_pool_limit_bytes_ = pool_limit;
 #else
+  if (opts.cuda_async_pool_limit_mib != 0)
+    return Status::Fail("CUDA async pool limit requires production wrappers");
   if (opts.cuda_allocation_limit_mib != 0)
     return Status::Fail(
         "CUDA quota unavailable in experimental startup build; "

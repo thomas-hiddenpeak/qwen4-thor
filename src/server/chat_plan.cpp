@@ -604,6 +604,14 @@ std::string EffectiveServeConfigJson(const ServerOptions& requested,
          R"("reconfiguration":"new_process","async_credit":"successful_sync",)"
          R"("excluded":["host_heap","file_cache","driver",)"
          R"("external_library_allocations","cuda_pool_retained"]},)"
+         R"("cuda_async_pool":{"profile":"q4t-linked-cuda-async-pool-v1",)"
+         R"("requested_mib":)" +
+         std::to_string(requested.cuda_async_pool_limit_mib) +
+         R"(,"effective_limit_bytes":)" +
+         std::to_string(config.cuda_async_pool_limit_bytes) + R"(,"source":)" +
+         Quote(source("--cuda-async-pool-limit-mib",
+                      requested.cuda_async_pool_limit_mib == 0)) +
+         R"(,"whole_server_ram_limit":false},)"
          R"("memory_admission":{"enabled":)" +
          Bool(requested.min_available_memory_mib != 0) +
          R"(,"source":"linux_global_mem_available","min_available_mib":)" +

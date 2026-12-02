@@ -14,9 +14,11 @@ BOUNDS = dict(max_seq=(1, 8192), max_len=(1, 2**31-1),
 
 def validate(value):
     native = type(value) is dict and value.get('name') == NATIVE_NAME
-    require(type(value) is dict and value.keys() ==
-        {'name', 'host', 'mtp_enabled', *BOUNDS} |
-            ({'allow_media'} if native else set()), 'invalid managed capacity fields')
+    fields = {'name', 'host', 'mtp_enabled', *BOUNDS}
+    if native:
+        fields.add('allow_media')
+    require(type(value) is dict and fields <= value.keys() <=
+            fields | {'cuda_async_pool_limit_mib'}, 'invalid managed capacity fields')
     require(value['name'] in (NAME, NATIVE_NAME) and value['host'] == '127.0.0.1',
             'invalid managed capacity identity')
     require(type(value['mtp_enabled']) is bool, 'MTP switch must be boolean')
@@ -27,6 +29,10 @@ def validate(value):
     for key, (low, high) in BOUNDS.items():
         require(type(value[key]) is int and low <= value[key] <= high,
                 'invalid managed capacity: '+key)
+    if 'cuda_async_pool_limit_mib' in value:
+        limit = value['cuda_async_pool_limit_mib']
+        require(type(limit) is int and 0 <= limit <= 1048576,
+                'invalid managed capacity: cuda_async_pool_limit_mib')
     require(value['max_seq'] <= value['max_prefill'],
             'max-seq exceeds effective max-prefill forward rows')
     require(value['max_queued_requests'] <= value['max_inflight_requests'],
@@ -44,7 +50,7 @@ def normalize(value):
     native = type(value) is dict and value.get('version') == 2
     require(type(value) is dict and value.get('version') in (1, 2) and
         type(value.get('version')) is int and
-        value.keys() <= {'version', 'mtp_enabled', *BOUNDS} |
+        value.keys() <= {'version', 'mtp_enabled', 'cuda_async_pool_limit_mib', *BOUNDS} |
             ({'allow_media'} if native else set()),
         'invalid capacity configuration')
     defaults = dict(PROFILE, name=NAME, mtp_enabled=True,
@@ -73,5 +79,7 @@ def observation(profile, observed):
         startup_memory_headroom_mib=profile['startup_memory_headroom_mib'])
     if 'allow_media' in profile:
         expected['media_enabled'] = profile['allow_media']
+    if 'cuda_async_pool_limit_mib' in profile or 'cuda_async_pool_limit_mib' in observed:
+        expected['cuda_async_pool_limit_mib'] = profile.get('cuda_async_pool_limit_mib', 0)
     require(all(k in observed and same_json(observed[k], v)
                 for k, v in expected.items()), 'effective capacity differs')

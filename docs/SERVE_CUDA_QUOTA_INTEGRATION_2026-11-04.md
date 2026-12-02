@@ -26,6 +26,14 @@ destroy不冒充完成，默认流同步不能消掉其他流pending。
 退场，不能用一次容量拒绝掩盖部分模型状态。未知释放/完成沿用
 停止/退场合同。指标读取不等待长CUDA同步持有的全局锁。
 
+## 服务异步内存池
+
+`--cuda-async-pool-limit-mib N` 为项目链接的 `cudaMallocAsync` 建立私有池。正整数按 MiB 指定，启动时回读 CUDA 的最大值。设备拒绝、回读失败或取整后不相等时，启动返回错误。默认值 0 沿用设备的分配策略。外部库、普通 `cudaMalloc`、驱动与 Linux 文件缓存仍有各自的分配路径。显式池保持设备默认池的身份；在私有池模式下，跨设备流和 CUDA Graph 捕获中的申请会失败。
+
+托管容量 v1、v2 可显式写入 `"cuda_async_pool_limit_mib": 1024`。主、轻两个恢复配置绑定同一上限；历史容量文件省略该字段时生成原启动参数。显式填写 0 也需要支持新选项的发行包。运行中可在 `/v1/config` 的 `cuda_async_pool` 查看请求来源与生效字节数。`/metrics` 提供 `q4t_cuda_quota_async_pool_limit_bytes` 和 `q4t_cuda_quota_async_pool_allocations_total`。抓取指标仅读取进程内快照。
+
+已有进程申请额度继续核算 live 与 pending 请求字节。在池上限内，CUDA 可以保留已经同步释放的物理 backing；设备专用池的增长由驱动执行上限。两项限制可独立配置。 [针对性 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
+
 ## 成组验收
 
 先完成原wrapper fake CUDA、纯host选项/配置/指标与协议schema核对，

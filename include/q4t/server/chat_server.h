@@ -198,6 +198,7 @@ class ChatServer {
   runtime::StartupReservation startup_reservation_;
 #endif
   uint64_t cuda_quota_limit_bytes_ = 0;
+  uint64_t cuda_async_pool_limit_bytes_ = 0;
   void RecordDeviceMemoryFailure(const DeviceMemoryResult& result,
                                  const char* site) noexcept;
   void HandleClient(int fd, bool operations = false);

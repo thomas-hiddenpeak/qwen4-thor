@@ -875,6 +875,11 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("capacity_error_code":"cuda_allocation_quota_exhausted",)"
          R"("no_budget_bypasses_quota":false,"physical_ram_limit":false,)"
          R"("external_library_calls_covered":false},)"
+#ifdef Q4T_STARTUP_RESERVATION
+         R"("cuda_async_pool":{"profile":"q4t-linked-cuda-async-pool-v1",)"
+         R"("scope":"linked_cudaMallocAsync","device_default_changed":false,)"
+         R"("graph_capture":"reject_when_capped","whole_server_ram_limit":false},)"
+#endif
          R"("device_memory":{"scope":"serve_text_scheduler_and_media_buffers",)"
          R"("capacity_failure":"optional_fallback_or_request_503",)"
          R"("capacity_error_code":"device_memory_exhausted",)"

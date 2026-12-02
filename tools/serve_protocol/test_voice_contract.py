@@ -1,5 +1,6 @@
 """Focused publication checks against native HTTP operations and SDK wire shapes."""
 import json
+import re
 import unittest
 
 from jsonschema import Draft202012Validator
@@ -251,6 +252,24 @@ class VoiceContract(unittest.TestCase):
                    transfers_answered=0, transfers_failed=0, transfers_unknown=0, webhook_failures=0)
         self.assertTrue(validator('sip').is_valid(sip))
         self.assertFalse(validator('sip').is_valid(dict(sip, ready=9)))
+
+    def test_declared_native_health_fields_cover_voice_design(self):
+        config = json.loads((ROOT/'docs/serve-config-v1.schema.json').read_text())
+        native = (ROOT/'src/server/chat_preflight.cpp').read_text()
+        fields = set(re.findall(r'"(native_[a-z_]+_health)"', native))
+        self.assertIn('native_tts_design_health', fields)
+        self.assertLessEqual(fields, config['properties'].keys())
+        design = config['properties']['native_tts_design_health']
+        validator = Draft202012Validator({'$defs': config['$defs'], **design})
+        health = dict(state='disabled', reason='none', core_readiness_dependency=False,
+                      model='qwen3-tts-12hz-1.7b-voicedesign', device_bytes=0,
+                      load_attempts=0, load_failures=0, compute_failures=0,
+                      recovery='request_driven', retry_delay_ms=5000,
+                      asset_cleanup_pending=False)
+        self.assertTrue(validator.is_valid(health))
+        self.assertFalse(validator.is_valid(dict(health, model='qwen3-tts-12hz-1.7b-base')))
+        self.assertFalse(validator.is_valid(dict(health, core_readiness_dependency=True)))
+        self.assertFalse(validator.is_valid(dict(health, unrecognized=True)))
 
     def test_stored_audio_projection_and_dangling_component(self):
         message = dict(id='msg_1', role='user', name=None, content=None,

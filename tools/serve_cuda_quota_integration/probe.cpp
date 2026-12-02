@@ -172,6 +172,72 @@ uint64_t PoolBytes(cudaMemPool_t pool, cudaMemPoolAttr attribute) {
   return bytes;
 }
 
+void PrivatePool() {
+  constexpr size_t pool_limit = 32 * kMiB, ledger_limit = 40 * kMiB;
+  constexpr size_t pooled = 24 * kMiB, ordinary = 12 * kMiB;
+  int device = -1;
+  Cuda(cudaGetDevice(&device));
+  cudaMemPool_t original{}, current{};
+  Cuda(cudaDeviceGetMemPool(&original, device));
+  Check(rt::ConfigureCudaAllocationQuota(ledger_limit, pool_limit).ok() &&
+            rt::ReadCudaAllocationQuota().async_pool_limit_bytes == pool_limit,
+        "effective production pool limit");
+  Cuda(cudaDeviceGetMemPool(&current, device));
+  Check(current == original, "device default pool changed at startup");
+  cudaStream_t first{}, second{};
+  Cuda(cudaStreamCreateWithFlags(&first, cudaStreamNonBlocking));
+  Cuda(cudaStreamCreateWithFlags(&second, cudaStreamNonBlocking));
+  void* a = nullptr;
+  Cuda(cudaMallocAsync(&a, pooled, first));
+  Verify(a, pooled, 61, first);
+  void* b = nullptr;
+  Check(cudaMallocAsync(&b, ordinary, second) == cudaErrorMemoryAllocation &&
+            !b &&
+            rt::LastCudaQuotaRejection() == rt::CudaQuotaRejection::kNone &&
+            rt::ReadCudaAllocationQuota().backend_failures == 1,
+        "private pool should refuse a ledger-admissible allocation");
+  (void)cudaGetLastError();
+  Record("private_pool_refused", pooled);
+  Cuda(cudaMalloc(&b, ordinary));
+  Verify(b, ordinary, 62, second);
+  void* refused = nullptr;
+  Check(cudaMalloc(&refused, 8 * kMiB) == cudaErrorMemoryAllocation &&
+            !refused &&
+            rt::LastCudaQuotaRejection() == rt::CudaQuotaRejection::kBytes,
+        "process quota independently refused");
+  Cuda(cudaFreeAsync(a, first));
+  Cuda(cudaStreamSynchronize(second));
+  Record("private_pool_pending", ordinary + pooled, pooled);
+  Cuda(cudaStreamSynchronize(first));
+  Record("private_pool_credited", ordinary);
+  Cuda(cudaStreamBeginCapture(second, cudaStreamCaptureModeThreadLocal));
+  Check(cudaMallocAsync(&refused, kMiB, second) ==
+                cudaErrorStreamCaptureUnsupported &&
+            !refused,
+        "captured allocation bypassed the private pool");
+  cudaGraph_t graph{};
+  Cuda(cudaStreamEndCapture(second, &graph));
+  size_t nodes = 0;
+  Cuda(cudaGraphGetNodes(graph, nullptr, &nodes));
+  Check(nodes == 0, "captured graph contains an allocation");
+  Cuda(cudaGraphDestroy(graph));
+  Cuda(cudaMallocAsync(&a, pooled, second));
+  Verify(a, pooled, 63, second);
+  Cuda(cudaFreeAsync(a, second));
+  Cuda(cudaStreamSynchronize(second));
+  Cuda(cudaFree(b));
+  Record("private_pool_closed", 0);
+  Cuda(cudaDeviceGetMemPool(&current, device));
+  Check(current == original, "device default pool changed during use");
+  Cuda(cudaStreamDestroy(second));
+  Cuda(cudaStreamDestroy(first));
+  std::printf(
+      "{\"event\":\"private_pool\",\"pool_limit\":%zu,"
+      "\"quota_limit\":%zu,\"default_unchanged\":true,"
+      "\"captured_nodes\":%zu}\n",
+      pool_limit, ledger_limit, nodes);
+}
+
 void SizedPool() {
   constexpr size_t pool_limit = 32 * kMiB;
   constexpr size_t allocation_limit = 40 * kMiB;
@@ -337,6 +403,8 @@ int main(int argc, char** argv) {
     Async(true);
   else if (!std::strcmp(argv[1], "sized_pool"))
     SizedPool();
+  else if (!std::strcmp(argv[1], "private_pool"))
+    PrivatePool();
   else if (!std::strcmp(argv[1], "startup"))
     Startup(false);
   else if (!std::strcmp(argv[1], "startup_reject"))

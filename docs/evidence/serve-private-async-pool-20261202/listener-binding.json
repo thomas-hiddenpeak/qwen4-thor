@@ -1,0 +1,25 @@
+{
+  "cpu_receipt_sha256": "54564ed12c0fb47e8ea2ae0bcfd5cd5fe085b27899804f034230a20fe632d12a",
+  "prior_source_commit": "1a0df0b6e45355bee848083630dc3c80d7f9992e",
+  "runtime_sha256": "9a5dd17197457be03d1b3d70681c0b9c0980f534556bc0a5b7662e65cdebb91e",
+  "wrapper_symbol": "__wrap_cudaMallocAsync",
+  "imported_cuda_runtime_symbols": [
+    "cudaMallocFromPoolAsync",
+    "cudaMemPoolCreate",
+    "cudaMemPoolGetAttribute",
+    "cudaStreamGetDevice",
+    "cudaStreamIsCapturing",
+    "cudaMallocAsync"
+  ],
+  "imports_device_set_mem_pool": false,
+  "test": "test_distinct_owned_loopback_listeners_and_binary",
+  "test_log_sha256": "c620bafadd5c8e42add03f2178a0834c3379c3e22a98a58e25ab0723aa5060d7",
+  "additional_cpu_cases": 2,
+  "tested_sources": {
+    "tools/serve_cuda_quota_integration/private_pool_business.py": "f4c5e12b32c8569e55eced68f0445a8f56bcd721d7857c9edeba9dd39f68e2c4",
+    "tools/serve_cuda_quota_integration/test_private_pool_business.py": "8915eb93a6f7e87a1a0bcefb1b8163c0b8c8b0b431bdf2de66babae5f4be77f7"
+  },
+  "gpu": false,
+  "prior_binding_sha256": "e0676fc9ff2759e6280e2250513b08d8abde5924db886604831c4b41750de9cc",
+  "transport_test": "test_readiness_get_and_chat_post_use_a_real_loopback_connection"
+}

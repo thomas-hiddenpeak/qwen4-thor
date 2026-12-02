@@ -1,5 +1,21 @@
 # 当前状态（2026-12-02）
 
+两种完整服务配置均用原有容量及默认 CUDA 分配策略完成原生 TLS 验证。两位客户的 4 条 Chat 均返回 42，2 次未配置的网页搜索分别返回 503。采用各角色原有 HTTP 声明对照后，唯一新增的能力为私有内存池。两个独立包均保留 5 个可选模型和 3 个实时媒体程序，能够重建实机命令；此次没有发起媒体请求。 [完整配置回执](evidence/serve-private-async-pool-20261202/complete-profiles.json)
+
+两份独立文本验收包均由其自带源码重新核验，准确重建主、轻容量配置和 1 GiB CUDA 私有池上限。封包将原本为空的辅助进程清单显式固定为空。rev658 主包与回退包均可重建原命令，向旧包显式传入新参数时会在封包前被拒绝。设备仍登记完整功能的 rev660。 [封包记录](evidence/serve-private-async-pool-20261202/packages.json)
+
+Thor 的 q4t 私有池在 32 MiB 上限下拒绝了第二条流的 12 MiB 申请，普通 CUDA 分配成功，40 MiB 进程配额独立生效。主、轻文本服务均使用 1 GiB 私有池，两个 JSON 和两个 SSE 请求均答出 42。请求期间实际从池内成功分配 1124 和 1596 次。8 项主机合同通过，结束时子进程和监听均已清理，rev660 的 20 份登记文件保持一致。 整机统一 DRAM 的硬限额仍为 R08 未完成项。 [设备回执](evidence/serve-private-async-pool-20261202/business.json)
+
+主、轻配置的实际 `/v1/config` 都返回 VoiceDesign 健康状态。发行 schema 漏列该字段，已补齐模型身份、健康状态和扩展字段约束，并同步独立 OpenAPI。两份原始 HTTP 响应均通过修订后的两种声明，复核期间启动模型 0 次。 [配置与声明回执](evidence/serve-private-async-pool-20261202/config-publication.json)
+
+修复后的 Thor 私有池探针已完成 60 MiB 逐字节核验，拒绝分配后调用方正常结束空图。随后验收客户端首次连接时因同名导入失败，未发出 Chat 请求。客户端已修复，两个真实回环用例通过。 [设备探针与客户端记录](evidence/serve-private-async-pool-20261202/http-transport.json)
+
+Thor 的 CUDA 流正在录制计算图时，查询设备号会令调用方无法结束录制。q4t 私有内存池已改为先查询录制状态，再决定是否查询设备号。两种配额模式均有回归覆盖，32 项包装器检查通过；业务短验待用修复后的程序完成。 [设备查询与原失败](evidence/serve-private-async-pool-20261202/capture-fix.json)
+
+CUDA 内存池实机驱动会先核对业务和运维两个回环监听端口的进程、套接字及候选程序摘要。新增 CPU 用例验证端口重复、错误进程和错误程序均被拒绝。 [监听归属与二进制符号](evidence/serve-private-async-pool-20261202/listener-binding.json)
+
+生产 `q4t serve` 新增可选的 `--cuda-async-pool-limit-mib`。显式设置后，启动时核对 CUDA 实际接受的池上限，监护与轻量回退核对同一配置。保留的旧包仍按原参数启动。32 项分配器 CPU 用例和 28 项封包、观测及驱动用例通过。下一步在独占租约内核对池满拒绝、主轻配置的实际分配和 HTTP 回答。 [源码与 CPU 回执](evidence/serve-private-async-pool-20261202/cpu.json)
+
 Thor 在同一 128 MiB 服务叶拒绝了逐页写入的 256 MiB 匿名分配，实际回收 1 个探针，oom_kill 计数为 2、组回收计数为 1。随后 GPU 写遍 256 MiB 的 CUDA 池分配，持有时服务叶两次读数分别为 54.41、54.09 MiB。同步释放后池还保留 256 MiB，trim 后实测 0 MiB。该内核上的 memory.max 无法单独限制这条 CUDA 路径。本次启动模型 0 次，两个探针和临时资源域已回收。 [内核与设备记录](evidence/serve-resource-pool-quota-20261202/memory-max.json)
 
 Thor 在 128 MiB 服务叶内回收了匿名探针。内核日志对同一 PID 记录了两次回收，初版验收将计数增量固定为 1，未通过。驱动现在保存判定前的读数，并同时核对组回收次数、服务叶成员和退出信号。12 项针对性 CPU 检查通过，实际 GPU 写入的判定待复验。
