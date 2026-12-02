@@ -17,7 +17,7 @@ def observation(mib, pid, killed=False):
     for index, (phase, marker) in enumerate(charge.PHASES.items()):
         if killed and phase == 'host':
             break
-        live = phase in ('host', 'device', 'verified')
+        live = phase in ('host', 'transformed', 'verified')
         # An independently completed large payload can falsify enforcement.
         current = 24*MIB + (min(size, 40*MIB) if live else 0)
         resident = size if live else 0
@@ -40,6 +40,18 @@ def observation(mib, pid, killed=False):
 
 
 class PageableChargeTest(unittest.TestCase):
+    def test_gpu_checkpoint_is_distinct_from_native_device_properties(self):
+        self.assertTrue({'device', 'result', 'mapping'}.isdisjoint(charge.PHASES))
+        require_phase = next(k for k, value in charge.PHASES.items()
+                             if value == 'gpu_transform_synchronized')
+        properties = dict(driver=13020, runtime=13030, major=11, minor=0,
+                          integrated=1, pageable_memory_access=1, concurrent_managed_access=1)
+        with self.assertRaisesRegex(ValueError, 'wrong pageable probe'):
+            charge.check_phase(properties, require_phase, 32*MIB)
+        measurement = dict(kind='pageable', phase=require_phase,
+                           touch='gpu_transform_synchronized', bytes=32*MIB)
+        charge.check_phase(measurement, require_phase, 32*MIB)
+
     def test_small_verified_and_large_kernel_oom(self):
         result = charge.compare(observation(32, 20), observation(256, 21, True))
         self.assertEqual(result['large_outcome'], 'kernel_oom_before_host')
@@ -69,7 +81,7 @@ class PageableChargeTest(unittest.TestCase):
 
     def test_missing_residency_before_cpu_readback_is_rejected(self):
         r = observation(32, 20)
-        r['phases']['device']['samples'][0]['mapping']['Rss'] -= 4096
+        r['phases']['transformed']['samples'][0]['mapping']['Rss'] -= 4096
         with self.assertRaisesRegex(ValueError, 'wholly resident'):
             charge.compare(r, observation(256, 21, True))
 
@@ -78,7 +90,7 @@ class PageableChargeTest(unittest.TestCase):
         r['result']['verified_words'] = 2
         with self.assertRaisesRegex(ValueError, 'readback'):
             charge.compare(r, observation(256, 21, True))
-        del r['phases']['device']
+        del r['phases']['transformed']
         with self.assertRaisesRegex(ValueError, 'checkpoint'):
             charge.compare(r, observation(256, 21, True))
 
@@ -86,7 +98,7 @@ class PageableChargeTest(unittest.TestCase):
         r = observation(32, 20)
         r['phases'] = dict(reversed(r['phases'].items()))
         self.assertEqual(charge.compare(r, observation(256, 21, True))['small_verified_bytes'], 32*MIB)
-        r['phases']['device']['samples'][0]['monotonic_ns'] = 1
+        r['phases']['transformed']['samples'][0]['monotonic_ns'] = 1
         with self.assertRaisesRegex(ValueError, 'time or charge'):
             charge.compare(r, observation(256, 21, True))
 

@@ -159,7 +159,7 @@ void ProbePageable(const std::filesystem::path& folder, size_t bytes) {
   Check(cudaGetLastError());
   Check(cudaDeviceSynchronize());
   // Let the observer inspect residency before the CPU reads the GPU's output.
-  phase("device", "gpu_transform_synchronized");
+  phase("transformed", "gpu_transform_synchronized");
   for (size_t i = 0; i < words; ++i)
     if (data[i] != (static_cast<uint32_t>(i) ^ kMask ^ kDeviceMask))
       throw std::runtime_error("pageable CPU readback differs");

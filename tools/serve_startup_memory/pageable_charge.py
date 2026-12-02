@@ -15,7 +15,7 @@ SIZES_MIB = (32, 256)
 PHASES = {
     'baseline': 'pageable_mapping_reserved_untouched',
     'host': 'cpu_initialized_all_words',
-    'device': 'gpu_transform_synchronized',
+    'transformed': 'gpu_transform_synchronized',
     'verified': 'cpu_verified_every_gpu_word',
     'freed': 'release_returned_success',
 }
@@ -71,8 +71,8 @@ def sample(scope, pid, address, size):
 
 
 def check_phase(native, name, size):
-    if (native['kind'], native['phase'], native['touch'], native['bytes']) != (
-            'pageable', name, PHASES[name], size):
+    if not isinstance(native, dict) or tuple(native.get(key) for key in
+            ('kind', 'phase', 'touch', 'bytes')) != ('pageable', name, PHASES[name], size):
         raise ValueError('wrong pageable probe or data verification phase')
 
 

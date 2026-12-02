@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+32 MiB 映射首次运行时，CPU 写入前后两次采样的驻留分别为 0 和 32 MiB。采集器随后把设备属性文件误读成 GPU 完成检查点，首轮中止，未得到 GPU 写入后的样本。探针现将完成检查点单独保存为 transformed.json。22 项针对性 CPU 检查通过，原始记录保留，下一步复验两种映射大小。 [首次设备记录和修复验证](evidence/serve-resource-pageable-charge-20261203/checkpoint.json)
+
 已从实际 HTTP 业务的同一组二进制和声明封装主、轻运行包，并校验独立的主、备用 Guardian 包。每个运行包核对 1,350 个来源文件和 57 个启动选项。首次封包发现验收缺少 Live worker 绑定，首次 Guardian 校验发现入口程序摘要未登记。补齐后，12 项定向 CPU 检查通过，包含拒绝错误入口摘要。设备默认仍是 rev662，接下来检验服务进程退出后的子任务续接。 [已封装候选](evidence/serve-chatkit-agent-workflow-20261203/packages.json)
 
 主、轻两份容量记录已绑定实际浏览器回合、引擎、协议和 GPU 租约，并能逐项恢复 rev662 记录。旧读取器能打开原记录，遇到新格式会拒绝；新读取器通过两种配置和篡改反例的定向验证。两种容量的线上部署仍登记为 rev662。 [容量回执](evidence/serve-chatkit-agent-workflow-20261203/qualification.json)
