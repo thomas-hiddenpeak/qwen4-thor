@@ -158,7 +158,6 @@ Json SavedResponse(ResponseStatePlan& plan, const Json& response,
     if (!plan.agent_turn_finished_at && Terminal(response))
       plan.agent_turn_finished_at = std::time(nullptr);
     Set(&result, "agent_session_id", String(plan.agent_session_id));
-    if (plan.agent_tree.IsArray()) Set(&result, "agent_tree", plan.agent_tree);
     if (plan.agent_claim_times.IsObject())
       Set(&result, "agent_claim_times", plan.agent_claim_times);
     if (plan.agent_claim_cache_ttls.IsObject())
@@ -168,6 +167,9 @@ Json SavedResponse(ResponseStatePlan& plan, const Json& response,
     Set(&result, "agent_turn_started_at", Number(plan.agent_turn_started_at));
     Set(&result, "agent_turn_finished_at", Number(plan.agent_turn_finished_at));
   }
+  if (plan.agent_tree.IsArray() &&
+      (!plan.agent_session_id.empty() || !plan.chatkit_thread_id.empty()))
+    Set(&result, "agent_tree", plan.agent_tree);
   if (plan.batch_parent)
     Set(&result, "batch_parent", BatchResponseLinkValue(*plan.batch_parent));
   if (plan.multi_agent_beta) Set(&result, "multi_agent_beta", Boolean(true));
@@ -570,14 +572,18 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
     if (!agent_session.empty()) {
       if (data->GetString("agent_session_id") != agent_session)
         return StateError("Previous response belongs to another Agent session");
-      if (const auto* tree = data->Find("agent_tree")) plan->agent_tree = *tree;
     }
     if (!chatkit_thread.empty() &&
         data->GetString("chatkit_thread_id") != chatkit_thread)
       return StateError("Previous response belongs to another ChatKit thread");
     const auto& output = response->GetArray("output")->array;
-    if (!agent_session.empty() || !chatkit_thread.empty())
+    if (!agent_session.empty() || !chatkit_thread.empty()) {
+      if (const auto* tree = data->Find("agent_tree")) {
+        if (!tree->IsArray()) return StateError("Invalid stored agent tree");
+        plan->agent_tree = *tree;
+      }
       BindApplicationProgramResults(output, &plan->own_input);
+    }
     if (!chatkit_thread.empty() &&
         response->GetString("status") == "cancelled") {
       InterruptResponsesPrograms(&plan->history,
@@ -785,7 +791,6 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
         !ValidId(session->str) || !response->GetBool("background"))
       return StateError("Invalid stored Agent session binding");
     plan->agent_session_id = session->str;
-    if (const auto* tree = data->Find("agent_tree")) plan->agent_tree = *tree;
     for (auto [field, target] : {std::pair{"agent_item_times", &plan->agent_item_times},
                                  std::pair{"agent_claim_times", &plan->agent_claim_times}}) {
       const auto* times = data->Find(field);
@@ -813,6 +818,12 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
     }
     plan->agent_turn_started_at = data->GetInt("agent_turn_started_at");
     plan->agent_turn_finished_at = data->GetInt("agent_turn_finished_at");
+  }
+  if (const auto* tree = data->Find("agent_tree")) {
+    if (!tree->IsArray() ||
+        (plan->agent_session_id.empty() && plan->chatkit_thread_id.empty()))
+      return StateError("Invalid stored agent tree binding");
+    plan->agent_tree = *tree;
   }
   if (const auto* selected = data->Find("multi_agent_beta")) {
     if (!selected->IsBool()) return StateError("Invalid stored Beta selector");

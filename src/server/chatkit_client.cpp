@@ -8,6 +8,7 @@
 #include "q4t/server/lifetime.h"
 
 #include <cstdio>
+#include "agent_subagent_internal.h"
 #include "chatkit_actions.h"
 #include "chatkit_generation_stream.h"
 #include "chatkit_retry.h"
@@ -225,14 +226,10 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
       Set(&write.data, "pending_form_tool", String(tool));
     }
   }
-  auto request = Object({{"model", String(definition.GetString("model"))},
-                         {"background", Boolean(true)},
+  auto request = Object({{"background", Boolean(true)},
                          {"store", Boolean(true)},
                          {"input", Array({std::move(model_message)})}});
-  for (const auto* key : {"instructions", "reasoning"})
-    if (const auto* v = definition.Find(key); v && !v->IsNull())
-      Set(&request, key, *v);
-  ApplyAgentTextOptions(definition, &request);
+  ApplyAgentGenerationOptions(definition, &request);
   std::string_view mcp_session;
   if (const auto* registered = definition.GetArray("tools")) {
     auto tools = Array();
@@ -312,8 +309,10 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
     Set(&write.data, "pending_workflow_id", *previous->Find("id"));
   }
   auto run = std::make_unique<ResponsesExecution>(objects, &jobs, true);
+  auto selected = config;
+  selected.responses_multi_agent = request.Has("multi_agent");
   auto result =
-      run->Prepare(request, config, access, now, true, nullptr, nullptr,
+      run->Prepare(request, selected, access, now, true, nullptr, nullptr,
                    retry ? &prefix : nullptr, write.id, mcp_session);
   if (!result.ok()) return result;
   Set(&write.data, "pending_response", String(run->Id()));
@@ -396,9 +395,15 @@ bool chatkit_detail::GenerationStream::EmitEvent(const Json& event,
                                                  int64_t created,
                                                  const Json* times,
                                                  const Emitter& emit) {
+  // Native Responses stamps the owner on content deltas as well as items.
+  // A child's answer is delivered to its parent through the wait result.
+  const auto* item = event.Find("item");
+  if (agent_detail::IsChildAgentOutput(event) ||
+      (item && (agent_detail::IsChildAgentOutput(*item) ||
+                agent_detail::IsManagedAgentOperation(*item))))
+    return true;
   const auto type = event.GetString("type");
   if (type == "response.output_item.added") {
-    const auto* item = event.Find("item");
     if (!item) return true;
     const auto kind = item->GetString("type");
     const auto at = WorkflowItemTime(times, item->GetString("id"));
@@ -422,7 +427,6 @@ bool chatkit_detail::GenerationStream::EmitEvent(const Json& event,
     }
   }
   if (type == "response.output_item.done") {
-    const auto* item = event.Find("item");
     if (!item || item->GetString("type") != "message") return true;
     const auto response =
         Object({{"created_at", Number(created)}, {"output", Array({*item})}});

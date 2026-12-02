@@ -246,6 +246,15 @@ void ApplyAgentTextOptions(const io::Json& agent, io::Json* request) {
   Set(request, "text", std::move(native));
 }
 
+void ApplyAgentGenerationOptions(const io::Json& agent, io::Json* request) {
+  for (const auto* key : {"model", "instructions", "reasoning", "service_tier"})
+    if (Nonnull(agent, key)) Set(request, key, *agent.Find(key));
+  if (const auto* agents = agent.Find("multi_agent");
+      agents && agents->GetBool("enabled"))
+    Set(request, "multi_agent", *agents);
+  ApplyAgentTextOptions(agent, request);
+}
+
 io::Json NativeAgentWebSearch(const io::Json& tool) {
   const auto mode = tool.GetString("mode");
   if (mode == "disabled") return {};

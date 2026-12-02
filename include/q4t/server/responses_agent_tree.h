@@ -28,8 +28,7 @@ class ResponsesAgentTree {
     io::Json messages;
   };
 
-  // Only managed Agent sessions publish close/resume. The Responses beta
-  // retains its original six named actions.
+  // Managed Agent sessions and signed ChatKit workflows support close/resume.
   int64_t OpenedAt(const std::string& name) const;
   Status SetClosed(std::string_view caller, bool close, const io::Json& args,
                    io::Json* result, int64_t legacy_opened_at = 0);

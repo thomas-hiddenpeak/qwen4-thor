@@ -8,6 +8,8 @@ Status ValidateAgentRegistration(const io::Json& value,
                                  ChatPlanError* error);
 // Copy the public Agent text configuration into a native Responses request.
 void ApplyAgentTextOptions(const io::Json& agent, io::Json* request);
+// Use the generation settings of the admitted Agent or signed workflow.
+void ApplyAgentGenerationOptions(const io::Json& agent, io::Json* request);
 // Translate a normalized Agent web-search declaration for Responses.
 // A disabled declaration contributes no executable tool.
 io::Json NativeAgentWebSearch(const io::Json& tool);

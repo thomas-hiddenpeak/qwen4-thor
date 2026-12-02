@@ -1,5 +1,6 @@
 #include "chatkit_thread_state.h"
 
+#include "agent_subagent_internal.h"
 #include "chatkit_structured.h"
 #include "chatkit_workflow.h"
 
@@ -84,7 +85,8 @@ ObjectReply AppendUserContent(const Json& parts, Json* content, Json* model) {
 }
 
 bool HasPartialAssistantText(const Json& item) {
-  if (item.GetString("type") != "message" ||
+  if (agent_detail::IsChildAgentOutput(item) ||
+      item.GetString("type") != "message" ||
       item.GetString("role") != "assistant")
     return false;
   const auto* content = item.GetArray("content");
@@ -204,6 +206,9 @@ ObjectReply ProjectOutput(const Json& response, const std::string& id,
     open = 0;
   }
   for (const auto& item : output->array) {
+    if (agent_detail::IsChildAgentOutput(item) ||
+        agent_detail::IsManagedAgentOperation(item))
+      continue;
     const auto type = item.GetString("type");
     const auto at = WorkflowItemTime(times, item.GetString("id"));
     if (type == "reasoning") {

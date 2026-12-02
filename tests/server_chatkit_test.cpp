@@ -535,6 +535,44 @@ Q4T_TEST(chatkit_retry_selects_legacy_user_identity_and_discards_only_future) {
   auto saved = Object({{"chatkit_thread_id", String("cthr_one")},
                        {"response", Object({{"id", String("resp_old")}})},
                        {"history", Array({original, prior_answer, later})}});
+  auto with_agents = data;
+  auto message = Object(
+      {{"role", String("user")}, {"content", String("child-only transcript")}});
+  auto tree = Array({Object(
+      {{"name", String("root/reader")}, {"messages", Array({message})}})});
+  Q4T_CHECK(chatkit_detail::RememberAgentTree(tree, &with_agents).ok());
+  const auto* checkpoints = with_agents.Find("agent_checkpoints");
+  Q4T_CHECK(checkpoints && checkpoints->object.size() == 1 &&
+            OutputJson(*checkpoints).find("child-only") == std::string::npos);
+  auto same_tree = with_agents;
+  Field(same_tree, "items").array.push_back(user("item_visible_c", "third"));
+  Q4T_CHECK(chatkit_detail::RememberAgentTree(tree, &same_tree).ok() &&
+            same_tree.Find("agent_checkpoints")->object.size() == 1);
+  auto record = saved;
+  auto& transcript = Field(tree.array.front(), "messages").array;
+  transcript.push_back(Object(
+      {{"role", String("assistant")}, {"content", String("later result")}}));
+  Set(&record, "agent_tree", tree);
+  chatkit_detail::RetryHistory checkpointed;
+  Json original_user;
+  Q4T_CHECK(chatkit_detail::SelectRetryHistory(record, "item_visible_b",
+                                               &with_agents, &original_user,
+                                               &checkpointed)
+                .ok());
+  Q4T_CHECK(checkpointed.agent_tree.IsArray() &&
+            checkpointed.agent_tree.array.size() == 1);
+  const auto* restored =
+      checkpointed.agent_tree.array.front().GetArray("messages");
+  Q4T_CHECK(restored && restored->array.size() == 1 &&
+            OutputJson(restored->array.front()) == OutputJson(message));
+  Set(&transcript.front(), "content", String("different predecessor"));
+  Set(&record, "agent_tree", tree);
+  const auto unchanged = OutputJson(with_agents);
+  Q4T_CHECK(!chatkit_detail::SelectRetryHistory(record, "item_visible_b",
+                                                &with_agents, &original_user,
+                                                &checkpointed)
+                 .ok() &&
+            OutputJson(with_agents) == unchanged);
   const auto before = OutputJson(data);
   chatkit_detail::RetryHistory prefix;
   Json selected;
@@ -1361,6 +1399,9 @@ Q4T_TEST(chatkit_cancelled_generation_keeps_only_nonempty_assistant_output) {
     {"id":"fc1","type":"function_call","arguments":"{","name":"search"},
     {"id":"msg_empty","type":"message","role":"assistant","content":[
       {"type":"output_text","text":" \u0085\u00a0\u2002\u3000"}]},
+    {"id":"msg_child","type":"message","role":"assistant",
+     "agent":{"agent_name":"root/reader"},"content":[
+      {"type":"output_text","text":"private partial answer"}]},
     {"id":"msg_partial","type":"message","role":"assistant","content":[
       {"type":"output_text","text":"部分𐀀"}]},
     {"id":"msg_refusal","type":"message","role":"assistant","content":[

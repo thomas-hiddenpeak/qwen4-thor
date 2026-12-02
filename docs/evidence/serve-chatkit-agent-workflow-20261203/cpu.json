@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "base": "3aeb0ecb1084522e274a64e73b84746437619619",
+  "prior_native_source": "2125b2275b06d6341b95f3ca68add4046268f526",
+  "ordinary_sources_equal_to_base": true,
+  "baseline": {
+    "binary_sha256": "0f1e9ef165e8f1dac215c5de4bb6b4d0533c23aae143763ad4b0906c487bc287",
+    "fixture_object_sha256": "828ba9330ce65b18b0391e036a3dc08c0b4fb1b2c1ebafd126bbf2ce3582345f",
+    "observed": {
+      "requested_service_tier": null,
+      "delegation": false,
+      "tools": 0
+    },
+    "failed_case": "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "log_sha256": "e5e4756a9d1ba2b5e633fc647d11ab53482152071d87f71180fb678db67202b8"
+  },
+  "cpu": {
+    "cases": [
+      "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+      "chatkit_retry_selects_legacy_user_identity_and_discards_only_future",
+      "chatkit_cancelled_generation_keeps_only_nonempty_assistant_output",
+      "chatkit_reasoning_workflow_updates_only_public_summaries",
+      "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+      "chatkit_http_preserves_quoted_and_empty_browser_messages",
+      "responses_hosted_agents_dispatch_to_child_and_return_owned_events",
+      "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery",
+      "managed_subagent_close_and_resume_preserve_task_and_fence_stale_claims",
+      "responses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent"
+    ],
+    "passed": 10,
+    "candidate_binary_sha256": "024c5e8e5e1418ee56486d7759f029610143efd54704e18b45bec4a39f45c902",
+    "log_sha256": "376e6f313b659e856f360f5aec14a825bb604ff86dfa99587fb88834311da7ee",
+    "initial_fixture_missing": "structured capability for serial tools",
+    "initial_log": "6964c0ffc4afbee579c05e66351f7bc9ba473e14ac90ecd2f65d7923a885df86",
+    "corrected_focused_log": "2847a1a3d9e8bbb172d3e8bfdd0eabebcb2af0b86b40e2a4b0e95e2d5382b4f9"
+  },
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "protocol_sha256": "b6443ef7674e2b9998bac8c38308024ae3b6132e21bf79daedd8b8fd9e04cad8",
+  "protocol_inputs": 1122,
+  "engine_sha256": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "gpu_model_starts": 0,
+  "stage": "Signed ChatKit workflow delegation, Thor CPU contracts",
+  "baseline_comparison": [
+    "src",
+    "include",
+    "tests",
+    "cmake",
+    "third_party"
+  ],
+  "http_fixture": {
+    "turns": 5,
+    "child_generation": "deterministic CPU callback",
+    "signed_delegation_tool_count": 8,
+    "max_concurrent_subagents": 1,
+    "requested_service_tier": "priority",
+    "actual_service_tier": "default",
+    "previous_response_deleted_before_retry": true,
+    "foreign_browser_status": 404,
+    "foreign_project_status": 404,
+    "disabled_snapshot_retested": true,
+    "changed_prefix_rejected": true,
+    "installed_revision": 662
+  },
+  "real_tls_gpu_pending": true,
+  "verification_sha256": "3b258b51edff8059765efe582cc1fa9a6f8f6639a6ec296526985aeb136ff9d6"
+}
