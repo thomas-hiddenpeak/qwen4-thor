@@ -111340,7 +111340,8 @@
               "backend": {
                 "enum": [
                   "native_configured_sites",
-                  "mwmbl_v2"
+                  "mwmbl_v2",
+                  "mediawiki_opensearch"
                 ]
               },
               "seed_count": {
