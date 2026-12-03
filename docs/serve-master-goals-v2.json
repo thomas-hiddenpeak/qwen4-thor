@@ -2321,7 +2321,9 @@
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
-        "evidence/serve-hosted-tool-history-20261203/business.json"
+        "evidence/serve-hosted-tool-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3933,6 +3935,19 @@
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
         "candidate_installed_by_test": false
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -9487,7 +9502,9 @@
         "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
-        "evidence/serve-chatkit-terminal-history-20261203/business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11388,6 +11405,19 @@
         "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
         "external_search_default": false
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -13329,7 +13359,9 @@
         "evidence/serve-responses-agent-interruption-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/delivery.json",
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
-        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json"
+        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -13643,6 +13675,19 @@
         "fresh_chat": "42",
         "installed_revision": 670,
         "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -13799,7 +13844,9 @@
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
-        "evidence/serve-hosted-tool-history-20261203/business.json"
+        "evidence/serve-hosted-tool-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15349,6 +15396,19 @@
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
         "candidate_installed_by_test": false
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -15428,7 +15488,9 @@
         "evidence/serve-hosted-tool-history-20261203/registered-base.json",
         "evidence/serve-hosted-tool-history-20261203/package-source.json",
         "evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json",
-        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json"
+        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -17340,6 +17402,19 @@
         "binary_sha256": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-model-asset-headroom-20261203/delivery.json"
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {

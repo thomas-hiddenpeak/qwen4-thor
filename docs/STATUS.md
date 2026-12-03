@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+PR #298 已合入主线。Thor 的 659 个原生输入对照全部符合预期，其中 3 个输入仅由 HTTP 规范接纳。在两个独立的封包上，模型进程重建与网关切换均保留原客户的 Responses 历史和待回填的调用 ID。旧工具结果仍是 668，新工具读取到实际版本 670，独立 Chat 答 42，跨客户读取均返回 404。修复资格校验后，两次接管共 4 次模型启动、26 次 SDK 请求，未重放历史托管工具，20 份受保护记录保持一致。已核对升级及回到 rev670 的部署目标，设备仍登记 rev670。下一步提交这两份封包的登记与运行交接。 [实机恢复](evidence/serve-hosted-tool-history-20261203/managed-recovery.json) · [主线与原生对照](evidence/serve-hosted-tool-history-20261203/main.json)
+
 首次网关切换短验在故障注入前超时。启动期间先后观察到 6 个版本登记进程，未发出业务请求。在同一对实机包上独立重放，版本登记耗时由 30.23 秒降至 15.76 秒，生产限时仍为 30 秒。修复移除了读取每一代历史时重复执行的写入回读。登记内容、两份完整包资格和切换许可的摘要逐项一致。主、轻两档重新写出的记录均逐字节一致，同内容但不同编码的反例被拒绝。12 项 CPU 检查通过。此前备用包已实际完成模型重建和工具回填。修复后的两份独立封包继续验收，设备登记为 rev670。 [原失败与逐项对照](evidence/serve-hosted-tool-history-20261203/prepare-deadline.json)
 
 A04 的最后一项已由 rev670 交付。原始 SDK 与 SSE 记录覆盖旧式、自定义和并行工具调用。模型进程替换及网关切换后，原客户均完成提交，重复回填被拒绝，另一客户无法读取原记录。主包、备用包和 rev668 的回退目标已核验。剩余的 Responses 托管工具与媒体历史组合继续归 A07 跟进。 [设备发行](evidence/serve-chatkit-terminal-history-20261203/delivery.json) · [Chat 协议回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
