@@ -1,0 +1,122 @@
+{
+  "stage": "targeted_cpu_and_reproduced_native_candidate",
+  "canonical_baseline": "8c752fdba5d4f306ad3bffe0cb5b30d4c33134a8",
+  "scope": "Responses context truncation, typed historical multi-agent calls and outputs",
+  "cpu": {
+    "baseline": {
+      "mode": "baseline",
+      "baseline": "8c752fdba5d4f306ad3bffe0cb5b30d4c33134a8",
+      "exit": 1,
+      "sources": {
+        "tests/server_responses_context_test.cpp": "5627b879a93fdff14e065d951d35037b8b2d28cffb7523161fb22e743e65cdd9"
+      },
+      "selection": [
+        "responses_context_protects_an_active_agent_result_and_its_call",
+        "responses_context_removes_a_completed_agent_turn_as_a_pair"
+      ],
+      "log_sha256": "33990b18303618801035886af2cd22062b8fcb4c8d0a1e29df452c24a4b41684",
+      "binary_sha256": "1f2c3869f1bd5e0da387c405996dbe0b1f9fc51764f5304ed4612dd8e81db2e9"
+    },
+    "fixed": {
+      "mode": "fixed",
+      "baseline": "8c752fdba5d4f306ad3bffe0cb5b30d4c33134a8",
+      "exit": 0,
+      "sources": {
+        "tests/server_responses_context_test.cpp": "5627b879a93fdff14e065d951d35037b8b2d28cffb7523161fb22e743e65cdd9",
+        "src/server/responses_plan.cpp": "3ca68c81cd69c9ef15f7f0a4d99e85c12d2c55ff4bda43db1d9e5d83265786ae"
+      },
+      "selection": [
+        "responses_context_background_restore_keeps_events_and_history",
+        "responses_context_callback_error_does_not_partially_replace_plan",
+        "responses_context_deadline_cancel_and_missing_measurement_are_atomic",
+        "responses_context_does_not_hide_invalid_tool_history_or_quota",
+        "responses_context_execution_keeps_stored_history_and_input_items",
+        "responses_context_keeps_shell_history_with_its_command_output",
+        "responses_context_never_drops_oversized_active_user_request",
+        "responses_context_parallel_calls_and_outputs_are_not_split",
+        "responses_context_preserves_fitting_input_and_disabled_contract",
+        "responses_context_protects_an_active_agent_result_and_its_call",
+        "responses_context_reasoning_remains_attached_to_following_item",
+        "responses_context_removes_a_completed_agent_turn_as_a_pair",
+        "responses_context_removes_a_patch_call_with_its_failed_result",
+        "responses_context_trims_old_prefix_keeps_instructions_and_active_turn",
+        "responses_multi_agent_history_survives_frozen_and_queued_restore",
+        "responses_multi_agent_history_validates_and_renders_typed_pairs"
+      ],
+      "log_sha256": "693dbbae97b76455e30714558de86c8dab6ef47598d8f8d771ed57232636672a",
+      "binary_sha256": "30e5fc0eed22caccb0d68692b5558ff54f79772e73448d5833c8fbaf487c5973"
+    }
+  },
+  "before_implemented_case": "Two new regressions fail against the unchanged planner. One oversized completed history cannot be dropped; an oversized still-required pair returns the wrong error.",
+  "selected_behavior": [
+    "Remove both historical items for the next user turn",
+    "Retain the active result and its call or return the original context-length error",
+    "Preserve original source indices, immutable input history and existing error checks"
+  ],
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "physical_source": {
+    "source_commit": "0a2e8be7d7e3011f516f2e780114d9b6641ebc36",
+    "predecessor_source": "f66b146e7d5674ef90e0aff8ebff3db75a65281c",
+    "tested_sources": 1350,
+    "inherited_git_only": [
+      "docs/serve-config-v1.schema.json",
+      "docs/serve-openapi-bundle-v1.json",
+      "tests/server_cuda_quota_test.cpp"
+    ],
+    "tested_manifest_sha256": "0d2b6dbc87f96b777a09a7405caf974f5d1c7866ea6e91e7458619ce01f40711",
+    "engine": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
+    "protocol": "dd080fbda0232417a3a0dad2205364319b29997dbede5f146cc71d97152e0ffa",
+    "native_compiled_objects": 7,
+    "affected_runtime": {
+      "src/server/responses_plan.cpp": {
+        "before": "32d215b06a6c340b845d99fef0d4702b9083ca8d0ee39cd4851143bdb9ed88cd",
+        "after": "3e5704b9816a78a5bbaeaf45e331aefc55db1d2a725179aa87e31fd1905fb7f0"
+      }
+    },
+    "auxiliary_source_changes": {
+      "tools/serve_audit/inventory.json": "f1380caed0e375ec98880344706667a0f236af78987fc0c73ca1db7eca7f42cd"
+    }
+  },
+  "reproduced_binary": {
+    "status": "PASS",
+    "engine": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
+    "protocol": "dd080fbda0232417a3a0dad2205364319b29997dbede5f146cc71d97152e0ffa",
+    "precursor_engine": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
+    "precursor_protocol": "9aa4a975b92b9a8e2f797af344e6ed429d49801b569bb4bce0d9323210f93b66",
+    "archive": "2a7259dd7bad29361d5a2e9711e7f7c1330495c863eed9279bdb74c041c70fbc",
+    "precursor_archive": "4a7c2884db1b159ec9363870aa54163c0e302c7b7ef10b72e9e054572be4a497",
+    "native_inputs": 1122,
+    "compiler_targets": [
+      "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o"
+    ],
+    "native_delta": {
+      "src/server/responses_plan.cpp": {
+        "before": "32d215b06a6c340b845d99fef0d4702b9083ca8d0ee39cd4851143bdb9ed88cd",
+        "after": "3e5704b9816a78a5bbaeaf45e331aefc55db1d2a725179aa87e31fd1905fb7f0"
+      }
+    }
+  },
+  "context_function_sha256": {
+    "before": "07024f750602d1f7a4b3334a0bc2e74f4a90d85588fd559e54332b8145e93199",
+    "after": "6e864127679595d9f1e209c05462780205cd9e76824620ce839c05644a27b025"
+  },
+  "source_note": "Canonical and qualified sources already differ in managed agent UTC guidance above this function. Both original prefixes are byte-for-byte preserved. Both full context functions now match.",
+  "sdk_actor_sha256": "1a906ff80b1d98869887dc077c7fb7e7c4c988e1f21f1d3fd0d06e17e4baa4ec",
+  "model_starts_in_cpu_evidence": 0
+}

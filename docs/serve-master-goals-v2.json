@@ -3962,6 +3962,13 @@
         "peer_status": 404,
         "fresh_chat": "42",
         "device_default_replaced": false
+      },
+      "multi_agent_context_truncation_20261204": {
+        "stage": "targeted_cpu_verified",
+        "old_reproductions": 2,
+        "targeted_cpu_passed": 16,
+        "native_engine_sha256": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
+        "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json"
       }
     },
     {
@@ -5028,6 +5035,13 @@
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
         "candidate_installed_by_test": false
+      },
+      "multi_agent_context_truncation_20261204": {
+        "stage": "targeted_cpu_verified",
+        "old_reproductions": 2,
+        "targeted_cpu_passed": 16,
+        "native_engine_sha256": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
+        "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json"
       }
     },
     {

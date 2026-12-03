@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+Responses 自动裁剪现在按调用 ID 将多代理历史调用和结果一起处理。旧版在两个回归输入上失败：一个本可裁剪的历史被拒绝，另一个超长的当前结果返回错误类型。修复后的 16 项定向 CPU 检查通过。 [CPU 与原生候选证据](evidence/serve-responses-agent-context-20261204/cpu.json)
+
 现行 Chat 模板验收脚本已对齐发行中的回答编码提示、默认推理强度和嵌套错误路径。用同一原生预检程序和真实分词器，16 个合法输入的完整提示字节与 token ID 均匹配，3 个非法输入均返回预期字段。更新前后原生输出逐字节一致。 [模板与分词回执](evidence/serve-chat-field-paths-20261204/tokenizer.json)
 
 轻量回退配置也通过了 Chat 错误定位实机验收。该配置实际关闭 MTP，Node SDK 收到精确的流式选项错误，随后在同一进程答出 42。两档合计 2 次启动、14 次 HTTPS 请求，GPU 租约均正常结束。当前测得的是候选程序。 [两档回执](evidence/serve-chat-field-paths-20261204/capacities.json)

@@ -1,0 +1,5 @@
+  CHECK failed: fit && measured == std::vector<size_t>({3, 1}) (line 255)
+[FAIL] responses_context_removes_a_completed_agent_turn_as_a_pair
+  CHECK failed: !f.Fit() && f.error.code == "context_length_exceeded" (line 275)
+[FAIL] responses_context_protects_an_active_agent_result_and_its_call
+2 tests, 0 passed, 2 failed, 0 skipped
