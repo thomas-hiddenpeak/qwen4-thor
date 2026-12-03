@@ -4240,7 +4240,7 @@
     "include/q4t/server/realtime_translation_session.h": "212768e8849ec6d2982a07a35de4130bc421441fceb30691699802285ee1eb13",
     "include/q4t/server/realtime_vad.h": "1027a3ff8cbe47bb166b7de8a3935b409ff59dfc764433b5024eb4d809eb0ab9",
     "include/q4t/server/reasoning_options.h": "19fbaf8e6e9f31767ac5dfd485d4cdaca160e5928069741868402ee7639bfe44",
-    "include/q4t/server/refusal_frame.h": "1bcc79ecbd0de47d341e0d81fc0ecf2649f0362560da5a9b625b27e283060123",
+    "include/q4t/server/refusal_frame.h": "60490a57ef8b08660583154c2f0683bbb06d5d91f7e44de78a919cf9ef3cfa25",
     "include/q4t/server/request_admission.h": "e0b802ab08dd1857cb26b5323e35538bfd0f778add9298da6a972ebdc9fb8f64",
     "include/q4t/server/request_control.h": "0d67e522678ff38ad843f44334f31a259d092fd6499c59761356a88b97d1d25d",
     "include/q4t/server/request_diagnostics.h": "a5dcc79f556c929f0659b74ed6de342dd19a363f12a59f6c3e42ffd90e04c5ae",

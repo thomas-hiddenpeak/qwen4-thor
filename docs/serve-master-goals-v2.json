@@ -3841,7 +3841,7 @@
         "external_search_default": false
       },
       "benign_response_refusal_20261203": {
-        "state": "observed_in_real_official_sdk_investigating",
+        "state": "native_format_repaired_targeted_ab_passed_release_pending",
         "receipt": "evidence/serve-model-asset-headroom-20261203/managed-first.json",
         "request": "Compute 17 + 25. Reply only with 42.",
         "expected_part": "output_text",
@@ -3852,7 +3852,14 @@
         "raw_model_bytes_captured_in_original": false,
         "reproduction": "evidence/serve-model-asset-headroom-20261203/refusal-source.json",
         "reproduced_model_bytes": "<q4t_refusal>42</q4t_refusal>",
-        "raw_completions_replay": "inconclusive"
+        "raw_completions_replay": "inconclusive",
+        "measured": "evidence/serve-model-asset-headroom-20261203/native-format.json",
+        "ordinary_examples": [
+          "42",
+          "63"
+        ],
+        "genuine_refusal_preserved": true,
+        "production_revision": 666
       }
     },
     {

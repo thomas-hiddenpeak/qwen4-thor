@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+在相同原生 HTTPS Responses 入口，用官方 Python SDK 对照一处格式说明。原版本把 42 放在 refusal 中，新版本通过 output_text 返回 42。两版在独立算术题均返回 63，对受保护标记的请求均返回真正的拒绝。每个进程先完成同一段中文转写，三条提示除了格式说明之外逐字节一致。11 项原生回归、8 项审核接口用例、21 条固定历史的 42 次提示与 token 对照通过。下一步用未插桩的发行程序核对两档配置、监护接管及回退。 [同入口对照及定向检查](evidence/serve-model-asset-headroom-20261203/native-format.json)
+
 从设备登记的两档配置还原启动参数，分别封装主包和备用包。每档 114 个实测参数一致，9 项定向 CPU 检查通过。备用包首次接管短验完成中文转写，随后普通算术的 Responses 请求将 42 放在 refusal 字段，官方 Python SDK 的 output_text 为空。验收在注入故障前停止。207 次 NVML 采样完成，模型与监听已回收，20 份生产状态摘要一致，设备仍登记 rev666。下一步定位拒绝字段的来源，再验真实跨进程接管和回退。 [两档封包](evidence/serve-model-asset-headroom-20261203/packages.json) · [首次失败原始字段](evidence/serve-model-asset-headroom-20261203/managed-first.json) 在相同 Responses 入口再现时，解析器实际收到闭合的 <code>&lt;q4t_refusal&gt;42&lt;/q4t_refusal&gt;</code>。原始 Completions 重放在 48 个输出 token 处截断，下一组直接经 Responses 对照。 [解析器入口记录](evidence/serve-model-asset-headroom-20261203/refusal-source.json)
 
 从设备登记的 rev666 单独移植两项内存保护。对照构建逐字节复现已发行引擎，1,122 个运行时输入中变更 26 项。主配置在请求开始前降额，轻配置在实际读取 33.8 MiB ASR 权重后降额。两档均返回可识别的 503，原进程保持就绪并答出 42，恢复额度后成功转写同一段中文录音。同一 GPU 租约内运行 2 个模型进程、6 次 SDK 请求，20 份生产状态摘要一致。设备仍登记 rev666。下一步封装候选并验证监护接管和回退。 [两档实机回执](evidence/serve-model-asset-headroom-20261203/registered-base.json)
