@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "production_preflight_probe": "888b4c10e00e7ac82f552d7f6404f3da7cb109c3273c1b0bb811a30fc4420270",
+  "native_outputs_sha256": "7f1a079f10d82500dd40bfc649a41aa0b15e11bb9ece02c65c45942b1cbd127f",
+  "same_native_outputs_before_and_after": true,
+  "source_driver_sha256": "b824e7fb711bdf436a7e05389a9ef735750c2e7a5d74265d9bb67ea3a600dbb6",
+  "checkpoint_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+  "checkpoint_tokenizer_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "schema_sha256": "f0237ad7f02972a485cff5e5c1cc3f1d1ec73d095a65ad595bc737a4d346012e",
+  "versions": {
+    "tokenizers": "0.23.2",
+    "transformers": "5.16.1",
+    "jsonschema": "4.26.0",
+    "jinja2": "3.1.2"
+  },
+  "original_driver_result_sha256": "ecc81669e737246c1863b4055356acf7e6d5bbb68d96b88a1d00f235ba70200d",
+  "original_first_failure": "legacy-system-user expected the unadapted checkpoint prompt",
+  "previous_instruction_media_expectation": "messages[0].content[0]",
+  "expected_rejection_paths": {
+    "required-content": "messages[0].content",
+    "user-refusal": "messages[0].content[0]",
+    "instruction-media": "messages[0].content[0].image_url"
+  },
+  "actual_comparisons": [
+    {
+      "id": "legacy-system-user",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 116
+    },
+    {
+      "id": "legacy-user-only",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 102
+    },
+    {
+      "id": "legacy-multi-turn",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 154
+    },
+    {
+      "id": "legacy-text-parts",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 116
+    },
+    {
+      "id": "legacy-chinese",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 110
+    },
+    {
+      "id": "legacy-whitespace",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 115
+    },
+    {
+      "id": "legacy-thinking-default",
+      "passed": true,
+      "oracle": "frozen-native-template",
+      "prompt_tokens": 100
+    },
+    {
+      "id": "ordered-instructions",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 95
+    },
+    {
+      "id": "no-user",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 77
+    },
+    {
+      "id": "participant-escaping",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 101
+    },
+    {
+      "id": "unicode-participant",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 85
+    },
+    {
+      "id": "empty-named-instruction",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 77
+    },
+    {
+      "id": "refusal-string",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 86
+    },
+    {
+      "id": "refusal-part",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 86
+    },
+    {
+      "id": "refusal-no-duplicate",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 86
+    },
+    {
+      "id": "refusal-with-content",
+      "passed": true,
+      "oracle": "explicit-adaptation-bytes",
+      "prompt_tokens": 88
+    },
+    {
+      "id": "required-content",
+      "rejected": true
+    },
+    {
+      "id": "user-refusal",
+      "rejected": true
+    },
+    {
+      "id": "instruction-media",
+      "rejected": true
+    }
+  ],
+  "positive_prompt_byte_and_token_matches": 16,
+  "negative_cases": 3,
+  "model_starts": 0
+}

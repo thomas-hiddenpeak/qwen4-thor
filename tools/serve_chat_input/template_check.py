@@ -57,7 +57,8 @@ def cases():
     for name, messages, param in (
         ("required-content", [dict(role="system")], "messages[0].content"),
         ("user-refusal", [dict(role="user", content=[dict(type="refusal", refusal="no")])], "messages[0].content[0]"),
-        ("instruction-media", [dict(role="developer", content=[dict(image_url="bad")])], "messages[0].content[0]")):
+        ("instruction-media", [dict(role="developer", content=[dict(image_url="bad")])],
+         "messages[0].content[0].image_url")):
         rows.append(dict(id=name, request=dict(messages=messages), reject_param=param))
     return rows
 
@@ -71,7 +72,8 @@ def main():
     assert out.is_relative_to(ROOT / ".q4t-work")
     out.mkdir(parents=True, exist_ok=False)
     from tokenizers import Tokenizer
-    from transformers.utils.chat_template_utils import render_jinja_template
+    from tools.serve_preflight.history_parity import expected_prompt
+    from tools.serve_preflight.refusal_reference import REFUSAL
     schema_path = ROOT / "docs/serve-chat-request-v1.schema.json"
     schema = Validator(json.loads(schema_path.read_text()))
     tokenizer = Tokenizer.from_file(str(MODEL / "tokenizer.json"))
@@ -111,10 +113,15 @@ def main():
                 for message in req["messages"]:
                     if isinstance(message["content"], list):
                         message["content"] = "".join(p["text"] for p in message["content"])
-                rendered, _ = render_jinja_template([req["messages"]],
-                    chat_template=template, add_generation_prompt=True,
-                    **req.get("chat_template_kwargs", {}))
-                assert rendered[0] == expected, row["id"]+": old oracle drift"
+                _, expected = expected_prompt(
+                    template, dict(row, reference_messages=req["messages"]), parsed=True)
+            elif expected.startswith("<|im_start|>system"):
+                # The instruction may include a participant name in its header.
+                header, _, content = expected.partition("\n")
+                gap = "" if content.startswith("<|im_end|>\n") else "\n\n"
+                expected = header + "\n" + REFUSAL + gap + content
+            else:
+                expected = "<|im_start|>system\n" + REFUSAL + "<|im_end|>\n" + expected
             assert actual.get("prompt") == expected, (row["id"], actual)
             ids = tokenizer.encode(expected, add_special_tokens=False).ids
             assert actual["token_ids"] == ids, row["id"]+": token IDs"

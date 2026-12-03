@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+现行 Chat 模板验收脚本已对齐发行中的回答编码提示、默认推理强度和嵌套错误路径。用同一原生预检程序和真实分词器，16 个合法输入的完整提示字节与 token ID 均匹配，3 个非法输入均返回预期字段。更新前后原生输出逐字节一致。 [模板与分词回执](evidence/serve-chat-field-paths-20261204/tokenizer.json)
+
 轻量回退配置也通过了 Chat 错误定位实机验收。该配置实际关闭 MTP，Node SDK 收到精确的流式选项错误，随后在同一进程答出 42。两档合计 2 次启动、14 次 HTTPS 请求，GPU 租约均正常结束。当前测得的是候选程序。 [两档回执](evidence/serve-chat-field-paths-20261204/capacities.json)
 
 Chat 请求里写错嵌套字段时，HTTP 400 和官方 SDK 的 `error.param` 现能指出具体字段，键名里的点和方括号按原样保留。旧实现在 16 个输入中有 14 个定位不准。修复后，Thor 上 35 项定向 CPU 检查通过。Python 3.55.1 和 Node 7.47.0 通过 TLS 共收到 10 次精确的类型化错误，两个合法流均答出 42。短验使用独立候选，设备当时登记为 rev670。 [CPU 对照](evidence/serve-chat-field-paths-20261204/cpu.json) · [实机回执](evidence/serve-chat-field-paths-20261204/business.json)

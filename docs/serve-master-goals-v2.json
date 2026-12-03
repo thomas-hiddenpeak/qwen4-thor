@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chat-field-paths-20261204/tokenizer.json",
         "evidence/serve-chat-field-paths-20261204/capacities.json",
         "evidence/serve-chat-field-paths-20261204/business.json",
         "evidence/serve-chat-field-paths-20261204/cpu.json",
@@ -1404,7 +1405,8 @@
         "cpu": "evidence/serve-chat-field-paths-20261204/cpu.json",
         "installed_revision_at_measurement": 670,
         "issued": false,
-        "capacities": "evidence/serve-chat-field-paths-20261204/capacities.json"
+        "capacities": "evidence/serve-chat-field-paths-20261204/capacities.json",
+        "template_tokenizer_comparison": "evidence/serve-chat-field-paths-20261204/tokenizer.json"
       }
     },
     {
