@@ -12829,6 +12829,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-model-asset-headroom-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
         "evidence/serve-optional-memory-20261203/kernel.json",
         "evidence/serve-resource-pageable-charge-20261203/device.json",
@@ -13095,7 +13096,7 @@
         "small_verified_bytes": 33554432
       },
       "model_asset_staging_headroom_20261203": {
-        "state": "real_cpu_cgroup_verified_business_pending",
+        "state": "native_http_inflight_asr_isolation_and_recovery_verified",
         "profiles_using_reader": 10,
         "touch_window_bytes": 16777216,
         "cgroup_limits_mib": [
@@ -13109,9 +13110,13 @@
         ],
         "host_checks": 12,
         "resource_failure_scope": "request",
-        "model_starts": 0,
+        "model_starts": 1,
         "evidence": "evidence/serve-model-asset-headroom-20261203/kernel.json",
-        "physical_cuda_hard_limit_proved": false
+        "physical_cuda_hard_limit_proved": false,
+        "business_evidence": "evidence/serve-model-asset-headroom-20261203/business.json",
+        "http_requests": 3,
+        "direct_weight_read_delta_bytes": 36720640,
+        "registered_revision_at_test": 666
       }
     },
     {

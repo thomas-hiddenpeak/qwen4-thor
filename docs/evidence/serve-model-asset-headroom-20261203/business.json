@@ -1,0 +1,113 @@
+{
+  "status": "PASS_INFLIGHT_ASR_TLS_CHAT_RECOVERY",
+  "source": "0eb688a81bf9b353f154214d45b378634b933794",
+  "native_build": {
+    "base": "853323a2543991e9493cf9cf0ed10dc230944fd5",
+    "compiled": 1122,
+    "engine": "6dabab41a5ee4adea654559f27b97d1ebeba41244ecaff6155bf2d01f4861d41",
+    "previous_main_engine": "5ad6f297bf6c73db8404952274646e9d881d7302ab0d60c34d3fd2bc8599bfbf",
+    "protocol": "0900db51a9dfc1d740d9f2f66ddb011c27f5434f42d8c5e11998b9cf68b925d4",
+    "previous_main_protocol": "edc3e91579ebbec70e2a54b375d83649149818ee43638541c666599ac51dcf94",
+    "changes": {
+      "include/q4t/server/model_assets.h": {
+        "before": "8bc5bdd835096c45dacd2d6d32b7d15066fd199a0375439b73c62baa2ca52d80",
+        "after": "ff6abcf96468269de58bad613a90c8fe4c16c79255aede5ffd2c7bd7ca3e5350"
+      },
+      "src/server/model_assets.cpp": {
+        "before": "7978e0b364b1a565feda331349f1e6350b4d4fdbc3bcf721410c4a9a0d25cffa",
+        "after": "475f386c312f9d5f317a51cdb666bc18b1512c5aafd05753c27f01d044547f9e"
+      }
+    },
+    "model_starts": 0
+  },
+  "cpu_receipt": "eed97254cbcad63b5165e7afebe8fbd092c427a2756a660aa075c220919a875a",
+  "checkpoint_file_bytes": 1876091704,
+  "worker_io": {
+    "pid": 746666,
+    "start_ticks": 447541047,
+    "file_size": 1876091704,
+    "first_read_bytes": 8192,
+    "read_bytes": 36728832,
+    "read_delta": 36720640,
+    "direct": true,
+    "real_core_child": true
+  },
+  "service_pid": 745928,
+  "service_start_ticks": 447538199,
+  "live_cgroup_before": {
+    "current": 1088372736,
+    "cap": "max",
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "service_current": 1030721536
+  },
+  "live_cgroup_after": {
+    "current": 1088372736,
+    "cap": "2162114560",
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "service_current": 1030721536
+  },
+  "restored_cap": "max",
+  "asr_http": {
+    "status": 503,
+    "code": "asr_resource_exhausted",
+    "message": "ASR asset resources unavailable",
+    "device_bytes_after_refusal": 0
+  },
+  "ordinary_chat": "42",
+  "recovered_transcript": "甚至出现交易几乎停滞的情况。",
+  "recovered_device_bytes": 1876017152,
+  "same_core_pid": true,
+  "post_failure_readiness": 200,
+  "real_sdk_posts": 3,
+  "model_starts": 1,
+  "sdk": "2.8.1",
+  "seconds": 39.415,
+  "nvml_samples": 42,
+  "model_exit": 0,
+  "listeners_left": [],
+  "oom_after": 0,
+  "oom_kill_after": 0,
+  "test_domain_removed": true,
+  "protected_unchanged": 20,
+  "registered_revision": 666,
+  "physical_cuda_hard_limit_proved": false,
+  "private_sha256": {
+    "plan_sha256": "b4cdb678a54928e0b166469a4935e1c5a3f5a2db4f42beb043ec4f6933b9f184",
+    "domain_result_sha256": "86d2a09bfbb91d1d9720eee3222f0c52e45adfff9ab0c283172fc020900a6197",
+    "client_sha256": "9ec8f23610ea8793cad51ff1eca6ce953d91a21b0a8c3a8ef3f01c61737d7249",
+    "lease_sha256": "accccdc154f9c52198b23add44f15e67c92b6a058208a00c506cdbadde321447",
+    "monitor_sha256": "82d6f0d64ea84c14959d4fad2534f99690c8bfff3a78dfb92be84021c3de44e3"
+  },
+  "wire_sha256": {
+    "after-chat.wire": "cea7b1318af824fdb7bd503bf0ce354526bb2f240d58156a1faeeb48c4bcf679",
+    "after-recovery.wire": "ef3ec8bb6d66e2cabcc5cc51c59a567c76e1fbefee458ec863c7108c3f179951",
+    "after-rejection.wire": "cea7b1318af824fdb7bd503bf0ce354526bb2f240d58156a1faeeb48c4bcf679",
+    "before.wire": "7b0f7ab25418311bceb9486c4a2829b2f6589d47b56ed9c72362cfa4ecc14db8",
+    "chat.wire": "56482b23a20e24b99c6db47340d351530e786a803345fae0740693967c5a2a49",
+    "limited.wire": "64995f0be40d805a17dfdc372d0aad87bfa064d1e5b3851517cf099c2c05f176",
+    "recovered.wire": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+  },
+  "actor_sha256": {
+    "build/asset-staging-headroom/resource_business_domain.py": "c095b126365cd560898602af2c52c951ab251d5b4130129af248c11b0e7c92cc",
+    "build/asset-staging-headroom/optional_business.py": "1326f67e4884b1928d52372274b47b6128c82af41c3a141ec122864f3bccbc6e",
+    "build/asset-staging-headroom/run_business.py": "f7b0eedbc81cb84fd381f3471339e7b410229bb6e0c5c064a015142d14f7d258",
+    "tools/native_asr/transcription_sdk.py": "7848528c92c44b8fd023925dd1dd1c62ee3e6f3487eedc513e3a9aae21df55fb",
+    "tools/native_asr/chat_sdk.py": "c3a16ae6bdd3faa6ed3ccbc624197acd049f932f8e05e3d8efd76d323a427897",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "build/asset-staging-headroom/pressure_source.py": "d2a22f1e516e4474158729d2a5a613d0aa5ce0db84b769f5ae7c577ce5a8d799"
+  }
+}
