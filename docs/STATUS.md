@@ -1,4 +1,6 @@
-# 当前状态（2026-12-03）
+# 当前状态（2026-12-04）
+
+rev670 已登记。模型重建或主包切换到回退包后，原客户都能继续处理故障前的工具调用。两次实机回填均答出当时实际登记的发行号 668，重复回填返回 409，另一客户读取返回 404。设备发行意图为 STOPPED，保留 rev668 的两份回退产物。24 小时长稳与整机 NVML 冷故障均完成交接入口检查，实跑分别由用户安排和等待维护窗口。 [设备登记与操作交接](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
 
 故障前通过 OpenAI Node SDK 发起的 ChatKit 工具调用，在模型进程重建和主包切换后都能继续。同一客户用新会话回填一次，两次均得到真实发行号 668。重复回填返回 409，另一客户读取原记录返回 404，独立 Chat 均答出 42。两条恢复路径共启动模型 4 次、生成 6 次、发出 22 次 SDK 请求，严格租约采集 830 次。已核验升级及回到 rev668 的部署入口，当时设备仍登记为 rev668。 [两条恢复记录](evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json)
 
@@ -2276,13 +2278,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev668**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev668 发行回执](evidence/serve-model-asset-headroom-20261203/delivery.json)
+本机登记的发行版本为 **rev670**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev670 发行回执](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9` |
-| 回退服务包清单 | `f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338` |
-| 默认引擎 | `7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14` |
+| 主服务包清单 | `2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113` |
+| 回退服务包清单 | `79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7` |
+| 默认引擎 | `432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
