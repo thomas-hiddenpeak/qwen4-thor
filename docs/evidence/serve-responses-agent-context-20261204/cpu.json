@@ -23,7 +23,7 @@
       "exit": 0,
       "sources": {
         "tests/server_responses_context_test.cpp": "5627b879a93fdff14e065d951d35037b8b2d28cffb7523161fb22e743e65cdd9",
-        "src/server/responses_plan.cpp": "3ca68c81cd69c9ef15f7f0a4d99e85c12d2c55ff4bda43db1d9e5d83265786ae"
+        "src/server/responses_plan.cpp": "97538d10087022a76ef12d2d866c4f032ccf71a59f367623281cd3246505db2f"
       },
       "selection": [
         "responses_context_background_restore_keeps_events_and_history",
@@ -65,7 +65,7 @@
     "errors": []
   },
   "physical_source": {
-    "source_commit": "0a2e8be7d7e3011f516f2e780114d9b6641ebc36",
+    "source_commit": "a8e410e4b6e83ad706e1d3efdc5d44e869539c73",
     "predecessor_source": "f66b146e7d5674ef90e0aff8ebff3db75a65281c",
     "tested_sources": 1350,
     "inherited_git_only": [
@@ -73,27 +73,27 @@
       "docs/serve-openapi-bundle-v1.json",
       "tests/server_cuda_quota_test.cpp"
     ],
-    "tested_manifest_sha256": "0d2b6dbc87f96b777a09a7405caf974f5d1c7866ea6e91e7458619ce01f40711",
-    "engine": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
-    "protocol": "dd080fbda0232417a3a0dad2205364319b29997dbede5f146cc71d97152e0ffa",
+    "tested_manifest_sha256": "52b94f208541447707d58d75a7e959f818895932c6ef1bffc4dd272e17a9ac6e",
+    "engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+    "protocol": "490e52a7f30894717c639fc1e17735f1884aaee77b88cff1161c7c725d2dc345",
     "native_compiled_objects": 7,
     "affected_runtime": {
       "src/server/responses_plan.cpp": {
         "before": "32d215b06a6c340b845d99fef0d4702b9083ca8d0ee39cd4851143bdb9ed88cd",
-        "after": "3e5704b9816a78a5bbaeaf45e331aefc55db1d2a725179aa87e31fd1905fb7f0"
+        "after": "0dd68f1639428afd1eeb10a6d44af0e70b06c35d4c99eb16417f68fd6512491b"
       }
     },
     "auxiliary_source_changes": {
-      "tools/serve_audit/inventory.json": "f1380caed0e375ec98880344706667a0f236af78987fc0c73ca1db7eca7f42cd"
+      "tools/serve_audit/inventory.json": "9cdfad8a18b1a73996374135fb7f422abea65e9bf8afd75e0f45178605f75656"
     }
   },
   "reproduced_binary": {
     "status": "PASS",
-    "engine": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
-    "protocol": "dd080fbda0232417a3a0dad2205364319b29997dbede5f146cc71d97152e0ffa",
+    "engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+    "protocol": "490e52a7f30894717c639fc1e17735f1884aaee77b88cff1161c7c725d2dc345",
     "precursor_engine": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
     "precursor_protocol": "9aa4a975b92b9a8e2f797af344e6ed429d49801b569bb4bce0d9323210f93b66",
-    "archive": "2a7259dd7bad29361d5a2e9711e7f7c1330495c863eed9279bdb74c041c70fbc",
+    "archive": "87730407b81029ec7663dc24d740888dbc30bc244c4edae93748fa5be88bfe68",
     "precursor_archive": "4a7c2884db1b159ec9363870aa54163c0e302c7b7ef10b72e9e054572be4a497",
     "native_inputs": 1122,
     "compiler_targets": [
@@ -108,13 +108,13 @@
     "native_delta": {
       "src/server/responses_plan.cpp": {
         "before": "32d215b06a6c340b845d99fef0d4702b9083ca8d0ee39cd4851143bdb9ed88cd",
-        "after": "3e5704b9816a78a5bbaeaf45e331aefc55db1d2a725179aa87e31fd1905fb7f0"
+        "after": "0dd68f1639428afd1eeb10a6d44af0e70b06c35d4c99eb16417f68fd6512491b"
       }
     }
   },
   "context_function_sha256": {
     "before": "07024f750602d1f7a4b3334a0bc2e74f4a90d85588fd559e54332b8145e93199",
-    "after": "6e864127679595d9f1e209c05462780205cd9e76824620ce839c05644a27b025"
+    "after": "900247db7c64b1dc6e8ae54de6804dd67ac5b9902e1e02a6eb5ff5587f3749b7"
   },
   "source_note": "Canonical and qualified sources already differ in managed agent UTC guidance above this function. Both original prefixes are byte-for-byte preserved. Both full context functions now match.",
   "sdk_actor_sha256": "1a906ff80b1d98869887dc077c7fb7e7c4c988e1f21f1d3fd0d06e17e4baa4ec",

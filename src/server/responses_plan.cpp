@@ -924,7 +924,8 @@ Status FitResponsesContext(const ResponsesEnvelope& envelope,
                type == "custom_tool_call_output" ||
                type == "local_shell_call_output" ||
                type == "apply_patch_call_output" ||
-               type == "shell_call_output" || type == "multi_agent_call_output") {
+               type == "shell_call_output" ||
+               type == "multi_agent_call_output") {
       const auto id =
           type == "local_shell_call_output"
               ? items[i].GetString("call_id", items[i].GetString("id"))

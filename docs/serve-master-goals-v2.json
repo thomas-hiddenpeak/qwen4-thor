@@ -3967,7 +3967,7 @@
         "stage": "targeted_cpu_verified",
         "old_reproductions": 2,
         "targeted_cpu_passed": 16,
-        "native_engine_sha256": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
+        "native_engine_sha256": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
         "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json"
       }
     },
@@ -5040,7 +5040,7 @@
         "stage": "targeted_cpu_verified",
         "old_reproductions": 2,
         "targeted_cpu_passed": 16,
-        "native_engine_sha256": "a46e76ae020389db2b429f00882d26ef8f38a05b38c44ff39a2279942011451d",
+        "native_engine_sha256": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
         "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json"
       }
     },
