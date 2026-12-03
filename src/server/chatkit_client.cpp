@@ -80,9 +80,19 @@ ObjectReply UserInput(ObjectStore& objects, const StateAccess& access,
 // The browser can act on a known admission error. Model and internal tool
 // error messages may contain workflow data, so use public descriptions.
 ObjectReply GenerationFailure(const Json& response) {
+  const auto status = response.GetString("status");
+  if (status == "cancelled")
+    return Error(409, "response_cancelled", "The response was cancelled.");
+  if (status == "incomplete") {
+    const auto* details = response.Find("incomplete_details");
+    const auto reason = details ? details->GetString("reason") : "";
+    if (reason == "max_output_tokens")
+      return Error(400, reason, "The response reached its output token limit.");
+    if (reason == "content_filter")
+      return Error(400, reason, "The content filter stopped the response.");
+  }
   const auto* failure = response.Find("error");
-  if (response.GetString("status") == "failed" && failure &&
-      failure->IsObject()) {
+  if (status == "failed" && failure && failure->IsObject()) {
     const auto code = failure->GetString("code");
     if (code == "client_prompt_limit_exceeded")
       return Error(400, code,

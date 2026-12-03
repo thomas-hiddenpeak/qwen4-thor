@@ -1321,8 +1321,9 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
                       {"id", String("fc_form")},
                       {"call_id", String("call_form")},
                       {"arguments", String(OutputJson(args))}});
-  const auto response =
-      Object({{"created_at", Number(17)}, {"output", Array({call})}});
+  const auto response = Object({{"created_at", Number(17)},
+                                {"status", String("completed")},
+                                {"output", Array({call})}});
   const auto plain = chatkit_detail::ProjectOutput(response, "cthr_project");
   Q4T_CHECK(plain.ok() && !plain.value.array.at(0).Has("browser_form"));
   auto rows = chatkit_detail::ProjectOutput(response, "cthr_project", "ask");
@@ -1364,7 +1365,8 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
             item.GetString("status") == "completed");
   Set(&call, "arguments", String(R"({"inputs":[]})"));
   const auto invalid_form = chatkit_detail::ProjectOutput(
-      Object({{"output", Array({call})}}), "cthr_project", "ask");
+      Object({{"status", String("completed")}, {"output", Array({call})}}),
+      "cthr_project", "ask");
   Q4T_CHECK(invalid_form.ok() &&
             !invalid_form.value.array.at(0).Has("browser_form"));
   return true;
@@ -1389,6 +1391,33 @@ Q4T_TEST(chatkit_registered_web_search_preserves_scope_and_access_mode) {
   Q4T_CHECK(NativeAgentWebSearch(declaration).GetBool("external_web_access"));
   Set(&declaration, "mode", String("disabled"));
   Q4T_CHECK(NativeAgentWebSearch(declaration).IsNull());
+  return true;
+}
+
+Q4T_TEST(chatkit_publishes_only_confirmed_function_calls) {
+  struct Case {
+    const char* response;
+    const char* item;
+    bool visible;
+  };
+  const Case cases[] = {
+      {"completed", nullptr, true},         {"completed", "completed", true},
+      {"completed", "incomplete", false},   {"incomplete", "completed", true},
+      {"incomplete", nullptr, false},       {"incomplete", "incomplete", false},
+      {"incomplete", "in_progress", false}, {"failed", "completed", false},
+      {"cancelled", "completed", false}};
+  for (const auto& test : cases) {
+    auto call = Object({{"type", String("function_call")},
+                        {"id", String("fc_read")},
+                        {"call_id", String("call_read")},
+                        {"name", String("lookup")},
+                        {"arguments", String("{}")}});
+    if (test.item) Set(&call, "status", String(test.item));
+    auto response = Object({{"status", String(test.response)},
+                            {"output", Array({std::move(call)})}});
+    const auto rows = chatkit_detail::ProjectOutput(response, "cthr_reader");
+    Q4T_CHECK(rows.ok() && rows.value.array.size() == (test.visible ? 1U : 0U));
+  }
   return true;
 }
 
@@ -1550,6 +1579,7 @@ Q4T_TEST(
     {"id":"rs_1","type":"reasoning","summary":[{"type":"summary_text","text":"first"}]}
   ]})",
                           &response));
+  Set(&response, "status", String("completed"));
   auto first = chatkit_detail::ProjectOutput(response, "cthr_a");
   Q4T_CHECK(first.ok() && first.value.array.size() == 2);
   const auto* seed = chatkit_detail::ResumableWorkflow(first.value);
@@ -1717,6 +1747,7 @@ Q4T_TEST(chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes) {
   Q4T_CHECK(io::ParseJson(
       R"({"created_at":100,"output":[{"type":"function_call","id":"fc_x","call_id":"call_x","name":"lookup","arguments":"{}"}]})",
       &response, true));
+  Set(&response, "status", String("completed"));
   auto output = chatkit_detail::ProjectOutput(response, "cthr_1");
   Q4T_CHECK(output.ok() && output.value.array.size() == 1);
   auto item = output.value.array.front();

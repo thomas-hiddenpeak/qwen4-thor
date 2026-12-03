@@ -1964,7 +1964,7 @@
     {
       "id": "A04",
       "required": true,
-      "state": "implemented_validated_delivered",
+      "state": "core_tool_protocol_delivered_chatkit_terminal_extension_in_progress",
       "implementation": "工具选择/allowed_tools、legacy functions迁移、自定义工具形状、逐片参数/多调用流及完成语义",
       "acceptance": "标准客户端重组调用与参数；截断不执行工具、最终结果关联一致；不将只发终态冒充增量工具流",
       "depends_on": [
@@ -1979,7 +1979,8 @@
         "docs/SERVE_CUSTOM_TOOLS_2026-11-08.md",
         "docs/evidence/serve-custom-tools-20261108/index.json",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "evidence/serve-tool-enum-padding-20261123/README.md"
+        "evidence/serve-tool-enum-padding-20261123/README.md",
+        "evidence/serve-chatkit-terminal-history-20261203/cpu.json"
       ],
       "release": {
         "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
@@ -2003,7 +2004,9 @@
           "full_task_complete": true
         }
       ],
-      "remaining_required": [],
+      "remaining_required": [
+        "Verify and deliver the ChatKit projection of incomplete and cancelled turns over real TLS, including the existing-thread and confirmed-tool paths."
+      ],
       "active_subset": null,
       "current_audit": {
         "date": "2026-11-16",
@@ -2259,7 +2262,8 @@
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
         "evidence/serve-mediawiki-search-20261202/managed.json",
-        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "evidence/serve-chatkit-terminal-history-20261203/cpu.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3952,7 +3956,8 @@
         "evidence/serve-chatkit-admission-20261203/business.json",
         "evidence/serve-chatkit-admission-20261203/registered-base.json",
         "evidence/serve-chatkit-admission-20261203/qualification.json",
-        "evidence/serve-chatkit-admission-20261203/packages.json"
+        "evidence/serve-chatkit-admission-20261203/packages.json",
+        "evidence/serve-chatkit-terminal-history-20261203/cpu.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -9392,7 +9397,8 @@
         "evidence/serve-chatkit-admission-20261203/business.json",
         "evidence/serve-chatkit-admission-20261203/registered-base.json",
         "evidence/serve-chatkit-admission-20261203/qualification.json",
-        "evidence/serve-chatkit-admission-20261203/packages.json"
+        "evidence/serve-chatkit-admission-20261203/packages.json",
+        "evidence/serve-chatkit-terminal-history-20261203/cpu.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",

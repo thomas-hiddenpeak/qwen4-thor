@@ -528,6 +528,166 @@ Q4T_TEST(chatkit_failed_generation_reports_actionable_limits_on_the_stream) {
   return true;
 }
 
+Q4T_TEST(chatkit_browser_preserves_the_reason_and_text_of_an_unfinished_turn) {
+  struct Outcome {
+    std::string_view reason;
+    std::string_view message;
+  };
+  const Outcome cases[] = {
+      {"max_output_tokens", "The response reached its output token limit."},
+      {"content_filter", "The content filter stopped the response."},
+      {"cancelled", "The response was cancelled."},
+  };
+  const auto request = Parse(R"({"type":"threads.create","params":{"input":{
+    "content":[{"type":"input_text","text":"Read the project record."}],
+    "attachments":[],"inference_options":{}}}})");
+  for (const auto& [reason, message] : cases) {
+    BrowserFixture browser(
+        R"({"model":"cpu"})", [reason](ResponsesJobs::Job& job) {
+          ResponseDelta text;
+          text.kind = ResponseDelta::Kind::kContent;
+          text.text = "Published fragment";
+          std::string wire;
+          if (!job.run->Append(text, "null", &wire))
+            throw std::runtime_error("ChatKit partial text");
+          if (reason == "cancelled") {
+            job.control->Cancel();
+            return;
+          }
+          if (!job.run
+                   ->Finish(true, 0, {5, 0, 2, 0}, std::time(nullptr), &wire,
+                            reason == "content_filter")
+                   .ok())
+            throw std::runtime_error("ChatKit incomplete response");
+        });
+    const auto wire = browser.Send(request, browser.secret);
+    Q4T_CHECK(wire.starts_with("HTTP/1.1 200"));
+    const auto first = wire.find("data: ");
+    const auto last = wire.rfind("data: ");
+    Q4T_CHECK(first != wire.npos && last > first && last != wire.npos);
+    auto opened =
+        Parse(wire.substr(first + 6, wire.find('\r', first) - (first + 6)));
+    Q4T_CHECK(opened.GetString("type") == "thread.created");
+    const auto id = opened.Find("thread")->GetString("id");
+    auto rows = HandleChatKit(browser.objects, Access(), "GET",
+                              "/v1/chatkit/threads/" + id + "/items", "");
+    Q4T_CHECK(Ok(rows) &&
+              OutputJson(rows.value).contains("Published fragment"));
+    const auto terminal = Parse(wire.substr(last + 6));
+    Q4T_CHECK(terminal.GetString("type") == "error" &&
+              terminal.GetString("code") == "custom" &&
+              terminal.GetString("message") == message &&
+              !terminal.GetBool("allow_retry", true));
+  }
+  return true;
+}
+
+Q4T_TEST(chatkit_unconfirmed_function_arguments_leave_the_thread_usable) {
+  const auto request = Parse(R"({"type":"threads.create","params":{"input":{
+    "content":[{"type":"input_text","text":"Read the project record."}],
+    "attachments":[],"inference_options":{}}}})");
+  auto capabilities = Config();
+  capabilities.structured = true;
+  struct Call {
+    std::string arguments;
+    bool confirmed;
+  };
+  const Call calls[] = {{"{", false}, {"{}", false}, {"{}", true}};
+  for (const auto& [arguments, confirmed] : calls) {
+    std::atomic<int> runs{0};
+    BrowserFixture browser(
+        R"({"model":"cpu","tools":[{"type":"function","name":"lookup",
+        "description":"Read the project receipt.","parameters":{"type":"object",
+        "properties":{},"additionalProperties":false,"required":[]}}]})",
+        [&](ResponsesJobs::Job& job) {
+          if (runs++ != 0) return Complete(job);
+          ResponseDelta tool;
+          tool.kind = ResponseDelta::Kind::kTool;
+          tool.tool_start = true;
+          tool.call = {0, "call_record", "lookup", arguments, false};
+          std::string wire;
+          if (!job.run->Append(tool, "null", &wire) ||
+              !job.run
+                   ->Finish(!confirmed, confirmed ? 1 : 0, {5, 0, 2, 0},
+                            std::time(nullptr), &wire)
+                   .ok())
+            throw std::runtime_error("ChatKit partial tool item");
+        },
+        capabilities);
+    const auto wire = browser.Send(request, browser.secret);
+    const auto first = wire.find("data: ");
+    Q4T_CHECK(wire.starts_with("HTTP/1.1 200") && first != wire.npos);
+    auto opened =
+        Parse(wire.substr(first + 6, wire.find('\r', first) - (first + 6)));
+    Q4T_CHECK(opened.GetString("type") == "thread.created");
+    const auto thread = *opened.Find("thread")->Find("id");
+    const auto items = HandleChatKit(
+        browser.objects, Access(), "GET",
+        "/v1/chatkit/threads/" + thread.str + "/items?order=asc", "");
+    Q4T_CHECK(Ok(items) && items.value.GetArray("data") &&
+              items.value.GetArray("data")->array.size() ==
+                  (confirmed ? 2U : 1U));
+    Q4T_CHECK(wire.contains("\"type\":\"client_tool_call\"") == confirmed);
+    ObjectRequest read;
+    read.kind = ObjectKind::kChatKitThread;
+    read.scope = Access().scope;
+    read.id = thread.str;
+    const auto row = browser.objects.Execute(read, Access().deadline);
+    Q4T_CHECK(Ok(row));
+    const auto id = row.value.Find("data")->GetString("last_response");
+    const auto saved = ResponsesState(browser.objects).Retrieve(id, Access());
+    const auto status = confirmed ? "completed" : "incomplete";
+    Q4T_CHECK(Ok(saved) && saved.value.GetString("status") == status);
+    const auto* output = saved.value.GetArray("output");
+    Q4T_CHECK(output && output->array.size() == 1 &&
+              output->array.front().GetString("arguments") == arguments &&
+              output->array.front().GetString("status") == status);
+    if (arguments == "{}") {
+      // This is the thread representation written by the older projector.
+      auto legacy = read;
+      legacy.operation = ObjectOperation::kPut;
+      legacy.expected_revision = row.value.GetInt("revision");
+      legacy.expires_at = row.value.GetInt("expires_at");
+      legacy.data = *row.value.Find("data");
+      std::erase_if(legacy.data.object, [](const auto& field) {
+        return field.first == "checked_client_calls_for";
+      });
+      if (!confirmed) {
+        auto pending = Parse(R"({"type":"chatkit.client_tool_call",
+        "object":"chatkit.thread_item","status":"in_progress","name":"lookup",
+        "arguments":"{}","call_id":"call_record","created_at":1,
+        "output":null})");
+        Set(&pending, "id", *output->array.front().Find("id"));
+        Set(&pending, "thread_id", thread);
+        Field(&legacy.data, "items")->array.push_back(std::move(pending));
+      }
+      Q4T_CHECK(Ok(browser.objects.Execute(legacy, Access().deadline)));
+      const auto history =
+          HandleChatKit(browser.objects, Access(), "GET",
+                        "/v1/chatkit/threads/" + thread.str + "/items", "");
+      Q4T_CHECK(Ok(history) && history.value.GetArray("data") &&
+                history.value.GetArray("data")->array.size() ==
+                    (confirmed ? 2U : 1U));
+    }
+    auto result = Parse(R"({"type":"threads.add_client_tool_output",
+                            "params":{"result":{}}})");
+    Set(Field(&result, "params"), "thread_id", thread);
+    if (confirmed) {
+      const auto accepted = browser.Send(result, browser.secret);
+      Q4T_CHECK(accepted.contains("actual worker output") && runs == 2);
+    }
+    Q4T_CHECK(browser.Send(result, browser.secret).starts_with("HTTP/1.1 409"));
+    if (confirmed) continue;
+    auto next = request;
+    Set(&next, "type", object_detail::String("threads.add_user_message"));
+    Set(Field(&next, "params"), "thread_id", thread);
+    Q4T_CHECK(
+        browser.Send(next, browser.secret).contains("actual worker output"));
+    Q4T_CHECK(runs == 2);
+  }
+  return true;
+}
+
 Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
   BrowserFixture f;
   auto& objects = f.objects;

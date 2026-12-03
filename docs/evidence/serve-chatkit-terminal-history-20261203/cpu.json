@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-03",
+  "scope": [
+    "A04",
+    "A07",
+    "A08",
+    "A12"
+  ],
+  "source_parent": "dc04b48046d1a0c7789638ba072166385b60f43f",
+  "source_sha256": {
+    "src/server/chatkit_client.cpp": "b97ab29ac6ef613d5332bf6fdac1922ebce61df5008cc10478d7003b62080a43",
+    "src/server/chatkit_thread_state.cpp": "069b119cfc8fbb0e7a47f968115cdcca0a2aa9c8bde105f234ee097e59af233f",
+    "tests/server_chatkit_test.cpp": "e4896744f0db5de437248b26036a7d69631f359c9ba974d4e7c079d278479935",
+    "tests/server_responses_jobs_test.cpp": "212b5b27ae1af97b3d5d0ecfb6cc44cb5a2f5797f03b0ad9659d116dac597ca5"
+  },
+  "control": {
+    "runtime": "Retained host executable components. The six affected browser/Responses implementation files matched the reviewed source parent.",
+    "fixture": "The public ChatKit handler over a socket pair, real background Responses execution and object storage; the model delta producer was supplied by the CPU fixture.",
+    "preparation": [
+      "Initial synthetic function declaration was missing its description.",
+      "Second fixture attempt had not enabled the structured output capability needed by the real planner.",
+      "A separate diagnostic-only observer initially failed compilation; production and test expectations were unchanged."
+    ],
+    "normal_assertions_failed": 2,
+    "results": {
+      "max_output_tokens": "generic retryable failure",
+      "content_filter": "generic retryable failure",
+      "cancelled": "generic retryable failure",
+      "unconfirmed_malformed_arguments": "management GET returned chatkit_thread_invalid",
+      "unconfirmed_valid_json": "browser received a pending call and history held two items; the old-behavior observer stopped before any tool submission"
+    }
+  },
+  "candidate": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "host_binary_sha256": "86559bc96050c27a6996d43ef1536408cd01730ed2c6d17643f64438b74199bf",
+    "cases": [
+      "chatkit_browser_preserves_the_reason_and_text_of_an_unfinished_turn",
+      "chatkit_unconfirmed_function_arguments_leave_the_thread_usable",
+      "chatkit_publishes_only_confirmed_function_calls",
+      "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+      "chatkit_structured_answers_keep_browser_and_management_identity",
+      "chatkit_cancelled_generation_keeps_only_nonempty_assistant_output",
+      "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+      "chatkit_open_workflow_resumes_before_original_tool_and_drops_pending_cancel",
+      "chatkit_keeps_original_journal_until_thread_advances_or_is_deleted",
+      "chatkit_retry_replays_unpublished_input_from_cancelled_turn",
+      "chatkit_generation_errors_finish_only_a_delivered_browser_stream",
+      "chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap",
+      "responses_output_incomplete_never_completes_partial_tool",
+      "responses_output_failure_has_no_success_or_tool_done"
+    ],
+    "streamed_reason_and_saved_partial_text": [
+      "max_output_tokens",
+      "content_filter",
+      "cancelled"
+    ],
+    "tool_status_shapes_checked": 9,
+    "unconfirmed_arguments": [
+      "{",
+      "{}"
+    ],
+    "unconfirmed_submission_status": 409,
+    "continued_same_thread_after_unconfirmed": true,
+    "confirmed_call_accepted_once": true,
+    "duplicate_submission_status": 409,
+    "legacy_pending_projection": "The real store was seeded with old-format rows for both confirmed and unconfirmed calls; subsequent reads and writes used the normal revision and ownership checks. The original retained Response kept its item-level completion state."
+  },
+  "inventory": {
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "native_build": {
+    "status": "PASS",
+    "control_engine": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+    "control_protocol": "18f2288db8c0a95667f14374b109ae9b5b16ea33ab60dfcf9ca33bba2ebfbada",
+    "control_archive": "10966406925665b5a4f4851f31ff15fcd1605ce9a898d3bd3ef96d231bbf6bd5",
+    "engine": "18f68e7794ae613eb128e800421a59da5f9a1500ae4f17c0d48530cf14916357",
+    "protocol": "796bb31cc662710f9e11c88a1c6be31029b8a3000fc2392396f7cc67519804c1",
+    "archive": "96e8d527559d3c286ad0805b3c740babca81ec3c1d8b47be50e5d7d8d43b0af1",
+    "native_inputs": 1122,
+    "reviewed_source": {
+      "src/server/chatkit_client.cpp": "b97ab29ac6ef613d5332bf6fdac1922ebce61df5008cc10478d7003b62080a43",
+      "src/server/chatkit_thread_state.cpp": "069b119cfc8fbb0e7a47f968115cdcca0a2aa9c8bde105f234ee097e59af233f"
+    },
+    "native_delta": {
+      "src/server/chatkit_client.cpp": {
+        "before": "99c29bf4a4dad1aa293566fbc8289fd69d72f79e04b35a711081ebfd06131b5d",
+        "after": "20cff5d4f414e6dfb294d33bae7efa00cefc73c92de13256055b9dc105eeca4f"
+      },
+      "src/server/chatkit_thread_state.cpp": {
+        "before": "b27aa34327ccec661cbad80659ea855a3c0de69101ee431a9f197cfed8fb79dc",
+        "after": "069b119cfc8fbb0e7a47f968115cdcca0a2aa9c8bde105f234ee097e59af233f"
+      }
+    },
+    "compiler_targets": [
+      "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chatkit_client.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chatkit_thread_state.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o"
+    ],
+    "preserved_device_differences": [
+      "The independent ConfigureAgentTimeAwareness call in the source branch is absent from the qualified predecessor and this build."
+    ]
+  },
+  "record_directory": "build/chatkit-terminal",
+  "record_sha256": {
+    "before.log": "9355ddb158ac67a47f842e8421fde14526801c63293b5e158fafe75fac0a7346",
+    "before-02/before.log": "8bcf0ed21e23c7b3f7f08e987d91a19c73cfa4548317dcaa46d869f0197fcd77",
+    "before-03/before.log": "febaae0ae5ec613864b06d7075443962459015364dee636bdea20711e1da38fc",
+    "old-terminal-observations/before-compile.log": "ad4a5a29854a989926ccc56acb7e6c4f4798dd3b27b1283a0feb353a340fd382",
+    "old-terminal-observations-02/before.log": "80d347a03a43a09938a2186ffed9c883225cd1bed0ee18347416e16e0f643dea",
+    "host-required.txt": "7906e6bae8ef475e3111065ee18d015a95608a1a3faa7b7adce5e490a9fe1bfe",
+    "host-configure.log": "ea5d0e3d7ca78d13fe9042b0d6a7c8f2ffec7d08236634c0e5a4af7521a64256",
+    "host-build-01.log": "ceb245935aa93a478e8dc8b5cd4e6170af69c50c2350f70bae24ea776c8efccf",
+    "host-build-final-01.log": "f9acc2bebf18a840aeab8767e844c1f9349a0f5ef5c168039c849b58ad33b41a",
+    "host-cases-01.log": "0a4b5baac6bdd628f3ec741b76bfd3dc9a9ffe43f52a37a9bf159aecb3003b76",
+    "inventory-before.json": "364eb1bed98840d2fa32cd9ab893cc19ec5d8f72ca88eb1556f561f72b96b938",
+    "inventory-checked.json": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+    "native-01/result.json": "dbfe979e595b930412c9ea0f85c983e1bc61b81b11878d2d27482fda00ca216f"
+  },
+  "pending": [
+    "Real-model browser/official SDK short check, including the output budget edge and confirmed read-only project tool backfill.",
+    "Issuance and upgrade/rollback evidence for this new ChatKit behavior."
+  ]
+}

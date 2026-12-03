@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <ctime>
 #include <optional>
+#include <unordered_map>
 
 #include "object_protocol.h"
 #include "q4t/server/input_contract.h"
@@ -28,6 +29,54 @@ std::string Date(int64_t timestamp) {
 
 ObjectReply Corrupt() {
   return Error(503, "chatkit_thread_invalid", "Invalid stored ChatKit thread");
+}
+
+bool ConfirmedClientCall(const Json& response, const Json& call) {
+  const auto terminal = response.GetString("status");
+  if (terminal != "completed" && terminal != "incomplete") return false;
+  const auto* status = call.Find("status");
+  // Older successful responses can omit the optional per-item status.
+  if (!status || status->IsNull()) return terminal == "completed";
+  return status->IsString() && status->str == "completed";
+}
+
+// An older release could save valid JSON arguments before the model
+// confirmed a call. Resolve a still-pending item against its retained
+// Response before exposing it again. A later thread write saves this view
+// with the ordinary revision check.
+ObjectReply CheckStoredClientCalls(ObjectStore& objects,
+                                   const StateAccess& access,
+                                   ObjectReply found) {
+  auto& data = Field(found.value, "data");
+  const auto last = data.GetString("last_response");
+  auto& items = Field(data, "items").array;
+  const auto pending = [](const Json& item) {
+    return item.GetString("type") == "chatkit.client_tool_call" &&
+           item.GetString("status") == "in_progress";
+  };
+  if (last.empty() || data.GetString("checked_client_calls_for") == last ||
+      std::ranges::none_of(items, pending))
+    return found;
+  auto previous = ResponsesState(objects).ReadRecord(last, access);
+  if (!previous.ok()) return previous;
+  const auto* response = previous.value.Find("response");
+  const auto* output = response ? response->GetArray("output") : nullptr;
+  const auto* thread = data.Find("thread");
+  if (!output || response->GetString("id") != last || !thread ||
+      previous.value.GetString("chatkit_thread_id") != thread->GetString("id"))
+    return Corrupt();
+  std::unordered_map<std::string, std::string> unfinished;
+  for (const auto& call : output->array)
+    if (call.GetString("type") == "function_call" &&
+        !ConfirmedClientCall(*response, call))
+      unfinished.emplace(call.GetString("id"), call.GetString("call_id"));
+  std::erase_if(items, [&](const Json& item) {
+    if (!pending(item)) return false;
+    auto it = unfinished.find(item.GetString("id"));
+    return it != unfinished.end() && it->second == item.GetString("call_id");
+  });
+  Set(&data, "checked_client_calls_for", String(last));
+  return found;
 }
 
 bool Owns(const Json& data, const Grant& grant) {
@@ -234,6 +283,7 @@ ObjectReply ProjectOutput(const Json& response, const std::string& id,
     }
     if (cancelled && !HasPartialAssistantText(item)) continue;
     if (item.GetString("type") == "function_call") {
+      if (!ConfirmedClientCall(response, item)) continue;
       Json arguments;
       if (item.GetString("call_id").empty() || item.GetString("name").empty() ||
           !io::ParseJson(item.GetString("arguments"), &arguments, true,
@@ -371,7 +421,8 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
       }
     }
     const auto pending = data.GetString("pending_response");
-    if (pending.empty()) return found;
+    if (pending.empty())
+      return CheckStoredClientCalls(objects, access, std::move(found));
     ResponsesState state(objects);
     Json times;
     auto retrieved = state.Retrieve(pending, access, &times);
@@ -402,6 +453,7 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
       }
     }
     Set(&data, "last_response", String(pending));
+    Set(&data, "checked_client_calls_for", String(pending));
     Set(&data, "pending_response", {});
     std::erase_if(data.object, [](const auto& field) {
       return field.first == "pending_form_tool" ||
