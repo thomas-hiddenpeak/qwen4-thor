@@ -35,6 +35,8 @@ struct ResponsesEnvelope {
   // A native model summary was authenticated or created for this execution.
   bool has_compaction_memory = false;
   bool managed_agent_tools = false;
+  // Derived from the owning thread's admitted input, including queued replay.
+  bool chatkit_tool_result = false;
   bool session_automations = false;
   bool agent_time_awareness = false;  // Owned Agent settings for this step.
   uint16_t session_skill_reader = 0;

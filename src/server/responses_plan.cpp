@@ -757,6 +757,18 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   ResponsesGenerationPlan result;
   auto request = envelope.request;
   Set(&request, "input", resolved_input);
+  if (envelope.chatkit_tool_result && !resolved_input.array.empty() &&
+      resolved_input.array.back().GetString("type") == "function_call_output") {
+    // Keep this turn's guidance out of the signed workflow and public journal.
+    auto instructions = request.GetString("instructions");
+    if (!instructions.empty()) instructions += "\n\n";
+    instructions +=
+        "When a function returns data that answers the user's question, use "
+        "that data to give the answer in the requested format. If the returned "
+        "data is insufficient, continue with the appropriate tool or explain "
+        "what is missing.";
+    Set(&request, "instructions", String(std::move(instructions)));
+  }
   auto status = NormalizeResponsesInput(
       request, &result.input, error, config.count_input_only, false, false,
       envelope.mcp_content.IsNull() ? nullptr : &envelope.mcp_content,

@@ -1982,7 +1982,9 @@
         "evidence/serve-tool-enum-padding-20261123/README.md",
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
-        "evidence/serve-chatkit-terminal-history-20261203/business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
+        "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json"
       ],
       "release": {
         "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
@@ -2032,6 +2034,13 @@
         "binary_sha256": "f8677aaff4795529dfb8a2fd516887cb44c265d1f5ff22514765c970941c13b7",
         "manifest_sha256": "6be35d371a166bbfe78e769cc65ddce5897cbc68fdac0becc17602a7234a5d40",
         "record": "docs/evidence/serve-custom-tools-20261108/delivery-01/result.json"
+      },
+      "chatkit_tool_result_default_20261203": {
+        "state": "real_primary_and_light_passed",
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
+        "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "registered_at_test": 668,
+        "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff"
       }
     },
     {
@@ -13690,7 +13699,9 @@
         "evidence/serve-chatkit-admission-20261203/qualification.json",
         "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
-        "evidence/serve-chatkit-terminal-history-20261203/business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
+        "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15209,6 +15220,13 @@
         "quality": "Two default-temperature answers failed on public revision 668. Identical-prompt temperature-zero Responses replay returned 668.",
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "default_release_candidate_accepted": false
+      },
+      "chatkit_tool_result_default_20261203": {
+        "state": "real_primary_and_light_passed",
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
+        "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "registered_at_test": 668,
+        "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff"
       }
     },
     {
