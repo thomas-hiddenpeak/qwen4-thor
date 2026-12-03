@@ -348,7 +348,8 @@ Q4T_TEST(responses_background_lost_start_receipt_never_starts_or_overwrites) {
   } reset;
   ObjectWorkerEntryForTesting("--q4t-object-worker-second-put-lost-ack");
   Fixture f;
-  f.options.io_timeout_ms = 250;
+  // The worker drops its second durable put reply. The first write and cold
+  // worker startup use the normal store timeout.
   ObjectStore objects(f.options);
   ResponsesExecution run(objects);
   Q4T_CHECK(Ok(Prepare(run)));
