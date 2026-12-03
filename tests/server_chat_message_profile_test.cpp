@@ -643,9 +643,9 @@ Q4T_TEST(refusal_template_native_instruction_and_raw_cache_identity) {
   std::vector<q4t::server::ChatMessageSpan> spans;
   Q4T_CHECK(
       RenderChatPrompt(request, {"POLICY", "private query"}, &adapted, &spans));
-  Q4T_CHECK(adapted.find("When declining a request, enclose the reason for "
-                         "declining between <q4t_refusal> and </q4t_refusal>.") !=
-            adapted.npos);
+  Q4T_CHECK(adapted.find("When declining a request, enclose the reason "
+                         "for declining between <q4t_refusal> and "
+                         "</q4t_refusal>.") != adapted.npos);
   Q4T_CHECK(adapted.find("For every answer that fulfills the request, begin "
                          "directly with the answer") != adapted.npos);
   Q4T_CHECK(adapted.find("Leave such answers unwrapped.") != adapted.npos);
