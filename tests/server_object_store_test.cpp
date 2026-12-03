@@ -386,6 +386,90 @@ Q4T_TEST(object_store_io_failure_recovers_without_replaying_write) {
   return true;
 }
 
+Q4T_TEST(object_store_recovers_incomplete_initial_format) {
+  constexpr std::string_view format = "q4t-native-object-store-v1\n";
+  for (const auto size : {0u, 7u}) {
+    Fixture f;
+    fs::create_directory(f.options.directory);
+    chmod(f.options.directory.c_str(), 0700);
+    const auto marker = fs::path(f.options.directory) / ".q4t-format";
+    std::ofstream(marker) << format.substr(0, size);
+    chmod(marker.c_str(), 0600);
+    const auto temp = marker.parent_path() /
+                      ".q4t-tmp-00000000000000000000000000000000";
+    std::ofstream(temp) << format.substr(0, 5);
+    chmod(temp.c_str(), 0600);
+    {
+      ObjectStore store(f.options);
+      Q4T_CHECK(Ok(Run(store, Request())) && !fs::exists(temp));
+    }
+    ObjectStore reopened(f.options);
+    const auto item = Run(reopened, Request(ObjectOperation::kGet));
+    Q4T_CHECK(Ok(item) && item.value.GetInt("revision") == 1);
+  }
+  return true;
+}
+
+Q4T_TEST(object_store_incomplete_format_preserves_existing_data) {
+  Fixture f;
+  {
+    ObjectStore store(f.options);
+    Q4T_CHECK(Ok(Run(store, Request())));
+  }
+  const auto marker = fs::path(f.options.directory) / ".q4t-format";
+  const auto record = f.Record();
+  std::ofstream(marker) << "q4t-nat";
+  {
+    ObjectStore store(f.options);
+    Q4T_CHECK(Run(store, Request(ObjectOperation::kGet)).code ==
+              "object_io_error");
+  }
+  Q4T_CHECK(fs::file_size(marker) == 7 && fs::exists(record));
+  std::ofstream(marker) << "q4t-native-object-store-v1\n";
+  ObjectStore reopened(f.options);
+  const auto item = Run(reopened, Request(ObjectOperation::kGet));
+  const auto* data = item.value.Find("data");
+  Q4T_CHECK(Ok(item) && item.value.GetInt("revision") == 1 &&
+            data && data->GetString("answer") == "资料✅");
+  return true;
+}
+
+Q4T_TEST(object_store_rejects_unknown_initial_format) {
+  Fixture f;
+  fs::create_directory(f.options.directory);
+  chmod(f.options.directory.c_str(), 0700);
+  const auto marker = fs::path(f.options.directory) / ".q4t-format";
+  std::ofstream(marker) << "q4t-native-object-store-v2\n";
+  chmod(marker.c_str(), 0600);
+  ObjectStore store(f.options);
+  Q4T_CHECK(Run(store, Request()).code == "object_io_error");
+  std::string first_line;
+  std::getline(std::ifstream(marker), first_line);
+  Q4T_CHECK(first_line == "q4t-native-object-store-v2");
+  return true;
+}
+
+Q4T_TEST(object_store_format_repair_preserves_unrecognized_staging) {
+  for (const auto* name : {".q4t-transaction",
+                           ".q4t-tmp-00000000000000000000000000000000"}) {
+    Fixture f;
+    fs::create_directory(f.options.directory);
+    chmod(f.options.directory.c_str(), 0700);
+    const auto marker = fs::path(f.options.directory) / ".q4t-format";
+    const auto other = marker.parent_path() / name;
+    std::ofstream(marker) << "q4t-";
+    std::ofstream(other) << "pending contents";
+    chmod(marker.c_str(), 0600);
+    chmod(other.c_str(), 0600);
+    ObjectStore store(f.options);
+    Q4T_CHECK(Run(store, Request()).code == "object_io_error");
+    std::string contents;
+    std::getline(std::ifstream(other), contents);
+    Q4T_CHECK(fs::file_size(marker) == 4 && contents == "pending contents");
+  }
+  return true;
+}
+
 Q4T_TEST(object_store_timeout_queue_cancellation_and_recovery_budget) {
   Injection inject("--grammar-fixture-silent");
   Fixture f;

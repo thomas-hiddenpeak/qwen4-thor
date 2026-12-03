@@ -2,6 +2,8 @@
 
 设备已登记 rev674，运行意图为 STOPPED。主档与轻量档均可整体裁剪历史代理调用，并向 Chat 和 Responses 客户端返回各自真实的错误字段。两个恢复包在已登记的客户端额度下共完成 34 次 SDK 请求、4 次模型启动，原客户的工具回填均取到发行号 672，独立 Chat 均答 42。登记期间启动模型 0 次。此前发行的 rev672 主包与回退包均已核验，已预检长稳和整机 NVML 冷故障的操作入口。 [设备登记与操作交接](evidence/serve-responses-budget-fields-20261204/delivery.json)
 
+对象存储首次写入遇到磁盘满或短写时，格式标记现在原子发布。旧版遗留的标记前缀可在空库内恢复，含有客户对象、事务日志或未知数据的目录继续报告错误并保留原件。33 项 CPU 检查通过。在 4 MiB 独立文件系统实际写满时，同一模型进程的普通 Chat 仍回答 42。释放空间后，第二次只读探测确认对象存储可用，官方 SDK 成功新建并读回会话和回答 42 的 Responses 记录。本次在 rev672 登记期间验证候选程序，下一步完成主线审查与可回退发行。 [实机回执](evidence/serve-object-store-initialization-20261204/business.json) · [CPU 对照](evidence/serve-object-store-initialization-20261204/cpu.json)
+
 设备登记的 4,096-token 客户端在两个候选包上都收到精确的 Chat 视频帧和 Responses 输出额度错误。模型重建与网关接管后，两个客户各自读回原工具调用，回填真实发行号 672，独立 Chat 均答出 42。恢复后错误的代理调用 ID 定位到原字段，合法的一对调用和结果可正常计数。两次短验共 4 次模型启动、34 次官方 SDK 请求。主档和轻量档的记录均能还原设备已登记的 rev672，包含新代码的发行登记仍待完成。 [实机恢复](evidence/serve-responses-budget-fields-20261204/managed-recovery.json) · [封包与回退证据](evidence/serve-responses-budget-fields-20261204/qualification.json)
 
 Responses 上下文超限的错误现在返回公开字段 `input`。原先主、轻两档在关闭裁剪或保留当前结果时都会返回内部字段 `messages`。修复后，官方 Node SDK 在两档的创建、自动裁剪和 token 计数上均收到 `input`，相同输入走 Chat 仍返回 `messages`，输出额度拒绝返回 `max_output_tokens`。两档在裁掉旧工具历史后均答出 42，存储中保留全部原始输入。43 项定向 CPU 检查及 16 次实机 SDK 请求通过。 [实机对照](evidence/serve-responses-budget-fields-20261204/business.json)

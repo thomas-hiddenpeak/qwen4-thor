@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <chrono>
+#include <cstdio>
 #include <cstring>
 #include <map>
 #include <set>
@@ -139,6 +140,18 @@ bool Hex(std::string_view text, size_t size) {
          std::all_of(text.begin(), text.end(), [](char c) {
            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
          });
+}
+bool StoreTemporary(std::string_view name) {
+  return name.starts_with(".q4t-tmp-") && Hex(name.substr(9), 32);
+}
+constexpr std::string_view kStoreFormat = "q4t-native-object-store-v1\n";
+constexpr size_t kMaxDirectoryEntries = 101024;
+bool ReadFormatPrefix(int fd, std::string* text) {
+  struct stat info {};
+  if (!PrivateFile(fd, &info)) return false;
+  text->clear();
+  return info.st_size == 0 || (ReadAll(fd, kStoreFormat.size(), text) &&
+                               kStoreFormat.starts_with(*text));
 }
 bool ValidFilename(std::string_view name) {
   if (name.size() < 72 || !name.ends_with(".json") || name[64] != '.')
@@ -272,22 +285,7 @@ class DiskStore {
     if (!lock_ || !PrivateFile(lock_.Get(), &info)) return IoError();
     if (flock(lock_.Get(), LOCK_EX | LOCK_NB))
       return Error(503, "object_store_owned", "Object directory already owned");
-    constexpr std::string_view marker = "q4t-native-object-store-v1\n";
-    Fd created(openat(root_.Get(), ".q4t-format",
-                      O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
-                      0600));
-    if (created) {
-      if (!WriteAll(created.Get(), marker) || fsync(created.Get()) ||
-          fsync(root_.Get()))
-        return IoError();
-    } else if (errno != EEXIST) {
-      return IoError();
-    }
-    Fd version(openat(root_.Get(), ".q4t-format",
-                      O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
-    std::string format;
-    if (!version || !ReadAll(version.Get(), 128, &format) || format != marker)
-      return IoError();
+    if (!EnsureFormat()) return IoError();
     if (!Recover()) return IoError();
     Fd scan(openat(root_.Get(), ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC));
     if (!scan) return IoError();
@@ -308,12 +306,11 @@ class DiskStore {
       if (name == "." || name == ".." || name == ".q4t-lock" ||
           name == ".q4t-format")
         continue;
-      if (++scanned > 101024) {
+      if (++scanned > kMaxDirectoryEntries) {
         valid = false;
         break;
       }
-      if (name.starts_with(".q4t-tmp-") &&
-          Hex(std::string_view(name).substr(9), 32)) {
+      if (StoreTemporary(name)) {
         Fd temp(openat(root_.Get(), name.c_str(),
                        O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
         if (!temp || !PrivateFile(temp.Get(), &info) ||
@@ -582,11 +579,59 @@ class DiskStore {
   }
 
  private:
+  // Older workers could expose a short marker during their first write.
+  // Repair only an unused store. A journal, object, or unknown file makes
+  // the cause ambiguous. A prior repair may itself have left a staging file.
+  bool OnlyFormatFiles() const {
+    const int fd = openat(root_.Get(), ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0) return false;
+    DIR* directory = fdopendir(fd);
+    if (!directory) {
+      close(fd);
+      return false;
+    }
+    bool empty = false;
+    for (size_t scanned = 0; scanned <= kMaxDirectoryEntries; ++scanned) {
+      errno = 0;
+      const auto* entry = readdir(directory);
+      if (!entry) {
+        empty = errno == 0;
+        break;
+      }
+      const std::string_view name(entry->d_name);
+      if (name == "." || name == ".." || name == ".q4t-lock" ||
+          name == ".q4t-format")
+        continue;
+      if (!StoreTemporary(name)) break;
+      Fd temp(openat(root_.Get(), entry->d_name,
+                     O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
+      std::string prefix;
+      if (!temp || !ReadFormatPrefix(temp.Get(), &prefix)) break;
+    }
+    closedir(directory);
+    return empty;
+  }
+  bool EnsureFormat() {
+    constexpr auto* name = ".q4t-format";
+    Fd existing(openat(root_.Get(), name,
+                       O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK));
+    if (existing) {
+      std::string prefix;
+      if (!ReadFormatPrefix(existing.Get(), &prefix)) return false;
+      if (prefix == kStoreFormat) return true;
+      if (!OnlyFormatFiles()) return false;
+    } else if (errno != ENOENT) {
+      return false;
+    }
+    bool published;
+    return Publish(name, kStoreFormat, &published, !existing) &&
+           fsync(root_.Get()) == 0;
+  }
   // The durable journal is the commit decision. No reader is admitted until
   // all its already-committed file replacements finish. Recovery applies only
   // storage bytes, never model generation or tool side effects.
-  bool Publish(const std::string& name, std::string_view text,
-               bool* published) {
+  bool Publish(const std::string& name, std::string_view text, bool* published,
+               bool create_only = false) {
     *published = false;
     const auto random = NewObjectId(ObjectKind::kResponse);
     if (random.empty()) return false;
@@ -594,8 +639,11 @@ class DiskStore {
     Fd file(openat(root_.Get(), temporary.c_str(),
                    O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600));
     if (!file) return false;
+    const int dir = root_.Get();
     if (!WriteAll(file.Get(), text) || fsync(file.Get()) ||
-        renameat(root_.Get(), temporary.c_str(), root_.Get(), name.c_str())) {
+        (create_only ? renameat2(dir, temporary.c_str(), dir, name.c_str(),
+                                 RENAME_NOREPLACE)
+                     : renameat(dir, temporary.c_str(), dir, name.c_str()))) {
       unlinkat(root_.Get(), temporary.c_str(), 0);
       return false;
     }
