@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+设备登记的 4,096-token 客户端在两个候选包上都收到精确的 Chat 视频帧和 Responses 输出额度错误。模型重建与网关接管后，两个客户各自读回原工具调用，回填真实发行号 672，独立 Chat 均答出 42。恢复后错误的代理调用 ID 定位到原字段，合法的一对调用和结果可正常计数。两次短验共 4 次模型启动、34 次官方 SDK 请求。主档和轻量档的记录均能还原设备已登记的 rev672，包含新代码的发行登记仍待完成。 [实机恢复](evidence/serve-responses-budget-fields-20261204/managed-recovery.json) · [封包与回退证据](evidence/serve-responses-budget-fields-20261204/qualification.json)
+
 Responses 上下文超限的错误现在返回公开字段 `input`。原先主、轻两档在关闭裁剪或保留当前结果时都会返回内部字段 `messages`。修复后，官方 Node SDK 在两档的创建、自动裁剪和 token 计数上均收到 `input`，相同输入走 Chat 仍返回 `messages`，输出额度拒绝返回 `max_output_tokens`。两档在裁掉旧工具历史后均答出 42，存储中保留全部原始输入。43 项定向 CPU 检查及 16 次实机 SDK 请求通过。 [实机对照](evidence/serve-responses-budget-fields-20261204/business.json)
 
 主档和轻量档经官方 Node SDK 实测，超过 8,192 token 上下文的旧代理记录可整体裁掉，两个回答均为 42，保存的三条原始输入仍可完整读回。当前结果本身超限时返回上下文错误，错误的调用 ID 仍定位到原字段。共 2 次模型启动、10 次 HTTPS 请求，两种上下文超限还会把内部字段 `messages` 返回给 Responses 客户端，字段映射继续修复。设备登记为 rev672。首轮驱动误从运维端口读取能力，额外启动 1 次，业务请求数为 0。 [实机回执](evidence/serve-responses-agent-context-20261204/business.json)

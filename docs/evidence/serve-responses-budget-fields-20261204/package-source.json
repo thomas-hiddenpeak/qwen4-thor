@@ -1,0 +1,86 @@
+{
+  "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+  "source_predecessor": "cc564726337ce98db5d4a38d242505dc8bc5ec97",
+  "canonical_review_head": "d8c1c87080f12deb4cd9b03fdbf9dec9bdf92978",
+  "canonical_before_changes": "d0b7a51a69c97df13249bd378e1680e046b8feef",
+  "qualified_source_inputs": 1350,
+  "native_inputs": 1122,
+  "all_qualified_git_bytes_sha256_checked": true,
+  "tested_manifest_sha256": "5a230f19176f700e67b2f29b164cf5da195eaeb9e841c003fd43cde4c8e905b9",
+  "engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+  "protocol": "a4f114f46272a98596957f96b43477d1496b5d7b9dd2cc0cbaf5f4de3387e080",
+  "physical_stages": [
+    {
+      "source": "f66b146e7d5674ef90e0aff8ebff3db75a65281c",
+      "engine": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
+      "protocol": "9aa4a975b92b9a8e2f797af344e6ed429d49801b569bb4bce0d9323210f93b66",
+      "native": "adb0924e7b3818d0da204cb8f1f083cb3a04b51f37cc0fc9bbaf307e64bd8b62",
+      "report": "8425a69911da6ed39256fe70dd8715ce295f5c9092ee94cf4d4a0211485b50dd"
+    },
+    {
+      "source": "a8e410e4b6e83ad706e1d3efdc5d44e869539c73",
+      "engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+      "protocol": "490e52a7f30894717c639fc1e17735f1884aaee77b88cff1161c7c725d2dc345",
+      "native": "720418b93720cfcfb969872d9d032c115dfd079105836f21933cba94a44a7615",
+      "report": "812c6042989abe8f0022406b61b5975adca158e758be8f6ef2f47f89e0aaf022"
+    },
+    {
+      "source": "73414c7588327f9721aa301c23113b3d042154b0",
+      "engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+      "protocol": "a4f114f46272a98596957f96b43477d1496b5d7b9dd2cc0cbaf5f4de3387e080",
+      "native": "2a5f3a8f7f3bd18113d5a1ffb487cc2adf8d74f94c13a241e2d017974f7a30c3",
+      "report": "3773935711671426c1fa40579961d2ee51266f4240ecb1291bbc29b86447064a"
+    }
+  ],
+  "reviewed_runtime_changes": {
+    "src/server/chat_contract.cpp": {
+      "edited_lines": 167,
+      "patch_lines_sha256": "3a0f39beb792f0c7c43b8e1ae793ae61b5888a59430af2c221e8c8f79e497e58",
+      "physical_file_sha256": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+      "canonical_file_sha256": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a"
+    },
+    "src/server/chat_generation.cpp": {
+      "edited_lines": 8,
+      "patch_lines_sha256": "293f8c889b961bac9097fa4536980f4e8505a31d2f6d8586da847f9448bf3bba",
+      "physical_file_sha256": "71bbcc93fa41d7c1b89b7cb39ea9547172b88fe8a683c2b43900e8108ceaca49",
+      "canonical_file_sha256": "71bbcc93fa41d7c1b89b7cb39ea9547172b88fe8a683c2b43900e8108ceaca49"
+    },
+    "src/server/chat_template.cpp": {
+      "edited_lines": 35,
+      "patch_lines_sha256": "8bdc400666911fcb9b2e4657e9aba37ec72ace794a4fb7027c72de21187f36b2",
+      "physical_file_sha256": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588",
+      "canonical_file_sha256": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+    },
+    "src/server/responses_execution.cpp": {
+      "edited_lines": 1,
+      "patch_lines_sha256": "dbadbb3084cea3b2cf02fdf663371d5bf641420ccdbcfcdb3007677978c0c304",
+      "physical_file_sha256": "fbcf745f34361b7d91f3d9c2141dc2444b67cd7aa6a5b40f7b44e87029e80c12",
+      "canonical_file_sha256": "a423af0d031bea925302c22dbde413ef767b277cdbae74d401b45878dcd0f9b7"
+    },
+    "src/server/responses_input.cpp": {
+      "edited_lines": 8,
+      "patch_lines_sha256": "cdf47d78c054b383ea0ee1a45315e8f6340246304a6afd3943aea11b092420f2",
+      "physical_file_sha256": "98f1b6bbbd410bcf6ad7fafdade91c3e25e63af67bcb78b1e75b750fe5f8bfb2",
+      "canonical_file_sha256": "98f1b6bbbd410bcf6ad7fafdade91c3e25e63af67bcb78b1e75b750fe5f8bfb2"
+    },
+    "src/server/responses_plan.cpp": {
+      "edited_lines": 13,
+      "patch_lines_sha256": "d02434e3424b858e6edf1fbc570f9e800cd612a35b6b7591b48a5f6a6323661d",
+      "physical_file_sha256": "ed6b987bb85b34c0d2f2c16713aa2c8dfbc8ce42a7cade90e5a8da3fa4550689",
+      "canonical_file_sha256": "b8c30de387a9cba8ba85b600a58c61fa906d97f96d7b770f124b098aa4f8f656"
+    }
+  },
+  "inherited_runtime_files_with_different_canonical_bytes": [
+    "include/q4t/server/responses_execution.h",
+    "include/q4t/server/responses_plan.h",
+    "include/q4t/server/responses_state.h",
+    "src/server/agent_session_mcp.cpp",
+    "src/server/chatkit_client.cpp",
+    "src/server/responses_agent_execution.cpp",
+    "src/server/responses_execution.cpp",
+    "src/server/responses_plan.cpp",
+    "src/server/responses_state.cpp"
+  ],
+  "new_unrelated_runtime_differences": 0,
+  "source_scope": "The six files have identical added and removed lines across the physical and reviewed branches. Nine previously differing files retain their independent prior context."
+}
