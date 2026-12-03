@@ -1,0 +1,48 @@
+{
+  "status": "PASS_OFFLINE_PRIMARY_AND_FALLBACK",
+  "registered_revision": 664,
+  "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+  "source": "a25063f3de3b9a5df92a7bb409ad77078810b01f",
+  "resources_sha256": "0c2d8f24fae7dabb5c1b9dbd26f7584eadd4049dcfa09e0e5b8d513a7fc47a3a",
+  "qualification": "74d8e36aa8565f2fee3a04f5c22c88620174ba394ee903dd053dd4b953bbefa3",
+  "profiles": {
+    "primary": "0ea585dad92818ba0c7109bf153f69c65bcbf8f7c37c8f807871f473e020b20a",
+    "light": "cf3c7269600c758ccfaaa135f147102a421c46a84d058498cf1c7b2384d210ad"
+  },
+  "standalone": {
+    "primary": {
+      "manifest": "7fa0c743f88b83b6e4c8e46bfa72792f2b725371b107fe24d6eaa1c73e4e6307",
+      "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+      "source_commit": "a25063f3de3b9a5df92a7bb409ad77078810b01f",
+      "arguments": 114,
+      "previous": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5"
+    },
+    "light": {
+      "manifest": "e68ccb9d295b205d04115293f4479f1c2f82aa77d50d624829c97109f468feea",
+      "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+      "source_commit": "a25063f3de3b9a5df92a7bb409ad77078810b01f",
+      "arguments": 114,
+      "previous": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374"
+    }
+  },
+  "managed": {
+    "primary": {
+      "manifest": "b5af347890a848ce7f4d9a72a454d10426ea26ad8f68ddca5e2c652945e11f00",
+      "engine_manifest": "edd1555b370a6e7c97d7aa77227e542d89464837dc23e785bb261b3b684c4e3d",
+      "previous": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+      "reviewed_python_files": 170
+    },
+    "fallback": {
+      "manifest": "16a861d67d3136633132cea9d86f17a7e4a1ca44142bf2060336ed762a094619",
+      "engine_manifest": "edd1555b370a6e7c97d7aa77227e542d89464837dc23e785bb261b3b684c4e3d",
+      "previous": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+      "reviewed_python_files": 170
+    }
+  },
+  "reader_sha256": "ad0b91d774e4700d94bad60c2eec9ad110e2b9096f52984bc9a1e522c3867608",
+  "native_worker_and_ingress_identities_match": true,
+  "protected_file_count": 20,
+  "model_starts_during_sealing": 0,
+  "managed_fault_run": false,
+  "deployed": false
+}
