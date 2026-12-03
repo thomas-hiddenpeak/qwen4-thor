@@ -1,0 +1,191 @@
+{
+  "status": "PASS_PACKAGED_MODEL_RECONSTRUCTION_AND_AUTOMATIC_VERSION_TAKEOVER",
+  "source_commit": "871c6f82de6680da691f880a0574622eee2f363d",
+  "engine": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+  "protocol": "18f2288db8c0a95667f14374b109ae9b5b16ea33ab60dfcf9ca33bba2ebfbada",
+  "sdk": "openai-python 2.8.1",
+  "roles": {
+    "fallback": {
+      "manifest": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+      "previous_manifest": "16a861d67d3136633132cea9d86f17a7e4a1ca44142bf2060336ed762a094619",
+      "sealed_engine_manifest": "e29d7d257d5a5976178274275ef11bae3f53c132031fb9d55254e2ccf2da7f5a",
+      "origin": "b992627dbbcb658af196c02db5f4489c4010da3bdb51277e5c5ee88a3c38a726",
+      "service_release_sha256": "f415e1d1279ffbdd18bbf4db4b66c53c7d72e654960f195a2e9f278e0b8b7a68",
+      "registered_at_test": 666,
+      "scenario": "supervised_model_reconstruction",
+      "model_starts": 2,
+      "actual_generation_submissions": 4,
+      "asr_requests": 2,
+      "each_process_asr_bytes": [
+        0,
+        1876017152
+      ],
+      "actual_transcript": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+      "response_id": "resp_c35b1c10e4f99fc7f97c3f22f88a5407",
+      "same_customer_retrieved_identical_output": true,
+      "previous_owner": 776485,
+      "recovered_owner": 777288,
+      "response_part": "output_text",
+      "sdk_output_text": "42",
+      "foreign_tenant_http": 404,
+      "fresh_chat": "42",
+      "cuda_probes": 0,
+      "captured_wire_sha256": {
+        "prepare": {
+          "audio": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "response": "4bb9ecd6d27d729a257da9942cf76e4ec118053328abec4af99b83f6ae5dbc39"
+        },
+        "restore": {
+          "audio": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "response": "4bb9ecd6d27d729a257da9942cf76e4ec118053328abec4af99b83f6ae5dbc39"
+        }
+      },
+      "model_and_transition_samples": {
+        "models": [
+          {
+            "pid": 776485,
+            "first_sample": 138,
+            "last_sample": 174
+          },
+          {
+            "pid": 777288,
+            "first_sample": 183,
+            "last_sample": 268
+          }
+        ],
+        "other_owned": [],
+        "external_or_unreadable": false,
+        "probe_confirmed_separately": false,
+        "intermediate_pid_executable_captured": false
+      },
+      "actual_gpu_lease": "20ccf20bb3448016e1b1d848a53465165a92967724cfb64217d257b1530adfce",
+      "monitor_sha256": "6361a7bd146f26235e6e74d1b4d9ccb01cab7b5be8f830ff85b929e44d48a3df",
+      "nvml_samples": 271,
+      "seconds": 272.7643436016515,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      }
+    },
+    "primary": {
+      "manifest": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+      "previous_manifest": "b5af347890a848ce7f4d9a72a454d10426ea26ad8f68ddca5e2c652945e11f00",
+      "sealed_engine_manifest": "e29d7d257d5a5976178274275ef11bae3f53c132031fb9d55254e2ccf2da7f5a",
+      "origin": "4786a1cda794fcaa4096d03ff3a49b7787123e8b0a31f423e90d0fac16c9c897",
+      "service_release_sha256": "26f2668c812d5aaea51afe916a01588ed6475b75bca5c2996951c85ce2802a16",
+      "registered_at_test": 666,
+      "scenario": "automatic_version_takeover",
+      "model_starts": 2,
+      "actual_generation_submissions": 4,
+      "asr_requests": 2,
+      "each_process_asr_bytes": [
+        0,
+        1876017152
+      ],
+      "actual_transcript": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+      "response_id": "resp_14ec755996d8a2b692a042b4f7774dd7",
+      "same_customer_retrieved_identical_output": true,
+      "previous_owner": 778744,
+      "recovered_owner": 779612,
+      "response_part": "output_text",
+      "sdk_output_text": "42",
+      "foreign_tenant_http": 404,
+      "fresh_chat": "42",
+      "cuda_probes": 1,
+      "captured_wire_sha256": {
+        "prepare": {
+          "audio": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "response": "f12baced3e54a21c92d144dde075fe497466b7e129731b0d2723b4ae5a46e879"
+        },
+        "restore": {
+          "audio": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "response": "f12baced3e54a21c92d144dde075fe497466b7e129731b0d2723b4ae5a46e879"
+        }
+      },
+      "model_and_transition_samples": {
+        "models": [
+          {
+            "pid": 778744,
+            "first_sample": 363,
+            "last_sample": 399
+          },
+          {
+            "pid": 779612,
+            "first_sample": 460,
+            "last_sample": 523
+          }
+        ],
+        "other_owned": [
+          {
+            "pid": 779582,
+            "first_sample": 400,
+            "last_sample": 400,
+            "samples": 1
+          }
+        ],
+        "external_or_unreadable": false,
+        "probe_confirmed_separately": true,
+        "intermediate_pid_executable_captured": false
+      },
+      "actual_gpu_lease": "b3674ac5ae0908830579aa3ab0283ffe7809b65574bf66c33dec9abcb7b61b0a",
+      "monitor_sha256": "50122dbaf1eec77b7c856df97422ddacc303e835b11c3fde64a20e9f48f96811",
+      "nvml_samples": 525,
+      "seconds": 531.9894933756441,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      }
+    }
+  },
+  "qualification_sha256": "a03f7334b161977c96acc6add28623bdb4892d6b579185e18d5dd20a6df4f9f5",
+  "reader_sha256": "6a555f0ddf9c0901ef7f76a67bd193ae1e0eb2f48a27923d80743403554f4869",
+  "reviewed_capacities": {
+    "primary": "a8c867aaa5a969871925b5984e3da1f551c6153eb081e93e9b4cbc221f1c5517",
+    "light": "218592955508d9017badad87d3f12cc97aa6d36fc24d88a63bd78cf4554dac15"
+  },
+  "physical_registration_at_test": 666,
+  "lease_scopes": 2,
+  "model_starts": 4,
+  "actual_generation_submissions": 8,
+  "old_device_default_preserved": true,
+  "model_asset_hard_gpu_limit_tested": false,
+  "real_model_fatal_probe_on_takeover": true,
+  "old_packages_validate_for_stopped_rollback": true,
+  "stopped_rollback_executed": false,
+  "transitions": {
+    "previous_revision": 666,
+    "explicit_roles": {
+      "primary": {
+        "previous": "b5af347890a848ce7f4d9a72a454d10426ea26ad8f68ddca5e2c652945e11f00",
+        "target": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "old_registry": "9e1fc21b7f1b615ea47c699c79d2d2d1c5e16e789bdb1dbb22bb5e70460db557",
+        "new_registry": "a7b1363b12868eadcb9f25a6ccc6f8eaf40a237fabfcd969adec91a86aa9fee5",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      },
+      "fallback": {
+        "previous": "16a861d67d3136633132cea9d86f17a7e4a1ca44142bf2060336ed762a094619",
+        "target": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "old_registry": "9e1fc21b7f1b615ea47c699c79d2d2d1c5e16e789bdb1dbb22bb5e70460db557",
+        "new_registry": "a7b1363b12868eadcb9f25a6ccc6f8eaf40a237fabfcd969adec91a86aa9fee5",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      }
+    },
+    "automatic_fallback": true,
+    "fallback_format": "q4t-profile-migration-permit-v1",
+    "model_starts": 0
+  },
+  "registered_candidate_deployed": false,
+  "initial_primary_postcheck": {
+    "rejected_on_sampled_intermediate_context": true,
+    "raw_recheck": "bd1bd3102f92b2de3d84902c76d851f33c27d01a5d7dffb851304773140ad36a",
+    "original_checker": "0770b04542ce6ed5f31c4c9f63fa702952e253cdec77ddbfe9b274355f59e728",
+    "strict_lease_outcome": "COMPLETED",
+    "offline_controls": "304f9e3fd2f98019c3ed83786ebd2bb4e9216c70bc44aaa921da47c1aa555dc1"
+  }
+}

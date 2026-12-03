@@ -6,6 +6,10 @@ A04、A07、A08、A12 的 ChatKit 截断、历史续接、完成调用和跨客�
 
 A04、A07、A08、A12 的 ChatKit 截断与取消已完成 CPU 对照。浏览器保留已发布正文，区分输出上限、内容过滤和取消；客户端只收到 Responses 明确完成的工具调用。旧版误存的待执行项已通过原始 Response 和历史记录验证。候选仍待真实客户端短验与发行。 [CPU 对照与原生构建](evidence/serve-chatkit-terminal-history-20261203/cpu.json)
 
+rev668 已登记。可选语音资源遇到内存压力时返回 503，健康文本服务继续运行。正常 Responses 答案通过 output_text 返回，真正拒绝保留 refusal。主包和备用包均有真实跨进程回执，rev666 的包和回退入口已保留。发布按设备原意图停在 STOPPED，维护和登记均未启动模型。24 小时长稳和整机 NVML 冷故障计划已通过仅检查入口。 [设备登记、回退与操作计划](evidence/serve-model-asset-headroom-20261203/delivery.json)
+
+两份监护发行包均通过真实接管。备用包重建模型，主包在独立设备探针成功后自动转至备用包。每次替换都重新加载 ASR，原客户读回故障前同一条 Responses 输出，另一客户读取为 404，新 Chat 答出 42。两次严格租约共 4 次加载、8 次生成请求，进程和端口均已释放。主、备包到已登记 rev666 的显式回退预检通过。下一步登记可回退发行并更新操作入口。 [跨进程业务、严格租约与回退检查](evidence/serve-model-asset-headroom-20261203/framing-managed.json)
+
 未插桩的同一发行程序通过主、轻两档实机业务。12 次官方 SDK 请求覆盖内存不足时的 503、同进程 Chat、恢复后完整中文转写，以及两条普通 Responses 和一条真正拒绝在每档的字段。轻配置在权重已读入 34.0 MiB 时降额，两个内核域的 OOM 计数均为零。两份新记录可还原此前封装的内存保护记录，再还原设备登记的 rev666 配置。12 项定向读取器用例通过。下一步通过实际进程重建和版本接管验收发行包。 [两档发行程序实测](evidence/serve-model-asset-headroom-20261203/framing-registered.json)
 
 在相同原生 HTTPS Responses 入口，用官方 Python SDK 对照一处格式说明。原版本把 42 放在 refusal 中，新版本通过 output_text 返回 42。两版在独立算术题均返回 63，对受保护标记的请求均返回真正的拒绝。每个进程先完成同一段中文转写，三条提示除了格式说明之外逐字节一致。11 项原生回归、8 项审核接口用例、21 条固定历史的 42 次提示与 token 对照通过。下一步用未插桩的发行程序核对两档配置、监护接管及回退。 [同入口对照及定向检查](evidence/serve-model-asset-headroom-20261203/native-format.json)

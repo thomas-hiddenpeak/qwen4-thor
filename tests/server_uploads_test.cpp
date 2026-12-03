@@ -610,7 +610,6 @@ Q4T_TEST(uploads_lost_part_receipt_recovery_has_one_part_and_no_replay) {
     Uploads uploads(objects);
     id = Create(uploads, Body(0));
   }
-  fixture.options.io_timeout_ms = 250;
   std::string part_id;
   {
     Injection injection("--q4t-object-worker-apply-pause");
