@@ -228,7 +228,13 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 默认 rev512 将来源编号按消息和内容段分别计数，同时保留 Unicode 字符位置。注册工作流的网页搜索沿用 Agent 的域名、位置、上下文大小和联网模式；浏览器可指定已注册的 web_search。已验证引用在 SSE、历史页和管理 SDK 中的各自格式。普通生成流断开后的部分消息恢复仍待交付。[引用与错误终态](evidence/serve-chatkit-generation-stream-20261125/business.json)
 
-Chat 请求 schema 定义了 53 个顶层字段。发行 OpenAPI 描述 167 个路径上的 246 个 HTTP 方法，包含 q4t 扩展和运维接口。部署时应以实际启用的入口和模型配置为准。 [Chat schema](serve-chat-request-v1.schema.json) · [原生输入语义](serve-input-semantics-v1.json) · [发行 OpenAPI](serve-openapi-bundle-v1.json)
+下表计入发行 OpenAPI 中的 q4t 扩展和运维接口。部署时应以实际启用的入口和模型配置为准。 [Chat schema](serve-chat-request-v1.schema.json) · [原生输入语义](serve-input-semantics-v1.json) · [发行 OpenAPI](serve-openapi-bundle-v1.json)
+
+<!-- q4t-current-contract-counts -->
+
+| Chat 顶层字段 | OpenAPI 路径 | HTTP 方法 |
+|---:|---:|---:|
+| 53 | 167 | 246 |
 
 总计划范围含 231 个 OpenAI 方法。rev668 的主包和回退包均为其中 219 个声明了与官方一致的 HTTP 成功状态码。按 116 组历史业务记录汇总，这 219 个方法各有六版官方 SDK 的 HTTP 回执，共 1,314 个方法与客户端版本组合。旧版 SDK 缺少类型化入口时使用其通用 HTTP 方法。可选字段、流式终态与故障恢复分别查对应业务记录。其余 12 个图像／视频生成、视频资产管理和内容来源检测方法仍待配备实际后端。 [发行声明核对](evidence/serve-model-asset-headroom-20261203/delivery.json) · [六版 SDK 业务索引](evidence/serve-prompt-voice-20261201/sdk-coverage.json)
 
@@ -277,7 +283,7 @@ Chat 请求 schema 定义了 53 个顶层字段。发行 OpenAPI 描述 167 个�
 | 请求准入 / slot队列 / RPM/TPM | [客户端治理](SERVE_CLIENT_GOVERNANCE_DELIVERY_2026-11-05.md)限定已验 | chat/preflight共享上限；v2策略显式启用分钟请求/token额度及准备后按client轮转准入；默认策略关闭时维持容量FIFO，不保证GPU时间/时延公平或RAM预留；新service恢复等待完整分钟窗口，原生进程额度本身不持久化 |
 | 内存准入 / 申请额度 | 02c至02e/02j2/02k限定已验 | MemAvailable准入、生产CUDA申请额度、可选host记账域；各有计量口径，不能合称Thor整机物理RAM硬上限 |
 | 设备/host资源错误 | 02f至02i限定已验 | 已知OOM恢复，未知设备/释放错误停服，host固定错误封套，视觉加载失败拒绝启动；不覆盖所有外部库故障或物理OOM |
-| 机器 schema | 随发行包提供 | Chat 有 53 个顶层字段。发行 OpenAPI 可离线读取，动态预算及约束编译由运行时检查。 [发行 OpenAPI](serve-openapi-bundle-v1.json) |
+| 机器 schema | 随发行包提供 | Chat 字段及发行 OpenAPI 可离线读取，动态预算及约束编译由运行时检查。 [发行 OpenAPI](serve-openapi-bundle-v1.json) |
 | Responses / Assistants / Batch | 已有原生实现和实机 SDK 回执 | Responses 支持存储、流式回答、工具回填。Assistants v2 有助手与线程 CRUD 验收。Batch 有文件提交、逐行结果及取消业务。依赖图像与视频生成的 Batch 行仍待对应后端。 [Responses 工具历史](evidence/serve-hosted-tool-history-20261203/business.json) · [Assistants](evidence/serve-assistants-crud-sdk-20261129-device/verification.json) · [Batch](evidence/serve-issued-batch-sdks-20261201/business.json) |
 | 图片 / 视频 / 音频 | 已有输入理解和语音业务 | 图像与视频可作为输入，已验从持久化快照续问。配置相应模型后可运行语音转写、语音合成及实时通话。图像和视频生成、视频资产管理及来源检测的 12 个方法仍待实际后端。 [视频续问](evidence/serve-video-regions-20261126/delivery.json) · [语音合成](evidence/serve-prompt-voice-20261201/business.json) · [转写及文本隔离](evidence/serve-model-asset-headroom-20261203/framing-registered.json) · [实时通话](evidence/serve-live-primary-light-20261123/business.json) |
 | OpenAI Python SDK | 四个版本已有真实 HTTP 回执 | 2.8.1、2.33.0、3.42.1、3.55.1 均进入逐方法成功记录。流式、错误和恢复按场景另有验证。 [逐方法索引](evidence/serve-prompt-voice-20261201/sdk-coverage.json) |
