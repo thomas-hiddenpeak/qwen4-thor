@@ -1,0 +1,55 @@
+{
+  "status": "PASS_HEALTHY_CHAT_ON_SAME_PID_AFTER_REAL_QUOTA_FAILURE",
+  "engine": "5f5a02d18947d0e482af8312138085d657c046384433b77925592f07bf2e8121",
+  "protocol": "0a812ee8435adf460d17f0b21848934703bec1ccae25e383bb9ab58ca58e9a88",
+  "sdk": "7.47.0",
+  "previous": "e4c8e52666cd9821baf3250199a5689e519589475ed4599ba0e138695d75e757",
+  "original_chat": {
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 95,
+      "completion_tokens": 24,
+      "total_tokens": 119
+    },
+    "visible": "",
+    "reasoning_bytes": 89,
+    "wire": "d82bba2e17f7edd1163a260df11ba64f66f6da69ce4016d96e2be32c6b403ef0"
+  },
+  "corrected_chat": {
+    "finish_reason": "stop",
+    "answer": "42",
+    "reasoning_bytes": 0,
+    "usage": {
+      "prompt_tokens": 97,
+      "completion_tokens": 3,
+      "total_tokens": 100
+    },
+    "request_change": {
+      "enable_thinking": false
+    },
+    "wire": "f2f41862d2626c27a9b96328509152eed506ad76440bb21cc8374e116da772db"
+  },
+  "budget": {
+    "id": "resp_752fbd8b18359d29cfd674821d04509d",
+    "client_limit": 4096,
+    "native_code": "client_prompt_limit_exceeded",
+    "browser": {
+      "type": "error",
+      "code": "custom",
+      "message": "This turn exceeds the client's prompt token limit.",
+      "allow_retry": false
+    },
+    "revoked": 401
+  },
+  "same_process": true,
+  "model_starts": 1,
+  "http_submissions": 2,
+  "elapsed": 32.73496229201555,
+  "samples": 35,
+  "lease": "49bfa21ae3244e89785412c279af0a46c879b175bbe6e8d01f62e6852a1ff2a9",
+  "plan": "34c842e74afd964f9e98c69790d3476c39c0c8a3b83658d4d0939744f2c95c5c",
+  "ports_free": true,
+  "registered_revision": 664,
+  "protected_files": 20,
+  "scope": "Same package, arithmetic question, temperature and 24-token limit. Keep the earlier reasoning-length failure. The public clock emitted as a native refusal before process replacement remains open."
+}

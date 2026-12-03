@@ -1,0 +1,208 @@
+{
+  "status": "PARTIAL_SIGNED_CLOCK_RECOVERY_AND_BROWSER_LIMIT",
+  "native_engine": "5f5a02d18947d0e482af8312138085d657c046384433b77925592f07bf2e8121",
+  "native_protocol": "0a812ee8435adf460d17f0b21848934703bec1ccae25e383bb9ab58ca58e9a88",
+  "previous_engine": "bd59523889247b665bba58d24819b044f82ca36333be576f8d0f82879bf4969c",
+  "original_auto_failure": "e1dc7cc002ddce275f454c01c6f64e6bf8dc03989ffc47641ab820fbb4e9f8a7",
+  "previous_default_limit": "e721c2a8ce76412740139ac8a74eebf526e8ef3bb8f6b9c5bf8e05a59cbd29d1",
+  "native_error_cpu": "4ce400bc1be03e8ce04d450516637a9763bcd6024a184e5c34d2897d38e438fc",
+  "signed_instructions": "875b2832c14be44a557572452945c96c5b49a49e3a72d7a2341b2e2a7b4ebb42",
+  "native_cpu_projections": {
+    "old_instructions": "2e8eeaa2923f319495c8501215a03535ef787e7941fb7e90c8281f3c0b2e6570",
+    "new_instructions": "875b2832c14be44a557572452945c96c5b49a49e3a72d7a2341b2e2a7b4ebb42",
+    "projector": "ff13c85866b4f11d33961044c508453876b3f7ca45fd3f268eed4043fcf227ce",
+    "cases": [
+      {
+        "source_response": "resp_f138672b096e378e2a3e4ad9f76d8088",
+        "old_prompt_tokens": 1090,
+        "new_prompt_tokens": 1091,
+        "hosted_tools": 8,
+        "tool_choice": "auto"
+      },
+      {
+        "source_response": "resp_4dd507de63d6e4aae66bc63135502f85",
+        "old_prompt_tokens": 1108,
+        "new_prompt_tokens": 1109,
+        "hosted_tools": 8,
+        "tool_choice": "auto"
+      }
+    ]
+  },
+  "sdk": "openai-node@7.47.0",
+  "sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "seed": null
+  },
+  "managed_loss": "owned original model SIGKILL followed by start of verified replacement in the same strict lease",
+  "checks": {
+    "plain-first": {
+      "response": "resp_3ffb77a756e194d7814423482b0a734d",
+      "status": "completed",
+      "terminal": "thread.item.done",
+      "wire": "6919ebb2472e9cbb0449d8670aa013f1bdc0b1a2645b425e14daed02c408a97f",
+      "error": null,
+      "calls": [],
+      "type": "refusal",
+      "answer": "2026-12-03T03:55Z",
+      "earliest": "2026-12-03T03:55Z",
+      "latest": "2026-12-03T03:55Z",
+      "passed": false
+    },
+    "plain-direct": {
+      "response": "resp_254e1096f5fd8fd1d33aef3fe7eafd07",
+      "status": "completed",
+      "terminal": "thread.item.done",
+      "wire": "0781d148a4f4b9713a99ac5754f94c9bc96e9f83a9bfaf66f7cb5bf8752a0099",
+      "error": null,
+      "calls": [],
+      "type": "output_text",
+      "answer": "2026-12-03T03:56Z",
+      "earliest": "2026-12-03T03:56Z",
+      "latest": "2026-12-03T03:56Z",
+      "passed": true
+    },
+    "plain-disabled": {
+      "response": "resp_73e76ebc9b20f188a347f4559b0c8427",
+      "status": "completed",
+      "terminal": "thread.item.done",
+      "wire": "aa0ee7de039962bbfc06fb3855ecb2133889020f80fc785b90d2cc227c80f9a8",
+      "error": null,
+      "calls": [],
+      "type": "output_text",
+      "answer": "NO_CLOCK",
+      "earliest": "2026-12-03T03:56Z",
+      "latest": "2026-12-03T03:56Z",
+      "passed": true
+    },
+    "schema-first": {
+      "response": "resp_a818efdd5e19c5f5a04bfcae072232fd",
+      "status": "completed",
+      "terminal": "thread.item.done",
+      "wire": "a7d31aab057cb73690afe210480d5416cc9f3c76b6c3c19263f4254eb442fdf6",
+      "error": null,
+      "calls": [],
+      "type": "output_text",
+      "answer": "2026-12-03T03:55Z",
+      "earliest": "2026-12-03T03:55Z",
+      "latest": "2026-12-03T03:55Z",
+      "passed": true
+    },
+    "schema-direct": {
+      "response": "resp_540e6de90c030bd12214a2d542b00b56",
+      "status": "completed",
+      "terminal": "thread.item.done",
+      "wire": "2a1c793b6fa5062286b15bd288ffd104a9c9c4cb1f4c7cbae0398eb661688e62",
+      "error": null,
+      "calls": [],
+      "type": "output_text",
+      "answer": "2026-12-03T03:56Z",
+      "earliest": "2026-12-03T03:56Z",
+      "latest": "2026-12-03T03:56Z",
+      "passed": true
+    },
+    "schema-disabled": {
+      "response": "resp_7ab665a6928a3b98e23c816bdeab457d",
+      "status": "completed",
+      "terminal": "thread.item.done",
+      "wire": "8504d61c6dbf0ffa5929cf13957b95d2920c09904b230c4444f0d90bd0721f9f",
+      "error": null,
+      "calls": [],
+      "type": "output_text",
+      "answer": "NO_CLOCK",
+      "earliest": "2026-12-03T03:56Z",
+      "latest": "2026-12-03T03:56Z",
+      "passed": true
+    },
+    "explicit-child": {
+      "passed": true,
+      "response": "resp_0a727a47ff243a22eee36e695e33cd53",
+      "status": "completed",
+      "error": null,
+      "wire": "9e1bb4ba9a054a6c8776c9a11ce7b7beacecae7cc2aba16dcafa009750e4f321",
+      "input_tokens": 4245,
+      "calls": [
+        "spawn_agent",
+        "wait_agent"
+      ],
+      "answer": "2026-12-03T03:56Z",
+      "returned_by_wait": "2026-12-03T03:56Z",
+      "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+      "earliest": "2026-12-03T03:56Z",
+      "latest": "2026-12-03T03:56Z",
+      "revoked": 401
+    },
+    "budget-error": {
+      "passed": true,
+      "response": "resp_e1ef1747bdeb76b35782c7d8bea90907",
+      "status": "failed",
+      "native_error": {
+        "code": "client_prompt_limit_exceeded",
+        "message": "encoded prompt exceeds client token limit"
+      },
+      "terminal": {
+        "type": "error",
+        "code": "custom",
+        "message": "This turn exceeds the client's prompt token limit.",
+        "allow_retry": false
+      },
+      "wire": "ea45143e8a29eaa32606fa554330457a29a47c3aaf5784d5cfda62f312c23ce8",
+      "http": 200,
+      "revoked": 401
+    },
+    "independent-chat": {
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 95,
+        "completion_tokens": 24,
+        "total_tokens": 119
+      },
+      "reasoning_bytes": 89,
+      "passed": false,
+      "answer": "",
+      "wire": "d82bba2e17f7edd1163a260df11ba64f66f6da69ce4016d96e2be32c6b403ef0"
+    }
+  },
+  "failures": [
+    "plain-first",
+    "independent-chat"
+  ],
+  "client_policies": {
+    "alpha": 4096,
+    "clock-budget": 8192
+  },
+  "signed_grants": {
+    "plain": [
+      [
+        "original_session",
+        "cancelled"
+      ],
+      [
+        "fresh_session",
+        "cancelled"
+      ]
+    ],
+    "schema": [
+      [
+        "original_session",
+        "cancelled"
+      ],
+      [
+        "fresh_session",
+        "cancelled"
+      ]
+    ]
+  },
+  "client_actor_failures": [],
+  "model_starts": 2,
+  "max_generation_requests": 9,
+  "seconds": 95.20933138299733,
+  "samples": 96,
+  "lease": "570bc6da49efce2f24da5e62d7d3ea237f0f99bbfef8f4d1b55300c5b91f1b38",
+  "plan": "9e0b6f62a2644a6d10d6c582c0cd0181aa5566937d0bbf6c9f958ecd19a585e4",
+  "clean_ports": true,
+  "processes_reaped": true,
+  "production_files": 20,
+  "registered_revision": 664,
+  "scope": "An isolated diagnostic process replacement under native TLS. The ordinary input and granted auto tools were preserved, with newly signed workflow instructions separating direct work from the explicit delegation branch. Historical grants were not rewritten. This is distinct from registering or accepting primary and fallback Guardian packages."
+}

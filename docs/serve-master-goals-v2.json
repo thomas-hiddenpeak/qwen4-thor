@@ -3872,6 +3872,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
         "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
@@ -4975,14 +4977,16 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Native root prefills reconciled to both observed totals. Qualify unambiguous direct and delegated signed workflows under the intended client policies, including process replacement.",
+        "next_numeric_check": "Preserve the original clock-as-refusal sample and true confidential-note counterexamples while separately qualifying the verified service fixes. Independent Chat continuity after the input cap is proven on the same PID.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
-        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json"
+        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
+        "signed_workflow_recovery": "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "quota_failure_continuity": "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json"
       }
     },
     {
@@ -9358,6 +9362,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
         "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
@@ -11403,14 +11409,16 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Native root prefills reconciled to both observed totals. Qualify unambiguous direct and delegated signed workflows under the intended client policies, including process replacement.",
+        "next_numeric_check": "Preserve the original clock-as-refusal sample and true confidential-note counterexamples while separately qualifying the verified service fixes. Independent Chat continuity after the input cap is proven on the same PID.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
-        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json"
+        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
+        "signed_workflow_recovery": "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "quota_failure_continuity": "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json"
       }
     },
     {
@@ -13270,6 +13278,8 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
         "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
@@ -13644,14 +13654,16 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Native root prefills reconciled to both observed totals. Qualify unambiguous direct and delegated signed workflows under the intended client policies, including process replacement.",
+        "next_numeric_check": "Preserve the original clock-as-refusal sample and true confidential-note counterexamples while separately qualifying the verified service fixes. Independent Chat continuity after the input cap is proven on the same PID.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
-        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json"
+        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
+        "signed_workflow_recovery": "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "quota_failure_continuity": "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json"
       }
     },
     {
@@ -13710,6 +13722,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
         "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
@@ -15376,14 +15390,16 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Native root prefills reconciled to both observed totals. Qualify unambiguous direct and delegated signed workflows under the intended client policies, including process replacement.",
+        "next_numeric_check": "Preserve the original clock-as-refusal sample and true confidential-note counterexamples while separately qualifying the verified service fixes. Independent Chat continuity after the input cap is proven on the same PID.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
-        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json"
+        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
+        "signed_workflow_recovery": "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "quota_failure_continuity": "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json"
       }
     },
     {
@@ -15411,6 +15427,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
         "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
@@ -17358,14 +17376,16 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Native root prefills reconciled to both observed totals. Qualify unambiguous direct and delegated signed workflows under the intended client policies, including process replacement.",
+        "next_numeric_check": "Preserve the original clock-as-refusal sample and true confidential-note counterexamples while separately qualifying the verified service fixes. Independent Chat continuity after the input cap is proven on the same PID.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
-        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json"
+        "delegated_clock_budget": "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
+        "signed_workflow_recovery": "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
+        "quota_failure_continuity": "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json"
       }
     },
     {
