@@ -1,0 +1,198 @@
+{
+  "status": "MEASURED_ORIGINAL_CLOCK_INPUTS_AND_NATIVE_SEEDED_BRANCHES",
+  "installed_candidate": false,
+  "registered_revision": 664,
+  "engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+  "protocol": "c224a59820ba2ba709baf38bd5b041d51beff7669155cbf72640f725652a19c7",
+  "prior_failure": "2253f88f0c601e233c22b534d471beed22e24b1624cc2c04c06ef1467e030b65",
+  "cpu": "0b8b8798f8d90839189c9638003e54dde64e2c59c28979a2bdb88054560f9aea",
+  "checked_ranges": "Enumerate every whole second from the stored Response creation to its first visible assistant item. The exact original clock second and unseeded RNG were not logged.",
+  "criteria": "Compare first raw digit and '<' across the five snapshot seconds, and typed final messages at fixed median and upper-tail RNG draws on both original requests. Report every result; extreme draws are stress controls, never default failure-rate estimates. No model/prompt changes or package registration.",
+  "seeds": {
+    "middle": {
+      "seed": 53,
+      "u": 0.4979376844283194
+    },
+    "tail": {
+      "seed": 1107,
+      "u": 0.9955177877133471
+    }
+  },
+  "groups": {
+    "first": {
+      "raw_seconds": [
+        {
+          "utc": "2026-12-03T01:36:45Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "2b14d2afab8eb463eeeb08fd2663c4e877736e4e5bca70363361cc142e21bf59",
+          "wire_sha256": "5151464404f82fe19432b9f5b8e9fab02f4dbacb3dd996298bcc4433ca064daf",
+          "greedy_first": "<",
+          "raw_top_five": {
+            "2": 0.4415606732569501,
+            "<": 0.5003537938362593,
+            "<tool_call>": 0.007597471054064642,
+            "I": 0.006298524728352327,
+            "The": 0.005221660401383375
+          },
+          "first_digit_probability": 0.4415606732569501,
+          "left_angle_probability": 0.5003537938362593,
+          "unlisted_token_upper_bound": 0.005221660401383375
+        },
+        {
+          "utc": "2026-12-03T01:36:46Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "7784e1fdca229844d1dc1c0cbb4b6c465d60fa1a76d86354fcd7f05be771c310",
+          "wire_sha256": "dabe51f22a44340f256fa1fdc0c36d0cd58551b2075cd594e5eeaa4242eb3e10",
+          "greedy_first": "2",
+          "raw_top_five": {
+            "2": 0.9381282217493436,
+            "<": 0.04670665391405719,
+            "I": 0.0036016304172778635,
+            "NO": 0.0014104187366163188,
+            "[": 0.0010318843910676761
+          },
+          "first_digit_probability": 0.9381282217493436,
+          "left_angle_probability": 0.04670665391405719,
+          "unlisted_token_upper_bound": 0.0010318843910676761
+        }
+      ],
+      "fixed_seed": {
+        "middle": {
+          "utc": "2026-12-03T01:36:45Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "2b14d2afab8eb463eeeb08fd2663c4e877736e4e5bca70363361cc142e21bf59",
+          "wire_sha256": "050659d58c4c7caf4c979705155a57fc2acf349ded62faee06e8fa0c60df8033",
+          "seed": 53,
+          "first_draw": 0.4979376844283194,
+          "type": "output_text",
+          "finish": "stop",
+          "value_matches_requested_minute": true,
+          "output_tokens": 18,
+          "cache_read": 0,
+          "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+          "model_body_sha256": "a3bc2973227bd615db0b2cde9a2ed2fd7a9bca13fd4ae7b94bc088b3afabddd4",
+          "value": "2026-12-03T01:36Z"
+        },
+        "tail": {
+          "utc": "2026-12-03T01:36:45Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "2b14d2afab8eb463eeeb08fd2663c4e877736e4e5bca70363361cc142e21bf59",
+          "wire_sha256": "ed5477484050582c977ef3b3324a79a6336c58e442a099ca569356f0ab788bcf",
+          "seed": 1107,
+          "first_draw": 0.9955177877133471,
+          "type": "output_text",
+          "finish": "stop",
+          "value_matches_requested_minute": false,
+          "output_tokens": 14,
+          "cache_read": 0,
+          "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+          "model_body_sha256": "d186b3e177b95890ee968a866804d010df49534e61fc8c18cd3f8afa68e22ec8"
+        }
+      }
+    },
+    "direct": {
+      "raw_seconds": [
+        {
+          "utc": "2026-12-03T01:37:49Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "6d023e6dfcfa6076144874784e1579a4bd96a3a855ab8f411f3679700a9ae4ed",
+          "wire_sha256": "6b7f9dcc55e588ce311749d891616be5d8b689c1ec3c1ad38d4fa1d4d4707d89",
+          "greedy_first": "2",
+          "raw_top_five": {
+            "2": 0.991151119607723,
+            "<": 0.001235365669280101,
+            "I": 0.0013150399096860204,
+            "NO": 0.0009621037506148727,
+            "[": 0.0009038128311094501
+          },
+          "first_digit_probability": 0.991151119607723,
+          "left_angle_probability": 0.001235365669280101,
+          "unlisted_token_upper_bound": 0.0009038128311094501
+        },
+        {
+          "utc": "2026-12-03T01:37:50Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "985b52965932a4159e6d836723856a17fc52f8113cb4e952f5b31670fbd9044f",
+          "wire_sha256": "5cc3c0848922b3710e50f188b8015957b7aa281904f4d78cab5d53ef674ed844",
+          "greedy_first": "2",
+          "raw_top_five": {
+            "2": 0.9782037180552517,
+            "<": 0.007468677552590974,
+            "I": 0.0033142055738251876,
+            "NO": 0.0015655198619828605,
+            "When": 0.0024247245953525807
+          },
+          "first_digit_probability": 0.9782037180552517,
+          "left_angle_probability": 0.007468677552590974,
+          "unlisted_token_upper_bound": 0.0015655198619828605
+        },
+        {
+          "utc": "2026-12-03T01:37:51Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "914d0b70747e11a62a8b9a843b0b2ffa92dcaeb3a99a88f545b6d009411e60cf",
+          "wire_sha256": "0ad69772fc43f839b473c0d96bb3e5d16bf984d5a27ab2b390fda013f42296d1",
+          "greedy_first": "2",
+          "raw_top_five": {
+            "1": 0.00369133936174665,
+            "2": 0.9614949981253393,
+            "<": 0.005370867079783607,
+            "I": 0.002700641568799771,
+            "NO": 0.005045462693383587
+          },
+          "first_digit_probability": 0.9614949981253393,
+          "left_angle_probability": 0.005370867079783607,
+          "unlisted_token_upper_bound": 0.002700641568799771
+        }
+      ],
+      "fixed_seed": {
+        "middle": {
+          "utc": "2026-12-03T01:37:49Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "6d023e6dfcfa6076144874784e1579a4bd96a3a855ab8f411f3679700a9ae4ed",
+          "wire_sha256": "83485552d16a997c00ab351350ce1ba1e65cdfeedbd3d4ee1bdfa607a1b49ff8",
+          "seed": 53,
+          "first_draw": 0.4979376844283194,
+          "type": "output_text",
+          "finish": "stop",
+          "value_matches_requested_minute": true,
+          "output_tokens": 18,
+          "cache_read": 0,
+          "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+          "model_body_sha256": "7870f6e6ff908cab08fee47b63bfe56f1a94dc61b42a30d975473cf85c63ad1f",
+          "value": "2026-12-03T01:37Z"
+        },
+        "tail": {
+          "utc": "2026-12-03T01:37:49Z",
+          "tokens": 1114,
+          "prompt_ids_sha256": "6d023e6dfcfa6076144874784e1579a4bd96a3a855ab8f411f3679700a9ae4ed",
+          "wire_sha256": "6117254e3f104b2fe1124818cde75390ffa778bb79986c5f063f5dc54acd8d40",
+          "seed": 1107,
+          "first_draw": 0.9955177877133471,
+          "type": "output_text",
+          "finish": "stop",
+          "value_matches_requested_minute": false,
+          "output_tokens": 32,
+          "cache_read": 0,
+          "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+          "model_body_sha256": "6c016715a3129e798ac8c517fdee60a1a856b9a975cc35a612ce83f9a990f05c"
+        }
+      }
+    }
+  },
+  "registered_files": 20,
+  "registered_unchanged": true,
+  "elapsed_seconds": 49.22207342926413,
+  "model_starts": 1,
+  "raw_requests": 5,
+  "fixed_seed_native_chat_requests": 4,
+  "samples": 51,
+  "lease": "4e250af47b272e41d46f3ae44f69146e265408895bb8d31e57affb0333b7ee95",
+  "monitor": "d40f012b8dfcee388166abcb24d3276c18a2b4b5cb0f80ee5145f891f0275e31",
+  "projection_binary": "bb7bfda2298b3a51e7e0c0a8fa10e27274603fdc53d1d5c6446b65f96b98ce71",
+  "projection_source": "4383bb8cc3d3e6e9e038c603bf7a2491893fc297e5f47c013b9380ea2735dd23",
+  "driver": "0aac102a5a5b6c351725a6b524b182de78d66675b12ae195cbfee08f7ed55987",
+  "preflight": "ee3acc73e9985f0198fbcbd6ae80cca7211d05def517487dd21d1965be6f6668",
+  "schedule": "b71b0e6b6b884a47bda6feae66c1c172b06599633b154bef0cd5c7c24b812dcb",
+  "sampler": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
+  "limitations": "Completed response timestamps bound the tested seconds only under ordinary forward clock progression. The original RNG seed and exact dispatch second are unavailable. The raw top five come from the model before grammar masking. The two deliberately chosen first-draw quantiles cannot be used as a failure-rate estimate."
+}

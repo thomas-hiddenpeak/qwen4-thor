@@ -3872,6 +3872,9 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-packages.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
@@ -4960,7 +4963,12 @@
         "guarded_production_files": 20,
         "fallback_qualified": false,
         "primary_executed": false,
-        "published_revision": 664
+        "published_revision": 664,
+        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
+        "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
       }
     },
     {
@@ -9336,6 +9344,9 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-packages.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
@@ -11366,7 +11377,12 @@
         "guarded_production_files": 20,
         "fallback_qualified": false,
         "primary_executed": false,
-        "published_revision": 664
+        "published_revision": 664,
+        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
+        "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
       }
     },
     {
@@ -13226,6 +13242,9 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
@@ -13585,7 +13604,12 @@
         "installed": false,
         "fallback_qualified": false,
         "primary_executed": false,
-        "published_revision": 664
+        "published_revision": 664,
+        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
+        "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
       }
     },
     {
@@ -13644,6 +13668,9 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-packages.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
@@ -15295,7 +15322,12 @@
         "guarded_production_files": 20,
         "fallback_qualified": false,
         "primary_executed": false,
-        "published_revision": 664
+        "published_revision": 664,
+        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
+        "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
       }
     },
     {
@@ -15323,6 +15355,9 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-packages.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
@@ -17255,7 +17290,12 @@
         "guarded_production_files": 20,
         "fallback_qualified": false,
         "primary_executed": false,
-        "published_revision": 664
+        "published_revision": 664,
+        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
+        "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
+        "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
+        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
       }
     },
     {

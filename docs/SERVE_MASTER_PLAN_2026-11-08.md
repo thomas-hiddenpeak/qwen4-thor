@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+在保留的两个询时请求上，用完全相同的 1,114 个输入 token、工具定义和输出语法做了原生 Chat 对照，四条流均正常结束。两种模式都没有读取已有前缀。允许写入时，实际在第 1,107 个 token 分段；仅显式缓存且未指定写入点时，整段计算。第一份请求中，首字符“2”的模型概率分别为 94.50% 和 44.16%；恢复后的请求分别为 99.48% 和 99.12%。两个整段 Chat 的前五个概率均与对应的原始 Completions 完全一致。9 项 CPU 回放确认完整标记才会进入拒答字段。固定中位随机种子时两份 Chat 均正确，预先选取的上尾种子都产生了错误文本。这些种子用于压力对照，原失败的随机种子和准确派发秒数仍未知。 一次把输出预算限定为 1 的诊断请求收到 502，其原始错误已保留。设备默认仍为 rev664。下一步按实际预填充分段与独立数值对照定位首次偏差，再定是否改动内核或提示。 [语法与流式字段](evidence/serve-clock-resource-20261203/clock-text-minute-branches.json) · [固定种子对照](evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json) · [缓存写入分段对照](evidence/serve-clock-resource-20261203/clock-dispatch-cache.json)
+
 备用模型被终止后，监护器在原凭据下恢复了查询、历史和撤销。第一次询时通过，恢复后的回答也给出了正确 UTC 分钟，但 SSE 和持久记录都将其标为 refusal。两条请求的业务输入相同，同为默认采样，均用了 1,114 个输入 token，缓存命中为 0。普通分钟和加拒答标记的分钟分别重编码为 17、31 个 token，加上终止 token 后与两次实际计数一致。关闭时钟的凭据返回 NO_CLOCK，两份凭据撤销后都返回 401，独立 Chat 返回 42。两次模型启动共 266.76 秒，共 265 次设备采样，GPU 和端口已释放。备用包业务验收未通过，主包切换尚未执行。20 份生产记录相同，设备默认仍为 rev664。 下一步使用同一组输入核对实际约束下的采样和配套原始输出。 [主备包与实测参数](evidence/serve-clock-resource-20261203/clock-text-minute-packages.json) · [设备、原生输出与撤销回执](evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json)
 
 普通文本分钟候选在主、轻两档资源约束下完成实机验证。ASR 请求被拒时输出 503，请求恢复后原录音转写成功。两档 Chat、开启和关闭状态的询时均在原进程完成。实测进程各有 114 个 argv 元素、57 个选项，已校验原始顺序和规范化摘要。三组 v132 容量记录可分别还原设备实际的 rev664 前驱，12 项定向读取器检查通过。 下一步封存主备包，在两种故障后核对原生输出。 [两档业务](evidence/serve-clock-resource-20261203/clock-text-minute-resource.json) · [读取器与回退](evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json)
