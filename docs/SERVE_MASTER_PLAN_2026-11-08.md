@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A04、A07、A08、A12 的 ChatKit 截断、历史续接、完成调用和跨客户隔离已经过两档真实业务验证。Q01 的发行号查询在默认温度下出现两次答案质量失败。同一 408 token 提示经确定性对照答出真实数字，默认业务验收仍在进行。 [两档业务与提示对照](evidence/serve-chatkit-terminal-history-20261203/business.json) · [主配置首次失败](evidence/serve-chatkit-terminal-history-20261203/primary-first.json)
+
 A04、A07、A08、A12 的 ChatKit 截断与取消已完成 CPU 对照。浏览器保留已发布正文，区分输出上限、内容过滤和取消；客户端只收到 Responses 明确完成的工具调用。旧版误存的待执行项已通过原始 Response 和历史记录验证。候选仍待真实客户端短验与发行。 [CPU 对照与原生构建](evidence/serve-chatkit-terminal-history-20261203/cpu.json)
 
 未插桩的同一发行程序通过主、轻两档实机业务。12 次官方 SDK 请求覆盖内存不足时的 503、同进程 Chat、恢复后完整中文转写，以及两条普通 Responses 和一条真正拒绝在每档的字段。轻配置在权重已读入 34.0 MiB 时降额，两个内核域的 OOM 计数均为零。两份新记录可还原此前封装的内存保护记录，再还原设备登记的 rev666 配置。12 项定向读取器用例通过。下一步通过实际进程重建和版本接管验收发行包。 [两档发行程序实测](evidence/serve-model-asset-headroom-20261203/framing-registered.json)
