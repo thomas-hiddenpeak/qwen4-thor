@@ -1,0 +1,195 @@
+{
+  "predecessor": 668,
+  "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+  "protocol": "89ffd891d0946c57dbfce85b1618638dc373e610d0aabb00fc9d3219c693fad3",
+  "source": "74c43467faab9fb122009b106c5ddb005846138f",
+  "qualified_native_manifest": "47213c9fc2a9c0a6bb7a41f9b70aeb84e458689a436c8aaef518c3f489b33238",
+  "business": "69c4e805c2eb7f9e34f7f65770cc90995d7a6901741ae99c8e70cf351054dcba",
+  "qualification": "758840ccfdfe580dabc40cb5545787380c91a2bda0479e95a100a542b9da3b91",
+  "paired_controls": "a121694f88a367c3a8cf8570aa6b013ebcf90027dff59f365454e98d393f167e",
+  "protected_count": 20,
+  "strict_lease": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 72,
+    "cleanup_complete": true,
+    "lease_result_sha256": "609a3ecc9ab06f3ac0aed93913c2ce2625aa628cc74b6a564977f97e548eaa08"
+  },
+  "roles": {
+    "primary": {
+      "profile": "primary",
+      "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+      "protocol": "89ffd891d0946c57dbfce85b1618638dc373e610d0aabb00fc9d3219c693fad3",
+      "source_commit": "74c43467faab9fb122009b106c5ddb005846138f",
+      "retained_engine": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+      "retained_profile_sha256": "a8c867aaa5a969871925b5984e3da1f551c6153eb081e93e9b4cbc221f1c5517",
+      "model_pid": 826510,
+      "model_start_ticks": 449708526,
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "609a3ecc9ab06f3ac0aed93913c2ce2625aa628cc74b6a564977f97e548eaa08",
+      "registered_manifest": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": true,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "real_client": {
+        "mtp": true,
+        "sdk": "7.47.0",
+        "http_requests": 14,
+        "generations": 3,
+        "historical_receipt_sha256": "7e847cadf124d39a621dd291623ac8afac84c10935f32a36ecfaf601aab3c575",
+        "retained_original_responses_sha256": {
+          "resp_1973008d5b7711c2beb1174fbf0038ef": "0214f239920a891f948833510678962527a493ac90247f634e3fba98b5f94fdb",
+          "resp_cf92cbe81058172d1ae3c64314f38fa5": "9656549188e3446136489757bf5a355cfefb3b1d0dbf97bcbbe292d5a405ee17"
+        },
+        "historical_items_before": 4,
+        "historical_items_after": 6,
+        "older_pending_call_returned": true,
+        "stale_fill_http": 409,
+        "cross_client_http": 404,
+        "new_duplicate_http": 409,
+        "verified_state": {
+          "older_records": 2,
+          "original_files": 13,
+          "one_unverified_row_retained": true,
+          "original_pending_status": "in_progress",
+          "old_thread_answer": "42",
+          "new_thread_answer": "668",
+          "public_content_type": "output_text",
+          "new_prompt_tokens": 451
+        },
+        "ports_free": true,
+        "process_exit": 0,
+        "wire_sha256": {
+          "fresh-call": "9aa071ec353068a5378cf2a8a5e845e268e40d29ba9d3a7301f2d9c4621cced7",
+          "fresh-duplicate": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+          "fresh-fill": "b51fa728630bd5823cb5a7faf45211de0d97d6b284a1016be9f4e7d565299495",
+          "legacy-browser": "396596b44f5632bef9291d0cd3984651cafb709008fdc3e8f88e6f71f2a38c85",
+          "legacy-follow": "411f6637890d8644c7c8755bb0755af4357a72bd1f17bf2f838d91a2b152df65",
+          "legacy-stale": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc"
+        }
+      },
+      "model_exit": 0,
+      "ports_free": true,
+      "observed_configuration": "814756f3744b8cf5de033bee1e77a9c0bac0d702bf42038f9b5c877aa6111581",
+      "observed_capabilities": "ebd7075480719789b86639c3032a90b90ad00cddc8e800248e254641065f07c1",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123552641024
+      },
+      "sdk_result": "6936f7a755544bbeb07eb69dfa9c29dda050d810a8ab648619dd990def432a32"
+    },
+    "light": {
+      "profile": "light",
+      "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+      "protocol": "89ffd891d0946c57dbfce85b1618638dc373e610d0aabb00fc9d3219c693fad3",
+      "source_commit": "74c43467faab9fb122009b106c5ddb005846138f",
+      "retained_engine": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+      "retained_profile_sha256": "218592955508d9017badad87d3f12cc97aa6d36fc24d88a63bd78cf4554dac15",
+      "model_pid": 827340,
+      "model_start_ticks": 449712229,
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "609a3ecc9ab06f3ac0aed93913c2ce2625aa628cc74b6a564977f97e548eaa08",
+      "registered_manifest": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": false,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "real_client": {
+        "mtp": false,
+        "sdk": "7.47.0",
+        "http_requests": 14,
+        "generations": 3,
+        "historical_receipt_sha256": "4071299d842c47f3243215e8cad6ac0e962cd3e45d559983cca219f35cd4d0a8",
+        "retained_original_responses_sha256": {
+          "resp_8f0b605783ad2483d33b26d82f5f8622": "32539d93ac39ec450f3a91f7b8cf61dc387f29b618878c0a4676c5a4925cd392",
+          "resp_f82d52114175fc93c0124390b233b391": "1e378c1c4878f893e32ad662f6e85773c79258b58f1d4fa1cc2e5fb93b6d941f"
+        },
+        "historical_items_before": 4,
+        "historical_items_after": 6,
+        "older_pending_call_returned": true,
+        "stale_fill_http": 409,
+        "cross_client_http": 404,
+        "new_duplicate_http": 409,
+        "verified_state": {
+          "older_records": 2,
+          "original_files": 13,
+          "one_unverified_row_retained": true,
+          "original_pending_status": "in_progress",
+          "old_thread_answer": "42",
+          "new_thread_answer": "668",
+          "public_content_type": "output_text",
+          "new_prompt_tokens": 451
+        },
+        "ports_free": true,
+        "process_exit": 0,
+        "wire_sha256": {
+          "fresh-call": "e477dc19d8126eddbe7d6b5058943203d58428bfbb4c89434662b65e5455771b",
+          "fresh-duplicate": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+          "fresh-fill": "301ec766027b9baef783a2ee235f786364c663c183a6cfe4f993ebb3fdb96de8",
+          "legacy-browser": "9d77653090e53834f08fa419982bef10e3edc782cb18c3aefde49a39fe5f75ac",
+          "legacy-follow": "6679b5281145a461ee11f99fb38a43fa92effbacc752d6365fc13484c3d795d4",
+          "legacy-stale": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc"
+        }
+      },
+      "model_exit": 0,
+      "ports_free": true,
+      "observed_configuration": "38f5197ce17f494b2943311fc97fc3496c9501edc517df3fbd47ddfba4c8ff45",
+      "observed_capabilities": "e92db1d32503d7740b2b166b850271037d04e73b821c638f0a4e6a0a205336d3",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123258564608
+      },
+      "sdk_result": "b0b0dec62485c9d12c28922bcc515ecd0c1c2c4ccd82a3ed277ccd0b10c8b713"
+    }
+  },
+  "role_witness_sha256": {
+    "primary": "040a93ad76b76ae5e83f1aa00a7e3682e477bb01099b5a13140d7da147eab50a",
+    "light": "63fa5d58e220d5c3e435087df4a68c08b8f6828c691330ca5714250bbdf212eb"
+  }
+}

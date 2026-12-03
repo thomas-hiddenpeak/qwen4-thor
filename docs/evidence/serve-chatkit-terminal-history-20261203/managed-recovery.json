@@ -1,0 +1,169 @@
+{
+  "status": "PASS_BOTH_MANAGED_CHATKIT_CALL_RECOVERIES",
+  "predecessor_revision": 668,
+  "registered_new_default": false,
+  "primary_and_fallback_qualified": true,
+  "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+  "protocol": "89ffd891d0946c57dbfce85b1618638dc373e610d0aabb00fc9d3219c693fad3",
+  "source": "74c43467faab9fb122009b106c5ddb005846138f",
+  "role_profile_records": {
+    "primary": "f781b1a65ecf5684ee5a4695b2b56760e372c615b2f6a8c079cc1f525feafc0c",
+    "light": "b6b8b933f8259a18d0b111f4237e8b641ed0afb387979014e97b56eb7f2e733e"
+  },
+  "direct_evidence": "5e3645b9c80c68d4b9fc87510c89da5609dff71480fc3ca1803eee5a533c9f6f",
+  "targeted_reader_tests": 11,
+  "retained_native_tests": 37,
+  "native_sources_sha256": "0a5a4cc980c8c0ed73a638060e714cd7f3433c3a6f18ef5bd90246840520a9b9",
+  "configuration_qualification": "e0f7da038e2ec806201858ab845c2a5aee00de85f54646b550be7058c5913c72",
+  "roles": {
+    "fallback": {
+      "manifest": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+      "previous_manifest": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+      "incident": "owned_model_process_replaced",
+      "source_receipts": {
+        "prepare-run.json": "9cbc960a3f5698f88648315467693b61c5cf8f77f086e66d530ce2e470db82b7",
+        "restore-run.json": "8486dde52b5714f0c3af444fe696b4ab3f0503771c605456429640a203536adc",
+        "tool-request.wire": "fb5892b0251b862be341afbb6716406a90a7e01933a2db72a281e8af785763a7",
+        "restored-history.wire": "3214bf482e9f47e2c19e8e035cdc65baf11069abfa3f308f719de3fd0b69ca95",
+        "tool-result.wire": "6da4ee636ec6ab5350cd2cd8170e4563966e3420d5f4cc098a742e271b47607f",
+        "duplicate-result.wire": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+        "chat-after.wire": "972cc3a0e6ed14e7cee45190bb6061c85a9cbde1bbb9050796ceca16009a01d3",
+        "interruption.json": "38233878c98023e6d9626d4a5cd397749e93f59fc461ae8511bdf4c4f8ca6528",
+        "result.json": "0df351e7698990d1100c2b873526744c4f0b5cdd4749c4523003859562e01d40"
+      },
+      "decision": "d119d552db2495433ff70b5f0158b53c610ffc7e643727a396a9502d21a7c6a3",
+      "origin": "cba6ea780c08c9d912982c3c69a4552938273477d2c436c520e32ba07cc5ea5e",
+      "original_response_sha256": "0f3d87f2da8f0a980f754438687915c8893663513023662b078e442ae07ac843",
+      "stored_response": "resp_d0412272120ce67e035fc297e686e219",
+      "continuation": "resp_6b624a4c13b97313511d4fe6b62cb1df",
+      "unchanged_original_response": true,
+      "model_starts": 2,
+      "model_generation_submissions": 3,
+      "node_sdk": "7.47.0",
+      "sdk_requests": 11,
+      "tool_executions": 1,
+      "tool_answer": "668",
+      "duplicate": 409,
+      "foreign": 404,
+      "fresh_chat": "42",
+      "temperature": 1,
+      "top_p": 1,
+      "input_tokens": 451,
+      "seconds": 268.7584049291909,
+      "device_probe_count": 0,
+      "strict_samples": 267,
+      "lease_result_sha256": "f22718886fa99065fb8bc4a64950cdfa527895b75c8be9183c691d5eede7e7ac",
+      "lease_monitor_sha256": "607d026efe2494616bf7becda75d4078bcfc13c81f9df50b70ce80d17c9bc65f",
+      "monitor_external_or_unreadable": false,
+      "extra_owned_between_models": [],
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      }
+    },
+    "primary": {
+      "manifest": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+      "previous_manifest": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+      "incident": "managed_gateway_fatal_to_accepted_fallback",
+      "source_receipts": {
+        "prepare-run.json": "ee9804f3f5e2f78f8c855bb2fdc554e85c38e6d774a8244a13540a7ca76dcd1f",
+        "restore-run.json": "6502d6d7ee398370ed9002d80d5fb1338ff3242997e90389c964e193dce77e84",
+        "tool-request.wire": "93c64c831fe3fb182ff15456ff4f7993e1be02bbbbf8ca51ded4df357092253d",
+        "restored-history.wire": "14fbe40abd81f240c77bd102f6d3332cdd4d97abd69a7aa29f778e6e4941861d",
+        "tool-result.wire": "df1e9e19072968f9ec213a3112cea5504982aa39530f89355e689574af5f822e",
+        "duplicate-result.wire": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+        "chat-after.wire": "07056b9c2eace27c904f6bf7faac18b3f1e8044c8fe010d27f02d9e6ee03a299",
+        "interruption.json": "6b2ecc7e1f1832dcb70956e458e382c04860e7ba8bdbb8214951911dbbf3a641",
+        "result.json": "73a82954b783d824c0bb2bcef0b2eeaab00d928c1964c9c83c00e35ed5839b89",
+        "takeover.json": "26f58e4ed269d9b382f2d578353450e0c6e6eac343d85a77185ce38cc6254412",
+        "fixture.json": "a5d2a30eee9ab6075772042b8b8bd64c2af84dd7cd8e80cb033948c6acf0a049"
+      },
+      "decision": "85d06c9c21bf992f3eb3696a1d8473d3c39f9a95b784867bf2e04ec9b7143979",
+      "origin": "3bad7076bfa26d43e0c81369d1f9e6d4584d0ec1fc984450ee8333aa5839a165",
+      "original_response_sha256": "ec825e7928403e8a9517415bfe050e5bb393ad99e179920678f12b5d3412079f",
+      "stored_response": "resp_fa2ca4cd11d3df14d4b2151b4c266063",
+      "continuation": "resp_9ce7004876f89e51b97b6d06b61d2518",
+      "unchanged_original_response": true,
+      "model_starts": 2,
+      "model_generation_submissions": 3,
+      "node_sdk": "7.47.0",
+      "sdk_requests": 11,
+      "tool_executions": 1,
+      "tool_answer": "668",
+      "duplicate": 409,
+      "foreign": 404,
+      "fresh_chat": "42",
+      "temperature": 1,
+      "top_p": 1,
+      "input_tokens": 451,
+      "seconds": 570.0259437588975,
+      "device_probe_count": 1,
+      "strict_samples": 563,
+      "lease_result_sha256": "7c1a218e1a6980651ea869a869cce1eecc21d76002c5872a00ec591596178061",
+      "lease_monitor_sha256": "038eb7e9edda787e1973c78cdee0a0f842f4ac2f983f9cea9760b090d17af642",
+      "monitor_external_or_unreadable": false,
+      "extra_owned_between_models": [],
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      }
+    }
+  },
+  "model_starts": 4,
+  "actual_generation_submissions": 6,
+  "sdk_requests": 22,
+  "protected_files": 20,
+  "rollback_preflight": {
+    "previous_revision": 668,
+    "roles": {
+      "primary": {
+        "from_manifest": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "to_manifest": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "old_bundle_hash_reverified": true,
+        "accepted_by_stopped_deployment": true
+      },
+      "fallback": {
+        "from_manifest": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "to_manifest": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "old_bundle_hash_reverified": true,
+        "accepted_by_stopped_deployment": true
+      }
+    },
+    "source_sha256": "a46c3f43dea1ea368e7a16a1be780b3868393e28fe7a50ba83feb6eef7503e3c",
+    "model_starts": 0,
+    "production_state_mutations": 0,
+    "physical_rollback_executed": false
+  },
+  "explicit_forward_transition": {
+    "previous_revision": 668,
+    "explicit_roles": {
+      "primary": {
+        "previous": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "target": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "old_registry": "a7b1363b12868eadcb9f25a6ccc6f8eaf40a237fabfcd969adec91a86aa9fee5",
+        "new_registry": "8739318bb5bb832c412be5feb9ea36af9870879f65eb3269aec75424ac2f221e",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      },
+      "fallback": {
+        "previous": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "target": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "old_registry": "a7b1363b12868eadcb9f25a6ccc6f8eaf40a237fabfcd969adec91a86aa9fee5",
+        "new_registry": "8739318bb5bb832c412be5feb9ea36af9870879f65eb3269aec75424ac2f221e",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      }
+    },
+    "automatic_fallback": true,
+    "fallback_format": "q4t-profile-migration-permit-v1",
+    "model_starts": 0
+  },
+  "recorded_runtime_source": "10edf46548f25c607ebb0feaf26f36f9ba15f607c7911862904ecb087af9a3f9",
+  "isolated_loopback_gateway": true,
+  "systemwide_nvml_fault": false,
+  "soak_hours": 0
+}
