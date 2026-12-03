@@ -574,6 +574,17 @@ if (mode === '--live') {
   }
 }
 if (mode === '--environments') addTemplateBounds(nodes, roots);
+if (mode === undefined) {
+  // The HTTP WebSearchToolCall requires id, type and status. A historical
+  // observation can omit its action. When supplied, the SDK action union
+  // still validates each search, open_page or find_in_page variant.
+  const webCalls = nodes.filter(node => node.fields?.some(field =>
+    field.name === 'type' && nodes[field.type].value === 'web_search_call'));
+  const action = webCalls[0]?.fields.find(field => field.name === 'action');
+  if (webCalls.length !== 1 || !action)
+    throw new Error('Expected the pinned web search call action');
+  action.optional = true;
+}
 const result = {
   profile: mode === '--environments' ? 'q4t-openai-environment-types-v1' :
     mode === '--vault-credentials' ? 'q4t-openai-vault-credential-types-v1' :

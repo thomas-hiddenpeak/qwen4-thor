@@ -73,15 +73,16 @@ Status ItemMetadata(const Json& item, std::string_view path,
   if (const auto* id = item.Find("id");
       id && (!id->IsString() || id->str.empty() || id->str.size() > 256))
     return Invalid(error, std::string(path) + ".id", "invalid item ID");
-  if (kind == "local_shell_call" || kind == "local_shell_call_output")
+  // Hosted tools have their own lifecycle states in the public item graph.
+  if (kind == "local_shell_call" || kind == "local_shell_call_output" ||
+      kind == "web_search_call" || kind == "file_search_call" ||
+      kind == "code_interpreter_call")
     return ValidateResponsesItemShape(item, ResponsesItemShape::kInput, error,
                                       path);
   if (const auto* status = item.Find("status");
       status && (!status->IsString() ||
                  (status->str != "in_progress" && status->str != "completed" &&
-                  status->str != "incomplete" &&
-                  !(item.GetString("type") == "file_search_call" &&
-                    (status->str == "searching" || status->str == "failed")))))
+                  status->str != "incomplete")))
     return Invalid(error, std::string(path) + ".status", "invalid item status");
   return {};
 }
@@ -661,6 +662,16 @@ Status NormalizeResponsesInput(const io::Json& request,
   std::unordered_map<std::string, bool> expected;
   std::unordered_map<std::string, std::pair<std::string, std::string>> names;
   std::unordered_set<std::string> returned, call_ids, item_ids, async_ids;
+  // Internal Chat call IDs must also avoid public IDs in later input items.
+  std::unordered_set<std::string_view> input_call_ids;
+  for (const auto& item : plan.items.array) {
+    if (const auto* id = item.Find("call_id"); id && id->IsString())
+      input_call_ids.insert(id->str);
+  }
+  const auto id_in_use = [&](const std::string& id) {
+    return input_call_ids.contains(id) || call_ids.contains(id) ||
+           expected.contains(id);
+  };
   std::vector<size_t> async_function_inputs;
   std::unordered_set<std::string> program_ids, program_results;
   std::unordered_map<std::string, std::pair<std::string, Json>> agent_actions;
@@ -1039,12 +1050,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       auto id = item.GetString("call_id");
       if (server) {
         id = "history_tool_search_" + std::to_string(i);
-        while (call_ids.contains(id) ||
-               std::any_of(plan.items.array.begin(), plan.items.array.end(),
-                           [&](const auto& value) {
-                             return value.GetString("call_id") == id;
-                           }))
-          id += '_';
+        while (id_in_use(id)) id += '_';
         server_searches.push_back(id);
       }
       if (!call_ids.insert(id).second)
@@ -1116,14 +1122,11 @@ Status NormalizeResponsesInput(const io::Json& request,
         if (!status) return status;
       }
     } else if (type == "code_interpreter_call") {
-      status = ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
-                                          error, path);
-      if (!status) return status;
       const auto prefix = "history_python_" + std::to_string(i);
       auto id = prefix;
-      for (size_t n = 0; call_ids.contains(id) || expected.contains(id); ++n)
+      for (size_t n = 0; id_in_use(id); ++n)
         id = prefix + "_" + std::to_string(n);
-      auto args = Object({{"code", String(item.GetString("code"))}});
+      auto args = Object({{"code", *item.Find("code")}});
       calls.array.push_back(Object(
           {{"id", String(id)},
            {"type", String("function")},
@@ -1142,43 +1145,35 @@ Status NormalizeResponsesInput(const io::Json& request,
       returned.insert(id);
       ++automatic_returns;
     } else if (type == "web_search_call") {
-      status = ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
-                                          error, path);
-      if (!status) return status;
       std::string id = "history_web_search_" + std::to_string(i);
       const auto base = id;
-      for (size_t suffix = 0;
-           call_ids.contains(id) || std::any_of(plan.items.array.begin(), plan.items.array.end(),
-             [&](const auto& value) { return value.GetString("call_id") == id; }); ++suffix)
+      for (size_t suffix = 0; id_in_use(id); ++suffix)
         id = base + '_' + std::to_string(suffix);
-      calls.array.push_back(Object({{"id", String(id)}, {"type", String("function")},
-        {"function", Object({{"name", String("web_search")},
-          {"arguments", String(OutputJson(*item.Find("action")))}})}}));
+      const auto* action = item.Find("action");
+      calls.array.push_back(
+          Object({{"id", String(id)},
+                  {"type", String("function")},
+                  {"function",
+                   Object({{"name", String("web_search")},
+                           {"arguments",
+                            String(action ? OutputJson(*action) : "{}")}})}}));
       const auto* context = web_content ? FindWebContext(*web_content, item) : nullptr;
-      const auto result = Object({{"status", *item.Find("status")},
-        {"results_available", Boolean(context != nullptr)},
-        {"retrieved_sources", context ? *context : Json()}});
+      auto result =
+          Object({{"status", *item.Find("status")},
+                  {"results_available", Boolean(context != nullptr)},
+                  {"retrieved_sources", context ? *context : Json()}});
+      if (!action) Set(&result, "action_available", Boolean(false));
       results.emplace_back(Object({{"role", String("tool")}, {"tool_call_id", String(id)},
         {"content", String(OutputJson(result))}}), path);
       expected.emplace(id, false);
       returned.insert(id);
       ++automatic_returns;
     } else if (type == "file_search_call") {
-      status = ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
-                                          error, path);
-      if (!status) return status;
       // This is historical evidence, not a request to execute a search. Keep
       // missing results explicitly unknown, never re-fetch them or treat a
       // searching/failed item as a successfully completed empty search.
       std::string id = "history_file_search_" + std::to_string(i);
-      const auto collides = [&](const std::string& candidate) {
-        return call_ids.contains(candidate) ||
-               std::any_of(plan.items.array.begin(), plan.items.array.end(),
-                           [&](const Json& value) {
-                             return value.GetString("call_id") == candidate;
-                           });
-      };
-      while (collides(id)) id += '_';
+      while (id_in_use(id)) id += '_';
       call_ids.insert(id);
       if (assistant_path.empty()) assistant_path = path;
       calls.array.push_back(
