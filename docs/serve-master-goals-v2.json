@@ -1972,7 +1972,7 @@
     {
       "id": "A04",
       "required": true,
-      "state": "core_tool_protocol_and_chatkit_terminal_history_delivered",
+      "state": "implemented_validated_delivered",
       "implementation": "工具选择/allowed_tools、legacy functions迁移、自定义工具形状、逐片参数/多调用流及完成语义",
       "acceptance": "标准客户端重组调用与参数；截断不执行工具、最终结果关联一致；不将只发终态冒充增量工具流",
       "depends_on": [
@@ -1995,12 +1995,15 @@
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
-        "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json"
+        "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
+        "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       ],
       "release": {
-        "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
-        "manifest_sha256": "9a5fd7f90d7a7e0c7cd5af87829dfedd3bdceef331c7760180567396f522e0f1",
-        "record": "evidence/serve-tool-map-references-20261126/delivery.json"
+        "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+        "manifest_sha256": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "fallback_manifest_sha256": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "revision": 670,
+        "record": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       },
       "accepted_subsets": [
         {
@@ -2019,9 +2022,7 @@
           "full_task_complete": true
         }
       ],
-      "remaining_required": [
-        "Deliver the ChatKit terminal and confirmed-call fixes with the registered update and rollback evidence."
-      ],
+      "remaining_required": [],
       "active_subset": null,
       "current_audit": {
         "date": "2026-11-16",
@@ -2047,7 +2048,7 @@
         "record": "docs/evidence/serve-custom-tools-20261108/delivery-01/result.json"
       },
       "chatkit_tool_result_default_20261203": {
-        "state": "real_primary_and_light_passed",
+        "state": "issued",
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "registered_at_test": 668,
@@ -2057,7 +2058,7 @@
         "managed_recovery_accepted": true
       },
       "chatkit_pending_tool_recovery_20261203": {
-        "state": "both_managed_packages_accepted_before_device_issue",
+        "state": "issued",
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
         "package_source": "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
         "predecessor_revision": 668,
@@ -2068,7 +2069,9 @@
         "same_call_after_recovery": true,
         "duplicate_status": 409,
         "foreign_status": 404,
-        "fresh_chat": "42"
+        "fresh_chat": "42",
+        "installed_revision": 670,
+        "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       },
       "archived_chat_tool_protocol_20261204": {
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
@@ -2077,6 +2080,11 @@
         "sha256_verified_source_files": 90,
         "model_starts_added": 0,
         "installed_chatkit_update_verified_by_this_review": false
+      },
+      "release_revision_536": {
+        "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
+        "manifest_sha256": "9a5fd7f90d7a7e0c7cd5af87829dfedd3bdceef331c7760180567396f522e0f1",
+        "record": "evidence/serve-tool-map-references-20261126/delivery.json"
       }
     },
     {

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+A04 的最后一项已由 rev670 交付。原始 SDK 与 SSE 记录覆盖旧式、自定义和并行工具调用。模型进程替换及网关切换后，原客户均完成提交，重复回填被拒绝，另一客户无法读取原记录。主包、备用包和 rev668 的回退目标已核验。剩余的 Responses 托管工具与媒体历史组合继续归 A07 跟进。 [设备发行](evidence/serve-chatkit-terminal-history-20261203/delivery.json) · [Chat 协议回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
+
 rev670 已登记。模型重建或主包切换到回退包后，原客户都能继续处理故障前的工具调用。两次实机回填均答出当时实际登记的发行号 668，重复回填返回 409，另一客户读取返回 404。设备发行意图为 STOPPED，保留 rev668 的两份回退产物。24 小时长稳与整机 NVML 冷故障均完成交接入口检查，实跑分别由用户安排和等待维护窗口。 [设备登记与操作交接](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
 
 公开 CPU 检查现在从 Chat 请求 schema 和发行 OpenAPI 计算兼容矩阵的三项数字。此前实际已有 53 个字段、167 个路径及 246 个方法，旧文档仍列 38 个字段和 10 条路由。3 项范围用例通过。5 个独立对照验证旧数字、新字段、新路径及新方法都会触发检查，路径级参数不会计作方法。下一步随恢复配置一起核对主线检查。 [应用矩阵](APPLICATION_SERVICE.md#api-兼容矩阵)

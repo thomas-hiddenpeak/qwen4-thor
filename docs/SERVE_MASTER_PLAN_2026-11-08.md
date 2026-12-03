@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A04 的最后一项已由 rev670 交付。原始 SDK 与 SSE 记录覆盖旧式、自定义和并行工具调用。模型进程替换及网关切换后，原客户均完成提交，重复回填被拒绝，另一客户无法读取原记录。主包、备用包和 rev668 的回退目标已核验。剩余的 Responses 托管工具与媒体历史组合继续归 A07 跟进。 [设备发行](evidence/serve-chatkit-terminal-history-20261203/delivery.json) · [Chat 协议回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
+
 rev670 已登记。模型重建或主包切换到回退包后，原客户都能继续处理故障前的工具调用。两次实机回填均答出当时实际登记的发行号 668，重复回填返回 409，另一客户读取返回 404。设备发行意图为 STOPPED，保留 rev668 的两份回退产物。24 小时长稳与整机 NVML 冷故障均完成交接入口检查，实跑分别由用户安排和等待维护窗口。 [设备登记与操作交接](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
 
 主档和轻量档的恢复配置已分别绑定到各自的实机程序、工具历史和独占租约。7 项配置读取测试通过。实际封装源码与前一实机版本相比有 2 个运行时输入变化，均与 PR #298 一致。与当前提交的全部 1,122 个运行时输入相比，另有 9 个签名工作流 UTC 相关文件不同。已核验两条旧租户记录，恢复客户端在 CPU 上通过 5 项接口检查和 7 项存储、HTTP 回执检查。下一步在发行包上验证进程替换后原客户回填同一调用。 [封装来源](evidence/serve-hosted-tool-history-20261203/package-source.json) · [恢复客户端检查](evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json)
