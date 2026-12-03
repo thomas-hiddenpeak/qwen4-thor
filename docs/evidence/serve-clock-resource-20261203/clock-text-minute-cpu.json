@@ -1,0 +1,53 @@
+{
+  "status": "PASS_TARGETED_CPU_DEVICE_HTTP_PENDING",
+  "stage": "root text output exposes a minute from the same UTC instant; structured and delegated projection preserved",
+  "predecessor": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+  "projection": "7d2e67bacf337d5e376e8f2ac84617023e43141b3dc83c4900486a3d94cf67fe",
+  "placement": "b7032a385605240d01a69d0bfc3049e4f2ae65f6d1a299cd3faf1ceca2ed59d4",
+  "public_default_failure": "329c4f8909e608ab01531be63de961cb097e41de70a00fdd94158eaafefa5b5f",
+  "measured_first_token_probabilities": {
+    "recovered": 0.9892551367243883,
+    "previous-time": 0.9944913970707099,
+    "schema": 0.9733526322929504,
+    "note": 0.98960058369829,
+    "paraphrase": 0.9803805124926938,
+    "quotation": 0.9894273666521306,
+    "seconds": 0.9956576361106824
+  },
+  "target_compared_source": "913cfff15a17e44330661cc0a97cf99c1947fa9e949a04b7fbfda2a91f2d801d",
+  "target_tests": "e74f516eb5bfd3f47925d68f461816564c85e2ae88122b5ab771fd74a21485b4",
+  "changes": [
+    "plain root turns receive a derived UTC minute beside the original seconds reading",
+    "queued refresh validates both internal views and replaces the two readings from one sampled instant",
+    "structured roots, delegated model steps and clock-disabled workflows retain their original projection"
+  ],
+  "old_failures": [
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "agent_text_clock_refreshes_seconds_and_minute_together",
+    "agent_minute_projection_follows_the_declared_root_output_format"
+  ],
+  "new_passes": [
+    "agent_session_time_reminders_refresh_only_in_the_model_prompt",
+    "prompt_queue_restores_frozen_version_after_registry_change_and_delete",
+    "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery",
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker",
+    "agent_utc_refresh_preserves_other_times_in_both_model_plans",
+    "agent_text_clock_refreshes_seconds_and_minute_together",
+    "agent_minute_projection_follows_the_declared_root_output_format",
+    "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+    "unavailable_agent_clock_is_private_and_scoped_to_managed_turns",
+    "chatkit_queued_clock_restores_its_admitted_setting",
+    "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+    "refusal_parser_every_split_preserves_text_and_source_offsets",
+    "refusal_parser_marker_data_and_natural_language_are_not_signals",
+    "refusal_parser_requires_independent_matching_receipt"
+  ],
+  "old_log": "a336dfeb4a0b8a9140609592d6eebc7bdaacf6a99ef132b8fa039d94b2877b93",
+  "new_log": "c1cef34ab9452f7132546a6be84390013aa96b4b3d31cc3770a04e4dc9138680",
+  "warning_free": true,
+  "source_checks": 41,
+  "deployed": false,
+  "short_http_on_new_binary": false
+}

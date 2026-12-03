@@ -1,0 +1,152 @@
+{
+  "status": "MEASURED_NATIVE_FIRST_STEP_ACROSS_CACHE_WRITE_BOUNDARIES",
+  "engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+  "protocol": "c224a59820ba2ba709baf38bd5b041d51beff7669155cbf72640f725652a19c7",
+  "groups": {
+    "first": {
+      "utc": "2026-12-03T01:36:45Z",
+      "raw_reference": {
+        "2": 0.4415606732569501,
+        "<": 0.5003537938362593,
+        "<tool_call>": 0.007597471054064642,
+        "I": 0.006298524728352327,
+        "The": 0.005221660401383375
+      },
+      "implicit": {
+        "cache_restore_observations": [
+          0
+        ],
+        "cached_tokens": 0,
+        "terminal": "stop",
+        "observed_cache_writes": [
+          1107
+        ],
+        "target_top_five": {
+          "2": 0.9450118841670948,
+          "<": 0.005981656302369831,
+          "I": 0.005278793159166999,
+          "[": 0.004958967249611895,
+          "1": 0.00340824502453381
+        },
+        "model_first_digit": 0.9450118841670948,
+        "unlisted_token_upper_bound": 0.00340824502453381,
+        "digit_minus_angle_logodds": 5.0625,
+        "same_raw_top_five": false,
+        "maximum_shared_logprob_delta": 4.4266179326197195,
+        "equivalent_prompt_sha256": "6f938aef6bce6f14dcca3cd8744bd7490dfd9da61b79ce08da8071439e8a1950",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "request": "699c568d6110f80b052dcf2a0287fa2a8b3497d672a4fa2d6b3fa1f00220dce5",
+        "wire": "04bf5e029288c85cdb13ccb4aa157269c11d9ff6fcae5ab42f290195e1cae86b"
+      },
+      "explicit": {
+        "cache_restore_observations": [],
+        "cached_tokens": 0,
+        "terminal": "stop",
+        "observed_cache_writes": [],
+        "target_top_five": {
+          "<": 0.5003537938362593,
+          "2": 0.4415606732569501,
+          "<tool_call>": 0.007597471054064642,
+          "I": 0.006298524728352327,
+          "The": 0.005221660401383375
+        },
+        "model_first_digit": 0.4415606732569501,
+        "unlisted_token_upper_bound": 0.005221660401383375,
+        "digit_minus_angle_logodds": -0.125,
+        "same_raw_top_five": true,
+        "maximum_shared_logprob_delta": 0.0,
+        "equivalent_prompt_sha256": "6f938aef6bce6f14dcca3cd8744bd7490dfd9da61b79ce08da8071439e8a1950",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "request": "0423ca50739d6dfb233a50a3f121259091c475cab2dc3908cc5dc6b4f744ff67",
+        "wire": "8b09f3ab24a6fc176cf5bebeec9a320d0e857e2895ce02a74c0b96b5cf7bb796"
+      },
+      "implicit_minus_explicit_first_digit": 0.5034512109101448
+    },
+    "direct": {
+      "utc": "2026-12-03T01:37:49Z",
+      "raw_reference": {
+        "2": 0.991151119607723,
+        "<": 0.001235365669280101,
+        "I": 0.0013150399096860204,
+        "NO": 0.0009621037506148727,
+        "[": 0.0009038128311094501
+      },
+      "explicit": {
+        "cache_restore_observations": [],
+        "cached_tokens": 0,
+        "terminal": "stop",
+        "observed_cache_writes": [],
+        "target_top_five": {
+          "2": 0.991151119607723,
+          "I": 0.0013150399096860204,
+          "<": 0.001235365669280101,
+          "NO": 0.0009621037506148727,
+          "[": 0.0009038128311094501
+        },
+        "model_first_digit": 0.991151119607723,
+        "unlisted_token_upper_bound": 0.0009038128311094501,
+        "digit_minus_angle_logodds": 6.6875,
+        "same_raw_top_five": true,
+        "maximum_shared_logprob_delta": 0.0,
+        "equivalent_prompt_sha256": "77a7b790c4450d472069afce26b107553f4f6f3f9b5006232786209de80890e8",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "request": "85400036409005cab657785b06e2343a11b166611065b0f41de9d097a7e9e388",
+        "wire": "6138e57dbed34201119d72bed80c0d7f24c957acc19dc95b9e33daab103c04c6"
+      },
+      "implicit": {
+        "cache_restore_observations": [
+          0
+        ],
+        "cached_tokens": 0,
+        "terminal": "stop",
+        "observed_cache_writes": [
+          1107
+        ],
+        "target_top_five": {
+          "2": 0.9947899774170664,
+          "<": 0.0010279141346153913,
+          "<tool_call>": 0.0009071310399210077,
+          "I": 0.00048555225628203573,
+          "NO": 0.00048555225628203573
+        },
+        "model_first_digit": 0.9947899774170664,
+        "unlisted_token_upper_bound": 0.00048555225628203573,
+        "digit_minus_angle_logodds": 6.875,
+        "same_raw_top_five": false,
+        "maximum_shared_logprob_delta": 0.996335377834602,
+        "equivalent_prompt_sha256": "77a7b790c4450d472069afce26b107553f4f6f3f9b5006232786209de80890e8",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "request": "49a7df5706712c6cbed5a93350fe6bb6e8b5880649b8d73b8bfbbf462df3c16e",
+        "wire": "86949221ab74826b3b05aaf1cfa1f9a66791a840483c51fc56bf5af8067c57fe"
+      },
+      "implicit_minus_explicit_first_digit": 0.0036388578093434765
+    }
+  },
+  "scope": "Read the unbiased pre-mask alternative log probabilities via the public Chat API. The +4 diagnostic digit bias makes the first step visible on SSE. A frequency penalty of 2 limits repetition afterwards. The first-step count is zero, so the frequency penalty has no initial effect. The 64-token budget lets the grammar finish normally. It never changes API defaults and is not an answer-quality test. Require zero reads in all four calls, 1107 written with implicit and zero with explicit. Compare the two modes on the same bytes and grammar as well as the earlier raw token completion at each of the two timestamps. Do not infer the precise historical realization.",
+  "previous": "90ccbfd439e38495d6164f789e7b40f66df8d75dd8e2805e28f19f7b95cf0e7d",
+  "registered_revision": 664,
+  "installed": false,
+  "preserved_files": 20,
+  "model_starts": 1,
+  "requests": 4,
+  "prior_observer_setup": {
+    "model_starts": 1,
+    "requests": 1,
+    "status": "COMMAND_FAILED",
+    "http": 502,
+    "error": "structured_output_incomplete",
+    "seconds": 32.772507885470986,
+    "samples": 35,
+    "lease_sha256": "4da3236b2f2b80d30c774734432e55b982d222969840ac7cf73140e7abd2fa16",
+    "wire": "5afdb145b369eb05c8a67fdf07f303e1535115b8db8212d88a6f1186ba3c7db5",
+    "explanation": "The original one-token diagnostic exhausted the constrained Chat budget before a certified stop. Its bytes and failed lease are retained. The four paired streams used 64 tokens and completed."
+  },
+  "seconds": 44.095062983222306,
+  "samples": 46,
+  "lease": "ca7aa54f7f4ed7601d3eff6b9efc57628695a6ff775b34a1632cfcdd2dbf9a12",
+  "monitor": "e47f5fb642f62fac0b24a224194242ae02ded8483510a8509566fd11d8be7c20",
+  "model_log": "8097d9ebad65fb133f02d72f272a2a2637747253aa3ab791d8af63a047e300b2",
+  "sampler": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
+  "plan": "31dc81ca1734853b5e328e29ff67dec2ebeeff3d4826ed38653870608e56a496",
+  "note": "The public Chat log probabilities are calculated from the raw target logit row before the test-only bias, mask and sampling draw. The two cache policies preserve prompt, tools, grammar, seed, budget, and no previous prefix was read. Variations in execution at the write boundary and across API paths are reported separately."
+}

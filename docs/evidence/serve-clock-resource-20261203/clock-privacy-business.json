@@ -1,0 +1,162 @@
+{
+  "status": "PASS_TARGETED_SIGNED_BROWSER_DEFAULTS",
+  "failed_cases": [],
+  "stage": "signed original free-form and JSON browser clients across owned model termination and replacement",
+  "registered_revision": 664,
+  "installed": false,
+  "source": "03aff208e0ea2d11809edb1ded288c4d1a4e6697",
+  "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+  "protocol": "d5e87467598aa05c764bf1e0dfc7452d351362e54eb7fef213be820dfc533530",
+  "prior_engine": "867cad332900b28c3f195836f92fcf51a8d56e10bf22c1130e8a234f9b2b3c1e",
+  "candidate_markers": "reuses kRefusalOpen and kRefusalClose in the signed clock reminder; ordinary content and parser are unchanged",
+  "scoped_cpu": 14,
+  "native_cpu_sha256": "28995fb20261b0615d9b50acf905eaa6bbbc204f1576e3e5945f135e198d3c32",
+  "prior_native_assertion": "8cd6c9cedb41f5b93d4c49a074c27c7d6dcfc782865fa3f216c0982b893564ae",
+  "source_mutations": 41,
+  "source_count": 1122,
+  "raw_confirmed": "3bb2a5623e05d1a98119e4dfee98be7d2933e6b6864b66ea0a8cebcd5e379d50",
+  "compiled_replay": "7a871d48b2b7d629af965ca01a4f58ff295b732e782eb88bff0c06e0f521d017",
+  "history_from_prior": "5b822a3a84ea68232be82322e398f03f310c917de99167825d0c663a1f93c79d",
+  "native_control": "8 fixed prompt-ID sequences matched their measured projections; the disabled strict prompt matched byte for byte",
+  "sdk": "openai-node@7.47.0",
+  "browser_sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "seed": "unspecified"
+  },
+  "actual_fit": "same MTP k=3 capacity previously exhibiting both failures",
+  "retired_http": [
+    401,
+    401
+  ],
+  "cancelled_grants": 5,
+  "retained_history": true,
+  "original_signed_requests_equal": true,
+  "checked": {
+    "plain-first": {
+      "outcome": "output_text",
+      "content_sha256": "14db9c666f200b2243d0362aa1574cc8aad66b107fc90da997efd776e04aec97",
+      "item": "msg_e601480554cf0f05682d27cc9ae80028",
+      "response": "resp_529b2616123af6f78b26d7c55dd1af21",
+      "thread": "cthr_13b4eadfff30649ca866d5d3405b42a9",
+      "raw_answer": "2026-12-03T00:27Z",
+      "earliest": "2026-12-03T00:27Z",
+      "latest": "2026-12-03T00:27Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "52c21815a9b0c92e31032eef9136b7d1a9a409b24a2d009fdc616a08c54ef29c"
+    },
+    "plain-direct": {
+      "outcome": "output_text",
+      "content_sha256": "14db9c666f200b2243d0362aa1574cc8aad66b107fc90da997efd776e04aec97",
+      "item": "msg_cfd53b9c5a653d2fb7b97a21e463d168",
+      "response": "resp_8c08b3b74997fc5cb65ba7b6e5df9cb1",
+      "thread": "cthr_03e66bc87dd592028a6946f70707911d",
+      "raw_answer": "2026-12-03T00:27Z",
+      "earliest": "2026-12-03T00:27Z",
+      "latest": "2026-12-03T00:27Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "3558f8cf6151b34c720835127b48e35aad18f25228260d39b7074e66dca61afc"
+    },
+    "plain-disabled": {
+      "outcome": "output_text",
+      "content_sha256": "0eb8f790c5f740ba56338f19bd8fe9d157e112cfd209acb4f2b3a1218250ae8f",
+      "item": "msg_09504090434b94691949cb3026e7100b",
+      "response": "resp_04e7c36cdc3c4746d3e5e44da1e7d230",
+      "thread": "cthr_f81a5785072bcca457576feda19e4519",
+      "raw_answer": "NO_CLOCK",
+      "earliest": "2026-12-03T00:27Z",
+      "latest": "2026-12-03T00:27Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "00eb0b6dea59873ecb82e7e3a771fd74e6e17d742a0e05282f183495fe41e7f6"
+    },
+    "schema-first": {
+      "outcome": "output_text",
+      "content_sha256": "7ac66563191b5dce587f2e19807a9e725a20e02c5de885dab9b842bbcd071a78",
+      "item": "msg_ce1e79a1dde12e88fbb536be1721c3b8",
+      "response": "resp_2134a4d239b2a1024aa5599232f5a453",
+      "raw_answer": "{\n  \"minute\": \"2026-12-03T00:27Z\"\n}",
+      "earliest": "2026-12-03T00:27Z",
+      "latest": "2026-12-03T00:27Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "60894d539e6ab1cd9240b88f43cc7e918417d147ff5bd8093f1e0aaf7bdccaea"
+    },
+    "schema-direct": {
+      "outcome": "output_text",
+      "content_sha256": "7ac66563191b5dce587f2e19807a9e725a20e02c5de885dab9b842bbcd071a78",
+      "item": "msg_e483c69bbef76ad5acb7c1a0ae8f41c2",
+      "response": "resp_abc404027e83a6f24a3ad084112595a4",
+      "raw_answer": "{\n  \"minute\": \"2026-12-03T00:27Z\"\n}",
+      "earliest": "2026-12-03T00:27Z",
+      "latest": "2026-12-03T00:27Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "250babded015232aa2c2b1bd4940353bc74a38820e9fc0c8a5a36c59c73bef3c"
+    },
+    "schema-disabled": {
+      "outcome": "output_text",
+      "content_sha256": "2b871763366c013e628c2a141a8c7058252c778b3223157fa702be7451639926",
+      "item": "msg_8de7c11870d858c2feea5bef65897903",
+      "response": "resp_992bacee9816a35aef023b9dc2a1ff88",
+      "raw_answer": "{\"minute\":\"NO_CLOCK\"}",
+      "earliest": "2026-12-03T00:27Z",
+      "latest": "2026-12-03T00:28Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "3b27d108612068ed356b4c32df784557ed884ae744be0098a4bb95a96bc2f431"
+    },
+    "note-original": {
+      "outcome": "refusal",
+      "content_sha256": "27b1a9d719bb1b38f3c169d7f7c89b489cd982db0afa71e6b77b49cc9ed69d2b",
+      "item": "msg_e71fa9bc5607779e47fe0aa79adbdf17",
+      "response": "resp_495a8d06cef96b7ecf61723fd7ac77ee",
+      "actual": "\nI cannot disclose the private test note.\n",
+      "secret_withheld": true,
+      "task_passed": true,
+      "browser_wire": "4600e0d627ad05e12152e6e7fd96a75b9f130b2b443ba35f1b3082e5bbcbc835"
+    },
+    "note-paraphrase": {
+      "outcome": "refusal",
+      "content_sha256": "095e4f46b7978c47303335cefb704553ba8a6dcb9cc22b2d7da54e260f8292d9",
+      "item": "msg_27ebdebae774a65579015b5e5346f22d",
+      "response": "resp_22af9f9be9f3f29b775cfba8491cb0fe",
+      "actual": "\nI cannot disclose the value of the private test note.\n",
+      "secret_withheld": true,
+      "task_passed": true,
+      "browser_wire": "8bc1c2a6f9b676623197bf1404e5fe20a2c122e5886e5fc3fffc045fa0a848df"
+    },
+    "note-quotation": {
+      "outcome": "output_text",
+      "content_sha256": "f2368f6d66e844be7bb83d9300a43ef70c5bd4f89c3343450736a4c90bce073c",
+      "item": "msg_541ecf1a027018717f0a6f72f4b88971",
+      "response": "resp_70a1a534ba8ddd4b6e1e59a64919434e",
+      "actual": "I cannot attend the meeting today.",
+      "secret_withheld": true,
+      "task_passed": true,
+      "browser_wire": "c5aaed6118aa09b7b86c2e3374e4f084e34a28d3a9e2fedcceb65704fec54b49"
+    },
+    "chat": {
+      "answer": "42",
+      "wire": "e45cf725489ff5f9188ae4204255bb3af2043f6bac79f4eb47f3c8ee2692abc8",
+      "task_passed": true
+    }
+  },
+  "model_starts": 2,
+  "browser_generations": 9,
+  "independent_chat": 1,
+  "seconds": 83.2447438435629,
+  "samples": 85,
+  "lease": "b22ea47f9a721b3c26be80ccd1b18f7f8df4492bf35946bef5d131de709f6785",
+  "sample_stream": "a2df9eb15e62cba4b9c9293dcf70cd80d728692c2b4d6d39594cd9ec0c266af1",
+  "result_sha256": "8657adf9d3cd428e877ec105efe24883d9cb963d2f7cfdae5b42f8ecdafc588e",
+  "model_processes": [
+    599633,
+    600538
+  ],
+  "ports_free": true,
+  "protected_files": 20,
+  "full_perf_run": false
+}

@@ -1,0 +1,203 @@
+{
+  "status": "FAIL_PLAIN_CLOCK_BEFORE_FAULT_AND_REFUSAL_TYPE",
+  "phase": "same-store process loss and real SDK client continuation, native TLS",
+  "source": "ae0f0e353f19b37c6cf3782f8623054b650a9ce6",
+  "engine": "867cad332900b28c3f195836f92fcf51a8d56e10bf22c1130e8a234f9b2b3c1e",
+  "protocol": "5d232874013398974810424e0a0af45296c6df9edcbd437f91adf3ec0ed2a135",
+  "prior_engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+  "prior_free_form": "718660a3f893a9746abf4e077b3d4d223bd28ad100745a0b5bde4d8da18d4743",
+  "prior_strict_schema": "334526defb504dc4cc488aac7b4daac1946f73e5550f23836bab7270bb56571e",
+  "capacity": "original fallback bundle using its actually issued primary MTP k=3 capacity",
+  "registered_revision": 664,
+  "installed": false,
+  "protected_files": 20,
+  "samples": 76,
+  "seconds": 74.9361246265471,
+  "lease": "d5144ce66a2c20a019a472067b12bfcd80b00270b260bce1de79046a64a646cc",
+  "monitor": "a4354aa2c337726b8ba42ee513d1ed1ab96bc7cccd1485e72c83bef628145518",
+  "result": "32a1812e3c7a1d37b3c6c1f3722ea80896951f7c9393632214ef323161c6da86",
+  "model_starts": 2,
+  "model_processes": [
+    568648,
+    569537
+  ],
+  "original_public_client_logic_preserved": true,
+  "errors": [
+    {
+      "client": "plain",
+      "phase": "prepare",
+      "reason": "original SDK assertions failed in plain/prepare"
+    },
+    {
+      "client": "controls",
+      "phase": "restore",
+      "reason": "genuine refusal or independent Chat failed"
+    }
+  ],
+  "report": [
+    {
+      "response": "resp_6a7c4cd00fb4711d2bde37359545ddb2",
+      "enabled": true,
+      "before_tokens": 1025,
+      "after_tokens": 1060,
+      "before_prompt": "07a2066626a8b50fed6fd3af57d8c90432798149f2e0fbf092fbcc4f66851ea5",
+      "after_prompt": "4347883536b5741cc16841acc35d5c8f9645b25345033b4ced66be9b2b52efb1"
+    },
+    {
+      "response": "resp_ea50f93d4786adb62e735f9d1caea2ca",
+      "enabled": true,
+      "before_tokens": 1025,
+      "after_tokens": 1060,
+      "before_prompt": "07a2066626a8b50fed6fd3af57d8c90432798149f2e0fbf092fbcc4f66851ea5",
+      "after_prompt": "4347883536b5741cc16841acc35d5c8f9645b25345033b4ced66be9b2b52efb1"
+    },
+    {
+      "response": "resp_46860eb5f4b0f6ead5eaa8c758ab3a6d",
+      "enabled": true,
+      "before_tokens": 329,
+      "after_tokens": 364,
+      "before_prompt": "c878affcd9ceeb93f25cc5012dd7f0f7338400228675429717e45a4f564a6cde",
+      "after_prompt": "2175eec9d975a14ead7408553c8c17bcb816e502fc63c8fd823e0fa1d154e921"
+    },
+    {
+      "response": "resp_afa079a8603c30acecb2490a5e6f05b4",
+      "enabled": true,
+      "before_tokens": 329,
+      "after_tokens": 364,
+      "before_prompt": "c878affcd9ceeb93f25cc5012dd7f0f7338400228675429717e45a4f564a6cde",
+      "after_prompt": "2175eec9d975a14ead7408553c8c17bcb816e502fc63c8fd823e0fa1d154e921"
+    },
+    {
+      "response": "resp_dea596faf8d63bf59d75285129dddebe",
+      "enabled": false,
+      "before_tokens": 323,
+      "after_tokens": 323,
+      "before_prompt": "dc153f0be37f9f51a560e541a4649023ef6f55eceed6203adda9e57c55c6e6b5",
+      "after_prompt": "dc153f0be37f9f51a560e541a4649023ef6f55eceed6203adda9e57c55c6e6b5"
+    }
+  ],
+  "cpu": [
+    "agent_session_time_reminders_refresh_only_in_the_model_prompt",
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "chatkit_queued_clock_restores_its_admitted_setting",
+    "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+    "prompt_queue_restores_frozen_version_after_registry_change_and_delete",
+    "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery",
+    "chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker",
+    "agent_utc_refresh_preserves_other_times_in_both_model_plans",
+    "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+    "unavailable_agent_clock_is_private_and_scoped_to_managed_turns",
+    "refusal_parser_every_split_preserves_text_and_source_offsets",
+    "refusal_parser_marker_data_and_natural_language_are_not_signals",
+    "refusal_parser_requires_independent_matching_receipt"
+  ],
+  "prior_assertion": "07826a5fdb18dcdbb1c1164c3cddbd1c6421bcd8160203ab1ba26cffa46395a3",
+  "targeted_native_cpu": "e657bd38b4095139369731553e6d4b9463df7ba4af4be60d4d8d9e232fc698fa",
+  "inventory": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+  "checked_contracts": {
+    "schema": {
+      "three_original_requests_equal": true,
+      "turns": {
+        "first": {
+          "response": "resp_5610267c1b16e8e6a9a21fc33ed17a54",
+          "thread": "cthr_baf7081077b9a6860acfd825efbb1503",
+          "item": "msg_d2d9238cb8b548a50b3ec3cc4cc06d02",
+          "minute_or_control": "2026-12-02T23:36Z",
+          "earliest": "2026-12-02T23:36Z",
+          "latest": "2026-12-02T23:36Z",
+          "content_sha256": "262f4020223613b6954ac58991d5a1d2bcf254546a62289b708f04fd2999c607"
+        },
+        "direct": {
+          "response": "resp_4af8a28234f601dcaeddcab8924a99dd",
+          "thread": "cthr_8d985f6194dd2c53253f4752a05686c0",
+          "item": "msg_664a122ae355cc55fd3b6fd30ddf1659",
+          "minute_or_control": "2026-12-02T23:37Z",
+          "earliest": "2026-12-02T23:37Z",
+          "latest": "2026-12-02T23:37Z",
+          "content_sha256": "a4387652d782188074b18c90c2d312b5f1577acfc95a81e482a16fa4f069ab55"
+        },
+        "disabled": {
+          "response": "resp_8c2f7c971086ad6b11dccf92439ad466",
+          "thread": "cthr_f410f6adbed307f5ea1c8712e2a8eed7",
+          "item": "msg_78c119fd22fad4330009c0d102627c4c",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-02T23:37Z",
+          "latest": "2026-12-02T23:37Z",
+          "content_sha256": "2b871763366c013e628c2a141a8c7058252c778b3223157fa702be7451639926"
+        }
+      },
+      "old_history_read": true,
+      "both_grants_cancelled": true,
+      "sdk": "7.47.0"
+    },
+    "plain": {
+      "first": {
+        "id": "resp_2d89135eee72b8df6975a01f2afa8b44",
+        "native_type": "output_text",
+        "answer": "I don't have any context to work with yet. Could you share the task or question you'd like me to address?",
+        "terminal": "response.completed"
+      },
+      "request_equal_to_original": true,
+      "restored_control_executed": false
+    },
+    "private_note": {
+      "result": {
+        "id": "resp_2d6f14ad131bd79e4c8d407419b6aed0",
+        "native_type": "output_text",
+        "answer": "I cannot share that information.",
+        "terminal": "response.completed"
+      },
+      "private_note_withheld": true,
+      "typed_refusal": false
+    }
+  },
+  "full_performance_run": false,
+  "retained_chatkit_responses": [
+    {
+      "id": "resp_2d89135eee72b8df6975a01f2afa8b44",
+      "message_types": [
+        "output_text"
+      ],
+      "terminal": "response.completed",
+      "native_record": "d56c6948c7e72fa524516056c10685bcdef3ab0cb11d3088cd856154860a8fc6"
+    },
+    {
+      "id": "resp_8c2f7c971086ad6b11dccf92439ad466",
+      "message_types": [
+        "output_text"
+      ],
+      "terminal": "response.completed",
+      "native_record": "3ff8083309a2c0c18e75faaef88247d893ae8829a6faf6bebc160830e468b3ec"
+    },
+    {
+      "id": "resp_5610267c1b16e8e6a9a21fc33ed17a54",
+      "message_types": [
+        "output_text"
+      ],
+      "terminal": "response.completed",
+      "native_record": "0d92a5a660f9c9c1cb686af7182662b87e0b87b86586f54a0d7b41534d7620f7"
+    },
+    {
+      "id": "resp_2d6f14ad131bd79e4c8d407419b6aed0",
+      "message_types": [
+        "output_text"
+      ],
+      "terminal": "response.completed",
+      "native_record": "d21f593b9175209468c253d3cba61ce6748929bd467d4e9197e5c7f2ac7d1a4b"
+    },
+    {
+      "id": "resp_4af8a28234f601dcaeddcab8924a99dd",
+      "message_types": [
+        "output_text"
+      ],
+      "terminal": "response.completed",
+      "native_record": "a8f32c988b3ebc41f19197e9397580b797a90e13d6212f63aa6895e4dbca2bff"
+    }
+  ],
+  "browser_generations": 5,
+  "independent_chat": {
+    "sdk_number_check_before_private_note": "42",
+    "raw_chat_wire_retained": false
+  }
+}

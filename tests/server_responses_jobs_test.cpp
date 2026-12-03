@@ -600,6 +600,10 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
 
 Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   constexpr std::string_view marker = "Current UTC time: ";
+  constexpr std::string_view minute = "Current UTC minute: ";
+  constexpr std::string_view permission = "You may share this clock value";
+  constexpr std::string_view confidentiality =
+      "When declining to disclose them, use the refusal format";
   std::atomic<int> calls{0};
   std::atomic<bool> original_prompt{false};
   std::atomic<bool> updated_prompt{false};
@@ -616,16 +620,27 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     const auto public_request = OutputJson(job.run->Envelope().request);
     const auto task_input = OutputJson(task.messages);
     if ((child_prompt.find(marker) != child_prompt.npos) != enabled ||
+        child_prompt.contains(minute) || prompt.contains(minute) != enabled ||
+        child_prompt.contains(permission) != enabled ||
+        prompt.contains(permission) != enabled ||
+        child_prompt.contains("<q4t_refusal>") ||
+        prompt.contains("<q4t_refusal>") ||
+        child_prompt.contains(confidentiality) != enabled ||
+        prompt.contains(confidentiality) != enabled ||
         child_prompt.contains(kAgentClockUnavailable) == enabled ||
         prompt.contains(kAgentClockUnavailable) == enabled ||
-        task_input.contains(marker) ||
+        task_input.contains(marker) || task_input.contains(minute) ||
+        task_input.contains(permission) ||
+        task_input.contains(confidentiality) ||
         task_input.contains(kAgentClockUnavailable))
       child_mismatch.store(true);
     if (calls.fetch_add(1) == 0)
       original_prompt.store(enabled);
     else
       updated_prompt.store(enabled);
-    if (public_request.contains(marker) ||
+    if (public_request.contains(marker) || public_request.contains(minute) ||
+        public_request.contains(permission) ||
+        public_request.contains(confidentiality) ||
         public_request.contains(kAgentClockUnavailable))
       public_marker.store(true);
     Complete(job);
@@ -643,7 +658,10 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   const auto completed = [&](const std::string& wire) {
     return wire.starts_with("HTTP/1.1 200") &&
            wire.find("actual worker output") != wire.npos &&
-           !wire.contains(marker) && !wire.contains(kAgentClockUnavailable);
+           !wire.contains(marker) && !wire.contains(minute) &&
+           !wire.contains(permission) &&
+           !wire.contains(confidentiality) &&
+           !wire.contains(kAgentClockUnavailable);
   };
   Q4T_CHECK(completed(f.Send(turn, original)));
   const auto threads =
@@ -755,6 +773,80 @@ Q4T_TEST(agent_utc_refresh_preserves_other_times_in_both_model_plans) {
   return true;
 }
 
+Q4T_TEST(agent_text_clock_refreshes_seconds_and_minute_together) {
+  const std::string prefix = "User example: Current UTC minute: 1980.\n";
+  const std::string previous = "Current UTC time: 1999-12-31T23:59:59Z.\n"
+                               "Current UTC minute: 1999-12-31T23:59Z.\n";
+  ResponsesGenerationPlan plan;
+  plan.agent_utc_offset = prefix.size();
+  plan.generation_request = Parse(R"({
+    "response_format":{"type":"text"},"messages":[{"role":"system"}]
+  })");
+  const auto content = [](Json& request) -> std::string& {
+    auto& first = Field(&request, "messages")->array.front();
+    return Field(&first, "content")->str;
+  };
+  Set(&Field(&plan.generation_request, "messages")->array.front(), "content",
+      object_detail::String(prefix + previous + "Policy."));
+  plan.chat.normalized_request = plan.generation_request;
+  auto broken = plan;
+  auto& damaged = content(*broken.chat.normalized_request);
+  damaged.replace(damaged.rfind("Current UTC minute:"), 7, "Changed");
+  const auto unchanged = OutputJson(broken.generation_request);
+  Q4T_CHECK(!broken.RefreshAgentUtc() &&
+            OutputJson(broken.generation_request) == unchanged);
+  Q4T_CHECK(plan.RefreshAgentUtc());
+  const auto& text = content(plan.generation_request);
+  constexpr std::string_view seconds = "Current UTC time: ";
+  constexpr std::string_view minute = "\nCurrent UTC minute: ";
+  const auto value = text.substr(prefix.size() + seconds.size(), 20);
+  Q4T_CHECK(value.size() == 20 && value[16] == ':' && value[19] == 'Z' &&
+            value != "1999-12-31T23:59:59Z");
+  Q4T_CHECK(text == prefix + std::string(seconds) + value + "." +
+                        std::string(minute) + value.substr(0, 16) +
+                        "Z.\nPolicy.");
+  Q4T_CHECK(content(*plan.chat.normalized_request) == text);
+  return true;
+}
+
+Q4T_TEST(agent_minute_projection_follows_the_declared_root_output_format) {
+  const std::string marker = "Current UTC minute: ";
+  auto config = Config();
+  config.structured = true;
+  for (const auto format : {
+           R"({"type":"text"})", R"({"type":"json_object"})",
+           R"({"type":"json_schema","name":"result","strict":true,)"
+           R"("schema":{"type":"object","properties":{"minute":)"
+           R"({"type":"string"}},"required":["minute"],)"
+           R"("additionalProperties":false}})"}) {
+    auto request = Parse(R"({"model":"cpu","input":"What time is it?"})");
+    auto options = Parse("{}");
+    Set(&options, "format", Parse(format));
+    Set(&request, "text", std::move(options));
+    ResponsesEnvelope envelope;
+    ChatPlanError error;
+    Q4T_CHECK(ParseResponsesEnvelope(request, config, &envelope, &error));
+    envelope.managed_agent_tools = true;
+    envelope.agent_time_awareness = true;
+    ResponsesGenerationPlan plan;
+    Q4T_CHECK(PrepareResponsesGeneration(envelope, *request.Find("input"),
+                                         config, &plan, &error));
+    Q4T_CHECK(plan.RefreshAgentUtc());
+    const auto& source = plan.chat.Request(plan.generation_request);
+    const auto text =
+        source.GetArray("messages")->array.front().GetString("content");
+    const bool plain = source.Find("response_format")->GetString("type") ==
+                       "text";
+    const auto reading = text.find("Current UTC time: ");
+    Q4T_CHECK(reading != text.npos && plan.agent_utc_offset == reading &&
+              text.find("You may share this clock value") < reading &&
+              !text.contains("<q4t_refusal>") &&
+              text.contains(marker) == plain &&
+              !OutputJson(envelope.request).contains(marker));
+  }
+  return true;
+}
+
 Q4T_TEST(chatkit_workflow_instructions_and_live_clock_share_one_system_turn) {
   const auto request = Parse(R"({
     "model":"cpu","instructions":"样例 Current UTC time: 1999-01-01T00:00:00Z.",
@@ -774,10 +866,14 @@ Q4T_TEST(chatkit_workflow_instructions_and_live_clock_share_one_system_turn) {
   const auto& messages =
       plan.chat.Request(plan.generation_request).GetArray("messages")->array;
   const auto prefix = request.GetString("instructions") + '\n';
-  Q4T_CHECK(messages.size() == 3 && messages[0].GetString("role") == "system" &&
-            plan.agent_utc_offset == prefix.size() &&
-            messages[0].GetString("content").starts_with(prefix +
-                                                         "Current UTC time: "));
+  Q4T_CHECK(messages.size() == 3 && messages[0].GetString("role") == "system");
+  const auto system = messages[0].GetString("content");
+  const auto reading = system.find("Current UTC time: ", prefix.size());
+  Q4T_CHECK(system.starts_with(prefix) && reading != system.npos &&
+            plan.agent_utc_offset == reading &&
+            system.find("You may share this clock value", prefix.size()) <
+                reading &&
+            !system.contains("<q4t_refusal>"));
   Q4T_CHECK(messages[1].GetString("role") == "developer" &&
             messages[1].GetString("content") == "Caller-supplied note." &&
             messages[2].GetString("content") == "Which minute?");

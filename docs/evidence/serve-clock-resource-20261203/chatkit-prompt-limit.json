@@ -1,0 +1,104 @@
+{
+  "status": "PASS_CPU_CHATKIT_TERMINAL_ERROR_AND_TOOL_CHOICE_PROJECTIONS",
+  "original_runtime_failure": "e1dc7cc002ddce275f454c01c6f64e6bf8dc03989ffc47641ab820fbb4e9f8a7",
+  "previous": "2ba2c2006",
+  "code": "682b16c5539edc10c921b949ba9943d610586876c3578a26e8e72adf68f14b27",
+  "tests": "d87475721889ee2d1427fc9a0dcdcab6265e5225fa42ddb095fd65860538583f",
+  "parent_binary": "6ba7eb7bdaebbeb268637ddf11c4b2575584dab1cc5e8a7d9c69aefc9664a39b",
+  "candidate_host_binary": "e696cba96d124f4a0a1cafc7c25021fbdd0ad385af09e8a1aec53dd0fc6db1b1",
+  "before_log": "990d7fc177caaeb1804d0c70e84b84080c390ca989bfafb6ede2e410d572c3b1",
+  "passing_tests": [
+    "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+    "chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap",
+    "chatkit_generation_errors_finish_only_a_delivered_browser_stream"
+  ],
+  "after_log": "fb0cdef553e6b9d44432df6d8dd63a6f0023107d14b6b0023ba3b7c385721b1d",
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "failure_cases": [
+    {
+      "code": "client_prompt_limit_exceeded",
+      "status": 400,
+      "allow_retry": false
+    },
+    {
+      "code": "client_output_limit_exceeded",
+      "status": 400,
+      "allow_retry": false
+    },
+    {
+      "code": "context_length_exceeded",
+      "status": 400,
+      "allow_retry": false
+    },
+    {
+      "code": "invalid_prompt",
+      "status": 400,
+      "allow_retry": false
+    },
+    {
+      "code": "client_rpm_exhausted",
+      "status": 429,
+      "allow_retry": true
+    },
+    {
+      "code": "client_tpm_exhausted",
+      "status": 429,
+      "allow_retry": true
+    },
+    {
+      "code": "rate_limit_exceeded",
+      "status": 429,
+      "allow_retry": true
+    },
+    {
+      "code": "response_execution_failed",
+      "status": 502,
+      "allow_retry": true
+    }
+  ],
+  "tool_choices": {
+    "as-issued": {
+      "choice": "auto",
+      "hosted_tools": [
+        "multi_agent_spawn_agent",
+        "multi_agent_interrupt_agent",
+        "multi_agent_list_agents",
+        "multi_agent_send_message",
+        "multi_agent_followup_task",
+        "multi_agent_wait_agent",
+        "multi_agent_close_subagent",
+        "multi_agent_resume_subagent"
+      ],
+      "grammar_length": 3854,
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "contains_spawn_in_template": true
+    },
+    "explicit-none": {
+      "choice": "none",
+      "hosted_tools": [],
+      "grammar_length": 496,
+      "grammar": "4225d969a23f6016e4d8f0cd91384b029b6792a8541a44f45c098f6b18549542",
+      "contains_spawn_in_template": false
+    },
+    "registered-disabled": {
+      "choice": "auto",
+      "hosted_tools": [],
+      "grammar_length": 0,
+      "grammar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contains_spawn_in_template": false
+    }
+  },
+  "registered_revision": 664,
+  "scope": "The real native ChatKit HTTP handler, a persisted Responses job and a local socket exercised eight failure classes. The original issued managed request exposed eight tools. Both explicit Responses tool_choice none and disabling the registered multi-agent capability removed the advertised tool definitions in CPU rendering. The automatic delegation witnessed on the real GPU remains a business failure.",
+  "gpu_starts": 0
+}

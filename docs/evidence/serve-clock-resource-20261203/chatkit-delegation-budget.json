@@ -1,0 +1,93 @@
+{
+  "status": "PASS_ISOLATED_SIGNED_DELEGATION_AND_RECONSTRUCTED_DEFAULT_PROMPT_LIMIT",
+  "sdk": "7.47.0",
+  "engine": "bd59523889247b665bba58d24819b044f82ca36333be576f8d0f82879bf4969c",
+  "protocol": "c8f6050cd5a871693c3a7d1e506921a2bbacf771757c2b8101922f20a3f071a9",
+  "comparison": "06013abbd9c729e340f83932e1b2bca10cc8fe6feebda46a5633bc4f0d965630",
+  "signed_request_identical": true,
+  "sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "seed": null
+  },
+  "default": {
+    "id": "alpha",
+    "prompt_limit": 4096,
+    "response": "resp_a6e0c62776139309258ff3e8954456f9",
+    "status": "failed",
+    "error": "client_prompt_limit_exceeded",
+    "billed_input": 2884,
+    "remaining": 1212,
+    "final_prefill": 1358,
+    "shortfall": 146,
+    "reconstructed_root": {
+      "tokens": {
+        "initial": 1108,
+        "after_spawn_agent": 1239,
+        "after_wait_agent": 1358
+      },
+      "seconds_examined": 13,
+      "utc_interval_epoch": [
+        1796268805,
+        1796268817
+      ]
+    }
+  },
+  "test_client": {
+    "id": "clock-budget",
+    "prompt_limit": 8192,
+    "response": "resp_4dd507de63d6e4aae66bc63135502f85",
+    "status": "completed",
+    "answer": "2026-12-03T03:43Z",
+    "earliest": "2026-12-03T03:43Z",
+    "latest": "2026-12-03T03:43Z",
+    "delegated_task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+    "spawn": "call_resp_4dd507de63d6e4aae66bc63135502f85_0",
+    "verified_child_and_wait": true,
+    "final_type": "output_text",
+    "browser_history": true,
+    "wire_sha256": "6fd9f088888759d88be8c2906b080d6b7afdf72933210bf4d00f228cadc3ab54",
+    "usage": {
+      "input_tokens": 4242,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 3684
+      },
+      "output_tokens": 128,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 4370
+    },
+    "reconstructed_root": {
+      "tokens": {
+        "initial": 1108,
+        "after_spawn_agent": 1239,
+        "after_wait_agent": 1358
+      },
+      "seconds_examined": 15,
+      "utc_interval_epoch": [
+        1796269389,
+        1796269403
+      ]
+    },
+    "revoked_http": 401
+  },
+  "same_scope_limits": {
+    "tokens_per_minute": 60000,
+    "max_output_tokens": 3457
+  },
+  "native_projector": "ff13c85866b4f11d33961044c508453876b3f7ca45fd3f268eed4043fcf227ce",
+  "tokenizer": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "plan": "d109fff93649820c58ee63d995e4a6261245eed941fdbca0981b4346a1d6b718",
+  "lease": "7b061faef79c8b8350b545047799f449683711b85e2e920dda5ae28e97d9d122",
+  "model_starts": 1,
+  "signed_generation_requests": 1,
+  "elapsed_seconds": 46.18960757460445,
+  "nvml_samples": 48,
+  "ports_free": true,
+  "processes_reaped": true,
+  "protected_registration_files": 20,
+  "registered_revision": 664,
+  "scope": "One explicit delegation under each independent client policy. The test client returned the final answer after default client alpha had stopped at its configured limit. The actual time and hosted call IDs differed. Each reconstruction uses its own signed history and original tool results across every possible whole second in its captured interval. The previous unsolicited auto delegation during process recovery is a separate open result."
+}

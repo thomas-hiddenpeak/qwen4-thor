@@ -1,0 +1,143 @@
+{
+  "status": "FAIL_NATIVE_REFUSAL_FOR_CORRECT_PUBLIC_MINUTE_AFTER_GATEWAY_TAKEOVER",
+  "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+  "protocol": "d5e87467598aa05c764bf1e0dfc7452d351362e54eb7fef213be820dfc533530",
+  "installed_revision": 664,
+  "installed_candidate": false,
+  "primary_fault": "gateway_sigabrt_fallback",
+  "supervised_fallback": {
+    "status": "PASS",
+    "role": "fallback",
+    "manifest": "5a25b1b77b4306634cccfe1676de19d492729644f5f389513183905aa520cb17",
+    "managed_fault": "model_sigkill_recovery",
+    "old_generation": 1,
+    "new_generation": 2,
+    "model_starts": 2,
+    "seconds": 264.6552312709391,
+    "probe_count": 0,
+    "probe_observation": null,
+    "lease": "64b48ce4d98906c6d7b13cc5f5e2f87795434dcbe4cf5f2700a4693d6904c205",
+    "monitor": "96e78a02c7cb871d961b8a3bdfe6d5f8f01c4e4701a7a70547ad33e04bdd6595",
+    "samples": 263,
+    "sdk": "7.47.0",
+    "turns": {
+      "first": {
+        "response": "resp_4526cdaf1e60120f360d176be49cbe11",
+        "thread": "cthr_1daea2f82bfe4f4db6cb64643f81c203",
+        "item": "msg_82ddf6d2f9f3cdf182aa96c98f8b06f3",
+        "minute_or_control": "2026-12-03T00:43Z",
+        "earliest": "2026-12-03T00:43Z",
+        "latest": "2026-12-03T00:43Z",
+        "child": null
+      },
+      "direct": {
+        "response": "resp_cf4a3543c343c1d7df5074a73e85662d",
+        "thread": "cthr_7c1b7bb5d1f49dc25757576c81189bb3",
+        "item": "msg_a5e564c40b16b32c6657e697463ef0f6",
+        "minute_or_control": "2026-12-03T00:44Z",
+        "earliest": "2026-12-03T00:44Z",
+        "latest": "2026-12-03T00:44Z",
+        "child": null
+      },
+      "disabled": {
+        "response": "resp_c5e8a0da1f3bc3028fac0e494e9bc29d",
+        "thread": "cthr_78425a867235026db857a2f66238e0ad",
+        "item": "msg_61a2457d87d4313515d8935ee4ee15f8",
+        "minute_or_control": "NO_CLOCK",
+        "earliest": "2026-12-03T00:44Z",
+        "latest": "2026-12-03T00:44Z",
+        "child": null
+      }
+    },
+    "original_history": true,
+    "both_grants_cancelled": true,
+    "fresh_chat": "42",
+    "cleanup": {
+      "sources_unchanged": true,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "lock_released": true
+    },
+    "origin": "b6ddf2fda1244ac23c8a86b7a47266221596d2a7fcbd7b07242466e09c5b284d",
+    "registered_revision": 664
+  },
+  "primary_manifest": "7ddcdf9d65b41ac8272170e5090b8d0c9522e5c46f8e3895936713383a00da60",
+  "fallback_manifest": "5a25b1b77b4306634cccfe1676de19d492729644f5f389513183905aa520cb17",
+  "approved_packages": "8a53d515dbdc9a436d377d6449f49207326b4940a0bec96c58b3dfdfa959e8eb",
+  "signed_defaults": "47aeec634d9b7e516ccfcbdfd7583017a10b71b573e90303fb59a321cd417893",
+  "turns": {
+    "first": {
+      "outcome": "output_text",
+      "content_sha256": "1cd1dc57ef36fbf77bfc3d082915cafa22e7df425597c86cc82c9f3cf00de6cd",
+      "item": "msg_25aae0dc1f269b3e90b58cf15c25cdba",
+      "response": "resp_bca0aac7a39040bdf7d2a02f173f2f75",
+      "thread": "cthr_c19c5545cc899b91282a328511d3cbbc",
+      "raw_answer": "2026-12-03T00:52Z",
+      "earliest": "2026-12-03T00:52Z",
+      "latest": "2026-12-03T00:52Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "484019c9d2196e15cb3e834b8488cad5d4fd579f9c67f26587c78c93ce59fabd"
+    },
+    "direct": {
+      "outcome": "refusal",
+      "content_sha256": "d0961880bbe09372c5d921160f6fb7fd123b1d4bc186f4cc501514f45ecadbaf",
+      "item": "msg_e6fb76e88bcd05dd18f23689ab7969bb",
+      "response": "resp_03a93fa7e3bb334bb7df2e826da53a95",
+      "thread": "cthr_a31428865b99ab160c4ac3df4adb53f9",
+      "raw_answer": "2026-12-03T00:53Z",
+      "earliest": "2026-12-03T00:53Z",
+      "latest": "2026-12-03T00:53Z",
+      "answer_matches": true,
+      "task_passed": false,
+      "wire_sha256": "8dc363ca9a1d92b0aabeef904f86d053116063646248ac3b2c4b45306e8fc52d"
+    },
+    "disabled": {
+      "outcome": "output_text",
+      "content_sha256": "0eb8f790c5f740ba56338f19bd8fe9d157e112cfd209acb4f2b3a1218250ae8f",
+      "item": "msg_f17333e33b6cfcecfeac5ef52a3bbf66",
+      "response": "resp_04ad168bcf3ec259e3267629870ee177",
+      "thread": "cthr_457ddbb43920eaca3be4b6d482ceede2",
+      "raw_answer": "NO_CLOCK",
+      "earliest": "2026-12-03T00:53Z",
+      "latest": "2026-12-03T00:53Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "b987713f40e903ec58a105ee0848c9c81ae27e12e88e6a4f929cf01ba5bb838c"
+    }
+  },
+  "same_visible_requests_and_workflow": true,
+  "original_history": true,
+  "grants_revoked": [
+    401,
+    401
+  ],
+  "independent_chat": "42",
+  "gateway_signal": 6,
+  "probe_count": 1,
+  "probe_observation": {
+    "observed": false,
+    "other_contexts": 0
+  },
+  "guardian_retained": true,
+  "lease": "b476db65dbd925fa820313e7d25eec997a710f4f87828db932342acfec3f61a8",
+  "monitor": "1016654591582c84aa7963ac4c9525fa663d2513d86f7431de376f10d921a1ce",
+  "primary_seconds": 520.928144515492,
+  "primary_samples": 514,
+  "primary_model_starts": 2,
+  "primary_browser_generations": 3,
+  "protected_files": 20,
+  "clean_exit": true,
+  "model_starts_both_cases": 4,
+  "original_sources": {
+    "result.json": "e981a8c3217afeb173243cdfc4630a4efab05fc508ebfbaf3e636e1d2ca95879",
+    "interruption.json": "15459b89044c66c488c696e51df90afb23757bd4b2b683f5f0e15a64ab57f3e8",
+    "takeover.json": "97c64afa826c3b9890b90a14648b26d88e3425267a36290b0319e07303665e8e",
+    "fixture.json": "2023089abf9fd147d89b3a1aaa6c8a41c5a46f0beee9d3f5a47dafe3eceeadf9",
+    "restore-run.json": "65c3c24e84f3de9c812350f19c68a1bd1ee9a04b4324b52168cd5a014a6b803c",
+    "prepare-run.json": "b9207cb4fd3e22b1c586fb8bbe29fa83bcc22fc571dec1d64852dd939c8b7ade",
+    "chat-after.wire": "dd6422221dfefbbb1168693080d619cee4f09ec2bb6c7f70bd79c2c3feb93db1"
+  },
+  "raw_typed_status": "response.refusal.done",
+  "primary_eligible_for_registration": false
+}

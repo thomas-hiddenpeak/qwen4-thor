@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "stage": "role evidence and exact prior recovery capacity",
+  "business": "2537a82fd36429bf8520b1563fe7a0f40ecc2e319c6907ed4db919002b52eedd",
+  "registry": "677ab75ce4c820d20a9250de174a073036d73e9bd4b9a8b1e3f8e5e7f7c0c767",
+  "roles": {
+    "primary": {
+      "candidate": "49fbf6621d701cb3cec19d49d7ff4f572aae9f21b6e518edabdf6185487f79a6",
+      "predecessor": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+      "witness": "21564f9303332274f05a2a8eef6d4c4d439ed2218b12d72f73c6d4a782b8a39a",
+      "rollback_exact": true
+    },
+    "light": {
+      "candidate": "cbf99e345e38ec91badf215247dbbe4a9c724e21b82aec2b1fdadef5ee521c3d",
+      "predecessor": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03",
+      "witness": "cac4ede804a9d69c1d0465bcfef90c6ac70829e2c1bcd437ec09df2b0a9209a7",
+      "rollback_exact": true
+    }
+  },
+  "predecessor_manifests": {
+    "primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+    "fallback": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374"
+  },
+  "reader_sha256": "b9a9c419882263c0221e76bf4a3a103c76938a8b5823d135720daab429a650c6",
+  "prior_reader": "f78a799f406741f19643d80d4bc135b38d88de3a2b1df891ec22f40b5f7fb824",
+  "old_reader_check": "7f8e1185037f126da276752509d7454a4c58c6ef2ef6fb1e28f3bd32ac50148a",
+  "targeted_cases": 9,
+  "cpu_log": "f9050d55e791b0524390d512c5c38d10ad6e28ad0552e5875335673f34d54133",
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "registered_revision": 664,
+  "installed": false
+}

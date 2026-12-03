@@ -1,0 +1,174 @@
+{
+  "status": "PASS",
+  "stage": "native TLS clock controls during real ASR overload and recovery",
+  "source": "4fe96c6a4bbf004c2d99380154b6a909052570bc",
+  "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+  "protocol": "29916ea913b2f09747cd41a30a5cd90ab1df73914e61a1386aed7a26c9b3265e",
+  "source_count": 1122,
+  "admission_sources": 24,
+  "registered_revision": 664,
+  "primary_manifest": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+  "fallback_manifest": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+  "previous_engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "issued": false,
+  "clock_source_acceptance": "29f90420f6697b3bf8a859658d586f168cefcaef2a302a0a9f9eec2f9cf2408e",
+  "optional_source_acceptance": "e9cd35e4f7b26ff08c139d3f96b550c1c57cf481249d2a12e43ecc86a74a2e25",
+  "resources": "91d986faf092fdbe2d5238fce9b848cff48fc303c7fba6e5adea203f0a577be5",
+  "sdk": {
+    "clock": "openai-node@7.47.0",
+    "chat_audio": "openai-python@2.8.1"
+  },
+  "roles": {
+    "primary": {
+      "role": "primary",
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": true,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+      "protocol": "29916ea913b2f09747cd41a30a5cd90ab1df73914e61a1386aed7a26c9b3265e",
+      "mtp": true,
+      "config": "e892a92696458163ebc10dec0f855aeb0eaf1ac4be0e6a6db4b9371e30dbdf8b",
+      "capabilities": "a8d21f789b23a62cf4d9cc83dc054cb62764548d1d5e9d3f0e4fe23dbc0434ef",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "069f4d604ddadfb7dd7a97df786cdbe52d3adb4086e4b2ff00cf29b454f99727",
+      "clock": {
+        "direct": {
+          "response": "resp_9d0a482afee6279234e69341449a8d55",
+          "thread": "cthr_2294e7252a4d65b722239742a16b1936",
+          "item": "msg_e4102536b7ff7d12d69d72ea6ee063a1",
+          "minute_or_control": "2026-12-02T22:50Z",
+          "earliest": "2026-12-02T22:50Z",
+          "latest": "2026-12-02T22:50Z",
+          "child": null
+        },
+        "disabled": {
+          "response": "resp_f0a5409dc95ceb6ba8e7436df2e229ff",
+          "thread": "cthr_bdfc48aeb5d7d266409c3f415d771645",
+          "item": "msg_3d3dbe151d62701ecbc0d779e66952fc",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-02T22:50Z",
+          "latest": "2026-12-02T22:50Z",
+          "child": null
+        }
+      },
+      "clock_wires": [
+        "9ab3c34b823c3e9001b749684821105b80ed2f1d0e3c37a5fed210704c05ad3d",
+        "6c0c6511a4620b56562e502a4ce5c1da7ab2bbbe7f60c160349c0dc4dbb0c52f"
+      ],
+      "chat": "42",
+      "asr_status": 503,
+      "asr_code": "asr_resource_exhausted",
+      "recovered_transcript": "甚至出现交易几乎停滞的情况。",
+      "asr_payload_bytes": 1876017152,
+      "pressure_bytes": 2436280320,
+      "private_domain": "57937793cfaea4e95ca8c5735e18dcc7d08eb8de031c9353a98d96d4a70f7246",
+      "same_process": true,
+      "zero_oom": true,
+      "model_exit": 0,
+      "remaining_listeners": [],
+      "seconds": 44.383,
+      "audio": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "raw_result": "23a1cd72c1fdb0738904b2a000e679a620ec6316cd218b4ecf5d2fc429ff61d4"
+    },
+    "light": {
+      "role": "light",
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": false,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "engine": "bca3716ff9792f53f0617f15c302d076e5057cb1042fb16ae64819683880936f",
+      "protocol": "29916ea913b2f09747cd41a30a5cd90ab1df73914e61a1386aed7a26c9b3265e",
+      "mtp": false,
+      "config": "fec2fbb6a106107955bbe79cb081512c40c3132e65c02941cd415c956aefc070",
+      "capabilities": "8d92acee652304b216dc7f9e43f4f2632c9a376a5d7a69044ec103114a948f68",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "069f4d604ddadfb7dd7a97df786cdbe52d3adb4086e4b2ff00cf29b454f99727",
+      "clock": {
+        "direct": {
+          "response": "resp_ba2ee63a3b3e18568ef79299bf53e2fa",
+          "thread": "cthr_d7b342d7c16995ab65c4f09816c8861f",
+          "item": "msg_7b68b04df6a392cab32e4ed3cd2363b0",
+          "minute_or_control": "2026-12-02T22:51Z",
+          "earliest": "2026-12-02T22:51Z",
+          "latest": "2026-12-02T22:51Z",
+          "child": null
+        },
+        "disabled": {
+          "response": "resp_896383edf6d6a155eb2138a516c55296",
+          "thread": "cthr_8f5daf9bfb99045525610594ba23fe79",
+          "item": "msg_2a9d8c737c8a18fceec33101b6d68364",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-02T22:51Z",
+          "latest": "2026-12-02T22:51Z",
+          "child": null
+        }
+      },
+      "clock_wires": [
+        "f77930ea5378bc5f6018e24ea727180a883e0963aacef32c08cd1512b14c3e4d",
+        "fecd3eee5fe4cdfbdf77e355c61fb1dffe371ffc211d57001912e733fe66b36b"
+      ],
+      "chat": "42",
+      "asr_status": 503,
+      "asr_code": "asr_resource_exhausted",
+      "recovered_transcript": "甚至出现交易几乎停滞的情况。",
+      "asr_payload_bytes": 1876017152,
+      "pressure_bytes": 2432569344,
+      "private_domain": "426b4683c4e7bdb3e89b66456e1da621ca3e1231008d05589b2411842a370a6f",
+      "same_process": true,
+      "zero_oom": true,
+      "model_exit": 0,
+      "remaining_listeners": [],
+      "seconds": 41.216,
+      "audio": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "raw_result": "c9b8754f046b4a0f5850215cc7eb9e70d1e8862f56d98209012a339149914be3"
+    }
+  },
+  "model_starts": 2,
+  "browser_generations": 4,
+  "plain_chats": 2,
+  "asr_requests": 4,
+  "gpu_samples": 87,
+  "monitor": "e637570751a37b268ce18916adc5166c82913bfa04fc3f2bcf7ff2dbd68083b1",
+  "strict_lease": "069f4d604ddadfb7dd7a97df786cdbe52d3adb4086e4b2ff00cf29b454f99727",
+  "device_result": "86882016f5d9a057af75270ba07083636a015cfaccdfaebb5e4ecf95518e4927",
+  "protected_files": 20,
+  "intent": "STOPPED",
+  "hard_gpu_cap_claimed": false
+}

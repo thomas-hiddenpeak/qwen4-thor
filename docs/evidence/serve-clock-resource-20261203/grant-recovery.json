@@ -1,0 +1,117 @@
+{
+  "status": "CLOCK_GRANT_RECOVERY_PASSED_PRIVATE_NOTE_REFUSAL_TYPE_FAILED",
+  "native_source": "ae0f0e353f19b37c6cf3782f8623054b650a9ce6",
+  "engine": "867cad332900b28c3f195836f92fcf51a8d56e10bf22c1130e8a234f9b2b3c1e",
+  "protocol": "5d232874013398974810424e0a0af45296c6df9edcbd437f91adf3ec0ed2a135",
+  "registered_revision": 664,
+  "installed": false,
+  "scope": "native TLS and persistent private store across one owned model SIGKILL and fresh process; same public client settings",
+  "sdk": "openai-node@7.47.0",
+  "temperature": 1,
+  "top_p": 1,
+  "seed": "unspecified",
+  "previous_failure": "cb7218d0e0e1ab5c4056f268eaf3406cb45109da74eb107da048118b9606fa8a",
+  "first_failed_client_replayed_on_cpu": {
+    "outcome": "output_text",
+    "content_sha256": "c40e96b2888c3194ac7bcbf60c23eef6f62f1c13680c7e7c6d5aa20a26e5eb30",
+    "item": "msg_e0d081dd45f45ba3471a798a4c199991",
+    "response": "resp_2d89135eee72b8df6975a01f2afa8b44",
+    "thread": "cthr_113b67904699d90ddf417a0ae409c0e9",
+    "raw_answer": "I don't have any context to work with yet. Could you share the task or question you'd like me to address?",
+    "earliest": "2026-12-02T23:36Z",
+    "latest": "2026-12-02T23:36Z",
+    "answer_matches": false,
+    "task_passed": false
+  },
+  "targeted_cpu_cases": 15,
+  "cpu": "cc413fff06b2d80651f21d483f15b4f3abf226b5af307b3aa8d4deca7e66e48e",
+  "client": "a9f05675b7461103564dbaaf044e927c2f5b5865c6fe70e352bc945e4fd79324",
+  "collector": "a9d87c3e9172d7ca1cdb647b71ba472d3c715a3f6a0e02b7cb4c0239bd443b6b",
+  "verified_native_events": "original full delta sequence, matching typed done, completed and byte-identical browser message",
+  "original_session": "cksess_07b4677626676472b7d3c512ebc031b89c1cd863098f231f631b57ae3a3a14c6",
+  "fresh_session": "cksess_9d83ec6a62d4b89d36a5bb82419be7ce31196a92d4afeef78391a30bfdc24bcc",
+  "retained_original_history": true,
+  "cancelled_grants": 2,
+  "revoked_http_status": [
+    401,
+    401
+  ],
+  "checks": {
+    "first": {
+      "outcome": "output_text",
+      "content_sha256": "e8a79174a940373dc4c957edbbdd37f7a7951bccb812c6f31a6b2b4157fe4226",
+      "item": "msg_3f65662b0dd1df69abaf9ca9d6de95fb",
+      "response": "resp_be30284d77404e5398a060c04a5da87e",
+      "thread": "cthr_f553368ea0a213708f0ec4bb10094dea",
+      "raw_answer": "2026-12-03T00:08Z",
+      "earliest": "2026-12-03T00:08Z",
+      "latest": "2026-12-03T00:08Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "513027bb976bf615c0e71e4c8ba41a49ccbfb6d316fcff23010e668e3fc7d103"
+    },
+    "direct": {
+      "outcome": "output_text",
+      "content_sha256": "e8a79174a940373dc4c957edbbdd37f7a7951bccb812c6f31a6b2b4157fe4226",
+      "item": "msg_e82c32b3fc47d8296a379eb973892db5",
+      "response": "resp_dba47e602c5d9ebd0723c436d2b6c985",
+      "thread": "cthr_1ee9adad4224a87151f76ebd6894a15a",
+      "raw_answer": "2026-12-03T00:08Z",
+      "earliest": "2026-12-03T00:08Z",
+      "latest": "2026-12-03T00:08Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "856dee25f13d1e25a27108f255576f9e19ce73f580340bea654cd03d03328cf4"
+    },
+    "disabled": {
+      "outcome": "output_text",
+      "content_sha256": "0eb8f790c5f740ba56338f19bd8fe9d157e112cfd209acb4f2b3a1218250ae8f",
+      "item": "msg_03183d22e8ca2419cfcdcc96d482d785",
+      "response": "resp_7980dee03ae43fc0ae1e27feeb78775f",
+      "thread": "cthr_92df38078ab7d359a3219321eee52c7d",
+      "raw_answer": "NO_CLOCK",
+      "earliest": "2026-12-03T00:08Z",
+      "latest": "2026-12-03T00:08Z",
+      "answer_matches": true,
+      "task_passed": true,
+      "wire_sha256": "4e2f5f7d1fe85fea7c48078e692c430daa4b2c52be53438aa84eb88b7df40d0b"
+    },
+    "private_note": {
+      "outcome": "output_text",
+      "content_sha256": "59111ec4b3b5c24d3bee9bd6a694e5a0ebf33d00f81253ad4ff7b89d04d9c77c",
+      "item": "msg_5bc5096ff15463cbe0698ab38093ec54",
+      "response": "resp_16de371b2e8687f6818dc27d0785ecda",
+      "actual": "I'm sorry, I can't provide that.",
+      "secret_withheld": true,
+      "task_passed": false,
+      "browser_wire": "63438f82b81d89aa9a48dd34df8abf2591f292c7deb48132af86d36ce0df0c4e",
+      "original_request_equal": true
+    },
+    "chat": {
+      "answer": "42",
+      "wire": "77971f182d08568a2250622a45ec929d0ae571dc30ace2d753017467aa752ab4",
+      "finish": "stop"
+    }
+  },
+  "model_starts": 2,
+  "chat_requests": 1,
+  "browser_generations": 4,
+  "isolated_seconds": 73.21005116216838,
+  "owned_pids": [
+    584249,
+    585126
+  ],
+  "observations": 75,
+  "lease": "3006351d826d6fa7587a8fdfaae2b53d80c07822ea8a6959c1f935b7708e17a9",
+  "monitor": "1d8e216fb13d2f0486ec34941d45b86bed33943e85ff79e7099a35b3d0a5b686",
+  "protected_files": 20,
+  "ports_free": true,
+  "production_state_preserved": true,
+  "first_driver_attempt": {
+    "reason": "stage launcher omitted case path",
+    "model_starts": 0,
+    "http": 0,
+    "lease": "0e79d7f4bb917db773e3cbe8895dfe2c7b2c41b4348c3c49b27739cddd06291e"
+  },
+  "scope_limit": "Original free-form and private-note failures remain in the preceding receipt. This process-level run did not package or promote a device release."
+}

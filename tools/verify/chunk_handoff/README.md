@@ -11,7 +11,7 @@ python3 tools/verify/chunk_handoff/run.py \
 
 完整48层，2槽位，max_len=272、max_prefill=128；固定257-token输入，
 127/1/128/1分块及固定decode token97。比较typed chunk API与
-ModelPrefill + ModelDecodeBatch + ModelDecodeStep相同算术调用链，
+ModelPrefill + ModelPrefillContinuation + ModelDecodeStep相同算术调用链，
 每个边界全部层状态/缓存和全词表末行logits要求逐位相同。
 检查主机history/position/stage、设备绝对位置、有效文本三路RoPE、
 过期rope_delta的重置、另一槽位隔离及交错执行。

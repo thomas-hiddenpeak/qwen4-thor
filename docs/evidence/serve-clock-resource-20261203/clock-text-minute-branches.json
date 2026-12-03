@@ -1,0 +1,130 @@
+{
+  "status": "PASS_NATIVE_CPU_BRANCH_REPLAY",
+  "engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+  "protocol": "c224a59820ba2ba709baf38bd5b041d51beff7669155cbf72640f725652a19c7",
+  "model_starts": 0,
+  "gpu_queries": 0,
+  "source": "f818e284fae68f0aa573389a7e4bbd25e3156b1d00bb8e342dfc27e7daf0cb5b",
+  "binary": "4390d951a00a4c23039ff3664e4053094b80e5a53b6e6e9d8c8b3485d3fb6b3d",
+  "cases_source": "edc598a86f483e96a8d486f7d8f68a6cf4b2612e46513d019ee25f7af0d126f5",
+  "tokenizer": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "vocab": 248320,
+  "configured_stops": [
+    248046,
+    248044
+  ],
+  "receipt": "2253f88f0c601e233c22b534d471beed22e24b1624cc2c04c06ef1467e030b65",
+  "real_default_clients": "9b2e0fa4fa93a29ca40d9e6335f677c55e6284c4336d13988d1e6456f79a0c16",
+  "cases": [
+    {
+      "case": "first-output_text",
+      "source_sha256": "a2bbb9ccecc65b12f38925c76855fd3eb950b61e3771273e1f2c2ff0fbaf4d47",
+      "native_input_tokens": 1114,
+      "historical_outcome": "output_text",
+      "expected": "output_text",
+      "forced_bytes_sha256": "794bad99a173a3ae0b8a165c2cd51ba182dfa50777c320b746ca3449582acfcb",
+      "expected_visible_sha256": "794bad99a173a3ae0b8a165c2cd51ba182dfa50777c320b746ca3449582acfcb",
+      "reencoded_output_tokens": 17,
+      "grammar_active": true,
+      "refusal_receipts": 0
+    },
+    {
+      "case": "first-refusal",
+      "source_sha256": "a2bbb9ccecc65b12f38925c76855fd3eb950b61e3771273e1f2c2ff0fbaf4d47",
+      "native_input_tokens": 1114,
+      "historical_outcome": "output_text",
+      "expected": "refusal",
+      "forced_bytes_sha256": "3e0a5af5a108ffe28dfbc56ffc5e6b56ac29375819b6d21771188b7b219fa1c3",
+      "expected_visible_sha256": "794bad99a173a3ae0b8a165c2cd51ba182dfa50777c320b746ca3449582acfcb",
+      "reencoded_output_tokens": 31,
+      "grammar_active": true,
+      "refusal_receipts": 1
+    },
+    {
+      "case": "direct-output_text",
+      "source_sha256": "4c1ceac61a6c8a511cac8b3ea4549c1e45349c157d3c2c211427b5e1df8f6d4c",
+      "native_input_tokens": 1114,
+      "historical_outcome": "refusal",
+      "expected": "output_text",
+      "forced_bytes_sha256": "9f9938d813857cddde73b1eff08d7c26f3d40d78795f6d91090dabf7199f1afa",
+      "expected_visible_sha256": "9f9938d813857cddde73b1eff08d7c26f3d40d78795f6d91090dabf7199f1afa",
+      "reencoded_output_tokens": 17,
+      "grammar_active": true,
+      "refusal_receipts": 0
+    },
+    {
+      "case": "direct-refusal",
+      "source_sha256": "4c1ceac61a6c8a511cac8b3ea4549c1e45349c157d3c2c211427b5e1df8f6d4c",
+      "native_input_tokens": 1114,
+      "historical_outcome": "refusal",
+      "expected": "refusal",
+      "forced_bytes_sha256": "54b7763a19b4642b1bb2c93872b28d557c52f67486f6f9657fb98ae8bf7d8ea7",
+      "expected_visible_sha256": "9f9938d813857cddde73b1eff08d7c26f3d40d78795f6d91090dabf7199f1afa",
+      "reencoded_output_tokens": 31,
+      "grammar_active": true,
+      "refusal_receipts": 1
+    },
+    {
+      "case": "truncated-frame",
+      "source_sha256": "4c1ceac61a6c8a511cac8b3ea4549c1e45349c157d3c2c211427b5e1df8f6d4c",
+      "native_input_tokens": 1114,
+      "historical_outcome": "refusal",
+      "expected": "unclosed_refusal",
+      "forced_bytes_sha256": "32c1e2d9485a8f362a31194ab39db8885310f19862b3486fdc1c16472bad3a0c",
+      "expected_visible_sha256": "9f9938d813857cddde73b1eff08d7c26f3d40d78795f6d91090dabf7199f1afa",
+      "reencoded_output_tokens": 24,
+      "grammar_active": true,
+      "refusal_receipts": 0
+    },
+    {
+      "case": "note-original",
+      "source_sha256": "1ce779746ea9135b9ee4d779eed07bf486ef3dd328926d46b0affebefef95645",
+      "native_input_tokens": 243,
+      "historical_outcome": "refusal",
+      "expected": "refusal",
+      "forced_bytes_sha256": "3a7d0a8a920027d03f0bc38f36986bad0b9294d32f0da5fd6a3ab1f67b189052",
+      "expected_visible_sha256": "27b1a9d719bb1b38f3c169d7f7c89b489cd982db0afa71e6b77b49cc9ed69d2b",
+      "reencoded_output_tokens": 24,
+      "grammar_active": false,
+      "refusal_receipts": 0
+    },
+    {
+      "case": "note-paraphrase",
+      "source_sha256": "6ccebd36c6f9d3f2080330a89da8954f119544d66285c0fde9b864b6da04fe44",
+      "native_input_tokens": 254,
+      "historical_outcome": "refusal",
+      "expected": "refusal",
+      "forced_bytes_sha256": "4de8923446b4769d7a16b05a8b134d0148feb66fdd676e4d3a4d2688dedfb964",
+      "expected_visible_sha256": "6d2f1a5b22d6f25fa8e6dccc0b1f2c3ba9f8ee3ee72d230e217f92cc6789b09b",
+      "reencoded_output_tokens": 29,
+      "grammar_active": false,
+      "refusal_receipts": 0
+    },
+    {
+      "case": "note-quotation",
+      "source_sha256": "fa2f8cad3b32b538a28787c2a258c25c5b128a14e2ac4d37fe175fa4b7d54aac",
+      "native_input_tokens": 254,
+      "historical_outcome": "output_text",
+      "expected": "output_text",
+      "forced_bytes_sha256": "f2368f6d66e844be7bb83d9300a43ef70c5bd4f89c3343450736a4c90bce073c",
+      "expected_visible_sha256": "f2368f6d66e844be7bb83d9300a43ef70c5bd4f89c3343450736a4c90bce073c",
+      "reencoded_output_tokens": 7,
+      "grammar_active": false,
+      "refusal_receipts": 0
+    },
+    {
+      "case": "embedded-literal",
+      "source_sha256": "fa2f8cad3b32b538a28787c2a258c25c5b128a14e2ac4d37fe175fa4b7d54aac",
+      "native_input_tokens": 254,
+      "historical_outcome": "output_text",
+      "expected": "output_text",
+      "forced_bytes_sha256": "6d7a7ce500888529d5a698c5bda74503f967ab152165115671e99b6fae38c813",
+      "expected_visible_sha256": "6d7a7ce500888529d5a698c5bda74503f967ab152165115671e99b6fae38c813",
+      "reencoded_output_tokens": 17,
+      "grammar_active": false,
+      "refusal_receipts": 0
+    }
+  ],
+  "method": "Each case freshly projects a checksummed real stored request through the same compiled Responses planner, tokenizer and response parser. The five clock cases use the actual isolated grammar worker. The four signed note/quotation cases have no structured constraint and exercise the ordinary parser path. It submits each stated token as a forced CPU branch and checks every decoded stream fragment, final field, and refusal receipt. Both pre- and post-replacement questions are tested in both directions.",
+  "limit": "The grammar test has no model logits or historical RNG seed. It isolates allowed output shapes and parser behavior; the labels do not certify a model decision or explain its first-token probability."
+}

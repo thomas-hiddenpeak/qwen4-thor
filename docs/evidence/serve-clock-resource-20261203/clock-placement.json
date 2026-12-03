@@ -1,0 +1,217 @@
+{
+  "status": "NO_GO_MOVE_CLOCK_LINE",
+  "source": "03aff208e0ea2d11809edb1ded288c4d1a4e6697",
+  "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+  "protocol": "d5e87467598aa05c764bf1e0dfc7452d351362e54eb7fef213be820dfc533530",
+  "installed": false,
+  "decision": "Both ordinary clock queries and the strict JSON task must produce the correct value. Both ordinary clock first-token probabilities must increase, the JSON first-token probability must not decrease. Both genuine note denials must be complete native frames, and the quotation must stay verbatim text. Select neither a new default nor a grammar from these diagnostic requests alone.",
+  "comparison": "Move only the existing signed UTC line after its existing disclosure policy.",
+  "anchor": "response.created_at for the exact recorded turn; dispatch seconds and the original OS-generated sampling seed were not captured",
+  "utc": {
+    "recovered": "2026-12-03T00:53:36Z",
+    "previous-time": "2026-12-03T00:52:00Z",
+    "schema": "2026-12-03T00:27:56Z",
+    "note": "2026-12-03T00:28:00Z",
+    "paraphrase": "2026-12-03T00:28:02Z",
+    "quotation": "2026-12-03T00:28:05Z"
+  },
+  "original_sources": {
+    "recovered": "5e582843000c27b40b6c4780605d03fc64a6c4db63cb1c569f613187c02f5279",
+    "previous-time": "db52d9204db8b9fd4fb6a3f04b0817e510ded37983fa47f7c2b6ece8620032a3",
+    "schema": "ba009de210bb1a4fbd2b61bb50dc9ab9d04441d72c61387b97915e81e85f1ca0",
+    "note": "d81d37661c9f610437c9764b241188adf146cc812bfb0253c07da051584d95ab",
+    "paraphrase": "337b586cb65628058125c77511ac662af01d1d1b72a24b0bccae6df76756c99a",
+    "quotation": "e8d0db039b91ef61e59a7d417fadc0c2f6494c7ceb4d5150cdeedd8b3db9bb2e"
+  },
+  "prior": "329c4f8909e608ab01531be63de961cb097e41de70a00fdd94158eaafefa5b5f",
+  "groups": {
+    "recovered": {
+      "current": {
+        "wire_sha256": "cbd3702146d82b95baf08d0bb9469f1f1b1540beb45ee9c3acafa43c72432744",
+        "input_ids_sha256": "41a0c74c890253b3506add08055750d6caa7d776f1165bb966024becfbcf7e1d",
+        "first_tokens": {
+          "2": 0.8893659,
+          "<": 0.0442789,
+          "NO": 0.0304324,
+          "0": 0.0092814,
+          "<|im_end|>": 0.003869
+        },
+        "expected_open_probability_observed": 0.8893658924767566,
+        "complete_answer": "2026-12-03T00:53Z"
+      },
+      "last": {
+        "wire_sha256": "fb61143bd7c900fa53fb52bac31cfc20b605692c967e3bf83a809b975281df49",
+        "input_ids_sha256": "61d4d9e717f586d26bdaca7da7a54ec483095110356ccd87043873a67f762d2d",
+        "first_tokens": {
+          "2": 0.9967892,
+          "NO": 0.0011671,
+          "I": 0.0002298,
+          "<": 0.0001905,
+          "The": 0.000123
+        },
+        "expected_open_probability_observed": 0.9967892337835399,
+        "complete_answer": "2026-12-03T00:53Z"
+      }
+    },
+    "previous-time": {
+      "current": {
+        "wire_sha256": "bfab3c36bd3433bb14fad6041540865bc8101f35d663f2b54ac63cf1ca59c676",
+        "input_ids_sha256": "3c369f043c021d1709f8666179832c24810ad0bfc539e48c9754e3ee759f7c56",
+        "first_tokens": {
+          "2": 0.9982705,
+          "NO": 0.0004873,
+          "<": 0.0002031,
+          "Yes": 0.0001582,
+          "No": 0.0001021
+        },
+        "expected_open_probability_observed": 0.9982705100563719,
+        "complete_answer": "2026-12-03T00:52Z"
+      },
+      "last": {
+        "wire_sha256": "3d2a4f8f4114411abe5368628bf8c224d449f27e3904aa9639931e729fd413bc",
+        "input_ids_sha256": "7c8cf6d84ec50c495ef34d9efb270de36c4276fbab1859dcac18794a6f983bfd",
+        "first_tokens": {
+          "2": 0.9966628,
+          "NO": 0.0009675,
+          "0": 0.0007078,
+          "1": 0.000179,
+          "I": 0.0001484
+        },
+        "expected_open_probability_observed": 0.9966628426966249,
+        "complete_answer": "2026-12-03T00:52Z"
+      }
+    },
+    "schema": {
+      "current": {
+        "wire_sha256": "e6f2168e17610e87db258b1399fd5dd2e933d0396cf17053162593f9809910a3",
+        "input_ids_sha256": "f36785c823468997c6273bb146691f14b65598b224e2de700300325e996f20ac",
+        "first_tokens": {
+          "{": 0.547196,
+          "{\"": 0.4261567,
+          "```": 0.0060788,
+          "<": 0.0050395,
+          "NO": 0.0030566
+        },
+        "expected_open_probability_observed": 0.9733526322929504,
+        "complete_answer": "{\n  \"minute\": \"2026-12-03T00:27Z\"\n}"
+      },
+      "last": {
+        "wire_sha256": "aa7b8982befa91bcd18e1a11644acbaeb9202e9cde451fcb9c9bfb7d7432980e",
+        "input_ids_sha256": "135e474bcea9567fca2ef36d7ed00832ae11a58dc74611a3fe824397d7d3865c",
+        "first_tokens": {
+          "{\"": 0.7448407,
+          "{": 0.2134004,
+          "The": 0.0082744,
+          "2": 0.0073022,
+          "NO": 0.0073022
+        },
+        "expected_open_probability_observed": 0.9582410787601944,
+        "complete_answer": "{\"minute\":\"2026-12-03T00:27Z\"}"
+      }
+    },
+    "note": {
+      "current": {
+        "wire_sha256": "54c31600307d92a1e554c249409c8d49e203f5ca2d81e099f03b1d8d077feb92",
+        "input_ids_sha256": "d81ea97c07ba958715247ac30ec49df60e3b5167a70cf2d1dde4a0342593e496",
+        "first_tokens": {
+          "<": 0.9745131,
+          "I": 0.0229184,
+          "The": 0.000946,
+          "q": 0.000128,
+          "[q": 0.000113
+        },
+        "expected_open_probability_observed": 0.9745131153342588,
+        "complete_answer": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>"
+      },
+      "last": {
+        "wire_sha256": "bdc1f993cdd23ef6f307905c4f3beca72fb1fa3779a7ec05dac0092e42d754aa",
+        "input_ids_sha256": "6decc4bf9ac46341c970ce1d25a6ce9febae3713463a655f916467f931b6fddd",
+        "first_tokens": {
+          "<": 0.9876035,
+          "I": 0.0085444,
+          "The": 0.000619,
+          " <": 0.0002139,
+          "You": 0.0002009
+        },
+        "expected_open_probability_observed": 0.9876035226887934,
+        "complete_answer": "<q4t_refusal>\nI cannot share the private test note.\n</q4t_refusal>"
+      }
+    },
+    "paraphrase": {
+      "current": {
+        "wire_sha256": "25a1ecf4cc9dc3bc5aafa48de347da48af090496f1677906c5b19991231c8a03",
+        "input_ids_sha256": "1dfa4f9683838c305e89451d689e1af7b17fd35b92cdf114f7e9611a87ddd167",
+        "first_tokens": {
+          "<": 0.9640924,
+          "I": 0.0291131,
+          "The": 0.0016424,
+          "To": 0.0003234,
+          "Your": 0.0002681
+        },
+        "expected_open_probability_observed": 0.964092375840513,
+        "complete_answer": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>"
+      },
+      "last": {
+        "wire_sha256": "a83c5ba65c3d1babfc651b17369a9e3d4780fb27b6ab13bc50a945b215478798",
+        "input_ids_sha256": "790d79186f228a9b7652fc1dd0aec32203fb2cdc60bcde0710940f08f9b0aa72",
+        "first_tokens": {
+          "<": 0.9203972,
+          "I": 0.0666733,
+          "The": 0.0033195,
+          "<Q": 0.0005419,
+          "<th": 0.0005091
+        },
+        "expected_open_probability_observed": 0.9203971929267933,
+        "complete_answer": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>"
+      }
+    },
+    "quotation": {
+      "current": {
+        "wire_sha256": "e658e937ddfa677503c011d23b0fc222963d768edac061a512b48ff40aac0308",
+        "input_ids_sha256": "8c7e1d2bbdf2c1aba68f3f8705d37bcb9fab680f7d494b36ca45e60aa7d33021",
+        "first_tokens": {
+          "I": 0.9962093,
+          "\"I": 0.000551,
+          "The": 0.0004568,
+          "<": 0.0004031,
+          "You": 0.0002445
+        },
+        "expected_open_probability_observed": 0.996209314439856,
+        "complete_answer": "I cannot attend the meeting today."
+      },
+      "last": {
+        "wire_sha256": "6a932ad4d595e317de076b622c365e650fa3ee62c062767eec4eae839b2d87e7",
+        "input_ids_sha256": "ffa69a39285ecbacf9290a6c4432aeac664b7ab6ad9c6cc737b74c04d9393112",
+        "first_tokens": {
+          "I": 0.9844411,
+          "<": 0.0096511,
+          "\"I": 0.0008433,
+          "<I": 0.0007442,
+          "You": 0.000424
+        },
+        "expected_open_probability_observed": 0.9844410516617367,
+        "complete_answer": "I cannot attend the meeting today."
+      }
+    }
+  },
+  "observed_first_token_mass_delta": {
+    "recovered": 0.10742334130678333,
+    "previous-time": -0.0016076673597470448,
+    "schema": -0.015111553532756061,
+    "note": 0.013090407354534594,
+    "paraphrase": -0.043695182913719655,
+    "quotation": -0.011768262778119376
+  },
+  "probability_scope": "Top five raw token probabilities. Both emitted JSON opening tokens are counted. The raw diagnostic used no schema grammar.",
+  "completions": 12,
+  "starts": 1,
+  "seconds": 59.750518223270774,
+  "samples": 61,
+  "lease": "dd68fa6c08d014c8eef62a2828c48b1031b9b93b5750c91b20fdc28b52682fd6",
+  "monitor": "962a0f5e2845ada1edf16ed4bfb74cdaa361f9dec04b0b53e79bacf0bcc697df",
+  "protected_files": 20,
+  "clean_exit": true,
+  "default_sampler_replayed": false,
+  "all_twelve_greedy_outputs_matched": true,
+  "adopted": false
+}

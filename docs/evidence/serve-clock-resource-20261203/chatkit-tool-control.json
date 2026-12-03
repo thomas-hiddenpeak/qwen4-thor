@@ -1,0 +1,86 @@
+{
+  "status": "PASS_TWO_EXPLICIT_TOOL_CONTROLS_WITH_PARENT_FINALIZATION_OVER_CONFIGURED_PROMPT_LIMIT",
+  "native_engine": "bd59523889247b665bba58d24819b044f82ca36333be576f8d0f82879bf4969c",
+  "native_protocol": "c8f6050cd5a871693c3a7d1e506921a2bbacf771757c2b8101922f20a3f071a9",
+  "after": "4ce400bc1be03e8ce04d450516637a9763bcd6024a184e5c34d2897d38e438fc",
+  "original": "e1dc7cc002ddce275f454c01c6f64e6bf8dc03989ffc47641ab820fbb4e9f8a7",
+  "sdk": "7.47.0",
+  "explicit_responses_none": {
+    "value": "42",
+    "response": "resp_1c8cb0c14f1b1dc67fb65e85842ef02a",
+    "multi_agent_enabled": true,
+    "hosted_calls": 0,
+    "wire": "ab169a8f7dd214a74468e05fe7ca64e3af6304d5bade40cfc1d9a49b97928432"
+  },
+  "clock_enabled_agent_disabled": {
+    "response": "resp_cee74078ebd2bf4325d9afa9e631e4a1",
+    "value": "2026-12-03T03:33Z",
+    "earliest": "2026-12-03T03:33Z",
+    "latest": "2026-12-03T03:33Z",
+    "usage": {
+      "input_tokens": 317,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 18,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 335
+    },
+    "native_type": "output_text",
+    "hosted_calls": 0,
+    "wire": "d96bd844815556f991ae0de712e8c4817e94098c651088faafb7f075b6089ae6"
+  },
+  "explicit_delegation": {
+    "response": "resp_a6e0c62776139309258ff3e8954456f9",
+    "root_outcome": "failed",
+    "native_error": {
+      "code": "client_prompt_limit_exceeded",
+      "message": "Internal step exceeds cumulative client input limit"
+    },
+    "browser_error": "Model response ended before completion",
+    "child": "2026-12-03T03:33Z",
+    "returned_by_wait": "2026-12-03T03:33Z",
+    "root_answer": null,
+    "usage": {
+      "input_tokens": 2884,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 2333
+      },
+      "output_tokens": 110,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 2994
+    },
+    "calls": [
+      "spawn_agent",
+      "wait_agent"
+    ],
+    "wire": "a64e37832f80c331bcf1f3ca90d5e69833cdad64a916e5f705483d395ee93b50"
+  },
+  "client_prompt_limit": 4096,
+  "remaining_before_final": 1212,
+  "retired": [
+    [
+      "cancelled",
+      401
+    ],
+    [
+      "cancelled",
+      401
+    ]
+  ],
+  "models": 1,
+  "http": 3,
+  "seconds": 46.399276500567794,
+  "samples": 48,
+  "production_files": 20,
+  "registered_revision": 664,
+  "lease": "dbcb7a9589cdb0913c470f0ea72a4dfcd19e0db2e8cd258cc7815813e66d9482",
+  "plan": "1e503784dbd04f2caa552a4b27e14d2d02ea8b8130900bbf3289ed9af022ecd1",
+  "limits": "Same GPU-tested C5 model and server as the original failed SDK exercise. The newer presentation of admission errors has separate native CPU/socket evidence. Two tests passed; the delegated parent did not return an answer after its child and wait succeeded."
+}

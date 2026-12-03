@@ -1,0 +1,60 @@
+{
+  "stage": "independent_profile_lineages_on_merged_admission_source",
+  "qualification_source": "5c91b5817c5fff2a621b23291fe07f80b6031fb2",
+  "source_merge": "853323a2543991e9493cf9cf0ed10dc230944fd5",
+  "immutable_candidate_inputs": 1123,
+  "candidate_engine": "5f5a02d18947d0e482af8312138085d657c046384433b77925592f07bf2e8121",
+  "protocol": "0a812ee8435adf460d17f0b21848934703bec1ccae25e383bb9ab58ca58e9a88",
+  "reader": {
+    "source_sha256": "14cf079b410b5ef5d1a802acdc65386ced8efb3977a244b1c2128faf6fee42ed",
+    "targeted_tests": 16,
+    "qualifications": {
+      "clock-privacy-primary": {
+        "record": "0a25d037ed23edf0db3b46d876932e8442cd2380f3e70567dfd637ab4a4519e8",
+        "format": "q4t-profile-business-v132",
+        "previous": "0c03ad30dabfc219562493c2eb07a935a1eceee0f490bb0a944f068efd74bf3d"
+      },
+      "clock-privacy-light": {
+        "record": "1874576fdb82f7914cbf675d1ad00325e967fc4429ebca0679d3374aa7a2e6a5",
+        "format": "q4t-profile-business-v132",
+        "previous": "765cad6d906dd11ccec5b08ef1b2c34126d11d3ee0f3eeb2b113077ded9429e4"
+      },
+      "clock-text-primary": {
+        "record": "0eb3b3f8134b75a4ca8c4c1f3f21c20724f5fbb74da2f4d35a58b1563adffc79",
+        "format": "q4t-profile-business-v132",
+        "previous": "0c03ad30dabfc219562493c2eb07a935a1eceee0f490bb0a944f068efd74bf3d"
+      },
+      "clock-text-light": {
+        "record": "58bba83190bd8199be033c9d15dd650473a9e466533a3c03c450e6d3fb8bdfde",
+        "format": "q4t-profile-business-v132",
+        "previous": "765cad6d906dd11ccec5b08ef1b2c34126d11d3ee0f3eeb2b113077ded9429e4"
+      },
+      "browser-admission-primary": {
+        "record": "0ea585dad92818ba0c7109bf153f69c65bcbf8f7c37c8f807871f473e020b20a",
+        "format": "q4t-profile-business-v133",
+        "previous": "0c03ad30dabfc219562493c2eb07a935a1eceee0f490bb0a944f068efd74bf3d"
+      },
+      "browser-admission-light": {
+        "record": "cf3c7269600c758ccfaaa135f147102a421c46a84d058498cf1c7b2384d210ad",
+        "format": "q4t-profile-business-v133",
+        "previous": "765cad6d906dd11ccec5b08ef1b2c34126d11d3ee0f3eeb2b113077ded9429e4"
+      }
+    },
+    "sibling_mixtures_rejected": 20,
+    "model_starts": 0
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "new_model_starts": 0,
+  "recorded_false_refusal_retained": true,
+  "new_device_registration": false
+}
