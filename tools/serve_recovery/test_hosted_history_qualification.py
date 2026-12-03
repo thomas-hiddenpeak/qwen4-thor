@@ -1,10 +1,13 @@
 """Check capacity-specific evidence for Responses hosted tool replay."""
+import base64
+import copy
 import hashlib
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
-from tools.serve_recovery import ledger, profile_live_reuse as live
+from tools.serve_recovery import ledger, profile_live_reuse as live, profile_mcp_codec as codec
 
 
 RECEIPT = (Path(__file__).resolve().parents[2] /
@@ -64,3 +67,68 @@ class HostedHistoryQualification(unittest.TestCase):
         row['profile'] = 'light'
         with self.assertRaises(ValueError):
             live.hosted_history_witness(row)
+
+
+class ProfileHistoryEnvelope(unittest.TestCase):
+    def setUp(self):
+        current = observed('primary')
+        current.update(format=live.HOSTED_HISTORY_RECORD, configuration={},
+                       startup_memory={}, capabilities={'protocol_source_sha256': 'b' * 64})
+        current['identity']['model_assets'] = {}
+        prior = copy.deepcopy(current)
+        prior.update(format=live.CHATKIT_HISTORY_RECORD, reused_business=dict(
+            format=live.CHATKIT_HISTORY_FORMAT, previous=codec.pack({'prior': 1}),
+            history={'format': live.FRAMING_FORMAT}))
+        prior['capabilities']['protocol_source_sha256'] = 'a' * 64
+        prior['business']['live'] = {'evidence_sha256': {}}
+        self.enterContext(mock.patch.dict(live.CHATKIT_HISTORY_REVIEWED,
+                                          primary=live.record_hash(prior)))
+        # This fixture models a single edge. The genuine current witness is
+        # included, while the capability classifier is exercised separately.
+        self.enterContext(mock.patch.object(live, 'format_for', return_value=current['format']))
+        self.current, self.prior = current, prior
+
+    def test_reader_reconstructs_once_and_verifies_the_predecessor(self):
+        current, prior = self.current, self.prior
+        live.attach(current, prior)
+        self.assertEqual(live.previous_record(current), prior)
+        self.assertEqual(current['reused_business']['history'], prior['reused_business'])
+        original = ledger.canonical(current)
+        verify = live.validate
+        with mock.patch.dict(live.HOSTED_HISTORY_REVIEWED, primary=live.record_hash(current)), \
+             mock.patch.object(live, 'previous_record', wraps=live.previous_record) as reconstruct, \
+             mock.patch.object(live, 'validate') as verify_ancestor:
+            self.assertEqual(verify(current), current['reused_business'])
+            reconstruct.assert_called_once_with(current)
+            verify_ancestor.assert_called_once_with(prior)
+        self.assertEqual(ledger.canonical(current), original)
+
+    def test_alternate_compression_of_the_same_predecessor_is_rejected(self):
+        current = self.current
+        live.attach(current, self.prior)
+        compressed = current['reused_business']['previous']
+        data = bytearray(base64.b64decode(compressed['data'], validate=True))
+        data[4:8] = (1).to_bytes(4, 'little')  # Change only the gzip timestamp.
+        compressed['data'] = base64.b64encode(data).decode('ascii')
+        self.assertEqual(live.previous_record(current), self.prior)
+        with mock.patch.dict(live.HOSTED_HISTORY_REVIEWED, primary=live.record_hash(current)):
+            with self.assertRaisesRegex(ledger.LedgerError, 'handoff predecessor differs'):
+                live.validate(current)
+
+    def test_registration_writer_still_packs_and_recovers_duplex_transcripts(self):
+        prior = self.prior
+        prior['format'] = live.AGENT_RECORD_FORMAT
+        from tools.serve_recovery import profile_duplex_reuse
+        transcript = ['t' * profile_duplex_reuse.MIN_TEXT] * 2
+        prior['business']['realtime_duplex'] = transcript
+        current = copy.deepcopy(prior)
+        current['format'] = live.REGISTRATION_RECORD
+        current['capabilities'].update(protocol_source_sha256='b' * 64,
+                                       agent_registration=live.REGISTRATION_CAPABILITY)
+        current['business']['live']['evidence_sha256'] = {
+            'registration.json': '1' * 64, 'interruption.json': '2' * 64}
+        with mock.patch.dict(live.REFRESH_REVIEWED, primary=live.record_hash(prior)):
+            live.attach(current, prior)
+        self.assertEqual(live.previous_record(current), prior)
+        self.assertEqual(prior['business']['realtime_duplex'], transcript)
+        self.assertEqual(current['business']['realtime_duplex']['strings'], [transcript[0]])

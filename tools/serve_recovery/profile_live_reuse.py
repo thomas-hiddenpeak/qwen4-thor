@@ -2527,6 +2527,19 @@ def format_for(capabilities, evidence=None):
 
 def attach(value, prior):
     """Store only the fields needed to recover the exact accepted old record."""
+    prior_digest = record_hash(prior)
+    envelope = _reuse_envelope(value, prior, prior_digest)
+    if value['format'] == REGISTRATION_RECORD:
+        from tools.serve_recovery import profile_duplex_reuse
+        value['business']['realtime_duplex'] = profile_duplex_reuse.pack_text(
+            value['business']['realtime_duplex'])
+    value['reused_business'] = envelope
+    ledger.require(record_hash(previous_record(value)) == prior_digest,
+                   'Live qualification cannot reconstruct its accepted source')
+
+
+def _reuse_envelope(value, prior, prior_digest):
+    """Rebuild the reviewed migration from a predecessor hashed by the caller."""
     old = prior['identity']
     new = value['identity']
     previous = {k: prior[k] for k in METADATA}
@@ -2811,7 +2824,7 @@ def attach(value, prior):
         if value['format'] == OVERLAP_DISCOVERY_RECORD:
             required_proofs.add('overlap-health.wire')
         ledger.require(prior['format'] == previous_format and
-                       record_hash(prior) == reviewed.get(prior['profile']) and
+                       prior_digest == reviewed.get(prior['profile']) and
                        previous['added'] == ([added] if added else []) and
                        set(previous['capabilities']) == changed and
                        format_for(after, proofs) == value['format'] and
@@ -2826,7 +2839,7 @@ def attach(value, prior):
         old = prior['business']['live']['evidence_sha256']
         expected = dict(before['realtime'], translations=TRANSLATOR_CAPABILITY)
         ledger.require(prior['format'] == CODE_RECORD and
-                       record_hash(prior) == CODE_REVIEWED.get(prior['profile']) and
+                       prior_digest == CODE_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256','realtime'} and
                        ledger.canonical(after['realtime']) == ledger.canonical(expected) and
@@ -2838,7 +2851,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == SKILLS_RECORD and
-                       record_hash(prior) == SKILLS_REVIEWED.get(prior['profile']) and
+                       prior_digest == SKILLS_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['hosted_python'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == CODE_RECORD and old.keys() | {'code-handoff.json'} == proofs.keys() and
@@ -2848,7 +2861,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == ASSISTANTS_RECORD and
-                       record_hash(prior) == ASSISTANTS_REVIEWED.get(prior['profile']) and
+                       prior_digest == ASSISTANTS_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['container_workspaces'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == SKILLS_RECORD and
@@ -2859,7 +2872,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old_proofs = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == TRANSLATION_RECORD and
-                       record_hash(prior) == TRANSLATION_REVIEWED.get(prior['profile']) and
+                       prior_digest == TRANSLATION_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['assistants'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == ASSISTANTS_RECORD and
@@ -2871,7 +2884,7 @@ def attach(value, prior):
         old_proofs = prior['business']['live']['evidence_sha256']
         additions = {'translations.json', 'beta-conversation.json', 'beta-transcription.json'}
         ledger.require(prior['format'] == SUBAGENT_RECORD and
-                       record_hash(prior) in SUBAGENT_REVIEWED.get(prior['profile'], ()) and
+                       prior_digest in SUBAGENT_REVIEWED.get(prior['profile'], ()) and
                        previous['added'] == ['translations'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == TRANSLATION_RECORD and
@@ -2882,7 +2895,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old_proofs = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == MANAGED_TOOL_RECORD
-                       and record_hash(prior) == MANAGED_TOOL_REVIEWED.get(prior['profile'])
+                       and prior_digest == MANAGED_TOOL_REVIEWED.get(prior['profile'])
                        and previous['added'] == ['agent_session_subagents']
                        and set(previous['capabilities']) == {'protocol_source_sha256'}
                        and format_for(after) == SUBAGENT_RECORD
@@ -2893,7 +2906,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old_proofs = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == ARTIFACT_RECORD and
-                       record_hash(prior) == ARTIFACT_REVIEWED.get(prior['profile']) and
+                       prior_digest == ARTIFACT_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == MANAGED_TOOL_RECORD and old_proofs.keys() <= proofs.keys() and
@@ -2902,7 +2915,7 @@ def attach(value, prior):
     elif value['format'] == ARTIFACT_RECORD:
         proofs = value['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == WORKSPACE_RECORD and
-                       record_hash(prior) in WORKSPACE_REVIEWED.get(prior['profile'], ()) and
+                       prior_digest in WORKSPACE_REVIEWED.get(prior['profile'], ()) and
                        previous['added'] == ['agent_session_artifacts'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == ARTIFACT_RECORD and
@@ -2912,7 +2925,7 @@ def attach(value, prior):
     elif workspace:
         proofs = value['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == ENVIRONMENT_RECORD and
-                       record_hash(prior) == ENVIRONMENT_REVIEWED.get(prior['profile']) and
+                       prior_digest == ENVIRONMENT_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_environments'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == WORKSPACE_RECORD and
@@ -2923,7 +2936,7 @@ def attach(value, prior):
                        'workspace requires the reviewed template predecessor and a new session handoff')
     elif templates:
         evidence = value['business']['live']['evidence_sha256']
-        ledger.require(prior['format'] == OAUTH_RECORD and record_hash(prior) == OAUTH_REVIEWED.get(prior['profile'])
+        ledger.require(prior['format'] == OAUTH_RECORD and prior_digest == OAUTH_REVIEWED.get(prior['profile'])
                        and previous['added'] == ['agent_environment_templates', 'agent_session_traces']
                        and set(previous['capabilities']) == {'protocol_source_sha256'}
                        and format_for(after) == ENVIRONMENT_RECORD
@@ -2933,7 +2946,7 @@ def attach(value, prior):
                        'templates and traces need the reviewed OAuth predecessor and a fresh cross-capacity handoff')
     elif oauth:
         ledger.require(prior['format'] == VAULT_RECORD and
-                       record_hash(prior) == VAULT_REVIEWED.get(prior['profile']) and
+                       prior_digest == VAULT_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == OAUTH_RECORD and
@@ -2942,7 +2955,7 @@ def attach(value, prior):
                        'OAuth qualification requires the accepted Vault predecessor and actual renewal')
     elif vault:
         ledger.require(prior['format'] == SESSION_RECORD and
-                       record_hash(prior) == SESSION_REVIEWED.get(prior['profile']) and
+                       prior_digest == SESSION_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_vaults'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == VAULT_RECORD and
@@ -2950,20 +2963,17 @@ def attach(value, prior):
                         'interruption.json'} <= value['business']['live']['evidence_sha256'].keys(),
                        'Vault qualification needs the accepted session and real credential handoff')
     elif registration:
-        from tools.serve_recovery import profile_duplex_reuse
         ledger.require(prior['format'] == AGENT_RECORD_FORMAT and
-                       record_hash(prior) == REFRESH_REVIEWED.get(prior['profile']) and
+                       prior_digest == REFRESH_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_registration'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        value['capabilities']['agent_registration'] == REGISTRATION_CAPABILITY and
                        {'interruption.json','registration.json'} <=
                        value['business']['live']['evidence_sha256'].keys(),
                        'registration must extend the qualified recovery and SDK business')
-        value['business']['realtime_duplex'] = profile_duplex_reuse.pack_text(
-            value['business']['realtime_duplex'])
     elif session:
         ledger.require(prior['format'] == REGISTRATION_RECORD and
-                       record_hash(prior) == REGISTRATION_REVIEWED.get(prior['profile']) and
+                       prior_digest == REGISTRATION_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_sessions'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        after['agent_sessions'] == SESSION_CAPABILITY and
@@ -2971,7 +2981,7 @@ def attach(value, prior):
                        value['business']['live']['evidence_sha256'].keys(),
                        'session qualification needs retained registration, recovery and a real handoff')
     elif refresh:
-        ledger.require(record_hash(prior) == AGENT_REVIEWED.get(prior['profile']) and
+        ledger.require(prior_digest == AGENT_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'},
                        'requalification must preserve the reviewed agent capabilities')
@@ -2991,9 +3001,7 @@ def attach(value, prior):
         # bytes once and compress only this release's reconstruction fields.
         envelope['history'] = previous.pop('reused_business')
     envelope['previous'] = codec.pack(previous)
-    value['reused_business'] = envelope
-    ledger.require(record_hash(previous_record(value)) == record_hash(prior),
-                   'Live qualification cannot reconstruct its accepted source')
+    return envelope
 
 
 def previous_record(value):
@@ -3243,14 +3251,13 @@ def validate(value):
                            (SESSION_CONTROL_PILOT_REVIEWED, SESSION_CONTROL_RECOVERY_REVIEWED))
         ledger.require(digest in allowed, 'profile differs from the qualified delivery handoff')
         prior = previous_record(value)
-        ledger.require(record_hash(prior) == previous.get(value['profile']),
+        prior_digest = record_hash(prior)
+        ledger.require(prior_digest == previous.get(value['profile']),
                        'delivery handoff lost its issued predecessor')
-        # Reconstruct the allowed migration from the retained predecessor.
-        # The profile registry already binds this complete record by digest.
-        reproduced = copy.deepcopy(value)
-        attach(reproduced, prior)
-        ledger.require(ledger.canonical(reproduced['reused_business']) ==
-                       ledger.canonical(value['reused_business']),
+        # The stored envelope has already reconstructed this exact predecessor.
+        # Compare the entire permitted migration before validating its ancestry.
+        reproduced = _reuse_envelope(value, prior, prior_digest)
+        ledger.require(ledger.canonical(reproduced) == ledger.canonical(value['reused_business']),
                        'delivery handoff predecessor differs')
         validate(prior)
         return value['reused_business']
