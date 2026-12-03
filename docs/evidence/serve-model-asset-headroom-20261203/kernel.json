@@ -1,0 +1,118 @@
+{
+  "status": "PASS_REAL_CGROUP_HOST_STAGING",
+  "source_base": "853323a2543991e9493cf9cf0ed10dc230944fd5",
+  "sources": {
+    "cmake/ModelAssetTests.cmake": "6889212abee59bebd2240cce72011e4c9ebae8dabf6115f43a7bc5cf68871fc3",
+    "include/q4t/server/model_assets.h": "ff6abcf96468269de58bad613a90c8fe4c16c79255aede5ffd2c7bd7ca3e5350",
+    "src/server/model_assets.cpp": "475f386c312f9d5f317a51cdb666bc18b1512c5aafd05753c27f01d044547f9e",
+    "src/runtime/system_memory.cpp": "ecb094e8748fc1816bdadcf4bd847a5903c2e520bd02fad20ad1fb61519be2a1",
+    "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+    "tests/server_model_asset_headroom_test.cpp": "b10b0444f9a29379edaed2e3a4c8039df1a3eb7f006c2e0cea6f93bbf8922ac4",
+    "tools/serve_startup_memory/asset_staging.py": "d9224ca8c6f534bcfe40df04048c12fc514464cd7a335c26f151113e8440d26e"
+  },
+  "asr_file_bytes": 1876091704,
+  "vad_file_bytes": 1239748,
+  "weight_touch_chunk_bytes": 16777216,
+  "requests_in_one_unprivileged_process": true,
+  "large_asset_outcome": "kResource; previous destination preserved",
+  "small_asset_after_each_refusal": "VAD weight size and pinned SHA256 verified in the same process at 128 MiB",
+  "kernel": {
+    "pid": 728408,
+    "uid": 2002,
+    "samples": [
+      {
+        "point": "begin",
+        "current_bytes": 626688,
+        "peak_rss_kib": 15888,
+        "limit_bytes": 3221225472
+      },
+      {
+        "point": "queued",
+        "current_bytes": 1245184,
+        "peak_rss_kib": 15888,
+        "limit_bytes": 134217728
+      },
+      {
+        "point": "begin",
+        "current_bytes": 1302528,
+        "peak_rss_kib": 15888,
+        "limit_bytes": 3221225472
+      },
+      {
+        "point": "metadata",
+        "current_bytes": 6955008,
+        "peak_rss_kib": 15888,
+        "limit_bytes": 134217728
+      },
+      {
+        "point": "begin",
+        "current_bytes": 2678784,
+        "peak_rss_kib": 15888,
+        "limit_bytes": 3221225472
+      },
+      {
+        "point": "transfer",
+        "current_bytes": 41439232,
+        "peak_rss_kib": 43764,
+        "limit_bytes": 134217728
+      }
+    ],
+    "tests": [
+      "model_assets_live_headroom_after_wait",
+      "model_assets_live_headroom_after_metadata",
+      "model_assets_live_headroom_during_weight_transfer"
+    ],
+    "events_before": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "events_after": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "workers_reaped": true,
+    "resource_root": "q4t-resource-83deea9d-d46d-4394-82e7-3ca95991032e",
+    "root_removed": true
+  },
+  "existing_contracts": [
+    "asr_assets_metadata_only_uses_trained_tokenizer_and_ignores_weights",
+    "asr_assets_preflight_cancel_deadline_and_capacity_start_no_child",
+    "asr_assets_bad_metadata_prevents_large_weight_staging",
+    "asr_assets_protocol_profile_sizes_and_truncation_fail_closed",
+    "model_assets_wait_for_live_reader_then_load_verified_metadata",
+    "model_assets_wait_obeys_cancel_and_deadline_without_spawning",
+    "asr_assets_inflight_cancel_reaps_then_next_load_recovers",
+    "model_assets_metadata_validation_and_late_cancel_preserve_destination",
+    "model_assets_chunked_hash_matches_and_interrupts_without_publication"
+  ],
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "compact_raw_receipts": {
+    "kernel-01.json": "d0242c281f5850a5d916f1d6f76acfbda727b25df2ce2e3e031166a3a5125440",
+    "kernel-01.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contracts.txt": "08fb10a56a7ae2d00e90bbe666fe2f686dc1176f7bcb2ba0060ba22aa6c91727",
+    "contracts.log": "b9e1f819ad18f60ac204b0cb991fcc8fa6d7cd1871c1101b116ac23eb4b0c2e7",
+    "audit.json": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a"
+  },
+  "host_binary": "568292c1ba7bbeb60a955afa2d19b8774bc693b4eaf66cc520373007f672ddfb",
+  "model_starts": 0,
+  "http_requests": 0,
+  "physical_cuda_hard_limit_proved": false
+}

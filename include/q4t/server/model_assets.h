@@ -46,6 +46,8 @@ using ModelMetadataValidator =
 // max_staging_bytes covers raw metadata + weights, not all live RAM; server
 // admission also counts parsed objects/device memory. Weight payload reads
 // require per-file verified O_DIRECT; metadata still uses bounded file pages.
+// The reader checks live headroom after admission and before growing the host
+// destination. Other processes can change the available memory between checks.
 Status ReadVerifiedModelAssets(
     ModelAssetProfile profile, const std::string& directory,
     const ModelMetadataValidator& validate, std::vector<uint8_t>* weights,

@@ -8,6 +8,7 @@ if(MODEL_ASSET_ICU_FOUND)
   add_executable(q4t_model_asset_tests EXCLUDE_FROM_ALL
     ${model_asset_root}/tests/model_asset_test_main.cpp
     ${model_asset_root}/tests/server_model_assets_test.cpp
+    ${model_asset_root}/tests/server_model_asset_headroom_test.cpp
     ${model_asset_root}/tests/server_tts_assets_test.cpp
     ${model_asset_root}/tests/server_tts_service_test.cpp
     ${model_asset_root}/src/server/tts_assets.cpp
@@ -18,6 +19,7 @@ if(MODEL_ASSET_ICU_FOUND)
     ${model_asset_root}/src/server/chat_audio_output.cpp
     ${model_asset_root}/src/server/speech_output.cpp
     ${model_asset_root}/src/runtime/memory_budget.cpp
+    ${model_asset_root}/src/runtime/system_memory.cpp
     ${model_asset_root}/src/audio/tts_config.cpp
     ${model_asset_root}/src/audio/tts_speaker_layout.cpp
     ${model_asset_root}/src/audio/tts_speaker_features.cpp

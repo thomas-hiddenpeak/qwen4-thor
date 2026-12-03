@@ -13093,6 +13093,25 @@
         "device_evidence": "evidence/serve-resource-pageable-charge-20261203/device.json",
         "large_mapping_outcome": "kernel_oom_before_host",
         "small_verified_bytes": 33554432
+      },
+      "model_asset_staging_headroom_20261203": {
+        "state": "real_cpu_cgroup_verified_business_pending",
+        "profiles_using_reader": 10,
+        "touch_window_bytes": 16777216,
+        "cgroup_limits_mib": [
+          3072,
+          128
+        ],
+        "pressure_points": [
+          "queued",
+          "metadata",
+          "transfer"
+        ],
+        "host_checks": 12,
+        "resource_failure_scope": "request",
+        "model_starts": 0,
+        "evidence": "evidence/serve-model-asset-headroom-20261203/kernel.json",
+        "physical_cuda_hard_limit_proved": false
       }
     },
     {
