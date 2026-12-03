@@ -135,7 +135,9 @@
         "evidence/serve-hosted-tool-history-20261203/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
-        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
+        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
+        "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1433,6 +1435,16 @@
         "sdk_requests": 16,
         "model_starts": 2,
         "issued": false
+      },
+      "registered_responses_budget_qualification_20261204": {
+        "state": "qualified_candidate",
+        "installed_revision": 672,
+        "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
+        "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "models": 4,
+        "sdk_requests": 34,
+        "issued": false
       }
     },
     {
@@ -2367,7 +2379,9 @@
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
-        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
+        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
+        "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4039,6 +4053,16 @@
         "cpu_tests": 43,
         "sdk_requests": 16,
         "model_starts": 2,
+        "issued": false
+      },
+      "registered_responses_budget_qualification_20261204": {
+        "state": "qualified_candidate",
+        "installed_revision": 672,
+        "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
+        "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "models": 4,
+        "sdk_requests": 34,
         "issued": false
       }
     },
@@ -13502,7 +13526,9 @@
         "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
         "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
         "evidence/serve-hosted-tool-history-20261203/main.json",
-        "evidence/serve-hosted-tool-history-20261203/delivery.json"
+        "evidence/serve-hosted-tool-history-20261203/delivery.json",
+        "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -13842,6 +13868,16 @@
         "sdk_requests_in_recovery": 26,
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 670
+      },
+      "registered_responses_budget_qualification_20261204": {
+        "state": "qualified_candidate",
+        "installed_revision": 672,
+        "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
+        "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "models": 4,
+        "sdk_requests": 34,
+        "issued": false
       }
     },
     {
@@ -15675,7 +15711,9 @@
         "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
         "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
         "evidence/serve-hosted-tool-history-20261203/main.json",
-        "evidence/serve-hosted-tool-history-20261203/delivery.json"
+        "evidence/serve-hosted-tool-history-20261203/delivery.json",
+        "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -17622,6 +17660,16 @@
         "sdk_requests_in_recovery": 26,
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 670
+      },
+      "registered_responses_budget_qualification_20261204": {
+        "state": "qualified_candidate",
+        "installed_revision": 672,
+        "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
+        "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
+        "models": 4,
+        "sdk_requests": 34,
+        "issued": false
       }
     },
     {

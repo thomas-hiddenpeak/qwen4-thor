@@ -1,0 +1,272 @@
+{
+  "status": "PASS_BOTH_PACKAGED_RECOVERIES",
+  "registered_revision": 672,
+  "candidate_issued": false,
+  "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+  "engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+  "protocol": "a4f114f46272a98596957f96b43477d1496b5d7b9dd2cc0cbaf5f4de3387e080",
+  "capacity_records": {
+    "primary": "0020d3211e7713b570d8675aa233dccd1a5f0d5c289ea1a2cc9e5c7a8c852c58",
+    "light": "435545792d37bd2cbea5667f9377665773c04e7ef240416e08d314f5200954b7"
+  },
+  "model_starts": 4,
+  "actual_generation_submissions": 6,
+  "official_sdk_requests": 34,
+  "distinct_faults": 2,
+  "production_files_unchanged": 20,
+  "roles": {
+    "primary": {
+      "incident": "qualified gateway fallback",
+      "manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "previous": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+      "origin": "d4193dfff13f2dc150707756769c77390977eedb56bed56d7c37d6254a90a815",
+      "model_starts": 2,
+      "measured_generations": 3,
+      "sdk_requests": 17,
+      "historical_revision": 668,
+      "model_release_answer": 672,
+      "peer_status": 404,
+      "fresh_chat": "42",
+      "lease": "aa2903a338db662d996e4f409437dccce211dbeab427c304bba10e41e29a7017",
+      "nvml_samples": 314,
+      "monitor": "e38da17023f45a51f7b1b9c884702d5df219809aa6e317872073b3a75fd0d064",
+      "seconds": 317.18272260949016,
+      "unique_model_processes": 2,
+      "old_response": "resp_f81a323ba3de2443cd3124725eb1b8d9",
+      "persisted_pending_response": "resp_15c280cf325406dc3d7e9c441b6d9c9a",
+      "pending_call_id": "call_resp_15c280cf325406dc3d7e9c441b6d9c9a_0",
+      "continuation": "resp_93b6eb7da589c3313b1f3b3c7412f728",
+      "source_policy": "868b25e852263d99dda0cbda900e36bc97f9bdf02377a27bbc72cc66f7334052",
+      "budgets": {
+        "prepare": {
+          "sdk": "7.47.0",
+          "mode": "prepare",
+          "calls": [
+            {
+              "id": "req-3da278234ad66a5c984b674513779055",
+              "wire": "prepare-budget-1.wire",
+              "path": "/v1/chat/completions",
+              "status": 400,
+              "sha256": "b2eccd80b28b60b70a6a2e458e7b9968aee34d3212f53578984497fd0bf1fed7",
+              "code": "invalid_request",
+              "param": "messages[0].content[0].video_frames[1].url"
+            },
+            {
+              "id": "req-019adb4564c3f282b14d84857a68f8c2",
+              "wire": "prepare-budget-2.wire",
+              "path": "/v1/responses",
+              "status": 400,
+              "sha256": "f48140649cbeb919191b639cde3d982786ce615f3e8731eeae30e5ebdc476643",
+              "code": "client_output_limit_exceeded",
+              "param": "max_output_tokens"
+            }
+          ],
+          "inputTokens": null
+        },
+        "restore": {
+          "sdk": "7.47.0",
+          "mode": "restore",
+          "calls": [
+            {
+              "id": "req-94376fb006e000896f4208147393c66f",
+              "wire": "restore-budget-1.wire",
+              "path": "/v1/responses/input_tokens",
+              "status": 400,
+              "sha256": "d7206e973699f725d79d26bf6f5cf38dfbae712c934333ae39f8d7101c8df2e7",
+              "code": "invalid_request",
+              "param": "input[1].call_id"
+            },
+            {
+              "id": "req-ef1629f0599cdfe3e5996fa4ef796ae7",
+              "wire": "restore-budget-2.wire",
+              "path": "/v1/responses/input_tokens",
+              "status": 200,
+              "sha256": "d3afd9d868fa5ca4b789cc129b0ef1d740da6b9d485f29e238e27569ea797b3a",
+              "code": null,
+              "param": null
+            }
+          ],
+          "inputTokens": 143
+        }
+      },
+      "retained_wires": {
+        "prepare-sdk.json": "2049c2aefbf39d876d1dc2507ac6d02f7d7267eedae00902066d9e0968b69d86",
+        "prepare-http-01.wire": "ff54b613b00be94d119da9bd072d8e77ee7c6b3128d7b8690581c2a886f91f80",
+        "prepare-http-02.wire": "cc8638f0dd02f99fea46d10052ff07c0721aac0f006b8c1cef5bdde11ffb5e63",
+        "prepare-http-03.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "prepare-http-04.wire": "7c73f7181d76fd22f6c4d4ef94ff1a49632122730e8e55eabf48fa8add4a4a15",
+        "prepare-http-05.wire": "7c73f7181d76fd22f6c4d4ef94ff1a49632122730e8e55eabf48fa8add4a4a15",
+        "prepare-http-06.wire": "1a53f91f8468ed4a069f3313fb8cf7c4e14882551f27b435c703253e21098dc0",
+        "restore-sdk.json": "8f85a1b4920b44a9706c2e51e7f9580e3f28efef503e8ba3b50051e38c43521e",
+        "restore-http-01.wire": "7c73f7181d76fd22f6c4d4ef94ff1a49632122730e8e55eabf48fa8add4a4a15",
+        "restore-http-02.wire": "1a53f91f8468ed4a069f3313fb8cf7c4e14882551f27b435c703253e21098dc0",
+        "restore-http-03.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "restore-http-04.wire": "1e9ccd56d9d3092d2230f3f266a134c1669ae4a83d485416432ad8299901dec9",
+        "restore-http-05.wire": "42d267d4ba0fc711b8ade913324cd512fce3eeefe6c1a7a65d01f06c49979f4a",
+        "restore-http-06.wire": "56aad302684fb39dbee6314db2cbd6f53bd482dcccccdbab8d7c57a5e4323963",
+        "restore-http-07.wire": "ff54b613b00be94d119da9bd072d8e77ee7c6b3128d7b8690581c2a886f91f80",
+        "prepare-fields-sdk.json": "628eb8584e4a4f2889731dd6c39450f0d6c34867c92fb4558b27a0cdac672c52",
+        "prepare-budget-1.wire": "b2eccd80b28b60b70a6a2e458e7b9968aee34d3212f53578984497fd0bf1fed7",
+        "prepare-budget-2.wire": "f48140649cbeb919191b639cde3d982786ce615f3e8731eeae30e5ebdc476643",
+        "restore-fields-sdk.json": "87707fb43300994210f1b075303918f497506b871f7368f1b37e83c9fafbf37f",
+        "restore-budget-1.wire": "d7206e973699f725d79d26bf6f5cf38dfbae712c934333ae39f8d7101c8df2e7",
+        "restore-budget-2.wire": "d3afd9d868fa5ca4b789cc129b0ef1d740da6b9d485f29e238e27569ea797b3a"
+      },
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      }
+    },
+    "fallback": {
+      "incident": "owned model replacement",
+      "manifest": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "previous": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+      "origin": "1958705533fd79c55f6492465b1df80d4e5cb03a9c79684e454c3c69090d96e6",
+      "model_starts": 2,
+      "measured_generations": 3,
+      "sdk_requests": 17,
+      "historical_revision": 668,
+      "model_release_answer": 672,
+      "peer_status": 404,
+      "fresh_chat": "42",
+      "lease": "1b7d8b879d9a1b614263925e7f8d3ff5743a96ffc77c3178dd8cd904f002d0dc",
+      "nvml_samples": 187,
+      "monitor": "92b4f86852e0d49274c03a04d948633fbded4c92c88fb9d8eff8562b8ac4dc37",
+      "seconds": 187.77122746407986,
+      "unique_model_processes": 2,
+      "old_response": "resp_9766967c7e3c06aead57d003516f097d",
+      "persisted_pending_response": "resp_e00eb557ec37170bc494467736820d39",
+      "pending_call_id": "call_resp_e00eb557ec37170bc494467736820d39_0",
+      "continuation": "resp_ccefb2c77eb567ecb038da91207cc291",
+      "source_policy": "868b25e852263d99dda0cbda900e36bc97f9bdf02377a27bbc72cc66f7334052",
+      "budgets": {
+        "prepare": {
+          "sdk": "7.47.0",
+          "mode": "prepare",
+          "calls": [
+            {
+              "id": "req-a18934216aaa378e8f77a8c690a87605",
+              "wire": "prepare-budget-1.wire",
+              "path": "/v1/chat/completions",
+              "status": 400,
+              "sha256": "b2eccd80b28b60b70a6a2e458e7b9968aee34d3212f53578984497fd0bf1fed7",
+              "code": "invalid_request",
+              "param": "messages[0].content[0].video_frames[1].url"
+            },
+            {
+              "id": "req-2e00358875eb3251a93b04c8b87d1d85",
+              "wire": "prepare-budget-2.wire",
+              "path": "/v1/responses",
+              "status": 400,
+              "sha256": "f48140649cbeb919191b639cde3d982786ce615f3e8731eeae30e5ebdc476643",
+              "code": "client_output_limit_exceeded",
+              "param": "max_output_tokens"
+            }
+          ],
+          "inputTokens": null
+        },
+        "restore": {
+          "sdk": "7.47.0",
+          "mode": "restore",
+          "calls": [
+            {
+              "id": "req-3e3e453c863aae621d89a16ff832ed34",
+              "wire": "restore-budget-1.wire",
+              "path": "/v1/responses/input_tokens",
+              "status": 400,
+              "sha256": "d7206e973699f725d79d26bf6f5cf38dfbae712c934333ae39f8d7101c8df2e7",
+              "code": "invalid_request",
+              "param": "input[1].call_id"
+            },
+            {
+              "id": "req-1763d3884a63915a638e107282bfbc94",
+              "wire": "restore-budget-2.wire",
+              "path": "/v1/responses/input_tokens",
+              "status": 200,
+              "sha256": "d3afd9d868fa5ca4b789cc129b0ef1d740da6b9d485f29e238e27569ea797b3a",
+              "code": null,
+              "param": null
+            }
+          ],
+          "inputTokens": 143
+        }
+      },
+      "retained_wires": {
+        "prepare-sdk.json": "119a511921a1bd0063d828218a603699e2a6f3cdf5c38522b8e636fbd71179dc",
+        "prepare-http-01.wire": "fb8e8051686fe6da8ae406c77093e8082f5b4f322ab7474315ef6eb5a0cf2ffc",
+        "prepare-http-02.wire": "e647098eb2ba3579b54b7f904f17eda95bb60de67d70b6ec1d0d88903f5537d5",
+        "prepare-http-03.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "prepare-http-04.wire": "f80ddecbc0807516f347e1add26ba918a7813fcad716a59dd9cb5ce212d676cf",
+        "prepare-http-05.wire": "f80ddecbc0807516f347e1add26ba918a7813fcad716a59dd9cb5ce212d676cf",
+        "prepare-http-06.wire": "623d80746823aa1cddab7def9e0b60fe15cad288eac7479798e458e99d18f058",
+        "restore-sdk.json": "9a63d773efffdffa230fdbf718a77eb90ebf89f29455a542b8f26aa7aed8c3c3",
+        "restore-http-01.wire": "f80ddecbc0807516f347e1add26ba918a7813fcad716a59dd9cb5ce212d676cf",
+        "restore-http-02.wire": "623d80746823aa1cddab7def9e0b60fe15cad288eac7479798e458e99d18f058",
+        "restore-http-03.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "restore-http-04.wire": "1e9ccd56d9d3092d2230f3f266a134c1669ae4a83d485416432ad8299901dec9",
+        "restore-http-05.wire": "9461b2ae8f62186818341ed0ffa0726907d40aaef038800fb99734735557f44f",
+        "restore-http-06.wire": "b379bd203185af6ed63f7423bff596306f0cd0ecc6bae7c57e5a35a9f215c3ac",
+        "restore-http-07.wire": "fb8e8051686fe6da8ae406c77093e8082f5b4f322ab7474315ef6eb5a0cf2ffc",
+        "prepare-fields-sdk.json": "36e90e5b8f082d4d5f9f8fa9caad8b22c9955afcdb5789fea5ad76bff095de4d",
+        "prepare-budget-1.wire": "b2eccd80b28b60b70a6a2e458e7b9968aee34d3212f53578984497fd0bf1fed7",
+        "prepare-budget-2.wire": "f48140649cbeb919191b639cde3d982786ce615f3e8731eeae30e5ebdc476643",
+        "restore-fields-sdk.json": "4612012899d29dab1ec5b6b2a756aabff21069d3caa511d87fca36d5f5b2c0bb",
+        "restore-budget-1.wire": "d7206e973699f725d79d26bf6f5cf38dfbae712c934333ae39f8d7101c8df2e7",
+        "restore-budget-2.wire": "d3afd9d868fa5ca4b789cc129b0ef1d740da6b9d485f29e238e27569ea797b3a"
+      },
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      }
+    }
+  },
+  "forward": {
+    "previous_revision": 672,
+    "explicit_roles": {
+      "primary": {
+        "previous": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+        "target": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "format": "q4t-profile-migration-permit-v1",
+        "old_registry": "e00ae6df809c0d67983ad629abc4cbc341d540e95b6fb5adb12e3d6c46fe8239",
+        "new_registry": "9b1796aaab2012ec595ecaa7b66b726ffff4252e5d6a8fbaf7c3d3871d3364a1",
+        "settings_and_capacity_equal": true
+      },
+      "fallback": {
+        "previous": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+        "target": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "format": "q4t-profile-migration-permit-v1",
+        "old_registry": "e00ae6df809c0d67983ad629abc4cbc341d540e95b6fb5adb12e3d6c46fe8239",
+        "new_registry": "9b1796aaab2012ec595ecaa7b66b726ffff4252e5d6a8fbaf7c3d3871d3364a1",
+        "settings_and_capacity_equal": true
+      }
+    },
+    "automatic_fallback": true,
+    "fallback_format": "q4t-profile-migration-permit-v1",
+    "model_starts": 0
+  },
+  "rollback": {
+    "previous_revision": 672,
+    "roles": {
+      "primary": {
+        "from_manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "to_manifest": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+        "old_bundle_hash_reverified": true,
+        "accepted_by_stopped_deployment": true
+      },
+      "fallback": {
+        "from_manifest": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "to_manifest": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+        "old_bundle_hash_reverified": true,
+        "accepted_by_stopped_deployment": true
+      }
+    },
+    "source_sha256": "a46c3f43dea1ea368e7a16a1be780b3868393e28fe7a50ba83feb6eef7503e3c",
+    "model_starts": 0,
+    "production_state_mutations": 0,
+    "physical_rollback_executed": false
+  }
+}

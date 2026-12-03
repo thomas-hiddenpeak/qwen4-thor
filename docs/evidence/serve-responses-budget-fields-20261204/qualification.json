@@ -1,0 +1,119 @@
+{
+  "status": "PASS_CANDIDATE_QUALIFICATION",
+  "candidate_issued": false,
+  "registered_default": 672,
+  "desired": "STOPPED",
+  "profile_receipt": {
+    "status": "PASS_RESPONSES_INPUT_BUDGET_PRIMARY_LIGHT",
+    "business": "935cfbffa880ce89b9b0f764117b5ada29c4548b3c308e2383efc887d321d114",
+    "source_commit": "73414c7588327f9721aa301c23113b3d042154b0",
+    "engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+    "protocol": "a4f114f46272a98596957f96b43477d1496b5d7b9dd2cc0cbaf5f4de3387e080",
+    "roles": {
+      "primary": "0020d3211e7713b570d8675aa233dccd1a5f0d5c289ea1a2cc9e5c7a8c852c58",
+      "light": "435545792d37bd2cbea5667f9377665773c04e7ef240416e08d314f5200954b7"
+    },
+    "predecessor_manifests": {
+      "primary": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+      "fallback": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84"
+    },
+    "predecessor_profiles": {
+      "primary": "f2b9ffbca0f7e0fdb77ee4f1ddd1fd28f952bb5ec0b1998eb2a31eb5cf2cae67",
+      "light": "9fa82787669f051fe97b942f29c129cff2a78f3c8f4a20a55761118cc66928a8"
+    },
+    "registry": "f61d015ef67074a58e4677db768ddc16597c3027b3e6251a6c305ff8a6d5e3b4",
+    "reader_sha256": "b1f5a73bc60f275255d94b9bb0034a789a13687e509d1ec5bde54abc4efdee8b",
+    "old_reader_sha256": "0da9819a88e926c0cefa8bcb1922b8eb51f9d00cb7a3f610032c482f37c6aea5",
+    "isolated_prompt_allowance": 16384,
+    "registered_prompt_allowance": 4096,
+    "controls": {
+      "primary-old-reader": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+      "primary-public-field": "Responses input budget and typed history checks differs from this capacity",
+      "primary-renderer": "template renderer must match the two observed executables",
+      "primary-scope": "Responses input budget and typed history checks differs from this capacity",
+      "primary-swap-capacity": "Responses input budget and typed history checks differs from this capacity",
+      "primary-template-default": "only the qualified template renderer can change",
+      "primary-wrong-ingress": "installed ingress differs from the qualified Live business route",
+      "light-old-reader": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+      "light-public-field": "Responses input budget and typed history checks differs from this capacity",
+      "light-renderer": "template renderer must match the two observed executables",
+      "light-scope": "Responses input budget and typed history checks differs from this capacity",
+      "light-swap-capacity": "Responses input budget and typed history checks differs from this capacity",
+      "light-template-default": "only the qualified template renderer can change",
+      "light-wrong-ingress": "installed ingress differs from the qualified Live business route"
+    },
+    "prior_capacity_bytes_restored": true,
+    "deployed": false
+  },
+  "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+  "packages": {
+    "primary": {
+      "manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "engine_manifest": "6d801a0d0e4e7d48f69a4fa9a39465550ccad6fe7e9391a6b4b07f97cd18b1e0",
+      "previous": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+      "third_party_notices_unchanged": 38,
+      "signed_client_policy_unchanged": true,
+      "recovery_runtime_sources": 170,
+      "only_updated_recovery_source": "tools/serve_recovery/profile_live_reuse.py"
+    },
+    "fallback": {
+      "manifest": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "engine_manifest": "6d801a0d0e4e7d48f69a4fa9a39465550ccad6fe7e9391a6b4b07f97cd18b1e0",
+      "previous": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+      "third_party_notices_unchanged": 38,
+      "signed_client_policy_unchanged": true,
+      "recovery_runtime_sources": 170,
+      "only_updated_recovery_source": "tools/serve_recovery/profile_live_reuse.py"
+    }
+  },
+  "registered_prompt_limit": 4096,
+  "isolated_context_probe_limit": 16384,
+  "actual_context_size": 8192,
+  "roles_use_one_direct_lease": true,
+  "offline_packaging_model_starts": 0,
+  "reader_targeted_tests": 14,
+  "additional_real_record_negative_controls": 14,
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "official_sdk_mock_controls": {
+    "prepare-valid": {
+      "requests": 2,
+      "rejected": false
+    },
+    "prepare-wrong-field": {
+      "requests": 1,
+      "rejected": true
+    },
+    "restore-valid": {
+      "requests": 2,
+      "rejected": false
+    },
+    "restore-wrong-field": {
+      "requests": 1,
+      "rejected": true
+    }
+  },
+  "business_uses_two_native_package_fault_cases": true,
+  "original_preparation_failures": [
+    {
+      "stage": "sparse CPU fixtures",
+      "missing_reference": "serve-native-embedding-business-20261111/config-1.json",
+      "outcome": "Restored the exact tracked fixture inputs and ran the complete three test classes."
+    },
+    {
+      "stage": "offline package",
+      "error": "required third-party notices absent",
+      "invalid_manifest_sha256": "4a4cb9625547bd9cb5b39f6d5140504283c6f757f2277d11ad05dd22be0739e2",
+      "outcome": "Materialized the 38 tracked notices and verified each against both preceding signed packages."
+    }
+  ]
+}
