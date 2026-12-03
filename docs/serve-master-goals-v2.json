@@ -1984,7 +1984,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
-        "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
+        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json"
       ],
       "release": {
         "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
@@ -3975,7 +3976,8 @@
         "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
-        "evidence/serve-chatkit-terminal-history-20261203/business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -13708,7 +13710,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
-        "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
+        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json"
       ],
       "release": null,
       "mcp_business_progress": {

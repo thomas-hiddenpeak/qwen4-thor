@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A04、A08 和 Q01 的旧线程迁移已覆盖较早回合的调用状态与已删除的历史来源。两份 11 月的真实线程分别在主、轻两档恢复，保留原历史，并完成工具回填。 [CPU 与真实短验](evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json)
+
 A04 和 Q01 的 ChatKit 工具回填已在主、轻两档默认采样下答出登记发行号 668，每档执行一次真实只读工具。原版失败、同种子对照和候选结果分别留存。截断恢复、租户边界和真实工具请求均可复核。设备登记与回退另按 Q02 验收。 [同种子对照](evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json) · [两档真实回填](evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json)
 
 A04、A07、A08、A12 的 ChatKit 截断、历史续接、完成调用和跨客户隔离已经过两档真实业务验证。Q01 的发行号查询在默认温度下出现两次答案质量失败。同一 408 token 提示经确定性对照答出真实数字，默认业务验收仍在进行。 [两档业务与提示对照](evidence/serve-chatkit-terminal-history-20261203/business.json) · [主配置首次失败](evidence/serve-chatkit-terminal-history-20261203/primary-first.json)

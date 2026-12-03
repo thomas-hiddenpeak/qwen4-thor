@@ -1,0 +1,148 @@
+{
+  "stage": "Migrate pending calls across superseded ChatKit turns",
+  "previous_source": "b141ca068b42de651eb698b9fb72aaf2d2030fe9",
+  "physical_source": {
+    "source_commit": "74c43467faab9fb122009b106c5ddb005846138f",
+    "predecessor_source": "821ef8a6fc93e196a550c55a7884004e913d4dde",
+    "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+    "protocol": "89ffd891d0946c57dbfce85b1618638dc373e610d0aabb00fc9d3219c693fad3",
+    "predecessor_engine": "6537d204cdc1ce1a6db5b6fd08ff157699c5f0a0bbb5f23fa342e0439b730122",
+    "runtime_inputs": 1122,
+    "native_compiled_objects": 7,
+    "tested_sources": 1350,
+    "affected_runtime": {
+      "src/server/chatkit_thread_state.cpp": {
+        "before": "069b119cfc8fbb0e7a47f968115cdcca0a2aa9c8bde105f234ee097e59af233f",
+        "after": "c6abdc0eac9b41ca431421200e37c0b25de32fba6d028ed83db1c05d03982675"
+      }
+    },
+    "updated_inventory": "tools/serve_audit/inventory.json",
+    "tested_manifest_sha256": "47213c9fc2a9c0a6bb7a41f9b70aeb84e458689a436c8aaef518c3f489b33238"
+  },
+  "problem": "A pre-upgrade thread with a confirmed first function call, an incomplete second function call with {}, and a later completed message returned both function calls as pending over the management API.",
+  "original_cpu_observation": {
+    "http": 200,
+    "actual": 2,
+    "expected": 1,
+    "suite_failed": true
+  },
+  "fix": "Use same-tenant and same-thread Response ancestry and match item ID, call ID, name and original arguments before exposing a legacy pending row. Checking propagates across new turns. A missing superseded journal leaves unprovable rows private while preserving the saved row.",
+  "cpu": {
+    "passed_names": [
+      "chatkit_browser_preserves_the_reason_and_text_of_an_unfinished_turn",
+      "chatkit_unconfirmed_function_arguments_leave_the_thread_usable",
+      "chatkit_publishes_only_confirmed_function_calls",
+      "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+      "chatkit_structured_answers_keep_browser_and_management_identity",
+      "chatkit_cancelled_generation_keeps_only_nonempty_assistant_output",
+      "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+      "chatkit_open_workflow_resumes_before_original_tool_and_drops_pending_cancel",
+      "chatkit_keeps_original_journal_until_thread_advances_or_is_deleted",
+      "chatkit_retry_replays_unpublished_input_from_cancelled_turn",
+      "chatkit_generation_errors_finish_only_a_delivered_browser_stream",
+      "chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap",
+      "responses_output_incomplete_never_completes_partial_tool",
+      "responses_output_failure_has_no_success_or_tool_done",
+      "chatkit_tool_result_guidance_is_limited_to_the_answering_step",
+      "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+      "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+      "chatkit_queued_clock_restores_its_admitted_setting",
+      "chatkit_migrates_pending_calls_from_earlier_thread_turns",
+      "chatkit_new_user_turn_ignores_unanswered_call_only_in_model_history",
+      "chatkit_retry_selects_legacy_user_identity_and_discards_only_future"
+    ],
+    "mutation_checks": 41,
+    "source_anchors": 1422
+  },
+  "real_fixture": "Each profile reopened a copy of a different November 28 Thor store. Original four-item histories and native Responses were real. Exactly one additional unproven historical projection was inserted into each isolated thread copy. The CPU regression exercised an actual typed incomplete status with syntactically valid {}.",
+  "profiles": {
+    "primary": {
+      "mtp": true,
+      "sdk": "7.47.0",
+      "http_requests": 14,
+      "generations": 3,
+      "historical_receipt_sha256": "7e847cadf124d39a621dd291623ac8afac84c10935f32a36ecfaf601aab3c575",
+      "retained_original_responses_sha256": {
+        "resp_1973008d5b7711c2beb1174fbf0038ef": "0214f239920a891f948833510678962527a493ac90247f634e3fba98b5f94fdb",
+        "resp_cf92cbe81058172d1ae3c64314f38fa5": "9656549188e3446136489757bf5a355cfefb3b1d0dbf97bcbbe292d5a405ee17"
+      },
+      "historical_items_before": 4,
+      "historical_items_after": 6,
+      "older_pending_call_returned": true,
+      "stale_fill_http": 409,
+      "cross_client_http": 404,
+      "new_duplicate_http": 409,
+      "verified_state": {
+        "older_records": 2,
+        "original_files": 13,
+        "one_unverified_row_retained": true,
+        "original_pending_status": "in_progress",
+        "old_thread_answer": "42",
+        "new_thread_answer": "668",
+        "public_content_type": "output_text",
+        "new_prompt_tokens": 451
+      },
+      "ports_free": true,
+      "process_exit": 0,
+      "wire_sha256": {
+        "fresh-call": "9aa071ec353068a5378cf2a8a5e845e268e40d29ba9d3a7301f2d9c4621cced7",
+        "fresh-duplicate": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+        "fresh-fill": "b51fa728630bd5823cb5a7faf45211de0d97d6b284a1016be9f4e7d565299495",
+        "legacy-browser": "396596b44f5632bef9291d0cd3984651cafb709008fdc3e8f88e6f71f2a38c85",
+        "legacy-follow": "411f6637890d8644c7c8755bb0755af4357a72bd1f17bf2f838d91a2b152df65",
+        "legacy-stale": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc"
+      }
+    },
+    "light": {
+      "mtp": false,
+      "sdk": "7.47.0",
+      "http_requests": 14,
+      "generations": 3,
+      "historical_receipt_sha256": "4071299d842c47f3243215e8cad6ac0e962cd3e45d559983cca219f35cd4d0a8",
+      "retained_original_responses_sha256": {
+        "resp_8f0b605783ad2483d33b26d82f5f8622": "32539d93ac39ec450f3a91f7b8cf61dc387f29b618878c0a4676c5a4925cd392",
+        "resp_f82d52114175fc93c0124390b233b391": "1e378c1c4878f893e32ad662f6e85773c79258b58f1d4fa1cc2e5fb93b6d941f"
+      },
+      "historical_items_before": 4,
+      "historical_items_after": 6,
+      "older_pending_call_returned": true,
+      "stale_fill_http": 409,
+      "cross_client_http": 404,
+      "new_duplicate_http": 409,
+      "verified_state": {
+        "older_records": 2,
+        "original_files": 13,
+        "one_unverified_row_retained": true,
+        "original_pending_status": "in_progress",
+        "old_thread_answer": "42",
+        "new_thread_answer": "668",
+        "public_content_type": "output_text",
+        "new_prompt_tokens": 451
+      },
+      "ports_free": true,
+      "process_exit": 0,
+      "wire_sha256": {
+        "fresh-call": "e477dc19d8126eddbe7d6b5058943203d58428bfbb4c89434662b65e5455771b",
+        "fresh-duplicate": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+        "fresh-fill": "301ec766027b9baef783a2ee235f786364c663c183a6cfe4f993ebb3fdb96de8",
+        "legacy-browser": "9d77653090e53834f08fa419982bef10e3edc782cb18c3aefde49a39fe5f75ac",
+        "legacy-follow": "6679b5281145a461ee11f99fb38a43fa92effbacc752d6365fc13484c3d795d4",
+        "legacy-stale": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc"
+      }
+    }
+  },
+  "limits": {
+    "model_starts": 2,
+    "generations": 6,
+    "seconds": 600
+  },
+  "measured": {
+    "starts": 2,
+    "generations": 6,
+    "http_requests": 28,
+    "nvml_successful_queries": 72,
+    "seconds": 70.916,
+    "protected_files": 20
+  },
+  "physical_default_at_validation": 668
+}

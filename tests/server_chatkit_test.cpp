@@ -935,6 +935,111 @@ Q4T_TEST(chatkit_feedback_is_atomic_tenant_scoped_and_durable) {
   return true;
 }
 
+Q4T_TEST(chatkit_migrates_pending_calls_from_earlier_thread_turns) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const std::string tid = "cthr_advanced";
+  auto items = Array();
+  const auto append = [&](const std::string& id, const std::string& previous,
+                          const std::string& status, const std::string& call) {
+    auto output = Array();
+    if (!call.empty()) {
+      output.array.push_back(Object({{"id", String("fc_" + call)},
+                                     {"type", String("function_call")},
+                                     {"call_id", String(call)},
+                                     {"name", String("read_release")},
+                                     {"arguments", String("{}")},
+                                     {"status", String(status)}}));
+      items.array.push_back(
+          Object({{"id", String("fc_" + call)},
+                  {"thread_id", String(tid)},
+                  {"object", String("chatkit.thread_item")},
+                  {"created_at", Number(1)},
+                  {"type", String("chatkit.client_tool_call")},
+                  {"name", String("read_release")},
+                  {"status", String("in_progress")},
+                  {"call_id", String(call)},
+                  {"arguments", String("{}")},
+                  {"output", {}}}));
+    }
+    auto response = Object({{"id", String(id)},
+                            {"output", std::move(output)},
+                            {"status", String(status)},
+                            {"previous_response_id", String(previous)}});
+    ObjectRequest put;
+    put.kind = ObjectKind::kResponse;
+    put.operation = ObjectOperation::kPut;
+    put.scope = access.scope;
+    put.id = id;
+    put.data = Object({{"response", std::move(response)},
+                       {"history", Array()},
+                       {"events", Array()},
+                       {"chatkit_thread_id", String(tid)}});
+    return objects.Execute(put, access.deadline);
+  };
+  Q4T_CHECK(append("resp_old", "", "completed", "call_confirmed").ok());
+  Q4T_CHECK(append("resp_cut", "resp_old", "incomplete", "call_cut").ok());
+  Q4T_CHECK(append("resp_last", "resp_cut", "completed", "").ok());
+  ObjectRequest thread;
+  thread.kind = ObjectKind::kChatKitThread;
+  thread.operation = ObjectOperation::kPut;
+  thread.scope = access.scope;
+  thread.id = tid;
+  const auto header =
+      Object({{"id", String(tid)},
+              {"object", String("chatkit.thread")},
+              {"created_at", Number(1)},
+              {"title", {}},
+              {"user", String("reader")},
+              {"status", Object({{"type", String("active")}})}});
+  thread.data = Object({{"thread", header},
+                        {"items", std::move(items)},
+                        {"last_response", String("resp_last")}});
+  // An intermediate projector marked only the latest Response as checked.
+  Set(&thread.data, "checked_client_calls_for", String("resp_last"));
+  const auto legacy = thread.data;
+  Q4T_CHECK(objects.Execute(thread, access.deadline).ok());
+  const auto list = HandleChatKit(objects, access, "GET",
+                                  "/v1/chatkit/threads/" + tid + "/items", "");
+  const auto* rows = list.value.GetArray("data");
+  if (!list.ok() || !rows || rows->array.size() != 1)
+    std::fprintf(stderr, "legacy history status=%d items=%zu code=%s\n",
+                 list.http_status, rows ? rows->array.size() : 0,
+                 list.code.c_str());
+  Q4T_CHECK(list.ok() && rows && rows->array.size() == 1 &&
+            rows->array[0].GetString("call_id") == "call_confirmed");
+  const auto checked =
+      chatkit_detail::ReadThread(objects, access, tid, nullptr);
+  Q4T_CHECK(checked.ok());
+  thread.data = *checked.value.Find("data");
+  thread.expected_revision = checked.value.GetInt("revision");
+  const auto saved = objects.Execute(thread, access.deadline);
+  Q4T_CHECK(saved.ok() && thread.data.GetBool("client_call_history_verified"));
+  ResponsesState state(objects);
+  Q4T_CHECK(state.Erase("resp_old", access).ok());
+  const auto known = chatkit_detail::ReadThread(objects, access, tid, nullptr);
+  Q4T_CHECK(known.ok() &&
+            known.value.Find("data")->GetArray("items")->array.size() == 1);
+  // An unupgraded store can also have lost a superseded journal. Keep the
+  // unprovable row privately so it is neither executed nor silently destroyed.
+  thread.data = legacy;
+  thread.expected_revision = saved.value.GetInt("revision");
+  Q4T_CHECK(objects.Execute(thread, access.deadline).ok());
+  const auto missing =
+      chatkit_detail::ReadThread(objects, access, tid, nullptr);
+  Q4T_CHECK(missing.ok());
+  const auto& data = *missing.value.Find("data");
+  const auto* retained = data.GetArray("unverified_client_calls");
+  Q4T_CHECK(data.GetArray("items")->array.empty() && retained &&
+            retained->array.size() == 1 &&
+            retained->array[0].GetString("call_id") == "call_confirmed");
+  const auto raw = state.ReadRecord("resp_cut", access);
+  Q4T_CHECK(raw.ok() &&
+            raw.value.Find("response")->GetString("status") == "incomplete");
+  return true;
+}
+
 Q4T_TEST(chatkit_keeps_original_journal_until_thread_advances_or_is_deleted) {
   Fixture f;
   ObjectStore objects(f.options);
