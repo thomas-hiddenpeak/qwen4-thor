@@ -889,6 +889,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         request_plan.HeaderTools(), request_plan.tool_call_formats,
         request_plan.prepared_source_data, request_plan.compress_images);
   if (!s) {
+    if (responses)
+      ResponsesInputErrorParam(responses->Generation().input,
+                               &planning_error.param);
     SendError(fd, 400, s.message(), {}, planning_error.code,
               planning_error.param);
     return;
@@ -921,6 +924,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
           &media_plan, &prompt_budget, &planning_error);
     }
     prompt_encoded = encoded.ok();
+    if (!encoded && responses)
+      ResponsesInputErrorParam(responses->Generation().input,
+                               &planning_error.param);
     return encoded;
   };
   // Count expanded visual tokens before rate reservation, SSE or grammar.
@@ -2684,7 +2690,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       diagnostic.Stage("media");
       if (ids.size() >= static_cast<size_t>(request_capacity)) {
         SendError(fd, 400, "expanded media exceeds assigned context", {},
-                  "context_length_exceeded", "messages");
+                  "context_length_exceeded", responses ? "input" : "messages");
         return;
       }
       std::vector<int> counts;

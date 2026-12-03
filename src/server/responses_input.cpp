@@ -1402,6 +1402,14 @@ Status NormalizeResponsesInput(const io::Json& request,
 
 void ResponsesInputErrorParam(const ResponsesInputPlan& plan,
                               std::string* param) {
+  if (*param == "messages") {
+    *param = "input";
+    return;
+  }
+  if (*param == "max_completion_tokens") {
+    *param = "max_output_tokens";
+    return;
+  }
   constexpr std::string_view prefix = "messages[";
   if (!param->starts_with(prefix)) return;
   const auto end = param->find(']', prefix.size());

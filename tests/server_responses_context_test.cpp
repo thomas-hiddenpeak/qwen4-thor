@@ -66,6 +66,13 @@ struct Fixture {
 std::string Message(const std::string& role, const std::string& text) {
   return "{\"role\":\"" + role + "\",\"content\":\"" + text + "\"}";
 }
+std::string AgentListHistory(const std::string& text) {
+  return R"({"type":"multi_agent_call","action":"list_agents","call_id":"ac",)"
+         R"("arguments":"{}"},{"type":"multi_agent_call_output",)"
+         R"("action":"list_agents","call_id":"ac","output":[)"
+         R"({"type":"output_text","annotations":[],"text":")" +
+         text + R"("}]})";
+}
 }  // namespace
 
 Q4T_TEST(responses_context_preserves_fitting_input_and_disabled_contract) {
@@ -111,6 +118,7 @@ Q4T_TEST(responses_context_never_drops_oversized_active_user_request) {
   Q4T_CHECK(f.Prepare('[' + Message("user", std::string(2000, 'x')) + ']'));
   const auto before = OutputJson(f.plan.input.items);
   Q4T_CHECK(!f.Fit() && f.error.code == "context_length_exceeded");
+  Q4T_CHECK(f.error.param == "input");
   Q4T_CHECK(OutputJson(f.plan.input.items) == before &&
             !f.plan.truncated_items);
   return true;
@@ -228,5 +236,45 @@ Q4T_TEST(responses_context_keeps_shell_history_with_its_command_output) {
       &f.plan, &f.error));
   Q4T_CHECK(measured == std::vector<size_t>({3, 1}) &&
             f.plan.truncated_items == 2);
+  return true;
+}
+
+Q4T_TEST(responses_context_removes_a_completed_agent_turn_as_a_pair) {
+  Fixture f;
+  f.config.responses_multi_agent = true;
+  Q4T_CHECK(f.Prepare('[' + AgentListHistory(std::string(2000, 'x')) + ',' +
+                      Message("user", "next") + ']'));
+  const auto before = OutputJson(f.envelope.request);
+  std::vector<size_t> measured;
+  const auto fit = FitResponsesContext(
+      f.envelope, f.config,
+      [&](const auto& candidate, auto* error) {
+        measured.push_back(candidate.input.items.array.size());
+        return f.Measure(candidate, error);
+      },
+      &f.plan, &f.error);
+  Q4T_CHECK(fit && measured == std::vector<size_t>({3, 1}));
+  Q4T_CHECK(f.plan.truncated_items == 2);
+  Q4T_CHECK(f.plan.input_source_indices == std::vector<size_t>({2}));
+  Q4T_CHECK(f.plan.input.message_paths.back() == "input[2]");
+  Q4T_CHECK(f.plan.input.items.array.back().GetString("content") == "next");
+  Q4T_CHECK(OutputJson(f.envelope.request) == before);
+  return true;
+}
+
+Q4T_TEST(responses_context_protects_an_active_agent_result_and_its_call) {
+  Fixture f;
+  f.config.responses_multi_agent = true;
+  Q4T_CHECK(f.Prepare('[' + Message("assistant", std::string(2000, 'x')) +
+                      ',' + AgentListHistory("one worker") + ']'));
+  Q4T_CHECK(f.Fit() && f.plan.truncated_items == 1);
+  Q4T_CHECK(f.plan.input_source_indices == std::vector<size_t>({1, 2}));
+  const auto retained = OutputJson(f.plan.input.items);
+  Q4T_CHECK(f.plan.input.messages.array.back().GetString("tool_call_id") ==
+            "ac");
+  f.config.max_len = 32;
+  Q4T_CHECK(!f.Fit() && f.error.code == "context_length_exceeded");
+  Q4T_CHECK(f.plan.truncated_items == 1 &&
+            OutputJson(f.plan.input.items) == retained);
   return true;
 }
