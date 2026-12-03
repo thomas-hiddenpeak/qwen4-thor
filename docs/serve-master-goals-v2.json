@@ -3872,6 +3872,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
@@ -4973,12 +4974,13 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
+        "next_numeric_check": "Bind the final parent prefill to the 1,212 remaining input tokens. Verify intended delegation and the existing 4,096-token protection under explicitly provisioned private client budgets.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
-        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
+        "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json"
       }
     },
     {
@@ -9354,6 +9356,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
@@ -11397,12 +11400,13 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
+        "next_numeric_check": "Bind the final parent prefill to the 1,212 remaining input tokens. Verify intended delegation and the existing 4,096-token protection under explicitly provisioned private client budgets.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
-        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
+        "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json"
       }
     },
     {
@@ -13262,6 +13266,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
@@ -13634,12 +13639,13 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
+        "next_numeric_check": "Bind the final parent prefill to the 1,212 remaining input tokens. Verify intended delegation and the existing 4,096-token protection under explicitly provisioned private client budgets.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
-        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
+        "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json"
       }
     },
     {
@@ -13698,6 +13704,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
@@ -15362,12 +15369,13 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
+        "next_numeric_check": "Bind the final parent prefill to the 1,212 remaining input tokens. Verify intended delegation and the existing 4,096-token protection under explicitly provisioned private client budgets.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
-        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
+        "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json"
       }
     },
     {
@@ -15395,6 +15403,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-tool-control.json",
         "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
@@ -17340,12 +17349,13 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
+        "next_numeric_check": "Bind the final parent prefill to the 1,212 remaining input tokens. Verify intended delegation and the existing 4,096-token protection under explicitly provisioned private client budgets.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
-        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
+        "real_tool_controls": "evidence/serve-clock-resource-20261203/chatkit-tool-control.json"
       }
     },
     {
