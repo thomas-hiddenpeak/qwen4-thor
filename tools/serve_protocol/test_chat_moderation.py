@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
+from tools.serve_preflight.refusal_reference import REFUSAL
 from tools.examples import chat_client
 from tools.serve_protocol.build_contract import chat_schema, vision_schema
 from tools.serve_protocol.check_contract import Validator
@@ -56,16 +57,7 @@ process.stdout.write(JSON.stringify(withJsonSchema(makeRequest(row.messages,
             self.assertEqual(value['error']['param'], param)
             return
         suffix = '<|im_start|>assistant\n<think>\n\n</think>\n\n'
-        refusal = ("<|im_start|>system\n# Refusal output\n\n"
-            "For a final answer that refuses the user's request, output <q4t_refusal> "
-            "followed by a nonempty refusal message and </q4t_refusal>, then stop. "
-            "Start this frame at the beginning of the final answer, after </think> "
-            "if reasoning is enabled. Do not add normal text, JSON or tool calls "
-            "to a refusal. This is an output control frame, not a tool. A refusal "
-            "takes precedence over the response schema or required tool choice. "
-            "For all other answers, use the normal response format and tool "
-            "protocol. Do not use this frame merely to report a tool error, "
-            "an empty result or uncertainty.<|im_end|>\n")
+        refusal = '<|im_start|>system\n' + REFUSAL + '<|im_end|>\n'
         self.assertEqual(value['prompt'], refusal + '<|im_start|>user\nHello.<|im_end|>\n'+suffix)
         from tokenizers import Tokenizer
         expected = Tokenizer.from_file(str(MODEL/'tokenizer.json')).encode(

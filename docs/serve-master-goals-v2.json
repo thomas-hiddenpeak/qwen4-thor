@@ -3839,6 +3839,28 @@
         "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
         "external_search_default": false
+      },
+      "benign_response_refusal_20261203": {
+        "state": "native_both_registered_profiles_passed_managed_recovery_pending",
+        "receipt": "evidence/serve-model-asset-headroom-20261203/managed-first.json",
+        "request": "Compute 17 + 25. Reply only with 42.",
+        "expected_part": "output_text",
+        "observed_part": {
+          "type": "refusal",
+          "refusal": "42"
+        },
+        "raw_model_bytes_captured_in_original": false,
+        "reproduction": "evidence/serve-model-asset-headroom-20261203/refusal-source.json",
+        "reproduced_model_bytes": "<q4t_refusal>42</q4t_refusal>",
+        "raw_completions_replay": "inconclusive",
+        "measured": "evidence/serve-model-asset-headroom-20261203/native-format.json",
+        "ordinary_examples": [
+          "42",
+          "63"
+        ],
+        "genuine_refusal_preserved": true,
+        "production_revision": 666,
+        "uninstrumented": "evidence/serve-model-asset-headroom-20261203/framing-registered.json"
       }
     },
     {
@@ -12832,6 +12854,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-model-asset-headroom-20261203/registered-base.json",
         "evidence/serve-model-asset-headroom-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
         "evidence/serve-optional-memory-20261203/kernel.json",
@@ -13119,7 +13142,38 @@
         "business_evidence": "evidence/serve-model-asset-headroom-20261203/business.json",
         "http_requests": 3,
         "direct_weight_read_delta_bytes": 36720640,
-        "registered_revision_at_test": 666
+        "registered_revision_at_test": 666,
+        "registered_source_qualification": {
+          "state": "accepted_primary_and_light_pending_packaged_recovery",
+          "issued_revision_at_test": 666,
+          "source_commit": "8ce2abf35449cfc5a57564bf930810a168dd5039",
+          "engine_sha256": "66f16ce4e96706646e11746b15e90f4b077b9d14fb195d056abdb0a0534ff54a",
+          "model_starts": 2,
+          "sdk_posts": 6,
+          "receipt": "evidence/serve-model-asset-headroom-20261203/registered-base.json",
+          "registered_candidate_deployed": false,
+          "packaging": {
+            "state": "both_managed_bundles_sealed",
+            "receipt": "evidence/serve-model-asset-headroom-20261203/packages.json",
+            "effective_arguments_per_role": 114,
+            "focused_cpu_tests": 9
+          },
+          "managed_recovery": {
+            "state": "first_fallback_failed_before_fault",
+            "receipt": "evidence/serve-model-asset-headroom-20261203/managed-first.json",
+            "model_starts": 1,
+            "sdk_submissions": 2,
+            "injected_faults": 0,
+            "production_revision": 666
+          },
+          "combined_framing_and_resource_validation": {
+            "receipt": "evidence/serve-model-asset-headroom-20261203/framing-registered.json",
+            "model_starts": 2,
+            "sdk_posts": 12,
+            "registry_revision": 666,
+            "managed_recovery_accepted": false
+          }
+        }
       }
     },
     {

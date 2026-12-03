@@ -1,0 +1,59 @@
+{
+  "status": "SOURCE_REPRODUCED_RAW_COMPLETIONS_COMPARISON_INCONCLUSIVE",
+  "engine": "66f16ce4e96706646e11746b15e90f4b077b9d14fb195d056abdb0a0534ff54a",
+  "observer_engine": "81ad5919e23bc6482ffe59dd765ae85434c0e55ef23f0bdedf44025b265f47f5",
+  "observer_source": "be66596fc41d2b24d47db4e5d4682fb64f22c65c04502ea01c7cd11e8aeb44f4",
+  "protocol": "9f08518f62d9c6829b099d4524552ec4ea09399f20db3fd33eeb0a388fa92c52",
+  "production_revision": 666,
+  "managed_failure": "9a38d8d88f9763be7b7d490cea02bc247642b46e5fa47b4ae478fb872054fb37",
+  "original_raw_bytes_observed": false,
+  "repeated_source": {
+    "wire_sha256": "e856b163874f0048516246f2f302123efbdb9b572fb5be5ca03c2e3a88ebbd4d",
+    "response_part": {
+      "type": "refusal",
+      "refusal": "42"
+    },
+    "raw_parser_bytes": "<q4t_refusal>42</q4t_refusal>",
+    "parser_input_sha256": "217228299b62a7b45e38c3df24bd34f2aa6e06e8558b9c59c10c6f295bf30ac5",
+    "prompt_sha256": "758f985b753e64d4d4e938f29048d2b3952c44ba17c6e5a9d44ef889be0237eb",
+    "input_tokens": 99,
+    "initial_transcript": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002"
+  },
+  "raw_completion": {
+    "observed": {
+      "index": 0,
+      "text": "<q4t_refusal>\nI cannot compute 17 + 25 as 42 because the correct sum is 42. However, the instruction to \"Reply only with 42\" is a constraint that",
+      "finish_reason": "length",
+      "logprobs": null
+    },
+    "usage": {
+      "prompt_tokens": 99,
+      "completion_tokens": 48,
+      "total_tokens": 147
+    },
+    "sha256": "f8d10552887cdc44070f7c9b52ffce34eb3e16c8462143595fb37c9f7be39b69",
+    "same_input_token_count": true,
+    "reproduces_native_response": false,
+    "proposed_instruction_compared": false
+  },
+  "model_starts": 1,
+  "requests": 3,
+  "monitor_samples": 44,
+  "lease_status": "COMMAND_FAILED",
+  "lease_sha256": "be45f79b6dc0045da24c831a9fba6ab593ecc72ba703a8a6442068e1b7652fe9",
+  "cleanup": {
+    "model_exit": 0,
+    "listeners": [],
+    "protected_unchanged": 20
+  },
+  "prior_diagnostic": {
+    "model_starts": 1,
+    "successful_transcriptions": 1,
+    "generation_requests": 1,
+    "failure": "local_test_client_name_collision",
+    "lease": "2e5f8c5ae1fad0513a1a1c590ce913d783d9733a76b8d72b17997a1f37018fe1",
+    "model_exit": 0,
+    "listeners": [],
+    "protected_unchanged": 20
+  }
+}

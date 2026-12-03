@@ -9,17 +9,13 @@ import subprocess
 from tokenizers import Tokenizer
 from transformers.utils.chat_template_utils import render_jinja_template
 
+from tools.serve_preflight.refusal_reference import REFUSAL
 from tools.serve_preflight.template_diff import reference
 
 FIXTURES = (Path(__file__).resolve().parents[2] / "tools/evalscope/fixtures/"
             "chat_template_cases.jsonl")
 SYSTEM = "<|im_start|>system\n"
 END = "<|im_end|>\n"
-REFUSAL = ("# Response encoding\n\nReturn ordinary answers in the requested text, "
-           "JSON, or tool format. Only when you choose to refuse the task, "
-           "output <q4t_refusal> followed by your refusal and </q4t_refusal>, "
-           "with no other final-answer content. This is a formatting rule, "
-           "not a reason to refuse.")
 ARGUMENTS = (" Supply the complete JSON argument object in the single "
              "arguments parameter. Preserve null, numbers and property names; "
              "encode each less-than sign as \\u003c.")

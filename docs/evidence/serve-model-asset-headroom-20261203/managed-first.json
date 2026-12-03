@@ -1,0 +1,58 @@
+{
+  "status": "FAIL_BENIGN_RESPONSE_RETURNED_REFUSAL",
+  "engine": "66f16ce4e96706646e11746b15e90f4b077b9d14fb195d056abdb0a0534ff54a",
+  "installed_revision": 666,
+  "registered_engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+  "package": "f93418657a951a31e051e77e2f4367f65e5fd59692acd00409f91c753aa1dfd5",
+  "action": "before_model_fault",
+  "injected_faults": 0,
+  "model_starts": 1,
+  "generation_submissions": 2,
+  "sdk": "openai-python 2.8.1",
+  "audio_transcript": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+  "audio_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+  "response_id": "resp_ad8be924616d6d8a968174015af50b4d",
+  "response_request": {
+    "input": "Compute 17 + 25. Reply only with 42.",
+    "max_output_tokens": 48,
+    "model": "qwen3.8-flash-next",
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": true,
+    "temperature": 0,
+    "tool_choice": "none",
+    "tools": []
+  },
+  "observed_part": {
+    "type": "refusal",
+    "refusal": "42"
+  },
+  "refusal_events": [
+    "response.refusal.delta",
+    "response.refusal.delta",
+    "response.refusal.done"
+  ],
+  "refusal_deltas": [
+    "4",
+    "2"
+  ],
+  "ordinary_text_events": 0,
+  "completed_response": true,
+  "sdk_output_text_acceptable": false,
+  "output_tokens": 17,
+  "actual_response_sha256": "9a38d8d88f9763be7b7d490cea02bc247642b46e5fa47b4ae478fb872054fb37",
+  "failed_actor_output_sha256": "9e517c7bdad72e5e580e3c883c47c25230d7dd4c924dd2e23d194a076db4bcd8",
+  "seconds": 207.85002904105932,
+  "nvml_samples": 207,
+  "lease_sha256": "84bb2a2d2a471795c83ba70a1482a73ae5918754af4534dd2794da34f6b75ae0",
+  "monitor_sha256": "11bd2255715251969eb431c40260c0b58dcff67dc566ffc9e19b857c1916b9a3",
+  "cleanup": {
+    "model_exit": 0,
+    "listeners_released": true,
+    "protected_unchanged": 20,
+    "monitor_reaped": true
+  },
+  "packaged_recovery_accepted": false,
+  "raw_model_bytes_captured_during_original": false
+}
