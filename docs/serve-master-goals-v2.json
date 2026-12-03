@@ -1388,7 +1388,7 @@
         "issued": false
       },
       "hosted_tool_history_replay_20261203": {
-        "state": "primary_http_verified_candidate",
+        "state": "primary_and_light_http_verified_candidate",
         "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
@@ -3908,7 +3908,7 @@
         "installed_revision": 668
       },
       "hosted_tool_history_replay_20261203": {
-        "state": "primary_http_verified_candidate",
+        "state": "primary_and_light_http_verified_candidate",
         "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
@@ -4974,7 +4974,7 @@
         "issued": false
       },
       "hosted_tool_history_replay_20261203": {
-        "state": "primary_http_verified_candidate",
+        "state": "primary_and_light_http_verified_candidate",
         "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
@@ -9335,7 +9335,7 @@
         "external_search_default": false
       },
       "hosted_tool_history_replay_20261203": {
-        "state": "primary_http_verified_candidate",
+        "state": "primary_and_light_http_verified_candidate",
         "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
@@ -15317,7 +15317,7 @@
         "fresh_chat": "42"
       },
       "hosted_tool_history_replay_20261203": {
-        "state": "primary_http_verified_candidate",
+        "state": "primary_and_light_http_verified_candidate",
         "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-03",
   "status": "PASS",
-  "verification": "Primary MTP profile, private loopback native TLS, official Node SDK 7.47.0, uninstrumented Thor native executable",
+  "verification": "Primary MTP and light fallback profiles, private loopback native TLS, official Node SDK 7.47.0, same uninstrumented Thor native executable",
   "scope": "Responses hosted history replay. Original nullable interpreter and completed web items are from earlier real runs. The unreported failed search and interpreting state are explicit client history fixtures.",
   "registered_revision_during_test": 668,
   "registered_desired_state": "STOPPED",
@@ -124,5 +124,38 @@
     "sample_log_sha256": "3f5090cd3a8b2de28394f36581a84aa197ac10b25b5bfdf38e7b2ccf7859950c"
   },
   "sdk_receipt_sha256": "c073dbf62d0823eb5a6e562cc66408077f5379381567e9dfb2d3bb05a7963825",
-  "runtime_receipt_sha256": "afe9c754ceabbb369e8fae1ddc24ea99a402c3bbdc8a51cf6a783feefeec4958"
+  "runtime_receipt_sha256": "afe9c754ceabbb369e8fae1ddc24ea99a402c3bbdc8a51cf6a783feefeec4958",
+  "light_profile_verification": {
+    "profile_manifest": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+    "mtp_enabled": false,
+    "same_candidate_and_actor": true,
+    "identical_method_status_sequence": true,
+    "native_archived_inputs": 2,
+    "preserved_input_items": 7,
+    "inherited_input_items": 9,
+    "release_answer": "668",
+    "continuation_answer": "42",
+    "new_tool_output_items": 0,
+    "invalid_request_statuses": [
+      400,
+      400
+    ],
+    "peer_status": 404,
+    "model_starts": 1,
+    "model_exit": 0,
+    "generations": 2,
+    "sdk_calls": 9,
+    "private_ports_free": true,
+    "protected_paths": 20,
+    "protected_unchanged": true,
+    "wall_seconds": 31.171,
+    "nvml_ok_samples": 33,
+    "lease_state": "COMPLETED",
+    "monitor_reaped": true,
+    "observed_only_own_model": true,
+    "raw_sdk_sha256": "babfbe28f78a6569a403d153d477a651deabe9276a7862a8e95544524c7920ba",
+    "lease_sha256": "30fb3aad92f5efd034cf2fbc98676bf9d81ec1339ec3af18b24379bd890ddd18",
+    "monitor_sha256": "406962f5668755f12573fd148943cc9b519a45ee744c1d88af344a7a7d1bdc2a",
+    "runtime_receipt_sha256": "d42d66964a5f2cf0c82e29a23fed1c06fe1b9092610622a16b64ae2958b41368"
+  }
 }

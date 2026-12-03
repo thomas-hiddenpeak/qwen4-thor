@@ -1,6 +1,6 @@
 # 当前状态（2026-12-03）
 
-Responses 现在能接收网页搜索和代码解释器产生的失败、进行中工具记录。已用 5 个失败用例复现旧行为，修复后 16 项定向检查通过。Thor 主档通过官方 Node SDK 发起 9 次 HTTPS 请求，原样回传两份实机历史后读出发行号 668，续聊答出 42。两回合均未再次执行工具，跨客户读取返回 404。设备在本次短验中保持 rev668 登记。下一步接续候选的合入与发行。 [原生回归](evidence/serve-hosted-tool-history-20261203/cpu.json) [实机回放](evidence/serve-hosted-tool-history-20261203/business.json)
+Responses 现在能接收网页搜索和代码解释器产生的失败、进行中工具记录。已用 5 个失败用例复现旧行为，修复后 16 项定向检查通过。Thor 主档与轻量回退档各通过官方 Node SDK 发起 9 次 HTTPS 请求，原样回传两份实机历史后读出发行号 668，续聊答出 42。每档两回合均未再次执行工具，跨客户读取返回 404。设备在本次短验中保持 rev668 登记。下一步接续候选的合入与发行。 [原生回归](evidence/serve-hosted-tool-history-20261203/cpu.json) [实机回放](evidence/serve-hosted-tool-history-20261203/business.json)
 
 故障前通过 OpenAI Node SDK 发起的 ChatKit 工具调用，在模型进程重建和主包切换后都能继续。同一客户用新会话回填一次，两次均得到真实发行号 668。重复回填返回 409，另一客户读取原记录返回 404，独立 Chat 均答出 42。两条恢复路径共启动模型 4 次、生成 6 次、发出 22 次 SDK 请求，严格租约采集 830 次。已核验升级及回到 rev668 的部署入口，当时设备仍登记为 rev668。 [两条恢复记录](evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json)
 
