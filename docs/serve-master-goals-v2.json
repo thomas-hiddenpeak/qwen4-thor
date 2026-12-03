@@ -12832,6 +12832,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-model-asset-headroom-20261203/registered-base.json",
         "evidence/serve-model-asset-headroom-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
         "evidence/serve-optional-memory-20261203/kernel.json",
@@ -13119,7 +13120,17 @@
         "business_evidence": "evidence/serve-model-asset-headroom-20261203/business.json",
         "http_requests": 3,
         "direct_weight_read_delta_bytes": 36720640,
-        "registered_revision_at_test": 666
+        "registered_revision_at_test": 666,
+        "registered_source_qualification": {
+          "state": "accepted_primary_and_light_pending_packaged_recovery",
+          "issued_revision_at_test": 666,
+          "source_commit": "8ce2abf35449cfc5a57564bf930810a168dd5039",
+          "engine_sha256": "66f16ce4e96706646e11746b15e90f4b077b9d14fb195d056abdb0a0534ff54a",
+          "model_starts": 2,
+          "sdk_posts": 6,
+          "receipt": "evidence/serve-model-asset-headroom-20261203/registered-base.json",
+          "registered_candidate_deployed": false
+        }
       }
     },
     {
