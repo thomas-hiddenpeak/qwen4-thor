@@ -1,0 +1,48 @@
+{
+  "status": "PASS_REV664_CHATKIT_LIMIT_CAPACITIES",
+  "business": "0c2d8f24fae7dabb5c1b9dbd26f7584eadd4049dcfa09e0e5b8d513a7fc47a3a",
+  "source": {
+    "source_commit": "a25063f3de3b9a5df92a7bb409ad77078810b01f",
+    "predecessor_source": "f2f4baae1f02fcc66e71c84a1bbdf245e7e0cb91",
+    "predecessor_binary": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+    "main_patch": "9b35a54a489ff6b170b2eeba7243cbce2ea352b9",
+    "changed_tested_sources": [
+      "src/server/chatkit_client.cpp",
+      "tools/serve_audit/inventory.json"
+    ],
+    "tested_files": 1350,
+    "runtime_inputs": 1122,
+    "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+    "protocol": "21a061a9d986371af3b0b247f35a236b01858de6bd261f260c931c076a22ea38"
+  },
+  "predecessor_manifests": {
+    "primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+    "fallback": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374"
+  },
+  "roles": {
+    "primary": "0ea585dad92818ba0c7109bf153f69c65bcbf8f7c37c8f807871f473e020b20a",
+    "light": "cf3c7269600c758ccfaaa135f147102a421c46a84d058498cf1c7b2384d210ad"
+  },
+  "predecessor_profiles": {
+    "primary": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+    "light": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03"
+  },
+  "registry": "a3f5490200814ccaf00d268ba24c8729f1eb9fe16d84e47a54c2c3a149ae8178",
+  "reader_sha256": "ad0b91d774e4700d94bad60c2eec9ad110e2b9096f52984bc9a1e522c3867608",
+  "old_reader_sha256": "f78a799f406741f19643d80d4bc135b38d88de3a2b1df891ec22f40b5f7fb824",
+  "old_reader_rejections": {
+    "primary": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+    "light": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound"
+  },
+  "previous_roles_reconstructed": [
+    "primary",
+    "light"
+  ],
+  "cpu_cases": 9,
+  "cpu_log": "bf490ce82beee51b167f36e53f6f15213188f0ac081856d919c1c2c370b07126",
+  "source_anchors": 1422,
+  "audit_mutations": 41,
+  "registered_revision": 664,
+  "lease": "7afd42190736daca585512b459d018fc1894299a2b858c7d036cae7290db929d",
+  "deployed": false
+}

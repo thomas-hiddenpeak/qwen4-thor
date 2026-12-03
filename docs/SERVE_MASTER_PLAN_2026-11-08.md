@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+设备基线上的 ChatKit 准入修复具有独立可构建源码，保留了 1,350 项发行输入的清单。主、轻两档的浏览器失败与恢复都在这个二进制上实测，已登记入口、媒体进程和历史容量记录得到核验。主包与备用包已封装，设备发行仍待实际接管。 [依赖与容量资格](evidence/serve-chatkit-admission-20261203/qualification.json) · [两份发行候选](evidence/serve-chatkit-admission-20261203/packages.json)
+
 ChatKit 在已建立的浏览器事件流中报告客户输入上限和请求频率上限。两个注册容量的真实 HTTP 检查均复现输入拒绝后的服务连续性。1 RPM 客户的相同请求在窗口到期后恢复，窗口内另一个客户独立完成 Chat。设备登记仍为 rev664。 [准入与恢复](evidence/serve-chatkit-admission-20261203/business.json)
 
 轻配置单独重放了曾被标为拒答的原始请求，并增加普通用户的问法。两次都在原生 output_text 中给出了请求期间的正确分钟。此前首轮拒答另行保留。主、轻两档的直接提问、真正完成等待的子助手和关闭态均有实际通过记录。两轮共 3 次模型启动、8 条浏览器请求，20 份设备登记与客户状态通过对照。候选尚待进入发行。 [业务记录](evidence/serve-chatkit-workflow-time-20261203/business.json)

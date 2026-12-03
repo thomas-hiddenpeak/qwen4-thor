@@ -1,0 +1,220 @@
+{
+  "status": "PASS_REGISTERED_CHATKIT_ERROR_BACKPORT_PRIMARY_LIGHT",
+  "revision": 664,
+  "registered_primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+  "registered_fallback": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+  "baseline_engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+  "protocol": "21a061a9d986371af3b0b247f35a236b01858de6bd261f260c931c076a22ea38",
+  "source_commit": "afe9f71d615311515da50de8c9207c0ed8dbd824",
+  "main_fix": "9b35a54a489ff6b170b2eeba7243cbce2ea352b9",
+  "runtime_sources": 1122,
+  "changed": [
+    "src/server/chatkit_client.cpp"
+  ],
+  "patch_sha256": "ce25fb960f57cf61056cfb52280f19cbced8bedac7e5784b9bf248c0d0018460",
+  "compiled_objects": 7,
+  "unmodified_relink_matches_registered": true,
+  "build": "4223e2538aae5e3e5de9f938590bced330a0be94e0663f87a1d99660a2355f46",
+  "sdk": "openai-node@7.47.0",
+  "actor_sha256": {
+    "tools/serve_responses/chatkit_admission_sdk.mjs": "d508614353e8d3edacf58f766c6d1a80cbb0984e3ab56b634cf88c1321b7bcf4",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "client_result_checker": "a696e215f58af3740c2b651217a4f39f89accd792059cf5fd8bc29d2552f110b",
+  "roles": {
+    "primary": {
+      "mtp": true,
+      "checks": {
+        "input": {
+          "native": "client_prompt_limit_exceeded",
+          "internal_http": 400,
+          "browser": {
+            "type": "error",
+            "code": "custom",
+            "message": "This turn exceeds the client's prompt token limit.",
+            "allow_retry": false
+          },
+          "response": "resp_c7735579211276fe1ab59a674e5ed766",
+          "wire": "3730b45894ed31c9d805a4f5e46c3ffb9e31993f00a5dc5263ec6d7caf1e2320",
+          "assistant_items": 0
+        },
+        "rate_first": {
+          "native": "completed",
+          "answer": "42",
+          "response": "resp_cd9a2e34a8f45873006a583372fed1f0",
+          "wire": "bfd157fff3356c10f7264be4364a6334d97d5a5bcd71be6c606048a2ca843f6d",
+          "usage": {
+            "input_tokens": 107,
+            "input_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "output_tokens": 3,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 110
+          }
+        },
+        "rate_second": {
+          "native": "client_rpm_exhausted",
+          "internal_http": 429,
+          "browser": {
+            "type": "error",
+            "code": "custom",
+            "message": "The client's rate limit has been reached.",
+            "allow_retry": true
+          },
+          "response": "resp_0ebc8420293c1005fd5c1ac232ee35da",
+          "wire": "2dbaa75364631f778eb72ad1678c5e1353d7802dd85a95fdcddc929ac635af2f",
+          "assistant_items": 0
+        },
+        "rate_after_window": {
+          "native": "completed",
+          "answer": "42",
+          "response": "resp_9dd003d888c112076b82e6e71ec1f4c7",
+          "wire": "e73e48d4ffc094cd5ec0aa16c3c478103a35a362992a85a40fc0400a3498fdaf",
+          "usage": {
+            "input_tokens": 107,
+            "input_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "output_tokens": 3,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 110
+          }
+        }
+      },
+      "independent_chat": "42",
+      "chat_usage": {
+        "prompt_tokens": 97,
+        "completion_tokens": 3,
+        "total_tokens": 100
+      },
+      "rate_window_milliseconds": 61015.417579,
+      "retired_401": 2,
+      "config": "bc020e008071d08331d2601ce6f9ddab1adb4d69dd4e0617d35c5bd23f1430f7",
+      "ports_free": true,
+      "role": "primary",
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+      "protocol": "21a061a9d986371af3b0b247f35a236b01858de6bd261f260c931c076a22ea38",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "capabilities_sha256": "e01001186e72a6808544052e5b32c053b76b91db0525a0f7b5dd91a6f3204667",
+      "process_arguments_sha256": "ab5af9b30ef5d9d6e73f5a88d1e0405bbbf2bcf4ffdf0fa715728b5b34e50519",
+      "argument_count": 114,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123658928128
+      },
+      "lease_sha256": "7afd42190736daca585512b459d018fc1894299a2b858c7d036cae7290db929d",
+      "retained_profile_sha256": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73"
+    },
+    "light": {
+      "mtp": false,
+      "checks": {
+        "input": {
+          "native": "client_prompt_limit_exceeded",
+          "internal_http": 400,
+          "browser": {
+            "type": "error",
+            "code": "custom",
+            "message": "This turn exceeds the client's prompt token limit.",
+            "allow_retry": false
+          },
+          "response": "resp_6353f6bf5eb72412b58efd65a933952a",
+          "wire": "a82d987c044a63cf321165dd1dc8c7a43737887b4fcd9bc8f750d8da8ee022ec",
+          "assistant_items": 0
+        }
+      },
+      "independent_chat": "42",
+      "chat_usage": {
+        "prompt_tokens": 97,
+        "completion_tokens": 3,
+        "total_tokens": 100
+      },
+      "rate_window_milliseconds": null,
+      "retired_401": 1,
+      "config": "aee763c0f39a41cf6c9701f218825d86e4ff30b1a7d70461163f9b1bf699df12",
+      "ports_free": true,
+      "role": "light",
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+      "protocol": "21a061a9d986371af3b0b247f35a236b01858de6bd261f260c931c076a22ea38",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "capabilities_sha256": "87d4faa62d68552dda9e3fad423d289af3f63d2cec974483673fe265f98623f5",
+      "process_arguments_sha256": "a20def802e94214d1b9140e5684695d1b11bf3de8d7f6470850f91180e3ee46e",
+      "argument_count": 114,
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123435958272
+      },
+      "lease_sha256": "7afd42190736daca585512b459d018fc1894299a2b858c7d036cae7290db929d",
+      "retained_profile_sha256": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03"
+    }
+  },
+  "models": 2,
+  "generation_submissions": 7,
+  "seconds": 124.83480425458401,
+  "nvml_samples": 125,
+  "lease": "7afd42190736daca585512b459d018fc1894299a2b858c7d036cae7290db929d",
+  "monitor": "18f65dcab4479d98933651307bbd7583278be9f299425b16a56ab19b79796486",
+  "plan": "5f8e02046915daa418d1f81b3ef805172352d12d3ee131144f2ace746c7537a7",
+  "protected_files": 20,
+  "model_and_ports_released": true,
+  "scope": "Targeted HTTP on the verified device release lineage with the exact admission patch. Includes real limit expiry, observed process arguments, signed capabilities, startup headroom and both capacity profiles. Production registration is a separate operation."
+}
