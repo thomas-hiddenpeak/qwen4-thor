@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+轻量回退配置也通过了 Chat 错误定位实机验收。该配置实际关闭 MTP，Node SDK 收到精确的流式选项错误，随后在同一进程答出 42。两档合计 2 次启动、14 次 HTTPS 请求，GPU 租约均正常结束。当前测得的是候选程序。 [两档回执](evidence/serve-chat-field-paths-20261204/capacities.json)
+
 Chat 请求里写错嵌套字段时，HTTP 400 和官方 SDK 的 `error.param` 现能指出具体字段，键名里的点和方括号按原样保留。旧实现在 16 个输入中有 14 个定位不准。修复后，Thor 上 35 项定向 CPU 检查通过。Python 3.55.1 和 Node 7.47.0 通过 TLS 共收到 10 次精确的类型化错误，两个合法流均答出 42。短验使用独立候选，设备当时登记为 rev670。 [CPU 对照](evidence/serve-chat-field-paths-20261204/cpu.json) · [实机回执](evidence/serve-chat-field-paths-20261204/business.json)
 
 同一提交的 PR 检查通过，push 检查在 Responses 后台启动回执丢失用例超时。原用例给包括替换工作进程在内的每次存储操作仅 250 毫秒。在 Thor 上给替换进程启动增加 600 毫秒，复现了同一断言；远端日志未记录逐进程耗时。用例现使用正常存储时限，所有权释放仍须在 5 秒内完成，并核对实际提交的四个事件、连续序号、进程回收及执行器零调用。修订后的两次正常和三次延迟复验全部通过。下一步等待修订提交的两项主机检查。 [原失败与定向复验](evidence/serve-hosted-tool-history-20261203/unknown-start-ci.json)

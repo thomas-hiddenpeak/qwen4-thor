@@ -1,0 +1,62 @@
+{
+  "status": "PASS_PRIMARY_AND_LIGHT_CANDIDATE",
+  "engine": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
+  "protocol": "9aa4a975b92b9a8e2f797af344e6ed429d49801b569bb4bce0d9323210f93b66",
+  "installed_revision_at_measurement": 670,
+  "issued": false,
+  "primary": {
+    "file": "business.json",
+    "sha256": "eb9dacb7b80abd602186db72617b8633bb77fd21da41d8df7f16858177fa30b0",
+    "mtp": true
+  },
+  "light": {
+    "capacity": {
+      "name": "native-managed-capacity-v2",
+      "host": "127.0.0.1",
+      "max_seq": 1,
+      "max_len": 8192,
+      "max_prefill": 2048,
+      "max_tokens": 256,
+      "mtp_k": 3,
+      "max_inflight_requests": 8,
+      "max_queued_requests": 3,
+      "min_available_memory_mib": 2048,
+      "memory_recovery_margin_mib": 512,
+      "startup_memory_headroom_mib": 2048,
+      "mtp_enabled": false,
+      "request_deadline_ms": 1200000,
+      "allow_media": true
+    },
+    "observed_mtp_enabled": false,
+    "bundle_manifest": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+    "engine_manifest": "2d72b84bf469f71d29ab5350c5ca55a88917b5ee04381819d5250fc83c5871cb",
+    "model_starts": 1,
+    "seconds": 28.94953996874392,
+    "sdk_requests": 2,
+    "typed_field_errors": 1,
+    "successful_stream_answer": "42",
+    "model_counters": {
+      "q4t_requests_success_total": 1,
+      "q4t_generation_tokens_total": 3
+    },
+    "sdk_receipt": {
+      "file": "node-light-7.47.0.json",
+      "sha256": "48903f75bc50476fbc41615c6ee1e6d86c1577a8cfc8192945578de2065445ac"
+    },
+    "model_exit": 0,
+    "ports_free": true,
+    "protected_unchanged": 20,
+    "strict_nvml_samples": 31,
+    "lease_receipt_sha256": "9379ff9add184f0a69df69e2969c5730d3432f90b8159ef5e291725b79604620",
+    "lease_samples_sha256": "f5c914ca12dd1796917661854ab5f047f8824f7cb449ac5775f67ad9454ea795",
+    "device_receipt_sha256": "018586a43773848af3ebec4930ab85c511231e021c51d9f867b955551bef7b36"
+  },
+  "total": {
+    "model_starts": 2,
+    "sdk_requests": 14,
+    "typed_errors": 11,
+    "successful_streams": 3,
+    "generated_tokens": 9,
+    "strict_nvml_samples": 68
+  }
+}
