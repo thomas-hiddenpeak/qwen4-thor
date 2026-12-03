@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-03",
+  "base": "c064b30f45e1a19d8ceba909fe1f2d9645f16f04",
+  "platform": "Jetson AGX Thor, Release, g++-14, native host target",
+  "baseline": {
+    "binary_sha256": "69a36d80bcc5eb68861e5b5ee35e35ea9eed5f2f862a0ecaa445dcfe0fb185aa",
+    "failed": [
+      "responses_input_web_history_preserves_observed_status_and_action",
+      "responses_input_interpreter_status_and_unknown_code_round_trip",
+      "responses_input_hosted_history_keeps_later_client_call_independent",
+      "responses_hosted_failed_output_can_be_replayed_and_reopened",
+      "responses_web_history_accepts_unreported_action_without_a_source"
+    ],
+    "passed": 0,
+    "skipped": 0,
+    "log_sha256": "222c6cc2c671a4bbfae7644b902f6c7ffcd11be17fa8bf412b7e815926dd276f",
+    "execution_errors": [
+      "invalid_request: invalid item status",
+      "invalid_request: Required item field is missing"
+    ]
+  },
+  "candidate": {
+    "binary_sha256": "34318f76b65e3560c7ace05bf3cc7af1cfadc07378c4c87324bc3d86fa3d1431",
+    "passed": [
+      "responses_input_web_history_preserves_observed_status_and_action",
+      "responses_input_interpreter_status_and_unknown_code_round_trip",
+      "responses_input_hosted_history_keeps_later_client_call_independent",
+      "responses_hosted_failed_output_can_be_replayed_and_reopened",
+      "responses_web_history_accepts_unreported_action_without_a_source",
+      "responses_input_tool_status_is_specific_to_its_item_type",
+      "responses_web_binding_aliases_collision_and_tool_choice",
+      "responses_web_output_lifecycle_matches_standard_shapes",
+      "responses_web_conversation_import_and_item_reference_keep_context",
+      "responses_web_projected_item_can_recover_but_changed_action_cannot",
+      "responses_web_queued_inputs_restore_without_replaying_search",
+      "responses_file_search_history_retains_results_with_parallel_functions",
+      "responses_file_search_history_missing_or_failed_results_stay_explicit",
+      "responses_input_invalid_tools_never_fabricate_results",
+      "responses_input_custom_history_keeps_unstructured_bytes",
+      "responses_input_reasoning_parallel_calls_and_reverse_results"
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "compiler_warnings": 0,
+    "log_sha256": "ad3f8293ddabed06809da2fd8a4e64b94a4de3d457da60295d2737f381dabfaa",
+    "build_log_sha256": "0ff08612af8242a2e59545eda29dcf319096c3b5246e1c9b35b04f421e689d69"
+  },
+  "item_graph": {
+    "sdk": "7.47.0",
+    "typescript": "5.9.3",
+    "nodes": 656,
+    "input_files": 4,
+    "compatible_http_schema": "WebSearchToolCall",
+    "required": [
+      "id",
+      "type",
+      "status"
+    ],
+    "optional_field": "action",
+    "when_present": "non-null typed action",
+    "http_spec_revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "http_spec_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "base_sha256": "c25efc7d9136925800840496be54651ed1d107aa18faab898799e7c8d533cbdb",
+    "candidate_sha256": "7c85ee72cd5ea2dd94fc18c96a91ca9b4bd6d9fcc06d4310facf5e83f3734fec",
+    "regenerated_byte_identical": true,
+    "changed_leaf": [
+      [
+        "nodes",
+        142,
+        "fields",
+        0,
+        "optional"
+      ],
+      false,
+      true
+    ]
+  },
+  "inventory": {
+    "audited_source_hashes": 1422,
+    "mutation_controls": 41
+  },
+  "coverage": [
+    "Native output state machine emitted failed web and interpreter items, then the real Responses preparation and persistence code reopened the original items.",
+    "Unreported web action and unknown code remain distinguishable; malformed actions and cross-tool statuses fail.",
+    "A customer function ID that matches the default private interpreter ID keeps its own output. Historical tools have no pending execution."
+  ],
+  "accepted_client_history_states": {
+    "web_search_call": [
+      "in_progress",
+      "searching",
+      "failed",
+      "incomplete",
+      "completed"
+    ],
+    "code_interpreter_call": [
+      "in_progress",
+      "interpreting",
+      "failed",
+      "incomplete",
+      "completed"
+    ]
+  }
+}

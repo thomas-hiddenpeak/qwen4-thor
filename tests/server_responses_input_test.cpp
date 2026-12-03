@@ -105,6 +105,101 @@ Q4T_TEST(responses_input_malformed_tool_type_is_not_unresolved_capability) {
   return true;
 }
 
+Q4T_TEST(responses_input_web_history_preserves_observed_status_and_action) {
+  for (const std::string state :
+       {"in_progress", "searching", "failed", "incomplete", "completed"}) {
+    const auto item =
+        std::string(R"({"id":"ws_old","type":"web_search_call",)") +
+        R"("action":{"type":"search","query":"release"},"status":")" + state +
+        R"("})";
+    ResponsesInputPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(Input(R"({"input":[)" + item + "]}", &plan, &error));
+    Q4T_CHECK(plan.messages.array.size() == 2);
+    const auto& call =
+        plan.messages.array.front().GetArray("tool_calls")->array.front();
+    const auto& reply = plan.messages.array.back();
+    Q4T_CHECK(Read(call.Find("function")->GetString("arguments"))
+                  .GetString("query") == "release");
+    const auto result = Read(reply.GetString("content"));
+    Q4T_CHECK(reply.GetString("tool_call_id") == call.GetString("id") &&
+              result.GetString("status") == state &&
+              !result.GetBool("results_available", true) &&
+              result.Find("retrieved_sources")->IsNull());
+  }
+  return true;
+}
+
+Q4T_TEST(responses_input_interpreter_status_and_unknown_code_round_trip) {
+  for (const std::string state :
+       {"in_progress", "interpreting", "failed", "incomplete", "completed"}) {
+    const auto item =
+        std::string(R"({"type":"code_interpreter_call","id":"ci_old",)") +
+        R"("container_id":"cntr_old","code":null,"outputs":null,"status":")" +
+        state + R"("})";
+    ResponsesInputPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(Input(R"({"input":[)" + item + "]}", &plan, &error));
+    Q4T_CHECK(plan.messages.array.size() == 2);
+    const auto& call =
+        plan.messages.array.front().GetArray("tool_calls")->array.front();
+    const auto args = Read(call.Find("function")->GetString("arguments"));
+    Q4T_CHECK(args.Find("code") && args.Find("code")->IsNull());
+    const auto& reply = plan.messages.array.back();
+    const auto result = Read(reply.GetString("content"));
+    Q4T_CHECK(reply.GetString("tool_call_id") == call.GetString("id") &&
+              result.GetString("status") == state &&
+              result.GetString("container_id") == "cntr_old" &&
+              result.Find("outputs")->IsNull());
+  }
+  return true;
+}
+
+Q4T_TEST(responses_input_hosted_history_keeps_later_client_call_independent) {
+  const auto request = R"({"input":[
+    {"type":"code_interpreter_call","id":"ci_old","status":"completed",
+     "container_id":"cntr_old","code":"6+0","outputs":[]},
+    {"type":"function_call","name":"read_release","call_id":"history_python_0",
+     "arguments":"{}"},
+    {"type":"function_call_output","call_id":"history_python_0","output":"668"}]})";
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(Input(request, &plan, &error));
+  std::vector<std::string> ids;
+  std::vector<std::string> outputs;
+  for (const auto& message : plan.messages.array) {
+    if (const auto* calls = message.GetArray("tool_calls")) {
+      for (const auto& call : calls->array) ids.push_back(call.GetString("id"));
+    } else if (message.GetString("role") == "tool") {
+      outputs.push_back(message.GetString("tool_call_id"));
+    }
+  }
+  Q4T_CHECK(ids.size() == 2 && ids == outputs && ids[0] != ids[1] &&
+            ids[1] == "history_python_0" &&
+            plan.messages.array.back().GetString("content") == "668");
+  return true;
+}
+
+Q4T_TEST(responses_input_tool_status_is_specific_to_its_item_type) {
+  for (const auto* item : {
+           R"({"type":"web_search_call","id":"ws","status":"interpreting",
+               "action":{"type":"search","query":"release"}})",
+           R"({"type":"code_interpreter_call","id":"ci","status":"searching",
+               "container_id":"cntr_old","code":null,"outputs":null})",
+           R"({"type":"file_search_call","id":"fs","status":"interpreting",
+               "queries":["release"]})",
+           R"({"type":"function_call","call_id":"call_a","name":"read_release",
+               "arguments":"{}","status":"failed"})"}) {
+    ResponsesInputPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(
+        !Input(std::string(R"({"input":[)") + item + "]}", &plan, &error));
+    Q4T_CHECK(error.code == "invalid_request" && error.http_status == 400 &&
+              error.param.starts_with("input[0]") && plan.messages.IsNull());
+  }
+  return true;
+}
+
 Q4T_TEST(responses_input_instructions_roles_and_original_metadata) {
   const auto request = Read(R"({"instructions":"总规则",
     "input":[{"role":"developer","content":"补充规则"},
