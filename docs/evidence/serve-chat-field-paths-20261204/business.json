@@ -1,0 +1,73 @@
+{
+  "status": "PASS_PRIMARY_CANDIDATE",
+  "installed_revision_at_measurement": 670,
+  "installed_desired_at_measurement": "STOPPED",
+  "candidate_published": false,
+  "qualified_profile_bundle": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+  "qualified_profile_engine_manifest": "2d72b84bf469f71d29ab5350c5ca55a88917b5ee04381819d5250fc83c5871cb",
+  "predecessor_engine": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+  "predecessor_protocol": "ac0670ea3528ce8923708d352c37348726cd5b7f9c264266cb5e8862f4c11cc4",
+  "engine": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
+  "protocol": "9aa4a975b92b9a8e2f797af344e6ed429d49801b569bb4bce0d9323210f93b66",
+  "physical_source": {
+    "source_commit": "f66b146e7d5674ef90e0aff8ebff3db75a65281c",
+    "predecessor_source": "cc564726337ce98db5d4a38d242505dc8bc5ec97",
+    "tested_sources": 1350,
+    "inherited_git_only": [
+      "docs/serve-config-v1.schema.json",
+      "docs/serve-openapi-bundle-v1.json",
+      "tests/server_cuda_quota_test.cpp"
+    ],
+    "tested_manifest_sha256": "e2c40a7c4d9c7d9a562c6db6e33f98d9540c39d916722a962789d66b32c676ab",
+    "engine": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
+    "protocol": "9aa4a975b92b9a8e2f797af344e6ed429d49801b569bb4bce0d9323210f93b66",
+    "native_compiled_objects": 8,
+    "affected_runtime": {
+      "src/server/chat_contract.cpp": {
+        "before": "71e6cdea9a6e9ce7869aef3f39c2d734c8081046e86fb36d8d43d7bade2bcdf9",
+        "after": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a"
+      },
+      "src/server/chat_template.cpp": {
+        "before": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d",
+        "after": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+      }
+    },
+    "auxiliary_source_changes": {
+      "tools/serve_audit/inventory.json": "601e84c7ac62eafd1c7a606b372cf66a25b190e0f5c5fcefe615eb6e16158d87"
+    }
+  },
+  "protocol_source_files": 1122,
+  "source_baseline_reproduced": true,
+  "sdk_clients": {
+    "python-3.55.1": {
+      "file": "python-3.55.1.json",
+      "sha256": "daf1413e82fb767e9caa24fbc97227bca928d0fce4a0452d1ff74a847dfb9c15"
+    },
+    "node-7.47.0": {
+      "file": "node-7.47.0.json",
+      "sha256": "61e72077a43dcf49f8572e2ede911d63e568a17c08d37a6ed1760ca7899a2f2e"
+    }
+  },
+  "sdk_requests": 12,
+  "typed_validation_errors": 10,
+  "normal_streamed_answers": [
+    "42",
+    "42"
+  ],
+  "starts": 1,
+  "seconds": 34.9199830070138,
+  "model_counters": {
+    "q4t_requests_success_total": 2,
+    "q4t_generation_tokens_total": 6
+  },
+  "owned_model_exit": 0,
+  "ports_free": true,
+  "protected_files": 20,
+  "protected_unchanged": true,
+  "native_tls": true,
+  "strict_nvml_samples": 37,
+  "numeric_performance_test": false,
+  "device_receipt_sha256": "abb7d2ed921567e85afb557c35f8599bcc8b867c0723b1b54ee4859ec4a19b72",
+  "lease_receipt_sha256": "a1c84adbaa7250a0dcb6721a043fe80557985931046e0c968fb091892f78c538",
+  "lease_samples_sha256": "213f797799ef703224b95dfab46e8896957453e3cd44fcef05ce85306643567d"
+}
