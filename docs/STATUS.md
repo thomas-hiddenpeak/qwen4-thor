@@ -1,5 +1,11 @@
 # 当前状态（2026-12-03）
 
+故障前通过 OpenAI Node SDK 发起的 ChatKit 工具调用，在模型进程重建和主包切换后都能继续。同一客户用新会话回填一次，两次均得到真实发行号 668。重复回填返回 409，另一客户读取原记录返回 404，独立 Chat 均答出 42。两条恢复路径共启动模型 4 次、生成 6 次、发出 22 次 SDK 请求，严格租约采集 830 次。已核验升级及回到 rev668 的部署入口，当时设备仍登记为 rev668。 [两条恢复记录](evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json)
+
+实际封装程序与设备原版本相比，5 个 C++ 文件和 1 份来源清单发生变化。已逐一核对 1,350 个构建输入，实机程序绑定来源提交 74c43467faab。主线另有独立改动，实机证据以这份发行源码为准。 [封装来源](evidence/serve-chatkit-terminal-history-20261203/package-source.json)
+
+主、轻两档的 ChatKit 发行配置已绑定到各自实机进程、模型程序、协议摘要和 GPU 租约。11 项针对性 CPU 检查通过，修改答案后重新计算摘要、互换容量或租约的反例均被拒绝。主包和回退包已分别封装，设备当前登记为 rev668。两包的 OpenAPI 声明覆盖范围内 231 个方法中的 219 个，另外 12 个仍待实际资源。[配置依据](evidence/serve-chatkit-terminal-history-20261203/registered-base.json)
+
 旧版 ChatKit 线程可能在换题后继续展示早先截断的函数调用。已复现管理接口返回 200 并多给一项。现在按同一客户、线程及原始 Responses 回溯，逐项核对调用身份和参数，保留已经确认的历史项。来源已删除的未核实项在内部保留。21 项 CPU 检查通过。在两个独立的旧设备记录副本上，真实浏览器均保留了原有四项，恢复后答出 42，新工具会话按默认配置答出 668，共 6 次生成。 [旧线程迁移与两档短验](evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json)
 
 ChatKit 确认收到工具结果后，会提示模型用返回值按用户要求作答。公开工作流、历史和默认采样保持原样。登记程序上的同种子对照中，两项真实版本号共 6 次，原提示严格答对 2 次，补充说明后答对 6 次，也通过了记录缺失与应当拒答两个反例。候选在 Thor 主、轻两档分别从工具读取发行号，两次默认回答都是普通文本 668。每档均通过截断隔离、重复回填 409、跨客户 404 和同线程续聊，18 项 CPU 检查通过。两档实际提示均为 451 token，比原提示多 43。当前设备登记 rev668，候选的业务证据已就绪。 [同种子对照](evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json) · [两档真实回填](evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json)

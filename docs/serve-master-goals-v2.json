@@ -1985,7 +1985,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
-        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json"
+        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
       ],
       "release": {
         "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
@@ -2042,6 +2043,20 @@
         "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "registered_at_test": 668,
         "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff"
+      },
+      "chatkit_pending_tool_recovery_20261203": {
+        "state": "both_managed_packages_accepted_before_device_issue",
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "package_source": "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
+        "predecessor_revision": 668,
+        "starts": 4,
+        "generations": 6,
+        "sdk_requests": 22,
+        "strict_samples": 830,
+        "same_call_after_recovery": true,
+        "duplicate_status": 409,
+        "foreign_status": 404,
+        "fresh_chat": "42"
       }
     },
     {
@@ -13259,7 +13274,8 @@
         "evidence/serve-responses-agents-delivery-20261123/README.md",
         "evidence/serve-native-maintenance-delivery-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/README.md",
-        "evidence/serve-responses-agent-interruption-20261123/delivery.json"
+        "evidence/serve-responses-agent-interruption-20261123/delivery.json",
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -13557,6 +13573,20 @@
         "chats": 5,
         "revision": 600,
         "delivery": "evidence/serve-memory-watchdog-stall-20261128/delivery.json"
+      },
+      "chatkit_pending_tool_recovery_20261203": {
+        "state": "both_managed_packages_accepted_before_device_issue",
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "package_source": "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
+        "predecessor_revision": 668,
+        "starts": 4,
+        "generations": 6,
+        "sdk_requests": 22,
+        "strict_samples": 830,
+        "same_call_after_recovery": true,
+        "duplicate_status": 409,
+        "foreign_status": 404,
+        "fresh_chat": "42"
       }
     },
     {
@@ -13711,7 +13741,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
-        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json"
+        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15237,6 +15268,20 @@
         "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "registered_at_test": 668,
         "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff"
+      },
+      "chatkit_pending_tool_recovery_20261203": {
+        "state": "both_managed_packages_accepted_before_device_issue",
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "package_source": "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
+        "predecessor_revision": 668,
+        "starts": 4,
+        "generations": 6,
+        "sdk_requests": 22,
+        "strict_samples": 830,
+        "same_call_after_recovery": true,
+        "duplicate_status": 409,
+        "foreign_status": 404,
+        "fresh_chat": "42"
       }
     },
     {
@@ -15309,7 +15354,10 @@
         "evidence/serve-chatkit-admission-20261203/business.json",
         "evidence/serve-chatkit-admission-20261203/registered-base.json",
         "evidence/serve-chatkit-admission-20261203/qualification.json",
-        "evidence/serve-chatkit-admission-20261203/packages.json"
+        "evidence/serve-chatkit-admission-20261203/packages.json",
+        "evidence/serve-chatkit-terminal-history-20261203/registered-base.json",
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "evidence/serve-chatkit-terminal-history-20261203/package-source.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -17174,6 +17222,29 @@
         "binary_sha256": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-admission-20261203/delivery.json"
+      },
+      "chatkit_qualified_profiles_20261203": {
+        "state": "qualified_primary_and_light_packaged",
+        "predecessor_revision": 668,
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/registered-base.json",
+        "targeted_reader_cpu_tests": 11,
+        "required_methods": 231,
+        "declared_methods": 219,
+        "external_resource_methods_pending": 12
+      },
+      "chatkit_pending_tool_recovery_20261203": {
+        "state": "both_managed_packages_accepted_before_device_issue",
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "package_source": "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
+        "predecessor_revision": 668,
+        "starts": 4,
+        "generations": 6,
+        "sdk_requests": 22,
+        "strict_samples": 830,
+        "same_call_after_recovery": true,
+        "duplicate_status": 409,
+        "foreign_status": 404,
+        "fresh_chat": "42"
       }
     },
     {

@@ -1,0 +1,35 @@
+{
+  "registered_predecessor_revision": 668,
+  "registered_predecessor_source": "871c6f82de6680da691f880a0574622eee2f363d",
+  "registered_predecessor_engine": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+  "physical_source": "74c43467faab9fb122009b106c5ddb005846138f",
+  "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+  "protocol": "89ffd891d0946c57dbfce85b1618638dc373e610d0aabb00fc9d3219c693fad3",
+  "sha256_verified_git_inputs": 1350,
+  "input_manifest_sha256": "47213c9fc2a9c0a6bb7a41f9b70aeb84e458689a436c8aaef518c3f489b33238",
+  "physical_input_changes_from_rev668": [
+    "include/q4t/server/responses_plan.h",
+    "src/server/chatkit_client.cpp",
+    "src/server/chatkit_thread_state.cpp",
+    "src/server/responses_execution.cpp",
+    "src/server/responses_plan.cpp",
+    "tools/serve_audit/inventory.json"
+  ],
+  "canonical_chatkit_pr_head": "f972c20841fdaa82ea06f0ac890f68bd0fad37a7",
+  "physical_source_is_ancestor_of_canonical": true,
+  "physical_sources_differ_from_canonical": [
+    "cmake/HostTestSources.cmake",
+    "cmake/ModelAssetTests.cmake",
+    "include/q4t/server/responses_execution.h",
+    "include/q4t/server/responses_plan.h",
+    "include/q4t/server/responses_state.h",
+    "src/server/agent_session_mcp.cpp",
+    "src/server/chatkit_client.cpp",
+    "src/server/responses_agent_execution.cpp",
+    "src/server/responses_execution.cpp",
+    "src/server/responses_plan.cpp",
+    "src/server/responses_state.cpp",
+    "tools/serve_audit/inventory.json"
+  ],
+  "canonical_checkout_binary_claimed": false
+}

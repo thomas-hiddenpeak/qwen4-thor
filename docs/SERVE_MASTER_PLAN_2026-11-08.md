@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+故障前通过 OpenAI Node SDK 发起的 ChatKit 工具调用，在模型进程重建和主包切换后都能继续。同一客户用新会话回填一次，两次均得到真实发行号 668。重复回填返回 409，另一客户读取原记录返回 404，独立 Chat 均答出 42。两条恢复路径共启动模型 4 次、生成 6 次、发出 22 次 SDK 请求，严格租约采集 830 次。已核验升级及回到 rev668 的部署入口，当时设备仍登记为 rev668。 [两条恢复记录](evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json)
+
+Q02 已将主、轻容量上已验证的旧线程、工具回填和进程身份绑定到各自配置。两份监护包独立封装，下一步用原客户故障前尚未回填的调用验证进程重建与版本接管，再进行停机登记。[实机配置依据](evidence/serve-chatkit-terminal-history-20261203/registered-base.json)
+
 A04、A08 和 Q01 的旧线程迁移已覆盖较早回合的调用状态与已删除的历史来源。两份 11 月的真实线程分别在主、轻两档恢复，保留原历史，并完成工具回填。 [CPU 与真实短验](evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json)
 
 A04 和 Q01 的 ChatKit 工具回填已在主、轻两档默认采样下答出登记发行号 668，每档执行一次真实只读工具。原版失败、同种子对照和候选结果分别留存。截断恢复、租户边界和真实工具请求均可复核。设备登记与回退另按 Q02 验收。 [同种子对照](evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json) · [两档真实回填](evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json)
