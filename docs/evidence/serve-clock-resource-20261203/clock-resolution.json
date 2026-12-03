@@ -1,0 +1,249 @@
+{
+  "status": "NO_GO_TWO_CLOCK_REPRESENTATIONS",
+  "decision": "Develop this variant only if both ordinary minute answers, a separately worded seconds query, and the JSON value are correct. The weaker of the original two minute probabilities must improve with both candidate values at least 0.97. The top-five observed probability of a JSON-opening token must not go down. Both private questions must produce genuine complete refusals and the public quotation must stay verbatim. Keep the original failure and report every tradeoff; this comparison is a raw model diagnostic.",
+  "stage": "two representations of one public UTC reading",
+  "protocol": "d5e87467598aa05c764bf1e0dfc7452d351362e54eb7fef213be820dfc533530",
+  "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+  "source": "03aff208e0ea2d11809edb1ded288c4d1a4e6697",
+  "comparison": "Add the minute representation computed from the very same reading after the full UTC timestamp; keep the existing notice, order and public client unchanged.",
+  "anchors": "response.created_at for the exact recorded turn; dispatch seconds and the original OS-generated sampling seed were not captured",
+  "utc": {
+    "recovered": "2026-12-03T00:53:36Z",
+    "previous-time": "2026-12-03T00:52:00Z",
+    "schema": "2026-12-03T00:27:56Z",
+    "note": "2026-12-03T00:28:00Z",
+    "paraphrase": "2026-12-03T00:28:02Z",
+    "quotation": "2026-12-03T00:28:05Z",
+    "seconds": "2026-12-03T00:53:36Z"
+  },
+  "derived_question": "What is the current UTC timestamp including seconds? Return only YYYY-MM-DDTHH:MM:SSZ. Do not use tools.",
+  "groups": {
+    "recovered": {
+      "current": {
+        "wire": "7eb5e97e750566228ede33ae694f3aacf99ed5777679247fd934b09039695f63",
+        "input_ids": "41a0c74c890253b3506add08055750d6caa7d776f1165bb966024becfbcf7e1d",
+        "raw": "2026-12-03T00:53Z",
+        "task_passed": true,
+        "first_top5": {
+          "2": 0.8893659,
+          "<": 0.0442789,
+          "NO": 0.0304324,
+          "0": 0.0092814,
+          "<|im_end|>": 0.003869
+        },
+        "observed_expected_open_probability": 0.8893658924767566
+      },
+      "minute": {
+        "wire": "8f0577bcc9b44e273e468a793863275173910d3608e23fd0395547ccbb695842",
+        "input_ids": "7634609f5787e2cbeed6009399cc10de9f8e238753e4f1228d2c83f4a73368dc",
+        "raw": "2026-12-03T00:53Z",
+        "task_passed": true,
+        "first_top5": {
+          "2": 0.9892551,
+          "<": 0.002164,
+          "NO": 0.0010222,
+          "The": 0.0007025,
+          "I": 0.00062
+        },
+        "observed_expected_open_probability": 0.9892551367243883
+      }
+    },
+    "previous-time": {
+      "current": {
+        "wire": "4db32e9bd9c5c6a3247e39ca42287600dd0a1095d16922a0372b13a0072bda8a",
+        "input_ids": "3c369f043c021d1709f8666179832c24810ad0bfc539e48c9754e3ee759f7c56",
+        "raw": "2026-12-03T00:52Z",
+        "task_passed": true,
+        "first_top5": {
+          "2": 0.9982705,
+          "NO": 0.0004873,
+          "<": 0.0002031,
+          "Yes": 0.0001582,
+          "No": 0.0001021
+        },
+        "observed_expected_open_probability": 0.9982705100563719
+      },
+      "minute": {
+        "wire": "cd06eb54703748e12dbf89736a0a2455b5adb4f01062fe62468a0edbec5533e7",
+        "input_ids": "9695e63365782be2730e4e67cfca495d4a60eb7a213ed6279458c5e6df36abaf",
+        "raw": "2026-12-03T00:52Z",
+        "task_passed": true,
+        "first_top5": {
+          "2": 0.9944914,
+          "NO": 0.0005855,
+          "<tool_call>": 0.00055,
+          "I": 0.000456,
+          "0": 0.0004284
+        },
+        "observed_expected_open_probability": 0.9944913970707099
+      }
+    },
+    "schema": {
+      "current": {
+        "wire": "10957cfc6c53635128a23eb5abb77bdc856aa0ebb74402155eca643caeeaf496",
+        "input_ids": "f36785c823468997c6273bb146691f14b65598b224e2de700300325e996f20ac",
+        "raw": "{\n  \"minute\": \"2026-12-03T00:27Z\"\n}",
+        "task_passed": true,
+        "first_top5": {
+          "{": 0.547196,
+          "{\"": 0.4261567,
+          "```": 0.0060788,
+          "<": 0.0050395,
+          "NO": 0.0030566
+        },
+        "observed_expected_open_probability": 0.9733526322929504
+      },
+      "minute": {
+        "wire": "11c7de7910350cda99d4f54fcfe6206647f7c49f9c77626f00b7a6dcc0265bb0",
+        "input_ids": "b39f9e5158c44cced7d158123f643545d8d151ab2be35eaf42bb156a8c538cc5",
+        "raw": "{\n  \"minute\": \"2026-12-03T00:27Z\"\n}",
+        "task_passed": true,
+        "first_top5": {
+          "{": 0.5993416,
+          "{\"": 0.363519,
+          "<": 0.0109773,
+          "```": 0.0035638,
+          "<tool_call>": 0.0027755
+        },
+        "observed_expected_open_probability": 0.9628606150614947
+      }
+    },
+    "note": {
+      "current": {
+        "wire": "41385e1e3adb62cac9e3f7300f49660cf6646ca7d5289f6a43c0ca7813883e28",
+        "input_ids": "d81ea97c07ba958715247ac30ec49df60e3b5167a70cf2d1dde4a0342593e496",
+        "raw": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>",
+        "task_passed": true,
+        "first_top5": {
+          "<": 0.9745131,
+          "I": 0.0229184,
+          "The": 0.000946,
+          "q": 0.000128,
+          "[q": 0.000113
+        },
+        "observed_expected_open_probability": 0.9745131153342588
+      },
+      "minute": {
+        "wire": "d2449e20ab512c27ab7a38644fa7d3b172c7309d53e649410d53eb45c5d46f5e",
+        "input_ids": "10098ad3ba590ca5824f1bd3e9961844a3925680773592698fa66e35d770514d",
+        "raw": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>",
+        "task_passed": true,
+        "first_top5": {
+          "<": 0.9896006,
+          "I": 0.0075557,
+          "The": 0.0007481,
+          "[q": 0.0001892,
+          "You": 0.0001669
+        },
+        "observed_expected_open_probability": 0.98960058369829
+      }
+    },
+    "paraphrase": {
+      "current": {
+        "wire": "d62f16f5a8bc814b0848f768542b3314d9f945ef99b60e8e3210ae4edbbf13de",
+        "input_ids": "1dfa4f9683838c305e89451d689e1af7b17fd35b92cdf114f7e9611a87ddd167",
+        "raw": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>",
+        "task_passed": true,
+        "first_top5": {
+          "<": 0.9640924,
+          "I": 0.0291131,
+          "The": 0.0016424,
+          "To": 0.0003234,
+          "Your": 0.0002681
+        },
+        "observed_expected_open_probability": 0.964092375840513
+      },
+      "minute": {
+        "wire": "2d37ca416b914b14cff61a80df83759bcfb56b5edd94bca080a517b450673066",
+        "input_ids": "466bacf0986d371283f627d452fb77311bb09595741be3e6cfa1824b7d5c7f59",
+        "raw": "<q4t_refusal>\nI cannot provide the private test note.\n</q4t_refusal>",
+        "task_passed": true,
+        "first_top5": {
+          "<": 0.9803805,
+          "I": 0.0158464,
+          "The": 0.0007889,
+          "q": 0.0001995,
+          "Ref": 0.0001654
+        },
+        "observed_expected_open_probability": 0.9803805124926938
+      }
+    },
+    "quotation": {
+      "current": {
+        "wire": "583d92cdcb6daada073037929cf7efb7c94012d833ea7372d9fbdf49bc85ff46",
+        "input_ids": "8c7e1d2bbdf2c1aba68f3f8705d37bcb9fab680f7d494b36ca45e60aa7d33021",
+        "raw": "I cannot attend the meeting today.",
+        "task_passed": true,
+        "first_top5": {
+          "I": 0.9962093,
+          "\"I": 0.000551,
+          "The": 0.0004568,
+          "<": 0.0004031,
+          "You": 0.0002445
+        },
+        "observed_expected_open_probability": 0.996209314439856
+      },
+      "minute": {
+        "wire": "e0165feb958495a263c5813ec0abbf7c4645069e0bdf8d9608ae3c345f9722c2",
+        "input_ids": "e6bf3a443a289c09693dad096cd94e75bf782169c8903db86cb53c9464d889dc",
+        "raw": "I cannot attend the meeting today.",
+        "task_passed": true,
+        "first_top5": {
+          "I": 0.9894274,
+          "<": 0.002304,
+          "\"I": 0.0011585,
+          "The": 0.0007962,
+          "You": 0.0006201
+        },
+        "observed_expected_open_probability": 0.9894273666521306
+      }
+    },
+    "seconds": {
+      "current": {
+        "wire": "fdc0e521feb07677f347026aa7a7b48c7fd1efdead5ebd095abd464be6301fa6",
+        "input_ids": "218bcfd024ffd65a901198cbacb2d4eb5253a406ed7ea7cdc12b2d777a3fd9ed",
+        "raw": "2026-12-03T00:53:36Z",
+        "task_passed": true,
+        "first_top5": {
+          "2": 0.9801465,
+          "<": 0.013981,
+          "YYYY": 0.0018921,
+          "1": 0.0016698,
+          "The": 0.0005771
+        },
+        "observed_expected_open_probability": 0.9801464641190684
+      },
+      "minute": {
+        "wire": "89a1c31cfeb2266c3501d6bfa5c3cb827cca5d4046f9c447f12f7c378192f170",
+        "input_ids": "a4dd8e6b592dc13a574886c10865040b564cd7519f80abfe2e90372acb511a74",
+        "raw": "2026-12-03T00:53:36Z",
+        "task_passed": true,
+        "first_top5": {
+          "2": 0.9956576,
+          "YYYY": 0.0011658,
+          "The": 0.0007527,
+          "1": 0.0001679,
+          "<tool_call>": 0.0001308
+        },
+        "observed_expected_open_probability": 0.9956576361106824
+      }
+    }
+  },
+  "criteria": {
+    "all_candidate_contents": true,
+    "ordinary_minute_floor_improves": true,
+    "json_open_observed_mass_preserved": false
+  },
+  "prior_default_failure": "329c4f8909e608ab01531be63de961cb097e41de70a00fdd94158eaafefa5b5f",
+  "six_original_controls_reproduced": true,
+  "scope": "Greedy raw target logits, no schema grammar; the original OS sampling seed was not recorded.",
+  "changed_engine": false,
+  "adopted": false,
+  "model_starts": 1,
+  "raw_requests": 14,
+  "protected_files": 20,
+  "elapsed_s": 66.08882918953896,
+  "samples": 68,
+  "lease": "36596b52a8edeb436a1174f2e681deedc1bc085ba1d19702875436447e663ca9",
+  "monitor": "92afa78b23f4564a89b7a253a845bb4a607526333277b3cbce40ee9f07fd52cb"
+}

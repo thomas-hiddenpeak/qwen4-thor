@@ -3872,6 +3872,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
@@ -4939,6 +4940,13 @@
         "gateway_original_grant_output_type": "FAIL",
         "installed_revision": 664,
         "model_starts": 4
+      },
+      "plain_clock_minute_20261203": {
+        "cpu": "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
+        "original_failure": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "projection": "evidence/serve-clock-resource-20261203/clock-resolution.json",
+        "stage": "targeted_cpu_passed",
+        "installed": false
       }
     },
     {
@@ -9314,6 +9322,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
@@ -11323,6 +11332,13 @@
         "gateway_original_grant_output_type": "FAIL",
         "installed_revision": 664,
         "model_starts": 4
+      },
+      "plain_clock_minute_20261203": {
+        "cpu": "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
+        "original_failure": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "projection": "evidence/serve-clock-resource-20261203/clock-resolution.json",
+        "stage": "targeted_cpu_passed",
+        "installed": false
       }
     },
     {
@@ -13581,6 +13597,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
@@ -15211,6 +15228,13 @@
         "gateway_original_grant_output_type": "FAIL",
         "installed_revision": 664,
         "model_starts": 4
+      },
+      "plain_clock_minute_20261203": {
+        "cpu": "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
+        "original_failure": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "projection": "evidence/serve-clock-resource-20261203/clock-resolution.json",
+        "stage": "targeted_cpu_passed",
+        "installed": false
       }
     },
     {
