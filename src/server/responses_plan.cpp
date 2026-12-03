@@ -823,8 +823,6 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
     } else {
       ResponsesInputErrorParam(result.input, &error->param);
     }
-    if (error->param == "max_completion_tokens")
-      error->param = "max_output_tokens";
     OptionErrorParam(error);
     return status;
   }
@@ -848,7 +846,9 @@ Status FitResponsesContext(const ResponsesEnvelope& envelope,
     return Status::Fail("Context measurement is unavailable");
   }
   auto status = check(*plan, error);
-  if (status || error->code != "context_length_exceeded") return status;
+  if (status) return status;
+  ResponsesInputErrorParam(plan->input, &error->param);
+  if (error->code != "context_length_exceeded") return status;
   const auto overflow = status;
   const auto overflow_error = *error;
   const auto& items = plan->input.items.array;

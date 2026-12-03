@@ -443,7 +443,6 @@ ObjectReply ResponsesExecution::FitContext(const ChatPlanConfig& config,
       &generation_, &error);
   if (status) return {};
   ResponsesInputErrorParam(generation_.input, &error.param);
-  if (error.param == "max_completion_tokens") error.param = "max_output_tokens";
   auto reply = Error(error.http_status, error.code, status.message());
   reply.value = Object({{"param", String(error.param)}});
   return reply;
