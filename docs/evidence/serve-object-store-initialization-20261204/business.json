@@ -1,0 +1,82 @@
+{
+  "stage": "native_tls_candidate_qualified",
+  "installed_revision": 672,
+  "issued": false,
+  "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+  "engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+  "protocol": "7ef9e40d1d1ae589833258338c5388a0d9615378fb149492f4c9092507cde9b5",
+  "previous_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+  "native_build_inputs": 1122,
+  "accepted_packages_changed": 0,
+  "tests": [
+    "conversations create on a full object volume",
+    "unstored Chat while storage is full",
+    "bounded read-only recovery probes after releasing space",
+    "create/retrieve conversation and generate/retrieve stored Response after recovery"
+  ],
+  "first_attempt": {
+    "status": "harness_path_rejected",
+    "model_starts": 0,
+    "sdk_requests": 0,
+    "driver_log_sha256": "8530348c2b61456d46908acb67a8bf1532cdcb4134261929a45c462df5e0a1ba"
+  },
+  "result": {
+    "status": "PASS",
+    "model_starts": 1,
+    "full_volume_bytes": 4194304,
+    "probes": [
+      {
+        "status": 503,
+        "code": "object_recovery_backoff",
+        "id": "req-f9cfdfa295c4c78c310287adea57b500"
+      },
+      {
+        "status": 404,
+        "code": "object_not_found",
+        "id": "req-110e2daff1efc1909ed69df216a206b8"
+      }
+    ],
+    "owner": {
+      "pid": 977237,
+      "start_ticks": 452698669,
+      "public_inode": 95795773,
+      "operations_inode": 95795774,
+      "executable_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10"
+    },
+    "model_healthy_during_full_volume": true,
+    "recovery_observed_seconds": 61.04327310528606,
+    "signed_client_prompt_tokens": 4096,
+    "sdk_requests": 6,
+    "generations": 2,
+    "storage_error": "object_io_error",
+    "counters": {
+      "q4t_requests_success_total": 2,
+      "q4t_generation_tokens_total": 6
+    },
+    "fresh_chat": "42",
+    "stored_response": "resp_1b4c4a2309dc8e3c79c3cfe1da226de3",
+    "stored_answer": "42",
+    "conversation": "conv_12ca0277de3c2b85f24725aa72a375a3",
+    "full_wire": "0f7a7b8d8c61209b695fc9e1ff4e462ce5a8ff3a2e3e9e99e7bc1310d4e36339",
+    "recovered_wire": "b2d2b8516a30f61b9fc97fa74b2e1adc9140e30229785203e47a77bd3e4dfc33",
+    "ports_released": true,
+    "seconds": 94.91480321623385,
+    "model_exit": 0,
+    "protected_unchanged": true
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "samples": 96,
+    "compute_processes": 1,
+    "receipt_sha256": "1061bac779cc4107ac9f99104b3d7caf78093e9fa56b43ff1c9f5f2e19dbf92a",
+    "samples_sha256": "89e94b2c83f45f48c59804b370dbd4cc41c44f978a0f0296b8fe1019689a5107"
+  },
+  "protected_production_files": 20,
+  "private_mount_removed": true,
+  "artificial_host_disk_pressure": false,
+  "cpu_sha256": "a7c11f5654f0d5926c867c74c66a23f6d8fc75748544cf57959d39f72bcc6b5f",
+  "wire_files": {
+    "full-sdk.json": "0f7a7b8d8c61209b695fc9e1ff4e462ce5a8ff3a2e3e9e99e7bc1310d4e36339",
+    "recovered-sdk.json": "b2d2b8516a30f61b9fc97fa74b2e1adc9140e30229785203e47a77bd3e4dfc33"
+  }
+}

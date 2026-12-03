@@ -1,0 +1,203 @@
+{
+  "stage": "targeted_cpu_verified",
+  "released": {
+    "binary_sha256": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+    "cases": {
+      "0": {
+        "first": {
+          "status": 503,
+          "code": "object_io_error"
+        },
+        "visible_bytes_after_write_failure": 0,
+        "healthy_retry": {
+          "status": 503,
+          "code": "object_io_error"
+        }
+      },
+      "7": {
+        "first": {
+          "status": 503,
+          "code": "object_io_error"
+        },
+        "visible_bytes_after_write_failure": 7,
+        "healthy_retry": {
+          "status": 503,
+          "code": "object_io_error"
+        }
+      }
+    },
+    "unconstrained_control": {
+      "status": 200,
+      "code": ""
+    },
+    "host_disk_filled": false,
+    "models_started": 0
+  },
+  "short_write_candidate": {
+    "binary_sha256": "a5d21d8e854fb47e4b3ec02a3b271b2a8e03daa820ff246333f88ecc43b7d4c9",
+    "cases": {
+      "0": {
+        "first": {
+          "status": 503,
+          "code": "object_io_error"
+        },
+        "visible_bytes_after_write_failure": null,
+        "healthy_retry": {
+          "status": 200,
+          "code": ""
+        }
+      },
+      "7": {
+        "first": {
+          "status": 503,
+          "code": "object_io_error"
+        },
+        "visible_bytes_after_write_failure": null,
+        "healthy_retry": {
+          "status": 200,
+          "code": ""
+        }
+      }
+    },
+    "unconstrained_control": {
+      "status": 200,
+      "code": ""
+    },
+    "host_disk_filled": false,
+    "models_started": 0
+  },
+  "full_tmpfs": {
+    "released": {
+      "first": {
+        "status": 503,
+        "code": "object_io_error"
+      },
+      "healthy_retry": {
+        "status": 503,
+        "code": "object_io_error"
+      },
+      "marker_bytes_after_failure": 0,
+      "filler_bytes": 1048576,
+      "error": "ENOSPC",
+      "isolated_filesystem": "tmpfs",
+      "filesystem_bytes": 1048576,
+      "model_starts": 0
+    },
+    "fixed": {
+      "first": {
+        "status": 503,
+        "code": "object_io_error"
+      },
+      "healthy_retry": {
+        "status": 200,
+        "code": ""
+      },
+      "marker_bytes_after_failure": null,
+      "filler_bytes": 1048576,
+      "error": "ENOSPC",
+      "isolated_filesystem": "tmpfs",
+      "filesystem_bytes": 1048576,
+      "model_starts": 0
+    }
+  },
+  "old_regression": {
+    "mode": "old",
+    "selected": [
+      "object_store_format_repair_preserves_unrecognized_staging",
+      "object_store_incomplete_format_preserves_existing_data",
+      "object_store_recovers_incomplete_initial_format",
+      "object_store_rejects_unknown_initial_format"
+    ],
+    "failures": [
+      "object_store_recovers_incomplete_initial_format"
+    ],
+    "test_source": "2c7f5a80c0ff5521fc273977b7ba3a9577750251e448251908a1691c4fa8471a",
+    "implementation": "395869084ec72697c47010939d3546da10577aa3ec46344b5b6c18d7237df9d5",
+    "executable": "c46582d54d6b3a74bba2737197601f2d0ad001d17bad77a4d4f730fb739ea2b8",
+    "log": "7c7487554b07b7696dff63c20ffd25b58e5dde6906ca97cd13efa8dfac802206"
+  },
+  "new_regression": {
+    "mode": "fixed",
+    "selected": [
+      "object_store_bulk_erase_accepts_valid_older_envelope",
+      "object_store_bulk_erase_verifies_current_bytes_before_commit",
+      "object_store_byte_limit_does_not_replace_old_revision",
+      "object_store_corruption_is_not_missing_or_success",
+      "object_store_directory_lock_is_not_stolen",
+      "object_store_durable_crud_and_exact_data",
+      "object_store_error_reporting_allocation_failure_is_isolated",
+      "object_store_expiration_reclaims_persistent_quota",
+      "object_store_fifo_tampering_is_bounded",
+      "object_store_format_repair_preserves_unrecognized_staging",
+      "object_store_global_bytes_account_across_clients_after_restart",
+      "object_store_incomplete_format_preserves_existing_data",
+      "object_store_invalid_journal_is_preserved_and_isolated",
+      "object_store_io_failure_recovers_without_replaying_write",
+      "object_store_list_order_and_bidirectional_cursors",
+      "object_store_lost_receipt_preserves_commit_uncertainty",
+      "object_store_namespace_and_kind_isolation",
+      "object_store_nonexpiring_single_object_survives_restart",
+      "object_store_private_paths_and_opaque_ids",
+      "object_store_quotas_and_delete_reclaim",
+      "object_store_recovers_incomplete_initial_format",
+      "object_store_reduced_limit_preserves_read_delete_access",
+      "object_store_refuses_symlink_and_shared_directory",
+      "object_store_rejects_unknown_initial_format",
+      "object_store_revision_conflicts_prevent_lost_updates",
+      "object_store_stuck_spawn_retains_one_controller",
+      "object_store_timeout_queue_cancellation_and_recovery_budget",
+      "object_store_transaction_commits_related_objects_together",
+      "object_store_transaction_conflict_or_quota_changes_nothing",
+      "object_store_transaction_handles_large_response_item_sets",
+      "object_store_transaction_recovers_durable_decision_before_apply",
+      "object_store_transaction_recovers_partial_file_installation",
+      "object_store_transaction_rejects_duplicate_and_mixed_ownership"
+    ],
+    "failures": [],
+    "test_source": "2c7f5a80c0ff5521fc273977b7ba3a9577750251e448251908a1691c4fa8471a",
+    "implementation": "dff8ddb2dee942cd474e0efc9cb742cab606745c07accbe69c4b1685bbc74af7",
+    "executable": "999d18154bf1ca5aa07099dfd08b3c7a6acbb66979e946fa0328aea8fb67b1a1",
+    "log": "db68febaf622d7c41032c1632e879ee6b2fa2786b5caa4dd4731505b1157cdd6"
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "protected_negative_controls": [
+    "damaged marker with real stored object",
+    "unknown version marker",
+    "transaction journal and non-format staging data"
+  ],
+  "physical_source": {
+    "source_commit": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+    "predecessor_source": "73414c7588327f9721aa301c23113b3d042154b0",
+    "tested_sources": 1350,
+    "inherited_git_only": [
+      "docs/serve-config-v1.schema.json",
+      "docs/serve-openapi-bundle-v1.json",
+      "tests/server_cuda_quota_test.cpp"
+    ],
+    "tested_manifest_sha256": "e7c878c33164f3836e60f4a1f635b3fc53352635b494dcef903fbcae8fd00357",
+    "engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+    "protocol": "7ef9e40d1d1ae589833258338c5388a0d9615378fb149492f4c9092507cde9b5",
+    "native_compiled_objects": 7,
+    "affected_runtime": {
+      "src/server/object_worker.cpp": {
+        "before": "395869084ec72697c47010939d3546da10577aa3ec46344b5b6c18d7237df9d5",
+        "after": "dff8ddb2dee942cd474e0efc9cb742cab606745c07accbe69c4b1685bbc74af7"
+      }
+    },
+    "auxiliary_source_changes": {
+      "tools/serve_audit/inventory.json": "54b7f08db48800a53538dd0bbfa39bfeda84860e96dd5a7619741f463ac5d00d"
+    }
+  },
+  "rebuilt_predecessor_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+  "hardware_models_started": 0
+}

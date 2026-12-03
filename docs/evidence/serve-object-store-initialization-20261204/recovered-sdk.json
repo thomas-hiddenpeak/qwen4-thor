@@ -1,0 +1,29 @@
+{
+  "version": "7.47.0",
+  "phase": "recovered",
+  "requests": [
+    {
+      "path": "/v1/conversations",
+      "status": 200,
+      "id": "req-5f6ecec426cc9ed84c1c8bf5d115270c"
+    },
+    {
+      "path": "/v1/conversations/conv_12ca0277de3c2b85f24725aa72a375a3",
+      "status": 200,
+      "id": "req-be5b9ed95452155a90e63bd8667d9805"
+    },
+    {
+      "path": "/v1/responses",
+      "status": 200,
+      "id": "req-cff52f86371379d05d0d090707f85120"
+    },
+    {
+      "path": "/v1/responses/resp_1b4c4a2309dc8e3c79c3cfe1da226de3",
+      "status": 200,
+      "id": "req-35a6c8197c0a38104b39d4c12fbd1875"
+    }
+  ],
+  "answer": "42",
+  "conversation": "conv_12ca0277de3c2b85f24725aa72a375a3",
+  "storedResponse": "resp_1b4c4a2309dc8e3c79c3cfe1da226de3"
+}
