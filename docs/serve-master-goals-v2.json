@@ -127,7 +127,8 @@
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-live-outbound-sip-20261201/profiles.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json"
+        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-hosted-tool-history-20261203/business.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1385,6 +1386,13 @@
         "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "original_typed_refusal_retained": true,
         "issued": false
+      },
+      "hosted_tool_history_replay_20261203": {
+        "state": "primary_and_light_http_verified_candidate",
+        "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
+        "business": "evidence/serve-hosted-tool-history-20261203/business.json",
+        "registered_revision_during_test": 668,
+        "candidate_installed_by_test": false
       }
     },
     {
@@ -2292,7 +2300,8 @@
         "evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
-        "evidence/serve-chatkit-terminal-history-20261203/business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/business.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3897,6 +3906,13 @@
         "managed": "evidence/serve-model-asset-headroom-20261203/framing-managed.json",
         "delivery": "evidence/serve-model-asset-headroom-20261203/delivery.json",
         "installed_revision": 668
+      },
+      "hosted_tool_history_replay_20261203": {
+        "state": "primary_and_light_http_verified_candidate",
+        "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
+        "business": "evidence/serve-hosted-tool-history-20261203/business.json",
+        "registered_revision_during_test": 668,
+        "candidate_installed_by_test": false
       }
     },
     {
@@ -3992,7 +4008,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
-        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json"
+        "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
+        "evidence/serve-hosted-tool-history-20261203/business.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -4955,6 +4972,13 @@
         "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "original_typed_refusal_retained": true,
         "issued": false
+      },
+      "hosted_tool_history_replay_20261203": {
+        "state": "primary_and_light_http_verified_candidate",
+        "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
+        "business": "evidence/serve-hosted-tool-history-20261203/business.json",
+        "registered_revision_during_test": 668,
+        "candidate_installed_by_test": false
       }
     },
     {
@@ -8204,7 +8228,8 @@
         "evidence/serve-mediawiki-search-20261202/default.json",
         "evidence/serve-mediawiki-search-20261202/packages.json",
         "evidence/serve-mediawiki-search-20261202/managed.json",
-        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "evidence/serve-hosted-tool-history-20261203/business.json"
       ],
       "release": null,
       "security_requirements": [
@@ -9308,6 +9333,13 @@
         "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
         "external_search_default": false
+      },
+      "hosted_tool_history_replay_20261203": {
+        "state": "primary_and_light_http_verified_candidate",
+        "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
+        "business": "evidence/serve-hosted-tool-history-20261203/business.json",
+        "registered_revision_during_test": 668,
+        "candidate_installed_by_test": false
       }
     },
     {
@@ -13742,7 +13774,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
-        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15282,6 +15315,13 @@
         "duplicate_status": 409,
         "foreign_status": 404,
         "fresh_chat": "42"
+      },
+      "hosted_tool_history_replay_20261203": {
+        "state": "primary_and_light_http_verified_candidate",
+        "cpu": "evidence/serve-hosted-tool-history-20261203/cpu.json",
+        "business": "evidence/serve-hosted-tool-history-20261203/business.json",
+        "registered_revision_during_test": 668,
+        "candidate_installed_by_test": false
       }
     },
     {

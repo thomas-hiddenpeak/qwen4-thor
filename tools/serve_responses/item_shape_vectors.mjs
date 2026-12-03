@@ -7,8 +7,9 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
-const [sdkDir, compilerDir, graphFile, outputDir] = process.argv.slice(2);
-if (!outputDir || process.argv.length !== 6) throw new Error('SDK_DIR COMPILER_DIR GRAPH OUTPUT_DIR');
+const [sdkDir, compilerDir, graphFile, outputDir, httpFile] = process.argv.slice(2);
+if (!outputDir || process.argv.length > 7)
+  throw new Error('SDK_DIR COMPILER_DIR GRAPH OUTPUT_DIR [OPENAPI.json]');
 const sdk = realpathSync(resolve(sdkDir, 'node_modules/openai'));
 const compiler = realpathSync(resolve(compilerDir, 'node_modules/typescript'));
 const read = path => readFileSync(path, 'utf8');
@@ -20,6 +21,27 @@ const ts = createRequire(resolve(compiler, 'package.json'))(resolve(compiler, 'l
 const graph = JSON.parse(read(graphFile));
 const live = graph.profile === 'q4t-openai-live-types-v1';
 const realtime = graph.profile === 'q4t-openai-realtime-types-v1';
+const items = graph.profile === 'q4t-openai-item-types-v1';
+let webCall;
+let webStatuses;
+let httpSource;
+if (items) {
+  const sha256 = '718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057';
+  if (!httpFile || hash(httpFile) !== sha256)
+    throw new Error('Responses item vectors require the pinned official OpenAPI JSON');
+  const schemas = JSON.parse(read(httpFile)).components.schemas;
+  webCall = schemas.WebSearchToolCall;
+  webStatuses = schemas.WebSearchCallStatus.enum;
+  if (webCall.type !== 'object' || webCall.required.join(',') !== 'id,type,status' ||
+      webCall.properties.id.type !== 'string' ||
+      webCall.properties.type.enum.join(',') !== 'web_search_call' ||
+      webCall.properties.status.$ref !== '#/components/schemas/WebSearchCallStatus' ||
+      webCall.properties.action.type !== 'object' || !Array.isArray(webStatuses))
+    throw new Error('unrecognized HTTP web search call schema');
+  httpSource = {repository: 'openai/openai-openapi',
+    revision: '926a7b8133226630bac025350e84b0ca5c31d45a', sha256,
+    component: 'WebSearchToolCall'};
+}
 for (const [file, expected] of Object.entries(graph.sources_sha256))
   if (hash(resolve(sdk, file)) !== expected) throw new Error(`source drift: ${file}`);
 function value(index, active = new Set()) {
@@ -54,12 +76,17 @@ function value(index, active = new Set()) {
 const vectors = [];
 for (const [shape, root] of Object.entries(graph.roots)) {
   for (const [i, member] of (graph.nodes[root].variants ?? [root]).entries()) {
-    const input = value(member);
+    const minimal = value(member);
+    // Keep the SDK's complete exemplar and its independent missing-action
+    // compiler verdict even though the HTTP graph also allows omission.
+    const sdkAction = items && minimal.type === 'web_search_call'
+      ? graph.nodes[member].fields.find(f => f.name === 'action') : undefined;
+    const input = sdkAction ? {action: value(sdkAction.type), ...minimal} : minimal;
     vectors.push({ name: `${shape}_${i}_valid`, shape, input, positive: true });
     vectors.push({ name: `${shape}_${i}_extra`, shape, input: { ...input, q4t_unknown_item_field: 1 } });
     vectors.push({ name: `${shape}_${i}_wrong_root`, shape, input: 'not-an-item' });
     for (const field of graph.nodes[member].fields ?? []) {
-      if (!field.optional) {
+      if (!field.optional || field === sdkAction) {
         const without = { ...input }; delete without[field.name];
         vectors.push({ name: `${shape}_${i}_missing_${field.name}`, shape, input: without });
       }
@@ -75,6 +102,17 @@ if (!realtime && !live) vectors.push(
   { name: 'manual_image_unknown_detail', shape: 'input_item', input: { type: 'message', role: 'user', content: [{ type: 'input_image', image_url: 'data:image/png;base64,AA==', detail: 'wrong' }] } },
   { name: 'manual_open_map', shape: 'input_item', input: { type: 'tool_search_output', call_id: 'call_1', tools: [{ type: 'function', name: 'lookup', parameters: { arbitrary: [1, { keep: true }] }, strict: false }] } },
 );
+if (items) {
+  for (const shape of Object.keys(graph.roots)) {
+    const base = {type: 'web_search_call', id: 'ws_1', status: 'failed'};
+    for (const [suffix, input] of [
+      ['null_action', {...base, action: null}],
+      ['unknown_action', {...base, action: {type: 'unknown_action'}}],
+      ['unknown_status', {...base, status: 'unknown_status'}],
+      ['missing_id', {type: base.type, status: base.status}],
+    ]) vectors.push({name: shape + '_web_' + suffix, shape, input});
+  }
+}
 if (realtime) vectors.push(
   { name: 'call_accept_flat', shape: 'call_accept', input: {type:'realtime', output_modalities:['audio'], instructions:'Answer the caller'}, positive:true },
   { name: 'call_accept_live_wrapper', shape: 'call_accept', input: {session:{type:'live'}} },
@@ -242,9 +280,19 @@ for (const [i, item] of vectors.entries()) {
     throw new Error(`positive exemplar has no concrete SDK member: ${item.name}`);
   if (item.union_accepted && !item.accepted)
     item.concrete_rejections = rejectedMembers.get(i);
+  const input = item.input;
+  if (items && input?.type === 'web_search_call' && !Object.hasOwn(input, 'action')) {
+    // Apart from the omitted action, require exactly the three public fields.
+    // Keep the independent compiler result in accepted and record the HTTP
+    // observation separately, including the malformed examples.
+    item.http_accepted = Object.keys(input).length === webCall.required.length &&
+      webCall.required.every(k => Object.hasOwn(input, k)) &&
+      typeof input.id === 'string' && webStatuses.includes(input.status);
+  }
 }
 const result = { profile: live ? 'q4t-sdk-live-shape-oracle-v1' : realtime ? 'q4t-sdk-realtime-shape-oracle-v1' : 'q4t-sdk-item-shape-oracle-v1', sdk_version: '7.47.0',
   compiler_version: '5.9.3', validation_mode: 'concrete-sdk-union-members',
+  ...(items ? {http_source: httpSource} : {}),
   graph_sha256: hash(graphFile), fixture_sha256: hash(fixture),
   concrete_fixture_sha256: hash(concreteFixture), member_names: memberNames,
   concrete_checks: concreteRanges.length, vectors };

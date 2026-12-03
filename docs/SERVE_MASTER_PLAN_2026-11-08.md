@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A07、A08、A11 和 Q01 已覆盖 Responses 托管工具历史回放。客户端可回传网页搜索或解释器的中间态、失败态和未知值。实机用旧版的真实解释器事件和网页搜索响应续聊，保留后来同名的客户函数调用与回填。主、轻两档各两回合在独立 HTTPS 入口通过，已登记的默认包与实测候选分别记录。 [业务回执](evidence/serve-hosted-tool-history-20261203/business.json)
+
 故障前通过 OpenAI Node SDK 发起的 ChatKit 工具调用，在模型进程重建和主包切换后都能继续。同一客户用新会话回填一次，两次均得到真实发行号 668。重复回填返回 409，另一客户读取原记录返回 404，独立 Chat 均答出 42。两条恢复路径共启动模型 4 次、生成 6 次、发出 22 次 SDK 请求，严格租约采集 830 次。已核验升级及回到 rev668 的部署入口，当时设备仍登记为 rev668。 [两条恢复记录](evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json)
 
 Q02 已将主、轻容量上已验证的旧线程、工具回填和进程身份绑定到各自配置。两份监护包独立封装，下一步用原客户故障前尚未回填的调用验证进程重建与版本接管，再进行停机登记。[实机配置依据](evidence/serve-chatkit-terminal-history-20261203/registered-base.json)

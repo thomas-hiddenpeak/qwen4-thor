@@ -242,6 +242,106 @@ Q4T_TEST(responses_web_binding_aliases_collision_and_tool_choice) {
   return true;
 }
 
+Q4T_TEST(responses_hosted_failed_output_can_be_replayed_and_reopened) {
+  Fixture fixture;
+  ObjectStore objects(fixture.objects);
+  auto config = fixture.Config();
+  config.web_policy.reset();
+  ResponsesOutput output;
+  std::string wire;
+  size_t index;
+  Q4T_CHECK(output.Init(Object(), "resp_original", 42, false) &&
+            output.Start(&wire));
+  auto action = Read(R"({"type":"search","query":"release"})");
+  Q4T_CHECK(output.StartWebSearch(action, &index, &wire) &&
+            output.SearchWeb(index, &wire) &&
+            output.EndWebSearch(index, true, &wire));
+  Q4T_CHECK(
+      output.StartPython("cntr_original", "print(6)", &index, &wire) &&
+      output.EndPython(index, "No output available", true, nullptr, &wire));
+  auto input = *output.Snapshot().GetArray("output");
+  Q4T_CHECK(input.array.size() == 2);
+  const auto originals = input;
+  input.array.push_back(Read(R"({"role":"user","content":"What happened?"})"));
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(Object({{"input", input}}), config, Access(), 43)));
+  Q4T_CHECK(!run.HasWebSearch() && !run.PendingWebSearch() &&
+            !run.PendingPython());
+  const auto* messages =
+      run.Generation().generation_request.GetArray("messages");
+  Q4T_CHECK(messages);
+  size_t observed = 0;
+  for (const auto& message : messages->array) {
+    if (message.GetString("role") != "tool") continue;
+    const auto value = Read(message.GetString("content"));
+    Q4T_CHECK(value.GetString("status") == "failed");
+    if (observed++ == 0) {
+      Q4T_CHECK(!value.GetBool("results_available", true));
+    } else {
+      const auto* outputs = value.GetArray("outputs");
+      Q4T_CHECK(outputs && outputs->array.size() == 1 &&
+                outputs->array.front().GetString("logs") ==
+                    "No output available");
+    }
+  }
+  Q4T_CHECK(observed == 2 && Ok(run.Begin(&wire)) &&
+            run.Append(Text("Both failed."), "null", &wire) &&
+            Ok(run.Finish(false, 0, {}, 44, &wire)));
+  auto record = ResponsesState(objects).ReadRecord(run.Id(), Access());
+  Q4T_CHECK(Ok(record));
+  const auto* own = record.value.GetArray("own_input");
+  Q4T_CHECK(own && own->array.size() == 3);
+  for (size_t i = 0; i < originals.array.size(); ++i)
+    Q4T_CHECK(OutputJson(own->array[i]) == OutputJson(originals.array[i]));
+  auto follow = Object({{"previous_response_id", String(run.Id())},
+                        {"input", String("Continue.")}});
+  ResponsesExecution reopened(objects);
+  Q4T_CHECK(Ok(reopened.Prepare(follow, config, Access(), 45)) &&
+            !reopened.HasWebSearch() && !reopened.PendingPython());
+  ResponsesExecution other(objects);
+  Q4T_CHECK(
+      other.Prepare(follow, config, Access("client:peer"), 45).http_status ==
+      404);
+  return true;
+}
+
+Q4T_TEST(responses_web_history_accepts_unreported_action_without_a_source) {
+  Fixture fixture;
+  ObjectStore objects(fixture.objects);
+  auto item = Read(R"({"type":"web_search_call","id":"ws_missing",
+                       "status":"failed"})");
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(Object({{"input", Array({item})}}), fixture.Config(),
+                           Access(), 42)));
+  const auto& messages =
+      run.Generation().generation_request.GetArray("messages")->array;
+  Q4T_CHECK(messages.size() == 2 && !run.HasWebSearch());
+  const auto& call = messages.front().GetArray("tool_calls")->array.front();
+  Q4T_CHECK(call.Find("function")->GetString("arguments") == "{}");
+  const auto data = Read(messages.back().GetString("content"));
+  Q4T_CHECK(data.GetString("status") == "failed" &&
+            !data.GetBool("action_available", true) &&
+            !data.GetBool("results_available", true) &&
+            data.Find("retrieved_sources")->IsNull());
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) &&
+            run.Append(Text("No action reported."), "null", &wire) &&
+            Ok(run.Finish(false, 0, {}, 43, &wire)));
+  const auto record = ResponsesState(objects).ReadRecord(run.Id(), Access());
+  Q4T_CHECK(Ok(record) &&
+            OutputJson(record.value.GetArray("own_input")->array.front()) ==
+                OutputJson(item));
+  for (const auto& invalid :
+       {Json(), Array(), String("search"), Read(R"({"type":"unknown"})")}) {
+    Set(&item, "action", invalid);
+    ResponsesExecution rejected(objects);
+    const auto bad = rejected.Prepare(Object({{"input", Array({item})}}),
+                                      fixture.Config(), Access(), 44);
+    Q4T_CHECK(bad.http_status == 400 && !rejected.Begun());
+  }
+  return true;
+}
+
 Q4T_TEST(responses_web_actions_do_not_accept_policy_or_invalid_arguments) {
   WebAction action;
   Q4T_CHECK(PlanResponsesWebAction(Read(Call().call.arguments), &action));

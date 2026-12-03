@@ -1615,7 +1615,7 @@
       "fields": [
         {
           "name": "action",
-          "optional": false,
+          "optional": true,
           "type": 143
         },
         {

@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-03",
+  "status": "PASS",
+  "verification": "Primary MTP and light fallback profiles, private loopback native TLS, official Node SDK 7.47.0, same uninstrumented Thor native executable",
+  "scope": "Responses hosted history replay. Original nullable interpreter and completed web items are from earlier real runs. The unreported failed search and interpreting state are explicit client history fixtures.",
+  "registered_revision_during_test": 668,
+  "registered_desired_state": "STOPPED",
+  "candidate_installed_by_this_test": false,
+  "native": {
+    "precursor_binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+    "control_reproduced_byte_for_byte": true,
+    "binary_sha256": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+    "protocol_sha256": "ac0670ea3528ce8923708d352c37348726cd5b7f9c264266cb5e8862f4c11cc4",
+    "source_inputs": 1122,
+    "changed_inputs": {
+      "src/server/responses_input.cpp": {
+        "before": "508dab26a298d6595246f923ee37e101a9fbbd3ce907c5fc9edb4f5201bb6283",
+        "after": "716bf48d84210d123fa3674b2aac1b38431ac84ade9d2b444155397100bf65db"
+      },
+      "src/server/contracts/openai_item_types_v1.json": {
+        "before": "c25efc7d9136925800840496be54651ed1d107aa18faab898799e7c8d533cbdb",
+        "after": "7c85ee72cd5ea2dd94fc18c96a91ca9b4bd6d9fcc06d4310facf5e83f3734fec"
+      }
+    },
+    "compiled_objects": [
+      "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_input.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_item_shape.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o"
+    ],
+    "tested_configuration_manifest": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+    "tested_ingress_sha256": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+  },
+  "originals": {
+    "fatal-business-interpreter-01/initial.sse": "949b2b5053efc87b2e7b01c6af5a6d60139ac4cb7930f317e1be7970b17b1dd1",
+    "web-search-provider-src/build/web-provider/device-02/live/responses.wire": "e6c1dacda69445be10eb8e76cd925335151dcb23a33224b08fc63522668c8deb"
+  },
+  "sdk_actor": "tools/serve_responses/hosted_history_replay_sdk.mjs",
+  "sdk_actor_sha256": "39e515524a5e596abfc7647f3a41beed3d3c0cb6f102cc3854cd7aade69b1ce8",
+  "release_record_sha256": "22abb02c70c1ea9537c96bf551ebd191777afbf206406b5d2bf5d926e7f62e6c",
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/responses/{original}/input_items",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/responses/{original}/input_items",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/responses/{continuation}/input_items",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/responses/{original}/input_items",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses/input_tokens",
+      "status": 400
+    }
+  ],
+  "during_replay": {
+    "input_tokens": 443,
+    "native_archived_items": 2,
+    "historical_request_items": 6,
+    "returned_input_items": 7,
+    "continued_input_items": 9,
+    "confirmed_public_input_unchanged": true,
+    "real_release_answer": "668",
+    "continuation_answer": "42",
+    "new_tool_output_items": 0,
+    "stored_object_kinds": [
+      "item",
+      "response"
+    ],
+    "other_client_status": 404,
+    "invalid_shape_statuses": [
+      400,
+      400
+    ]
+  },
+  "lease": {
+    "result": "COMPLETED",
+    "valid_nvml_queries": 37,
+    "worker_reaped": true,
+    "models_started": 1,
+    "generations": 2,
+    "model_exit": 0,
+    "private_ports_free": true,
+    "seconds": 34.608,
+    "verified_protected_paths": 20,
+    "protected_unchanged": true,
+    "exit_receipt_sha256": "d49d02b7a864a1ec2496055bad45eb8970654a0f899f0a2b18517b6c7d8be3e8",
+    "sample_log_sha256": "3f5090cd3a8b2de28394f36581a84aa197ac10b25b5bfdf38e7b2ccf7859950c"
+  },
+  "sdk_receipt_sha256": "c073dbf62d0823eb5a6e562cc66408077f5379381567e9dfb2d3bb05a7963825",
+  "runtime_receipt_sha256": "afe9c754ceabbb369e8fae1ddc24ea99a402c3bbdc8a51cf6a783feefeec4958",
+  "light_profile_verification": {
+    "profile_manifest": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+    "mtp_enabled": false,
+    "same_candidate_and_actor": true,
+    "identical_method_status_sequence": true,
+    "native_archived_inputs": 2,
+    "preserved_input_items": 7,
+    "inherited_input_items": 9,
+    "release_answer": "668",
+    "continuation_answer": "42",
+    "new_tool_output_items": 0,
+    "invalid_request_statuses": [
+      400,
+      400
+    ],
+    "peer_status": 404,
+    "model_starts": 1,
+    "model_exit": 0,
+    "generations": 2,
+    "sdk_calls": 9,
+    "private_ports_free": true,
+    "protected_paths": 20,
+    "protected_unchanged": true,
+    "wall_seconds": 31.171,
+    "nvml_ok_samples": 33,
+    "lease_state": "COMPLETED",
+    "monitor_reaped": true,
+    "observed_only_own_model": true,
+    "raw_sdk_sha256": "babfbe28f78a6569a403d153d477a651deabe9276a7862a8e95544524c7920ba",
+    "lease_sha256": "30fb3aad92f5efd034cf2fbc98676bf9d81ec1339ec3af18b24379bd890ddd18",
+    "monitor_sha256": "406962f5668755f12573fd148943cc9b519a45ee744c1d88af344a7a7d1bdc2a",
+    "runtime_receipt_sha256": "d42d66964a5f2cf0c82e29a23fed1c06fe1b9092610622a16b64ae2958b41368"
+  }
+}
