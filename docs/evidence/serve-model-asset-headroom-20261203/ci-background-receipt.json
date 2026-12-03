@@ -1,0 +1,46 @@
+{
+  "status": "PASS_BACKGROUND_RECEIPT_FIXTURE",
+  "original_source": "bd0f9c746d2b0cf2d74ecb991d142e369c24c289",
+  "changed_test": "tests/server_responses_background_test.cpp",
+  "before_test_sha256": "e6c1971969a017f20a6dfd6bf0f25f9421d91355dcc5ab70d56e5c246dc178a3",
+  "after_test_sha256": "cb9ca72ea1d7615d01c4301ae1aff4de38fbb9d258eef7f7e1d6e0c8f4e4d999",
+  "actual_failed_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47053261183/job/144070220063",
+  "same_head_successful_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47053345159/job/144070508431",
+  "actual_ci_failure": "The initial queued write timed out in Begin before the second PUT lost its receipt.",
+  "failed_job_log_sha256": "009e8057df66b2bdfc39db57ff2e9eef7df541f2ce65832c29521a8efb13d6cc",
+  "old_fixture_io_timeout_ms": 250,
+  "store_default_io_timeout_ms": 2000,
+  "induced_spawn_delay_ms": 400,
+  "original_lost_second_put_injection_preserved": true,
+  "results": {
+    "before-delay": {
+      "cases": [
+        "responses_background_lost_start_receipt_never_starts_or_overwrites"
+      ],
+      "returncode": 1,
+      "log_sha256": "46efc6f163906757e210d2443a6952a3a5fb8354f161558e1bcfff5350eb5300",
+      "seconds": 0.414
+    },
+    "after-delay": {
+      "cases": [
+        "responses_background_lost_start_receipt_never_starts_or_overwrites"
+      ],
+      "returncode": 0,
+      "log_sha256": "fc1edba47c6ef52327a252033abd045004fe6a23f8bf638acef4d510c68ab614",
+      "seconds": 2.467
+    },
+    "green": {
+      "cases": [
+        "responses_background_lost_start_receipt_never_starts_or_overwrites",
+        "responses_background_interrupted_execution_fails_without_replay",
+        "responses_background_restoration_cannot_cross_authenticated_scope",
+        "responses_foreground_unknown_checkpoint_preserves_partial_output"
+      ],
+      "returncode": 0,
+      "log_sha256": "61bca276e4c623597ebaa62ebae8f10915ec91686d16ebc01a2c79ff444a331e",
+      "seconds": 2.166
+    }
+  },
+  "compiled_runtime_inputs_unchanged": 1122,
+  "model_starts": 0
+}
