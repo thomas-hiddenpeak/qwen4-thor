@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+备用模型被终止后，监护器在原凭据下恢复了查询、历史和撤销。第一次询时通过，恢复后的回答也给出了正确 UTC 分钟，但 SSE 和持久记录都将其标为 refusal。两条请求的业务输入相同，同为默认采样，均用了 1,114 个输入 token，缓存命中为 0。普通分钟和加拒答标记的分钟分别重编码为 17、31 个 token，加上终止 token 后与两次实际计数一致。关闭时钟的凭据返回 NO_CLOCK，两份凭据撤销后都返回 401，独立 Chat 返回 42。两次模型启动共 266.76 秒，共 265 次设备采样，GPU 和端口已释放。备用包业务验收未通过，主包切换尚未执行。20 份生产记录相同，设备默认仍为 rev664。 下一步使用同一组输入核对实际约束下的采样和配套原始输出。 [主备包与实测参数](evidence/serve-clock-resource-20261203/clock-text-minute-packages.json) · [设备、原生输出与撤销回执](evidence/serve-clock-resource-20261203/clock-text-minute-managed-type.json)
+
 普通文本分钟候选在主、轻两档资源约束下完成实机验证。ASR 请求被拒时输出 503，请求恢复后原录音转写成功。两档 Chat、开启和关闭状态的询时均在原进程完成。实测进程各有 114 个 argv 元素、57 个选项，已校验原始顺序和规范化摘要。三组 v132 容量记录可分别还原设备实际的 rev664 前驱，12 项定向读取器检查通过。 下一步封存主备包，在两种故障后核对原生输出。 [两档业务](evidence/serve-clock-resource-20261203/clock-text-minute-resource.json) · [读取器与回退](evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json)
 
 普通文本分钟投影已通过原客户端的 10 项实机检查。在默认采样下，自由文本和严格 JSON 在模型被终止前后均返回正确分钟，两个关闭时钟的凭据均返回 NO_CLOCK。两种保密问法得到原生 refusal，普通引文逐字保留为 output_text，独立 Chat 返回 42。两次模型启动共 82.30 秒，84 次设备采样。编译后的输入在七组对照中逐 token 匹配，严格格式和两份关闭态提示与原包逐字节相同。 设备默认仍为 rev664，下一步核对两档资源保护并重验主网关切换。 [十项实机结果](evidence/serve-clock-resource-20261203/clock-text-minute-business.json)
