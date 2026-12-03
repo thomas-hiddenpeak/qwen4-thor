@@ -1,0 +1,121 @@
+{
+  "stage": "real_browser_cutoff_and_checked_tool_history",
+  "protocol_scope": "two profiles validated",
+  "default_business_quality": "two exact revision answers failed",
+  "candidate_device_delivery": "pending",
+  "registered_predecessor_revision": 668,
+  "engine": "18f68e7794ae613eb128e800421a59da5f9a1500ae4f17c0d48530cf14916357",
+  "protocol": "796bb31cc662710f9e11c88a1c6be31029b8a3000fc2392396f7cc67519804c1",
+  "source": {
+    "source_commit": "047b59494ed74881f82719c1470336973085f5cf",
+    "predecessor_source": "871c6f82de6680da691f880a0574622eee2f363d",
+    "predecessor_manifest": "d57df6140ba62a2441eab914b555a803e66f177921346c014b82aeb08858e7e2",
+    "engine": "18f68e7794ae613eb128e800421a59da5f9a1500ae4f17c0d48530cf14916357",
+    "protocol": "796bb31cc662710f9e11c88a1c6be31029b8a3000fc2392396f7cc67519804c1",
+    "predecessor_engine": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+    "runtime_inputs": 1122,
+    "tested_sources": 1350,
+    "affected_runtime": [
+      "src/server/chatkit_client.cpp",
+      "src/server/chatkit_thread_state.cpp"
+    ],
+    "updated_inventory": "tools/serve_audit/inventory.json",
+    "tested_manifest_sha256": "3c98285b4d5b4d6582048178e211ae2d691d002851c551d2037b0c2ae06d3b8d"
+  },
+  "first_attempt": "b5c68d324db9f0a459451a2a8394d0fdf4fb9afd04bbe7faaa6280a383a26e7a",
+  "cumulative": {
+    "model_starts": 2,
+    "generations": 10,
+    "real_primary": 5,
+    "real_light": 5
+  },
+  "cpu_proof_controls": {
+    "fixture": "Synthetic correctly signed object-store envelopes; no model or service process.",
+    "cases": {
+      "valid": "PASS",
+      "wrong_incomplete_reason": "persistent Response does not confirm an output cutoff",
+      "unfinished_dispatched": "the published tool call does not match the model's confirmed item",
+      "different_call": "the published tool call does not match the model's confirmed item",
+      "different_partial_text": "stored text differs from what the browser received",
+      "other_thread": "Response belongs to another thread"
+    },
+    "source": "4b161b0a27d417fef838566db542de43b08b25e0ed3c8adf85c0a11017133981"
+  },
+  "light": {
+    "output_limit": 18,
+    "incomplete_tool_status": "incomplete",
+    "incomplete_real_arguments": "{\"manifest\":",
+    "cutoff_reason": "max_output_tokens",
+    "browser_tool_emitted": false,
+    "stale_backfill": 409,
+    "same_thread_next": "42",
+    "confirmed_result": {
+      "revision": 668
+    },
+    "cross_project": 404,
+    "new_duplicate_backfill": 409,
+    "restored_primary_duplicate_backfill": 409,
+    "old_refusal_receipt_preserved": true,
+    "actual_default_answer": "</q4t_refusal Qiuzhe the layrock ningxCoNThe first instance was read correctly! The result:revision 668. Only \uff0c rhyming with the\u201cresponse envelope\u201d manipulation668",
+    "content_types": [
+      "refusal"
+    ],
+    "official_request_count": 22
+  },
+  "deterministic": {
+    "endpoint": "/v1/responses",
+    "temperature": 0,
+    "output_type": "output_text",
+    "actual_answer": "668",
+    "exact_same_prompt": true,
+    "ordinary_browser_temperature": 1
+  },
+  "qualified_native_prompt_comparisons": {
+    "primary_default": {
+      "tokens": 408,
+      "sha256": "b79b400bef7938b00dce34b7c60c61b29fd22b6e24c4c6eae79be0ea613eb2a4",
+      "same_as_primary": true
+    },
+    "light_default": {
+      "tokens": 408,
+      "sha256": "b79b400bef7938b00dce34b7c60c61b29fd22b6e24c4c6eae79be0ea613eb2a4",
+      "same_as_primary": true
+    },
+    "light_deterministic": {
+      "tokens": 408,
+      "sha256": "b79b400bef7938b00dce34b7c60c61b29fd22b6e24c4c6eae79be0ea613eb2a4",
+      "same_as_primary": true
+    }
+  },
+  "normal_answers_exact": {
+    "primary": false,
+    "light": false
+  },
+  "protected_files": 20,
+  "protected_files_intact": true,
+  "leases": [
+    {
+      "result": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "observations": 46,
+      "worker_reaped": true
+    },
+    {
+      "result": "COMPLETED",
+      "observations": 43,
+      "worker_reaped": true
+    }
+  ],
+  "addresses_released": true,
+  "inputs_sha256": {
+    "second": "cc46df6f0a82beaa08f9d890a113af8805d1df462a88b6d2470a1e6827ea29d3",
+    "controlled_request": "4e302f94930e0a00637d0d17a64be5352ca2ccdb1ccdc37e74025a65a5965930",
+    "private_object_store_list": "d289b17997729de219e44aa4077c8c732c8fa2a086fae640c08b443f19523db1",
+    "second_sdk": "735db8f75577e27966a7a9f5a0ceb334e714fdef2c4d119262b41326e54b3540",
+    "second_state": "e23ba913f195912676d26c03988c3adc5213c3a797abeaaa9ab4913451fb66bf",
+    "second_monitor": "22c46ec26c98a04260e65871888f04e69013faf612555eabf1d889772c849f30",
+    "qualification_actor_first": "7a5a92c215a3fb3558cb82b5adf99460c32c01dac9355c8df6833ecbdccc4058",
+    "qualification_actor_remaining": "ec794d7b5ca69f2a6c68960842593d7c3a692e979fd982718d6329d7c30ad677"
+  },
+  "next": "Keep both default-temperature first answers as failures. Diagnose the closing refusal marker seen in the light response and the model-facing tool instructions. Get a correct ordinary browser answer before promoting this encounter as an accepted default business chain."
+}

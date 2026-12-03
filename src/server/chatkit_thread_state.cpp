@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <ctime>
 #include <optional>
+#include <unordered_map>
+#include <unordered_set>
 
 #include "object_protocol.h"
 #include "q4t/server/input_contract.h"
@@ -28,6 +30,88 @@ std::string Date(int64_t timestamp) {
 
 ObjectReply Corrupt() {
   return Error(503, "chatkit_thread_invalid", "Invalid stored ChatKit thread");
+}
+
+bool ConfirmedClientCall(const Json& response, const Json& call) {
+  const auto terminal = response.GetString("status");
+  if (terminal != "completed" && terminal != "incomplete") return false;
+  const auto* status = call.Find("status");
+  // Older successful responses can omit the optional per-item status.
+  if (!status || status->IsNull()) return terminal == "completed";
+  return status->IsString() && status->str == "completed";
+}
+
+// Old projectors could save unfinished calls with valid JSON. A later user
+// turn can leave several pending rows, each owned by a different Response.
+ObjectReply CheckStoredClientCalls(ObjectStore& objects,
+                                   const StateAccess& access, Json* data) {
+  const auto last = data->GetString("last_response");
+  if (data->GetBool("client_call_history_verified") &&
+      data->GetString("checked_client_calls_for") == last)
+    return {};
+  auto& items = Field(*data, "items").array;
+  const auto pending = [](const Json& item) {
+    return item.GetString("type") == "chatkit.client_tool_call" &&
+           item.GetString("status") == "in_progress";
+  };
+  std::unordered_map<std::string, const Json*> unresolved;
+  for (const auto& item : items) {
+    if (!pending(item)) continue;
+    const auto id = item.GetString("id");
+    if (id.empty() || item.GetString("call_id").empty() ||
+        !unresolved.emplace(id, &item).second)
+      return Corrupt();
+  }
+  if (unresolved.empty()) return {};
+
+  const auto thread = data->Find("thread")->GetString("id");
+  ResponsesState state(objects);
+  std::unordered_set<std::string> visited;
+  std::unordered_set<std::string> confirmed;
+  auto cursor = last;
+  while (!cursor.empty() && !unresolved.empty()) {
+    if (!visited.insert(cursor).second) return Corrupt();
+    auto record = state.ReadRecord(cursor, access);
+    // A previously superseded Response may have been explicitly deleted.
+    if (cursor != last && record.http_status == 404) break;
+    if (!record.ok()) return record;
+    const auto& response = *record.value.Find("response");
+    if (record.value.GetString("chatkit_thread_id") != thread) return Corrupt();
+    for (const auto& call : response.GetArray("output")->array) {
+      if (call.GetString("type") != "function_call") continue;
+      auto match = unresolved.find(call.GetString("id"));
+      if (match == unresolved.end()) continue;
+      const auto& projected = *match->second;
+      if (projected.GetString("call_id") != call.GetString("call_id") ||
+          projected.GetString("name") != call.GetString("name") ||
+          projected.GetString("arguments") != call.GetString("arguments"))
+        continue;
+      if (ConfirmedClientCall(response, call)) confirmed.insert(match->first);
+      unresolved.erase(match);
+    }
+    cursor = response.GetString("previous_response_id");
+  }
+
+  // An unavailable journal cannot establish completion. Retain its original
+  // rows privately when saving this view without offering them to a client.
+  auto unverified = Array();
+  std::erase_if(items, [&](const Json& item) {
+    if (!pending(item)) return false;
+    const auto id = item.GetString("id");
+    if (unresolved.contains(id)) unverified.array.push_back(item);
+    return !confirmed.contains(id);
+  });
+  if (!unverified.array.empty()) {
+    if (!data->Has("unverified_client_calls"))
+      Set(data, "unverified_client_calls", Array());
+    auto& retained = Field(*data, "unverified_client_calls");
+    if (!retained.IsArray()) return Corrupt();
+    for (auto& item : unverified.array)
+      retained.array.push_back(std::move(item));
+  }
+  Set(data, "client_call_history_verified", Boolean(true));
+  Set(data, "checked_client_calls_for", String(last));
+  return {};
 }
 
 bool Owns(const Json& data, const Grant& grant) {
@@ -234,6 +318,7 @@ ObjectReply ProjectOutput(const Json& response, const std::string& id,
     }
     if (cancelled && !HasPartialAssistantText(item)) continue;
     if (item.GetString("type") == "function_call") {
+      if (!ConfirmedClientCall(response, item)) continue;
       Json arguments;
       if (item.GetString("call_id").empty() || item.GetString("name").empty() ||
           !io::ParseJson(item.GetString("arguments"), &arguments, true,
@@ -370,6 +455,8 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
           return Missing();
       }
     }
+    auto checked = CheckStoredClientCalls(objects, access, &data);
+    if (!checked.ok()) return checked;
     const auto pending = data.GetString("pending_response");
     if (pending.empty()) return found;
     ResponsesState state(objects);
@@ -402,6 +489,8 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
       }
     }
     Set(&data, "last_response", String(pending));
+    Set(&data, "client_call_history_verified", Boolean(true));
+    Set(&data, "checked_client_calls_for", String(pending));
     Set(&data, "pending_response", {});
     std::erase_if(data.object, [](const auto& field) {
       return field.first == "pending_form_tool" ||

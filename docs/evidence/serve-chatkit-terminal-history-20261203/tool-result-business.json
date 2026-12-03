@@ -1,0 +1,146 @@
+{
+  "scope": "Two-profile ChatKit client tool result on Thor",
+  "registered_predecessor_revision": 668,
+  "physical_source": {
+    "source_commit": "821ef8a6fc93e196a550c55a7884004e913d4dde",
+    "predecessor_source": "047b59494ed74881f82719c1470336973085f5cf",
+    "engine": "6537d204cdc1ce1a6db5b6fd08ff157699c5f0a0bbb5f23fa342e0439b730122",
+    "protocol": "8bd5734480adb4a2cdb7c7dbe4acdd2c2a11ece60b188735c1f2aace12b355b3",
+    "predecessor_engine": "18f68e7794ae613eb128e800421a59da5f9a1500ae4f17c0d48530cf14916357",
+    "runtime_inputs": 1122,
+    "native_compiled_objects": 208,
+    "tested_sources": 1350,
+    "affected_runtime": {
+      "include/q4t/server/responses_plan.h": {
+        "before": "2db706a36196323b25e3fe4ba1c89ad58fa2d7ebe9a2d77f82865a1b4ad6ffff",
+        "after": "88b1e86b1c0a17a44177af8522e47b02dab49e919c7b7b23beb529cdbd824703"
+      },
+      "src/server/responses_execution.cpp": {
+        "before": "c5b816c8d10523a9f4c72e3969cebf4a05f8bb16b3238cec931d83759c33c50e",
+        "after": "1bc1c8c184230dad7cff6de21c4556195c6ae1ff668a741103a116cfe3ff0a60"
+      },
+      "src/server/responses_plan.cpp": {
+        "before": "8ce0e5ae9bd9b12c7e31a0e942af3f51f302f769334b1717bb81a76bc2b36c75",
+        "after": "32d215b06a6c340b845d99fef0d4702b9083ca8d0ee39cd4851143bdb9ed88cd"
+      }
+    },
+    "updated_inventory": "tools/serve_audit/inventory.json",
+    "tested_manifest_sha256": "7e757f5e37a9bf3b021b6ef59a2c7c0d9f387ab9c726a993fd3fd8d71b0db9a7"
+  },
+  "previous_real_default_failures": "business.json",
+  "paired_raw_prompt_control": "tool-result-pairs.json",
+  "profile_results": {
+    "primary": {
+      "mtp": true,
+      "sdk": "7.47.0",
+      "official_sdk_and_browser_requests": 18,
+      "real_generations": 5,
+      "executed_read_only_tools": 1,
+      "returned_data": {
+        "revision": 668
+      },
+      "answer": "668",
+      "content_type": "output_text",
+      "effective_temperature": 1,
+      "effective_top_p": 1,
+      "input_tokens": 451,
+      "normalized_prompt_sha256": "8f749902ab31acc44a592d0e50351713a714bbad509e762904c50c1b626b99b7",
+      "additional_tokens_vs_original": 43,
+      "partial_arguments": "{\"manifest\":",
+      "cutoff_status": "incomplete",
+      "cutoff_limit": 18,
+      "duplicate_backfill": 409,
+      "stale_backfill": 409,
+      "cross_client": 404,
+      "same_thread_followup": "42",
+      "browser_wire_sha256": {
+        "confirmed-call": "6cc0f9f95211fb62c9469433f73c8ec1da9522c1680e5adc2fb475693877484a",
+        "confirmed-fill": "05fbb79fab6fcbbf96d9d834bdd7b2a9b537ba15d3997973a7bd431e86945cb1",
+        "duplicate-fill": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+        "follow": "e8069b95044b9a8228cce8eac2b76234f0690a9613e2facf5bc47de65fe9d4bf",
+        "limited-call": "05078517c54e1f5f1c2ffa3a2b4a3123cf8800a69a6e1c29c219e91e8d95743a",
+        "limited-text": "82addbc98e9fb2ade357b82fd7a96dfc3edd2abedb152ea1173ba93210cc1bf3",
+        "stale-fill": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc"
+      },
+      "native_answer_content_sha256": "67eb97d8e879f503c1ef07e131a2aa231077612899ff4d602e2002bd19a85ca3",
+      "same_owner_until_shutdown": true,
+      "private_exit": 0,
+      "private_ports_released": true
+    },
+    "light": {
+      "mtp": false,
+      "sdk": "7.47.0",
+      "official_sdk_and_browser_requests": 18,
+      "real_generations": 5,
+      "executed_read_only_tools": 1,
+      "returned_data": {
+        "revision": 668
+      },
+      "answer": "668",
+      "content_type": "output_text",
+      "effective_temperature": 1,
+      "effective_top_p": 1,
+      "input_tokens": 451,
+      "normalized_prompt_sha256": "8f749902ab31acc44a592d0e50351713a714bbad509e762904c50c1b626b99b7",
+      "additional_tokens_vs_original": 43,
+      "partial_arguments": "{\"manifest\":",
+      "cutoff_status": "incomplete",
+      "cutoff_limit": 18,
+      "duplicate_backfill": 409,
+      "stale_backfill": 409,
+      "cross_client": 404,
+      "same_thread_followup": "42",
+      "browser_wire_sha256": {
+        "confirmed-call": "f20b674ae30340ed03e1a46a7b2f03840d407d92ac1c96fd8460446584e92306",
+        "confirmed-fill": "a89c023ab77e9170d22cc9d4be4dce9538bef7284e01fc003aa4a722d13c7ced",
+        "duplicate-fill": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc",
+        "follow": "24c418c484ff86743aa752e1a111db6bc71fc91cdf86e2729cd1643bd204e386",
+        "limited-call": "f596b7a06d53957b3a0ddb2207fad353464ce6463983a55182aaa81b2edff5b0",
+        "limited-text": "6696e4e7a0ab68053591ae188181b1e79b2c91e9ac686e7cdc2560d709e07613",
+        "stale-fill": "f4da1956f5381a98515f8002c0b2fd719541f86e67090354c0057c68749676dc"
+      },
+      "native_answer_content_sha256": "67eb97d8e879f503c1ef07e131a2aa231077612899ff4d602e2002bd19a85ca3",
+      "same_owner_until_shutdown": true,
+      "private_exit": 0,
+      "private_ports_released": true
+    }
+  },
+  "limits": {
+    "model_starts": 2,
+    "generations": 10,
+    "wall_seconds": 600
+  },
+  "measured": {
+    "model_starts": 2,
+    "generations": 10,
+    "sdk_and_browser_requests": 36,
+    "seconds": 78.935,
+    "nvml_successful_queries": 80,
+    "preserved_device_files": 20
+  },
+  "cpu": {
+    "passed_names": [
+      "chatkit_browser_preserves_the_reason_and_text_of_an_unfinished_turn",
+      "chatkit_unconfirmed_function_arguments_leave_the_thread_usable",
+      "chatkit_publishes_only_confirmed_function_calls",
+      "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+      "chatkit_structured_answers_keep_browser_and_management_identity",
+      "chatkit_cancelled_generation_keeps_only_nonempty_assistant_output",
+      "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+      "chatkit_open_workflow_resumes_before_original_tool_and_drops_pending_cancel",
+      "chatkit_keeps_original_journal_until_thread_advances_or_is_deleted",
+      "chatkit_retry_replays_unpublished_input_from_cancelled_turn",
+      "chatkit_generation_errors_finish_only_a_delivered_browser_stream",
+      "chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap",
+      "responses_output_incomplete_never_completes_partial_tool",
+      "responses_output_failure_has_no_success_or_tool_done",
+      "chatkit_tool_result_guidance_is_limited_to_the_answering_step",
+      "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+      "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+      "chatkit_queued_clock_restores_its_admitted_setting"
+    ],
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41
+  },
+  "device_delivery": "candidate business verified; the registered default at test time remained revision 668"
+}
