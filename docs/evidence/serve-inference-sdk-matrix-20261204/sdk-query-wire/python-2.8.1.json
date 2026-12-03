@@ -1,0 +1,54 @@
+{
+  "language": "python",
+  "version": "2.8.1",
+  "captures": [
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "status": 400,
+      "request_id": "req-ae5e55b0cef7d94dc4f0ff84bc8c0faa",
+      "content_type": "application/json",
+      "error": {
+        "message": "metadata keys/values require at most 64/512 characters",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "metadata[\"field.with[0]\"]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "query": "",
+      "status": 404,
+      "request_id": "req-a3dae04b41bc88a08c7f2944db977e8e",
+      "content_type": "application/json",
+      "error": {
+        "message": "model is not registered by this server",
+        "type": "invalid_request_error",
+        "code": "model_not_found",
+        "param": "model"
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "responses_metadata",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "metadata[\"field.with[0]\"]",
+      "request_id": "req-ae5e55b0cef7d94dc4f0ff84bc8c0faa"
+    },
+    {
+      "name": "responses_model",
+      "kind": "NotFoundError",
+      "status": 404,
+      "code": "model_not_found",
+      "type": "invalid_request_error",
+      "param": "model",
+      "request_id": "req-a3dae04b41bc88a08c7f2944db977e8e"
+    }
+  ]
+}

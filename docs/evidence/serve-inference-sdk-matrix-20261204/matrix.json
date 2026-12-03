@@ -1,0 +1,69 @@
+{
+  "methods": 231,
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "auth_capture_targets": 232,
+  "auth_replays": 1386,
+  "historical_suites": 116,
+  "historical_assigned": 3256,
+  "historical_unassigned": 1,
+  "historical_success_pairs": 1314,
+  "historical_error_pairs": 453,
+  "historical_methods_with_errors": 86,
+  "historical_methods_with_errors_in_all_six": 71,
+  "historical_recovery_suites": 14,
+  "historical_post_recovery_http_requests": 86,
+  "historical_recovery_pairs": 18,
+  "historical_http": {
+    "200": 2379,
+    "201": 113,
+    "202": 7,
+    "400": 51,
+    "404": 676,
+    "409": 27,
+    "429": 3
+  },
+  "observed_business_error_pairs": 458,
+  "methods_with_business_errors_in_all_six": 72,
+  "current_revision": 672,
+  "current_validation_errors": 18,
+  "current_chat_streams": 6,
+  "current_sdk_requests": 36,
+  "current_selector_requests": 12,
+  "current_error_responses": 30,
+  "current_model_starts": 2,
+  "typed_stream_pairs": 19,
+  "prior_recovery_reader_observations": 12,
+  "recovered_stream_pairs": 6,
+  "retry_peer": {
+    "scope": "Official SDK retries on explicit HTTP responses from real loopback ingress backed by a controlled CPU peer",
+    "cases": 36,
+    "http_attempts": 84,
+    "duplicate_submissions": 0,
+    "gateways": [
+      "native",
+      "nginx"
+    ]
+  },
+  "matrix_sha256": "de094112177c75c9ee8232a770757362dccc9c8e41dfb1ad730eb6a717225f78",
+  "current_business_sha256": "b3e3e3e30d330cac200b2982c717aacc22e66f906754342f68d478a95d143567",
+  "historical_sources_sha256": {
+    "serve-sdk-method-matrix-20261127/matrix.json": "5df9bf3dad31b9125d908b7a8d6bb82a83e0c062e99057fbeb7b97cc0f8595cf",
+    "serve-sdk-business-index-20261128/business.csv": "a96c74b9983d0928a8baf979bafcdfbe34a6ae09d6366d34a368da430bf9aee5",
+    "serve-sdk-business-index-20261128/sources.json": "d3ca0f5de7d01817cd592dc6d28c0f2dd4c79f758b118101312ebd2f9393b951",
+    "serve-prompt-voice-20261201/sdk-coverage.json": "a60b122a9c706500582834dc9c3ac6257e7b4b0bad65591591d7782e9adc3715",
+    "serve-model-inference-sdk-20261128/business.json": "a3f1834077869fd4991716539143d79b4291fc04d6600e96bb94d5625986c993",
+    "serve-responses-search-stream-sdk-20261128/delivery.json": "614fe65dbc1eebe2f8e20f61ed0acc31ebc1e7b36ab0c15a677b0c35640d111f",
+    "serve-mediawiki-search-20261202/delivery.json": "54b7a4241a4ddb02eba5c36de69af45b87a180b52a53fda4b4745cd33b64f8e2",
+    "serve-mediawiki-search-20261202/packages.json": "440125f6eba5553d437e0c6ae9b71cb744b08ffcaa4007d594d25038c9ccb30a",
+    "serve-mediawiki-search-20261202/managed.json": "3975f64ce1d4043c5584b5904a5aa8ced7cfe2403b9f93374c2fb7638d0ccd76",
+    "serve-responses-search-stream-sdk-20261128/terminal-clients.json": "a59063fdc3785a6a11eed428fcccad6b7d72d04d3df015d26dc150da2a094cb9",
+    "serve-inference-http-errors-20261127/sdk-retries-six-20261201.json": "82632cc8ba59b5a80f9a48e6d4bd2a981cdc70edd208e33a88a8ddf3616acc65"
+  }
+}

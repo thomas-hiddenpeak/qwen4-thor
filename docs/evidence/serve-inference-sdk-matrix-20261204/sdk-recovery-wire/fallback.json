@@ -1,0 +1,136 @@
+{
+  "sdk": "7.47.0",
+  "cache_retention": "in_memory",
+  "id": "resp_bdf92791a753de2f692b677fe0740fd8",
+  "parent_id": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+  "output": [
+    {
+      "id": "msg_898046783f8c17267eb10ec0be799ddb",
+      "type": "message",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "search",
+          "annotations": [],
+          "logprobs": []
+        }
+      ],
+      "role": "assistant",
+      "status": "completed"
+    }
+  ],
+  "answer": "search",
+  "source": "https://www.mediawiki.org/wiki/API:Opensearch",
+  "citations": 1,
+  "parent_output_sha256": "5e98b4c800c6e9896968c5de411d26ea59caa60b3fe0f3eaddffbfa2ad30ccdd",
+  "input_ids": [
+    "item_c143c0da8b1c007f711160255ce47cd7"
+  ],
+  "follow_inputs": [
+    "item_1a53101f8ce0faaf97330362f701ad84",
+    "msg_ef8ddcc66338ed12d2a3756ced6ee396",
+    "ws_351255bad59fbc016ddbcc4f8885d240",
+    "item_c143c0da8b1c007f711160255ce47cd7"
+  ],
+  "denied": {
+    "status": 503,
+    "code": "web_search_not_configured"
+  },
+  "peer_reads": [
+    404,
+    404,
+    404,
+    404
+  ],
+  "tail": [
+    {
+      "type": "response.output_item.done",
+      "sequence": 31
+    },
+    {
+      "type": "response.completed",
+      "sequence": 32
+    }
+  ],
+  "other_node": {
+    "sdk": "6.34.0",
+    "cache_retention": "in-memory",
+    "id": "resp_bdf92791a753de2f692b677fe0740fd8",
+    "parent_id": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+    "inputs": [
+      "item_c143c0da8b1c007f711160255ce47cd7"
+    ],
+    "peer": 404,
+    "answer": "search",
+    "tail": [
+      31,
+      32
+    ]
+  },
+  "python": {
+    "2.8.1": {
+      "tail": [
+        31,
+        32
+      ],
+      "strict": true,
+      "cache_retention": "in-memory",
+      "sdk": "2.8.1",
+      "parent_id": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+      "id": "resp_bdf92791a753de2f692b677fe0740fd8",
+      "inputs": [
+        "item_c143c0da8b1c007f711160255ce47cd7"
+      ],
+      "peer": 404,
+      "answer": "search"
+    },
+    "2.33.0": {
+      "tail": [
+        31,
+        32
+      ],
+      "strict": true,
+      "cache_retention": "in_memory",
+      "sdk": "2.33.0",
+      "parent_id": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+      "id": "resp_bdf92791a753de2f692b677fe0740fd8",
+      "inputs": [
+        "item_c143c0da8b1c007f711160255ce47cd7"
+      ],
+      "peer": 404,
+      "answer": "search"
+    },
+    "3.42.1": {
+      "tail": [
+        31,
+        32
+      ],
+      "strict": true,
+      "cache_retention": "in_memory",
+      "sdk": "3.42.1",
+      "parent_id": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+      "id": "resp_bdf92791a753de2f692b677fe0740fd8",
+      "inputs": [
+        "item_c143c0da8b1c007f711160255ce47cd7"
+      ],
+      "peer": 404,
+      "answer": "search"
+    },
+    "3.55.1": {
+      "tail": [
+        31,
+        32
+      ],
+      "strict": true,
+      "cache_retention": "in_memory",
+      "sdk": "3.55.1",
+      "parent_id": "resp_c4cf1ca2c050e7d1712de48aec49e056",
+      "id": "resp_bdf92791a753de2f692b677fe0740fd8",
+      "inputs": [
+        "item_c143c0da8b1c007f711160255ce47cd7"
+      ],
+      "peer": 404,
+      "answer": "search"
+    }
+  }
+}

@@ -256,3 +256,109 @@ class BusinessEvidenceTest(unittest.TestCase):
             self.assertFalse(any(cell.startswith('responses/') for cell in sources))
             self.assertIn('background-cancel-issued/200=1', sources)
         self.assertTrue(any(r['path'] == '/v1/responses' for r in summary['unassigned']))
+
+
+class InferenceCompatibilityMatrixTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools.serve_audit import inference_contract_cases, sdk_business_matrix
+        cls.contract = inference_contract_cases
+        cls.matrix = sdk_business_matrix
+        cls.evidence = Path(__file__).resolve().parents[2] / 'docs/evidence'
+        cls.directory = cls.evidence / 'serve-inference-sdk-matrix-20261204'
+
+    def test_published_matrix_reproduces_with_request_and_reader_identity(self):
+        table, summary = self.matrix.assemble(self.evidence, self.directory, self.contract.verify)
+        self.assertEqual(table, (self.directory/'matrix.csv').read_text())
+        frozen = json.loads((self.directory/'matrix.json').read_bytes())
+        for key, value in json.loads(json.dumps(summary)).items():
+            self.assertEqual(value, frozen[key], key)
+        self.assertEqual(summary['current_validation_errors'], 18)
+        self.assertEqual(summary['current_chat_streams'], 6)
+        self.assertEqual(summary['current_sdk_requests'], 36)
+        self.assertEqual(summary['current_error_responses'], 30)
+        self.assertEqual(summary['current_model_starts'], 2)
+        self.assertEqual(summary['observed_business_error_pairs'],458)
+        rows = {(r['method'],r['path'],r['sdk']):r for r in csv.DictReader(io.StringIO(table))}
+        self.assertEqual(len(rows), summary['methods'] * len(summary['sdk_versions']))
+        for sdk in summary['sdk_versions']:
+            with self.subTest(sdk=sdk):
+                self.assertIn('400/invalid_request/temperature',rows['POST','/chat/completions',sdk]['typed_business_validation'])
+                self.assertEqual(rows['POST','/chat/completions',sdk]['typed_device_stream'],'chat_completions')
+                self.assertEqual(rows['POST','/completions',sdk]['typed_device_stream'],'text_completions')
+                self.assertIn('404/model_not_found/model',rows['POST','/responses',sdk]['typed_business_validation'])
+                self.assertEqual(rows['POST','/responses?beta=true',sdk]['typed_business_validation'],'')
+                stored = rows['GET','/responses/{response_id}',sdk]
+                self.assertEqual(stored['typed_device_stream'],'responses_events')
+                self.assertEqual(stored['recorded_terminal_replay'],'failed incomplete')
+                self.assertTrue({'mediawiki-primary','mediawiki-fallback'} <= set(stored['post_recovery_stream'].split()))
+        self.assertEqual(summary['prior_recovery_reader_observations'], 12)
+        self.assertEqual(summary['recovered_stream_pairs'], 6)
+
+    def test_rehashing_the_sdk_and_raw_error_cannot_move_the_invalid_field(self):
+        from copy import deepcopy
+        proof = json.loads((self.directory/'business.json').read_bytes())
+        sdk = self.contract.VERSIONS[0]
+        source = json.loads((self.directory/'sdk-wire'/(sdk+'.json')).read_bytes())
+        for target in ('param','code','type'):
+            wrong = deepcopy(source)
+            wrong['outcomes'][1][target] = wrong['captures'][1]['error'][target] = 'other'
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError,'error envelope differs'):
+                self.contract.verify(wrong,sdk,proof['model'])
+
+    def test_index_rejects_duplicate_operation_and_swapped_headers(self):
+        for content in ('method,path\nGET,/a\nGET,/a\n', 'path,method\n/a,GET\n'):
+            with self.subTest(content=content), self.assertRaises(ValueError):
+                self.matrix.indexed_rows(content, ['method','path'])
+
+    def test_selected_responses_need_exact_query_fresh_trace_and_matching_sdk(self):
+        from copy import deepcopy
+        sdk = self.contract.VERSIONS[0]
+        proof = json.loads((self.directory/'business.json').read_bytes())
+        initial = json.loads((self.directory/'sdk-wire'/(sdk+'.json')).read_bytes())
+        exact = json.loads((self.directory/'sdk-query-wire'/(sdk+'.json')).read_bytes())
+        model = proof['model']
+        def verify(selected):
+            return self.matrix.verify_selected(initial,selected,sdk,model,self.contract.verify)
+        self.assertEqual(len(verify(exact)), 2)
+        for query in (None, 'beta=true'):
+            wrong = deepcopy(exact)
+            if query is None:
+                del wrong['captures'][0]['query']
+            else:
+                wrong['captures'][0]['query'] = query
+            with self.subTest(query=query), self.assertRaisesRegex(ValueError, 'public Responses route'):
+                verify(wrong)
+        wrong = deepcopy(exact)
+        wrong['version'] = self.contract.VERSIONS[1].split('-', 1)[1]
+        with self.assertRaisesRegex(ValueError, 'wrong selector SDK'):
+            verify(wrong)
+        wrong = deepcopy(exact)
+        wrong['outcomes'][0]['request_id'] = wrong['captures'][0]['request_id'] = initial['captures'][1]['request_id']
+        with self.assertRaisesRegex(ValueError, 'exception identity'):
+            verify(wrong)
+        wrong = deepcopy(exact)
+        wrong['captures'][0]['error']['message'] += ' changed'
+        with self.assertRaisesRegex(ValueError, 'raw error changed'):
+            verify(wrong)
+
+    def test_one_rehashed_sdk_tail_does_not_qualify_the_other_five(self):
+        import copy
+        import tempfile
+        from shutil import copyfile
+        proof = json.loads((self.directory/'business.json').read_bytes())
+        original = proof['prior_recovery_streams']
+        with tempfile.TemporaryDirectory() as temp:
+            tempdir = Path(temp)
+            subdir = tempdir/'sdk-recovery-wire'
+            subdir.mkdir()
+            for role in original['archived_run_sha256']:
+                copyfile(self.directory/subdir.name/(role+'.json'), subdir/(role+'.json'))
+            primary = subdir/'primary.json'
+            rows = json.loads(primary.read_bytes())
+            rows['python']['2.8.1']['tail'] = rows['python']['2.8.1']['tail'][:-1]
+            primary.write_text(json.dumps(rows))
+            altered = copy.deepcopy(original)
+            altered['archived_run_sha256']['primary'] = self.matrix.sha(primary)
+            with self.assertRaisesRegex(ValueError, 'wrong recovered SDK reader'):
+                self.matrix.recovered_readers(self.evidence, tempdir, altered, {}, self.contract.VERSIONS)

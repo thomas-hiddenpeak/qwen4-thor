@@ -1,0 +1,122 @@
+{
+  "status": "PASS",
+  "scope": "native_tls_on_device",
+  "revision": 672,
+  "registered_revision_at_measurement": 670,
+  "measured_qualification_head": "b34225fd3d357e1cbf98c4ceb369e8d07711487a",
+  "merged_qualification_head": "d0b7a51a69c97df13249bd378e1680e046b8feef",
+  "measured_qualification_sha256": "402b4b2b6633646efea681ebcf6e8a8dfe18c90bd8b3b03f30b01f4e8cb4fbb0",
+  "released_payload_sha256": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+  "delivered_sha256": "15b22175f4804c3cd263a5ba5aa1dd43328edc7e45357ac86d7b74fe5e622826",
+  "engine": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+  "native_ingress_sha256": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "protocol": "ac0670ea3528ce8923708d352c37348726cd5b7f9c264266cb5e8862f4c11cc4",
+  "model": "qwen3.8-flash-next",
+  "primary": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+  "sdk_manifest": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "issuer": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/299",
+  "model_starts": 1,
+  "generation_submissions": 6,
+  "sdk_requests": 24,
+  "captures": {
+    "python-2.8.1": "f34198d9161d0728d394b536a4b2529f5a8f8b5e409ed2476b0bde7ec518105f",
+    "python-2.33.0": "5258bdb261751d7ca9d8e82b0651eeb0add6912ba49afe3facf408c3c9ffef6d",
+    "python-3.42.1": "d8b7bafa8fa4d5d8d90fc73756a3acbfae1b6262bbccd31bb131d5a4fc219ab8",
+    "python-3.55.1": "f8ad79441ba8b116b67c7fb8fc505b994f2f63b522af22fb48593ff00cb2d8ab",
+    "node-6.34.0": "b234d7c9c620935fcc84cd71acadfaaa3acf99049c54ba6d0ba0115ca22b980f",
+    "node-7.47.0": "b2f0a57e80ace848e4d542d582006063e8b814ff3fcee34523d0a366e5947fc4"
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "receipt_sha256": "8eacd7f7e5e55f9b1fe4eb57835c336e2834ff870711a956d1080bda240ba721",
+    "sample_log_sha256": "a13c6fde4fbe28ab418934bbb54c5fb7eca35fdab58f48a2e0e74f7d6d8064d4",
+    "events_sha256": "03ea3f95dbffa022d348860bc9d5ef5187405d2a61b9d697f8f7e183e006649d",
+    "samples": 40,
+    "worker_reaped": true,
+    "sampled_external_owners": 0
+  },
+  "cleanup": {
+    "protected_unchanged": true,
+    "protected_files": 20,
+    "ports_free": true,
+    "owned_model_returncode": 0
+  },
+  "model_counters": {
+    "q4t_requests_success_total": 6,
+    "q4t_generation_tokens_total": 18
+  },
+  "seconds": 37.600399353541434,
+  "actor_sha256": {
+    "runtime_cases.py": "c10bd334d4be38dfb7b463b2b41a230002fbe7586e7e2f097c0414ce6bb93759",
+    "inference_contract.py": "07fc3728c8a93ee8acbfd5bd2254409af07754b6786690c705c918a23a7e0c3e",
+    "inference_contract.mjs": "c859902be76621e5cc90cc87654c9b450be4d8b61822eb3a0e82b7224a5f78d4",
+    "run_on_device.py": "3f2c2e435fc8def5e9c65e363e4f3fd28f7bbec7917eb1fff9ca6ae6ab8911dc"
+  },
+  "observed_inputs": {
+    "plan.json": "bc1599547ac5db07c73f44cfb7b077459d079c07a16a6714f697c55af11d86a2",
+    "result.json": "49071dd728d7f00ba14ca91049b5ff8ae32f03f53437e78b50b24134fa455285",
+    "config.wire": "b18730467023d73d34dfe8bf927be4c36b8544535c873d6a10327f69e2e24a33",
+    "before.metrics": "930bc503fcf0ca93bf3605be58ef2c0b1e35992777c9e5c6e33479b8216c3be0",
+    "after.metrics": "4c7b1f5b0f373de6423f74d793ea1d601a642184dadd9d5a8dc112df5d1030b4"
+  },
+  "selector_verification": {
+    "primary": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+    "engine": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+    "protocol": "ac0670ea3528ce8923708d352c37348726cd5b7f9c264266cb5e8862f4c11cc4",
+    "model_starts": 1,
+    "sdk_requests": 12,
+    "generation_submissions": 0,
+    "generated_tokens": 0,
+    "seconds": 35.270107202231884,
+    "captures": {
+      "python-2.8.1": "70316ee9544a4e37fe9eb13f4cd0f5250d90599d956981673df36eab2a32b4d0",
+      "python-2.33.0": "31716fabc21070c7680dad5e70318de262b54d4c83593ff0f95f24bcc350b365",
+      "python-3.42.1": "1593d7642409baab7dac3946c1114753db5c8f15c9cdf174d84991c1fe375eea",
+      "python-3.55.1": "155174980fb64e1da53c7492ec617616d368bdd9f4d548bae4bf0c0db210db86",
+      "node-6.34.0": "db0e9fd55f7f501b02460402395b441f0bdb7d75bffafccb9bc05fb5f7b874f8",
+      "node-7.47.0": "8b8558a6788e569a5561a4c8f1b7701e908371fd7eab8220deb79307b24e635e"
+    },
+    "actor_sha256": {
+      "runtime_cases.py": "c10bd334d4be38dfb7b463b2b41a230002fbe7586e7e2f097c0414ce6bb93759",
+      "inference_contract.py": "538bb032b0f6e559212f96cef577ac1a61bfae55cfd198c528945f030db6dadf",
+      "inference_contract.mjs": "2f7558d9551471afe65069594b9b7244371a4aca047466242194949047a98087",
+      "selector_contract.py": "e08a98f896e3f8d87edfa56c7bc1afdef923f6b2442ec4f930393efe7bd723f0",
+      "run_on_device.py": "d8aeb36cc8c1cd2aab5e9a46e5b8c3a94afe52104082bbbbac9ea338a5c2d7d9"
+    },
+    "original_plan_sha256": "bc1599547ac5db07c73f44cfb7b077459d079c07a16a6714f697c55af11d86a2",
+    "original_result_sha256": "49071dd728d7f00ba14ca91049b5ff8ae32f03f53437e78b50b24134fa455285",
+    "lease": {
+      "status": "COMPLETED",
+      "receipt_sha256": "78e369ab4c96176087d90463fcb78b2a7b896fa24a3628fd75a02d4b37ba9731",
+      "sample_log_sha256": "cc35549593d402f0c27481b236680e28c7743309c9a876fcb05b01a5bf20d95b",
+      "events_sha256": "361e5a2d036c483322bf0f3c53e74814061b6cd28b6c63dd9e5e290a85a5327a",
+      "samples": 37,
+      "worker_reaped": true,
+      "sampled_external_owners": 0
+    },
+    "cleanup": {
+      "protected_unchanged": true,
+      "protected_files": 20,
+      "ports_free": true,
+      "owned_model_returncode": 0
+    },
+    "observed_inputs": {
+      "plan.json": "0f769b3fe94b27ddd75818cac4f444b82c49f264bef617a5dede07c004b0d8ad",
+      "result.json": "31b68d0f95a7971ecc94e4297c9d531c45f6c0f4d8688bff90be38fc67c23221",
+      "config.wire": "2a4c68a25af8932e3c6301d7b743558ddcf7196d186914ca72cbcb5302c91fac",
+      "before.metrics": "1f65de0a6c8e98b675003b90070ffa814a19c3e5b12289583e418b90abf56aa3",
+      "after.metrics": "ced9454e9b629a95146642659d19b37ea573db0c3d8c965ce09ad97279712b79"
+    }
+  },
+  "total_sdk_requests": 36,
+  "prior_recovery_streams": {
+    "revision": 660,
+    "inspection_inputs_sha256": "22745a62f8defe0123638241caeb1dc5b6391d41c2a3ae14eb1720d65238f9a2",
+    "archived_run_sha256": {
+      "fallback": "902348c261c13fcefc03ddc8e852bfaec7aed9e6e097a2a6a7349c3521f1018b",
+      "primary": "640c287dd5d9ced302f53a815da96a834653e330641056ce8293f2fc3e1fbc5e"
+    },
+    "delivery_sha256": "54b7a4241a4ddb02eba5c36de69af45b87a180b52a53fda4b4745cd33b64f8e2",
+    "managed_sha256": "3975f64ce1d4043c5584b5904a5aa8ced7cfe2403b9f93374c2fb7638d0ccd76"
+  }
+}

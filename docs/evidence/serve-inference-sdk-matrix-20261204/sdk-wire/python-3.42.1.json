@@ -1,0 +1,92 @@
+{
+  "language": "python",
+  "version": "3.42.1",
+  "captures": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "status": 400,
+      "request_id": "req-47ae6289f82c1391c510600d6758de14",
+      "content_type": "application/json",
+      "error": {
+        "message": "temperature must be in [0,2] or null",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "temperature"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "status": 400,
+      "request_id": "req-bb9006ac306e818cb8acf71855e65741",
+      "content_type": "application/json",
+      "error": {
+        "message": "metadata keys/values require at most 64/512 characters",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "metadata[\"field.with[0]\"]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/responses",
+      "status": 404,
+      "request_id": "req-db3701308f0d9f208f6e6c29b87e0662",
+      "content_type": "application/json",
+      "error": {
+        "message": "model is not registered by this server",
+        "type": "invalid_request_error",
+        "code": "model_not_found",
+        "param": "model"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "request_id": "req-eead23992acbf5292f3deb0eebdf735a",
+      "content_type": "text/event-stream"
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "chat_temperature",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "temperature",
+      "request_id": "req-47ae6289f82c1391c510600d6758de14"
+    },
+    {
+      "name": "responses_metadata",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "metadata[\"field.with[0]\"]",
+      "request_id": "req-bb9006ac306e818cb8acf71855e65741"
+    },
+    {
+      "name": "responses_model",
+      "kind": "NotFoundError",
+      "status": 404,
+      "code": "model_not_found",
+      "type": "invalid_request_error",
+      "param": "model",
+      "request_id": "req-db3701308f0d9f208f6e6c29b87e0662"
+    },
+    {
+      "name": "chat_stream",
+      "text": "42",
+      "finish": [
+        "stop"
+      ],
+      "ids": [
+        "chatcmpl-auto-3d0804ea267df0406076a9d59b05570b"
+      ],
+      "chunks": 4
+    }
+  ]
+}
