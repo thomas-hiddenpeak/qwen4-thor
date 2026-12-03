@@ -38,11 +38,16 @@ ObjectReply agent_detail::SealAgentHttp(ObjectStore& objects,
   return result;
 }
 
+void ResponsesExecution::ConfigureAgentTimeAwareness(const Json& agent) {
+  const auto* experimental = agent.Find("experimental");
+  agent_time_awareness_ =
+      experimental && experimental->GetBool("time_awareness");
+}
+
 void ResponsesExecution::ConfigureAgentSession(const Json& session,
-                                           std::string sealed_http) {
+                                               std::string sealed_http) {
   agent_session_id_ = session.GetString("id");
-  const auto* experimental = session.Find("agent")->Find("experimental");
-  agent_time_awareness_ = experimental && experimental->GetBool("time_awareness");
+  ConfigureAgentTimeAwareness(*session.Find("agent"));
   agent_http_sealed_ = std::move(sealed_http);
   agent_vaults_ = *session.Find("vault_ids");
   agent_mcp_tools_ = Array();

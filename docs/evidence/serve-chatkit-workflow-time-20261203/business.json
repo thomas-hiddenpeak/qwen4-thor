@@ -1,0 +1,202 @@
+{
+  "stage": "native TLS signed workflow UTC controls with independently typed durable replies",
+  "status": "PASS",
+  "engine_source": "6e14a54953c13de032ebe8eba4e6e5ba166a8688",
+  "candidate_engine": "9d0aa74e25aa5982973223267fdfa94d1f4cfae8a31b789d5070a361cf45e160",
+  "protocol": "2d640ba198cb7dd176383dbeab49c77086f4ae0cba1cba42ed5ea60de2f89bc2",
+  "protocol_sources": 1122,
+  "previous_revision": 664,
+  "previous_engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "registered_primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+  "registered_intent": "STOPPED",
+  "sdk": "openai-node@7.47.0",
+  "runs": {
+    "04": {
+      "source": "d7e02b0d3d0d511ae8d275abf6bee414786b841b",
+      "actor": "cb620c6a59290091989c2b2796e0acc474ce5f6b10b6f84e7a69256c3c94a40e",
+      "verifier": "6c5a4845b33445ee5775e6941c6bbb7c65c80a08ec07f5ceb712dec5f30abc25",
+      "plan": "4575d256b087e3d5d8ec9723e2fec6d590051bb879e84e2458dd5934d80a9380",
+      "lease": "9ac6fe24eb57723cd0b16b7ac9d26ab4efc845c1d6dd40c40026e4f3be6cb50f",
+      "post": "cdb13116c3c8cba18e3c2a64b555ec255db4735a4642a8a44ea5f5fa390a58dc",
+      "samples": 103,
+      "starts": 2,
+      "browser_calls": 6
+    },
+    "05": {
+      "source": "6e14a54953c13de032ebe8eba4e6e5ba166a8688",
+      "actor": "3dadbc6599603a218c1e46f92ce3e163ca12d598415a93615618b88705edb492",
+      "verifier": "9add7ac4cd39dfc1b09f115e99894bc7ec4ce802719518991c5be8e0a0dd1986",
+      "plan": "3c2a53120159d1ba0028666fb337462ed4e739bb67a404dadfea00d0e1173270",
+      "lease": "b388b639fd92c4d30fc94981a1e1fab713a6a951fa983f973d355eccbcdcdb25",
+      "post": "737b30af21bf70fcafd340ca7c4508e59746db6dc805cbd7d97d4050089d1011",
+      "samples": 38,
+      "starts": 1,
+      "browser_calls": 2
+    }
+  },
+  "roles": {
+    "primary": {
+      "04": {
+        "accepted": {
+          "direct": {
+            "response": "resp_a4bcd302f7af38ca9ca625206b9f4119",
+            "thread": "cthr_e359c788ba7eeab5ece7f083c5d8c7a8",
+            "item": "msg_f8c06e1e37ac2cd3a8185abbfb575a29",
+            "minute_or_control": "2026-12-02T22:32Z",
+            "earliest": "2026-12-02T22:32Z",
+            "latest": "2026-12-02T22:32Z",
+            "child": null
+          },
+          "child": {
+            "response": "resp_3de3669371a84fb71214e8d6429954f4",
+            "thread": "cthr_5ceb206f8451d6e8292247a6fa1f8667",
+            "item": "msg_fdc6554ef282a8f32b9cb6b8ffad5551",
+            "minute_or_control": "2026-12-02T22:32Z",
+            "earliest": "2026-12-02T22:32Z",
+            "latest": "2026-12-02T22:32Z",
+            "child": {
+              "child_item": "msg_b84bd4b1c7e01b5eb673e973310b6f86",
+              "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+              "spawn": "call_resp_3de3669371a84fb71214e8d6429954f4_0",
+              "waits": [
+                "call_resp_3de3669371a84fb71214e8d6429954f4_round_1f587d6f2312c3f18ea05dc6b55814bb_0"
+              ]
+            }
+          },
+          "disabled": {
+            "response": "resp_810eae7b14a8483d46495f88439f645e",
+            "thread": "cthr_d0c38b426e532a1bfc8d4bfc908d5671",
+            "item": "msg_cea5092ca0c969535eaadcd2a90f5188",
+            "minute_or_control": "NO_CLOCK",
+            "earliest": "2026-12-02T22:32Z",
+            "latest": "2026-12-02T22:32Z",
+            "child": null
+          }
+        },
+        "public_wires": {
+          "direct": "1faebb509e6fd2ab7b2b8eb5850f08c96bc28f0e1eebed9f07fa932b3e3f640a",
+          "child": "8cd1070db23c1a4a48c3f917bbfc5f6c62ed45d89d2e1a521fd99777cc6464d5",
+          "disabled": "46f1f2961f0ca40e5bdfb9d71117f81d9687d03bee55bd1b231bcf5cc9f39f5d"
+        },
+        "config": "31b77bd96436daf788cf2650c3336c4699d31f8031b1cd65d725f710c684cf6b",
+        "capabilities": "bba1150ff9892d766a8b96feb4e713e5c6597b16d6c5c5f25e92488a743fe653",
+        "seconds": 50.875,
+        "startup_seconds": 31.629,
+        "raw": "4daaa089a770120d005c5b1fb299d8e029e1a8e1dc6d0ca77f530640b5d0a5ec",
+        "exit": 0
+      }
+    },
+    "light": {
+      "04": {
+        "accepted": {
+          "child": {
+            "response": "resp_5b7efd9d9cf6f32acde9bb59b16b9b94",
+            "thread": "cthr_1b56736e6f564551d3af7a09abcd8a70",
+            "item": "msg_5f8d93d5a9c286acde01aa065a4260ed",
+            "minute_or_control": "2026-12-02T22:33Z",
+            "earliest": "2026-12-02T22:33Z",
+            "latest": "2026-12-02T22:33Z",
+            "child": {
+              "child_item": "msg_2b4715818a3bbc27b9cebf85228e9cb3",
+              "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+              "spawn": "call_resp_5b7efd9d9cf6f32acde9bb59b16b9b94_0",
+              "waits": [
+                "call_resp_5b7efd9d9cf6f32acde9bb59b16b9b94_round_e9045c0871d496d104a6e670cf5d39d1_0"
+              ]
+            }
+          },
+          "disabled": {
+            "response": "resp_f52ef719dc893b72e18a0d7d0c59f4fa",
+            "thread": "cthr_156b13021fbc88e30a6b98115fb6b052",
+            "item": "msg_652886161535297d2867bbb9e6f16ae7",
+            "minute_or_control": "NO_CLOCK",
+            "earliest": "2026-12-02T22:33Z",
+            "latest": "2026-12-02T22:33Z",
+            "child": null
+          }
+        },
+        "public_wires": {
+          "direct": "2c9a5e2b31b353f1178231b55da5a73d38c301f0bd2da5abd403551845455973",
+          "child": "0a1d3028e4b17c95d22836c3117dde5743d61bfbc80cd6ab92fcf85fcfc977c6",
+          "disabled": "834a1e321de11c6489cbc6fd71ebcb881c6c8f5be3e830cd26e29a35c7529a93"
+        },
+        "config": "88d8016436422f6754684e7ca910bf752de8278f2d8e8110a8263db45fb9ec4d",
+        "capabilities": "e4e2d52dc1497516e22b57a75336b323dca481ac5183df3a633ff90ac44538c0",
+        "seconds": 50.761,
+        "startup_seconds": 29.523,
+        "raw": "95a8b8b624b17e32a02cd23a2e2ac1650fd4ac96700b81375babd00e3d55b69a",
+        "exit": 0
+      },
+      "05": {
+        "accepted": {
+          "direct": {
+            "response": "resp_e022d126fbf3c8d963913973cccd7f05",
+            "thread": "cthr_79ca36d7d8dab5bd0bf39845e767a701",
+            "item": "msg_1c9bafc3aa152cb89b0e028c3ddff781",
+            "minute_or_control": "2026-12-02T22:38Z",
+            "earliest": "2026-12-02T22:38Z",
+            "latest": "2026-12-02T22:38Z",
+            "child": null
+          },
+          "ordinary": {
+            "response": "resp_1922712ed18e8cae436694fcc627ab9b",
+            "thread": "cthr_0b6d06845641992092fddb54d47ae266",
+            "item": "msg_72972c6bc918726d420840aa9dc54f6f",
+            "minute_or_control": "2026-12-02T22:38Z",
+            "earliest": "2026-12-02T22:38Z",
+            "latest": "2026-12-02T22:38Z",
+            "child": null
+          }
+        },
+        "public_wires": {
+          "direct": "d05ec76204648dc83fe6aa22b997ae2f4a6584bbf60ca22aa24aa404db67de44",
+          "ordinary": "8705ea4c01f7ad66eb534d7524f082795c86d3506ae09801208189f1df4faa62"
+        },
+        "config": "c1fbbbc690a8b8485f0c2385756ea7e5bf2d0122362d86085456a253d02e1b7b",
+        "capabilities": "e4e2d52dc1497516e22b57a75336b323dca481ac5183df3a633ff90ac44538c0",
+        "seconds": 35.647,
+        "startup_seconds": 29.228,
+        "raw": "f97fc75a04adc1e7e8233287fe8b3edc4b3dacf9cb924eeaaa6fff02a69b96c5",
+        "exit": 0
+      }
+    }
+  },
+  "backend_model_starts": 3,
+  "browser_generations": 8,
+  "strict_text_results": 7,
+  "first_sweep_failure": {
+    "thread": "cthr_97709e4813943f377ca2679f71feac25",
+    "response": "resp_197583b867508e74aa1b09a71f72ca05",
+    "record": "d79a4127bb69df2639d0fbe98bc2ae5cd5b0ef68356b6617c4d836ca8dcf207d",
+    "id": "msg_0236ae2c6c89ec788ef14dc2c5b922ad",
+    "minute": "2026-12-02T22:33Z",
+    "public_type": "output_text",
+    "native_type": "refusal",
+    "native_done": "response.refusal.done",
+    "text_done": false,
+    "original_model_tokens_saved": false,
+    "response_sse": "2c9a5e2b31b353f1178231b55da5a73d38c301f0bd2da5abd403551845455973"
+  },
+  "identical_light_request": true,
+  "retained_inputs_equal_except_allocated_id": true,
+  "original_item_id": "item_c3528a03af98374ac26a72496ea96cc6",
+  "retry_item_id": "item_f57a308a42ea0d8e55b5adc9ad537ad0",
+  "strict_capacity_controls": 6,
+  "additional_ordinary_question_passed": true,
+  "preceding_model_starts": 3,
+  "preceding_browser_generations": 6,
+  "prior_trials": {
+    "first-http.json": "a6cb1dee690fb65f70d78d06be2e54da48fee62bba5a6d7fa946530f07feed79",
+    "second-http.json": "78ef274cbd06145db25f0c9501f243c44ddb6ae72d75d808975bfa09b9b0f85a",
+    "third-http.json": "96b6af73375a51b50dfeb7922a39d14cb7ee37ebee886e776f805f96b7409716",
+    "fourth-http.json": "6fed32281ab7c67e105ace26e100e84719833b55acdb9f41f5f79e2768b75d4a"
+  },
+  "cpu": "8c7a3964d21b48fafb7a085cffcb7d7d3228ca902022aeefec44328f26e55f2d",
+  "unavailable_cpu": "fdb6929da15316cdb73800f30d801e49773cd2d7e15e0d28692c2376450bd0c3",
+  "receipt_reader_checks": 7,
+  "strict_nvml_samples": 141,
+  "processes_reaped": 3,
+  "protected_files": 20,
+  "engine_issued": false,
+  "production_config_modified": false
+}

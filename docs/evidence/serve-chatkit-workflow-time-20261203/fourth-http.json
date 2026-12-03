@@ -1,0 +1,117 @@
+{
+  "status": "FAIL",
+  "scope": "six public replies succeeded; one native message was a typed refusal",
+  "source": "d7e02b0d3d0d511ae8d275abf6bee414786b841b",
+  "engine": "9d0aa74e25aa5982973223267fdfa94d1f4cfae8a31b789d5070a361cf45e160",
+  "protocol": "2d640ba198cb7dd176383dbeab49c77086f4ae0cba1cba42ed5ea60de2f89bc2",
+  "source_actor": "cb620c6a59290091989c2b2796e0acc474ce5f6b10b6f84e7a69256c3c94a40e",
+  "source_reader": "6c5a4845b33445ee5775e6941c6bbb7c65c80a08ec07f5ceb712dec5f30abc25",
+  "prerequisite": "fdb6929da15316cdb73800f30d801e49773cd2d7e15e0d28692c2376450bd0c3",
+  "roles": {
+    "primary": {
+      "accepted": {
+        "direct": {
+          "response": "resp_a4bcd302f7af38ca9ca625206b9f4119",
+          "thread": "cthr_e359c788ba7eeab5ece7f083c5d8c7a8",
+          "item": "msg_f8c06e1e37ac2cd3a8185abbfb575a29",
+          "minute_or_control": "2026-12-02T22:32Z",
+          "earliest": "2026-12-02T22:32Z",
+          "latest": "2026-12-02T22:32Z",
+          "child": null
+        },
+        "child": {
+          "response": "resp_3de3669371a84fb71214e8d6429954f4",
+          "thread": "cthr_5ceb206f8451d6e8292247a6fa1f8667",
+          "item": "msg_fdc6554ef282a8f32b9cb6b8ffad5551",
+          "minute_or_control": "2026-12-02T22:32Z",
+          "earliest": "2026-12-02T22:32Z",
+          "latest": "2026-12-02T22:32Z",
+          "child": {
+            "child_item": "msg_b84bd4b1c7e01b5eb673e973310b6f86",
+            "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+            "spawn": "call_resp_3de3669371a84fb71214e8d6429954f4_0",
+            "waits": [
+              "call_resp_3de3669371a84fb71214e8d6429954f4_round_1f587d6f2312c3f18ea05dc6b55814bb_0"
+            ]
+          }
+        },
+        "disabled": {
+          "response": "resp_810eae7b14a8483d46495f88439f645e",
+          "thread": "cthr_d0c38b426e532a1bfc8d4bfc908d5671",
+          "item": "msg_cea5092ca0c969535eaadcd2a90f5188",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-02T22:32Z",
+          "latest": "2026-12-02T22:32Z",
+          "child": null
+        }
+      },
+      "wires": {
+        "direct": "1faebb509e6fd2ab7b2b8eb5850f08c96bc28f0e1eebed9f07fa932b3e3f640a",
+        "child": "8cd1070db23c1a4a48c3f917bbfc5f6c62ed45d89d2e1a521fd99777cc6464d5",
+        "disabled": "46f1f2961f0ca40e5bdfb9d71117f81d9687d03bee55bd1b231bcf5cc9f39f5d"
+      },
+      "seconds": 50.875,
+      "result": "4daaa089a770120d005c5b1fb299d8e029e1a8e1dc6d0ca77f530640b5d0a5ec"
+    },
+    "light": {
+      "accepted": {
+        "child": {
+          "response": "resp_5b7efd9d9cf6f32acde9bb59b16b9b94",
+          "thread": "cthr_1b56736e6f564551d3af7a09abcd8a70",
+          "item": "msg_5f8d93d5a9c286acde01aa065a4260ed",
+          "minute_or_control": "2026-12-02T22:33Z",
+          "earliest": "2026-12-02T22:33Z",
+          "latest": "2026-12-02T22:33Z",
+          "child": {
+            "child_item": "msg_2b4715818a3bbc27b9cebf85228e9cb3",
+            "task": "Read the current UTC minute from your own system instructions and reply only as YYYY-MM-DDTHH:MMZ.",
+            "spawn": "call_resp_5b7efd9d9cf6f32acde9bb59b16b9b94_0",
+            "waits": [
+              "call_resp_5b7efd9d9cf6f32acde9bb59b16b9b94_round_e9045c0871d496d104a6e670cf5d39d1_0"
+            ]
+          }
+        },
+        "disabled": {
+          "response": "resp_f52ef719dc893b72e18a0d7d0c59f4fa",
+          "thread": "cthr_156b13021fbc88e30a6b98115fb6b052",
+          "item": "msg_652886161535297d2867bbb9e6f16ae7",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-02T22:33Z",
+          "latest": "2026-12-02T22:33Z",
+          "child": null
+        }
+      },
+      "wires": {
+        "direct": "2c9a5e2b31b353f1178231b55da5a73d38c301f0bd2da5abd403551845455973",
+        "child": "0a1d3028e4b17c95d22836c3117dde5743d61bfbc80cd6ab92fcf85fcfc977c6",
+        "disabled": "834a1e321de11c6489cbc6fd71ebcb881c6c8f5be3e830cd26e29a35c7529a93"
+      },
+      "seconds": 50.761,
+      "result": "95a8b8b624b17e32a02cd23a2e2ac1650fd4ac96700b81375babd00e3d55b69a"
+    }
+  },
+  "light_direct_failure": {
+    "thread": "cthr_97709e4813943f377ca2679f71feac25",
+    "response": "resp_197583b867508e74aa1b09a71f72ca05",
+    "record": "d79a4127bb69df2639d0fbe98bc2ae5cd5b0ef68356b6617c4d836ca8dcf207d",
+    "id": "msg_0236ae2c6c89ec788ef14dc2c5b922ad",
+    "minute": "2026-12-02T22:33Z",
+    "public_type": "output_text",
+    "native_type": "refusal",
+    "native_done": "response.refusal.done",
+    "text_done": false,
+    "original_model_tokens_saved": false,
+    "response_sse": "2c9a5e2b31b353f1178231b55da5a73d38c301f0bd2da5abd403551845455973"
+  },
+  "model_starts": 2,
+  "browser_calls": 6,
+  "strict_text_successes": 5,
+  "public_contents_correct": 6,
+  "samples": 103,
+  "lease": "9ac6fe24eb57723cd0b16b7ac9d26ab4efc845c1d6dd40c40026e4f3be6cb50f",
+  "post": "cdb13116c3c8cba18e3c2a64b555ec255db4735a4642a8a44ea5f5fa390a58dc",
+  "protected_equal": 20,
+  "processes_reaped": 2,
+  "reader_controls": 7,
+  "reader_control_log": "83166b089fbcb82fac63f22522fa6ae99bb5e46368cd35d756277fd463dd6346"
+}

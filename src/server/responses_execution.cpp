@@ -333,6 +333,8 @@ ObjectReply ResponsesExecution::Prepare(
                                  agent_session_id_, chatkit_thread, retry);
   if (!resolved.ok()) return resolved;
   plan_.chatkit_thread_id = chatkit_thread;
+  plan_.chatkit_time_awareness =
+      !chatkit_thread.empty() && agent_time_awareness_;
   if (!chatkit_mcp_session.empty()) {
     if (chatkit_thread.empty() || !chatkit_mcp_session.starts_with("cksess_") ||
         !ValidId(chatkit_mcp_session))
@@ -639,6 +641,7 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
   access_ = std::move(access);
   auto restored = state_.LoadPlan(id, access_, &plan_, true);
   if (!restored.ok()) return restored;
+  agent_time_awareness_ = plan_.chatkit_time_awareness;
   const auto& snapshot = Field(restored.value, "response");
   if (snapshot.GetString("status") != "queued" ||
       !snapshot.GetBool("background"))
@@ -904,6 +907,9 @@ ObjectReply ResponsesExecution::StartRunning(std::string* wire) {
   wire->clear();
   if (!begun_ || plan_.finished || commit_unknown_)
     return Error(500, "response_state_invalid", "Invalid response start");
+  // A prepared background request can spend minutes behind earlier work.
+  if (!generation_.RefreshAgentUtc())
+    return Error(503, "response_state_invalid", "Queued UTC guidance changed");
   if (!plan_.assistant_thread_id.empty()) {
     auto budget = assistant_detail::LoadRunPromptBudget(
         objects_, access_, plan_, &assistant_prompt_remaining_);

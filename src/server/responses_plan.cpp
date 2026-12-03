@@ -29,6 +29,7 @@
 namespace q4t::server {
 namespace {
 using namespace responses_detail;
+constexpr std::string_view kAgentUtcPrefix = "Current UTC time: ";
 Status Invalid(ChatPlanError* error, std::string path, std::string message) {
   *error = {"invalid_request", std::move(path)};
   return Status::Fail(std::move(message));
@@ -713,6 +714,39 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
   return {};
 }
 
+std::string CurrentAgentUtcReminder() {
+  const auto now = std::chrono::floor<std::chrono::seconds>(
+      std::chrono::system_clock::now());
+  return std::format("{}{:%FT%TZ}.", kAgentUtcPrefix, now);
+}
+
+bool ResponsesGenerationPlan::RefreshAgentUtc() {
+  if (!agent_utc_offset) return true;
+  const auto reminder = CurrentAgentUtcReminder();
+  const auto slot = [&](io::Json& request) -> std::string* {
+    const auto* messages = request.GetArray("messages");
+    if (!messages || messages->array.empty()) return nullptr;
+    const auto& first = messages->array.front();
+    const auto* content = first.Find("content");
+    if (first.GetString("role") != "system" || !content ||
+        !content->IsString() || *agent_utc_offset > content->str.size())
+      return nullptr;
+    const auto line = std::string_view(content->str).substr(*agent_utc_offset);
+    if (!line.starts_with(kAgentUtcPrefix) || line.size() <= reminder.size() ||
+        line[reminder.size()] != '\n')
+      return nullptr;
+    return &Field(Field(request, "messages").array.front(), "content").str;
+  };
+  auto* text = slot(generation_request);
+  auto* normalized =
+      chat.normalized_request ? slot(*chat.normalized_request) : nullptr;
+  if (!text || (chat.normalized_request && !normalized)) return false;
+  text->replace(*agent_utc_offset, reminder.size(), reminder);
+  if (normalized)
+    normalized->replace(*agent_utc_offset, reminder.size(), reminder);
+  return true;
+}
+
 Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
                                   const io::Json& resolved_input,
                                   const ChatPlanConfig& config,
@@ -752,9 +786,11 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   if (envelope.agent_time_awareness) {
     // Each new model step, including a tool continuation, gets the live UTC
     // time. Keep the reminder out of stored messages and SDK item history.
-    const auto now = std::chrono::floor<std::chrono::seconds>(
-        std::chrono::system_clock::now());
-    guidance += std::format("Current UTC time: {:%FT%TZ}.\n", now);
+    result.agent_utc_offset = guidance.size();
+    guidance += CurrentAgentUtcReminder() + '\n';
+  } else if (envelope.managed_agent_tools) {
+    guidance += kAgentClockUnavailable;
+    guidance += '\n';
   }
   if (envelope.personality == "friendly")
     guidance +=
@@ -779,12 +815,27 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
     guidance += '\n';
   }
   if (!guidance.empty()) {
-    Field(chat, "messages")
-        .array.insert(Field(chat, "messages").array.begin(),
-                      Object({{"role", String("system")},
-                              {"content", String(guidance)}}));
-    for (auto& boundary : result.input.cache_boundaries)
-      ++boundary.message_index;
+    auto& messages = Field(chat, "messages").array;
+    if (envelope.managed_agent_tools &&
+        !result.input.message_paths.empty() &&
+        result.input.message_paths.front() == "instructions" &&
+        !messages.empty() &&
+        messages.front().GetString("role") == "developer") {
+      // The signed workflow and its clock context share one model system turn.
+      // Only the instructions field has this origin. Caller-supplied input
+      // messages keep their own roles, content and cache boundaries.
+      auto text = messages.front().GetString("content") + '\n';
+      if (result.agent_utc_offset) *result.agent_utc_offset += text.size();
+      text += guidance;
+      Set(&messages.front(), "role", String("system"));
+      Set(&messages.front(), "content", String(std::move(text)));
+    } else {
+      messages.insert(
+          messages.begin(),
+          Object({{"role", String("system")}, {"content", String(guidance)}}));
+      for (auto& boundary : result.input.cache_boundaries)
+        ++boundary.message_index;
+    }
   }
   if (envelope.reasoning_context == "current_turn") {
     auto& messages = Field(chat, "messages").array;

@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "stage": "cpu_signed_workflow_time",
+  "baseline": "45ad35fe422f40d99a70817208023b8155ff5b5c",
+  "initial_control": {
+    "native_agent_utc": true,
+    "enabled_browser_utc": false,
+    "disabled_browser_utc": false,
+    "browser_turns": 2,
+    "native_log": "d1f0351bb698063ddcd3c9c06144505ef27322ced5f223bcecade734cbff5587",
+    "browser_log": "a777961e5c94117523652356e85c990ce708ad516ed46634098ad1026ba7241f",
+    "fixture": "2ba945627840151265a24b292e51f198e2d4743004f8862ef1c3d8fb76eff0df"
+  },
+  "signed_clock": {
+    "issued_while_enabled": true,
+    "fresh_grant_disabled_on_same_thread": true,
+    "queued_setting_survives": true,
+    "legacy_queued_default": false,
+    "rejected_invalid_type": true,
+    "rejected_missing_thread": true,
+    "utc_text_is_model_only": true,
+    "managed_child_prompt_uses_same_setting": true
+  },
+  "tests": [
+    "agent_session_time_reminders_refresh_only_in_the_model_prompt",
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "chatkit_queued_clock_restores_its_admitted_setting",
+    "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+    "prompt_queue_restores_frozen_version_after_registry_change_and_delete",
+    "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery"
+  ],
+  "cpu_log": "95e76c4d7ea6d76c92ce1487e0dcf08f95ba69bc15f278eeea8d797fd6580feb",
+  "host_binary": "c4e2d4b0cd930b51d95d7bc87f3e55d73b89516b0f1ebfef46ecac5e35c07a15",
+  "source_files": {
+    "include/q4t/server/responses_execution.h": "ff7383354e53af5336e603ca65bffe44cf8be9fd065cf27337459f7004194ebd",
+    "include/q4t/server/responses_plan.h": "316f1fd40387068c1ca921ffcbd2447768c60e4ee93935a1cad320f5c1296c79",
+    "include/q4t/server/responses_state.h": "d401cdc6c7bf38f8d70b7f3f6aba2b145c04f061b98136e736d2df98a2f719f0",
+    "src/server/agent_session_mcp.cpp": "b6ef0ddd5670bf6392aa5487b8ed3b45836f46f1c2c915ea6ddead486fb3d6b8",
+    "src/server/chatkit_client.cpp": "8d9f6028f9d80e7ff5511bc5331cb929368e72aa47cb66a208f1651820ac91f4",
+    "src/server/responses_agent_execution.cpp": "5e1878e495042657f7f3e4fc8a1f091ef04681152f33e2891c862e0c870cf6cd",
+    "src/server/responses_execution.cpp": "b98ce6ad07c1c74e92568cf9e1fdef18103b63b34e62d5ca169c4ce93a70e635",
+    "src/server/responses_plan.cpp": "76fa5538e8f90d9907db3baadeb9652d4d989c91d1a638e06f4ad0da892b590b",
+    "src/server/responses_state.cpp": "6dbba227241eccfb7ff1b5a61c097abc095e36095da50e78eb050121153230ee"
+  },
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "model_starts": 0,
+  "physical_http_business": false
+}

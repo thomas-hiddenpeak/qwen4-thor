@@ -52,6 +52,7 @@ struct ResponseStatePlan {
   std::string eval_run_id;
   bool eval_shutdown = false;
   std::string chatkit_thread_id;
+  bool chatkit_time_awareness = false;
   // Session that admitted the turn, including when another session created
   // the thread. Its encrypted deployment snapshot authorizes MCP execution.
   std::string chatkit_mcp_session_id;

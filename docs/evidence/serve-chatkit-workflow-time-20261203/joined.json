@@ -1,0 +1,139 @@
+{
+  "status": "PASS",
+  "scope": "one signed model system instruction with an independently refreshed UTC position",
+  "tests": [
+    "agent_session_time_reminders_refresh_only_in_the_model_prompt",
+    "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+    "chatkit_queued_clock_restores_its_admitted_setting",
+    "chatkit_http_delegates_from_signed_workflow_and_rewinds_child",
+    "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+    "prompt_queue_restores_frozen_version_after_registry_change_and_delete",
+    "responses_hosted_agents_keep_selection_and_budget_after_queue_recovery",
+    "chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker",
+    "agent_utc_refresh_preserves_other_times_in_both_model_plans",
+    "chatkit_workflow_instructions_and_live_clock_share_one_system_turn"
+  ],
+  "cpu_log": "6250b807acefe59fd7e554f4d013449ea06fd23c4179f58a75f6d6269720558e",
+  "host": "acbc7de4dae4916a4980670b9535c6d1bb0c5576e425356bd33a2ecf108cf54a",
+  "source_files": {
+    "include/q4t/server/responses_execution.h": "ff7383354e53af5336e603ca65bffe44cf8be9fd065cf27337459f7004194ebd",
+    "include/q4t/server/responses_plan.h": "5b5b983587ff4bbaaa0bf36e3eb1b6d377c336ed15a8b95c81a94646f457d3ee",
+    "include/q4t/server/responses_state.h": "d401cdc6c7bf38f8d70b7f3f6aba2b145c04f061b98136e736d2df98a2f719f0",
+    "src/server/agent_session_mcp.cpp": "b6ef0ddd5670bf6392aa5487b8ed3b45836f46f1c2c915ea6ddead486fb3d6b8",
+    "src/server/chatkit_client.cpp": "8d9f6028f9d80e7ff5511bc5331cb929368e72aa47cb66a208f1651820ac91f4",
+    "src/server/responses_agent_execution.cpp": "5e1878e495042657f7f3e4fc8a1f091ef04681152f33e2891c862e0c870cf6cd",
+    "src/server/responses_execution.cpp": "817e01fd579331ba26092e9dc785842f94f054fc60b421c0ea517eb71f9bfa38",
+    "src/server/responses_plan.cpp": "f216095f1a630d97b6515a24635e5e59b8ec90fe20b3c9c12dbe973440af37ce",
+    "src/server/responses_state.cpp": "6dbba227241eccfb7ff1b5a61c097abc095e36095da50e78eb050121153230ee"
+  },
+  "test_source": "181dca64302f57084de9c5740f9ef6187b97df6bd7c25d7ea8748e4ac6e9ce8c",
+  "previous_queue": "5d5ff2d8d726afa318e7b35b0aa47132bf0a666bfcdde54b40502096cb6a20ab",
+  "previous_http": [
+    "a6cb1dee690fb65f70d78d06be2e54da48fee62bba5a6d7fa946530f07feed79",
+    "78ef274cbd06145db25f0c9501f243c44ddb6ae72d75d808975bfa09b9b0f85a"
+  ],
+  "previous_candidate": "f68204bde6f364b1521dd01f84b2401a4d184fed729a2c650e92918a073e6505",
+  "engine": "1023b39853fcab2d2ad65e16e97415b43d70f8dd1aee643b2ca84e5daacdec05",
+  "protocol": "d32d8b4f0f28be95a2d09500a6467e119232c12379c8df3b7cf793304557d227",
+  "replay": [
+    {
+      "attempt": "http-01",
+      "enabled": true,
+      "http_answer": "2026-12-02T21:55Z",
+      "source_record": "d24a06471cfea343301e0a8410f49ad57350907b8a083615897223385f5be132",
+      "tokens": 993,
+      "prompt": "d2f8dcf99e96456cfbe98129bed7c3e3f90d46b2d2e9ab911f3b1f0734359e84",
+      "clock_block": [
+        0
+      ],
+      "instructions_block": [
+        0
+      ],
+      "roles": [
+        "system",
+        "user"
+      ],
+      "current_render_time": [
+        "2026-12-02T22:15:24Z"
+      ],
+      "request_instruction_sha": "0feb72b7f22d26316b9ed5228cea17bf977ff32ed17bf4b2581dfaea8946cefd",
+      "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+    },
+    {
+      "attempt": "http-01",
+      "enabled": false,
+      "http_answer": "2026-12-02T21:55Z",
+      "source_record": "d24a06471cfea343301e0a8410f49ad57350907b8a083615897223385f5be132",
+      "tokens": 966,
+      "prompt": "f5ed23e712961bba72e435aca631ba58005f641091725ab271f6c61c19d509f6",
+      "clock_block": [],
+      "instructions_block": [
+        0
+      ],
+      "roles": [
+        "system",
+        "user"
+      ],
+      "current_render_time": [],
+      "request_instruction_sha": "0feb72b7f22d26316b9ed5228cea17bf977ff32ed17bf4b2581dfaea8946cefd",
+      "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+    },
+    {
+      "attempt": "http-02",
+      "enabled": true,
+      "http_answer": "NO_CLOCK",
+      "source_record": "377362333349b11e2d781c6d94b314d758a1da50e6fba8d9a6b998939c2460a7",
+      "tokens": 1029,
+      "prompt": "ae25520d48972337e50881f72e9a09b61ce03bc5cb011724098418f43d86ecf4",
+      "clock_block": [
+        0
+      ],
+      "instructions_block": [
+        0
+      ],
+      "roles": [
+        "system",
+        "user"
+      ],
+      "current_render_time": [
+        "2026-12-02T22:15:24Z"
+      ],
+      "request_instruction_sha": "2e8eeaa2923f319495c8501215a03535ef787e7941fb7e90c8281f3c0b2e6570",
+      "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+    },
+    {
+      "attempt": "http-02",
+      "enabled": false,
+      "http_answer": "NO_CLOCK",
+      "source_record": "377362333349b11e2d781c6d94b314d758a1da50e6fba8d9a6b998939c2460a7",
+      "tokens": 1002,
+      "prompt": "eba45875f904a5f92d906e88f1d94857628dcead3def9c971f27eeec0d4d19e5",
+      "clock_block": [],
+      "instructions_block": [
+        0
+      ],
+      "roles": [
+        "system",
+        "user"
+      ],
+      "current_render_time": [],
+      "request_instruction_sha": "2e8eeaa2923f319495c8501215a03535ef787e7941fb7e90c8281f3c0b2e6570",
+      "identical_user_question_sha": "7915baaaf089228188df08b5bf611dfafb702849f282ed802b20d8279a7e3d9a"
+    }
+  ],
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "source_audit_log": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+  "warnings": 0,
+  "model_starts": 0,
+  "real_model_qualified": false
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -72,6 +73,9 @@ struct ResponsesGenerationPlan {
   ChatRequestPlan chat;
   size_t truncated_items = 0;
   std::vector<size_t> input_source_indices;
+  // Byte offset in the service-authored first system message.
+  std::optional<size_t> agent_utc_offset;
+  bool RefreshAgentUtc();
 };
 
 struct ResponsesSummaryPlan {
@@ -105,6 +109,12 @@ Status ValidateResponsesPreparation(const ResponsesEnvelope& envelope,
                                     const ChatPlanConfig& config,
                                     io::Json* effective_tools,
                                     ChatPlanError* error);
+
+// Sample UTC for one model step. Persist only the decision to add this prompt.
+std::string CurrentAgentUtcReminder();
+inline constexpr char kAgentClockUnavailable[] =
+    "No live UTC clock reading was supplied for this step. "
+    "Do not guess the current date or time.";
 
 // resolved_input includes the authorized previous/conversation history and
 // resolved media. No I/O here. Instructions always belong to the new request.

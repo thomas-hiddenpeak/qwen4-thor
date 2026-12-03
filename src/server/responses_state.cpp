@@ -124,6 +124,8 @@ Json SavedResponse(ResponseStatePlan& plan, const Json& response,
   if (plan.eval_shutdown) Set(&result, "eval_shutdown", Boolean(true));
   if (!plan.chatkit_thread_id.empty()) {
     Set(&result, "chatkit_thread_id", String(plan.chatkit_thread_id));
+    if (plan.chatkit_time_awareness)
+      Set(&result, "chatkit_time_awareness", Boolean(true));
     if (!plan.chatkit_mcp_session_id.empty())
       Set(&result, "chatkit_mcp_session_id",
           String(plan.chatkit_mcp_session_id));
@@ -769,6 +771,10 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
       plan->chatkit_item_times = *times;
     }
   }
+  const auto* clock = data->Find("chatkit_time_awareness");
+  if (clock && (!data->Has("chatkit_thread_id") || !clock->IsBool()))
+    return StateError("Invalid ChatKit clock setting");
+  plan->chatkit_time_awareness = clock && clock->boolean;
   if (const auto* session = data->Find("chatkit_mcp_session_id")) {
     if (plan->chatkit_thread_id.empty() || !session->IsString() ||
         !session->str.starts_with("cksess_") || !ValidId(session->str))

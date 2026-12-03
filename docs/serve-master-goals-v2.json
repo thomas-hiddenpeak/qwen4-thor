@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
         "evidence/serve-chatkit-agent-workflow-20261203/business.json",
@@ -1372,6 +1373,18 @@
         "issued": false,
         "qualification": "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
         "packages": "evidence/serve-chatkit-agent-workflow-20261203/packages.json"
+      },
+      "signed_workflow_utc_20261203": {
+        "state": "physical_http_verified_candidate",
+        "registered_revision": 664,
+        "engine": "9d0aa74e25aa5982973223267fdfa94d1f4cfae8a31b789d5070a361cf45e160",
+        "roles": [
+          "primary",
+          "light"
+        ],
+        "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
+        "original_typed_refusal_retained": true,
+        "issued": false
       }
     },
     {
@@ -3839,6 +3852,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
         "evidence/serve-chatkit-agent-workflow-20261203/business.json",
@@ -4861,6 +4875,18 @@
         "delivery": "evidence/serve-chatkit-agent-workflow-20261203/delivery.json",
         "original_grant_reused": true,
         "tenant_quota_unchanged": true
+      },
+      "signed_workflow_utc_20261203": {
+        "state": "physical_http_verified_candidate",
+        "registered_revision": 664,
+        "engine": "9d0aa74e25aa5982973223267fdfa94d1f4cfae8a31b789d5070a361cf45e160",
+        "roles": [
+          "primary",
+          "light"
+        ],
+        "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
+        "original_typed_refusal_retained": true,
+        "issued": false
       }
     },
     {
@@ -13459,6 +13485,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
         "evidence/serve-chatkit-agent-workflow-20261203/business.json",
@@ -15044,6 +15071,18 @@
         "delivery": "evidence/serve-chatkit-agent-workflow-20261203/delivery.json",
         "original_grant_reused": true,
         "tenant_quota_unchanged": true
+      },
+      "signed_workflow_utc_20261203": {
+        "state": "physical_http_verified_candidate",
+        "registered_revision": 664,
+        "engine": "9d0aa74e25aa5982973223267fdfa94d1f4cfae8a31b789d5070a361cf45e160",
+        "roles": [
+          "primary",
+          "light"
+        ],
+        "business": "evidence/serve-chatkit-workflow-time-20261203/business.json",
+        "original_typed_refusal_retained": true,
+        "issued": false
       }
     },
     {

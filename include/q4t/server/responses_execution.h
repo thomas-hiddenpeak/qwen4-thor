@@ -152,6 +152,7 @@ class ResponsesExecution {
                                std::shared_ptr<environment_detail::WorkspaceCopies> workspace_copies = {});
   // Bind only the owned Agent settings for this model step, before preparation.
   void ConfigureAgentSession(const io::Json& session, std::string sealed_http);
+  void ConfigureAgentTimeAwareness(const io::Json& agent);
   bool BindRateDomain(ClientRateDomain domain) {
     if (domain != ClientRateDomain::kOnline &&
         domain != ClientRateDomain::kBatch)
