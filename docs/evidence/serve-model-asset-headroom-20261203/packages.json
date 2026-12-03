@@ -1,0 +1,50 @@
+{
+  "status": "PASS_REGISTERED_RESOURCE_PACKAGING",
+  "registered_revision": 666,
+  "engine": "66f16ce4e96706646e11746b15e90f4b077b9d14fb195d056abdb0a0534ff54a",
+  "registered_engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+  "source": "8ce2abf35449cfc5a57564bf930810a168dd5039",
+  "protocol": "9f08518f62d9c6829b099d4524552ec4ea09399f20db3fd33eeb0a388fa92c52",
+  "capacity_business": "12961c60268e6c199257f18ce1f52274905be02974079e064236d94744f00085",
+  "registry_sha256": "847de6d3405faa981ef4559f8e4c0bcc2092bb061355ac834c98311952804bb3",
+  "reader_sha256": "bcebe6dae95f0b1928021b2579380ee2819f2e5bef9e631bfc9502413f121dcc",
+  "previous_reader_sha256": "ad0b91d774e4700d94bad60c2eec9ad110e2b9096f52984bc9a1e522c3867608",
+  "roles": {
+    "primary": {
+      "standalone_manifest": "2bfd71aae9742b3f3a09e7dbc21f129abba9dff8d7e03f12eb93936cc2e986f4",
+      "managed_manifest": "c34f26ede00f8e5cbc98028e6e4a55dea4391813cf482ff6f02136dcdb48aeef",
+      "engine_manifest": "9210f311430621dd61cb94577e8907030ded52fdbadedb343fb84c1b0fe19950",
+      "predecessor_manifest": "b5af347890a848ce7f4d9a72a454d10426ea26ad8f68ddca5e2c652945e11f00",
+      "role_record_sha256": "56398313ec0f19fae04bda08abb1e221362c1c0bcbe74a430ba3da399d33578b",
+      "predecessor_record_sha256": "0ea585dad92818ba0c7109bf153f69c65bcbf8f7c37c8f807871f473e020b20a",
+      "old_reader_rejection": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+      "observed_arguments": 114,
+      "managed_python_files": 170,
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    },
+    "light": {
+      "standalone_manifest": "032b841ba0e4ca30334993d972c59f38ab6d1f815b5ddc4e69e3cd6dd274c30b",
+      "managed_manifest": "f93418657a951a31e051e77e2f4367f65e5fd59692acd00409f91c753aa1dfd5",
+      "engine_manifest": "9210f311430621dd61cb94577e8907030ded52fdbadedb343fb84c1b0fe19950",
+      "predecessor_manifest": "16a861d67d3136633132cea9d86f17a7e4a1ca44142bf2060336ed762a094619",
+      "role_record_sha256": "c8eb45844bf6dc9959fad136ef372b2f9602654ffb9bacb6464a22ed5c715881",
+      "predecessor_record_sha256": "cf3c7269600c758ccfaaa135f147102a421c46a84d058498cf1c7b2384d210ad",
+      "old_reader_rejection": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+      "observed_arguments": 114,
+      "managed_python_files": 170,
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad"
+    }
+  },
+  "original_profiles_reconstructed": true,
+  "client_policies_and_assets_verified": true,
+  "helper_change": "tools/serve_recovery/profile_live_reuse.py",
+  "cpu_checks": 9,
+  "cpu_log_sha256": "33b12b418917fe74064fc6a909eed9fa01e5fbea1c9ab74f07b8a03d95c466cc",
+  "source_audit": {
+    "reviewed_files": 1422,
+    "counterexamples": 41,
+    "sha256": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a"
+  },
+  "model_starts_during_sealing": 0,
+  "device_candidate_registered": false
+}
