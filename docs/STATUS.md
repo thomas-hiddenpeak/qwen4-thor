@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+rev670 已登记。模型重建或主包切换到回退包后，原客户都能继续处理故障前的工具调用。两次实机回填均答出当时实际登记的发行号 668，重复回填返回 409，另一客户读取返回 404。设备发行意图为 STOPPED，保留 rev668 的两份回退产物。24 小时长稳与整机 NVML 冷故障均完成交接入口检查，实跑分别由用户安排和等待维护窗口。 [设备登记与操作交接](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
+
 公开 CPU 检查现在从 Chat 请求 schema 和发行 OpenAPI 计算兼容矩阵的三项数字。此前实际已有 53 个字段、167 个路径及 246 个方法，旧文档仍列 38 个字段和 10 条路由。3 项范围用例通过。5 个独立对照验证旧数字、新字段、新路径及新方法都会触发检查，路径级参数不会计作方法。下一步随恢复配置一起核对主线检查。 [应用矩阵](APPLICATION_SERVICE.md#api-兼容矩阵)
 
 应用兼容矩阵现按发行 OpenAPI、Chat 请求 schema 和官方 SDK 的实际记录标明范围。Chat 有 53 个顶层字段，发行文档包含 167 个路径上的 246 个 HTTP 方法。rev668 在 231 个范围内方法中有 219 个成功状态码与官方一致。116 组历史业务记录覆盖这 219 个方法与六版 SDK 的 1,314 个组合。另回查三组实机工具业务的 22 次历史 Chat 和 90 份原始记录，确认旧式、自定义及并行工具的回填，取消与截断后工具均未执行。下一步在实机登记 ChatKit 恢复包，并验证 Responses 工具历史的跨进程续读。 [兼容矩阵](APPLICATION_SERVICE.md#api-兼容矩阵) · [工具调用回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
@@ -2286,13 +2288,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev668**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev668 发行回执](evidence/serve-model-asset-headroom-20261203/delivery.json)
+本机登记的发行版本为 **rev670**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev670 发行回执](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9` |
-| 回退服务包清单 | `f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338` |
-| 默认引擎 | `7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14` |
+| 主服务包清单 | `2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113` |
+| 回退服务包清单 | `79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7` |
+| 默认引擎 | `432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
