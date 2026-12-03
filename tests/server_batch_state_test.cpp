@@ -505,7 +505,6 @@ Q4T_TEST(batch_state_actual_unknown_page_receipt_commits_root_and_page_once) {
 
 Q4T_TEST(batch_state_auxiliary_pin_cleanup_failure_keeps_creation_success) {
   Fixture fixture;
-  fixture.options.io_timeout_ms = 500;
   std::string file;
   {
     ObjectStore objects(fixture.options);
@@ -696,7 +695,6 @@ Q4T_TEST(batch_validation_rows_frozen_model_and_sources_cannot_reset_or_change) 
 
 Q4T_TEST(batch_validation_rows_actual_unknown_partial_append_never_duplicates) {
   Fixture fixture;
-  fixture.options.io_timeout_ms = 250;
   const auto bytes = Input(2);
   const auto positions = Positions(bytes);
   std::string id, page_id;
