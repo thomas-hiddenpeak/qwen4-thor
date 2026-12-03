@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -15397,7 +15397,10 @@
         "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-chatkit-terminal-history-20261203/registered-base.json",
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
-        "evidence/serve-chatkit-terminal-history-20261203/package-source.json"
+        "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
+        "evidence/serve-hosted-tool-history-20261203/registered-base.json",
+        "evidence/serve-hosted-tool-history-20261203/package-source.json",
+        "evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -17285,6 +17288,19 @@
         "duplicate_status": 409,
         "foreign_status": 404,
         "fresh_chat": "42"
+      },
+      "hosted_tool_history_profiles_20261204": {
+        "state": "capacity_reader_and_direct_device_evidence_validated",
+        "roles": {
+          "primary": "f2b9ffbca0f7e0fdb77ee4f1ddd1fd28f952bb5ec0b1998eb2a31eb5cf2cae67",
+          "light": "9fa82787669f051fe97b942f29c129cff2a78f3c8f4a20a55761118cc66928a8"
+        },
+        "actual_role_evidence": "evidence/serve-hosted-tool-history-20261203/registered-base.json",
+        "source": "evidence/serve-hosted-tool-history-20261203/package-source.json",
+        "recovery_client_fixture": "evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json",
+        "physical_managed_recovery_verified": false,
+        "registered": false,
+        "reader_sha256": "7d213aa5418ef3f37978e46ed3c58abb4f30c60824349b85575ef9807c9b27bd"
       }
     },
     {

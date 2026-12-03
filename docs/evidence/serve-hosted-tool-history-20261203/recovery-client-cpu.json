@@ -1,0 +1,95 @@
+{
+  "scope": "SDK transport and recovery receipt verification on CPU fixtures",
+  "device_model_starts": 0,
+  "physical_crash_test": false,
+  "owner_seed_objects": {
+    "primary": {
+      "original": "resp_f81a323ba3de2443cd3124725eb1b8d9",
+      "original_sha256": "d7bb2eae56bc6edbdff74831449679ca6c581101a0085732ae80e2338ea300bb",
+      "copied_files": 10,
+      "application_objects": 9,
+      "original_source_files_unchanged": true,
+      "later_response_excluded": true
+    },
+    "fallback": {
+      "original": "resp_9766967c7e3c06aead57d003516f097d",
+      "original_sha256": "94d2fab459888d4196ea616e7de16443949996144146be054ed628cf49d0b503",
+      "copied_files": 10,
+      "application_objects": 9,
+      "original_source_files_unchanged": true,
+      "later_response_excluded": true
+    }
+  },
+  "official_sdk": "7.47.0",
+  "client_digest": "77d4442cee935a3118ed23b8bc992ec6a124cfec10142f1f0e138e73b0465350",
+  "sdk_fixture_controls": [
+    {
+      "control": null,
+      "requests": 13,
+      "historical_answer": "668",
+      "fixture_current_answer": "670"
+    },
+    {
+      "control": null,
+      "requests": 13,
+      "historical_answer": "668",
+      "fixture_current_answer": "670"
+    },
+    {
+      "control": "invented_action",
+      "expected_rejection": "prepare",
+      "http_requests": 2
+    },
+    {
+      "control": "changed_call",
+      "expected_rejection": "restore",
+      "http_requests": 7
+    },
+    {
+      "control": "stale_result",
+      "expected_rejection": "restore",
+      "http_requests": 11
+    }
+  ],
+  "storage_and_wire_controls": [
+    {
+      "case": "primary",
+      "expected": "pass",
+      "bodies": 13,
+      "unchanged_original_sha256": "d7bb2eae56bc6edbdff74831449679ca6c581101a0085732ae80e2338ea300bb"
+    },
+    {
+      "case": "light",
+      "expected": "pass",
+      "bodies": 13,
+      "unchanged_original_sha256": "94d2fab459888d4196ea616e7de16443949996144146be054ed628cf49d0b503"
+    },
+    {
+      "case": "foreign_owner",
+      "expected": "reject",
+      "observed": "response record belongs to a different object"
+    },
+    {
+      "case": "wrong_call_with_valid_checksum",
+      "expected": "reject",
+      "observed": "wrong persisted result or unexpected hosted execution"
+    },
+    {
+      "case": "historical_rewrite",
+      "expected": "reject",
+      "observed": "original device evidence changed"
+    },
+    {
+      "case": "changed_wire",
+      "expected": "reject",
+      "observed": "changed wire record"
+    },
+    {
+      "case": "wire_rehashed_wrong_result",
+      "expected": "reject",
+      "observed": "original HTTP history or native continuation differs"
+    }
+  ],
+  "sdk_fixture_result_sha256": "bb97a29e9e180b631f8a40849ca76695b47e38c12583fb0ea5ffe86ed874e9f3",
+  "storage_fixture_result_sha256": "08412c51702a52ba5d3992b5a67f86a43131a0efaa8e6d584be40c4eff414a52"
+}

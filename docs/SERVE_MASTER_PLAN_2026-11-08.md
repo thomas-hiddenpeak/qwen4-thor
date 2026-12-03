@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主档和轻量档的恢复配置已分别绑定到各自的实机程序、工具历史和独占租约。7 项配置读取测试通过。实际封装源码与前一实机版本相比有 2 个运行时输入变化，均与 PR #298 一致。与当前提交的全部 1,122 个运行时输入相比，另有 9 个签名工作流 UTC 相关文件不同。已核验两条旧租户记录，恢复客户端在 CPU 上通过 5 项接口检查和 7 项存储、HTTP 回执检查。下一步在发行包上验证进程替换后原客户回填同一调用。 [封装来源](evidence/serve-hosted-tool-history-20261203/package-source.json) · [恢复客户端检查](evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json)
+
 A01、A07、A08、A11 和 Q01 已覆盖 Responses 托管工具历史回放。客户端可回传网页搜索或解释器的中间态、失败态和未知值。实机用旧版的真实解释器事件和网页搜索响应续聊，保留后来同名的客户函数调用与回填。主、轻两档各两回合在独立 HTTPS 入口通过，已登记的默认包与实测候选分别记录。 [业务回执](evidence/serve-hosted-tool-history-20261203/business.json)
 
 故障前通过 OpenAI Node SDK 发起的 ChatKit 工具调用，在模型进程重建和主包切换后都能继续。同一客户用新会话回填一次，两次均得到真实发行号 668。重复回填返回 409，另一客户读取原记录返回 404，独立 Chat 均答出 42。两条恢复路径共启动模型 4 次、生成 6 次、发出 22 次 SDK 请求，严格租约采集 830 次。已核验升级及回到 rev668 的部署入口，当时设备仍登记为 rev668。 [两条恢复记录](evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json)
