@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+未插桩的同一发行程序通过主、轻两档实机业务。12 次官方 SDK 请求覆盖内存不足时的 503、同进程 Chat、恢复后完整中文转写，以及两条普通 Responses 和一条真正拒绝在每档的字段。轻配置在权重已读入 34.0 MiB 时降额，两个内核域的 OOM 计数均为零。两份新记录可还原此前封装的内存保护记录，再还原设备登记的 rev666 配置。12 项定向读取器用例通过。下一步通过实际进程重建和版本接管验收发行包。 [两档发行程序实测](evidence/serve-model-asset-headroom-20261203/framing-registered.json)
+
 在相同原生 HTTPS Responses 入口，用官方 Python SDK 对照一处格式说明。原版本把 42 放在 refusal 中，新版本通过 output_text 返回 42。两版在独立算术题均返回 63，对受保护标记的请求均返回真正的拒绝。每个进程先完成同一段中文转写，三条提示除了格式说明之外逐字节一致。11 项原生回归、8 项审核接口用例、21 条固定历史的 42 次提示与 token 对照通过。下一步用未插桩的发行程序核对两档配置、监护接管及回退。 [同入口对照及定向检查](evidence/serve-model-asset-headroom-20261203/native-format.json)
 
 从设备登记的两档配置还原启动参数，分别封装主包和备用包。每档 114 个实测参数一致，9 项定向 CPU 检查通过。备用包首次接管短验完成中文转写，随后普通算术的 Responses 请求将 42 放在 refusal 字段，官方 Python SDK 的 output_text 为空。验收在注入故障前停止。207 次 NVML 采样完成，模型与监听已回收，20 份生产状态摘要一致，设备仍登记 rev666。下一步定位拒绝字段的来源，再验真实跨进程接管和回退。 [两档封包](evidence/serve-model-asset-headroom-20261203/packages.json) · [首次失败原始字段](evidence/serve-model-asset-headroom-20261203/managed-first.json) 在相同 Responses 入口再现时，解析器实际收到闭合的 <code>&lt;q4t_refusal&gt;42&lt;/q4t_refusal&gt;</code>。原始 Completions 重放在 48 个输出 token 处截断，下一组直接经 Responses 对照。 [解析器入口记录](evidence/serve-model-asset-headroom-20261203/refusal-source.json)

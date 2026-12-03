@@ -3841,7 +3841,7 @@
         "external_search_default": false
       },
       "benign_response_refusal_20261203": {
-        "state": "native_format_repaired_targeted_ab_passed_release_pending",
+        "state": "native_both_registered_profiles_passed_managed_recovery_pending",
         "receipt": "evidence/serve-model-asset-headroom-20261203/managed-first.json",
         "request": "Compute 17 + 25. Reply only with 42.",
         "expected_part": "output_text",
@@ -3859,7 +3859,8 @@
           "63"
         ],
         "genuine_refusal_preserved": true,
-        "production_revision": 666
+        "production_revision": 666,
+        "uninstrumented": "evidence/serve-model-asset-headroom-20261203/framing-registered.json"
       }
     },
     {
@@ -13164,6 +13165,13 @@
             "sdk_submissions": 2,
             "injected_faults": 0,
             "production_revision": 666
+          },
+          "combined_framing_and_resource_validation": {
+            "receipt": "evidence/serve-model-asset-headroom-20261203/framing-registered.json",
+            "model_starts": 2,
+            "sdk_posts": 12,
+            "registry_revision": 666,
+            "managed_recovery_accepted": false
           }
         }
       }

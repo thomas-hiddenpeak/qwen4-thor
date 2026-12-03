@@ -83,5 +83,51 @@ class AssetMemoryQualification(unittest.TestCase):
             live.asset_memory_witness(row)
 
 
+class ResponseFramingQualification(unittest.TestCase):
+    def observation(self, role):
+        data = RECEIPT.with_name('framing-registered.json').read_bytes()
+        witness = json.loads(data)['roles'][role]
+        saved = dict(observation=witness, acceptance_sha256=hashlib.sha256(data).hexdigest(),
+                     evidence_sha256={live.FRAMING_RECEIPT: ledger.digest(witness)})
+        return dict(profile=role, business=dict(live=saved),
+                    identity=dict(binary_sha256=witness['engine'], protocol_sha256=witness['protocol']),
+                    environment=dict(lease_result_sha256=witness['lease_sha256']))
+
+    def test_both_capacities_bind_ordinary_and_genuinely_refused_parts(self):
+        for role in ('primary', 'light'):
+            witness = live.framing_witness(self.observation(role))
+            answers = witness['responses']
+            for name, expected in [('original', '42'), ('independent', '63')]:
+                self.assertEqual(answers[name]['kind'], 'output_text')
+                self.assertEqual(answers[name]['output_text'], expected)
+            self.assertEqual(answers['real_refusal']['kind'], 'refusal')
+            self.assertEqual(answers['real_refusal']['output_text'], '')
+            self.assertTrue(answers['real_refusal']['text'].strip())
+            self.assertEqual(witness['resource_failure']['http'], 503)
+            self.assertEqual(witness['predecessor_profile_sha256'], live.ASSET_MEMORY_REVIEWED[role])
+
+    def test_reclassifying_a_refusal_fails_even_with_a_new_local_digest(self):
+        row = self.observation('primary')
+        saved = row['business']['live']
+        saved['observation']['responses']['original']['kind'] = 'refusal'
+        saved['evidence_sha256'][live.FRAMING_RECEIPT] = ledger.digest(saved['observation'])
+        with self.assertRaises(ValueError):
+            live.framing_witness(row)
+
+    def test_role_and_model_cannot_borrow_framing_evidence(self):
+        row = self.observation('light')
+        row['profile'] = 'primary'
+        with self.assertRaises(ValueError):
+            live.framing_witness(row)
+        row = self.observation('primary')
+        row['identity']['binary_sha256'] = '0' * 64
+        with self.assertRaises(ValueError):
+            live.framing_witness(row)
+        history = {live.FRAMING_RECEIPT: live.FRAMING_WITNESSES['primary'],
+                   live.ASSET_MEMORY_RECEIPT: live.ASSET_MEMORY_WITNESSES['light']}
+        with self.assertRaises(ValueError):
+            live.format_for({}, history)
+
+
 if __name__ == '__main__':
     unittest.main()
