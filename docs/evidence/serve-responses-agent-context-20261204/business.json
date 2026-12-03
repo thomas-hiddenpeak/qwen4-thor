@@ -1,0 +1,124 @@
+{
+  "stage": "sdk_business_verified_candidate",
+  "registered_revision_at_measurement": 672,
+  "registered_desired": "STOPPED",
+  "engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+  "protocol": "490e52a7f30894717c639fc1e17735f1884aaee77b88cff1161c7c725d2dc345",
+  "source_commit": "a8e410e4b6e83ad706e1d3efdc5d44e869539c73",
+  "model_starts": 2,
+  "generations": 2,
+  "sdk_requests": 10,
+  "explicit_bad_requests": 6,
+  "retained_history_reads": 2,
+  "sdk": "OpenAI Node 7.47.0",
+  "actor_sha256": "1a906ff80b1d98869887dc077c7fb7e7c4c988e1f21f1d3fd0d06e17e4baa4ec",
+  "actual_roles": {
+    "primary": {
+      "capacity": "primary",
+      "mtp_enabled": true,
+      "max_context_tokens": 8192,
+      "engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+      "source_commit": "a8e410e4b6e83ad706e1d3efdc5d44e869539c73",
+      "sealed_bundle_manifest": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+      "sealed_profile_sha256": "f2b9ffbca0f7e0fdb77ee4f1ddd1fd28f952bb5ec0b1998eb2a31eb5cf2cae67",
+      "configuration_sha256": "52b08865df3ef3a9236f486a65c58b6498463df740d696966da2b7ade3f2b393",
+      "capabilities_sha256": "1de6e2f2a3d1de09a063691ca93a6b9315ef523e7bbd3397babd40381370524b",
+      "renderer_source_sha256": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123339894784
+      },
+      "profile_differences": [
+        "operations_port",
+        "protocol_sha256",
+        "public_port"
+      ],
+      "registered_client_prompt_limit": 4096,
+      "private_client_prompt_limit": 16384,
+      "generation_tokens": 3,
+      "actual_input_tokens": 96,
+      "sdk_receipt": "primary-sdk.json",
+      "sdk_receipt_sha256": "bcffa923209517dff6f956e34883a332dc7f246be7598cb31b52f6d0816bfc4d",
+      "answer": "42",
+      "stored_input_items": 3,
+      "preserved_history_text_sha256": "d126873714c412ccc248058877a708df4b61c4db43eccb069273ac31b0f78140",
+      "model_exit": 0,
+      "ports_released": true
+    },
+    "light": {
+      "capacity": "light",
+      "mtp_enabled": false,
+      "max_context_tokens": 8192,
+      "engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+      "source_commit": "a8e410e4b6e83ad706e1d3efdc5d44e869539c73",
+      "sealed_bundle_manifest": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+      "sealed_profile_sha256": "9fa82787669f051fe97b942f29c129cff2a78f3c8f4a20a55761118cc66928a8",
+      "configuration_sha256": "75780f8969fd9056ac7a7ceacf60655db00ca9845137855a099d813771aea9f4",
+      "capabilities_sha256": "8119e757f53faa8eedb2bec0ed2a542417f8680875a673364fc72412ce35e412",
+      "renderer_source_sha256": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123015315456
+      },
+      "profile_differences": [
+        "operations_port",
+        "protocol_sha256",
+        "public_port"
+      ],
+      "registered_client_prompt_limit": 4096,
+      "private_client_prompt_limit": 16384,
+      "generation_tokens": 3,
+      "actual_input_tokens": 96,
+      "sdk_receipt": "light-sdk.json",
+      "sdk_receipt_sha256": "e8b570c8d1eee386ad2935ebbd7cd16b82878584a6f480eb4017ab4f4c9a3bb4",
+      "answer": "42",
+      "stored_input_items": 3,
+      "preserved_history_text_sha256": "d126873714c412ccc248058877a708df4b61c4db43eccb069273ac31b0f78140",
+      "model_exit": 0,
+      "ports_released": true
+    }
+  },
+  "quota_scope": "An isolated client used a 16384-token prompt limit to exercise the 8192-token model context. The registered 4096-token clients and service files were preserved.",
+  "lease": {
+    "status": "COMPLETED",
+    "exit_sha256": "5d625ec5155c762069a6d2668674bc5c7a3978f3a376bcc91b15c5f5b372dda4",
+    "samples_sha256": "80c9550b4ef8a181a232d79f9be8b493824703466f118cb11a67f20802d22256",
+    "valid_samples": 67,
+    "unique_model_processes": 2,
+    "worker_reaped": true
+  },
+  "protected_files": 20,
+  "protected_unchanged": true,
+  "candidate_issued": false,
+  "earlier_harness_attempt": {
+    "status": "failed_before_sdk",
+    "reason": "Capability discovery was requested on the operations listener.",
+    "role": "primary",
+    "starts": 1,
+    "sdk_requests": 0,
+    "model_exit": 0,
+    "ports_released": true,
+    "protected_file_hashes_preserved": true,
+    "lease_sha256": "b4106144bda6050a58250a94c36398d52e412fd37c7ed248fd976a496c7e7d85"
+  },
+  "model_starts_including_harness_failure": 3,
+  "authenticated_capability_reads": 2,
+  "observed_public_field_gap": {
+    "error_code": "context_length_exceeded",
+    "observed_param": "messages",
+    "expected_responses_field": "input",
+    "affected": [
+      "disabled",
+      "active"
+    ],
+    "next": "Map internal Chat budget parameter names at the Responses boundary."
+  }
+}

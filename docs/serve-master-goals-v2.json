@@ -3964,11 +3964,16 @@
         "device_default_replaced": false
       },
       "multi_agent_context_truncation_20261204": {
-        "stage": "targeted_cpu_verified",
+        "stage": "targeted_cpu_and_both_capacity_sdk_verified",
         "old_reproductions": 2,
         "targeted_cpu_passed": 16,
         "native_engine_sha256": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
-        "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json"
+        "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json",
+        "business": "evidence/serve-responses-agent-context-20261204/business.json",
+        "registered_revision_at_measurement": 672,
+        "model_starts": 2,
+        "sdk_requests": 10,
+        "issued": false
       }
     },
     {
@@ -5037,11 +5042,16 @@
         "candidate_installed_by_test": false
       },
       "multi_agent_context_truncation_20261204": {
-        "stage": "targeted_cpu_verified",
+        "stage": "targeted_cpu_and_both_capacity_sdk_verified",
         "old_reproductions": 2,
         "targeted_cpu_passed": 16,
         "native_engine_sha256": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
-        "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json"
+        "evidence": "docs/evidence/serve-responses-agent-context-20261204/cpu.json",
+        "business": "evidence/serve-responses-agent-context-20261204/business.json",
+        "registered_revision_at_measurement": 672,
+        "model_starts": 2,
+        "sdk_requests": 10,
+        "issued": false
       }
     },
     {

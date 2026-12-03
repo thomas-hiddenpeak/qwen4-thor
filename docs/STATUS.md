@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+主档和轻量档经官方 Node SDK 实测，超过 8,192 token 上下文的旧代理记录可整体裁掉，两个回答均为 42，保存的三条原始输入仍可完整读回。当前结果本身超限时返回上下文错误，错误的调用 ID 仍定位到原字段。共 2 次模型启动、10 次 HTTPS 请求，两种上下文超限还会把内部字段 `messages` 返回给 Responses 客户端，字段映射继续修复。设备登记为 rev672。首轮驱动误从运维端口读取能力，额外启动 1 次，业务请求数为 0。 [实机回执](evidence/serve-responses-agent-context-20261204/business.json)
+
 PR #300 的媒体回归现分别检查整帧类型错误及帧内 URL 类型错误。首轮公开 CI 有一条旧断言失败，Thor 已复现。更新断言后的 28 项定向 CPU 用例通过，帧内 URL 的结果与已有 Python SDK 实机回执一致。 [媒体字段回归](evidence/serve-chat-field-paths-20261204/media-location-ci.json)
 
 Responses 自动裁剪现在按调用 ID 将多代理历史调用和结果一起处理。旧版在两个回归输入上失败：一个本可裁剪的历史被拒绝，另一个超长的当前结果返回错误类型。修复后的 16 项定向 CPU 检查通过。 [CPU 与原生候选证据](evidence/serve-responses-agent-context-20261204/cpu.json)

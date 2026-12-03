@@ -1,0 +1,52 @@
+{
+  "version": "7.47.0",
+  "beta": "responses_multi_agent=v1",
+  "calls": [
+    {
+      "id": "req-063a254066b663441956c6870e8be8cf",
+      "path": "/v1/responses",
+      "status": 400
+    },
+    {
+      "id": "req-5485e0288c27edb45be064fe4b06e119",
+      "path": "/v1/responses",
+      "status": 200
+    },
+    {
+      "id": "req-c6fdad2feebcd32669b8898b658bf5bb",
+      "path": "/v1/responses/resp_c9d0ed393cf9d085d129e121d03b6268/input_items",
+      "status": 200
+    },
+    {
+      "id": "req-23cc39ab397e1576620ef84f976ef0b4",
+      "path": "/v1/responses",
+      "status": 400
+    },
+    {
+      "id": "req-c0c2ff443c960e09383e81d6f0e815ef",
+      "path": "/v1/responses",
+      "status": 400
+    }
+  ],
+  "errors": {
+    "disabled": {
+      "status": 400,
+      "code": "context_length_exceeded",
+      "param": "messages"
+    },
+    "active": {
+      "status": 400,
+      "code": "context_length_exceeded",
+      "param": "messages"
+    },
+    "mismatch": {
+      "status": 400,
+      "code": "invalid_request",
+      "param": "input[1].call_id"
+    }
+  },
+  "answer": "42",
+  "retained_input_tokens": 96,
+  "stored_items": 3,
+  "historical_output_sha256": "d126873714c412ccc248058877a708df4b61c4db43eccb069273ac31b0f78140"
+}
