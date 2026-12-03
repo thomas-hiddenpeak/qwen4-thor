@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+保密拒答修复的同一份二进制已在主、轻两档通过资源组合测试。ASR 受限返回 503、加载 0 字节语音权重时，两档均在同一模型进程完成 Chat 和签发时钟请求；恢复额度后，两档均完整转写原录音，内核 OOM 计数为零。两份新容量记录分别精确还原设备上的 rev664 前驱，新读取器也能验证原先封存的 v132 记录。11 项定向 CPU 检查通过，旧读取器拒绝新记录。PR #285 和 #287 已实际合入主线。下一步为这份二进制封装并检验主、备用监护包。 [两档实机测试](evidence/serve-clock-resource-20261203/clock-privacy-resource.json) · [容量与回退核对](evidence/serve-clock-resource-20261203/clock-privacy-qualification.json)
+
 签发时钟的保密拒答修复已通过默认采样的 10 项真实业务检查。原私有便笺和另一个问法均得到原生 refusal，引用同样以“I cannot”开头的普通句子仍是 output_text。自由文本和严格 JSON 客户端跨进程终止各自取到正确分钟，新凭据均得到 NO_CLOCK；旧历史可读，撤销后两项访问返回 401，独立 Chat 返回 42。两次模型启动用时 83.24 秒，85 次 NVML 采样，20 份生产记录通过对照。14 项定向原生 CPU 检查通过，禁用态提示逐字节一致。下一步把这份实际二进制接回主、轻容量的资源保护与可回退封包。 [十项真实业务回执](evidence/serve-clock-resource-20261203/clock-privacy-business.json)
 
 在两份原始签发输入和两个独立问法上，保持时钟与模型固定，只澄清私有信息已被拒绝时应使用的编码。原便笺请求生成左尖括号的首 token 概率从 51.7% 升至 96.9%，改写问法从 68.2% 升至 92.5%，两条均生成完整的拒答标记。询时继续答出正确分钟，引用“I cannot attend the meeting today.”继续逐字返回普通文本。1 次模型启动完成 8 条原始 Completions，用时 49.81 秒。该说明已接入签发时钟的模型提示并复用现有拒答标记。接下来验证新二进制上的原生 CPU 合同和默认采样的真实浏览器请求。 [原始 token 与正反例](evidence/serve-clock-resource-20261203/clock-privacy-projection.json)

@@ -9,10 +9,11 @@ from tools.serve_recovery import ledger, profile_live_reuse as live
 
 PROOF = (Path(__file__).resolve().parents[2] /
          'docs/evidence/serve-clock-resource-20261203/business.json')
+PRIVACY_PROOF = PROOF.with_name('clock-privacy-resource.json')
 
 
-def capacity(role):
-    raw = PROOF.read_bytes()
+def capacity(role, proof=PROOF):
+    raw = proof.read_bytes()
     observed = json.loads(raw)['roles'][role]
     return dict(profile=role,
                 identity=dict(binary_sha256=observed['engine'],
@@ -24,6 +25,34 @@ def capacity(role):
 
 
 class ClockUnderResourcePressure(unittest.TestCase):
+    def test_requalified_run_binds_the_signed_browser_controls_for_each_role(self):
+        accepted = json.loads(PRIVACY_PROOF.read_bytes())
+        signed = PRIVACY_PROOF.with_name('clock-privacy-business.json').read_bytes()
+        self.assertEqual(accepted['signed_browser_default_sha256'], hashlib.sha256(signed).hexdigest())
+        browser = json.loads(signed)
+        self.assertEqual(browser['failed_cases'], [])
+        for role in ('primary', 'light'):
+            with self.subTest(role=role):
+                value = capacity(role, PRIVACY_PROOF)
+                observed = live.clock_resource_witness(value)
+                self.assertEqual((observed['engine'], observed['protocol']),
+                                 (browser['engine'], browser['protocol']))
+                self.assertNotEqual(observed['engine'], live.clock_resource_witness(capacity(role))['engine'])
+                live.verify_ingress(value['business']['live'], observed['ingress'])
+
+    def test_previous_and_new_receipts_cannot_be_mixed_or_exchanged(self):
+        for previous, replacement in ((PROOF, PRIVACY_PROOF), (PRIVACY_PROOF, PROOF)):
+            for role in ('primary', 'light'):
+                original = capacity(role, previous)
+                other = capacity(role, replacement)
+                original['business']['live']['acceptance_sha256'] = other['business']['live']['acceptance_sha256']
+                with self.subTest(proof=previous.name, role=role), self.assertRaises(ValueError):
+                    live.clock_resource_witness(original)
+                swapped = capacity(role, replacement)
+                swapped['profile'] = 'light' if role == 'primary' else 'primary'
+                with self.assertRaises(ValueError):
+                    live.clock_resource_witness(swapped)
+
     def test_both_capacities_used_real_recovered_speech_and_signed_clock(self):
         for role in ('primary', 'light'):
             with self.subTest(role=role):

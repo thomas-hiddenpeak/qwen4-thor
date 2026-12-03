@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+保密拒答修复的同一份二进制已在主、轻两档通过资源组合测试。ASR 受限返回 503、加载 0 字节语音权重时，两档均在同一模型进程完成 Chat 和签发时钟请求；恢复额度后，两档均完整转写原录音，内核 OOM 计数为零。两份新容量记录分别精确还原设备上的 rev664 前驱，新读取器也能验证原先封存的 v132 记录。11 项定向 CPU 检查通过，旧读取器拒绝新记录。PR #285 和 #287 已实际合入主线。下一步为这份二进制封装并检验主、备用监护包。 [两档实机测试](evidence/serve-clock-resource-20261203/clock-privacy-resource.json) · [容量与回退核对](evidence/serve-clock-resource-20261203/clock-privacy-qualification.json)
+
 合并时钟与可选资源准入后，主、轻两档都在 ASR 因真实内存限额返回 503 时完成了独立 Chat 和开启、关闭时钟的请求。恢复额度后，同一进程完整转写了原录音。两档均未触发内核 OOM，20 份生产记录通过核对。两份容量记录各自精确还原 rev664 的前驱，9 项发行读取器检查通过。下一步封装可回退的候选包。 [组合业务](evidence/serve-clock-resource-20261203/business.json) · [容量与回退](evidence/serve-clock-resource-20261203/qualification.json)
 
 轻配置单独重放了曾被标为拒答的原始请求，并增加普通用户的问法。两次都在原生 output_text 中给出了请求期间的正确分钟。此前首轮拒答另行保留。主、轻两档的直接提问、真正完成等待的子助手和关闭态均有实际通过记录。两轮共 3 次模型启动、8 条浏览器请求，20 份设备登记与客户状态通过对照。候选尚待进入发行。 [业务记录](evidence/serve-chatkit-workflow-time-20261203/business.json)

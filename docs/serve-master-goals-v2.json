@@ -60,6 +60,9 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "evidence/serve-clock-resource-20261203/qualification.json",
         "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
@@ -1394,6 +1397,14 @@
         "prior_revision": 664,
         "business": "evidence/serve-clock-resource-20261203/business.json",
         "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
+      },
+      "clock_privacy_qualification_20261203": {
+        "state": "qualified_device_default_pending",
+        "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+        "prior_revision": 664,
+        "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
       }
     },
     {
@@ -3861,6 +3872,9 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "evidence/serve-clock-resource-20261203/qualification.json",
         "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
@@ -4905,6 +4919,14 @@
         "prior_revision": 664,
         "business": "evidence/serve-clock-resource-20261203/business.json",
         "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
+      },
+      "clock_privacy_qualification_20261203": {
+        "state": "qualified_device_default_pending",
+        "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+        "prior_revision": 664,
+        "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
       }
     },
     {
@@ -12832,6 +12854,9 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "evidence/serve-clock-resource-20261203/qualification.json",
         "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
@@ -13105,6 +13130,14 @@
         "device_evidence": "evidence/serve-resource-pageable-charge-20261203/device.json",
         "large_mapping_outcome": "kernel_oom_before_host",
         "small_verified_bytes": 33554432
+      },
+      "clock_privacy_qualification_20261203": {
+        "state": "qualified_device_default_pending",
+        "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+        "prior_revision": 664,
+        "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
       }
     },
     {
@@ -13512,6 +13545,9 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "evidence/serve-clock-resource-20261203/qualification.json",
         "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
@@ -15119,6 +15155,14 @@
         "prior_revision": 664,
         "business": "evidence/serve-clock-resource-20261203/business.json",
         "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
+      },
+      "clock_privacy_qualification_20261203": {
+        "state": "qualified_device_default_pending",
+        "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+        "prior_revision": 664,
+        "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
       }
     },
     {
@@ -15146,6 +15190,9 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "evidence/serve-clock-resource-20261203/qualification.json",
         "evidence/serve-clock-resource-20261203/business.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
@@ -17041,6 +17088,14 @@
         "prior_revision": 664,
         "business": "evidence/serve-clock-resource-20261203/business.json",
         "recoverable_profiles": "evidence/serve-clock-resource-20261203/qualification.json"
+      },
+      "clock_privacy_qualification_20261203": {
+        "state": "qualified_device_default_pending",
+        "engine": "21190a3690f73301866f2777b1be0c2db9987f5bcedcd1bc1b27cab7a1ac702d",
+        "prior_revision": 664,
+        "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
+        "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
       }
     },
     {

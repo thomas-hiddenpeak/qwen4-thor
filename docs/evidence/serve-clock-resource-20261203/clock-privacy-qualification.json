@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "stage": "two complete candidate identities sharing the actual rev664 predecessor",
+  "registered_revision": 664,
+  "installed": false,
+  "business": "2e8ce82abf7a84a7993f9c090d31215f742315aaf7e967a4225bbf331ad8c263",
+  "signed_browser": "47aeec634d9b7e516ccfcbdfd7583017a10b71b573e90303fb59a321cd417893",
+  "registry": "e8c6affad82abe3e279f2282f4705e421812687c950d3957b59ba32e2a038969",
+  "roles": {
+    "primary": {
+      "candidate": "0a25d037ed23edf0db3b46d876932e8442cd2380f3e70567dfd637ab4a4519e8",
+      "predecessor": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+      "earlier_candidate": "49fbf6621d701cb3cec19d49d7ff4f572aae9f21b6e518edabdf6185487f79a6",
+      "witness": "998d134135d8c25f4ba688b518e423e73c6f7ba6f43b243ab8cb4fab4dde58ab",
+      "rollback_exact": true
+    },
+    "light": {
+      "candidate": "1874576fdb82f7914cbf675d1ad00325e967fc4429ebca0679d3374aa7a2e6a5",
+      "predecessor": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03",
+      "earlier_candidate": "cbf99e345e38ec91badf215247dbbe4a9c724e21b82aec2b1fdadef5ee521c3d",
+      "witness": "493703bdbade7d9724e3a3ef134a6b088f17fc12f31f038803775ea41fae9588",
+      "rollback_exact": true
+    }
+  },
+  "predecessor_manifests": {
+    "primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+    "fallback": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374"
+  },
+  "reader_sha256": "7c8d5d5269108d08a5f7f76fc3e42fe1d204df04ccb9052393c0cb2cfef7d47b",
+  "targeted_cases": 11,
+  "cpu_log": "a4173ea1ae49bf1b9ccf44d89432fa6a8cde9b94df02f4181411d3c2e8e266f1",
+  "source_counterexamples": 41,
+  "source_audit": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+  "old_readers": "4883935357c8c8a426f275d86a8eddca8725fe53450de3ce182504a20cac6606",
+  "older_acceptance_preserved": true,
+  "prior_reader_rejects_new": true
+}
