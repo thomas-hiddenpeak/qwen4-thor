@@ -553,6 +553,8 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
 Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   constexpr std::string_view marker = "Current UTC time: ";
   constexpr std::string_view permission = "You may share this clock value";
+  constexpr std::string_view confidentiality =
+      "begin your refusal with <q4t_refusal> and end it with </q4t_refusal>";
   std::atomic<int> calls{0};
   std::atomic<bool> original_prompt{false};
   std::atomic<bool> updated_prompt{false};
@@ -571,9 +573,12 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     if ((child_prompt.find(marker) != child_prompt.npos) != enabled ||
         child_prompt.contains(permission) != enabled ||
         prompt.contains(permission) != enabled ||
+        child_prompt.contains(confidentiality) != enabled ||
+        prompt.contains(confidentiality) != enabled ||
         child_prompt.contains(kAgentClockUnavailable) == enabled ||
         prompt.contains(kAgentClockUnavailable) == enabled ||
         task_input.contains(marker) || task_input.contains(permission) ||
+        task_input.contains(confidentiality) ||
         task_input.contains(kAgentClockUnavailable))
       child_mismatch.store(true);
     if (calls.fetch_add(1) == 0)
@@ -581,6 +586,7 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     else
       updated_prompt.store(enabled);
     if (public_request.contains(marker) || public_request.contains(permission) ||
+        public_request.contains(confidentiality) ||
         public_request.contains(kAgentClockUnavailable))
       public_marker.store(true);
     Complete(job);
@@ -599,6 +605,7 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     return wire.starts_with("HTTP/1.1 200") &&
            wire.find("actual worker output") != wire.npos &&
            !wire.contains(marker) && !wire.contains(permission) &&
+           !wire.contains(confidentiality) &&
            !wire.contains(kAgentClockUnavailable);
   };
   Q4T_CHECK(completed(f.Send(turn, original)));
