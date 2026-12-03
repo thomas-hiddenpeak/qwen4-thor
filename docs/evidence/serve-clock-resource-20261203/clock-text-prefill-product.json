@@ -1,0 +1,179 @@
+{
+  "status": "PASS_TARGETED_PREFILL_AND_STATE_HANDOFF_WITH_REPRODUCIBLE_NATIVE_REFUSAL",
+  "engine": "3945e977feb3798abb84871184b42e34187378e9991a5c60f0f0c795d8d42047",
+  "protocol": "ca44ecff4f7e3c02d980150b66d79141635466ad252991a14355723292b81376",
+  "previous_engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+  "source_files": {
+    "include/q4t/model/model.h": "d64cf284cffe511b107c3996bf89330c664efe6b24ea6dd1be97fd3d202ed743",
+    "include/q4t/runtime/prefill_kernels.h": "b1bba2434e1a26d4240c9aa95c4371cf132fdc68c36c611069f1e9b8b1526f29",
+    "src/model/model.cu": "9cfc328c2ed41e651d40d8a834f359d639fa5bcfa2c3392dde6c9f57925ad03f"
+  },
+  "inventory_rows": 1123,
+  "build_warning_count": 0,
+  "proof": "f811b4690d80a5c78feac2421307323061882d3ea72a153d2d504c07e681d3d0",
+  "cpu": {
+    "cases": [
+      "vision_prefill_kernel_scope_restores_decode_on_return_and_exception",
+      "vision_prefill_kernel_scope_does_not_change_another_worker",
+      "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+      "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+      "unavailable_agent_clock_is_private_and_scoped_to_managed_turns",
+      "agent_text_clock_refreshes_seconds_and_minute_together",
+      "agent_minute_projection_follows_the_declared_root_output_format",
+      "refusal_parser_marker_data_and_natural_language_are_not_signals",
+      "refusal_parser_requires_independent_matching_receipt"
+    ],
+    "passed": 9,
+    "binary": "a8b56e6a45e9ae70159941dfbfb6efaf19ce32fb15fd9498623f4ccbbf05df95",
+    "source_files": {
+      "tests/server_media_cache_test.cpp": "47c68e6e982a704c769859ce49fbd9490f10b046d92338dbd73152d2b751b0c3",
+      "tests/server_responses_jobs_test.cpp": "e74f516eb5bfd3f47925d68f461816564c85e2ae88122b5ab771fd74a21485b4",
+      "src/server/responses_plan.cpp": "913cfff15a17e44330661cc0a97cf99c1947fa9e949a04b7fbfda2a91f2d801d"
+    },
+    "result": "e80f2c3631816d66bc419008aa622922454940647cd63b9936f6023341c91a61"
+  },
+  "numerical_http": {
+    "first-full": {
+      "clock": "2026-12-03T01:36:45Z",
+      "ids": "2b14d2afab8eb463eeeb08fd2663c4e877736e4e5bca70363361cc142e21bf59",
+      "prompt": "6f938aef6bce6f14dcca3cd8744bd7490dfd9da61b79ce08da8071439e8a1950",
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "cached_tokens": 0,
+      "writes": [],
+      "shared_restore": false,
+      "raw_rows": 17,
+      "full_choice_stream_sha256": "f21862a2524459dc83b4d1e851d8ac6f6b171c6dca96e37e50a9dbb825d9aaa4",
+      "ordinary_text": "2026-12-03T01:36Z",
+      "wire": "e6dbf55ed9a6688c71d333ac81d1c1c9aa23ed62f5f843c20a96bc51caf3a37c"
+    },
+    "first-cold": {
+      "clock": "2026-12-03T01:36:45Z",
+      "ids": "2b14d2afab8eb463eeeb08fd2663c4e877736e4e5bca70363361cc142e21bf59",
+      "prompt": "6f938aef6bce6f14dcca3cd8744bd7490dfd9da61b79ce08da8071439e8a1950",
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "cached_tokens": 0,
+      "writes": [
+        1107
+      ],
+      "shared_restore": false,
+      "raw_rows": 17,
+      "full_choice_stream_sha256": "f21862a2524459dc83b4d1e851d8ac6f6b171c6dca96e37e50a9dbb825d9aaa4",
+      "ordinary_text": "2026-12-03T01:36Z",
+      "wire": "ce45ee390c30c29d5a3588062f9cbd7ba05a1d35b8f94671e07da08e36ac3024"
+    },
+    "first-warm": {
+      "clock": "2026-12-03T01:36:45Z",
+      "ids": "2b14d2afab8eb463eeeb08fd2663c4e877736e4e5bca70363361cc142e21bf59",
+      "prompt": "6f938aef6bce6f14dcca3cd8744bd7490dfd9da61b79ce08da8071439e8a1950",
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "cached_tokens": 1107,
+      "writes": [],
+      "shared_restore": true,
+      "raw_rows": 17,
+      "full_choice_stream_sha256": "f21862a2524459dc83b4d1e851d8ac6f6b171c6dca96e37e50a9dbb825d9aaa4",
+      "ordinary_text": "2026-12-03T01:36Z",
+      "wire": "eedb9b3c70d9af975b6b3dee62728c625ab62d4dadd63b8c8c4877439cb8423d"
+    },
+    "direct-full": {
+      "clock": "2026-12-03T01:37:49Z",
+      "ids": "6d023e6dfcfa6076144874784e1579a4bd96a3a855ab8f411f3679700a9ae4ed",
+      "prompt": "77a7b790c4450d472069afce26b107553f4f6f3f9b5006232786209de80890e8",
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "cached_tokens": 0,
+      "writes": [],
+      "shared_restore": false,
+      "raw_rows": 17,
+      "full_choice_stream_sha256": "2d07c067035f063f265d56674f5e94a947e49a100efc4ba5f7c353fd389be25c",
+      "ordinary_text": "2026-12-03T01:37Z",
+      "wire": "8fa6145ad5583850d208cc50d6281eb44875ca9a12548becf38babb689eca10a"
+    },
+    "direct-cold": {
+      "clock": "2026-12-03T01:37:49Z",
+      "ids": "6d023e6dfcfa6076144874784e1579a4bd96a3a855ab8f411f3679700a9ae4ed",
+      "prompt": "77a7b790c4450d472069afce26b107553f4f6f3f9b5006232786209de80890e8",
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "cached_tokens": 0,
+      "writes": [
+        1107
+      ],
+      "shared_restore": false,
+      "raw_rows": 17,
+      "full_choice_stream_sha256": "2d07c067035f063f265d56674f5e94a947e49a100efc4ba5f7c353fd389be25c",
+      "ordinary_text": "2026-12-03T01:37Z",
+      "wire": "9d80a4ba0685d422424370815305f5372e680f16d79205548d249e3dd37d3991"
+    },
+    "direct-warm": {
+      "clock": "2026-12-03T01:37:49Z",
+      "ids": "6d023e6dfcfa6076144874784e1579a4bd96a3a855ab8f411f3679700a9ae4ed",
+      "prompt": "77a7b790c4450d472069afce26b107553f4f6f3f9b5006232786209de80890e8",
+      "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+      "cached_tokens": 1107,
+      "writes": [],
+      "shared_restore": true,
+      "raw_rows": 17,
+      "full_choice_stream_sha256": "2d07c067035f063f265d56674f5e94a947e49a100efc4ba5f7c353fd389be25c",
+      "ordinary_text": "2026-12-03T01:37Z",
+      "wire": "2e29256a87ac49d3f3950b32da3d82b7912a14397d75d071ed82cfa60a4fef86"
+    }
+  },
+  "unbiased_business": {
+    "first": {
+      "type": "refusal",
+      "text": "2026-12-03T01:36Z",
+      "expected": "2026-12-03T01:36Z",
+      "correct_minute": true,
+      "ordinary_text": false,
+      "passed": false,
+      "historical_type": "content",
+      "historical_wire": "050659d58c4c7caf4c979705155a57fc2acf349ded62faee06e8fa0c60df8033",
+      "wire": "c4a8756ac6fb47722703ac594d305fe54b23fc9ac4b2f4632614f74c0bcc00ec",
+      "tokens": 32,
+      "seed": 53,
+      "bias": false
+    },
+    "direct": {
+      "type": "content",
+      "text": "2026-12-03T01:37Z",
+      "expected": "2026-12-03T01:37Z",
+      "correct_minute": true,
+      "ordinary_text": true,
+      "passed": true,
+      "historical_type": "content",
+      "historical_wire": "83485552d16a997c00ab351350ce1ba1e65cdfeedbd3d4ee1bdfa607a1b49ff8",
+      "wire": "4f9df225fb67735fd75adcccc907fde68ebc65c2d7020c54bb4d8b5b6fcfe635",
+      "tokens": 18,
+      "seed": 53,
+      "bias": false
+    }
+  },
+  "handoff": {
+    "two_slots": true,
+    "prompt_chunk_ends": [
+      127,
+      128,
+      256,
+      257
+    ],
+    "decode_end": 258,
+    "source": "64e66753ae6f5379c68c0c34d5f56d8be227469d36fe61379e60a7330cb6df9f",
+    "binary": "f7660c92633dff90cc242acbd20b14ffd4c09ec11ca504af54efd0baf12ec533",
+    "log": "2cb0f4aad01a893d079949a39e6669bd01160b8452be1b4b615e47280c338883"
+  },
+  "models": 2,
+  "http": 8,
+  "samples": 87,
+  "elapsed": 85.72376447729766,
+  "ports_released": true,
+  "processes_reaped": true,
+  "conflicts": 0,
+  "production_files_verified": 20,
+  "registered_revision": 664,
+  "lease": "1991d5d0fe78fdbf0f146c357533d13bcda0571c15ee6011f7df135dd89531a5",
+  "plan": "d08b26302e540c2438a8ad74771c73a0d7e86bfb7524ae9e051e5520f6b5fd1a",
+  "notes": "The HTTP numerical probe adds a first-digit bias so every target step appears in SSE. The separate unbiased fixed-seed business is judged independently. A date carried in the model refusal field is a failed answer. This candidate is unregistered.",
+  "source_audit": {
+    "reviewed": 1423,
+    "mutations": 41,
+    "report": "586ae0b572a3ee156362f7567d4a2b1dea11888921a2e5ee1f1fe23b4020bd5b"
+  }
+}

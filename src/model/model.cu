@@ -533,6 +533,8 @@ Status FinishLayerTiming(const Model& m, bool layer_timing,
   return hs ? *hs : Status();
 }
 
+enum class LayerPass { kPrefill, kDecode, kMixed };
+
 // Shared layer loop over [0, num_layers), reading `trunk`/`next` (ping-pong)
 // and the per-token PLE embeddings `ple_emb` (null when no PLE layer in range).
 // `ids64` / `hist` are the host int64 token ids and ngram history used to
@@ -541,21 +543,17 @@ Status FinishLayerTiming(const Model& m, bool layer_timing,
 // multi stream [T, hc*hs] (the trunk after the last decoder layer, before
 // hyper_connection_mixer) is copied here. This is the MTP draft model's
 // `hidden_states` input (see reference/vllm/.../nvidia/mtp.py).
-Status RunLayers(const Model& m, const uint16_t* trunk_in, uint16_t* trunk2,
-                 const int64_t* ids64, const int64_t* hist,
-                 const int* host_positions, int T, uint16_t* logits,
-                 cudaStream_t stream,
-                 uint16_t* trunk_out = nullptr, float* ssm_ckpt = nullptr,
-                 uint16_t* conv_ckpt = nullptr, int num_ckpt = 0,
-                 int seq_id = 0, const int* d_seq_id = nullptr,
-                 int tokens_per_seq = 0, uint16_t* ple_conv_ckpt = nullptr,
-                 const RaggedBatch* ragged = nullptr,
-                 LogitsRows logits_rows = LogitsRows::kAllRows,
-                 bool sequence_last_rows = false,
-                 float** ssm_captures = nullptr,
-                 uint16_t** qkv_raw_captures = nullptr,
-                 uint16_t** gated_n_captures = nullptr,
-                 bool prefill_kernels = false) {
+Status RunLayers(
+    const Model& m, LayerPass pass, const uint16_t* trunk_in, uint16_t* trunk2,
+    const int64_t* ids64, const int64_t* hist, const int* host_positions, int T,
+    uint16_t* logits, cudaStream_t stream, uint16_t* trunk_out = nullptr,
+    float* ssm_ckpt = nullptr, uint16_t* conv_ckpt = nullptr, int num_ckpt = 0,
+    int seq_id = 0, const int* d_seq_id = nullptr, int tokens_per_seq = 0,
+    uint16_t* ple_conv_ckpt = nullptr, const RaggedBatch* ragged = nullptr,
+    LogitsRows logits_rows = LogitsRows::kAllRows,
+    bool sequence_last_rows = false, float** ssm_captures = nullptr,
+    uint16_t** qkv_raw_captures = nullptr,
+    uint16_t** gated_n_captures = nullptr) {
   // Checkpoints describe the most recent successful verify only. Invalidate
   // before any layer mutates recurrent state, including failed forwards.
   InvalidateVerifyCheckpoints(m);
@@ -628,7 +626,7 @@ Status RunLayers(const Model& m, const uint16_t* trunk_in, uint16_t* trunk2,
   for (int l = 0; l < cfg.num_layers; ++l) {
     // End the scope before HeadForward: its final single-row projection keeps
     // the existing head contract, independently of the prompt chunk size.
-    const runtime::PrefillKernelScope kernel_scope(prefill_kernels);
+    const runtime::PrefillKernelScope kernel_scope(pass == LayerPass::kPrefill);
     if (diag) {
       const cudaError_t e = cudaGetLastError();
       if (e != cudaSuccess) {
@@ -891,9 +889,9 @@ Status RunPrefill(const Model& m, const int32_t* input_ids, int T,
   }
 
   // 5. Layer loop + head.
-  return RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
-                   positions.data(), T, logits, stream, trunk_out, nullptr,
-                   nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
+  return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
+                   hist.data(), positions.data(), T, logits, stream, trunk_out,
+                   nullptr, nullptr, 0, seq_id, nullptr, 0, nullptr, nullptr,
                    logits_rows);
 }
 
@@ -981,22 +979,20 @@ Status ModelDecodeStep(const Model& m, int32_t token_id, int position,
   }
 
   // 5. Layer loop + head.
-  return RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
-                   &pos, 1, logits, stream, trunk_out, nullptr, nullptr, 0, seq_id);
+  return RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
+                   hist.data(), &pos, 1, logits, stream, trunk_out, nullptr,
+                   nullptr, 0, seq_id);
 }
 
-// Batched decode over T tokens at absolute positions [base..base+T-1] WITHOUT
-// resetting per-layer state (continues from the current KV/SSM/conv). Returns
-// [T, vocab] logits (and optionally [T, hc*hs] trunk_out). Used by MTP to
-// verify k+1 speculative tokens in a single bandwidth-bound forward instead of
-// k+1 separate T=1 decodes. `history` (length `history_len`) supplies the PLE
-// n-gram context for positions before `base`; the in-batch prefix supplies the
-// rest.
+// Continue at absolute positions [base, base + T) using the existing KV,
+// SSM and conv state. Prompt continuations and speculative verification share
+// the state update, but use the layer kernels selected by their caller.
 static Status RunContinuation(
-    const Model& m, const int32_t* input_ids, int T, int base_position,
-    const int32_t* history, int history_len, uint16_t* logits,
-    cudaStream_t stream, uint16_t* trunk_out, bool save_checkpoints, int seq_id,
-    LogitsRows logits_rows, float** ssm_captures, uint16_t** qkv_raw_captures,
+    const Model& m, LayerPass pass, const int32_t* input_ids, int T,
+    int base_position, const int32_t* history, int history_len,
+    uint16_t* logits, cudaStream_t stream, uint16_t* trunk_out,
+    bool save_checkpoints, int seq_id, LogitsRows logits_rows,
+    float** ssm_captures, uint16_t** qkv_raw_captures,
     uint16_t** gated_n_captures, const VisionPrefillPlan* vision_plan = nullptr,
     const VisionFeatures* vision = nullptr) {
   InvalidateVerifyCheckpoints(m);
@@ -1135,16 +1131,26 @@ static Status RunContinuation(
   uint16_t* ple_conv_ckpt =
       save_checkpoints ? m.d_verify_ple_conv_ckpt : nullptr;
   const int num_ckpt = save_checkpoints ? (T - 1) : 0;
-  s = RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
+  s = RunLayers(m, pass, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
                 positions.data(), T, logits, stream, trunk_out, ssm_ckpt,
-                conv_ckpt, num_ckpt, seq_id, nullptr, 0, ple_conv_ckpt,
-                nullptr, logits_rows, false, ssm_captures, qkv_raw_captures,
-                gated_n_captures, vision_plan != nullptr);
+                conv_ckpt, num_ckpt, seq_id, nullptr, 0, ple_conv_ckpt, nullptr,
+                logits_rows, false, ssm_captures, qkv_raw_captures,
+                gated_n_captures);
   if (s.ok() && num_ckpt > 0) {
     m.verify_ckpt_rows = num_ckpt;
     m.verify_ckpt_slots.assign(1, seq_id);
   }
   return s;
+}
+
+Status ModelPrefillContinuation(const Model& m, const int32_t* input_ids,
+                                int count, int base, const int32_t* history,
+                                uint16_t* logits, cudaStream_t stream,
+                                uint16_t* trunk_out, int seq_id,
+                                LogitsRows logits_rows) {
+  return RunContinuation(m, LayerPass::kPrefill, input_ids, count, base,
+                         history, base, logits, stream, trunk_out, false,
+                         seq_id, logits_rows, nullptr, nullptr, nullptr);
 }
 
 Status ModelDecodeBatch(const Model& m, const int32_t* input_ids, int T,
@@ -1154,10 +1160,10 @@ Status ModelDecodeBatch(const Model& m, const int32_t* input_ids, int T,
                         LogitsRows logits_rows, float** ssm_captures,
                         uint16_t** qkv_raw_captures,
                         uint16_t** gated_n_captures) {
-  return RunContinuation(m, input_ids, T, base_position, history, history_len,
-                         logits, stream, trunk_out, save_checkpoints, seq_id,
-                         logits_rows, ssm_captures, qkv_raw_captures,
-                         gated_n_captures);
+  return RunContinuation(m, LayerPass::kDecode, input_ids, T, base_position,
+                         history, history_len, logits, stream, trunk_out,
+                         save_checkpoints, seq_id, logits_rows, ssm_captures,
+                         qkv_raw_captures, gated_n_captures);
 }
 
 // B2 continuous batching: decode ONE token for each of B sequences in a single
@@ -1215,9 +1221,9 @@ Status ModelDecodeBatchMulti(const Model& m, const int32_t* tokens,
 
   // 4. Layer loop + head — NO reset, continues from each sequence's current
   //    per-layer state (selected per-token via d_seq_id).
-  return RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
-                   positions, B, logits, stream, trunk_out, nullptr, nullptr, 0, 0,
-                   m.d_seq_id);
+  return RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
+                   hist.data(), positions, B, logits, stream, trunk_out,
+                   nullptr, nullptr, 0, 0, m.d_seq_id);
 }
 
 // Phase 2 MTP multi-seq verify: feed `tokens_per_seq` tokens for EACH of B
@@ -1348,8 +1354,8 @@ Status ModelVerifyMulti(const Model& m, const int32_t* tokens,
   // per-sequence per-token SSM/conv/PLE-conv checkpoints for the first T-1
   // tokens so each sequence rolls back to its own accepted prefix.
   const int num_ckpt = T - 1;
-  s = RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
-                positions.data(), Ttot, logits, stream, trunk_out,
+  s = RunLayers(m, LayerPass::kDecode, m.d_trunk, m.d_trunk2, ids64.data(),
+                hist.data(), positions.data(), Ttot, logits, stream, trunk_out,
                 m.d_verify_ssm_ckpt, m.d_verify_conv_ckpt, num_ckpt, 0,
                 m.d_token_seq_id, T, m.d_verify_ple_conv_ckpt);
   s = finish(s);
@@ -1497,10 +1503,10 @@ Status ModelPrefillBatch(const Model& m, const int32_t* tokens,
   ragged.seq_offset = m.d_ragged_seq_offset;
   ragged.token_local = m.d_ragged_token_local;
   ragged.B = B;
-  return RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
-                   positions.data(), Ttot, logits, stream, nullptr, nullptr,
-                   nullptr, 0, 0, m.d_token_seq_id, 0, nullptr, &ragged,
-                   LogitsRows::kAllRows,
+  return RunLayers(m, LayerPass::kPrefill, m.d_trunk, m.d_trunk2, ids64.data(),
+                   hist.data(), positions.data(), Ttot, logits, stream, nullptr,
+                   nullptr, nullptr, 0, 0, m.d_token_seq_id, 0, nullptr,
+                   &ragged, LogitsRows::kAllRows,
                    logits_rows == PrefillBatchLogitsRows::kSequenceLastRows);
 }
 
@@ -1638,9 +1644,10 @@ Status ModelMixedBatch(const Model& m, const int32_t* tokens, const int* lens,
   ragged2.seq_offset = m.d_ragged_seq_offset;
   ragged2.token_local = m.d_ragged_token_local;
   ragged2.B = B;
-  return RunLayers(m, m.d_trunk, m.d_trunk2, ids64.data(), hist.data(),
-                   positions.data(), Ttot, logits, stream, nullptr, nullptr,
-                   nullptr, 0, 0, m.d_token_seq_id, 0, nullptr, &ragged2);
+  return RunLayers(m, LayerPass::kMixed, m.d_trunk, m.d_trunk2, ids64.data(),
+                   hist.data(), positions.data(), Ttot, logits, stream, nullptr,
+                   nullptr, nullptr, 0, 0, m.d_token_seq_id, 0, nullptr,
+                   &ragged2);
 }
 
 
@@ -1858,12 +1865,11 @@ Status ModelPrefillTextChunk(const Model& m, ModelSequence* seq,
   Status s = seq->Submit({prompt + base, static_cast<size_t>(chunk_length)},
                          next, m.cfg.Capacity(seq->seq_id));
   if (!s.ok()) return s;
-  s = base == 0
-      ? RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
-                   nullptr, seq->seq_id, logits_rows)
-      : ModelDecodeBatch(m, prompt + base, chunk_length, base,
-                         seq->history.data(), base, logits, stream,
-                         trunk_out, false, seq->seq_id, logits_rows);
+  s = base == 0 ? RunPrefill(m, prompt, chunk_length, logits, stream, trunk_out,
+                             nullptr, seq->seq_id, logits_rows)
+                : ModelPrefillContinuation(m, prompt + base, chunk_length, base,
+                                           seq->history.data(), logits, stream,
+                                           trunk_out, seq->seq_id, logits_rows);
   if (!s.ok()) seq->Fail();
   return completion == SequenceCompletion::kWait
              ? ModelCompleteSequence(seq, stream, s) : s;
@@ -1891,10 +1897,10 @@ Status ModelPrefillVisionChunk(const Model& m, ModelSequence* seq,
   s = seq->Submit({plan.ids.data() + base, static_cast<size_t>(chunk_length)},
                   next, m.cfg.Capacity(seq->seq_id));
   if (!s) return s;
-  s = RunContinuation(m, plan.ids.data() + base, chunk_length, base,
-                      seq->history.data(), base, logits, stream, nullptr, false,
-                      seq->seq_id, LogitsRows::kLastRow, nullptr, nullptr,
-                      nullptr, &plan, &vision);
+  s = RunContinuation(m, LayerPass::kPrefill, plan.ids.data() + base,
+                      chunk_length, base, seq->history.data(), base, logits,
+                      stream, nullptr, false, seq->seq_id, LogitsRows::kLastRow,
+                      nullptr, nullptr, nullptr, &plan, &vision);
   if (!s) seq->Fail();
   return completion == SequenceCompletion::kWait
              ? ModelCompleteSequence(seq, stream, s)

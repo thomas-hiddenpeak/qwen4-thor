@@ -2,9 +2,8 @@
 
 namespace q4t::runtime {
 namespace detail {
-// A short visual continuation is still prefill. Dispatch must not infer its
-// numerical contract from the row count alone. Keep this host-thread local;
-// another worker can decode while this worker prepares a visual suffix.
+// A short prompt chunk still uses prefill kernels. Keep the selection local
+// to this worker so a concurrent decoder can select its own kernels.
 inline thread_local bool prefill_kernels = false;
 }  // namespace detail
 

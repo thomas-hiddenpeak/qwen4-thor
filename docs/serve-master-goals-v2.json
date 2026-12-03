@@ -3872,6 +3872,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
@@ -4964,11 +4966,13 @@
         "fallback_qualified": false,
         "primary_executed": false,
         "published_revision": 664,
-        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "diagnostic_scope": "Confirmed cache-boundary kernel mismatch and separate seeded native refusal on an ordinary minute.",
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
+        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
       }
     },
     {
@@ -9344,6 +9348,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
@@ -11378,11 +11384,13 @@
         "fallback_qualified": false,
         "primary_executed": false,
         "published_revision": 664,
-        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "diagnostic_scope": "Confirmed cache-boundary kernel mismatch and separate seeded native refusal on an ordinary minute.",
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
+        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
       }
     },
     {
@@ -13242,6 +13250,8 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
@@ -13605,11 +13615,13 @@
         "fallback_qualified": false,
         "primary_executed": false,
         "published_revision": 664,
-        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "diagnostic_scope": "Confirmed cache-boundary kernel mismatch and separate seeded native refusal on an ordinary minute.",
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
+        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
       }
     },
     {
@@ -13668,6 +13680,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
@@ -15323,11 +15337,13 @@
         "fallback_qualified": false,
         "primary_executed": false,
         "published_revision": 664,
-        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "diagnostic_scope": "Confirmed cache-boundary kernel mismatch and separate seeded native refusal on an ordinary minute.",
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
+        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
       }
     },
     {
@@ -15355,6 +15371,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
@@ -17291,11 +17309,13 @@
         "fallback_qualified": false,
         "primary_executed": false,
         "published_revision": 664,
-        "diagnostic_scope": "typed output branch and input-identical native cache write boundary; original failure remains",
+        "diagnostic_scope": "Confirmed cache-boundary kernel mismatch and separate seeded native refusal on an ordinary minute.",
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Compare the split prefill with a trusted reference before attributing the divergence to a kernel or changing clock guidance."
+        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
       }
     },
     {
