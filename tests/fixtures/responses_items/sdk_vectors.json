@@ -3,8 +3,14 @@
   "sdk_version": "7.47.0",
   "compiler_version": "5.9.3",
   "validation_mode": "concrete-sdk-union-members",
-  "graph_sha256": "c25efc7d9136925800840496be54651ed1d107aa18faab898799e7c8d533cbdb",
-  "fixture_sha256": "637ae0740b23ec6b3c98fd6872f322b7a623bd1954de9a633e5908fb05382610",
+  "http_source": {
+    "repository": "openai/openai-openapi",
+    "revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "component": "WebSearchToolCall"
+  },
+  "graph_sha256": "7c85ee72cd5ea2dd94fc18c96a91ca9b4bd6d9fcc06d4310facf5e83f3734fec",
+  "fixture_sha256": "4037bdf91defd0301638744b0e0cce59a6170b181a2ab70a8dd48b90cfe2b4c7",
   "concrete_fixture_sha256": "592a2c0a7995a1a56a9081adc9a3c6530e92ccc38d30377302873cf1f616d506",
   "member_names": {
     "input_item": [
@@ -2333,7 +2339,8 @@
         }
       ],
       "concrete_members": [],
-      "accepted": false
+      "accepted": false,
+      "http_accepted": true
     },
     {
       "name": "input_item_6_missing_id",
@@ -8450,7 +8457,8 @@
         }
       ],
       "concrete_members": [],
-      "accepted": false
+      "accepted": false,
+      "http_accepted": true
     },
     {
       "name": "output_item_3_missing_id",
@@ -12353,7 +12361,8 @@
         }
       ],
       "concrete_members": [],
-      "accepted": false
+      "accepted": false,
+      "http_accepted": true
     },
     {
       "name": "conversation_item_2_missing_id",
@@ -16275,6 +16284,237 @@
         "ResponseToolSearchOutputItemParam"
       ],
       "accepted": true
+    },
+    {
+      "name": "input_item_web_null_action",
+      "shape": "input_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "failed",
+        "action": null
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type 'null' is not assignable to type 'Search | OpenPage | Find'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "input_item_web_unknown_action",
+      "shape": "input_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "failed",
+        "action": {
+          "type": "unknown_action"
+        }
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '\"unknown_action\"' is not assignable to type '\"search\" | \"open_page\" | \"find_in_page\"'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "input_item_web_unknown_status",
+      "shape": "input_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "unknown_status"
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '\"unknown_status\"' is not assignable to type '\"in_progress\" | \"completed\" | \"incomplete\" | \"searching\" | \"failed\"'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false,
+      "http_accepted": false
+    },
+    {
+      "name": "input_item_web_missing_id",
+      "shape": "input_item",
+      "input": {
+        "type": "web_search_call",
+        "status": "failed"
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '{ type: \"web_search_call\"; status: \"failed\"; }' is not assignable to type 'ResponseInputItem'.\n  Type '{ type: \"web_search_call\"; status: \"failed\"; }' is missing the following properties from type 'ResponseFunctionWebSearch': id, action"
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false,
+      "http_accepted": false
+    },
+    {
+      "name": "output_item_web_null_action",
+      "shape": "output_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "failed",
+        "action": null
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type 'null' is not assignable to type 'Search | OpenPage | Find'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "output_item_web_unknown_action",
+      "shape": "output_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "failed",
+        "action": {
+          "type": "unknown_action"
+        }
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '\"unknown_action\"' is not assignable to type '\"search\" | \"open_page\" | \"find_in_page\"'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "output_item_web_unknown_status",
+      "shape": "output_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "unknown_status"
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '\"unknown_status\"' is not assignable to type '\"in_progress\" | \"completed\" | \"incomplete\" | \"searching\" | \"failed\"'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false,
+      "http_accepted": false
+    },
+    {
+      "name": "output_item_web_missing_id",
+      "shape": "output_item",
+      "input": {
+        "type": "web_search_call",
+        "status": "failed"
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '{ type: \"web_search_call\"; status: \"failed\"; }' is not assignable to type 'ResponseOutputItem'.\n  Type '{ type: \"web_search_call\"; status: \"failed\"; }' is missing the following properties from type 'ResponseFunctionWebSearch': id, action"
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false,
+      "http_accepted": false
+    },
+    {
+      "name": "conversation_item_web_null_action",
+      "shape": "conversation_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "failed",
+        "action": null
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type 'null' is not assignable to type 'Search | OpenPage | Find'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "conversation_item_web_unknown_action",
+      "shape": "conversation_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "failed",
+        "action": {
+          "type": "unknown_action"
+        }
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '\"unknown_action\"' is not assignable to type '\"search\" | \"open_page\" | \"find_in_page\"'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "conversation_item_web_unknown_status",
+      "shape": "conversation_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "unknown_status"
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '\"unknown_status\"' is not assignable to type '\"in_progress\" | \"completed\" | \"incomplete\" | \"searching\" | \"failed\"'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false,
+      "http_accepted": false
+    },
+    {
+      "name": "conversation_item_web_missing_id",
+      "shape": "conversation_item",
+      "input": {
+        "type": "web_search_call",
+        "status": "failed"
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2322,
+          "message": "Type '{ type: \"web_search_call\"; status: \"failed\"; }' is not assignable to type 'ConversationItem'.\n  Type '{ type: \"web_search_call\"; status: \"failed\"; }' is missing the following properties from type 'ResponseFunctionWebSearch': id, action"
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false,
+      "http_accepted": false
     }
   ]
 }
