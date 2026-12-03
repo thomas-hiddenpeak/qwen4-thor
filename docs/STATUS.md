@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+同一引擎两档容量及两份监护包已封存。备用模型被终止后，旧凭据在恢复前后均答出正确分钟。主网关异常退出后，监护器完成一次设备探测并切到备用包。原凭据和历史可读，新凭据返回 NO_CLOCK，撤销均返回 401，独立 Chat 返回 42。切换后的一次回答内容是正确的 UTC 分钟，但原生 Response 将其存为 refusal 并发出 response.refusal.done，主包业务验收未通过。两次故障均释放了设备和端口，20 份生产记录相同，设备默认仍为 rev664。 下一步用原始请求对照时钟数据在提示中的位置。 [主备封包](evidence/serve-clock-resource-20261203/clock-privacy-packages.json) · [两种故障与逐条输出](evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json)
+
 保密拒答修复的同一份二进制已在主、轻两档通过资源组合测试。ASR 受限返回 503、加载 0 字节语音权重时，两档均在同一模型进程完成 Chat 和签发时钟请求；恢复额度后，两档均完整转写原录音，内核 OOM 计数为零。两份新容量记录分别精确还原设备上的 rev664 前驱，新读取器也能验证原先封存的 v132 记录。11 项定向 CPU 检查通过，旧读取器拒绝新记录。PR #285 和 #287 已实际合入主线。下一步为这份二进制封装并检验主、备用监护包。 [两档实机测试](evidence/serve-clock-resource-20261203/clock-privacy-resource.json) · [容量与回退核对](evidence/serve-clock-resource-20261203/clock-privacy-qualification.json)
 
 签发时钟的保密拒答修复已通过默认采样的 10 项真实业务检查。原私有便笺和另一个问法均得到原生 refusal，引用同样以“I cannot”开头的普通句子仍是 output_text。自由文本和严格 JSON 客户端跨进程终止各自取到正确分钟，新凭据均得到 NO_CLOCK；旧历史可读，撤销后两项访问返回 401，独立 Chat 返回 42。两次模型启动用时 83.24 秒，85 次 NVML 采样，20 份生产记录通过对照。14 项定向原生 CPU 检查通过，禁用态提示逐字节一致。下一步把这份实际二进制接回主、轻容量的资源保护与可回退封包。 [十项真实业务回执](evidence/serve-clock-resource-20261203/clock-privacy-business.json)

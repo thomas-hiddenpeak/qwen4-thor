@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+同一引擎两档容量及两份监护包已封存。备用模型被终止后，旧凭据在恢复前后均答出正确分钟。主网关异常退出后，监护器完成一次设备探测并切到备用包。原凭据和历史可读，新凭据返回 NO_CLOCK，撤销均返回 401，独立 Chat 返回 42。切换后的一次回答内容是正确的 UTC 分钟，但原生 Response 将其存为 refusal 并发出 response.refusal.done，主包业务验收未通过。两次故障均释放了设备和端口，20 份生产记录相同，设备默认仍为 rev664。 下一步用原始请求对照时钟数据在提示中的位置。 [主备封包](evidence/serve-clock-resource-20261203/clock-privacy-packages.json) · [两种故障与逐条输出](evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json)
+
 保密拒答修复的同一份二进制已在主、轻两档通过资源组合测试。ASR 受限返回 503、加载 0 字节语音权重时，两档均在同一模型进程完成 Chat 和签发时钟请求；恢复额度后，两档均完整转写原录音，内核 OOM 计数为零。两份新容量记录分别精确还原设备上的 rev664 前驱，新读取器也能验证原先封存的 v132 记录。11 项定向 CPU 检查通过，旧读取器拒绝新记录。PR #285 和 #287 已实际合入主线。下一步为这份二进制封装并检验主、备用监护包。 [两档实机测试](evidence/serve-clock-resource-20261203/clock-privacy-resource.json) · [容量与回退核对](evidence/serve-clock-resource-20261203/clock-privacy-qualification.json)
 
 合并时钟与可选资源准入后，主、轻两档都在 ASR 因真实内存限额返回 503 时完成了独立 Chat 和开启、关闭时钟的请求。恢复额度后，同一进程完整转写了原录音。两档均未触发内核 OOM，20 份生产记录通过核对。两份容量记录各自精确还原 rev664 的前驱，9 项发行读取器检查通过。下一步封装可回退的候选包。 [组合业务](evidence/serve-clock-resource-20261203/business.json) · [容量与回退](evidence/serve-clock-resource-20261203/qualification.json)

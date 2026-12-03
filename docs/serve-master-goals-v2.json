@@ -3872,6 +3872,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
@@ -4927,6 +4929,16 @@
         "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
+      },
+      "clock_privacy_supervised_20261203": {
+        "packages": "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
+        "evidence": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "source_sdk": "openai-node@7.47.0",
+        "model_recovery": "PASS",
+        "gateway_takeover": "PASS",
+        "gateway_original_grant_output_type": "FAIL",
+        "installed_revision": 664,
+        "model_starts": 4
       }
     },
     {
@@ -9302,6 +9314,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
@@ -11299,6 +11313,16 @@
         "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
         "external_search_default": false
+      },
+      "clock_privacy_supervised_20261203": {
+        "packages": "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
+        "evidence": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "source_sdk": "openai-node@7.47.0",
+        "model_recovery": "PASS",
+        "gateway_takeover": "PASS",
+        "gateway_original_grant_output_type": "FAIL",
+        "installed_revision": 664,
+        "model_starts": 4
       }
     },
     {
@@ -13151,6 +13175,8 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-outer-policy-cpu-20261112/README.md",
         "evidence/serve-outer-tree-cpu-20261112/README.md",
         "evidence/serve-outer-instance-cpu-20261112/README.md",
@@ -13487,6 +13513,16 @@
         "chats": 5,
         "revision": 600,
         "delivery": "evidence/serve-memory-watchdog-stall-20261128/delivery.json"
+      },
+      "clock_privacy_supervised_20261203": {
+        "packages": "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
+        "evidence": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "source_sdk": "openai-node@7.47.0",
+        "model_recovery": "PASS",
+        "gateway_takeover": "PASS",
+        "gateway_original_grant_output_type": "FAIL",
+        "installed_revision": 664,
+        "model_starts": 4
       }
     },
     {
@@ -13545,6 +13581,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
@@ -15163,6 +15201,16 @@
         "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
+      },
+      "clock_privacy_supervised_20261203": {
+        "packages": "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
+        "evidence": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "source_sdk": "openai-node@7.47.0",
+        "model_recovery": "PASS",
+        "gateway_takeover": "PASS",
+        "gateway_original_grant_output_type": "FAIL",
+        "installed_revision": 664,
+        "model_starts": 4
       }
     },
     {
@@ -15190,6 +15238,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
@@ -17096,6 +17146,16 @@
         "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
+      },
+      "clock_privacy_supervised_20261203": {
+        "packages": "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
+        "evidence": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
+        "source_sdk": "openai-node@7.47.0",
+        "model_recovery": "PASS",
+        "gateway_takeover": "PASS",
+        "gateway_original_grant_output_type": "FAIL",
+        "installed_revision": 664,
+        "model_starts": 4
       }
     },
     {
