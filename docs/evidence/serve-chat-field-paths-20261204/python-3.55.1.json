@@ -1,0 +1,232 @@
+{
+  "language": "python",
+  "version": "3.55.1",
+  "captures": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "stream": true,
+        "messages": [
+          {
+            "role": "user",
+            "content": "q"
+          }
+        ],
+        "stream_options": {
+          "x.y[0]": true
+        }
+      },
+      "status": 400,
+      "request_id": "req-0652eafe6b72e7fc3a9ff86392f14e60",
+      "content_type": "application/json",
+      "error": {
+        "message": "unsupported field: x.y[0]",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "stream_options[\"x.y[0]\"]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "messages": [
+          {
+            "role": "user",
+            "content": "q"
+          }
+        ],
+        "chat_template_kwargs": {
+          "enable_thinking": "yes"
+        }
+      },
+      "status": 400,
+      "request_id": "req-19f558d3325ef19b541886d6ae0c53f0",
+      "content_type": "application/json",
+      "error": {
+        "message": "enable_thinking must be boolean",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "chat_template_kwargs.enable_thinking"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "messages": [
+          {
+            "role": "developer",
+            "content": [
+              {
+                "text": "a",
+                "x.y": false
+              }
+            ]
+          }
+        ]
+      },
+      "status": 400,
+      "request_id": "req-7cbacb87edd16db397aefbd808e9897d",
+      "content_type": "application/json",
+      "error": {
+        "message": "unsupported field: x.y",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "messages[0].content[0][\"x.y\"]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "video_frames": [
+                  "a",
+                  {}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "status": 400,
+      "request_id": "req-7ac98d121ae4998c60d4847f7a000f2e",
+      "content_type": "application/json",
+      "error": {
+        "message": "media URL must be a nonempty string",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "messages[0].content[0].video_frames[1].url"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": 42
+              }
+            ]
+          }
+        ]
+      },
+      "status": 400,
+      "request_id": "req-09d9639908ae9a370844fe9ee872e1ca",
+      "content_type": "application/json",
+      "error": {
+        "message": "text must be a string",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "messages[0].content[0].text"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "stream": true,
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Compute 17 plus 25. Reply only with the number."
+              }
+            ]
+          }
+        ],
+        "max_completion_tokens": 24,
+        "stream_options": {
+          "include_usage": true
+        },
+        "temperature": 0,
+        "enable_thinking": false
+      },
+      "status": 200,
+      "request_id": "req-fb2c6538127428d57de48ccdca164264",
+      "content_type": "text/event-stream"
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "stream_member",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "stream_options[\"x.y[0]\"]",
+      "request_id": "req-0652eafe6b72e7fc3a9ff86392f14e60"
+    },
+    {
+      "name": "template_value",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "chat_template_kwargs.enable_thinking",
+      "request_id": "req-19f558d3325ef19b541886d6ae0c53f0"
+    },
+    {
+      "name": "instruction",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "messages[0].content[0][\"x.y\"]",
+      "request_id": "req-7cbacb87edd16db397aefbd808e9897d"
+    },
+    {
+      "name": "video_frame",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "messages[0].content[0].video_frames[1].url",
+      "request_id": "req-7ac98d121ae4998c60d4847f7a000f2e"
+    },
+    {
+      "name": "user_text",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "messages[0].content[0].text",
+      "request_id": "req-09d9639908ae9a370844fe9ee872e1ca"
+    },
+    {
+      "name": "chat_stream",
+      "text": "42",
+      "finish": [
+        "stop"
+      ],
+      "ids": [
+        "chatcmpl-auto-f4eef965e3a364794daa68987c70dea2"
+      ],
+      "chunks": 5
+    }
+  ]
+}

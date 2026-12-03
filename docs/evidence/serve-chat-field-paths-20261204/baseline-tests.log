@@ -1,0 +1,17 @@
+expected ["bad.key"], got bad.key (unsupported field: bad.key)
+expected stream_options["x.y[0]"], got stream_options (unsupported field: x.y[0])
+expected chat_template_kwargs[""], got chat_template_kwargs (unsupported field: )
+expected chat_template_kwargs.enable_thinking, got chat_template_kwargs (enable_thinking must be boolean)
+expected messages[1]["x.y"], got messages[1] (unsupported field: x.y)
+expected messages[0].content[1]["x[0]"], got messages[0].content[1] (unsupported field: x[0])
+expected messages[0].content[0].text, got messages[0].content[0] (text content part requires type=text and text)
+expected messages[0].content[0].x, got messages[0].content[0] (instruction content parts must contain only text)
+expected messages[0].content[0].x, got messages[0].content[0] (refusal must be one assistant refusal content part)
+expected messages[0].content[0].unrelated, got messages[0].content[0] (unsupported field: unrelated)
+expected messages[0].content[0].image_url.url, got messages[0].content[0].image_url (media URL must be a nonempty string)
+expected messages[0].content[0].image_url["x.y"], got messages[0].content[0].image_url (unsupported field: x.y)
+expected messages[0].content[0].video_frames[1].stray, got messages[0].content[0].video_frames[1] (unsupported field: stray)
+expected messages[0].content[0].video_frames[1].url, got messages[0].content[0].video_frames[1] (media URL must be a nonempty string)
+  CHECK failed: matched (line 191)
+[FAIL] chat_contract_nested_error_locations
+1 tests, 0 passed, 1 failed, 0 skipped

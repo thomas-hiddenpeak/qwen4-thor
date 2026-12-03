@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "regression_vectors": 16,
+  "baseline_wrong_or_ambiguous": 14,
+  "baseline_source": "d0b7a51a69c97df13249bd378e1680e046b8feef",
+  "same_new_test_sha256": "3b16e7c3eb54ba7fd58377c17d0b56f611203fff0e702e1f563f381e8caed662",
+  "baseline_log": {
+    "file": "baseline-tests.log",
+    "sha256": "d5aebfad00886aee59f6b9e95c1587febe8a01aec5ce3382a27e8f1be9c7194d"
+  },
+  "fixed_log": {
+    "file": "fixed-tests.log",
+    "sha256": "ff651b13098298efb921f1637ea3ced654fa0aea919eff691f3c08fee1860bf4"
+  },
+  "baseline_binary": "698a2273283208cc61c8b5c57c6aa413af59129cf23859444df8c3576a922ba1",
+  "fixed_binary": "f882c9f66dfae37355e853938c18c15448ddeadef2936fba4e0a17181501b974",
+  "fixed_selection": [
+    "chat_contract_attribution_and_service_tier",
+    "chat_contract_cancellation_shape_and_credentials",
+    "chat_contract_completion_token_budget",
+    "chat_contract_error_param_is_explicit",
+    "chat_contract_exact_numeric_spelling",
+    "chat_contract_greedy_neutral_options",
+    "chat_contract_media_rejected_before_decoding",
+    "chat_contract_nested_error_locations",
+    "chat_contract_no_silent_message_semantics",
+    "chat_contract_nullable_defaults_are_field_specific",
+    "chat_contract_parsed_response_options",
+    "chat_contract_rejects_wrong_types_and_ambiguous_input",
+    "chat_contract_sampling_fields_are_executable",
+    "chat_contract_standard_style_and_stream_options",
+    "chat_contract_template_options_are_explicit",
+    "chat_contract_tool_definition_error_locations",
+    "chat_contract_tool_definitions_all_modes",
+    "chat_contract_tool_history_gate",
+    "chat_message_profile_developer_system_equivalence",
+    "chat_message_profile_instruction_content_before_media",
+    "chat_message_profile_name_byte_limit",
+    "chat_message_profile_ordered_instructions_and_names",
+    "chat_message_profile_preserves_history_rules",
+    "chat_message_profile_refusal_round_trip",
+    "chat_message_profile_rejects_invalid_shapes",
+    "chat_plan_alias_registry_rejects_unknown_models",
+    "chat_plan_cache_configuration_and_seed_boundary",
+    "chat_plan_encoder_failure_and_raw_identity",
+    "chat_plan_explicit_slot_boundaries",
+    "chat_plan_native_template_and_constraint_adapter",
+    "chat_plan_nullable_options_preserve_text_and_generation_defaults",
+    "chat_plan_output_spelling_and_capacity_cap",
+    "chat_plan_schema_resource_errors_keep_status_and_parameter",
+    "chat_plan_structured_cache_checks_actual_configuration",
+    "chat_plan_uniform_output_and_null_defaults"
+  ],
+  "fixed_source": {
+    "tests/server_chat_contract_test.cpp": "3b16e7c3eb54ba7fd58377c17d0b56f611203fff0e702e1f563f381e8caed662",
+    "tests/server_chat_message_profile_test.cpp": "dfcb65f78c9464589071c85df710dc6cca14f0c9f86ecfa6e79fbda7f092128c",
+    "src/server/chat_contract.cpp": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+    "src/server/chat_template.cpp": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+  },
+  "service_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  }
+}

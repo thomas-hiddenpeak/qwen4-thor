@@ -874,8 +874,6 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
     } else {
       ResponsesInputErrorParam(result.input, &error->param);
     }
-    if (error->param == "max_completion_tokens")
-      error->param = "max_output_tokens";
     OptionErrorParam(error);
     return status;
   }
@@ -899,7 +897,9 @@ Status FitResponsesContext(const ResponsesEnvelope& envelope,
     return Status::Fail("Context measurement is unavailable");
   }
   auto status = check(*plan, error);
-  if (status || error->code != "context_length_exceeded") return status;
+  if (status) return status;
+  ResponsesInputErrorParam(plan->input, &error->param);
+  if (error->code != "context_length_exceeded") return status;
   const auto overflow = status;
   const auto overflow_error = *error;
   const auto& items = plan->input.items.array;
@@ -907,7 +907,7 @@ Status FitResponsesContext(const ResponsesEnvelope& envelope,
 
   // Protect the active user turn. With tool-result-only history, retain the
   // last item and every call it depends on. Prefix cuts never split parallel
-  // function/custom calls from their outputs or reasoning from its next item.
+  // tool calls from their outputs or reasoning from its next item.
   size_t protected_from = items.size() - 1;
   for (size_t i = 0; i < items.size(); ++i)
     if (items[i].GetString("role") == "user") protected_from = i;
@@ -918,13 +918,14 @@ Status FitResponsesContext(const ResponsesEnvelope& envelope,
     const auto type = items[i].GetString("type");
     if (type == "function_call" || type == "custom_tool_call" ||
         type == "local_shell_call" || type == "apply_patch_call" ||
-        type == "shell_call") {
+        type == "shell_call" || type == "multi_agent_call") {
       calls.emplace(items[i].GetString("call_id"), i);
     } else if (type == "function_call_output" ||
                type == "custom_tool_call_output" ||
                type == "local_shell_call_output" ||
                type == "apply_patch_call_output" ||
-               type == "shell_call_output") {
+               type == "shell_call_output" ||
+               type == "multi_agent_call_output") {
       const auto id =
           type == "local_shell_call_output"
               ? items[i].GetString("call_id", items[i].GetString("id"))

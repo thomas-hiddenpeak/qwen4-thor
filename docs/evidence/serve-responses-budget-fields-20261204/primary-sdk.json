@@ -1,0 +1,82 @@
+{
+  "version": "7.47.0",
+  "beta": "responses_multi_agent=v1",
+  "calls": [
+    {
+      "id": "req-b8c4a210349bc42a42717600c0dbf892",
+      "path": "/v1/responses",
+      "status": 400
+    },
+    {
+      "id": "req-304df95e4b6339009138ddf9f744c8b5",
+      "path": "/v1/responses",
+      "status": 200
+    },
+    {
+      "id": "req-7ba57d4ad5e2521c6c66a9afdc313baa",
+      "path": "/v1/responses/resp_dc19405ad48b16fe9ec51e1fbc28edd0/input_items",
+      "status": 200
+    },
+    {
+      "id": "req-1dd6e000fcb57801038026ce32253123",
+      "path": "/v1/responses",
+      "status": 400
+    },
+    {
+      "id": "req-f8cb313232738b8226dd0effc619dd7f",
+      "path": "/v1/responses",
+      "status": 400
+    },
+    {
+      "id": "req-a5648e31532646b9af0ba7c6f1a84cf3",
+      "path": "/v1/responses/input_tokens",
+      "status": 400
+    },
+    {
+      "id": "req-efaa0131b267f8653174d8baa13d10d0",
+      "path": "/v1/chat/completions",
+      "status": 400
+    },
+    {
+      "id": "req-dcbd6453c52285fd4661fca60349becd",
+      "path": "/v1/responses",
+      "status": 400
+    }
+  ],
+  "errors": {
+    "disabled": {
+      "status": 400,
+      "code": "context_length_exceeded",
+      "param": "input"
+    },
+    "active": {
+      "status": 400,
+      "code": "context_length_exceeded",
+      "param": "input"
+    },
+    "mismatch": {
+      "status": 400,
+      "code": "invalid_request",
+      "param": "input[1].call_id"
+    },
+    "input_count": {
+      "status": 400,
+      "code": "context_length_exceeded",
+      "param": "input"
+    },
+    "chat": {
+      "status": 400,
+      "code": "context_length_exceeded",
+      "param": "messages"
+    },
+    "output_limit": {
+      "status": 400,
+      "code": "client_output_limit_exceeded",
+      "param": "max_output_tokens"
+    }
+  },
+  "answer": "42",
+  "retained_input_tokens": 96,
+  "stored_items": 3,
+  "historical_output_sha256": "d126873714c412ccc248058877a708df4b61c4db43eccb069273ac31b0f78140"
+}

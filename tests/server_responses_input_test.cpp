@@ -228,6 +228,22 @@ Q4T_TEST(responses_input_instructions_roles_and_original_metadata) {
   return true;
 }
 
+Q4T_TEST(responses_budget_errors_use_public_field_names) {
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(Input(R"({"input":"text"})", &plan, &error));
+  std::string param = "messages";
+  ResponsesInputErrorParam(plan, &param);
+  Q4T_CHECK(param == "input");
+  param = "max_completion_tokens";
+  ResponsesInputErrorParam(plan, &param);
+  Q4T_CHECK(param == "max_output_tokens");
+  param = "temperature";
+  ResponsesInputErrorParam(plan, &param);
+  Q4T_CHECK(param == "temperature");
+  return true;
+}
+
 Q4T_TEST(responses_input_plain_text_empty_parts_and_refusal_order) {
   ResponsesInputPlan plan;
   ChatPlanError error;

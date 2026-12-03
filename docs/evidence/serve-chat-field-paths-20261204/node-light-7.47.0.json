@@ -1,0 +1,84 @@
+{
+  "language": "node",
+  "version": "7.47.0",
+  "captures": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "messages": [
+          {
+            "role": "user",
+            "content": "q"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "x.y[0]": true
+        }
+      },
+      "status": 400,
+      "request_id": "req-c0b0460a459829a437a2b8e0d0b5010e",
+      "content_type": "application/json",
+      "error": {
+        "message": "unsupported field: x.y[0]",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "stream_options[\"x.y[0]\"]"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "body": {
+        "model": "qwen3.8-flash-next",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Compute 17 plus 25. Reply only with the number."
+              }
+            ]
+          }
+        ],
+        "temperature": 0,
+        "max_completion_tokens": 24,
+        "enable_thinking": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "status": 200,
+      "request_id": "req-2db72c64171c1e652741e804ef79e4d0",
+      "content_type": "text/event-stream"
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "stream_member",
+      "kind": "BadRequestError",
+      "status": 400,
+      "code": "invalid_request",
+      "type": "invalid_request_error",
+      "param": "stream_options[\"x.y[0]\"]",
+      "request_id": "req-c0b0460a459829a437a2b8e0d0b5010e"
+    },
+    {
+      "name": "chat_stream",
+      "text": "42",
+      "finish": [
+        "stop"
+      ],
+      "ids": [
+        "chatcmpl-auto-fee6e7358a713f408c165b4910090e73"
+      ],
+      "chunks": 5
+    }
+  ]
+}

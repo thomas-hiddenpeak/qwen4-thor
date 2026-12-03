@@ -1,5 +1,19 @@
 # 当前状态（2026-12-04）
 
+Responses 上下文超限的错误现在返回公开字段 `input`。原先主、轻两档在关闭裁剪或保留当前结果时都会返回内部字段 `messages`。修复后，官方 Node SDK 在两档的创建、自动裁剪和 token 计数上均收到 `input`，相同输入走 Chat 仍返回 `messages`，输出额度拒绝返回 `max_output_tokens`。两档在裁掉旧工具历史后均答出 42，存储中保留全部原始输入。43 项定向 CPU 检查及 16 次实机 SDK 请求通过。 [实机对照](evidence/serve-responses-budget-fields-20261204/business.json)
+
+主档和轻量档经官方 Node SDK 实测，超过 8,192 token 上下文的旧代理记录可整体裁掉，两个回答均为 42，保存的三条原始输入仍可完整读回。当前结果本身超限时返回上下文错误，错误的调用 ID 仍定位到原字段。共 2 次模型启动、10 次 HTTPS 请求，两种上下文超限还会把内部字段 `messages` 返回给 Responses 客户端，字段映射继续修复。设备登记为 rev672。首轮驱动误从运维端口读取能力，额外启动 1 次，业务请求数为 0。 [实机回执](evidence/serve-responses-agent-context-20261204/business.json)
+
+PR #300 的媒体回归现分别检查整帧类型错误及帧内 URL 类型错误。首轮公开 CI 有一条旧断言失败，Thor 已复现。更新断言后的 28 项定向 CPU 用例通过，帧内 URL 的结果与已有 Python SDK 实机回执一致。 [媒体字段回归](evidence/serve-chat-field-paths-20261204/media-location-ci.json)
+
+Responses 自动裁剪现在按调用 ID 将多代理历史调用和结果一起处理。旧版在两个回归输入上失败：一个本可裁剪的历史被拒绝，另一个超长的当前结果返回错误类型。修复后的 16 项定向 CPU 检查通过。 [CPU 与原生候选证据](evidence/serve-responses-agent-context-20261204/cpu.json)
+
+现行 Chat 模板验收脚本已对齐发行中的回答编码提示、默认推理强度和嵌套错误路径。用同一原生预检程序和真实分词器，16 个合法输入的完整提示字节与 token ID 均匹配，3 个非法输入均返回预期字段。更新前后原生输出逐字节一致。 [模板与分词回执](evidence/serve-chat-field-paths-20261204/tokenizer.json)
+
+轻量回退配置也通过了 Chat 错误定位实机验收。该配置实际关闭 MTP，Node SDK 收到精确的流式选项错误，随后在同一进程答出 42。两档合计 2 次启动、14 次 HTTPS 请求，GPU 租约均正常结束。当前测得的是候选程序。 [两档回执](evidence/serve-chat-field-paths-20261204/capacities.json)
+
+Chat 请求里写错嵌套字段时，HTTP 400 和官方 SDK 的 `error.param` 现能指出具体字段，键名里的点和方括号按原样保留。旧实现在 16 个输入中有 14 个定位不准。修复后，Thor 上 35 项定向 CPU 检查通过。Python 3.55.1 和 Node 7.47.0 通过 TLS 共收到 10 次精确的类型化错误，两个合法流均答出 42。短验使用独立候选，设备当时登记为 rev670。 [CPU 对照](evidence/serve-chat-field-paths-20261204/cpu.json) · [实机回执](evidence/serve-chat-field-paths-20261204/business.json)
+
 四版 Python 和两版 Node SDK 在实机主包上分别完成 3 次错误请求和 1 次正常 Chat 流式调用，首次共 18 个错误、6 次生成。第二次启动仅补录 12 个 Responses 原始查询串，共 36 次 SDK 调用、6 次生成。错误类别、字段名和请求 ID 均能从官方异常读取，六次回答均完整结束并返回 42。矩阵同时列出历史业务状态、实机流、接管后的续读及录制终态。测试时设备登记为 rev670，已核验同一主包随后随 rev672 发行。 [两次实机回执](evidence/serve-inference-sdk-matrix-20261204/business.json) · [兼容矩阵](evidence/serve-inference-sdk-matrix-20261204/matrix.csv)
 
 设备已登记 rev672。两次真实故障接管都保留原客户的 Responses 历史及待回填的工具调用，原记录中保留发行号 668，新执行的工具读取当时的发行号 670，独立 Chat 答 42。共 4 次模型启动、26 次 SDK 请求，未重新执行历史托管工具。安装保持 STOPPED，rev670 的主包和回退包均已核对。长稳与整机 NVML 冷故障均只完成操作入口预检。 [设备登记与操作交接](evidence/serve-hosted-tool-history-20261203/delivery.json)

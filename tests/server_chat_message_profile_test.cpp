@@ -511,12 +511,15 @@ Q4T_TEST(chat_message_profile_rejects_invalid_shapes) {
 
 Q4T_TEST(chat_message_profile_instruction_content_before_media) {
   for (const auto* role : {"system", "developer"}) {
-    for (const auto* part :
-         {R"({"type":"image_url","image_url":{"url":"invalid-base64"}})",
-          R"({"video_frames":["invalid-base64"]})",
-          R"({"type":"file","text":"lost"})",
-          R"({"text":"x","image_url":"bad"})",
-          R"({"type":"text","text":"x","unknown":true})", R"(null)"}) {
+    for (const auto& [part, suffix] :
+         {std::pair{
+              R"({"type":"image_url","image_url":{"url":"invalid-base64"}})",
+              ".image_url"},
+          {R"({"video_frames":["invalid-base64"]})", ".video_frames"},
+          {R"({"type":"file","text":"lost"})", ".type"},
+          {R"({"text":"x","image_url":"bad"})", ".image_url"},
+          {R"({"type":"text","text":"x","unknown":true})", ".unknown"},
+          {R"(null)", ""}}) {
       Json request;
       Q4T_CHECK(Read(std::string("[{\"role\":\"") + role + "\",\"content\":[" +
                          part + R"(]},{"role":"user","content":"x"}])",
@@ -524,7 +527,7 @@ Q4T_TEST(chat_message_profile_instruction_content_before_media) {
       for (bool allow_media : {false, true}) {
         std::string param;
         Q4T_CHECK(!ValidateChatContract(request, "m", allow_media, &param));
-        Q4T_CHECK(param == "messages[0].content[0]");
+        Q4T_CHECK(param == std::string("messages[0].content[0]") + suffix);
       }
     }
   }
@@ -576,18 +579,19 @@ Q4T_TEST(chat_message_profile_refusal_round_trip) {
             "<|im_start|>assistant\n<think>\n\n</think>\n\n不能执行<|im_end|>\n"
             "<|im_start|>assistant\n<think>\n\n</think>\n\n"));
   }
-  for (const auto* parts :
-       {R"([{"type":"refusal","refusal":null}])",
-        R"([{"type":"refusal","refusal":"no","text":"lost"}])",
-        R"([{"type":"refusal","refusal":"no"},{"type":"text","text":"x"}])",
-        R"([{"refusal":"no"}])"}) {
+  for (const auto& [parts, suffix] :
+       {std::pair{R"([{"type":"refusal","refusal":null}])", ".refusal"},
+        {R"([{"type":"refusal","refusal":"no","text":"lost"}])", ".text"},
+        {R"([{"type":"refusal","refusal":"no"},{"type":"text","text":"x"}])",
+         ""},
+        {R"([{"refusal":"no"}])", ".type"}}) {
     Json request;
     Q4T_CHECK(
         Read(std::string(R"([{"role":"assistant","content":)") + parts + "}]",
              &request));
     std::string param;
     Q4T_CHECK(!ValidateChatContract(request, "m", false, &param));
-    Q4T_CHECK(param == "messages[0].content[0]");
+    Q4T_CHECK(param == std::string("messages[0].content[0]") + suffix);
   }
   return true;
 }
