@@ -14,6 +14,10 @@ Responses 自动裁剪现在按调用 ID 将多代理历史调用和结果一起
 
 Chat 请求里写错嵌套字段时，HTTP 400 和官方 SDK 的 `error.param` 现能指出具体字段，键名里的点和方括号按原样保留。旧实现在 16 个输入中有 14 个定位不准。修复后，Thor 上 35 项定向 CPU 检查通过。Python 3.55.1 和 Node 7.47.0 通过 TLS 共收到 10 次精确的类型化错误，两个合法流均答出 42。短验使用独立候选，设备当时登记为 rev670。 [CPU 对照](evidence/serve-chat-field-paths-20261204/cpu.json) · [实机回执](evidence/serve-chat-field-paths-20261204/business.json)
 
+四版 Python 和两版 Node SDK 在实机主包上分别完成 3 次错误请求和 1 次正常 Chat 流式调用，首次共 18 个错误、6 次生成。第二次启动仅补录 12 个 Responses 原始查询串，共 36 次 SDK 调用、6 次生成。错误类别、字段名和请求 ID 均能从官方异常读取，六次回答均完整结束并返回 42。矩阵同时列出历史业务状态、实机流、接管后的续读及录制终态。测试时设备登记为 rev670，已核验同一主包随后随 rev672 发行。 [两次实机回执](evidence/serve-inference-sdk-matrix-20261204/business.json) · [兼容矩阵](evidence/serve-inference-sdk-matrix-20261204/matrix.csv)
+
+设备已登记 rev672。两次真实故障接管都保留原客户的 Responses 历史及待回填的工具调用，原记录中保留发行号 668，新执行的工具读取当时的发行号 670，独立 Chat 答 42。共 4 次模型启动、26 次 SDK 请求，未重新执行历史托管工具。安装保持 STOPPED，rev670 的主包和回退包均已核对。长稳与整机 NVML 冷故障均只完成操作入口预检。 [设备登记与操作交接](evidence/serve-hosted-tool-history-20261203/delivery.json)
+
 同一提交的 PR 检查通过，push 检查在 Responses 后台启动回执丢失用例超时。原用例给包括替换工作进程在内的每次存储操作仅 250 毫秒。在 Thor 上给替换进程启动增加 600 毫秒，复现了同一断言；远端日志未记录逐进程耗时。用例现使用正常存储时限，所有权释放仍须在 5 秒内完成，并核对实际提交的四个事件、连续序号、进程回收及执行器零调用。修订后的两次正常和三次延迟复验全部通过。下一步等待修订提交的两项主机检查。 [原失败与定向复验](evidence/serve-hosted-tool-history-20261203/unknown-start-ci.json)
 
 PR #298 已合入主线。Thor 的 659 个原生输入对照全部符合预期，其中 3 个输入仅由 HTTP 规范接纳。在两个独立的封包上，模型进程重建与网关切换均保留原客户的 Responses 历史和待回填的调用 ID。旧工具结果仍是 668，新工具读取到实际版本 670，独立 Chat 答 42，跨客户读取均返回 404。修复资格校验后，两次接管共 4 次模型启动、26 次 SDK 请求，未重放历史托管工具，20 份受保护记录保持一致。已核对升级及回到 rev670 的部署目标，设备仍登记 rev670。下一步提交这两份封包的登记与运行交接。 [实机恢复](evidence/serve-hosted-tool-history-20261203/managed-recovery.json) · [主线与原生对照](evidence/serve-hosted-tool-history-20261203/main.json)
@@ -2310,13 +2314,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev670**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev670 发行回执](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
+本机登记的发行版本为 **rev672**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev672 发行回执](evidence/serve-hosted-tool-history-20261203/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113` |
-| 回退服务包清单 | `79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7` |
-| 默认引擎 | `432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff` |
+| 主服务包清单 | `5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64` |
+| 回退服务包清单 | `4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84` |
+| 默认引擎 | `901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

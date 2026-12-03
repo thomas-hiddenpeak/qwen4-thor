@@ -185,6 +185,8 @@ q4t safety publish --object-store-dir /srv/q4t/objects --client-id alpha < appro
 
 ## API 兼容矩阵
 
+六版官方 SDK 均在同一 Thor 主包上收到了两种 400 和一种 404。Chat 的温度、Responses 的嵌套 metadata 字段及未知模型都带有准确的参数名，异常的请求 ID 与 HTTP 响应头一致。每版都读到了 Chat 的流式答案 42 和唯一的 stop 终态。为区分标准和 beta 入口，同一主包另行补录 12 次 Responses 拒绝请求，查询串逐条为空。验证时设备登记为 rev670，相同主包随后登记为 rev672。能力表按方法和 SDK 版本给出 1,386 行。历史业务中有 453 个方法与版本组合观察到鉴权后的错误，加上本次为 458 个。rev660 的工具结果由四版 Python 和两版 Node 分别在模型替换与网关接管后完成续流，核对了两代对象 ID 和终态序号。未观察到的单元格留空。401 质询、受控上游重试和录制终态回放各自注明来源。 [逐方法 SDK 表](evidence/serve-inference-sdk-matrix-20261204/matrix.csv) · [实机错误与流式回执](evidence/serve-inference-sdk-matrix-20261204/business.json)
+
 托管模型替换与独立网关回退均已验证，客户用新会话能够接手原工具调用。[rev514 发行回执](evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json)
 
 跨配置验证覆盖读回真实历史摘要、接手续签会话中的工具调用，以及两种身份隔离。主轻配置都从浏览器和管理 SDK 读到相同的公开任务，轻配置用原调用继续回答发行号 512。[验收记录](evidence/serve-chatkit-reasoning-workflow-20261126/profiles.json)

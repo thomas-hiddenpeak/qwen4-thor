@@ -1,0 +1,23 @@
+{
+  "scope": "Local synthetic CPU peer, unmodified installed SDKs",
+  "sdks": {
+    "python-2.8.1": 4,
+    "python-2.33.0": 4,
+    "python-3.42.1": 4,
+    "python-3.55.1": 4,
+    "node-6.34.0": 4,
+    "node-7.47.0": 4
+  },
+  "requests": 24,
+  "negative_controls": {
+    "request_id": "SDK exception or request ID differs",
+    "param": "error envelope differs",
+    "code": "error envelope differs",
+    "kind": "SDK exception or request ID differs",
+    "content_type": "invalid request did not terminate as a JSON HTTP error",
+    "finish": "incomplete streamed answer",
+    "repeat_id": "missing or reused request ID",
+    "omit_request": "unaccounted HTTP request"
+  },
+  "model_starts": 0
+}

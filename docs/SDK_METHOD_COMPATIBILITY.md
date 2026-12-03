@@ -55,6 +55,14 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
+逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 method、path 和 sdk 选行，可看到实机 HTTP 状态、从官方异常取得的错误字段、实机流式结果，以及该版本在接管后实际消费的流。例如 Chat 的温度错误为 400，参数为 temperature。Responses 的未知模型为 404，参数为 model。historical_http_status_counts 来自此前的 116 组业务，用于区分历史状态频次与本轮 24 次调用和 12 次路由补录。两次托管故障后各有六份从原对象续流至完成的 SDK 回执。空白表示此表未收录该组合的回执。 [下载 CSV](evidence/serve-inference-sdk-matrix-20261204/matrix.csv) · [来源与计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
+
+在仓库根目录可用以下命令按原始回执重建统计。
+
+```bash
+python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-inference-sdk-matrix-20261204 --summary
+```
+
 六版客户端均已验证 Assistants 工具调用、结果回填、步骤与消息关联及取消。 [实机回执](evidence/serve-assistant-tool-sdk-20261130/issued-six-sdk.json)
 
 六版客户端已通过手动触发、一次性定时和跨回合结果读回的原生 TLS 验证。 [实机回执](evidence/serve-agent-automation-sdk-20261130/issued-six-sdk.json)
