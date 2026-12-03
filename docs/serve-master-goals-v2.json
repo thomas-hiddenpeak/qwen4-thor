@@ -1994,7 +1994,8 @@
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
-        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json"
       ],
       "release": {
         "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
@@ -2065,6 +2066,14 @@
         "duplicate_status": 409,
         "foreign_status": 404,
         "fresh_chat": "42"
+      },
+      "archived_chat_tool_protocol_20261204": {
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
+        "real_historical_campaigns": 3,
+        "historical_chats": 22,
+        "sha256_verified_source_files": 90,
+        "model_starts_added": 0,
+        "installed_chatkit_update_verified_by_this_review": false
       }
     },
     {
@@ -17387,7 +17396,8 @@
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -18128,6 +18138,19 @@
         "accepted_ambiguous_posts": 12,
         "duplicate_submissions": 0,
         "model_starts": 0
+      },
+      "application_matrix_20261204": {
+        "document": "APPLICATION_SERVICE.md",
+        "chat_fields": 53,
+        "bundle_paths": 167,
+        "bundle_methods": 246,
+        "registered_revision_checked": 668,
+        "required_methods": 231,
+        "exact_http_success_declarations": 219,
+        "sdk_versions": 6,
+        "historical_method_version_pairs": 1314,
+        "missing_resource_methods": 12,
+        "sdk_evidence": "evidence/serve-prompt-voice-20261201/sdk-coverage.json"
       }
     }
   ],

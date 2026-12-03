@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+应用兼容矩阵现按发行 OpenAPI、Chat 请求 schema 和官方 SDK 的实际记录标明范围。Chat 有 53 个顶层字段，发行文档包含 167 个路径上的 246 个 HTTP 方法。rev668 在 231 个范围内方法中有 219 个成功状态码与官方一致。116 组历史业务记录覆盖这 219 个方法与六版 SDK 的 1,314 个组合。另回查三组实机工具业务的 22 次历史 Chat 和 90 份原始记录，确认旧式、自定义及并行工具的回填，取消与截断后工具均未执行。下一步在实机登记 ChatKit 恢复包，并验证 Responses 工具历史的跨进程续读。 [兼容矩阵](APPLICATION_SERVICE.md#api-兼容矩阵) · [工具调用回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
+
 主档和轻量档的恢复配置已分别绑定到各自的实机程序、工具历史和独占租约。7 项配置读取测试通过。实际封装源码与前一实机版本相比有 2 个运行时输入变化，均与 PR #298 一致。与当前提交的全部 1,122 个运行时输入相比，另有 9 个签名工作流 UTC 相关文件不同。已核验两条旧租户记录，恢复客户端在 CPU 上通过 5 项接口检查和 7 项存储、HTTP 回执检查。下一步在发行包上验证进程替换后原客户回填同一调用。 [封装来源](evidence/serve-hosted-tool-history-20261203/package-source.json) · [恢复客户端检查](evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json)
 
 PR #298 的两项公开检查都发现 Responses 对照文件仍引用旧类型图。已从固定的官方 SDK 和 HTTP 规范重建 659 个用例。原 647 个用例的 SDK 判定和诊断逐项一致。HTTP 允许缺少网页搜索动作的三种历史记录，显式空动作、未知动作、未知状态和缺少 ID 的 12 个反例均被独立校验拒绝。发行程序沿用主档和轻量档的实机结果。下一步核对修复后的原生测试与公开检查，再进行跨进程恢复验收。 [SDK、HTTP 与原失败记录](evidence/serve-hosted-tool-history-20261203/item-oracle.json)
