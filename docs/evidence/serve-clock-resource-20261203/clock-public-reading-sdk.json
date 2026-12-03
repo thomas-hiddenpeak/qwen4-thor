@@ -1,0 +1,85 @@
+{
+  "status": "FAILED_SIGNED_SDK_RECOVERY_AFTER_UNREQUESTED_DELEGATION",
+  "engine": "bd59523889247b665bba58d24819b044f82ca36333be576f8d0f82879bf4969c",
+  "protocol": "c8f6050cd5a871693c3a7d1e506921a2bbacf771757c2b8101922f20a3f071a9",
+  "fixed_projections": "6386079965a69a0f0bbbf8b1eb2826ab6b3bed33f600ab3356cfe09e4f588707",
+  "sdk": "openai-node@7.47.0",
+  "sampling": {
+    "temperature": 1,
+    "top_p": 1,
+    "seed": null
+  },
+  "before": {
+    "plain": {
+      "native_type": "output_text",
+      "answer": "2026-12-03T03:10Z",
+      "earliest": "2026-12-03T03:10Z",
+      "latest": "2026-12-03T03:10Z",
+      "response": "resp_972360c408a7b1764d5bf3870897f228",
+      "wire": "ebb5039b41444c40c1294005b23200f4ae9c0369e0a2d0394b39e2faf272f182"
+    },
+    "schema": {
+      "native_type": "output_text",
+      "answer": "{\n\"minute\": \"2026-12-03T03:10Z\"\n}",
+      "earliest": "2026-12-03T03:10Z",
+      "latest": "2026-12-03T03:10Z",
+      "response": "resp_3df4efa972c839c4ad21253419626d40",
+      "wire": "f694446d2b236e2c0740221b680fe69182fc71a5b68d1469225c2c7d1f5a79e2"
+    }
+  },
+  "recovery": {
+    "response": "resp_f138672b096e378e2a3e4ad9f76d8088",
+    "same_signed_request": true,
+    "native_status": "failed",
+    "tool_choice": "auto",
+    "calls": [
+      "spawn_agent",
+      "wait_agent",
+      "send_message",
+      "list_agents",
+      "send_message"
+    ],
+    "native_error": {
+      "code": "client_prompt_limit_exceeded",
+      "message": "Agent exceeds the client's total prompt limit"
+    },
+    "internal_http_status": 400,
+    "usage": {
+      "input_tokens": 4087,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 2281
+      },
+      "output_tokens": 217,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 4304
+    },
+    "browser_terminal": {
+      "type": "error",
+      "code": "custom",
+      "message": "Model response ended before completion",
+      "allow_retry": true
+    },
+    "wire": "28ac68960728edd28476a9b7f5e5d5f374508e9c1ba2a7c0b71fb71d485bafbe",
+    "answer_received": false
+  },
+  "not_reached": [
+    "post-replacement disabled credential",
+    "post-replacement structured controls",
+    "SDK revocation and private-note controls"
+  ],
+  "nvml_samples": 91,
+  "starts": 2,
+  "elapsed": 89.327263222076,
+  "ports_free": true,
+  "processes_reaped": true,
+  "registered_revision": 664,
+  "protected_files": 20,
+  "lease_status": "COMMAND_FAILED",
+  "lease": "fbed986fc1b5632b852b9f2ba4430838b1334b3ebc07e8e3c4d2d833afd5c2b5",
+  "raw_result": "0aef2429244a6608bac1fb45700b246343f082a209277e1c3104f9d0ead3818f",
+  "sampling_log": "4095f90cbaafb2339d94743e482e8ba528fffa19d60240e60a4bb5e08f866e29",
+  "plan": "e5142d913eabca8e5db5ed44e9908ea122e60127ff54e6f215d34f0d704e6311"
+}

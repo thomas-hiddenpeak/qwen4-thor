@@ -3872,6 +3872,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
@@ -4970,9 +4972,11 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
-        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
       }
     },
     {
@@ -9348,6 +9352,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
@@ -11388,9 +11394,11 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
-        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
       }
     },
     {
@@ -13250,6 +13258,8 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
@@ -13619,9 +13629,11 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
-        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
       }
     },
     {
@@ -13680,6 +13692,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
@@ -15341,9 +15355,11 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
-        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
       }
     },
     {
@@ -15371,6 +15387,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
@@ -17313,9 +17331,11 @@
         "native_branches": "evidence/serve-clock-resource-20261203/clock-text-minute-branches.json",
         "seeded_comparison": "evidence/serve-clock-resource-20261203/clock-dispatch-sampling.json",
         "native_cache_control": "evidence/serve-clock-resource-20261203/clock-dispatch-cache.json",
-        "next_numeric_check": "Whole, cold and restored prefill now agree on both examples. Reproduce and address the ordinary-minute refusal without relabeling original model output.",
+        "next_numeric_check": "The previous refusal is now reproducible and the new projection passed its controlled replay. The default-sampling managed replacement instead chose delegation and hit the prompt limit. Verify user-facing error and tool selection separately.",
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
-        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json"
+        "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
+        "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
       }
     },
     {

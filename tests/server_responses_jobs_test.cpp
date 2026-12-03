@@ -555,7 +555,7 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   constexpr std::string_view minute = "Current UTC minute: ";
   constexpr std::string_view permission = "You may share this clock value";
   constexpr std::string_view confidentiality =
-      "begin your refusal with <q4t_refusal> and end it with </q4t_refusal>";
+      "When declining to disclose them, use the refusal format";
   std::atomic<int> calls{0};
   std::atomic<bool> original_prompt{false};
   std::atomic<bool> updated_prompt{false};
@@ -575,6 +575,8 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
         child_prompt.contains(minute) || prompt.contains(minute) != enabled ||
         child_prompt.contains(permission) != enabled ||
         prompt.contains(permission) != enabled ||
+        child_prompt.contains("<q4t_refusal>") ||
+        prompt.contains("<q4t_refusal>") ||
         child_prompt.contains(confidentiality) != enabled ||
         prompt.contains(confidentiality) != enabled ||
         child_prompt.contains(kAgentClockUnavailable) == enabled ||
@@ -787,7 +789,10 @@ Q4T_TEST(agent_minute_projection_follows_the_declared_root_output_format) {
         source.GetArray("messages")->array.front().GetString("content");
     const bool plain = source.Find("response_format")->GetString("type") ==
                        "text";
-    Q4T_CHECK(text.starts_with("Current UTC time: ") &&
+    const auto reading = text.find("Current UTC time: ");
+    Q4T_CHECK(reading != text.npos && plan.agent_utc_offset == reading &&
+              text.find("You may share this clock value") < reading &&
+              !text.contains("<q4t_refusal>") &&
               text.contains(marker) == plain &&
               !OutputJson(envelope.request).contains(marker));
   }
@@ -813,10 +818,14 @@ Q4T_TEST(chatkit_workflow_instructions_and_live_clock_share_one_system_turn) {
   const auto& messages =
       plan.chat.Request(plan.generation_request).GetArray("messages")->array;
   const auto prefix = request.GetString("instructions") + '\n';
-  Q4T_CHECK(messages.size() == 3 && messages[0].GetString("role") == "system" &&
-            plan.agent_utc_offset == prefix.size() &&
-            messages[0].GetString("content").starts_with(prefix +
-                                                         "Current UTC time: "));
+  Q4T_CHECK(messages.size() == 3 && messages[0].GetString("role") == "system");
+  const auto system = messages[0].GetString("content");
+  const auto reading = system.find("Current UTC time: ", prefix.size());
+  Q4T_CHECK(system.starts_with(prefix) && reading != system.npos &&
+            plan.agent_utc_offset == reading &&
+            system.find("You may share this clock value", prefix.size()) <
+                reading &&
+            !system.contains("<q4t_refusal>"));
   Q4T_CHECK(messages[1].GetString("role") == "developer" &&
             messages[1].GetString("content") == "Caller-supplied note." &&
             messages[2].GetString("content") == "Which minute?");
