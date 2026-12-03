@@ -4606,7 +4606,7 @@
     "src/server/chatkit_actions.h": "0ac83c37b0c59028953c6dfb4ae0e72e344aca2074c6032090e87493c2a2850c",
     "src/server/chatkit_attachments.cpp": "15fe0a96280621e9c6c98e685062b1b3c442f6a6a119f9b4d1566f9ea3ffae6f",
     "src/server/chatkit_attachments.h": "6bc5c0753874f8aaa90265f12771fb09aa3653cea2d09d49e13cfe991688d449",
-    "src/server/chatkit_client.cpp": "23f3f221b1ebef914e4f2c1f8a5f77068ad75fda2aeba11fc93a31e3af04ae48",
+    "src/server/chatkit_client.cpp": "99c29bf4a4dad1aa293566fbc8289fd69d72f79e04b35a711081ebfd06131b5d",
     "src/server/chatkit_credentials.cpp": "baf0fb8f16a6f56fe7370167be49720853eded5c98b6bb86c45ff68c33b2dbbb",
     "src/server/chatkit_credentials.h": "49a7364596fb434229a78a99fa06f01a88d00635fc6f6590c298458614f0b184",
     "src/server/chatkit_generation_stream.h": "2c5918b9928cb6f2d20b52b2393e1848de8672ead09e3b902df3cd79eed5e355",

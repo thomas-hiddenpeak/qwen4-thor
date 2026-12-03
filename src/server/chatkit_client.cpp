@@ -77,6 +77,31 @@ ObjectReply UserInput(ObjectStore& objects, const StateAccess& access,
   return {};
 }
 
+// The browser can act on a known admission error. Model and internal tool
+// error messages may contain workflow data, so use public descriptions.
+ObjectReply GenerationFailure(const Json& response) {
+  const auto* failure = response.Find("error");
+  if (response.GetString("status") == "failed" && failure &&
+      failure->IsObject()) {
+    const auto code = failure->GetString("code");
+    if (code == "client_prompt_limit_exceeded")
+      return Error(400, code,
+                   "This turn exceeds the client's prompt token limit.");
+    if (code == "client_output_limit_exceeded")
+      return Error(400, code,
+                   "This turn exceeds the client's output token limit.");
+    if (code == "context_length_exceeded")
+      return Error(400, code, "This turn exceeds the model's context length.");
+    if (code == "invalid_prompt")
+      return Error(400, code, "The model cannot process this prompt.");
+    if (code == "client_rpm_exhausted" || code == "client_tpm_exhausted" ||
+        code == "rate_limit_exceeded")
+      return Error(429, code, "The client's rate limit has been reached.");
+  }
+  return Error(502, "chatkit_generation_failed",
+               "Model response ended before completion");
+}
+
 ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
                    const ChatPlanConfig& config, const StateAccess& access,
                    const Grant& grant, const Json& params,
@@ -716,9 +741,10 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
             !stream.FinishedMessage(item.GetString("id")) && !done(item))
           return;
       if (status != "completed") {
-        const auto error = Error(502, "chatkit_generation_failed",
-                                 "Model response ended before completion");
-        chatkit_detail::FinishStreamError(fd, access, error, true);
+        const auto error = GenerationFailure(response);
+        chatkit_detail::FinishStreamError(
+            fd, access, error,
+            error.http_status == 429 || error.http_status >= 500);
         return;
       }
       http->BeforeTerminal();
