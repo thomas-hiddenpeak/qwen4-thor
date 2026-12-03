@@ -78,6 +78,8 @@ Q4T_TEST(media_contract_roles_and_locations) {
   std::string param;
   Q4T_CHECK(
       !Contract(R"({"video_frames":["x",{"url":false}]})", "user", &param));
+  Q4T_CHECK(param == "messages[0].content[0].video_frames[1].url");
+  Q4T_CHECK(!Contract(R"({"video_frames":["x",false]})", "user", &param));
   Q4T_CHECK(param == "messages[0].content[0].video_frames[1]");
   Q4T_CHECK(!Contract(R"({"image_url":{"url":"x","detail":"unknown"}})", "user",
                       &param));

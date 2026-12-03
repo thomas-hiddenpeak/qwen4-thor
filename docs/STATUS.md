@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+PR #300 的媒体回归现分别检查整帧类型错误及帧内 URL 类型错误。首轮公开 CI 有一条旧断言失败，Thor 已复现。更新断言后的 28 项定向 CPU 用例通过，帧内 URL 的结果与已有 Python SDK 实机回执一致。 [媒体字段回归](evidence/serve-chat-field-paths-20261204/media-location-ci.json)
+
 Responses 自动裁剪现在按调用 ID 将多代理历史调用和结果一起处理。旧版在两个回归输入上失败：一个本可裁剪的历史被拒绝，另一个超长的当前结果返回错误类型。修复后的 16 项定向 CPU 检查通过。 [CPU 与原生候选证据](evidence/serve-responses-agent-context-20261204/cpu.json)
 
 现行 Chat 模板验收脚本已对齐发行中的回答编码提示、默认推理强度和嵌套错误路径。用同一原生预检程序和真实分词器，16 个合法输入的完整提示字节与 token ID 均匹配，3 个非法输入均返回预期字段。更新前后原生输出逐字节一致。 [模板与分词回执](evidence/serve-chat-field-paths-20261204/tokenizer.json)
