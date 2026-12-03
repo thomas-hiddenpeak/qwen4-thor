@@ -1,0 +1,158 @@
+{
+  "status": "PASS_MAINLINE_CHATKIT_ADMISSION_CONTRACT",
+  "base": "6e7b91a865b4bc5e4c1916864bd61b1d8fd1b023",
+  "native": {
+    "target": "q4t",
+    "sha256": "5ad6f297bf6c73db8404952274646e9d881d7302ab0d60c34d3fd2bc8599bfbf",
+    "base": "6e7b91a865b4bc5e4c1916864bd61b1d8fd1b023",
+    "log": "d373b474572fe0f7162b30610227efc223ff9c6b15f4ba803fcac3f2b5b7cf81",
+    "protocol": "edc3e91579ebbec70e2a54b375d83649149818ee43638541c666599ac51dcf94",
+    "base_protocol": "29916ea913b2f09747cd41a30a5cd90ab1df73914e61a1386aed7a26c9b3265e",
+    "sources": 1122,
+    "changed": [
+      "src/server/chatkit_client.cpp"
+    ],
+    "source": "682b16c5539edc10c921b949ba9943d610586876c3578a26e8e72adf68f14b27"
+  },
+  "host_cpu": {
+    "base": "6e7b91a865b4bc5e4c1916864bd61b1d8fd1b023",
+    "runtime_source": "682b16c5539edc10c921b949ba9943d610586876c3578a26e8e72adf68f14b27",
+    "original_source": "8d9f6028f9d80e7ff5511bc5331cb929368e72aa47cb66a208f1651820ac91f4",
+    "before_failed": "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+    "passed": [
+      "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+      "chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap",
+      "chatkit_http_preserves_quoted_and_empty_browser_messages",
+      "chatkit_queued_clock_restores_its_admitted_setting"
+    ],
+    "variants": 8,
+    "before": "990d7fc177caaeb1804d0c70e84b84080c390ca989bfafb6ede2e410d572c3b1",
+    "after": "32f40aea0eb574748d9c67be364622189bad0f52fad167a8e42cf0322056b80e",
+    "public_host": "67bc2cdfbbd87303600ac9a38ffccfeebdc7424fa0ec5291b243cb2f42dfe0ea",
+    "previous_host": "4229f841b66c51f90daeae4b4521cfdf308765827c7eb7451a6dc0f7e35e6c44",
+    "source_audit": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+    "mutations": 41,
+    "source_anchors": 1422
+  },
+  "sdk": "openai-node@7.47.0",
+  "test_actor": {
+    "tools/serve_responses/chatkit_admission_sdk.mjs": "d508614353e8d3edacf58f766c6d1a80cbb0984e3ab56b634cf88c1321b7bcf4",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "roles": {
+    "primary": {
+      "mtp": true,
+      "checks": {
+        "input": {
+          "native": "client_prompt_limit_exceeded",
+          "internal_http": 400,
+          "browser": {
+            "type": "error",
+            "code": "custom",
+            "message": "This turn exceeds the client's prompt token limit.",
+            "allow_retry": false
+          },
+          "response": "resp_63f3d3a048286d579e410d583ebe2396",
+          "wire": "accfd6cdcf50a043a1c536715722a3282f7796a65f91ad1dfc2d89b5d4210292",
+          "assistant_items": 0
+        },
+        "rate_first": {
+          "native": "completed",
+          "answer": "42",
+          "response": "resp_4a6f147652a9161b1ac6bded7ea27e80",
+          "wire": "5c8865fab86d93d035c560ecffc68ba117f52b59d60e9d5bdd4a1fb5cf821340",
+          "usage": {
+            "input_tokens": 128,
+            "input_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "output_tokens": 3,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 131
+          }
+        },
+        "rate_second": {
+          "native": "client_rpm_exhausted",
+          "internal_http": 429,
+          "browser": {
+            "type": "error",
+            "code": "custom",
+            "message": "The client's rate limit has been reached.",
+            "allow_retry": true
+          },
+          "response": "resp_93b114bad8681cd1cd016b17b6efd940",
+          "wire": "07ed55788a2dbd3e9fa7f0f359348e2cfcc38518b98554a6eefa409ea97db2f0",
+          "assistant_items": 0
+        },
+        "rate_after_window": {
+          "native": "completed",
+          "answer": "42",
+          "response": "resp_2895187652fababc5eb200a644d7b1c3",
+          "wire": "12691c9efe5cfb9cd7322a6defaada3616a979cea16b44700f259a4ed04a656f",
+          "usage": {
+            "input_tokens": 128,
+            "input_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0
+            },
+            "output_tokens": 3,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 131
+          }
+        }
+      },
+      "independent_chat": "42",
+      "chat_usage": {
+        "prompt_tokens": 97,
+        "completion_tokens": 3,
+        "total_tokens": 100
+      },
+      "rate_window_milliseconds": 61016.658373,
+      "retired_401": 2,
+      "config": "1c525fa41bfd01ed1ae09400cfe12f4398bf127f6baf6f28c9a847841c48c942",
+      "ports_free": true
+    },
+    "light": {
+      "mtp": false,
+      "checks": {
+        "input": {
+          "native": "client_prompt_limit_exceeded",
+          "internal_http": 400,
+          "browser": {
+            "type": "error",
+            "code": "custom",
+            "message": "This turn exceeds the client's prompt token limit.",
+            "allow_retry": false
+          },
+          "response": "resp_cc3e37b60f849e6305f234f46127a87b",
+          "wire": "f1c4c6c49b68976e93243d3a5fa71b21f75375b5cfd6d346ca23b06c8447d062",
+          "assistant_items": 0
+        }
+      },
+      "independent_chat": "42",
+      "chat_usage": {
+        "prompt_tokens": 97,
+        "completion_tokens": 3,
+        "total_tokens": 100
+      },
+      "rate_window_milliseconds": null,
+      "retired_401": 1,
+      "config": "f6f25ee92c29fcac97b66dbefae9e0f4dc13c68caab88b9140ec434fa368a8f3",
+      "ports_free": true
+    }
+  },
+  "models": 2,
+  "generation_submissions": 7,
+  "seconds": 124.72021266352385,
+  "nvml_samples": 125,
+  "lease": "e0d33a58fb56c0a361f44382910d127011551eb1aa206d1c34be2897348a9574",
+  "plan": "baddcbf72674e5244cbbaca30a01ad90c610b605e5518876590a6391dce535e0",
+  "production_files": 20,
+  "registered_revision": 664,
+  "scope": "Isolated native HTTP/TLS using both registered capacities. The source patch changes one runtime file relative to main. Unknown private diagnostics and the other fixed/rate categories have targeted native HTTP host coverage. The registered device package remains a separate delivery."
+}
