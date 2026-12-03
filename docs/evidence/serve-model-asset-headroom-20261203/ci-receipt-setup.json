@@ -1,0 +1,56 @@
+{
+  "status": "PASS_THREE_FOCUSED_LOST_RECEIPT_FIXTURES",
+  "hosted_failure": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47081842542",
+  "same_source_hosted_pr_passed": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47082005861",
+  "historical_source": "87973ba22",
+  "affected_test_sources": {
+    "tests/server_batch_state_test.cpp": {
+      "before": "715a8a3a9a6197d05203d80f52edb6314df6b112f6f9403e05fa8036afa24b7c",
+      "after": "2ea6a9906c0f933923889aaaea65c3f54cbec5dcc3c6fafb5f4c35292a386d6d",
+      "removed_overrides": [
+        "  fixture.options.io_timeout_ms = 500;",
+        "  fixture.options.io_timeout_ms = 250;"
+      ]
+    },
+    "tests/server_uploads_test.cpp": {
+      "before": "cbbbee3efefdf0c63485c816ca7dc7394fe3ebbc37d08a5517507de13f7fceb1",
+      "after": "06f05773b989cee1265a4edcb24895b781955454492a8802bdab75816c242141",
+      "removed_overrides": [
+        "  fixture.options.io_timeout_ms = 250;"
+      ]
+    }
+  },
+  "hosted_messages": [
+    "uploads: recovered parts count assertion",
+    "batch auxiliary pin cleanup: fixture file feed",
+    "batch unknown partial append: fixture file feed"
+  ],
+  "host_log_sha256": "6bd9016f30861648642b1e3f0cae1a911e574ede53bd59d336f599742a66e3fa",
+  "normal_io_timeout_ms": 2000,
+  "induced_worker_spawn_delay_ms": 750,
+  "early_failure_delayed": {
+    "binary": "fbdc748ed65702615716cf48b067a158f674f4737a101bc6c84136df8e48625a",
+    "returncode": 1,
+    "log": "f1d233870975eccd8d7410a381abe6312e97947a0f206c8ee4908d696c7c4ce0",
+    "failed": 3,
+    "passed": 0
+  },
+  "fixed_delayed": {
+    "binary": "30147a3ee0b00e07a6d8f245fab0c2654b5fba88059fb56e87ccbe2d2376bc7b",
+    "returncode": 0,
+    "log": "9b29088f1104ff0f54eaa5f9563fa7c8748a56470c8d7daf7b25ef380a3f6fb3",
+    "failed": 0,
+    "passed": 3
+  },
+  "fixed_normal": {
+    "binary": "e234cd36c71df4fc3e421c4b410373feddc1ced255502478a276dd3c09986a1f",
+    "returncode": 0,
+    "log": "9b29088f1104ff0f54eaa5f9563fa7c8748a56470c8d7daf7b25ef380a3f6fb3",
+    "failed": 0,
+    "passed": 3
+  },
+  "native_sources_changed": 0,
+  "runtime_inputs": 1122,
+  "actual_injection_and_replay_assertions_retained": true,
+  "ci_worker_start_latency_individually_measured": false
+}
