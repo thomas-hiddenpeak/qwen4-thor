@@ -21,7 +21,8 @@ const client = new OpenAI({
   fetch: async (request, init) => {
     const url = new URL(request.url ?? request);
     assert.equal(url.origin, base.origin);
-    assert.ok(url.pathname.startsWith('/v1/responses') && calls.length < 5);
+    assert.ok((url.pathname.startsWith('/v1/responses') ||
+      url.pathname === '/v1/chat/completions') && calls.length < 8);
     const response = await fetch(request, init);
     const id = response.headers.get('x-request-id');
     assert.ok(id && !calls.some(row => row.id === id));
@@ -50,7 +51,7 @@ async function expectError(name, operation, check) {
   });
 }
 
-await expectError('disabled', create(input, 'disabled'), err => err.code === 'context_length_exceeded');
+await expectError('disabled', create(input, 'disabled'), err => err.code === 'context_length_exceeded' && err.param === 'input');
 const answer = await create(input, 'auto', true);
 assert.equal(answer.status, 'completed');
 assert.equal(answer.output_text.trim(), '42');
@@ -68,10 +69,18 @@ assert.equal(saved.data[2].role, 'user');
 assert.ok(saved.data[2].content === latest.content ||
   saved.data[2].content?.[0]?.text === latest.content);
 
-await expectError('active', create(pair, 'auto'), err => err.code === 'context_length_exceeded');
+await expectError('active', create(pair, 'auto'), err => err.code === 'context_length_exceeded' && err.param === 'input');
 await expectError('mismatch', create([pair[0], {...pair[1], call_id: 'different'}, latest], 'auto'),
   err => err.param === 'input[1].call_id' && err.code !== 'context_length_exceeded');
-assert.deepEqual(calls.map(row => row.status), [400, 200, 200, 400, 400]);
+await expectError('input_count', client.responses.inputTokens.count({model: plan.model, input}),
+  err => err.code === 'context_length_exceeded' && err.param === 'input');
+await expectError('chat', client.chat.completions.create({
+  model: plan.model, messages: [{role: 'user', content: text}], max_completion_tokens: 16,
+}), err => err.code === 'context_length_exceeded' && err.param === 'messages');
+await expectError('output_limit', client.responses.create({
+  model: plan.model, input: 'short', max_output_tokens: plan.clientOutputLimit + 1,
+}), err => err.code === 'client_output_limit_exceeded' && err.param === 'max_output_tokens');
+assert.deepEqual(calls.map(row => row.status), [400, 200, 200, 400, 400, 400, 400, 400]);
 console.log(JSON.stringify({version, beta, calls, errors, answer: answer.output_text.trim(),
   retained_input_tokens: answer.usage.input_tokens, stored_items: saved.data.length,
   historical_output_sha256: createHash('sha256').update(text).digest('hex')}));

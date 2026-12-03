@@ -1,0 +1,165 @@
+{
+  "cpu": {
+    "old": {
+      "baseline": "738415d944136d12bc289a2d501fbb8649b51a87",
+      "mode": "old",
+      "selected": [
+        "responses_budget_errors_use_public_field_names",
+        "responses_context_never_drops_oversized_active_user_request"
+      ],
+      "exit": 1,
+      "sources": {
+        "tests/server_responses_input_test.cpp": "482d63a7c0ec4f13be604938c556e454884b5a63a8e81c087dc8284522f5a703",
+        "tests/server_responses_context_test.cpp": "5534b51d78a087b6e04dfd88aa872c67bf953b0571f0771b4ede7a8afce2be59"
+      },
+      "log_sha256": "b21f0e97017f18bd1ad839f63cbad444b47fc28474f21f2175fd0abe2735f8c3",
+      "binary_sha256": "c6a3da003a3669fd18e4d665bb02924333d5f4d33480fe9090c33c3c5cd2206b"
+    },
+    "fixed": {
+      "baseline": "738415d944136d12bc289a2d501fbb8649b51a87",
+      "mode": "fixed",
+      "selected": [
+        "chat_plan_alias_registry_rejects_unknown_models",
+        "chat_plan_cache_configuration_and_seed_boundary",
+        "chat_plan_encoder_failure_and_raw_identity",
+        "chat_plan_explicit_slot_boundaries",
+        "chat_plan_native_template_and_constraint_adapter",
+        "chat_plan_nullable_options_preserve_text_and_generation_defaults",
+        "chat_plan_output_spelling_and_capacity_cap",
+        "chat_plan_schema_resource_errors_keep_status_and_parameter",
+        "chat_plan_structured_cache_checks_actual_configuration",
+        "chat_plan_uniform_output_and_null_defaults",
+        "responses_budget_errors_use_public_field_names",
+        "responses_context_background_restore_keeps_events_and_history",
+        "responses_context_callback_error_does_not_partially_replace_plan",
+        "responses_context_deadline_cancel_and_missing_measurement_are_atomic",
+        "responses_context_does_not_hide_invalid_tool_history_or_quota",
+        "responses_context_execution_keeps_stored_history_and_input_items",
+        "responses_context_keeps_shell_history_with_its_command_output",
+        "responses_context_never_drops_oversized_active_user_request",
+        "responses_context_parallel_calls_and_outputs_are_not_split",
+        "responses_context_preserves_fitting_input_and_disabled_contract",
+        "responses_context_protects_an_active_agent_result_and_its_call",
+        "responses_context_reasoning_remains_attached_to_following_item",
+        "responses_context_removes_a_completed_agent_turn_as_a_pair",
+        "responses_context_removes_a_patch_call_with_its_failed_result",
+        "responses_context_trims_old_prefix_keeps_instructions_and_active_turn",
+        "responses_input_custom_history_keeps_unstructured_bytes",
+        "responses_input_hosted_history_keeps_later_client_call_independent",
+        "responses_input_image_detail_and_tool_media_not_dropped",
+        "responses_input_instructions_roles_and_original_metadata",
+        "responses_input_interpreter_status_and_unknown_code_round_trip",
+        "responses_input_invalid_tools_never_fabricate_results",
+        "responses_input_malformed_tool_type_is_not_unresolved_capability",
+        "responses_input_plain_text_empty_parts_and_refusal_order",
+        "responses_input_reasoning_parallel_calls_and_reverse_results",
+        "responses_input_rejected_arguments_need_their_actual_tool_result",
+        "responses_input_tool_status_is_specific_to_its_item_type",
+        "responses_input_tools_allowed_custom_and_source_errors",
+        "responses_input_tools_resolve_strict_defaults_and_effective_schema",
+        "responses_input_tools_strict_opt_out_fallback_and_explicit_failure",
+        "responses_input_unresolved_state_explicit_and_malformed_distinct",
+        "responses_input_web_history_preserves_observed_status_and_action",
+        "responses_multi_agent_history_survives_frozen_and_queued_restore",
+        "responses_multi_agent_history_validates_and_renders_typed_pairs"
+      ],
+      "exit": 0,
+      "sources": {
+        "tests/server_responses_input_test.cpp": "482d63a7c0ec4f13be604938c556e454884b5a63a8e81c087dc8284522f5a703",
+        "tests/server_responses_context_test.cpp": "5534b51d78a087b6e04dfd88aa872c67bf953b0571f0771b4ede7a8afce2be59",
+        "src/server/responses_input.cpp": "98f1b6bbbd410bcf6ad7fafdade91c3e25e63af67bcb78b1e75b750fe5f8bfb2",
+        "src/server/responses_plan.cpp": "b8c30de387a9cba8ba85b600a58c61fa906d97f96d7b770f124b098aa4f8f656",
+        "src/server/responses_execution.cpp": "a423af0d031bea925302c22dbde413ef767b277cdbae74d401b45878dcd0f9b7"
+      },
+      "log_sha256": "61db0e6de5a3282e2cf0f1fe67db6268470138a86500efb596276ad8306dfb87",
+      "binary_sha256": "0b0fa6dde4cde7bebcc8998cfefb267f3e7d9afaac5bf0e71001d57a64b69bfa"
+    }
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "physical_source": {
+    "source_commit": "73414c7588327f9721aa301c23113b3d042154b0",
+    "predecessor_source": "a8e410e4b6e83ad706e1d3efdc5d44e869539c73",
+    "tested_sources": 1350,
+    "inherited_git_only": [
+      "docs/serve-config-v1.schema.json",
+      "docs/serve-openapi-bundle-v1.json",
+      "tests/server_cuda_quota_test.cpp"
+    ],
+    "tested_manifest_sha256": "5a230f19176f700e67b2f29b164cf5da195eaeb9e841c003fd43cde4c8e905b9",
+    "engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+    "protocol": "a4f114f46272a98596957f96b43477d1496b5d7b9dd2cc0cbaf5f4de3387e080",
+    "native_compiled_objects": 10,
+    "affected_runtime": {
+      "src/server/responses_input.cpp": {
+        "before": "716bf48d84210d123fa3674b2aac1b38431ac84ade9d2b444155397100bf65db",
+        "after": "98f1b6bbbd410bcf6ad7fafdade91c3e25e63af67bcb78b1e75b750fe5f8bfb2"
+      },
+      "src/server/responses_plan.cpp": {
+        "before": "0dd68f1639428afd1eeb10a6d44af0e70b06c35d4c99eb16417f68fd6512491b",
+        "after": "ed6b987bb85b34c0d2f2c16713aa2c8dfbc8ce42a7cade90e5a8da3fa4550689"
+      },
+      "src/server/responses_execution.cpp": {
+        "before": "1bc1c8c184230dad7cff6de21c4556195c6ae1ff668a741103a116cfe3ff0a60",
+        "after": "fbcf745f34361b7d91f3d9c2141dc2444b67cd7aa6a5b40f7b44e87029e80c12"
+      },
+      "src/server/chat_generation.cpp": {
+        "before": "47e9178479455dc5f9a06968d4200b9ab3ed392f53d52c766dd795ec1be3f0fd",
+        "after": "71bbcc93fa41d7c1b89b7cb39ea9547172b88fe8a683c2b43900e8108ceaca49"
+      }
+    },
+    "auxiliary_source_changes": {
+      "tools/serve_audit/inventory.json": "e4fd27e9ae866cd6d653107a32c928d2b62dea9c5bb36ef0e49dc69dc36c66f7"
+    }
+  },
+  "reproduced_native": {
+    "status": "PASS",
+    "engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+    "protocol": "a4f114f46272a98596957f96b43477d1496b5d7b9dd2cc0cbaf5f4de3387e080",
+    "precursor_engine": "7162102e4916fea8a351511448faccd9b19f6f4e0c92967e15656358161b1d85",
+    "precursor_protocol": "490e52a7f30894717c639fc1e17735f1884aaee77b88cff1161c7c725d2dc345",
+    "archive": "3779029209984939c67571f15bd5df435950895865e310b5a5108dfa24b53076",
+    "precursor_archive": "87730407b81029ec7663dc24d740888dbc30bc244c4edae93748fa5be88bfe68",
+    "native_inputs": 1122,
+    "compiler_targets": [
+      "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chat_generation.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_execution.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_input.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o"
+    ],
+    "native_delta": {
+      "src/server/responses_input.cpp": {
+        "before": "716bf48d84210d123fa3674b2aac1b38431ac84ade9d2b444155397100bf65db",
+        "after": "98f1b6bbbd410bcf6ad7fafdade91c3e25e63af67bcb78b1e75b750fe5f8bfb2"
+      },
+      "src/server/responses_plan.cpp": {
+        "before": "0dd68f1639428afd1eeb10a6d44af0e70b06c35d4c99eb16417f68fd6512491b",
+        "after": "ed6b987bb85b34c0d2f2c16713aa2c8dfbc8ce42a7cade90e5a8da3fa4550689"
+      },
+      "src/server/responses_execution.cpp": {
+        "before": "1bc1c8c184230dad7cff6de21c4556195c6ae1ff668a741103a116cfe3ff0a60",
+        "after": "fbcf745f34361b7d91f3d9c2141dc2444b67cd7aa6a5b40f7b44e87029e80c12"
+      },
+      "src/server/chat_generation.cpp": {
+        "before": "47e9178479455dc5f9a06968d4200b9ab3ed392f53d52c766dd795ec1be3f0fd",
+        "after": "71bbcc93fa41d7c1b89b7cb39ea9547172b88fe8a683c2b43900e8108ceaca49"
+      }
+    }
+  },
+  "scope": "Translate native aggregate prompt and output limits into public Responses parameters."
+}

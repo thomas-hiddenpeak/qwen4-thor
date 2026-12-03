@@ -118,6 +118,7 @@ Q4T_TEST(responses_context_never_drops_oversized_active_user_request) {
   Q4T_CHECK(f.Prepare('[' + Message("user", std::string(2000, 'x')) + ']'));
   const auto before = OutputJson(f.plan.input.items);
   Q4T_CHECK(!f.Fit() && f.error.code == "context_length_exceeded");
+  Q4T_CHECK(f.error.param == "input");
   Q4T_CHECK(OutputJson(f.plan.input.items) == before &&
             !f.plan.truncated_items);
   return true;

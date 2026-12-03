@@ -1407,6 +1407,16 @@
         "issued": false,
         "capacities": "evidence/serve-chat-field-paths-20261204/capacities.json",
         "template_tokenizer_comparison": "evidence/serve-chat-field-paths-20261204/tokenizer.json"
+      },
+      "responses_public_budget_fields_20261204": {
+        "stage": "targeted_cpu_and_both_capacity_sdk_verified",
+        "evidence": "evidence/serve-responses-budget-fields-20261204/business.json",
+        "device_revision": 672,
+        "native_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "cpu_tests": 43,
+        "sdk_requests": 16,
+        "model_starts": 2,
+        "issued": false
       }
     },
     {
@@ -3974,6 +3984,16 @@
         "model_starts": 2,
         "sdk_requests": 10,
         "issued": false
+      },
+      "responses_public_budget_fields_20261204": {
+        "stage": "targeted_cpu_and_both_capacity_sdk_verified",
+        "evidence": "evidence/serve-responses-budget-fields-20261204/business.json",
+        "device_revision": 672,
+        "native_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "cpu_tests": 43,
+        "sdk_requests": 16,
+        "model_starts": 2,
+        "issued": false
       }
     },
     {
@@ -5051,6 +5071,16 @@
         "registered_revision_at_measurement": 672,
         "model_starts": 2,
         "sdk_requests": 10,
+        "issued": false
+      },
+      "responses_public_budget_fields_20261204": {
+        "stage": "targeted_cpu_and_both_capacity_sdk_verified",
+        "evidence": "evidence/serve-responses-budget-fields-20261204/business.json",
+        "device_revision": 672,
+        "native_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "cpu_tests": 43,
+        "sdk_requests": 16,
+        "model_starts": 2,
         "issued": false
       }
     },
@@ -11456,6 +11486,16 @@
         "peer_status": 404,
         "fresh_chat": "42",
         "device_default_replaced": false
+      },
+      "responses_public_budget_fields_20261204": {
+        "stage": "targeted_cpu_and_both_capacity_sdk_verified",
+        "evidence": "evidence/serve-responses-budget-fields-20261204/business.json",
+        "device_revision": 672,
+        "native_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "cpu_tests": 43,
+        "sdk_requests": 16,
+        "model_starts": 2,
+        "issued": false
       }
     },
     {

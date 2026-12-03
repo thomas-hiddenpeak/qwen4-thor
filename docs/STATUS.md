@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+Responses 上下文超限的错误现在返回公开字段 `input`。原先主、轻两档在关闭裁剪或保留当前结果时都会返回内部字段 `messages`。修复后，官方 Node SDK 在两档的创建、自动裁剪和 token 计数上均收到 `input`，相同输入走 Chat 仍返回 `messages`，输出额度拒绝返回 `max_output_tokens`。两档在裁掉旧工具历史后均答出 42，存储中保留全部原始输入。43 项定向 CPU 检查及 16 次实机 SDK 请求通过。 [实机对照](evidence/serve-responses-budget-fields-20261204/business.json)
+
 主档和轻量档经官方 Node SDK 实测，超过 8,192 token 上下文的旧代理记录可整体裁掉，两个回答均为 42，保存的三条原始输入仍可完整读回。当前结果本身超限时返回上下文错误，错误的调用 ID 仍定位到原字段。共 2 次模型启动、10 次 HTTPS 请求，两种上下文超限还会把内部字段 `messages` 返回给 Responses 客户端，字段映射继续修复。设备登记为 rev672。首轮驱动误从运维端口读取能力，额外启动 1 次，业务请求数为 0。 [实机回执](evidence/serve-responses-agent-context-20261204/business.json)
 
 PR #300 的媒体回归现分别检查整帧类型错误及帧内 URL 类型错误。首轮公开 CI 有一条旧断言失败，Thor 已复现。更新断言后的 28 项定向 CPU 用例通过，帧内 URL 的结果与已有 Python SDK 实机回执一致。 [媒体字段回归](evidence/serve-chat-field-paths-20261204/media-location-ci.json)
