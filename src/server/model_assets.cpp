@@ -14,6 +14,7 @@
 #include "model_assets_protocol.h"
 #include "model_asset_io.h"
 #include "q4t/audio/vad.h"
+#include "q4t/runtime/system_memory.h"
 #include "q4t/server/aligner_assets.h"
 #include "q4t/server/asr_assets.h"
 #include "q4t/server/embedding_assets.h"
@@ -30,6 +31,8 @@ using asset_detail::Reply;
 using asset_detail::Request;
 using detail::ModelAssetProfile;
 using detail::ModelAssetSpec;
+// Bound the amount of host weight memory touched between live observations.
+constexpr size_t kStagingChunkBytes = 16ULL << 20;
 constexpr ModelAssetSpec kEmbedding[]{
     {"config.json", 727,
      "b5bf1f51fc45be473a54718cef92448d90a1be001bf9b9a44b8c7f10a19feaa9"},
@@ -276,6 +279,13 @@ Status ReadVerifiedModelAssets(ModelAssetProfile profile,
     return process->Transfer(data, bytes, write, control.compile_deadline,
                              control.cancelled);
   };
+  const auto check_staging = [&](size_t remaining) -> Status {
+    if (auto s = CheckModelAssetControl(control, failure); !s) return s;
+    if (!runtime::CanAllocateOptionalMemory(remaining))
+      return fail(GrammarFailure::kResource,
+                  "insufficient memory for model asset staging");
+    return {};
+  };
   const auto verify = [&](std::span<const uint8_t> data, const char* expected) {
     trace::Digest digest;
     const auto checked = trace::HashBytes(data, &digest, [&] {
@@ -302,11 +312,14 @@ Status ReadVerifiedModelAssets(ModelAssetProfile profile,
                   "model assets absent or invalid");
     const size_t metadata_count = specs.size() - (include_weights ? 1 : 0);
     std::vector<std::string> metadata(metadata_count);
+    size_t remaining = total;
     for (size_t i = 0; i < metadata_count; ++i) {
+      if (auto s = check_staging(remaining); !s) return s;
       auto& bytes = metadata[i];
       bytes.resize(specs[i].bytes);
       if (!transfer(bytes.data(), bytes.size(), false))
         return fail(process->Failure(), "model metadata transfer failed");
+      remaining -= bytes.size();
       if (auto s = verify(
               {reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size()},
               specs[i].sha256);
@@ -321,10 +334,16 @@ Status ReadVerifiedModelAssets(ModelAssetProfile profile,
       return fail(GrammarFailure::kDependency,
                   "model metadata contract differs");
     std::vector<uint8_t> next;
-    if (include_weights) {
-      next.resize(specs.back().bytes);
-      if (!transfer(next.data(), next.size(), false))
+    while (remaining) {
+      if (auto s = check_staging(remaining); !s) return s;
+      // Reserve once so growth never briefly needs a second full-size buffer.
+      if (next.empty()) next.reserve(remaining);
+      const size_t offset = next.size();
+      const size_t count = std::min(remaining, kStagingChunkBytes);
+      next.resize(offset + count);
+      if (!transfer(next.data() + offset, count, false))
         return fail(process->Failure(), "model weight transfer failed");
+      remaining -= count;
     }
     std::string trailing;
     if (!process->CollectOutput(&trailing, 0, control.compile_deadline,

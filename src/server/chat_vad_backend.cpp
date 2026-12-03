@@ -80,7 +80,7 @@ ObjectReply ChatServer::EnsureNativeVad(
     return Error(503, FailureCode(kind), why);
   };
   try {
-    if (!runtime::ReadSystemMemory().CanAllocate(3 * audio::kVadFileBytes +
+    if (!runtime::CanAllocateOptionalMemory(3 * audio::kVadFileBytes +
                                                  (8ULL << 20)))
       return fail(AsrFailure::kResource,
                   "VAD host memory admission unavailable");
