@@ -3852,6 +3852,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
@@ -9266,6 +9267,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",
         "evidence/serve-mediawiki-search-20261202/default.json",
@@ -11413,6 +11415,7 @@
         "A01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-access-primitive-20261109/decision.json",
         "evidence/serve-access-store-20261109/decision.json",
         "evidence/serve-access-native-20261109/decision.json",
@@ -13103,6 +13106,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-outer-policy-cpu-20261112/README.md",
         "evidence/serve-outer-tree-cpu-20261112/README.md",
         "evidence/serve-outer-instance-cpu-20261112/README.md",
@@ -13497,6 +13501,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-chatkit-workflow-time-20261203/business.json",
         "evidence/serve-chatkit-agent-workflow-20261203/packages.json",
         "evidence/serve-chatkit-agent-workflow-20261203/qualification.json",
@@ -15126,6 +15131,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/delivery.json",
         "evidence/serve-mediawiki-search-20261202/qualification.json",

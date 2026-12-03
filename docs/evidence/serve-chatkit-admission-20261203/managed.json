@@ -1,0 +1,126 @@
+{
+  "status": "PASS_CHATKIT_ADMISSION_MANAGED_RECOVERY",
+  "registered_revision": 664,
+  "engine": "d71276547adbacefd2f43986253c740a52f2cbc2cbd8134fe4db0d8175f95785",
+  "protocol": "21a061a9d986371af3b0b247f35a236b01858de6bd261f260c931c076a22ea38",
+  "source": "a25063f3de3b9a5df92a7bb409ad77078810b01f",
+  "capacity_business": "0c2d8f24fae7dabb5c1b9dbd26f7584eadd4049dcfa09e0e5b8d513a7fc47a3a",
+  "qualification": "74d8e36aa8565f2fee3a04f5c22c88620174ba394ee903dd053dd4b953bbefa3",
+  "packages": "755b6193646f0a85896c59a18d2b946594ca2cbe4cf5449fcf70af34e8155720",
+  "roles": {
+    "primary": {
+      "status": "PASS",
+      "role": "primary",
+      "manifest": "b5af347890a848ce7f4d9a72a454d10426ea26ad8f68ddca5e2c652945e11f00",
+      "model_starts": 2,
+      "requests": 4,
+      "seconds": 513.3751616422087,
+      "samples": 507,
+      "lease": "6b2e033240218187c13eb69361a15a247eff436fb86973c35c876897fa5a9af3",
+      "monitor": "c62599e066d20a727ba0058d2a9a4a68085b57b66484f8c4b65f1e9c5f81be43",
+      "grant_shared": true,
+      "restored_history": true,
+      "request_results": {
+        "before-limit": {
+          "wire": "c9f18d46af1f236ef793c386dba17e9917f5c2d1b1fe0fe82f66742e93b4f013",
+          "response": "resp_9a4b0bc366b4d836689122145a28046c",
+          "type": "error"
+        },
+        "after-limit": {
+          "wire": "8c0ca784fa731cf0efb578b41ce01b83f9115051c7e124d1be95f93bb608a23a",
+          "response": "resp_8e3ade76998d9e628d9614d584906420",
+          "type": "error"
+        },
+        "after-ordinary": {
+          "wire": "4a7cb0f7c9b1ce66728c4bf362aae7899e87cd755f5e2193fddf1ae47290462c",
+          "response": "resp_a5eb5b4e25f635de9310c8ffc2334e1e",
+          "type": "thread.item.done"
+        }
+      },
+      "revoked_http": 401,
+      "subsequent_chat": "42",
+      "probe_count": 1,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "origin": "0e2cb32ef7a88c5e81654867f34cba3b456dc71a1f33a44ebad2e1911ee90df6",
+      "registered_revision": 664
+    },
+    "fallback": {
+      "status": "PASS",
+      "role": "fallback",
+      "manifest": "16a861d67d3136633132cea9d86f17a7e4a1ca44142bf2060336ed762a094619",
+      "model_starts": 2,
+      "requests": 4,
+      "seconds": 258.60997453238815,
+      "samples": 257,
+      "lease": "c2a6b9d40709e2d33984aabbfa291727fd282a8ccb7c5aa51075a788ef079ead",
+      "monitor": "b79550c124fc4e69c483a556d0e256035f9dcc80f09ee2ae92d3513bd4d6d02d",
+      "grant_shared": true,
+      "restored_history": true,
+      "request_results": {
+        "before-limit": {
+          "wire": "97feb193675c6e768daabf7566168ec0502908d5565fff8026e4284b6e974fbc",
+          "response": "resp_575500b3e597709b7242f629eabb5137",
+          "type": "error"
+        },
+        "after-limit": {
+          "wire": "22eac6496f440b593e6cc04993282a6f3b9029c7cd6007057dde80ffd7df108c",
+          "response": "resp_5a3ff4c784fd032d6cd009569c946e7e",
+          "type": "error"
+        },
+        "after-ordinary": {
+          "wire": "ddbced2e23c9544156fa03f2431eb80560b1891207e6e2568bb355831dce19c0",
+          "response": "resp_332aec93ed9118296212b22019385f0e",
+          "type": "thread.item.done"
+        }
+      },
+      "revoked_http": 401,
+      "subsequent_chat": "42",
+      "probe_count": 0,
+      "cleanup": {
+        "sources_unchanged": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "lock_released": true
+      },
+      "origin": "cefccd735be3accb408f22f9dd88f784dba59368220f54fe4d2aa72293eb55eb",
+      "registered_revision": 664
+    }
+  },
+  "model_starts": 4,
+  "generation_submissions": 8,
+  "seconds": 771.9851361745968,
+  "nvml_samples": 764,
+  "transition": {
+    "previous_revision": 664,
+    "explicit_roles": {
+      "primary": {
+        "previous": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+        "target": "b5af347890a848ce7f4d9a72a454d10426ea26ad8f68ddca5e2c652945e11f00",
+        "old_registry": "6d9e5800331a177812f0d432a93fc748175044be8ce53aa937c4bd55d93498f6",
+        "new_registry": "9e1fc21b7f1b615ea47c699c79d2d2d1c5e16e789bdb1dbb22bb5e70460db557",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      },
+      "fallback": {
+        "previous": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+        "target": "16a861d67d3136633132cea9d86f17a7e4a1ca44142bf2060336ed762a094619",
+        "old_registry": "6d9e5800331a177812f0d432a93fc748175044be8ce53aa937c4bd55d93498f6",
+        "new_registry": "9e1fc21b7f1b615ea47c699c79d2d2d1c5e16e789bdb1dbb22bb5e70460db557",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      }
+    },
+    "automatic_fallback": true,
+    "fallback_format": "q4t-profile-migration-permit-v1",
+    "model_starts": 0
+  },
+  "service_protected_files": 20,
+  "deployed": false,
+  "system_nvml_cold_executed": false,
+  "soak_hours_executed": 0
+}
