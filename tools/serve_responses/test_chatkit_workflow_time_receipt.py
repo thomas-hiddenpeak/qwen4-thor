@@ -4,8 +4,64 @@ import json
 import unittest
 
 from tools.serve_responses.chatkit_workflow_time_receipt import (
-    assistant_text, verify_child, verify_selected,
+    assistant_text, clock_recovery_output, verify_child, verify_selected,
 )
+
+
+class DirectClockRecoveryTest(unittest.TestCase):
+    minute = "2026-12-02T23:36Z"
+
+    def views(self, value, kind="output_text"):
+        column = "text" if kind == "output_text" else "refusal"
+        item = {"id": "one", "role": "assistant", "type": "message",
+                "content": [{"type": kind, column: value}]}
+        common = {"item_id": "one", "output_index": 0, "content_index": 0}
+        events = [dict(common, type=f"response.{kind}.delta", delta=part)
+                  for part in (value[:3], value[3:])]
+        events.append(dict(common, type=f"response.{kind}.done", **{column: value}))
+        events.append({"type": "response.completed", "response": {"id": "resp"}})
+        for sequence, event in enumerate(events):
+            event["sequence_number"] = sequence
+        data = {"response": {"id": "resp", "status": "completed", "output": [item]},
+                "events_retained": True, "events": events}
+        browser = {"type": "chatkit.assistant_message", "id": "one",
+                   "content": [{"type": "output_text", "text": value}]}
+        turn = {"answer_id": "one", "thread": "first", "wire_answer": value,
+                "earliest": self.minute, "latest": self.minute}
+        return data, browser, turn
+
+    def test_capture_correct_wrong_and_clock_disabled(self):
+        for text, enabled, passed in ((self.minute, True, True),
+                                     ("2026-12-02T23:35Z", True, False),
+                                     ("<q4t_answer>" + self.minute + "</q4t_answer>", True, False),
+                                     ("I need more context.", True, False),
+                                     ("NO_CLOCK", False, True), (self.minute, False, False)):
+            with self.subTest(text=text, enabled=enabled):
+                row = clock_recovery_output(*self.views(text), enabled)
+                self.assertEqual((row["raw_answer"], row["task_passed"]), (text, passed))
+
+    def test_true_refusal_preserves_matching_time_without_passing(self):
+        row = clock_recovery_output(*self.views(self.minute, "refusal"), True)
+        self.assertEqual(row["outcome"], "refusal")
+        self.assertTrue(row["answer_matches"])
+        self.assertFalse(row["task_passed"])
+
+    def test_wrong_delta_channel_position_value_or_order_fails(self):
+        for key, value in (("output_index", 1), ("content_index", 1), ("item_id", "other"),
+                           ("delta", "replaced"), ("type", "response.refusal.delta"),
+                           ("sequence_number", 3)):
+            with self.subTest(key=key):
+                data, item, turn = self.views(self.minute)
+                data["events"][0][key] = value
+                with self.assertRaises(RuntimeError):
+                    clock_recovery_output(data, item, turn, True)
+
+    def test_wrong_browser_bytes_or_reversed_interval_fails(self):
+        for field, value in (("wire_answer", self.minute + "\n"), ("latest", "2026-12-02T23:35Z")):
+            data, item, turn = self.views(self.minute)
+            turn[field] = value
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                clock_recovery_output(data, item, turn, True)
 
 
 class DelegatedTimeEvidenceTest(unittest.TestCase):

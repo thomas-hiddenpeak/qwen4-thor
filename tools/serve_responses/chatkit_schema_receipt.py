@@ -5,18 +5,15 @@ from tools.serve_responses.agent_program_receipt import digest
 from tools.serve_service.package import require
 
 
-def record_output(data, browser_item, issued_format, expected):
-    """Distinguish a typed refusal from malformed output that merely looks like one."""
+def message_output(data, browser_item):
+    """Read a single native segment and verify its matching browser and terminal views."""
     response = data["response"]
     require(response["status"] == "completed" and data["events_retained"] is True,
             "the original terminal response and events are required")
-    require(response["text"] == data["request"]["text"] and
-            response["text"]["format"] == {**issued_format, "name": "agent_output", "strict": True},
-            "the persisted request or Response lost the issued strict format")
     messages = [item for item in response["output"]
                 if item["type"] == "message" and item["role"] == "assistant"]
     require(len(messages) == 1 and len(messages[0]["content"]) == 1,
-            "expected one assistant output segment for the release query")
+            "expected one assistant output segment")
     message = messages[0]
     part = message["content"][0]
     kind = part["type"]
@@ -34,8 +31,18 @@ def record_output(data, browser_item, issued_format, expected):
             endings[0]["content_index"] == 0 and endings[0].get(key) == value and
             events[-1]["type"] == "response.completed" and events[-1]["response"]["id"] == response["id"],
             "the terminal event does not confirm the stored output kind and content")
-    result = dict(outcome=kind, content_sha256=digest(value.encode()), item=message["id"], response=response["id"])
-    if kind == "refusal":
+    return dict(outcome=kind, content_sha256=digest(value.encode()),
+                item=message["id"], response=response["id"]), value
+
+
+def record_output(data, browser_item, issued_format, expected):
+    """Distinguish a typed refusal from malformed output that merely looks like one."""
+    response = data["response"]
+    require(response["text"] == data["request"]["text"] and
+            response["text"]["format"] == {**issued_format, "name": "agent_output", "strict": True},
+            "the persisted request or Response lost the issued strict format")
+    result, value = message_output(data, browser_item)
+    if result["outcome"] == "refusal":
         return result
     try:
         pairs = json.loads(value, object_pairs_hook=list)

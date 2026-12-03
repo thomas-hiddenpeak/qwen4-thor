@@ -4,12 +4,66 @@ import json
 import re
 
 from tools.serve_responses.agent_program_receipt import digest, stored
+from tools.serve_responses.chatkit_schema_receipt import message_output
 from tools.serve_service.package import require
 
 
 MINUTE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 CONCRETE_TIME = re.compile(r"\b\d{4}[-/]\d{1,2}|\b\d{1,2}:\d{2}|\b\d{10,}\b")
 REMINDER = "Current UTC time: "
+
+
+def clock_recovery_output(data, browser_item, turn, enabled):
+    """Keep the actual typed answer even when its UTC value fails the task."""
+    record, raw = message_output(data, browser_item)
+    require(record["item"] == turn["answer_id"] and raw == turn["wire_answer"],
+            "the captured browser reply differs from the stored reply")
+    earliest, latest = turn["earliest"], turn["latest"]
+    require(MINUTE.fullmatch(earliest) and MINUTE.fullmatch(latest) and earliest <= latest,
+            "invalid measured UTC interval")
+    events = data["events"]
+    require([event["sequence_number"] for event in events] == list(range(len(events))),
+            "the native stream has a missing or reordered event")
+    output = data["response"]["output"]
+    index = next(i for i, item in enumerate(output) if item.get("id") == record["item"])
+    kind = record["outcome"]
+    changes = [event for event in events if event["type"] in (
+        "response.output_text.delta", "response.refusal.delta",
+        "response.output_text.done", "response.refusal.done")]
+    require(len(changes) >= 2 and changes[-1]["type"] == f"response.{kind}.done" and
+            all(e["type"] == f"response.{kind}.delta" for e in changes[:-1]) and
+            all(e["item_id"] == record["item"] and e["output_index"] == index and
+                e["content_index"] == 0 for e in changes) and
+            "".join(e["delta"] for e in changes[:-1]) == raw,
+            "native deltas do not reconstruct the typed browser answer")
+    answer = raw.strip()
+    matches = bool(MINUTE.fullmatch(answer) and earliest <= answer <= latest
+                   if enabled else answer == "NO_CLOCK")
+    return dict(record, thread=turn["thread"], raw_answer=raw, earliest=earliest, latest=latest,
+                answer_matches=matches, task_passed=matches and kind == "output_text")
+
+
+def observe_recovery_turn(objects, sdk, turn, enabled):
+    owner = digest(b"client:alpha")
+    original, fresh = sdk["original_session"], sdk["fresh_session"]
+    sessions = [stored(objects, owner, "chatkit_session", identifier)
+                for identifier in (original, fresh)]
+    require(original != fresh and sessions[0]["workflow_revision"] < sessions[1]["workflow_revision"] and
+            all(s["session"]["workflow"]["id"] == sdk["workflow"] for s in sessions),
+            "the original and updated signed workflow grants differ from the capture")
+    thread = stored(objects, owner, "chatkit_thread", turn["thread"])
+    require(thread["created_by"] == (original if enabled else fresh) and
+            thread["workflow"] == sdk["workflow"], "the captured thread used a different grant")
+    data = stored(objects, owner, "response", thread["last_response"])
+    require(data["response"]["id"] == thread["last_response"] and data["chatkit_thread_id"] == turn["thread"] and
+            data.get("chatkit_time_awareness", False) is enabled and
+            bool((data["request"].get("multi_agent") or {}).get("enabled")) == enabled,
+            "the stored Response used a different thread or signed configuration")
+    visible = [item for item in thread["items"] if item["type"] == "chatkit.assistant_message"]
+    require(len(visible) == 1 and REMINDER not in json.dumps(thread["items"]) and
+            not data.get("agent_tree") and not any(item["type"].startswith("multi_agent_")
+                for item in data["response"]["output"]), "unexpected delegation or exposed clock instructions")
+    return clock_recovery_output(data, visible[0], turn, enabled)
 
 
 def assistant_text(item):
