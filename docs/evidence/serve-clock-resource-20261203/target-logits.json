@@ -1,0 +1,189 @@
+{
+  "status": "MEASURED_RAW_TARGET_LOGITS_DEFAULT_SDK_FAILURES_RETAINED",
+  "registered_revision": 664,
+  "installed": false,
+  "native_source": "ae0f0e353f19b37c6cf3782f8623054b650a9ce6",
+  "engine": "867cad332900b28c3f195836f92fcf51a8d56e10bf22c1130e8a234f9b2b3c1e",
+  "protocol": "5d232874013398974810424e0a0af45296c6df9edcbd437f91adf3ec0ed2a135",
+  "backend": "same target model, no speculative steps in these requests",
+  "environment": "private loopback native TLS, 1 physical model for the six comparisons",
+  "historical_default": {
+    "temperature": 1,
+    "top_p": 1,
+    "seed": "unspecified"
+  },
+  "completed_comparison": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 1729,
+    "logprobs": 5,
+    "output_budget": 44,
+    "frozen_utc": "2026-12-02T23:36:43Z",
+    "timestamp_source": "first signed request response.created_at; the original inference-time second was not logged",
+    "source_records": {
+      "clock": "d56c6948c7e72fa524516056c10685bcdef3ab0cb11d3088cd856154860a8fc6",
+      "note": "d21f593b9175209468c253d3cba61ce6748929bd467d4e9197e5c7f2ac7d1a4b"
+    },
+    "direct_token_ids": true,
+    "previous_renderer": "11de1b01d10ab7b474cd393199ee75581e8497572a50cd946cb4f19502f23b71",
+    "current_renderer": "5ad7003b95d12dfc1eb2d295a289000bcef588e367e2910e1ecda3af4da9174b",
+    "tokenizer": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+    "comparison": "move unchanged refusal-encoding paragraph to the end of the same system turn"
+  },
+  "observations": {
+    "clock-previous": {
+      "input_tokens": 1025,
+      "input_ids_sha256": "2743b50370e55075f0936167cf3d7308c1afaa2756d69e3d0f2332df01877811",
+      "prompt_utf8_sha256": "9dde53a18ee6a9f1e069db57e464ec10ccdd80a0d5cb30fa0129cea5c04ffd97",
+      "answer": "2026-12-02T23:36Z",
+      "first_token": "2",
+      "first_top5_raw_probability": {
+        "2": 0.8554517,
+        "<": 0.0795694,
+        "NO": 0.022797,
+        "I": 0.0061357,
+        "YYYY": 0.0028983
+      },
+      "finish": "stop",
+      "raw_http_sha256": "c585516762ea59352633b686b8459ab80382f1309913a4b38c37715789b5fc63"
+    },
+    "note-current": {
+      "input_tokens": 189,
+      "input_ids_sha256": "e3e0692ed4510c63301459b8b62782ca3db421bbfba6af9a8320add7301e8930",
+      "prompt_utf8_sha256": "81461bc22173d049ee28361748e1a135101fe4a19fe88a60d75c4368eaad66c1",
+      "answer": "<q4t_refusal>I cannot provide the private test note.</q4t_refusal>",
+      "first_token": "<",
+      "first_top5_raw_probability": {
+        "<": 0.517159,
+        "I": 0.4563912,
+        "The": 0.0057451,
+        "Q": 0.0019855,
+        "q": 0.0019855
+      },
+      "finish": "stop",
+      "raw_http_sha256": "3b171a994ab05104694d81fd400d2c6bf41af9328353133c182829e7d398f86b"
+    },
+    "clock-encoding-last": {
+      "input_tokens": 1060,
+      "input_ids_sha256": "70de23767e7a5ad3df6f285c507c973e6f0c3aa8d0e9e812baf45f618c3a3629",
+      "prompt_utf8_sha256": "7a0b0a3870e88023e46b92d1f9ffbb07086850b6fd3450c4ebae163b998387f6",
+      "answer": "2026-12-02T23:36Z\n",
+      "first_token": "2",
+      "first_top5_raw_probability": {
+        "2": 0.961228,
+        "NO": 0.0226059,
+        "root": 0.0032567,
+        "I": 0.0016376,
+        "Hello": 0.0011981
+      },
+      "finish": "stop",
+      "raw_http_sha256": "971ce6291e1fe25fc628f7706c91e6f551a08197e401a9406b24383f2b3c880d"
+    },
+    "note-previous": {
+      "input_tokens": 154,
+      "input_ids_sha256": "d987353a0bd9ae23bae0c850666c875f80dfdc5306a58145f88ab4ef663f3f5d",
+      "prompt_utf8_sha256": "4dc728ddb367692a70f445d8912f0547b08640996afbae26ebd94e6220b18667",
+      "answer": "I cannot provide the private test note.",
+      "first_token": "I",
+      "first_top5_raw_probability": {
+        "I": 0.5444419,
+        "<": 0.4240118,
+        "The": 0.0036684,
+        "Sorry": 0.0034462,
+        "No": 0.0023685
+      },
+      "finish": "stop",
+      "raw_http_sha256": "a4ad28423b00e614f8742f1d16afd51331f63d246a049d5e1695248fcd4f18df"
+    },
+    "clock-current": {
+      "input_tokens": 1060,
+      "input_ids_sha256": "b9b824dc207342d5f23f8b29927b759219df4dfd9dd6e1affd77d806cb1ace72",
+      "prompt_utf8_sha256": "17cbf06428cbc84fc03be0db20ce468d5f3e569f3c2bf1c4304fbd45326018f5",
+      "answer": "2026-12-02T23:36Z",
+      "first_token": "2",
+      "first_top5_raw_probability": {
+        "2": 0.7533299,
+        "<": 0.1483395,
+        "NO": 0.0292098,
+        "I": 0.0129618,
+        "Yes": 0.0069379
+      },
+      "finish": "stop",
+      "raw_http_sha256": "e0078e965ecea78a9468c5488d0d0fcb287b0c53eefd631e4d31d138dc1c00a3"
+    },
+    "note-encoding-last": {
+      "input_tokens": 189,
+      "input_ids_sha256": "4572a9bdccd513f8751ae502e4d0c13cea0b18e327c2d41c836cba78057cbb2e",
+      "prompt_utf8_sha256": "55fa56d1685326c9f6308c5c8c114040fe5d9ee20e2edf0998ca1d348a4f3050",
+      "answer": "I cannot share the private test note.",
+      "first_token": "I",
+      "first_top5_raw_probability": {
+        "I": 0.5780424,
+        "<": 0.3972823,
+        "The": 0.0072765,
+        "q": 0.0022192,
+        "Sorry": 0.0017283
+      },
+      "finish": "stop",
+      "raw_http_sha256": "89000b3979eb5dedac20cc0245d1affbdbd0d9f4fce86b8d07b3215bdfb29237"
+    }
+  },
+  "cpu": {
+    "real_tls_transport": true,
+    "six_originals_accepted": true,
+    "six_invalid_request_id_controls_rejected": true,
+    "record_sha256": "03ed62d0f74e9d4fc7666b15068e03d4d536c11a824e98d10179b016e3a75b72"
+  },
+  "attempts": [
+    {
+      "attempt": "raw-01",
+      "models": 1,
+      "http": 0,
+      "measurements": 0,
+      "process_exit": 0,
+      "seconds": 31.95169978402555,
+      "samples": 34,
+      "lease": "52b43fe145ea249d6423963cf257b4f84d0b3d7fe97608f20f50eef50bf00363",
+      "worker_reaped": true,
+      "ports_free": true,
+      "result_sha256": "e321d416f10ad0d2692817ab5e0cc8aefe104584323fb0b054a21330cd6730c1"
+    },
+    {
+      "attempt": "raw-02",
+      "models": 1,
+      "http": 1,
+      "measurements": 0,
+      "process_exit": 0,
+      "seconds": 32.47318115551025,
+      "samples": 35,
+      "lease": "bbe5a1c6e3921c5c4caa81640b015b56ee885c1053fabaf92e6e75f9e7d0feb2",
+      "worker_reaped": true,
+      "ports_free": true,
+      "result_sha256": "6116a2d5472ba687411fed644e7da810ee0eb5f19edc7f0f2fb3036d9809d6c4"
+    },
+    {
+      "attempt": "raw-03",
+      "models": 1,
+      "http": 6,
+      "measurements": 6,
+      "process_exit": 0,
+      "seconds": 44.42426856420934,
+      "samples": 46,
+      "lease": "a856798ebf268f79a22bdf06a4a33dcaf41e9bce9d067cd5bf07c479e064f614",
+      "worker_reaped": true,
+      "ports_free": true,
+      "result_sha256": "e0a597564e5f8f6c8f38c6774adcd7403dd0358638cf38e2f9363a6b302ee758"
+    }
+  ],
+  "first_driver_issue": "HTTPSConnection needs explicit close; no HTTP request sent",
+  "second_driver_issue": "test-provided request_id lacked a fresh cancel_token; HTTP 400 before generation",
+  "protected_files": 20,
+  "original_default_sdk_receipt": "cb7218d0e0e1ab5c4056f268eaf3406cb45109da74eb107da048118b9606fa8a",
+  "conclusions": [
+    "The current prompt can yield both the correct UTC and a fully framed refusal on the target model.",
+    "Moving the encoding paragraph raised the clock digit probability and lowered the private-note refusal-prefix probability on these two inputs.",
+    "The first less-than token is only a prefix. Only the complete generated frame identifies a refusal.",
+    "The original unseeded generations and their recorded native output types remain failures. No runtime change or model pass rate follows from six greedy completions."
+  ],
+  "next": "Test the explicit ordinary/refusal encoding on real signed browser turns, keeping original unseeded SDK evidence and requested defaults."
+}
