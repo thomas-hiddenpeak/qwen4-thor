@@ -3872,6 +3872,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
@@ -4976,7 +4977,8 @@
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
-        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
       }
     },
     {
@@ -9352,6 +9354,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
@@ -11398,7 +11401,8 @@
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
-        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
       }
     },
     {
@@ -13258,6 +13262,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
@@ -13633,7 +13638,8 @@
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
-        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
       }
     },
     {
@@ -13692,6 +13698,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
@@ -15359,7 +15366,8 @@
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
-        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
       }
     },
     {
@@ -15387,6 +15395,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
         "evidence/serve-clock-resource-20261203/clock-public-reading.json",
         "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
@@ -17335,7 +17344,8 @@
         "native_prefill_intervention": "evidence/serve-clock-resource-20261203/clock-text-prefill-localization.json",
         "native_prefill_product": "evidence/serve-clock-resource-20261203/clock-text-prefill-product.json",
         "public_reading_projection": "evidence/serve-clock-resource-20261203/clock-public-reading.json",
-        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json"
+        "public_reading_sdk": "evidence/serve-clock-resource-20261203/clock-public-reading-sdk.json",
+        "browser_generation_failure": "evidence/serve-clock-resource-20261203/chatkit-prompt-limit.json"
       }
     },
     {

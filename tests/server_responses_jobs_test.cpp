@@ -480,6 +480,54 @@ int ResponsesJobsFixture(int argc, char** argv) {
   }
 }
 
+Q4T_TEST(chatkit_failed_generation_reports_actionable_limits_on_the_stream) {
+  struct Failure {
+    int status;
+    const char* code;
+    const char* public_message;
+    bool retry;
+  };
+  const Failure cases[] = {
+      {400, "client_prompt_limit_exceeded",
+       "This turn exceeds the client's prompt token limit.", false},
+      {400, "client_output_limit_exceeded",
+       "This turn exceeds the client's output token limit.", false},
+      {400, "context_length_exceeded",
+       "This turn exceeds the model's context length.", false},
+      {400, "invalid_prompt", "The model cannot process this prompt.", false},
+      {429, "client_rpm_exhausted", "The client's rate limit has been reached.",
+       true},
+      {429, "client_tpm_exhausted", "The client's rate limit has been reached.",
+       true},
+      {429, "rate_limit_exceeded", "The client's rate limit has been reached.",
+       true},
+      {500, "response_execution_failed",
+       "Model response ended before completion", true},
+  };
+  const auto request = Parse(R"({"type":"threads.create","params":{"input":{
+    "content":[{"type":"input_text","text":"Read the clock."}],
+    "attachments":[],"inference_options":{}}}})");
+  for (const auto& failure : cases) {
+    BrowserFixture browser(R"({"model":"cpu"})", [&](ResponsesJobs::Job& job) {
+      ResponsesExecution::ObserveError(job.run.get(), failure.status,
+                                       "internal workflow diagnostic",
+                                       failure.code);
+    });
+    const auto wire = browser.Send(request, browser.secret);
+    Q4T_CHECK(wire.starts_with("HTTP/1.1 200") &&
+              !wire.contains("internal workflow diagnostic"));
+    const auto last = wire.rfind("data: ");
+    Q4T_CHECK(last != wire.npos);
+    Json event;
+    Q4T_CHECK(q4t::io::ParseJson(wire.substr(last + 6), &event) &&
+              event.GetString("type") == "error" &&
+              event.GetString("code") == "custom" &&
+              event.GetString("message") == failure.public_message &&
+              event.GetBool("allow_retry") == failure.retry);
+  }
+  return true;
+}
+
 Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
   BrowserFixture f;
   auto& objects = f.objects;
