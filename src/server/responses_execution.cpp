@@ -454,6 +454,9 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                const char* frozen_input_error) {
   envelope_.managed_agent_tools =
       !agent_session_id_.empty() || !plan_.chatkit_thread_id.empty();
+  envelope_.chatkit_tool_result =
+      !plan_.chatkit_thread_id.empty() && plan_.own_input.array.size() == 1 &&
+      plan_.own_input.array.front().GetString("type") == "function_call_output";
   envelope_.session_automations = session_automations_;
   envelope_.session_skill_reader = skill_reader_;
   if (const auto* agents = envelope_.request.Find("multi_agent");
