@@ -1,5 +1,7 @@
 # 当前状态（2026-12-03）
 
+普通文本分钟候选在主、轻两档资源约束下完成实机验证。ASR 请求被拒时输出 503，请求恢复后原录音转写成功。两档 Chat、开启和关闭状态的询时均在原进程完成。实测进程各有 114 个 argv 元素、57 个选项，已校验原始顺序和规范化摘要。三组 v132 容量记录可分别还原设备实际的 rev664 前驱，12 项定向读取器检查通过。 下一步封存主备包，在两种故障后核对原生输出。 [两档业务](evidence/serve-clock-resource-20261203/clock-text-minute-resource.json) · [读取器与回退](evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json)
+
 普通文本分钟投影已通过原客户端的 10 项实机检查。在默认采样下，自由文本和严格 JSON 在模型被终止前后均返回正确分钟，两个关闭时钟的凭据均返回 NO_CLOCK。两种保密问法得到原生 refusal，普通引文逐字保留为 output_text，独立 Chat 返回 42。两次模型启动共 82.30 秒，84 次设备采样。编译后的输入在七组对照中逐 token 匹配，严格格式和两份关闭态提示与原包逐字节相同。 设备默认仍为 rev664，下一步核对两档资源保护并重验主网关切换。 [十项实机结果](evidence/serve-clock-resource-20261203/clock-text-minute-business.json)
 
 原故障请求的两个实测 UTC 分钟中，普通文本首字符的较低概率从 88.94% 提高到 98.93%。实验同时向模型提供秒和分钟，但在严格 JSON 对照中，前五个候选里可直接开始 JSON 对象的概率从 97.34% 降到 96.29%。因此候选只为已启用时钟的普通文本根步骤提供分钟值，秒、分钟来自同一读数，排队恢复会一起刷新。结构化根步骤、委派子步骤和关闭时钟的请求使用原有提示。旧实现未通过 3 个定向断言，新实现通过 16 项 CPU 检查及 41 个来源反例。 设备默认仍为 rev664，下一步用编译后的候选复核实际分词和原始客户端。 [时钟行位置对照](evidence/serve-clock-resource-20261203/clock-placement.json) · [完整输入对照](evidence/serve-clock-resource-20261203/clock-resolution.json) · [定向 CPU 结果](evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json)

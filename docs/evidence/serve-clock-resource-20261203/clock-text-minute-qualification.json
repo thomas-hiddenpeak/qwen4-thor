@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "stage": "three independently reviewed capacity pairs with one registered rev664 predecessor",
+  "registered_revision": 664,
+  "installed": false,
+  "business": "4b1c67cfbc6fd69ed8010004fdcdd06b833243e46e4ab1acfe5f567f6bafe345",
+  "signed_browser": "9b2e0fa4fa93a29ca40d9e6335f677c55e6284c4336d13988d1e6456f79a0c16",
+  "registry": "af4bae8aec9e711cc434f7cb23bb38a4b91a1c0d001a5c218d3cd1f2fd78e238",
+  "roles": {
+    "primary": {
+      "candidate": "0eb3b3f8134b75a4ca8c4c1f3f21c20724f5fbb74da2f4d35a58b1563adffc79",
+      "predecessor": "5aca2deefe17fbc107b96c20c2ed69cecde3e3283ed459ae4739589d4e1c3d73",
+      "earlier_candidates": [
+        "0a25d037ed23edf0db3b46d876932e8442cd2380f3e70567dfd637ab4a4519e8",
+        "49fbf6621d701cb3cec19d49d7ff4f572aae9f21b6e518edabdf6185487f79a6"
+      ],
+      "witness": "80b232480ae922ffd71136dea03f28471c2dbf3627ad1c4d30751c6d12af7e97",
+      "rollback_exact": true
+    },
+    "light": {
+      "candidate": "58bba83190bd8199be033c9d15dd650473a9e466533a3c03c450e6d3fb8bdfde",
+      "predecessor": "f6bec3a618934be41666264f55e6c844abc23669f63f4856a4bd216630616c03",
+      "earlier_candidates": [
+        "1874576fdb82f7914cbf675d1ad00325e967fc4429ebca0679d3374aa7a2e6a5",
+        "cbf99e345e38ec91badf215247dbbe4a9c724e21b82aec2b1fdadef5ee521c3d"
+      ],
+      "witness": "6a6be932f0d518e60536e30c338d015caacdd5c73a74a26777376ce61ec424c6",
+      "rollback_exact": true
+    }
+  },
+  "predecessor_manifests": {
+    "primary": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+    "fallback": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374"
+  },
+  "reader_sha256": "07612ad614619f881b5beb15207d7442e211ba740276df52f2edc5af0254cc29",
+  "targeted_cases": 12,
+  "cpu_log": "39f39d585dcedc6f75c94fdeebbbadf70097135eeaa0f02291aa0edb970422b1",
+  "source_counterexamples": 41,
+  "source_audit": "349657a77df193a9c537ba378ff37f940971cf74cbbf2a9be94b49db3cb8b70a",
+  "old_readers": "a41cd5d6cc48d1f6c9d0f1d7b3fc6d54ab90e003a43f58b3bc704601de9ab021",
+  "older_acceptance_preserved": true,
+  "prior_reader_rejects_new": true
+}

@@ -3872,6 +3872,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-business.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
@@ -4946,10 +4947,12 @@
         "cpu": "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "original_failure": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "projection": "evidence/serve-clock-resource-20261203/clock-resolution.json",
-        "stage": "targeted_defaults_passed",
+        "stage": "both_capacities_qualified",
         "installed": false,
         "business": "evidence/serve-clock-resource-20261203/clock-text-minute-business.json",
-        "model_starts": 2
+        "model_starts": 2,
+        "capacity": "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-text-minute-resource.json"
       }
     },
     {
@@ -9325,6 +9328,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-business.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
@@ -11341,10 +11345,12 @@
         "cpu": "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "original_failure": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "projection": "evidence/serve-clock-resource-20261203/clock-resolution.json",
-        "stage": "targeted_defaults_passed",
+        "stage": "both_capacities_qualified",
         "installed": false,
         "business": "evidence/serve-clock-resource-20261203/clock-text-minute-business.json",
-        "model_starts": 2
+        "model_starts": 2,
+        "capacity": "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-text-minute-resource.json"
       }
     },
     {
@@ -12900,6 +12906,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
@@ -13184,6 +13191,12 @@
         "signed_business": "evidence/serve-clock-resource-20261203/clock-privacy-business.json",
         "resource": "evidence/serve-clock-resource-20261203/clock-privacy-resource.json",
         "profiles": "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json"
+      },
+      "plain_clock_minute_20261203": {
+        "stage": "both_capacities_qualified",
+        "installed": false,
+        "capacity": "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-text-minute-resource.json"
       }
     },
     {
@@ -13603,6 +13616,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-business.json",
         "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
@@ -15240,10 +15254,12 @@
         "cpu": "evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json",
         "original_failure": "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "projection": "evidence/serve-clock-resource-20261203/clock-resolution.json",
-        "stage": "targeted_defaults_passed",
+        "stage": "both_capacities_qualified",
         "installed": false,
         "business": "evidence/serve-clock-resource-20261203/clock-text-minute-business.json",
-        "model_starts": 2
+        "model_starts": 2,
+        "capacity": "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-text-minute-resource.json"
       }
     },
     {
@@ -15271,6 +15287,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-packages.json",
         "evidence/serve-clock-resource-20261203/clock-privacy-qualification.json",
@@ -17189,6 +17206,12 @@
         "gateway_original_grant_output_type": "FAIL",
         "installed_revision": 664,
         "model_starts": 4
+      },
+      "plain_clock_minute_20261203": {
+        "stage": "both_capacities_qualified",
+        "installed": false,
+        "capacity": "evidence/serve-clock-resource-20261203/clock-text-minute-qualification.json",
+        "resource": "evidence/serve-clock-resource-20261203/clock-text-minute-resource.json"
       }
     },
     {

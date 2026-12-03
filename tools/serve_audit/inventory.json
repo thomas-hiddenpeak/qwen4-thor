@@ -5233,7 +5233,7 @@
     "tools/serve_recovery/profile_duplex_targeted.py": "5e50d2fbd64f411d8e7f80c706ad72dcf6a342b94bd3fbfb4c68f36ed75e091a",
     "tools/serve_recovery/profile_evidence.py": "6fdbc348fea2035fccf71f084526d2af262ea1aed3eef47e06231073e5f26663",
     "tools/serve_recovery/profile_io.py": "e69ab9e2b09963cc72ccfe402d437f7abd3f967e4e83981c7821c7f92c936429",
-    "tools/serve_recovery/profile_live_reuse.py": "7c8d5d5269108d08a5f7f76fc3e42fe1d204df04ccb9052393c0cb2cfef7d47b",
+    "tools/serve_recovery/profile_live_reuse.py": "07612ad614619f881b5beb15207d7442e211ba740276df52f2edc5af0254cc29",
     "tools/serve_recovery/profile_managed_acceptance.py": "40afc88e4332ff604a0a7cf77af865eab06fd43857f2832bc2d5c588792903a5",
     "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
     "tools/serve_recovery/profile_mcp_codec.py": "7e15a4c46f22822e1b22f85d49756f4f486e42b701c2b7ff90ec7a84674ea722",

@@ -1,5 +1,6 @@
 """Verify the clock and ASR qualification against each issued capacity."""
 import hashlib
+from itertools import permutations
 import json
 from pathlib import Path
 import unittest
@@ -10,6 +11,7 @@ from tools.serve_recovery import ledger, profile_live_reuse as live
 PROOF = (Path(__file__).resolve().parents[2] /
          'docs/evidence/serve-clock-resource-20261203/business.json')
 PRIVACY_PROOF = PROOF.with_name('clock-privacy-resource.json')
+MINUTE_PROOF = PROOF.with_name('clock-text-minute-resource.json')
 
 
 def capacity(role, proof=PROOF):
@@ -26,22 +28,27 @@ def capacity(role, proof=PROOF):
 
 class ClockUnderResourcePressure(unittest.TestCase):
     def test_requalified_run_binds_the_signed_browser_controls_for_each_role(self):
-        accepted = json.loads(PRIVACY_PROOF.read_bytes())
-        signed = PRIVACY_PROOF.with_name('clock-privacy-business.json').read_bytes()
-        self.assertEqual(accepted['signed_browser_default_sha256'], hashlib.sha256(signed).hexdigest())
-        browser = json.loads(signed)
-        self.assertEqual(browser['failed_cases'], [])
-        for role in ('primary', 'light'):
-            with self.subTest(role=role):
-                value = capacity(role, PRIVACY_PROOF)
-                observed = live.clock_resource_witness(value)
-                self.assertEqual((observed['engine'], observed['protocol']),
-                                 (browser['engine'], browser['protocol']))
-                self.assertNotEqual(observed['engine'], live.clock_resource_witness(capacity(role))['engine'])
-                live.verify_ingress(value['business']['live'], observed['ingress'])
+        for path, client in ((PRIVACY_PROOF, 'clock-privacy-business.json'),
+                             (MINUTE_PROOF, 'clock-text-minute-business.json')):
+            accepted = json.loads(path.read_bytes())
+            signed = path.with_name(client).read_bytes()
+            self.assertEqual(accepted['signed_browser_default_sha256'],
+                             hashlib.sha256(signed).hexdigest())
+            browser = json.loads(signed)
+            self.assertEqual(browser['failed_cases'], [])
+            for role in ('primary', 'light'):
+                with self.subTest(proof=path.name, role=role):
+                    value = capacity(role, path)
+                    observed = live.clock_resource_witness(value)
+                    self.assertEqual((observed['engine'], observed['protocol']),
+                                     (browser['engine'], browser['protocol']))
+                    original = live.clock_resource_witness(capacity(role))
+                    self.assertNotEqual(observed['engine'], original['engine'])
+                    live.verify_ingress(value['business']['live'],
+                                        observed['ingress'])
 
     def test_previous_and_new_receipts_cannot_be_mixed_or_exchanged(self):
-        for previous, replacement in ((PROOF, PRIVACY_PROOF), (PRIVACY_PROOF, PROOF)):
+        for previous, replacement in permutations((PROOF, PRIVACY_PROOF, MINUTE_PROOF), 2):
             for role in ('primary', 'light'):
                 original = capacity(role, previous)
                 other = capacity(role, replacement)
@@ -52,6 +59,23 @@ class ClockUnderResourcePressure(unittest.TestCase):
                 swapped['profile'] = 'light' if role == 'primary' else 'primary'
                 with self.assertRaises(ValueError):
                     live.clock_resource_witness(swapped)
+
+    def test_live_launch_arguments_are_bound_to_the_minute_candidate(self):
+        for role in ('primary', 'light'):
+            with self.subTest(role=role):
+                value = capacity(role, MINUTE_PROOF)
+                observed = live.clock_resource_witness(value)
+                argv = observed['process_arguments']
+                self.assertTrue(argv['observed'])
+                self.assertEqual(argv['options'], 57)
+                self.assertGreater(argv['argc'], argv['options'])
+                self.assertRegex(argv['normalized_sha256'], r'^[a-f0-9]{64}$')
+                observation = value['business']['live']['observation']
+                observation['process_arguments']['normalized_sha256'] = '0' * 64
+                value['business']['live']['evidence_sha256'][
+                    live.CLOCK_RESOURCE_RECEIPT] = ledger.digest(observation)
+                with self.assertRaises(ValueError):
+                    live.clock_resource_witness(value)
 
     def test_both_capacities_used_real_recovered_speech_and_signed_clock(self):
         for role in ('primary', 'light'):

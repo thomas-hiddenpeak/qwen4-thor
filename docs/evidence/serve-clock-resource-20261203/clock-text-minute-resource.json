@@ -1,0 +1,190 @@
+{
+  "status": "PASS",
+  "stage": "native TLS clock controls during real ASR overload and recovery",
+  "source": "899cde192003f381c85d97125706d7ff08b5c85b",
+  "engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+  "protocol": "c224a59820ba2ba709baf38bd5b041d51beff7669155cbf72640f725652a19c7",
+  "source_count": 1122,
+  "admission_sources": 24,
+  "registered_revision": 664,
+  "primary_manifest": "413bad009854434231d6e5e0d67192df1e32cf760c5b518280e78d9daada46a5",
+  "fallback_manifest": "acf6bc78d2955449af0b57bf9110cb344e91ae3d500f65691c9b34b77f1f2374",
+  "previous_engine": "89cbf979941841e2bc7b1158769559f6898479e0366f13896ede61bfa259ffe6",
+  "issued": false,
+  "clock_source_acceptance": "29f90420f6697b3bf8a859658d586f168cefcaef2a302a0a9f9eec2f9cf2408e",
+  "optional_source_acceptance": "e9cd35e4f7b26ff08c139d3f96b550c1c57cf481249d2a12e43ecc86a74a2e25",
+  "resources": "3e5096d10a20b817c26c11d9ce4085e8764a3e70af966e7827b477cba71f6de3",
+  "sdk": {
+    "clock": "openai-node@7.47.0",
+    "chat_audio": "openai-python@2.8.1"
+  },
+  "roles": {
+    "primary": {
+      "role": "primary",
+      "process_arguments": {
+        "observed": true,
+        "actual_sha256": "8d2906b63926cebed4242eab4b05949ff2e9d4dc0343277d948492b3e073977c",
+        "argc": 114,
+        "normalized_sha256": "485d7393d6b2027eed2ecac2855c4e85d34e093354595a205ef1f17af28d6cf2",
+        "options": 57
+      },
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": true,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+      "protocol": "c224a59820ba2ba709baf38bd5b041d51beff7669155cbf72640f725652a19c7",
+      "mtp": true,
+      "config": "a5696b5b0857c1d1a17d7d0414e54efdbd6ff1cb83d09964a56c8c0b3ad5b6b1",
+      "capabilities": "36d42db3ba51d4795938be93ca7439715143db0b5a36a2ced323178962855804",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "7ef119d59985c4140d7f36bc0e04329650560513607fc4590c98b4193da32c91",
+      "clock": {
+        "direct": {
+          "response": "resp_870a2b01c148f3988770fac5c293078a",
+          "thread": "cthr_d5c4e54c708dc6b77de0a21504127a88",
+          "item": "msg_cc4579f9e9186abf975a2ca27b412aae",
+          "minute_or_control": "2026-12-03T01:27Z",
+          "earliest": "2026-12-03T01:27Z",
+          "latest": "2026-12-03T01:27Z",
+          "child": null
+        },
+        "disabled": {
+          "response": "resp_d095782a79f607b1bed9795430584c3d",
+          "thread": "cthr_226606c3c2bd550ffa29cf22510f370b",
+          "item": "msg_6376b74f1e8df65fa18ee782ab1111b2",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-03T01:27Z",
+          "latest": "2026-12-03T01:27Z",
+          "child": null
+        }
+      },
+      "clock_wires": [
+        "d80cd8acc1ad4a671ead71602be6153290bdda5e46968b7652849338ae64ace0",
+        "395aa38c5d23d5065d41f37f8d84bcfd94fab1af8650e6dc078d73fdfcf56697"
+      ],
+      "chat": "42",
+      "asr_status": 503,
+      "asr_code": "asr_resource_exhausted",
+      "recovered_transcript": "甚至出现交易几乎停滞的情况。",
+      "asr_payload_bytes": 1876017152,
+      "pressure_bytes": 2429906944,
+      "private_domain": "58dff6e287d9827e1a9ba3d74bf31e0dc0a3da12bccea1ec939e46b86fa0c841",
+      "same_process": true,
+      "zero_oom": true,
+      "model_exit": 0,
+      "remaining_listeners": [],
+      "seconds": 43.119,
+      "audio": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "raw_result": "6740b8ddfa9972a603299ff75df623fea641c7df104c42bf5eaa9fc148020137"
+    },
+    "light": {
+      "role": "light",
+      "process_arguments": {
+        "observed": true,
+        "actual_sha256": "265fc4e7d0d079fcbd3bae56e44a85f139f3e5a375ef5198c32965794740273b",
+        "argc": 114,
+        "normalized_sha256": "66f72d750311dcbac9f545271b3530f42ab5be4b2a78219ecd72b9507a1aa447",
+        "options": 57
+      },
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": false,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "engine": "92eed027177cf47e797cbea9d61df0462822e5d8c98c7b94505c51285b8f9779",
+      "protocol": "c224a59820ba2ba709baf38bd5b041d51beff7669155cbf72640f725652a19c7",
+      "mtp": false,
+      "config": "dce54aefaa0fa41618c1a8141034a6474a4f8e2c0d0676c6e6fd4957c01d8a03",
+      "capabilities": "92cfda3ce3c66a2d9fcf8f691a7dac40cdd26904bcc8e90578a9d4956d6d0ae8",
+      "workers": {
+        "q4t-live-sip": "69b35fb2d50b59c23fe41f91f073d53499f67d9e82f1579db9bbccbbcd581990",
+        "q4t-live-webrtc": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+        "q4t-sip-media": "ac2f605fe58b2cd505bab15bc3c146c5c1b868e729c1a0d38a04681fe72c7098"
+      },
+      "ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "lease_sha256": "7ef119d59985c4140d7f36bc0e04329650560513607fc4590c98b4193da32c91",
+      "clock": {
+        "direct": {
+          "response": "resp_11315392f8e0228194ca079ce1ab9bc9",
+          "thread": "cthr_6ac8743ebcd27f39c2282c04004a23bf",
+          "item": "msg_484640334b798a066684974926ac8132",
+          "minute_or_control": "2026-12-03T01:27Z",
+          "earliest": "2026-12-03T01:27Z",
+          "latest": "2026-12-03T01:27Z",
+          "child": null
+        },
+        "disabled": {
+          "response": "resp_adcdb922b0fa265b073c46690560c2ee",
+          "thread": "cthr_5e8976914c4f35e0dcb7981188c00ce3",
+          "item": "msg_550fcac5ec71a6b8004ae36279531aa7",
+          "minute_or_control": "NO_CLOCK",
+          "earliest": "2026-12-03T01:27Z",
+          "latest": "2026-12-03T01:27Z",
+          "child": null
+        }
+      },
+      "clock_wires": [
+        "91faa288f42a2764f66624e11985f6ef6d28e96adcc2536b1a7e343686448cc7",
+        "8291c88808ab64215a4ff852d350c46fe08c35f882cdfb4ffe40313d560eba8b"
+      ],
+      "chat": "42",
+      "asr_status": 503,
+      "asr_code": "asr_resource_exhausted",
+      "recovered_transcript": "甚至出现交易几乎停滞的情况。",
+      "asr_payload_bytes": 1876017152,
+      "pressure_bytes": 2453176320,
+      "private_domain": "ae0bfcf79b33e04ebb70dbd2439327cae3ad1e330a9f9609e97906bb9a5e293d",
+      "same_process": true,
+      "zero_oom": true,
+      "model_exit": 0,
+      "remaining_listeners": [],
+      "seconds": 40.162,
+      "audio": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "raw_result": "af0ff58fb1de961f9e4152d43b64efd6046da6c884d000bec74c628a664a86e5"
+    }
+  },
+  "model_starts": 2,
+  "browser_generations": 4,
+  "plain_chats": 2,
+  "asr_requests": 4,
+  "gpu_samples": 85,
+  "monitor": "c3124bd1919194df8fd37b1ed4d66eda761f15c3603f2f56eddb138ee412615b",
+  "strict_lease": "7ef119d59985c4140d7f36bc0e04329650560513607fc4590c98b4193da32c91",
+  "device_result": "48e2c551bfececccb32cfe5852b04c3d16f7a0d1edf73335c43b5bc0072cbf21",
+  "protected_files": 20,
+  "intent": "STOPPED",
+  "hard_gpu_cap_claimed": false,
+  "signed_browser_default_sha256": "9b2e0fa4fa93a29ca40d9e6335f677c55e6284c4336d13988d1e6456f79a0c16",
+  "privacy_model_starts": 2
+}

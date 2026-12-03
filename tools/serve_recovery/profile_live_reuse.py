@@ -45,9 +45,24 @@ CLOCK_PRIVACY_REVIEWED = {
     'primary': '0a25d037ed23edf0db3b46d876932e8442cd2380f3e70567dfd637ab4a4519e8',
     'light': '1874576fdb82f7914cbf675d1ad00325e967fc4429ebca0679d3374aa7a2e6a5',
 }
+CLOCK_TEXT_MINUTE_ACCEPTANCE = '4b1c67cfbc6fd69ed8010004fdcdd06b833243e46e4ab1acfe5f567f6bafe345'
+CLOCK_TEXT_MINUTE_WITNESSES = {
+    'primary': '80b232480ae922ffd71136dea03f28471c2dbf3627ad1c4d30751c6d12af7e97',
+    'light': '6a6be932f0d518e60536e30c338d015caacdd5c73a74a26777376ce61ec424c6',
+}
+CLOCK_TEXT_MINUTE_REVIEWED = {
+    'primary': '0eb3b3f8134b75a4ca8c4c1f3f21c20724f5fbb74da2f4d35a58b1563adffc79',
+    'light': '58bba83190bd8199be033c9d15dd650473a9e466533a3c03c450e6d3fb8bdfde',
+}
 CLOCK_RESOURCE_RUNS = {
+    CLOCK_TEXT_MINUTE_ACCEPTANCE: CLOCK_TEXT_MINUTE_WITNESSES,
     CLOCK_RESOURCE_ACCEPTANCE: CLOCK_RESOURCE_WITNESSES,
     CLOCK_PRIVACY_ACCEPTANCE: CLOCK_PRIVACY_WITNESSES,
+}
+CLOCK_RESOURCE_QUALIFICATIONS = {
+    CLOCK_RESOURCE_ACCEPTANCE: CLOCK_RESOURCE_REVIEWED,
+    CLOCK_PRIVACY_ACCEPTANCE: CLOCK_PRIVACY_REVIEWED,
+    CLOCK_TEXT_MINUTE_ACCEPTANCE: CLOCK_TEXT_MINUTE_REVIEWED,
 }
 CHATKIT_DELEGATION_RECORD = 'q4t-profile-business-v131'
 CHATKIT_DELEGATION_FORMAT = 'q4t-chatkit-delegation-retry-source-v1'
@@ -1219,6 +1234,8 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    CLOCK_TEXT_MINUTE_ACCEPTANCE:
+        'c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad',
     CLOCK_PRIVACY_ACCEPTANCE:
         'c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad',
     CLOCK_RESOURCE_ACCEPTANCE:
@@ -3128,9 +3145,11 @@ def validate(value):
         }[value['format']]
         digest = record_hash(value)
         allowed = {current.get(value['profile'])}
-        if (value['format'] == CLOCK_RESOURCE_RECORD and
-                value['business']['live'].get('acceptance_sha256') == CLOCK_PRIVACY_ACCEPTANCE):
-            allowed = {CLOCK_PRIVACY_REVIEWED.get(value['profile'])}
+        if value['format'] == CLOCK_RESOURCE_RECORD:
+            acceptance = value['business']['live'].get('acceptance_sha256')
+            pins = CLOCK_RESOURCE_QUALIFICATIONS.get(acceptance)
+            ledger.require(pins is not None, 'unreviewed clock and ASR acceptance')
+            allowed = {pins.get(value['profile'])}
         if value['format'] == SESSION_CONTROL_RECORD:
             allowed.update(pins.get(value['profile']) for pins in
                            (SESSION_CONTROL_PILOT_REVIEWED, SESSION_CONTROL_RECOVERY_REVIEWED))
