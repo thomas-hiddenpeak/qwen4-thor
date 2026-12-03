@@ -1870,7 +1870,8 @@ Q4T_TEST(responses_jobs_unknown_start_is_reconciled_without_execution) {
   } reset;
   ObjectWorkerEntryForTesting("--q4t-object-worker-second-put-lost-ack");
   Fixture f;
-  f.options.io_timeout_ms = 250;
+  // The worker withholds the committed start receipt. Replacement workers
+  // need the normal store deadline to reopen the records and reconcile it.
   ObjectStore objects(f.options);
   std::atomic<int> calls{0};
   ResponsesJobs jobs(objects, {}, [&](auto&) { ++calls; });
@@ -1882,6 +1883,20 @@ Q4T_TEST(responses_jobs_unknown_start_is_reconciled_without_execution) {
   Q4T_CHECK(Ok(result) && result.value.GetString("status") == "failed");
   Q4T_CHECK(result.value.Find("error")->GetString("code") ==
             "background_execution_interrupted");
+  const auto retained = Raw(objects, accepted.value.GetString("id"));
+  const auto* data = retained.value.Find("data");
+  Q4T_CHECK(Ok(retained) && data && data->GetArray("events"));
+  std::vector<std::string> transitions;
+  for (const auto& event : data->GetArray("events")->array) {
+    Q4T_CHECK(event.GetInt("sequence_number", -1) ==
+              static_cast<int64_t>(transitions.size()));
+    transitions.push_back(event.GetString("type"));
+  }
+  Q4T_CHECK(transitions == std::vector<std::string>(
+                               {"response.created", "response.queued",
+                                "response.in_progress", "response.failed"}));
+  const auto health = objects.Health();
+  Q4T_CHECK(health.workers_started >= 2 && health.workers_reaped >= 1);
   Q4T_CHECK(calls == 0 && !jobs.Health().failed);
   return true;
 }

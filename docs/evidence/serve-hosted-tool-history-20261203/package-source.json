@@ -1,0 +1,35 @@
+{
+  "physical_source": "cc564726337ce98db5d4a38d242505dc8bc5ec97",
+  "predecessor_source": "74c43467faab9fb122009b106c5ddb005846138f",
+  "canonical_reviewed_candidate": "721fa75c638c4c002dc7c3567b58bb2ef7038111",
+  "engine": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+  "protocol": "ac0670ea3528ce8923708d352c37348726cd5b7f9c264266cb5e8862f4c11cc4",
+  "predecessor_engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+  "verified_git_inputs": 1350,
+  "input_manifest_sha256": "cc1abd09a9789b3cd01dbe1dedd0da2cd1ad2acdda7b239d62281e2d6250e1bc",
+  "runtime_inputs": 1122,
+  "runtime_changes_from_tested_parent": [
+    "src/server/contracts/openai_item_types_v1.json",
+    "src/server/responses_input.cpp"
+  ],
+  "reviewed_changes_identical_across_trees": true,
+  "recompiled_translation_units": 8,
+  "inherited_from_verified_git": [
+    "docs/serve-config-v1.schema.json",
+    "docs/serve-openapi-bundle-v1.json",
+    "tests/server_cuda_quota_test.cpp"
+  ],
+  "runtime_paths_different_from_canonical": [
+    "include/q4t/server/responses_execution.h",
+    "include/q4t/server/responses_plan.h",
+    "include/q4t/server/responses_state.h",
+    "src/server/agent_session_mcp.cpp",
+    "src/server/chatkit_client.cpp",
+    "src/server/responses_agent_execution.cpp",
+    "src/server/responses_execution.cpp",
+    "src/server/responses_plan.cpp",
+    "src/server/responses_state.cpp"
+  ],
+  "canonical_runtime_inputs_equal": 1113,
+  "canonical_tree_used_for_device_binary": false
+}

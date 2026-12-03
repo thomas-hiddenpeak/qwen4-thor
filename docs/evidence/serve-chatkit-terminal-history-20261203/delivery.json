@@ -1,0 +1,243 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 670,
+    "version_revision": 264,
+    "profile_revision": 147,
+    "previous_profile_revision": 146,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+    "fallback": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+    "engine": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 668,
+  "previous_delivery": "8e24073217f95788151c73326b8d8c74ba170a115c6cf26fcc3e71743f66ee93",
+  "engine_source": "74c43467faab9fb122009b106c5ddb005846138f",
+  "reviewed_source": {
+    "state": "MERGED",
+    "head": "e2b7924b35b194655b2ae9fc643521c29b182a45",
+    "merge": "8fcd1b1a75942b8720a5725901c5a31428a1e42a",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/297",
+    "head_in_main": true,
+    "checks": [
+      {
+        "event": "pull_request",
+        "name": "host-contracts",
+        "conclusion": "SUCCESS",
+        "run": 47135607087,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47135607087"
+      },
+      {
+        "event": "push",
+        "name": "host-contracts",
+        "conclusion": "SUCCESS",
+        "run": 47135212986,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47135212986"
+      }
+    ],
+    "managed_sha256": "31b2613c56c23be85fa26dc7aa1716b6df9df371d3c8ec48e5b8ccbd225e8df5"
+  },
+  "mainline_fix": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/296",
+  "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/297",
+  "operator_source": "e2b7924b35b194655b2ae9fc643521c29b182a45",
+  "evidence_sha256": {
+    "cpu.json": "319354eafbd1fe749996f929a6e74c31b82b494c8716d0a2ec9f4384a33adcc0",
+    "primary-first.json": "b5c68d324db9f0a459451a2a8394d0fdf4fb9afd04bbe7faaa6280a383a26e7a",
+    "business.json": "dee71307e3b3abf19e0cee7cdb5b55659e92c1e7dec78063efe8ac8df927dcb9",
+    "tool-result-pairs.json": "a121694f88a367c3a8cf8570aa6b013ebcf90027dff59f365454e98d393f167e",
+    "tool-result-business.json": "758840ccfdfe580dabc40cb5545787380c91a2bda0479e95a100a542b9da3b91",
+    "legacy-ancestry.json": "69c4e805c2eb7f9e34f7f65770cc90995d7a6901741ae99c8e70cf351054dcba",
+    "registered-base.json": "5e3645b9c80c68d4b9fc87510c89da5609dff71480fc3ca1803eee5a533c9f6f",
+    "package-source.json": "9b3364da427705b35f331917c7379ee1d36d344f45b68300245defed18326c71",
+    "managed-recovery.json": "31b2613c56c23be85fa26dc7aa1716b6df9df371d3c8ec48e5b8ccbd225e8df5"
+  },
+  "managed_model_starts": 4,
+  "managed_generation_submissions": 6,
+  "protected_files_during_fault": 20,
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "4b566e6a143ad8af272c9a74b1b36eeaf0152c7195b3ff17894fd9a339f67fec",
+      "samples": 3078,
+      "monitor_sha256": "c18863d4271c4bddc1884ea5bb070062066239cea2df15420646ece31dd1cc61",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "0fb853fc85683efc6c8cf2233cfb517586f8d514820f6c37c9d3e9f5ae3eac95",
+      "samples": 2961,
+      "monitor_sha256": "1f35f7db372f6cb155a5828332e9978def781d47211f7ddc8e383555eb9bb1a8",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "b980e8b8660027ab27fb74c6a6d5f9485a124acb1f3f946b25dcf18412322b2c"
+        ],
+        "sha256": "9589b0044c02e9b1dc128d3ea1c2e60f912b94f91a33087b63af74163c34f2bc",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "b5476ab2-c4f8-476b-8beb-0a14c70bb293"
+        ],
+        "sha256": "1ab7d8cf2b1489525d0823643d296cfb32e6253e74b0756cf9a9ba01ffa21c0c",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "c6c81cf2-38aa-41f6-bffe-735d71f6775c"
+        ],
+        "sha256": "50e977f6871dfd8181ba8c249d1b50206946df324b9b97707df415179bc3888f",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "profile_migration": {
+    "previous_revision": 668,
+    "explicit_roles": {
+      "primary": {
+        "previous": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "target": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "old_registry": "a7b1363b12868eadcb9f25a6ccc6f8eaf40a237fabfcd969adec91a86aa9fee5",
+        "new_registry": "8739318bb5bb832c412be5feb9ea36af9870879f65eb3269aec75424ac2f221e",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      },
+      "fallback": {
+        "previous": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "target": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "old_registry": "a7b1363b12868eadcb9f25a6ccc6f8eaf40a237fabfcd969adec91a86aa9fee5",
+        "new_registry": "8739318bb5bb832c412be5feb9ea36af9870879f65eb3269aec75424ac2f221e",
+        "format": "q4t-profile-migration-permit-v1",
+        "settings_and_capacity_equal": true
+      }
+    },
+    "automatic_fallback": true,
+    "fallback_format": "q4t-profile-migration-permit-v1",
+    "model_starts": 0
+  },
+  "retained_native_provenance": {
+    "status": "REUSE_IDENTICAL_NATIVE_SUPERVISION_PAYLOADS",
+    "source_acceptance": "fd07046573e132828ee2172bbe1697960a6db5bcd3f92f62c5ebebbd92787b1a",
+    "native_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+    "retained_distinct_tests": 37,
+    "retained_logs": {
+      "cold-native-cpu.log": "b091c6bc0f47d3993a7f183c755b407a04ce938ba99e8356d6e423e220790709",
+      "cold-native-owner-cpu.log": "201897b30cafe18c0d6164478a7bf56d07f83f98d43f81a1fe7f7706208654ea",
+      "cold-native-soak-cpu.log": "d325ce2fd873cb0d355e7d28f3df2ee679e3ee095f3e01a2da0f83c526018faf",
+      "cold-native-soak-cpu-02.log": "4e368aeafe5643d3dbe0ce6c43a01f77eb8498970d9a594080d0d174f936b516"
+    },
+    "roles": {
+      "primary": {
+        "manifest": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "previous": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "native_receipt": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+        "sources": 86
+      },
+      "fallback": {
+        "manifest": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "previous": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "native_receipt": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca",
+        "sources": 86
+      }
+    },
+    "new_low_level_tests": 0,
+    "model_starts": 0,
+    "physical_cold_executed": false
+  },
+  "rollback": {
+    "previous_revision": 668,
+    "roles": {
+      "primary": {
+        "from_manifest": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "to_manifest": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "old_bundle_hash_reverified": true,
+        "accepted_by_stopped_deployment": true
+      },
+      "fallback": {
+        "from_manifest": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "to_manifest": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "old_bundle_hash_reverified": true,
+        "accepted_by_stopped_deployment": true
+      }
+    },
+    "source_sha256": "a46c3f43dea1ea368e7a16a1be780b3868393e28fe7a50ba83feb6eef7503e3c",
+    "model_starts": 0,
+    "production_state_mutations": 0,
+    "physical_rollback_executed": false,
+    "retained_primary_generation": "7bf9d51fd3c0b3c3b58058e889114c31cd9907ebd1948cd701e7dffbef880a36"
+  },
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "31484d051fdf3662edf2494ff2de4af65102f4ce2a5976263a9cf63569e28fdc",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "fb6b2e744eea411282e312c21811c14d612514e56a9179fa200f96f5b9dc4651",
+    "checked_at": "2026-12-03T17:43:01.474288+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "software_modules": 12,
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "source": "e2b7924b35b194655b2ae9fc643521c29b182a45"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src/.q4t-work/cold670-01/plan.json",
+    "plan_sha256": "e3c500dcedd52cfc828e3441b02bf37a4770b1cea76e189f5d1fe129e4659dc1",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+      "fallback": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "inspection_inputs_sha256": "e0bbeabfa3d80dcc82f4cd25621425e95a9b2dc1017f744ba2aed095574d8d75",
+  "frozen_publication_inputs": 85,
+  "systemwide_nvml_cold_executed": false,
+  "soak_hours_executed": 0
+}

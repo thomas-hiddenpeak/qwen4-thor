@@ -191,6 +191,7 @@ jobs:
           tools.serve_audit.test_vector_batch_receipt
           tools.serve_audit.test_stored_chat_receipt
           tools.serve_audit.test_response_handoff_receipt
+          tools.serve_audit.test_scope_methods
           tools.serve_audit.test_sdk_business_evidence
           tools.serve_audit.test_compact_sdk_evidence
           tools.serve_audit.test_response_cancel_evidence
@@ -260,6 +261,7 @@ jobs:
           tools.serve_recovery.test_chatkit_limit_qualification
           tools.serve_recovery.test_asset_memory_qualification
           tools.serve_recovery.test_chatkit_call_history_qualification
+          tools.serve_recovery.test_hosted_history_qualification
           tools.serve_recovery.test_mediawiki_qualification
           tools.serve_service.test_tts_package.TtsPackage
           tools.native_tts.test_managed_service.ManagedSpeech

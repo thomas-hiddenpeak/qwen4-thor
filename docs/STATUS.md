@@ -1,5 +1,21 @@
 # 当前状态（2026-12-04）
 
+同一提交的 PR 检查通过，push 检查在 Responses 后台启动回执丢失用例超时。原用例给包括替换工作进程在内的每次存储操作仅 250 毫秒。在 Thor 上给替换进程启动增加 600 毫秒，复现了同一断言；远端日志未记录逐进程耗时。用例现使用正常存储时限，所有权释放仍须在 5 秒内完成，并核对实际提交的四个事件、连续序号、进程回收及执行器零调用。修订后的两次正常和三次延迟复验全部通过。下一步等待修订提交的两项主机检查。 [原失败与定向复验](evidence/serve-hosted-tool-history-20261203/unknown-start-ci.json)
+
+PR #298 已合入主线。Thor 的 659 个原生输入对照全部符合预期，其中 3 个输入仅由 HTTP 规范接纳。在两个独立的封包上，模型进程重建与网关切换均保留原客户的 Responses 历史和待回填的调用 ID。旧工具结果仍是 668，新工具读取到实际版本 670，独立 Chat 答 42，跨客户读取均返回 404。修复资格校验后，两次接管共 4 次模型启动、26 次 SDK 请求，未重放历史托管工具，20 份受保护记录保持一致。已核对升级及回到 rev670 的部署目标，设备仍登记 rev670。下一步提交这两份封包的登记与运行交接。 [实机恢复](evidence/serve-hosted-tool-history-20261203/managed-recovery.json) · [主线与原生对照](evidence/serve-hosted-tool-history-20261203/main.json)
+
+首次网关切换短验在故障注入前超时。启动期间先后观察到 6 个版本登记进程，未发出业务请求。在同一对实机包上独立重放，版本登记耗时由 30.23 秒降至 15.76 秒，生产限时仍为 30 秒。修复移除了读取每一代历史时重复执行的写入回读。登记内容、两份完整包资格和切换许可的摘要逐项一致。主、轻两档重新写出的记录均逐字节一致，同内容但不同编码的反例被拒绝。12 项 CPU 检查通过。此前备用包已实际完成模型重建和工具回填。修复后的两份独立封包继续验收，设备登记为 rev670。 [原失败与逐项对照](evidence/serve-hosted-tool-history-20261203/prepare-deadline.json)
+
+A04 的最后一项已由 rev670 交付。原始 SDK 与 SSE 记录覆盖旧式、自定义和并行工具调用。模型进程替换及网关切换后，原客户均完成提交，重复回填被拒绝，另一客户无法读取原记录。主包、备用包和 rev668 的回退目标已核验。剩余的 Responses 托管工具与媒体历史组合继续归 A07 跟进。 [设备发行](evidence/serve-chatkit-terminal-history-20261203/delivery.json) · [Chat 协议回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
+
+rev670 已登记。模型重建或主包切换到回退包后，原客户都能继续处理故障前的工具调用。两次实机回填均答出当时实际登记的发行号 668，重复回填返回 409，另一客户读取返回 404。设备发行意图为 STOPPED，保留 rev668 的两份回退产物。24 小时长稳与整机 NVML 冷故障均完成交接入口检查，实跑分别由用户安排和等待维护窗口。 [设备登记与操作交接](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
+
+公开 CPU 检查现在从 Chat 请求 schema 和发行 OpenAPI 计算兼容矩阵的三项数字。此前实际已有 53 个字段、167 个路径及 246 个方法，旧文档仍列 38 个字段和 10 条路由。3 项范围用例通过。5 个独立对照验证旧数字、新字段、新路径及新方法都会触发检查，路径级参数不会计作方法。下一步随恢复配置一起核对主线检查。 [应用矩阵](APPLICATION_SERVICE.md#api-兼容矩阵)
+
+应用兼容矩阵现按发行 OpenAPI、Chat 请求 schema 和官方 SDK 的实际记录标明范围。Chat 有 53 个顶层字段，发行文档包含 167 个路径上的 246 个 HTTP 方法。rev668 在 231 个范围内方法中有 219 个成功状态码与官方一致。116 组历史业务记录覆盖这 219 个方法与六版 SDK 的 1,314 个组合。另回查三组实机工具业务的 22 次历史 Chat 和 90 份原始记录，确认旧式、自定义及并行工具的回填，取消与截断后工具均未执行。下一步在实机登记 ChatKit 恢复包，并验证 Responses 工具历史的跨进程续读。 [兼容矩阵](APPLICATION_SERVICE.md#api-兼容矩阵) · [工具调用回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json)
+
+主档和轻量档的恢复配置已分别绑定到各自的实机程序、工具历史和独占租约。7 项配置读取测试通过。实际封装源码与前一实机版本相比有 2 个运行时输入变化，均与 PR #298 一致。与当前提交的全部 1,122 个运行时输入相比，另有 9 个签名工作流 UTC 相关文件不同。已核验两条旧租户记录，恢复客户端在 CPU 上通过 5 项接口检查和 7 项存储、HTTP 回执检查。下一步在发行包上验证进程替换后原客户回填同一调用。 [封装来源](evidence/serve-hosted-tool-history-20261203/package-source.json) · [恢复客户端检查](evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json)
+
 PR #298 的两项公开检查都发现 Responses 对照文件仍引用旧类型图。已从固定的官方 SDK 和 HTTP 规范重建 659 个用例。原 647 个用例的 SDK 判定和诊断逐项一致。HTTP 允许缺少网页搜索动作的三种历史记录，显式空动作、未知动作、未知状态和缺少 ID 的 12 个反例均被独立校验拒绝。发行程序沿用主档和轻量档的实机结果。下一步核对修复后的原生测试与公开检查，再进行跨进程恢复验收。 [SDK、HTTP 与原失败记录](evidence/serve-hosted-tool-history-20261203/item-oracle.json)
 
 Responses 现在能接收网页搜索和代码解释器产生的失败、进行中工具记录。已用 5 个失败用例复现旧行为，修复后 16 项定向检查通过。Thor 主档与轻量回退档各通过官方 Node SDK 发起 9 次 HTTPS 请求，原样回传两份实机历史后读出发行号 668，续聊答出 42。每档两回合均未再次执行工具，跨客户读取返回 404。设备在本次短验中保持 rev668 登记。下一步接续候选的合入与发行。 [原生回归](evidence/serve-hosted-tool-history-20261203/cpu.json) [实机回放](evidence/serve-hosted-tool-history-20261203/business.json)
@@ -2280,13 +2296,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev668**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev668 发行回执](evidence/serve-model-asset-headroom-20261203/delivery.json)
+本机登记的发行版本为 **rev670**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev670 发行回执](evidence/serve-chatkit-terminal-history-20261203/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9` |
-| 回退服务包清单 | `f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338` |
-| 默认引擎 | `7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14` |
+| 主服务包清单 | `2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113` |
+| 回退服务包清单 | `79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7` |
+| 默认引擎 | `432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

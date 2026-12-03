@@ -1,0 +1,202 @@
+{
+  "status": "PASS_ARCHIVED_A04_CHAT_PROTOCOL",
+  "evidence_commit": "721fa75c638c4c002dc7c3567b58bb2ef7038111",
+  "source": "original archived real Thor requests, official SDK, SSE, actual tool executions and installed packages",
+  "allowed_modes": [
+    "auto",
+    "required"
+  ],
+  "disabled_followup_answer": true,
+  "named_and_auto_legacy": true,
+  "required_argument_fragments": [
+    15
+  ],
+  "parallel_argument_fragments": [
+    15,
+    17
+  ],
+  "legacy_argument_fragments": [
+    15
+  ],
+  "migrated_argument_fragments": [
+    15
+  ],
+  "custom": {
+    "text": {
+      "format": "text",
+      "syntax": null,
+      "returned_types": [
+        "custom"
+      ],
+      "incremental_parts": [
+        11
+      ]
+    },
+    "regex": {
+      "format": "grammar",
+      "syntax": "regex",
+      "returned_types": [
+        "custom"
+      ],
+      "incremental_parts": []
+    },
+    "lark": {
+      "format": "grammar",
+      "syntax": "lark",
+      "returned_types": [
+        "custom"
+      ],
+      "incremental_parts": [
+        11
+      ]
+    },
+    "mixed": {
+      "format": "grammar",
+      "syntax": "regex",
+      "returned_types": [
+        "custom",
+        "function"
+      ],
+      "incremental_parts": [
+        11,
+        17
+      ]
+    }
+  },
+  "cancelled_and_truncated_executions": 0,
+  "independent_chats": 3,
+  "campaigns": {
+    "allowed_and_parallel": {
+      "engine": "945a05ea29dde7726f8d2e244ee710a7297a0dd705b888056e8b7b29a99998b7",
+      "manifest": "d2cc6b9bfda13a49dd1c9d0c9fbf31c83240a623886e7d740509a0e9fc9fd312",
+      "counts": {
+        "starts": 1,
+        "chats": 7,
+        "controls": 49
+      },
+      "sdk": "7.47.0",
+      "path": "docs/evidence/serve-tool-stream-20261108/",
+      "wire_and_receipt_digests": {
+        "index.json": "3e66c38980cb0cbc2be65b800771cc86083ffdc6ff3649a9a959adfc6414ab59",
+        "business-01/tool.request.json": "40ef94784f06fcf70e45c6a417146b801d26a8b4c30e1bd10770c7daf7976358",
+        "business-01/auto-json.request.json": "bfdd4f9e31af71cc25b8f4fbecc13f83e917ffdba3f0e9c2a512e1ed99576ce2",
+        "business-01/auto-json.sdk.json": "1ab0215fd27d05e5bd58213ca40d5f98749e0ff769bdc3e1451ed32ffcbb67d5",
+        "business-01/auto-json.result.json": "5086635e84c07f7d13b625375049afe1e06f2d766d821110313214182002741b",
+        "business-01/auto-json.wire": "63ffa184dcf134216c5da2ce3b978399f5c11837efdff711c2dc65e918d7f83f",
+        "business-01/tool.sdk.json": "8aa82a300544a888c80cf130be8469a0d96abef0d3aa369b64b71132edebaab5",
+        "business-01/tool.result.json": "b520fda0446159bd37ab363f149026dd3e94bad7cb1b4b240b2e0ec0d9903e3d",
+        "business-01/tool.wire": "e85b78e56808a7f8de639a6c4ba7b3d880d09c5f2fea262c82a222620677ce43",
+        "business-01/parallel.sdk.json": "9e1751c1ba0a867562864b803780937aa5aa881e20b2c34a4f6eca26c4474e1b",
+        "business-01/parallel.result.json": "6ff5215e26957a15c4a6059ed4ae149f7438d1bfc957b7bf1776eeec323ba60d",
+        "business-01/parallel.wire": "18f9003bb697298dd6815cdc89ab6eb321239f834899e0f7d75f47d67de6c446",
+        "business-01/parallel-executions.json": "f3016ce03f9aba990cc22693d2fa0645b2b5da55ef435e3bd7eb8eccff8f9adc",
+        "business-01/tool-execution.json": "e11590e181bc92a64a3eead4414d1b534d8c4a66c8819304d4bb3583c5ade502",
+        "business-01/tool-final.sdk.json": "16a770e65ec86303edc2929e905953158e3f42f926f40d9c6b44cf72cca26392",
+        "business-01/tool-final.result.json": "6bb044418a1832bf9729b232d381abcc33fc28660af51cf3dd1d2c8bec0542b9",
+        "business-01/tool-final.wire": "bbfa31dc8e29dd22c3aa7502b6e4841830c7feadda37c4a189e9a7b64c52d65e",
+        "business-01/tool-final.request.json": "4394c77f393de88eebbd0342b6d9f33912c90b3ab59b78536f8a739429a09121",
+        "business-01/cancel.result.json": "825c13e0d6ea542613da570277dc3c2a0d0a6b0fb538d19d447920975de2f480",
+        "business-01/cancel.wire": "6d3a25eee1c1fb5f70df4c95846f05603b5b10a3259b406eb96dcbaecb8d7e79",
+        "business-01/truncated.result.json": "add4d11b6174c87fe9c97f14076ab5eb901f738a035c7370c610dbd48c822c4c",
+        "business-01/truncated.wire": "251784ae92da3645f0cfff1047a2fdda5b8342ce1b77fea5d2713ff36db3c79b",
+        "business-01/greedy-after-cancel.sdk.json": "eacb9dd58b8d97b2ff94455aaf558ee1f6ea45835ae09ce9e958ac21c3f71c17",
+        "business-01/greedy-after-cancel.result.json": "bb7b9c0cd33b4253d99ae772685d200d3db1696d2cc2ce766ceafa13426e7e87",
+        "business-01/greedy-after-cancel.wire": "6673eb7eabacfb445fe17cac61780a1e726ef0be73577616307c5b4416931cb5",
+        "business-01/result.json": "512de8ab271e36847cf324fdc24525fd95bcbe9c476ab061aa4a21217ff91014",
+        "delivery-01/result.json": "28ff8a471b66066661278e297d56700e854a7e92e1ae62e816c1f99b557c3a02",
+        "delivery-01/rollback/receipt.json": "27a9a03d8bd2d489c40e6d672794b6400efcdceb35bc602a264cb69216bde0b0"
+      }
+    },
+    "legacy": {
+      "engine": "33c52e4ae83d4702af4e15df18475f2434508d6feebc61dfb62eda7dd2227e28",
+      "manifest": "13f077b634bfdcecddc2eba7a1a83216a531ed6505ed4ffeb9a0fb5be8ca3e93",
+      "counts": {
+        "starts": 1,
+        "chats": 7,
+        "controls": 52
+      },
+      "sdk": "7.47.0",
+      "path": "docs/evidence/serve-legacy-tools-20261108/",
+      "wire_and_receipt_digests": {
+        "index.json": "a5f7681a5387bf2a726231ab11f3685055da9b45b319fecb7a031d7cdd31e1ec",
+        "business-01/tool.sdk.json": "de84a3b3e3ad727250359d31a54b5ac574468250db52ddc1fabf9813198749ae",
+        "business-01/tool.result.json": "2f8550543d5731e91d1d6cdcf9f5f0ee86dd45b01a080931a60aaef6f4ad52c6",
+        "business-01/tool.wire": "3fda835ca907abf86f16e80218dc7bc961fdbef3dc2a95fff7777b786a519e98",
+        "business-01/tool.request.json": "cdd4a03251adcc8e34834dbb052f92369b7b86d18bb11d38267afdd0515d0106",
+        "business-01/auto-json.request.json": "8a46d86d9f3019b575ce6c24548a7bbdc1a4286ec7e381c750ecf14ccf53db8c",
+        "business-01/auto-json.sdk.json": "f56039ba899b951b89db1e266d617394007510f19908b48e1616da735ba70627",
+        "business-01/auto-json.result.json": "1636c09ba2d1783a76e858457fee1467d0a90f0e618c57c6b28537834d5dd845",
+        "business-01/auto-json.wire": "d5f9edc07ac4350a72c4877f895046e620543f8df3d59137dd118935c00b6cd8",
+        "business-01/tool-execution.json": "e11590e181bc92a64a3eead4414d1b534d8c4a66c8819304d4bb3583c5ade502",
+        "business-01/tool-final.sdk.json": "099c2a307e000365665920fffc2b96d6e0e3d41fadb795bae9fd4972b53a2a74",
+        "business-01/tool-final.result.json": "cd28c056336bdac2f43ff3da6721b605ac5d13f4abeb37e19c41953322232838",
+        "business-01/tool-final.wire": "07417a5525b43281ad3e346ac49a4cc3d148d6e81a66a5241d4756282e8d1b22",
+        "business-01/modern-history-migration.request.json": "0e42122ee44b89f62f1def0aa763a266c325d357671c6db70bda9692bd2af720",
+        "business-01/modern-history-migration.sdk.json": "db2a2cf174024e7f6c250bc9ed8a4d68cdb0819d0c1914c23646c01453be5f1e",
+        "business-01/modern-history-migration.result.json": "87e548c5420ad9187c4fb5d3490ca9ef3aa1523f04766324d292f8c8884bdfaa",
+        "business-01/modern-history-migration.wire": "3eb6a002c1817c693457d5f38f681c52e210333c35ba175f4a6048c30e98e13a",
+        "business-01/migration-execution.json": "e11590e181bc92a64a3eead4414d1b534d8c4a66c8819304d4bb3583c5ade502",
+        "business-01/cancel.result.json": "825c13e0d6ea542613da570277dc3c2a0d0a6b0fb538d19d447920975de2f480",
+        "business-01/cancel.wire": "d5512a42942e33440bb4e1def33f968ef211a05f86f238763663aed9dc763a1a",
+        "business-01/truncated.result.json": "add4d11b6174c87fe9c97f14076ab5eb901f738a035c7370c610dbd48c822c4c",
+        "business-01/truncated.wire": "e8319fcffc57caf64117d0c84c53f009b8cb5494efa93084d445e284407264a4",
+        "business-01/greedy-after-cancel.sdk.json": "2ff05afe763661c4c29ea1b1efe49cbe91ce2a6485dcc4adb1c342f576a74de5",
+        "business-01/greedy-after-cancel.result.json": "327a802bf1627fd61713118ed35c841a7a81898a98eddd7e29e831b9c87fe7ab",
+        "business-01/greedy-after-cancel.wire": "93ff38786723be8cb310872428fb3edb1a0901bbb463c10e5b2e16f6bbfaba49",
+        "business-01/result.json": "092a13cb0aea3703710261123b1b0711466fa909227c7a911ce6fc79581c0271",
+        "delivery-01/result.json": "0e7b8e6bb97872cb1abf6f6710c2ec584d98a82d151c7f39ce9043953175fccf",
+        "delivery-01/rollback/receipt.json": "f25daf2f7c31fd7b0dc28769c6840cd8bf4b3c0634b4af0a6a036a0540a3764f"
+      }
+    },
+    "custom": {
+      "engine": "f8677aaff4795529dfb8a2fd516887cb44c265d1f5ff22514765c970941c13b7",
+      "manifest": "6be35d371a166bbfe78e769cc65ddce5897cbc68fdac0becc17602a7234a5d40",
+      "counts": {
+        "starts": 1,
+        "chats": 8,
+        "controls": 52
+      },
+      "sdk": "7.47.0",
+      "path": "docs/evidence/serve-custom-tools-20261108/",
+      "wire_and_receipt_digests": {
+        "index.json": "eef59d671e0c9b9729393dbc508e0b40151b1ea178bd42ba9f6c96aeafe6852e",
+        "business-03/text.request.json": "77af77efc375e7637cea4cb32b00024c63370aa4334a2369662922b448d1e196",
+        "business-03/text.sdk.json": "1134468b5ba75e3c3e41c1af35ac19f5ab29c75bc0f1baa3d3c4c8befd27b129",
+        "business-03/text.result.json": "01cc65ce846d5e798215c5ec45290d35297273dc391cd35d05c797c0b0005067",
+        "business-03/text.wire": "181a31a02f41ab92d7eea58a1b83422f4ffc95d9405b2e626e6d07fe60590173",
+        "business-03/text-execution.json": "08a0186962f145e812f3c992751a1636823c24888fd2c19f52b5a6cb61b4fb29",
+        "business-03/regex.request.json": "7501a1ab9f6f93d7387b8057e38423f9d098daf7a8a30c76c8b2bd20dafae837",
+        "business-03/regex.sdk.json": "c095934302c8d7fa017e351ee1a8934b9a6c2ac7eed720f23869224b1e4c0519",
+        "business-03/regex.result.json": "b142aa0c550199a928d924f60988be4ef8b599b6bb24a36e9f10270448e657ba",
+        "business-03/regex.wire": "3a96ef69dc470554a95e5cca36f6a020a3fa6a5be9331ee9337ee484c72cc82e",
+        "business-03/regex-execution.json": "61ba370799a4c6eb27918f01a4b14c8e427fc78ffaa4597852d4a2d0bdb6baa4",
+        "business-03/lark.request.json": "7e9125a53da54e161e376fdc13d921b85b4cea275ae6e6cc3dbddcaa6d9152a0",
+        "business-03/lark.sdk.json": "5dbc7ee27a802e7b5c3666830262a48ed7c0d0805dae1a012041b953214e4786",
+        "business-03/lark.result.json": "6e4ec9e31e15ace1d6304b47c71f7a96af7cbf937bf0d51df98ff3d6fc611c59",
+        "business-03/lark.wire": "85a7d035a60df2c89681ceed88cc5f5325fe8233c375dcc731afc869fc2583b5",
+        "business-03/lark-execution.json": "9b04693fe6f00e852238fdb8e3a5d5799707c8a990e5b86d0955a04e3b87eaa6",
+        "business-03/mixed.request.json": "07aa35de2f9dbe55b20dfa01e4788b7260a9e8265effd5617bf6de57c05cac08",
+        "business-03/mixed.sdk.json": "1efc7a757e1411d821a5c1608ecc3851a8f9809f4da29eae3fc9edc274b72e2a",
+        "business-03/mixed.result.json": "23ff1cb66b714c625250e447a7916f6196fa920864236fb2edc1a9aa21acce5b",
+        "business-03/mixed.wire": "5ac1b115b7fe7defa937e2d9343e1de4ffdaf98d7c3f8e17056b76de58d8bf73",
+        "business-03/mixed-execution.json": "a6c5d3c2239b29ff07a9e1d2812dae1e4de494e9480017153220e8a62fcb1e35",
+        "business-03/text-final.sdk.json": "5f8db9671fc8d1eef17f3970cdf46e123c6bc13b701326f3b490bd5b3abc52ce",
+        "business-03/text-final.result.json": "48cb06304aff87b98e26b1f17eda1830721d7055692d6c650b2f9e6271a557cc",
+        "business-03/text-final.wire": "9e348ca4c5297acc1dd4b92c6205e63c4ea5c1cb340043ecfc4c7c148a529e27",
+        "business-03/cancel.result.json": "825c13e0d6ea542613da570277dc3c2a0d0a6b0fb538d19d447920975de2f480",
+        "business-03/cancel.wire": "6c71c4f9a755ea1d028acdd304f01451cac714f1628a95ef3c4bed4f7de3f8e8",
+        "business-03/truncated.result.json": "add4d11b6174c87fe9c97f14076ab5eb901f738a035c7370c610dbd48c822c4c",
+        "business-03/truncated.wire": "a54825c61e3da971bc6464b9f25b0e5fb142852708f9bff61fbfc7b3c34fcd5c",
+        "business-03/greedy-after-cancel.sdk.json": "abb4f6168e0eb5c0510c7cdc5cbf7770b9605293e4a68ef7bcba2f660e5eecca",
+        "business-03/greedy-after-cancel.result.json": "4168490d86594874bc9c836d41aad82151af0e46554e9b5537f0a129ad8d2378",
+        "business-03/greedy-after-cancel.wire": "459929592a3eeda9a1c2f1b578c74ec0377b3016137f0b249eff9dc9ea0829ec",
+        "business-03/result.json": "5b2ea8a5623e496c46bf405547bd3e6f9aec7480ddb4f6fc233816887b826e2e",
+        "delivery-01/result.json": "74708da67f3830c48bbce3e05e825b86b8af805a30105862bc90fdb04d9a2457",
+        "delivery-01/rollback/receipt.json": "cb0e5f8479bc136430a07bfd2ab5275a26be458094789412fd5198aea5226061"
+      }
+    }
+  },
+  "counts_are_historical": true,
+  "new_model_starts": 0,
+  "chatkit_registration_verified_here": false
+}

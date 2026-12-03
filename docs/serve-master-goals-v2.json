@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -1972,7 +1972,7 @@
     {
       "id": "A04",
       "required": true,
-      "state": "core_tool_protocol_delivered_chatkit_terminal_protocol_validated_candidate_pending",
+      "state": "implemented_validated_delivered",
       "implementation": "工具选择/allowed_tools、legacy functions迁移、自定义工具形状、逐片参数/多调用流及完成语义",
       "acceptance": "标准客户端重组调用与参数；截断不执行工具、最终结果关联一致；不将只发终态冒充增量工具流",
       "depends_on": [
@@ -1994,12 +1994,16 @@
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-pairs.json",
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
-        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
+        "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       ],
       "release": {
-        "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
-        "manifest_sha256": "9a5fd7f90d7a7e0c7cd5af87829dfedd3bdceef331c7760180567396f522e0f1",
-        "record": "evidence/serve-tool-map-references-20261126/delivery.json"
+        "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
+        "manifest_sha256": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "fallback_manifest_sha256": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "revision": 670,
+        "record": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       },
       "accepted_subsets": [
         {
@@ -2018,9 +2022,7 @@
           "full_task_complete": true
         }
       ],
-      "remaining_required": [
-        "Deliver the ChatKit terminal and confirmed-call fixes with the registered update and rollback evidence."
-      ],
+      "remaining_required": [],
       "active_subset": null,
       "current_audit": {
         "date": "2026-11-16",
@@ -2046,14 +2048,17 @@
         "record": "docs/evidence/serve-custom-tools-20261108/delivery-01/result.json"
       },
       "chatkit_tool_result_default_20261203": {
-        "state": "real_primary_and_light_passed",
+        "state": "issued",
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "registered_at_test": 668,
-        "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff"
+        "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff",
+        "installed_revision": 670,
+        "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
+        "managed_recovery_accepted": true
       },
       "chatkit_pending_tool_recovery_20261203": {
-        "state": "both_managed_packages_accepted_before_device_issue",
+        "state": "issued",
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
         "package_source": "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
         "predecessor_revision": 668,
@@ -2064,7 +2069,22 @@
         "same_call_after_recovery": true,
         "duplicate_status": 409,
         "foreign_status": 404,
-        "fresh_chat": "42"
+        "fresh_chat": "42",
+        "installed_revision": 670,
+        "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
+      },
+      "archived_chat_tool_protocol_20261204": {
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
+        "real_historical_campaigns": 3,
+        "historical_chats": 22,
+        "sha256_verified_source_files": 90,
+        "model_starts_added": 0,
+        "installed_chatkit_update_verified_by_this_review": false
+      },
+      "release_revision_536": {
+        "binary_sha256": "30e23fda5afc2197958960bb2554473e24a74aae872c9b03a0fd89ebcc009e70",
+        "manifest_sha256": "9a5fd7f90d7a7e0c7cd5af87829dfedd3bdceef331c7760180567396f522e0f1",
+        "record": "evidence/serve-tool-map-references-20261126/delivery.json"
       }
     },
     {
@@ -2301,7 +2321,9 @@
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
         "evidence/serve-chatkit-terminal-history-20261203/business.json",
-        "evidence/serve-hosted-tool-history-20261203/business.json"
+        "evidence/serve-hosted-tool-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -3913,6 +3935,19 @@
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
         "candidate_installed_by_test": false
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -9467,7 +9502,9 @@
         "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-chatkit-terminal-history-20261203/cpu.json",
         "evidence/serve-chatkit-terminal-history-20261203/primary-first.json",
-        "evidence/serve-chatkit-terminal-history-20261203/business.json"
+        "evidence/serve-chatkit-terminal-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11368,6 +11405,19 @@
         "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "delivery": "docs/evidence/serve-mediawiki-search-20261202/delivery.json",
         "external_search_default": false
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -12336,7 +12386,8 @@
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -12877,10 +12928,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 668,
-        "receipt": "evidence/serve-model-asset-headroom-20261203/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/asset-framing-day-src/.q4t-work/cold668-01/plan.json",
-        "plan_sha256": "3599a27b4ca5fc16b351f492e8ee1fe0e4082e7e28edeff0a79c92535ac2f1ea",
+        "revision": 670,
+        "receipt": "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src/.q4t-work/cold670-01/plan.json",
+        "plan_sha256": "e3c500dcedd52cfc828e3441b02bf37a4770b1cea76e189f5d1fe129e4659dc1",
         "model_starts": 0,
         "executed": false
       },
@@ -13307,7 +13358,10 @@
         "evidence/serve-native-maintenance-delivery-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/README.md",
         "evidence/serve-responses-agent-interruption-20261123/delivery.json",
-        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json"
+        "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -13618,7 +13672,22 @@
         "same_call_after_recovery": true,
         "duplicate_status": 409,
         "foreign_status": 404,
-        "fresh_chat": "42"
+        "fresh_chat": "42",
+        "installed_revision": 670,
+        "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -13775,7 +13844,9 @@
         "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "evidence/serve-chatkit-terminal-history-20261203/legacy-ancestry.json",
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
-        "evidence/serve-hosted-tool-history-20261203/business.json"
+        "evidence/serve-hosted-tool-history-20261203/business.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15300,7 +15371,10 @@
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/tool-result-business.json",
         "precursor_negative": "evidence/serve-chatkit-terminal-history-20261203/business.json",
         "registered_at_test": 668,
-        "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff"
+        "acceptance": "two fresh unseeded ChatKit continuations returned the registered public revision as ordinary output_text; the issued successor requires separate handoff",
+        "installed_revision": 670,
+        "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
+        "managed_recovery_accepted": true
       },
       "chatkit_pending_tool_recovery_20261203": {
         "state": "both_managed_packages_accepted_before_device_issue",
@@ -15322,6 +15396,19 @@
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
         "candidate_installed_by_test": false
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -15342,7 +15429,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev668_delivered_remaining_deliveries",
+      "state": "rev670_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -15397,7 +15484,13 @@
         "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-chatkit-terminal-history-20261203/registered-base.json",
         "evidence/serve-chatkit-terminal-history-20261203/managed-recovery.json",
-        "evidence/serve-chatkit-terminal-history-20261203/package-source.json"
+        "evidence/serve-chatkit-terminal-history-20261203/package-source.json",
+        "evidence/serve-hosted-tool-history-20261203/registered-base.json",
+        "evidence/serve-hosted-tool-history-20261203/package-source.json",
+        "evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json",
+        "evidence/serve-hosted-tool-history-20261203/prepare-deadline.json",
+        "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "evidence/serve-hosted-tool-history-20261203/main.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -15419,13 +15512,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 668,
+        "revision": 670,
         "state": "STOPPED",
-        "primary_manifest_sha256": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
-        "fallback_manifest_sha256": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
-        "binary_sha256": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+        "primary_manifest_sha256": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113",
+        "fallback_manifest_sha256": "79d74f1f7e08cdd8adae181d8aed0aafdb247d054f07329b1eab6bcdf6bf1bf7",
+        "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-model-asset-headroom-20261203/delivery.json"
+        "evidence": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -17264,13 +17357,15 @@
         "evidence": "evidence/serve-chatkit-admission-20261203/delivery.json"
       },
       "chatkit_qualified_profiles_20261203": {
-        "state": "qualified_primary_and_light_packaged",
+        "state": "issued",
         "predecessor_revision": 668,
         "evidence": "evidence/serve-chatkit-terminal-history-20261203/registered-base.json",
         "targeted_reader_cpu_tests": 11,
         "required_methods": 231,
         "declared_methods": 219,
-        "external_resource_methods_pending": 12
+        "external_resource_methods_pending": 12,
+        "installed_revision": 670,
+        "delivery": "evidence/serve-chatkit-terminal-history-20261203/delivery.json"
       },
       "chatkit_pending_tool_recovery_20261203": {
         "state": "both_managed_packages_accepted_before_device_issue",
@@ -17285,6 +17380,41 @@
         "duplicate_status": 409,
         "foreign_status": 404,
         "fresh_chat": "42"
+      },
+      "hosted_tool_history_profiles_20261204": {
+        "state": "capacity_reader_and_direct_device_evidence_validated",
+        "roles": {
+          "primary": "f2b9ffbca0f7e0fdb77ee4f1ddd1fd28f952bb5ec0b1998eb2a31eb5cf2cae67",
+          "light": "9fa82787669f051fe97b942f29c129cff2a78f3c8f4a20a55761118cc66928a8"
+        },
+        "actual_role_evidence": "evidence/serve-hosted-tool-history-20261203/registered-base.json",
+        "source": "evidence/serve-hosted-tool-history-20261203/package-source.json",
+        "recovery_client_fixture": "evidence/serve-hosted-tool-history-20261203/recovery-client-cpu.json",
+        "physical_managed_recovery_verified": false,
+        "registered": false,
+        "reader_sha256": "7d213aa5418ef3f37978e46ed3c58abb4f30c60824349b85575ef9807c9b27bd"
+      },
+      "release_revision_668": {
+        "revision": 668,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9",
+        "fallback_manifest_sha256": "f46c345d40c935c969e028ba80c7043bdf4f7d7371ef8ce13d29db5b16153338",
+        "binary_sha256": "7940db31477acf32f75622b0c50c0a0dce8bc5c742984e203d80bf996c2b4c14",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-model-asset-headroom-20261203/delivery.json"
+      },
+      "responses_hosted_history_recovery_20261204": {
+        "status": "accepted_both_packaged_recovery_paths_before_device_registration",
+        "predecessor": 670,
+        "feature_source_merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+        "evidence": "evidence/serve-hosted-tool-history-20261203/managed-recovery.json",
+        "model_starts": 4,
+        "generation_submissions": 6,
+        "sdk_requests": 26,
+        "replayed_hosted_tools": 0,
+        "peer_status": 404,
+        "fresh_chat": "42",
+        "device_default_replaced": false
       }
     },
     {
@@ -17371,7 +17501,8 @@
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
-        "evidence/serve-realtime-credential-contract-20261130/managed.json"
+        "evidence/serve-realtime-credential-contract-20261130/managed.json",
+        "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -17459,22 +17590,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/asset-framing-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "5254e63ab0f6bcbc29d9ad92f754c992e94d2ccb34266295949569698731fee4",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/asset-framing-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "2baa9572d53f0a78b4bce327bc32fa5b13d84152d3a19f6635db43c645f49074",
-        "checked_at": "2026-12-03T12:55:18.587208+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "31484d051fdf3662edf2494ff2de4af65102f4ce2a5976263a9cf63569e28fdc",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "fb6b2e744eea411282e312c21811c14d612514e56a9179fa200f96f5b9dc4651",
+        "checked_at": "2026-12-03T17:43:01.474288+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 668,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/asset-framing-day-src",
+        "revision": 670,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-grounded-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/optional-load-headroom-src/.q4t-work/asset-framing-release/guardian-primary/bundle",
-          "manifest_sha256": "631cb0293326ecca7218a07f931e0de3834e1a76124ec7c952482c05d5de61a9"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-terminal-history-src/.q4t-work/chatkit-grounded-release/guardian-primary/bundle",
+          "manifest_sha256": "2e8f9d4fdb0e3a2ec5be81a4cf9258dadb06e65e3bb5d0bcaaa68df9e5da6113"
         },
-        "source_commit": "313853ea0b73509171400546791c24c943881c8b",
-        "handoff_sha256": "5c228acb44cb63920ed52458633a1c29bf789bcef39d6ed216b7daa079ff1fc7",
-        "source_files": 731,
+        "source_commit": "e2b7924b35b194655b2ae9fc643521c29b182a45",
+        "handoff_sha256": "eb884e7dc126d96b60fb85e1e82fea69c10083ecc57af4838ab74cdd76c1ee4a",
+        "source_files": 732,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -17883,9 +18014,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 668,
-        "receipt": "evidence/serve-model-asset-headroom-20261203/delivery.json",
-        "plan_sha256": "5254e63ab0f6bcbc29d9ad92f754c992e94d2ccb34266295949569698731fee4",
+        "revision": 670,
+        "receipt": "evidence/serve-chatkit-terminal-history-20261203/delivery.json",
+        "plan_sha256": "31484d051fdf3662edf2494ff2de4af65102f4ce2a5976263a9cf63569e28fdc",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -18112,6 +18243,19 @@
         "accepted_ambiguous_posts": 12,
         "duplicate_submissions": 0,
         "model_starts": 0
+      },
+      "application_matrix_20261204": {
+        "document": "APPLICATION_SERVICE.md",
+        "chat_fields": 53,
+        "bundle_paths": 167,
+        "bundle_methods": 246,
+        "registered_revision_checked": 668,
+        "required_methods": 231,
+        "exact_http_success_declarations": 219,
+        "sdk_versions": 6,
+        "historical_method_version_pairs": 1314,
+        "missing_resource_methods": 12,
+        "sdk_evidence": "evidence/serve-prompt-voice-20261201/sdk-coverage.json"
       }
     }
   ],

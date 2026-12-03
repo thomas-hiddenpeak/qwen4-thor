@@ -24,6 +24,18 @@ ARTIFACT_RECORD = 'q4t-profile-business-v32'
 ARTIFACT_FORMAT = 'q4t-session-artifact-source-v1'
 MANAGED_TOOL_RECORD = 'q4t-profile-business-v33'
 MANAGED_TOOL_FORMAT = 'q4t-managed-session-tools-source-v1'
+HOSTED_HISTORY_RECORD = 'q4t-profile-business-v137'
+HOSTED_HISTORY_FORMAT = 'q4t-responses-hosted-history-source-v1'
+HOSTED_HISTORY_RECEIPT = 'responses-hosted-history.json'
+HOSTED_HISTORY_ACCEPTANCE = '7ffac8e88ae5997ad51e580883cb92d0245a2bf422b29e2048115885501279d9'
+HOSTED_HISTORY_WITNESSES = {
+    'primary': 'c518ae079cd0c1b7ccbc1a56fcfef4cfcb03f4ab079681000afe6252215666ba',
+    'light': 'b9d8d6366cc27035285015849da4fa39c7d55e4cff95e28da1d3c3aa32cdf59b',
+}
+HOSTED_HISTORY_REVIEWED = {
+    'primary': 'f2b9ffbca0f7e0fdb77ee4f1ddd1fd28f952bb5ec0b1998eb2a31eb5cf2cae67',
+    'light': '9fa82787669f051fe97b942f29c129cff2a78f3c8f4a20a55761118cc66928a8',
+}
 CHATKIT_HISTORY_RECORD = 'q4t-profile-business-v136'
 CHATKIT_HISTORY_FORMAT = 'q4t-chatkit-call-history-source-v1'
 CHATKIT_HISTORY_RECEIPT = 'chatkit-call-history.json'
@@ -1024,6 +1036,7 @@ REUSE_FORMAT = {RECORD_FORMAT: FORMAT, BETA_RECORD_FORMAT: BETA_FORMAT,
                 VISUAL_ANSWER_RECORD: VISUAL_ANSWER_FORMAT, FRAME_RECORD: FRAME_FORMAT,
                 EVAL_CANCEL_RECORD: EVAL_CANCEL_FORMAT, RESPONSE_FAILURE_RECORD: RESPONSE_FAILURE_FORMAT,
                 VIDEO_CLIP_RECORD: VIDEO_CLIP_FORMAT, REGION_RECORD: REGION_FORMAT,
+                HOSTED_HISTORY_RECORD: HOSTED_HISTORY_FORMAT,
                 CHATKIT_HISTORY_RECORD: CHATKIT_HISTORY_FORMAT,
                 FRAMING_RECORD: FRAMING_FORMAT,
                 ASSET_MEMORY_RECORD: ASSET_MEMORY_FORMAT,
@@ -1112,6 +1125,7 @@ ACCEPTANCE_LABELS = {
     PREPARATION_RECORD: 'ACCEPT_HOSTED_PREPARATION_PRIMARY_LIGHT',
     RESPONSE_FAILURE_RECORD: 'ACCEPT_RESPONSE_FAILURE_PRIMARY_LIGHT',
     VIDEO_CLIP_RECORD: 'ACCEPT_VIDEO_CLIP_PRIMARY_LIGHT',
+    HOSTED_HISTORY_RECORD: 'ACCEPT_RESPONSES_HOSTED_HISTORY_NATIVE_TLS_PRIMARY_LIGHT',
     CHATKIT_HISTORY_RECORD: 'ACCEPT_CHATKIT_CALL_HISTORY_NATIVE_TLS_PRIMARY_LIGHT',
     FRAMING_RECORD: 'ACCEPT_RESPONSE_FRAMING_NATIVE_TLS_PRIMARY_LIGHT',
     ASSET_MEMORY_RECORD: 'ACCEPT_OPTIONAL_ASSET_MEMORY_NATIVE_TLS_PRIMARY_LIGHT',
@@ -1212,6 +1226,7 @@ PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
 # These formats keep the compressed predecessor history in a separate field.
 # Encoding and reconstruction must always select the same envelope.
 SEPARATE_HISTORY_RECORDS = (
+    HOSTED_HISTORY_RECORD,
     CHATKIT_HISTORY_RECORD,
     FRAMING_RECORD,
     ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD,
@@ -1251,6 +1266,8 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    HOSTED_HISTORY_ACCEPTANCE:
+        'c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad',
     CHATKIT_HISTORY_ACCEPTANCE:
         'c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad',
     FRAMING_ACCEPTANCE:
@@ -1674,6 +1691,12 @@ def scoped_live_witness(value, witnesses, receipt, acceptance, description):
     return observed
 
 
+def hosted_history_witness(value):
+    return scoped_live_witness(value, HOSTED_HISTORY_WITNESSES,
+                               HOSTED_HISTORY_RECEIPT, HOSTED_HISTORY_ACCEPTANCE,
+                               'hosted tool observations and their stored continuations')
+
+
 def chatkit_history_witness(value):
     return scoped_live_witness(value, CHATKIT_HISTORY_WITNESSES,
                                CHATKIT_HISTORY_RECEIPT, CHATKIT_HISTORY_ACCEPTANCE,
@@ -1803,6 +1826,8 @@ def format_for(capabilities, evidence=None):
     sessions = capabilities.get('agent_sessions')
     types = sessions.get('tool_types') if isinstance(sessions, dict) else None
     for receipt, witnesses, prior_receipt, prior_witnesses, prior_format, record in (
+            (HOSTED_HISTORY_RECEIPT, HOSTED_HISTORY_WITNESSES, CHATKIT_HISTORY_RECEIPT,
+             CHATKIT_HISTORY_WITNESSES, CHATKIT_HISTORY_RECORD, HOSTED_HISTORY_RECORD),
             (CHATKIT_HISTORY_RECEIPT, CHATKIT_HISTORY_WITNESSES, FRAMING_RECEIPT,
              FRAMING_WITNESSES, FRAMING_RECORD, CHATKIT_HISTORY_RECORD),
             (FRAMING_RECEIPT, FRAMING_WITNESSES, ASSET_MEMORY_RECEIPT,
@@ -2502,6 +2527,19 @@ def format_for(capabilities, evidence=None):
 
 def attach(value, prior):
     """Store only the fields needed to recover the exact accepted old record."""
+    prior_digest = record_hash(prior)
+    envelope = _reuse_envelope(value, prior, prior_digest)
+    if value['format'] == REGISTRATION_RECORD:
+        from tools.serve_recovery import profile_duplex_reuse
+        value['business']['realtime_duplex'] = profile_duplex_reuse.pack_text(
+            value['business']['realtime_duplex'])
+    value['reused_business'] = envelope
+    ledger.require(record_hash(previous_record(value)) == prior_digest,
+                   'Live qualification cannot reconstruct its accepted source')
+
+
+def _reuse_envelope(value, prior, prior_digest):
+    """Rebuild the reviewed migration from a predecessor hashed by the caller."""
     old = prior['identity']
     new = value['identity']
     previous = {k: prior[k] for k in METADATA}
@@ -2521,8 +2559,9 @@ def attach(value, prior):
     templates = value['format'] == ENVIRONMENT_RECORD
     workspace = value['format'] == WORKSPACE_RECORD
     revision = value['format'] in REUSE_FORMAT and value['format'] != RECORD_FORMAT
-    if value['format'] in (CHATKIT_HISTORY_RECORD, FRAMING_RECORD, ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD, CHATKIT_DELEGATION_RECORD, ASYNC_POOL_RECORD, MEDIAWIKI_RECORD, CHATKIT_ADMISSION_RECORD, CHATKIT_QUOTE_RECORD, CHATKIT_SCHEMA_RECORD, WORKFLOW_PROGRAM_RECORD, WORKFLOW_MCP_RECORD, SPEECH_SELECTION_RECORD, PROMPT_VOICE_RECORD, WEB_PREVIEW_RECORD, MEDIA_DISCOVERY_RECORD, OUTBOUND_SIP_RECORD, TRANSCRIPTION_CREDENTIAL_RECORD, VECTOR_BATCH_RECORD, HOSTED_SKILL_RECORD, VECTOR_FILE_HANDOFF_RECORD, VAULT_NAME_RECORD, VAULT_METADATA_RECORD, METADATA_FILTER_RECORD, CHATKIT_TICKET_RECORD, GRAPHICS_RECORD, VECTOR_EXPIRATION_RECORD, ENVIRONMENT_FILE_PAGE_RECORD, VOICE_DELETION_RECORD, VECTOR_INGESTION_RECORD, STORE_VIEWS_RECORD, COMPLETION_LIMIT_RECORD, PROJECTION_RECORD, PRODUCER_RECORD, OVERLAP_DISCOVERY_RECORD, STREAM_TEXT_RECORD, WEB_PROVIDER_RECORD, BATCH_CANCEL_RECORD, DIAGNOSTIC_OUTPUT_RECORD, UPLOAD_COMPLETION_RECORD, PENDING_BROWSER_RECORD, ASSET_RETRIEVAL_RECORD, CURSOR_PAGE_RECORD, AGENT_TURN_CACHE_RECORD, RECORDING_DOWNLOAD_RECORD, NODE_SDK_RECORD, PROGRAM_SDK_RECORD, COMPACT_MEDIA_RECORD, COMPACT_WINDOW_RECORD, MCP_ERROR_RECORD, CACHE_RETENTION_RECORD, LAYER_RECORD, INTERRUPTED_RETRY_RECORD, GRID_RECORD, FORK_RECORD, CLIENT_SHELL_RECORD, PATCH_RECORD, LOCAL_SHELL_RECORD, APPROVAL_IDS_RECORD, COMPACT_RECORD, PARTS_RECORD, NULL_HISTORY_RECORD, TOOL_MAP_RECORD, REGION_RECORD, VIDEO_CLIP_RECORD, RESPONSE_FAILURE_RECORD, EVAL_CANCEL_RECORD, FRAME_RECORD, VISUAL_ANSWER_RECORD, MEDIA_HANDOFF_RECORD, SESSION_CONTROL_RECORD, CHATKIT_WIDGET_RECORD, CHATKIT_IMAGE_RECORD, CHATKIT_WORKFLOW_RECORD, CHATKIT_GENERATION_RECORD, CHATKIT_BROWSER_RECORD, CHATKIT_ACTIONS_RECORD, CHATKIT_RETRY_RECORD, STORED_REFUSAL_RECORD, TYPED_HISTORY_RECORD, TRACK_RECORD, CHARACTER_RECORD, COMPOSER_RECORD, PAGINATION_RECORD, UPLOAD_RECORD, FEEDBACK_RECORD, METEOR_RECORD, HISTORY_RECORD, SAFETY_RECORD, COSINE_RECORD, EVAL_RECORD, CHATKIT_RECORD, PREPARATION_RECORD, HOSTED_LIFECYCLE_RECORD, WEBHOOK_RECORD, AUTOMATION_RECORD):
+    if value['format'] in (HOSTED_HISTORY_RECORD, CHATKIT_HISTORY_RECORD, FRAMING_RECORD, ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD, CHATKIT_DELEGATION_RECORD, ASYNC_POOL_RECORD, MEDIAWIKI_RECORD, CHATKIT_ADMISSION_RECORD, CHATKIT_QUOTE_RECORD, CHATKIT_SCHEMA_RECORD, WORKFLOW_PROGRAM_RECORD, WORKFLOW_MCP_RECORD, SPEECH_SELECTION_RECORD, PROMPT_VOICE_RECORD, WEB_PREVIEW_RECORD, MEDIA_DISCOVERY_RECORD, OUTBOUND_SIP_RECORD, TRANSCRIPTION_CREDENTIAL_RECORD, VECTOR_BATCH_RECORD, HOSTED_SKILL_RECORD, VECTOR_FILE_HANDOFF_RECORD, VAULT_NAME_RECORD, VAULT_METADATA_RECORD, METADATA_FILTER_RECORD, CHATKIT_TICKET_RECORD, GRAPHICS_RECORD, VECTOR_EXPIRATION_RECORD, ENVIRONMENT_FILE_PAGE_RECORD, VOICE_DELETION_RECORD, VECTOR_INGESTION_RECORD, STORE_VIEWS_RECORD, COMPLETION_LIMIT_RECORD, PROJECTION_RECORD, PRODUCER_RECORD, OVERLAP_DISCOVERY_RECORD, STREAM_TEXT_RECORD, WEB_PROVIDER_RECORD, BATCH_CANCEL_RECORD, DIAGNOSTIC_OUTPUT_RECORD, UPLOAD_COMPLETION_RECORD, PENDING_BROWSER_RECORD, ASSET_RETRIEVAL_RECORD, CURSOR_PAGE_RECORD, AGENT_TURN_CACHE_RECORD, RECORDING_DOWNLOAD_RECORD, NODE_SDK_RECORD, PROGRAM_SDK_RECORD, COMPACT_MEDIA_RECORD, COMPACT_WINDOW_RECORD, MCP_ERROR_RECORD, CACHE_RETENTION_RECORD, LAYER_RECORD, INTERRUPTED_RETRY_RECORD, GRID_RECORD, FORK_RECORD, CLIENT_SHELL_RECORD, PATCH_RECORD, LOCAL_SHELL_RECORD, APPROVAL_IDS_RECORD, COMPACT_RECORD, PARTS_RECORD, NULL_HISTORY_RECORD, TOOL_MAP_RECORD, REGION_RECORD, VIDEO_CLIP_RECORD, RESPONSE_FAILURE_RECORD, EVAL_CANCEL_RECORD, FRAME_RECORD, VISUAL_ANSWER_RECORD, MEDIA_HANDOFF_RECORD, SESSION_CONTROL_RECORD, CHATKIT_WIDGET_RECORD, CHATKIT_IMAGE_RECORD, CHATKIT_WORKFLOW_RECORD, CHATKIT_GENERATION_RECORD, CHATKIT_BROWSER_RECORD, CHATKIT_ACTIONS_RECORD, CHATKIT_RETRY_RECORD, STORED_REFUSAL_RECORD, TYPED_HISTORY_RECORD, TRACK_RECORD, CHARACTER_RECORD, COMPOSER_RECORD, PAGINATION_RECORD, UPLOAD_RECORD, FEEDBACK_RECORD, METEOR_RECORD, HISTORY_RECORD, SAFETY_RECORD, COSINE_RECORD, EVAL_RECORD, CHATKIT_RECORD, PREPARATION_RECORD, HOSTED_LIFECYCLE_RECORD, WEBHOOK_RECORD, AUTOMATION_RECORD):
         predecessors = {
+            HOSTED_HISTORY_RECORD: (CHATKIT_HISTORY_RECORD, CHATKIT_HISTORY_REVIEWED, None, HOSTED_HISTORY_RECEIPT),
             CHATKIT_HISTORY_RECORD: (FRAMING_RECORD, FRAMING_REVIEWED, None, CHATKIT_HISTORY_RECEIPT),
             FRAMING_RECORD: (ASSET_MEMORY_RECORD, ASSET_MEMORY_REVIEWED, None, FRAMING_RECEIPT),
             ASSET_MEMORY_RECORD: (CHATKIT_LIMIT_RECORD, CHATKIT_LIMIT_REVIEWED, None, ASSET_MEMORY_RECEIPT),
@@ -2638,6 +2677,8 @@ def attach(value, prior):
         }
         previous_format, reviewed, added, receipt = predecessors[value['format']]
         changed = {'protocol_source_sha256'}
+        if value['format'] == HOSTED_HISTORY_RECORD:
+            hosted_history_witness(value)
         if value['format'] == CHATKIT_HISTORY_RECORD:
             chatkit_history_witness(value)
         if value['format'] == FRAMING_RECORD:
@@ -2777,13 +2818,13 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old = prior['business']['live']['evidence_sha256']
         required_proofs = old.keys() | {receipt}
-        if value['format'] in (CHATKIT_HISTORY_RECORD, FRAMING_RECORD, ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD, CHATKIT_DELEGATION_RECORD, ASYNC_POOL_RECORD, MEDIAWIKI_RECORD, CHATKIT_ADMISSION_RECORD, CHATKIT_QUOTE_RECORD, CHATKIT_SCHEMA_RECORD, WORKFLOW_PROGRAM_RECORD, WORKFLOW_MCP_RECORD, SPEECH_SELECTION_RECORD, PROMPT_VOICE_RECORD, WEB_PREVIEW_RECORD, MEDIA_DISCOVERY_RECORD):
+        if value['format'] in (HOSTED_HISTORY_RECORD, CHATKIT_HISTORY_RECORD, FRAMING_RECORD, ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD, CHATKIT_DELEGATION_RECORD, ASYNC_POOL_RECORD, MEDIAWIKI_RECORD, CHATKIT_ADMISSION_RECORD, CHATKIT_QUOTE_RECORD, CHATKIT_SCHEMA_RECORD, WORKFLOW_PROGRAM_RECORD, WORKFLOW_MCP_RECORD, SPEECH_SELECTION_RECORD, PROMPT_VOICE_RECORD, WEB_PREVIEW_RECORD, MEDIA_DISCOVERY_RECORD):
             ledger.require(all(proofs.get(name) == digest for name, digest in old.items()),
                            'qualification changed historical receipts')
         if value['format'] == OVERLAP_DISCOVERY_RECORD:
             required_proofs.add('overlap-health.wire')
         ledger.require(prior['format'] == previous_format and
-                       record_hash(prior) == reviewed.get(prior['profile']) and
+                       prior_digest == reviewed.get(prior['profile']) and
                        previous['added'] == ([added] if added else []) and
                        set(previous['capabilities']) == changed and
                        format_for(after, proofs) == value['format'] and
@@ -2798,7 +2839,7 @@ def attach(value, prior):
         old = prior['business']['live']['evidence_sha256']
         expected = dict(before['realtime'], translations=TRANSLATOR_CAPABILITY)
         ledger.require(prior['format'] == CODE_RECORD and
-                       record_hash(prior) == CODE_REVIEWED.get(prior['profile']) and
+                       prior_digest == CODE_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256','realtime'} and
                        ledger.canonical(after['realtime']) == ledger.canonical(expected) and
@@ -2810,7 +2851,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == SKILLS_RECORD and
-                       record_hash(prior) == SKILLS_REVIEWED.get(prior['profile']) and
+                       prior_digest == SKILLS_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['hosted_python'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == CODE_RECORD and old.keys() | {'code-handoff.json'} == proofs.keys() and
@@ -2820,7 +2861,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == ASSISTANTS_RECORD and
-                       record_hash(prior) == ASSISTANTS_REVIEWED.get(prior['profile']) and
+                       prior_digest == ASSISTANTS_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['container_workspaces'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == SKILLS_RECORD and
@@ -2831,7 +2872,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old_proofs = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == TRANSLATION_RECORD and
-                       record_hash(prior) == TRANSLATION_REVIEWED.get(prior['profile']) and
+                       prior_digest == TRANSLATION_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['assistants'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == ASSISTANTS_RECORD and
@@ -2843,7 +2884,7 @@ def attach(value, prior):
         old_proofs = prior['business']['live']['evidence_sha256']
         additions = {'translations.json', 'beta-conversation.json', 'beta-transcription.json'}
         ledger.require(prior['format'] == SUBAGENT_RECORD and
-                       record_hash(prior) in SUBAGENT_REVIEWED.get(prior['profile'], ()) and
+                       prior_digest in SUBAGENT_REVIEWED.get(prior['profile'], ()) and
                        previous['added'] == ['translations'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == TRANSLATION_RECORD and
@@ -2854,7 +2895,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old_proofs = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == MANAGED_TOOL_RECORD
-                       and record_hash(prior) == MANAGED_TOOL_REVIEWED.get(prior['profile'])
+                       and prior_digest == MANAGED_TOOL_REVIEWED.get(prior['profile'])
                        and previous['added'] == ['agent_session_subagents']
                        and set(previous['capabilities']) == {'protocol_source_sha256'}
                        and format_for(after) == SUBAGENT_RECORD
@@ -2865,7 +2906,7 @@ def attach(value, prior):
         proofs = value['business']['live']['evidence_sha256']
         old_proofs = prior['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == ARTIFACT_RECORD and
-                       record_hash(prior) == ARTIFACT_REVIEWED.get(prior['profile']) and
+                       prior_digest == ARTIFACT_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == MANAGED_TOOL_RECORD and old_proofs.keys() <= proofs.keys() and
@@ -2874,7 +2915,7 @@ def attach(value, prior):
     elif value['format'] == ARTIFACT_RECORD:
         proofs = value['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == WORKSPACE_RECORD and
-                       record_hash(prior) in WORKSPACE_REVIEWED.get(prior['profile'], ()) and
+                       prior_digest in WORKSPACE_REVIEWED.get(prior['profile'], ()) and
                        previous['added'] == ['agent_session_artifacts'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        format_for(after) == ARTIFACT_RECORD and
@@ -2884,7 +2925,7 @@ def attach(value, prior):
     elif workspace:
         proofs = value['business']['live']['evidence_sha256']
         ledger.require(prior['format'] == ENVIRONMENT_RECORD and
-                       record_hash(prior) == ENVIRONMENT_REVIEWED.get(prior['profile']) and
+                       prior_digest == ENVIRONMENT_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_environments'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == WORKSPACE_RECORD and
@@ -2895,7 +2936,7 @@ def attach(value, prior):
                        'workspace requires the reviewed template predecessor and a new session handoff')
     elif templates:
         evidence = value['business']['live']['evidence_sha256']
-        ledger.require(prior['format'] == OAUTH_RECORD and record_hash(prior) == OAUTH_REVIEWED.get(prior['profile'])
+        ledger.require(prior['format'] == OAUTH_RECORD and prior_digest == OAUTH_REVIEWED.get(prior['profile'])
                        and previous['added'] == ['agent_environment_templates', 'agent_session_traces']
                        and set(previous['capabilities']) == {'protocol_source_sha256'}
                        and format_for(after) == ENVIRONMENT_RECORD
@@ -2905,7 +2946,7 @@ def attach(value, prior):
                        'templates and traces need the reviewed OAuth predecessor and a fresh cross-capacity handoff')
     elif oauth:
         ledger.require(prior['format'] == VAULT_RECORD and
-                       record_hash(prior) == VAULT_REVIEWED.get(prior['profile']) and
+                       prior_digest == VAULT_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == OAUTH_RECORD and
@@ -2914,7 +2955,7 @@ def attach(value, prior):
                        'OAuth qualification requires the accepted Vault predecessor and actual renewal')
     elif vault:
         ledger.require(prior['format'] == SESSION_RECORD and
-                       record_hash(prior) == SESSION_REVIEWED.get(prior['profile']) and
+                       prior_digest == SESSION_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_vaults'] and
                        set(previous['capabilities']) == {'protocol_source_sha256', 'agent_sessions'} and
                        format_for(after) == VAULT_RECORD and
@@ -2922,20 +2963,17 @@ def attach(value, prior):
                         'interruption.json'} <= value['business']['live']['evidence_sha256'].keys(),
                        'Vault qualification needs the accepted session and real credential handoff')
     elif registration:
-        from tools.serve_recovery import profile_duplex_reuse
         ledger.require(prior['format'] == AGENT_RECORD_FORMAT and
-                       record_hash(prior) == REFRESH_REVIEWED.get(prior['profile']) and
+                       prior_digest == REFRESH_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_registration'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        value['capabilities']['agent_registration'] == REGISTRATION_CAPABILITY and
                        {'interruption.json','registration.json'} <=
                        value['business']['live']['evidence_sha256'].keys(),
                        'registration must extend the qualified recovery and SDK business')
-        value['business']['realtime_duplex'] = profile_duplex_reuse.pack_text(
-            value['business']['realtime_duplex'])
     elif session:
         ledger.require(prior['format'] == REGISTRATION_RECORD and
-                       record_hash(prior) == REGISTRATION_REVIEWED.get(prior['profile']) and
+                       prior_digest == REGISTRATION_REVIEWED.get(prior['profile']) and
                        previous['added'] == ['agent_sessions'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'} and
                        after['agent_sessions'] == SESSION_CAPABILITY and
@@ -2943,7 +2981,7 @@ def attach(value, prior):
                        value['business']['live']['evidence_sha256'].keys(),
                        'session qualification needs retained registration, recovery and a real handoff')
     elif refresh:
-        ledger.require(record_hash(prior) == AGENT_REVIEWED.get(prior['profile']) and
+        ledger.require(prior_digest == AGENT_REVIEWED.get(prior['profile']) and
                        not previous['added'] and
                        set(previous['capabilities']) == {'protocol_source_sha256'},
                        'requalification must preserve the reviewed agent capabilities')
@@ -2963,9 +3001,7 @@ def attach(value, prior):
         # bytes once and compress only this release's reconstruction fields.
         envelope['history'] = previous.pop('reused_business')
     envelope['previous'] = codec.pack(previous)
-    value['reused_business'] = envelope
-    ledger.require(record_hash(previous_record(value)) == record_hash(prior),
-                   'Live qualification cannot reconstruct its accepted source')
+    return envelope
 
 
 def previous_record(value):
@@ -2982,6 +3018,7 @@ def previous_record(value):
     previous = codec.unpack(reuse['previous'])
     if separate_history:
         history_format, history_keys = {
+            HOSTED_HISTORY_RECORD: (CHATKIT_HISTORY_FORMAT, ('format', 'previous', 'history')),
             CHATKIT_HISTORY_RECORD: (FRAMING_FORMAT, ('format', 'previous', 'history')),
             FRAMING_RECORD: (ASSET_MEMORY_FORMAT, ('format', 'previous', 'history')),
             ASSET_MEMORY_RECORD: (CHATKIT_LIMIT_FORMAT, ('format', 'previous', 'history')),
@@ -3107,8 +3144,9 @@ def previous_record(value):
 
 def validate(value):
     from tools.serve_recovery import profile_trace_reuse
-    if value['format'] in (CHATKIT_HISTORY_RECORD, FRAMING_RECORD, ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD, CHATKIT_DELEGATION_RECORD, ASYNC_POOL_RECORD, MEDIAWIKI_RECORD, CHATKIT_ADMISSION_RECORD, CHATKIT_QUOTE_RECORD, CHATKIT_SCHEMA_RECORD, WORKFLOW_PROGRAM_RECORD, WORKFLOW_MCP_RECORD, SPEECH_SELECTION_RECORD, PROMPT_VOICE_RECORD, WEB_PREVIEW_RECORD, MEDIA_DISCOVERY_RECORD, OUTBOUND_SIP_RECORD, TRANSCRIPTION_CREDENTIAL_RECORD, VECTOR_BATCH_RECORD, HOSTED_SKILL_RECORD, VECTOR_FILE_HANDOFF_RECORD, VAULT_NAME_RECORD, VAULT_METADATA_RECORD, METADATA_FILTER_RECORD, CHATKIT_TICKET_RECORD, GRAPHICS_RECORD, VECTOR_EXPIRATION_RECORD, ENVIRONMENT_FILE_PAGE_RECORD, VOICE_DELETION_RECORD, VECTOR_INGESTION_RECORD, STORE_VIEWS_RECORD, COMPLETION_LIMIT_RECORD, PROJECTION_RECORD, PRODUCER_RECORD, OVERLAP_DISCOVERY_RECORD, STREAM_TEXT_RECORD, WEB_PROVIDER_RECORD, BATCH_CANCEL_RECORD, DIAGNOSTIC_OUTPUT_RECORD, UPLOAD_COMPLETION_RECORD, PENDING_BROWSER_RECORD, ASSET_RETRIEVAL_RECORD, CURSOR_PAGE_RECORD, AGENT_TURN_CACHE_RECORD, RECORDING_DOWNLOAD_RECORD, NODE_SDK_RECORD, PROGRAM_SDK_RECORD, COMPACT_MEDIA_RECORD, COMPACT_WINDOW_RECORD, MCP_ERROR_RECORD, CACHE_RETENTION_RECORD, LAYER_RECORD, INTERRUPTED_RETRY_RECORD, GRID_RECORD, FORK_RECORD, CLIENT_SHELL_RECORD, PATCH_RECORD, LOCAL_SHELL_RECORD, APPROVAL_IDS_RECORD, COMPACT_RECORD, PARTS_RECORD, NULL_HISTORY_RECORD, TOOL_MAP_RECORD, REGION_RECORD, VIDEO_CLIP_RECORD, RESPONSE_FAILURE_RECORD, EVAL_CANCEL_RECORD, FRAME_RECORD, VISUAL_ANSWER_RECORD, MEDIA_HANDOFF_RECORD, SESSION_CONTROL_RECORD, CHATKIT_WIDGET_RECORD, CHATKIT_IMAGE_RECORD, CHATKIT_WORKFLOW_RECORD, CHATKIT_GENERATION_RECORD, CHATKIT_BROWSER_RECORD, CHATKIT_ACTIONS_RECORD, CHATKIT_RETRY_RECORD, STORED_REFUSAL_RECORD, TYPED_HISTORY_RECORD, TRACK_RECORD, CHARACTER_RECORD, COMPOSER_RECORD, PAGINATION_RECORD, UPLOAD_RECORD, FEEDBACK_RECORD, METEOR_RECORD, HISTORY_RECORD, SAFETY_RECORD, COSINE_RECORD, EVAL_RECORD, CHATKIT_RECORD, PREPARATION_RECORD, HOSTED_LIFECYCLE_RECORD, WEBHOOK_RECORD, AUTOMATION_RECORD):
+    if value['format'] in (HOSTED_HISTORY_RECORD, CHATKIT_HISTORY_RECORD, FRAMING_RECORD, ASSET_MEMORY_RECORD, CHATKIT_LIMIT_RECORD, CHATKIT_DELEGATION_RECORD, ASYNC_POOL_RECORD, MEDIAWIKI_RECORD, CHATKIT_ADMISSION_RECORD, CHATKIT_QUOTE_RECORD, CHATKIT_SCHEMA_RECORD, WORKFLOW_PROGRAM_RECORD, WORKFLOW_MCP_RECORD, SPEECH_SELECTION_RECORD, PROMPT_VOICE_RECORD, WEB_PREVIEW_RECORD, MEDIA_DISCOVERY_RECORD, OUTBOUND_SIP_RECORD, TRANSCRIPTION_CREDENTIAL_RECORD, VECTOR_BATCH_RECORD, HOSTED_SKILL_RECORD, VECTOR_FILE_HANDOFF_RECORD, VAULT_NAME_RECORD, VAULT_METADATA_RECORD, METADATA_FILTER_RECORD, CHATKIT_TICKET_RECORD, GRAPHICS_RECORD, VECTOR_EXPIRATION_RECORD, ENVIRONMENT_FILE_PAGE_RECORD, VOICE_DELETION_RECORD, VECTOR_INGESTION_RECORD, STORE_VIEWS_RECORD, COMPLETION_LIMIT_RECORD, PROJECTION_RECORD, PRODUCER_RECORD, OVERLAP_DISCOVERY_RECORD, STREAM_TEXT_RECORD, WEB_PROVIDER_RECORD, BATCH_CANCEL_RECORD, DIAGNOSTIC_OUTPUT_RECORD, UPLOAD_COMPLETION_RECORD, PENDING_BROWSER_RECORD, ASSET_RETRIEVAL_RECORD, CURSOR_PAGE_RECORD, AGENT_TURN_CACHE_RECORD, RECORDING_DOWNLOAD_RECORD, NODE_SDK_RECORD, PROGRAM_SDK_RECORD, COMPACT_MEDIA_RECORD, COMPACT_WINDOW_RECORD, MCP_ERROR_RECORD, CACHE_RETENTION_RECORD, LAYER_RECORD, INTERRUPTED_RETRY_RECORD, GRID_RECORD, FORK_RECORD, CLIENT_SHELL_RECORD, PATCH_RECORD, LOCAL_SHELL_RECORD, APPROVAL_IDS_RECORD, COMPACT_RECORD, PARTS_RECORD, NULL_HISTORY_RECORD, TOOL_MAP_RECORD, REGION_RECORD, VIDEO_CLIP_RECORD, RESPONSE_FAILURE_RECORD, EVAL_CANCEL_RECORD, FRAME_RECORD, VISUAL_ANSWER_RECORD, MEDIA_HANDOFF_RECORD, SESSION_CONTROL_RECORD, CHATKIT_WIDGET_RECORD, CHATKIT_IMAGE_RECORD, CHATKIT_WORKFLOW_RECORD, CHATKIT_GENERATION_RECORD, CHATKIT_BROWSER_RECORD, CHATKIT_ACTIONS_RECORD, CHATKIT_RETRY_RECORD, STORED_REFUSAL_RECORD, TYPED_HISTORY_RECORD, TRACK_RECORD, CHARACTER_RECORD, COMPOSER_RECORD, PAGINATION_RECORD, UPLOAD_RECORD, FEEDBACK_RECORD, METEOR_RECORD, HISTORY_RECORD, SAFETY_RECORD, COSINE_RECORD, EVAL_RECORD, CHATKIT_RECORD, PREPARATION_RECORD, HOSTED_LIFECYCLE_RECORD, WEBHOOK_RECORD, AUTOMATION_RECORD):
         current, previous = {
+            HOSTED_HISTORY_RECORD: (HOSTED_HISTORY_REVIEWED, CHATKIT_HISTORY_REVIEWED),
             CHATKIT_HISTORY_RECORD: (CHATKIT_HISTORY_REVIEWED, FRAMING_REVIEWED),
             FRAMING_RECORD: (FRAMING_REVIEWED, ASSET_MEMORY_REVIEWED),
             ASSET_MEMORY_RECORD: (ASSET_MEMORY_REVIEWED, CHATKIT_LIMIT_REVIEWED),
@@ -3213,14 +3251,13 @@ def validate(value):
                            (SESSION_CONTROL_PILOT_REVIEWED, SESSION_CONTROL_RECOVERY_REVIEWED))
         ledger.require(digest in allowed, 'profile differs from the qualified delivery handoff')
         prior = previous_record(value)
-        ledger.require(record_hash(prior) == previous.get(value['profile']),
+        prior_digest = record_hash(prior)
+        ledger.require(prior_digest == previous.get(value['profile']),
                        'delivery handoff lost its issued predecessor')
-        # Reconstruct the allowed migration from the retained predecessor.
-        # The profile registry already binds this complete record by digest.
-        reproduced = copy.deepcopy(value)
-        attach(reproduced, prior)
-        ledger.require(ledger.canonical(reproduced['reused_business']) ==
-                       ledger.canonical(value['reused_business']),
+        # The stored envelope has already reconstructed this exact predecessor.
+        # Compare the entire permitted migration before validating its ancestry.
+        reproduced = _reuse_envelope(value, prior, prior_digest)
+        ledger.require(ledger.canonical(reproduced) == ledger.canonical(value['reused_business']),
                        'delivery handoff predecessor differs')
         validate(prior)
         return value['reused_business']

@@ -1,0 +1,71 @@
+{
+  "stage": "background_start_receipt_host_test",
+  "original_head": "b34225fd3d357e1cbf98c4ceb369e8d07711487a",
+  "failing_run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47173491413",
+  "same_head_passing_run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47173507005",
+  "failed_step": "Run all public host contracts",
+  "original_failing_assertion": "Wait([&] { return jobs.Health().owned == 0; })",
+  "failed_log_sha256": "d7cc2dddd77ed1a963de4fd16df12527c98673c7add8fd65d76d1d198d14817f",
+  "original_test_sha256": "6b73be320b2799b5cd506a0d96f348da134f0c12d540ab91a7d3e4fb1f937631",
+  "revised_test_sha256": "ac5078139a49536bd3a32e546abd8586afe706d9d731bf2c9394647a4c1acb82",
+  "original_healthy_passes": 4,
+  "original_measurements_sha256": "65b9cef24cde6539056c00931032ac9dcdcdee109731e16847247d4bd78c73f7",
+  "measurements": {
+    "control-delay": [
+      {
+        "exit": 1,
+        "seconds": 5.020577848888934,
+        "log_sha256": "afc35ae4139bdc1d365534b8b203ed89d144dbb06343ce06211719a9517c6e6b"
+      }
+    ],
+    "fixed-normal": [
+      {
+        "exit": 0,
+        "seconds": 2.2721149856224656,
+        "log_sha256": "55e6a0b07f12ae2ed5ee905a2f9a1a7ce58f4eea4e17a78d0d275c608d06676f"
+      },
+      {
+        "exit": 0,
+        "seconds": 2.272400342859328,
+        "log_sha256": "55e6a0b07f12ae2ed5ee905a2f9a1a7ce58f4eea4e17a78d0d275c608d06676f"
+      }
+    ],
+    "fixed-delay": [
+      {
+        "exit": 0,
+        "seconds": 2.872046292759478,
+        "log_sha256": "55e6a0b07f12ae2ed5ee905a2f9a1a7ce58f4eea4e17a78d0d275c608d06676f"
+      },
+      {
+        "exit": 0,
+        "seconds": 2.871585927903652,
+        "log_sha256": "55e6a0b07f12ae2ed5ee905a2f9a1a7ce58f4eea4e17a78d0d275c608d06676f"
+      },
+      {
+        "exit": 0,
+        "seconds": 2.872986721806228,
+        "log_sha256": "55e6a0b07f12ae2ed5ee905a2f9a1a7ce58f4eea4e17a78d0d275c608d06676f"
+      }
+    ]
+  },
+  "worker_replacement_delay_ms": 600,
+  "original_test_io_deadline_ms": 250,
+  "normal_store_io_deadline_ms": 2000,
+  "ownership_wait_ms": 5000,
+  "required_generation_calls": 0,
+  "required_store_workers_started": 2,
+  "retained_events": [
+    "response.created",
+    "response.queued",
+    "response.in_progress",
+    "response.failed"
+  ],
+  "expected_error": "background_execution_interrupted",
+  "service_code_changed": false,
+  "control": "Add 600 ms immediately before each replacement object worker spawn after the first worker has started. The original worker still performs its real second Put and withholds the receipt. Local host-test injection only.",
+  "attribution": "The original CI log lacks per-worker timing. The isolated delay reproduces its exact failed assertion; normal local runs pass.",
+  "diagnostic_source_sha256": "a4b69822ab51f0d49e37906b5a34f8f7a764d241ce670fecbcda1c088610b8e6",
+  "unmodified_store_sha256": "21be1c598287e4f21c712ffa3c76ba1ce8b7dc0de8f67fcce99174ac59e72423",
+  "private_qualification_sha256": "2153b8af148617df63a764ea1e7cb40879db6d463dd2bb5e7e77d44a3a0fb3de",
+  "gpu_model_starts": 0
+}

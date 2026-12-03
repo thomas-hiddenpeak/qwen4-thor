@@ -1,5 +1,7 @@
 # 应用服务层与 OpenAI 兼容矩阵
 
+截至 2026 年 12 月 4 日，当前接入范围见 [API 兼容矩阵](#api-兼容矩阵)，设备发行身份见[项目状态](STATUS.md)。下文带 rev 的条目保留各版本验收时的结论。
+
 ### 字典工具调用与空正文更新
 
 rev536 已发行字典工具参数引用修复及四个可省略正文的更新入口。严格 Python 客户端按模型给出的版本读取两份真实发布记录，按原工具调用 ID 回填，流式得到受保护文件数 13。模型进程退出及网关故障切换至独立回退包后，原 Chat 和 Agent 的摘要一致，跨客户读取返回 404，独立 Chat 均答 42。发布保持 STOPPED，13 份客户与恢复状态摘要一致。[发行记录](evidence/serve-tool-map-references-20261126/delivery.json)
@@ -120,7 +122,7 @@ Bearer鉴权、模型/控制器/入口恢复无需nginx或systemd；Python控制
 ## 边界与成熟度
 
 模型计算正确、模板一致、响应可解析、客户端可接入和工具业务正确是
-五个不同层次；一层通过不能替代另一层。近期接受范围由
+五个不同层次。以下三份记录对应 2026 年 11 月 4 日的验收范围，由
 [12k原生监听](SERVE_STARTUP_LISTENERS_RESULT_2026-11-04.md)、
 [12l托管截止与停止](SERVE_SUPERVISOR_DEADLINES_RESULT_2026-11-04.md)和
 [11k当前协议任务交接](SERVE_TASK_STARTUP_PROTOCOL_RESULT_2026-11-04.md)
@@ -149,13 +151,13 @@ Bearer鉴权、模型/控制器/入口恢复无需nginx或systemd；Python控制
 |---|---|---|
 | 本机文本Chat | 原生serve；默认loopback，不要求TLS材料 | JSON/SSE、工具与错误合同；[03c当前默认短验](SERVE_PREPARE_LOCK_RESULT_2026-11-04.md) |
 | 独立运维入口 | 显式`--operations-port`，默认0；仅loopback | 公共慢头满额下运维可用；自身控制/观测仍各4额 |
-| 独立Key、来源限制与可选TLS | 原生service入口自行验证Bearer/Host/实际CIDR；runner绑定client策略；TLS可由外部HTTP网关提供 | [原生入口短验](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)；实际LAN/DNS/证书/防火墙另验，不强制nginx |
+| 独立Key、来源限制与可选TLS | 原生入口验证 Bearer、Host 和实际 CIDR，可自行终止 TLS 或 mTLS，外部网关按需接入 | [原生入口短验](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)；实际LAN/DNS/证书/防火墙另验，不强制nginx |
 | 服务托管 / 重启 | 原生serve不隐式启动Guardian；显式新service包具有持久预算与有界恢复，旧托管包按原合同运行 | [模型/控制器/入口恢复](SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)已验；不重放旧请求，Guardian整树死亡需外层启动 |
 | 部署组合/回退检查 | 显式profile prepare/check，固定包摘要 | [工具与有限结果](SERVE_BOUNDED_DEPLOYMENT_RESULT_2026-11-05.md)；只检查身份与组合，不授予业务接受；内存退场组合NO_GO |
 | host记账域 | 显式host memory high/max及tasks max配置 | [02k](SERVE_HOST_ENVELOPE_RESULT_2026-11-04.md)；不覆盖全部CUDA物理RAM记账 |
 | CUDA申请额度 | 原生默认auto，可显式调整`--cuda-allocation-limit-mib` | [02j2生产接线](SERVE_CUDA_QUOTA_INTEGRATION_RESULT_2026-11-04.md)；申请额度不是整机物理RAM硬限额 |
 | 告警、通知与私有留存 | 显式观察器、接收器、目的地及保留策略 | [12c](SERVE_NOTIFY_RESULT_2026-11-04.md)、[12e](SERVE_RETENTION_RESULT_2026-11-04.md)等本机短验；正式渠道按需验收 |
-| 持久项目任务 | 独立应用入口和显式TLS连接profile；原生Chat本身不持久化业务 | [当前交接](SERVE_CURRENT_TASK_RESULT_2026-11-05.md)：已存工具结果复用、永久保键、显式兼容迁移；UNKNOWN不自动重放 |
+| 持久项目任务 | 独立应用入口和显式 TLS 配置。项目任务使用自己的日志与幂等键，Chat 可显式保存对话 | [当前交接](SERVE_CURRENT_TASK_RESULT_2026-11-05.md)：已存工具结果复用、永久保键、显式兼容迁移；UNKNOWN不自动重放 |
 
 ## 项目安全记录
 
@@ -226,20 +228,22 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 默认 rev512 将来源编号按消息和内容段分别计数，同时保留 Unicode 字符位置。注册工作流的网页搜索沿用 Agent 的域名、位置、上下文大小和联网模式；浏览器可指定已注册的 web_search。已验证引用在 SSE、历史页和管理 SDK 中的各自格式。普通生成流断开后的部分消息恢复仍待交付。[引用与错误终态](evidence/serve-chatkit-generation-stream-20261125/business.json)
 
-本项目支持的完整输入见[38字段schema](serve-chat-request-v1.schema.json)
-与[必需原生语义](serve-input-semantics-v1.json)；10条路由见
-[OpenAPI](serve-openapi-v1.json)。下表按调用者可见行为分组，不以静态
-schema代替动态预算、模板、语法编译或真实业务验收。
-10条是后端API清单；当前原生公共入口只转发8条明确路由，不公开
-`/metrics`和`/v1/config`，两者保留在本机后端/运维入口。入口的
-`/livez`表示自身存活；`/readyz`还必须满足恢复代次自检及配额隔离。
+下表计入发行 OpenAPI 中的 q4t 扩展和运维接口。部署时应以实际启用的入口和模型配置为准。 [Chat schema](serve-chat-request-v1.schema.json) · [原生输入语义](serve-input-semantics-v1.json) · [发行 OpenAPI](serve-openapi-bundle-v1.json)
+
+<!-- q4t-current-contract-counts -->
+
+| Chat 顶层字段 | OpenAPI 路径 | HTTP 方法 |
+|---:|---:|---:|
+| 53 | 167 | 246 |
+
+总计划范围含 231 个 OpenAI 方法。rev668 的主包和回退包均为其中 219 个声明了与官方一致的 HTTP 成功状态码。按 116 组历史业务记录汇总，这 219 个方法各有六版官方 SDK 的 HTTP 回执，共 1,314 个方法与客户端版本组合。旧版 SDK 缺少类型化入口时使用其通用 HTTP 方法。可选字段、流式终态与故障恢复分别查对应业务记录。其余 12 个图像／视频生成、视频资产管理和内容来源检测方法仍待配备实际后端。 [发行声明核对](evidence/serve-model-asset-headroom-20261203/delivery.json) · [六版 SDK 业务索引](evidence/serve-prompt-voice-20261201/sdk-coverage.json)
 
 | API / 能力 | 当前状态 | 限制与证据 / 行动 |
 |---|---|---|
 | POST /v1/chat/completions | 已验，子集 | 单模型；n=1..128独立choice，串行执行、同一请求生命周期 |
-| GET /v1/models | 已验，SDK 3.42.1 | 单个配置模型；不支持模型详情 / 管理 |
+| GET /v1/models 与模型详情 | 原生目录已实现 | 列出服务模型、别名及已配置的嵌入、ASR、TTS 模型。`GET /v1/models/{model}` 返回登记信息，未知 ID 返回 404。删除已加载基础模型返回 403。 [目录与模型请求处理](../src/server/chat_metrics.cpp) |
 | GET /v1/capabilities | 已验，Q4T 扩展 | 实现身份，不是发布或质量证明 |
-| messages | v3消息子集已验 | 多条/中途system与developer按序映射system ChatML；user/assistant/tool与ID关联保持；无需user；refusal文本/内容块可回填。见[实际SDK交付](SERVE_CHAT_INPUT_2026-11-08.md)，剩余legacy/custom/多模态合同继续实现 |
+| messages | 文本历史与工具回填已验 | 多条 system 或 developer 按出现顺序进入模板。用户、助手和工具保持各自角色，回填按工具调用 ID 关联。旧式 function 与自定义工具历史均有实际客户端验收。 [消息合同](SERVE_CHAT_INPUT_2026-11-08.md) · [工具历史回执](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json) |
 | message.name | 已实现并短验 | JSON转义的参与者信息，4096 UTF-8字节上限；按名称取回用户信息已通过真实SDK；不作鉴权身份，tool_call_id负责工具关联 |
 | prompt / parse_response=false | 已验，Q4T 扩展 | raw 文本；不解析工具或推理 |
 | JSON / stream=true | 限定已验 | 首帧提前；5秒注释心跳；finish → 可选 usage → DONE；中断不能当完整响应 |
@@ -250,26 +254,28 @@ schema代替动态预算、模板、语法编译或真实业务验收。
 | tool_choice | 已验，子集组合 | auto / none / required / named；named 恰好一个调用，显式约束模式仅 parsed messages |
 | 历史函数参数回填 | rev486 已发行 | 带 ID 的历史调用及旧式 function_call 可保留被工具拒绝的参数原文；后续轮次可按校验错误重新生成调用。 |
 | parallel_tool_calls | 已验 | false 最多一个；true 允许多调用，不代表应用并发执行 |
-| allowed_tools / 工具参数SSE | A04子组已验 | auto/required允许子集贯穿模板、grammar与最终校验；严格/多调用逐片参数，成功终态＋EOF前不得执行。见[实际资料短验](SERVE_TOOL_STREAM_2026-11-08.md)；legacy/custom继续实施 |
-| strict / JSON Schema 输出约束 | 有限 profile 已验 | q4t-json-schema-v1，逐 token 掩码＋最终验证；未知关键字拒绝，应用仍须验证业务 |
+| allowed_tools / 工具参数 SSE | 官方 SDK 实测 | auto 与 required 可限制允许的工具。两条并行调用各收到 15、17 个非空参数片段，客户端按索引及 ID 重组后分别读取项目资料。截断、取消均执行 0 次。 [原始业务核对](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json) |
+| legacy functions / function_call | 已发行 | named 与 auto 均有实测。旧式结果可回填，同一历史可迁移到现代 tool_calls。 [兼容验收](SERVE_LEGACY_TOOLS_2026-11-08.md) |
+| custom tools | 已发行 | text、regex、Lark 有真实资料读取回执。同一批次可以包含一个 custom 调用和一个 function 调用，两种结果分别绑定各自 ID。 [自定义工具验收](SERVE_CUSTOM_TOOLS_2026-11-08.md) |
+| strict / JSON Schema 输出约束 | q4t-json-schema-v2 已发行 | 支持已审核范围内的本地引用、递归、anyOf 和数值约束。生成时施加 token 约束，完成时验证输出。 [支持范围与实机验收](SERVE_SCHEMA_V2_2026-11-08.md) |
 | max_tokens | 已验 | 正整数；包含推理 / 模板生成 token；受上下文容量约束 |
 | max_completion_tokens | 已验 | 与 max_tokens 共用生成预算；两个字段同时非空时拒绝歧义 |
 | temperature / top_p / n | A03子组已验 | 0..2 / 0..1 / 1..128；默认1/1/1，实际采样；显式温度0且无额外约束保留greedy MTP |
 | penalties / seed | A03子组已验 | presence/frequency -2..2，按本choice生成历史；精确signed int64 seed，逐choice独立RNG |
-| stop | 已验，有限profile | 字符串或最多4串，每串256 UTF-8字节；null/[]禁用；匹配包含推理/工具标记，截断工具错误；严格输出/cache组合拒绝 |
+| stop | 约束与缓存组合已发行 | 字符串或最多 4 个停止串，每串上限 256 UTF-8 字节。可与 JSON、工具约束及状态缓存结合。命中停止串后仍须满足终态要求，半段工具调用不会进入执行。 [组合验收](SERVE_STOP_COMBINATIONS_2026-11-17.md) |
 | logprobs / logit_bias | A03子组已验 | 原始模型分布，top_logprobs 0..20；词表内ID的-100..100 bias实际执行；边界token保留真实bytes |
 | prediction | A03已验 | 字符串/text parts目标验证、部分回滚与accepted/rejected usage；拒绝token计入预算/配额。真实JSON/SSE/strict/bias/取消后MTP通过，见[prediction交付](SERVE_PREDICTION_2026-11-08.md) |
-| response_format | 已验，有限 schema | text / null / json_object / json_schema；与非空 tools 同用须 none |
+| response_format | 文本与结构化输出已验 | 支持 text、null、json_object、json_schema。真实资料查询已验证函数工具及随后受 schema 约束的 JSON 答案。 [文本与媒体组合](SERVE_SCHEMA_V2_2026-11-08.md) |
 | stream_options.include_usage | 已验 | 各choice块usage:null，全部finish后一次汇总usage；请求logprobs时携带真实概率；中断不保证收到尾帧 |
 | chat_template_kwargs | 已验，Q4T 扩展 | thinking/preserve/effort/vision ID；能力端点给出范围 |
-| unknown fields | 明确拒绝 | 不静默丢弃；Responses/store/metadata 等不可直接透传 |
+| 未知字段与持久 Chat | 按端点校验 | Chat 拒绝未声明的顶层字段。显式 `store: true` 可保存 Chat，`metadata` 按字段数量、名称和值的长度校验。六版 SDK 均有持久 Chat 的真实请求。 [Chat schema](serve-chat-request-v1.schema.json) · [持久 Chat 回执](evidence/serve-stored-chat-sdk-20261128/business.json) |
 | 错误 JSON | 已验，Q4T 错误码 | 显式输入位置param、统一封套与追踪头；01c补齐工具/控制/递归schema路径，转义键不混淆层级；无法归属输入字段的运行错误仍可null |
 | SSE 错误 | 已验 | 首帧后HTTP200内error＋DONE；部分写失败直接截断，不追加第二终态 |
 | POST /v1/requests/cancel / deadline | 已验，Q4T 扩展 | 202仅接受，404不证明未执行；03c准备tokenizer等待已检查自身取消，其他锁/GPU在途计算无硬抢占保证 |
 | request_id / session_id | 已验，Q4T 扩展 | 活跃 ID 去重 / 同进程 KV 缓存；不是持久任务与幂等键 |
 | X-Request-Id | 已验 | 128字节受限ASCII，自动128随机位；与JSON请求/取消ID独立，不提供幂等 |
 | GET /healthz、/livez、/readyz | 限定已验 | 三者语义不同；TCP连接成功不等于ready；GPU/PLE永久故障、排空、内存压力或必要内存观察失效关闭ready；辅助NVML/日志/metrics失能不据此判健康模型失效 |
-| HTTP媒体 / 方法 / query | 已验 | application/json UTF-8；405＋Allow、query400、GET body400；连接关闭 |
+| HTTP 媒体、方法与查询 | 按路由定义 | Chat 接收 JSON，文件上传接收 multipart/form-data。列表接受已声明的查询参数，未知参数和带正文的 GET 返回 400，错误方法返回 405 和 Allow。 [发行 OpenAPI](serve-openapi-bundle-v1.json) |
 | 控制入口 / 慢读 | 限定已验 | 4控制连接预留；业务/观测满仍健康和有效取消；普通增量流真实EAGAIN后取消回收；不保证慢头洪泛 |
 | GET /metrics / 观测入口 | 12b/12g/12l限定已验 | 公共4观测/4控制；可另启loopback运维监听，136公共慢头满时已验可用；每个入口自身仍有上限，监督器观测有总截止并响应stop |
 | POST /v1/chat/preflight | SRV-07限定已验 | 共用合同/模板/分词/预算；可选prompt/IDs；不预留资源或保证执行 |
@@ -277,20 +283,19 @@ schema代替动态预算、模板、语法编译或真实业务验收。
 | 请求准入 / slot队列 / RPM/TPM | [客户端治理](SERVE_CLIENT_GOVERNANCE_DELIVERY_2026-11-05.md)限定已验 | chat/preflight共享上限；v2策略显式启用分钟请求/token额度及准备后按client轮转准入；默认策略关闭时维持容量FIFO，不保证GPU时间/时延公平或RAM预留；新service恢复等待完整分钟窗口，原生进程额度本身不持久化 |
 | 内存准入 / 申请额度 | 02c至02e/02j2/02k限定已验 | MemAvailable准入、生产CUDA申请额度、可选host记账域；各有计量口径，不能合称Thor整机物理RAM硬上限 |
 | 设备/host资源错误 | 02f至02i限定已验 | 已知OOM恢复，未知设备/释放错误停服，host固定错误封套，视觉加载失败拒绝启动；不覆盖所有外部库故障或物理OOM |
-| 机器schema | SRV-08限定交付 | 38字段/10路由OpenAPI加必需原生语义清单；396 CPU差分，实际25 wire/56封套；标准schema本身不证明动态准入 |
-| Responses / Assistants / Batch | 未实现 | 不能通过更换 base_url 使用 |
-| 图片 / 视频 / 音频 | 非首批文本兼容范围；图片/两帧实验限定通过 | 02h+02i红图/两帧、准入/配额与取消恢复已验；需显式无MTP媒体配置，不扩广泛质量；音频未支持 |
-| OpenAI Python SDK | 3.42.1 限定互通通过 | models、JSON/SSE、工具往返、预算与参数错误；关闭自动重试 |
-| OpenAI JS SDK | 7.47.0限定HTTP通过 | Node24.18.0；models、JSON/SSE、真实工具成功/错误/双结果、截断后显式答案恢复；完整终态批次门，零自动重试 |
+| 机器 schema | 随发行包提供 | Chat 字段及发行 OpenAPI 可离线读取，动态预算及约束编译由运行时检查。 [发行 OpenAPI](serve-openapi-bundle-v1.json) |
+| Responses / Assistants / Batch | 已有原生实现和实机 SDK 回执 | Responses 支持存储、流式回答、工具回填。Assistants v2 有助手与线程 CRUD 验收。Batch 有文件提交、逐行结果及取消业务。依赖图像与视频生成的 Batch 行仍待对应后端。 [Responses 工具历史](evidence/serve-hosted-tool-history-20261203/business.json) · [Assistants](evidence/serve-assistants-crud-sdk-20261129-device/verification.json) · [Batch](evidence/serve-issued-batch-sdks-20261201/business.json) |
+| 图片 / 视频 / 音频 | 已有输入理解和语音业务 | 图像与视频可作为输入，已验从持久化快照续问。配置相应模型后可运行语音转写、语音合成及实时通话。图像和视频生成、视频资产管理及来源检测的 12 个方法仍待实际后端。 [视频续问](evidence/serve-video-regions-20261126/delivery.json) · [语音合成](evidence/serve-prompt-voice-20261201/business.json) · [转写及文本隔离](evidence/serve-model-asset-headroom-20261203/framing-registered.json) · [实时通话](evidence/serve-live-primary-light-20261123/business.json) |
+| OpenAI Python SDK | 四个版本已有真实 HTTP 回执 | 2.8.1、2.33.0、3.42.1、3.55.1 均进入逐方法成功记录。流式、错误和恢复按场景另有验证。 [逐方法索引](evidence/serve-prompt-voice-20261201/sdk-coverage.json) |
+| OpenAI Node SDK | 两个版本已有真实 HTTP 回执 | 6.34.0、7.47.0 均进入逐方法成功记录。7.47.0 另有工具流、取消及结果关联的原始记录。 [逐方法索引](evidence/serve-prompt-voice-20261201/sdk-coverage.json) · [工具业务](evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json) |
 | 其他 SDK / 框架 | 未验证 | 不从 Python / JS 或自有客户端通过外推 |
-| 鉴权 / TLS / 多客户端隔离 | 原生入口及runner策略已短验，外部TLS按需启用 | 显式Key、CIDR与预算；实际LAN、正式证书及通知启用时验收；不提供完整多租户计费或浏览器CORS接入合同 |
+| 鉴权 / TLS / 多客户端隔离 | 原生入口已发行 | 可配置原生 TLS、mTLS、独立 API Key、CIDR 和 CORS／OPTIONS。浏览器 JSON、SSE 已通过原生入口验证，可按部署需要另配前置代理。 [原生 TLS 业务](evidence/serve-native-access-20261108/business-01/execution/result.json) · [原生接入发行与回退](evidence/serve-native-access-20261108/delivery-01/result.json) |
 
 
 实现入口：[请求合同](../src/server/chat_contract.cpp)、
 [模板](../src/server/chat_template.cpp)、[能力声明](../src/server/chat_capabilities.cpp)、
 [HTTP接入](../src/server/chat_http.cpp)、[输出](../src/server/http_response.cpp)。
-工具的执行与业务参数校验属于应用；runner发布完整调用，不能把生成的
-工具名、参数或资料文本当作运行任意代码的许可。
+客户端声明的函数由应用校验并执行。Responses 的托管工具由服务按配置执行，历史回传仅用于提供上下文。 [托管工具回放回执](evidence/serve-hosted-tool-history-20261203/business.json)
 
 ## 客户端与恢复边界
 
@@ -308,9 +313,9 @@ schema代替动态预算、模板、语法编译或真实业务验收。
 
 ## 当前剩余项与顺序
 
-按用户纠正，当前剩余能力进入[Serve总计划](SERVE_MASTER_PLAN_2026-11-08.md)，
-不能再将采样、多choice、Responses、原生TLS/CORS等写作“按新场景
-另立项”后结束任务。外部组件可选，项目所需能力须原生实现。
+仍需交付的工作包括 Responses 内置工具与媒体历史的其余组合、客户端错误和流式语义、真实资源压力下的恢复，以及依赖额外资源的 12 个方法。整机 NVML 不可用冷启动等待设备维护窗口。24 小时长稳由使用者执行。各项的实现、实机证据和设备发行状态分别记录在总计划中。 [总计划](SERVE_MASTER_PLAN_2026-11-08.md) · [逐项状态](serve-master-goals-v2.json)
+
+以下为 2026 年 11 月 8 日制定的实施顺序。N01 至 N07 的原生接入与可选外部集成均已有交付记录。
 
 1. R01/R02先完成日志观察阻塞隔离、grammar有界回收。
 2. N01—N03与A01/A02补原生TLS/LAN/证书/CORS及标准输入/模板合同。

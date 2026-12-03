@@ -1,0 +1,37 @@
+{
+  "feature": {
+    "state": "MERGED",
+    "head": "721fa75c638c4c002dc7c3567b58bb2ef7038111",
+    "merge": "e26dfb958a70044869c940b1d31fa02b6c4b37d7",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/298",
+    "head_in_main": true,
+    "checks": [
+      {
+        "event": "pull_request",
+        "name": "host-contracts",
+        "conclusion": "SUCCESS",
+        "run": 47154917729,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47154917729"
+      },
+      {
+        "event": "push",
+        "name": "host-contracts",
+        "conclusion": "SUCCESS",
+        "run": 47154907812,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47154907812"
+      }
+    ],
+    "business_sha256": "767e9c52f88a9f3bf7637d5112af3ec55314bd2834b711457f207ccbbedebab1",
+    "cpu_sha256": "1c0b6489231b7e420ac6cceb481b04ab96bbedca07bd2691232d3ca6f2a16b77"
+  },
+  "thor_native": {
+    "status": "PASS",
+    "matched": 659,
+    "http_only": 3,
+    "binary_sha256": "9f897de7db86997e587c5c25fd8cf027175958a091b64513d37b4adccc0b169e",
+    "vectors_sha256": "a1e876cfde8b4e9c132fa0ded690f30847e5163e4b008defd426a55d8d283cb7",
+    "log_sha256": "29b6543b906695b5dcad55f76c7c54eb0742f590bf25bdcddec1c4e166e8c1dd",
+    "comparisons_sha256": "aa1449392c4f56f556bbf0a3dd50db22afa5ad8ce8b2ef7c4c66fe456406bc51",
+    "model_starts": 0
+  }
+}

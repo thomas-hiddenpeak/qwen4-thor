@@ -1,9 +1,30 @@
+import json
+from pathlib import Path
 import unittest
 
 from .scope_methods import compare
+from .scope_routes import METHODS
+
+
+DOCS = Path(__file__).resolve().parents[2] / "docs"
 
 
 class ScopedMethodsTest(unittest.TestCase):
+    def test_application_matrix_counts_the_current_chat_and_http_contract(self):
+        schema = json.loads((DOCS / "serve-chat-request-v1.schema.json").read_bytes())
+        spec = json.loads((DOCS / "serve-openapi-bundle-v1.json").read_bytes())
+        paths = spec["paths"]
+        fields = len(schema["properties"])
+        methods = sum(len(METHODS.intersection(item)) for item in paths.values())
+        expected = f"| {fields} | {len(paths)} | {methods} |"
+
+        guide = (DOCS / "APPLICATION_SERVICE.md").read_text(encoding="utf-8")
+        marker = "<!-- q4t-current-contract-counts -->"
+        self.assertEqual(guide.count(marker), 1, "Missing or duplicate API count table")
+        table = guide.split(marker, 1)[1].lstrip("\n").split("\n\n", 1)[0]
+        self.assertEqual(table.splitlines()[-1], expected,
+                         "Update the API count table for the checked-in schemas")
+
     def test_model_read_and_organization_owner_delete_share_one_path(self):
         path = '/models/{model}'
         scope = dict(endpoints=[dict(path=path, tasks=['A06'],
