@@ -3872,6 +3872,10 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
+        "evidence/serve-chatkit-admission-20261203/registered-base.json",
+        "evidence/serve-chatkit-admission-20261203/qualification.json",
+        "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
         "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
@@ -9366,6 +9370,10 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
+        "evidence/serve-chatkit-admission-20261203/registered-base.json",
+        "evidence/serve-chatkit-admission-20261203/qualification.json",
+        "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
         "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
@@ -11573,6 +11581,10 @@
         "A01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
+        "evidence/serve-chatkit-admission-20261203/registered-base.json",
+        "evidence/serve-chatkit-admission-20261203/qualification.json",
+        "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-access-primitive-20261109/decision.json",
         "evidence/serve-access-store-20261109/decision.json",
         "evidence/serve-access-native-20261109/decision.json",
@@ -13287,6 +13299,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
         "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
@@ -13734,6 +13747,10 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
+        "evidence/serve-chatkit-admission-20261203/registered-base.json",
+        "evidence/serve-chatkit-admission-20261203/qualification.json",
+        "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
         "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
@@ -15443,6 +15460,10 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-admission-20261203/managed.json",
+        "evidence/serve-chatkit-admission-20261203/registered-base.json",
+        "evidence/serve-chatkit-admission-20261203/qualification.json",
+        "evidence/serve-chatkit-admission-20261203/packages.json",
         "evidence/serve-clock-resource-20261203/chatkit-signed-recovery.json",
         "evidence/serve-clock-resource-20261203/chatkit-quota-continuity.json",
         "evidence/serve-clock-resource-20261203/chatkit-delegation-budget.json",
