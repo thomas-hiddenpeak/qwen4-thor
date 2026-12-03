@@ -3924,7 +3924,8 @@
         "evidence/serve-session-artifact-sdk-20261130/issued-six-sdk.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/sdk-wire.json",
-        "evidence/serve-chatkit-output-format-20261202/business.json"
+        "evidence/serve-chatkit-output-format-20261202/business.json",
+        "evidence/serve-chatkit-admission-20261203/business.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -9358,7 +9359,8 @@
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-live-outbound-sip-20261201/profiles.json",
         "evidence/serve-mediawiki-search-20261202/managed.json",
-        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "evidence/serve-chatkit-admission-20261203/business.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11432,7 +11434,8 @@
         "evidence/serve-vault-create-metadata-20261130/capacity.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
-        "evidence/serve-vault-name-bounds-20261130/capacity.json"
+        "evidence/serve-vault-name-bounds-20261130/capacity.json",
+        "evidence/serve-chatkit-admission-20261203/business.json"
       ],
       "release": {
         "manifest_sha256": "61a6b2e3a1e134f8a310ddde51a78014a376afed1934d17f4b72926ec3ba4473",
@@ -13570,7 +13573,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-chatkit-output-format-20261202/business.json",
         "evidence/serve-mediawiki-search-20261202/managed.json",
-        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "evidence/serve-chatkit-admission-20261203/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15149,7 +15153,8 @@
         "evidence/serve-agent-workspaces-20261124/subagent-delivery.json",
         "evidence/serve-evals-20261125/stored-sources.json",
         "evidence/serve-mediawiki-search-20261202/managed.json",
-        "evidence/serve-mediawiki-search-20261202/configured-outage.json"
+        "evidence/serve-mediawiki-search-20261202/configured-outage.json",
+        "evidence/serve-chatkit-admission-20261203/business.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
