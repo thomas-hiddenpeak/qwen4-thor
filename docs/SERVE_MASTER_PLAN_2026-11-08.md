@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+普通文本分钟投影已通过原客户端的 10 项实机检查。在默认采样下，自由文本和严格 JSON 在模型被终止前后均返回正确分钟，两个关闭时钟的凭据均返回 NO_CLOCK。两种保密问法得到原生 refusal，普通引文逐字保留为 output_text，独立 Chat 返回 42。两次模型启动共 82.30 秒，84 次设备采样。编译后的输入在七组对照中逐 token 匹配，严格格式和两份关闭态提示与原包逐字节相同。 设备默认仍为 rev664，下一步核对两档资源保护并重验主网关切换。 [十项实机结果](evidence/serve-clock-resource-20261203/clock-text-minute-business.json)
+
 原故障请求的两个实测 UTC 分钟中，普通文本首字符的较低概率从 88.94% 提高到 98.93%。实验同时向模型提供秒和分钟，但在严格 JSON 对照中，前五个候选里可直接开始 JSON 对象的概率从 97.34% 降到 96.29%。因此候选只为已启用时钟的普通文本根步骤提供分钟值，秒、分钟来自同一读数，排队恢复会一起刷新。结构化根步骤、委派子步骤和关闭时钟的请求使用原有提示。旧实现未通过 3 个定向断言，新实现通过 16 项 CPU 检查及 41 个来源反例。 设备默认仍为 rev664，下一步用编译后的候选复核实际分词和原始客户端。 [时钟行位置对照](evidence/serve-clock-resource-20261203/clock-placement.json) · [完整输入对照](evidence/serve-clock-resource-20261203/clock-resolution.json) · [定向 CPU 结果](evidence/serve-clock-resource-20261203/clock-text-minute-cpu.json)
 
 同一引擎两档容量及两份监护包已封存。备用模型被终止后，旧凭据在恢复前后均答出正确分钟。主网关异常退出后，监护器完成一次设备探测并切到备用包。原凭据和历史可读，新凭据返回 NO_CLOCK，撤销均返回 401，独立 Chat 返回 42。切换后的一次回答内容是正确的 UTC 分钟，但原生 Response 将其存为 refusal 并发出 response.refusal.done，主包业务验收未通过。两次故障均释放了设备和端口，20 份生产记录相同，设备默认仍为 rev664。 下一步用原始请求对照时钟数据在提示中的位置。 [主备封包](evidence/serve-clock-resource-20261203/clock-privacy-packages.json) · [两种故障与逐条输出](evidence/serve-clock-resource-20261203/clock-privacy-managed-type.json)
