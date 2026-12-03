@@ -4,6 +4,7 @@
 #include "q4t/server/chat_template.h"
 #include "q4t/test.h"
 
+#include <cstdio>
 #include <string>
 #include <utility>
 
@@ -130,6 +131,64 @@ Q4T_TEST(chat_contract_error_param_is_explicit) {
   Q4T_CHECK(q4t::server::ValidateChatContract(request, "qwen3.8-flash-next",
                                               false, &param));
   Q4T_CHECK(param.empty());
+  return true;
+}
+
+Q4T_TEST(chat_contract_nested_error_locations) {
+  const std::pair<const char*, const char*> cases[] = {
+      {R"({"prompt":"q","bad.key":0})", R"(["bad.key"])"},
+      {R"({"prompt":"q","stream":true,"stream_options":{"x.y[0]":0}})",
+       R"(stream_options["x.y[0]"])"},
+      {R"({"messages":[],"chat_template_kwargs":{"":true}})",
+       R"(chat_template_kwargs[""])"},
+      {R"({"messages":[],"chat_template_kwargs":{"enable_thinking":"yes"}})",
+       "chat_template_kwargs.enable_thinking"},
+      {R"({"messages":[{"role":"user","content":"a"},
+                       {"role":"user","content":"b","x.y":0}]})",
+       R"(messages[1]["x.y"])"},
+      {R"({"messages":[{"role":"user","content":[{"text":"a"},
+                       {"type":"text","text":"b","x[0]":0}]}]})",
+       R"(messages[0].content[1]["x[0]"])"},
+      {R"({"messages":[{"role":"user","content":[{"text":42}]}]})",
+       "messages[0].content[0].text"},
+      {R"({"messages":[{"role":"developer","content":[{"text":"q","x":0}]}]})",
+       "messages[0].content[0].x"},
+      {R"({"messages":[{"role":"assistant","content":[
+          {"type":"refusal","refusal":"no","x":0}]}]})",
+       "messages[0].content[0].x"},
+      {R"({"messages":[{"role":"user","content":[
+          {"type":"file","file":{},"unrelated":0}]}]})",
+       "messages[0].content[0].unrelated"},
+      {R"({"messages":[{"role":"user","content":[{"image_url":true}]}]})",
+       "messages[0].content[0].image_url"},
+      {R"({"messages":[{"role":"user","content":[{"image_url":{"url":0}}]}]})",
+       "messages[0].content[0].image_url.url"},
+      {R"({"messages":[{"role":"user","content":[
+          {"image_url":{"url":"a","detail":"invalid"}}]}]})",
+       "messages[0].content[0].image_url.detail"},
+      {R"({"messages":[{"role":"user","content":[
+          {"image_url":{"url":"a","x.y":0}}]}]})",
+       R"(messages[0].content[0].image_url["x.y"])"},
+      {R"({"messages":[{"role":"user","content":[
+          {"video_frames":["a",{"url":"b","stray":0}]}]}]})",
+       "messages[0].content[0].video_frames[1].stray"},
+      {R"({"messages":[{"role":"user","content":[
+          {"video_frames":["a",{}]}]}]})",
+       "messages[0].content[0].video_frames[1].url"}};
+  bool matched = true;
+  for (const auto& [wire, expected] : cases) {
+    q4t::io::Json request;
+    Q4T_CHECK(q4t::io::ParseJson(wire, &request, true));
+    std::string param = "stale";
+    const auto status = q4t::server::ValidateChatContract(
+        request, "m", true, &param, false, true);
+    if (status || param != expected) {
+      std::fprintf(stderr, "expected %s, got %s (%s)\n", expected,
+                   param.c_str(), status.message().c_str());
+      matched = false;
+    }
+  }
+  Q4T_CHECK(matched);
   return true;
 }
 

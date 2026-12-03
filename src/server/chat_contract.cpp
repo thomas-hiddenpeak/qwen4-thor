@@ -33,23 +33,6 @@ bool Known(std::string_view name,
   return false;
 }
 
-Status Fields(const io::Json& object,
-              std::initializer_list<std::string_view> keys,
-              std::string* error_param = nullptr) {
-  if (!object.IsObject()) {
-    if (error_param) *error_param = "body";
-    return Status::Fail("expected JSON object");
-  }
-  for (const auto& [key, value] : object.object) {
-    (void)value;
-    if (!Known(key, keys)) {
-      if (error_param) *error_param = key;
-      return Status::Fail("unsupported field: " + key);
-    }
-  }
-  return Status();
-}
-
 bool Number(const io::Json& value, double expected) {
   return IsInputInteger(value) && value.number == expected;
 }
@@ -65,13 +48,18 @@ Status TemplateOption(const std::string& key, const io::Json& value) {
   return Status();
 }
 
-Status TemplateOptions(const io::Json& options) {
-  auto status = Fields(options, {"enable_thinking", "preserve_thinking",
-                                 "reasoning_effort", "add_vision_id"});
+Status TemplateOptions(const io::Json& options, std::string* error_param) {
+  constexpr std::string_view path = "chat_template_kwargs";
+  auto status = InputFields(options, {"enable_thinking", "preserve_thinking",
+                                      "reasoning_effort", "add_vision_id"},
+                            error_param, path);
   if (!status) return status;
   for (const auto& [key, value] : options.object) {
     status = TemplateOption(key, value);
-    if (!status) return status;
+    if (!status) {
+      *error_param = InputParamPath(path, key);
+      return status;
+    }
   }
   return Status();
 }
@@ -103,8 +91,8 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
     *error_param = param;
     return Status::Fail(std::move(message));
   };
-  auto status = Fields(req,
-                       {"model",
+  auto status =
+      InputFields(req, {"model",
                         "functions",
                         "function_call",
                         "prompt",
@@ -157,7 +145,7 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
                         "parse_response",
                         "tool_choice",
                         "parallel_tool_calls"},
-                       error_param);
+                       error_param, req.IsObject() ? "" : "body");
   if (!status) return status;
   if (const auto* web = req.Find("web_search_options");
       web && !web->IsNull()) {
@@ -274,8 +262,9 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
                    "use standard presence_penalty/frequency_penalty");
   if (const auto* options = req.Find("stream_options");
       options && !options->IsNull()) {
-    status = Fields(*options, {"include_usage", "include_obfuscation"});
-    if (!status) return invalid("stream_options", status.message());
+    status = InputFields(*options, {"include_usage", "include_obfuscation"},
+                         error_param, "stream_options");
+    if (!status) return status;
     for (const auto* key : {"include_usage", "include_obfuscation"})
       if (const auto* value = options->Find(key); value && !value->IsBool())
         return invalid(std::string("stream_options.") + key,
@@ -302,8 +291,8 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
     if (!messages)
       return invalid("chat_template_kwargs",
                      "template options require messages");
-    status = TemplateOptions(*options);
-    if (!status) return invalid("chat_template_kwargs", status.message());
+    status = TemplateOptions(*options, error_param);
+    if (!status) return status;
   }
   if (const auto* tools = req.Find("tools")) {
     if (!messages || (!tools->IsNull() && !tools->IsArray()))
@@ -320,31 +309,31 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
   size_t audio_items = 0;
   for (size_t index = 0; index < messages->array.size(); ++index) {
     const auto& message = messages->array[index];
-    *error_param = "messages[" + std::to_string(index) + "]";
-    if (!message.IsObject()) return Status::Fail("message must be an object");
-    status =
-        Fields(message, {"role", "content", "reasoning_content", "reasoning",
-                         "tool_calls", "tool_call_id", "name", "refusal",
-                         "audio", "annotations", "function_call"});
+    const auto path = "messages[" + std::to_string(index) + "]";
+    status = InputFields(message, {"role", "content", "reasoning_content",
+                                   "reasoning", "tool_calls", "tool_call_id",
+                                   "name", "refusal", "audio", "annotations",
+                                   "function_call"},
+                         error_param, path);
     if (!status) return status;
-    for (const char* key : {"function_call"}) {
-      const auto* value = message.Find(key);
-      if (value && !value->IsNull())
-        return Status::Fail(std::string("message field not supported: ") + key);
-    }
+    if (const auto* value = message.Find("function_call");
+        value && !value->IsNull())
+      return invalid(path + ".function_call",
+                     "message field not supported: function_call");
     if (message.Has("tool_calls") && message.GetString("role") != "assistant")
-      return Status::Fail("tool_calls requires an assistant message");
+      return invalid(path + ".tool_calls",
+                     "tool_calls requires an assistant message");
     const auto* content = message.Find("content");
     if (!content || content->IsNull() || content->IsString()) continue;
-    if (!content->IsArray()) return Status::Fail("invalid message content");
+    if (!content->IsArray())
+      return invalid(path + ".content", "invalid message content");
     for (size_t part_index = 0; part_index < content->array.size();
          ++part_index) {
       const auto& part = content->array[part_index];
-      const auto part_param = "messages[" + std::to_string(index) +
-                              "].content[" + std::to_string(part_index) + "]";
-      *error_param = part_param;
+      const auto part_param =
+          path + ".content[" + std::to_string(part_index) + "]";
       if (!part.IsObject())
-        return Status::Fail("content part must be an object");
+        return invalid(part_param, "content part must be an object");
       const std::string type = part.GetString("type");
       if (type == "input_audio" || part.Has("input_audio")) {
         FileInputSource source;
@@ -359,12 +348,14 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
         continue;
       }
       if (preparing_file_inputs && type == "file") {
-        status = Fields(part, {"type", "file", "prompt_cache_breakpoint"});
+        status = InputFields(part, {"type", "file", "prompt_cache_breakpoint"},
+                             error_param, part_param);
         if (!status) return status;
         if (!allow_media)
-          return Status::Fail("PDF input requires media processing enabled");
+          return invalid(part_param,
+                         "PDF input requires media processing enabled");
         if (message.GetString("role") != "user")
-          return Status::Fail("file input requires user role");
+          return invalid(part_param, "file input requires user role");
         FileInputSource source;
         const auto parsed = ParseFileInputSource(part, FileInputProfile::kChat,
                                                  part_param, &source);
@@ -377,63 +368,73 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
         // message profile, including direct/preflight renderer callers.
         continue;
       }
-      if (part.Has("text") && !part.Has("image_url") &&
+      if ((part.Has("text") || type == "text") && !part.Has("image_url") &&
           !part.Has("video_frames")) {
-        status = Fields(part, {"type", "text", "prompt_cache_breakpoint"});
+        status = InputFields(part, {"type", "text", "prompt_cache_breakpoint"},
+                             error_param, part_param);
         if (!status) return status;
-        const auto* kind = part.Find("type");
-        if ((kind && (!kind->IsString() || kind->str != "text")) ||
-            !part.Find("text")->IsString())
-          return Status::Fail("text content part requires type=text and text");
+        if (const auto* kind = part.Find("type");
+            kind && (!kind->IsString() || kind->str != "text"))
+          return invalid(part_param + ".type",
+                         "text content requires type=text");
+        if (const auto* text = part.Find("text"); !text || !text->IsString())
+          return invalid(part_param + ".text", "text must be a string");
         continue;
       }
       if (part.Has("image_url") || part.Has("video_frames") ||
           type == "image_url" || type == "video_frames" ||
           type == "video_url") {
         if (!allow_media)
-          return Status::Fail(
-              "media disabled; experimental --allow-media required");
+          return invalid(part_param,
+                         "media disabled; experimental --allow-media required");
         if (message.GetString("role") != "user" &&
             !(responses_tool_media && message.GetString("role") == "tool"))
-          return Status::Fail("media requires user role");
+          return invalid(part_param, "media requires user role");
         const bool image = part.Has("image_url");
         const bool video = part.Has("video_frames");
         if (image == video || type == "video_url")
-          return Status::Fail("exactly one supported media part is required");
-        status =
-            image
-                ? Fields(part, {"type", "image_url", "prompt_cache_breakpoint"})
-                : Fields(part, {"type", "video_frames", "video_timestamps",
-                                "detail", "prompt_cache_breakpoint"});
+          return invalid(part_param,
+                         "exactly one supported media part is required");
+        status = image
+                     ? InputFields(part, {"type", "image_url",
+                                          "prompt_cache_breakpoint"},
+                                   error_param, part_param)
+                     : InputFields(part, {"type", "video_frames",
+                                          "video_timestamps", "detail",
+                                          "prompt_cache_breakpoint"},
+                                   error_param, part_param);
         if (!status) return status;
         if (const auto* kind = part.Find("type");
             kind && (!kind->IsString() ||
                      kind->str != (image ? "image_url" : "video_frames")))
-          return Status::Fail("media part type does not match its payload");
+          return invalid(part_param + ".type",
+                         "media part type does not match its payload");
         if (++media_items > vision::kMediaPlanItems)
-          return Status::Fail("media item limit exceeded");
-        const auto url = [&](const io::Json& value) -> Status {
+          return invalid(part_param, "media item limit exceeded");
+        const auto url = [&](const io::Json& value,
+                             const std::string& url_path) -> Status {
           if (value.IsString())
-            return value.str.empty() ? Status::Fail("media URL is empty")
+            return value.str.empty() ? invalid(url_path, "media URL is empty")
                                      : Status();
-          auto checked = Fields(value, {"url", "detail"});
+          auto checked =
+              InputFields(value, {"url", "detail"}, error_param, url_path);
           if (!checked) return checked;
           const auto* link = value.Find("url");
           if (!link || !link->IsString() || link->str.empty())
-            return Status::Fail("media URL must be a nonempty string");
+            return invalid(url_path + ".url",
+                           "media URL must be a nonempty string");
           if (const auto* detail = value.Find("detail"); detail) {
             if (!detail->IsString() ||
                 !Known(detail->str, {"auto", "low", "high", "original"}) ||
                 (!image && detail->str != "auto")) {
-              *error_param += ".detail";
-              return Status::Fail("invalid image detail or video frame detail");
+              return invalid(url_path + ".detail",
+                             "invalid image detail or video frame detail");
             }
           }
           return Status();
         };
         if (image) {
-          *error_param = part_param + ".image_url";
-          status = url(*part.Find("image_url"));
+          status = url(*part.Find("image_url"), part_param + ".image_url");
           if (!status) return status;
           if (preparing_file_inputs) {
             FileInputSource source;
@@ -443,30 +444,26 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
               return invalid(parsed.value.GetString("param"), parsed.message);
           }
         } else {
-          *error_param = part_param + ".detail";
           status = VideoInputDetail(part);
-          if (!status) return status;
-          *error_param = part_param + ".video_frames";
+          if (!status) return invalid(part_param + ".detail", status.message());
+          const auto frames_path = part_param + ".video_frames";
           const auto* frames = part.Find("video_frames");
           if (!frames->IsArray() || frames->array.size() < 2 ||
               frames->array.size() > vision::kMediaPlanFrames)
-            return Status::Fail("video requires 2..32 frames");
+            return invalid(frames_path, "video requires 2..32 frames");
           std::string time_field;
           status =
               VideoFrameTimes(part, frames->array.size(), nullptr, &time_field);
-          if (!status) {
-            *error_param = part_param + "." + time_field;
-            return status;
-          }
+          if (!status)
+            return invalid(part_param + "." + time_field, status.message());
           for (size_t frame = 0; frame < frames->array.size(); ++frame) {
-            *error_param =
-                part_param + ".video_frames[" + std::to_string(frame) + "]";
-            status = url(frames->array[frame]);
+            status = url(frames->array[frame],
+                         frames_path + "[" + std::to_string(frame) + "]");
             if (!status) return status;
           }
         }
       } else {
-        return Status::Fail("unrecognized message content part");
+        return invalid(part_param, "unrecognized message content part");
       }
     }
   }

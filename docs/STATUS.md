@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+Chat 请求里写错嵌套字段时，HTTP 400 和官方 SDK 的 `error.param` 现能指出具体字段，键名里的点和方括号按原样保留。旧实现在 16 个输入中有 14 个定位不准。修复后，Thor 上 35 项定向 CPU 检查通过。Python 3.55.1 和 Node 7.47.0 通过 TLS 共收到 10 次精确的类型化错误，两个合法流均答出 42。短验使用独立候选，设备当时登记为 rev670。 [CPU 对照](evidence/serve-chat-field-paths-20261204/cpu.json) · [实机回执](evidence/serve-chat-field-paths-20261204/business.json)
+
 同一提交的 PR 检查通过，push 检查在 Responses 后台启动回执丢失用例超时。原用例给包括替换工作进程在内的每次存储操作仅 250 毫秒。在 Thor 上给替换进程启动增加 600 毫秒，复现了同一断言；远端日志未记录逐进程耗时。用例现使用正常存储时限，所有权释放仍须在 5 秒内完成，并核对实际提交的四个事件、连续序号、进程回收及执行器零调用。修订后的两次正常和三次延迟复验全部通过。下一步等待修订提交的两项主机检查。 [原失败与定向复验](evidence/serve-hosted-tool-history-20261203/unknown-start-ci.json)
 
 PR #298 已合入主线。Thor 的 659 个原生输入对照全部符合预期，其中 3 个输入仅由 HTTP 规范接纳。在两个独立的封包上，模型进程重建与网关切换均保留原客户的 Responses 历史和待回填的调用 ID。旧工具结果仍是 668，新工具读取到实际版本 670，独立 Chat 答 42，跨客户读取均返回 404。修复资格校验后，两次接管共 4 次模型启动、26 次 SDK 请求，未重放历史托管工具，20 份受保护记录保持一致。已核对升级及回到 rev670 的部署目标，设备仍登记 rev670。下一步提交这两份封包的登记与运行交接。 [实机恢复](evidence/serve-hosted-tool-history-20261203/managed-recovery.json) · [主线与原生对照](evidence/serve-hosted-tool-history-20261203/main.json)

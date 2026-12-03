@@ -650,12 +650,18 @@ Status ValidateChatMessageProfile(const io::Json& messages,
         const auto& part = content->array[j];
         if (part.GetString("type") != "refusal" && !part.Has("refusal"))
           continue;
-        const auto* text = part.Find("refusal");
-        if (role != "assistant" || content->array.size() != 1 ||
-            !InputFields(part, {"type", "refusal"}) ||
-            part.GetString("type") != "refusal" || !text || !text->IsString())
-          return invalid(path + ".content[" + std::to_string(j) + "]",
+        const auto part_path = path + ".content[" + std::to_string(j) + "]";
+        if (role != "assistant" || content->array.size() != 1)
+          return invalid(part_path,
                          "refusal must be one assistant refusal content part");
+        auto fields = InputFields(part, {"type", "refusal"}, error_param,
+                                  part_path);
+        if (!fields) return fields;
+        if (part.GetString("type") != "refusal")
+          return invalid(part_path + ".type", "refusal requires type=refusal");
+        const auto* text = part.Find("refusal");
+        if (!text || !text->IsString())
+          return invalid(part_path + ".refusal", "refusal must be a string");
       }
     }
     std::string_view reasoning;
@@ -668,14 +674,19 @@ Status ValidateChatMessageProfile(const io::Json& messages,
       return invalid(path + ".content", "instruction content must be text");
     for (size_t j = 0; j < content->array.size(); ++j) {
       const auto& part = content->array[j];
-      const auto* type = part.Find("type");
+      const auto part_path = path + ".content[" + std::to_string(j) + "]";
+      auto fields =
+          InputFields(part, {"type", "text", "prompt_cache_breakpoint"},
+                      error_param, part_path);
+      if (!fields) return fields;
+      if (const auto* type = part.Find("type");
+          type && (!type->IsString() || type->str != "text"))
+        return invalid(part_path + ".type",
+                       "instruction content requires text");
       const auto* text = part.Find("text");
-      auto status =
-          InputFields(part, {"type", "text", "prompt_cache_breakpoint"});
-      if (!status || !text || !text->IsString() ||
-          (type && (!type->IsString() || type->str != "text")))
-        return invalid(path + ".content[" + std::to_string(j) + "]",
-                       "instruction content parts must contain only text");
+      if (!text || !text->IsString())
+        return invalid(part_path + ".text",
+                       "instruction text must be a string");
     }
   }
   std::vector<PromptCacheInputBoundary> boundaries;
