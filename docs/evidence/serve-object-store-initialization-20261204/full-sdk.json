@@ -1,0 +1,18 @@
+{
+  "version": "7.47.0",
+  "phase": "full",
+  "requests": [
+    {
+      "path": "/v1/conversations",
+      "status": 503,
+      "id": "req-47030ed2087ff55a5be76065f3fac6c9"
+    },
+    {
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "id": "req-1801e9667b0aa4e623407270c17774c1"
+    }
+  ],
+  "storageError": "object_io_error",
+  "answer": "42"
+}
