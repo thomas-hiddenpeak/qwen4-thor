@@ -433,4 +433,15 @@ ObjectReply BinaryStore::Close(const BinaryAccess& access, BinaryRead* read) {
   if (reply.commit_unknown) read->commit_unknown = true;
   return reply;
 }
+
+void BinaryStore::CloseBestEffort(
+    BinaryRead& read, std::chrono::steady_clock::time_point deadline) noexcept {
+  if (read.id.empty() || read.closed || read.commit_unknown) return;
+  try {
+    if (Close({read.scope, deadline, {}}, &read).ok()) return;
+  } catch (...) {
+    // Cleanup failures are counted independently of the original operation.
+  }
+  objects_.RecordAuxiliaryCleanupFailure();
+}
 }  // namespace q4t::server

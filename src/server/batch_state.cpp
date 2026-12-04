@@ -17,7 +17,6 @@
 namespace q4t::server {
 namespace {
 using namespace object_detail;
-using Clock = std::chrono::steady_clock;
 ObjectReply Invalid(std::string message, std::string param = "batch_id") {
   auto reply = Error(400, "invalid_request", std::move(message));
   reply.value = Object({{"param", String(std::move(param))}});
@@ -155,17 +154,6 @@ ObjectReply Commit(ObjectStore& objects, const BinaryAccess& access,
   Identify(&reply, request.id);
   return reply;
 }
-void CleanupRead(ObjectStore& objects, BinaryRead* read) noexcept {
-  if (read->id.empty() || read->closed || read->commit_unknown) return;
-  try {
-    BinaryAccess access{
-        read->scope, Clock::now() + std::chrono::milliseconds(250), {}};
-    if (!BinaryStore(objects).Close(access, read).ok())
-      objects.RecordAuxiliaryCleanupFailure();
-  } catch (...) {
-    objects.RecordAuxiliaryCleanupFailure();
-  }
-}
 }  // namespace
 
 bool BatchTerminal(std::string_view status) {
@@ -208,7 +196,7 @@ ObjectReply BatchState::Create(const BinaryAccess& access,
   reply = binary.Open(access, ObjectKind::kFile, options.input_file_id, 3600,
                       &read);
   if (!reply.ok()) return reply;
-  ScopeExit cleanup([&] { CleanupRead(objects_, &read); });
+  ScopeExit cleanup([&] { binary.CloseBestEffort(read); });
   const auto id = reserved_id.empty() ? NewObjectId(ObjectKind::kBatch)
                                        : reserved_id;
   if (id.empty())
@@ -265,6 +253,8 @@ ObjectReply BatchState::Create(const BinaryAccess& access,
   // another acceptance decision after the atomic write succeeded.
   ObjectReply result;
   result.value = *mutations[1].data.Find("batch");
+  cleanup.Release();
+  binary.CloseBestEffort(read, access.deadline);
   return result;
 }
 

@@ -17,6 +17,7 @@
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/file_document_worker.h"
 #include "q4t/server/files.h"
+#include "q4t/server/grammar_process.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/moderations_plan.h"
 #include "q4t/server/embeddings_plan.h"
@@ -592,6 +593,62 @@ Q4T_TEST(batch_preparation_snapshot_dependencies_checked_before_atomic_publish) 
   InputSnapshot result;
   Q4T_CHECK(Ok(snapshots.Read(Access(), child, binding, {}, &result)) &&
             result.parts == std::vector<std::string>{std::string(part)});
+  return true;
+}
+
+namespace {
+auto DeferReadPinReaping() {
+  const auto deadline = Clock::now() + 2s;
+  while (detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects)) {
+    if (Clock::now() >= deadline)
+      throw std::runtime_error("previous Batch fixture worker was not reaped");
+    std::this_thread::sleep_for(1ms);
+  }
+  detail::DeferGrammarReapingForTesting(true);
+  return ScopeExit([] { detail::DeferGrammarReapingForTesting(false); });
+}
+}  // namespace
+
+Q4T_TEST(batch_creation_read_close_keeps_lookup_available) {
+  Fixture fixture;
+  std::string file;
+  {
+    ObjectStore objects(fixture.options);
+    file = ValidationInput(objects, {Response("first")}).file;
+  }
+  ObjectWorkerEntryForTesting("--q4t-object-worker-slow-read-close");
+  ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+  ObjectStore objects(fixture.options);
+  BatchState batches(objects);
+  auto reap = DeferReadPinReaping();
+  const auto created =
+      batches.Create(Access(), {file, "/v1/responses", Object()});
+  Q4T_CHECK(Ok(created) && created.value.GetString("status") == "validating");
+  Q4T_CHECK(Ok(batches.Retrieve(Access(), created.value.GetString("id"))));
+  const auto health = objects.Health();
+  Q4T_CHECK(health.workers_started == 1 &&
+            health.auxiliary_cleanup_failures == 0);
+  return true;
+}
+
+Q4T_TEST(batch_validation_read_close_keeps_row_available) {
+  Fixture fixture;
+  std::string id;
+  {
+    ObjectStore objects(fixture.options);
+    id = ValidationInput(objects, {Response("first")}).id;
+  }
+  ObjectWorkerEntryForTesting("--q4t-object-worker-slow-read-close");
+  ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+  ObjectStore objects(fixture.options);
+  auto reap = DeferReadPinReaping();
+  BatchValidation validation(objects, id, fixture.config);
+  Q4T_CHECK(Ok(validation.Step(Access())) && validation.Complete() &&
+            validation.RowsChecked() == 1);
+  Q4T_CHECK(Ok(BatchState(objects).Row(Access(), id, 0)));
+  const auto health = objects.Health();
+  Q4T_CHECK(health.workers_started == 1 &&
+            health.auxiliary_cleanup_failures == 0);
   return true;
 }
 

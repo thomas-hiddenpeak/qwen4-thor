@@ -169,16 +169,7 @@ ObjectReply BatchValidation::Fill() {
   auto result =
       binary.Open(access_, ObjectKind::kBatch, id_, 3600, &read);
   if (!result.ok()) return result;
-  ScopeExit close([&] {
-    try {
-      const BinaryAccess cleanup{
-          access_.scope, Clock::now() + std::chrono::milliseconds(250), {}};
-      if (!binary.Close(cleanup, &read).ok())
-        objects_.RecordAuxiliaryCleanupFailure();
-    } catch (...) {
-      objects_.RecordAuxiliaryCleanupFailure();
-    }
-  });
+  ScopeExit close([&] { binary.CloseBestEffort(read); });
   // A new bounded read pin cannot silently replace the original source.
   // Close it within this turn: fair scheduling may pause longer than a lease.
   if (OutputJson(BinaryManifestJson(read.manifest)) !=
@@ -190,6 +181,8 @@ ObjectReply BatchValidation::Fill() {
   chunk_ = std::move(bytes);
   chunk_at_ = 0;
   ++next_chunk_;
+  close.Release();
+  binary.CloseBestEffort(read, access_.deadline);
   return {};
 }
 
