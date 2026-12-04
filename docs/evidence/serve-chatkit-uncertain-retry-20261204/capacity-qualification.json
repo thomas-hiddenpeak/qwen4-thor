@@ -1,0 +1,64 @@
+{
+  "status": "SCOPED_RECOVERY_VERIFIED",
+  "source_commit": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+  "public_merge": "fa6b6dc2120bfbc7d69e83e5b639c9929a6ceaa0",
+  "engine": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+  "protocol": "09a779907f90ccc27f7aaf78984e5ff8ea77f91a25e41822ca1882e2c9297956",
+  "profile_digests": {
+    "primary": "21575ae795cc3fb201db0ef225cc47a27a7c49413eeef7508ded84998fa84075",
+    "light": "d6b31faac9391f68ec49a91eb889e9349627af1e7a8c16569c1b62883e0a8fdc"
+  },
+  "parent_engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "accepted_inputs": "c9274f37c1809bc8e32fd091567b9a77e9d0d55d7be244d7f66a84dfb015cb1a",
+  "registry": "f4cae495a850e3645cf53dc48aec99788dcfdb6f21d98566a1314e3ed4617730",
+  "reader_sha256": "35ef4fbf65ea0b9bc0a2f0cbded8a1f6128fc036b90befdee7bee7515fd0718a",
+  "prior_profiles": {
+    "primary": "4da7efa2092228896e5df23b0979eb8832839e9fe50e604e7ed19c3d910179a1",
+    "light": "84d85ff2f8316b611eaba35923e3d36c86ec1d445d25704cb12dc77a8a0e1db5"
+  },
+  "prior_capacity_bytes_reconstructed": true,
+  "model_starts_in_qualification": 0,
+  "release_issued": false,
+  "sampled_clock_quality_open": true,
+  "negative_controls": [
+    "light/configuration",
+    "light/double-post",
+    "light/double-write",
+    "light/false-clock-claim",
+    "light/false-model-recovery",
+    "light/gateway",
+    "light/missing-events",
+    "light/older-reader",
+    "light/other-capacity",
+    "light/other-lease",
+    "light/retry",
+    "light/wrong-revision",
+    "primary/configuration",
+    "primary/double-post",
+    "primary/double-write",
+    "primary/false-clock-claim",
+    "primary/false-model-recovery",
+    "primary/gateway",
+    "primary/missing-events",
+    "primary/older-reader",
+    "primary/other-capacity",
+    "primary/other-lease",
+    "primary/retry",
+    "primary/wrong-revision"
+  ],
+  "negative_controls_count": 24,
+  "models_in_measured_business": 2,
+  "business_http_requests": 22,
+  "business_generations": 6,
+  "independent_leases": {
+    "light": "f3b59a594fab4097116f9c8de85bab0348efaf045e79270e1ecdce8c3718ea33",
+    "primary": "f453c85700d50275cc971940de7064dd58b28f0ec219b01aa617c6ce7e3723e2"
+  },
+  "strict_samples": {
+    "light": 48,
+    "primary": 41
+  },
+  "source_tests": 6,
+  "inventory_mutations": 41,
+  "inventory_sources": 1422
+}

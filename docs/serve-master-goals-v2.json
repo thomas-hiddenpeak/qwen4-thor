@@ -1489,6 +1489,7 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "light_clock_root_cause": "open"
       }
     },
@@ -4209,6 +4210,7 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "light_clock_root_cause": "open"
       }
     },
@@ -5405,6 +5407,7 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "light_clock_root_cause": "open"
       }
     },
@@ -11887,6 +11890,7 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "light_clock_root_cause": "open"
       }
     },
