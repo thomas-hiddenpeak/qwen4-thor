@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+ASR 和 TTS 受压时，四版 Python 与两版 Node SDK 均将实机返回的 503 解码为 `InternalServerError`，并保留各自的资源耗尽错误码。36 次本机 HTTP 回放使用原始响应体，六版客户端均读回中文转写、24 kHz WAV 和 Chat 答案。另表记录 Python 2.8.1 在主、轻两档真实服务上的 12 次请求。 [客户端回放与原始响应摘要](evidence/serve-managed-weight-charge-20261204/sdk-replay.json)
+
 Chat 嵌套字段报错已从 rev674 随默认包发行。核对 rev672 至 rev680 的五个登记包，rev672 使用旧实现，随后四包的请求校验和模板源码摘要均与已测修复一致。原候选的 14 次 SDK 请求包含 11 次带字段路径的 400 和 3 次正常流式回答。A01 已补登记首次发行版本，原始候选实测记录仍可查。 [登记包与 SDK 回执](evidence/serve-chat-field-paths-20261204/registered.json)
 
 合入语音修复的清单后，Files 分支仍有一处差异。容量读取器已更新，清单还记录着旧摘要。现已核对封包内的实际读取器并更新这一项。Thor 的 1,423 个源码锚点及 41 项变异检查通过，换回旧摘要或全零摘要均会报错。 [清单与已测封包](evidence/serve-file-expiration-form-20261204/inventory.json)

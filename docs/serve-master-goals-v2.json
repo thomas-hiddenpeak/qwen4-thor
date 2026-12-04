@@ -9851,6 +9851,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/sdk-replay.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
@@ -11994,6 +11995,26 @@
         "model_starts": 2,
         "requests": 9,
         "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
+      },
+      "speech_pressure_sdk_replay_20261204": {
+        "evidence": "evidence/serve-managed-weight-charge-20261204/sdk-replay.json",
+        "direct_rows": "evidence/serve-managed-weight-charge-20261204/sdk-direct.csv",
+        "original_measured_client": "python-2.8.1",
+        "real_profile_model_starts": 2,
+        "real_profile_requests": 12,
+        "client_replay_versions": [
+          "node-6.34.0",
+          "node-7.47.0",
+          "python-2.33.0",
+          "python-2.8.1",
+          "python-3.42.1",
+          "python-3.55.1"
+        ],
+        "replay_http_requests": 36,
+        "replay_typed_503s": 12,
+        "extra_gpu_requests": 0,
+        "new_model_starts": 0,
+        "altered_client_evidence_rejected": 10
       }
     },
     {
