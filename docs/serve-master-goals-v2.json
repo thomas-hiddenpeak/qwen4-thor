@@ -5258,13 +5258,17 @@
         }
       },
       "ambiguous_write_retry_20261204": {
-        "state": "targeted_cpu_verified",
+        "state": "primary_light_native_tls_verified",
         "issued": false,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
         "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
-        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json"
+        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
+        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
+        "accepted_model_starts": 2,
+        "accepted_sdk_requests": 10,
+        "prior_partial_model_starts": 1
       }
     },
     {
@@ -11697,13 +11701,17 @@
         "issued": false
       },
       "ambiguous_write_retry_20261204": {
-        "state": "targeted_cpu_verified",
+        "state": "primary_light_native_tls_verified",
         "issued": false,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
         "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
-        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json"
+        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
+        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
+        "accepted_model_starts": 2,
+        "accepted_sdk_requests": 10,
+        "prior_partial_model_starts": 1
       }
     },
     {
@@ -12048,13 +12056,17 @@
         "delivery": "evidence/serve-sdk-method-matrix-20261127/delivery.json"
       },
       "ambiguous_write_retry_20261204": {
-        "state": "targeted_cpu_verified",
+        "state": "primary_light_native_tls_verified",
         "issued": false,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
         "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
-        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json"
+        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
+        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
+        "accepted_model_starts": 2,
+        "accepted_sdk_requests": 10,
+        "prior_partial_model_starts": 1
       }
     },
     {
@@ -12546,13 +12558,17 @@
         }
       },
       "ambiguous_write_retry_20261204": {
-        "state": "targeted_cpu_verified",
+        "state": "primary_light_native_tls_verified",
         "issued": false,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
         "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
-        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json"
+        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
+        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
+        "accepted_model_starts": 2,
+        "accepted_sdk_requests": 10,
+        "prior_partial_model_starts": 1
       }
     },
     {
@@ -17939,13 +17955,17 @@
         }
       },
       "ambiguous_write_retry_20261204": {
-        "state": "targeted_cpu_verified",
+        "state": "primary_light_native_tls_verified",
         "issued": false,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
         "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
-        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json"
+        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
+        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
+        "accepted_model_starts": 2,
+        "accepted_sdk_requests": 10,
+        "prior_partial_model_starts": 1
       }
     },
     {

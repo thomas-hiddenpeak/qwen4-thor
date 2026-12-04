@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+原生 TLS 下，主档和轻量档都在独立 4 MiB 文件系统只剩一个空闲块时写出了事务日志。官方 Node SDK 收到 503 和原会话 ID，两档各只发出一次创建请求。同一模型在满盘期间答出 42，释放空间后均按原 ID 读回新旧两条会话。两次通过的租约共 10 个 SDK 请求、192 次严格监控采样。首次主档在存储工作进程的 60 秒重启窗口结束前读回，收到三次只读 503，已单独保留。这项实测使用候选程序，设备当时登记为 rev674。 [实机请求、回读与原失败](evidence/serve-ambiguous-write-retry-20261204/business.json)
+
 创建会话时，存储已提交但回执超时，旧版默认 Node SDK 一次调用会发出三次 POST，生成三个可读会话。修复后的核心在明确返回 `object_commit_unknown` 等结果时发送 `X-Should-Retry: false`，原生网关透传该指示。四版 Python 和两版 Node SDK 经原生网关及可选 nginx 的 12 个用例均只写入一次，随后均按原 ID 读回同一条记录。17 项原生 HTTP 与网关检查、6 项 Node 会话回归通过。当前完成 CPU 验证，下一步用发行候选作实机业务短验。 [SDK 请求与读回](evidence/serve-ambiguous-write-retry-20261204/wire.json) · [回归与程序来源](evidence/serve-ambiguous-write-retry-20261204/cpu.json)
 
 服务清单已同步到两个封包内实测的 v139 配置读取器。1,422 份源码登记和 41 项清单反例通过复核。 [源码清单复核](evidence/serve-object-store-initialization-20261204/reader-inventory.json)
