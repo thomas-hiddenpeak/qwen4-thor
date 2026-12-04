@@ -1,0 +1,213 @@
+{
+  "scope": "Seeded Chat probability and state when a short text prompt suffix follows a saved prefix.",
+  "observed_registration": 686,
+  "deployment": false,
+  "programs": {
+    "baseline": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+    "candidate": "85678d9b8cae2d1040669075e10833c298a43e3ae2cff620bde02ecd854192fb"
+  },
+  "old_protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102",
+  "measured_protocol": "be2267099b7d7469aa5c52803c7eeb90188982915daf57c6c2d7cd2357cfa0d9",
+  "build_inputs": 1351,
+  "compiled_protocol_inputs": 1124,
+  "source_before": "bb4196bac56ce6ba6d5c56bbd5b0a6a70b155b7c",
+  "reviewed_kernel_source": "4aa27a346b71b150b6749fbfeab6065b538e6ea6",
+  "sources": {
+    "include/q4t/model/model.h": "d64cf284cffe511b107c3996bf89330c664efe6b24ea6dd1be97fd3d202ed743",
+    "include/q4t/runtime/prefill_kernels.h": "b1bba2434e1a26d4240c9aa95c4371cf132fdc68c36c611069f1e9b8b1526f29",
+    "src/model/model.cu": "9cfc328c2ed41e651d40d8a834f359d639fa5bcfa2c3392dde6c9f57925ad03f"
+  },
+  "compiler_warnings": 0,
+  "sdk": "openai-python 3.55.1",
+  "sdk_real_calls": 8,
+  "real_model_starts": 3,
+  "strict_samples": 114,
+  "sampled_model_processes": 3,
+  "protected_files": 20,
+  "ports_released": true,
+  "affected_http": {
+    "baseline": {
+      "full": {
+        "status": 200,
+        "body": "263eef4a6e3eec4e4781a30df1ed575d80f2f622d364df813d597fb01e11393e",
+        "wire": "aaa08662988cddd36985f895ace0446c517853da3e7a440e2441df2d0c196a56",
+        "rows": 17,
+        "cached_tokens": 0,
+        "choices_sha256": "5c3a5908f42f1f1d698ea8940641e52d8f7f4a9a06ca5476d6dd039e2fb29cdc",
+        "first_logprob": -0.03834468639427284,
+        "text": "2026-12-03T01:36Z"
+      },
+      "cold": {
+        "status": 200,
+        "body": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf",
+        "wire": "82fa489a7dc4526ab587b6b930fd75ef509b90c4e7b9cacc1b0fa1c3074aae1a",
+        "rows": 17,
+        "cached_tokens": 0,
+        "choices_sha256": "3296928380ef6fc990259d066b23046101f28b5e99e76229598e31b0151bf186",
+        "first_logprob": -0.13183922175213647,
+        "text": "2026-12-03T01:36Z"
+      },
+      "warm": {
+        "status": 200,
+        "body": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf",
+        "wire": "47302089b106c1046ee24222fa8175cc2e61d27da2efc9ddf490349a2a89afc6",
+        "rows": 17,
+        "cached_tokens": 1104,
+        "choices_sha256": "3296928380ef6fc990259d066b23046101f28b5e99e76229598e31b0151bf186",
+        "first_logprob": -0.13183922175213647,
+        "text": "2026-12-03T01:36Z"
+      },
+      "chat": {
+        "status": 200,
+        "body": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+        "wire": "e8810c0559ad50d6d9b6117d10634fe2c67aec8b499fcc2f0ba4874a95a7a0f5",
+        "normal_chat": "42"
+      }
+    },
+    "candidate": {
+      "full": {
+        "status": 200,
+        "body": "263eef4a6e3eec4e4781a30df1ed575d80f2f622d364df813d597fb01e11393e",
+        "wire": "f795d00c5d8d43816c6ba31e2d67f3d3ff07121c57797cf252231579cd26c4b8",
+        "rows": 17,
+        "cached_tokens": 0,
+        "choices_sha256": "5c3a5908f42f1f1d698ea8940641e52d8f7f4a9a06ca5476d6dd039e2fb29cdc",
+        "first_logprob": -0.03834468639427284,
+        "text": "2026-12-03T01:36Z"
+      },
+      "cold": {
+        "status": 200,
+        "body": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf",
+        "wire": "24f1dbc6a823b02ce46ab00396b077f45cff23aa246f79eb957aa4d5af7038ba",
+        "rows": 17,
+        "cached_tokens": 0,
+        "choices_sha256": "5c3a5908f42f1f1d698ea8940641e52d8f7f4a9a06ca5476d6dd039e2fb29cdc",
+        "first_logprob": -0.03834468639427284,
+        "text": "2026-12-03T01:36Z"
+      },
+      "warm": {
+        "status": 200,
+        "body": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf",
+        "wire": "643cce9a78468250aeb6fce33e70d4a68dccdb2c5c5dfb3de9ca7216314ddee5",
+        "rows": 17,
+        "cached_tokens": 1104,
+        "choices_sha256": "5c3a5908f42f1f1d698ea8940641e52d8f7f4a9a06ca5476d6dd039e2fb29cdc",
+        "first_logprob": -0.03834468639427284,
+        "text": "2026-12-03T01:36Z"
+      },
+      "chat": {
+        "status": 200,
+        "body": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+        "wire": "1f0051866ed109dba35043d71e707ee122a769df7ff3468d965bea6a5bb2d95d",
+        "normal_chat": "42"
+      }
+    }
+  },
+  "predecessor_rejected": "streamed choices or log probabilities differ across cache paths",
+  "candidate_whole_cold_warm": {
+    "prompt_tokens": 1111,
+    "restored_tokens": 1104,
+    "probability_rows": 17,
+    "choices_sha256": "5c3a5908f42f1f1d698ea8940641e52d8f7f4a9a06ca5476d6dd039e2fb29cdc"
+  },
+  "same_named_request_and_literal_inputs": true,
+  "actor_sha256": "d09791c4d1ea50e7eda420f82927701566eeabbd24daaf72821afa61eeb1d567",
+  "archived_actor_sha256": "10344413618000216256646ab217bfe15490a41954a7dbde5711d2882634b3fc",
+  "frozen_request_digests": {
+    "full": "559f92a251273d40c50624596f159c73ecb3f098e8c6892a3cf41c9a2f905ee8",
+    "cold": "07f043b762f61c3756cd434dffa7274e08d5abed57b35ae6070673cd164abac5",
+    "warm": "07f043b762f61c3756cd434dffa7274e08d5abed57b35ae6070673cd164abac5",
+    "chat": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488"
+  },
+  "numerical_probe": "The source request fixes seed 53 and adds a first-digit bias and frequency penalty to observe every target probability. The ordinary Chat uses the unchanged arithmetic question and no such bias.",
+  "whole_matches_first_public_http": true,
+  "predecessor_template_control": {
+    "status": "PINNED_SOURCE_SPECIFIC_ORACLE",
+    "full_tokens": 1111,
+    "restore_tokens": 1104,
+    "tail_tokens": 7,
+    "choice_rows": 17,
+    "whole_choices_sha256": "5c3a5908f42f1f1d698ea8940641e52d8f7f4a9a06ca5476d6dd039e2fb29cdc",
+    "whole_wire": "8d4614e13fc0d1d8099ba02b074cdc6e175237a1e3f6b6fb0467935d5e8277a9",
+    "first_attempt_lease": "46069b4f58d4f408f4b17b0a996dabfcf7927a244a7c35571738b081e7269bfe",
+    "old_source_tokens": 1114,
+    "old_source_boundary": 1107,
+    "rendered_prompt": "83bc6ecce39a2e414b39208c19e9d6fb9c068b62ca2e92d260d9cf93b4f4b946",
+    "archived_prompt": "6f938aef6bce6f14dcca3cd8744bd7490dfd9da61b79ce08da8071439e8a1950",
+    "grammar": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+    "differences": [
+      "kRefusalInstruction"
+    ],
+    "implicit_eligible_reads": [
+      1064,
+      1104
+    ],
+    "referenced_older_instruction": "8151a63a70fe03ec58b2beacee8b26f6e5530ac2be4c01b6bf4f23fce7d7dbeb",
+    "current_instruction": "5563ebcbbec868fd1f37343f2ee10bc64433c6d6f64737f4315b4870baead3f0",
+    "ordered_token_ids": "40092b9a713cb607910dea63a7ca81fc049be0e9d3d4a8d408be577599c994cd",
+    "actor_or_original_requests_render_identically": true,
+    "production_source_projectors": {
+      "prior": "60975feb07546688a5fc9551f3dd4086c83f3bd82262ca58ee502956b029496f",
+      "current": "a945a3b949052ea32705fe5f94359656185721498049e23cc8fec8a5a4f66cde"
+    },
+    "public_control": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+    "candidate": "85678d9b8cae2d1040669075e10833c298a43e3ae2cff620bde02ecd854192fb",
+    "preserved_initial_attempt": {
+      "service_starts": 1,
+      "sdk_calls": 1,
+      "real_http_status": 200,
+      "model_exit": 0,
+      "ports_released": true
+    },
+    "retained_failure": "The first uninstrumented public baseline returned 1111 tokens. The earlier 1114-token reference used a different reviewed instruction. No candidate or state probe ran in that attempt."
+  },
+  "archived_research_template_check": {
+    "prompt_tokens": 1114,
+    "restored_tokens": 1107,
+    "probability_rows": 17,
+    "choices_sha256": "f21862a2524459dc83b4d1e851d8ac6f6b171c6dca96e37e50a9dbb825d9aaa4"
+  },
+  "normal_chat": [
+    "42",
+    "42"
+  ],
+  "state_handoff": {
+    "boundaries": [
+      127,
+      128,
+      256,
+      257
+    ],
+    "decode": 258,
+    "two_slots": true,
+    "log": "2cb0f4aad01a893d079949a39e6669bd01160b8452be1b4b615e47280c338883",
+    "probe": "cac097f4dbaa411ea8f1ff589ce96bfc75c0a6d6161140a54d634424afbeb36e"
+  },
+  "cpu_scope_cases": [
+    "vision_prefill_kernel_scope_restores_decode_on_return_and_exception",
+    "vision_prefill_kernel_scope_does_not_change_another_worker"
+  ],
+  "sdk_offline_replays": 4,
+  "rejected_stream_mutations": {
+    "replayed response ID": "three distinct completions are required",
+    "changed selected probability": "streamed choices or log probabilities differ across cache paths",
+    "changed alternative probability": "streamed choices or log probabilities differ across cache paths",
+    "unrestored prefix": "only the warm prompt should report a partial cache hit",
+    "missing stop": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/agent-clock-context-src/build/text-prefill-handoff/stream-controls/missing-stop.wire did not finish its choice"
+  },
+  "audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1424,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "lease_sha256": "e58e1360c17ee168a68ef66f8ce7e681ab525e947913a78f3bb4b8015734747b",
+  "plan_sha256": "4f75ce9f03ddc39b6814e02bcc31bd03683a310d09575c4312b52b998b0f72fd",
+  "historical_layer_probe": "f811b4690d80a5c78feac2421307323061882d3ea72a153d2d504c07e681d3d0",
+  "scope_limit": "The default-sampling clock refusal and mixed-batch behavior were not qualified by this fixed-seed, single-request cache comparison."
+}
