@@ -5445,6 +5445,8 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/inventory.json",
+        "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-files-business-20261110/README.md",
         "evidence/serve-files-delivery-20261110/README.md",
         "evidence/serve-uploads-business-20261110/README.md",
@@ -5768,6 +5770,15 @@
         ],
         "offline_sdk_encoders": 6,
         "registered_revision_during_test": 680
+      },
+      "files_capacity_switch_20261204": {
+        "state": "two_capacities_and_previous_program_accepted",
+        "evidence": "evidence/serve-file-expiration-form-20261204/managed.json",
+        "issued": false,
+        "previous_revision": 680,
+        "model_starts": 2,
+        "requests": 9,
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
       }
     },
     {
@@ -9836,6 +9847,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/inventory.json",
+        "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
@@ -11968,6 +11981,15 @@
         ],
         "offline_sdk_encoders": 6,
         "registered_revision_during_test": 680
+      },
+      "files_capacity_switch_20261204": {
+        "state": "two_capacities_and_previous_program_accepted",
+        "evidence": "evidence/serve-file-expiration-form-20261204/managed.json",
+        "issued": false,
+        "previous_revision": 680,
+        "model_starts": 2,
+        "requests": 9,
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
       }
     },
     {
@@ -16264,6 +16286,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/inventory.json",
+        "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-observed-startup-floor-20261202/delivery.json",
@@ -18440,6 +18464,15 @@
         "binary_sha256": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+      },
+      "files_capacity_switch_20261204": {
+        "state": "two_capacities_and_previous_program_accepted",
+        "evidence": "evidence/serve-file-expiration-form-20261204/managed.json",
+        "issued": false,
+        "previous_revision": 680,
+        "model_starts": 2,
+        "requests": 9,
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
       }
     },
     {
