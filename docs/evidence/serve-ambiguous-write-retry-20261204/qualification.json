@@ -1,0 +1,47 @@
+{
+  "status": "PASS_AMBIGUOUS_WRITE_PRIMARY_LIGHT",
+  "business": "ef759147804851bf004d8ee2fc9d289c5f04a7dbd547b00e3536946dac96b8e7",
+  "source_commit": "86d0e761bc981d4934e1d0c87b0001898790bec2",
+  "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "protocol": "df3077b8fe138beeee49a854f706112947b66122bdbde55cb4a63d13f571d4b8",
+  "roles": {
+    "primary": "4da7efa2092228896e5df23b0979eb8832839e9fe50e604e7ed19c3d910179a1",
+    "light": "84d85ff2f8316b611eaba35923e3d36c86ec1d445d25704cb12dc77a8a0e1db5"
+  },
+  "registry": "22b32e32f392ec78e3961eda8666f0006397eeafec4bb870ea8163cef66d3756",
+  "predecessor_manifests": {
+    "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+    "fallback": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c"
+  },
+  "predecessor_profiles": {
+    "primary": "bf9cfca5bf9fd9e421309b38a7b13d9bfdcd2a13b2831ad0ef6b1a4467dffef3",
+    "light": "827ef1c9efca9a844b60c8b29277d0549e531a3537fb0c444ee9b2de586a6a0a"
+  },
+  "reader_sha256": "e24b00940b7b734afe8035a0e444b740cabd4c7cdb2b38c3494a0a59ac4307bc",
+  "old_reader_sha256": "12b154565696f90f45785b4f03ec673476b20572c713e69a7dc054bcb405af90",
+  "controls": {
+    "primary-old-reader": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+    "primary-healthy-model": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-storage-read": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-failure-code": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-duplicate-write": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-retry-header": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-wrong-role": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-wrong-lease": "uncertain writes after durable journal publication differs from this capacity",
+    "primary-renderer-drift": "qualification needs the issued profile and pending delivery handoff",
+    "primary-wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light-old-reader": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+    "light-healthy-model": "uncertain writes after durable journal publication differs from this capacity",
+    "light-storage-read": "uncertain writes after durable journal publication differs from this capacity",
+    "light-failure-code": "uncertain writes after durable journal publication differs from this capacity",
+    "light-duplicate-write": "uncertain writes after durable journal publication differs from this capacity",
+    "light-retry-header": "uncertain writes after durable journal publication differs from this capacity",
+    "light-wrong-role": "uncertain writes after durable journal publication differs from this capacity",
+    "light-wrong-lease": "uncertain writes after durable journal publication differs from this capacity",
+    "light-renderer-drift": "qualification needs the issued profile and pending delivery handoff",
+    "light-wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "registered_prompt_allowance": 4096,
+  "prior_capacity_bytes_restored": true,
+  "deployed": false
+}

@@ -67,6 +67,90 @@ class RegistrationTests(unittest.TestCase):
         return version_store.execute(self.binding,dict(sequence=2,op='commit',
             request_id=str(uuid.uuid4()),expected_revision=value['revision'],candidate=candidate))
 
+    def repack_old_build_receipt(self):
+        directory = self.base.fixture.directory/'same-programs'
+        shutil.copytree(self.base.old, directory)
+        native = directory/'native-build.json'
+        before = native.read_bytes()
+        data = json.loads(before)
+        native.chmod(0o600)
+        native.write_bytes(json.dumps(data, indent=4, sort_keys=True).encode() + b'\n')
+        native.chmod(0o400)
+        self.assertNotEqual(before, native.read_bytes())
+        manifest_path = directory/'manifest.json'
+        manifest = bundle.engine.read(manifest_path)
+        manifest['files']['native-build.json'] = bundle.engine.sha(native)
+        bundle.engine.save(manifest_path, manifest)
+        digest = bundle.engine.sha(manifest_path)
+        launcher = directory/'bin/q4t'
+        launcher.chmod(0o700)
+        launcher.write_bytes(bundle.launcher(digest, manifest['python']['path']))
+        launcher.chmod(0o500)
+        return dict(package=str(directory), manifest_sha256=digest)
+
+    def test_new_cycle_rejects_metadata_only_repack_before_state_creation(self):
+        alias = self.repack_old_build_receipt()
+        self.assertNotEqual(alias['manifest_sha256'], self.fallback['manifest_sha256'])
+        cycle = str(uuid.uuid4())
+        with self.assertRaisesRegex(ledger.LedgerError, 'different executable or service code'):
+            contract.prepare(self.root, alias, self.fallback, cycle,
+                             fallback_acceptance=self.receipt)
+        historical = contract.qualify(self.root, alias, self.fallback, cycle,
+                                      fallback_acceptance=self.receipt).registration
+        self.assertEqual(contract.verify(historical), historical)
+        with self.assertRaisesRegex(ledger.LedgerError, 'different executable or service code'):
+            self.install(historical)
+        self.assertFalse(manager.present(self.state))
+        self.assertEqual((self.state/'ledger.json').read_bytes(), self.core_before)
+
+    def test_existing_repacked_cycle_can_resume_and_be_replaced(self):
+        alias = self.repack_old_build_receipt()
+        cycle = str(uuid.uuid4())
+        historical = contract.qualify(self.root, alias, self.fallback, cycle,
+                                      fallback_acceptance=self.receipt).registration
+        with mock.patch.object(contract, 'require_distinct_programs'):
+            self.install(historical)
+        self.install(historical)
+        self.assertEqual(self.load()['registry']['cycle_id'], cycle)
+        self.install(self.registration, expected=cycle)
+        self.assertEqual(self.load()['registry']['cycle_id'], self.registration['registry']['cycle_id'])
+
+    def test_gateway_or_controller_only_change_is_a_distinct_program(self):
+        qualified = contract.verified_qualification(self.registration)
+        duplicate = qualified._replace(primary=copy.deepcopy(qualified.fallback))
+        with self.assertRaises(ledger.LedgerError):
+            contract.require_distinct_programs(duplicate)
+        for kind in ('gateway', 'controller'):
+            with self.subTest(kind=kind):
+                changed = duplicate._replace(primary=copy.deepcopy(duplicate.primary))
+                if kind == 'gateway':
+                    changed.primary['binding']['ingress_sha256'] = '0'*64
+                else:
+                    path = 'source/tools/serve_recovery/controller.py'
+                    changed.primary['manifest']['files'][path] = '0'*64
+                contract.require_distinct_programs(changed)
+
+    def test_interrupted_legacy_repack_keeps_exact_intent_retry(self):
+        alias = self.repack_old_build_receipt()
+        cycle = str(uuid.uuid4())
+        historical = contract.qualify(self.root, alias, self.fallback, cycle,
+                                      fallback_acceptance=self.receipt).registration
+        original_write = store.Store.write_all
+        def interrupt_intent(fd, raw):
+            if b'q4t-version-registration-intent-v1' in raw:
+                os.write(fd, raw[:127])
+                raise OSError('interrupted legacy intent')
+            original_write(fd, raw)
+        with mock.patch.object(contract, 'require_distinct_programs'), \
+                mock.patch.object(store.Store, 'write_all', side_effect=interrupt_intent), \
+                self.assertRaisesRegex(OSError, 'interrupted legacy intent'):
+            self.install(historical)
+        temporary = self.state/manager.DIRECTORY/(cycle+'.json.new')
+        self.assertEqual(temporary.stat().st_size, 127)
+        self.install(historical)
+        self.assertFalse(temporary.exists())
+        self.assertEqual(self.load()['registry'], historical['registry'])
+
     def test_exact_qualification_registration_and_later_replay_keep_consumed_state(self):
         contract.verify(self.registration)
         self.install();spent = self.consume()

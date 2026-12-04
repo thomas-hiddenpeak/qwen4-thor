@@ -104,7 +104,7 @@ def qualified_intent(value, binding, *, read_bundle=bundle.verify):
 
 
 def install(state, registration, *, request_id, expected_cycle):
-    version_contract.verify(registration)
+    qualified = version_contract.verified_qualification(registration)
     ledger.require(request_id == registration['registry']['cycle_id'] and
         (expected_cycle is None or ledger.identifier(expected_cycle)),
         'version registration request identity')
@@ -121,6 +121,13 @@ def install(state, registration, *, request_id, expected_cycle):
         core = locked.enter_context(store.Store(state,desc['service_id']))
         ledger.require(core.state['desired'] == 'STOPPED' and not any(core.state['active'].values()),
                        'version registration requires durable stopped authority')
+        # A previously started intent can replay under its original contract.
+        # immutable_json verifies even a torn prefix against the original input.
+        # Check new cycles before creating the version-recovery state markers.
+        if not any(os.path.lexists(state / name / (request_id + suffix))
+                   for name in (DIRECTORY, RESERVE_DIRECTORY)
+                   for suffix in ('.json', '.json.new')):
+            version_contract.require_distinct_programs(qualified)
         directory = state/DIRECTORY
         if not os.path.lexists(directory):
             directory.mkdir(mode=0o700);publication_files.sync(state)

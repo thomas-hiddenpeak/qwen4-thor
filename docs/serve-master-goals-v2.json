@@ -4255,6 +4255,8 @@
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
         "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
@@ -5285,18 +5287,6 @@
         "registered_revision": 676,
         "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
-      "registered_object_initialization_676": {
-        "revision": 676,
-        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
-        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
-        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
-        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
-        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
-        "predecessor": 674,
-        "managed_model_starts": 2,
-        "managed_sdk_requests": 9
-      },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
         "issued": false,
@@ -5308,7 +5298,27 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     },
     {
@@ -9802,7 +9812,9 @@
         "evidence/serve-hosted-tool-history-20261203/main.json",
         "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
-        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
+        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11751,7 +11763,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {
@@ -12004,7 +12024,9 @@
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
         "evidence/serve-vault-name-bounds-20261130/capacity.json",
-        "evidence/serve-vector-batch-presentation-20261130/native-checks.json"
+        "evidence/serve-vector-batch-presentation-20261130/native-checks.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12106,7 +12128,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {
@@ -12413,6 +12443,8 @@
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
         "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
@@ -12605,18 +12637,6 @@
         "registered_revision": 676,
         "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
-      "registered_object_initialization_676": {
-        "revision": 676,
-        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
-        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
-        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
-        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
-        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
-        "predecessor": 674,
-        "managed_model_starts": 2,
-        "managed_sdk_requests": 9
-      },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
         "issued": false,
@@ -12628,7 +12648,27 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     },
     {
@@ -12936,7 +12976,7 @@
     {
       "id": "R06",
       "required": true,
-      "state": "delivered",
+      "state": "implementation_in_progress",
       "implementation": "已验证旧版本有界自动回退、持久预算与防振荡",
       "acceptance": "已验证旧版本有界自动回退、持久预算与防振荡",
       "depends_on": [
@@ -12944,6 +12984,9 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-distinct-version-fallback-20261204/business.json",
+        "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
+        "evidence/serve-distinct-version-fallback-20261204/registration.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -12967,6 +13010,7 @@
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
         "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
@@ -13016,7 +13060,9 @@
           "title": "可用交付与继续总目标"
         }
       ],
-      "remaining": [],
+      "remaining": [
+        "Register the guarded release with its previously accepted executable and hand it to operators."
+      ],
       "capability_upgrade": {
         "state": "actual_profiles_and_package_passed_version_and_delivery_pending",
         "plan": "docs/SERVE_CAPABILITY_UPGRADE_2026-11-12.md",
@@ -13234,6 +13280,25 @@
       },
       "mediawiki_search_20261202": {
         "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+      },
+      "distinct_fallback_20261204": {
+        "state": "two_real_automatic_switches_passed_guarded_release_pending",
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/registration.json",
+        "targeted_cpu": 45,
+        "historical_registration_replay": true,
+        "previous_primary": "rev674",
+        "candidate_primary": "rev676",
+        "next_guarded_candidate": "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
+        "business": "evidence/serve-distinct-version-fallback-20261204/business.json"
+      },
+      "guarded_operator_source_20261204": {
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
+        "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+        "registered_sources": 86,
+        "rejected_mismatched_commits": 2,
+        "model_actions": 0,
+        "cold_executed": false,
+        "day_hours_executed": 0
       },
       "registered_distinct_binary_fallback_676": {
         "previous_revision": 674,
@@ -16014,6 +16079,9 @@
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
         "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+        "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
@@ -18033,6 +18101,36 @@
         "registered_revision": 676,
         "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
+      "ambiguous_write_retry_20261204": {
+        "state": "primary_light_native_tls_verified",
+        "issued": false,
+        "stock_sdk_gateway_pairs": 12,
+        "fixed_posts_per_call": 1,
+        "previous_posts_per_call": 3,
+        "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
+        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
+        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
+        "accepted_model_starts": 2,
+        "accepted_sdk_requests": 10,
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
+      },
+      "guarded_operator_source_20261204": {
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
+        "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+        "registered_sources": 86,
+        "rejected_mismatched_commits": 2,
+        "model_actions": 0,
+        "cold_executed": false,
+        "day_hours_executed": 0
+      },
       "release_revision_674": {
         "revision": 674,
         "state": "STOPPED",
@@ -18053,19 +18151,6 @@
         "predecessor": 674,
         "managed_model_starts": 2,
         "managed_sdk_requests": 9
-      },
-      "ambiguous_write_retry_20261204": {
-        "state": "primary_light_native_tls_verified",
-        "issued": false,
-        "stock_sdk_gateway_pairs": 12,
-        "fixed_posts_per_call": 1,
-        "previous_posts_per_call": 3,
-        "cpu": "evidence/serve-ambiguous-write-retry-20261204/cpu.json",
-        "wire": "evidence/serve-ambiguous-write-retry-20261204/wire.json",
-        "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
-        "accepted_model_starts": 2,
-        "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
       }
     },
     {
@@ -18156,6 +18241,7 @@
         "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": null,
@@ -18936,6 +19022,15 @@
         "sdk_requests_in_recovery": 34,
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 672
+      },
+      "guarded_operator_source_20261204": {
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
+        "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+        "registered_sources": 86,
+        "rejected_mismatched_commits": 2,
+        "model_actions": 0,
+        "cold_executed": false,
+        "day_hours_executed": 0
       },
       "registered_object_initialization_676": {
         "revision": 676,
