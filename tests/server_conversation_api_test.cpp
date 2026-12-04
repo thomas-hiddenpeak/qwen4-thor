@@ -160,17 +160,24 @@ Q4T_TEST(conversation_api_large_inline_body_round_trips_after_store_restart) {
 // Test-only real HTTP transport around the production handler and storage.
 // The fixed synthetic bearer->scope mapping is not production authentication.
 int ConversationApiFixture(int argc, char** argv) {
+  const bool lost_receipt =
+      argc == 3 && std::string_view(argv[1]) ==
+                       "--conversation-commit-receipt-fixture";
   const bool chat =
       argc == 3 && std::string_view(argv[1]) == "--chat-storage-api-fixture";
   const bool evals = argc == 3 && std::string_view(argv[1]) == "--evals-api-fixture";
   if (argc != 3 ||
-      (!evals && !chat && std::string_view(argv[1]) != "--conversation-api-fixture"))
+      (!evals && !chat && !lost_receipt &&
+       std::string_view(argv[1]) != "--conversation-api-fixture"))
     return -1;
   try {
     const auto directory = fs::absolute(argv[2]);
     fs::create_directories(directory);
     ObjectStoreOptions options;
     options.directory = (directory / "objects").string();
+    ObjectWorkerEntryForTesting(
+        lost_receipt ? "--q4t-object-worker-commit-pause" : "");
+    ScopeExit reset_worker([] { ObjectWorkerEntryForTesting({}); });
     ObjectStore objects(options);
     const int listener = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (listener < 0) return 1;
@@ -267,9 +274,15 @@ int ConversationApiFixture(int argc, char** argv) {
         if (!detail::WriteAll(fd, "data: [DONE]\n\n")) return 3;
         continue;
       }
-      detail::SendSimple(fd, result.http_status, result.ok() ? "OK" : "Error",
-                         output, "application/json", {},
-                         result.value.GetString("allow"));
+      if (result.ok()) {
+        detail::SendSimple(fd, result.http_status, "OK", output,
+                           "application/json", {},
+                           result.value.GetString("allow"));
+      } else {
+        detail::SendError(fd, result.http_status, result.ClientMessage(), {},
+                          result.ClientCode(), result.value.GetString("param"),
+                          result.value.GetString("allow"));
+      }
     }
   } catch (const std::exception& error) {
     std::fprintf(stderr, "Conversation fixture: %s\n", error.what());

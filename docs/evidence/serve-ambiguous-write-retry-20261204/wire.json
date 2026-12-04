@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-04",
+  "environment": "Jetson AGX Thor, isolated loopback and test-owned object stores",
+  "operation": "One stock SDK conversations.create call per case; SDK default retry count.",
+  "fault": "The real object worker pauses after durable commit and before sending its reply. The caller times out and terminates its own worker.",
+  "outcome": "Each HTTP POST returned 504 object_commit_unknown. Every reported ID and the exact original fixture metadata were retrieved from reopened native storage. All responses omitted Retry-After.",
+  "sdk_calls": 15,
+  "http_posts": 19,
+  "distinct_readable_objects": 19,
+  "model_starts": 0,
+  "cases": [
+    {
+      "server": "before",
+      "entry": "direct",
+      "client": "node-7.47.0",
+      "http_posts": 3,
+      "fixture_sha256": "3aa11f70dec6ef239bd1dc9e3763a204946831c1fc6dadbbec6d693ff3a07284",
+      "gateway_sha256": null,
+      "raw_client_capture_sha256": "6ed95f507680728e513f2567e5166daf9c360605ae21e2c57b2c07409a908e49",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-18f2259fcf1626ad9373fbf961fb3c6a"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-12d99853c567578bd9a94aec9d7b3505",
+          "durable_conversation": "conv_8587e9d9ebf6d59ac128819354350e5c",
+          "x_should_retry": null
+        },
+        {
+          "x_request_id": "req-9d957b34231d109f74c955cab26e2fd4",
+          "durable_conversation": "conv_25492a77eff0236de9137446ef5098b5",
+          "x_should_retry": null
+        },
+        {
+          "x_request_id": "req-18f2259fcf1626ad9373fbf961fb3c6a",
+          "durable_conversation": "conv_076c40f3cf585a5e54c131426d35b2f9",
+          "x_should_retry": null
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "old-ingress",
+      "client": "node-7.47.0",
+      "http_posts": 3,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "raw_client_capture_sha256": "61db53b1587d5d2fbb390957d01aab42eccb192c9dd25aeb8a5a2b40c433d996",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-056a93359c52a76082b1d50192a8322f"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-0308526e5b44ee9543d916fded25cc21",
+          "durable_conversation": "conv_1b364f756ecbb8d52cf762f34b9f67aa",
+          "x_should_retry": null
+        },
+        {
+          "x_request_id": "req-f19ff62811c4b6028d9f138e68af38de",
+          "durable_conversation": "conv_fd2203acb8be1207d5421e1b67124540",
+          "x_should_retry": null
+        },
+        {
+          "x_request_id": "req-056a93359c52a76082b1d50192a8322f",
+          "durable_conversation": "conv_668c7f23a73c2705f5bdb2bb89b11745",
+          "x_should_retry": null
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "direct",
+      "client": "node-7.47.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": null,
+      "raw_client_capture_sha256": "8d349ecd07b968ede126b99c17c564e8b06955d028b047f9eda17c0d1378dab8",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-967bd48fe2e6d28671257b3a4e0b255f"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-967bd48fe2e6d28671257b3a4e0b255f",
+          "durable_conversation": "conv_46240e252ad73d81bcc087a25519d9b7",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "native",
+      "client": "python-2.8.1",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "raw_client_capture_sha256": "e457441788922dd56282ede951433b45c011263ebded07163d134b329c2efcf8",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-aac0279f9ff1034c53db238d1c7266fa",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-aac0279f9ff1034c53db238d1c7266fa",
+          "durable_conversation": "conv_bc17294d541a8efe0d97cf68710194c0",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "native",
+      "client": "python-2.33.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "raw_client_capture_sha256": "a38fe73b489e164d153e7744923c8daccc57f51075b35ae91e5deef9e53e0762",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-39fa76b6fcb5434b17da2459969df661",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-39fa76b6fcb5434b17da2459969df661",
+          "durable_conversation": "conv_930e7128314a6c6dcbd4df80dccb0b45",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "native",
+      "client": "python-3.42.1",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "raw_client_capture_sha256": "cfffa61d5d04a3d5c3b5343a50727fc6faf40e0a266caea51fd14604424667f7",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-8425fd91bd2fd8d99dcab89cda1f4977",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-8425fd91bd2fd8d99dcab89cda1f4977",
+          "durable_conversation": "conv_69dca26ec66af23447ab82cbc6313769",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "native",
+      "client": "python-3.55.1",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "raw_client_capture_sha256": "0996aad3a453d9aa0a428aa7c961b63f274c80a2ed20299ea08be14f0c2730ff",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-32748fb34d40ee1ed763f4c1cdfa6a4f",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-32748fb34d40ee1ed763f4c1cdfa6a4f",
+          "durable_conversation": "conv_61c1c66086ac789eaa6bc940ba59e9be",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "native",
+      "client": "node-6.34.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "raw_client_capture_sha256": "070f1fc4a69731f76d47598b91bffa74a16a9d8c265916c56f3486cf2a69461d",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-290ee83a28ecb28150f7e6c060d85c09"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-290ee83a28ecb28150f7e6c060d85c09",
+          "durable_conversation": "conv_b0af93a110b3b9c80fb571dd5309783d",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "native",
+      "client": "node-7.47.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "raw_client_capture_sha256": "312f533a727eb11f0e510df25caf3938dc2f4289c50e4804a06ec514dd93ae6f",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-f421a801d6f7ff2bc2213894729d7293"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-f421a801d6f7ff2bc2213894729d7293",
+          "durable_conversation": "conv_f6a9049bd513572f0bdea2afd13aa5e7",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "nginx",
+      "client": "python-2.8.1",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "raw_client_capture_sha256": "1c94a67ccf4a420fb1d15e7d7ad4eacc447d89aad90c9797604b6126e696162a",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-06049554136a2664d77374ac67cc6dfe",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-06049554136a2664d77374ac67cc6dfe",
+          "durable_conversation": "conv_51290734b532791242295e9caa517f1c",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "nginx",
+      "client": "python-2.33.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "raw_client_capture_sha256": "9e03f2f1976669c068e7bfb93def464966b96951247406a602c3c34a033ae181",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-7bfe2729e06dcf507dac1d834f60321a",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-7bfe2729e06dcf507dac1d834f60321a",
+          "durable_conversation": "conv_577704cf8e1c12bec3945ea5b174d60f",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "nginx",
+      "client": "python-3.42.1",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "raw_client_capture_sha256": "5ba2767e649f90770236a330a1528ec49dba3bcff8fbe87d26093163be9535d7",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-53b6d217dcb4c9c6020701de574cccf0",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-53b6d217dcb4c9c6020701de574cccf0",
+          "durable_conversation": "conv_3dee1d8c04585365992fe43c65e04b73",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "nginx",
+      "client": "python-3.55.1",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "raw_client_capture_sha256": "a7aad0978003889f9cc610bb954381000e36bd5a34661fc453b42d03f0f3e200",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "trace": "req-6fa6e841f687cc34050955bd655a5906",
+        "class": "InternalServerError"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-6fa6e841f687cc34050955bd655a5906",
+          "durable_conversation": "conv_f38ed6824965a792735c1d9986867446",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "nginx",
+      "client": "node-6.34.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "raw_client_capture_sha256": "77e9bdf6fd2aaa3acea8593be9dd1d97796c78fc0a5cac66fddf5f1e86e13a24",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-fb695aa6444fe368602ed1c7150862e0"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-fb695aa6444fe368602ed1c7150862e0",
+          "durable_conversation": "conv_959b2a3e5d46a3843d49085add51bb9f",
+          "x_should_retry": "false"
+        }
+      ]
+    },
+    {
+      "server": "after",
+      "entry": "nginx",
+      "client": "node-7.47.0",
+      "http_posts": 1,
+      "fixture_sha256": "50e3c0386416e80d1981ecc7373dd3ee5694986c9bd259e8175610a89d02d2af",
+      "gateway_sha256": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+      "raw_client_capture_sha256": "b9dbcf59e64636c31dea306f2643c72cd81dbff1d731fdc19411d00316e5af71",
+      "final_sdk_error": {
+        "status": 504,
+        "code": "object_commit_unknown",
+        "class": "InternalServerError",
+        "trace": "req-fc79efd054e7cc82cf3d0ccd3272c393"
+      },
+      "readbacks": [
+        {
+          "x_request_id": "req-fc79efd054e7cc82cf3d0ccd3272c393",
+          "durable_conversation": "conv_c7577b0df71fb82e17cc1183392e5e07",
+          "x_should_retry": "false"
+        }
+      ]
+    }
+  ]
+}

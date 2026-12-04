@@ -14,13 +14,13 @@ assert.ok(process.env.Q4T_HOST_TESTS && process.env.Q4T_CONVERSATION_OUTPUT);
 const executable = resolve(process.env.Q4T_HOST_TESTS);
 const output = resolve(process.env.Q4T_CONVERSATION_OUTPUT);
 let launches = 0;
-async function peer(name, work) {
+async function peer(name, work, mode = '--conversation-api-fixture') {
   const root = resolve(output, name);
   mkdirSync(root, { recursive: true });
   const ready = resolve(root, 'ready.json');
   rmSync(ready, { force: true });
   const log = openSync(resolve(root, `process-${++launches}.log`), 'w');
-  const child = spawn(executable, ['--conversation-api-fixture', root], { stdio: ['ignore', log, log] });
+  const child = spawn(executable, [mode, root], { stdio: ['ignore', log, log] });
   closeSync(log);
   const exited = once(child, 'exit');
   let base;
@@ -44,6 +44,39 @@ async function peer(name, work) {
     }
   }
 }
+
+test('default SDK retries do not duplicate a committed conversation', async () => {
+  const name = 'unknown-create';
+  const path = resolve(output, name, 'requests.jsonl');
+  const offset = existsSync(path) ? readFileSync(path).length : 0;
+  let id;
+  await peer(name, async (_owner, _other, base) => {
+    const sdk = new OpenAI({
+      apiKey: 'cpu-client-a', baseURL: base + '/v1', timeout: 12000,
+    });
+    await assert.rejects(
+      sdk.conversations.create({ metadata: { test: 'lost receipt' } }),
+      error => {
+        assert.equal(error.status, 504);
+        assert.equal(error.code, 'object_commit_unknown');
+        assert.equal(error.headers.get('x-should-retry'), 'false');
+        assert.equal(error.headers.get('retry-after'), null);
+        assert.equal(error.requestID, error.headers.get('x-request-id'));
+        id = /\bid=(conv_[a-f0-9]{32})\b/.exec(error.message)?.[1];
+        assert.ok(id);
+        return true;
+      });
+  }, '--conversation-commit-receipt-fixture');
+  const records = readFileSync(path).subarray(offset).toString('utf8')
+    .trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(records.map(row => [row.method, row.target]),
+    [['POST', '/v1/conversations']]);
+  await peer(name, async owner => {
+    const saved = await owner.conversations.retrieve(id);
+    assert.equal(saved.id, id);
+    assert.deepEqual(saved.metadata, { test: 'lost receipt' });
+  });
+});
 
 test('official conversation CRUD survives a native worker/process restart', async () => {
   let id;
