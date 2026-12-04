@@ -1,0 +1,260 @@
+{
+  "schema": "q4t-chatkit-uncertain-retry-check-v1",
+  "date": "2026-12-04",
+  "parent": "1df152112add5c66e7f90376ee526f0464e4518f",
+  "scope": "Native host HTTP and ChatKit serialization, retained response jobs with an injected CPU executor, original official event parser.",
+  "status": "PASS_CPU",
+  "before_failed": [
+    {
+      "name": "chatkit_stream_preserves_the_retry_decision_for_uncertain_writes",
+      "returncode": 1,
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "log_sha256": "84235890e76184848bf31a6a47fa8fdb07964e575ffe1e32d37fdcb9f2909081"
+    },
+    {
+      "name": "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+      "returncode": 1,
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "log_sha256": "fc736c692cd426f78395517077e81075b3a5f92d5fcbd34fc0f8c3f292130e54"
+    }
+  ],
+  "after_passed": [
+    {
+      "name": "chatkit_stream_preserves_the_retry_decision_for_uncertain_writes",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "6be9d90c8acae236c99774b807fc0a4699766f7cb234a993b4afefc64ffd77f7"
+    },
+    {
+      "name": "chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "fe75d6523ed7cb32bfc21f74f099edebbf743c0289af96ee65f059c13c2eb0ed"
+    },
+    {
+      "name": "chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "8efb5a66f8a94637c133229feb553dacfc7671b0a6a5211eb959e44808c5e838"
+    },
+    {
+      "name": "chatkit_generation_errors_finish_only_a_delivered_browser_stream",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "2dceb024be14a490e3109c6bde251370c61895ef29822d8725007f093eddb6e7"
+    },
+    {
+      "name": "chatkit_browser_preserves_the_reason_and_text_of_an_unfinished_turn",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "a0fad756ea1d0d6ae1a7e2538aac4402e2837b729f4dcbc7baec1fe387d14e5b"
+    },
+    {
+      "name": "chatkit_unconfirmed_function_arguments_leave_the_thread_usable",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "d06edbdc4c258f8da649a0e233f654cf7074ee3dceb7e6bb3df8e66ca760dc41"
+    },
+    {
+      "name": "server_http_unknown_write_receipts_suppress_sdk_retries",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "183ed27cf4b8d47d3cde5b5e0730211e49bcf263c29f78f70de2fde4be9f775a"
+    },
+    {
+      "name": "server_http_stream_error_is_single_terminal",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "e3287b2065b44b31cd3547e5f734ef51759b875975873e355904b46efb1cbf91"
+    },
+    {
+      "name": "server_http_exception_terminal_states",
+      "returncode": 0,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "2ae47186da148d63a4e23326f3df9b424cc9960c41ffb118e410fa598b73b108"
+    }
+  ],
+  "source_delta": {
+    "include/q4t/server/http_response.h": {
+      "base": "b2e59b4134285870d3224af3355c5ca968dcd63467ad8b2cca4ae43e99f4bf09",
+      "candidate": "6da7151940a738813172bbf8b5727c17cc6e7411b9d8e303ecfe025b879f3eca"
+    },
+    "src/server/http_response.cpp": {
+      "base": "3b6121334b6acaa28ebefad416b5c6363b9243770efded86f6a4a6872e6c66df",
+      "candidate": "6776df3b35065f6ac2146d52490fa99b14f938e542839bd7e224cd7d809f483f"
+    },
+    "src/server/chatkit_client.cpp": {
+      "base": "b97ab29ac6ef613d5332bf6fdac1922ebce61df5008cc10478d7003b62080a43",
+      "candidate": "14941e72e88c0f8067da4cf0cb63da635515a7a3b558b6f3ac9fb825f2bec118"
+    },
+    "tools/serve_audit/inventory.json": {
+      "base": "417ebbdba52b1000adfe3cf3cbaf23b949c622600acf684fc448b2cf94fa502d",
+      "candidate": "27f69b5496e1ebf8bed29f17ea42abd8fb5100fc1bb4b57a3952378f9812ec6e"
+    }
+  },
+  "programs": {
+    "control": "cefda815924003d5c7adb3fa913cd65fd250c86fc8b7f11ba71ca14b3416dcbb",
+    "candidate": "e7a81634e7180aa362cc7a2ed3e5ceedaf20af774413dc209cc6f29f20bdcbe5",
+    "baseline_log": "6cbde51a09e47f47b8c0c23a6f088734d744e2b7b48defdcae8dc0cc1007e4f2",
+    "candidate_log": "4db7d86dd3bb39f48c0ff5218a2cf1599b7f5ec79e43ebecd7de58a276152cb2",
+    "source_delta": "d04c5fbc60dba81c17031cac60ba4bfd23c576b9e01db2f7fdc31efff0386127"
+  },
+  "final_host_sha256": "8aad8a08f91d431bcf6eb9dcc00d0209f4b247c14fe7d14a34899ae2cf1bfc2a",
+  "official_parser": {
+    "repository": "openai/chatkit-python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "pydantic": "2.13.4",
+    "verified_source_files": 6,
+    "schema_sha256": "2e7b00c69fce277b4e4ebf093b184751cebc4876e68cba1f803c240b7526306f",
+    "checked_native_events": 32
+  },
+  "entries": {
+    "transport": "generic HTTP error after opening a ChatKit SSE response",
+    "browser": "explicit native ChatKit terminal",
+    "stored": "real thread creation, retained background failure and streamed browser terminal, using a CPU job executor"
+  },
+  "emitted_cases": [
+    {
+      "entry": "browser",
+      "code": "object_busy",
+      "before": true,
+      "after": true
+    },
+    {
+      "entry": "transport",
+      "code": "object_busy",
+      "before": true,
+      "after": true
+    },
+    {
+      "entry": "browser",
+      "code": "mcp_outcome_unknown",
+      "before": true,
+      "after": false
+    },
+    {
+      "entry": "transport",
+      "code": "mcp_outcome_unknown",
+      "before": true,
+      "after": false
+    },
+    {
+      "entry": "browser",
+      "code": "object_commit_unknown",
+      "before": true,
+      "after": false
+    },
+    {
+      "entry": "transport",
+      "code": "object_commit_unknown",
+      "before": true,
+      "after": false
+    },
+    {
+      "entry": "stored",
+      "code": "client_prompt_limit_exceeded",
+      "before": false,
+      "after": false
+    },
+    {
+      "entry": "stored",
+      "code": "client_output_limit_exceeded",
+      "before": false,
+      "after": false
+    },
+    {
+      "entry": "stored",
+      "code": "context_length_exceeded",
+      "before": false,
+      "after": false
+    },
+    {
+      "entry": "stored",
+      "code": "invalid_prompt",
+      "before": false,
+      "after": false
+    },
+    {
+      "entry": "stored",
+      "code": "client_rpm_exhausted",
+      "before": true,
+      "after": true
+    },
+    {
+      "entry": "stored",
+      "code": "client_tpm_exhausted",
+      "before": true,
+      "after": true
+    },
+    {
+      "entry": "stored",
+      "code": "rate_limit_exceeded",
+      "before": true,
+      "after": true
+    },
+    {
+      "entry": "stored",
+      "code": "response_execution_failed",
+      "before": true,
+      "after": true
+    },
+    {
+      "entry": "stored",
+      "code": "object_commit_unknown",
+      "before": true,
+      "after": false
+    },
+    {
+      "entry": "stored",
+      "code": "mcp_outcome_unknown",
+      "before": true,
+      "after": false
+    }
+  ],
+  "previous_retry_incorrect": 6,
+  "controls_identical": 10,
+  "backend_diagnostics_kept_private": true,
+  "inventory": {
+    "reviewed_sources": 1422,
+    "negative_checks": 41
+  },
+  "wire_source_sha256": {
+    "before": "88263c08cc2696a40166e42d2765145546dbf5951c435e459b2eacd0f30de8cf",
+    "after": "77ec4ddf5535fdef063a1a013bbcd82f3f4eed793692880dba137e7e4c1ce83d"
+  },
+  "model_starts": 0,
+  "production_deployment": "pending"
+}

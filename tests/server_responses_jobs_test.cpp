@@ -503,6 +503,12 @@ Q4T_TEST(chatkit_failed_generation_reports_actionable_limits_on_the_stream) {
        true},
       {500, "response_execution_failed",
        "Model response ended before completion", true},
+      {503, "object_commit_unknown",
+       "The operation may have completed. Check the thread for its result.",
+       false},
+      {502, "mcp_outcome_unknown",
+       "The operation may have completed. Check the thread for its result.",
+       false},
   };
   const auto request = Parse(R"({"type":"threads.create","params":{"input":{
     "content":[{"type":"input_text","text":"Read the clock."}],
