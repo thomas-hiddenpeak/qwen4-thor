@@ -13757,6 +13757,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "evidence/serve-managed-weight-charge-20261204/inventory.json",
         "evidence/serve-managed-weight-charge-20261204/profiles.json",
         "evidence/serve-managed-weight-charge-20261204/business.json",
@@ -14104,6 +14105,19 @@
         "primary_strict_samples": 78,
         "light_strict_samples": 83,
         "inventory_repair": "evidence/serve-managed-weight-charge-20261204/inventory.json"
+      },
+      "speech_weight_capacity_20261204": {
+        "state": "qualified_and_verified_managed_speech_switch_pending_issuance",
+        "evidence": "evidence/serve-managed-weight-charge-20261204/capacity.json",
+        "managed": "evidence/serve-managed-weight-charge-20261204/managed.json",
+        "issued": false,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9,
+        "resource_business_starts": 2,
+        "supplemental_starts": 1,
+        "argument_count_per_capacity": 114,
+        "negative_controls": 40,
+        "previous_revision": 682
       }
     },
     {
@@ -16322,6 +16336,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
@@ -18521,6 +18536,19 @@
         "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
+      },
+      "speech_weight_capacity_20261204": {
+        "state": "qualified_and_verified_managed_speech_switch_pending_issuance",
+        "evidence": "evidence/serve-managed-weight-charge-20261204/capacity.json",
+        "managed": "evidence/serve-managed-weight-charge-20261204/managed.json",
+        "issued": false,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9,
+        "resource_business_starts": 2,
+        "supplemental_starts": 1,
+        "argument_count_per_capacity": 114,
+        "negative_controls": 40,
+        "previous_revision": 682
       }
     },
     {
