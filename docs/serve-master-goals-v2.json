@@ -2187,6 +2187,7 @@
         "A02"
       ],
       "evidence": [
+        "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-text-prefill-handoff-20261205/business.json",
         "docs/SERVE_SAMPLING_2026-11-08.md",
         "docs/evidence/serve-sampling-20261108/index.json",
@@ -5621,6 +5622,7 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
@@ -10028,6 +10030,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-text-prefill-handoff-20261205/business.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tts-sampling-20261205/capacities.json",
@@ -16777,6 +16780,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
@@ -26250,5 +26254,18 @@
     },
     "delivery": "evidence/serve-project-safety-20261125/delivery.json",
     "revision": 484
+  },
+  "batch_cached_chat_business_20261205": {
+    "evidence": "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
+    "source": "6da12583bcf80e02de9a398a9fd94dd90ff8fe9d",
+    "tested_native": "da066efe09ed54ca750e21be65f25f5c074b970b46d49d3beb14d2105e0afc81",
+    "two_real_capacities": true,
+    "actual_requests": 18,
+    "first_failed_fixture_requests": 7,
+    "token_rows": 17,
+    "top_logprobs": 12,
+    "restored_tokens": 1104,
+    "registered_during_test": 686,
+    "issued": false
   }
 }

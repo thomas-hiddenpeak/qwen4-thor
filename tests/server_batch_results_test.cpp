@@ -19,6 +19,7 @@
 #include "../src/server/object_protocol.h"
 #include "q4t/server/files.h"
 #include "q4t/server/grammar_process.h"
+#include "q4t/server/lifetime.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/server/responses_owner.h"
 #include "q4t/test.h"
@@ -671,6 +672,82 @@ Q4T_TEST(
             failures[1].Find("response")->IsNull() &&
             failures[1].Find("error")->GetString("code") ==
                 "batch_interrupted");
+  return true;
+}
+
+Q4T_TEST(batch_results_slow_confirmed_read_close_preserves_object_worker) {
+  Fixture fixture;
+  ReadyBatch ready;
+  {
+    ObjectStore objects(fixture.OpenOptions());
+    BatchState batches(objects);
+    ready = Ready(objects, 2);
+    for (size_t i = 0; i < ready.rows.size(); ++i) {
+      const auto body = OutputJson(Object(
+          {{"i", Number(i)}, {"payload", String(std::string(16384, 'q'))}}));
+      auto result = Start(batches, ready, i, 200, body);
+      Q4T_CHECK(Ok(batches.FinishRow(Access(), ready.id, i,
+                                     ready.rows[i].custom_id, result)));
+    }
+    Q4T_CHECK(Ok(batches.BeginFinalization(Access(), ready.id, "completed")));
+  }
+
+  Injection slow("--q4t-object-worker-slow-read-close");
+  ObjectStore objects(fixture.OpenOptions());
+  BatchState batches(objects);
+  // Keep a retired worker pending long enough for the next row to see it.
+  detail::DeferGrammarReapingForTesting(true);
+  ScopeExit reap([] { detail::DeferGrammarReapingForTesting(false); });
+  auto final = batches.Finalize(Access(), ready.id);
+  const auto health = objects.Health();
+  Q4T_CHECK(Ok(final) && final.value.GetString("status") == "completed");
+  Q4T_CHECK(health.auxiliary_cleanup_failures == 0 &&
+            health.workers_started == 1);
+  const auto lines =
+      Lines(Content(objects, final.value.GetString("output_file_id")));
+  Q4T_CHECK(lines.size() == ready.rows.size());
+  for (size_t i = 0; i < lines.size(); ++i)
+    Q4T_CHECK(lines[i].GetString("custom_id") == ready.rows[i].custom_id &&
+              lines[i].Find("response")->Find("body")->GetInt("i") ==
+                  static_cast<int64_t>(i));
+  return true;
+}
+
+Q4T_TEST(batch_results_input_and_legacy_usage_release_slow_confirmed_pins) {
+  Fixture fixture;
+  ReadyBatch ready;
+  {
+    ObjectStore objects(fixture.OpenOptions());
+    BatchState batches(objects);
+    ready = Ready(objects, 1);
+    const auto result = Start(batches, ready, 0, 200,
+                              UsageBody(10, 4, 3, 2, 16384));
+    Q4T_CHECK(Ok(batches.FinishRow(Access(), ready.id, 0,
+                                   ready.rows[0].custom_id, result)));
+    Q4T_CHECK(Ok(LegacyUsage(objects, ready.id)));
+  }
+  Injection slow("--q4t-object-worker-slow-read-close");
+  {
+    ObjectStore objects(fixture.OpenOptions());
+    BatchState batches(objects);
+    BatchInputRow row;
+    Q4T_CHECK(Ok(batches.ReadInputRow(Access(), ready.id, 0, &row)) &&
+              row.custom_id == ready.rows[0].custom_id);
+    Q4T_CHECK(Ok(batches.Retrieve(Access(), ready.id)));
+    const auto health = objects.Health();
+    Q4T_CHECK(health.workers_started == 1 &&
+              health.auxiliary_cleanup_failures == 0);
+  }
+  ObjectStore objects(fixture.OpenOptions());
+  BatchState batches(objects);
+  Q4T_CHECK(Ok(batches.RecountUsage(Access(), ready.id)));
+  const auto batch = batches.Retrieve(Access(), ready.id);
+  Q4T_CHECK(Ok(batch) && batch.value.Find("usage") &&
+            OutputJson(*batch.value.Find("usage")) ==
+                OutputJson(BatchUsageJson({10, 4, 3, 2})));
+  const auto health = objects.Health();
+  Q4T_CHECK(health.workers_started == 1 &&
+            health.auxiliary_cleanup_failures == 0);
   return true;
 }
 

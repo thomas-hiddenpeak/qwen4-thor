@@ -1,0 +1,298 @@
+{
+  "scope": "Batch original input reads, older persisted binary usage rows and final result publication.",
+  "public_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47393234192/attempts/1",
+  "cpu": {
+    "schema": "q4t.batch.read-close-regression.v1",
+    "baseline_source": "8ab37c9e0e7e5978b318365f79a3b144da9868b0",
+    "device": "Jetson AGX Thor, CPU host contracts",
+    "original_public_failure": {
+      "run": 47393234192,
+      "attempt": 1,
+      "file": "server_batch_results_test.cpp",
+      "test": "batch_results_final_files_coalesce_large_rows_and_page_boundaries",
+      "symptom": "503 object_cleanup_pending; the hosted disk and process timings were not recorded"
+    },
+    "synthetic_timing": {
+      "erase": "real durable tool-run pin erase before receipt",
+      "ack_delay_ms": 450,
+      "implicit_cleanup_ms_before": 250,
+      "configured_normal_object_io_timeout_ms": 2000,
+      "reaping": "controllably deferred only around the finalization control; restored on scope exit"
+    },
+    "ordinary_reaping": {
+      "before": {
+        "name": "batch_results_slow_confirmed_read_close_preserves_object_worker",
+        "exit": 1,
+        "log": "7727fba11659ab7e9cad3e9c615255578aac24b72e7291e8386be2f2b12eb1c0",
+        "result": [
+          "Finalization HTTP 200, code , workers 3, auxiliary cleanup failures 2"
+        ]
+      },
+      "after": {
+        "name": "batch_results_slow_confirmed_read_close_preserves_object_worker",
+        "exit": 0,
+        "log": "92604ec9907cb2f449e057079b04611126a4328aa961324d4989c1c4c9d86b3b",
+        "result": [
+          "Finalization HTTP 200, code , workers 1, auxiliary cleanup failures 0"
+        ]
+      }
+    },
+    "retired_worker_control": {
+      "before": [
+        {
+          "name": "batch_results_slow_confirmed_read_close_preserves_object_worker",
+          "exit": 1,
+          "log": "9b2a3fad357686f64591c8f2c062620b4f440db8dc0a74e337bdad5e4960af62",
+          "result": []
+        },
+        {
+          "name": "batch_results_input_and_legacy_usage_release_slow_confirmed_pins",
+          "exit": 1,
+          "log": "c78f324e42f18a90c600b2dc6815f1a85eaa046d2f96fcbd161c80a771e63357",
+          "result": []
+        }
+      ],
+      "after": [
+        {
+          "name": "batch_results_slow_confirmed_read_close_preserves_object_worker",
+          "exit": 0,
+          "log": "ebd1149e507ca963a6d26120272d043ad47ef95494a128c478e88d5a5d6cfccb",
+          "result": []
+        },
+        {
+          "name": "batch_results_input_and_legacy_usage_release_slow_confirmed_pins",
+          "exit": 0,
+          "log": "9e06a0f12f99c9d73583cb47121ee83ef3784a9dc3a1d882cd97b8cc66498766",
+          "result": []
+        }
+      ],
+      "old_finalization_return": "503 object_cleanup_pending"
+    },
+    "neighbor_contracts": [
+      {
+        "name": "batch_results_final_files_coalesce_large_rows_and_page_boundaries",
+        "exit": 0,
+        "log": "1ff6b497061f461c9033c01a5e6272b25ed3dd444a6c8420a0606654ffb9ccb8",
+        "result": []
+      },
+      {
+        "name": "batch_results_mixed_files_restart_and_terminal_private_resource_reclamation",
+        "exit": 0,
+        "log": "924bff4d94643de24152fc864dc0b3f52cdaa6380807a59d743f5bd65173ecf6",
+        "result": []
+      },
+      {
+        "name": "batch_results_actual_unknown_finish_commits_result_and_counts_once",
+        "exit": 0,
+        "log": "3ab4e92f86ad9a397895f5424895919891dff968e7ab7958e9365933f7858364",
+        "result": []
+      },
+      {
+        "name": "batch_results_actual_unknown_finalization_publishes_both_files_and_terminal_atomically",
+        "exit": 0,
+        "log": "0359fc85257cde573047c07084c937c5abaa4b34f3c5e4be02212532ab4584b7",
+        "result": []
+      },
+      {
+        "name": "batch_results_read_original_rows_across_actual_chunks_after_file_delete",
+        "exit": 0,
+        "log": "3b323ed786e6bef0c557a58ed68f1dd21955acb1fc65e9162cfedcebc69c662d",
+        "result": []
+      },
+      {
+        "name": "batch_usage_legacy_inline_binary_recount_resume_without_result_rewrite",
+        "exit": 0,
+        "log": "7494fe5731023d94a14ec3d43aadab5cf48227af3adf15c944acd703d1e056e6",
+        "result": []
+      },
+      {
+        "name": "batch_usage_actual_lost_recount_receipt_never_doubles_prefix",
+        "exit": 0,
+        "log": "d1c9e17706263f6c68e08f8b4105172278defcd8297304b2cb4677abd570b1f3",
+        "result": []
+      },
+      {
+        "name": "batch_results_new_store_waits_for_previous_worker_reap",
+        "exit": 0,
+        "log": "a7a31dd9106828a4c8ea8970f331ce55907f7fbb5d392371349a7881abcd713b",
+        "result": []
+      }
+    ],
+    "worker_granted_extra_retries": false,
+    "results_checked": [
+      "both output rows and body indices",
+      "original input custom_id and row",
+      "exact legacy usage totals",
+      "only one worker starts; zero auxiliary cleanup failures",
+      "normal storage I/O deadline and existing cancellation and unknown-commit controls"
+    ],
+    "model_starts": 0,
+    "issued": false,
+    "source_sha256": {
+      "src/server/batch_results.cpp": "ab4dd450bdfa10cc499fedb8223e1b1388d7ac35d475d1a95a1039051df93d4c",
+      "src/server/object_worker.cpp": "d293c85418c7e6ba3509fb6b0c65b910545bed49a1ea40f29b0191cf1749b14d",
+      "tests/server_batch_results_test.cpp": "16de1d718d2f69b35847dc1511fa67000a99e873d18ec54fe8e1434c539082a5"
+    },
+    "fixture_sha256": {
+      "old-host": "0cdef58da2950c64cad9768ca975a6f7f2cc4c530ca359097906def6ee0dfb0a",
+      "fixed-host": "f20e6803499e69d9656fa1e411b42fc4181509e5f6b1c8a71dc167e903ab6a9a"
+    }
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "native": {
+    "build_inputs": 1351,
+    "changed_protocol_files": [
+      "src/server/batch_results.cpp",
+      "src/server/object_worker.cpp"
+    ],
+    "compiled": 1123,
+    "cpu": "58575e85e1814ce3bfc9d610a5336247c875ed59389891e551e1e3362dd421b8",
+    "engine": "650a816a40e1c768d246c94242f3faa03beb3d7ec1dc3b73de4ddbb0a664f004",
+    "inputs_sha256": "ab4ea5c5610eb20b717236781819e2c5a4b5ce91dc4589b219748d27540d0e8e",
+    "inventory": "586ae0b572a3ee156362f7567d4a2b1dea11888921a2e5ee1f1fe23b4020bd5b",
+    "predecessor": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+    "prior_protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102",
+    "protocol": "954b1157ee50a9023d0309585c56bc2e56bdc45ef599bb94fc8fd6977bb9c78e",
+    "warnings": 0
+  },
+  "business": {
+    "scope": "Two input rows with file-backed float embeddings over native TLS; confirm public JSONL, reference vectors and an independent Chat.",
+    "registration": 686,
+    "program": "650a816a40e1c768d246c94242f3faa03beb3d7ec1dc3b73de4ddbb0a664f004",
+    "protocol": "954b1157ee50a9023d0309585c56bc2e56bdc45ef599bb94fc8fd6977bb9c78e",
+    "model_starts": 1,
+    "sdk": "3.55.1",
+    "requests": 7,
+    "model_pid": 1438787,
+    "engine_exit": 0,
+    "ports_free": true,
+    "operational_files_unchanged": 20,
+    "sdk_sha256": "e3f747724483e5476cd4b77fc93570ada8329056bb7990fe6d8829fe9b8ee292",
+    "http_responses": [
+      {
+        "method": "POST",
+        "path": "/v1/files",
+        "status": 200,
+        "bytes": 196,
+        "sha256": "91c3e7e630e1d1887d5ea4167e6599477c94935a9fb7e64261dd6e86e7ccfafe",
+        "file": "01.wire"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/batches",
+        "status": 200,
+        "bytes": 396,
+        "sha256": "8044047d7521405d4d242649f23580245fa4020c3d21237d34e0fc8dce36ef9a",
+        "file": "02.wire"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/batches/batch_b40869f016588ff0152b8190be46a082",
+        "status": 200,
+        "bytes": 454,
+        "sha256": "b4a5fe354e494f14e23ee4d236d015e7d79d2ff81c308f189800d2b57f19d03a",
+        "file": "03.wire"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/batches/batch_b40869f016588ff0152b8190be46a082",
+        "status": 200,
+        "bytes": 694,
+        "sha256": "90e110a848a837a48d2c2c7c8106eb8464670e34cbdfb0c69e6490a8b71ed644",
+        "file": "04.wire"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/files/file_2c7a0525a8694d009f16083b1c1c5f68/content",
+        "status": 200,
+        "bytes": 52663,
+        "sha256": "697a26353e91716e0e33398098b7410c074b5b12a3891f49627b566df301534a",
+        "file": "05.wire"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/embeddings",
+        "status": 200,
+        "bytes": 26125,
+        "sha256": "8cac5ca2bbff17c0f9c98d19b3c15a975e3180f33cb45ff4c8a21b1e04659a1f",
+        "file": "06.wire"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "status": 200,
+        "bytes": 335,
+        "sha256": "73b09471da8a5dd486f9ba7b9275a4d4252f744decf930428c0827f5313d1491",
+        "file": "07.wire"
+      }
+    ],
+    "states": [
+      "in_progress",
+      "completed"
+    ],
+    "rows": [
+      {
+        "custom_id": "q4t-project-archive",
+        "bytes": 26332,
+        "sha256": "a4e979c444b83115f4ac71bcbf66f2f3383bcb598b4c8c8487b750c8c8e2cf9d",
+        "max_abs_vs_direct": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "custom_id": "q4t-source-order",
+        "bytes": 26329,
+        "sha256": "29cdfc7d1459803803cd60f2c359d45298a3f94cfb61876b77328a6a4fb5d2c7",
+        "max_abs_vs_direct": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "chat": "42",
+    "batch": "batch_b40869f016588ff0152b8190be46a082",
+    "output_id": "file_2c7a0525a8694d009f16083b1c1c5f68",
+    "output_sha256": "697a26353e91716e0e33398098b7410c074b5b12a3891f49627b566df301534a",
+    "control_dimensions": 1024,
+    "object_worker_after": {
+      "state": "ready",
+      "key_admin_ready": true,
+      "key_admin_readiness_dependency": false,
+      "pending": 0,
+      "workers_started": 1,
+      "workers_reaped": 0,
+      "controller_starts": 1,
+      "controller_failures": 0,
+      "controller_recoveries": 0,
+      "auxiliary_cleanup_failures": 0
+    },
+    "lease": "e98430e4e9d9afd1ee92a64064c0d6c8dbba85e3cd023b09b7fbc3e5ecee35bc",
+    "strict_lease_samples": 38,
+    "actor": "289cbed99b45f39ed3ce25c41c8b57031c295d2371e632dac9237dc46a493e2f",
+    "driver": "2a10d6c3e7c0209f8f41d0a55e0b1d2c7719039e20121290c6de7989f4779416",
+    "issued": false,
+    "production_desired": "STOPPED"
+  },
+  "public_job_limit": "The host reported the same cleanup-pending code. Its actual I/O and reaping durations were not recorded.",
+  "sdk_check": [
+    "offline native client accepted correct response and rejected swapped vector order",
+    "real native TLS listener, customer key and stock Python SDK"
+  ],
+  "installed": false,
+  "production_revision": 686,
+  "open": [
+    "public head checks and merge",
+    "issuance of a release containing this change"
+  ]
+}

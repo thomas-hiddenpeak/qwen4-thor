@@ -1,0 +1,490 @@
+{
+  "scope": "Cross-interface Batch and cached text Chat with the normal combined executable.",
+  "accepted_product_source": "6da12583bcf80e02de9a398a9fd94dd90ff8fe9d",
+  "computed_source_tree": "dc11ebf8ba5407fbc6101af9e3fd8c32effd097b",
+  "parent_handoff": "287fe812c27f9db4d3995fe04ad7b66398818bec",
+  "actual_prefill_main": "c70fce5836f8c60581a8a9099deb083675754d31",
+  "original_batch_source": "f6c949e281519d56d0efef2c83fc4c67089c608b",
+  "normal_build": {
+    "combined_source": "5ba99dcfbe1a85d1d1f2f9544a91e5a8e76f1c67",
+    "compiled_protocol_files": 1124,
+    "compiled_protocol_sources_sha256": "ef2cbd5381c41eb884021907eccd91c9293126d567ca9cf0a0d4bd13af93fb40",
+    "executable": "da066efe09ed54ca750e21be65f25f5c074b970b46d49d3beb14d2105e0afc81",
+    "inputs": 1351,
+    "inputs_sha256": "ba98e7b46a47535775eaa3185c42df6655b0ad176ee2a6f8925d7d2da7f15e88",
+    "inventory": "fa1b857db480b201c37cfbac6db099083ad3ebaacc9225184e6d1304e926ff69",
+    "original_batch": "650a816a40e1c768d246c94242f3faa03beb3d7ec1dc3b73de4ddbb0a664f004",
+    "original_batch_protocol": "954b1157ee50a9023d0309585c56bc2e56bdc45ef599bb94fc8fd6977bb9c78e",
+    "original_prefill": "85678d9b8cae2d1040669075e10833c298a43e3ae2cff620bde02ecd854192fb",
+    "original_prefill_protocol": "be2267099b7d7469aa5c52803c7eeb90188982915daf57c6c2d7cd2357cfa0d9",
+    "production_issued": false,
+    "protocol": "0f267e703bc0ddd113de5751c67c92b4a50e1098f75abd20a7ea6342c746c062",
+    "source_composition": "01d16897d100276f7d569d9b91def949877ab2d41474276c1d41eba18e9ce180",
+    "warnings": 0
+  },
+  "public_tree_verified_inputs": 1351,
+  "scoped_source_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1424,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "actual": {
+    "scope": "Compare complete cached Chat across direct and Batch file output in both real capacities. Use a fixed source prompt and independent probability records.",
+    "release_registered": 686,
+    "registration_digest": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+    "native": "bf5c60302d5a4b8d359816e1a719cbeeb4bcd06fdf3363e54ec42d5018e72eb6",
+    "program": "da066efe09ed54ca750e21be65f25f5c074b970b46d49d3beb14d2105e0afc81",
+    "protocol": "0f267e703bc0ddd113de5751c67c92b4a50e1098f75abd20a7ea6342c746c062",
+    "capacities": {
+      "primary": {
+        "model_pid": 1457927,
+        "batch": "batch_7e4645f10a33144d2a8d82cfb42d435f",
+        "input_file": "file_1e92eb4a5b7e1a166898db4d21d85a7d",
+        "output_file": "file_be5419653f07dad5e1e52c51d320e583",
+        "direct": {
+          "id": "chatcmpl-auto-75a919942ab4ab78b8317839ca1ea234",
+          "cached_tokens": 0,
+          "prompt_tokens": 1111,
+          "completion_tokens": 18,
+          "rows": 17,
+          "top_per_row": 12,
+          "text": "2026-12-03T01:36Z",
+          "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+          "top_five_sha256": "b37bb24e0a68f2dce685b5c0f2ef18007838f034a74abd0c23682ca1475c94b9"
+        },
+        "rows": [
+          {
+            "id": "chatcmpl-auto-fec9b9ecd0ff147ac2046b446db212a5",
+            "cached_tokens": 0,
+            "prompt_tokens": 1111,
+            "completion_tokens": 18,
+            "rows": 17,
+            "top_per_row": 12,
+            "text": "2026-12-03T01:36Z",
+            "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+            "top_five_sha256": "b37bb24e0a68f2dce685b5c0f2ef18007838f034a74abd0c23682ca1475c94b9",
+            "custom_id": "cache-write",
+            "bytes": 14871,
+            "request_id": "req_tool_run_9cfeb2685fab738c85fcf5f801dea101",
+            "line_sha256": "064efb8f8f1e4145e0550b31d5762663ce176360768b601d89d6b7680f814c56"
+          },
+          {
+            "id": "chatcmpl-auto-e1650491357941a12a4e4478b8c615e9",
+            "cached_tokens": 1104,
+            "prompt_tokens": 1111,
+            "completion_tokens": 18,
+            "rows": 17,
+            "top_per_row": 12,
+            "text": "2026-12-03T01:36Z",
+            "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+            "top_five_sha256": "b37bb24e0a68f2dce685b5c0f2ef18007838f034a74abd0c23682ca1475c94b9",
+            "custom_id": "cache-read",
+            "bytes": 14873,
+            "request_id": "req_tool_run_6c169e1335003a8c6c8341d34d9d5aad",
+            "line_sha256": "81a89ee68ab797c616d793620236bff66af63348b5ee93fe34fb78c9a558651d"
+          }
+        ],
+        "batch_usage": {
+          "input_tokens": 2222,
+          "output_tokens": 36,
+          "total_tokens": 2258,
+          "input_tokens_details": {
+            "cached_tokens": 1104
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "chat": "42",
+        "sdk": "3.55.1",
+        "requests": 9,
+        "states": [
+          "in_progress",
+          "in_progress",
+          "in_progress",
+          "completed"
+        ],
+        "sdk_sha256": "a83aeba59215dc0fe57e7011619b1628317519a455d27a17351b93b59631e76b",
+        "input_sha256": "3c5d27c7b14be9b8acfdfde1cf563dace8865cd743f792313594eb281b138d02",
+        "output_sha256": "b0bf329cdf3a3edc65ec11db7df3156ffcde3836e6138477237cd96d300f08a5",
+        "transitions": [
+          {
+            "written": [
+              "1104"
+            ],
+            "restored": [
+              [
+                "0",
+                "session",
+                "target"
+              ]
+            ]
+          },
+          {
+            "written": [],
+            "restored": [
+              [
+                "1104",
+                "shared",
+                "target"
+              ]
+            ]
+          }
+        ],
+        "object_worker": {
+          "state": "ready",
+          "key_admin_ready": true,
+          "key_admin_readiness_dependency": false,
+          "pending": 0,
+          "workers_started": 1,
+          "workers_reaped": 0,
+          "controller_starts": 1,
+          "controller_failures": 0,
+          "controller_recoveries": 0,
+          "auxiliary_cleanup_failures": 0
+        },
+        "config": "5b5cc7ebc019ddba56da2b2a1dfb4ac28eeefe37fdff694978a2788fb99744f8",
+        "capabilities": "ebdfd43a3d167defa4a61238d903416fabae606209e3fe7b384aba3b212475aa",
+        "command": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "native_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "engine_exit": 0,
+        "ports_free": true
+      },
+      "light": {
+        "model_pid": 1458858,
+        "batch": "batch_45d4e108b3129f2ba1e9632cda564db8",
+        "input_file": "file_3dac6beebe531f46d0ab9649e17946d0",
+        "output_file": "file_5c1471bdb64fe5acc26210fa3342a4d7",
+        "direct": {
+          "id": "chatcmpl-auto-85d08be5543f33a9f4f74175a4e3faec",
+          "cached_tokens": 0,
+          "prompt_tokens": 1111,
+          "completion_tokens": 18,
+          "rows": 17,
+          "top_per_row": 12,
+          "text": "2026-12-03T01:36Z",
+          "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+          "top_five_sha256": "b37bb24e0a68f2dce685b5c0f2ef18007838f034a74abd0c23682ca1475c94b9"
+        },
+        "rows": [
+          {
+            "id": "chatcmpl-auto-5685b8965f8bebfd081a606ea34f0e1d",
+            "cached_tokens": 0,
+            "prompt_tokens": 1111,
+            "completion_tokens": 18,
+            "rows": 17,
+            "top_per_row": 12,
+            "text": "2026-12-03T01:36Z",
+            "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+            "top_five_sha256": "b37bb24e0a68f2dce685b5c0f2ef18007838f034a74abd0c23682ca1475c94b9",
+            "custom_id": "cache-write",
+            "bytes": 14871,
+            "request_id": "req_tool_run_05c00ec365b85215a7d46cbff69e94a5",
+            "line_sha256": "14cf03fc2e64f7b251768f44351d1c649a43b581cc5ce2dbf296a68e1a163574"
+          },
+          {
+            "id": "chatcmpl-auto-382d8188cdbf7e16df8b65aa3212ff06",
+            "cached_tokens": 1104,
+            "prompt_tokens": 1111,
+            "completion_tokens": 18,
+            "rows": 17,
+            "top_per_row": 12,
+            "text": "2026-12-03T01:36Z",
+            "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+            "top_five_sha256": "b37bb24e0a68f2dce685b5c0f2ef18007838f034a74abd0c23682ca1475c94b9",
+            "custom_id": "cache-read",
+            "bytes": 14873,
+            "request_id": "req_tool_run_2139f81f5953a8eaa7a04b8a175d00dd",
+            "line_sha256": "467aeb81fdfd263dcbc20e9b1235cc5ef641870aa975ad75e0d07971f101e15a"
+          }
+        ],
+        "batch_usage": {
+          "input_tokens": 2222,
+          "output_tokens": 36,
+          "total_tokens": 2258,
+          "input_tokens_details": {
+            "cached_tokens": 1104
+          },
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "chat": "42",
+        "sdk": "3.55.1",
+        "requests": 9,
+        "states": [
+          "in_progress",
+          "in_progress",
+          "in_progress",
+          "completed"
+        ],
+        "sdk_sha256": "7a4c8319accfdefffe65f12d316098caac110013819422ef08566a79fa8b357c",
+        "input_sha256": "3c5d27c7b14be9b8acfdfde1cf563dace8865cd743f792313594eb281b138d02",
+        "output_sha256": "a4dd1c834e2ae15de909f778b65565cf0022887d40f25ce8f010e168ef62e2da",
+        "transitions": [
+          {
+            "written": [
+              "1104"
+            ],
+            "restored": [
+              [
+                "0",
+                "session",
+                "target"
+              ]
+            ]
+          },
+          {
+            "written": [],
+            "restored": [
+              [
+                "1104",
+                "shared",
+                "target"
+              ]
+            ]
+          }
+        ],
+        "object_worker": {
+          "state": "ready",
+          "key_admin_ready": true,
+          "key_admin_readiness_dependency": false,
+          "pending": 0,
+          "workers_started": 1,
+          "workers_reaped": 0,
+          "controller_starts": 1,
+          "controller_failures": 0,
+          "controller_recoveries": 0,
+          "auxiliary_cleanup_failures": 0
+        },
+        "config": "644c98cfb11ba6cbe03dd32c6f124468a407488ec6db78625b88a40cbf9a5447",
+        "capabilities": "16a94807ff1f41f05ea7cfc9f0e89b234f385a989de847dab02c422cc6366b24",
+        "command": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "native_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "engine_exit": 0,
+        "ports_free": true
+      }
+    },
+    "profile_arguments": 114,
+    "profile_delta": [
+      "--mtp",
+      "--no-mtp"
+    ],
+    "model_starts": 2,
+    "requests": 18,
+    "strict_lease_samples": 86,
+    "lease": "ed8c5fdd5a3f540ae98dbbce1b422ce7c62548a92ad866864f7d5bcfa11a3f38",
+    "operational_files_unchanged": 20,
+    "actor": "bb3364bf21bcf14671d7f26a389926d5561f68029279a7711cc16f8da9636ac4",
+    "driver": "0cdbb80a49d62f63ab4161078ec2f6c25fe4477e1f4500504b67a2ae0ce52e12",
+    "source_reference": "0265826f85235be3c7a8c9f40176b7f0490ce6c9c6eafd76595884d212c42826",
+    "inputs": "30426ec1bdb5fc269eda8bad20ca084636c6ef0ed90dbeb87dab77523f42df4f",
+    "cpu_fixture": "af3d0a3b6020d130ca3e576249e9908ec5731ab25e72b5f552b46f593aa4714d",
+    "preserved_failed_fixture": "28063dfb113573402a6e1915adbfe301ba4ba64893dbfb8d58d3c0c5f66aee71",
+    "previous_attempt": {
+      "model_starts": 1,
+      "sdk_http_requests": 7
+    },
+    "issued": false,
+    "production_desired": "STOPPED"
+  },
+  "public_request_projection": {
+    "primary": {
+      "actual_direct_request": "21e6f2a3240d3e1477618f89153f664f6284819b3c80919aae8997e51980bf7b",
+      "actual_file_upload": "3c5d27c7b14be9b8acfdfde1cf563dace8865cd743f792313594eb281b138d02",
+      "files_read": 2,
+      "same_tokens": 1111,
+      "ordered_tools": 8,
+      "same_prompt_sha256": "83bc6ecce39a2e414b39208c19e9d6fb9c068b62ca2e92d260d9cf93b4f4b946",
+      "same_grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d"
+    },
+    "light": {
+      "actual_direct_request": "21e6f2a3240d3e1477618f89153f664f6284819b3c80919aae8997e51980bf7b",
+      "actual_file_upload": "3c5d27c7b14be9b8acfdfde1cf563dace8865cd743f792313594eb281b138d02",
+      "files_read": 2,
+      "same_tokens": 1111,
+      "ordered_tools": 8,
+      "same_prompt_sha256": "83bc6ecce39a2e414b39208c19e9d6fb9c068b62ca2e92d260d9cf93b4f4b946",
+      "same_grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d"
+    }
+  },
+  "prior_failed_input": {
+    "cause": "The client fixture recursively sorted JSON object members only when serializing the Batch upload. The native model template prints each tool declaration in supplied member order.",
+    "evidence": "Both linked native renderers reproduce the independently observed token counts and cache boundaries. Sorting the eight tool declarations alone reproduces the exact differing prompt and grammar. Sorting only their parameter schemas reproduces the token count and grammar but changes other prompt bytes.",
+    "failed_attempt": {
+      "model_starts": 1,
+      "sdk_http_requests": 7,
+      "lease": "3cd90b0041d1ede05a625945c9d5874bc550403afec532a4b26e27b533eebe53",
+      "model_exit": 0,
+      "production_intact": true,
+      "download_via_sdk": false,
+      "first_choice_logprob": -0.03834468639427284,
+      "batch_choice_logprob": -0.016350310846884552,
+      "batch_id": "batch_2d7ed08d468c144c747b6b9464b2132b",
+      "batch_public_usage": {
+        "input_tokens": 2238,
+        "output_tokens": 36,
+        "total_tokens": 2274,
+        "input_tokens_details": {
+          "cached_tokens": 1112
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "stored_output_sha256": "8dcc789eeb2768fe8347dd5831f7ca0a3444d8f273d149145cd285ae672b4aa4",
+      "actual_stored_bytes": [
+        14791,
+        14793
+      ],
+      "stored_numeric_rows_equal": true,
+      "base_schema_order_was_different": true
+    },
+    "projectors": {
+      "combined": "45dba482ddd03fbf04adb4cb77e37959ca4a41e5a53ac561ebab0d2b8b825482",
+      "original_prefill": "a945a3b949052ea32705fe5f94359656185721498049e23cc8fec8a5a4f66cde"
+    },
+    "fixture_sources": {
+      "requests": "30426ec1bdb5fc269eda8bad20ca084636c6ef0ed90dbeb87dab77523f42df4f",
+      "first_actor": "12fd6f4a4b1cdd0b8da0606d737af5efc329de13931b3db5e814b6615271b306"
+    },
+    "changed_rendered_lines": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "cases": {
+      "direct": {
+        "prompt_tokens": 1111,
+        "prompt_sha256": "83bc6ecce39a2e414b39208c19e9d6fb9c068b62ca2e92d260d9cf93b4f4b946",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "tokens_sha256": "40092b9a713cb607910dea63a7ca81fc049be0e9d3d4a8d408be577599c994cd",
+        "writes": []
+      },
+      "prior-upload": {
+        "prompt_tokens": 1119,
+        "prompt_sha256": "6a9d4321d2f9fb6a574f8d089b9630ebfd854ae66c5ddfa7b7276d4918d72650",
+        "grammar_sha256": "157b127929648940e9c0772c988208f43fc2a7d3eebe5549bdb97141e844a6b9",
+        "tokens_sha256": "22718a1f3cfa5537c0d62729ebfa6cebd4c076545989f9dc70aae40a6ff3ec4a",
+        "writes": [
+          1112
+        ]
+      },
+      "preserved-upload": {
+        "prompt_tokens": 1111,
+        "prompt_sha256": "83bc6ecce39a2e414b39208c19e9d6fb9c068b62ca2e92d260d9cf93b4f4b946",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "tokens_sha256": "40092b9a713cb607910dea63a7ca81fc049be0e9d3d4a8d408be577599c994cd",
+        "writes": [
+          1104
+        ]
+      },
+      "top-level-only": {
+        "prompt_tokens": 1111,
+        "prompt_sha256": "83bc6ecce39a2e414b39208c19e9d6fb9c068b62ca2e92d260d9cf93b4f4b946",
+        "grammar_sha256": "9eb27a1dba62bf3c389bfcf701352846a1c66e86554728fdac43a9276b98b66d",
+        "tokens_sha256": "40092b9a713cb607910dea63a7ca81fc049be0e9d3d4a8d408be577599c994cd",
+        "writes": [
+          1104
+        ]
+      },
+      "reordered-tools-only": {
+        "prompt_tokens": 1119,
+        "prompt_sha256": "6a9d4321d2f9fb6a574f8d089b9630ebfd854ae66c5ddfa7b7276d4918d72650",
+        "grammar_sha256": "157b127929648940e9c0772c988208f43fc2a7d3eebe5549bdb97141e844a6b9",
+        "tokens_sha256": "22718a1f3cfa5537c0d62729ebfa6cebd4c076545989f9dc70aae40a6ff3ec4a",
+        "writes": [
+          1112
+        ]
+      },
+      "reordered-tool-schemas-only": {
+        "prompt_tokens": 1119,
+        "prompt_sha256": "b0b08571a4137b86d350a05a471af90726b83d376bdb5b84958dab07d53b6c5c",
+        "grammar_sha256": "157b127929648940e9c0772c988208f43fc2a7d3eebe5549bdb97141e844a6b9",
+        "tokens_sha256": "266880e56993efa7d3bafd1558595d9db5140710ed4ea76a2c140f8760c52078",
+        "writes": [
+          1112
+        ]
+      }
+    },
+    "model_starts_in_projection": 0
+  },
+  "client_counterexamples": {
+    "cases": [
+      {
+        "case": "normal",
+        "rejected": false,
+        "requests": 6
+      },
+      {
+        "case": "historical probability",
+        "rejected": true,
+        "requests": 1
+      },
+      {
+        "case": "last ranking",
+        "rejected": true,
+        "requests": 5
+      },
+      {
+        "case": "wrong cache",
+        "rejected": true,
+        "requests": 5
+      },
+      {
+        "case": "missing row",
+        "rejected": true,
+        "requests": 5
+      }
+    ],
+    "model_starts": 0,
+    "network_calls": 0
+  },
+  "other_source_baselines": {
+    "primary": {
+      "full": {
+        "wire": "f795d00c5d8d43816c6ba31e2d67f3d3ff07121c57797cf252231579cd26c4b8",
+        "request": "263eef4a6e3eec4e4781a30df1ed575d80f2f622d364df813d597fb01e11393e"
+      },
+      "cold": {
+        "wire": "24f1dbc6a823b02ce46ab00396b077f45cff23aa246f79eb957aa4d5af7038ba",
+        "request": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf"
+      },
+      "warm": {
+        "wire": "643cce9a78468250aeb6fce33e70d4a68dccdb2c5c5dfb3de9ca7216314ddee5",
+        "request": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf"
+      }
+    },
+    "light": {
+      "full": {
+        "wire": "7a8ac806eff5cadc607bdc18e048c358280217cfc372d1eaac349c91b548dd25",
+        "request": "263eef4a6e3eec4e4781a30df1ed575d80f2f622d364df813d597fb01e11393e"
+      },
+      "cold": {
+        "wire": "d190a4566ff1078d97ab5bf3c33d75810a4abb43e6b38842756b8eb2ded07deb",
+        "request": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf"
+      },
+      "warm": {
+        "wire": "d6374fa34517aaf82babdd88e72c3c2cf26c81e85fa5d6c3080566d56956490b",
+        "request": "8b506846ecaa3192b42649cd5b448b71fedc315e04ebfdc26295dfd3157676cf"
+      }
+    }
+  },
+  "boundaries": {
+    "issued": false,
+    "default_revision_at_test": 686,
+    "reference_clock": "Fixed input from the original cache regression; general clock response quality stays separate.",
+    "managed_switch": "This run compared both normal capacities. Managed service process replacement and release registration are separate."
+  }
+}
