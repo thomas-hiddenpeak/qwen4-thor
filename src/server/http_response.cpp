@@ -761,9 +761,12 @@ bool BeginBinaryStreamResponse(int fd, std::string_view content_type,
   return true;
 }
 
-bool SendSimple(int fd, int code, const char* status, const std::string& body,
-                const std::string& content_type, const WriteOptions& options,
-                std::string_view allow, std::string_view location, bool no_store) {
+namespace {
+bool SendFixedResponse(int fd, int code, const char* status,
+                       const std::string& body, const std::string& content_type,
+                       const WriteOptions& options, std::string_view allow,
+                       std::string_view location, bool no_store,
+                       bool suppress_retry) {
   if (!location.empty() &&
       (code != 201 || !SipControlId(location, {}).starts_with("rtc_")))
     return false;
@@ -783,6 +786,13 @@ bool SendSimple(int fd, int code, const char* status, const std::string& body,
     return received;
   }
   const bool persistent = context && context->KeepAlive();
+  std::string retry_header;
+  if (suppress_retry) {
+    retry_header = "X-Should-Retry: false\r\n";
+  } else if (code == 503 && options.retry_after.count() > 0) {
+    retry_header =
+        "Retry-After: " + std::to_string(options.retry_after.count()) + "\r\n";
+  }
   std::string resp =
       "HTTP/1.1 " + std::to_string(code) + " " + status +
       "\r\nContent-Type: " + content_type +
@@ -791,10 +801,7 @@ bool SendSimple(int fd, int code, const char* status, const std::string& body,
       (context ? context->ResponsesSdkVaryHeader() : "") +
       (no_store ? "Cache-Control: no-store\r\n" : "") +
       (code == 401 ? "WWW-Authenticate: Bearer realm=\"q4t\"\r\n" : "") +
-      (code == 503 && options.retry_after.count() > 0
-           ? "Retry-After: " + std::to_string(options.retry_after.count()) +
-                 "\r\n"
-           : "") +
+      retry_header +
       (allow.empty() ? "" : "Allow: " + std::string(allow) + "\r\n") +
       (location.empty() ? "" : "Location: " + std::string(location) + "\r\n") +
       (persistent ? "Connection: keep-alive\r\n\r\n"
@@ -807,6 +814,15 @@ bool SendSimple(int fd, int code, const char* status, const std::string& body,
   const bool written = WriteAll(fd, resp, options);
   if (context && written) *context->State() = ResponseState::kComplete;
   return written;
+}
+}  // namespace
+
+bool SendSimple(int fd, int code, const char* status, const std::string& body,
+                const std::string& content_type, const WriteOptions& options,
+                std::string_view allow, std::string_view location,
+                bool no_store) {
+  return SendFixedResponse(fd, code, status, body, content_type, options, allow,
+                           location, no_store, false);
 }
 
 bool SendBinaryResponse(int fd, uint64_t length,
@@ -962,9 +978,13 @@ void SendError(int fd, int code, const std::string& message,
     }
     if (*context->State() != ResponseState::kUnsent) return;
   }
-  SendSimple(fd, code, ErrorForStatus(code).reason,
-             ErrorJson(code, message, error_code, param), "application/json",
-             options, allow, {}, no_store);
+  // A lost receipt can represent an already committed write or external call.
+  const bool suppress_retry = error_code.ends_with("_commit_unknown") ||
+                              error_code.ends_with("_outcome_unknown");
+  SendFixedResponse(fd, code, ErrorForStatus(code).reason,
+                    ErrorJson(code, message, error_code, param),
+                    "application/json", options, allow, {}, no_store,
+                    suppress_retry);
 }
 
 void SendStreamError(int fd, ResponseState* state, int status,

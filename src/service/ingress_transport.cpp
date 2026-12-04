@@ -100,6 +100,8 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
   pos += 2;
   bool seen_type = false, call_location = false;
   bool cache_sdk_vary = false;
+  bool suppress_retry = false;
+  std::string retry_delays;
   unsigned preparation_headers = 0;
   std::vector<std::string> connection;
   while (pos < raw.size()) {
@@ -156,8 +158,14 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
     const bool sdk_vary = name == "vary" &&
         value == "X-Stainless-Lang, X-Stainless-Package-Version";
     if (sdk_vary) cache_sdk_vary = true;
+    if (name == "x-should-retry" && status >= 400 && value == "false")
+      suppress_retry = true;
+    if (name == "retry-after") {
+      retry_delays.append(field);
+      retry_delays.append("\r\n");
+    }
     if (name == "content-length" || name == "content-type" || sdk_vary ||
-        (name == "location" && call_location) || name == "retry-after" || name == "www-authenticate" ||
+        (name == "location" && call_location) || name == "www-authenticate" ||
         name == "allow" || preparation) {
       output->append(field);
       output->append("\r\n");
@@ -169,12 +177,17 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
   for (const auto& field : connection)
     if (server::http::Protected(field) || PreparationHeader(field) ||
         (call_location && field == "location") ||
-        (cache_sdk_vary && field == "vary"))
+        (cache_sdk_vary && field == "vary") ||
+        (suppress_retry && field == "x-should-retry"))
       return false;
   if ((status == 204 || status == 304) && length->value_or(0) != 0)
     return false;
   if ((status == 204 || status == 304) && *chunked) return false;
   if (status == 204 || status == 304) *length = 0;
+  if (suppress_retry)
+    output->append("X-Should-Retry: false\r\n");
+  else
+    output->append(retry_delays);
   // A close-delimited legacy response has no trustworthy reusable boundary.
   // In particular EOF on an old SSE stream must not fabricate a complete frame.
   client.keep_alive = client.keep_alive &&
