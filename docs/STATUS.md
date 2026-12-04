@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+PR #320 的推送检查通过，PR 检查在 Responses 部分启动失败用例中超时。该用例原先比较整个进程的线程数量，较早线程退出会影响结果。Responses 和 Batch 的用例现逐个检查线程 ID。新增反例保留一条替代线程，确认它能被发现。Thor 用当前源码重建后，4 项 CPU 用例通过，覆盖实际任务恢复和扫描器重试。下一步复核本次提交的两项公开检查。 [CI 失败与本机验收](evidence/serve-managed-weight-charge-20261204/ci-thread-cleanup.json)
+
 ASR 和 TTS 受压时，四版 Python 与两版 Node SDK 均将实机返回的 503 解码为 `InternalServerError`，并保留各自的资源耗尽错误码。36 次本机 HTTP 回放使用原始响应体，六版客户端均读回中文转写、24 kHz WAV 和 Chat 答案。另表记录 Python 2.8.1 在主、轻两档真实服务上的 12 次请求。 [客户端回放与原始响应摘要](evidence/serve-managed-weight-charge-20261204/sdk-replay.json)
 
 Chat 嵌套字段报错已从 rev674 随默认包发行。核对 rev672 至 rev680 的五个登记包，rev672 使用旧实现，随后四包的请求校验和模板源码摘要均与已测修复一致。原候选的 14 次 SDK 请求包含 11 次带字段路径的 400 和 3 次正常流式回答。A01 已补登记首次发行版本，原始候选实测记录仍可查。 [登记包与 SDK 回执](evidence/serve-chat-field-paths-20261204/registered.json)
