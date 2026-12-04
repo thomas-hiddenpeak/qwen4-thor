@@ -4234,7 +4234,9 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -5268,7 +5270,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {
@@ -9762,7 +9772,9 @@
         "evidence/serve-hosted-tool-history-20261203/main.json",
         "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
-        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
+        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11711,7 +11723,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {
@@ -11964,7 +11984,9 @@
         "evidence/serve-vault-name-bounds-20261130/native-tls.json",
         "evidence/serve-vault-name-bounds-20261130/native-tls-corrected.json",
         "evidence/serve-vault-name-bounds-20261130/capacity.json",
-        "evidence/serve-vector-batch-presentation-20261130/native-checks.json"
+        "evidence/serve-vector-batch-presentation-20261130/native-checks.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12066,7 +12088,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {
@@ -12372,7 +12402,9 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12568,7 +12600,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {
@@ -12884,6 +12924,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
         "evidence/serve-distinct-version-fallback-20261204/registration.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
@@ -13183,7 +13224,8 @@
         "targeted_cpu": 45,
         "historical_registration_replay": true,
         "previous_primary": "rev674",
-        "candidate_primary": "rev676"
+        "candidate_primary": "rev676",
+        "next_guarded_candidate": "evidence/serve-distinct-version-fallback-20261204/guarded-package.json"
       }
     },
     {
@@ -15953,7 +15995,9 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -17976,7 +18020,15 @@
         "business": "evidence/serve-ambiguous-write-retry-20261204/business.json",
         "accepted_model_starts": 2,
         "accepted_sdk_requests": 10,
-        "prior_partial_model_starts": 1
+        "prior_partial_model_starts": 1,
+        "capacity_qualification": {
+          "receipt": "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
+          "primary_light_source": "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+          "negative_controls": 20,
+          "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+          "restores_previous_profiles": true,
+          "physical_issuance": "pending"
+        }
       }
     },
     {

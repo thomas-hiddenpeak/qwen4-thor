@@ -1,0 +1,32 @@
+{
+  "schema": "q4t-guarded-rollback-package-v1",
+  "date": "2026-12-04",
+  "files": 262,
+  "service_sources": 170,
+  "changes_from_initial_candidate": [
+    "bin/q4t",
+    "manifest.json",
+    "source/tools/serve_recovery/version_contract.py",
+    "source/tools/serve_recovery/version_registration.py"
+  ],
+  "registry_prepared_with_actual_packaged_code": true,
+  "rejected_equivalent_programs": true,
+  "candidate_manifest": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+  "candidate_engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "candidate_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "retained_manifest": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+  "retained_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+  "retained_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "profiles": {
+    "primary": "4da7efa2092228896e5df23b0979eb8832839e9fe50e604e7ed19c3d910179a1",
+    "light": "84d85ff2f8316b611eaba35923e3d36c86ec1d445d25704cb12dc77a8a0e1db5"
+  },
+  "predecessor_records_reproduced": true,
+  "frozen_registration_sha256": "8577e36357359a0ee45dc3d81ea16adddfa8c9fc91a0c0a61e5ecc46cee37041",
+  "accepted_fallback_origin_sha256": "c40f48f55d20f63b4c157f9b757e3ff53c8bfb442e62941940f7f2e4cfc03be7",
+  "cpu_checks": 45,
+  "profile_checks": 8,
+  "profile_negative_controls": 20,
+  "device_issuance": "pending",
+  "note": "The retained version is the previously accepted primary. Capacity records were measured independently for primary and light."
+}
