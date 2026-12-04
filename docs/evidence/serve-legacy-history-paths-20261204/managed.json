@@ -1,0 +1,157 @@
+{
+  "status": "VERIFIED_MANAGED_TOOL_HANDOFF",
+  "run_directory": "switch-01",
+  "registered_prior_revision": 686,
+  "programs": {
+    "primary": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+    "fallback": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d"
+  },
+  "record_read": {
+    "revision": 682,
+    "desired": "STOPPED"
+  },
+  "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+  "clients": "openai-node 7.47.0",
+  "history_serializer": "openai-python 3.55.1",
+  "default_history_fields": [
+    "annotations",
+    "audio",
+    "content",
+    "function_call",
+    "refusal",
+    "role",
+    "tool_calls"
+  ],
+  "history_sha256": "5ed2e85317e3d171c47bcf2c6e8c632660ba13905c8103f58fe67b9a6642ad78",
+  "primary_error_param": "messages[1].tool_calls[0].function.arguments",
+  "tool_name": "read_project_release",
+  "actual_call_id": "call_chatcmpl-auto-6e1547ad60f35438701d3c701ec9c16a_0",
+  "completed_after_fallback": true,
+  "streamed_tool_result": {
+    "revision": 682,
+    "desired": "STOPPED"
+  },
+  "finish": [
+    "stop"
+  ],
+  "completion_tokens": 23,
+  "independent_answer": "42",
+  "statuses": [
+    400,
+    200,
+    200,
+    200
+  ],
+  "same_guardian": true,
+  "fallback_consumed": true,
+  "owned_gateway_signal": "SIGABRT",
+  "distinct_requests": 4,
+  "sdk_requests": 4,
+  "raw_requests": 0,
+  "model_starts": 2,
+  "registered_files_unchanged": 20,
+  "strict_samples": 376,
+  "lease": "b9522aa1c8f6255ce2c25af703a6d92de67b736a992708afb68c896c0f4924ce",
+  "private_tree_released": true,
+  "evidence_sha256": {
+    "plan.json": "f3406e67c30e9da71cc27c37fbb7c1a5a95ddc4bcbe9ccda1ff65296bce08d0f",
+    "business.json": "af1f246ea1ac46af38d025a52a3b52608e88858ac24fe3e4f6506ac90d778d09",
+    "result.json": "b8cf56bad921edde60e3b2c90a30531e1dc77fc9e52a9f9272c16f53958049ad",
+    "lease/exit.json": "b9522aa1c8f6255ce2c25af703a6d92de67b736a992708afb68c896c0f4924ce",
+    "lease/nvml-queries.jsonl": "49d9f2c6d69fd996a8f699d46bbc249376adf84b0bb1749b6dc2622a87591b14",
+    "injected.json": "63c9effdfc2bbe6ba8ba8120224ea36937b87372667cff1c0a0a0c631a7d3678",
+    "primary-observed.json": "b271ae04067574cbf7980df0c77b4cedf2a74c62e35d7f3c3cc3bac8cf507462",
+    "fallback-observed.json": "64f0dfa545e91219d878fbbfd5ab4a1ba8df346575ab1289a6fc4f1406fab455",
+    "primary-sdk.json": "18cf9c95015740a95cdd741d7bd5835236d055e7feb21733f8922e477962aed2",
+    "fallback-sdk.json": "f7c21021a51410ec5f7c42a56c7094137d71a6bf85cf0576488ed89bf6a9af57",
+    "primary-exchange-1.request.json": "f351ffd7e76add0a992659255b1894440bec08d323dc1d74e91eb310590d8a4b",
+    "primary-exchange-1.wire": "6d813fe62aa5947eb6f7ddf4586826c2e00d46dbf4a03872de851c4a6473b83e",
+    "primary-exchange-2.request.json": "5d1f70d260c77ef76ace9fa91e0cacb09610ece7427eee1516ba94da1f07de7a",
+    "primary-exchange-2.wire": "d279e6c088181224b1d4d749c73e8681d432a2aeb0b08a515f4083b674a2f871",
+    "fallback-exchange-1.request.json": "f835a6897c3b39e50def00c2ec0e202725af06fa9d113e49bb302b7c6d87a2c0",
+    "fallback-exchange-1.wire": "9ccb55ad3e24c83ca5ec6293fa1169bc9071a4e093da1f77f91cab6748e04480",
+    "fallback-exchange-2.request.json": "9b73597aa78b378ce3320b8bfb19a66097032982cf7eb3d03b74ee2514ef715d",
+    "fallback-exchange-2.wire": "2085fc102cc0cbf9c41658f93a97aad39de194ef241a306cb736866d220cd0a5"
+  },
+  "capacity_reader_sha256": "73431c70d5be07c6981f0ae64a810b2e5b8128d6cde17da1747550981f9cc4ff",
+  "previous_reader": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a",
+  "accepted_capacities": {
+    "primary": "15f38bd845edddfecbcbdbe25058f0e4841055f48a6f24f17b894193fb5340c3",
+    "light": "0e0a61709100b61a915207b49bb9d92a08d2b2e0df6347c4ded3e0c1e13c1a0f"
+  },
+  "prior_profiles": {
+    "primary": "8b281736346078b3c745df8851c00c8f75e592094ddca74fc11dd4a934681015",
+    "light": "f6c3bb41b539547087020db668f2b9d5c64d2206ff4199d823bab8b62a560a81"
+  },
+  "rejected_capacity_mutations": 50,
+  "both_previous_profiles_reconstructed": true,
+  "capacity_qualification": "9451939119f2e073819637d11360573d07cc78e3b2471fe912dddd5b5c665d83",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1424,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "managed_actor": "tools/serve_chat_input/managed_legacy_tool_continuation.mjs",
+  "actor_cpu_replay": {
+    "status": "PASS",
+    "source": "replay of recorded native TLS exchanges",
+    "model_starts": 0,
+    "sdk": "node-7.47.0",
+    "original_exchange_numbers": [
+      1,
+      8,
+      9,
+      10
+    ],
+    "statuses": [
+      400,
+      200,
+      200,
+      200
+    ],
+    "request_ids": [
+      "req-1e044d6d71b39a96525eccd22ae591b9",
+      "req-f71b13ac10ddfc9392b230e6ac667856",
+      "req-b68d5badd3d030bc86fbdae1005e7c13",
+      "req-454c78bb9c669f9d6787f4dc818d8a62"
+    ],
+    "rejected_before_request": [
+      "mismatched call ID",
+      "mismatched document hash",
+      "missing null legacy field",
+      "false legacy call",
+      "changed tool payload"
+    ],
+    "serializer": "openai-python 3.55.1",
+    "history_keys": [
+      "annotations",
+      "audio",
+      "content",
+      "function_call",
+      "refusal",
+      "role",
+      "tool_calls"
+    ],
+    "history_sha256": "9ba33f470508074fc197d94cbf7cc014e10580bb15317a7a27ef1ee44118370a",
+    "actor_sha256": "f120c1d2d6d59f1e4b3972028a366dc3fa756caedc3c9d1112d723348d36352f",
+    "loader_sha256": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+    "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+    "observed_output": {
+      "revision": 682,
+      "desired": "STOPPED"
+    },
+    "independent_chat": "42"
+  },
+  "measured_source": "a36d2c3f29384121dea43a3dab3041848b016116",
+  "reviewed_source": "3c3f5d2080dadbb13e5bed0a8798e52c13e6e245",
+  "previous_installed_manifest": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+  "accepted_candidate_manifest": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075",
+  "device_registration_performed": false
+}
