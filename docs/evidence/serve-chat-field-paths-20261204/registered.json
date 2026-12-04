@@ -1,0 +1,121 @@
+{
+  "status": "VERIFIED_REGISTRATION_OF_NESTED_CHAT_ERROR_PATHS",
+  "first_registered_default": 674,
+  "verified_device_revision": 680,
+  "reviewed_change": "fa6734daaad686b2754ad46e841335e3f2c9a245",
+  "tested_candidate": "9616c92dcdb2a7138526012ec463b555037fdfb82c19571acbbb8cc746301e3f",
+  "cap_evidence_sha256": "8425a69911da6ed39256fe70dd8715ce295f5c9092ee94cf4d4a0211485b50dd",
+  "candidate_source": "f66b146e7d5674ef90e0aff8ebff3db75a65281c",
+  "original_sdk_requests": 14,
+  "typed_errors": 11,
+  "successful_chat_streams": 3,
+  "served_error_fields": [
+    "[\"trace.tag[1]\"]",
+    "chat_template_kwargs.enable_thinking",
+    "messages[0].content[0].image_url[\"x.y\"]",
+    "messages[0].content[0].refusal",
+    "messages[0].content[0].text",
+    "messages[0].content[0].video_frames[1].url",
+    "messages[0].content[0][\"x.y\"]",
+    "messages[1][\"x.y\"]",
+    "stream_options[\"x.y[0]\"]"
+  ],
+  "original_sdk_receipts": {
+    "python-3.55.1": "daf1413e82fb767e9caa24fbc97227bca928d0fce4a0452d1ff74a847dfb9c15",
+    "node-7.47.0": "61e72077a43dcf49f8572e2ede911d63e568a17c08d37a6ed1760ca7899a2f2e",
+    "node-light-7.47.0": "48903f75bc50476fbc41615c6ee1e6d86c1577a8cfc8192945578de2065445ac"
+  },
+  "prior_revision_with_old_implementation": 672,
+  "publications": {
+    "672": {
+      "state": "before",
+      "delivery": "evidence/serve-hosted-tool-history-20261203/delivery.json",
+      "delivery_sha256": "15b22175f4804c3cd263a5ba5aa1dd43328edc7e45357ac86d7b74fe5e622826",
+      "operator_plan": "884790c1054645cf197965117cddf2230aaaa9bc170db4e2e14b9a996d03efb2",
+      "manifest": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+      "inner_manifest": "2d72b84bf469f71d29ab5350c5ca55a88917b5ee04381819d5250fc83c5871cb",
+      "binary": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+      "engine_release": "e8fd069a33c5c087aa8b14980fd4edcf10b6883c555fbaa12c9f3643dd046c76",
+      "compiled_source_manifest": "cc1abd09a9789b3cd01dbe1dedd0da2cd1ad2acdda7b239d62281e2d6250e1bc",
+      "source": "cc564726337ce98db5d4a38d242505dc8bc5ec97",
+      "compiled_units": {
+        "src/server/chat_contract.cpp": "71e6cdea9a6e9ce7869aef3f39c2d734c8081046e86fb36d8d43d7bade2bcdf9",
+        "src/server/chat_template.cpp": "f72370336a1d03e66397f52b1ad002230d4ce5b0bcb826a9e74ddf469061280d"
+      }
+    },
+    "674": {
+      "state": "after",
+      "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+      "delivery_sha256": "18e462e48d5730285f35ea92cc01ae965f98de13561b99c92fdc02bdb1924876",
+      "operator_plan": "b9716640214a4ab932e836cbaac658e975023265968df3dd85b4d6a5d8417f2e",
+      "manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "inner_manifest": "6d801a0d0e4e7d48f69a4fa9a39465550ccad6fe7e9391a6b4b07f97cd18b1e0",
+      "binary": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+      "engine_release": "6c2db8d8812dde9d3550273f1a3bf67a72485e8cff7648266dd56f18584f7ea9",
+      "compiled_source_manifest": "5a230f19176f700e67b2f29b164cf5da195eaeb9e841c003fd43cde4c8e905b9",
+      "source": "73414c7588327f9721aa301c23113b3d042154b0",
+      "compiled_units": {
+        "src/server/chat_contract.cpp": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+        "src/server/chat_template.cpp": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+      }
+    },
+    "676": {
+      "state": "after",
+      "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+      "delivery_sha256": "3555c75d89f1aced851f63c482f8d0f95e0117d5bc41f79fbccffc6e45a55f65",
+      "operator_plan": "5c68370a44802886c684e576eb034a47eb0df3ee2c56c6deaf68840e5ecbcc97",
+      "manifest": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "inner_manifest": "e2f68d674ed7280b2a5b9cf141d11c5e48cc336198f62fefc7ee8a860e71a084",
+      "binary": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+      "engine_release": "0fce5bf6315f84f77e35026cc329e379ae3018a8514babcd910de85d7569724d",
+      "compiled_source_manifest": "e7c878c33164f3836e60f4a1f635b3fc53352635b494dcef903fbcae8fd00357",
+      "source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+      "compiled_units": {
+        "src/server/chat_contract.cpp": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+        "src/server/chat_template.cpp": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+      }
+    },
+    "678": {
+      "state": "after",
+      "delivery": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+      "delivery_sha256": "a9e539aa221f2752465958b448816d69a8bdaccddeedf603c5031ed809cc33c1",
+      "operator_plan": "04f1f91199423f5ff5a19b06f87a7c5c31e1dc8ebe8f7c57d15d35e91958f932",
+      "manifest": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+      "inner_manifest": "b75310f04bbded86ff85a322cad751494ab9cb74a277a6884e2591e7517be22b",
+      "binary": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+      "engine_release": "beb4325147ef94f5d7f2727f8c98aafe2ffa99e3a8ff8276d1f740c77ca75640",
+      "compiled_source_manifest": "1f787bd697c593894363043d1f917cb2f9c46a1891295f5cd9cfaa4c95d45a8d",
+      "source": "86d0e761bc981d4934e1d0c87b0001898790bec2",
+      "compiled_units": {
+        "src/server/chat_contract.cpp": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+        "src/server/chat_template.cpp": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+      }
+    },
+    "680": {
+      "state": "after",
+      "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+      "delivery_sha256": "94de664ce58bd0521d209ba563f2d5c3718f783ae7deb126234782d11f120178",
+      "operator_plan": "424e499dbb202888b619bcbdff2d9bee0b3f871dfd195f1144ecfc78921d1061",
+      "manifest": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+      "inner_manifest": "859e83fcc7b481877c39ad179744de0867e523279e0c997bf953c86352f1fbc3",
+      "binary": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+      "engine_release": "9ca2fa8e2011b84dee2b061ffda0032b918b632f2bc5d55eaa24e957a40a4cac",
+      "compiled_source_manifest": "71faecdfe6e2f1fe11e9eab4515e4b6cf2d5d20ed0721b7f9820e8b6873de9b2",
+      "source": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+      "compiled_units": {
+        "src/server/chat_contract.cpp": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+        "src/server/chat_template.cpp": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588"
+      }
+    }
+  },
+  "rejected_changes": [
+    "one_old_unit_chat_contract.cpp",
+    "one_old_unit_chat_template.cpp",
+    "missing_translation_unit",
+    "different_executable",
+    "different_signed_source_manifest"
+  ],
+  "new_model_starts": 0,
+  "new_sdk_requests": 0,
+  "scope": "Delivered compiled Chat validation and template changes. Original client observations used their recorded candidate."
+}

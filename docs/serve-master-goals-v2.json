@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chat-field-paths-20261204/registered.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "evidence/serve-chat-field-paths-20261204/tokenizer.json",
         "evidence/serve-chat-field-paths-20261204/capacities.json",
@@ -1420,14 +1421,17 @@
         "matrix": "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
       },
       "chat_nested_error_paths_20261204": {
-        "state": "targeted_cpu_and_both_capacity_candidates_verified",
+        "state": "registered_nested_chat_error_locations",
         "native_change": "Chat identifies unknown, missing and invalid nested fields through the native shared input path contract.",
         "business": "evidence/serve-chat-field-paths-20261204/business.json",
         "cpu": "evidence/serve-chat-field-paths-20261204/cpu.json",
         "installed_revision_at_measurement": 670,
-        "issued": false,
+        "issued": true,
         "capacities": "evidence/serve-chat-field-paths-20261204/capacities.json",
-        "template_tokenizer_comparison": "evidence/serve-chat-field-paths-20261204/tokenizer.json"
+        "template_tokenizer_comparison": "evidence/serve-chat-field-paths-20261204/tokenizer.json",
+        "first_registered_revision": 674,
+        "verified_through_device_revision": 680,
+        "registration": "evidence/serve-chat-field-paths-20261204/registered.json"
       },
       "responses_public_budget_fields_20261204": {
         "stage": "targeted_cpu_and_both_capacity_sdk_verified",
