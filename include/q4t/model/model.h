@@ -295,6 +295,15 @@ Status ModelDecodeStep(const Model& m, int32_t token_id, int position,
                        cudaStream_t stream, uint16_t* trunk_out = nullptr,
                        int seq_id = 0);
 
+// Evaluate the next part of a text prompt on the current sequence state.
+// input_ids starts at base, and history contains the base preceding tokens.
+// This low-level entry point leaves host sequence bookkeeping to the caller.
+Status ModelPrefillContinuation(const Model& m, const int32_t* input_ids,
+                                int count, int base, const int32_t* history,
+                                uint16_t* logits, cudaStream_t stream,
+                                uint16_t* trunk_out, int seq_id,
+                                LogitsRows logits_rows);
+
 // Batched decode over T tokens at absolute positions [base_position ..
 // base_position+T-1] WITHOUT resetting per-layer state (continues from the
 // current KV/SSM/conv). Returns [T, vocab] logits (and optionally [T, hc*hs]

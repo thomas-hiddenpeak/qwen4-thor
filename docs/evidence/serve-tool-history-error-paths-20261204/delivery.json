@@ -1,0 +1,189 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 686,
+    "version_revision": 272,
+    "profile_revision": 155,
+    "previous_profile_revision": 154,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+    "fallback": "6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d",
+    "engine": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 684,
+  "engine_source": "75e34e451887ea9a23a91279f79e027ec524af2b",
+  "operator_source": "b170362921ea779ed7d0ea2a8f13239a7d37106b",
+  "native_source": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+  "reviewed_source": {
+    "head": "b170362921ea779ed7d0ea2a8f13239a7d37106b",
+    "merge": "9cab3a8597a3e520b01ba4df5b0b7c0e95549503",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/328",
+    "head_in_main": true,
+    "checks": [
+      {
+        "event": "pull_request",
+        "name": "host-contracts",
+        "run": 47371320420,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47371320420",
+        "conclusion": "SUCCESS"
+      },
+      {
+        "event": "push",
+        "name": "host-contracts",
+        "run": 47371310139,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47371310139",
+        "conclusion": "SUCCESS"
+      }
+    ],
+    "files": {
+      "tools/serve_recovery/profile_live_reuse.py": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a",
+      "tools/serve_audit/inventory.json": "fc976dc54d3b30c6aadf7d41f67bc4bef9740f4dc823dba792054cb55c90e43c",
+      "tools/serve_chat_input/managed_tool_continuation.mjs": "6b832e85520d733dfde245c2134ed3ca45a238e34cab6c4174cf3283a7c2c570",
+      "docs/evidence/serve-tool-history-error-paths-20261204/managed.json": "0d2f6944b25d19dce70c0ce2ebc3e886a0cd5a1caca852b04b7fdd1fddd5bfc0"
+    }
+  },
+  "previous_delivery_sha256": "5ac79883d8f4c894dcfc04f603e3f4c67ab3528cd5158399ca30f8dfa3e0af57",
+  "business_sha256": "0d2f6944b25d19dce70c0ce2ebc3e886a0cd5a1caca852b04b7fdd1fddd5bfc0",
+  "business_switches": 1,
+  "business_model_starts": 2,
+  "business_sdk_requests": 4,
+  "business_multipart_requests": 0,
+  "business_nvml_samples": 369,
+  "tool_name": "read_project_release",
+  "real_call_id": "call_chatcmpl-auto-973e587754f982cd685be1af208acd71_0",
+  "streamed_tool_result": {
+    "revision": 682,
+    "desired": "STOPPED"
+  },
+  "independent_chat": "42",
+  "registered_fallback_engine": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+  "registered_fallback_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "primary_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "retained_old_generation": "1d5d97d834ed5968c5c9aa1e9717e3de78bfb5b5e2b0bb5950794b581364da54",
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "c638d5c6d68dcdd20f685a23033f943d8ee3c8210a952e4945bdbdec6dead552",
+      "samples": 1748,
+      "monitor_sha256": "547d6a2b74c722b73da210dbb89b841087b07a2ebbc6d3adbdda3862b056c873",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "80c60c37663a76d8701624b00e01ec8296bcf616e79010acd9a2a7f003c5a710",
+      "samples": 1652,
+      "monitor_sha256": "de0fa303fb92e2aa492503fbddf6e82c1651e016b9824ac24abb9b8e39fedeb7",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "cb49ae6274009eebc9fe16dbcb11a1ebc5981a64588f6327d978edd9c98ad066"
+        ],
+        "sha256": "475cdfa748f7b06d7643327cc6fb767d3eaf9a74f573f8174700d94969804c65",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "7e76d09d-be4e-42d2-8bf7-2880d4dd74c6"
+        ],
+        "sha256": "7fa1d0366ec6c69ee1cab1115b2621be3b862adbb63bc58bd3d156972af6800f",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "760afaeb-b2ad-43b3-90ae-e1d4cb3864c9"
+        ],
+        "sha256": "9133437e6853e0b49ff15c73b1e8a5e10e581439d4a762fcb2ed840d67924df0",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-tool-history-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "2bf2712407577cb883825fd46ade49f236a8dc5ef287303ba8de7da0eed94b45",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-tool-history-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "381d024a75668a99b86f11ceb65685cdf74aa77b6bf727d64ad0162641bb384d",
+    "checked_at": "2026-12-04T17:51:10.553535+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "software_modules": 12,
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "source": "b170362921ea779ed7d0ea2a8f13239a7d37106b"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-tool-history-day-src/.q4t-work/cold686-01/plan.json",
+    "plan_sha256": "9f5c4cd7d7f4f7b5f95d3848eabc0fff086763cc6df61bdef82e7d9f618e29c8",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2",
+      "fallback": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "inspection_inputs_sha256": "97a8272a26ece0ced9be8d143fed4c96f8052044fb703e3fd5fc6478b8b73c80",
+  "frozen_publication_inputs": 109,
+  "operator_protected_files": 20,
+  "sampled_clock_quality_open": true,
+  "chat_client_qualification": {
+    "direct_sdk": "node-7.47.0",
+    "direct_profile_calls": 18,
+    "native_managed_calls": 4,
+    "cpu_replay_calls": 54,
+    "replayed_client_versions": [
+      "python-2.8.1",
+      "python-2.33.0",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-6.34.0",
+      "node-7.47.0"
+    ],
+    "replay_source_sha256": "34ef1c4c61c7e8026075563013b0ddbc5d5e21a17dfa925ff9ca69bab42516b9"
+  }
+}

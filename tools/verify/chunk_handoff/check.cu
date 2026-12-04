@@ -129,9 +129,9 @@ int main(int argc, char** argv) {
       Check(ModelPrefill(m, &seq, prompt.data(), count, logits, nullptr,
                          nullptr, nullptr, 1, LogitsRows::kLastRow));
     } else {
-      Check(ModelDecodeBatch(m, prompt.data() + base, count, base,
-                             prompt.data(), base, logits, nullptr, nullptr,
-                             false, 1, LogitsRows::kLastRow));
+      Check(ModelPrefillContinuation(m, prompt.data() + base, count, base,
+                                     prompt.data(), logits, nullptr, nullptr, 1,
+                                     LogitsRows::kLastRow));
     }
     Boundary(m, 1, base, count);
     states.push_back(State(m, 1));
