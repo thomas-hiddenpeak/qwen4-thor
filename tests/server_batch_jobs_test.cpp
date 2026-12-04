@@ -27,6 +27,7 @@
 #include "q4t/server/responses_api.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/test.h"
+#include "support/process_threads.h"
 
 namespace {
 using namespace q4t::server;
@@ -1949,16 +1950,13 @@ Q4T_TEST(
     return std::make_unique<BatchJobs>(objects, f.clients, f.config, f.jobs,
                                        Native(calls));
   };
-  const auto threads = [] {
-    return std::distance(std::filesystem::directory_iterator("/proc/self/task"),
-                         std::filesystem::directory_iterator());
-  };
-  const auto before = threads();
+  const auto before = q4t::test::ProcessThreadIds();
   FailApplicationThreadForTesting(ApplicationThreadKind::kBatchScanner);
   ScopeExit reset([] { application_failed_thread.store(-1); });
   Q4T_CHECK(!owner.TryStart(factory) && !owner && calls == 0 &&
             owner.StartupHealth().failures == 1);
-  Q4T_CHECK(Wait([&] { return threads() == before; }));
+  Q4T_CHECK(
+      Wait([&] { return q4t::test::OnlyBaselineThreadsRemain(before); }));
   Q4T_CHECK(Wait([&] {
     owner.TryStart(factory);
     return bool(owner);

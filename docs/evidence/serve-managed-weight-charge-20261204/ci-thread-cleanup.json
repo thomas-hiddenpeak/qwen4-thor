@@ -1,0 +1,35 @@
+{
+  "status": "VERIFIED_SOURCE_ALIGNED_APPLICATION_THREAD_CLEANUP",
+  "original_pr_run": 47320580959,
+  "original_log_sha256": "7e16d523ccc3d11647769235d9537b86dc3c3e88bea288e68f18236cc1bd0f6f",
+  "original_push_run": 47320314034,
+  "original_assertion": "threads() == before",
+  "negative_control": "A live replacement worker is detected after a baseline thread exits.",
+  "accepted_retirement": "An exited baseline thread does not prevent cleanup from completing.",
+  "production_changed": false,
+  "cases": [
+    "application_thread_cleanup_distinguishes_exited_and_new_threads",
+    "responses_application_owner_partial_thread_failure_recovers_real_task",
+    "batch_application_owner_partial_threads_drain_then_real_task_recovers",
+    "responses_application_scanner_retry_uses_same_owner_and_original_id"
+  ],
+  "checks": 4,
+  "gpu_business_starts": 0,
+  "focused_log_sha256": "34006a66b27a39a425304829cf44bc3648e099ea0af00720c58832d6fc5859a0",
+  "preliminary_link": {
+    "status": "FAILED",
+    "log_sha256": "ad2b75d820ade3deb7f5a2fca85c60bb393158497e88c3e01896864541a69dbd",
+    "observed": "An incremental host binary linked with objects from a different source tree aborted before the cases completed."
+  },
+  "native_build": {
+    "scope": "public Linux host test executable only, same worktree",
+    "binary_sha256": "1f018854d74f2ee6c6dba614079189f4b5268a93464825ba656b9abe6780f864",
+    "log_sha256": "3865e494e0a4c1760bfe0a1f5c735b3eb241d0ece4edae883156a0bacd672cad",
+    "rebuild_sha256": "e3bea8d1573452df363edf531816bf9f22077ce47f1a57d74b4bccffabe7f64c"
+  },
+  "test_sources": {
+    "tests/server_batch_jobs_test.cpp": "e3afbfcfd5abf61840e911c08900cd742df2a02497188c4e18fc7ed038b33539",
+    "tests/server_responses_jobs_test.cpp": "689136aef3679d8c61b3ddfe43b86cb0bfcf92972ae6cc8909cc660ed311418e",
+    "tests/support/process_threads.h": "18bac1e99b62e5ab104bc17b895b97cb0b269ce6e0b202b51f5cb7c8d1075233"
+  }
+}
