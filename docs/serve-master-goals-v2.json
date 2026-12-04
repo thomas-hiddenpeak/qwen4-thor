@@ -62,6 +62,7 @@
       "evidence": [
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "evidence/serve-builtin-speech-20261204/acoustic.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
         "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -1537,7 +1538,21 @@
         "supported_observation": "Vivian fast and slow preserved text and changed both observed timing measures in the requested direction",
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
-        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "observed_acoustics": {
+          "evidence": "evidence/serve-builtin-speech-20261204/acoustic.json",
+          "waveform_pcm_byte_matches": 2,
+          "fixed_observed_histories": true,
+          "talker_positions": 155,
+          "predictor_positions": 210,
+          "within_numeric_contract": 365,
+          "top1_matches": 365,
+          "max_total_variation": 0.009406696073710918,
+          "maximum_relative_l2": 9.24773172202195e-06,
+          "original_fast_quality": "unresolved",
+          "free_running_reference": "pending",
+          "ordinary_listening": "deferred"
+        }
       }
     },
     {
@@ -9915,6 +9930,7 @@
       "evidence": [
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "evidence/serve-builtin-speech-20261204/acoustic.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
         "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -12118,7 +12134,21 @@
         "supported_observation": "Vivian fast and slow preserved text and changed both observed timing measures in the requested direction",
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
-        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "observed_acoustics": {
+          "evidence": "evidence/serve-builtin-speech-20261204/acoustic.json",
+          "waveform_pcm_byte_matches": 2,
+          "fixed_observed_histories": true,
+          "talker_positions": 155,
+          "predictor_positions": 210,
+          "within_numeric_contract": 365,
+          "top1_matches": 365,
+          "max_total_variation": 0.009406696073710918,
+          "maximum_relative_l2": 9.24773172202195e-06,
+          "original_fast_quality": "unresolved",
+          "free_running_reference": "pending",
+          "ordinary_listening": "deferred"
+        }
       }
     },
     {
@@ -14698,6 +14728,7 @@
       "evidence": [
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "evidence/serve-builtin-speech-20261204/acoustic.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
         "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -16439,7 +16470,21 @@
         "supported_observation": "Vivian fast and slow preserved text and changed both observed timing measures in the requested direction",
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
-        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "observed_acoustics": {
+          "evidence": "evidence/serve-builtin-speech-20261204/acoustic.json",
+          "waveform_pcm_byte_matches": 2,
+          "fixed_observed_histories": true,
+          "talker_positions": 155,
+          "predictor_positions": 210,
+          "within_numeric_contract": 365,
+          "top1_matches": 365,
+          "max_total_variation": 0.009406696073710918,
+          "maximum_relative_l2": 9.24773172202195e-06,
+          "original_fast_quality": "unresolved",
+          "free_running_reference": "pending",
+          "ordinary_listening": "deferred"
+        }
       }
     },
     {
