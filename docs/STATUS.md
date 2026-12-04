@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+设备已登记 rev678，保留 STOPPED 意图。满盘后写入结果不确定时，服务向官方 SDK 返回原对象 ID 和重试指示。自动版本回退已登记为真正的 rev676 旧程序。两组隔离切换共完成 18 次 SDK 请求，原客户读回故障前的数据，跨客户访问返回 404。发行登记启动模型 0 次，长稳和整机冷故障操作入口均完成预检。 [设备发行与操作交接](evidence/serve-distinct-version-fallback-20261204/delivery.json)
+
 rev676 的公开 push 检查有三项二进制存储用例失败，日志给出 `object_cleanup_pending`。Thor 上延迟回收旧工作进程，复现了请求队列已空、退出尚未确认的窗口。测试现在等到对象域实际回收旧进程再读回原文件。13 项二进制存储用例和失败的 3 项复验均通过，重复写入的保护和设备程序保持原有合同。下一步复核更新提交的公开检查。 [原始 CI 与延迟回收复验](evidence/serve-object-store-initialization-20261204/binary-reap-ci.json)
 
 自监护进程已在隔离实机验收中两次切换到不同的旧程序。设备登记的 rev676 回到 rev674，带登记保护的候选包回到 rev676。每次都只对本次测试拥有的原生网关发出一次致命信号。同一 Guardian 完成切换，原客户读回会话和回答，此前存储的工具结果仍为 672，跨客户读取返回 404，新 Chat 答出 42。两次租约共启动 4 个模型、完成 18 次 SDK 请求，端口及进程均已回收。另有两次驱动预备失败，均发生在模型启动前。下一步发行带登记保护的候选包。 [故障、程序与业务回执](evidence/serve-distinct-version-fallback-20261204/business.json)
@@ -2342,13 +2344,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev676**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev676 发行回执](evidence/serve-object-store-initialization-20261204/delivery.json)
+本机登记的发行版本为 **rev678**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev678 发行回执](evidence/serve-distinct-version-fallback-20261204/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e` |
-| 回退服务包清单 | `dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489` |
-| 默认引擎 | `f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10` |
+| 主服务包清单 | `509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046` |
+| 回退服务包清单 | `100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e` |
+| 默认引擎 | `0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
