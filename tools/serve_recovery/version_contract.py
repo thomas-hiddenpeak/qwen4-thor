@@ -167,11 +167,27 @@ class Qualification(NamedTuple):
     permit: dict
 
 
+def require_distinct_programs(qualified):
+    first, second = qualified.primary, qualified.fallback
+
+    def programs(payload):
+        # The fixed Guardian selects these child programs on a version switch.
+        sources = {name: digest for name, digest in payload['manifest']['files'].items()
+                   if name.startswith('source/') and name.endswith('.py')}
+        binding = payload['binding']
+        return binding['binary_sha256'], binding['ingress_sha256'], sources
+
+    ledger.require(programs(first) != programs(second),
+                   'automatic version fallback needs different executable or service code')
+
+
 def prepare(root, primary, fallback, cycle_id, *, fallback_acceptance,
             bootstrap_boot_id=None, read_bundle=bundle.verify):
-    return qualify(root, primary, fallback, cycle_id,
+    result = qualify(root, primary, fallback, cycle_id,
         fallback_acceptance=fallback_acceptance, bootstrap_boot_id=bootstrap_boot_id,
-        read_bundle=read_bundle).registration
+        read_bundle=read_bundle)
+    require_distinct_programs(result)
+    return result.registration
 
 
 @profile_evidence.qualification_scope()

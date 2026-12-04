@@ -12824,7 +12824,7 @@
     {
       "id": "R06",
       "required": true,
-      "state": "delivered",
+      "state": "implementation_in_progress",
       "implementation": "已验证旧版本有界自动回退、持久预算与防振荡",
       "acceptance": "已验证旧版本有界自动回退、持久预算与防振荡",
       "depends_on": [
@@ -12832,6 +12832,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-distinct-version-fallback-20261204/registration.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
         "evidence/serve-live-outbound-sip-20261201/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/delivery.json",
@@ -12903,7 +12904,9 @@
           "title": "可用交付与继续总目标"
         }
       ],
-      "remaining": [],
+      "remaining": [
+        "Verify automatic selection of a different accepted engine with the same Guardian and retained customer data, then register the guarded service release."
+      ],
       "capability_upgrade": {
         "state": "actual_profiles_and_package_passed_version_and_delivery_pending",
         "plan": "docs/SERVE_CAPABILITY_UPGRADE_2026-11-12.md",
@@ -13121,6 +13124,14 @@
       },
       "mediawiki_search_20261202": {
         "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+      },
+      "distinct_fallback_20261204": {
+        "state": "registration_guard_verified_device_switch_pending",
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/registration.json",
+        "targeted_cpu": 45,
+        "historical_registration_replay": true,
+        "previous_primary": "rev674",
+        "candidate_primary": "rev676"
       }
     },
     {

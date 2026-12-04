@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+自动版本回退登记现在核对推理程序、原生网关及随包服务代码。在两个真实封包上复现了原问题。只改变 native-build.json 的键顺序就能获得不同清单摘要，旧登记允许把同一程序作为自己的回退。新登记拒绝这组包，接受已验收的 rev674 程序作为 rev676 的回退。45 项定向 CPU 检查通过，包含旧登记重放和写到一半的旧意图续办。真实进程切换另行验收。 [登记、旧包与定向回归](evidence/serve-distinct-version-fallback-20261204/registration.json)
+
 服务清单已同步到两个封包内实测的 v139 配置读取器。1,422 份源码登记和 41 项清单反例通过复核。 [源码清单复核](evidence/serve-object-store-initialization-20261204/reader-inventory.json)
 
 主、轻配置在对象目录写满时都能继续回答普通 Chat，释放空间后，官方 Node SDK 在原进程上创建并读回会话和 Responses。主包通过自监护入口启动后将旧版遗留的 7 字节格式标记恢复完整，写入新会话和回答。备用包读回这两条记录及前版工具结果 672，另一客户访问同一旧结果收到 404，独立 Chat 答出 42。两个封包共启动 2 次模型、执行 9 次 SDK 请求。20 个设备文件的摘要一致，可还原两份 rev674 配置。下一步登记这两个封包。 [配置与租约](evidence/serve-object-store-initialization-20261204/capacity-inputs.json) · [封包实测](evidence/serve-object-store-initialization-20261204/managed-recovery.json)

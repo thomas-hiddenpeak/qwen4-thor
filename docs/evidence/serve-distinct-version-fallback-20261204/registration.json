@@ -1,0 +1,70 @@
+{
+  "schema": "q4t-version-fallback-executable-identity-v1",
+  "date": "2026-12-04",
+  "source": {
+    "version_contract.py": "edb39f72f5bc282e3c505f56801e4c10dcd547ceecadb0f64aca34f790fd7d4f",
+    "version_registration.py": "9b29eb531772bb43c4c4efd402880be4f52a5973216a861684a028a5e5c0b745"
+  },
+  "qualification": {
+    "same_build": {
+      "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "fallback": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+      "primary_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+      "fallback_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+      "primary_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "fallback_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "different_manifest_members": [
+        "native-build.json"
+      ],
+      "previous_registration_readable": true,
+      "fresh_registration": "rejected_same_programs",
+      "previous_acceptance_sha256": "3be2a221a4fcb30cf0c1d5816679fb77718315e704ccf30e32021f98fbac978e"
+    },
+    "previous_version": {
+      "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "primary_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+      "fallback_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+      "primary_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "fallback_ingress": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+      "different_manifest_members": [
+        "profile-light.json",
+        "profile-primary.json",
+        "source/tools/serve_recovery/profile_live_reuse.py"
+      ],
+      "previous_registration_readable": true,
+      "fresh_registration": "accepted",
+      "previous_acceptance_sha256": "ddc5bcbc03599308f1b5cfe5efa1eb2ca8441fa99c12e0c5560e734f7870a3eb"
+    }
+  },
+  "device_mutations": 0,
+  "model_starts": 0,
+  "targeted_cpu": {
+    "tests": 45,
+    "modules": [
+      "tools.serve_recovery.test_version_registration",
+      "tools.serve_recovery.test_version_runtime",
+      "tools.serve_recovery.test_version_policy",
+      "tools.serve_recovery.test_version_repair"
+    ],
+    "result": "PASS",
+    "log_sha256": "21a6da21048a4a93359b12eb2eecc83e349f442503267c4a30cab8090658f44a",
+    "scenarios": [
+      "reject different manifests enclosing identical executables and service source",
+      "reject an old-format duplicate passed directly to install before any version-state marker exists",
+      "validate existing published cycles and permit replacement by a genuine deployment",
+      "resume a pre-upgrade torn intent against its exact frozen bytes",
+      "allow separately changed model, native ingress or service source with compatible authority"
+    ]
+  },
+  "inventory": {
+    "anchors": 1422,
+    "negative_controls": 41,
+    "result": "PASS"
+  },
+  "boundaries": [
+    "The 676-era spare differs solely in the serialization of native-build.json. Its derived launcher embeds the outer digest.",
+    "The 674 primary is a previously accepted program and grants compatible automatic migration.",
+    "The registration of an automatic fallback does not itself start or switch a model."
+  ]
+}
