@@ -1,0 +1,669 @@
+{
+  "scope": "The default native speech sampler now shares one request stream across the primary and residual acoustic groups.",
+  "output_quality": {
+    "reference_engine": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+    "previous_exact": 10,
+    "current_exact": 12,
+    "total": 13,
+    "passed_exact_all_voices": false,
+    "fast_and_slow": {
+      "vivian": {
+        "fast_then_slow": true,
+        "matched_text": true
+      },
+      "ryan": {
+        "fast_then_slow": true,
+        "matched_text": true
+      }
+    },
+    "unique_neutral_waves": 9,
+    "remaining": "Vivian's neutral greeting is recognized as 您好 instead of 你好.",
+    "normal_listening": "deferred"
+  },
+  "normal_service": {
+    "client": "3.55.1",
+    "native_tls": true,
+    "registered_revision_at_start": 684,
+    "started_models": 1,
+    "sdk_calls": 27,
+    "successful_http_responses": 27,
+    "speech": 13,
+    "transcriptions": 13,
+    "other_chat_answer": "42",
+    "zero_sdk_retries": true,
+    "strict_samples": 283,
+    "lease_sha256": "35adb0eb6ab03dd827d94ee30079b91bdbae697446df5ead746e48889f5f41ee",
+    "retained_files": 20,
+    "model_exit": 0,
+    "listeners_released": true,
+    "source_request_and_response_sha256": "332fb3e5913727150d2bff9f7244c9acf95114e29210e6af4f957142b7e22da1",
+    "candidate_registered": false
+  },
+  "execution": {
+    "changed_sources": {
+      "include/q4t/audio/tts_generation.h": "a0e72ec5e3c438ff7d5863968f3cea9ce301a56bfd3d65f6bf8e92ae428b08fd",
+      "include/q4t/audio/tts_model.h": "e6582db8b2256af8d18d93a668b608e854252dd53f7c147b102b193a3735de1a",
+      "src/audio/tts_generation.cpp": "2067c6f996a59b28687effe5dd87d0d7b84465eddedf253bd818e35d18a1227c",
+      "src/audio/tts_model.cu": "c284b66db861a0a42d50ffbe4f9b8d5a9464fb107d2b4d83f2957f3563f5033d"
+    },
+    "observed_build_inputs": 1351,
+    "protocol_inputs": 1123,
+    "previous_and_current_chat_protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102",
+    "binary_identity": {
+      "segments": [
+        {
+          "flags": 5,
+          "offset": 0,
+          "file_bytes": 33756433,
+          "sha256": "8c1b38dcd934031149a0476f1e956596c28df4cd93cc71c661f9bf71f673cac6"
+        },
+        {
+          "flags": 6,
+          "offset": 33767200,
+          "file_bytes": 325848,
+          "sha256": "cba938971bca5c6d66a89e557235e1e8c0eb42be466e6ceaa089c2f4862bdbb3"
+        }
+      ],
+      "different_file_symbols": [
+        "tmpxft_001499f0_00000000-6_tts_model.cudafe1.cpp",
+        "tmpxft_0014d841_00000000-6_tts_model.cudafe1.cpp"
+      ],
+      "excluded_section": ".strtab",
+      "table_has_alloc_flag": false,
+      "file_bytes": 41454112,
+      "host_code_sha256": "66c9b0fec28943bd84ed0c2ace208173dd73565863239d9c40a2d6d2e665dbec",
+      "cuda_image_sha256": "69d53a1423276cabdf1d3ade584bb9c782fa2b9cee16c25275a472a1c2b4c6cf",
+      "normal_binary": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+      "real_http_binary": "6fe3cef730bf2e804f992e753429a52d81b3dc1ad48b2aa69c7f10aeae67a8bf",
+      "all_other_file_bytes_equal": true,
+      "altered_executable_segment_rejected": true,
+      "final_source_receipt": "2c9d2dd4bb69b50edfaee3ee023d1aa457aa4c1a688a5fe67540e22c40dfa570"
+    },
+    "actual_neural_sources": {
+      "src/audio/tts_generation.cpp": {
+        "object_sha256": "1dbaafaa3777ff251205a93deb573c43ff6791e4fd8c9540f63b8253a616bbf7",
+        "inputs": [
+          "include/q4t/audio/tts_generation.h",
+          "src/audio/tts_generation.cpp"
+        ]
+      },
+      "src/audio/tts_model.cu": {
+        "object_sha256": "7d7d4e2c4c1dfc9722b303858f8f36a7136d51f1b97352fc0bda62ca8c3d219a",
+        "inputs": [
+          "include/q4t/audio/tts_generation.h",
+          "include/q4t/audio/tts_model.h",
+          "src/audio/tts_model.cu"
+        ]
+      }
+    }
+  },
+  "checks": {
+    "host_tests": {
+      "tts_categorical_draws_share_the_request_stream_across_code_groups": "PASS",
+      "tts_categorical_seed_uses_both_words_and_validates_both_policies": "PASS",
+      "tts_code_sampling_respects_suppression_penalty_and_top_k": "PASS",
+      "tts_code_sampling_seed_top_p_and_invalid_values": "PASS",
+      "tts_float_logits_preserve_close_choices_and_reject_overflow": "PASS",
+      "tts_generation_state_eos_and_budget_do_not_return_partial_frames": "PASS",
+      "tts_generation_state_requires_complete_frames_before_progress": "PASS"
+    },
+    "two_stock_cpu_vectors": [
+      {
+        "seed": 0,
+        "expected": [
+          1335,
+          1089,
+          472,
+          1504,
+          499,
+          1919,
+          1884,
+          1752,
+          2008,
+          1876,
+          968,
+          157,
+          1674,
+          1251,
+          1798,
+          1569,
+          1591,
+          1402
+        ]
+      },
+      {
+        "seed": 19237,
+        "expected": [
+          930,
+          701,
+          957,
+          631,
+          402,
+          464,
+          1399,
+          1752,
+          1717,
+          1294,
+          1744,
+          1127,
+          1286,
+          1736,
+          149,
+          114,
+          1106,
+          723
+        ]
+      }
+    ],
+    "test_source_sha256": "f5499592491937e8c23f681bd964067fd49a4736d1477652f1af7c6c651ba0d0",
+    "inventory_controls": 41
+  },
+  "first_divergence": {
+    "portable_source": "Two original Ryan requests, one unchanged seed per utterance, independent generation, no code forcing or seed search.",
+    "reference": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+    "reference_sha256": "cc3b9e97d872b88e3e36adb48135cd1c3cf427a1153cc31689d1340d14d39468",
+    "identical_codec_ids": [
+      448,
+      1056
+    ],
+    "http_waves_identical_to_independent_native_component": 2,
+    "unchanged_seed": 0,
+    "seed_search": false
+  },
+  "neutral_reference": {
+    "requests": 2,
+    "models": {
+      "talker": 1,
+      "codec": 1
+    },
+    "waveforms": [
+      {
+        "label": "vivian-neutral",
+        "native": "bbd9e2276ec8af47b4250d80e98d5de448928dba8547d782e5e90945fcfb2b5a",
+        "upstream": "52251c11db820359c47fe7204deda4eeadcacd3aabd005174cf267e145352b1e",
+        "native_http_asr": "您好，会议下午三点开始。",
+        "frames": 34,
+        "duration_ms": 2720.0,
+        "cosine": 0.9999584426853592,
+        "relative_l2": 0.009117948376688114,
+        "request_sha256": "98353f0e2cd693ad2cd695203c1ac5653a0e36c5b06b2eb1b14d83199f4e953e"
+      },
+      {
+        "label": "ono_anna-neutral",
+        "native": "8ae359fb0aa5ec966c4887f9692bbca0ad1d0082d0142bc6af448f9aa1d275c5",
+        "upstream": "e6bbef1c497462513264537338a6b884a42d968cf49e06c251b5836adb590a03",
+        "native_http_asr": "你好，会议下午三点开始。",
+        "frames": 29,
+        "duration_ms": 2320.0,
+        "cosine": 0.9999999995654097,
+        "relative_l2": 2.948223053725899e-05,
+        "request_sha256": "75fb2f0a2b3d6ca392d62779835211156611c476f1f9d52690178816fc2541ab"
+      }
+    ],
+    "independent_asr": [
+      {
+        "label": "native-vivian-neutral",
+        "wave_sha256": "bbd9e2276ec8af47b4250d80e98d5de448928dba8547d782e5e90945fcfb2b5a",
+        "text": "您好，会议下午三点开始。",
+        "source_exact": false
+      },
+      {
+        "label": "upstream-vivian-neutral",
+        "wave_sha256": "52251c11db820359c47fe7204deda4eeadcacd3aabd005174cf267e145352b1e",
+        "text": "您好，会议下午三点开始。",
+        "source_exact": false
+      },
+      {
+        "label": "upstream-ono_anna-neutral",
+        "wave_sha256": "e6bbef1c497462513264537338a6b884a42d968cf49e06c251b5836adb590a03",
+        "text": "你好，会议下午三点开始。",
+        "source_exact": true
+      }
+    ],
+    "asr_cpu_models": 1,
+    "source_text_or_instruction_given": false,
+    "asr_cuda_contexts": 0,
+    "asr_lease": "7e723aadbad048d738850c680c72f45b694c52ef7accd2e722bc60003dbc0cae"
+  },
+  "measurements": [
+    {
+      "voice": "serena",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 57600,
+        "duration_ms": 2400.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2300.0,
+        "peak": 8164,
+        "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+        "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "vivian",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 65280,
+        "duration_ms": 2720.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2560.0,
+        "peak": 17588,
+        "pcm_sha256": "8d1e152d3dd8e0f193b926436a5da79a41b4dca4afa69c5766f7eab403f9c8b1",
+        "wave_sha256": "bbd9e2276ec8af47b4250d80e98d5de448928dba8547d782e5e90945fcfb2b5a"
+      },
+      "asr_status": 200,
+      "transcript": "您好，会议下午三点开始。",
+      "content_matches": false
+    },
+    {
+      "voice": "uncle_fu",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 74880,
+        "duration_ms": 3120.0,
+        "leading_samples": 1920,
+        "active_span_ms": 3040.0,
+        "peak": 17863,
+        "pcm_sha256": "37c80bb91838bb42a46796565ff5c9bd507b2a4057b8d1556f5af9b60ad62b5b",
+        "wave_sha256": "dd1af3cc953b576e0a201963ab81ddcbc498b94c2fcd5ec2a268a4fe721fdfaa"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "ryan",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 74880,
+        "duration_ms": 3120.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2960.0,
+        "peak": 9403,
+        "pcm_sha256": "97e6665c10696e378cb5f628e23bc25ac63ee71a5e17bbe48074fa78d758e961",
+        "wave_sha256": "fb3f9c2d408fad04ad65ade95feaf1b1805c2da3ff93992bc81e2688eb59e3a5"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "aiden",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 63360,
+        "duration_ms": 2640.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2520.0,
+        "peak": 27112,
+        "pcm_sha256": "7f5a9df57b858b6be5750dc074bb5ea73cbdd7d2818071b43ab8cd444966ca03",
+        "wave_sha256": "217a0d96be931ba6446d1f8162a75ccabac3bf8505f5f1d942ba9a1b58acaaa4"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "ono_anna",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 55680,
+        "duration_ms": 2320.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2200.0,
+        "peak": 12199,
+        "pcm_sha256": "32946c32f5bd65cf1c1b017732eb5ae4a7a60f260fbc043f41019655ca54be65",
+        "wave_sha256": "8ae359fb0aa5ec966c4887f9692bbca0ad1d0082d0142bc6af448f9aa1d275c5"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "sohee",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 57600,
+        "duration_ms": 2400.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2300.0,
+        "peak": 16780,
+        "pcm_sha256": "7172367e30d5de090966a5712256f7483b13fe36f826a0e0f1c05264f6d6c78c",
+        "wave_sha256": "2757908a98090b157abd429f2ec9af439c98d837baee9258454787aa2ff28db5"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "eric",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 63360,
+        "duration_ms": 2640.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2500.0,
+        "peak": 12466,
+        "pcm_sha256": "9d045a4d4be5c832b712fc9ca77b03b3d022c3b89b3f2a8b38c404dd6826efd5",
+        "wave_sha256": "a8c97f9b46ce0a2264afa6963e3f5e0b2738bcee48836bec7b572f31562d5630"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "dylan",
+      "style": "neutral",
+      "speech_status": 200,
+      "audio": {
+        "frames": 48000,
+        "duration_ms": 2000.0,
+        "leading_samples": 1920,
+        "active_span_ms": 1840.0,
+        "peak": 8239,
+        "pcm_sha256": "2318397315ae8d669beb6c66812b0b132de82174fa7e269884a4f5186c8326d7",
+        "wave_sha256": "2f776b0df9bf1dac5796473f24889e88b8eec11e8e97a0ffd27fc89aa46ce63e"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "vivian",
+      "style": "fast",
+      "speech_status": 200,
+      "audio": {
+        "frames": 46080,
+        "duration_ms": 1920.0,
+        "leading_samples": 1920,
+        "active_span_ms": 1820.0,
+        "peak": 17776,
+        "pcm_sha256": "ea2c4bc76b4d807573be3e9526021611971765db1000170fdbe962f5b18023ab",
+        "wave_sha256": "55fb0d805043b364152ffe71836a0218f1887878ae064b17b2311a9d1a408ac7"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "vivian",
+      "style": "slow",
+      "speech_status": 200,
+      "audio": {
+        "frames": 72960,
+        "duration_ms": 3040.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2920.0,
+        "peak": 15863,
+        "pcm_sha256": "141be0d531eaaa5d343e6ea0dc768b7947434baf7258ef2e10a8ca914e0d6430",
+        "wave_sha256": "ad1c6536a24bb9555cdf63818547f3a69e1216a9b30a28383a0f2e2418995f53"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "ryan",
+      "style": "fast",
+      "speech_status": 200,
+      "audio": {
+        "frames": 53760,
+        "duration_ms": 2240.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2100.0,
+        "peak": 6552,
+        "pcm_sha256": "9430b2a1a51c6ee23e7cfdc5cbe81f70e44bad07b3d30abebc125ea595831bbb",
+        "wave_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    },
+    {
+      "voice": "ryan",
+      "style": "slow",
+      "speech_status": 200,
+      "audio": {
+        "frames": 126720,
+        "duration_ms": 5280.0,
+        "leading_samples": 1920,
+        "active_span_ms": 5160.0,
+        "peak": 9147,
+        "pcm_sha256": "757179217901d3193276d739d4786042f9a3b1c4a9a212d7f1e4f79c4707ef64",
+        "wave_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42"
+      },
+      "asr_status": 200,
+      "transcript": "你好，会议下午三点开始。",
+      "content_matches": true
+    }
+  ],
+  "requests": [
+    {
+      "label": "serena-neutral-speech",
+      "action": "speech",
+      "id": "req-a1c042dcfe1b7ab9fad7fd24ad102215",
+      "status": 200,
+      "request_sha256": "9a236f38cc68f755acf86d87d655e56846a0ef509f8b95470ebb57e35f4c889a",
+      "wire_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+    },
+    {
+      "label": "serena-neutral-asr",
+      "action": "transcribe",
+      "id": "req-8f7a357c26bdcbcc3f3660a6ed4d2a56",
+      "status": 200,
+      "request_sha256": "58b1fdd5a5267ce208fb0cca4d67f490afeb60735ecd3c9f0aa590c848eee998",
+      "wire_sha256": "36cd8fb6b41b7fb0678b0374e9b49be9a230c01d214f1d05ecfe0def5c816397"
+    },
+    {
+      "label": "vivian-neutral-speech",
+      "action": "speech",
+      "id": "req-c8933eb508d3ca3748c628c8922a115e",
+      "status": 200,
+      "request_sha256": "98353f0e2cd693ad2cd695203c1ac5653a0e36c5b06b2eb1b14d83199f4e953e",
+      "wire_sha256": "bbd9e2276ec8af47b4250d80e98d5de448928dba8547d782e5e90945fcfb2b5a"
+    },
+    {
+      "label": "vivian-neutral-asr",
+      "action": "transcribe",
+      "id": "req-00ebc3e451f6b9d2a9861733d2a0ef60",
+      "status": 200,
+      "request_sha256": "9bf50522d5670f492c554c7d7efc5b7b37a6799b7206793a543b1c07df9fcbb5",
+      "wire_sha256": "ee085384c2696c0655dff003e7cfd0e3e9dc4661d3577dea12e3ebfb01be1574"
+    },
+    {
+      "label": "uncle_fu-neutral-speech",
+      "action": "speech",
+      "id": "req-5a2cab53b04deaac2cc7f72f0c65fd16",
+      "status": 200,
+      "request_sha256": "069a3ec940f44390ea47ee74d3580d46a11c21bccaf7114e3392f972d7ba1e40",
+      "wire_sha256": "dd1af3cc953b576e0a201963ab81ddcbc498b94c2fcd5ec2a268a4fe721fdfaa"
+    },
+    {
+      "label": "uncle_fu-neutral-asr",
+      "action": "transcribe",
+      "id": "req-9261a21ac48e2f727813254dc1bea8af",
+      "status": 200,
+      "request_sha256": "3455c78734bcc453a7d30f8b8ea53142b38665cd3b2a1e859fd980dc5567a0d2",
+      "wire_sha256": "d2f5af7dc1ce1a8367dd5686fa37c7c958f5d513521f2e62f5bbe949f4fbcdc7"
+    },
+    {
+      "label": "ryan-neutral-speech",
+      "action": "speech",
+      "id": "req-d34af0fd9f6f76fb2d464991a459dde4",
+      "status": 200,
+      "request_sha256": "40e4aa83777ced59cb491365d3025e06fccc1255beac800925c624c40bf27613",
+      "wire_sha256": "fb3f9c2d408fad04ad65ade95feaf1b1805c2da3ff93992bc81e2688eb59e3a5"
+    },
+    {
+      "label": "ryan-neutral-asr",
+      "action": "transcribe",
+      "id": "req-03cf82062498e553cf5b293ca7fc319f",
+      "status": 200,
+      "request_sha256": "87a5e9ca5d8b0b2202d6a8e972283fa7e48223c2d45cd5ba3decfc48c6657c2e",
+      "wire_sha256": "d2f5af7dc1ce1a8367dd5686fa37c7c958f5d513521f2e62f5bbe949f4fbcdc7"
+    },
+    {
+      "label": "aiden-neutral-speech",
+      "action": "speech",
+      "id": "req-f7d769e9e7c63c652930913e654dc970",
+      "status": 200,
+      "request_sha256": "91f033b1630042573174ee6c7553a6c08df2ca3a4dcc1041caac11f1dd7373f0",
+      "wire_sha256": "217a0d96be931ba6446d1f8162a75ccabac3bf8505f5f1d942ba9a1b58acaaa4"
+    },
+    {
+      "label": "aiden-neutral-asr",
+      "action": "transcribe",
+      "id": "req-824d9bcad4987ece25db009afee59cf9",
+      "status": 200,
+      "request_sha256": "25ded24d3080d8c26514ca97d90d0aef0f119b96b8cd878cd2bb4ae9c0c29641",
+      "wire_sha256": "fbd6398c5a386a68b06eda0cdd5050772e785447324c9e9e09c241491a995ef1"
+    },
+    {
+      "label": "ono_anna-neutral-speech",
+      "action": "speech",
+      "id": "req-21a173f17d81765579be3a1b6024166a",
+      "status": 200,
+      "request_sha256": "75fb2f0a2b3d6ca392d62779835211156611c476f1f9d52690178816fc2541ab",
+      "wire_sha256": "8ae359fb0aa5ec966c4887f9692bbca0ad1d0082d0142bc6af448f9aa1d275c5"
+    },
+    {
+      "label": "ono_anna-neutral-asr",
+      "action": "transcribe",
+      "id": "req-8be83fec1676f087ffbb1661fd92c3c7",
+      "status": 200,
+      "request_sha256": "1bcc0364f73e754cefc563b4b85da46643b5a21c6ea6f9c203bc7aa204f9be36",
+      "wire_sha256": "5ab5166fff6fa3c503694c41bb5a6ba0e883773b07de310c9fa276bda876253c"
+    },
+    {
+      "label": "sohee-neutral-speech",
+      "action": "speech",
+      "id": "req-cae7b4b53fc0c7ae70f8fcf0e0540827",
+      "status": 200,
+      "request_sha256": "8d13998dd327f13f2d800b75cdad12efa049b78769a67f4d2547e138fdf2aeee",
+      "wire_sha256": "2757908a98090b157abd429f2ec9af439c98d837baee9258454787aa2ff28db5"
+    },
+    {
+      "label": "sohee-neutral-asr",
+      "action": "transcribe",
+      "id": "req-59060bc7caa3e4ed9f58d8c05a2527ae",
+      "status": 200,
+      "request_sha256": "bf601da505e0f1ba4338b894c765b4c935436988110ae66e84598575992f761a",
+      "wire_sha256": "36cd8fb6b41b7fb0678b0374e9b49be9a230c01d214f1d05ecfe0def5c816397"
+    },
+    {
+      "label": "eric-neutral-speech",
+      "action": "speech",
+      "id": "req-0c12c1f1ed47bb70f78b6fe48f990989",
+      "status": 200,
+      "request_sha256": "5fe95089b1597a5af64f7ac1f62486f8fc8354c9487bdce945853be1a417d0be",
+      "wire_sha256": "a8c97f9b46ce0a2264afa6963e3f5e0b2738bcee48836bec7b572f31562d5630"
+    },
+    {
+      "label": "eric-neutral-asr",
+      "action": "transcribe",
+      "id": "req-d99735235cb3d6c6bed708621fc5d76a",
+      "status": 200,
+      "request_sha256": "ed74207a9f8dc726c9bf7ebb5b7671fc0d4c859dd7be46600cf399c1b8d044a9",
+      "wire_sha256": "fbd6398c5a386a68b06eda0cdd5050772e785447324c9e9e09c241491a995ef1"
+    },
+    {
+      "label": "dylan-neutral-speech",
+      "action": "speech",
+      "id": "req-3e737f64975c6c834b4e4f9f63642f15",
+      "status": 200,
+      "request_sha256": "4ec093eba05fc2cceca060c9bf2a5c2c37e35c1e1acde15e0e53b3eb7a67b5b0",
+      "wire_sha256": "2f776b0df9bf1dac5796473f24889e88b8eec11e8e97a0ffd27fc89aa46ce63e"
+    },
+    {
+      "label": "dylan-neutral-asr",
+      "action": "transcribe",
+      "id": "req-8fce022f64c66677451261d384d617ed",
+      "status": 200,
+      "request_sha256": "57a20985a7f88d3d9c90e0c614461d41f958a18398c0526f1105e05d08cb6048",
+      "wire_sha256": "359993617da01d4f8910285c5d6785a8c425c7fa434aec6af7917601890106d6"
+    },
+    {
+      "label": "vivian-fast-speech",
+      "action": "speech",
+      "id": "req-e64a97f5c31f850a3e6424e2755c8830",
+      "status": 200,
+      "request_sha256": "21af62370fe7930476d1b659fd9567423202e88b4c5da16c46878033eb1af614",
+      "wire_sha256": "55fb0d805043b364152ffe71836a0218f1887878ae064b17b2311a9d1a408ac7"
+    },
+    {
+      "label": "vivian-fast-asr",
+      "action": "transcribe",
+      "id": "req-f35842fed3b71427390dab9995f31eec",
+      "status": 200,
+      "request_sha256": "401568270fb92d199a5eea90039c08d7e0afd56c1c26c347748599b3bb37f4a9",
+      "wire_sha256": "0f992766591d65ae6d0d31d9e37461c2a65c964d6edcab8572b84b4e74c7e071"
+    },
+    {
+      "label": "vivian-slow-speech",
+      "action": "speech",
+      "id": "req-83b57e4cf1d2eb4d8ed38155c0176424",
+      "status": 200,
+      "request_sha256": "e6e3486f615cf9b37567ae4ac1e0dc075177571c6cf0a12c036b21d5345b8dc3",
+      "wire_sha256": "ad1c6536a24bb9555cdf63818547f3a69e1216a9b30a28383a0f2e2418995f53"
+    },
+    {
+      "label": "vivian-slow-asr",
+      "action": "transcribe",
+      "id": "req-bdf44a068a18a4d37ef8f19a7105cdfa",
+      "status": 200,
+      "request_sha256": "36ec13aa87f39e86c49acc9afd3a10af6e73372cb3c18d1b1c53ba89b42aa98b",
+      "wire_sha256": "72dcad3e4847896c8213dccff85d4186f3112d4cc1855e693fd5503ab12d9cb8"
+    },
+    {
+      "label": "ryan-fast-speech",
+      "action": "speech",
+      "id": "req-d6484cec607a5f2a6e63b72185568b38",
+      "status": 200,
+      "request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+      "wire_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c"
+    },
+    {
+      "label": "ryan-fast-asr",
+      "action": "transcribe",
+      "id": "req-f92bae49bab5219a440d73aa43c62c5b",
+      "status": 200,
+      "request_sha256": "455b8625b9c788a7165f2fc07f46ae29f0e05038b8ed4f9d80837bad48cbcdf7",
+      "wire_sha256": "4f168718b76c5900123ec424d40df52fcbd1bb0c3634c5e1d5e4b9f06a226a0a"
+    },
+    {
+      "label": "ryan-slow-speech",
+      "action": "speech",
+      "id": "req-cba8243df5a456c61f54b8a172661196",
+      "status": 200,
+      "request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+      "wire_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42"
+    },
+    {
+      "label": "ryan-slow-asr",
+      "action": "transcribe",
+      "id": "req-9d90f91ea1d14dc3a7b4b0c16eca6569",
+      "status": 200,
+      "request_sha256": "36e8d080b3df9c92d5804804309bb9e46ce7b36928a610d0d0a8dac001e83c2c",
+      "wire_sha256": "f9a808dd1d1fcc084ffe9f1ce905ce979d50a9b0e68e3c37ca7c067dd3e2c6a1"
+    },
+    {
+      "label": "independent-chat",
+      "action": "chat",
+      "id": "req-ed879901cb8f7c8e096017ad81b9f4dd",
+      "status": 200,
+      "request_sha256": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+      "wire_sha256": "f2dda2fad9671171dd870588ff5bc972b84304bf0261178ae6dcd03721be2796"
+    }
+  ]
+}

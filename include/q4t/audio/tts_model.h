@@ -85,7 +85,7 @@ class TtsGenerationRun {
   TtsPrompt prompt_;
   TtsDenseRun talker_, predictor_;
   TtsGenerationState state_;
-  TtsCodeSampler talker_sampler_, predictor_sampler_;
+  TtsCodeSampler sampler_;
   bool initialized_ = false, predicting_ = false, failed_ = false;
 };
 

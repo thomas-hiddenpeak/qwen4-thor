@@ -90,6 +90,8 @@ struct TtsSampling {
 class TtsCodeSampler {
  public:
   Status Init(const TtsSampling& options, uint64_t seed);
+  Status Init(const TtsSampling& talker, const TtsSampling& predictor,
+              uint64_t seed);
   Status Select(std::span<const uint16_t> logits, bool group_zero,
                 bool allow_eos, std::span<const int32_t> history,
                 int32_t* token);
@@ -97,8 +99,8 @@ class TtsCodeSampler {
                 std::span<const int32_t> history, int32_t* token);
 
  private:
-  TtsSampling options_;
-  std::mt19937_64 random_;
+  TtsSampling talker_, predictor_;
+  std::mt19937 random_;
   bool initialized_ = false;
 };
 

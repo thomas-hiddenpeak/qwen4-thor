@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-tts-sampling-20261205/business.json",
         "evidence/serve-legacy-history-paths-20261204/cpu.json",
         "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/business.json",
@@ -1554,6 +1555,19 @@
           "original_fast_quality": "unresolved",
           "free_running_reference": "pending",
           "ordinary_listening": "deferred"
+        },
+        "request_sampler_20261205": {
+          "acceptance": "evidence/serve-tts-sampling-20261205/business.json",
+          "exact_before": 10,
+          "exact_after": 12,
+          "total": 13,
+          "both_requested_styles_correct": true,
+          "upstream_and_native_neutral_honorific": "您好",
+          "full_voice_exact_gate": false,
+          "real_sdk_calls": 27,
+          "served_model_starts": 1,
+          "independent_answer": "42",
+          "released": false
         }
       },
       "legacy_history_source_fields_20261204": {
@@ -9954,6 +9968,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-tts-sampling-20261205/business.json",
         "evidence/serve-legacy-history-paths-20261204/cpu.json",
         "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
@@ -12177,6 +12192,19 @@
           "original_fast_quality": "unresolved",
           "free_running_reference": "pending",
           "ordinary_listening": "deferred"
+        },
+        "request_sampler_20261205": {
+          "acceptance": "evidence/serve-tts-sampling-20261205/business.json",
+          "exact_before": 10,
+          "exact_after": 12,
+          "total": 13,
+          "both_requested_styles_correct": true,
+          "upstream_and_native_neutral_honorific": "您好",
+          "full_voice_exact_gate": false,
+          "real_sdk_calls": 27,
+          "served_model_starts": 1,
+          "independent_answer": "42",
+          "released": false
         }
       },
       "speech_pressure_sdk_matrix_20261204": {
@@ -14826,6 +14854,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-tts-sampling-20261205/business.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
         "evidence/serve-builtin-speech-20261204/acoustic.json",
@@ -16584,6 +16613,19 @@
           "original_fast_quality": "unresolved",
           "free_running_reference": "pending",
           "ordinary_listening": "deferred"
+        },
+        "request_sampler_20261205": {
+          "acceptance": "evidence/serve-tts-sampling-20261205/business.json",
+          "exact_before": 10,
+          "exact_after": 12,
+          "total": 13,
+          "both_requested_styles_correct": true,
+          "upstream_and_native_neutral_honorific": "您好",
+          "full_voice_exact_gate": false,
+          "real_sdk_calls": 27,
+          "served_model_starts": 1,
+          "independent_answer": "42",
+          "released": false
         }
       }
     },

@@ -330,6 +330,60 @@ Q4T_TEST(tts_code_sampling_seed_top_p_and_invalid_values) {
   return true;
 }
 
+Q4T_TEST(tts_categorical_draws_share_the_request_stream_across_code_groups) {
+  // torch.multinomial on CPU, with the same filtered logits and seed per
+  // request. Interleaving the requests also checks independent RNG ownership.
+  constexpr std::array<std::array<int32_t, 18>, 2> expected{{
+      {1335, 1089, 472, 1504, 499, 1919, 1884, 1752, 2008, 1876, 968, 157, 1674,
+       1251, 1798, 1569, 1591, 1402},
+      {930, 701, 957, 631, 402, 464, 1399, 1752, 1717, 1294, 1744, 1127, 1286,
+       1736, 149, 114, 1106, 723},
+  }};
+  TtsSampling predictor;
+  predictor.temperature = 0.75f;
+  predictor.top_k = 7;
+  std::array<TtsCodeSampler, 2> requests;
+  Q4T_CHECK(requests[0].Init({}, predictor, 0));
+  Q4T_CHECK(requests[1].Init({}, predictor, 19237));
+  std::array<std::vector<int32_t>, 2> histories;
+  for (int step = 0; step < 18; ++step) {
+    const bool first = step % TtsConfig::kCodeGroups == 0;
+    std::vector<float> logits(first ? 3072 : 2048);
+    for (int id = 0; id < static_cast<int>(logits.size()); ++id) {
+      logits[id] = ((id * 17 + step * 13) % 97 - 48) * 0.125f;
+    }
+    for (size_t r = 0; r < requests.size(); ++r) {
+      const std::span<const int32_t> history =
+          first ? std::span<const int32_t>(histories[r])
+                : std::span<const int32_t>();
+      int32_t token = -1;
+      Q4T_CHECK(requests[r].Select(logits, first, false, history, &token));
+      Q4T_CHECK(token == expected[r][step]);
+      if (first) histories[r].push_back(token);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(tts_categorical_seed_uses_both_words_and_validates_both_policies) {
+  TtsCodeSampler low, high;
+  Q4T_CHECK(!high.Init({}, {.temperature = 0}, 0));
+  Q4T_CHECK(!high.Init({.temperature = 0}, {}, 0));
+  const uint64_t seed = 7;
+  Q4T_CHECK(low.Init({}, seed));
+  Q4T_CHECK(high.Init({}, (uint64_t{1} << 32) | seed));
+  std::vector<float> logits(2048, 0);
+  bool differs = false;
+  for (int i = 0; i < 4; ++i) {
+    int32_t a = -1, b = -1;
+    Q4T_CHECK(low.Select(logits, false, false, {}, &a));
+    Q4T_CHECK(high.Select(logits, false, false, {}, &b));
+    differs |= a != b;
+  }
+  Q4T_CHECK(differs);
+  return true;
+}
+
 Q4T_TEST(tts_generation_state_requires_complete_frames_before_progress) {
   TtsGenerationState state;
   Q4T_CHECK(!state.Accept(0, 1));
