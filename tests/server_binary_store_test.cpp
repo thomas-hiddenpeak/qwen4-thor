@@ -9,6 +9,8 @@
 #include <thread>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/server/grammar_process.h"
+#include "q4t/server/lifetime.h"
 #include "q4t/test.h"
 
 namespace {
@@ -17,8 +19,22 @@ using namespace q4t::server::object_detail;
 using namespace std::chrono_literals;
 using Clock = std::chrono::steady_clock;
 namespace fs = std::filesystem;
+void WaitForObjectWorker(const ObjectStore* store = nullptr) {
+  const auto limit = Clock::now() + 2s;
+  while ((store && store->Health().pending) ||
+         detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects)) {
+    if (Clock::now() >= limit)
+      throw std::runtime_error("binary fixture worker was not reaped");
+    std::this_thread::sleep_for(1ms);
+  }
+}
+
 struct Fixture {
   ObjectStoreOptions options;
+  const ObjectStoreOptions& OpenOptions() const {
+    WaitForObjectWorker();
+    return options;
+  }
   Fixture() {
     const auto* output = std::getenv("Q4T_TEST_OUTPUT_DIR");
     const auto root = fs::absolute(output ? output : ".q4t-work/binary-cpu");
@@ -72,12 +88,6 @@ struct Injection {
   }
   ~Injection() { ObjectWorkerEntryForTesting({}); }
 };
-void Reaped(ObjectStore& store) {
-  const auto limit = Clock::now() + 1s;
-  while (store.Health().pending && Clock::now() < limit)
-    std::this_thread::sleep_for(1ms);
-  if (store.Health().pending) throw std::runtime_error("worker not reaped");
-}
 }  // namespace
 
 Q4T_TEST(binary_manifest_rejects_inconsistent_or_unbounded_content) {
@@ -106,7 +116,7 @@ Q4T_TEST(binary_durable_chunks_exact_bytes_private_files_and_restart) {
   for (size_t i = 0; i < payload.size(); ++i) payload[i] = i % 256;
   const auto tail = payload.substr(0, 257);
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BinaryStore binary(objects);
     BinaryStage stage;
     Q4T_CHECK(
@@ -125,7 +135,7 @@ Q4T_TEST(binary_durable_chunks_exact_bytes_private_files_and_restart) {
                 (info.st_mode & 0777) == 0600 && info.st_nlink == 1);
     }
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryRead read;
   Q4T_CHECK(
@@ -141,7 +151,7 @@ Q4T_TEST(binary_durable_chunks_exact_bytes_private_files_and_restart) {
 
 Q4T_TEST(binary_empty_file_and_scope_isolation) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   Q4T_CHECK(Ok(binary.Begin(Access(), 0, 60, &stage)));
@@ -163,7 +173,7 @@ Q4T_TEST(binary_empty_file_and_scope_isolation) {
 Q4T_TEST(binary_quota_rejection_is_atomic_and_reclaimed_after_delete) {
   Fixture fixture;
   fixture.options.max_client_objects = 2;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)) &&
@@ -185,7 +195,7 @@ Q4T_TEST(binary_quota_rejection_is_atomic_and_reclaimed_after_delete) {
 
 Q4T_TEST(binary_publication_parent_conflict_preserves_staging) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)) &&
@@ -207,7 +217,7 @@ Q4T_TEST(binary_publication_parent_conflict_preserves_staging) {
 
 Q4T_TEST(binary_terminal_and_multiple_artifacts_share_one_commit) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage first, second;
   Q4T_CHECK(Ok(binary.Begin(Access(), 3, 60, &first)) &&
@@ -239,7 +249,7 @@ Q4T_TEST(binary_terminal_and_multiple_artifacts_share_one_commit) {
 
 Q4T_TEST(binary_download_pin_survives_file_deletion_then_releases_chunks) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)) &&
@@ -262,7 +272,7 @@ Q4T_TEST(binary_abandoned_upload_and_reader_expire_after_restart) {
   Fixture fixture;
   int64_t expires = 0;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BinaryStore binary(objects);
     BinaryStage stage, file;
     Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)) &&
@@ -297,14 +307,14 @@ Q4T_TEST(binary_abandoned_upload_and_reader_expire_after_restart) {
               records->array.back().GetInt("expires_at") == expires);
   }
   Expired(expires);
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   Q4T_CHECK(Count(objects) == 0);
   return true;
 }
 
 Q4T_TEST(binary_abort_capacity_cancellation_and_deadline_do_not_publish) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   auto cancelled = Access();
@@ -329,7 +339,7 @@ Q4T_TEST(binary_abort_capacity_cancellation_and_deadline_do_not_publish) {
 
 Q4T_TEST(binary_inner_checksum_and_canonical_encoding_precede_output) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)) &&
@@ -360,16 +370,26 @@ Q4T_TEST(binary_unknown_append_recovers_original_decision_without_replay) {
   Fixture fixture;
   fixture.options.io_timeout_ms = 250;
   Injection inject("--q4t-object-worker-apply-pause");
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)));
+  detail::DeferGrammarReapingForTesting(true);
+  ScopeExit restore([] { detail::DeferGrammarReapingForTesting(false); });
   auto failed = binary.Append(Access(), &stage, "durable original");
   Q4T_CHECK(!failed.ok() && failed.commit_unknown && stage.commit_unknown &&
             failed.value.GetString("id") == stage.id);
   Q4T_CHECK(binary.Append(Access(), &stage, "must not replay").commit_unknown);
   Q4T_CHECK(binary.Abort(Access(), &stage).commit_unknown);
-  Reaped(objects);
+  const auto limit = Clock::now() + 2s;
+  while (!detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects) &&
+         Clock::now() < limit)
+    std::this_thread::sleep_for(1ms);
+  Q4T_CHECK(detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects));
+  restore.Run();
+  WaitForObjectWorker(&objects);
+  const auto after = objects.Health();
+  Q4T_CHECK(after.workers_started == 1 && after.workers_reaped == 1);
   const auto recovered = Run(objects, Request(stage.id, ObjectKind::kToolRun));
   Q4T_CHECK(Ok(recovered) && recovered.value.GetInt("revision") == 2);
   BinaryManifest manifest;
@@ -384,13 +404,13 @@ Q4T_TEST(binary_unknown_publication_recovers_file_and_removes_stage) {
   Fixture fixture;
   BinaryStage stage;
   {
-    ObjectStore objects(fixture.options);
+    ObjectStore objects(fixture.OpenOptions());
     BinaryStore binary(objects);
     Q4T_CHECK(Ok(binary.Begin(Access(), 100, 60, &stage)) &&
               Ok(binary.Append(Access(), &stage, "durable file")));
   }
   {
-    auto fault = fixture.options;
+    auto fault = fixture.OpenOptions();
     fault.io_timeout_ms = 250;
     Injection inject("--q4t-object-worker-apply-pause");
     ObjectStore objects(fault);
@@ -400,9 +420,9 @@ Q4T_TEST(binary_unknown_publication_recovers_file_and_removes_stage) {
               failed.value.GetString("id") == "file_binary" &&
               failed.value.GetString("stage_id") == stage.id);
     Q4T_CHECK(binary.Publish(Access(), &stage, File()).commit_unknown);
-    Reaped(objects);
+    WaitForObjectWorker(&objects);
   }
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   Q4T_CHECK(Ok(Run(objects, Request("file_binary"))));
   Q4T_CHECK(Run(objects, Request(stage.id, ObjectKind::kToolRun)).http_status ==
@@ -420,7 +440,7 @@ Q4T_TEST(binary_unknown_stage_creation_keeps_identity_and_blocks_replay) {
   Fixture fixture;
   fixture.options.io_timeout_ms = 250;
   Injection inject("--q4t-object-worker-lost-ack");
-  ObjectStore objects(fixture.options);
+  ObjectStore objects(fixture.OpenOptions());
   BinaryStore binary(objects);
   BinaryStage stage;
   const auto failed = binary.Begin(Access(), 100, 60, &stage);
@@ -428,7 +448,7 @@ Q4T_TEST(binary_unknown_stage_creation_keeps_identity_and_blocks_replay) {
             !stage.id.empty() && failed.value.GetString("id") == stage.id);
   Q4T_CHECK(binary.Append(Access(), &stage, "x").commit_unknown &&
             binary.Abort(Access(), &stage).commit_unknown);
-  Reaped(objects);
+  WaitForObjectWorker(&objects);
   Q4T_CHECK(Ok(Run(objects, Request(stage.id, ObjectKind::kToolRun))) &&
             Count(objects) == 1);
   return true;
