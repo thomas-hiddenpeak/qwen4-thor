@@ -89,7 +89,7 @@ class AudioSoak(unittest.TestCase):
                             form['file'].get_filename() == ('speech.wav' if sampled else 'speech.mp3') and
                             form['model'].get_content().strip() == 'fixture-asr' and
                             form['response_format'].get_content().strip() == 'json' and len(form) == 3):
-                        text = reference['speech']['input']
+                        text = reference['speech']['input'] if sampled else 'Read this test!'
                     else:
                         text = 'different words'
                     body, mime = json.dumps(dict(text=text)).encode(), 'application/json'

@@ -19103,6 +19103,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-soak-sampled-speech-20261205/operator.json",
         "evidence/serve-soak-sampled-speech-20261205/cpu.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
@@ -20007,7 +20008,10 @@
         "first_hour_business_requests": 304,
         "model_starts": 0,
         "hours_executed": 0,
-        "operator_runs_day": true
+        "operator_runs_day": true,
+        "operator_prepared": true,
+        "checked_package": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+        "operator_evidence": "evidence/serve-soak-sampled-speech-20261205/operator.json"
       }
     }
   ],
