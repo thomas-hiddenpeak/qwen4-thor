@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-legacy-history-paths-20261204/managed.json",
         "evidence/serve-text-prefill-handoff-20261205/business.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tts-sampling-20261205/capacities.json",
@@ -1596,7 +1597,7 @@
         }
       },
       "legacy_history_source_fields_20261204": {
-        "state": "native_and_real_sdk_qualified_pending_package",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "base": "b6929ecf35605133b144423437896734f52aa488",
         "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
         "native_cases": 17,
@@ -1623,7 +1624,22 @@
         "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
         "two_profile_requests": 20,
         "rejected_mutations": 50,
-        "issued": false
+        "issued": false,
+        "managed_evidence": "evidence/serve-legacy-history-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 686,
+        "serializer": "openai-python 3.55.1",
+        "history_fields": [
+          "annotations",
+          "audio",
+          "content",
+          "function_call",
+          "refusal",
+          "role",
+          "tool_calls"
+        ],
+        "capacity_reader_sha256": "73431c70d5be07c6981f0ae64a810b2e5b8128d6cde17da1747550981f9cc4ff"
       },
       "text_prefill_cache_probabilities_20261205": {
         "evidence": "evidence/serve-text-prefill-handoff-20261205/business.json",
@@ -10030,6 +10046,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-legacy-history-paths-20261204/managed.json",
         "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-text-prefill-handoff-20261205/business.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
@@ -12339,7 +12356,7 @@
         "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
       },
       "legacy_history_source_fields_20261204": {
-        "state": "native_and_real_sdk_qualified_pending_package",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "base": "b6929ecf35605133b144423437896734f52aa488",
         "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
         "native_cases": 17,
@@ -12366,7 +12383,22 @@
         "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
         "two_profile_requests": 20,
         "rejected_mutations": 50,
-        "issued": false
+        "issued": false,
+        "managed_evidence": "evidence/serve-legacy-history-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 686,
+        "serializer": "openai-python 3.55.1",
+        "history_fields": [
+          "annotations",
+          "audio",
+          "content",
+          "function_call",
+          "refusal",
+          "role",
+          "tool_calls"
+        ],
+        "capacity_reader_sha256": "73431c70d5be07c6981f0ae64a810b2e5b8128d6cde17da1747550981f9cc4ff"
       },
       "text_prefill_cache_probabilities_20261205": {
         "evidence": "evidence/serve-text-prefill-handoff-20261205/business.json",
