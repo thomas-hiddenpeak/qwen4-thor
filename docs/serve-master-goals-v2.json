@@ -60,6 +60,8 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "evidence/serve-legacy-history-paths-20261204/profiles.json",
         "evidence/serve-legacy-history-paths-20261204/cpu.json",
         "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/business.json",
@@ -1563,7 +1565,13 @@
         },
         "independent_chat": "42",
         "cpu": "evidence/serve-legacy-history-paths-20261204/cpu.json",
-        "business": "evidence/serve-legacy-history-paths-20261204/business.json"
+        "business": "evidence/serve-legacy-history-paths-20261204/business.json",
+        "both_capacities_verified": true,
+        "capacities": "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "two_profile_requests": 20,
+        "rejected_mutations": 50,
+        "issued": false
       }
     },
     {
@@ -9939,6 +9947,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "evidence/serve-legacy-history-paths-20261204/profiles.json",
         "evidence/serve-legacy-history-paths-20261204/cpu.json",
         "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
@@ -12214,7 +12224,13 @@
         },
         "independent_chat": "42",
         "cpu": "evidence/serve-legacy-history-paths-20261204/cpu.json",
-        "business": "evidence/serve-legacy-history-paths-20261204/business.json"
+        "business": "evidence/serve-legacy-history-paths-20261204/business.json",
+        "both_capacities_verified": true,
+        "capacities": "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "two_profile_requests": 20,
+        "rejected_mutations": 50,
+        "issued": false
       }
     },
     {

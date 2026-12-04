@@ -488,7 +488,7 @@ Q4T_TEST(chat_message_profile_rejects_invalid_shapes) {
       {R"([{"role":"user","refusal":null}])", "messages[0].refusal"},
       {R"([{"role":"assistant","refusal":false}])", "messages[0].refusal"},
       {R"([{"role":"developer","name":42}])", "messages[0].name"},
-      {R"([{"role":"function"}])", "messages[0]"},
+      {R"([{"role":"function"}])", "messages[0].role"},
       {R"([{"role":null}])", "messages[0].role"},
       {R"([{}])", "messages[0].role"},
       {R"([null])", "messages[0]"}};
