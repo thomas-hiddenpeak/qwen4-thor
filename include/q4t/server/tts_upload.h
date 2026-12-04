@@ -8,6 +8,7 @@
 #include "q4t/server/tts_assets.h"
 
 namespace q4t::server {
+class SpeechWeightUploadBudget;
 struct TtsBoundWeights {
   audio::TtsDeviceWeights talker;
   audio::TtsCodecDeviceWeights codec;
@@ -16,10 +17,12 @@ struct TtsBoundWeights {
 // buffers, including on cancellation/failure. Only success publishes bindings.
 // At most 2 MiB source + 4 MiB expansion scratch; no full F32 host duplicate.
 // Returns with the stream drained. cancelled is checked before every chunk.
+// A supplied budget admits destination bytes before either graph is copied.
 audio::TtsComputeResult UploadTtsWeights(
     const TtsHostAssets& assets, std::span<uint8_t> talker_device,
     std::span<uint8_t> codec_device, TtsBoundWeights* out,
-    const std::function<bool()>& cancelled = {}, cudaStream_t stream = nullptr);
+    const std::function<bool()>& cancelled = {}, cudaStream_t stream = nullptr,
+    SpeechWeightUploadBudget* budget = nullptr);
 // Uses only the independently trained Base speaker subgraph. A failed upload
 // never publishes a vector-producing graph; the caller owns the raw buffer.
 audio::TtsComputeResult UploadTtsSpeakerWeights(

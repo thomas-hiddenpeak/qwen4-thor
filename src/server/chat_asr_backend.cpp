@@ -8,12 +8,13 @@
 #include "q4t/runtime/system_memory.h"
 #include "q4t/server/asr_assets.h"
 #include "q4t/server/request_diagnostics.h"
+#include "q4t/server/speech_weight_upload.h"
 
 namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 using object_detail::Error;
-constexpr uint64_t kHostMargin = 512ULL * 1024 * 1024;
+constexpr auto kHostMargin = SpeechWeightUploadBudget::kHostMargin;
 }  // namespace
 
 std::string ChatServer::NativeAsrHealthJson() const {
@@ -126,11 +127,15 @@ ObjectReply ChatServer::EnsureNativeAsr(bool weights,
             memory.exhausted() ? AsrFailure::kResource : AsrFailure::kDevice,
             "ASR weight allocation unavailable");
       }
-      constexpr size_t kUploadBytes = 4ULL << 20;
+      SpeechWeightUploadBudget budget;
       const auto source = assets.WeightBytes();
       for (size_t offset = 0; offset < source.size();) {
         if (cancelled()) return interrupted();
-        const auto bytes = std::min(kUploadBytes, source.size() - offset);
+        const auto bytes = std::min(SpeechWeightUploadBudget::kChunkBytes,
+                                    source.size() - offset);
+        if (!budget.Admit(bytes))
+          return fail(AsrFailure::kResource,
+                      "ASR weight upload headroom unavailable");
         const auto copied = cudaMemcpyAsync(pending + offset,
                                             source.data() + offset, bytes,
                                             cudaMemcpyHostToDevice, nullptr);

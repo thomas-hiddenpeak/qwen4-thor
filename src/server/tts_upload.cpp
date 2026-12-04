@@ -5,6 +5,8 @@
 #include <cstring>
 #include <limits>
 
+#include "q4t/server/speech_weight_upload.h"
+
 namespace q4t::server {
 namespace {
 audio::TtsComputeResult Invalid(const char* message) {
@@ -14,7 +16,8 @@ audio::TtsComputeResult CopyWeights(const TtsHostWeightFile& file,
                                     const audio::TtsWeightLayout& layout,
                                     std::span<uint8_t> device, bool expand,
                                     const std::function<bool()>& cancelled,
-                                    cudaStream_t stream) {
+                                    cudaStream_t stream,
+                                    SpeechWeightUploadBudget* budget = nullptr) {
   // Layout extents and the destination were validated by the graph binder.
   std::vector<uint16_t> source(1 << 20);
   std::vector<float> expanded(source.size());
@@ -24,9 +27,11 @@ audio::TtsComputeResult CopyWeights(const TtsHostWeightFile& file,
       if (cancelled && cancelled())
         return Invalid("TTS weight upload cancelled");
       const size_t bytes = std::min(tensor.bytes - offset, source.size() * 2);
+      const size_t output_bytes = expand ? 2 * bytes : bytes;
+      if (budget && !budget->Admit(output_bytes))
+        return Invalid("TTS weight upload headroom unavailable");
       const auto* raw = payload.data() + tensor.file_offset + offset;
       const void* data = raw;
-      size_t output_bytes = bytes;
       size_t destination = tensor.offset + offset;
       if (expand) {
         std::memcpy(source.data(), raw, bytes);
@@ -35,7 +40,6 @@ audio::TtsComputeResult CopyWeights(const TtsHostWeightFile& file,
                                                   {expanded.data(), count});
         if (!status) return {status, cudaSuccess};
         data = expanded.data();
-        output_bytes *= 2;
         destination *= 2;
       }
       auto copied =
@@ -57,7 +61,8 @@ audio::TtsComputeResult UploadTtsWeights(const TtsHostAssets& assets,
                                          std::span<uint8_t> codec_device,
                                          TtsBoundWeights* out,
                                          const std::function<bool()>& cancelled,
-                                         cudaStream_t stream) {
+                                         cudaStream_t stream,
+                                         SpeechWeightUploadBudget* budget) {
   static_assert(std::endian::native == std::endian::little);
   const auto variant = assets.variant;
   const bool base = variant == audio::TtsVariant::kBase17B;
@@ -88,10 +93,10 @@ audio::TtsComputeResult UploadTtsWeights(const TtsHostAssets& assets,
     return Invalid("TTS upload buffers overlap");
   if (cancelled && cancelled()) return Invalid("TTS weight upload cancelled");
   auto copied = CopyWeights(assets.talker, assets.talker.layout, talker_device,
-                            true, cancelled, stream);
+                            true, cancelled, stream, budget);
   if (copied.ok())
     copied = CopyWeights(assets.codec, assets.codec.layout, codec_device, false,
-                         cancelled, stream);
+                         cancelled, stream, budget);
   if (!copied.ok()) return copied;
   if (cancelled && cancelled()) return Invalid("TTS weight upload cancelled");
   *out = bound;

@@ -13699,6 +13699,8 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/device.json",
+        "evidence/serve-managed-weight-charge-20261204/cpu.json",
         "evidence/serve-model-asset-headroom-20261203/registered-base.json",
         "evidence/serve-model-asset-headroom-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
@@ -14023,6 +14025,16 @@
             "delivery": "evidence/serve-model-asset-headroom-20261203/delivery.json"
           }
         }
+      },
+      "speech_weight_upload_headroom_20261204": {
+        "state": "kernel_charge_measured_live_guard_implemented",
+        "isolated_processes": 4,
+        "device_model_starts": 0,
+        "focused_cpu_checks": 39,
+        "upload_window_bytes": 4194304,
+        "observed_margin_bytes": 536870912,
+        "whole_device_enforcement": false,
+        "separate_http_validation": "pending"
       }
     },
     {

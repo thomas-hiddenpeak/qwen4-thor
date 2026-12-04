@@ -1,0 +1,139 @@
+{
+  "status": "PASS_MEASUREMENT",
+  "source_plan": "24058eae008d626151c23ce65652728b01852c3c40590dd40d1173629ccdd5f1",
+  "measurements": "c11ffb486ac7f306e2efd063e92b603c0efd4d774493092d1f41b55326337c78",
+  "native_result": "bfb199a5a44b0534c02f2d8677cb3a5825c93592779fb4a6969a6b7806c9221b",
+  "strict_lease": "db54fc3a30593411101752f153c34b4d2ed705d7b5cde54fb67ac7b6b9f0feab",
+  "nvml_samples": 10,
+  "owned_probe_count": 4,
+  "monitored_probe_count": 4,
+  "scope_removed": true,
+  "protected_files": 20,
+  "physical_systemwide_limit_proved": false,
+  "model_starts": 0,
+  "device": {
+    "driver": 13020,
+    "runtime": 13030,
+    "major": 11,
+    "minor": 0,
+    "integrated": 1,
+    "pageable_memory_access": 1,
+    "concurrent_managed_access": 1
+  },
+  "comparison": [
+    {
+      "mode": "weight-h2d",
+      "bytes": 33554432,
+      "outcome": "gpu_verified_and_released",
+      "current_bytes": {
+        "baseline": [
+          47108096,
+          46596096
+        ],
+        "allocated": [
+          47382528,
+          47132672
+        ],
+        "uploaded": [
+          80965632,
+          80527360
+        ],
+        "verified": [
+          80789504,
+          80789504
+        ],
+        "freed": [
+          47235072,
+          47235072
+        ]
+      },
+      "oom_kill_delta": 0
+    },
+    {
+      "mode": "weight-h2d",
+      "bytes": 268435456,
+      "outcome": "kernel_oom_before_uploaded",
+      "current_bytes": {
+        "baseline": [
+          47304704,
+          47304704
+        ],
+        "allocated": [
+          47304704,
+          47304704
+        ]
+      },
+      "oom_kill_delta": 1
+    },
+    {
+      "mode": "weight-cpu",
+      "bytes": 33554432,
+      "outcome": "gpu_verified_and_released",
+      "current_bytes": {
+        "baseline": [
+          47136768,
+          46645248
+        ],
+        "allocated": [
+          47169536,
+          47169536
+        ],
+        "uploaded": [
+          80986112,
+          80986112
+        ],
+        "verified": [
+          80986112,
+          80986112
+        ],
+        "freed": [
+          47431680,
+          47366144
+        ]
+      },
+      "oom_kill_delta": 0
+    },
+    {
+      "mode": "weight-cpu",
+      "bytes": 268435456,
+      "outcome": "kernel_oom_before_uploaded",
+      "current_bytes": {
+        "baseline": [
+          47677440,
+          47677440
+        ],
+        "allocated": [
+          47677440,
+          47677440
+        ]
+      },
+      "oom_kill_delta": 2
+    }
+  ],
+  "source_base": "b9ccae9a7f5a6689b09e1d2d9330c60d56347ac4",
+  "sources": {
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d",
+    "tools/serve_startup_memory/weight_charge.py": "6694aff1654110b446eb7e73b28174818f565b62bffa8eb99d9f787f7fe651c1",
+    "tools/serve_startup_memory/test_weight_charge.py": "19a615214a5fabda2fe626d207399aabb7b6223b153b994bb036da86cb08ee57",
+    "tools/serve_startup_memory/memory_probe.cu": "72d4abcd7e11e27867f38157b600933eaa2e0b74764c33be3796fa314f0027e4",
+    "tools/serve_startup_memory/hard_charge.py": "252d067aa3cdc669ce436b771b8b1e75216c623fdc3eb27199f387cd13dab24e",
+    "tools/serve_startup_memory/pool_accounting.py": "b2cf4268178a4a562d0aa547ab019675829425e98859d72dd58cd128a327ef3e",
+    "tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
+    "src/server/chat_asr_backend.cpp": "8069845e668fc3e24233b0ce34f21e8d006b4c3ea43e436ff05679ae96e44df9",
+    "src/server/chat_tts_backend.cpp": "5dcc6eb391e3138f92726ce633e3adb1e0b3316c94b72035a1b58638efa6e0e0"
+  },
+  "binary": "87f9273a213d180913363b3bf84b9d8f392c0b963be8e09f23c44ade2a4e1f4e",
+  "limits": {
+    "memory.max": 134217728,
+    "memory.swap.max": 0,
+    "memory.oom.group": 1
+  },
+  "upload_chunk_bytes": 4194304,
+  "verified_words_per_success": 8388608,
+  "registered_revision": 680,
+  "default_intent": "STOPPED",
+  "interpretation": "Both over-limit managed allocations returned. Each dedicated process died before completing its first population pass. The two under-limit GPU readers checked every word and released storage.",
+  "remaining": "Application-level pressure during lazy upload, service survival and recovery require a separate live request. External or faster memory growth cannot be reserved by sampling."
+}

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+在 Thor 独立的 128 MiB 内存域中，按生产 ASR 的 CUDA 路径写入 32 MiB 后，GPU 核对了全部 8,388,608 个字。256 MiB 分配也返回成功，进程却在写入阶段被内核终止。CPU 先写的对照出现同样结果。ASR 和 TTS 的候选实现现按最多 4 MiB 目标数据复查既有 512 MiB 余量，普通 CUDA 错误仍走设备故障路径。39 项定向主机检查通过，服务实际受压、同进程 Chat 和转写恢复待验。 [设备计量](evidence/serve-managed-weight-charge-20261204/device.json) · [主机回归](evidence/serve-managed-weight-charge-20261204/cpu.json)
+
 主配置和轻量配置的真实模型均已通过 Files 过期策略业务短验。官方 Node SDK 的拆分字段和浏览器 JSON Blob 分别保存了 3600、7200 秒的有效期，按文件 ID 读回的项目记录逐字节相同。另一客户读取返回 404，混用编码返回 400，原模型继续答出 42。共 2 次模型启动、12 次 SDK 请求和 4 次原始 multipart 请求。另行离线采集的四个 Python 和两个 Node SDK 均产生拆分字段。短验时登记版本为 rev680，Files 候选待发行。 [模型业务记录](evidence/serve-file-expiration-form-20261204/business.json)
 
 Files 上传的原生 TLS 入口已复现并修复过期策略解析缺口。旧版把 JSON 形式的 `expires_after` 返回为 HTTP 400。修复后的对象存储可以读回 SDK 拆分字段、JSON 对象和浏览器 Blob 上传的三个文件，过期时间与内容均相符。八种无效请求均返回 400，另一客户的三次读取返回 404。主机短验启动模型 0 次，模型业务短验及设备发行待办。 [原请求与定向验证](evidence/serve-file-expiration-form-20261204/cpu.json)
