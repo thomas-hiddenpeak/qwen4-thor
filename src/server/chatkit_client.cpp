@@ -94,6 +94,9 @@ ObjectReply GenerationFailure(const Json& response) {
   const auto* failure = response.Find("error");
   if (status == "failed" && failure && failure->IsObject()) {
     const auto code = failure->GetString("code");
+    if (detail::HasUnknownOutcome(code))
+      return Error(502, code, "The operation may have completed. "
+                              "Check the thread for its result.");
     if (code == "client_prompt_limit_exceeded")
       return Error(400, code,
                    "This turn exceeds the client's prompt token limit.");
@@ -521,6 +524,7 @@ void chatkit_detail::FinishStreamError(int fd, const StateAccess& access,
                                        bool allow_retry) {
   auto* http = detail::HttpResponseContext::Current(fd);
   const auto message = error.ClientMessage();
+  allow_retry = allow_retry && !detail::HasUnknownOutcome(error.ClientCode());
   http->ObserveError(error.http_status, message, error.ClientCode());
   http->BeforeTerminal();
   *http->State() = detail::ResponseState::kTerminal;
