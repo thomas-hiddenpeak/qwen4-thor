@@ -1,0 +1,143 @@
+{
+  "scope": "Create a real file-backed Batch, retrieve it immediately, validate and execute both rows, download the output, and compare the results with the accepted predecessor in primary and light configurations.",
+  "source": "cf49920681f00cff0a41f6995e69d8726a4ed0ef",
+  "source_sha256": {
+    "src/server/binary_store.cpp": "1472cd797345a99602befc9cd26016d273730557d3c4feb7a092f794ee47a9df",
+    "src/server/batch_state.cpp": "a06b271a40c05da09cae66d5badab39430e3408d159b992198f8136b96bc82fc",
+    "src/server/batch_results.cpp": "33ad696b2adf830b18f4b1de981c1dfc44b8561e892c199bac0942728234c7b2",
+    "src/server/batch_validation.cpp": "0b75f2f6bd9be63daa140f8eb9acb0075e503d6caadaf7a0e50d6050a01f9302",
+    "tests/server_batch_preparation_test.cpp": "708f6a882f3996d269995b8233eb6885728c207e0796607be3d7f695479bba78",
+    "include/q4t/server/binary_store.h": "4af31fef3eba71bb7c63b65d5206d992289274ae43317b49ec3224b43448f513"
+  },
+  "native": {
+    "program": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+    "protocol": "fcafd10bf56dab2aa3bde70f0f50654438bde8bad0b21fe4f7a4b1adf9ccb5f0",
+    "compiled_protocol_files": 1124,
+    "build_inputs": 1351,
+    "compiled_changes": [
+      "include/q4t/server/binary_store.h",
+      "src/server/batch_results.cpp",
+      "src/server/batch_state.cpp",
+      "src/server/batch_validation.cpp",
+      "src/server/binary_store.cpp"
+    ],
+    "warnings": 0
+  },
+  "predecessor_program": "da066efe09ed54ca750e21be65f25f5c074b970b46d49d3beb14d2105e0afc81",
+  "predecessor_protocol": "0f267e703bc0ddd113de5751c67c92b4a50e1098f75abd20a7ea6342c746c062",
+  "predecessor_business_sha256": "ab1f249f9f9a4c3c942e9dfed0ecda3128922381c1adbfc9aaf214bcab3f5e05",
+  "worker_delay_tested_by": "CPU fixtures delay the durable erase acknowledgment by 450 ms. The real GPU service uses ordinary storage.",
+  "original_failure_count": 2,
+  "targeted_cpu_checks": 10,
+  "capacities": {
+    "primary": {
+      "mtp": true,
+      "official_sdk": "openai-python 3.55.1",
+      "http_requests": 9,
+      "batch_id": "batch_4ba5698fd4afd2746ac3ea3779648452",
+      "input_file": "file_d8b0d137a5633e52b293c92c86f92b3b",
+      "output_file": "file_1ba7b97cc1283d4daa5c38e0549ffb9f",
+      "create_status": 200,
+      "first_get_status": 200,
+      "terminal": {
+        "total": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "direct_prompt_tokens": 1111,
+      "tokens_with_logprobs": 17,
+      "alternatives_per_token": 12,
+      "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+      "cached_tokens": [
+        0,
+        1104
+      ],
+      "downloaded_row_bytes": [
+        14871,
+        14873
+      ],
+      "aggregate_usage": {
+        "input_tokens": 2222,
+        "output_tokens": 36,
+        "total_tokens": 2258,
+        "input_tokens_details": {
+          "cached_tokens": 1104
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "accepted_predecessor_choices_and_usage_equal": true,
+      "new_chat": "42",
+      "storage_workers_started": 1,
+      "storage_workers_reaped": 0,
+      "auxiliary_cleanup_failures": 0,
+      "backend_errors": 0,
+      "sdk_receipt_sha256": "8c59f32a0d0207e0b28f82c9f99686d6fca7544133bccb8ab0fca5d3c92a4211",
+      "listeners_released": true,
+      "exit": 0
+    },
+    "light": {
+      "mtp": false,
+      "official_sdk": "openai-python 3.55.1",
+      "http_requests": 9,
+      "batch_id": "batch_0bf2fa765c1b6dd909aef512df9320b9",
+      "input_file": "file_7b033de33ddd797b00e3f69de3290990",
+      "output_file": "file_85240d169f82d133985d51e6a0484845",
+      "create_status": 200,
+      "first_get_status": 200,
+      "terminal": {
+        "total": 2,
+        "completed": 2,
+        "failed": 0
+      },
+      "direct_prompt_tokens": 1111,
+      "tokens_with_logprobs": 17,
+      "alternatives_per_token": 12,
+      "choices_sha256": "a2011cec79928043aeead99f2809a4866f419e36061f99166223d4c4727d2997",
+      "cached_tokens": [
+        0,
+        1104
+      ],
+      "downloaded_row_bytes": [
+        14871,
+        14873
+      ],
+      "aggregate_usage": {
+        "input_tokens": 2222,
+        "output_tokens": 36,
+        "total_tokens": 2258,
+        "input_tokens_details": {
+          "cached_tokens": 1104
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "accepted_predecessor_choices_and_usage_equal": true,
+      "new_chat": "42",
+      "storage_workers_started": 1,
+      "storage_workers_reaped": 0,
+      "auxiliary_cleanup_failures": 0,
+      "backend_errors": 0,
+      "sdk_receipt_sha256": "fa7da3d3a02073aa33cfa820727c803f853e4feee44e98a2ca172d8f6db79792",
+      "listeners_released": true,
+      "exit": 0
+    }
+  },
+  "model_starts": 2,
+  "real_sdk_requests": 18,
+  "strict_gpu_samples": 85,
+  "protected_files": 20,
+  "release_revision_during_validation": 686,
+  "release_desired": "STOPPED",
+  "candidate_registered": false,
+  "receipts": {
+    "cpu": "88e5a4e4a94f22b4079481438bb4049614a93a949802e06da86f4fe3d3606d59",
+    "business": "c8987effe8f6b9db8ea2aeb2a182375e6f22f5b600f5004e9908370eb9cf99ec",
+    "sdk_actor": "bb3364bf21bcf14671d7f26a389926d5561f68029279a7711cc16f8da9636ac4",
+    "sdk_package": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+    "driver": "1e5c86ff85b149564a9ee515ff9d72479356d9da2afe12acd84a92c9eadf9578",
+    "gpu_lease": "ca28164c1f1f4c4ab4ff3b73b78a4f96a198e74b73f46bfa71e88d00d0e46d18"
+  }
+}
