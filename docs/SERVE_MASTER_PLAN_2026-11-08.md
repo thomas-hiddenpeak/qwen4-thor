@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+设备已登记 rev690，服务意图为 STOPPED，自动回退指向实测的 rev686。两种程序之间取回了原 Batch 文件及已存聊天的逐 token 概率。独立的语音回退短验中，旧程序也成功转写了故障前生成的同一录音。长稳与冷启动检查入口均已绑定实际主包。24 小时实跑由用户安排，实际设备冷启动仍待验。 [登记、回退与操作入口](evidence/serve-version-prepare-history-20261205/issued.json)
+
 设备已登记 rev688，默认服务意图为 `STOPPED`，自动回退包为 rev686。七种错误在两档模型上均返回原请求的具体字段。隔离网关故障后，旧版接续了官方 Python SDK 默认序列化的真实工具调用，从真实 Files 工具回填中流式返回 rev682 和 STOPPED。随后独立 Chat 答出 42。主、轻配置共 20 条实机请求，托管切换另有 4 条。另有四版 Python SDK 的 12 条序列化对照。登记时启动模型 0 次，长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-legacy-history-paths-20261204/delivery.json)
 
 长稳交接会根据包内的容量记录选择语音请求。新采样器交替执行中文快读、慢读，并把合成的 WAV 原样交给 ASR。两种容量的四份真实录音经 8 次本机 HTTP 回放复核，旧包仍可重验原 MP3。38 项针对性 CPU 检查通过。24 小时实跑由用户安排。 操作入口已核对 738 项源文件与验收资料，以及 12 个编解码模块。 [计划与操作入口](evidence/serve-soak-sampled-speech-20261205/operator.json) [音频回放与反例](evidence/serve-soak-sampled-speech-20261205/cpu.json)
