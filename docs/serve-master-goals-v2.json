@@ -5445,6 +5445,7 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-files-business-20261110/README.md",
         "evidence/serve-files-delivery-20261110/README.md",
@@ -5776,7 +5777,8 @@
         "issued": false,
         "previous_revision": 680,
         "model_starts": 2,
-        "requests": 9
+        "requests": 9,
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
       }
     },
     {
@@ -9845,6 +9847,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
@@ -11985,7 +11988,8 @@
         "issued": false,
         "previous_revision": 680,
         "model_starts": 2,
-        "requests": 9
+        "requests": 9,
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
       }
     },
     {
@@ -16282,6 +16286,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
@@ -18466,7 +18471,8 @@
         "issued": false,
         "previous_revision": 680,
         "model_starts": 2,
-        "requests": 9
+        "requests": 9,
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
       }
     },
     {

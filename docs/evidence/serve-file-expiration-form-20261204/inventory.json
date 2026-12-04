@@ -1,0 +1,30 @@
+{
+  "status": "PASS_FILES_READER_INVENTORY_REPAIR",
+  "base_head": "8743374bf4a1da68aa4392178b1396ea61e10fcd",
+  "original_errors": [
+    "sources_sha256 requires renewed review: ['tools/serve_recovery/profile_live_reuse.py']"
+  ],
+  "surface": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "inventory_sha256": "53f181f0ce587a100e1ef791f90a47b26c4f381a885544ebe82d2b8bd745f2a6",
+  "scope": "tools/serve_recovery/profile_live_reuse.py",
+  "reviewed_reader": "d1ce66344822fd29da7a8634bf8a881f16f6bc85f918f57347501c470b46051b",
+  "negative_checks": [
+    "registered predecessor digest",
+    "unrelated zero digest"
+  ],
+  "registered_predecessor_reader": "a83993d14964f57128b404d116da1d532f3a7a17cbe8606ed9368d954af4dba1",
+  "candidate_engine": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+  "same_packaged_reader": true,
+  "reused_managed_receipt": "5a345fe9041aebed2d4e2cc4576f5e382a25bf27e579c5c32448f5bba92e91e4",
+  "new_model_starts": 0
+}
