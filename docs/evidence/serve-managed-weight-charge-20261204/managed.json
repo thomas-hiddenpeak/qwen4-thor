@@ -1,0 +1,220 @@
+{
+  "status": "VERIFIED_MANAGED_SPEECH_PRESSURE_AND_NATIVE_ROLLBACK",
+  "registered_revision": 682,
+  "run_directory": "switch-03",
+  "model_starts": 2,
+  "sdk_requests": 9,
+  "protected_files": 20,
+  "program_sha256": {
+    "primary": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+    "fallback": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be"
+  },
+  "lease": "5d84248b5e7f3fdced28e9d64d68822eaea477e3d8980dc863122fadf0fe8cc0",
+  "strict_samples": 437,
+  "original_case_result": "81de0b84dc6c7715f5e6e4238acc825f3a534cd4c30308c56115db5f5fa36f22",
+  "same_guardian": true,
+  "fallback_consumed": true,
+  "fault_role": "gateway",
+  "fault_signal": "SIGABRT",
+  "pressure_chats": 2,
+  "first_touch": {
+    "asr": {
+      "read_delta": 36560896,
+      "file_size": 1876091704,
+      "rss_first_touch": 36220928,
+      "cgroup_first_touch": 38076416,
+      "spare_before": 402653184,
+      "response": {
+        "error": {
+          "message": "ASR weight upload headroom unavailable",
+          "type": "service_unavailable_error",
+          "code": "asr_resource_exhausted",
+          "param": null
+        },
+        "sdk_exception": "InternalServerError"
+      },
+      "same_managed_processes": true
+    },
+    "tts": {
+      "read_delta": 39583744,
+      "file_size": 682293092,
+      "rss_first_touch": 36630528,
+      "cgroup_first_touch": 37285888,
+      "spare_before": 402653184,
+      "response": {
+        "error": {
+          "message": "TTS weight upload headroom unavailable",
+          "type": "service_unavailable_error",
+          "code": "tts_resource_exhausted",
+          "param": null
+        },
+        "sdk_exception": "InternalServerError"
+      },
+      "same_managed_processes": true
+    }
+  },
+  "roles": {
+    "primary": {
+      "healthy_observations": 7,
+      "sdk_requests": 6,
+      "speech": {
+        "asr": {
+          "wire_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "result": {
+            "text": "甚至出现交易几乎停滞的情况。"
+          },
+          "device_bytes": 1876017152
+        },
+        "tts": {
+          "wire_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+          "result": {
+            "audio": {
+              "channels": 1,
+              "width": 2,
+              "rate": 24000,
+              "frames": 30720,
+              "pcm_sha256": "4572e3332c8bd617c70654cde2004557a5ad8d4054c3b661585cadcf9cc420a4"
+            }
+          },
+          "device_bytes": 8123997956
+        }
+      },
+      "statuses": [
+        503,
+        200,
+        200,
+        503,
+        200,
+        200
+      ]
+    },
+    "fallback": {
+      "healthy_observations": 4,
+      "sdk_requests": 3,
+      "speech": {
+        "asr": {
+          "wire_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "result": {
+            "text": "甚至出现交易几乎停滞的情况。"
+          },
+          "device_bytes": 1876017152
+        },
+        "tts": {
+          "wire_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+          "result": {
+            "audio": {
+              "channels": 1,
+              "width": 2,
+              "rate": 24000,
+              "frames": 30720,
+              "pcm_sha256": "4572e3332c8bd617c70654cde2004557a5ad8d4054c3b661585cadcf9cc420a4"
+            }
+          },
+          "device_bytes": 8123997956
+        }
+      },
+      "statuses": [
+        200,
+        200,
+        200
+      ]
+    }
+  },
+  "distinct_request_ids": 9,
+  "zero_kernel_oom_kills": true,
+  "private_domain_removed": true,
+  "stopped_and_reaped": true,
+  "whole_device_hard_limit_measured": false,
+  "identical_wav_bytes": true,
+  "input_and_output_sha256": {
+    "plan.json": "8d0ebaa55c49d33e5870d6c49d6dfff38f3f6eb021c889b511b0cdefa920a131",
+    "result.json": "81de0b84dc6c7715f5e6e4238acc825f3a534cd4c30308c56115db5f5fa36f22",
+    "domain.json": "53507b7e15e51470702f74059c0845487d3fd4d5bda8cb0a7cc914da53f3d881",
+    "business.json": "c30ae1df77465e2c793a56d5763c77daeb68d26243d89e75cb0ee0c94ab47f71",
+    "lease/exit.json": "5d84248b5e7f3fdced28e9d64d68822eaea477e3d8980dc863122fadf0fe8cc0",
+    "lease/nvml-queries.jsonl": "f0ac3306bd8cb6fa2614041aedb629cb6c41a7320de630ba3649832a55a110ce",
+    "primary-observed.json": "f29eebf64c738f742e6154040005391c5656472cafac6b9252752e09b4c51ada",
+    "fallback-observed.json": "ef1c1e4978e64faca224cd52a542dbdb2f7aa6c83826820540de97bf10152849",
+    "primary-sdk.json": "0a7a421ab00b1d2aefa4cd59cc17dabec0f7021ce19be9427534ff389491e4c7",
+    "fallback-sdk.json": "fdbc9ae3ab9340bddd34e220adcd7ed42a23eb1fde64f7d4c0b0ac905b3bcaa4",
+    "injected.json": "055888fb116333fe28ed38ca1872f6fc37f087d905035894f88f265f029cca0c",
+    "primary/requests.jsonl": "790f487a441eab953aa283afac4f3347912e42adcac8431c70cecfdbf6902a3d",
+    "primary/tts-limited.wire": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32",
+    "primary/tts-chat-under-pressure.wire": "76a4dfca69f28d238425a94817997564222ac1c022b2983c6d5e645bcfc6658f",
+    "primary/asr-limited.wire": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab",
+    "primary/asr-chat-under-pressure.wire": "21cc40f1e3d912c1cd72c3b9b586e53cb2da809222150b08ef48c3cb52d4663a",
+    "primary/tts-normal.wire": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+    "primary/asr-normal.wire": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+    "fallback/requests.jsonl": "e1ae703f4e2ba942acb1a885feed27c933ad868c51ed4e36cf6b8a9e8a47847b",
+    "fallback/tts-normal.wire": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+    "fallback/asr-normal.wire": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+    "fallback/independent-chat.wire": "12aff8c54d31d3ace88663f04392966b91a7904ecf5ebb6b5fce396ba3ec1e14"
+  },
+  "cpu_receipt": "2772c2a0f6fbe6b94a0bcab954576ac54c5ce29d3cabd511e9561be9b8f99539",
+  "cpu": {
+    "status": "PASS",
+    "checks": [
+      "ordered_four_pressure_transitions",
+      "unexpected_transition_0",
+      "unexpected_transition_1",
+      "unexpected_transition_2",
+      "unexpected_transition_3",
+      "unexpected_transition_4",
+      "exhausted_sequence",
+      "excessive_cap",
+      "kernel_and_core_growth_required",
+      "first_touch_boundary_inclusive",
+      "late_observation",
+      "stable_managed_identity",
+      "reject_model_pid_22",
+      "reject_guardian_pid_22",
+      "reject_gateway_pid_22",
+      "reject_controller_pid_22",
+      "reject_model_generation_2",
+      "reject_business_ready_False",
+      "reject_version_recovery_{'pending': True, 'selected': 'primary'}",
+      "reject_version_recovery_{'pending': False, 'selected': 'fallback'}",
+      "recycled_pid",
+      "real_sdk_fixture_0",
+      "real_sdk_fixture_1",
+      "real_sdk_fixture_2",
+      "real_sdk_fixture_3",
+      "real_sdk_fixture_4",
+      "real_sdk_fixture_5",
+      "real_sdk_fixture_6",
+      "real_cpu_cgroup_self_entry",
+      "real_cpu_cgroup_restore",
+      "real_cpu_cgroup_removal"
+    ],
+    "count": 31,
+    "sdk_fixture_calls": 7,
+    "starts": 0,
+    "kernel": {
+      "delegated_move": true,
+      "ancestor_restored": true,
+      "root_removed": true,
+      "descendant_core_limits_bytes": [
+        1,
+        1
+      ],
+      "model_starts": 0
+    },
+    "sources": {
+      "managed_upload_domain.py": "f02035d1a8b97742f15c377b99e1f7f0a7e4cc5a8e6974ceb184354175ebcddd",
+      "managed_voice_calls.py": "f9b8df6140019e0a90d0a4aaf58f6048c210cf8d711c49aab855f78c0972c2ba",
+      "weight_managed_sdk.py": "b95f72c74a68285503462bad95c08a09b04778883d8941a0982bf338abb79e4f"
+    },
+    "driver": "3818206871e9700a118d61cb63ae658033412ea6f6fa749e9d117b64b1018614",
+    "test_sha256": "562be85cd97b20da206d3d98268a9ec5c385c00f5666363b09744c3c39998f94",
+    "preinitialization_failure": "e5337366fe159f87ba050924a84fc4d3857444d6313c2295d0a7097328116c83",
+    "original_cpu_failure": "fecd4d65cdbbf037da1c30d586b0e0621cb7ef604f26b12a13c841c863ff5fcd",
+    "original_scope_retirement": {
+      "scope": "q4t-resource-1e08d348-7a9b-41e0-9525-4d6409e9935b",
+      "inode": 502165,
+      "empty_before_removal": true,
+      "remaining": false,
+      "model_starts": 0
+    }
+  },
+  "official_sdk_actor": "tools/serve_startup_memory/managed_speech_sdk.py"
+}

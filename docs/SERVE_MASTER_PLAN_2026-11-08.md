@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+语音权重候选已完成两档容量校验和封包。已有的 12 次 SDK 请求覆盖了 ASR、TTS 在受压时各自返回 503、同一进程继续 Chat 及之后恢复。轻量档补录用了 1 次启动、0 次生成，两档各核对 114 项实际启动参数。40 个篡改样例被拒绝，新记录可以还原上一版。监护模式又实测了 9 个官方 SDK 请求、2 次启动。ASR 与 TTS 分别受压时，原进程均答出 42。网关故障切换后，独立的 rev682 进程完成转写、合成和 Chat。私有内存域已回收，内核 OOM 为零。设备仍登记 rev682，候选待发行。 [配置、封包和原始证据](evidence/serve-managed-weight-charge-20261204/capacity.json)
+
 轻量配置也通过了工具历史短验。官方 Node SDK 在主、轻两档分别收到 6 个带具体字段的 400；随后两次工具回合均读到本机真实的 rev682 发行记录，流式回答与工具内容一致，独立 Chat 均答 42。两档共 2 次模型启动、18 个 SDK 请求，各核对 114 项启动参数。新容量记录可逐字节还原上一版，38 个篡改样例均被拒绝。此项修复尚待发行。 [两档实机回执](evidence/serve-tool-history-error-paths-20261204/profiles.json)
 
 Chat 的工具历史现在能把错误定位到具体调用、参数或回填 ID。旧版的 21 个反例中，20 个只报 `messages`，另一个误指向 `content`。55 项定向 CPU 用例通过。实机官方 Node SDK 收到 6 个带准确字段的 400；随后模型调用只读工具，客户端读出 Files 发行回执，同一进程在 SSE 中返回版本 682 和状态 STOPPED，独立 Chat 答出 42。共 1 次模型启动、9 次 SDK 请求。这项工具历史修复已在候选程序验证，待随包登记。 [原生反例与回归](evidence/serve-tool-history-error-paths-20261204/cpu.json) · [实机工具闭环](evidence/serve-tool-history-error-paths-20261204/business.json)

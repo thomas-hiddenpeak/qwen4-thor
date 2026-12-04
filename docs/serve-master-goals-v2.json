@@ -13803,6 +13803,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "evidence/serve-managed-weight-charge-20261204/inventory.json",
         "evidence/serve-managed-weight-charge-20261204/profiles.json",
         "evidence/serve-managed-weight-charge-20261204/business.json",
@@ -14150,6 +14151,19 @@
         "primary_strict_samples": 78,
         "light_strict_samples": 83,
         "inventory_repair": "evidence/serve-managed-weight-charge-20261204/inventory.json"
+      },
+      "speech_weight_capacity_20261204": {
+        "state": "qualified_and_verified_managed_speech_switch_pending_issuance",
+        "evidence": "evidence/serve-managed-weight-charge-20261204/capacity.json",
+        "managed": "evidence/serve-managed-weight-charge-20261204/managed.json",
+        "issued": false,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9,
+        "resource_business_starts": 2,
+        "supplemental_starts": 1,
+        "argument_count_per_capacity": 114,
+        "negative_controls": 40,
+        "previous_revision": 682
       }
     },
     {
@@ -16386,6 +16400,7 @@
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
+        "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
@@ -18577,6 +18592,15 @@
         "registered_revision": 682,
         "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
       },
+      "release_revision_680": {
+        "revision": 680,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+        "fallback_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+        "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
+      },
       "tool_history_error_fields_20261204": {
         "state": "native_candidate_and_primary_sdk_business_verified",
         "cpu": "evidence/serve-tool-history-error-paths-20261204/cpu.json",
@@ -18589,14 +18613,18 @@
         "both_capacities_verified": true,
         "cumulative_sdk_requests": 18
       },
-      "release_revision_680": {
-        "revision": 680,
-        "state": "STOPPED",
-        "primary_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
-        "fallback_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
-        "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
-        "new_gpu_starts": 0,
-        "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
+      "speech_weight_capacity_20261204": {
+        "state": "qualified_and_verified_managed_speech_switch_pending_issuance",
+        "evidence": "evidence/serve-managed-weight-charge-20261204/capacity.json",
+        "managed": "evidence/serve-managed-weight-charge-20261204/managed.json",
+        "issued": false,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9,
+        "resource_business_starts": 2,
+        "supplemental_starts": 1,
+        "argument_count_per_capacity": 114,
+        "negative_controls": 40,
+        "previous_revision": 682
       }
     },
     {
