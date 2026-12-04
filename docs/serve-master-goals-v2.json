@@ -1464,6 +1464,7 @@
         "real_tool_result_after_recovery": 672
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -1489,8 +1490,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
@@ -4185,6 +4187,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -4210,8 +4213,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
@@ -5382,6 +5386,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -5407,8 +5412,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
@@ -11865,6 +11871,7 @@
         }
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -11890,8 +11897,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
