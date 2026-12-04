@@ -9941,6 +9941,7 @@
       "evidence": [
         "evidence/serve-legacy-history-paths-20261204/cpu.json",
         "evidence/serve-legacy-history-paths-20261204/business.json",
+        "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
@@ -12148,6 +12149,49 @@
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
       },
+      "speech_pressure_sdk_matrix_20261204": {
+        "client": "openai-python 2.8.1",
+        "methods": 3,
+        "exchange_rows": 21,
+        "native_tls": 12,
+        "managed_loopback": 9,
+        "primary_and_light_starts": 2,
+        "managed_starts": 2,
+        "leases": 3,
+        "pressure_refusals": 6,
+        "successful_chats_during_pressure": 6,
+        "independent_fallback_calls": 3,
+        "direct_successes_with_status_class_only": 6,
+        "measured_sdk_exception": "InternalServerError",
+        "direct_cpu_reinspection": 15,
+        "matrix": "docs/evidence/serve-managed-weight-charge-20261204/sdk-recovery.csv",
+        "matrix_sha256": "a1dc979dc13dad1d8c5ec4219a4a86b03e816af6ed8851c727cbadba36466bcc",
+        "reader": "tools/serve_audit/speech_pressure_matrix.py",
+        "reader_sha256": "1821b4311961a5c8ce6d07b2a3e821d1897192bdda08ccff2602758f69c789d6",
+        "original_profile_evidence": "40d72ae27c759cbb39ebeb73ef597940c241584a2de5965dd1a0f3dd9744a3a6",
+        "managed_business_evidence": "ec5577463c9128f6956bdfcbf8ef9b113e17ab9641351aba55242ed6067fc3a7",
+        "cpu_replay": "docs/evidence/serve-managed-weight-charge-20261204/sdk-replay.json",
+        "cpu_replay_sha256": "302324e05878e3df6af38b5ff0698e83c6d3c77c75977236c9261012108501bd",
+        "cpu_replay_clients": 6,
+        "cpu_replay_requests": 36,
+        "cpu_sdk_exceptions": 12,
+        "cpu_replay_starts": 0,
+        "observed_device_client": "python-2.8.1",
+        "cpu_source_programs": {
+          "tools/serve_audit/speech_pressure_replay.py": "2730a9e60613bc75d1707a9019eb20bb8d46b1e53a1a577c440dc06345646f66",
+          "tools/serve_audit/speech_pressure_replay_sdk.py": "1174889378526b6cffcbf83155fa54c7d9db39287eff9d40fba08ca8dabececf",
+          "tools/serve_audit/speech_pressure_replay_sdk.mjs": "a6350af4b8ed1b89619775e1bcf79d350cbd682bf72925e1d137c2030714da7e"
+        },
+        "without_new_live_device_measurements": [
+          "python-2.33.0",
+          "python-3.42.1",
+          "python-3.55.1",
+          "node-6.34.0",
+          "node-7.47.0"
+        ],
+        "registered_revision": 684,
+        "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
+      },
       "legacy_history_source_fields_20261204": {
         "state": "native_and_real_sdk_qualified_pending_package",
         "base": "b6929ecf35605133b144423437896734f52aa488",
@@ -13750,6 +13794,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/monitor-abort.json",
         "evidence/serve-device-filter-cpu-20261112/README.md",
@@ -13851,10 +13896,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 682,
-        "receipt": "evidence/serve-file-expiration-form-20261204/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src/.q4t-work/cold682-01/plan.json",
-        "plan_sha256": "d10586c8ccec067dfbcb0569f2c6ea9688c454e20d3a0b4ce956222b7577d1ec",
+        "revision": 684,
+        "receipt": "evidence/serve-managed-weight-charge-20261204/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src/.q4t-work/cold684-01/plan.json",
+        "plan_sha256": "0ce306872036a0733e9888cdce8033fad01aac41c4982be526025ae5dd2e8598",
         "model_starts": 0,
         "executed": false
       },
@@ -13903,6 +13948,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "evidence/serve-managed-weight-charge-20261204/inventory.json",
         "evidence/serve-managed-weight-charge-20261204/profiles.json",
@@ -14253,17 +14299,19 @@
         "inventory_repair": "evidence/serve-managed-weight-charge-20261204/inventory.json"
       },
       "speech_weight_capacity_20261204": {
-        "state": "qualified_and_verified_managed_speech_switch_pending_issuance",
+        "state": "registered_native_managed_switch_verified",
         "evidence": "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "managed": "evidence/serve-managed-weight-charge-20261204/managed.json",
-        "issued": false,
+        "issued": true,
         "managed_model_starts": 2,
         "managed_sdk_requests": 9,
         "resource_business_starts": 2,
         "supplemental_starts": 1,
         "argument_count_per_capacity": 114,
         "negative_controls": 40,
-        "previous_revision": 682
+        "previous_revision": 682,
+        "registered_revision": 684,
+        "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
       }
     },
     {
@@ -16512,13 +16560,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev682_delivered_remaining_deliveries",
+      "state": "rev684_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
@@ -16621,13 +16670,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 682,
+        "revision": 684,
         "state": "STOPPED",
-        "primary_manifest_sha256": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
-        "fallback_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
-        "binary_sha256": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+        "primary_manifest_sha256": "6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d",
+        "fallback_manifest_sha256": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
+        "binary_sha256": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-file-expiration-form-20261204/delivery.json"
+        "evidence": "evidence/serve-managed-weight-charge-20261204/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -18740,17 +18789,28 @@
         "replay_http_requests": 54
       },
       "speech_weight_capacity_20261204": {
-        "state": "qualified_and_verified_managed_speech_switch_pending_issuance",
+        "state": "registered_native_managed_switch_verified",
         "evidence": "evidence/serve-managed-weight-charge-20261204/capacity.json",
         "managed": "evidence/serve-managed-weight-charge-20261204/managed.json",
-        "issued": false,
+        "issued": true,
         "managed_model_starts": 2,
         "managed_sdk_requests": 9,
         "resource_business_starts": 2,
         "supplemental_starts": 1,
         "argument_count_per_capacity": 114,
         "negative_controls": 40,
-        "previous_revision": 682
+        "previous_revision": 682,
+        "registered_revision": 684,
+        "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
+      },
+      "release_revision_682": {
+        "revision": 682,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
+        "fallback_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+        "binary_sha256": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-file-expiration-form-20261204/delivery.json"
       }
     },
     {
@@ -18763,6 +18823,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
@@ -18933,21 +18994,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "319a6728b748bdd682ced6809191581bfbf869523bfe32dad791ac88b7eeef3d",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "46b3b07f72a40f7a5c2622bd9251f6c7999eb38db4cfc30dff0eef12e799ddfb",
-        "checked_at": "2026-12-04T11:31:54.295356+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "7090c985965bb72750f9d09cc8417af687a44aa0ca0773aa3ff0f67bf4e2f20e",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "44cacf2b37a2a52321bfad6c656166f1b1bc832e871615d7361366e620c29c9c",
+        "checked_at": "2026-12-04T14:54:32.943511+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 682,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src",
+        "revision": 684,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-expiration-form-src/.q4t-work/file-expiration-form/qualified-files-package/bundle",
-          "manifest_sha256": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/managed-weight-charge-src/.q4t-work/managed-weight-charge/qualified-speech-weight-package/bundle",
+          "manifest_sha256": "6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d"
         },
-        "source_commit": "e811947d1bd5d59ee9efd51ebb41e673cfacf0c4",
-        "handoff_sha256": "196adf45a37e43c7b94e91bbf67a5830dea4b7b26fa432addf3e78cc92e895d0",
+        "source_commit": "71842be402d19adcaddca9352ef170d2be7b15d5",
+        "handoff_sha256": "c1e187dd64086c294b2fae79dd0e5890f772619e97942be78cc65bc50f1ea03c",
         "source_files": 736,
         "checked": true
       },
@@ -19357,9 +19418,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 682,
-        "receipt": "evidence/serve-file-expiration-form-20261204/delivery.json",
-        "plan_sha256": "319a6728b748bdd682ced6809191581bfbf869523bfe32dad791ac88b7eeef3d",
+        "revision": 684,
+        "receipt": "evidence/serve-managed-weight-charge-20261204/delivery.json",
+        "plan_sha256": "7090c985965bb72750f9d09cc8417af687a44aa0ca0773aa3ff0f67bf4e2f20e",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
