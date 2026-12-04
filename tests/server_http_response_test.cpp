@@ -499,6 +499,45 @@ Q4T_TEST(server_http_error_classification) {
   return true;
 }
 
+Q4T_TEST(server_http_unknown_write_receipts_suppress_sdk_retries) {
+  using namespace q4t::server::detail;
+  struct Case {
+    int status;
+    const char* code;
+    bool suppress;
+  };
+  for (const auto& item :
+       {Case{504, "object_commit_unknown", true},
+        Case{503, "binary_commit_unknown", true},
+        Case{503, "state_crypto_commit_unknown", true},
+        Case{502, "mcp_tunnel_outcome_unknown", true},
+        Case{504, "sip_outcome_unknown", true},
+        Case{503, "object_recovery_backoff", false},
+        Case{503, "object_io_error", false},
+        Case{404, "unknown_model", false}}) {
+    SocketPair sockets;
+    WriteOptions options;
+    options.retry_after = std::chrono::seconds(3);
+    SendError(sockets.fd[0], item.status, "check the existing ID", options,
+              item.code, "id");
+    shutdown(sockets.fd[0], SHUT_WR);
+    std::array<char, 2048> buffer{};
+    const auto n =
+        recv(sockets.fd[1], buffer.data(), buffer.size(), MSG_WAITALL);
+    Q4T_CHECK(n > 0);
+    const std::string_view wire(buffer.data(), static_cast<size_t>(n));
+    const auto boundary = wire.find("\r\n\r\n");
+    Q4T_CHECK(boundary != wire.npos);
+    const auto head = wire.substr(0, boundary + 2);
+    Q4T_CHECK(head.contains("X-Should-Retry: false\r\n") == item.suppress);
+    Q4T_CHECK(head.contains("Retry-After: 3\r\n") ==
+              (!item.suppress && item.status == 503));
+    Q4T_CHECK(wire.substr(boundary + 4) ==
+              ErrorJson(item.status, "check the existing ID", item.code, "id"));
+  }
+  return true;
+}
+
 Q4T_TEST(server_http_stream_error_is_single_terminal) {
   using namespace q4t::server::detail;
   SocketPair sockets;

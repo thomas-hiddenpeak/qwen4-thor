@@ -1,0 +1,229 @@
+{
+  "date": "2026-12-04",
+  "status": "targeted_device_business_verified",
+  "published_to_device": false,
+  "operation": "Create a conversation on a private 4 MiB tmpfs with exactly one free data block. The native worker durably publishes the transaction journal; it cannot materialize the conversation. The stock Node SDK receives 503 object_commit_unknown and the resource ID. Run ordinary Chat while the volume has no free blocks, release the reserve and retrieve that ID and the older one.",
+  "environment": "Jetson AGX Thor, measured primary and fallback settings, native TLS, stock Node SDK 7.47.0 with default retries, held GPU leases, generated test records.",
+  "compiled_engine_sha256": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "core_physical_source": "86d0e761bc981d4934e1d0c87b0001898790bec2",
+  "predecessor_manifests": {
+    "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+    "fallback": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c"
+  },
+  "original_native_build_sha256": {
+    "primary": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+    "fallback": "90702d54b4f7a907f8330271adf8ab54e4aab39fc0cd7cd4b6e9d35baf1481ca"
+  },
+  "candidate_native_build_sha256": "b095444486494a2e8a26442f1c63ff7b7c5e7703885c3be908f6122fb053b0b5",
+  "capacity_results": {
+    "primary": {
+      "status": "PASS",
+      "registered_revision": 674,
+      "mtp_enabled": true,
+      "model_pid": 1023688,
+      "process_start_ticks": 453585077,
+      "seconds": 98.10283176507801,
+      "wire": [
+        {
+          "method": "POST",
+          "path": "/v1/conversations",
+          "status": 200,
+          "code": null,
+          "trace": "req-4afc84dbf5b1d69c254f207fcbacc1f9",
+          "retry": null,
+          "delay": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/conversations",
+          "status": 503,
+          "code": "object_commit_unknown",
+          "trace": "req-4ab97b2ff9b47077f72b525f63f78387",
+          "retry": "false",
+          "delay": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "code": null,
+          "trace": "req-6f92cb06480def08d40792004f7d1bfb",
+          "retry": null,
+          "delay": null
+        },
+        {
+          "method": "GET",
+          "path": "/v1/conversations/conv_eb7bab95dc7e8d51618149a46000f391",
+          "status": 200,
+          "code": null,
+          "trace": "req-e7d7ad3da5ad1e0766e8fd88d8394fa5",
+          "retry": null,
+          "delay": null
+        },
+        {
+          "method": "GET",
+          "path": "/v1/conversations/conv_501363d5be1f17d51949627ab54f87ed",
+          "status": 200,
+          "code": null,
+          "trace": "req-daa76c7ef72fe9871be7c4c66e4505b9",
+          "retry": null,
+          "delay": null
+        }
+      ],
+      "journal": {
+        "original_id": "conv_eb7bab95dc7e8d51618149a46000f391",
+        "journal_bytes": 829,
+        "journal_sha256": "cd87110012aab931109d61d6d315dd630fa8bf796869177054bee12ab49fca49",
+        "block_bytes": 4096,
+        "remaining_blocks": 0,
+        "object_visible_before_replay": false
+      },
+      "read_back_after_space_was_released": [
+        "conv_eb7bab95dc7e8d51618149a46000f391",
+        "conv_501363d5be1f17d51949627ab54f87ed"
+      ],
+      "seconds_before_recovery_reads": 61.00006368663162,
+      "ordinary_chat": "42",
+      "same_process": true,
+      "generations": 1,
+      "generation_tokens": 3,
+      "strict_nvml_samples": 99,
+      "released_owned_ports_and_scratch_mount": true,
+      "protected_device_files": 20,
+      "lease_sha256": "8e3813f93f3bc75967a38193df0940d8c626766e5e1cd5acdd1e5f73cbd76fe0",
+      "business_sha256": "c088f2ee2ffd2755309644117ccb13340366610b2b3c8110ef9dbc443e248f56",
+      "frozen_plan_sha256": "606956bf9a329813b7504c42e1674b35ec6408b0e7a1fd8d84068846088f469c",
+      "normalized_actual_command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "configuration_sha256": "514c4fbe568b61244683b90a81a400b126ab70063700fe5e43a159c10cf11c84",
+      "capabilities_sha256": "de9e0e53c0f62285be39e74e2b7050dd2942811175742036bd0a659f5cd57e7a"
+    },
+    "light": {
+      "status": "PASS",
+      "registered_revision": 674,
+      "mtp_enabled": false,
+      "model_pid": 1025124,
+      "process_start_ticks": 453600723,
+      "seconds": 92.02322714868933,
+      "wire": [
+        {
+          "method": "POST",
+          "path": "/v1/conversations",
+          "status": 200,
+          "code": null,
+          "trace": "req-297108a6d744f9a92c89979e6d2dca5d",
+          "retry": null,
+          "delay": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/conversations",
+          "status": 503,
+          "code": "object_commit_unknown",
+          "trace": "req-2ee57802ad96a1e5255239d744b429a8",
+          "retry": "false",
+          "delay": null
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "code": null,
+          "trace": "req-2f1db502801a3c42c1f6fad6bb4c38c2",
+          "retry": null,
+          "delay": null
+        },
+        {
+          "method": "GET",
+          "path": "/v1/conversations/conv_f382cbd57e447ffb7356491fc70d86db",
+          "status": 200,
+          "code": null,
+          "trace": "req-706608d8e5d48bea17129ffdd6abfdb8",
+          "retry": null,
+          "delay": null
+        },
+        {
+          "method": "GET",
+          "path": "/v1/conversations/conv_713529c220b83dbc777e9dc486d1c132",
+          "status": 200,
+          "code": null,
+          "trace": "req-63f8a4288a42622b2cb8e86084742b29",
+          "retry": null,
+          "delay": null
+        }
+      ],
+      "journal": {
+        "original_id": "conv_f382cbd57e447ffb7356491fc70d86db",
+        "journal_bytes": 829,
+        "journal_sha256": "15e50d13311de21e2a643d2f886bb67dcd69c25121dd3aab5714c0b215e72f82",
+        "block_bytes": 4096,
+        "remaining_blocks": 0,
+        "object_visible_before_replay": false
+      },
+      "read_back_after_space_was_released": [
+        "conv_f382cbd57e447ffb7356491fc70d86db",
+        "conv_713529c220b83dbc777e9dc486d1c132"
+      ],
+      "seconds_before_recovery_reads": 61.00007228925824,
+      "ordinary_chat": "42",
+      "same_process": true,
+      "generations": 1,
+      "generation_tokens": 3,
+      "strict_nvml_samples": 93,
+      "released_owned_ports_and_scratch_mount": true,
+      "protected_device_files": 20,
+      "lease_sha256": "f95649b20fac2b952519625a98fe561ddf298781b32bb503d5c70b57b678a954",
+      "business_sha256": "d9113e267a6db5ae0478f3986889ae28fc9930cbc314f644d9dc993094d50894",
+      "frozen_plan_sha256": "8bfa4f2452d7b33050b1992e0ec9bfb4ee922fefecf07c78560373d94ae5d361",
+      "normalized_actual_command_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "configuration_sha256": "b87fabcca3ad51e5210d297815781b70a3da70bcac60afe1dda54f36b132235f",
+      "capabilities_sha256": "0997837537ac30aaea2f231273accfb5efee527b18a8d2b8d4638ab41d28e003"
+    }
+  },
+  "successful_model_starts": 2,
+  "successful_wire_requests": 10,
+  "all_model_starts_including_incomplete": 3,
+  "all_sdk_http_requests_including_incomplete": 16,
+  "strict_samples_in_successful_leases": 192,
+  "first_primary_attempt": {
+    "status": "incomplete_recovery_read",
+    "lease_status": "COMMAND_FAILED",
+    "reason": "The driver waited 250 ms after releasing space. Production background storage users had exhausted the native 60-second worker restart window. The default client retried the read-only GET twice and received object_recovery_backoff each time.",
+    "subsequent_verification": "Both accepted runs wait a full restart window. The exact failure code, original ID, one write, two stored rows, and same-process Chat remain required.",
+    "wire_requests": 6,
+    "seed_id": "conv_54efd009adeee8a7254d635c3bad0c23",
+    "lost_receipt_id": "conv_64b73e8ad66a997788484e1d45377caa",
+    "write_attempts": 1,
+    "read_attempt_ids": [
+      "req-42708bb6de8d37c64a5b830eab85d3b4",
+      "req-4b19d589ea235512780a98316d9c0fd5",
+      "req-fa67232dc6f78201ea0a6d0c23387c2c"
+    ],
+    "chat": "42",
+    "protected_device_files": 20,
+    "exit_status": 0,
+    "lease_sha256": "070373d1927d968ee033a57943de37a05a5b68974be78dce993931e649647fb7",
+    "result_sha256": "3a8b5d27bce0282f636da15949aff4b1893f0a0c37c3781875ec1358815003e5"
+  },
+  "cpu_real_volume": {
+    "status": "PASS",
+    "seed": "conv_6c27cb8ee1e8aa1f370434434a2efa5a",
+    "journal": {
+      "original_id": "conv_1b2859edb09f695ed04c8f0d901f9d5a",
+      "journal_bytes": 829,
+      "journal_sha256": "5aa508b7b2ef1e46f1ba99e659cc4ee72d2f5a9bb2796126f138c45930610696",
+      "block_bytes": 4096,
+      "remaining_blocks": 0,
+      "object_visible_before_replay": false
+    },
+    "sdk_calls": 4,
+    "posts": 2,
+    "reads": 2,
+    "model_starts": 0
+  },
+  "cpu_setup_history": [
+    "The first isolated fixture did not find Node in its reset PATH and sent no SDK requests.",
+    "The second fixture created the scratch object directory with a mode rejected by the production storage contract. The ordinary 503 was retried; that run never reached the journal boundary. The accepted fixture uses the pinned SDK binary and private 0700 object directory."
+  ],
+  "regression_source": "tools/serve_responses/test_conversations_sdk.mjs"
+}
