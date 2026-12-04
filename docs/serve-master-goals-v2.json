@@ -137,7 +137,8 @@
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
-        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json"
+        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "evidence/serve-responses-budget-fields-20261204/delivery.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1437,14 +1438,29 @@
         "issued": false
       },
       "registered_responses_budget_qualification_20261204": {
-        "state": "qualified_candidate",
+        "state": "issued_after_managed_recovery",
         "installed_revision": 672,
         "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
         "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
         "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "models": 4,
         "sdk_requests": 34,
-        "issued": false
+        "issued": true,
+        "registered_revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json"
+      },
+      "registered_responses_input_budget_release_674": {
+        "revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/302",
+        "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/303",
+        "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+        "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "managed_model_starts": 4,
+        "sdk_requests_in_recovery": 34,
+        "previous_customer_revision": 668,
+        "real_tool_result_after_recovery": 672
       }
     },
     {
@@ -2382,6 +2398,7 @@
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-object-store-initialization-20261204/cpu.json",
         "evidence/serve-object-store-initialization-20261204/business.json"
       ],
@@ -4058,14 +4075,29 @@
         "issued": false
       },
       "registered_responses_budget_qualification_20261204": {
-        "state": "qualified_candidate",
+        "state": "issued_after_managed_recovery",
         "installed_revision": 672,
         "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
         "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
         "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "models": 4,
         "sdk_requests": 34,
-        "issued": false
+        "issued": true,
+        "registered_revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json"
+      },
+      "registered_responses_input_budget_release_674": {
+        "revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/302",
+        "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/303",
+        "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+        "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "managed_model_starts": 4,
+        "sdk_requests_in_recovery": 34,
+        "previous_customer_revision": 668,
+        "real_tool_result_after_recovery": 672
       },
       "first_object_volume_write_failure_20261204": {
         "state": "targeted_native_http_verified",
@@ -13137,10 +13169,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 672,
-        "receipt": "evidence/serve-hosted-tool-history-20261203/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-history-day-src/.q4t-work/cold672-01/plan.json",
-        "plan_sha256": "d96f38a4ea83bd2ee067fc6f60f73febfb93f9e2345d992fd773fd47c5c6f288",
+        "revision": 674,
+        "receipt": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src/.q4t-work/cold674-01/plan.json",
+        "plan_sha256": "8b71d59a055c6cfe300d29ca5fd0679d8a12a34d86fb0851b8003d3686cb0351",
         "model_starts": 0,
         "executed": false
       },
@@ -13573,7 +13605,8 @@
         "evidence/serve-hosted-tool-history-20261203/main.json",
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
-        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json"
+        "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "evidence/serve-responses-budget-fields-20261204/delivery.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -13915,14 +13948,29 @@
         "real_tool_result_after_recovery": 670
       },
       "registered_responses_budget_qualification_20261204": {
-        "state": "qualified_candidate",
+        "state": "issued_after_managed_recovery",
         "installed_revision": 672,
         "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
         "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
         "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "models": 4,
         "sdk_requests": 34,
-        "issued": false
+        "issued": true,
+        "registered_revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json"
+      },
+      "registered_responses_input_budget_release_674": {
+        "revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/302",
+        "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/303",
+        "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+        "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "managed_model_starts": 4,
+        "sdk_requests_in_recovery": 34,
+        "previous_customer_revision": 668,
+        "real_tool_result_after_recovery": 672
       }
     },
     {
@@ -14085,7 +14133,8 @@
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
-        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
+        "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
+        "evidence/serve-responses-budget-fields-20261204/delivery.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -15674,6 +15723,19 @@
         "native_chat_streams": 6,
         "source": "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "matrix": "evidence/serve-inference-sdk-matrix-20261204/matrix.csv"
+      },
+      "registered_responses_input_budget_release_674": {
+        "revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/302",
+        "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/303",
+        "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+        "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "managed_model_starts": 4,
+        "sdk_requests_in_recovery": 34,
+        "previous_customer_revision": 668,
+        "real_tool_result_after_recovery": 672
       }
     },
     {
@@ -15694,7 +15756,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev672_delivered_remaining_deliveries",
+      "state": "rev674_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -15759,6 +15821,7 @@
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-object-store-initialization-20261204/cpu.json",
         "evidence/serve-object-store-initialization-20261204/business.json"
       ],
@@ -15782,13 +15845,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 672,
+        "revision": 674,
         "state": "STOPPED",
-        "primary_manifest_sha256": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
-        "fallback_manifest_sha256": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
-        "binary_sha256": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+        "primary_manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback_manifest_sha256": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "binary_sha256": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-hosted-tool-history-20261203/delivery.json"
+        "evidence": "evidence/serve-responses-budget-fields-20261204/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -17709,14 +17772,38 @@
         "real_tool_result_after_recovery": 670
       },
       "registered_responses_budget_qualification_20261204": {
-        "state": "qualified_candidate",
+        "state": "issued_after_managed_recovery",
         "installed_revision": 672,
         "primary_and_light_capacity_records": "evidence/serve-responses-budget-fields-20261204/capacity-inputs.json",
         "signed_clients_and_two_faults": "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
         "receipt": "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "models": 4,
         "sdk_requests": 34,
-        "issued": false
+        "issued": true,
+        "registered_revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json"
+      },
+      "release_revision_672": {
+        "revision": 672,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64",
+        "fallback_manifest_sha256": "4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84",
+        "binary_sha256": "901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-hosted-tool-history-20261203/delivery.json"
+      },
+      "registered_responses_input_budget_release_674": {
+        "revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/302",
+        "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/303",
+        "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+        "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "managed_model_starts": 4,
+        "sdk_requests_in_recovery": 34,
+        "previous_customer_revision": 668,
+        "real_tool_result_after_recovery": 672
       },
       "first_object_volume_write_failure_20261204": {
         "state": "targeted_native_http_verified",
@@ -17818,7 +17905,8 @@
         "evidence/serve-realtime-credential-contract-20261130/capacity.json",
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
-        "evidence/serve-hosted-tool-history-20261203/delivery.json"
+        "evidence/serve-hosted-tool-history-20261203/delivery.json",
+        "evidence/serve-responses-budget-fields-20261204/delivery.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -17906,22 +17994,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-history-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "884790c1054645cf197965117cddf2230aaaa9bc170db4e2e14b9a996d03efb2",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-history-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "28675edabfeec630404ad4029d56f72c9b7403b029a159193763cb67cf08e2c4",
-        "checked_at": "2026-12-03T21:10:06.959814+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "b9716640214a4ab932e836cbaac658e975023265968df3dd85b4d6a5d8417f2e",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "8f473ea3b2338f1177284021e22cbf3ba278ff29062382df71d6ac85eaddc668",
+        "checked_at": "2026-12-03T23:51:45.971568+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 672,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-history-day-src",
+        "revision": 674,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/hosted-tool-history-src/.q4t-work/hosted-history-prepare-repair/guardian-primary/bundle",
-          "manifest_sha256": "5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-agent-context-src/.q4t-work/responses-service-release/guardian-primary/bundle",
+          "manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489"
         },
-        "source_commit": "d0b7a51a69c97df13249bd378e1680e046b8feef",
-        "handoff_sha256": "34430006b78a93de338fb8ed72e5751916e85ff075f0f3cbd63a50d3a740d89b",
-        "source_files": 733,
+        "source_commit": "4a1c7115365ad87f5f5bb2fd6faf3a663b1c2448",
+        "handoff_sha256": "520e06ae9fcf5f65f2889f64232bb970bf610d1d27a2cab2b8af378f847a9b14",
+        "source_files": 734,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -18330,9 +18418,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 672,
-        "receipt": "evidence/serve-hosted-tool-history-20261203/delivery.json",
-        "plan_sha256": "884790c1054645cf197965117cddf2230aaaa9bc170db4e2e14b9a996d03efb2",
+        "revision": 674,
+        "receipt": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "plan_sha256": "b9716640214a4ab932e836cbaac658e975023265968df3dd85b4d6a5d8417f2e",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -18585,6 +18673,19 @@
         "sdk_requests_in_recovery": 26,
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 670
+      },
+      "registered_responses_input_budget_release_674": {
+        "revision": 674,
+        "delivery": "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/302",
+        "registration_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/303",
+        "physical_source": "73414c7588327f9721aa301c23113b3d042154b0",
+        "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "managed_model_starts": 4,
+        "sdk_requests_in_recovery": 34,
+        "previous_customer_revision": 668,
+        "real_tool_result_after_recovery": 672
       }
     }
   ],

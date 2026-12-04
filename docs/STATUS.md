@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+设备已登记 rev674，运行意图为 STOPPED。主档与轻量档均可整体裁剪历史代理调用，并向 Chat 和 Responses 客户端返回各自真实的错误字段。两个恢复包在已登记的客户端额度下共完成 34 次 SDK 请求、4 次模型启动，原客户的工具回填均取到发行号 672，独立 Chat 均答 42。登记期间启动模型 0 次。此前发行的 rev672 主包与回退包均已核验，已预检长稳和整机 NVML 冷故障的操作入口。 [设备登记与操作交接](evidence/serve-responses-budget-fields-20261204/delivery.json)
+
 对象存储首次写入遇到磁盘满或短写时，格式标记现在原子发布。旧版遗留的标记前缀可在空库内恢复，含有客户对象、事务日志或未知数据的目录继续报告错误并保留原件。33 项 CPU 检查通过。在 4 MiB 独立文件系统实际写满时，同一模型进程的普通 Chat 仍回答 42。释放空间后，第二次只读探测确认对象存储可用，官方 SDK 成功新建并读回会话和回答 42 的 Responses 记录。本次在 rev672 登记期间验证候选程序，下一步完成主线审查与可回退发行。 [实机回执](evidence/serve-object-store-initialization-20261204/business.json) · [CPU 对照](evidence/serve-object-store-initialization-20261204/cpu.json)
 
 设备登记的 4,096-token 客户端在两个候选包上都收到精确的 Chat 视频帧和 Responses 输出额度错误。模型重建与网关接管后，两个客户各自读回原工具调用，回填真实发行号 672，独立 Chat 均答出 42。恢复后错误的代理调用 ID 定位到原字段，合法的一对调用和结果可正常计数。两次短验共 4 次模型启动、34 次官方 SDK 请求。主档和轻量档的记录均能还原设备已登记的 rev672，包含新代码的发行登记仍待完成。 [实机恢复](evidence/serve-responses-budget-fields-20261204/managed-recovery.json) · [封包与回退证据](evidence/serve-responses-budget-fields-20261204/qualification.json)
@@ -2318,13 +2320,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev672**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev672 发行回执](evidence/serve-hosted-tool-history-20261203/delivery.json)
+本机登记的发行版本为 **rev674**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev674 发行回执](evidence/serve-responses-budget-fields-20261204/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `5f461758312091c5ecb3542f9e8ef1b003fedc45d3b3845aeeff72a23cd84d64` |
-| 回退服务包清单 | `4bb4156783b82416833871fd1379dc631386624b5f0809f4f0410b0b34e9ea84` |
-| 默认引擎 | `901eb3c8c1ed8136c5087881416964af18fb7a19d8542fe8a2f1e8e03913241b` |
+| 主服务包清单 | `dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489` |
+| 回退服务包清单 | `cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406` |
+| 默认引擎 | `b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
