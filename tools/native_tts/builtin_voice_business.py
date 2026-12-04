@@ -8,17 +8,13 @@ import sys
 import wave
 
 from tools.native_tts.prompt_voice_acceptance import fields
+from tools.native_tts.builtin_voice_prompts import STYLES, TEXT
 from tools.native_tts.utterance_acceptance import normalize
 from tools.native_tts.voice_sdk import execute, VERSION
 
-TEXT = '你好，会议下午三点开始。'
 VOICES = ('serena', 'vivian', 'uncle_fu', 'ryan', 'aiden',
           'ono_anna', 'sohee', 'eric', 'dylan')
 STYLE_VOICES = ('vivian', 'ryan')
-STYLES = {
-    'fast': '请用很快的语速清晰地说出这句话，不要增加或重复词语。',
-    'slow': '请放慢语速，清晰地说出这句话，不要增加或重复词语。',
-}
 ACTIONS = {'speech':'/audio/speech', 'transcribe':'/audio/transcriptions',
            'chat':'/chat/completions'}
 RATE = 24000

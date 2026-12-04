@@ -72,7 +72,8 @@ def require_records(plan, sealed):
                 '-request.json', '-response.json', '-wire.bin'))
         if number in plan.get('audio_cycles', ()):
             from tools.serve_soak import native_audio
-            required.update(prefix+'-'+name for name in native_audio.LABELS)
+            audio_ref = native_audio.reference_for(plan, number)
+            required.update(prefix+'-'+name for name in native_audio.labels(audio_ref))
         required.update((prefix+'-tool-executed.json', prefix+'-idle.json',
                          prefix+'-idle-metrics.json'))
     if plan['profile'] == 'day':
@@ -102,14 +103,17 @@ def check(output):
     plan = read(output/'plan.json')
     config = contract.validate_plan(plan)
     require_records(plan, sealed)
-    if plan['version'] == 2:
+    if 'audio_roundtrip' in plan:
         from tools.serve_soak import native_audio
         module = 'tools/serve_soak/native_audio.py'
         contract.require(sha(ROOT/module) == plan['sources'][module], 'audio verifier source differs')
+        if plan['version'] == 3:
+            for name in (native_audio.SPEECH_RECEIPT, native_audio.SPEECH_PROMPTS):
+                contract.require(sha(ROOT/name) == plan['sources'][name], 'sampled speech evidence changed')
         package = Path(plan['package']['package'])
         manifest = package/'manifest.json'
         contract.require(sha(manifest) == plan['package']['manifest_sha256'] and
-                         native_audio.binding(package, read(manifest)) == plan['audio_roundtrip'],
+                         native_audio.binding(package, read(manifest), version=plan['version']) == plan['audio_roundtrip'],
                          'audio reference differs from the issued package')
 
     contract.require(Path(plan['output']) == output, 'evidence plan path changed')
@@ -187,7 +191,7 @@ def check(output):
             'actual tool execution or continuation differs')
         if number in plan.get('audio_cycles', ()):
             from tools.serve_soak import native_audio
-            native_audio.verify(plan['audio_roundtrip'], output/'execution'/prefix)
+            native_audio.verify(native_audio.reference_for(plan, number), output/'execution'/prefix)
         idle = read(output/'execution'/(prefix+'-idle.json'))
         contract.require(idle['model_pid'] == initial['model_pid'] and
             idle['model_start_ticks'] == initial['model_start_ticks'],
@@ -209,7 +213,7 @@ def check(output):
         rows.append(idle['resource'])
     soak = read(output/'execution/soak.json')
     expected = contract.checkpoint(plan['profile'], config['cycles'],
-                                    soak['seconds'], final=True, audio=plan['version'] == 2)
+                                    soak['seconds'], final=True, audio='audio_cycles' in plan)
     expected['envelope'] = (contract.resource_envelope(rows)
                              if plan['profile'] == 'day' else None)
     contract.require(soak == expected, 'final soak result differs')
@@ -217,7 +221,7 @@ def check(output):
     if plan['profile'] == 'day':
         hour = read(hour_path)
         n = 3600//config['interval']
-        expected_hour = contract.checkpoint('day', n, hour['seconds'], audio=plan['version'] == 2)
+        expected_hour = contract.checkpoint('day', n, hour['seconds'], audio='audio_cycles' in plan)
         expected_hour['envelope'] = contract.resource_envelope(rows[:n])
         contract.require(hour == expected_hour, 'first hour incomplete')
     else:

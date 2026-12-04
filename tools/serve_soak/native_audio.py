@@ -1,4 +1,4 @@
-"""Exercise the issued speech backend and transcribe its actual MPEG response."""
+"""Exercise the qualified speech backend and transcribe its actual response."""
 import base64
 import hashlib
 import http.client
@@ -10,15 +10,57 @@ from tools.serve_recovery import profile_evidence
 from tools.serve_soak.native_contract import require
 
 MAX_AUDIO = 1024 * 1024
-LABELS = ('speech-request.json', 'speech.mp3', 'transcription-request.bin',
-          'transcription.json', 'speech-http.json', 'transcription-http.json')
+ROOT = Path(__file__).resolve().parents[2]
+SPEECH_RECEIPT = 'docs/evidence/serve-tts-sampling-20261205/capacities.json'
+SPEECH_PROMPTS = 'tools/native_tts/builtin_voice_prompts.py'
+SPEECH_WITNESS = 'speech-request-sampling.json'
 
 
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def binding(package, manifest):
+def sampled_binding(profile, identity):
+    from tools.native_tts.builtin_voice_prompts import STYLES, TEXT
+    from tools.serve_recovery import profile_live_reuse as history
+
+    receipt = history.SPEECH_REQUEST_SAMPLING_RECEIPT
+    witness = profile['business']['live']['evidence_sha256'][receipt]
+    require(witness == history.SPEECH_REQUEST_SAMPLING_WITNESSES['primary'],
+            'speech sampler witness differs from the measured primary')
+    for _ in range(len(history.REUSE_FORMAT)):
+        if profile['format'] == history.SPEECH_REQUEST_SAMPLING_RECORD:
+            break
+        profile = history.previous_record(profile)
+    else:
+        raise ValueError('speech sampler witness has no registered ancestor')
+    observed = history.speech_request_sampling_witness(profile)
+    data = (ROOT/SPEECH_RECEIPT).read_bytes()
+    require(digest(data) == observed['accepted_business'] and profile['profile'] == 'primary',
+            'speech requests differ from the authenticated business receipt')
+    primary = json.loads(data)['results']['primary']
+    requests = {row['label']: row for row in primary['requests']}
+    speech = observed['speech']
+    require(speech['styles'] == list(STYLES) and speech['transcripts'] == [TEXT, TEXT],
+            'qualified speech styles or transcripts differ')
+    references = []
+    for i, style in enumerate(speech['styles']):
+        request = dict(model=identity['native_tts']['model'], input=TEXT, voice='ryan',
+                       instructions=STYLES[style], response_format='wav', speed=1.0)
+        row = requests[f'ryan-{style}-speech']
+        ms = speech['duration_ms'][i]
+        ref = dict(speech=request, asr_model=identity['native_asr']['model'],
+                   bytes=44 + int(ms * 24) * 2, sha256=speech['wav_sha256'][i],
+                   request_sha256=row['request_sha256'])
+        require(row['status'] == 200 and row['wire_sha256'] == ref['sha256'] and
+                row['accept'] == row['mime'] == 'application/octet-stream' and
+                digest(speech_body(ref)) == row['request_sha256'],
+                'sampled speech differs from its original HTTP exchange')
+        references.append(ref)
+    return dict(styles=references, witness_sha256=witness)
+
+
+def binding(package, manifest, *, version=None):
     profiles = manifest['recovery_profiles']
     identity = profiles['identity']
     asr = identity.get('native_asr')
@@ -26,7 +68,13 @@ def binding(package, manifest):
     raw = (Path(package)/'profile-primary.json').read_bytes()
     require(digest(raw) == profiles['qualifications']['primary']['evidence_sha256'],
             'audio reference differs from the registered primary profile')
-    sample = json.loads(raw)['business']['tts']
+    profile = json.loads(raw)
+    if version != 2:
+        receipts = (profile['business'].get('live') or {}).get('evidence_sha256', {})
+        if SPEECH_WITNESS in receipts:
+            return sampled_binding(profile, identity)
+        require(version != 3, 'no qualified request-local speech sampler')
+    sample = profile['business']['tts']
     request = profile_evidence.tts_requests()['speech']
     require(request == sample['requests']['speech'] and request['input'].strip(),
             'reviewed speech request differs')
@@ -37,7 +85,34 @@ def binding(package, manifest):
                 asr_model=asr['model'])
 
 
-def multipart(audio, model):
+def reference_for(plan, cycle):
+    ref = plan['audio_roundtrip']
+    if plan['version'] == 3:
+        return ref['styles'][plan['audio_cycles'].index(cycle) % len(ref['styles'])]
+    return ref
+
+
+def filename(reference):
+    return 'speech.wav' if 'request_sha256' in reference else 'speech.mp3'
+
+
+def labels(reference):
+    return ('speech-request.json', filename(reference), 'transcription-request.bin',
+            'transcription.json', 'speech-http.json', 'transcription-http.json')
+
+
+def speech_body(reference):
+    request = reference['speech']
+    if 'request_sha256' not in reference:
+        return json.dumps(request).encode()
+    # The SDK wrote these fields in this order. Plans may be stored with sorted keys.
+    names = ('model', 'input', 'voice', 'instructions', 'response_format', 'speed')
+    require(set(request) == set(names), 'sampled speech request fields differ')
+    ordered = {name: request[name] for name in names}
+    return json.dumps(ordered, separators=(',', ':'), ensure_ascii=False).encode()
+
+
+def multipart(audio, model, name='speech.mp3'):
     # Use a deterministic boundary absent from the payload so the independent
     # report can reconstruct the entire submitted input, including its headers.
     boundary = 'q4t-' + digest(audio)
@@ -45,30 +120,42 @@ def multipart(audio, model):
     start = ('--' + boundary + '\r\n').encode()
     def field(name, value):
         return start + f'Content-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+    mime = {'speech.mp3': 'audio/mpeg', 'speech.wav': 'audio/wav'}[name]
     body = (field('model', model) + field('response_format', 'json') + start
-            + b'Content-Disposition: form-data; name="file"; filename="speech.mp3"\r\n'
-            + b'Content-Type: audio/mpeg\r\n\r\n' + audio
+            + f'Content-Disposition: form-data; name="file"; filename="{name}"\r\n'.encode()
+            + f'Content-Type: {mime}\r\n\r\n'.encode() + audio
             + ('\r\n--' + boundary + '--\r\n').encode())
     return body, 'multipart/form-data; boundary=' + boundary
 
 
-def post(stage, label, route, content_type, body, limit):
+def post(stage, label, route, content_type, body, limit, *, accept=None):
     stage.budget.reserve('chats', label)
     conn = http.client.HTTPConnection('127.0.0.1', stage.port, timeout=120)
     try:
-        conn.request('POST', route, body, {'Authorization': 'Bearer ' + stage.keys['alpha'],
-                                          'Content-Type': content_type})
+        headers = {'Authorization': 'Bearer ' + stage.keys['alpha'], 'Content-Type': content_type}
+        if accept is not None:
+            headers['Accept'] = accept
+        conn.request('POST', route, body, headers)
         response = conn.getresponse()
         wire = response.read(limit + 1)
         require(len(wire) <= limit, label + ' exceeds response bound')
-        return dict(status=response.status, type=response.getheader('Content-Type', ''),
-                    request_sha256=digest(body)), wire
+        meta = dict(status=response.status, type=response.getheader('Content-Type', ''),
+                    request_sha256=digest(body))
+        if accept is not None:
+            meta['accept'] = accept
+        return meta, wire
     finally:
         conn.close()
 
 
 def verify_speech(reference, audio, response):
-    require(response['status'] == 200 and response['type'].split(';')[0].lower() == 'audio/mpeg'
+    mime = 'audio/mpeg'
+    if 'request_sha256' in reference:
+        mime = 'application/octet-stream'
+        require(response.get('accept') == mime and
+                response['request_sha256'] == reference['request_sha256'],
+                'sampled speech request or content negotiation changed')
+    require(response['status'] == 200 and response['type'].split(';')[0].lower() == mime
             and len(audio) == reference['bytes'] and digest(audio) == reference['sha256'],
             'synthesized audio differs from the issued speech contract')
 
@@ -77,10 +164,10 @@ def verify(reference, path):
     def data(name): return path.with_name(path.name + '-' + name).read_bytes()
     speech_request = data('speech-request.json')
     require(json.loads(speech_request) == reference['speech'], 'speech input changed')
-    audio = data('speech.mp3')
+    audio = data(filename(reference))
     speech = json.loads(data('speech-http.json'))
     verify_speech(reference, audio, speech)
-    upload, mime = multipart(audio, reference['asr_model'])
+    upload, mime = multipart(audio, reference['asr_model'], filename(reference))
     receipt = json.loads(data('transcription-http.json'))
     require(data('transcription-request.bin') == upload and receipt['request_sha256'] == digest(upload)
             and receipt['input_type'] == mime and speech['request_sha256'] == digest(speech_request),
@@ -98,13 +185,15 @@ def exercise(stage, prefix, reference):
     def write(name, data):
         with path.with_name(prefix + '-' + name).open('xb') as f:
             f.write(data)
-    body = json.dumps(reference['speech']).encode()
+    body = speech_body(reference)
     write('speech-request.json', body)
-    speech, audio = post(stage, prefix+'-speech', '/v1/audio/speech', 'application/json', body, MAX_AUDIO)
+    accept = 'application/octet-stream' if 'request_sha256' in reference else None
+    speech, audio = post(stage, prefix+'-speech', '/v1/audio/speech', 'application/json',
+                         body, MAX_AUDIO, accept=accept)
     write('speech-http.json', json.dumps(speech).encode())
-    write('speech.mp3', audio)
+    write(filename(reference), audio)
     verify_speech(reference, audio, speech)
-    upload, mime = multipart(audio, reference['asr_model'])
+    upload, mime = multipart(audio, reference['asr_model'], filename(reference))
     write('transcription-request.bin', upload)
     transcription, wire = post(stage, prefix+'-asr', '/v1/audio/transcriptions', mime, upload, 65536)
     write('transcription.json', wire)
