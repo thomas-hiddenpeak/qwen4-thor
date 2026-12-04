@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+对 Ryan 的两条原始请求，官方 CPU 实现独立生成了 2.24 秒和 5.28 秒的语音。原生原版首次在第二帧选择了不同的声学码。改用请求内共享的采样序列后，原生候选在同一种子下独立生成，快读的 448 个码、慢读的 1,056 个码均逐项与官方一致。独立 ASR 没有收到原文，两段都转写为“你好，会议下午三点开始。”。原始错句仍保留；候选待服务入口验收，人工听感待验。 [音频、声学码与独立转写](evidence/serve-builtin-speech-20261204/upstream-generation.json)
+
+主、轻两档各用 10 条官方 SDK 请求验证了工具回填。Python SDK 保留了空的 function_call 和真实 tool_calls；两档均读到本机发行记录，流式返回 rev682、STOPPED，随后独立 Chat 回答 42。两个旧的公开测试仍把孤立函数结果定位到整条消息。已在本机复现，并将两处期望改为实际返回的 messages[0].role，两项及三项相邻合同均通过。容量校验拒绝了 50 个篡改样例。接下来验证已登记旧包接手未完成的工具回合。 [两档实测](evidence/serve-legacy-history-paths-20261204/profiles.json) [公开用例复核](evidence/serve-legacy-history-paths-20261204/host-contracts.json)
+
 Chat 客户端回放带有 `function_call: null` 的工具历史时，出错参数现指向实际填写的 `tool_calls`。缺少旧式函数结果会指向发起调用的消息，错误的后续角色会指向对应的 role。8 个定向反例中旧版错指 7 个，修正后全部命中。17 项原生用例通过。四版官方 Python SDK 默认序列化均会携带空旧字段。官方 Node SDK 在同一 Thor 进程收到 7 个带准确字段路径的 400，随后读取了项目实际发行记录。经 Python 3.55.1 默认序列化的工具回填通过 SSE 返回 rev682 和 STOPPED，独立 Chat 回答 42。候选待随包登记。 [实机业务](evidence/serve-legacy-history-paths-20261204/business.json)
 
 设备已登记 rev684，默认服务意图为 `STOPPED`，rev682 已作为独立回退版本验证。两档模型各经过 6 次真实语音和 Chat 请求，监护进程又完成 9 次官方 SDK 请求。ASR 和 TTS 在内存写入受限时各返回 503，原模型均继续提供 Chat，余量恢复后完成转写和合成。网关切换后，旧版也完成转写、合成及 Chat。登记期间模型启动 0 次。Python 2.8.1 的三类接口共有 21 条实机记录。另有四版 Python 和两版 Node 对原始响应的 36 次本机回放，12 次 503 均保留了具体错误码。24 小时长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-managed-weight-charge-20261204/delivery.json)
