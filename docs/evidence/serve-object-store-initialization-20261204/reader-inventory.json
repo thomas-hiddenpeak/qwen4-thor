@@ -1,0 +1,19 @@
+{
+  "reader": "tools/serve_recovery/profile_live_reuse.py",
+  "previous_reader_sha256": "b1f5a73bc60f275255d94b9bb0034a789a13687e509d1ec5bde54abc4efdee8b",
+  "tested_reader_sha256": "12b154565696f90f45785b4f03ec673476b20572c713e69a7dc054bcb405af90",
+  "before": "Inventory still named the preceding v138 reader",
+  "result": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1422,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "native_binary_changed_by_inventory_update": false,
+  "additional_model_starts": 0
+}
