@@ -916,6 +916,11 @@ ErrorInfo ErrorForStatus(int status) {
 }
 }  // namespace
 
+bool HasUnknownOutcome(std::string_view error_code) noexcept {
+  return error_code.ends_with("_commit_unknown") ||
+         error_code.ends_with("_outcome_unknown");
+}
+
 std::string ErrorJson(int status, const std::string& message,
                       std::string_view error_code, std::string_view param) {
   const auto info = ErrorForStatus(status);
@@ -933,7 +938,8 @@ std::string HttpResponseContext::StreamError(int status,
                                              std::string_view code,
                                              std::string_view param) {
   if (ChatKitStream()) {
-    const bool retry = status >= 500 || status == 409 || status == 429;
+    const bool retry = !HasUnknownOutcome(code) &&
+                       (status >= 500 || status == 409 || status == 429);
     return "data: {\"type\":\"error\",\"code\":\"custom\",\"message\":\"" +
            JsonEscape(message) +
            "\",\"allow_retry\":" + (retry ? "true" : "false") + "}\r\n\r\n";
@@ -978,13 +984,10 @@ void SendError(int fd, int code, const std::string& message,
     }
     if (*context->State() != ResponseState::kUnsent) return;
   }
-  // A lost receipt can represent an already committed write or external call.
-  const bool suppress_retry = error_code.ends_with("_commit_unknown") ||
-                              error_code.ends_with("_outcome_unknown");
   SendFixedResponse(fd, code, ErrorForStatus(code).reason,
                     ErrorJson(code, message, error_code, param),
                     "application/json", options, allow, {}, no_store,
-                    suppress_retry);
+                    HasUnknownOutcome(error_code));
 }
 
 void SendStreamError(int fd, ResponseState* state, int status,
