@@ -12948,7 +12948,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-distinct-version-fallback-20261204/operator-source.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -13226,6 +13227,15 @@
         "previous_primary": "rev674",
         "candidate_primary": "rev676",
         "next_guarded_candidate": "evidence/serve-distinct-version-fallback-20261204/guarded-package.json"
+      },
+      "guarded_operator_source_20261204": {
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
+        "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+        "registered_sources": 86,
+        "rejected_mismatched_commits": 2,
+        "model_actions": 0,
+        "cold_executed": false,
+        "day_hours_executed": 0
       }
     },
     {
@@ -15997,7 +16007,8 @@
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
         "evidence/serve-object-store-initialization-20261204/package-source.json",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
-        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+        "evidence/serve-distinct-version-fallback-20261204/operator-source.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -18029,6 +18040,15 @@
           "restores_previous_profiles": true,
           "physical_issuance": "pending"
         }
+      },
+      "guarded_operator_source_20261204": {
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
+        "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+        "registered_sources": 86,
+        "rejected_mismatched_commits": 2,
+        "model_actions": 0,
+        "cold_executed": false,
+        "day_hours_executed": 0
       }
     },
     {
@@ -18118,7 +18138,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
-        "evidence/serve-responses-budget-fields-20261204/delivery.json"
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/operator-source.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -18898,6 +18919,15 @@
         "sdk_requests_in_recovery": 34,
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 672
+      },
+      "guarded_operator_source_20261204": {
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
+        "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+        "registered_sources": 86,
+        "rejected_mismatched_commits": 2,
+        "model_actions": 0,
+        "cold_executed": false,
+        "day_hours_executed": 0
       }
     }
   ],

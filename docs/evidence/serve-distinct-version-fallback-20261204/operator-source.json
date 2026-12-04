@@ -1,0 +1,57 @@
+{
+  "source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+  "source_tree": "c26be0429f2aff4b4ee216bf1c9b3a95d8e480f7",
+  "base": "fabb0190b566b3fd95aae0de0b43b1eed6cfd7b7",
+  "changed_input": "src/service/ingress_transport.cpp",
+  "blob": "587898a7674a09390d76b12a368d83cdc0ce5fb2",
+  "known_merged_transport_patch": "1b11f954adcfd0e58446d6c6e259cb16105ea4d3",
+  "operator_normal_source_check": "PASS",
+  "registered_source_files": 86,
+  "negative_controls": {
+    "prior_native": "retained native source differs: src/service/ingress_transport.cpp",
+    "merged_application": "retained native source differs: CMakeLists.txt"
+  },
+  "observed_differences": {
+    "old_native": [
+      "src/service/ingress_transport.cpp"
+    ],
+    "application": [
+      "CMakeLists.txt",
+      "include/q4t/server/voice_request.h"
+    ]
+  },
+  "core_release_program": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "measured_ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "reconstructed_prior_ingress_sha256": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+  "unchanged_fixed_binaries": {
+    "bin/q4t-guardian": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+    "bin/q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "bin/q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f"
+  },
+  "signed_method_scope": {
+    "required": 231,
+    "declared": 219,
+    "exact_success_declarations": 219,
+    "deferred": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ],
+    "signed_openapi": {
+      "primary": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5",
+      "fallback": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5"
+    }
+  },
+  "model_starts": 0,
+  "cold_host_run": false,
+  "day_hours_run": 0
+}
