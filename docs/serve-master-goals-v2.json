@@ -5449,6 +5449,7 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-files-business-20261110/README.md",
@@ -5764,7 +5765,7 @@
         "legacy_sdk_fields": true,
         "real_model_starts": 2,
         "device_short_test_pending": false,
-        "issued": false,
+        "issued": true,
         "business": "evidence/serve-file-expiration-form-20261204/business.json",
         "sdk_requests": 12,
         "raw_requests": 4,
@@ -5773,16 +5774,20 @@
           "light"
         ],
         "offline_sdk_encoders": 6,
-        "registered_revision_during_test": 680
+        "registered_revision_during_test": 680,
+        "registered_revision": 682,
+        "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
       },
       "files_capacity_switch_20261204": {
         "state": "two_capacities_and_previous_program_accepted",
         "evidence": "evidence/serve-file-expiration-form-20261204/managed.json",
-        "issued": false,
+        "issued": true,
         "previous_revision": 680,
         "model_starts": 2,
         "requests": 9,
-        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json",
+        "registered_revision": 682,
+        "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
       }
     },
     {
@@ -9852,6 +9857,7 @@
       ],
       "evidence": [
         "evidence/serve-managed-weight-charge-20261204/sdk-replay.json",
+        "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
@@ -11976,7 +11982,7 @@
         "legacy_sdk_fields": true,
         "real_model_starts": 2,
         "device_short_test_pending": false,
-        "issued": false,
+        "issued": true,
         "business": "evidence/serve-file-expiration-form-20261204/business.json",
         "sdk_requests": 12,
         "raw_requests": 4,
@@ -11985,16 +11991,20 @@
           "light"
         ],
         "offline_sdk_encoders": 6,
-        "registered_revision_during_test": 680
+        "registered_revision_during_test": 680,
+        "registered_revision": 682,
+        "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
       },
       "files_capacity_switch_20261204": {
         "state": "two_capacities_and_previous_program_accepted",
         "evidence": "evidence/serve-file-expiration-form-20261204/managed.json",
-        "issued": false,
+        "issued": true,
         "previous_revision": 680,
         "model_starts": 2,
         "requests": 9,
-        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json",
+        "registered_revision": 682,
+        "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
       },
       "speech_pressure_sdk_replay_20261204": {
         "evidence": "evidence/serve-managed-weight-charge-20261204/sdk-replay.json",
@@ -13594,6 +13604,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-realtime-credential-contract-20261130/monitor-abort.json",
         "evidence/serve-device-filter-cpu-20261112/README.md",
         "evidence/serve-device-custody-cpu-20261112/README.md",
@@ -13694,10 +13705,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 680,
-        "receipt": "evidence/serve-version-preparation-20261204/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src/.q4t-work/cold680-01/plan.json",
-        "plan_sha256": "0e703199341e0b7fdce1ffb3e3e6520ac220501810cbd82bbb8944e87dfedd85",
+        "revision": 682,
+        "receipt": "evidence/serve-file-expiration-form-20261204/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src/.q4t-work/cold682-01/plan.json",
+        "plan_sha256": "d10586c8ccec067dfbcb0569f2c6ea9688c454e20d3a0b4ce956222b7577d1ec",
         "model_starts": 0,
         "executed": false
       },
@@ -16304,13 +16315,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev680_delivered_remaining_deliveries",
+      "state": "rev682_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
         "evidence/serve-file-expiration-form-20261204/managed.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
@@ -16407,13 +16419,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 680,
+        "revision": 682,
         "state": "STOPPED",
-        "primary_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
-        "fallback_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
-        "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+        "primary_manifest_sha256": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
+        "fallback_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+        "binary_sha256": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence": "evidence/serve-file-expiration-form-20261204/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -18493,11 +18505,22 @@
       "files_capacity_switch_20261204": {
         "state": "two_capacities_and_previous_program_accepted",
         "evidence": "evidence/serve-file-expiration-form-20261204/managed.json",
-        "issued": false,
+        "issued": true,
         "previous_revision": 680,
         "model_starts": 2,
         "requests": 9,
-        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json"
+        "inventory": "evidence/serve-file-expiration-form-20261204/inventory.json",
+        "registered_revision": 682,
+        "delivery": "evidence/serve-file-expiration-form-20261204/delivery.json"
+      },
+      "release_revision_680": {
+        "revision": 680,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+        "fallback_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+        "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
       }
     },
     {
@@ -18510,6 +18533,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-voice-sdk-lifecycle-20261201/issued.json",
@@ -18679,21 +18703,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "424e499dbb202888b619bcbdff2d9bee0b3f871dfd195f1144ecfc78921d1061",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "4b921fcef42b713426840578765c39552b6e39cc845e30456c69be5ba6f947b3",
-        "checked_at": "2026-12-04T07:59:56.201672+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "319a6728b748bdd682ced6809191581bfbf869523bfe32dad791ac88b7eeef3d",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "46b3b07f72a40f7a5c2622bd9251f6c7999eb38db4cfc30dff0eef12e799ddfb",
+        "checked_at": "2026-12-04T11:31:54.295356+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 680,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src",
+        "revision": 682,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/files-expiration-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-src/.q4t-work/version-preparation/qualified-package/bundle",
-          "manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/file-expiration-form-src/.q4t-work/file-expiration-form/qualified-files-package/bundle",
+          "manifest_sha256": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa"
         },
-        "source_commit": "73aec9aca31a466123ef30f12991003098a31df8",
-        "handoff_sha256": "ad83181235fc312b486028467c21f81e3a0f2fdb06c00344f5cf4a55b1e9e483",
+        "source_commit": "e811947d1bd5d59ee9efd51ebb41e673cfacf0c4",
+        "handoff_sha256": "196adf45a37e43c7b94e91bbf67a5830dea4b7b26fa432addf3e78cc92e895d0",
         "source_files": 736,
         "checked": true
       },
@@ -19103,9 +19127,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 680,
-        "receipt": "evidence/serve-version-preparation-20261204/delivery.json",
-        "plan_sha256": "424e499dbb202888b619bcbdff2d9bee0b3f871dfd195f1144ecfc78921d1061",
+        "revision": 682,
+        "receipt": "evidence/serve-file-expiration-form-20261204/delivery.json",
+        "plan_sha256": "319a6728b748bdd682ced6809191581bfbf869523bfe32dad791ac88b7eeef3d",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
