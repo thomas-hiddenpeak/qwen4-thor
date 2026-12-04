@@ -1,0 +1,21 @@
+{
+  "previous_revision": 674,
+  "roles": {
+    "primary": {
+      "from_manifest": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "to_manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "old_bundle_hash_reverified": true,
+      "accepted_by_stopped_deployment": true
+    },
+    "fallback": {
+      "from_manifest": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+      "to_manifest": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "old_bundle_hash_reverified": true,
+      "accepted_by_stopped_deployment": true
+    }
+  },
+  "source_sha256": "a46c3f43dea1ea368e7a16a1be780b3868393e28fe7a50ba83feb6eef7503e3c",
+  "model_starts": 0,
+  "production_state_mutations": 0,
+  "physical_rollback_executed": false
+}

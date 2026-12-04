@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主、轻配置在对象目录写满时都能继续回答普通 Chat，释放空间后，官方 Node SDK 在原进程上创建并读回会话和 Responses。主包通过自监护入口启动后将旧版遗留的 7 字节格式标记恢复完整，写入新会话和回答。备用包读回这两条记录及前版工具结果 672，另一客户访问同一旧结果收到 404，独立 Chat 答出 42。两个封包共启动 2 次模型、执行 9 次 SDK 请求。20 个设备文件的摘要一致，可还原两份 rev674 配置。下一步登记这两个封包。 [配置与租约](evidence/serve-object-store-initialization-20261204/capacity-inputs.json) · [封包实测](evidence/serve-object-store-initialization-20261204/managed-recovery.json)
+
 设备已登记 rev674，运行意图为 STOPPED。主档与轻量档均可整体裁剪历史代理调用，并向 Chat 和 Responses 客户端返回各自真实的错误字段。两个恢复包在已登记的客户端额度下共完成 34 次 SDK 请求、4 次模型启动，原客户的工具回填均取到发行号 672，独立 Chat 均答 42。登记期间启动模型 0 次。此前发行的 rev672 主包与回退包均已核验，已预检长稳和整机 NVML 冷故障的操作入口。 [设备登记与操作交接](evidence/serve-responses-budget-fields-20261204/delivery.json)
 
 四版 Python 和两版 Node SDK 在实机主包上分别完成 3 次错误请求和 1 次正常 Chat 流式调用，首次共 18 个错误、6 次生成。第二次启动仅补录 12 个 Responses 原始查询串，共 36 次 SDK 调用、6 次生成。错误类别、字段名和请求 ID 均能从官方异常读取，六次回答均完整结束并返回 42。矩阵同时列出历史业务状态、实机流、接管后的续读及录制终态。测试时设备登记为 rev670，已核验同一主包随后随 rev672 发行。 [两次实机回执](evidence/serve-inference-sdk-matrix-20261204/business.json) · [兼容矩阵](evidence/serve-inference-sdk-matrix-20261204/matrix.csv)

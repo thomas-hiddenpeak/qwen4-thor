@@ -1,0 +1,37 @@
+{
+  "phase": "fallback",
+  "version": "7.47.0",
+  "requests": [
+    {
+      "path": "/v1/conversations/conv_210b9b50bc1fdc91e0171daa6056eefb",
+      "status": 200,
+      "id": "req-0c4aa6899011ae9a22e09743679b368e"
+    },
+    {
+      "path": "/v1/responses/resp_5b39ad2f723faaa653d6edf96487c7d4",
+      "status": 200,
+      "id": "req-5a663141a5e7a50ae25bf55f90b479dc"
+    },
+    {
+      "path": "/v1/responses/resp_93b6eb7da589c3313b1f3b3c7412f728",
+      "status": 200,
+      "id": "req-26e865bbf0ead7b53186d421debb71ad"
+    },
+    {
+      "path": "/v1/responses/resp_93b6eb7da589c3313b1f3b3c7412f728",
+      "status": 404,
+      "id": "req-9b88c90ed37918d9788cb461a8649844"
+    },
+    {
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "id": "req-f4d1ee5f8671a89911db44a6a1f1a7b9"
+    }
+  ],
+  "conversation": "conv_210b9b50bc1fdc91e0171daa6056eefb",
+  "response": "resp_5b39ad2f723faaa653d6edf96487c7d4",
+  "historicalResponse": "resp_93b6eb7da589c3313b1f3b3c7412f728",
+  "historicalAnswer": "672",
+  "peerStatus": 404,
+  "answer": "42"
+}
