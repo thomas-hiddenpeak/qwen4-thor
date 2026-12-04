@@ -73,3 +73,57 @@ class AmbiguousWriteQualification(unittest.TestCase):
                 row[key] = b[key]
                 with self.assertRaises(ledger.LedgerError):
                     live.ambiguous_write_witness(row)
+
+
+class ChatKitCommitQualification(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = SOURCE.parents[1] / 'serve-chatkit-uncertain-retry-20261204' / 'capacity-inputs.json'
+        data = path.read_bytes()
+        cls.capture = json.loads(data)
+        cls.acceptance = hashlib.sha256(data).hexdigest()
+
+    def observed(self, role):
+        witness = copy.deepcopy(self.capture['physical_roles'][role])
+        return dict(
+            profile=role,
+            identity=dict(binary_sha256=witness['engine'], protocol_sha256=witness['protocol']),
+            environment=copy.deepcopy(self.capture['strict_leases'][role]),
+            business=dict(live=dict(
+                acceptance_sha256=self.acceptance, observation=witness,
+                evidence_sha256={live.CHATKIT_COMMIT_RECEIPT: ledger.digest(witness)})))
+
+    def test_terminal_and_readback_on_each_capacity(self):
+        self.assertEqual(self.acceptance, live.CHATKIT_COMMIT_ACCEPTANCE)
+        for role in ('primary', 'light'):
+            with self.subTest(role=role):
+                row = self.observed(role)
+                witness = live.chatkit_commit_witness(row)
+                stream = witness['stream']
+                self.assertEqual(stream['events'], ['stream_options', 'progress_update', 'error'])
+                self.assertFalse(stream['allow_retry'])
+                self.assertEqual((stream['confirmed_posts'], stream['lost_receipts'], stream['writes']), (1, 1, 1))
+                self.assertEqual(stream['recovered_revision'], stream['original_revision'] + 1)
+                self.assertTrue(stream['fsync_before_loss'] and stream['same_model'])
+                self.assertEqual(stream['independent_chat'], '42')
+                self.assertTrue(witness['sampled_clock_quality_open'])
+                live.verify_ingress(row['business']['live'], witness['ingress_sha256'],
+                                    live.CHATKIT_COMMIT_REVIEWED[role])
+
+    def test_rehashed_wrong_outcomes_and_swapped_leases(self):
+        for change in ('retry', 'double_write', 'quality', 'lease'):
+            with self.subTest(change=change):
+                row = self.observed('light')
+                body = row['business']['live']
+                witness = body['observation']
+                if change == 'retry':
+                    witness['stream']['allow_retry'] = True
+                elif change == 'double_write':
+                    witness['stream']['writes'] = 2
+                elif change == 'quality':
+                    witness['sampled_clock_quality_open'] = False
+                else:
+                    row['environment'] = self.observed('primary')['environment']
+                body['evidence_sha256'][live.CHATKIT_COMMIT_RECEIPT] = ledger.digest(witness)
+                with self.assertRaises(ledger.LedgerError):
+                    live.chatkit_commit_witness(row)
