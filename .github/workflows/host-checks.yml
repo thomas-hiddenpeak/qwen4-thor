@@ -59,8 +59,10 @@ jobs:
                 'Suites: noble noble-updates noble-security' \
                 'Components: main restricted universe multiverse' \
                 'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' > "$source_file"
-              if sudo apt-get "${apt_options[@]}" update &&
-                  sudo apt-get "${apt_options[@]}" --download-only install -y --no-install-recommends "${packages[@]}"; then
+              # A mirror can keep a socket busy while delivering too slowly.
+              # Reserve time for the second mirror and the local-only install.
+              if sudo timeout --kill-after=5s 60s apt-get "${apt_options[@]}" update &&
+                  sudo timeout --kill-after=5s 330s apt-get "${apt_options[@]}" --download-only install -y --no-install-recommends "${packages[@]}"; then
                 fetched=true
                 break
               fi

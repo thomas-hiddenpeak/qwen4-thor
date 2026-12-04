@@ -1,0 +1,89 @@
+{
+  "scope": "Signed host dependency acquisition for public contracts",
+  "source": "e161475d8345a32e46708a401ae59fdaf776ac3c",
+  "workflow": ".github/workflows/host-checks.yml",
+  "before_sha256": "17425fff6683775e468cd823e79d845f4d60e3ededbfcd560935fcca54ab5c72",
+  "after_sha256": "81502b43fd356f543aee46de9bbb37745317992d6b801936757a444c652c1164",
+  "real_failed_runs": {
+    "47393375628": "57541e1946addfb1eaebd1defd4320d72cd771bac4b1650d93ebafd9adf36d75",
+    "47380137625": "e94ceb53bf82fa2153153bb9927fe7db9487517aaf0aa9c826b8d8289c395fb9"
+  },
+  "old_control": {
+    "exit": -9,
+    "outer_timeout": true,
+    "events": [
+      "azure.archive.ubuntu.com update",
+      "azure.archive.ubuntu.com download"
+    ]
+  },
+  "cases": {
+    "healthy": {
+      "exit": 0,
+      "outer_timeout": false,
+      "events": [
+        "azure.archive.ubuntu.com update",
+        "azure.archive.ubuntu.com download",
+        "azure.archive.ubuntu.com install"
+      ]
+    },
+    "slow-update": {
+      "exit": 0,
+      "outer_timeout": false,
+      "events": [
+        "azure.archive.ubuntu.com update",
+        "archive.ubuntu.com update",
+        "archive.ubuntu.com download",
+        "archive.ubuntu.com install"
+      ]
+    },
+    "slow-download": {
+      "exit": 0,
+      "outer_timeout": false,
+      "events": [
+        "azure.archive.ubuntu.com update",
+        "azure.archive.ubuntu.com download",
+        "archive.ubuntu.com update",
+        "archive.ubuntu.com download",
+        "archive.ubuntu.com install"
+      ]
+    },
+    "first-refused": {
+      "exit": 0,
+      "outer_timeout": false,
+      "events": [
+        "azure.archive.ubuntu.com update",
+        "azure.archive.ubuntu.com download",
+        "archive.ubuntu.com update",
+        "archive.ubuntu.com download",
+        "archive.ubuntu.com install"
+      ]
+    },
+    "both-slow": {
+      "exit": 1,
+      "outer_timeout": false,
+      "events": [
+        "azure.archive.ubuntu.com update",
+        "azure.archive.ubuntu.com download",
+        "archive.ubuntu.com update",
+        "archive.ubuntu.com download"
+      ]
+    }
+  },
+  "mirror_update_seconds": 60,
+  "mirror_download_seconds": 330,
+  "kill_after_seconds": 5,
+  "total_fetch_upper_seconds": 800,
+  "remaining_nominal_install_seconds": 280,
+  "step_seconds": 1080,
+  "used_real_timeout": true,
+  "real_apt_or_network_performed": false,
+  "no_contracts_removed": true,
+  "failed_workflows": {
+    "47393375628": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47393375628",
+    "47380137625": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47380137625"
+  },
+  "validated_at_source": "e161475d8345a32e46708a401ae59fdaf776ac3c",
+  "original_logs_retained_locally": true,
+  "measured_with_apt_stand_in": true,
+  "hosted_check_on_changed_commit": "pending"
+}
