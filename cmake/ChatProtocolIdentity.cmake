@@ -315,6 +315,7 @@ set(protocol_inputs
   src/server/chat_aligner_backend.cpp
   src/server/chat_vad_backend.cpp
   src/server/chat_aligner_execution.cpp
+  include/q4t/model/model.h
   include/q4t/model/model_head.h
   src/model/model_head.cu
   src/server/responses_execution_moderation.cpp
