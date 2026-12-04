@@ -1,0 +1,227 @@
+{
+  "service": "Official OpenAI Python SDK with native TLS. Each role produced and transcribed fast and slow Ryan audio, followed by a new Chat.",
+  "source": "bfbc1a2e932ead8096a6352ee71f07d945fd110b",
+  "binary": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+  "protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102",
+  "physical_registration_at_test": 684,
+  "registered": false,
+  "original_nine_voice_receipt": "business.json",
+  "previous_nine_voice_exact": 12,
+  "previous_nine_voice_total": 13,
+  "full_matrix_repeated": false,
+  "results": {
+    "primary": {
+      "program": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+      "command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "configuration_sha256": "e787411f3d370189140f474e8a13ef60aed03a0def3d5e6de1d3a70187d1e942",
+      "capabilities_sha256": "6da240ddc89992387cd07bf01a7ba2ac3775e0e5fd1d3fad4f387f22699f75e8",
+      "phase_sha256": "2a07d6de678fa7de554fefe715228f963672e7858d1da50f9e8ca3d5f0256d43",
+      "role_plan": "3829254dcd861d3121a2c8c5caab603b792d1a298e52707c7e640b1b22ebc062",
+      "receipt": "0f605da94a0ba6028982a576c4d7ff6205c53253debec6dae685e11a1bcb6af3",
+      "wav_equal_to_first_primary": true,
+      "original_speech_request_bytes": true,
+      "audio": [
+        {
+          "style": "fast",
+          "duration_ms": 2240.0,
+          "text": "你好，会议下午三点开始。",
+          "wave_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c"
+        },
+        {
+          "style": "slow",
+          "duration_ms": 5280.0,
+          "text": "你好，会议下午三点开始。",
+          "wave_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42"
+        }
+      ],
+      "requests": [
+        {
+          "label": "ryan-fast-speech",
+          "action": "speech",
+          "status": 200,
+          "id": "req-3f72280f2194250ec24029deff303b47",
+          "request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+          "wire_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+          "ok": true,
+          "accept": "application/octet-stream",
+          "mime": "application/octet-stream"
+        },
+        {
+          "label": "ryan-fast-asr",
+          "action": "transcribe",
+          "status": 200,
+          "id": "req-13d1bf747b076251f8ba6a14c0755812",
+          "request_sha256": "8c0b8be7d5d56c91350b6c4b17dcf9409e78043394353004aeda8505fa69561a",
+          "wire_sha256": "4f168718b76c5900123ec424d40df52fcbd1bb0c3634c5e1d5e4b9f06a226a0a",
+          "ok": true,
+          "accept": "application/json",
+          "mime": "application/json"
+        },
+        {
+          "label": "ryan-slow-speech",
+          "action": "speech",
+          "status": 200,
+          "id": "req-30436903fdd156caa49fba5615394442",
+          "request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+          "wire_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+          "ok": true,
+          "accept": "application/octet-stream",
+          "mime": "application/octet-stream"
+        },
+        {
+          "label": "ryan-slow-asr",
+          "action": "transcribe",
+          "status": 200,
+          "id": "req-5738a9c63893bf917563442be593f54b",
+          "request_sha256": "821c1174ad764aa488728eec3b3864953966275a9048fc3a84088d10facefdcc",
+          "wire_sha256": "f9a808dd1d1fcc084ffe9f1ce905ce979d50a9b0e68e3c37ca7c067dd3e2c6a1",
+          "ok": true,
+          "accept": "application/json",
+          "mime": "application/json"
+        },
+        {
+          "label": "independent-chat",
+          "action": "chat",
+          "status": 200,
+          "id": "req-a0ef8476f8a624bf0eff258ccd786275",
+          "request_sha256": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+          "wire_sha256": "bf1cd7c9840ddbfb8b9e05689b9c24ad3bd08ecd28c27858d13085d79db7667c",
+          "ok": true,
+          "accept": "application/json",
+          "mime": "application/json"
+        }
+      ],
+      "independent_chat": "42",
+      "normal_exit": true,
+      "ports_released": true,
+      "pid_samples": 69,
+      "mtp": true,
+      "observed_arguments": 114,
+      "before_allocation_check": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123459522560
+      }
+    },
+    "light": {
+      "program": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+      "command_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "configuration_sha256": "5087b56515da552fe2ccfd1f498d341f5c8bc48a6ba98ee165c14b354c5acf1b",
+      "capabilities_sha256": "f139df33447d7f550fb67445161a0bec29da9975b6d0a0125c4d82ea0f97c34d",
+      "phase_sha256": "6830a02a75a123e448e5d84535680d489a4773e76bac88d9fa72a6ca4f3d70de",
+      "role_plan": "5b60822608dd8556be5d640c53103fb4dea861b7f1384d1750479f8945ba855d",
+      "receipt": "dea2632e1e4ae529abe34307c79c9d4bb0ad7cd357967b62557584a59017389b",
+      "wav_equal_to_first_primary": true,
+      "original_speech_request_bytes": true,
+      "audio": [
+        {
+          "style": "fast",
+          "duration_ms": 2240.0,
+          "text": "你好，会议下午三点开始。",
+          "wave_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c"
+        },
+        {
+          "style": "slow",
+          "duration_ms": 5280.0,
+          "text": "你好，会议下午三点开始。",
+          "wave_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42"
+        }
+      ],
+      "requests": [
+        {
+          "label": "ryan-fast-speech",
+          "action": "speech",
+          "status": 200,
+          "id": "req-8d42e3e4e39326c47367b97ea2c20f76",
+          "request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+          "wire_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+          "ok": true,
+          "accept": "application/octet-stream",
+          "mime": "application/octet-stream"
+        },
+        {
+          "label": "ryan-fast-asr",
+          "action": "transcribe",
+          "status": 200,
+          "id": "req-c727a9f40fa5de672920fddd32287c41",
+          "request_sha256": "1a3bb3be3219825d72fe038eea0ea5f89c0ad3c57135eda94c47dba78a43aa60",
+          "wire_sha256": "4f168718b76c5900123ec424d40df52fcbd1bb0c3634c5e1d5e4b9f06a226a0a",
+          "ok": true,
+          "accept": "application/json",
+          "mime": "application/json"
+        },
+        {
+          "label": "ryan-slow-speech",
+          "action": "speech",
+          "status": 200,
+          "id": "req-8cad7215424b391220d958d212a14ada",
+          "request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+          "wire_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+          "ok": true,
+          "accept": "application/octet-stream",
+          "mime": "application/octet-stream"
+        },
+        {
+          "label": "ryan-slow-asr",
+          "action": "transcribe",
+          "status": 200,
+          "id": "req-e0d820797cc7f2427046d3a6a668b85f",
+          "request_sha256": "994a7dced01a9d8cfcfa8794fbd2f3abe61bec8a797c11adff957206f4f5c1c1",
+          "wire_sha256": "f9a808dd1d1fcc084ffe9f1ce905ce979d50a9b0e68e3c37ca7c067dd3e2c6a1",
+          "ok": true,
+          "accept": "application/json",
+          "mime": "application/json"
+        },
+        {
+          "label": "independent-chat",
+          "action": "chat",
+          "status": 200,
+          "id": "req-3e02a081b906a654b185b38186d6db66",
+          "request_sha256": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+          "wire_sha256": "bc593d2d9136a8d0c819ccbc982df9e04d82fced798d91563654ecd423695296",
+          "ok": true,
+          "accept": "application/json",
+          "mime": "application/json"
+        }
+      ],
+      "independent_chat": "42",
+      "normal_exit": true,
+      "ports_released": true,
+      "pid_samples": 69,
+      "mtp": false,
+      "observed_arguments": 114,
+      "before_allocation_check": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123261673472
+      }
+    }
+  },
+  "distinct_model_starts": 2,
+  "real_sdk_calls": 10,
+  "strict_samples": 145,
+  "strict_lease_sha256": "d18490b1efc094a71cd1c9498d04a74f811c90898ee06c044f9a7c0220d8634c",
+  "evidence_sha256": "23a9bff2b59e4ba7357f441e54ac43e50bfb513036f1d923a9f349b2b15e3de8",
+  "observed_args_delta": [
+    {
+      "position": 8,
+      "primary": "--mtp",
+      "light": "--no-mtp"
+    }
+  ],
+  "kernel_source_sha256": {
+    "include/q4t/audio/tts_generation.h": "a0e72ec5e3c438ff7d5863968f3cea9ce301a56bfd3d65f6bf8e92ae428b08fd",
+    "include/q4t/audio/tts_model.h": "e6582db8b2256af8d18d93a668b608e854252dd53f7c147b102b193a3735de1a",
+    "src/audio/tts_generation.cpp": "2067c6f996a59b28687effe5dd87d0d7b84465eddedf253bd818e35d18a1227c",
+    "src/audio/tts_model.cu": "c284b66db861a0a42d50ffbe4f9b8d5a9464fb107d2b4d83f2957f3563f5033d"
+  },
+  "gpu_processes_seen_together": 0,
+  "protected_files": 20,
+  "ports_released": true
+}
