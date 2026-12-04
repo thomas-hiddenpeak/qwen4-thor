@@ -1489,7 +1489,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
@@ -4209,7 +4211,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
@@ -5405,7 +5409,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {
@@ -11887,7 +11893,9 @@
         "light_enabled_clock_attempts": 2,
         "light_clock_disabled_answer": "NO_CLOCK",
         "clock_input_cpu_cases": 6,
-        "light_clock_root_cause": "open"
+        "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
+        "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
+        "clock_answer_quality": "open; enabled and unavailable format failures retained"
       }
     },
     {

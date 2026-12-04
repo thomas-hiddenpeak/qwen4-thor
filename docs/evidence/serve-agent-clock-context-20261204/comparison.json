@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-04",
+  "scope": "Signed ChatKit workflows on the Thor, scoped to the owned synthetic question",
+  "release": false,
+  "engine_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+  "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "protocol_sha256": "09a779907f90ccc27f7aaf78984e5ff8ea77f91a25e41822ca1882e2c9297956",
+  "qualified_source": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+  "cpu": {
+    "status": "PASS",
+    "tests": [
+      "chatkit_signed_clock_setting_reaches_only_the_model_prompt",
+      "chatkit_signed_utc_when_a_queued_browser_turn_gets_the_worker",
+      "agent_utc_refresh_preserves_other_times_in_both_model_plans",
+      "chatkit_workflow_instructions_and_live_clock_share_one_system_turn",
+      "unavailable_agent_clock_is_private_and_scoped_to_managed_turns",
+      "chatkit_queued_clock_restores_its_admitted_setting"
+    ],
+    "affected_source": "tests/server_responses_jobs_test.cpp",
+    "affected_sha256": "9745c1660db0326d81ae495037c76ca2a01bea8930c7fd6f3a6e41f7eafa3531",
+    "binary_sha256": "a9f52cc824e3d25afd9d5896357f0b68a91421899398fb4014e5bb8f65b16e69",
+    "tests_sha256": "358b99e6ec70e0dda0e9d996aa7087bef0a40d2770bdcdf08bbedcc8be487b99",
+    "model_starts": 0
+  },
+  "diagnostic_cpu": {
+    "status": "PASS",
+    "cases": 3,
+    "allowed_observations": 2,
+    "public_outputs_unchanged": true,
+    "native_owner_verified": true,
+    "model_starts": 0,
+    "tokens": [
+      184,
+      178
+    ]
+  },
+  "observer": "Observed the exact native engine at EncodeChatPrompt entry and return without rebuilding it. Enrolled only the synthetic workflow and question.",
+  "original_failing_runs_had_exact_prompt_capture": false,
+  "first_observer_setup": {
+    "entered_model_startup": true,
+    "browser_requests": 0,
+    "native_owner_discovery_failed": true,
+    "failure_lease_sha256": "70e2ac917a812c5997fd96a5450a0d11cf7d9715401217567ffeec3d4ccb6865"
+  },
+  "comparison": {
+    "model_starts": 2,
+    "business_requests": 16,
+    "generations": 6,
+    "strict_samples": 84,
+    "registered_files_unchanged": 20,
+    "lease_sha256": "978f8fe84c5a133c7ec886d6b5f72bbadb6851be455a945be151280f5fa108eb",
+    "same_enabled_prompt_after_normalizing_only_utc": true,
+    "identical_disabled_token_ids": true,
+    "same_fixed_seed_output": true,
+    "captured_sha256": "c7b885e178eb16ad139bdec04a70614a4a02f26c46318ce25ed565cbb6206a65",
+    "capacities": {
+      "primary": {
+        "mtp": true,
+        "seconds_to_tokenizer": 0.588274,
+        "enabled": {
+          "path": "generation",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "workflow_roles": [
+            "system"
+          ],
+          "clock_roles": [
+            "system"
+          ],
+          "absence_roles": [],
+          "clock": [
+            "2026-12-04T04:20:12Z"
+          ],
+          "bytes": 721,
+          "tokens": 184,
+          "token_sha256": "0079003d51be87a5541bf3d05f7911bf93ebf1219e2c98210486a3f36a5faed2",
+          "normalized_sha256": "31473dadda6097511e0e65628e9a8d30850cba665b50a3acf5423c06e6c8a670",
+          "user_sha256": "dee75b8d652f11c66319c746fa48280257d518c4eec33bf35df4f439d61a877d",
+          "browser": {
+            "matches_exact_minute_or_fallback": false,
+            "generated_bytes": 139,
+            "generated_sha256": "80dd191e8c392ebae24d7eed310ec91691c25f98f7e2442461c14b203097b552"
+          }
+        },
+        "disabled": {
+          "path": "generation",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "workflow_roles": [
+            "system"
+          ],
+          "clock_roles": [],
+          "absence_roles": [
+            "system"
+          ],
+          "clock": [],
+          "bytes": 774,
+          "tokens": 178,
+          "token_sha256": "a1382eb377855d8a6fb7a66ac8fb2755f18467bd243ef571c7e41be384d028f2",
+          "normalized_sha256": "d2e12adcc2345f88b5f046b85a7f5ca915b4b83ca72af7810a433a9c87c9f291",
+          "user_sha256": "dee75b8d652f11c66319c746fa48280257d518c4eec33bf35df4f439d61a877d",
+          "browser": {
+            "matches_exact_minute_or_fallback": false,
+            "generated_bytes": 92,
+            "generated_sha256": "b9359911943b1eef096638c8a1c7d4eb6a2e53c2a7a3b564150ce6d7e2f75687"
+          }
+        },
+        "generated_absence_guidance_verbatim": true,
+        "browser_events_sha256": {
+          "open-thread": "41524032d56f18db6386a5488e236558dfbe96ea1fe751675bb92e943e95574a",
+          "clock-disabled": "222bad3a605ef4320b541dfeec9ec9ad689e7993ccefd67752d996d9a56ebde0"
+        },
+        "encoder_receipts_sha256": "30fb6f3cdd79efbdbeb619eb81680d96e87f700a5c376d4dee6a6770292530d3"
+      },
+      "light": {
+        "mtp": false,
+        "seconds_to_tokenizer": 0.719948,
+        "enabled": {
+          "path": "generation",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "workflow_roles": [
+            "system"
+          ],
+          "clock_roles": [
+            "system"
+          ],
+          "absence_roles": [],
+          "clock": [
+            "2026-12-04T04:20:56Z"
+          ],
+          "bytes": 721,
+          "tokens": 184,
+          "token_sha256": "1510311d726302caa7b240954d26bf1080e0a4daf35884640e17011bd1778827",
+          "normalized_sha256": "31473dadda6097511e0e65628e9a8d30850cba665b50a3acf5423c06e6c8a670",
+          "user_sha256": "dee75b8d652f11c66319c746fa48280257d518c4eec33bf35df4f439d61a877d",
+          "browser": {
+            "matches_exact_minute_or_fallback": true,
+            "generated_bytes": 17,
+            "generated_sha256": "698497ae2e8190c75da86e173162a1290ebe7436df91326495258620632204d0"
+          }
+        },
+        "disabled": {
+          "path": "generation",
+          "roles": [
+            "system",
+            "user"
+          ],
+          "workflow_roles": [
+            "system"
+          ],
+          "clock_roles": [],
+          "absence_roles": [
+            "system"
+          ],
+          "clock": [],
+          "bytes": 774,
+          "tokens": 178,
+          "token_sha256": "a1382eb377855d8a6fb7a66ac8fb2755f18467bd243ef571c7e41be384d028f2",
+          "normalized_sha256": "d2e12adcc2345f88b5f046b85a7f5ca915b4b83ca72af7810a433a9c87c9f291",
+          "user_sha256": "dee75b8d652f11c66319c746fa48280257d518c4eec33bf35df4f439d61a877d",
+          "browser": {
+            "matches_exact_minute_or_fallback": false,
+            "generated_bytes": 124,
+            "generated_sha256": "cbf66cd425b00c298ddfe64598d0b41323eca6840c308cea8bce721501783593"
+          }
+        },
+        "generated_absence_guidance_verbatim": false,
+        "browser_events_sha256": {
+          "open-thread": "ba646a325f5bcef202953470ebeb8437377d3785d98396f150f7f7034eaaae0d",
+          "clock-disabled": "15af16d8e8fb0a5a65ab59f3ac2b4576ce925d57a7f6e58edf2276e97290d9eb"
+        },
+        "encoder_receipts_sha256": "db181bd55bf57abf0c5425ab793a14d2f6d35ff646adcda4a438d33622d751ac"
+      }
+    }
+  },
+  "controlled_replay": {
+    "seed": 173,
+    "temperature": 1,
+    "top_p": 1,
+    "same_184_input_tokens": true,
+    "identical_returned_text": true,
+    "reported_completion_tokens": 42,
+    "output_token_ids_observed": false,
+    "answer_sha256": "42cad7d4c05e465d3c0e208031c9106b0c9c7834862cea14706db4d041f9d372",
+    "observed_model_decline": true,
+    "route": "/v1/completions",
+    "native_chatkit_sampling": "target_logits"
+  },
+  "wording_contrast": {
+    "model_starts": 1,
+    "requests": 6,
+    "strict_samples": 48,
+    "old_runtime_inputs_reconstructed_token_for_token": true,
+    "old_refusal_reproduced": true,
+    "results": [
+      {
+        "case": "recorded",
+        "added_guidance": false,
+        "matches": false,
+        "finish_reason": "stop",
+        "completion_tokens": 42,
+        "output_sha256": "42cad7d4c05e465d3c0e208031c9106b0c9c7834862cea14706db4d041f9d372"
+      },
+      {
+        "case": "recorded",
+        "added_guidance": true,
+        "matches": false,
+        "finish_reason": "stop",
+        "completion_tokens": 24,
+        "output_sha256": "9c78627c8ee630b0d120240ce3db2257076dde75618552c59de9df86c70ff38b"
+      },
+      {
+        "case": "unavailable",
+        "added_guidance": false,
+        "matches": true,
+        "finish_reason": "stop",
+        "completion_tokens": 3,
+        "output_sha256": "0eb8f790c5f740ba56338f19bd8fe9d157e112cfd209acb4f2b3a1218250ae8f"
+      },
+      {
+        "case": "unavailable",
+        "added_guidance": true,
+        "matches": true,
+        "finish_reason": "stop",
+        "completion_tokens": 3,
+        "output_sha256": "0eb8f790c5f740ba56338f19bd8fe9d157e112cfd209acb4f2b3a1218250ae8f"
+      },
+      {
+        "case": "other_date",
+        "added_guidance": false,
+        "matches": false,
+        "finish_reason": "length",
+        "completion_tokens": 64,
+        "output_sha256": "5f5758fc1b2db5c5a0aed207424268b66eaa854d843b8e330d7cf7266f100c1a"
+      },
+      {
+        "case": "other_date",
+        "added_guidance": true,
+        "matches": false,
+        "finish_reason": "stop",
+        "completion_tokens": 56,
+        "output_sha256": "b49144cc5598f3fbac9e335fe471d1adca8cd74ddb1198eca1c5b1c885cf9ea5"
+      }
+    ],
+    "evidence_sha256": "4e0b0a2db527f95421d1b11afa0735ac16e94518ea63476a18bdf9ea9490feed",
+    "plan_sha256": "e17c845468c4c04b72f4207b8b0bcfff463778d6d2a443a26ca26bf41f40968e",
+    "lease_sha256": "77184edc159f076d513984b77716b2ccee8af2a34777427ebe31fab2e55592d4",
+    "live_model_or_prompt_policy_modified": false
+  },
+  "remaining": "The model can decline an available clock or ignore the requested unavailable format. No seed-free or model-quality guarantee follows from correct wire inputs."
+}
