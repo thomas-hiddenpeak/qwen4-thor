@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+设备已登记 rev690，服务意图为 STOPPED，自动回退指向实测的 rev686。两种程序之间取回了原 Batch 文件及已存聊天的逐 token 概率。独立的语音回退短验中，旧程序也成功转写了故障前生成的同一录音。长稳与冷启动检查入口均已绑定实际主包。24 小时实跑由用户安排，实际设备冷启动仍待验。 [登记、回退与操作入口](evidence/serve-version-prepare-history-20261205/issued.json)
+
 Chat 语音续聊已修复三种历史消息处理错误。相同转写拆成多个文本片段时只进入提示一次，额外文字与转写之间保留换行，单独的拒答片段也能与音频 ID 一同回填。音频仍先按客户端和有效期查询。原版在同一组输入上复现三项失败，修复后八项 CPU 用例通过，含相邻的过期、跨客户端与原子性检查。 下一步用实际生成的音频 ID 验证 SDK 续聊。 [原版失败与定向回归](evidence/serve-chat-audio-history-parts-20261205/cpu.json)
 
 设备已登记 rev688，默认服务意图为 `STOPPED`，自动回退包为 rev686。七种错误在两档模型上均返回原请求的具体字段。隔离网关故障后，旧版接续了官方 Python SDK 默认序列化的真实工具调用，从真实 Files 工具回填中流式返回 rev682 和 STOPPED。随后独立 Chat 答出 42。主、轻配置共 20 条实机请求，托管切换另有 4 条。另有四版 Python SDK 的 12 条序列化对照。登记时启动模型 0 次，长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-legacy-history-paths-20261204/delivery.json)
@@ -2440,13 +2442,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev688**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev688 发行回执](evidence/serve-legacy-history-paths-20261204/delivery.json)
+本机登记的发行版本为 **rev690**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev690 发行回执](evidence/serve-version-prepare-history-20261205/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075` |
+| 主服务包清单 | `0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176` |
 | 回退服务包清单 | `a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc` |
-| 默认引擎 | `3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443` |
+| 默认引擎 | `f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

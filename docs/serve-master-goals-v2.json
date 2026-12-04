@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-legacy-history-paths-20261204/managed.json",
         "evidence/serve-text-prefill-handoff-20261205/business.json",
@@ -2542,6 +2543,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -5643,6 +5645,7 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-batch-admission-read-pins-20261205/business.json",
         "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
         "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
@@ -10055,6 +10058,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-legacy-history-paths-20261204/managed.json",
         "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
@@ -14004,6 +14008,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
@@ -14108,10 +14113,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 688,
-        "receipt": "evidence/serve-legacy-history-paths-20261204/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src/.q4t-work/cold688-01/plan.json",
-        "plan_sha256": "faef70fe7e893b58a861d85f30e12109b2076d7a74fd218e8530ab9cc20f5dc0",
+        "revision": 690,
+        "receipt": "evidence/serve-version-prepare-history-20261205/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sampled-speech-day-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "88a05e0a324198e6667e1563c5769079529a67a914bb6c0a0c45c077e167fc71",
         "model_starts": 0,
         "executed": false
       },
@@ -14537,6 +14542,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-outer-policy-cpu-20261112/README.md",
@@ -15011,6 +15017,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tts-sampling-20261205/capacities.json",
@@ -16829,13 +16836,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev688_delivered_remaining_deliveries",
+      "state": "rev690_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-batch-admission-read-pins-20261205/business.json",
         "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
@@ -16948,13 +16956,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 688,
+        "revision": 690,
         "state": "STOPPED",
-        "primary_manifest_sha256": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075",
+        "primary_manifest_sha256": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
         "fallback_manifest_sha256": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
-        "binary_sha256": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+        "binary_sha256": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-legacy-history-paths-20261204/delivery.json"
+        "evidence": "evidence/serve-version-prepare-history-20261205/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19115,6 +19123,15 @@
         "binary_sha256": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-tool-history-error-paths-20261204/delivery.json"
+      },
+      "release_revision_688": {
+        "revision": 688,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075",
+        "fallback_manifest_sha256": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+        "binary_sha256": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-legacy-history-paths-20261204/delivery.json"
       }
     },
     {
@@ -19127,6 +19144,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-soak-sampled-speech-20261205/operator.json",
         "evidence/serve-soak-sampled-speech-20261205/cpu.json",
@@ -19302,22 +19320,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "4c4f01f39fee15b67e0d3de766cd176cb9e32b650360466c4043b51e541805e8",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "78d1ba673fdfe4cf820807cc2bdcc32c526cbf5d9a026124dc56f52954ce7148",
-        "checked_at": "2026-12-04T22:01:58.036534+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sampled-speech-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "c99d1efd2aa3890dc21a00908ca90127dab7d92edb3a78c0f9e371be3415bb7e",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sampled-speech-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "f30905b7b881ff58bc409f0b82f358d4d138840cd65efef01f62074ad922178b",
+        "checked_at": "2026-12-04T21:46:38.733565+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 688,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src",
+        "revision": 690,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sampled-speech-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/history-types-src/.q4t-work/serve-legacy-history-paths/qualified-legacy-history-package/bundle",
-          "manifest_sha256": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-prepare-history-src/.q4t-work/version-prepare-history/accepted-candidate/bundle",
+          "manifest_sha256": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176"
         },
-        "source_commit": "37f8d79d052aa2af2687a4f1a577c5bc14f7366e",
-        "handoff_sha256": "811dbb533dc02801813e73bd29284778f05dec465f90561d7c66fddeecf3078e",
-        "source_files": 736,
+        "source_commit": "aaccce8b7e72bd8a17f71739eee25b133daf95bf",
+        "handoff_sha256": "1ce8fd09341613f3f7ead30e47ac909ec952593186643ef3a7ac567d92003146",
+        "source_files": 738,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -19726,9 +19744,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 688,
-        "receipt": "evidence/serve-legacy-history-paths-20261204/delivery.json",
-        "plan_sha256": "4c4f01f39fee15b67e0d3de766cd176cb9e32b650360466c4043b51e541805e8",
+        "revision": 690,
+        "receipt": "evidence/serve-version-prepare-history-20261205/issued.json",
+        "plan_sha256": "c99d1efd2aa3890dc21a00908ca90127dab7d92edb3a78c0f9e371be3415bb7e",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
