@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
@@ -1511,7 +1512,7 @@
         "rollback_revision": 678
       },
       "tool_history_error_fields_20261204": {
-        "state": "native_candidate_and_primary_sdk_business_verified",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "cpu": "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "business": "evidence/serve-tool-history-error-paths-20261204/business.json",
         "tool_calls_validated": true,
@@ -1523,7 +1524,12 @@
         "cumulative_sdk_requests": 18,
         "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "replay_clients": 6,
-        "replay_http_requests": 54
+        "replay_http_requests": 54,
+        "managed_evidence": "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 684,
+        "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a"
       },
       "registered_builtin_speech_20261204": {
         "revision": 682,
@@ -2415,6 +2421,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
@@ -4271,7 +4278,7 @@
         "rollback_revision": 678
       },
       "tool_history_error_fields_20261204": {
-        "state": "native_candidate_and_primary_sdk_business_verified",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "cpu": "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "business": "evidence/serve-tool-history-error-paths-20261204/business.json",
         "tool_calls_validated": true,
@@ -4284,7 +4291,12 @@
         "cumulative_sdk_requests": 18,
         "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "replay_clients": 6,
-        "replay_http_requests": 54
+        "replay_http_requests": 54,
+        "managed_evidence": "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 684,
+        "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a"
       }
     },
     {
@@ -9913,6 +9925,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
@@ -12093,7 +12106,7 @@
         "altered_client_evidence_rejected": 10
       },
       "tool_history_error_fields_20261204": {
-        "state": "native_candidate_and_primary_sdk_business_verified",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "cpu": "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "business": "evidence/serve-tool-history-error-paths-20261204/business.json",
         "tool_calls_validated": true,
@@ -12105,7 +12118,12 @@
         "cumulative_sdk_requests": 18,
         "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "replay_clients": 6,
-        "replay_http_requests": 54
+        "replay_http_requests": 54,
+        "managed_evidence": "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 684,
+        "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a"
       },
       "registered_builtin_speech_20261204": {
         "revision": 682,
@@ -14744,6 +14762,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
@@ -16461,7 +16480,7 @@
         "real_tool_result_after_recovery": 672
       },
       "tool_history_error_fields_20261204": {
-        "state": "native_candidate_and_primary_sdk_business_verified",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "cpu": "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "business": "evidence/serve-tool-history-error-paths-20261204/business.json",
         "tool_calls_validated": true,
@@ -16473,7 +16492,12 @@
         "cumulative_sdk_requests": 18,
         "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "replay_clients": 6,
-        "replay_http_requests": 54
+        "replay_http_requests": 54,
+        "managed_evidence": "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 684,
+        "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a"
       },
       "registered_builtin_speech_20261204": {
         "revision": 682,
@@ -16515,6 +16539,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
@@ -18722,7 +18747,7 @@
         "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
       },
       "tool_history_error_fields_20261204": {
-        "state": "native_candidate_and_primary_sdk_business_verified",
+        "state": "verified_managed_tool_call_across_independent_rollback",
         "cpu": "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "business": "evidence/serve-tool-history-error-paths-20261204/business.json",
         "tool_calls_validated": true,
@@ -18734,7 +18759,12 @@
         "cumulative_sdk_requests": 18,
         "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "replay_clients": 6,
-        "replay_http_requests": 54
+        "replay_http_requests": 54,
+        "managed_evidence": "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 4,
+        "managed_rollback_revision": 684,
+        "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a"
       },
       "speech_weight_capacity_20261204": {
         "state": "registered_native_managed_switch_verified",

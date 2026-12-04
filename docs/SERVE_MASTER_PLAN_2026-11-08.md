@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主配置生成查询 Files 发行记录的工具调用后，隔离网关退出。原监护进程切到已登记的 rev684，官方 Node SDK 将刚获得的调用 ID 和本机文件的读取结果回填。旧版在 SSE 中返回 rev682 和 STOPPED，随后普通 Chat 答出 42。指标记录了两次模型启动与四条业务请求，测试结束时端口和进程均已回收。两档容量记录可还原上一版，工具历史修复待设备登记。 [工具回填、进程与租约回执](evidence/serve-tool-history-error-paths-20261204/managed.json)
+
 设备已登记 rev684，默认服务意图为 `STOPPED`，rev682 已作为独立回退版本验证。两档模型各经过 6 次真实语音和 Chat 请求，监护进程又完成 9 次官方 SDK 请求。ASR 和 TTS 在内存写入受限时各返回 503，原模型均继续提供 Chat，余量恢复后完成转写和合成。网关切换后，旧版也完成转写、合成及 Chat。登记期间模型启动 0 次。Python 2.8.1 的三类接口共有 21 条实机记录。另有四版 Python 和两版 Node 对原始响应的 36 次本机回放，12 次 503 均保留了具体错误码。24 小时长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-managed-weight-charge-20261204/delivery.json)
 
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)
