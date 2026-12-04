@@ -1,0 +1,50 @@
+{
+  "status": "COMPLETED_INDEPENDENT_CPU_RECOGNITION",
+  "method": "official Qwen3-ASR CPU eager with documented cu_seqlens visibility and a natural greedy stop",
+  "scope": "same ASR checkpoint with independent implementation and full original waveforms",
+  "reference_source": "7c6daf77a2421100f5fb066495372c00129d39ff",
+  "inputs_sha256": "3097514bc2658e6052852796b0fd9bc9f6d812685340922857e3aacfab7d9493",
+  "free_decode_driver": "19b7598b3f0a5cea2381ff1a491a5ba2a8391d4cbf215827194b2e781692bb34",
+  "model_type": "qwen3_asr",
+  "weights_sha256": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea",
+  "cpu_models_loaded": 1,
+  "gpu_model_starts": 0,
+  "cuda_contexts": 0,
+  "reference_torch": "2.14.0+cpu",
+  "reference_transformers": "4.57.6",
+  "decoder_forwards": 66,
+  "seconds": 14.56889412831515,
+  "strict_samples": 23,
+  "lease_sha256": "40dd724d3e4511b20a567cfaf0ce96cb15677b97f53a87c1b00bb82278e6bf8b",
+  "empty_transcription_context": true,
+  "cases": [
+    {
+      "label": "ryan-fast",
+      "wave_sha256": "fac76cc75288dd869cbd800bf5949918d2a9e28d0bb8b73e60c0d0d8188f22fc",
+      "language": "Chinese",
+      "reference_transcript": "他象征他，比八外用意。所以像里弗里普因，在家他们魁博，先出主若继续进角度流，见通回的银色表。",
+      "native_http_transcript": "他象征他，比八外用意。所以，像里弗里普因，在家参观魁北，先从侏罗纪水晶角度的渐通回的银色表。",
+      "identical": false,
+      "generated_tokens": 44
+    },
+    {
+      "label": "ono_anna-neutral",
+      "wave_sha256": "db57f52db67b80d4cedbb25f2f0ee6e25c339cebbf87ce8b33415f597b33a151",
+      "language": "Chinese",
+      "reference_transcript": "您好，会议下午三点开始。",
+      "native_http_transcript": "您好，会议下午三点开始。",
+      "identical": true,
+      "generated_tokens": 11
+    },
+    {
+      "label": "dylan-neutral",
+      "wave_sha256": "2e138187b651b45b128246fbfc002ce5eec3f9b7622fa322023eb11a6ac09cde",
+      "language": "Chinese",
+      "reference_transcript": "您好，会议下午三点开始。",
+      "native_http_transcript": "您好，会议下午三点开始。",
+      "identical": true,
+      "generated_tokens": 11
+    }
+  ],
+  "reference_receipt_sha256": "a7fe2c2c569cdadc0f2b71db6f86e68a6f308974bbe423b66c9460dfb5298c53"
+}

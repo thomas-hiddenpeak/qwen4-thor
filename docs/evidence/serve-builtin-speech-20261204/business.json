@@ -1,0 +1,550 @@
+{
+  "status": "VERIFIED_SPEECH_TRANSPORT_WITH_CONTENT_AND_STYLE_FAILURES",
+  "registered_revision": 682,
+  "capacity": "registered primary, MTP enabled",
+  "program_sha256": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+  "protocol_sha256": "ffa0872efb85d85d0dff0405c3edacbc7b52cae147fd00091e45d15dee8a3535",
+  "voice_weights_sha256": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+  "configured_names": [
+    "serena",
+    "vivian",
+    "uncle_fu",
+    "ryan",
+    "aiden",
+    "ono_anna",
+    "sohee",
+    "eric",
+    "dylan"
+  ],
+  "target": "你好，会议下午三点开始。",
+  "actual_sdk": "openai-python 3.55.1",
+  "native_tls": true,
+  "tested_speed": 1.0,
+  "requests": 27,
+  "speech_calls": 13,
+  "asr_calls": 13,
+  "chat_calls": 1,
+  "typed_requests_without_retries": true,
+  "model_starts": 1,
+  "previous_attempt": {
+    "result": "ACTOR_REJECTED_NEGOTIATED_BINARY",
+    "model_starts": 1,
+    "requests": 1,
+    "official_python": "3.55.1",
+    "model_exit": 0,
+    "lease_status": "COMMAND_FAILED",
+    "strict_queries": 48,
+    "monitor_reaped": true,
+    "client_mime": "application/octet-stream",
+    "wave_bytes": 134444,
+    "initial_actor_sha256": "ca6f746efa64925f0b0e32b097c263188f39ea80eed1b6f9b775e4270ec2a69e",
+    "initial_driver_sha256": "4298cfa017a868ca3ea211565ae97879312bcfc1acd5e5bf7e9b1ca2c04cff84",
+    "initial_log_sha256": "3226a421144d69549e06400f387dcf9533dd3ad37dba8194f604e6d91de39d0a",
+    "initial_lease_sha256": "894e3e1105fbcb8d65777bb09d8cf20be368e52c7c007e7fde4100a4df15e516",
+    "returned_wave_sha256": "19ebc8cffa868ed72222654480c314d6a1c6189d3a17f271043d81ef858f75bf",
+    "request_sha256": "9a236f38cc68f755acf86d87d655e56846a0ef509f8b95470ebb57e35f4c889a",
+    "protected_files_unchanged": 20
+  },
+  "total_model_starts": 2,
+  "total_sdk_calls": 28,
+  "transcript_match_count": 10,
+  "distinct_neutral_pcm": 9,
+  "named_styles": {
+    "vivian": {
+      "fast_then_slow": true,
+      "matched_text": true
+    },
+    "ryan": {
+      "fast_then_slow": false,
+      "matched_text": false
+    }
+  },
+  "style_metric": "slow minus fast >= 20 ms in both full duration and active span on identical words at speed=1",
+  "active_window_ms": 20,
+  "asr_uploads": "Exact synthesis WAV bytes, only file, model and response_format fields",
+  "normal_playback_listening": "pending",
+  "speaker_identity": "local model IDs and distinct PCM observed; no cross-provider voice identity rating",
+  "ordinary_chat": "42",
+  "same_model_for_final_stage": true,
+  "ports_released": true,
+  "model_exit": 0,
+  "protected_host_files": 20,
+  "strict_samples": 286,
+  "strict_lease_sha256": "1645306fe032352271b3983d99cf805f9a8c5ed4259635c4be96a66fea348bb6",
+  "independent_terminal_traces": 27,
+  "request_and_response_manifest_sha256": "006849f9e58825d3b9e24e01b89632c4b8a6806e1022c366c1e7e37333849ea0",
+  "raw_trace_log_sha256": "3b80e49e05bf10d9f7126c83d90dfddbe0322b41c1652e2f744376e09c602514",
+  "observations": [
+    {
+      "voice": "serena",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "9a236f38cc68f755acf86d87d655e56846a0ef509f8b95470ebb57e35f4c889a",
+      "speech_response_sha256": "19ebc8cffa868ed72222654480c314d6a1c6189d3a17f271043d81ef858f75bf",
+      "audio": {
+        "frames": 67200,
+        "duration_ms": 2800.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2660.0,
+        "peak": 9108,
+        "pcm_sha256": "44af72cc958a07878185d1935dcbfb45b85385bd5569252559c6a60738be07a4",
+        "wave_sha256": "19ebc8cffa868ed72222654480c314d6a1c6189d3a17f271043d81ef858f75bf"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "043e049344f147d55cb2e26d6794b14816d06967c260983cc4bb7f90d5ba0f37",
+      "asr_response_sha256": "202eaa22d2bb50c6d5d17db1c19789aeded8a5f68fc825c2d98e98a5157deaf5",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 51,
+        "output_tokens": 11,
+        "total_tokens": 62,
+        "input_token_details": {
+          "audio_tokens": 36,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "vivian",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "98353f0e2cd693ad2cd695203c1ac5653a0e36c5b06b2eb1b14d83199f4e953e",
+      "speech_response_sha256": "8aa3262fae55d0e8b9ddc613821bccdff95ebe3515d7d4785c4db48ac840f847",
+      "audio": {
+        "frames": 103680,
+        "duration_ms": 4320.0,
+        "leading_samples": 1920,
+        "active_span_ms": 4180.0,
+        "peak": 20607,
+        "pcm_sha256": "25f68a6555ceed2e2b03a90a2d34b385efe340f90b3bb3370dd44aa5b0ae74f2",
+        "wave_sha256": "8aa3262fae55d0e8b9ddc613821bccdff95ebe3515d7d4785c4db48ac840f847"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "36b99fbd0452ad1c1248bb40d1f086be78af198593c7fb37e68a2ac3d92342c5",
+      "asr_response_sha256": "f47bd86ed916b1a04903b3263dd57fcd4a6caea63a6dee8854d88218130e7757",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 71,
+        "output_tokens": 11,
+        "total_tokens": 82,
+        "input_token_details": {
+          "audio_tokens": 56,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "uncle_fu",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "069a3ec940f44390ea47ee74d3580d46a11c21bccaf7114e3392f972d7ba1e40",
+      "speech_response_sha256": "99d3880a2c6e32cf7d3e5df296a7e0148a15aa844e43d8817cc89997c89a9fea",
+      "audio": {
+        "frames": 97920,
+        "duration_ms": 4080.0,
+        "leading_samples": 1920,
+        "active_span_ms": 3920.0,
+        "peak": 20627,
+        "pcm_sha256": "c1f6f667048e240344e04a8dcf20bb3ffc147506688f630ea5659565967b126c",
+        "wave_sha256": "99d3880a2c6e32cf7d3e5df296a7e0148a15aa844e43d8817cc89997c89a9fea"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "fee43fb34264ea2c92371651cec2c0d3bb203ac226b44abec28d58117cc6d0d4",
+      "asr_response_sha256": "531620539067f4ddc36804338092f89aebad77f8280764c725535e43988a495e",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 68,
+        "output_tokens": 11,
+        "total_tokens": 79,
+        "input_token_details": {
+          "audio_tokens": 53,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "ryan",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "40e4aa83777ced59cb491365d3025e06fccc1255beac800925c624c40bf27613",
+      "speech_response_sha256": "d80d8c8ae5c5ce9234be16844e6f67d16a6fdeba8ee392c0b6f038b848cc082e",
+      "audio": {
+        "frames": 51840,
+        "duration_ms": 2160.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2040.0,
+        "peak": 25716,
+        "pcm_sha256": "065a140f1181aaa08070b2259b40723a1361bf92d97be2e62f1718c98cc27c0c",
+        "wave_sha256": "d80d8c8ae5c5ce9234be16844e6f67d16a6fdeba8ee392c0b6f038b848cc082e"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "619a887b55d33b17e6219cc2f83bb12ec17fca3e25c277054a8ec13418528e4f",
+      "asr_response_sha256": "15aa2e4a13d77dcd1b39f2b51220ccd4003b88d0b91e2ba498cd0e80ca2ea6a9",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 43,
+        "output_tokens": 11,
+        "total_tokens": 54,
+        "input_token_details": {
+          "audio_tokens": 28,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "aiden",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "91f033b1630042573174ee6c7553a6c08df2ca3a4dcc1041caac11f1dd7373f0",
+      "speech_response_sha256": "10988262eaf75eef4ef73a88b6569daeb2ba08c3d37ad2d7bb0407eace7f4231",
+      "audio": {
+        "frames": 65280,
+        "duration_ms": 2720.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2560.0,
+        "peak": 25228,
+        "pcm_sha256": "e02cd43286bfbe1bf2685f8e7512eb5b8c95836e686bed11a2621874b3635485",
+        "wave_sha256": "10988262eaf75eef4ef73a88b6569daeb2ba08c3d37ad2d7bb0407eace7f4231"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "c5f4bfa8c6f9971d09f5b030dd5980d1f4f7148fd089d020e8b20dc38d64be23",
+      "asr_response_sha256": "e40c613392f959a3358c6cec29030af063e07022f640f03f8ce330cf2b09e729",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 50,
+        "output_tokens": 11,
+        "total_tokens": 61,
+        "input_token_details": {
+          "audio_tokens": 35,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "ono_anna",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "75fb2f0a2b3d6ca392d62779835211156611c476f1f9d52690178816fc2541ab",
+      "speech_response_sha256": "db57f52db67b80d4cedbb25f2f0ee6e25c339cebbf87ce8b33415f597b33a151",
+      "audio": {
+        "frames": 86400,
+        "duration_ms": 3600.0,
+        "leading_samples": 1920,
+        "active_span_ms": 3500.0,
+        "peak": 8111,
+        "pcm_sha256": "f8026567b1d5750ee414864a772db5812837f8068e6276d006e2f2b42f05f4c0",
+        "wave_sha256": "db57f52db67b80d4cedbb25f2f0ee6e25c339cebbf87ce8b33415f597b33a151"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "a5d363ab6f26b80d143ea7e12d5dbcda02b76302cd38854f03cbd1291d4835c1",
+      "asr_response_sha256": "b22227bd091574b50fd29117c647d42e23c000617c8e6685f9baf9251338b180",
+      "transcript": "您好，会议下午三点开始。",
+      "matches": false,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 62,
+        "output_tokens": 11,
+        "total_tokens": 73,
+        "input_token_details": {
+          "audio_tokens": 47,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "sohee",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "8d13998dd327f13f2d800b75cdad12efa049b78769a67f4d2547e138fdf2aeee",
+      "speech_response_sha256": "3b4a3b9bb78c3d50e7e1ce419215aa8f2d9cd051a399d13cc5e2cfe30a28f85c",
+      "audio": {
+        "frames": 53760,
+        "duration_ms": 2240.0,
+        "leading_samples": 4320,
+        "active_span_ms": 2000.0,
+        "peak": 21069,
+        "pcm_sha256": "4d7ca833e35c22d54f8b056fe94957e6d5a09cf6ae5c6ed4087beaadda96c008",
+        "wave_sha256": "3b4a3b9bb78c3d50e7e1ce419215aa8f2d9cd051a399d13cc5e2cfe30a28f85c"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "fc0020891d49fdb49738f80d56787eebcdf0830f8a580fc5630a46e29bca1634",
+      "asr_response_sha256": "4f168718b76c5900123ec424d40df52fcbd1bb0c3634c5e1d5e4b9f06a226a0a",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 44,
+        "output_tokens": 11,
+        "total_tokens": 55,
+        "input_token_details": {
+          "audio_tokens": 29,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "eric",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "5fe95089b1597a5af64f7ac1f62486f8fc8354c9487bdce945853be1a417d0be",
+      "speech_response_sha256": "3969af8fa91de2f68788b7d8442b6efe127de9d85953fe30aa16ae4f41006e47",
+      "audio": {
+        "frames": 57600,
+        "duration_ms": 2400.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2300.0,
+        "peak": 17021,
+        "pcm_sha256": "d0e5759cf26774aa43af2064332316f2f460a4d92d6987133e0bef4426d1c96a",
+        "wave_sha256": "3969af8fa91de2f68788b7d8442b6efe127de9d85953fe30aa16ae4f41006e47"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "740b49e84f156c935edcc25a8c3cf161873576c0cd5fc56b943b0481e147367b",
+      "asr_response_sha256": "36cd8fb6b41b7fb0678b0374e9b49be9a230c01d214f1d05ecfe0def5c816397",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 46,
+        "output_tokens": 11,
+        "total_tokens": 57,
+        "input_token_details": {
+          "audio_tokens": 31,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "dylan",
+      "style": "neutral",
+      "speech_status": 200,
+      "speech_request_sha256": "4ec093eba05fc2cceca060c9bf2a5c2c37e35c1e1acde15e0e53b3eb7a67b5b0",
+      "speech_response_sha256": "2e138187b651b45b128246fbfc002ce5eec3f9b7622fa322023eb11a6ac09cde",
+      "audio": {
+        "frames": 49920,
+        "duration_ms": 2080.0,
+        "leading_samples": 1920,
+        "active_span_ms": 1940.0,
+        "peak": 10816,
+        "pcm_sha256": "60a1e172d64b703c0d54b5f2bc2f264b373ddb744934e676e3faa11b13a10e51",
+        "wave_sha256": "2e138187b651b45b128246fbfc002ce5eec3f9b7622fa322023eb11a6ac09cde"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "04b92dc865df46b8e64e0e2a5477098c72b254a63e55683ffdfd3eac54de31f7",
+      "asr_response_sha256": "e29ee5a929c48ac378d9cfade7f0e3b6124d237041f157fe84a6f21f854b8304",
+      "transcript": "您好，会议下午三点开始。",
+      "matches": false,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 42,
+        "output_tokens": 11,
+        "total_tokens": 53,
+        "input_token_details": {
+          "audio_tokens": 27,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "vivian",
+      "style": "fast",
+      "speech_status": 200,
+      "speech_request_sha256": "21af62370fe7930476d1b659fd9567423202e88b4c5da16c46878033eb1af614",
+      "speech_response_sha256": "249d35a9e47cbdccf23f3f33aa994ccaa39fe021c0f81e094c8a408be5673221",
+      "audio": {
+        "frames": 51840,
+        "duration_ms": 2160.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2080.0,
+        "peak": 14512,
+        "pcm_sha256": "01a6b36e9c55d6c311833db5d8d705615cba6f50c3bcde762ff12e3486143f5d",
+        "wave_sha256": "249d35a9e47cbdccf23f3f33aa994ccaa39fe021c0f81e094c8a408be5673221"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "55f3b1b73d7ad5d7877809ab6154e41526ffe185bffbd223ac84dcc9e8f6ef93",
+      "asr_response_sha256": "15aa2e4a13d77dcd1b39f2b51220ccd4003b88d0b91e2ba498cd0e80ca2ea6a9",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 43,
+        "output_tokens": 11,
+        "total_tokens": 54,
+        "input_token_details": {
+          "audio_tokens": 28,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "vivian",
+      "style": "slow",
+      "speech_status": 200,
+      "speech_request_sha256": "e6e3486f615cf9b37567ae4ac1e0dc075177571c6cf0a12c036b21d5345b8dc3",
+      "speech_response_sha256": "e962efd6b9165df2f8bfcb31221ebb2156e6c7f9fdace9b126a4f08a90e7eda6",
+      "audio": {
+        "frames": 155520,
+        "duration_ms": 6480.0,
+        "leading_samples": 12000,
+        "active_span_ms": 5960.0,
+        "peak": 20494,
+        "pcm_sha256": "e20ede3f2ae576285600047394a96cb1ddf6b9aaf9e23e24a6590bf0e77b4810",
+        "wave_sha256": "e962efd6b9165df2f8bfcb31221ebb2156e6c7f9fdace9b126a4f08a90e7eda6"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "a2daa8dca9690d2c34ebd86aacf9c7de77a3a79cbb4703b53081d36ffaabdb83",
+      "asr_response_sha256": "ad1a8cb9866595fb0218c131e2854a9ce8a8e98596683794b38e19c1d9188a67",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 99,
+        "output_tokens": 11,
+        "total_tokens": 110,
+        "input_token_details": {
+          "audio_tokens": 84,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "ryan",
+      "style": "fast",
+      "speech_status": 200,
+      "speech_request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+      "speech_response_sha256": "fac76cc75288dd869cbd800bf5949918d2a9e28d0bb8b73e60c0d0d8188f22fc",
+      "audio": {
+        "frames": 220800,
+        "duration_ms": 9200.0,
+        "leading_samples": 1920,
+        "active_span_ms": 9040.0,
+        "peak": 17919,
+        "pcm_sha256": "63c80f7310c1a64690b824f2d77c12770c173bcee37c3dfe83abbc7bd66e1fb0",
+        "wave_sha256": "fac76cc75288dd869cbd800bf5949918d2a9e28d0bb8b73e60c0d0d8188f22fc"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "eb017c3eb6bd47ed46a659bc04d820a2482964415295a08e72aeec75d5384654",
+      "asr_response_sha256": "70bfbbe6c4d6ce22815f513886d97b80d9d0b0ae485f57aa6a0d764d5897810e",
+      "transcript": "他象征他，比八外用意。所以，像里弗里普因，在家参观魁北，先从侏罗纪水晶角度的渐通回的银色表。",
+      "matches": false,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 135,
+        "output_tokens": 44,
+        "total_tokens": 179,
+        "input_token_details": {
+          "audio_tokens": 120,
+          "text_tokens": 15
+        }
+      }
+    },
+    {
+      "voice": "ryan",
+      "style": "slow",
+      "speech_status": 200,
+      "speech_request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+      "speech_response_sha256": "519408e83e476e38beac5bba887eb84a88afb849ba953230a116f075da49d187",
+      "audio": {
+        "frames": 72960,
+        "duration_ms": 3040.0,
+        "leading_samples": 1920,
+        "active_span_ms": 2860.0,
+        "peak": 14742,
+        "pcm_sha256": "0cc9ba4cfa85e2b2241e61f8e4a49ff7dc89b66e4d252798d353de7a93605ecf",
+        "wave_sha256": "519408e83e476e38beac5bba887eb84a88afb849ba953230a116f075da49d187"
+      },
+      "asr_status": 200,
+      "asr_request_sha256": "d21452bed196fa8018c09d08b30b8da91c737641b83d64a82239862135c66b7c",
+      "asr_response_sha256": "72dcad3e4847896c8213dccff85d4186f3112d4cc1855e693fd5503ab12d9cb8",
+      "transcript": "你好，会议下午三点开始。",
+      "matches": true,
+      "languages": [
+        {
+          "code": "zh"
+        }
+      ],
+      "asr_usage": {
+        "type": "tokens",
+        "input_tokens": 55,
+        "output_tokens": 11,
+        "total_tokens": 66,
+        "input_token_details": {
+          "audio_tokens": 40,
+          "text_tokens": 15
+        }
+      }
+    }
+  ],
+  "collection_status": "OBSERVED_WITH_REMAINING_QUALITY_OR_PROTOCOL_GAPS",
+  "transport_pass": true,
+  "quality_pass": false
+}
