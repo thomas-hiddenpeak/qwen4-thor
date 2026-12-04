@@ -13699,6 +13699,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/inventory.json",
         "evidence/serve-managed-weight-charge-20261204/profiles.json",
         "evidence/serve-managed-weight-charge-20261204/business.json",
         "evidence/serve-managed-weight-charge-20261204/device.json",
@@ -14043,7 +14044,8 @@
         "physically_issued": false,
         "capacity_receipt": "evidence/serve-managed-weight-charge-20261204/profiles.json",
         "primary_strict_samples": 78,
-        "light_strict_samples": 83
+        "light_strict_samples": 83,
+        "inventory_repair": "evidence/serve-managed-weight-charge-20261204/inventory.json"
       }
     },
     {
