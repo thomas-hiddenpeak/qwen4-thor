@@ -65189,6 +65189,24 @@
             "evals"
           ]
         },
+        "expires_after": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "const": "created_at"
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 3600,
+              "maximum": 2592000
+            }
+          },
+          "required": [
+            "anchor",
+            "seconds"
+          ],
+          "additionalProperties": false
+        },
         "expires_after[anchor]": {
           "const": "created_at"
         },
@@ -65209,6 +65227,14 @@
         "expires_after[seconds]": [
           "expires_after[anchor]"
         ]
+      },
+      "dependentSchemas": {
+        "expires_after": {
+          "properties": {
+            "expires_after[anchor]": false,
+            "expires_after[seconds]": false
+          }
+        }
       },
       "x-q4t-expiry-seconds": {
         "minimum": 3600,

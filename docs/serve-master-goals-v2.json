@@ -5441,7 +5441,8 @@
         "evidence/serve-batch-delivery-20261111/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
-        "evidence/serve-vector-batch-presentation-20261130/capacity.json"
+        "evidence/serve-vector-batch-presentation-20261130/capacity.json",
+        "evidence/serve-file-expiration-form-20261204/cpu.json"
       ],
       "release": null,
       "plan": "SERVE_FILES_UPLOADS_BATCH_2026-11-10.md",
@@ -5735,6 +5736,16 @@
         "issued": true,
         "revision": 618,
         "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
+      },
+      "file_expiration_form_20261204": {
+        "state": "native_tls_cpu_verified",
+        "evidence": "evidence/serve-file-expiration-form-20261204/cpu.json",
+        "confirmed_prior_http_status": 400,
+        "canonical_multipart_object": true,
+        "legacy_sdk_fields": true,
+        "real_model_starts": 0,
+        "device_short_test_pending": true,
+        "issued": false
       }
     },
     {
@@ -9917,7 +9928,8 @@
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-file-expiration-form-20261204/cpu.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11910,6 +11922,16 @@
         "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
         "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
         "clock_answer_quality": "open; enabled and unavailable format failures retained"
+      },
+      "file_expiration_form_20261204": {
+        "state": "native_tls_cpu_verified",
+        "evidence": "evidence/serve-file-expiration-form-20261204/cpu.json",
+        "confirmed_prior_http_status": 400,
+        "canonical_multipart_object": true,
+        "legacy_sdk_fields": true,
+        "real_model_starts": 0,
+        "device_short_test_pending": true,
+        "issued": false
       }
     },
     {
