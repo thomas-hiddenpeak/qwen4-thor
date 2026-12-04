@@ -1,0 +1,48 @@
+{
+  "phase": "primary",
+  "version": "7.47.0",
+  "requests": [
+    {
+      "path": "/v1/conversations",
+      "status": 200,
+      "id": "req-f7190163c4592d5d9e2cff47acd0b5e8"
+    },
+    {
+      "path": "/v1/conversations/conv_210b9b50bc1fdc91e0171daa6056eefb",
+      "status": 200,
+      "id": "req-9c2a6e365e92deda47e9d90dcc0ede45"
+    },
+    {
+      "path": "/v1/responses",
+      "status": 200,
+      "id": "req-df9e55f1e644c7c3a6a95d0b2cf29bbe"
+    },
+    {
+      "path": "/v1/responses/resp_5b39ad2f723faaa653d6edf96487c7d4",
+      "status": 200,
+      "id": "req-782cc340c836ba362e8a7b581c4bc311"
+    }
+  ],
+  "conversation": "conv_210b9b50bc1fdc91e0171daa6056eefb",
+  "metadata": {
+    "source": "old-format-recovery"
+  },
+  "response": "resp_5b39ad2f723faaa653d6edf96487c7d4",
+  "output": [
+    {
+      "id": "msg_b95ede368baf5383394682903e914105",
+      "type": "message",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "42",
+          "annotations": [],
+          "logprobs": []
+        }
+      ],
+      "role": "assistant",
+      "status": "completed"
+    }
+  ],
+  "answer": "42"
+}

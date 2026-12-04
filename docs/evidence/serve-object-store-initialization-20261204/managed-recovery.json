@@ -1,0 +1,98 @@
+{
+  "status": "PASS_BOTH_MANAGED_PACKAGES",
+  "candidate_issued": false,
+  "registered_revision": 674,
+  "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+  "engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+  "protocol": "7ef9e40d1d1ae589833258338c5388a0d9615378fb149492f4c9092507cde9b5",
+  "capacity_records": {
+    "primary": "bf9cfca5bf9fd9e421309b38a7b13d9bfdcd2a13b2831ad0ef6b1a4467dffef3",
+    "light": "827ef1c9efca9a844b60c8b29277d0549e531a3537fb0c444ee9b2de586a6a0a"
+  },
+  "model_starts": 2,
+  "sdk_requests": 9,
+  "generations": 2,
+  "nvml_samples": 242,
+  "lease_sha256": "c9f43989df9e189a6c8e5f5de919d4a9e152faaf8d410b43e31f314831551d1f",
+  "production_files_unchanged": 20,
+  "original_predecessor_records": 15,
+  "original_protected": true,
+  "roles": {
+    "primary": {
+      "manifest": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "previous": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "origin": "c40f48f55d20f63b4c157f9b757e3ff53c8bfb442e62941940f7f2e4cfc03be7",
+      "sdk_requests": 4,
+      "model_starts": 1,
+      "sdk_wire_sha256": "099d4137b74ba2c7122efc55071a92341049e5cee3bc4a957b0008d13faed077",
+      "engine_source_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+      "legacy_marker_bytes_before": 7,
+      "existing_records_seeded": 0,
+      "records_after": 4,
+      "owner_conversation": "conv_210b9b50bc1fdc91e0171daa6056eefb",
+      "owner_response": "resp_5b39ad2f723faaa653d6edf96487c7d4",
+      "fresh_answer": "42",
+      "historical_response": null,
+      "historical_answer": null,
+      "peer_status": null,
+      "normal_stop": true,
+      "same_process_within_role": true,
+      "seconds": 94.29320001229644
+    },
+    "fallback": {
+      "manifest": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+      "previous": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "origin": "db30d1012cac5935cb0ed2f7bba37ec0f715c8fe80b81eb4324b51d5c138e136",
+      "sdk_requests": 5,
+      "model_starts": 1,
+      "sdk_wire_sha256": "09172bc40235ce5502e3bbb1b34bcbf1b09a723d0fb27f3a425342d28d470048",
+      "engine_source_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+      "legacy_marker_bytes_before": 27,
+      "existing_records_seeded": 19,
+      "records_after": 19,
+      "owner_conversation": "conv_210b9b50bc1fdc91e0171daa6056eefb",
+      "owner_response": "resp_5b39ad2f723faaa653d6edf96487c7d4",
+      "fresh_answer": "42",
+      "historical_response": "resp_93b6eb7da589c3313b1f3b3c7412f728",
+      "historical_answer": "672",
+      "peer_status": 404,
+      "normal_stop": true,
+      "same_process_within_role": true,
+      "seconds": 93.70353266224265
+    }
+  },
+  "inherited_supervisor_fault_evidence": "ba2b2a9da41897716168eac644554502839f172fe24a96b694b7ffd17d5e57dc",
+  "intentional_process_faults_in_this_run": 0,
+  "forward": {
+    "primary": {
+      "previous": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "target": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "format": "q4t-profile-migration-permit-v1",
+      "old_registry": "9b1796aaab2012ec595ecaa7b66b726ffff4252e5d6a8fbaf7c3d3871d3364a1",
+      "new_registry": "cd70415d8f3543df3f728bc84c663c6740160fdc0b95f2262e249c2beb176c4c",
+      "settings_and_capacity_equal": true
+    },
+    "fallback": {
+      "previous": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "target": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+      "format": "q4t-profile-migration-permit-v1",
+      "old_registry": "9b1796aaab2012ec595ecaa7b66b726ffff4252e5d6a8fbaf7c3d3871d3364a1",
+      "new_registry": "cd70415d8f3543df3f728bc84c663c6740160fdc0b95f2262e249c2beb176c4c",
+      "settings_and_capacity_equal": true
+    }
+  },
+  "rollback": {
+    "primary": {
+      "from_manifest": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "to_manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "old_bundle_hash_reverified": true,
+      "accepted_by_stopped_deployment": true
+    },
+    "fallback": {
+      "from_manifest": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+      "to_manifest": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "old_bundle_hash_reverified": true,
+      "accepted_by_stopped_deployment": true
+    }
+  }
+}

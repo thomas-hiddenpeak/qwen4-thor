@@ -1,0 +1,43 @@
+{
+  "status": "PASS_OBJECT_STORE_INITIALIZATION_PRIMARY_LIGHT",
+  "business": "33e3ec91362c1321ec28c3b2450c228f82edf5d1319ad4433a69669872bd0a83",
+  "source_commit": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+  "engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+  "protocol": "7ef9e40d1d1ae589833258338c5388a0d9615378fb149492f4c9092507cde9b5",
+  "roles": {
+    "primary": "bf9cfca5bf9fd9e421309b38a7b13d9bfdcd2a13b2831ad0ef6b1a4467dffef3",
+    "light": "827ef1c9efca9a844b60c8b29277d0549e531a3537fb0c444ee9b2de586a6a0a"
+  },
+  "registry": "52f6512b1f649ddb465c7ade3da4827e139a7fd5d5923b8840a4215155507cb1",
+  "predecessor_manifests": {
+    "primary": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+    "fallback": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406"
+  },
+  "predecessor_profiles": {
+    "primary": "0020d3211e7713b570d8675aa233dccd1a5f0d5c289ea1a2cc9e5c7a8c852c58",
+    "light": "435545792d37bd2cbea5667f9377665773c04e7ef240416e08d314f5200954b7"
+  },
+  "reader_sha256": "12b154565696f90f45785b4f03ec673476b20572c713e69a7dc054bcb405af90",
+  "old_reader_sha256": "b1f5a73bc60f275255d94b9bb0034a789a13687e509d1ec5bde54abc4efdee8b",
+  "controls": {
+    "primary-old-reader": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+    "primary-healthy-model": "object storage recovery after a failed first write differs from this capacity",
+    "primary-storage-read": "object storage recovery after a failed first write differs from this capacity",
+    "primary-failure-code": "object storage recovery after a failed first write differs from this capacity",
+    "primary-wrong-role": "object storage recovery after a failed first write differs from this capacity",
+    "primary-wrong-lease": "object storage recovery after a failed first write differs from this capacity",
+    "primary-renderer-drift": "qualification needs the issued profile and pending delivery handoff",
+    "primary-wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light-old-reader": "tools.serve_recovery.ledger.LedgerError: only explicit reviewed source records have the larger evidence bound",
+    "light-healthy-model": "object storage recovery after a failed first write differs from this capacity",
+    "light-storage-read": "object storage recovery after a failed first write differs from this capacity",
+    "light-failure-code": "object storage recovery after a failed first write differs from this capacity",
+    "light-wrong-role": "object storage recovery after a failed first write differs from this capacity",
+    "light-wrong-lease": "object storage recovery after a failed first write differs from this capacity",
+    "light-renderer-drift": "qualification needs the issued profile and pending delivery handoff",
+    "light-wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "registered_prompt_allowance": 4096,
+  "prior_capacity_bytes_restored": true,
+  "deployed": false
+}

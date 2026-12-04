@@ -1,0 +1,18 @@
+{
+  "version": "7.47.0",
+  "phase": "full",
+  "requests": [
+    {
+      "path": "/v1/conversations",
+      "status": 503,
+      "id": "req-1e52813e92ccc3d4b259e143a302fc2d"
+    },
+    {
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "id": "req-bb80cbf187dc7f63f6c5647e622b45c2"
+    }
+  ],
+  "storageError": "object_recovery_backoff",
+  "answer": "42"
+}

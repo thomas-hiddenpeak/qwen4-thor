@@ -1,0 +1,24 @@
+{
+  "previous_revision": 674,
+  "explicit_roles": {
+    "primary": {
+      "previous": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+      "target": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+      "format": "q4t-profile-migration-permit-v1",
+      "old_registry": "9b1796aaab2012ec595ecaa7b66b726ffff4252e5d6a8fbaf7c3d3871d3364a1",
+      "new_registry": "cd70415d8f3543df3f728bc84c663c6740160fdc0b95f2262e249c2beb176c4c",
+      "settings_and_capacity_equal": true
+    },
+    "fallback": {
+      "previous": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+      "target": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+      "format": "q4t-profile-migration-permit-v1",
+      "old_registry": "9b1796aaab2012ec595ecaa7b66b726ffff4252e5d6a8fbaf7c3d3871d3364a1",
+      "new_registry": "cd70415d8f3543df3f728bc84c663c6740160fdc0b95f2262e249c2beb176c4c",
+      "settings_and_capacity_equal": true
+    }
+  },
+  "automatic_fallback": true,
+  "fallback_format": "q4t-profile-migration-permit-v1",
+  "model_starts": 0
+}
