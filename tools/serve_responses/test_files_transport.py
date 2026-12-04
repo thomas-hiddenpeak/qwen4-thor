@@ -205,6 +205,55 @@ class FilesTransportTests(unittest.TestCase):
     def test_official_sdk_real_core_files_and_large_bytes(self):self.sdk(False)
     def test_official_sdk_native_tls_prefix_files_and_large_bytes(self):self.sdk(True)
 
+    def test_file_expiration_policy_as_multipart_object(self):
+        server = self.stack()
+        header = {'Content-Type': 'multipart/form-data; boundary=f'}
+        start = form(b'project record').removesuffix(b'--f--\r\n')
+
+        def part(name, value, content_type='text/plain', filename=''):
+            disposition = f'Content-Disposition: form-data; name="{name}"'
+            if filename:
+                disposition += f'; filename="{filename}"'
+            return (f'--f\r\n{disposition}\r\n'
+                    f'Content-Type: {content_type}\r\n\r\n{value}\r\n').encode()
+
+        def upload(fields):
+            status, body = server.request('POST', '/v1/files',
+                                          start + fields + b'--f--\r\n', header)
+            return status, json.loads(body)
+
+        anchor = part('expires_after[anchor]', 'created_at')
+        seconds = part('expires_after[seconds]', '3600')
+        policy = part('expires_after', '{"anchor":"created_at","seconds":3600}',
+                      'application/json')
+        blob = part('expires_after', '{"seconds":2592000,"anchor":"created_at"}',
+                    'application/json', 'blob')
+        for fields, ttl in ((anchor + seconds, 3600), (policy, 3600), (blob, 2592000)):
+            status, file = upload(fields)
+            self.assertEqual(status, 200, file)
+            self.assertEqual(file['expires_at'] - file['created_at'], ttl)
+            path = '/v1/files/' + file['id']
+            status, stored = server.request('GET', path)
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(stored), file)
+            self.assertEqual(server.request('GET', path + '/content'), (200, b'project record'))
+            self.assertEqual(server.request('GET', path, headers={
+                'Authorization': 'Bearer ' + server.other_key})[0], 404)
+
+        malformed = ['{"anchor":"created_at","seconds":"3600"}',
+                     '{"anchor":"created_at","seconds":3600.00000000000000001}',
+                     '{"anchor":"created_at","seconds":3600,"seconds":7200}',
+                     '{"anchor":"created_at","seconds":2592001}', '{"seconds":3600}']
+        for fields in [policy + anchor, seconds + policy, policy + policy,
+                       *(part('expires_after', value, 'application/json') for value in malformed)]:
+            with self.subTest(fields=fields):
+                status, error = upload(fields)
+                self.assertEqual(status, 400, error)
+                self.assertEqual(error['error']['param'], 'expires_after')
+        status, listing = server.request('GET', '/v1/files')
+        self.assertEqual(status, 200)
+        self.assertEqual(len(json.loads(listing)['data']), 3)
+
     def test_environment_template_and_creation_replay(self):
         server = self.stack(environment_fixture=True)
         path = '/v1/agents/environments'

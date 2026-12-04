@@ -30,11 +30,15 @@ def definitions():
                       purpose=dict(enum=PURPOSES), expires_after=expiry), ['file', 'purpose'])
     multipart = obj({'file': dict(type='string', format='binary'),
         'purpose': dict(enum=PURPOSES),
+        'expires_after': expiry,
         'expires_after[anchor]': dict(const='created_at'),
         'expires_after[seconds]': dict(type='string', pattern='^[0-9]+$')}, ['file', 'purpose'])
     multipart['dependentRequired'] = {
         'expires_after[anchor]': ['expires_after[seconds]'],
         'expires_after[seconds]': ['expires_after[anchor]']}
+    multipart['dependentSchemas'] = {
+        'expires_after': {'properties': {'expires_after[anchor]': False,
+                                         'expires_after[seconds]': False}}}
     multipart['x-q4t-expiry-seconds'] = dict(minimum=3600, maximum=2592000)
     query = obj(dict(purpose=dict(type='string'),
                      after=identity, limit=dict(type='integer', minimum=1,

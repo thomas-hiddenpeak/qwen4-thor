@@ -88,6 +88,13 @@ class FilesContractTests(unittest.TestCase):
         self.assertTrue(errors(form, 'file_multipart'))
         self.assertFalse(errors(dict(form, **{'expires_after[seconds]': '3600'}), 'file_multipart'))
         self.assertTrue(errors(dict(form, **{'expires_after[seconds]': '1e4'}), 'file_multipart'))
+        typed = dict(file='raw', purpose='evals',
+                     expires_after=dict(anchor='created_at', seconds=3600))
+        self.assertFalse(errors(typed, 'file_multipart'))
+        for key, value in [('expires_after[anchor]', 'created_at'), ('expires_after[seconds]', '3600')]:
+            self.assertTrue(errors(dict(typed, **{key: value}), 'file_multipart'))
+        self.assertTrue(errors(dict(typed, expires_after=dict(anchor='created_at', seconds='3600')),
+                               'file_multipart'))
         self.assertFalse(errors(dict(limit=10000, purpose='unknown', order='desc'), 'file_query'))
         self.assertTrue(errors(dict(limit=10001), 'file_query'))
         self.assertTrue(errors(dict(limit=0), 'file_query'))

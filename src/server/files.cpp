@@ -7,6 +7,7 @@
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
+#include "q4t/server/request_json.h"
 
 namespace q4t::server {
 namespace {
@@ -110,6 +111,10 @@ Status FileUpload::BeginPart(const MultipartPart& part) {
   text_.clear();
   if (!seen_.insert(field_).second)
     return Failure(Invalid("Duplicate multipart field", field_));
+  if (seen_.contains("expires_after") &&
+      (seen_.contains("expires_after[anchor]") ||
+       seen_.contains("expires_after[seconds]")))
+    return Failure(Invalid("Use one expires_after encoding", "expires_after"));
   if (container_sink_ &&
       (seen_.size() != 1 ||
        (field_ != "file" && (field_ != "file_id" || part.has_filename))))
@@ -129,6 +134,9 @@ Status FileUpload::BeginPart(const MultipartPart& part) {
     buffer_.reserve(kBinaryChunkBytes);
     return {};
   }
+  // FormData can attach a filename to a JSON Blob. This part stays subject
+  // to the metadata byte limit and never becomes a file in the object store.
+  if (field_ == "expires_after") return {};
   if ((field_ != "purpose" && field_ != "expires_after[anchor]" &&
        field_ != "expires_after[seconds]") ||
       part.has_filename)
@@ -176,10 +184,24 @@ Status FileUpload::EndPart() {
       if (!Purpose(text_))
         return Failure(Invalid("Invalid file purpose", "purpose"));
       purpose_ = text_;
+    } else if (field_ == "expires_after") {
+      Json policy;
+      if (!io::ParseJson(text_, &policy, true, kApplicationJsonLimits) ||
+          !InputFields(policy, {"anchor", "seconds"}))
+        return Failure(Invalid("Invalid expiration policy", "expires_after"));
+      const auto* seconds = policy.Find("seconds");
+      if (!seconds || !IsInputInteger(*seconds))
+        return Failure(Invalid("Expected integer seconds", "expires_after"));
+      anchor_ = policy.GetString("anchor");
+      expiration_seconds_ = seconds->AsInt(-1);
     } else if (field_ == "expires_after[anchor]") {
       anchor_ = text_;
     } else if (field_ == "expires_after[seconds]") {
-      seconds_ = text_;
+      const auto end = text_.data() + text_.size();
+      const auto parsed =
+          std::from_chars(text_.data(), end, expiration_seconds_);
+      if (parsed.ec != std::errc{} || parsed.ptr != end)
+        expiration_seconds_ = -1;
     }
   }
   return {};
@@ -214,14 +236,11 @@ ObjectReply FileUpload::Finish() {
     return result_;
   }
   int64_t ttl = purpose_ == "batch" ? 2592000 : 0;
-  if (seen_.contains("expires_after[anchor]") ||
+  if (seen_.contains("expires_after") ||
+      seen_.contains("expires_after[anchor]") ||
       seen_.contains("expires_after[seconds]")) {
-    const auto integer = std::from_chars(
-        seconds_.data(), seconds_.data() + seconds_.size(), ttl);
-    if (anchor_ != "created_at" || seconds_.empty() ||
-        integer.ec != std::errc{} ||
-        integer.ptr != seconds_.data() + seconds_.size() || ttl < 3600 ||
-        ttl > 2592000) {
+    ttl = expiration_seconds_;
+    if (anchor_ != "created_at" || ttl < 3600 || ttl > 2592000) {
       result_ = Invalid(
           "expires_after requires created_at and 3600..2592000 "
           "integer seconds",

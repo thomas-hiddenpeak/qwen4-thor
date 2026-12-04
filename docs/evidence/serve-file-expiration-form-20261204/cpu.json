@@ -1,0 +1,79 @@
+{
+  "stage": "native_files_multipart_expiration_cpu",
+  "status": "PASS",
+  "route": "POST /v1/files",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "official_schema": "FileExpirationAfter",
+  "multipart_specification": "https://spec.openapis.org/oas/v3.1.0.html#special-considerations-for-multipart-content",
+  "previous": {
+    "lease": {
+      "result": "COMMAND_FAILED",
+      "child_returncode": 1,
+      "samples": 4,
+      "gpu_contexts": 0,
+      "model_starts": 0,
+      "exit_sha256": "0d584cb378c252a1224e7321c39c6c12fce22ea16b5daddf6a35b2b5a0719c19",
+      "http_log_sha256": "778b3fd366ca455c850154016920fd7aa43535998305a3764dceee4bd7f99e53"
+    },
+    "split_fields_accepted": true,
+    "object_status": 400,
+    "error_param": "expires_after"
+  },
+  "corrected": {
+    "lease": {
+      "result": "COMPLETED",
+      "child_returncode": 0,
+      "samples": 5,
+      "gpu_contexts": 0,
+      "model_starts": 0,
+      "exit_sha256": "8cd7b293ce4b15ccb4cf413f34f1d647357a50db108056f50483c0956430ef69",
+      "http_log_sha256": "826fdc7bfe293a919982ea209c33bfe5cb3a40508614daf09a9bd517e611f10d"
+    },
+    "accepted_forms": [
+      "SDK bracket fields",
+      "JSON metadata part",
+      "JSON Blob with filename"
+    ],
+    "expiration_seconds": [
+      3600,
+      3600,
+      2592000
+    ],
+    "owner_metadata_and_content_roundtrips": 3,
+    "foreign_reads_404": 3,
+    "invalid_forms_400": 8,
+    "published_files_after_invalid": 3
+  },
+  "contract": {
+    "targeted_schema": "PASS",
+    "application_generator": "PASS",
+    "public_openapi_and_bundle": "PASS",
+    "source_anchors": 1422,
+    "inventory_negative_controls": 41
+  },
+  "source_sha256": {
+    "include/q4t/server/files.h": "7846c9c9d6c0a82a45ccbc61d03679a2028dc1d9efa6f2d2ff729d217f4fad16",
+    "src/server/files.cpp": "d53903291e634adede721a7a8082448cb6938701979de30dd0e744cfc8eef98f",
+    "tools/serve_responses/files_contract.py": "c81981a735d9ec7ce3d8efad313e37a74285df26b0c03423d9ebcc4cba382baf",
+    "tools/serve_responses/test_files_contract.py": "8128c165a3983a52958c5362ddef5727e8b277c2abb1f0a569435414dba2ef07",
+    "tools/serve_responses/test_files_transport.py": "543dfda1b0eacb350e1eb8b018698a2242d941a388acf8400af119fcb0292e91",
+    "docs/serve-application-v1.schema.json": "6981c55dac0d8c37a413035b0a8920d053b4c83a9c12b7da67c05495749e3ac4",
+    "docs/serve-openapi-bundle-v1.json": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2",
+    "tools/serve_audit/inventory.json": "5aa0bdfc436e6a97a5cb9985117257dbd3bf10e0110a48e2390de853f3057a83"
+  },
+  "production_registration_changed": false,
+  "scope": "Native TLS bridge, C++ HTTP handler, real object worker and disk; controlled admission peer. Model-backed round remains separate.",
+  "build": {
+    "accepted_reference": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+    "candidate_engine": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+    "reviewed_build_inputs": 1350,
+    "changed_inputs": {
+      "docs/serve-openapi-bundle-v1.json": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2",
+      "include/q4t/server/files.h": "7846c9c9d6c0a82a45ccbc61d03679a2028dc1d9efa6f2d2ff729d217f4fad16",
+      "src/server/files.cpp": "d53903291e634adede721a7a8082448cb6938701979de30dd0e744cfc8eef98f",
+      "tools/serve_audit/inventory.json": "5aa0bdfc436e6a97a5cb9985117257dbd3bf10e0110a48e2390de853f3057a83"
+    },
+    "host_and_cuda_compiler_warnings": 0,
+    "direct_sdk_actor_sha256": "1800d3ffd6e05c253a9a6733d21e2e01bc0dd310a6fc83cd793720ec2cc10912"
+  }
+}

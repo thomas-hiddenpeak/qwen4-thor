@@ -46,7 +46,8 @@ class FileUpload {
   BinaryStage stage_;
   std::unique_ptr<MultipartDecoder> parser_;
   std::unordered_set<std::string> seen_;
-  std::string field_, text_, filename_, mime_type_, purpose_, anchor_, seconds_;
+  std::string field_, text_, filename_, mime_type_, purpose_, anchor_;
+  int64_t expiration_seconds_ = -1;
   std::string buffer_;
   ObjectReply result_;
   bool file_ended_ = false, finished_ = false;

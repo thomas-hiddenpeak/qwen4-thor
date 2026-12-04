@@ -3802,7 +3802,11 @@
       "id",
       "grant"
     ],
-    "files.cpp:0:query": [
+    "files.cpp:0:policy": [
+      "anchor",
+      "seconds"
+    ],
+    "files.cpp:1:query": [
       "after",
       "limit",
       "order",
@@ -4113,7 +4117,7 @@
     "include/q4t/server/file_source.h": "d6c365c754368537b687238864b0dcdd8444b6b093d48145455b87faa95b263b",
     "include/q4t/server/file_video.h": "e2029e5addf7cf7b9c54d5e7f71ca17b87486712f7da81ec51fee74b094b2373",
     "include/q4t/server/file_webp.h": "38338defb16a473718ddd6cdfdfe3fe97cd21361a9fe0233532210a9d5053ec1",
-    "include/q4t/server/files.h": "5ebfef006a0367381b97ee1fea69bf0507748c8214a73531317da9f923186115",
+    "include/q4t/server/files.h": "7846c9c9d6c0a82a45ccbc61d03679a2028dc1d9efa6f2d2ff729d217f4fad16",
     "include/q4t/server/files_http.h": "4cea6e305953fefd2f01639f3a6ae2ed9fb3c95454a635458b1f39ceb6da3726",
     "include/q4t/server/finite_response.h": "17b1938c2237083fad3a0832333e6df2ba36657819c71db13934bbf93e3f6012",
     "include/q4t/server/generation_style.h": "fd9285b66088c67005249059b023b30e9bc3bcf2f35e49b6a689df3fb7593845",
@@ -4744,7 +4748,7 @@
     "src/server/file_webp.cpp": "5a0b365a1921a92106a4daf33e1f3fa6b99b9b1250bd4e9143e36abf9a23f75e",
     "src/server/file_webp_protocol.h": "feba0826d805b70b9bfef46a6fb80a26409091567cc58cdb3a11c423f62be314",
     "src/server/file_webp_worker.cpp": "26c603c13879cdd503480c5607f39c44074d1fad2fa15ae0c9ce636c5f1bb948",
-    "src/server/files.cpp": "e9c6173e193abfc4f21e6854e5a62185bdc8feb875b3922f3f13855a97ad3468",
+    "src/server/files.cpp": "d53903291e634adede721a7a8082448cb6938701979de30dd0e744cfc8eef98f",
     "src/server/files_http.cpp": "96698feb4738a4da00d9966465a6f6b5e3d32a220f60b644a5d337af88cc57dc",
     "src/server/finite_response.cpp": "ce920a476844972506719d688078a3256512024619611d9175cf8b3be38ca7bc",
     "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
