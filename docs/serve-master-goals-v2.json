@@ -13140,7 +13140,8 @@
         "evidence/serve-mediawiki-search-20261202/managed.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-version-preparation-20261204/cpu.json"
+        "evidence/serve-version-preparation-20261204/cpu.json",
+        "evidence/serve-version-preparation-20261204/business.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -13441,11 +13442,14 @@
         "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
       "version_preparation_history_20261204": {
-        "state": "cpu_verified_managed_repeat_pending",
+        "state": "managed_recovery_passed_issue_pending",
         "evidence": "evidence/serve-version-preparation-20261204/cpu.json",
         "original_model_starts": 0,
         "original_requests": 0,
-        "device_default_changed": false
+        "device_default_changed": false,
+        "managed": "evidence/serve-version-preparation-20261204/business.json",
+        "real_model_starts": 2,
+        "sdk_requests": 9
       }
     },
     {
@@ -16220,7 +16224,8 @@
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-version-preparation-20261204/cpu.json"
+        "evidence/serve-version-preparation-20261204/cpu.json",
+        "evidence/serve-version-preparation-20261204/business.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -18291,11 +18296,14 @@
         "managed_sdk_requests": 9
       },
       "version_preparation_history_20261204": {
-        "state": "cpu_verified_managed_repeat_pending",
+        "state": "managed_recovery_passed_issue_pending",
         "evidence": "evidence/serve-version-preparation-20261204/cpu.json",
         "original_model_starts": 0,
         "original_requests": 0,
-        "device_default_changed": false
+        "device_default_changed": false,
+        "managed": "evidence/serve-version-preparation-20261204/business.json",
+        "real_model_starts": 2,
+        "sdk_requests": 9
       }
     },
     {
