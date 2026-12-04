@@ -139,7 +139,8 @@
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
-        "evidence/serve-responses-budget-fields-20261204/delivery.json"
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1470,7 +1471,7 @@
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false,
+        "issued": true,
         "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
         "short_business_model_starts": 1,
         "short_business_requests": 8,
@@ -1492,7 +1493,10 @@
         "clock_input_cpu_cases": 6,
         "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
         "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
-        "clock_answer_quality": "open; enabled and unavailable format failures retained"
+        "clock_answer_quality": "open; enabled and unavailable format failures retained",
+        "registered_revision": 680,
+        "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+        "rollback_revision": 678
       }
     },
     {
@@ -2438,7 +2442,8 @@
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
         "evidence/serve-object-store-initialization-20261204/package-source.json",
-        "evidence/serve-object-store-initialization-20261204/delivery.json"
+        "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4193,7 +4198,7 @@
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false,
+        "issued": true,
         "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
         "short_business_model_starts": 1,
         "short_business_requests": 8,
@@ -4215,7 +4220,10 @@
         "clock_input_cpu_cases": 6,
         "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
         "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
-        "clock_answer_quality": "open; enabled and unavailable format failures retained"
+        "clock_answer_quality": "open; enabled and unavailable format failures retained",
+        "registered_revision": 680,
+        "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+        "rollback_revision": 678
       }
     },
     {
@@ -4323,7 +4331,8 @@
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -5397,7 +5406,7 @@
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false,
+        "issued": true,
         "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
         "short_business_model_starts": 1,
         "short_business_requests": 8,
@@ -5419,7 +5428,10 @@
         "clock_input_cpu_cases": 6,
         "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
         "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
-        "clock_answer_quality": "open; enabled and unavailable format failures retained"
+        "clock_answer_quality": "open; enabled and unavailable format failures retained",
+        "registered_revision": 680,
+        "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+        "rollback_revision": 678
       }
     },
     {
@@ -9929,6 +9941,7 @@
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/cpu.json"
       ],
       "release": null,
@@ -11899,7 +11912,7 @@
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false,
+        "issued": true,
         "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
         "short_business_model_starts": 1,
         "short_business_requests": 8,
@@ -11921,7 +11934,10 @@
         "clock_input_cpu_cases": 6,
         "light_clock_root_cause": "input reached the target model; identical tokens and fixed seed reproduce the same decline in both capacities",
         "clock_quality_evidence": "evidence/serve-agent-clock-context-20261204/comparison.json",
-        "clock_answer_quality": "open; enabled and unavailable format failures retained"
+        "clock_answer_quality": "open; enabled and unavailable format failures retained",
+        "registered_revision": 680,
+        "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+        "rollback_revision": 678
       },
       "file_expiration_form_20261204": {
         "state": "native_tls_cpu_verified",
@@ -13146,7 +13162,7 @@
     {
       "id": "R06",
       "required": true,
-      "state": "implementation_in_progress",
+      "state": "delivered",
       "implementation": "已验证旧版本有界自动回退、持久预算与防振荡",
       "acceptance": "已验证旧版本有界自动回退、持久预算与防振荡",
       "depends_on": [
@@ -13184,7 +13200,8 @@
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
-        "evidence/serve-version-preparation-20261204/business.json"
+        "evidence/serve-version-preparation-20261204/business.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -13233,9 +13250,7 @@
           "title": "可用交付与继续总目标"
         }
       ],
-      "remaining": [
-        "Qualify and issue the ChatKit successor after bounded version preparation and an actual retained-program switch."
-      ],
+      "remaining": [],
       "capability_upgrade": {
         "state": "actual_profiles_and_package_passed_version_and_delivery_pending",
         "plan": "docs/SERVE_CAPABILITY_UPGRADE_2026-11-12.md",
@@ -13489,14 +13504,17 @@
         "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
       "version_preparation_history_20261204": {
-        "state": "managed_recovery_passed_issue_pending",
+        "state": "registered_after_managed_switch",
         "evidence": "evidence/serve-version-preparation-20261204/cpu.json",
         "original_model_starts": 0,
         "original_requests": 0,
         "device_default_changed": false,
         "managed": "evidence/serve-version-preparation-20261204/business.json",
         "real_model_starts": 2,
-        "sdk_requests": 9
+        "sdk_requests": 9,
+        "registered_revision": 680,
+        "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+        "previous_accepted_revision": 678
       }
     },
     {
@@ -13528,7 +13546,8 @@
         "evidence/serve-cold-watch-cpu-20261112/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-live-default-20261123/README.md",
-        "evidence/serve-responses-agent-interruption-20261123/delivery.json"
+        "evidence/serve-responses-agent-interruption-20261123/delivery.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": null,
       "development_status": "Explicit root domain management has 20 targeted CPU passes; strict FD handoff and narrow retained-controller cold-awareness have 10 CPU passes and actual accepted v16-origin adaptation b5e14f73. The original host preflight observed busy device handles and left the policy, model and default unchanged. Real initial qualification, bounded cold business and release remain required. Continue all master tasks. Cold business/host drivers have 10 targeted CPU passes including actual subreaper entry. Frozen 1 start / 3 Chat / 1 probe / 600s; no host policy or GPU work yet. Candidate d53caf4d is prepared; plan-v2 fixes validation-only sealed import ordering (4 affected CPU plus actual package check passed), original refusal retained. Device cleanup completed on 2026-11-26. Both services were stopped and disabled and their handles released. The user-deferred NVML-unavailable cold run remains pending.",
@@ -13608,10 +13627,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 678,
-        "receipt": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src/.q4t-work/cold678-01/plan.json",
-        "plan_sha256": "2f393ec0d46404b8ac5800e8fbd5b895ad575cadc0ef499a9395bd4aba36e514",
+        "revision": 680,
+        "receipt": "evidence/serve-version-preparation-20261204/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src/.q4t-work/cold680-01/plan.json",
+        "plan_sha256": "0e703199341e0b7fdce1ffb3e3e6520ac220501810cbd82bbb8944e87dfedd85",
         "model_starts": 0,
         "executed": false
       },
@@ -16195,7 +16214,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev678_delivered_remaining_deliveries",
+      "state": "rev680_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -16273,7 +16292,8 @@
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
-        "evidence/serve-version-preparation-20261204/business.json"
+        "evidence/serve-version-preparation-20261204/business.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -16295,13 +16315,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 678,
+        "revision": 680,
         "state": "STOPPED",
-        "primary_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
-        "fallback_manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
-        "binary_sha256": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+        "primary_manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+        "fallback_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+        "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence": "evidence/serve-version-preparation-20261204/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -18357,14 +18377,26 @@
         "evidence": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
       "version_preparation_history_20261204": {
-        "state": "managed_recovery_passed_issue_pending",
+        "state": "registered_after_managed_switch",
         "evidence": "evidence/serve-version-preparation-20261204/cpu.json",
         "original_model_starts": 0,
         "original_requests": 0,
         "device_default_changed": false,
         "managed": "evidence/serve-version-preparation-20261204/business.json",
         "real_model_starts": 2,
-        "sdk_requests": 9
+        "sdk_requests": 9,
+        "registered_revision": 680,
+        "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
+        "previous_accepted_revision": 678
+      },
+      "release_revision_678": {
+        "revision": 678,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+        "fallback_manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "binary_sha256": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       }
     },
     {
@@ -18457,7 +18489,8 @@
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/delivery.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -18545,21 +18578,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "04f1f91199423f5ff5a19b06f87a7c5c31e1dc8ebe8f7c57d15d35e91958f932",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "a731c7963861c4e02c99ce2d9e5a29ef8ac21ff855b93555b220a406e393f1de",
-        "checked_at": "2026-12-04T05:34:48.148501+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "424e499dbb202888b619bcbdff2d9bee0b3f871dfd195f1144ecfc78921d1061",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "4b921fcef42b713426840578765c39552b6e39cc845e30456c69be5ba6f947b3",
+        "checked_at": "2026-12-04T07:59:56.201672+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 678,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src",
+        "revision": 680,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/ambiguous-write-retry-src/.q4t-work/ambiguous-write-retry/guardian-guarded-primary/bundle",
-          "manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/version-preparation-src/.q4t-work/version-preparation/qualified-package/bundle",
+          "manifest_sha256": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb"
         },
-        "source_commit": "c444d6ee6cd71b0fe8ad1fd89218d6c4f1ebfdd8",
-        "handoff_sha256": "a789860d0f92969faaff8ae8a8c74f63a58f15666262eb7147b8f99e1318378b",
+        "source_commit": "73aec9aca31a466123ef30f12991003098a31df8",
+        "handoff_sha256": "ad83181235fc312b486028467c21f81e3a0f2fdb06c00344f5cf4a55b1e9e483",
         "source_files": 736,
         "checked": true
       },
@@ -18969,9 +19002,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 678,
-        "receipt": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
-        "plan_sha256": "04f1f91199423f5ff5a19b06f87a7c5c31e1dc8ebe8f7c57d15d35e91958f932",
+        "revision": 680,
+        "receipt": "evidence/serve-version-preparation-20261204/delivery.json",
+        "plan_sha256": "424e499dbb202888b619bcbdff2d9bee0b3f871dfd195f1144ecfc78921d1061",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
