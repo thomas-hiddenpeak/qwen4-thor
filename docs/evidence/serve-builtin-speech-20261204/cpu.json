@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "checks": [
+    "speech window excludes both zero pads",
+    "wrong rate rejected",
+    "silent PCM rejected",
+    "truncated body rejected",
+    "incorrect RIFF type rejected",
+    "reversed speaking rate rejected",
+    "trailing and leading silence alone cannot certify style",
+    "equivalent time notation retained",
+    "wrong transcript rejected: 你好，会议下午四点开始。",
+    "wrong transcript rejected: 你好，会议下午三点结束。",
+    "wrong transcript rejected: <empty>",
+    "installed checkpoint IDs and dialects agree"
+  ],
+  "case_count": 12,
+  "actor_sha256": "c308f600b42881436ba9dd56ca0286224a79293b47ea259aa59ae43f4186f603",
+  "checkpoint_config_sha256": "17a07f527a1c25ea30b4e023a184482a23d3e279d697b1dc81b1bde498d29cf9",
+  "speakers": {
+    "serena": 3066,
+    "vivian": 3065,
+    "uncle_fu": 3010,
+    "ryan": 3061,
+    "aiden": 2861,
+    "ono_anna": 2873,
+    "sohee": 2864,
+    "eric": 2875,
+    "dylan": 2878
+  },
+  "dialects": {
+    "serena": false,
+    "vivian": false,
+    "uncle_fu": false,
+    "ryan": false,
+    "aiden": false,
+    "ono_anna": false,
+    "sohee": false,
+    "eric": "sichuan_dialect",
+    "dylan": "beijing_dialect"
+  },
+  "model_starts": 0,
+  "negotiation_replay": {
+    "status": "PASS",
+    "mode": "CPU original wire replay",
+    "version": "3.55.1",
+    "observed_sdk_accept": "application/octet-stream",
+    "original_response_mime": "application/octet-stream",
+    "request_sha256": "9a236f38cc68f755acf86d87d655e56846a0ef509f8b95470ebb57e35f4c889a",
+    "wave": {
+      "frames": 67200,
+      "duration_ms": 2800.0,
+      "leading_samples": 1920,
+      "active_span_ms": 2660.0,
+      "peak": 9108,
+      "pcm_sha256": "44af72cc958a07878185d1935dcbfb45b85385bd5569252559c6a60738be07a4",
+      "wave_sha256": "19ebc8cffa868ed72222654480c314d6a1c6189d3a17f271043d81ef858f75bf"
+    },
+    "checks": [
+      "byte-identical SDK POST and received WAV",
+      "negotiated binary MIME accepted",
+      "HTML rejected",
+      "unnegotiated binary rejected",
+      "non-WAV payload rejected"
+    ]
+  },
+  "source_unit_tests": {
+    "count": 4,
+    "test_sha256": "f19ca7b961e65d8b9e2f6d7b3748b65c477ded7b1966273f8198b366de387127",
+    "log_sha256": "ee6bf4e820799b805a3a47a50c704aad40d640fe26853aa37c6782b70b5a6f23"
+  },
+  "serve_inventory": {
+    "source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  }
+}

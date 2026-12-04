@@ -1,0 +1,159 @@
+{
+  "status": "PASS",
+  "scope": "token and conditioning-row identity before the neural forward; tagged text and codec lookups",
+  "cases": {
+    "serena-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "70ba51006aefdaf21f73859dfeaebb5bda8bec86a98f3f43cc43598bf9f61db4",
+      "speaker": "serena",
+      "speaker_id": 3066,
+      "request_sha256": "9a236f38cc68f755acf86d87d655e56846a0ef509f8b95470ebb57e35f4c889a"
+    },
+    "vivian-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "27b9541da2f1d82c00b7a33221576f6b52e771b849947e8960219a856b5a12bc",
+      "speaker": "vivian",
+      "speaker_id": 3065,
+      "request_sha256": "98353f0e2cd693ad2cd695203c1ac5653a0e36c5b06b2eb1b14d83199f4e953e"
+    },
+    "uncle_fu-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "56ec9bdb37b6ec4c971ce772d4e51a915e03decb9244e65a7cb7da4d4cc767ea",
+      "speaker": "uncle_fu",
+      "speaker_id": 3010,
+      "request_sha256": "069a3ec940f44390ea47ee74d3580d46a11c21bccaf7114e3392f972d7ba1e40"
+    },
+    "ryan-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "f78942c2554e3438e305c64491f31f21982fb632fed45832ab7b6f3457b6f1f7",
+      "speaker": "ryan",
+      "speaker_id": 3061,
+      "request_sha256": "40e4aa83777ced59cb491365d3025e06fccc1255beac800925c624c40bf27613"
+    },
+    "aiden-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "d5ad47a345ea55ab5539d97762f92b4df99369a990eb0dbbccd53deb41d8df74",
+      "speaker": "aiden",
+      "speaker_id": 2861,
+      "request_sha256": "91f033b1630042573174ee6c7553a6c08df2ca3a4dcc1041caac11f1dd7373f0"
+    },
+    "ono_anna-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "79dbda3f6cbf861ac49910e981392c0c8141bb26945729acb8d1f878f03aafd6",
+      "speaker": "ono_anna",
+      "speaker_id": 2873,
+      "request_sha256": "75fb2f0a2b3d6ca392d62779835211156611c476f1f9d52690178816fc2541ab"
+    },
+    "sohee-neutral": {
+      "rows": 17,
+      "trailing": 1,
+      "integer_pairs_sha256": "e70d509388f3d8e9075d3ae78b97bbf24407840dba191eadb44fcd22fbdce55c",
+      "speaker": "sohee",
+      "speaker_id": 2864,
+      "request_sha256": "8d13998dd327f13f2d800b75cdad12efa049b78769a67f4d2547e138fdf2aeee"
+    },
+    "eric-neutral": {
+      "rows": 18,
+      "trailing": 1,
+      "integer_pairs_sha256": "65c0e36e3ad05190f0e2a97d71b710b0daa5eab39fbbd201bfd70829345c3eb5",
+      "speaker": "eric",
+      "speaker_id": 2875,
+      "request_sha256": "5fe95089b1597a5af64f7ac1f62486f8fc8354c9487bdce945853be1a417d0be"
+    },
+    "dylan-neutral": {
+      "rows": 18,
+      "trailing": 1,
+      "integer_pairs_sha256": "5741f3b920fe9cccfe876c8bcd8533709e5ca855ddcbbc9204a523267281d2e5",
+      "speaker": "dylan",
+      "speaker_id": 2878,
+      "request_sha256": "4ec093eba05fc2cceca060c9bf2a5c2c37e35c1e1acde15e0e53b3eb7a67b5b0"
+    },
+    "vivian-fast": {
+      "rows": 39,
+      "trailing": 1,
+      "integer_pairs_sha256": "2f40c22e8bc2a0e62ca8b7febc1cc4b23e4e5348a3277965117499eb4ae39b21",
+      "speaker": "vivian",
+      "speaker_id": 3065,
+      "request_sha256": "21af62370fe7930476d1b659fd9567423202e88b4c5da16c46878033eb1af614"
+    },
+    "vivian-slow": {
+      "rows": 39,
+      "trailing": 1,
+      "integer_pairs_sha256": "ab9d8a0c5ed73c9ba26a5b5c1ffb181a4b73c83fb9fafb2dba18fa4578b2be44",
+      "speaker": "vivian",
+      "speaker_id": 3065,
+      "request_sha256": "e6e3486f615cf9b37567ae4ac1e0dc075177571c6cf0a12c036b21d5345b8dc3"
+    },
+    "ryan-fast": {
+      "rows": 39,
+      "trailing": 1,
+      "integer_pairs_sha256": "9d3907a75c7fc26f31977635526c00cf5bfcff451a9e4b872b645175f08cc81c",
+      "speaker": "ryan",
+      "speaker_id": 3061,
+      "request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04"
+    },
+    "ryan-slow": {
+      "rows": 39,
+      "trailing": 1,
+      "integer_pairs_sha256": "67ae5130f2e37913514c1c50763195b04183da5b165753021cdfc340865b4897",
+      "speaker": "ryan",
+      "speaker_id": 3061,
+      "request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175"
+    }
+  },
+  "actual_serve_source": {
+    "include/q4t/audio/tts_generation.h": "55899e7aa3ccc6c2a5f359eccd1c179b5d27a3f45ef5559f40f6c8e47f0d560e",
+    "include/q4t/audio/tts_config.h": "de5c33c51e6bf54a22eaaa8f4a0e80bd6bcfbf0bff6d838858ca35d063047ba6",
+    "include/q4t/text/tokenizer.h": "7bb4d249805ab904fb5b8717b983d2dd939cf5421a72e9fa67953bd4ebd59f50",
+    "src/audio/tts_generation.cpp": "4151769461a6ef69d73358c140e20d54184629c6973a95c12b517e7403379826",
+    "src/text/tokenizer.cpp": "15159b888fa4d593c1bdce4e402c3c1f88bb0acacfa089a92c25057b1d5dc541",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "src/server/chat_speech_prompt.cpp": "b6847dec97f91aa6815b347a882fbbaf537352ccd01c0b3c26d5d695039ad34a",
+    "src/server/chat_tts_execution.cpp": "c89f9fae047cd9948eaa9c0ea8e69f8401bea9d51c6bb938a16fcb5a4d5cdbb4",
+    "src/audio/tts_model.cu": "06c7a836130d355f62e9fc339973dacc2771ceb162cf2234567048fc7269e8e0"
+  },
+  "engine_source": "816102050793e35726ed663045a2b4db5aaea4b2",
+  "engine_sha256": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+  "model_weights_loaded": 0,
+  "gpu_models": 0,
+  "forward_calls": 0,
+  "prompt_rows": 311,
+  "upstream_formatters_sha256": "e1da450732857c1f5fe3e36ebab85db2f6dc6a48caaff6973f463384e30275e4",
+  "upstream_assembly_sha256": "25c42656bcf810f06ef6bc1839bd7083f3c8cfedac3a147c4060b4262b1c96a0",
+  "sampler_configuration": {
+    "sample": true,
+    "temperature": 0.9,
+    "top_k": 50,
+    "top_p": 1.0,
+    "repetition_penalty": 1.05,
+    "min_new_tokens": 2
+  },
+  "negative_controls": [
+    "Ryan fast versus Ryan slow",
+    "Ryan fast versus Vivian fast",
+    "Eric versus Dylan dialect and speaker"
+  ],
+  "beyond_scope": [
+    "learned embedding values",
+    "autoregressive numerical path",
+    "RNG and acoustic code draws",
+    "human listening"
+  ],
+  "reference_versions": {
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2",
+    "huggingface_hub": "0.36.0",
+    "torch": "2.14.0+cpu"
+  },
+  "additional_compatibility_comparison": {
+    "transformers": "5.16.1",
+    "tokenizers": "0.23.2",
+    "all_rows_identical": true
+  }
+}
