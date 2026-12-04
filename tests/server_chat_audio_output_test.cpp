@@ -355,6 +355,117 @@ Q4T_TEST(chat_audio_output_history_preserves_additional_text_and_atomic_batch) {
   return true;
 }
 
+Q4T_TEST(chat_audio_history_split_text_is_the_same_utterance) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto id = NewObjectId(ObjectKind::kAudio);
+  const std::string spoken = "会议下午三点。";
+  Q4T_CHECK(PublishChatAudioHistory(objects, Access(), id, std::time(nullptr),
+                                    spoken, SpeechFormat::kWav, Receipt())
+                .ok());
+  auto request = History(id);
+  const auto parts = Parse(R"([
+    {"type":"text","text":"会议",
+     "prompt_cache_breakpoint":{"mode":"explicit","ttl":"30m"}},
+    {"type":"text","text":"下午"},{"type":"text","text":"三点。"}])");
+  Set(&Field(request, "messages").array.front(), "content", parts);
+  Json resolved;
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  const auto& message = resolved.GetArray("messages")->array.front();
+  Q4T_CHECK(OutputJson(*message.Find("content")) == OutputJson(parts));
+  Q4T_CHECK(!message.Has("audio") && HasChatAudioHistory(request));
+  std::string prompt, param;
+  std::vector<VisionItem> media;
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &prompt, &media, &param));
+  Q4T_CHECK(prompt.find(spoken) != prompt.npos &&
+            prompt.find(spoken) == prompt.rfind(spoken));
+  const auto unchanged = OutputJson(resolved);
+  Q4T_CHECK(ResolveChatAudioHistory(&objects, Access("client:other"), request,
+                                    &resolved)
+                .http_status == 404);
+  Q4T_CHECK(OutputJson(resolved) == unchanged);
+  return true;
+}
+
+Q4T_TEST(chat_audio_history_distinct_text_parts_keep_the_scalar_boundary) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto id = NewObjectId(ObjectKind::kAudio);
+  const std::string spoken = "meeting";
+  Q4T_CHECK(PublishChatAudioHistory(objects, Access(), id, std::time(nullptr),
+                                    spoken, SpeechFormat::kWav, Receipt())
+                .ok());
+  auto request = History(id);
+  auto& message = Field(request, "messages").array.front();
+  std::string expected, param;
+  std::vector<VisionItem> media;
+  Json resolved;
+  Set(&message, "content", String("meeting notes"));
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &expected, &media, &param));
+  Q4T_CHECK(expected.find("meeting notes\nmeeting") != expected.npos);
+  Set(&message, "content", Parse(R"([{"type":"text","text":"meeting"},
+                                     {"type":"text","text":" notes"}])"));
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  std::string observed;
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &observed, &media, &param));
+  Q4T_CHECK(observed == expected);
+  Set(&message, "refusal", String(spoken));
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &observed, &media, &param));
+  Q4T_CHECK(observed.find("meeting notes\n\nmeeting") != observed.npos);
+  Q4T_CHECK(observed.find("meeting notes\nmeeting") == observed.npos);
+  Set(&message, "refusal", String("meeting notes"));
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &observed, &media, &param));
+  Q4T_CHECK(observed == expected);
+  Q4T_CHECK(message.GetString("refusal") == "meeting notes");
+  return true;
+}
+
+Q4T_TEST(chat_audio_history_refusal_parts_remain_renderable) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto id = NewObjectId(ObjectKind::kAudio);
+  const std::string spoken = "I decline.";
+  Q4T_CHECK(PublishChatAudioHistory(objects, Access(), id, std::time(nullptr),
+                                    spoken, SpeechFormat::kWav, Receipt())
+                .ok());
+  auto request = History(id);
+  auto& message = Field(request, "messages").array.front();
+  Json resolved;
+  std::string prompt, param;
+  std::vector<VisionItem> media;
+  for (const auto& refusal : {spoken, std::string("Other refusal.")}) {
+    Set(&message, "content",
+        Array({Object(
+            {{"type", String("refusal")}, {"refusal", String(refusal)}})}));
+    Q4T_CHECK(
+        ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+    Q4T_CHECK(PrepareChatPrompt(resolved, {}, &prompt, &media, &param));
+    Q4T_CHECK(prompt.find(spoken) != prompt.npos &&
+              prompt.find(spoken) == prompt.rfind(spoken));
+    Q4T_CHECK(prompt.find(refusal) != prompt.npos);
+    if (refusal != spoken) {
+      const auto& normalized = resolved.GetArray("messages")->array.front();
+      Q4T_CHECK(normalized.GetString("refusal") == refusal);
+      Q4T_CHECK(normalized.GetString("content") == spoken);
+    }
+  }
+  Set(&message, "refusal", String("Separate refusal."));
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &prompt, &media, &param));
+  Q4T_CHECK(prompt.find("Other refusal.\n\nSeparate refusal.") != prompt.npos);
+  Q4T_CHECK(prompt.find(spoken) != prompt.npos);
+  return true;
+}
+
 Q4T_TEST(
     chat_audio_output_history_rejects_incomplete_receipt_and_expired_publish) {
   Fixture fixture;
