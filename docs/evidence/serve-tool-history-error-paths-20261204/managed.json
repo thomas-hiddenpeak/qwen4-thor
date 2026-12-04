@@ -1,0 +1,132 @@
+{
+  "status": "VERIFIED_MANAGED_TOOL_HANDOFF",
+  "run_directory": "switch-01",
+  "registered_prior_revision": 684,
+  "programs": {
+    "primary": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+    "fallback": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe"
+  },
+  "record_read": {
+    "revision": 682,
+    "desired": "STOPPED"
+  },
+  "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+  "clients": "openai-node 7.47.0",
+  "primary_error_param": "messages[2].tool_call_id",
+  "tool_name": "read_project_release",
+  "actual_call_id": "call_chatcmpl-auto-973e587754f982cd685be1af208acd71_0",
+  "completed_after_fallback": true,
+  "streamed_tool_result": {
+    "revision": 682,
+    "desired": "STOPPED"
+  },
+  "finish": [
+    "stop"
+  ],
+  "completion_tokens": 23,
+  "independent_answer": "42",
+  "statuses": [
+    400,
+    200,
+    200,
+    200
+  ],
+  "same_guardian": true,
+  "fallback_consumed": true,
+  "owned_gateway_signal": "SIGABRT",
+  "distinct_requests": 4,
+  "sdk_requests": 4,
+  "raw_requests": 0,
+  "model_starts": 2,
+  "registered_files_unchanged": 20,
+  "strict_samples": 369,
+  "lease": "730d419cbb249aa9f3af3c576da42ead130072f45bfc1410ea07f0b9f1f38929",
+  "private_tree_released": true,
+  "evidence_sha256": {
+    "plan.json": "7ca3fe086a54706a17a34e0ae554ea179a5adb4e3b31bcadb7d7801f75816ca7",
+    "business.json": "630dd89ba0629af17d2e19a37da4f7746a037ffc64f7c0d0acc85af0c88ef2ac",
+    "result.json": "017dbcb40f84273ae85b576017f705d82def7d1e2beabf0957bcc17c2be45d18",
+    "lease/exit.json": "730d419cbb249aa9f3af3c576da42ead130072f45bfc1410ea07f0b9f1f38929",
+    "lease/nvml-queries.jsonl": "9679057aff8f0013ecd19cf8874ce1efbfe731a3d7cd02a54c01ebf806ab0b33",
+    "injected.json": "cfd01616df2b86cadb23b53299dd0e0ffe500ad0102841ce0b5cbce83c7cbdb2",
+    "primary-observed.json": "e3be73723616a472362d83f8dc01e23658911f91e8b32ceea42bbbe9fb840d56",
+    "fallback-observed.json": "165c2cf3892284de01ce79c13ecd118ee2c290410481679f2b6d11daf1b84e1a",
+    "primary-sdk.json": "ef7e641c0b920ddbc0b8a4eabb8013105cad8d8758de1cfeb05547a6653df0db",
+    "fallback-sdk.json": "05b644318d913c74e1bf88602866141954db732b4be8fadc4e0ae556a8c3487c",
+    "primary-exchange-1.request.json": "eb873b9d5228c6e6455566c7f75ede37fb301b799955ca0e77bc43dcb025e62c",
+    "primary-exchange-1.wire": "1e8c8f6cbf65e06f5442f0a8e14ca00bcc69c9131b57cbf90502f06349bd78be",
+    "primary-exchange-2.request.json": "5d1f70d260c77ef76ace9fa91e0cacb09610ece7427eee1516ba94da1f07de7a",
+    "primary-exchange-2.wire": "c66600a4e74ece4496d0545466995781585c127de0bb2b778df534cf3a352ffb",
+    "fallback-exchange-1.request.json": "5eeb3278cf6c4040421c5674700a5bf4dae3c9708e7f73f057caf248a18169b8",
+    "fallback-exchange-1.wire": "843bd39343b8205b17c86ecb53a13954c681b2dc0c2350e1f456c5b7f246e17f",
+    "fallback-exchange-2.request.json": "9b73597aa78b378ce3320b8bfb19a66097032982cf7eb3d03b74ee2514ef715d",
+    "fallback-exchange-2.wire": "de126febe52f0ab3fb280a69268012b1ca56925e0299606ffd1a4ae1f7a24aa3"
+  },
+  "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a",
+  "previous_reader": "1a8f4cdd480d9530d7355d300f8948d001b0cd4086247bbc85ef9235337e8c2f",
+  "accepted_capacities": {
+    "primary": "8b281736346078b3c745df8851c00c8f75e592094ddca74fc11dd4a934681015",
+    "light": "f6c3bb41b539547087020db668f2b9d5c64d2206ff4199d823bab8b62a560a81"
+  },
+  "prior_profiles": {
+    "primary": "f3453bdb3850748fb3e6f72bbb88e774ecfaa43661abc216f4221aa34d68c7ff",
+    "light": "3431908cc2d4a721a516f8d91f16908553ed3a9f79f600fec452c6163edd8d21"
+  },
+  "rejected_capacity_mutations": 38,
+  "both_previous_profiles_reconstructed": true,
+  "capacity_qualification": "2f80cf8a63975142ae2d55d0316e54402f7546483664b1ebfe816ade1fd256c5",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "managed_actor": "tools/serve_chat_input/managed_tool_continuation.mjs",
+  "actor_cpu_replay": {
+    "status": "PASS",
+    "source": "replay of recorded native TLS exchanges",
+    "model_starts": 0,
+    "sdk": "node-7.47.0",
+    "original_exchange_numbers": [
+      5,
+      7,
+      8,
+      9
+    ],
+    "statuses": [
+      400,
+      200,
+      200,
+      200
+    ],
+    "request_ids": [
+      "req-09fd9fd3349baee931945ee235a81e94",
+      "req-03a270ce18d73fbed64ea22ee7499ae7",
+      "req-7766de26dfad147d2558a9f2e940efcb",
+      "req-6b9e03dc4421c09cddc3c1561145ab29"
+    ],
+    "rejected_before_request": [
+      "mismatched call ID",
+      "mismatched document hash"
+    ],
+    "actor_sha256": "6b832e85520d733dfde245c2134ed3ca45a238e34cab6c4174cf3283a7c2c570",
+    "loader_sha256": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+    "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+    "observed_output": {
+      "revision": 682,
+      "desired": "STOPPED"
+    },
+    "independent_chat": "42"
+  },
+  "measured_source": "75e34e451887ea9a23a91279f79e027ec524af2b",
+  "reviewed_source": "b6929ecf35605133b144423437896734f52aa488",
+  "previous_installed_manifest": "6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d",
+  "accepted_candidate_manifest": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+  "device_registration_performed": false
+}

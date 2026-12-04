@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主配置生成查询 Files 发行记录的工具调用后，隔离网关退出。原监护进程切到已登记的 rev684，官方 Node SDK 将刚获得的调用 ID 和本机文件的读取结果回填。旧版在 SSE 中返回 rev682 和 STOPPED，随后普通 Chat 答出 42。指标记录了两次模型启动与四条业务请求，测试结束时端口和进程均已回收。两档容量记录可还原上一版，工具历史修复待设备登记。 [工具回填、进程与租约回执](evidence/serve-tool-history-error-paths-20261204/managed.json)
+
 对 Ryan 的两条原始请求，官方 CPU 实现独立生成了 2.24 秒和 5.28 秒的语音。原生原版首次在第二帧选择了不同的声学码。改用请求内共享的采样序列后，原生候选在同一种子下独立生成，快读的 448 个码、慢读的 1,056 个码均逐项与官方一致。独立 ASR 没有收到原文，两段都转写为“你好，会议下午三点开始。”。原始错句仍保留；候选待服务入口验收，人工听感待验。 [音频、声学码与独立转写](evidence/serve-builtin-speech-20261204/upstream-generation.json)
 
 主、轻两档各用 10 条官方 SDK 请求验证了工具回填。Python SDK 保留了空的 function_call 和真实 tool_calls；两档均读到本机发行记录，流式返回 rev682、STOPPED，随后独立 Chat 回答 42。两个旧的公开测试仍把孤立函数结果定位到整条消息。已在本机复现，并将两处期望改为实际返回的 messages[0].role，两项及三项相邻合同均通过。容量校验拒绝了 50 个篡改样例。接下来验证已登记旧包接手未完成的工具回合。 [两档实测](evidence/serve-legacy-history-paths-20261204/profiles.json) [公开用例复核](evidence/serve-legacy-history-paths-20261204/host-contracts.json)
