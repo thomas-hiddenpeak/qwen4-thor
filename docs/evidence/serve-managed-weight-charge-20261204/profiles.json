@@ -1,0 +1,130 @@
+{
+  "status": "PASS_PRIMARY_AND_LIGHT_SPEECH_UPLOAD_RECOVERY",
+  "registered_default": 680,
+  "issued": false,
+  "capacities": {
+    "light": {
+      "mtp_enabled": false,
+      "source": "fbdfe8420ee71357ec64baad1a7e0b36dc12528a",
+      "engine": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+      "protocol": "fa7b65fc059f87f804c4781e5a1c47f016f864fc42e927f38144c2c7f8e5c952",
+      "model_starts": 1,
+      "sdk_calls": 6,
+      "cuda_monitor_samples": 83,
+      "same_process": true,
+      "core_ready": true,
+      "oom_kills": 0,
+      "core_chats": [
+        "42",
+        "42"
+      ],
+      "asr_refusal": {
+        "message": "ASR weight upload headroom unavailable",
+        "type": "service_unavailable_error",
+        "code": "asr_resource_exhausted",
+        "param": null
+      },
+      "tts_refusal": {
+        "message": "TTS weight upload headroom unavailable",
+        "type": "service_unavailable_error",
+        "code": "tts_resource_exhausted",
+        "param": null
+      },
+      "asr_recovered": "甚至出现交易几乎停滞的情况。",
+      "tts_pcm_rate": 24000,
+      "tts_pcm_frames": 30720,
+      "tts_wav_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+      "registered_revision": 680,
+      "protected_files": 20,
+      "startup_required_bytes": 114234016052,
+      "startup_available_bytes": 124126937088,
+      "actual_growth": {
+        "asr": {
+          "core_bytes": 37634048,
+          "cgroup_bytes": 37523456
+        },
+        "tts": {
+          "core_bytes": 36655104,
+          "cgroup_bytes": 37670912
+        }
+      },
+      "receipts": {
+        "verified": "672d412ae26f07c2e5f4023e6a2b6cb8cb4dd75a0bd5dbf4e2743b7cf401e77f",
+        "lease": "9c57cee860303219daeb46dd1a45a18b3981e7d391f4d505b76f0624f8b606b6",
+        "nvml": "c39d92195ef1e4db96f8de6b011280e0e11aa1b4f3b9d0ba1e8dc3c8d7c3d52c",
+        "domain": "9f9aaf6904b6bd282bf798f58830c980a552d8b539c8d542b39e3bbf26e73d5b",
+        "plan": "f835678c50a6edf38ce5835a05c0d153b8bdfb31feae6698d27d2ffff0c62296",
+        "config": "f718e5add16af1808b70cff26d574c60788c9720b4a06bf9a60539b1085d451e"
+      }
+    },
+    "primary": {
+      "mtp_enabled": true,
+      "source": "060c2fdd752b7dd516008832def376731d7d939d",
+      "engine": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+      "protocol": "fa7b65fc059f87f804c4781e5a1c47f016f864fc42e927f38144c2c7f8e5c952",
+      "model_starts": 1,
+      "sdk_calls": 6,
+      "cuda_monitor_samples": 78,
+      "same_process": true,
+      "core_ready": true,
+      "oom_kills": 0,
+      "core_chats": [
+        "42",
+        "42"
+      ],
+      "asr_refusal": {
+        "message": "ASR weight upload headroom unavailable",
+        "type": "service_unavailable_error",
+        "code": "asr_resource_exhausted",
+        "param": null
+      },
+      "tts_refusal": {
+        "message": "TTS weight upload headroom unavailable",
+        "type": "service_unavailable_error",
+        "code": "tts_resource_exhausted",
+        "param": null
+      },
+      "asr_recovered": "甚至出现交易几乎停滞的情况。",
+      "tts_pcm_rate": 24000,
+      "tts_pcm_frames": 30720,
+      "tts_wav_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+      "registered_revision": 680,
+      "protected_files": 20,
+      "startup_required_bytes": 120783008684,
+      "startup_available_bytes": 124115255296,
+      "actual_growth": {
+        "asr": {
+          "core_bytes": 33554432,
+          "cgroup_bytes": 35127296
+        },
+        "tts": {
+          "core_bytes": 36700160,
+          "cgroup_bytes": 36913152
+        }
+      },
+      "receipts": {
+        "verified": "e4c9ee6c98f879a8e85a56450113b7033a1ce9b6852e74d49c94fd509f4227af",
+        "lease": "a2d8337bf5b6aa00181385fefc8b5fa24f513dafe8ed011248fb5d89704f9032",
+        "nvml": "6fd3529673158a522d8e2ce22758419a5246d696f1ecbfa5bb5658e40b2505c7",
+        "domain": "682276c19c855a9131d4a90b4cb7cf2a629e5a43743370cb7a37752599370f12",
+        "plan": "ce64efdcb1a5591701bb131928d310663d0d811f5b32ca2b580aac6090a300f4",
+        "config": "75dde66d0586c13c024814f8472391b73eae06f457e566fb4be31750a0dda570",
+        "live_command": "e5fe0c245550b0bed687e9e48513723609070197d6828cbb81e02b0ac060f785",
+        "live_capabilities": "f31516bb9307de366591923560e97e3d7a791cae9728c2b2d5e14eb2ea5bec5a"
+      }
+    }
+  },
+  "independent_leases": 2,
+  "successful_model_starts": 2,
+  "successful_sdk_calls": 12,
+  "original_observer_aborted_model_starts": 1,
+  "original_observer_sdk_calls": 1,
+  "original_observer_receipt": "1a64707d823d3997b830f61616b9329c4a2770885650acd2a9ba66b8fd485bb4",
+  "native_replay_callers_build": {
+    "q4t_tts_synthesis": "c7ae26b716160cf6a061205ae0f8c5a48e0a0e30203ecd3d6c806fd835867eb4",
+    "q4t_tts_icl_synthesis": "19b3f7b010525101557cd87edd47c9ae54a79a392d4781654aae96443eb20e01"
+  },
+  "cold_nvml_test": false,
+  "listening_evaluated": false,
+  "global_physical_limit_proved": false
+}
