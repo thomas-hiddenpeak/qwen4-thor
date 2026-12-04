@@ -1,5 +1,6 @@
 // This standalone CPU target supplies CUDA entry points only to its own process.
 #include "cuda_memory_backend.h"
+#include "q4t/server/speech_weight_upload.h"
 #include "q4t/test.h"
 
 namespace {
@@ -15,11 +16,17 @@ struct Calls {
       q4t::runtime::CudaQuotaRejection::kNone;
 } calls;
 int buffer;
+int observations = 0;
+uint64_t available = 0;
 }  // namespace
 
 namespace q4t::runtime {
 namespace {
 CudaQuotaRejection last = CudaQuotaRejection::kNone;
+}
+bool CanAllocateOptionalMemory(uint64_t bytes) {
+  ++observations;
+  return available >= bytes;
 }
 CudaQuotaRejection LastCudaQuotaRejection() noexcept { return last; }
 void ClearCudaQuotaRejection() noexcept { last = CudaQuotaRejection::kNone; }
@@ -119,5 +126,38 @@ Q4T_TEST(speech_weight_storage_preserves_quota_error_and_clears_stale_state) {
                               CudaStorage::kReadOnlySpeechWeights);
   Q4T_CHECK(result.exhausted() && !result.quota_exhausted && !p);
   Q4T_CHECK(calls.managed == 1 && calls.ordinary == 0);
+  return true;
+}
+
+Q4T_TEST(speech_weight_upload_rechecks_after_a_window_of_destination_bytes) {
+  using q4t::server::SpeechWeightUploadBudget;
+  constexpr auto chunk = SpeechWeightUploadBudget::kChunkBytes;
+  SpeechWeightUploadBudget budget;
+  observations = 0;
+  available = SpeechWeightUploadBudget::kHostMargin;
+  Q4T_CHECK(budget.Admit(0) && observations == 0);
+  Q4T_CHECK(budget.Admit(chunk / 4) && observations == 1);
+  available = 0;
+  Q4T_CHECK(budget.Admit(3 * chunk / 4) && observations == 1);
+  Q4T_CHECK(!budget.Admit(1) && observations == 2 && budget.declined());
+  available = SpeechWeightUploadBudget::kHostMargin;
+  Q4T_CHECK(!budget.Admit(1) && observations == 2);
+  SpeechWeightUploadBudget retry;
+  Q4T_CHECK(retry.Admit(chunk) && !retry.declined() && observations == 3);
+  return true;
+}
+
+Q4T_TEST(speech_weight_upload_checks_before_copying_across_a_window) {
+  using q4t::server::SpeechWeightUploadBudget;
+  constexpr auto chunk = SpeechWeightUploadBudget::kChunkBytes;
+  SpeechWeightUploadBudget budget;
+  observations = 0;
+  available = SpeechWeightUploadBudget::kHostMargin;
+  Q4T_CHECK(budget.Admit(chunk - 1));
+  --available;
+  Q4T_CHECK(!budget.Admit(2) && observations == 2 && budget.declined());
+  SpeechWeightUploadBudget oversized;
+  Q4T_CHECK(!oversized.Admit(chunk + 1) && oversized.declined());
+  Q4T_CHECK(observations == 2);
   return true;
 }

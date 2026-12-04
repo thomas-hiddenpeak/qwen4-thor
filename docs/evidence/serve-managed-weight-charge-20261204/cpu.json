@@ -1,0 +1,29 @@
+{
+  "status": "PASS_TARGETED_CPU",
+  "date": "2026-12-04",
+  "model_starts": 0,
+  "cuda_calls_on_device": 0,
+  "kernel_evidence_tests": 27,
+  "upload_and_device_error_tests": 12,
+  "kernel_tests_output": "dbb212ef4c90d2b5c0df23a39f3994e9d475f73adca2f32d642f7d632fe18a1f",
+  "upload_tests_output": "86805d1519dc5a2b8c1aed159eaa985a87b45347d5f21d7d58d3ef5b16011984",
+  "host_executable": "9821f3760f591baa8ef2f4fd55bce1d702ddd37a2334c34038f3dc692d270f36",
+  "files": {
+    "cmake/ChatProtocolIdentity.cmake": "8cdf5ec06df6e055414405dd22836bb64fd2d464edbdf74ecc7a9a3d61be3359",
+    "include/q4t/server/speech_weight_upload.h": "48a17bdb55a016fa995d2dd8998b98b456a98fc2f366d8d853e94dcce4bca6c3",
+    "include/q4t/server/tts_upload.h": "35587c80a7e2422439ae255fa26c463c00e15d2a4663391e6d08a1f19a61b72b",
+    "src/server/chat_asr_backend.cpp": "52e9eda9fd05ff8e7a233bce16d98500953e6f66bbf97eaa8502a3394cc27129",
+    "src/server/chat_tts_backend.cpp": "1d04a90d90965ff43f2f69850d489301bb42c7aec4f95b4d681aec8f4982e05b",
+    "src/server/tts_upload.cpp": "db5cb6028d60e44bf9c18438a06043ed113a323d98765857ab4b4b02d486673b",
+    "tests/server_speech_weight_memory_test.cpp": "6b16e3ef222eb6bfcb4c59b05712e945e3b5a1392702d060c9470a3746b5facc"
+  },
+  "coverage": [
+    "destination-byte windows",
+    "shrink between two chunks",
+    "partial window crossing",
+    "oversized chunk",
+    "retry with fresh budget",
+    "distinct quota and device errors"
+  ],
+  "gpu_business": "pending"
+}

@@ -300,6 +300,7 @@ set(protocol_inputs
   src/server/tts_assets.cpp
   include/q4t/server/tts_service.h
   src/server/tts_service.cpp
+  include/q4t/server/speech_weight_upload.h
   include/q4t/server/tts_upload.h
   src/server/tts_upload.cpp
   include/q4t/audio/tts_synthesis.h

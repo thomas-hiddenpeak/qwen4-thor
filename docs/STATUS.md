@@ -1,5 +1,13 @@
 # 当前状态（2026-12-04）
 
+语音权重改动的两项公开主机检查都发现 6 个服务源码摘要尚未更新。Thor 复现了同一差异；复核实现后补登记 1 个新头文件、更新 5 个原有条目。1,423 个源码锚点和原有 41 个变异检查均通过，逐项恢复任一旧值都会被拒绝。1,123 个编译协议输入和已测引擎的摘要均与业务短验一致。 [原失败与定向复验](evidence/serve-managed-weight-charge-20261204/inventory.json)
+
+主配置启用 MTP 后也通过了语音权重写入受压短验。主、轻配置各用同一进程完成 6 个官方 SDK 请求，两次内存拒绝后 Chat 均返回 42。恢复余量后，两档转写相同，合成 WAV 的摘要也完全一致。两份租约分别记录了 78 和 83 次设备采样。主配置另核对了实际进程的 114 项启动参数和 TLS 返回的能力声明。设备仍登记 rev680，整机物理硬限额还有待验证。 [双配置业务记录](evidence/serve-managed-weight-charge-20261204/profiles.json)
+
+隔离配置上，ASR 和 TTS 的真实权重读取进程退出后，原模型的驻留内存又分别增长了 35.9 和 35.0 MiB。此时把可用余量收紧到 384 MiB，两次上传分别返回专属的 HTTP 503，已发布的辅助权重均为 0 字节。原进程在两次拒绝后都答出 42。恢复余量后，中文转写正确，语音合成返回 24 kHz、30,720 帧的单声道 WAV。整轮 1 次启动、6 个 SDK 请求、83 次严格采样，内核 OOM 为零。初次观测过早退出的记录已保留。设备默认仍登记 rev680。 [实机请求、内核计数与首轮记录](evidence/serve-managed-weight-charge-20261204/business.json)
+
+在 Thor 独立的 128 MiB 内存域中，按生产 ASR 的 CUDA 路径写入 32 MiB 后，GPU 核对了全部 8,388,608 个字。256 MiB 分配也返回成功，进程却在写入阶段被内核终止。CPU 先写的对照出现同样结果。ASR 和 TTS 的候选实现现按最多 4 MiB 目标数据复查既有 512 MiB 余量，普通 CUDA 错误仍走设备故障路径。39 项定向主机检查通过，服务实际受压、同进程 Chat 和转写恢复待验。 [设备计量](evidence/serve-managed-weight-charge-20261204/device.json) · [主机回归](evidence/serve-managed-weight-charge-20261204/cpu.json)
+
 主配置和轻量配置的真实模型均已通过 Files 过期策略业务短验。官方 Node SDK 的拆分字段和浏览器 JSON Blob 分别保存了 3600、7200 秒的有效期，按文件 ID 读回的项目记录逐字节相同。另一客户读取返回 404，混用编码返回 400，原模型继续答出 42。共 2 次模型启动、12 次 SDK 请求和 4 次原始 multipart 请求。另行离线采集的四个 Python 和两个 Node SDK 均产生拆分字段。短验时登记版本为 rev680，Files 候选待发行。 [模型业务记录](evidence/serve-file-expiration-form-20261204/business.json)
 
 Files 上传的原生 TLS 入口已复现并修复过期策略解析缺口。旧版把 JSON 形式的 `expires_after` 返回为 HTTP 400。修复后的对象存储可以读回 SDK 拆分字段、JSON 对象和浏览器 Blob 上传的三个文件，过期时间与内容均相符。八种无效请求均返回 400，另一客户的三次读取返回 404。主机短验启动模型 0 次，模型业务短验及设备发行待办。 [原请求与定向验证](evidence/serve-file-expiration-form-20261204/cpu.json)

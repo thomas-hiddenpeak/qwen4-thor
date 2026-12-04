@@ -7,13 +7,14 @@
 #include "object_protocol.h"
 #include "q4t/runtime/system_memory.h"
 #include "q4t/server/request_diagnostics.h"
+#include "q4t/server/speech_weight_upload.h"
 #include "q4t/server/tts_assets.h"
 
 namespace q4t::server {
 namespace {
 using Clock = std::chrono::steady_clock;
 using object_detail::Error;
-constexpr uint64_t kHostMargin = 512ULL << 20;
+constexpr auto kHostMargin = SpeechWeightUploadBudget::kHostMargin;
 }  // namespace
 
 AsrHealth& ChatServer::TtsHealth(audio::TtsVariant variant) {
@@ -251,15 +252,20 @@ ObjectReply ChatServer::EnsureNativeTts(bool weights,
         }
       }
       TtsBoundWeights bound;
+      SpeechWeightUploadBudget budget;
       const auto upload = UploadTtsWeights(
           assets, {talker, kNativeTtsWeightBytes},
-          {codec, audio::TtsConfig::kCodecDecoderBytes}, &bound, cancelled);
+          {codec, audio::TtsConfig::kCodecDecoderBytes}, &bound, cancelled,
+          nullptr, &budget);
       if (!upload.ok()) {
         if (upload.device_error != cudaSuccess) {
           AbortBackendExecution();
           return fail(AsrFailure::kDevice, "TTS weight upload failed");
         }
         if (cancelled()) return interrupted();
+        if (budget.declined())
+          return fail(AsrFailure::kResource,
+                      "TTS weight upload headroom unavailable");
         return fail(AsrFailure::kAssets, "TTS weight binding failed");
       }
       if (execution) execution->Completed();

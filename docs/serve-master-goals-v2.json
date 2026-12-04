@@ -13699,6 +13699,11 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/inventory.json",
+        "evidence/serve-managed-weight-charge-20261204/profiles.json",
+        "evidence/serve-managed-weight-charge-20261204/business.json",
+        "evidence/serve-managed-weight-charge-20261204/device.json",
+        "evidence/serve-managed-weight-charge-20261204/cpu.json",
         "evidence/serve-model-asset-headroom-20261203/registered-base.json",
         "evidence/serve-model-asset-headroom-20261203/business.json",
         "evidence/serve-optional-memory-20261203/business.json",
@@ -14023,6 +14028,24 @@
             "delivery": "evidence/serve-model-asset-headroom-20261203/delivery.json"
           }
         }
+      },
+      "speech_weight_upload_headroom_20261204": {
+        "state": "primary_and_light_live_upload_recovery_verified",
+        "isolated_processes": 4,
+        "device_model_starts": 0,
+        "focused_cpu_checks": 39,
+        "upload_window_bytes": 4194304,
+        "observed_margin_bytes": 536870912,
+        "whole_device_enforcement": false,
+        "separate_http_validation": "evidence/serve-managed-weight-charge-20261204/business.json",
+        "successful_model_starts": 2,
+        "successful_sdk_calls": 12,
+        "initial_observer_aborts": 1,
+        "physically_issued": false,
+        "capacity_receipt": "evidence/serve-managed-weight-charge-20261204/profiles.json",
+        "primary_strict_samples": 78,
+        "light_strict_samples": 83,
+        "inventory_repair": "evidence/serve-managed-weight-charge-20261204/inventory.json"
       }
     },
     {

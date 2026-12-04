@@ -1,0 +1,58 @@
+{
+  "status": "PASS_TARGETED_INVENTORY_REPAIR",
+  "failed_public_head": "cb5197db77405b653b29be495182aca292c24b24",
+  "original_jobs": [
+    {
+      "event": "pull_request",
+      "run_id": 47302227373,
+      "job_id": 144936354085,
+      "conclusion": "failure",
+      "step": "Check serve surface inventory freshness",
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47302227373/job/144936354085"
+    },
+    {
+      "event": "push",
+      "run_id": 47302219477,
+      "job_id": 144936329446,
+      "conclusion": "failure",
+      "step": "Check serve surface inventory freshness",
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47302219477/job/144936329446"
+    }
+  ],
+  "original_errors": [
+    "sources_sha256 requires renewed review: ['cmake/ChatProtocolIdentity.cmake', 'include/q4t/server/speech_weight_upload.h', 'include/q4t/server/tts_upload.h', 'src/server/chat_asr_backend.cpp', 'src/server/chat_tts_backend.cpp', 'src/server/tts_upload.cpp']"
+  ],
+  "reproduced_on_thor": true,
+  "revised_source_anchors": [
+    "cmake/ChatProtocolIdentity.cmake",
+    "include/q4t/server/speech_weight_upload.h",
+    "include/q4t/server/tts_upload.h",
+    "src/server/chat_asr_backend.cpp",
+    "src/server/chat_tts_backend.cpp",
+    "src/server/tts_upload.cpp"
+  ],
+  "one_at_a_time_rejections": {
+    "cmake/ChatProtocolIdentity.cmake": "sources_sha256 requires renewed review: ['cmake/ChatProtocolIdentity.cmake']",
+    "include/q4t/server/speech_weight_upload.h": "sources_sha256 requires renewed review: ['include/q4t/server/speech_weight_upload.h']",
+    "include/q4t/server/tts_upload.h": "sources_sha256 requires renewed review: ['include/q4t/server/tts_upload.h']",
+    "src/server/chat_asr_backend.cpp": "sources_sha256 requires renewed review: ['src/server/chat_asr_backend.cpp']",
+    "src/server/chat_tts_backend.cpp": "sources_sha256 requires renewed review: ['src/server/chat_tts_backend.cpp']",
+    "src/server/tts_upload.cpp": "sources_sha256 requires renewed review: ['src/server/tts_upload.cpp']"
+  },
+  "inventory_sha256": "a3b9a2bddb1eb9123b6859c49daa74a41a974f53fdc8df8feac13fb62cd34143",
+  "canonical_self_check": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "unchanged_protocol_inputs": 1123,
+  "measured_executable_sha256": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+  "registered_candidate": false,
+  "new_gpu_starts": 0
+}

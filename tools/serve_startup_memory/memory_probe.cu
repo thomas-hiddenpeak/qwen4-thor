@@ -7,11 +7,13 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <thread>
+#include <vector>
 
 namespace {
 constexpr size_t kBytes = size_t{256} << 20;
@@ -33,6 +35,14 @@ __global__ void TransformPageable(uint32_t* data, size_t words) {
   for (size_t i = blockIdx.x * blockDim.x + threadIdx.x; i < words;
        i += size_t{gridDim.x} * blockDim.x)
     data[i] ^= kDeviceMask;
+}
+
+__global__ void CheckWeightWords(const uint32_t* data, size_t words,
+                                 unsigned* mismatches) {
+  for (size_t i = blockIdx.x * blockDim.x + threadIdx.x; i < words;
+       i += size_t{gridDim.x} * blockDim.x) {
+    if (data[i] != (static_cast<uint32_t>(i) ^ kMask)) atomicAdd(mismatches, 1);
+  }
 }
 
 void CpuTouch(void* pointer, size_t words = kWords) {
@@ -131,6 +141,57 @@ struct Allocation {
   }
 };
 
+void ProbeWeightUpload(const std::filesystem::path& folder, size_t bytes,
+                       const std::string& kind) {
+  // The serving ASR loader drains each 4 MiB upload before the next chunk.
+  // Keep the ordinary host source bounded so it cannot cause the large-case OOM.
+  constexpr size_t kChunk = 4u << 20;
+  const auto phase = [&](const char* name, const char* touch) {
+    Checkpoint(folder, name, kind, touch, nullptr, bytes);
+  };
+  std::vector<uint32_t> source(kChunk / sizeof(uint32_t));
+  CpuTouch(source.data(), source.size());
+  Allocation errors{"device"}, weights{"managed"};
+  Check(cudaMalloc(&errors.pointer, sizeof(unsigned)));
+  Check(cudaMemset(errors.pointer, 0, sizeof(unsigned)));
+  Check(cudaDeviceSynchronize());
+  phase("baseline", "bounded_source_initialized");
+  Check(cudaMallocManaged(&weights.pointer, bytes, cudaMemAttachGlobal));
+  phase("allocated", "managed_allocation_returned");
+  auto* data = static_cast<uint32_t*>(weights.pointer);
+  const size_t words = bytes / sizeof(uint32_t);
+  for (size_t start = 0; start < words; start += source.size()) {
+    for (size_t i = 0; i < source.size(); ++i)
+      source[i] = static_cast<uint32_t>(start + i) ^ kMask;
+    if (kind == "weight-h2d") {
+      Check(cudaMemcpyAsync(data + start, source.data(), kChunk,
+                            cudaMemcpyHostToDevice, nullptr));
+      Check(cudaStreamSynchronize(nullptr));
+    } else {
+      std::memcpy(data + start, source.data(), kChunk);
+    }
+  }
+  phase("uploaded", "all_chunks_written");
+  CheckWeightWords<<<256, 256>>>(data, words,
+                                static_cast<unsigned*>(errors.pointer));
+  Check(cudaGetLastError());
+  Check(cudaDeviceSynchronize());
+  unsigned mismatches = 1;
+  Check(cudaMemcpy(&mismatches, errors.pointer, sizeof(mismatches),
+                   cudaMemcpyDeviceToHost));
+  if (mismatches) throw std::runtime_error("managed weight contents differ");
+  phase("verified", "gpu_checked_every_weight_word");
+  weights.Release();
+  errors.Release();
+  Check(cudaDeviceSynchronize());
+  phase("freed", "release_returned_success");
+  Publish(folder / "result.json",
+          "{\"bytes\":" + std::to_string(bytes) +
+              ",\"chunk_bytes\":" + std::to_string(kChunk) +
+              ",\"verified_words\":" + std::to_string(words) +
+              ",\"mismatches\":0,\"released\":true}\n");
+}
+
 void ProbePageable(const std::filesystem::path& folder, size_t bytes) {
   const auto phase = [&](const char* name, const char* touch) {
     Checkpoint(folder, name, "pageable", touch, nullptr, bytes);
@@ -175,17 +236,19 @@ void ProbePageable(const std::filesystem::path& folder, size_t bytes) {
 int main(int argc, char** argv) {
   try {
     if (argc < 3 || argc > 4)
-      throw std::runtime_error("KIND EXISTING_OUTPUT_DIR [PAGEABLE_MIB]");
+      throw std::runtime_error("KIND EXISTING_OUTPUT_DIR [PAYLOAD_MIB]");
     const std::string kind = argv[1];
     const std::filesystem::path folder(argv[2]);
     const bool async = kind == "async" || kind == "async-retained";
     const bool pageable = kind == "pageable";
-    if (pageable != (argc == 4) ||
-        (pageable && std::string_view(argv[3]) != "32" &&
+    const bool weights = kind == "weight-h2d" || kind == "weight-cpu";
+    if ((pageable || weights) != (argc == 4) ||
+        (argc == 4 && std::string_view(argv[3]) != "32" &&
          std::string_view(argv[3]) != "256"))
-      throw std::runtime_error("pageable probe requires 32 or 256 MiB");
+      throw std::runtime_error("sized probe requires 32 or 256 MiB");
     if ((kind != "anonymous" && kind != "device" && kind != "pinned" &&
-         kind != "managed" && !async && !pageable) || !folder.is_absolute() ||
+         kind != "managed" && !async && !pageable && !weights) ||
+        !folder.is_absolute() ||
         !std::filesystem::is_directory(folder))
       throw std::runtime_error("invalid bounded probe arguments");
     Check(cudaSetDevice(0));
@@ -205,12 +268,18 @@ int main(int argc, char** argv) {
                 std::to_string(properties.pageableMemoryAccess) +
                 ",\"concurrent_managed_access\":" +
                 std::to_string(properties.concurrentManagedAccess) + "}\n");
-    if (pageable) {
-      if (!properties.integrated || !properties.pageableMemoryAccess)
-        throw std::runtime_error("integrated GPU lacks pageable access");
+    if (pageable || weights) {
       const size_t bytes = std::string_view(argv[3]) == "32" ? 32ul << 20
                                                             : kBytes;
-      ProbePageable(folder, bytes);
+      if (weights) {
+        if (!properties.integrated || !properties.concurrentManagedAccess)
+          throw std::runtime_error("integrated GPU lacks managed weight access");
+        ProbeWeightUpload(folder, bytes, kind);
+      } else {
+        if (!properties.integrated || !properties.pageableMemoryAccess)
+          throw std::runtime_error("integrated GPU lacks pageable access");
+        ProbePageable(folder, bytes);
+      }
       return 0;
     }
     cudaMemPool_t pool = nullptr;

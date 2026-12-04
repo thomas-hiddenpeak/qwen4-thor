@@ -13,7 +13,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT/'tools/evalscope')]
 from tools.serve_recovery import resource_kernel as kernel
-from tools.serve_startup_memory import hard_charge, pageable_charge
+from tools.serve_startup_memory import hard_charge, pageable_charge, weight_charge
 from tools.serve_startup_memory import pool_accounting as pool
 
 
@@ -40,14 +40,15 @@ def receive_device_lease():
         raise
 
 
-def owned_domain(binary, output, hard_limit=False, pageable=False):
+def owned_domain(binary, output, hard_limit=False, pageable=False, weight_upload=False):
     if os.geteuid() != 0:
         raise ValueError('temporary kernel resource setup requires root')
     uid, gid = int(os.environ['SUDO_UID']), int(os.environ['SUDO_GID'])
     if uid <= 0 or gid <= 0:
         raise ValueError('expected an unprivileged invoking user')
     user = pwd.getpwuid(uid)
-    limits = (hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB) if hard_limit or pageable else (1536, 2048)
+    bounded = hard_limit or pageable or weight_upload
+    limits = (hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB) if bounded else (1536, 2048)
     record = kernel.create(str(uuid.uuid4()), str(uuid.uuid4()), uid,
                            kernel.policy(*limits, 64))
     root = Path(record['root'])
@@ -66,7 +67,11 @@ def owned_domain(binary, output, hard_limit=False, pageable=False):
                     os.setresuid(uid,uid,uid)
                     lease_fd = receive_device_lease()
                     result = dict(record=record)
-                    if pageable:
+                    if weight_upload:
+                        result['observations'] = [
+                            weight_charge.observe(binary, output/f'{mode}-{mib}', mode, mib, scope)
+                            for mode, mib in weight_charge.CASES]
+                    elif pageable:
                         result['observations'] = [
                             pageable_charge.observe(binary, output/f'pageable-{mib}', mib, scope)
                             for mib in pageable_charge.SIZES_MIB]
@@ -98,7 +103,7 @@ def owned_domain(binary, output, hard_limit=False, pageable=False):
         root.rmdir()
 
 
-def run(binary, output, hard_limit=False, pageable=False):
+def run(binary, output, hard_limit=False, pageable=False, weight_upload=False):
     from tools.serve_service import memory, package
     uid = os.getuid()
     if not uid or os.geteuid() != uid:
@@ -115,6 +120,8 @@ def run(binary, output, hard_limit=False, pageable=False):
                Path(__file__).with_name('memory_probe.cu'))}
     if pageable:
         hashes[str(pageable_charge.__file__)] = package.sha(pageable_charge.__file__)
+    if weight_upload:
+        hashes[str(weight_charge.__file__)] = package.sha(weight_charge.__file__)
     sender, receiver = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
     with sender, receiver, (output/'root.stderr').open('xb') as errors:
         socket.send_fds(sender, [b'L'], [lease_fd])
@@ -124,22 +131,27 @@ def run(binary, output, hard_limit=False, pageable=False):
             command.append('--hard-limit-control')
         if pageable:
             command.append('--pageable-control')
+        if weight_upload:
+            command.append('--weight-upload-control')
         result = subprocess.run(command,
                                 stdin=receiver, stdout=subprocess.PIPE, stderr=errors, check=True)
     record = json.loads(result.stdout)
-    if hard_limit or pageable:
+    bounded = hard_limit or pageable or weight_upload
+    if bounded:
         # Retain the kernel counters even if the comparison rejects the run.
         package.save(output/'measurements.json', record)
     rows = record['observations']
     expected = ['async-retained'] if hard_limit else ['async', 'async-retained']
-    if not pageable and [row['mode'] for row in rows] != expected:
+    if not (pageable or weight_upload) and [row['mode'] for row in rows] != expected:
         raise ValueError('unexpected pool modes or order')
     if any(row['device'] != rows[0]['device'] for row in rows):
         raise ValueError('device identity changed between probes')
-    if hard_limit or pageable:
+    if bounded:
         if record['record']['policy'] != kernel.policy(hard_charge.LIMIT_MIB, hard_charge.LIMIT_MIB, 64):
             raise ValueError('kernel resource record identifies a different hard limit')
-        if pageable:
+        if weight_upload:
+            record['managed_weight_comparison'] = weight_charge.compare(rows)
+        elif pageable:
             if len(rows) != len(pageable_charge.SIZES_MIB):
                 raise ValueError('missing pageable observation')
             record['pageable_comparison'] = pageable_charge.compare(*rows)
@@ -166,7 +178,9 @@ if __name__ == '__main__':
                          help='compare an anonymous allocation and GPU pool under a 128 MiB memory.max')
     control.add_argument('--pageable-control', action='store_true',
                          help='GPU-transform CPU-populated mappings in one 128 MiB leaf')
+    control.add_argument('--weight-upload-control', action='store_true',
+                         help='compare managed weight uploads under one 128 MiB hard limit')
     parser.add_argument('--domain', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     (owned_domain if args.domain else run)(args.binary, args.output, args.hard_limit_control,
-                                          args.pageable_control)
+                                          args.pageable_control, args.weight_upload_control)
