@@ -1,0 +1,446 @@
+{
+  "status": "PASS_CPU_REPLAY_OF_REAL_NATIVE_RESPONSES",
+  "actor_results": {
+    "python-2.8.1": [
+      {
+        "kind": "asr",
+        "code": "asr_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-2.8.1-0",
+        "response_sha256": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-2.8.1-1",
+        "response_sha256": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86"
+      },
+      {
+        "kind": "asr",
+        "value": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-2.8.1-2",
+        "response_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+      },
+      {
+        "kind": "tts",
+        "code": "tts_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-2.8.1-3",
+        "response_sha256": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-2.8.1-4",
+        "response_sha256": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84"
+      },
+      {
+        "kind": "tts",
+        "value": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-2.8.1-5",
+        "response_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+      }
+    ],
+    "python-2.33.0": [
+      {
+        "kind": "asr",
+        "code": "asr_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-2.33.0-0",
+        "response_sha256": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-2.33.0-1",
+        "response_sha256": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86"
+      },
+      {
+        "kind": "asr",
+        "value": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-2.33.0-2",
+        "response_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+      },
+      {
+        "kind": "tts",
+        "code": "tts_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-2.33.0-3",
+        "response_sha256": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-2.33.0-4",
+        "response_sha256": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84"
+      },
+      {
+        "kind": "tts",
+        "value": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-2.33.0-5",
+        "response_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+      }
+    ],
+    "python-3.42.1": [
+      {
+        "kind": "asr",
+        "code": "asr_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-3.42.1-0",
+        "response_sha256": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-3.42.1-1",
+        "response_sha256": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86"
+      },
+      {
+        "kind": "asr",
+        "value": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-3.42.1-2",
+        "response_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+      },
+      {
+        "kind": "tts",
+        "code": "tts_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-3.42.1-3",
+        "response_sha256": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-3.42.1-4",
+        "response_sha256": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84"
+      },
+      {
+        "kind": "tts",
+        "value": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-3.42.1-5",
+        "response_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+      }
+    ],
+    "python-3.55.1": [
+      {
+        "kind": "asr",
+        "code": "asr_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-3.55.1-0",
+        "response_sha256": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-3.55.1-1",
+        "response_sha256": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86"
+      },
+      {
+        "kind": "asr",
+        "value": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-python-3.55.1-2",
+        "response_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+      },
+      {
+        "kind": "tts",
+        "code": "tts_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-3.55.1-3",
+        "response_sha256": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-python-3.55.1-4",
+        "response_sha256": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84"
+      },
+      {
+        "kind": "tts",
+        "value": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-python-3.55.1-5",
+        "response_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+      }
+    ],
+    "node-6.34.0": [
+      {
+        "kind": "asr",
+        "code": "asr_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-node-6.34.0-0",
+        "response_sha256": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-node-6.34.0-1",
+        "response_sha256": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86"
+      },
+      {
+        "kind": "asr",
+        "value": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-node-6.34.0-2",
+        "response_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+      },
+      {
+        "kind": "tts",
+        "code": "tts_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-node-6.34.0-3",
+        "response_sha256": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-node-6.34.0-4",
+        "response_sha256": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84"
+      },
+      {
+        "kind": "tts",
+        "value": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-node-6.34.0-5",
+        "response_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+      }
+    ],
+    "node-7.47.0": [
+      {
+        "kind": "asr",
+        "code": "asr_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-node-7.47.0-0",
+        "response_sha256": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-node-7.47.0-1",
+        "response_sha256": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86"
+      },
+      {
+        "kind": "asr",
+        "value": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/transcriptions",
+        "trace": "q4t-cpu-replay-node-7.47.0-2",
+        "response_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2"
+      },
+      {
+        "kind": "tts",
+        "code": "tts_resource_exhausted",
+        "type": "service_unavailable_error",
+        "exception": "InternalServerError",
+        "sdk_status": 503,
+        "status": 503,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-node-7.47.0-3",
+        "response_sha256": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32"
+      },
+      {
+        "kind": "chat",
+        "value": "42",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "trace": "q4t-cpu-replay-node-7.47.0-4",
+        "response_sha256": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84"
+      },
+      {
+        "kind": "tts",
+        "value": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+        "status": 200,
+        "method": "POST",
+        "path": "/v1/audio/speech",
+        "trace": "q4t-cpu-replay-node-7.47.0-5",
+        "response_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+      }
+    ]
+  },
+  "receipt": {
+    "status": "PASS_CPU_REPLAY_OF_REAL_NATIVE_RESPONSES",
+    "captures": {
+      "python-2.8.1": "64b9e1b8c235e3b49ed9a28c9cd6f274fe54b3cfd8c8edbca7e68fe699574b58",
+      "python-2.33.0": "79e66e717d2512a9ddcc4122f1fcd78e6e1cfea98937fe8a5755b3b82719c48e",
+      "python-3.42.1": "cba3a7b50c7cc9725a16bbee9a583ffe26377e819c029f2614f6aa3bc775eef9",
+      "python-3.55.1": "9db32c994b495ff8944af21f036afb5fa53dc44d6e371a6b0c62862001d56563",
+      "node-6.34.0": "2f530abb5d4b380759ded53e3ba7b445f3cf84bbf5c9f14a74e18dc20f91e37f",
+      "node-7.47.0": "c96f2f165525eb10c8f663c0ff44e01ee4efe8780d3f74e32efa3f188864421e"
+    },
+    "actual_device_sdk": "python-2.8.1",
+    "source_model_starts": 1,
+    "new_model_starts": 0,
+    "new_device_requests": 0,
+    "replay_http_requests": 36,
+    "distinct_response_bodies": 6,
+    "per_client_requests": 6,
+    "typed_503_responses": 12,
+    "independent_chats": 12,
+    "asr_decodes": 6,
+    "wav_decodes": 6,
+    "reused_client_rows": {
+      "python-2.8.1": "64b9e1b8c235e3b49ed9a28c9cd6f274fe54b3cfd8c8edbca7e68fe699574b58",
+      "python-2.33.0": "79e66e717d2512a9ddcc4122f1fcd78e6e1cfea98937fe8a5755b3b82719c48e"
+    },
+    "original_partial_receipt": "19717a3801c7666724e40ae681463574cdf837ba9eb75e90d41868ff7842ae0f",
+    "status_note": "The loopback peer supplies 200 on success, 503 on refusal and synthetic request IDs. All response bodies are the measured primary bytes.",
+    "original_profile_suite": "40d72ae27c759cbb39ebeb73ef597940c241584a2de5965dd1a0f3dd9744a3a6",
+    "lease": "a2d8337bf5b6aa00181385fefc8b5fa24f513dafe8ed011248fb5d89704f9032",
+    "source_wires": {
+      "/v1/audio/transcriptions 0": "ffcf1e559b50c64f6316b6b6452089b8f71d9b363af7dd14e7c56ab3ad0f36ab",
+      "/v1/chat/completions 1": "8e647622f05d3ce22aefa0a0bfae96f356240c9034cb4d1504398007eb774d86",
+      "/v1/audio/transcriptions 2": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+      "/v1/audio/speech 3": "2b679492e789e0d22091a740d11537be41d498432c2397575cdc283908513c32",
+      "/v1/chat/completions 4": "13500d172e3d477a4fab1da8117018fcb2a87f16e0b0108562e3272d6be53e84",
+      "/v1/audio/speech 5": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48"
+    },
+    "actors": {
+      "speech_pressure_replay.py": "2730a9e60613bc75d1707a9019eb20bb8d46b1e53a1a577c440dc06345646f66",
+      "speech_pressure_replay_sdk.py": "1174889378526b6cffcbf83155fa54c7d9db39287eff9d40fba08ca8dabececf",
+      "speech_pressure_replay_sdk.mjs": "a6350af4b8ed1b89619775e1bcf79d350cbd682bf72925e1d137c2030714da7e",
+      "speech_pressure_matrix.py": "1821b4311961a5c8ce6d07b2a3e821d1897192bdda08ccff2602758f69c789d6"
+    }
+  },
+  "negative_controls": [
+    "code-swapped",
+    "untyped-error",
+    "lost-status",
+    "refusal-presented-as-success",
+    "repeated-trace",
+    "wrong-chat-answer",
+    "wrong-transcript",
+    "truncated-wave-digest",
+    "unrelated-method",
+    "unexpected-http-retry"
+  ],
+  "previous_attempt": {
+    "completed_clients": {
+      "python-2.8.1": "64b9e1b8c235e3b49ed9a28c9cd6f274fe54b3cfd8c8edbca7e68fe699574b58",
+      "python-2.33.0": "79e66e717d2512a9ddcc4122f1fcd78e6e1cfea98937fe8a5755b3b82719c48e"
+    },
+    "failure_before_submission": "Python 3.42.1 uses a different default HTTP transport.",
+    "initial_error_sha256": "0c3a5e58e1f19029474922c4f4299833b71c4624295c60c5741837987f038761",
+    "original_sources": {
+      "speech_pressure_replay_sdk.py": "8186fec9921c78620855dd7b49d608537d833bdfa5d878d4dbef5a021073c447",
+      "speech_pressure_replay.py": "fade71f256809823fea23a873e4538a7b6f90bdd077a50e4528c3298241b0a4b",
+      "speech_pressure_matrix.py": "1821b4311961a5c8ce6d07b2a3e821d1897192bdda08ccff2602758f69c789d6"
+    }
+  }
+}

@@ -31,6 +31,7 @@
 #include "q4t/server/responses_owner.h"
 #include "q4t/service/guardian_process.h"
 #include "q4t/test.h"
+#include "support/process_threads.h"
 
 namespace {
 using namespace q4t::server;
@@ -2499,6 +2500,23 @@ Q4T_TEST(responses_foreground_missing_coordinator_preserves_stateless_service) {
   return true;
 }
 
+Q4T_TEST(application_thread_cleanup_distinguishes_exited_and_new_threads) {
+  const auto hold = [](std::stop_token stop) {
+    while (!stop.stop_requested()) std::this_thread::sleep_for(1ms);
+  };
+  std::jthread previous(hold);
+  const auto before = q4t::test::ProcessThreadIds();
+  std::jthread replacement(hold);
+  previous.request_stop();
+  previous.join();
+  Q4T_CHECK(!q4t::test::OnlyBaselineThreadsRemain(before));
+  replacement.request_stop();
+  replacement.join();
+  Q4T_CHECK(
+      Wait([&] { return q4t::test::OnlyBaselineThreadsRemain(before); }));
+  return true;
+}
+
 Q4T_TEST(
     responses_application_owner_partial_thread_failure_recovers_real_task) {
   Fixture f;
@@ -2506,11 +2524,7 @@ Q4T_TEST(
   ApplicationOwner<ResponsesJobs> owner({1ms, 20ms});
   ResponsesJobsOptions options;
   options.workers = 2;
-  const auto threads = [] {
-    return std::distance(std::filesystem::directory_iterator("/proc/self/task"),
-                         std::filesystem::directory_iterator());
-  };
-  const auto before = threads();
+  const auto before = q4t::test::ProcessThreadIds();
   std::atomic<int> calls{0};
   const auto factory = [&] {
     return std::make_unique<ResponsesJobs>(objects, options, [&](auto& job) {
@@ -2524,7 +2538,8 @@ Q4T_TEST(
             owner.StartupHealth().failures == 1 &&
             std::string(owner.StartupHealth().last_failure) ==
                 "thread_or_system");
-  Q4T_CHECK(Wait([&] { return threads() == before; }));
+  Q4T_CHECK(
+      Wait([&] { return q4t::test::OnlyBaselineThreadsRemain(before); }));
   Q4T_CHECK(Wait([&] {
     owner.TryStart(factory);
     return bool(owner);
