@@ -12984,6 +12984,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-distinct-version-fallback-20261204/business.json",
         "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
         "evidence/serve-distinct-version-fallback-20261204/registration.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
@@ -13060,7 +13061,7 @@
         }
       ],
       "remaining": [
-        "Verify automatic selection of a different accepted engine with the same Guardian and retained customer data, then register the guarded service release."
+        "Register the guarded release with its previously accepted executable and hand it to operators."
       ],
       "capability_upgrade": {
         "state": "actual_profiles_and_package_passed_version_and_delivery_pending",
@@ -13281,13 +13282,14 @@
         "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
       },
       "distinct_fallback_20261204": {
-        "state": "registration_guard_verified_device_switch_pending",
+        "state": "two_real_automatic_switches_passed_guarded_release_pending",
         "evidence": "evidence/serve-distinct-version-fallback-20261204/registration.json",
         "targeted_cpu": 45,
         "historical_registration_replay": true,
         "previous_primary": "rev674",
         "candidate_primary": "rev676",
-        "next_guarded_candidate": "evidence/serve-distinct-version-fallback-20261204/guarded-package.json"
+        "next_guarded_candidate": "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
+        "business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       },
       "guarded_operator_source_20261204": {
         "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
