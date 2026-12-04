@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+设备已登记 rev684，默认服务意图为 `STOPPED`，rev682 已作为独立回退版本验证。两档模型各经过 6 次真实语音和 Chat 请求，监护进程又完成 9 次官方 SDK 请求。ASR 和 TTS 在内存写入受限时各返回 503，原模型均继续提供 Chat，余量恢复后完成转写和合成。网关切换后，旧版也完成转写、合成及 Chat。登记期间模型启动 0 次。Python 2.8.1 的三类接口共有 21 条实机记录。另有四版 Python 和两版 Node 对原始响应的 36 次本机回放，12 次 503 均保留了具体错误码。24 小时长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-managed-weight-charge-20261204/delivery.json)
+
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)
 
 四版 Python 和两版 Node 官方 SDK 均能把 6 种工具历史错误解码为 BadRequestError，保留完整字段路径。六版客户端都解析出函数调用，回填真实发行记录后读完结构化 SSE，并收到独立回答 42。54 次本机 HTTP 回放逐项比对了来自同一真实主配置模型的请求内容及响应字节。两档直接访问 Thor 的 18 次请求由 Node 7.47.0 发出。待按已核对的主、轻配置封包。 [客户端逐项回执](evidence/serve-tool-history-error-paths-20261204/sdk-replay.json)

@@ -1,0 +1,317 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 684,
+    "version_revision": 271,
+    "profile_revision": 154,
+    "previous_profile_revision": 153,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d",
+    "fallback": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
+    "engine": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 682,
+  "engine_source": "fbdfe8420ee71357ec64baad1a7e0b36dc12528a",
+  "operator_source": "71842be402d19adcaddca9352ef170d2be7b15d5",
+  "native_source": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+  "reviewed_source": {
+    "head": "71842be402d19adcaddca9352ef170d2be7b15d5",
+    "merge": "91957b62add714d26c679d8dd1f88696d449fa38",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/323",
+    "head_in_main": true,
+    "checks": [
+      {
+        "event": "pull_request",
+        "name": "host-contracts",
+        "run": 47341790845,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47341790845",
+        "conclusion": "SUCCESS"
+      },
+      {
+        "event": "push",
+        "name": "host-contracts",
+        "run": 47341780083,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47341780083",
+        "conclusion": "SUCCESS"
+      }
+    ],
+    "files": {
+      "tools/serve_recovery/profile_live_reuse.py": "1a8f4cdd480d9530d7355d300f8948d001b0cd4086247bbc85ef9235337e8c2f",
+      "tools/serve_startup_memory/managed_speech_sdk.py": "b95f72c74a68285503462bad95c08a09b04778883d8941a0982bf338abb79e4f",
+      "tools/serve_audit/inventory.json": "680383a76c1823e5580b23a025350adb23ec84949fb66fae0bd373f3c015fd44",
+      "docs/evidence/serve-managed-weight-charge-20261204/capacity.json": "7bebda3515e911aebeefeb663fda4ca5a2e9ba466fa1de29f5f48cf671bb7e2b",
+      "docs/evidence/serve-managed-weight-charge-20261204/managed.json": "ec5577463c9128f6956bdfcbf8ef9b113e17ab9641351aba55242ed6067fc3a7",
+      "docs/evidence/serve-managed-weight-charge-20261204/switch-attempts.json": "3c7863c34e6b69b325ed9e0b7157ce5d4a6f266c1d887400beb48b2b95a0d61b",
+      "tests/server_session_isolation_test.cpp": "9d79f731d1e017af2d3da22236c1b4bebae272761964865201c5881ce8d4ffe1",
+      "docs/evidence/serve-managed-weight-charge-20261204/ci-cache-restore-deadline.json": "856d3fb67e26de28358103cd9344cbd9b9f631813bb72d7fbf12fbd692572871"
+    }
+  },
+  "previous_delivery_sha256": "f4bc6aedfa45a97be2259a962a47dc9572005bea5af82f9c2d8999846f34fd7f",
+  "business_sha256": "ec5577463c9128f6956bdfcbf8ef9b113e17ab9641351aba55242ed6067fc3a7",
+  "business_switches": 1,
+  "business_model_starts": 2,
+  "business_sdk_requests": 9,
+  "business_multipart_requests": 0,
+  "business_nvml_samples": 437,
+  "speech_first_touch": {
+    "asr": {
+      "read_delta": 36560896,
+      "file_size": 1876091704,
+      "rss_first_touch": 36220928,
+      "cgroup_first_touch": 38076416,
+      "spare_before": 402653184,
+      "response": {
+        "error": {
+          "message": "ASR weight upload headroom unavailable",
+          "type": "service_unavailable_error",
+          "code": "asr_resource_exhausted",
+          "param": null
+        },
+        "sdk_exception": "InternalServerError"
+      },
+      "same_managed_processes": true
+    },
+    "tts": {
+      "read_delta": 39583744,
+      "file_size": 682293092,
+      "rss_first_touch": 36630528,
+      "cgroup_first_touch": 37285888,
+      "spare_before": 402653184,
+      "response": {
+        "error": {
+          "message": "TTS weight upload headroom unavailable",
+          "type": "service_unavailable_error",
+          "code": "tts_resource_exhausted",
+          "param": null
+        },
+        "sdk_exception": "InternalServerError"
+      },
+      "same_managed_processes": true
+    }
+  },
+  "speech_roles": {
+    "primary": {
+      "healthy_observations": 7,
+      "sdk_requests": 6,
+      "speech": {
+        "asr": {
+          "wire_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "result": {
+            "text": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002"
+          },
+          "device_bytes": 1876017152
+        },
+        "tts": {
+          "wire_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+          "result": {
+            "audio": {
+              "channels": 1,
+              "width": 2,
+              "rate": 24000,
+              "frames": 30720,
+              "pcm_sha256": "4572e3332c8bd617c70654cde2004557a5ad8d4054c3b661585cadcf9cc420a4"
+            }
+          },
+          "device_bytes": 8123997956
+        }
+      },
+      "statuses": [
+        503,
+        200,
+        200,
+        503,
+        200,
+        200
+      ]
+    },
+    "fallback": {
+      "healthy_observations": 4,
+      "sdk_requests": 3,
+      "speech": {
+        "asr": {
+          "wire_sha256": "9535298d5fa1ac2a46b12c8acc188ab91505dca2a49ac0de5870c8f787c907d2",
+          "result": {
+            "text": "\u751a\u81f3\u51fa\u73b0\u4ea4\u6613\u51e0\u4e4e\u505c\u6ede\u7684\u60c5\u51b5\u3002"
+          },
+          "device_bytes": 1876017152
+        },
+        "tts": {
+          "wire_sha256": "37d5301aacf2ecc0037738ef73ef1657af80e0226b673d283ff2161a432a8a48",
+          "result": {
+            "audio": {
+              "channels": 1,
+              "width": 2,
+              "rate": 24000,
+              "frames": 30720,
+              "pcm_sha256": "4572e3332c8bd617c70654cde2004557a5ad8d4054c3b661585cadcf9cc420a4"
+            }
+          },
+          "device_bytes": 8123997956
+        }
+      },
+      "statuses": [
+        200,
+        200,
+        200
+      ]
+    }
+  },
+  "contained_failures": 2,
+  "kernel_oom_kills": 0,
+  "registered_fallback_engine": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+  "registered_fallback_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "primary_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "retained_old_generation": "a6ad4fccebe583efba82d2f1013f4bc14bca28320d0cd3bf172988e113bad9ca",
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "8cc4d08f05661c1612f296fa39cad328373b9ab7e8db17be052368cd380dbdbc",
+      "samples": 1742,
+      "monitor_sha256": "ec13a4858fed22c802671b8476f77dae78edb167992e18f5d1347ac73aac58b1",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "dc971aeaae4917d802a04d9ab863098e8cd60ee55a739c3accc48072ea211351",
+      "samples": 1631,
+      "monitor_sha256": "0407c4a6dce8ecb1764c428e6d1e0496b29403327993e8068328e8c1db3bf402",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "30cd557159ed933e025fa7913140f92a050d1e23793b87d686a9e1414ff3dc6e"
+        ],
+        "sha256": "c5007db7c87e6a29608e320470592be5e0fa1158d0e692a845bb503317b05086",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "86ffa453-21f2-4696-9ba9-0c8ef4abb039"
+        ],
+        "sha256": "cb1856f60f49cf5a6cfef7775fb2dc09298d25e465eefd37bf71120bf66024fb",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "778b977a-20f8-4105-b598-278d22aa987b"
+        ],
+        "sha256": "d48d9f13e8aa25434fb6a35448f7fa77bef436ac0017f8c7049165e4bc0d543c",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "7090c985965bb72750f9d09cc8417af687a44aa0ca0773aa3ff0f67bf4e2f20e",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "44cacf2b37a2a52321bfad6c656166f1b1bc832e871615d7361366e620c29c9c",
+    "checked_at": "2026-12-04T14:54:32.943511+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "software_modules": 12,
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "source": "71842be402d19adcaddca9352ef170d2be7b15d5"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/speech-weight-day-src/.q4t-work/cold684-01/plan.json",
+    "plan_sha256": "0ce306872036a0733e9888cdce8033fad01aac41c4982be526025ae5dd2e8598",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2",
+      "fallback": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "inspection_inputs_sha256": "f2634db953ec0bdc249f1b97b481aa82ad6d9f260a7f5e60698433be8998aaae",
+  "frozen_publication_inputs": 117,
+  "operator_protected_files": 20,
+  "sampled_clock_quality_open": true,
+  "speech_sdk_matrix": {
+    "client": "openai-python 2.8.1",
+    "methods": 3,
+    "exchange_rows": 21,
+    "native_tls": 12,
+    "managed_loopback": 9,
+    "primary_and_light_starts": 2,
+    "managed_starts": 2,
+    "leases": 3,
+    "pressure_refusals": 6,
+    "successful_chats_during_pressure": 6,
+    "independent_fallback_calls": 3,
+    "direct_successes_with_status_class_only": 6,
+    "measured_sdk_exception": "InternalServerError",
+    "direct_cpu_reinspection": 15,
+    "matrix": "docs/evidence/serve-managed-weight-charge-20261204/sdk-recovery.csv",
+    "matrix_sha256": "a1dc979dc13dad1d8c5ec4219a4a86b03e816af6ed8851c727cbadba36466bcc",
+    "reader": "tools/serve_audit/speech_pressure_matrix.py",
+    "reader_sha256": "1821b4311961a5c8ce6d07b2a3e821d1897192bdda08ccff2602758f69c789d6",
+    "original_profile_evidence": "40d72ae27c759cbb39ebeb73ef597940c241584a2de5965dd1a0f3dd9744a3a6",
+    "managed_business_evidence": "ec5577463c9128f6956bdfcbf8ef9b113e17ab9641351aba55242ed6067fc3a7",
+    "cpu_replay": "docs/evidence/serve-managed-weight-charge-20261204/sdk-replay.json",
+    "cpu_replay_sha256": "302324e05878e3df6af38b5ff0698e83c6d3c77c75977236c9261012108501bd",
+    "cpu_replay_clients": 6,
+    "cpu_replay_requests": 36,
+    "cpu_sdk_exceptions": 12,
+    "cpu_replay_starts": 0,
+    "observed_device_client": "python-2.8.1",
+    "cpu_source_programs": {
+      "tools/serve_audit/speech_pressure_replay.py": "2730a9e60613bc75d1707a9019eb20bb8d46b1e53a1a577c440dc06345646f66",
+      "tools/serve_audit/speech_pressure_replay_sdk.py": "1174889378526b6cffcbf83155fa54c7d9db39287eff9d40fba08ca8dabececf",
+      "tools/serve_audit/speech_pressure_replay_sdk.mjs": "a6350af4b8ed1b89619775e1bcf79d350cbd682bf72925e1d137c2030714da7e"
+    },
+    "without_new_live_device_measurements": [
+      "python-2.33.0",
+      "python-3.42.1",
+      "python-3.55.1",
+      "node-6.34.0",
+      "node-7.47.0"
+    ]
+  }
+}

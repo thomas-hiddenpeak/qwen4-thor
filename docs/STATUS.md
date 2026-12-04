@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+设备已登记 rev684，默认服务意图为 `STOPPED`，rev682 已作为独立回退版本验证。两档模型各经过 6 次真实语音和 Chat 请求，监护进程又完成 9 次官方 SDK 请求。ASR 和 TTS 在内存写入受限时各返回 503，原模型均继续提供 Chat，余量恢复后完成转写和合成。网关切换后，旧版也完成转写、合成及 Chat。登记期间模型启动 0 次。Python 2.8.1 的三类接口共有 21 条实机记录。另有四版 Python 和两版 Node 对原始响应的 36 次本机回放，12 次 503 均保留了具体错误码。24 小时长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-managed-weight-charge-20261204/delivery.json)
+
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)
 
 会话缓存故障短验现从暂停其 I/O 子进程时计时。Thor 给首个健康块加 450 毫秒延迟后，旧用例用时 2461 毫秒，触发 2300 毫秒断言；实际故障等待为 2000 毫秒，只复制了一块，后续状态未发布。相同延迟下修正后的用例完成了跨代重建，正式源码的四项定向 CPU 检查均通过。PR #323 已保留原始 CI 失败，下一步核对修正提交的两项公开检查。[测试记录](evidence/serve-managed-weight-charge-20261204/ci-cache-restore-deadline.json)
@@ -2400,13 +2402,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev682**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev682 发行回执](evidence/serve-file-expiration-form-20261204/delivery.json)
+本机登记的发行版本为 **rev684**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev684 发行回执](evidence/serve-managed-weight-charge-20261204/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa` |
-| 回退服务包清单 | `2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb` |
-| 默认引擎 | `54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be` |
+| 主服务包清单 | `6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d` |
+| 回退服务包清单 | `e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa` |
+| 默认引擎 | `cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
