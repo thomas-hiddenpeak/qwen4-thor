@@ -57,9 +57,10 @@ def check(plan):
     manifest = LEGACY['verify'](plan)
     CONTRACT.require(manifest['ingress_mode'] == 'native' and not manifest['tls'],
                      'this soak freezes the native loopback entry')
-    if plan['version'] == 2:
+    if 'audio_roundtrip' in plan:
         from tools.serve_soak import native_audio
-        CONTRACT.require(plan['audio_roundtrip'] == native_audio.binding(plan['package']['package'], manifest),
+        CONTRACT.require(plan['audio_roundtrip'] == native_audio.binding(
+            plan['package']['package'], manifest, version=plan['version']),
                          'audio workload differs from sealed package')
     return manifest
 
@@ -84,9 +85,11 @@ def prepare(args):
         alpha['requests_per_minute'] >= 30 and alpha['tokens_per_minute'] >= 6000,
         'qualified loopback alpha quota required; do not raise it for validation')
     audio = {}
+    version = 1
     if args.audio:
         from tools.serve_soak import native_audio
         audio['audio_roundtrip'] = native_audio.binding(package, manifest)
+        version = 3 if 'styles' in audio['audio_roundtrip'] else 2
     out.mkdir(parents=True, mode=0o700)
     initialized = service.initialize(receipt['package'],
                                      receipt['manifest_sha256'], out/'state')
@@ -100,8 +103,10 @@ def prepare(args):
         cwd=ROOT, text=True).splitlines()
     sources = sorted(set(sources) | set(bundle.NATIVE_SOURCES) |
                      {CONTRACT.DOCUMENT})
+    if version == 3:
+        sources.extend((native_audio.SPEECH_RECEIPT, native_audio.SPEECH_PROMPTS))
     prefix = 'native_soak_audio_' if args.audio else 'native_soak_'
-    plan = dict(version=2 if args.audio else 1, scenario=prefix+args.profile,
+    plan = dict(version=version, scenario=prefix+args.profile,
         **CONTRACT.configuration(args.profile, audio=args.audio), **audio, package=receipt,
         output=str(out), service_id=initialized['service_id'],
         sources={n: engine.sha(ROOT/n) for n in sources},
@@ -260,7 +265,7 @@ class Stage(LEGACY['Stage']):
             self.complete(prefix+'-answer', body, digest)
             if number in self.plan.get('audio_cycles', ()):
                 from tools.serve_soak import native_audio
-                native_audio.exercise(self, prefix, self.plan['audio_roundtrip'])
+                native_audio.exercise(self, prefix, native_audio.reference_for(self.plan, number))
             count = CONTRACT.business_count(self.plan, number)
             metrics = self.metrics(prefix+'-idle', count+1)
             row = self.resources()
@@ -274,11 +279,11 @@ class Stage(LEGACY['Stage']):
                 business_requests=count, seconds=elapsed,
                 model_pid=self.first['model_pid'], live_status_required=True))
             if self.plan['profile'] == 'day' and number == 3600//self.plan['interval']:
-                hour = CONTRACT.checkpoint('day', number, elapsed, audio=self.plan['version'] == 2)
+                hour = CONTRACT.checkpoint('day', number, elapsed, audio='audio_cycles' in self.plan)
                 hour['envelope'] = CONTRACT.resource_envelope(rows)
                 save(self.output/'first-hour.json', hour)
         result = CONTRACT.checkpoint(self.plan['profile'], len(rows),
-                                     time.monotonic()-started, final=True, audio=self.plan['version'] == 2)
+                                     time.monotonic()-started, final=True, audio='audio_cycles' in self.plan)
         result['envelope'] = (CONTRACT.resource_envelope(rows)
                              if self.plan['profile'] == 'day' else None)
         save(self.output/'soak.json', result)

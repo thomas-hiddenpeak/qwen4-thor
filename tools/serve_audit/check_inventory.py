@@ -677,6 +677,7 @@ def current_surface(root):
                        root / "tools/serve_host/native.py",
                        root / "tools/serve_soak/evidence.py",
                        root / "tools/serve_soak/native_audio.py",
+                       root / "tools/native_tts/builtin_voice_prompts.py",
                        root / "tools/serve_soak/native_contract.py",
                        root / "tools/serve_soak/native_stage.py",
                        root / "tools/serve_soak/native_observations.py",

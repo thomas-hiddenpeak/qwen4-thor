@@ -1,0 +1,36 @@
+{
+  "stage": "prepared_against_accepted_package",
+  "package_sha256": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+  "tested_source_commit": "aaccce8b7e72bd8a17f71739eee25b133daf95bf",
+  "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+  "matched_native_speech_sources": {
+    "include/q4t/audio/tts_generation.h": "a0e72ec5e3c438ff7d5863968f3cea9ce301a56bfd3d65f6bf8e92ae428b08fd",
+    "include/q4t/audio/tts_model.h": "e6582db8b2256af8d18d93a668b608e854252dd53f7c147b102b193a3735de1a",
+    "src/audio/tts_generation.cpp": "2067c6f996a59b28687effe5dd87d0d7b84465eddedf253bd818e35d18a1227c",
+    "src/audio/tts_model.cu": "c284b66db861a0a42d50ffbe4f9b8d5a9464fb107d2b4d83f2957f3563f5033d"
+  },
+  "source_files": 738,
+  "operator_tree": "sampled-speech-day-src",
+  "operator": ".q4t-work/day-01/audio-day.sh",
+  "operator_sha256": "f30905b7b881ff58bc409f0b82f358d4d138840cd65efef01f62074ad922178b",
+  "plan_sha256": "c99d1efd2aa3890dc21a00908ca90127dab7d92edb3a78c0f9e371be3415bb7e",
+  "handoff_sha256": "1ce8fd09341613f3f7ead30e47ac909ec952593186643ef3a7ac567d92003146",
+  "operator_check_epoch": "2026-12-04T21:46:38.733565+00:00",
+  "first_hour_business": 304,
+  "day_business": 7250,
+  "audio_pairs": 25,
+  "styles": [
+    "fast",
+    "slow"
+  ],
+  "model_actions": 0,
+  "hours_executed": 0,
+  "day_run_owner": "user",
+  "codec_modules": 12,
+  "codec_registry_sha256": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+  "cold_plan_sha256": "88a05e0a324198e6667e1563c5769079529a67a914bb6c0a0c45c077e167fc71",
+  "cold_source_check": true,
+  "cold_executed": false,
+  "host_filter_installed": false,
+  "physical_registration_asserted": false
+}

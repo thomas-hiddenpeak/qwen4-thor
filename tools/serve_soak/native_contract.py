@@ -42,12 +42,18 @@ def configuration(profile, *, audio=False):
 
 
 def validate_plan(plan):
-    audio = plan.get('version') == 2
+    audio = plan.get('version') in (2, 3)
     prefix = 'native_soak_audio_' if audio else 'native_soak_'
-    require(type(plan.get('version')) is int and plan['version'] in (1, 2)
+    require(type(plan.get('version')) is int and plan['version'] in (1, 2, 3)
             and ('audio_roundtrip' in plan) == audio and ('audio_cycles' in plan) == audio
             and plan.get('scenario') == prefix + plan.get('profile', ''),
             'invalid native soak plan')
+    if audio:
+        ref = plan['audio_roundtrip']
+        require(isinstance(ref, dict) and ('styles' in ref) == (plan['version'] == 3)
+                and (plan['version'] != 3 or
+                     (type(ref['styles']) is list and len(ref['styles']) == 2)),
+                'incorrect audio references for this soak plan')
     expected = configuration(plan['profile'], audio=audio)
     require(all(plan.get(k) == v for k, v in expected.items()),
             'frozen soak contract changed')
