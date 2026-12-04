@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-04",
+  "status": "targeted_cpu_verified",
+  "device_release_with_this_fix": false,
+  "target": "Suppress automatic SDK replay after explicit ambiguous write or external-call results at the core and native entry.",
+  "sdk_matrix": "wire.json",
+  "tested_sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "fixed_sdk_gateway_pairs": 12,
+  "expected_posts_per_fixed_call": 1,
+  "before_core_posts_per_call": 3,
+  "before_gateway_posts_per_call_with_fixed_writer": 3,
+  "targeted_tests": {
+    "core_http": 3,
+    "native_http_and_duplex": 14,
+    "official_node_conversations": 6
+  },
+  "preserved_behaviors": [
+    "ordinary transient 503 retains its retry delay",
+    "already-started stream retains its single terminal response",
+    "explicit no-retry survives a valid upstream error",
+    "conflicting hop-by-hop nomination rejected",
+    "success response does not relay the directive"
+  ],
+  "permanent_regression": {
+    "file": "tools/serve_responses/test_conversations_sdk.mjs",
+    "test": "default SDK retries do not duplicate a committed conversation",
+    "client": "node-7.47.0",
+    "id_returned_in_504_and_read_on_new_process": "conv_a238dbe8b1767d93fd804c5572d002f8",
+    "post_and_get_log_sha256": "58451698a2a5efa68f84c824730a72dfad2f75c7193f727d4c97eab9c52b8ac1"
+  },
+  "diagnostic_history": {
+    "same_process_readback_after_three_worker_timeouts": "503 object_recovery_backoff",
+    "read_after_reopen_for_that_same_run": 3,
+    "included_in_matrix": false
+  },
+  "native_core_build": {
+    "status": "PASS",
+    "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+    "protocol": "df3077b8fe138beeee49a854f706112947b66122bdbde55cb4a63d13f571d4b8",
+    "precursor_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+    "precursor_protocol": "7ef9e40d1d1ae589833258338c5388a0d9615378fb149492f4c9092507cde9b5",
+    "archive": "b1eaa93626a6a3b3142673b1a8c3504d11385ddf6c533b9663ebeba74a5ec935",
+    "precursor_archive": "53df1b8aa9dffba2b34ca86f2dcdea102b3c2f63be4d992be4447a37c71d0743",
+    "native_inputs": 1122,
+    "compiler_targets": [
+      "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/http_response.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o",
+      "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o"
+    ],
+    "native_delta": {
+      "src/server/http_response.cpp": {
+        "before": "00c1072b37243688bab72c1325be43de53ddf6ac4b350b57b662cc7746b75cfc",
+        "after": "3b6121334b6acaa28ebefad416b5c6363b9243770efded86f6a4a6872e6c66df"
+      }
+    },
+    "separate_ingress_source": {
+      "path": "src/service/ingress_transport.cpp",
+      "before": "ecb0a71966bb94ede8a7b5bd5306cbf7fdb715b4c4327f8a642a4cc564462090",
+      "after": "5b8c935137df7251fa6a030c2471fd40a26cf5aca8770782d64d5d1bba88b7ff"
+    }
+  },
+  "native_ingress_rebuild": {
+    "registered": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "registered_build_sha256": "9057755d3a580e996d4f114884fa51d0b24a87c7a7f0735ddf7c3e2b961fb8e0",
+    "registered_source_files": 86,
+    "control": "c871700c744679a2c461cf6c21a56c99f7fbad7d9de169b70957d79f46d4ecad",
+    "candidate": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+    "tested_public_source_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+    "public_build_matches_registered_source_candidate": true,
+    "control_matches_registered": true,
+    "source_delta": {
+      "src/service/ingress_transport.cpp": {
+        "before": "ecb0a71966bb94ede8a7b5bd5306cbf7fdb715b4c4327f8a642a4cc564462090",
+        "after": "5b8c935137df7251fa6a030c2471fd40a26cf5aca8770782d64d5d1bba88b7ff"
+      }
+    }
+  },
+  "physical_source": {
+    "commit": "86d0e761bc981d4934e1d0c87b0001898790bec2",
+    "source_count": 1350,
+    "source_manifest_sha256": "1f787bd697c593894363043d1f917cb2f9c46a1891295f5cd9cfaa4c95d45a8d"
+  },
+  "source_inventory": {
+    "checked": 1422,
+    "mutation_checks": 41
+  },
+  "test_log_sha256": {
+    "core": "d8d19e21853e9417da04a79ecf95b2824743b6294225d363e2a1e2eedb773d7d",
+    "ingress": "fe576e9d244606f9e82f1332681c022fed5227b43a517464276b0497ec8747aa",
+    "node_conversations": "96530f535178b02ffac43965690b475a5b0b35328b82b34ffc85ef48e846595e"
+  }
+}
