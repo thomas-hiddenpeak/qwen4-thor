@@ -621,6 +621,7 @@ def current_surface(root):
                        root / "include/q4t/trace/sha256.h",
                        root / "include/q4t/io/base64.h",
                        root / "src/model/model_head.cu",
+                       root / "include/q4t/model/model.h",
                        root / "include/q4t/model/model_head.h",
                        root / "src/text/tokenizer.cpp",
                        root / "include/q4t/text/tokenizer.h",

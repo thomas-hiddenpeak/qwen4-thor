@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-text-prefill-handoff-20261205/business.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tts-sampling-20261205/capacities.json",
         "evidence/serve-tts-sampling-20261205/business.json",
@@ -1623,6 +1624,15 @@
         "two_profile_requests": 20,
         "rejected_mutations": 50,
         "issued": false
+      },
+      "text_prefill_cache_probabilities_20261205": {
+        "evidence": "evidence/serve-text-prefill-handoff-20261205/business.json",
+        "source": "4aa27a346b71b150b6749fbfeab6065b538e6ea6",
+        "model_starts": 3,
+        "sdk_requests": 8,
+        "matched_probability_rows": 17,
+        "cached_tokens": 1104,
+        "issued": false
       }
     },
     {
@@ -2177,6 +2187,7 @@
         "A02"
       ],
       "evidence": [
+        "evidence/serve-text-prefill-handoff-20261205/business.json",
         "docs/SERVE_SAMPLING_2026-11-08.md",
         "docs/evidence/serve-sampling-20261108/index.json",
         "docs/SERVE_PREDICTION_2026-11-08.md",
@@ -2197,6 +2208,15 @@
         "new_runtime_acceptance": false,
         "remaining": [],
         "existing_evidence_reviewed": true
+      },
+      "text_prefill_cache_probabilities_20261205": {
+        "evidence": "evidence/serve-text-prefill-handoff-20261205/business.json",
+        "source": "4aa27a346b71b150b6749fbfeab6065b538e6ea6",
+        "model_starts": 3,
+        "sdk_requests": 8,
+        "matched_probability_rows": 17,
+        "cached_tokens": 1104,
+        "issued": false
       }
     },
     {
@@ -10008,6 +10028,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-text-prefill-handoff-20261205/business.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tts-sampling-20261205/capacities.json",
         "evidence/serve-tts-sampling-20261205/business.json",
@@ -12342,6 +12363,15 @@
         "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
         "two_profile_requests": 20,
         "rejected_mutations": 50,
+        "issued": false
+      },
+      "text_prefill_cache_probabilities_20261205": {
+        "evidence": "evidence/serve-text-prefill-handoff-20261205/business.json",
+        "source": "4aa27a346b71b150b6749fbfeab6065b538e6ea6",
+        "model_starts": 3,
+        "sdk_requests": 8,
+        "matched_probability_rows": 17,
+        "cached_tokens": 1104,
         "issued": false
       }
     },
