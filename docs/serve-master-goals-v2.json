@@ -1464,7 +1464,7 @@
         "real_tool_result_after_recovery": 672
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "combined_application_binary_verified_device_registration_pending",
+        "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -1482,7 +1482,14 @@
         "combined_requests": 11,
         "combined_model_starts": 1,
         "admitted_clock_checked": true,
-        "new_clock_disabled_answer": "NO_CLOCK"
+        "new_clock_disabled_answer": "NO_CLOCK",
+        "light_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/light.json",
+        "light_confirmed_writes": 1,
+        "light_enabled_clock_correct": 0,
+        "light_enabled_clock_attempts": 2,
+        "light_clock_disabled_answer": "NO_CLOCK",
+        "clock_input_cpu_cases": 6,
+        "light_clock_root_cause": "open"
       }
     },
     {
@@ -4177,7 +4184,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "combined_application_binary_verified_device_registration_pending",
+        "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -4195,7 +4202,14 @@
         "combined_requests": 11,
         "combined_model_starts": 1,
         "admitted_clock_checked": true,
-        "new_clock_disabled_answer": "NO_CLOCK"
+        "new_clock_disabled_answer": "NO_CLOCK",
+        "light_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/light.json",
+        "light_confirmed_writes": 1,
+        "light_enabled_clock_correct": 0,
+        "light_enabled_clock_attempts": 2,
+        "light_clock_disabled_answer": "NO_CLOCK",
+        "clock_input_cpu_cases": 6,
+        "light_clock_root_cause": "open"
       }
     },
     {
@@ -5366,7 +5380,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "combined_application_binary_verified_device_registration_pending",
+        "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -5384,7 +5398,14 @@
         "combined_requests": 11,
         "combined_model_starts": 1,
         "admitted_clock_checked": true,
-        "new_clock_disabled_answer": "NO_CLOCK"
+        "new_clock_disabled_answer": "NO_CLOCK",
+        "light_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/light.json",
+        "light_confirmed_writes": 1,
+        "light_enabled_clock_correct": 0,
+        "light_enabled_clock_attempts": 2,
+        "light_clock_disabled_answer": "NO_CLOCK",
+        "clock_input_cpu_cases": 6,
+        "light_clock_root_cause": "open"
       }
     },
     {
@@ -11841,7 +11862,7 @@
         }
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "combined_application_binary_verified_device_registration_pending",
+        "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -11859,7 +11880,14 @@
         "combined_requests": 11,
         "combined_model_starts": 1,
         "admitted_clock_checked": true,
-        "new_clock_disabled_answer": "NO_CLOCK"
+        "new_clock_disabled_answer": "NO_CLOCK",
+        "light_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/light.json",
+        "light_confirmed_writes": 1,
+        "light_enabled_clock_correct": 0,
+        "light_enabled_clock_attempts": 2,
+        "light_clock_disabled_answer": "NO_CLOCK",
+        "clock_input_cpu_cases": 6,
+        "light_clock_root_cause": "open"
       }
     },
     {
