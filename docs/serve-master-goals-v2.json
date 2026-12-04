@@ -1464,7 +1464,7 @@
         "real_tool_result_after_recovery": 672
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "native_stream_single_write_readback_verified_delivery_pending",
+        "state": "combined_application_binary_verified_device_registration_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -1475,7 +1475,14 @@
         "short_business_requests": 8,
         "thread_writes": 1,
         "read_by_original_id": true,
-        "unchanged_core_chat": "42"
+        "unchanged_core_chat": "42",
+        "joined_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/joined.json",
+        "all_native_inputs_match_application_tree": 1122,
+        "combined_source_files_verified": 1350,
+        "combined_requests": 11,
+        "combined_model_starts": 1,
+        "admitted_clock_checked": true,
+        "new_clock_disabled_answer": "NO_CLOCK"
       }
     },
     {
@@ -4170,7 +4177,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "native_stream_single_write_readback_verified_delivery_pending",
+        "state": "combined_application_binary_verified_device_registration_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -4181,7 +4188,14 @@
         "short_business_requests": 8,
         "thread_writes": 1,
         "read_by_original_id": true,
-        "unchanged_core_chat": "42"
+        "unchanged_core_chat": "42",
+        "joined_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/joined.json",
+        "all_native_inputs_match_application_tree": 1122,
+        "combined_source_files_verified": 1350,
+        "combined_requests": 11,
+        "combined_model_starts": 1,
+        "admitted_clock_checked": true,
+        "new_clock_disabled_answer": "NO_CLOCK"
       }
     },
     {
@@ -5352,7 +5366,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "native_stream_single_write_readback_verified_delivery_pending",
+        "state": "combined_application_binary_verified_device_registration_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -5363,7 +5377,14 @@
         "short_business_requests": 8,
         "thread_writes": 1,
         "read_by_original_id": true,
-        "unchanged_core_chat": "42"
+        "unchanged_core_chat": "42",
+        "joined_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/joined.json",
+        "all_native_inputs_match_application_tree": 1122,
+        "combined_source_files_verified": 1350,
+        "combined_requests": 11,
+        "combined_model_starts": 1,
+        "admitted_clock_checked": true,
+        "new_clock_disabled_answer": "NO_CLOCK"
       }
     },
     {
@@ -11820,7 +11841,7 @@
         }
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "native_stream_single_write_readback_verified_delivery_pending",
+        "state": "combined_application_binary_verified_device_registration_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
@@ -11831,7 +11852,14 @@
         "short_business_requests": 8,
         "thread_writes": 1,
         "read_by_original_id": true,
-        "unchanged_core_chat": "42"
+        "unchanged_core_chat": "42",
+        "joined_evidence": "evidence/serve-chatkit-uncertain-retry-20261204/joined.json",
+        "all_native_inputs_match_application_tree": 1122,
+        "combined_source_files_verified": 1350,
+        "combined_requests": 11,
+        "combined_model_starts": 1,
+        "admitted_clock_checked": true,
+        "new_clock_disabled_answer": "NO_CLOCK"
       }
     },
     {
