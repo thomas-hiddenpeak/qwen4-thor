@@ -113,11 +113,7 @@ TtsComputeResult TtsGenerationRun::Begin(
   const auto base = reinterpret_cast<uintptr_t>(workspace);
   if (base > std::numeric_limits<uintptr_t>::max() - layout_.bytes)
     return Invalid("TTS synthesis workspace address overflow");
-  if (auto s = talker_sampler_.Init(talker_sampling, seed); !s)
-    return {s, cudaSuccess};
-  if (auto s = predictor_sampler_.Init(predictor_sampling,
-                                       seed ^ 0xa0761d6478bd642fULL);
-      !s)
+  if (auto s = sampler_.Init(talker_sampling, predictor_sampling, seed); !s)
     return {s, cudaSuccess};
   if (auto s = state_.Init(max_frames); !s) return {s, cudaSuccess};
   weights_ = &weights;
@@ -354,8 +350,8 @@ TtsComputeResult TtsGenerationRun::Advance(cudaStream_t stream) {
     auto result = Head(talker_, weights_->codec_head, logits, true, stream);
     if (!result.ok()) return record(result);
     int32_t token;
-    auto status = talker_sampler_.Select(logits, true, state_.allow_eos(),
-                                         state_.first_code_history(), &token);
+    auto status = sampler_.Select(logits, true, state_.allow_eos(),
+                                  state_.first_code_history(), &token);
     if (status) status = state_.Accept(0, token);
     if (!status) return record({status, cudaSuccess});
     if (state_.ended()) return {};
@@ -371,7 +367,7 @@ TtsComputeResult TtsGenerationRun::Advance(cudaStream_t stream) {
       Head(predictor_, weights_->code_heads[group - 1], logits, false, stream);
   if (!result.ok()) return record(result);
   int32_t token;
-  auto status = predictor_sampler_.Select(logits, false, false, {}, &token);
+  auto status = sampler_.Select(logits, false, false, {}, &token);
   if (status) status = state_.Accept(group, token);
   if (!status) return record({status, cudaSuccess});
   if (state_.next_group() != 0)

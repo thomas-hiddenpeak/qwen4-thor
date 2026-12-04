@@ -21,6 +21,24 @@ bool Content(std::span<const int32_t> ids) {
                      [](auto id) { return id >= 0 && id < 151643; });
 }
 
+bool ValidSampling(const TtsSampling& options) {
+  return std::isfinite(options.temperature) && options.temperature > 0 &&
+         std::isfinite(options.top_p) && options.top_p > 0 &&
+         options.top_p <= 1 && options.top_k >= 0 && options.top_k <= 3072 &&
+         std::isfinite(options.repetition_penalty) &&
+         options.repetition_penalty > 0;
+}
+
+// The reference CPU categorical sampler uses one exponential variate per logit.
+// Consume the two MT19937 words in a defined order on every platform.
+float DrawExponential(std::mt19937& random) {
+  const uint64_t high = random();
+  const uint64_t bits = (high << 32) | random();
+  constexpr uint64_t kMask = (uint64_t{1} << 53) - 1;
+  const double uniform = static_cast<double>(bits & kMask) * 0x1p-53;
+  return static_cast<float>(-std::log1p(-uniform));
+}
+
 }  // namespace
 
 int TtsBuiltinVoiceId(std::string_view voice) {
@@ -278,14 +296,23 @@ Status ValidateTtsPrompt(const TtsPrompt& p, TtsVariant variant) {
 }
 
 Status TtsCodeSampler::Init(const TtsSampling& options, uint64_t seed) {
-  if (!std::isfinite(options.temperature) || options.temperature <= 0 ||
-      !std::isfinite(options.top_p) || options.top_p <= 0 ||
-      options.top_p > 1 || options.top_k < 0 || options.top_k > 3072 ||
-      !std::isfinite(options.repetition_penalty) ||
-      options.repetition_penalty <= 0)
+  return Init(options, options, seed);
+}
+
+Status TtsCodeSampler::Init(const TtsSampling& talker,
+                            const TtsSampling& predictor, uint64_t seed) {
+  if (!ValidSampling(talker) || !ValidSampling(predictor))
     return Status::Fail("TTS sampling parameters invalid");
-  options_ = options;
-  random_.seed(seed);
+  talker_ = talker;
+  predictor_ = predictor;
+  const auto low = static_cast<uint32_t>(seed);
+  const auto high = static_cast<uint32_t>(seed >> 32);
+  if (high == 0) {
+    random_.seed(low);
+  } else {
+    std::seed_seq words{low, high};
+    random_.seed(words);
+  }
   initialized_ = true;
   return {};
 }
@@ -310,6 +337,7 @@ Status TtsCodeSampler::Select(std::span<const float> logits, bool group_zero,
   if (!initialized_ || !token || logits.size() != count ||
       history.size() > 4096)
     return Status::Fail("TTS logits or sampler state invalid");
+  const auto& options = group_zero ? talker_ : predictor_;
   std::array<bool, 2048> repeated{};
   for (const int32_t id : history) {
     if (id < 0 || id >= 2048)
@@ -328,9 +356,9 @@ Status TtsCodeSampler::Select(std::span<const float> logits, bool group_zero,
       return Status::Fail("TTS model logits are not finite");
     if (i >= 2048 && !(i == TtsConfig::kCodecEos && allow_eos)) continue;
     if (group_zero && i < repeated.size() && repeated[i])
-      score = score < 0 ? score * options_.repetition_penalty
-                        : score / options_.repetition_penalty;
-    if (options_.sample) score /= options_.temperature;
+      score = score < 0 ? score * options.repetition_penalty
+                        : score / options.repetition_penalty;
+    if (options.sample) score /= options.temperature;
     if (!std::isfinite(score))
       return Status::Fail("TTS processed logits are not finite");
     candidates.push_back({static_cast<int32_t>(i), score});
@@ -338,13 +366,13 @@ Status TtsCodeSampler::Select(std::span<const float> logits, bool group_zero,
   std::sort(candidates.begin(), candidates.end(), [](auto a, auto b) {
     return a.score == b.score ? a.id < b.id : a.score > b.score;
   });
-  if (!options_.sample) {
+  if (!options.sample) {
     *token = candidates.front().id;
     return {};
   }
-  if (options_.top_k > 0 &&
-      candidates.size() > static_cast<size_t>(options_.top_k)) {
-    const auto threshold = candidates[options_.top_k - 1].score;
+  if (options.top_k > 0 &&
+      candidates.size() > static_cast<size_t>(options.top_k)) {
+    const auto threshold = candidates[options.top_k - 1].score;
     std::erase_if(candidates, [&](auto x) { return x.score < threshold; });
   }
   double total = 0;
@@ -355,25 +383,36 @@ Status TtsCodeSampler::Select(std::span<const float> logits, bool group_zero,
   }
   // Retain the smallest descending prefix reaching top_p, including the
   // threshold token. At least one remains; a zero-mass tail never wins.
-  if (options_.top_p < 1) {
+  if (options.top_p < 1) {
     double cumulative = 0;
     size_t keep = 0;
     do {
       cumulative += candidates[keep++].mass;
-    } while (keep < candidates.size() && cumulative < options_.top_p * total);
+    } while (keep < candidates.size() && cumulative < options.top_p * total);
     candidates.resize(keep);
-    total = cumulative;
   }
-  const double draw = std::generate_canonical<double, 53>(random_) * total;
-  double cumulative = 0;
+  // All 16 code groups consume one request-owned stream in vocabulary order.
+  // Skipping masked scores avoids their logarithms but advances the same RNG.
+  std::sort(candidates.begin(), candidates.end(),
+            [](const auto& a, const auto& b) { return a.id < b.id; });
+  double best = -1;
+  size_t next = 0;
+  int32_t selected = 0;
   for (const auto& c : candidates) {
-    cumulative += c.mass;
-    if (draw < cumulative) {
-      *token = c.id;
-      return {};
+    const auto index = static_cast<size_t>(c.id);
+    random_.discard(2 * (index - next));
+    const float noise = DrawExponential(random_);
+    next = index + 1;
+    if (c.mass == 0) continue;
+    const double priority =
+        noise == 0 ? std::numeric_limits<double>::infinity() : c.mass / noise;
+    if (priority > best) {
+      best = priority;
+      selected = c.id;
     }
   }
-  *token = candidates.back().id;
+  random_.discard(2 * (count - next));
+  *token = selected;
   return {};
 }
 
