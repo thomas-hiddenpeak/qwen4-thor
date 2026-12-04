@@ -1803,6 +1803,58 @@ Q4T_TEST(chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap) {
   return true;
 }
 
+Q4T_TEST(chatkit_stream_preserves_the_retry_decision_for_uncertain_writes) {
+  struct Outcome {
+    const char* code;
+    bool commit_unknown;
+    bool retry;
+  };
+  const Outcome cases[] = {
+      {"object_busy", false, true},
+      {"mcp_outcome_unknown", false, false},
+      {"object_worker_unavailable", true, false},
+  };
+  for (const auto& result : cases) {
+    auto error = Error(503, result.code, "Backend unavailable");
+    error.commit_unknown = result.commit_unknown;
+    for (const bool use_http_writer : {false, true}) {
+      int fd[2];
+      Q4T_CHECK(socketpair(AF_UNIX, SOCK_STREAM, 0, fd) == 0);
+      ScopeExit cleanup([&] {
+        close(fd[0]);
+        close(fd[1]);
+      });
+      detail::HttpResponseContext http(fd[0]);
+      http.SetChatKitStream();
+      Q4T_CHECK(detail::BeginStreamingResponse(fd[0], http.State()));
+      if (use_http_writer) {
+        detail::SendError(fd[0], error.http_status, error.ClientMessage(), {},
+                          error.ClientCode());
+      } else {
+        chatkit_detail::FinishStreamError(fd[0], Access(), error, true);
+      }
+      Q4T_CHECK(*http.State() == detail::ResponseState::kComplete);
+      shutdown(fd[0], SHUT_WR);
+      char bytes[2048];
+      const auto size = recv(fd[1], bytes, sizeof(bytes), MSG_WAITALL);
+      Q4T_CHECK(size > 0);
+      const std::string wire(bytes, size);
+      const auto start = wire.find("data: ");
+      Q4T_CHECK(start != wire.npos &&
+                wire.find("data: ", start + 1) == wire.npos);
+      Json event;
+      Q4T_CHECK(io::ParseJson(wire.substr(start + 6), &event) &&
+                event.GetString("type") == "error" &&
+                event.GetString("code") == "custom" &&
+                event.GetString("message") == error.ClientMessage() &&
+                event.Find("allow_retry") &&
+                event.Find("allow_retry")->IsBool() &&
+                event.GetBool("allow_retry") == result.retry);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(chatkit_generation_errors_finish_only_a_delivered_browser_stream) {
   for (bool connected : {true, false}) {
     int fd[2];

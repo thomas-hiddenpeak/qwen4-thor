@@ -1,0 +1,100 @@
+{
+  "stage": "canonical_CUDA_application_build_and_joint_ChatKit_business",
+  "status": "PASS_SHORT_BUSINESS",
+  "date": "2026-12-04",
+  "source_commit": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+  "binary_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+  "protocol_sha256": "09a779907f90ccc27f7aaf78984e5ff8ea77f91a25e41822ca1882e2c9297956",
+  "qualified_sources": 1350,
+  "source_manifest_sha256": "71faecdfe6e2f1fe11e9eab4515e4b6cf2d5d20ed0721b7f9820e8b6873de9b2",
+  "native_input_count": 1122,
+  "native_sources_match_reviewed_application_tree": true,
+  "previous_candidate_engine": "8407a3ee83ad1d0381c31651e8c2e1067949e4d951f77870fb3def5c5c0c2b13",
+  "incorporated_workflow_clock_files": [
+    "include/q4t/server/responses_execution.h",
+    "include/q4t/server/responses_plan.h",
+    "include/q4t/server/responses_state.h",
+    "src/server/agent_session_mcp.cpp",
+    "src/server/chatkit_client.cpp",
+    "src/server/responses_agent_execution.cpp",
+    "src/server/responses_execution.cpp",
+    "src/server/responses_plan.cpp",
+    "src/server/responses_state.cpp"
+  ],
+  "other_updated_build_inputs": [
+    "cmake/HostTestSources.cmake",
+    "cmake/ModelAssetTests.cmake",
+    "tools/serve_audit/inventory.json"
+  ],
+  "build": {
+    "target": "q4t",
+    "compiler": "g++-14",
+    "CUDA": "13.3",
+    "target_arch": "110a",
+    "xgrammar": true,
+    "warnings": 0,
+    "successful_log_sha256": "1b2dfc6a0f2164f1a8f3a9928972b520537352a099c483278fb87417104a1de2",
+    "first_setup_failure": "The service snapshot builder rejected an output outside its own source root. The successful build used that source tree’s build directory.",
+    "first_build_log_sha256": "5881c80d4f249e875ab9773fabe854b586f6714706ca61b95c1403f4f4936b82"
+  },
+  "previous_clock_receipt_sha256": "29f90420f6697b3bf8a859658d586f168cefcaef2a302a0a9f9eec2f9cf2408e",
+  "previous_receipt_loss_evidence_sha256": "4d928ec725bc7b9cdc7307f3ab90abcab322f38b602201bc8f9051417a059983",
+  "device_revision_at_test": 676,
+  "registered_intent": "STOPPED",
+  "model_starts": 1,
+  "generations": 3,
+  "http_requests": 11,
+  "strict_nvml_samples": 41,
+  "management_sdk": "openai-node@7.47.0",
+  "browser_event_parser": "openai/chatkit-python@dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "pydantic": "2.13.4",
+  "official_wire_events": 36,
+  "wire": {
+    "open-thread": {
+      "count": 24,
+      "sha256": "0bd3a7f6a8b02b13cb96ab724246a371aa22a14dae911c4d1588bb38332167cc"
+    },
+    "clock-disabled": {
+      "count": 9,
+      "sha256": "d6660c39c3f3b6885a2cb94bbd7d335a1693afeda137fa5a0eb06e82d796bd77"
+    },
+    "uncertain-thread": {
+      "count": 3,
+      "sha256": "92190c8177866d53ab8b25e0615e7eda6e9bb5f129072aacbb2ed1e73bcbf1cd"
+    }
+  },
+  "signed_session_clock": {
+    "earliest_utc": "2026-12-04T03:51Z",
+    "latest_utc": "2026-12-04T03:51Z",
+    "answer": "2026-12-04T03:51Z",
+    "new_disabled_session_answer": "NO_CLOCK",
+    "system_reminder_hidden": true,
+    "distinct_threads": true
+  },
+  "fault": {
+    "injected_site": "private directory fsync after selected thread rename was committed",
+    "error_code": "EIO",
+    "action_submissions": 1,
+    "events": [
+      "stream_options",
+      "progress_update",
+      "error"
+    ],
+    "allow_retry": false,
+    "old_revision": 2,
+    "readback_revision": 3,
+    "writes": 1,
+    "original_threads_items_preserved": true
+  },
+  "ordinary_chat": "42",
+  "same_engine_process": true,
+  "registered_files_unchanged": 20,
+  "ports_released": true,
+  "model_exit": 0,
+  "scratch_mounts_released": true,
+  "native_gateway_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "lease_sha256": "f453c85700d50275cc971940de7064dd58b28f0ec219b01aa617c6ce7e3723e2",
+  "plan_sha256": "a1bd07aa3905e93c3f170c34364a6edb0cef98ed7164ede317a738957c14b6af",
+  "business_sha256": "582ef70151def2a715baf49e3ba6f184cea6a31ebe7eb21b7c8cdc0536666968",
+  "issued": false
+}

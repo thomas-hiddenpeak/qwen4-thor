@@ -1,0 +1,108 @@
+{
+  "stage": "native_tls_chatkit_stream_after_a_lost_write_acknowledgment",
+  "status": "PASS_SHORT_BUSINESS",
+  "date": "2026-12-04",
+  "candidate_engine": "8407a3ee83ad1d0381c31651e8c2e1067949e4d951f77870fb3def5c5c0c2b13",
+  "candidate_protocol": "9ae42ff8d7d2dfd821161fbbe48b64fa2aa1bf2ef0093f4de15d0c6b64cc07e4",
+  "precursor_engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "physical_source": "948f68d8bba0238cc3792f7c7a1655d51af26074",
+  "source_anchor": "a929af2fc274ae8392c0e582329b9da9c20b1897",
+  "qualified_source_manifest_sha256": "062e817b5f5cfc00a1d0fd78141c2609112a401eaa0230afd9538ad08f94353c",
+  "verified_source_files": 1350,
+  "native_build_inputs": 1122,
+  "header_dependents_recompiled": 162,
+  "changed_objects": [
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_client.cpp.o",
+    "CMakeFiles/q4t_server.dir/src/server/http_response.cpp.o"
+  ],
+  "existing_source_difference": {
+    "workflow_utc_support_verified_on_separate_candidate": true,
+    "source": "2235f1c13",
+    "included_in_this_executable": false,
+    "evidence": "evidence/serve-chatkit-workflow-time-20261203/business.json"
+  },
+  "previous_cpu_evidence_sha256": "8fa7abe1533a2340fe9088ca954f40cc6d7db90d88fb3b180b972397f169d41e",
+  "core_during_full_run": "8407a3ee83ad1d0381c31651e8c2e1067949e4d951f77870fb3def5c5c0c2b13",
+  "native_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "storage_fixture": {
+    "private_test_mount": true,
+    "storage": "4 MiB private tmpfs",
+    "failure": "first post-rename directory fsync acknowledgment for selected thread returned EIO after the underlying fsync succeeded",
+    "other_unarmed_files_succeeded": true,
+    "later_directory_sync_succeeded": true,
+    "fixture_source_sha256": "89b1da7c845fbcbf712d3480fd63d299ff926739b74056344d82c1deb64ce797",
+    "fixture_sha256": "43cb4f0dc1bdef026d24f0b18663ffe385fc0a2573baab12f15e4e6f4db42c32",
+    "cpu_controls_sha256": "32f1c42b0ce050595277d14b6049dbb2f8d2c19c50b5ad940e36a025ee2ab88d",
+    "control_directory": "private",
+    "host_filesystem_faults": 0
+  },
+  "client": {
+    "management": "openai-node@7.47.0",
+    "browser": "ChatKit POST with the signed session secret",
+    "event_schema": "openai/chatkit-python@dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "pydantic": "2.13.4",
+    "officially_parsed_wire_events": 24
+  },
+  "business": {
+    "model_starts": 1,
+    "generations": 2,
+    "http_requests": 8,
+    "same_model": true,
+    "initial_thread_answer": "42",
+    "chat_after_fault": "42",
+    "http_status": 200,
+    "terminal": {
+      "type": "error",
+      "code": "custom",
+      "message": "Durable object storage is unavailable or inconsistent; commit outcome unknown; retrieve the original resource before retrying",
+      "allow_retry": false
+    },
+    "event_order": [
+      "stream_options",
+      "progress_update",
+      "error"
+    ],
+    "action_submissions": 1,
+    "recovered_thread_by_id": true,
+    "existing_items_preserved": true,
+    "write": {
+      "id": "cthr_5419980402855e76f290f77a73bb2bce",
+      "old_revision": 2,
+      "new_revision": 3,
+      "new_title": "Review of release 676",
+      "writes": 1,
+      "recovered_file_sha256": "1c63128bef748e073e3b4198525aa3258aa79b4e2c36d1550c67aebf4c1513cc",
+      "lost_ack_errno": 5,
+      "loss_count": 1,
+      "fsync_before_loss": true
+    },
+    "wire_sha256": "92190c8177866d53ab8b25e0615e7eda6e9bb5f129072aacbb2ed1e73bcbf1cd",
+    "raw_receipt_sha256": "bf36461308ae2de2e1a2243f80e6abfa9e48d8760e6d46526386f818669e6ae7",
+    "lease_sha256": "6ff8a8265e0b14394275fd1d1a6264c895850e8049d38cad5a6e62b12f017472",
+    "lease_samples": 38,
+    "registered_files_unchanged": 20,
+    "ports_released": true,
+    "model_exit": 0,
+    "private_mounts_released": true
+  },
+  "preserved_first_attempt": {
+    "status": "FAILED_TO_INDUCE_INTENDED_FAULT",
+    "model_starts": 1,
+    "http_requests": 5,
+    "lease_samples": 37,
+    "observation": "With 18 tmpfs blocks available the ordinary single-file update completed successfully. No uncertain write occurred.",
+    "browser_terminal": "thread.updated",
+    "wire_sha256": "26a2e6d6aa245f8136cc817cc4420af88e599c856869abb362f482cf061dabf1",
+    "raw_receipt_sha256": "2eaaa9adc064c4df9ff5a3c1ee5963e29e1e92129539e2c37d137fe4621ce18a",
+    "lease_sha256": "d162932cba78f5bd21cebf11d5def59a2a4432a8b87ae9b0c4a93ff3e3256883",
+    "ports_released": true,
+    "model_exit": 0,
+    "registered_files_unchanged": 20
+  },
+  "post_start_scope": "Actual wire and readback cover the native explicit streaming action terminal. Generic and stored tool-uncertainty routes are covered in the separate before/after CPU record.",
+  "registered_revision_at_test": 676,
+  "production_configuration_modified": false,
+  "issued": false
+}

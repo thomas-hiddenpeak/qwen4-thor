@@ -20,6 +20,7 @@
 #include <thread>
 
 #include "q4t/server/agent_registration.h"
+#include "q4t/server/chat_prompt.h"
 #include "q4t/server/chatkit.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/http_response.h"
@@ -503,6 +504,12 @@ Q4T_TEST(chatkit_failed_generation_reports_actionable_limits_on_the_stream) {
        true},
       {500, "response_execution_failed",
        "Model response ended before completion", true},
+      {503, "object_commit_unknown",
+       "The operation may have completed. Check the thread for its result.",
+       false},
+      {502, "mcp_outcome_unknown",
+       "The operation may have completed. Check the thread for its result.",
+       false},
   };
   const auto request = Parse(R"({"type":"threads.create","params":{"input":{
     "content":[{"type":"input_text","text":"Read the clock."}],
@@ -774,14 +781,35 @@ Q4T_TEST(chatkit_http_preserves_quoted_and_empty_browser_messages) {
 
 Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   constexpr std::string_view marker = "Current UTC time: ";
+  constexpr char instructions[] = "Use the project clock.";
   std::atomic<int> calls{0};
   std::atomic<bool> original_prompt{false};
   std::atomic<bool> updated_prompt{false};
   std::atomic<bool> public_marker{false};
+  std::atomic<bool> render_mismatch{false};
   std::atomic<bool> child_mismatch{false};
   auto worker = [&](ResponsesJobs::Job& job) {
-    const auto prompt = OutputJson(job.run->Generation().generation_request);
-    const bool enabled = prompt.find(marker) != prompt.npos;
+    const auto& generation = job.run->Generation();
+    const auto& plan = generation.chat;
+    std::string prompt, param;
+    std::vector<VisionItem> media;
+    const auto rendered = PrepareChatPrompt(
+        plan.Request(generation.generation_request), plan.constraints, &prompt,
+        &media, &param, nullptr, nullptr, false, plan.async_tool_call_ids,
+        plan.responses_tool_media, plan.HeaderTools(), plan.tool_call_formats,
+        plan.prepared_source_data, plan.compress_images);
+    const auto end = prompt.find("<|im_end|>");
+    const auto system = std::string_view(prompt).substr(0, end);
+    const auto later_turns = std::string_view(prompt).substr(system.size());
+    const bool enabled = system.contains(marker);
+    if (!rendered || !media.empty() || end == prompt.npos ||
+        !system.starts_with("<|im_start|>system\n") ||
+        !system.contains(instructions) ||
+        system.contains(kAgentClockUnavailable) == enabled ||
+        later_turns.contains(marker) ||
+        later_turns.contains(kAgentClockUnavailable) ||
+        !prompt.contains("<|im_start|>user\nTell me the time<|im_end|>"))
+      render_mismatch.store(true);
     const ResponsesAgentTree::Turn task{
         "root/reader", 1, Parse(R"([{"role":"user","content":"read"}])")};
     auto child = Parse("{}");
@@ -791,7 +819,6 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
     const auto task_input = OutputJson(task.messages);
     if ((child_prompt.find(marker) != child_prompt.npos) != enabled ||
         child_prompt.contains(kAgentClockUnavailable) == enabled ||
-        prompt.contains(kAgentClockUnavailable) == enabled ||
         task_input.contains(marker) ||
         task_input.contains(kAgentClockUnavailable))
       child_mismatch.store(true);
@@ -804,8 +831,10 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
       public_marker.store(true);
     Complete(job);
   };
-  BrowserFixture f(R"({"model":"cpu","experimental":{"time_awareness":true}})",
-                   worker);
+  auto definition =
+      Parse(R"({"model":"cpu","experimental":{"time_awareness":true}})");
+  Set(&definition, "instructions", object_detail::String(instructions));
+  BrowserFixture f(OutputJson(definition), worker);
   const auto original = f.secret;
   Q4T_CHECK(Ok(HandleAgentRegistration(
       f.objects, "POST", "/v1/agents/" + f.agent_id,
@@ -830,7 +859,7 @@ Q4T_TEST(chatkit_signed_clock_setting_reaches_only_the_model_prompt) {
   Q4T_CHECK(completed(f.Send(follow, updated)));
   Q4T_CHECK(calls.load() == 2 && original_prompt.load() &&
             !updated_prompt.load() && !public_marker.load() &&
-            !child_mismatch.load());
+            !render_mismatch.load() && !child_mismatch.load());
   return true;
 }
 
