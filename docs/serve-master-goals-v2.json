@@ -5454,7 +5454,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
-        "evidence/serve-file-expiration-form-20261204/cpu.json"
+        "evidence/serve-file-expiration-form-20261204/cpu.json",
+        "evidence/serve-file-expiration-form-20261204/business.json"
       ],
       "release": null,
       "plan": "SERVE_FILES_UPLOADS_BATCH_2026-11-10.md",
@@ -5750,14 +5751,23 @@
         "delivery": "evidence/serve-vector-store-expiration-20261129/delivery.json"
       },
       "file_expiration_form_20261204": {
-        "state": "native_tls_cpu_verified",
+        "state": "native_model_and_tls_verified",
         "evidence": "evidence/serve-file-expiration-form-20261204/cpu.json",
         "confirmed_prior_http_status": 400,
         "canonical_multipart_object": true,
         "legacy_sdk_fields": true,
-        "real_model_starts": 0,
-        "device_short_test_pending": true,
-        "issued": false
+        "real_model_starts": 2,
+        "device_short_test_pending": false,
+        "issued": false,
+        "business": "evidence/serve-file-expiration-form-20261204/business.json",
+        "sdk_requests": 12,
+        "raw_requests": 4,
+        "observed_capacities": [
+          "primary",
+          "light"
+        ],
+        "offline_sdk_encoders": 6,
+        "registered_revision_during_test": 680
       }
     },
     {
@@ -9942,7 +9952,8 @@
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
-        "evidence/serve-file-expiration-form-20261204/cpu.json"
+        "evidence/serve-file-expiration-form-20261204/cpu.json",
+        "evidence/serve-file-expiration-form-20261204/business.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11940,14 +11951,23 @@
         "rollback_revision": 678
       },
       "file_expiration_form_20261204": {
-        "state": "native_tls_cpu_verified",
+        "state": "native_model_and_tls_verified",
         "evidence": "evidence/serve-file-expiration-form-20261204/cpu.json",
         "confirmed_prior_http_status": 400,
         "canonical_multipart_object": true,
         "legacy_sdk_fields": true,
-        "real_model_starts": 0,
-        "device_short_test_pending": true,
-        "issued": false
+        "real_model_starts": 2,
+        "device_short_test_pending": false,
+        "issued": false,
+        "business": "evidence/serve-file-expiration-form-20261204/business.json",
+        "sdk_requests": 12,
+        "raw_requests": 4,
+        "observed_capacities": [
+          "primary",
+          "light"
+        ],
+        "offline_sdk_encoders": 6,
+        "registered_revision_during_test": 680
       }
     },
     {
