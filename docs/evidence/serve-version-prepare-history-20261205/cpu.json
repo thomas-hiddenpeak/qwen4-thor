@@ -1,0 +1,86 @@
+{
+  "scope": "Version preparation of two sealed programs separated by four capacity releases on Jetson AGX Thor.",
+  "source_base": "f966127b1b94418f1e78a9c9449b03155244f3d2",
+  "fallback_publication_revision": 686,
+  "original_managed_trial": {
+    "observed_state": "STARTING",
+    "readiness_timeout_seconds": 275,
+    "native_prepare_timeout_seconds": 30,
+    "timed_out_before_model": true,
+    "last_failure_detail_captured": false,
+    "controller_generations": 0,
+    "model_starts": 0,
+    "sdk_requests": 0,
+    "gateway_fault_injected": false,
+    "lease_status": "COMMAND_FAILED",
+    "nvml_samples": 441,
+    "nvml_worker_reaped": true,
+    "normal_private_stop": true,
+    "original_source_sha256": {
+      "plan.json": "2d0b72b3a1e71b4d84b788daf918347431e1ef11a63b2d24ed711a4effd2870f",
+      "driver.log": "aba67ba9e7468e7eceb3d64d38e882d88bad87a57b157c43bf82b5e2959a18c0",
+      "transitions.jsonl": "f70c7009cde48cbaaf25fec4c968146fd423ecc0000f5b2183a52c7866d8f575",
+      "stop.stdout": "33aca942a2b8f73b42a6708c6c3b57cadd5f5fea025879789c985df73ebcdc18",
+      "lease/exit.json": "81be25bebe23f68578fd9462780bd69339f1227d9ac126eb9c74453b94c55b44",
+      "lease/nvml-queries.jsonl": "acdc3dde4571d0db114c0e3cdec1e67ff216f0066a14c90c8fa976b29de799e3"
+    }
+  },
+  "retained_state": {
+    "verified_profile_versions": [
+      148,
+      147,
+      146,
+      145,
+      144
+    ],
+    "capacities": [
+      "primary",
+      "light"
+    ],
+    "independent_engines": {
+      "primary": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "fallback": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d"
+    },
+    "before_seconds": 31.165,
+    "after_seconds": 17.535,
+    "identical_registration_sha256": "65908f3efe5c7cfbe230c9b5383c0144eaef5e358bb243b6f564cfe558934a97",
+    "identical_automatic_permit_sha256": "684149466febe42e7ff744ec976c4d8a0c7dd6a169de6710aa5eb91a85d92717",
+    "original_reader": "c94a46b892367ac96987330371cdaa3b74587637d68571ebdfbc0e6309e7df8c",
+    "fixed_v148_reader": "d9936fb72380e0ef10aab6801dcb07c2bceaf97dc9594a9ee8c95c46f41faab2",
+    "before_package": "173284a1ddf5e250c52d50f8e241acfc96d6426bb961575ea765119c2765f890",
+    "after_package": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+    "fallback_package": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+    "profile_and_version_policy_unchanged": true,
+    "other_sealed_service_members": 176,
+    "unchanged_native_timeout_seconds": 30,
+    "model_starts": 0
+  },
+  "qualification": {
+    "scope": "Whole validated profile record in one qualification operation. Current files, policy, registry, profile observations and assets are checked on each call.",
+    "regression_check": {
+      "old_walks": 4,
+      "new_walks": 2,
+      "capacities": 2,
+      "retained_parent_distance": 4
+    },
+    "checks": {
+      "contracts-materialized": {
+        "cases": 31,
+        "log_sha256": "11031a039ae189519f97ff57aa36624f00020b64f59033c2f618741c846a2501"
+      },
+      "affected": {
+        "cases": 8,
+        "log_sha256": "212332d3b7a858f816a284c8f6e6817aba5088ad5792ee089e8c32ce654b12b1"
+      }
+    },
+    "source_inventory_mutations": 41,
+    "scope_before_sha256": "91259783bf06fbaa95e273842c340132fafe4baf16bb4692aff72397e91f6c26",
+    "inventory_sha256": "42519f150120782e2d505b1d034ed47f48485fb163cad68cec389528e8298d7a",
+    "initial_test_environment": "Two targeted invocations first lacked tracked fixtures in the sparse checkout. The second also selected a missing method name. Both corrected commands passed.",
+    "initial_test_logs": [
+      "a83b8dba148151d21ef3ec6260f61312011cda3057a8fc132ee66df95bfd06ff",
+      "063f3acea3a371a2be45dd1ad9b6dbeb65c11696b6732f10ccb54f9c6adfd4a6"
+    ]
+  },
+  "physical_registration_performed": false
+}

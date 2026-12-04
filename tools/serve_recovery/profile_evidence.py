@@ -1663,11 +1663,12 @@ def _validate_live_record(value):
     if digest not in seen:
         verified = [digest]
         profile_live_reuse.validate(value, on_verified_predecessor=verified.append)
-        # A retained fallback is often the exact predecessor just reconstructed
-        # and checked from the primary. Keep at most one parent per record for
-        # two capacities in each of the root, primary and fallback packages.
+        # A retained fallback can predate several staged releases. Each
+        # successful history walk reports its reconstructed ancestors. Bound
+        # the scope to one chain per capacity in the three registered packages.
+        limit = 6 * (1 + len(profile_live_reuse.PACKED_DUPLEX_RECORDS))
         for identity in verified:
-            if len(seen) < 12:
+            if len(seen) < limit:
                 seen.add(identity)
 
 
