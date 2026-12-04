@@ -84,6 +84,63 @@ Q4T_TEST(http_exception_after_forward_does_not_invite_another_write) {
   return true;
 }
 
+Q4T_TEST(ingress_relays_upstream_no_retry_only_for_errors) {
+  struct Case {
+    int status;
+    const char* headers;
+    bool suppress;
+    bool delay;
+  };
+  for (const auto& item :
+       {Case{504, "X-Should-Retry: false\r\n", true, false},
+        Case{503, "Retry-After: 3\r\n", false, true},
+        Case{503, "Retry-After: 3\r\nx-should-retry: false\r\n", true, false},
+        Case{504, "X-Should-Retry: false\r\nx-should-retry: false\r\n", true,
+             false},
+        Case{503, "X-Should-Retry: true\r\n", false, false},
+        Case{200, "X-Should-Retry: false\r\n", false, false}}) {
+    Pair backend, downstream;
+    Connection client(downstream.b.Get());
+    client.unsafe_request_forwarded = true;
+    client.http11 = true;
+    client.keep_alive = true;
+    bool started = false;
+    const auto raw = "HTTP/1.1 " + std::to_string(item.status) +
+                     " Response\r\n" + item.headers +
+                     "Content-Length: 2\r\n\r\n{}";
+    Q4T_CHECK(Relay(backend.a.Get(), client, 1, "receipt-id", &started,
+                    false, raw));
+    shutdown(downstream.b.Get(), SHUT_WR);
+    const auto reply = Take(downstream.a.Get(), 1024);
+    Q4T_CHECK(started && reply.starts_with(raw.substr(0, 12)) &&
+              reply.ends_with("\r\n\r\n{}"));
+    const std::string no_retry = "X-Should-Retry: false\r\n";
+    Q4T_CHECK(reply.contains(no_retry) == item.suppress);
+    Q4T_CHECK(reply.find(no_retry) == reply.rfind(no_retry));
+    Q4T_CHECK(!reply.contains("X-Should-Retry: true"));
+    Q4T_CHECK(reply.contains("Retry-After: 3\r\n") == item.delay);
+    Q4T_CHECK(reply.contains("X-Request-Id: receipt-id\r\n"));
+  }
+  return true;
+}
+
+Q4T_TEST(ingress_ambiguous_write_rejects_hop_by_hop_retry_directive) {
+  Pair upstream, downstream;
+  Connection client(downstream.b.Get());
+  client.unsafe_request_forwarded = true;
+  bool started = false;
+  const auto raw = "HTTP/1.1 504 Response\r\nX-Should-Retry: false\r\n"
+                   "Connection: x-should-retry\r\nContent-Length: 2\r\n\r\n{}";
+  Q4T_CHECK(!Relay(upstream.a.Get(), client, 1, "write-id", &started, false,
+                   raw));
+  shutdown(downstream.b.Get(), SHUT_WR);
+  const auto reply = Take(downstream.a.Get(), 1024);
+  Q4T_CHECK(started && reply.starts_with("HTTP/1.1 503 ") &&
+            reply.contains("service_binding_unavailable") &&
+            reply.contains("X-Should-Retry: false\r\n"));
+  return true;
+}
+
 Q4T_TEST(http_started_stream_preserves_its_only_response) {
   Pair pair;
   constexpr std::string_view stream =

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+创建会话时，存储已提交但回执超时，旧版默认 Node SDK 一次调用会发出三次 POST，生成三个可读会话。修复后的核心在明确返回 `object_commit_unknown` 等结果时发送 `X-Should-Retry: false`，原生网关透传该指示。四版 Python 和两版 Node SDK 经原生网关及可选 nginx 的 12 个用例均只写入一次，随后均按原 ID 读回同一条记录。17 项原生 HTTP 与网关检查、6 项 Node 会话回归通过。当前完成 CPU 验证，下一步用发行候选作实机业务短验。 [SDK 请求与读回](evidence/serve-ambiguous-write-retry-20261204/wire.json) · [回归与程序来源](evidence/serve-ambiguous-write-retry-20261204/cpu.json)
+
 服务清单已同步到两个封包内实测的 v139 配置读取器。1,422 份源码登记和 41 项清单反例通过复核。 [源码清单复核](evidence/serve-object-store-initialization-20261204/reader-inventory.json)
 
 主、轻配置在对象目录写满时都能继续回答普通 Chat，释放空间后，官方 Node SDK 在原进程上创建并读回会话和 Responses。主包通过自监护入口启动后将旧版遗留的 7 字节格式标记恢复完整，写入新会话和回答。备用包读回这两条记录及前版工具结果 672，另一客户访问同一旧结果收到 404，独立 Chat 答出 42。两个封包共启动 2 次模型、执行 9 次 SDK 请求。20 个设备文件的摘要一致，可还原两份 rev674 配置。下一步登记这两个封包。 [配置与租约](evidence/serve-object-store-initialization-20261204/capacity-inputs.json) · [封包实测](evidence/serve-object-store-initialization-20261204/managed-recovery.json)
