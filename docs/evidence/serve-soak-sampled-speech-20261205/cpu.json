@@ -1,0 +1,71 @@
+{
+  "status": "PASS_TARGETED_CPU",
+  "scope": "HTTP dry run against original measured synthesis and transcription responses",
+  "tests": 38,
+  "inventory_mutations": 41,
+  "original_physical_processes": 2,
+  "new_model_starts": 0,
+  "loopback_requests": 8,
+  "real_capacities": [
+    "primary",
+    "light"
+  ],
+  "source_sha256": "da7e01546e336ba0f780254039939630f42936dbcf8cb4248d0684599e815c71",
+  "source": "docs/evidence/serve-tts-sampling-20261205/capacities.json",
+  "service_manifests": {
+    "primary": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+    "fallback": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+    "prior": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075"
+  },
+  "legacy_mp3_sha256": "ba9ca74cd842909ce3422d42681bcdfacc3d7d09e1247218981ce683f226d9c4",
+  "sampled_witness": "ef22da8b7fab6eac52b4dbd3d04ddbbc45f7f524b23e46609835e91b0d716f45",
+  "original_clips": [
+    {
+      "capacity": "primary",
+      "style": "fast",
+      "bytes": 107564,
+      "wav_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+      "sdk_request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+      "asr": "你好，会议下午三点开始。"
+    },
+    {
+      "capacity": "primary",
+      "style": "slow",
+      "bytes": 253484,
+      "wav_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+      "sdk_request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+      "asr": "你好，会议下午三点开始。"
+    },
+    {
+      "capacity": "light",
+      "style": "fast",
+      "bytes": 107564,
+      "wav_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+      "sdk_request_sha256": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+      "asr": "你好，会议下午三点开始。"
+    },
+    {
+      "capacity": "light",
+      "style": "slow",
+      "bytes": 253484,
+      "wav_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+      "sdk_request_sha256": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+      "asr": "你好，会议下午三点开始。"
+    }
+  ],
+  "rejected_controls": [
+    "legacy_as_sampled",
+    "damaged_witness",
+    "damaged_parent",
+    "swapped_style_witness",
+    "swapped_style",
+    "truncated_upload",
+    "wrong_transcript"
+  ],
+  "scheduled_business_requests": {
+    "first_hour": 304,
+    "day": 7250
+  },
+  "hours_executed": 0,
+  "raw_receipt_sha256": "83d71ecc72062a6f1bc62e4d74ef99283460535a89b96cdf38bdab928e6c6236"
+}

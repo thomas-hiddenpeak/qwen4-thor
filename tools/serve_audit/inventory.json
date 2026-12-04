@@ -5140,6 +5140,7 @@
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
     "third_party/nltk-porter/porter.py": "06461524b1a0ebb00cbb3042e89622e2f24ad2c3b5f491a5427f3c807addeb1e",
     "third_party/wordnet/meteor-3.0.zlib": "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e",
+    "tools/native_tts/builtin_voice_prompts.py": "151deaa149f59af872a58e4d6851e073ff6850d1235be28c2afed449285ef8a5",
     "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
     "tools/serve_gateway/gateway.py": "41cf46a51f0939df2fe50ad1dfd5205b6f4c41e4dcef41fa3c62c61625ae89a0",
     "tools/serve_host/native.py": "e79c3523879c90adba893c69ced359c2eef8dd3c7b6f53615610f3f4c00ca8c3",
@@ -5354,11 +5355,11 @@
     "tools/serve_service/supplement.py": "7da3cd37f6a0c1bf746aa8856570b9c7724ba155745c2b9910f5ffc2e8d65d57",
     "tools/serve_service/telemetry.py": "4008e6d8454e68b11465048da7a04b6f4bf88098e8cc925d216343e5e1f8969f",
     "tools/serve_soak/evidence.py": "539023f8386e27daadea71bd0b4eacd1a883d202c1db5e10f9b10994a4f58eec",
-    "tools/serve_soak/native_audio.py": "ce52131f29772e760239094ea9648ee684cfb3b191ff238e2cbf4a7891cb09dc",
-    "tools/serve_soak/native_contract.py": "53f1f1a256f8621a746a97e673d1700ceb50aa256fa414e77575513357ca30c2",
+    "tools/serve_soak/native_audio.py": "8eabe280705e3193c46d3749e36dc0716b1c6a7339b0f597c168ac9c60a4d1ac",
+    "tools/serve_soak/native_contract.py": "94bf0c199143f642301adedcb91f8df611fbe6f571e9b6a98613f08b479d5cd7",
     "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
-    "tools/serve_soak/native_report.py": "db8e62faaa5ef6178ce62737e551435cda7b86d892d7eae7e11db3ac4b594c3c",
-    "tools/serve_soak/native_stage.py": "d0adca006d0b665dc80c78e3719d4d38a4af2f4d0541137683db51ec51da20e7"
+    "tools/serve_soak/native_report.py": "d1e4eba7cc707df1b9628dbdc88e2e5fe805a0b998fcabe630c5ba5ebaa658d9",
+    "tools/serve_soak/native_stage.py": "25d47fb68785dc9862e0fac649b3de998634b4f1fbf19b9a870d34528da96dd2"
   },
   "input_contract_review": "docs/SERVE_INPUT_CONTRACT_2026-11-02.md",
   "resource_review": "docs/SERVE_RESOURCE_BOUNDARIES_2026-11-02.md",
