@@ -2404,7 +2404,8 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4104,8 +4105,8 @@
         "real_tool_result_after_recovery": 672
       },
       "first_object_volume_write_failure_20261204": {
-        "state": "targeted_native_http_verified",
-        "issued": false,
+        "state": "issued_after_managed_handoff",
+        "issued": true,
         "registered_revision_during_run": 672,
         "source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
         "cpu": "evidence/serve-object-store-initialization-20261204/cpu.json",
@@ -4116,7 +4117,7 @@
         "sdk_requests": 6,
         "protected_existing_data": true,
         "packaged_business": {
-          "issued": false,
+          "issued": true,
           "registered_revision_during_handoff": 674,
           "distinct_storage_capacity_leases": 2,
           "original_primary_business_starts": 1,
@@ -4130,8 +4131,27 @@
           "foreign_owner_status": 404,
           "protected_production_files": 20,
           "capacity": "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
-          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json"
-        }
+          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
+          "registered_revision": 676,
+          "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+          "registered_primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+          "tested_same_build_spare": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+          "registered_automatic_fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489"
+        },
+        "registered_revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     },
     {
@@ -4234,7 +4254,8 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -5228,8 +5249,8 @@
         "issued": false
       },
       "first_object_volume_write_failure_20261204": {
-        "state": "targeted_native_http_verified",
-        "issued": false,
+        "state": "issued_after_managed_handoff",
+        "issued": true,
         "registered_revision_during_run": 672,
         "source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
         "cpu": "evidence/serve-object-store-initialization-20261204/cpu.json",
@@ -5240,7 +5261,7 @@
         "sdk_requests": 6,
         "protected_existing_data": true,
         "packaged_business": {
-          "issued": false,
+          "issued": true,
           "registered_revision_during_handoff": 674,
           "distinct_storage_capacity_leases": 2,
           "original_primary_business_starts": 1,
@@ -5254,8 +5275,27 @@
           "foreign_owner_status": 404,
           "protected_production_files": 20,
           "capacity": "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
-          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json"
-        }
+          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
+          "registered_revision": 676,
+          "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+          "registered_primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+          "tested_same_build_spare": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+          "registered_automatic_fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489"
+        },
+        "registered_revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     },
     {
@@ -12333,7 +12373,8 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12489,8 +12530,8 @@
         "configured_provider_outage": "docs/evidence/serve-mediawiki-search-20261202/configured-outage.json"
       },
       "first_object_volume_write_failure_20261204": {
-        "state": "targeted_native_http_verified",
-        "issued": false,
+        "state": "issued_after_managed_handoff",
+        "issued": true,
         "registered_revision_during_run": 672,
         "source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
         "cpu": "evidence/serve-object-store-initialization-20261204/cpu.json",
@@ -12501,7 +12542,7 @@
         "sdk_requests": 6,
         "protected_existing_data": true,
         "packaged_business": {
-          "issued": false,
+          "issued": true,
           "registered_revision_during_handoff": 674,
           "distinct_storage_capacity_leases": 2,
           "original_primary_business_starts": 1,
@@ -12515,8 +12556,27 @@
           "foreign_owner_status": 404,
           "protected_production_files": 20,
           "capacity": "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
-          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json"
-        }
+          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
+          "registered_revision": 676,
+          "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+          "registered_primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+          "tested_same_build_spare": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+          "registered_automatic_fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489"
+        },
+        "registered_revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     },
     {
@@ -12854,7 +12914,8 @@
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-hosted-skill-archives-20261130/managed.json",
         "evidence/serve-vector-batch-presentation-20261130/managed.json",
-        "evidence/serve-mediawiki-search-20261202/managed.json"
+        "evidence/serve-mediawiki-search-20261202/managed.json",
+        "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -13121,6 +13182,16 @@
       },
       "mediawiki_search_20261202": {
         "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
+      },
+      "registered_distinct_binary_fallback_676": {
+        "previous_revision": 674,
+        "registered_manifest": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "previous_engine": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "active_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+        "compatibility": "q4t-profile-migration-permit-v1",
+        "preflight_sha256": "bb5d17cb15561dabe772bf979b0cec3f8e1a4e8a726ba59d32e27b5aeaece4f9",
+        "same_build_spare_tested_separately": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
       }
     },
     {
@@ -13232,10 +13303,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 674,
-        "receipt": "evidence/serve-responses-budget-fields-20261204/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src/.q4t-work/cold674-01/plan.json",
-        "plan_sha256": "8b71d59a055c6cfe300d29ca5fd0679d8a12a34d86fb0851b8003d3686cb0351",
+        "revision": 676,
+        "receipt": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src/.q4t-work/cold676-01/plan.json",
+        "plan_sha256": "51498a20e2c0f789241ef5e666c9845dfe2680207aee09e1d7357724d0e433cb",
         "model_starts": 0,
         "executed": false
       },
@@ -15819,7 +15890,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev674_delivered_remaining_deliveries",
+      "state": "rev676_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -15890,7 +15961,8 @@
         "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
         "evidence/serve-object-store-initialization-20261204/qualification.json",
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
-        "evidence/serve-object-store-initialization-20261204/package-source.json"
+        "evidence/serve-object-store-initialization-20261204/package-source.json",
+        "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -15912,13 +15984,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 674,
+        "revision": 676,
         "state": "STOPPED",
-        "primary_manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
-        "fallback_manifest_sha256": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
-        "binary_sha256": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "primary_manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback_manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "binary_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-responses-budget-fields-20261204/delivery.json"
+        "evidence": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -17873,8 +17945,8 @@
         "real_tool_result_after_recovery": 672
       },
       "first_object_volume_write_failure_20261204": {
-        "state": "targeted_native_http_verified",
-        "issued": false,
+        "state": "issued_after_managed_handoff",
+        "issued": true,
         "registered_revision_during_run": 672,
         "source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
         "cpu": "evidence/serve-object-store-initialization-20261204/cpu.json",
@@ -17885,7 +17957,7 @@
         "sdk_requests": 6,
         "protected_existing_data": true,
         "packaged_business": {
-          "issued": false,
+          "issued": true,
           "registered_revision_during_handoff": 674,
           "distinct_storage_capacity_leases": 2,
           "original_primary_business_starts": 1,
@@ -17899,8 +17971,36 @@
           "foreign_owner_status": 404,
           "protected_production_files": 20,
           "capacity": "evidence/serve-object-store-initialization-20261204/capacity-inputs.json",
-          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json"
-        }
+          "receipt": "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
+          "registered_revision": 676,
+          "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+          "registered_primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+          "tested_same_build_spare": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
+          "registered_automatic_fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489"
+        },
+        "registered_revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
+      },
+      "release_revision_674": {
+        "revision": 674,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "fallback_manifest_sha256": "cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406",
+        "binary_sha256": "b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-responses-budget-fields-20261204/delivery.json"
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     },
     {
@@ -17990,7 +18090,8 @@
         "evidence/serve-realtime-credential-contract-20261130/managed.json",
         "evidence/serve-chatkit-terminal-history-20261203/chat-tool-protocol-review.json",
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
-        "evidence/serve-responses-budget-fields-20261204/delivery.json"
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "evidence/serve-object-store-initialization-20261204/delivery.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -18078,22 +18179,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "b9716640214a4ab932e836cbaac658e975023265968df3dd85b4d6a5d8417f2e",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "8f473ea3b2338f1177284021e22cbf3ba278ff29062382df71d6ac85eaddc668",
-        "checked_at": "2026-12-03T23:51:45.971568+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "5c68370a44802886c684e576eb034a47eb0df3ee2c56c6deaf68840e5ecbcc97",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "6e878c716b00c041334752d90d1d234ed0ae018cff081ca075d368ddfc6c1cd0",
+        "checked_at": "2026-12-04T02:18:11.866973+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 674,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-budget-day-src",
+        "revision": 676,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/responses-agent-context-src/.q4t-work/responses-service-release/guardian-primary/bundle",
-          "manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-src/.q4t-work/store-initialization-release/guardian-primary/bundle",
+          "manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e"
         },
-        "source_commit": "4a1c7115365ad87f5f5bb2fd6faf3a663b1c2448",
-        "handoff_sha256": "520e06ae9fcf5f65f2889f64232bb970bf610d1d27a2cab2b8af378f847a9b14",
-        "source_files": 734,
+        "source_commit": "6f66beb7fbc934295fb211953a52d74239078447",
+        "handoff_sha256": "03146e36ab089906e780be00c724603508c738ee69fddc4b8db1f0fcce12dcde",
+        "source_files": 735,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -18502,9 +18603,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 674,
-        "receipt": "evidence/serve-responses-budget-fields-20261204/delivery.json",
-        "plan_sha256": "b9716640214a4ab932e836cbaac658e975023265968df3dd85b4d6a5d8417f2e",
+        "revision": 676,
+        "receipt": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "plan_sha256": "5c68370a44802886c684e576eb034a47eb0df3ee2c56c6deaf68840e5ecbcc97",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -18770,6 +18871,18 @@
         "sdk_requests_in_recovery": 34,
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 672
+      },
+      "registered_object_initialization_676": {
+        "revision": 676,
+        "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "physical_source": "7f4a73297f49cf1939b529fab938d60bde675d2d",
+        "feature_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/304",
+        "package_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/306",
+        "primary": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "predecessor": 674,
+        "managed_model_starts": 2,
+        "managed_sdk_requests": 9
       }
     }
   ],

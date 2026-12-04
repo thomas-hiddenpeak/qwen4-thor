@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+设备已登记 rev676，运行意图为 STOPPED。主包包含对象存储首次写入修复，自动回退登记指向已验收的 rev674 主包和不同的推理程序。两档实测均可在对象目录满盘时继续生成文本，空间恢复后原进程重新提供会话与 Responses 的持久化。自监护主包恢复了旧版留下的 7 字节标记，另行测试的同版副本读回主包写入的数据和前版工具结果 672，跨客户读取返回 404。两次封包业务启动共 9 次 SDK 请求。正式登记启动模型 0 次，13 份客户与恢复状态通过校验。rev674 的主包与回退包均已核验，并已更新长稳与整机 NVML 冷故障的操作入口。 [设备登记与交接](evidence/serve-object-store-initialization-20261204/delivery.json)
+
 服务清单已同步到两个封包内实测的 v139 配置读取器。1,422 份源码登记和 41 项清单反例通过复核。 [源码清单复核](evidence/serve-object-store-initialization-20261204/reader-inventory.json)
 
 主、轻配置在对象目录写满时都能继续回答普通 Chat，释放空间后，官方 Node SDK 在原进程上创建并读回会话和 Responses。主包通过自监护入口启动后将旧版遗留的 7 字节格式标记恢复完整，写入新会话和回答。备用包读回这两条记录及前版工具结果 672，另一客户访问同一旧结果收到 404，独立 Chat 答出 42。两个封包共启动 2 次模型、执行 9 次 SDK 请求。20 个设备文件的摘要一致，可还原两份 rev674 配置。下一步登记这两个封包。 [配置与租约](evidence/serve-object-store-initialization-20261204/capacity-inputs.json) · [封包实测](evidence/serve-object-store-initialization-20261204/managed-recovery.json)
@@ -2324,13 +2326,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev674**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev674 发行回执](evidence/serve-responses-budget-fields-20261204/delivery.json)
+本机登记的发行版本为 **rev676**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev676 发行回执](evidence/serve-object-store-initialization-20261204/delivery.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489` |
-| 回退服务包清单 | `cc7c0167fc0470c890c669e9520673be8ed043143eca7322155281afbac16406` |
-| 默认引擎 | `b1d8907dbfdfbd253a8483bda9c4661460a9c7e92d061f948382cedd56e9e15e` |
+| 主服务包清单 | `100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e` |
+| 回退服务包清单 | `dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489` |
+| 默认引擎 | `f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
