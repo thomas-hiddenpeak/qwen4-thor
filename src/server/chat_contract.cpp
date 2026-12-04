@@ -467,10 +467,7 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
       }
     }
   }
-  *error_param = "messages";
-  status = PlanToolResultOrder(*messages, nullptr, async_call_ids);
-  if (status) error_param->clear();
-  return status;
+  return PlanToolResultOrder(*messages, nullptr, async_call_ids, error_param);
 }
 
 }  // namespace q4t::server

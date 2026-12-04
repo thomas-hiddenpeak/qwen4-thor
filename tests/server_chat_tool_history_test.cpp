@@ -1,5 +1,6 @@
 #include "q4t/server/chat_tool_history.h"
 
+#include <cstdio>
 #include <initializer_list>
 #include <string>
 #include <utility>
@@ -61,6 +62,110 @@ bool Reject(const std::string& messages) {
          !PlanToolResultOrder(parsed).ok();
 }
 }  // namespace
+
+Q4T_TEST(chat_tool_history_reports_source_fields) {
+  const auto assistant = [](const std::string& calls) {
+    return R"({"role":"assistant","content":"","tool_calls":)" + calls + "}";
+  };
+  const std::pair<std::string, std::string> cases[] = {
+      {List({kUser, R"({"role":"assistant","tool_calls":42})"}),
+       "messages[1].tool_calls"},
+      {List({kUser, assistant("[7]")}), "messages[1].tool_calls[0]"},
+      {List({kUser, assistant(R"([{"id":"a","type":"function"}])")}),
+       "messages[1].tool_calls[0].function"},
+      {List({kUser, assistant(R"([{"id":"a","function":{}}])")}),
+       "messages[1].tool_calls[0].type"},
+      {List({kUser,
+             assistant(R"([{"id":42,"type":"function","function":{}}])")}),
+       "messages[1].tool_calls[0].id"},
+      {List({kUser,
+             assistant(R"([{"id":"a","type":"function","function":[] }])")}),
+       "messages[1].tool_calls[0].function"},
+      {List({kUser,
+             assistant(R"([{"id":"a","type":"function","function":{}}])")}),
+       "messages[1].tool_calls[0].function.name"},
+      {List({kUser, assistant(R"([{"id":"a","type":"function",
+                              "function":{"name":"f","arguments":42}}])")}),
+       "messages[1].tool_calls[0].function.arguments"},
+      {List({kUser, assistant(R"([{"id":"a","type":"function",
+                              "function":{"name":"f","x.y[1]":0}}])")}),
+       R"(messages[1].tool_calls[0].function["x.y[1]"])"},
+      {List({kUser, assistant(R"([{"type":"custom","custom":{}}])")}),
+       "messages[1].tool_calls[0].id"},
+      {List({kUser, assistant(R"([{"id":"a","type":"custom"}])")}),
+       "messages[1].tool_calls[0].custom"},
+      {List({kUser, assistant(R"([{"id":"a","type":"custom",
+                              "custom":{"name":"f","input":false}}])")}),
+       "messages[1].tool_calls[0].custom.input"},
+      {List({kUser, assistant(R"([{"type":"function","name":"f"}])")}),
+       "messages[1].tool_calls[0].arguments"},
+      {List({kUser, Result("orphan")}), "messages[1].tool_call_id"},
+      {List({kUser, Call("a"), Result("other")}), "messages[2].tool_call_id"},
+      {List({kUser, Call("a"), Result("a"), Result("a")}),
+       "messages[3].tool_call_id"},
+      {List({kUser, kPair, Result("a")}), "messages[1].tool_calls[1].id"}};
+  bool matched = true;
+  for (const auto& [messages, expected] : cases) {
+    Json request;
+    Q4T_CHECK(ParseRequest(messages, &request));
+    std::string param = "stale";
+    const auto status = q4t::server::ValidateChatContract(
+        request, "qwen3.8-flash-next", false, &param);
+    if (status || param != expected) {
+      std::fprintf(stderr, "expected %s, got %s (%s)\n", expected.c_str(),
+                   param.c_str(), status.message().c_str());
+      matched = false;
+    }
+  }
+  Q4T_CHECK(matched);
+  for (const auto& messages :
+       {List({kUser, kPair, Result("b"), Result("a")}), List({kUser, kLegacy}),
+        List({kUser, assistant(R"([{"id":"a","type":"function","function":{
+                                  "name":"f","arguments":"rejected text"}}])"),
+              Result("a", "invalid arguments")})}) {
+    Json request;
+    Q4T_CHECK(ParseRequest(messages, &request));
+    std::string param = "stale";
+    Q4T_CHECK(q4t::server::ValidateChatContract(request, "qwen3.8-flash-next",
+                                                false, &param));
+    Q4T_CHECK(param.empty());
+  }
+  return true;
+}
+
+Q4T_TEST(chat_tool_history_reports_async_source_fields) {
+  const std::vector<std::string> async_ids = {"a"};
+  const std::pair<std::string, std::string> cases[] = {
+      {List({kUser, kPair, Result("a"), kUser}),
+       "messages[1].tool_calls[1].id"},
+      {List({kUser, kPair, Result("a")}), "messages[1].tool_calls[1].id"},
+      {List({kUser, Call("a"), Result("a"), Result("a")}),
+       "messages[3].tool_call_id"},
+      {List({kUser, Call("a"), Result("a"), Call("a")}),
+       "messages[3].tool_calls[0].id"}};
+  bool matched = true;
+  for (const auto& [messages, expected] : cases) {
+    Json request;
+    Q4T_CHECK(ParseRequest(messages, &request));
+    std::string param;
+    const auto status = q4t::server::ValidateChatContract(
+        request, "qwen3.8-flash-next", false, &param, false, false, async_ids);
+    if (status || param != expected) {
+      std::fprintf(stderr, "expected %s, got %s (%s)\n", expected.c_str(),
+                   param.c_str(), status.message().c_str());
+      matched = false;
+    }
+  }
+  Q4T_CHECK(matched);
+  Json request;
+  Q4T_CHECK(ParseRequest(List({kUser, kPair, Result("b"), kUser, Result("a")}),
+                         &request));
+  std::string param = "stale";
+  Q4T_CHECK(q4t::server::ValidateChatContract(
+      request, "qwen3.8-flash-next", false, &param, false, false, async_ids));
+  Q4T_CHECK(param.empty());
+  return true;
+}
 
 Q4T_TEST(chat_tool_history_json_adapter_preserves_refs_null_and_exact_values) {
   using namespace q4t::server;

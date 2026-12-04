@@ -1,0 +1,149 @@
+{
+  "status": "VERIFIED_CHAT_TOOL_HISTORY_ON_BOTH_CAPACITIES",
+  "original_source": "75e34e451887ea9a23a91279f79e027ec524af2b",
+  "build_engine": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+  "protocol": "47d9439209018adffaac8c3bb44a7758b7824ba951c99c6c23c1bc20f0f7a9a9",
+  "predecessor_engine": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+  "predecessor_kind": "sealed managed speech capacity",
+  "primary_business": "ec0b4b7e94bc096896ea9931771995dad03d5bead4738f12648938a2654fd1a5",
+  "capacity_inputs": "e1af07ae1ae7f853d8e33ad697770a0e48e1f27fb2f78494649a8f2be9435d40",
+  "capacity_qualification": "2f80cf8a63975142ae2d55d0316e54402f7546483664b1ebfe816ade1fd256c5",
+  "roles": {
+    "primary": {
+      "model_starts": 1,
+      "sdk_requests": 9,
+      "model_generations": 3,
+      "indexed_rejections": 6,
+      "statuses": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        200,
+        200,
+        200
+      ],
+      "parameter_paths": [
+        "messages[1].tool_calls",
+        "messages[1].tool_calls[0].function.name",
+        "messages[1].tool_calls[0].function[\"x.y[1]\"]",
+        "messages[1].tool_calls[0].custom.input",
+        "messages[2].tool_call_id",
+        "messages[1].tool_calls[1].id"
+      ],
+      "real_tool": "read_project_release",
+      "tool_output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "streamed_output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "distinct_request_ids": 9,
+      "independent_chat": "42",
+      "strict_gpu_samples": 40,
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "observed_startup_arguments": 114,
+      "startup_arguments_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "model_pid": 1245112,
+      "released_listeners": true,
+      "protected_files": 20,
+      "receipt_sha256": "5eb5c85b0fb7da3810265335be38f4b6cf68813f8800d5c204d523e73c279083",
+      "wire_sha256": "3add3747a8d443b2fd2890ad3c0d2de544ec4c6e2a02f9ab85d4fb678f75b0f0",
+      "prior_profile_sha256": "f3453bdb3850748fb3e6f72bbb88e774ecfaa43661abc216f4221aa34d68c7ff",
+      "qualified_profile_sha256": "8b281736346078b3c745df8851c00c8f75e592094ddca74fc11dd4a934681015",
+      "registered_revision": 682
+    },
+    "light": {
+      "model_starts": 1,
+      "sdk_requests": 9,
+      "model_generations": 3,
+      "indexed_rejections": 6,
+      "statuses": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        200,
+        200,
+        200
+      ],
+      "parameter_paths": [
+        "messages[1].tool_calls",
+        "messages[1].tool_calls[0].function.name",
+        "messages[1].tool_calls[0].function[\"x.y[1]\"]",
+        "messages[1].tool_calls[0].custom.input",
+        "messages[2].tool_call_id",
+        "messages[1].tool_calls[1].id"
+      ],
+      "real_tool": "read_project_release",
+      "tool_output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "streamed_output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "distinct_request_ids": 9,
+      "independent_chat": "42",
+      "strict_gpu_samples": 36,
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "observed_startup_arguments": 114,
+      "startup_arguments_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "model_pid": 1257637,
+      "released_listeners": true,
+      "protected_files": 20,
+      "receipt_sha256": "194263de07e77db1ed43936f69c789d8a094f1c2209ba28e427681bbd11cf7cf",
+      "wire_sha256": "ecba1637746c6ae193095c912fd8b31fc8b356daf6f4deeff3a9beb6583865a9",
+      "prior_profile_sha256": "3431908cc2d4a721a516f8d91f16908553ed3a9f79f600fec452c6163edd8d21",
+      "qualified_profile_sha256": "f6c3bb41b539547087020db668f2b9d5c64d2206ff4199d823bab8b62a560a81",
+      "registered_revision": 682
+    }
+  },
+  "distinct_sdk_request_ids": 18,
+  "actual_model_starts": 2,
+  "sdk_calls": 18,
+  "guard_controls": 38,
+  "both_prior_profiles_reconstructed": true,
+  "registration_performed": false,
+  "capacity_reader_sha256": "a409b4a7ce55162af44f0bd0784bff47bca37cc7df2f81f473a8316477fa601a",
+  "full_performance_matrix_run": false
+}

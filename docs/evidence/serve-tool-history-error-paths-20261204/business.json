@@ -1,0 +1,127 @@
+{
+  "status": "VERIFIED_TOOL_HISTORY_ERRORS_AND_REAL_RELEASE_QUERY",
+  "cpu_evidence_sha256": "ff995e8ab235f67f057044e7c07c1cf1d9b2e8318aa2938ca57430274a85197c",
+  "registered_revision_at_measurement": 682,
+  "registered_engine": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+  "tested_candidate": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+  "protocol": "47d9439209018adffaac8c3bb44a7758b7824ba951c99c6c23c1bc20f0f7a9a9",
+  "native_tls": true,
+  "sdk": "node-7.47.0",
+  "official_calls": 9,
+  "retries": 0,
+  "starts": 1,
+  "source_record": "Files registration receipt on this Thor",
+  "project_receipt_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+  "baseline_for_build": "cce72b455257eee6aa0a5a39555c7ff35b4e92136d865fadcc099cc726c6cafe",
+  "native_build_inputs": 1351,
+  "compiled_protocol_inputs": 1123,
+  "changed_compiled_files": [
+    "include/q4t/server/chat_tool_history.h",
+    "src/server/chat_contract.cpp",
+    "src/server/chat_template.cpp",
+    "src/server/chat_tool_history.cpp"
+  ],
+  "native_source_manifest": "d817140f459b637c762debd0b3b88e85c678a96e429e192a837b1cbc61b36c64",
+  "build_recovery": {
+    "first_log_sha256": "e4554b0d48af0e003afd3bb800cce9e86bff43906c5a24db08cfea17215842d4",
+    "cause": "Sparse checkout omitted third_party/stb/stb_image.h.",
+    "restored_header_sha256": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
+    "resumed_log_sha256": "f73ed6ce368d2feaae46596eb49d9fc76e34b8c02a8197d51455ab22975cb527"
+  },
+  "wire": {
+    "sdk": "node-7.47.0",
+    "statuses": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      200,
+      200,
+      200
+    ],
+    "parameter_paths": [
+      "messages[1].tool_calls",
+      "messages[1].tool_calls[0].function.name",
+      "messages[1].tool_calls[0].function[\"x.y[1]\"]",
+      "messages[1].tool_calls[0].custom.input",
+      "messages[2].tool_call_id",
+      "messages[1].tool_calls[1].id"
+    ],
+    "exec_count": 1,
+    "tool_name": "read_project_release",
+    "tool_output": {
+      "revision": 682,
+      "desired": "STOPPED"
+    },
+    "streamed_output": {
+      "revision": 682,
+      "desired": "STOPPED"
+    },
+    "stream_chunks": 25,
+    "distinct_ids": 9,
+    "independent_chat": "42",
+    "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+    "exchanges": [
+      {
+        "request_id": "req-474062dafc0508e74ba9daa857143f54",
+        "request_sha256": "44ce74c2f9e827662a6e91adcf8da878174b4d7e8f811d47b920dbe5591f24c5",
+        "response_sha256": "1bac531c1906c5d2d92e6adc627780c314666df98e1a75d6eea6ca5da7214791"
+      },
+      {
+        "request_id": "req-6c71e343ab4422beef5fdb90f4d6bd69",
+        "request_sha256": "a798d12082dd1bc75653bb9e34cf24e4a08e2076de23c2abec90a9d6ae6870f5",
+        "response_sha256": "550452d9aa56089742f4ab3042b3614e296ecf62fe3caf69e6ff5b080f628645"
+      },
+      {
+        "request_id": "req-fccc02e3f7f7496124786b3f2d3b81ce",
+        "request_sha256": "53ef1342ba2dc9c1add3fb179586c96be5eb959ee774a77ad3b3f27f9ceaff8f",
+        "response_sha256": "8d9618eeb0a2e8e469a4eb8041c863e37ab1d36076a27f35390ff32e2cc96307"
+      },
+      {
+        "request_id": "req-70a01a7a4cf326a761181292dc325c51",
+        "request_sha256": "30f95610265175c4ff2e493f34c6545acc88f7ef8a62ec567dfcd4834a902f7d",
+        "response_sha256": "9c0fececdcf9e2850b67a39ea657dd6c90ca22a7dbf315e4d042eda02743077e"
+      },
+      {
+        "request_id": "req-09fd9fd3349baee931945ee235a81e94",
+        "request_sha256": "eb873b9d5228c6e6455566c7f75ede37fb301b799955ca0e77bc43dcb025e62c",
+        "response_sha256": "1e8c8f6cbf65e06f5442f0a8e14ca00bcc69c9131b57cbf90502f06349bd78be"
+      },
+      {
+        "request_id": "req-998f69cc20cfd29aded648252b109f4a",
+        "request_sha256": "188dc0025ada6064b773856a44fe4eebb6d763907a5d41bee658511ceef23bfd",
+        "response_sha256": "7c09f7e6321de7b6eb38ff5dfbd4bf464ff09b3e98094b523bbbcee48c39e9f7"
+      },
+      {
+        "request_id": "req-03a270ce18d73fbed64ea22ee7499ae7",
+        "request_sha256": "5d1f70d260c77ef76ace9fa91e0cacb09610ece7427eee1516ba94da1f07de7a",
+        "response_sha256": "247b362cd48ce3037277ee6e30b9f56a4e665394345f125d3872897042dc5e54"
+      },
+      {
+        "request_id": "req-7766de26dfad147d2558a9f2e940efcb",
+        "request_sha256": "92ee53e59c18a8fcaf9c868cbd516a370f2c42cfd52240e69ad3115c73cbf5fc",
+        "response_sha256": "f7755bc0f082a3e87c4593cf2ea5e468d9d764880671974e14790d247ffd9050"
+      },
+      {
+        "request_id": "req-6b9e03dc4421c09cddc3c1561145ab29",
+        "request_sha256": "9b73597aa78b378ce3320b8bfb19a66097032982cf7eb3d03b74ee2514ef715d",
+        "response_sha256": "d7801dc35872f032d2a3e34a959560b4a2f10076ead015659a6a159c085999d1"
+      }
+    ]
+  },
+  "strict_samples": 40,
+  "lease_sha256": "9efe94622bbd54bac1a90851d9da3c8cef85d6961e3abadcff524ca09467b35e",
+  "original_sdk_receipt_sha256": "1391d75e7dbbbedd838567dc0902b9b299a7e789f6e9eff19f38fd7b7879026b",
+  "sdk_actor": "tools/serve_chat_input/tool_history_sdk.mjs",
+  "sdk_actor_sha256": "6a2cc473e6e43196fcae3b05c7cdf948df2497626a98d7332ca42792b814f4c5",
+  "same_model_process": true,
+  "protected_files": 20,
+  "ports_released": true,
+  "model_exit": 0,
+  "additional_notes": [
+    "Asynchronous caller attribution was verified in the native CPU tests.",
+    "The current device registration is a separate Files release."
+  ]
+}

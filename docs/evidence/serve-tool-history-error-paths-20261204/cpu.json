@@ -1,0 +1,150 @@
+{
+  "status": "TARGETED_TOOL_HISTORY_PARAMETER_CONTRACT_VERIFIED",
+  "task": [
+    "A01",
+    "A07",
+    "A12"
+  ],
+  "baseline": "a60314055e644b50afbc8979808c6b2d65b52ecb",
+  "original_failures": [
+    "expected messages[1].tool_calls, got messages[1].content (message content is required)",
+    "expected messages[1].tool_calls[0], got messages (expected JSON object)",
+    "expected messages[1].tool_calls[0].function, got messages (unsupported field: id)",
+    "expected messages[1].tool_calls[0].type, got messages (tool calls require function type and valid batch IDs)",
+    "expected messages[1].tool_calls[0].id, got messages (tool calls require function type and valid batch IDs)",
+    "expected messages[1].tool_calls[0].function, got messages (expected JSON object)",
+    "expected messages[1].tool_calls[0].function.name, got messages (invalid historical function name)",
+    "expected messages[1].tool_calls[0].function.arguments, got messages (tool arguments require an object or JSON object text)",
+    "expected messages[1].tool_calls[0].function[\"x.y[1]\"], got messages (unsupported field: x.y[1])",
+    "expected messages[1].tool_calls[0].id, got messages (custom history requires an ID and custom object)",
+    "expected messages[1].tool_calls[0].custom, got messages (custom history requires an ID and custom object)",
+    "expected messages[1].tool_calls[0].custom.input, got messages (custom history requires a name and input string)",
+    "expected messages[1].tool_calls[0].arguments, got messages (tool arguments require an object or JSON object text)",
+    "expected messages[1].tool_call_id, got messages (orphan tool_call_id result)",
+    "expected messages[2].tool_call_id, got messages (tool_call_id does not match the preceding batch)",
+    "expected messages[3].tool_call_id, got messages (duplicate result for tool_call_id)",
+    "expected messages[1].tool_calls[1].id, got messages (all tool results are required before continuing)",
+    "expected messages[1].tool_calls[1].id, got messages (all synchronous tool results are required)",
+    "expected messages[1].tool_calls[1].id, got messages (all synchronous tool results are required)",
+    "expected messages[3].tool_call_id, got messages (orphan or duplicate tool_call_id result)",
+    "expected messages[3].tool_calls[0].id, got messages (duplicate tool call id in history)"
+  ],
+  "original_test_log_sha256": "153b336060a80f567efb54e338e050f7563ae77195dfe0e9db04d2f64586c580",
+  "candidate_sources": {
+    "src/server/chat_tool_history.cpp": "0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166",
+    "src/server/chat_template.cpp": "fc8eddbd0d150839ba8a96ae7c66328d96aec0db9030b04d7a94c3956d3afb90",
+    "src/server/chat_contract.cpp": "6f21320d82691c82d54818276c04296f3196b8033b5ff91d32782feab287703e",
+    "tests/server_chat_tool_history_test.cpp": "f2da4fd39d45f1684269796a42752592aba4d51aca20eb340c9e1928e2c7c4ff",
+    "include/q4t/server/chat_tool_history.h": "666b7d5f6ded8fa6df01ead3719db7d34d0034f2e74b53e8204b139a0c17679a"
+  },
+  "first_fixture_run": {
+    "passed": 52,
+    "failed": [
+      "chat_message_profile_instruction_content_before_media",
+      "chat_message_profile_refusal_round_trip"
+    ],
+    "log_sha256": "0390c18055bed2320e85e1c1a726e6dc59b73267197e0c5f4db4a397eb56b3c8",
+    "cause": "Two linked test objects used older expectations for instruction and refusal content parts."
+  },
+  "source_aligned_fixtures": {
+    "verified_commit": "a60314055e644b50afbc8979808c6b2d65b52ecb",
+    "files": {
+      "tests/server_chat_message_profile_test.cpp": "dfcb65f78c9464589071c85df710dc6cca14f0c9f86ecfa6e79fbda7f092128c",
+      "tests/server_chat_contract_test.cpp": "3b16e7c3eb54ba7fd58377c17d0b56f611203fff0e702e1f563f381e8caed662"
+    },
+    "rerun": [
+      "chat_contract_nested_error_locations",
+      "chat_message_profile_instruction_content_before_media",
+      "chat_message_profile_refusal_round_trip"
+    ],
+    "log_sha256": "d046ccfcf548b2c6a286331b6ed99a7cb18f1b4342cd4c2149370329de52c623"
+  },
+  "unique_passing_cases": 55,
+  "cases": [
+    "chat_contract_attribution_and_service_tier",
+    "chat_contract_cancellation_shape_and_credentials",
+    "chat_contract_completion_token_budget",
+    "chat_contract_error_param_is_explicit",
+    "chat_contract_exact_numeric_spelling",
+    "chat_contract_greedy_neutral_options",
+    "chat_contract_media_rejected_before_decoding",
+    "chat_contract_nested_error_locations",
+    "chat_contract_no_silent_message_semantics",
+    "chat_contract_nullable_defaults_are_field_specific",
+    "chat_contract_parsed_response_options",
+    "chat_contract_rejects_wrong_types_and_ambiguous_input",
+    "chat_contract_sampling_fields_are_executable",
+    "chat_contract_standard_style_and_stream_options",
+    "chat_contract_template_options_are_explicit",
+    "chat_contract_tool_definition_error_locations",
+    "chat_contract_tool_definitions_all_modes",
+    "chat_contract_tool_history_gate",
+    "chat_message_profile_developer_system_equivalence",
+    "chat_message_profile_instruction_content_before_media",
+    "chat_message_profile_name_byte_limit",
+    "chat_message_profile_ordered_instructions_and_names",
+    "chat_message_profile_preserves_history_rules",
+    "chat_message_profile_refusal_round_trip",
+    "chat_message_profile_rejects_invalid_shapes",
+    "chat_tool_history_arbitrary_json_keys_are_data_without_definitions",
+    "chat_tool_history_batch_boundaries",
+    "chat_tool_history_bounds",
+    "chat_tool_history_identified_order",
+    "chat_tool_history_identified_shapes",
+    "chat_tool_history_json_adapter_preserves_refs_null_and_exact_values",
+    "chat_tool_history_legacy_compatibility",
+    "chat_tool_history_legacy_shapes_are_explicit",
+    "chat_tool_history_media_order_guard",
+    "chat_tool_history_missing_duplicate_orphan",
+    "chat_tool_history_native_values_keep_exact_decimal_spelling",
+    "chat_tool_history_no_silent_argument_loss",
+    "chat_tool_history_preserves_rejected_argument_text_for_repair",
+    "chat_tool_history_preserves_types_in_flat_parameters",
+    "chat_tool_history_reports_async_source_fields",
+    "chat_tool_history_reports_source_fields",
+    "responses_async_definitions_bind_function_custom_and_direct_caller",
+    "responses_async_done_precedes_independent_text_and_only_once",
+    "responses_async_execution_restart_queue_late_result_and_isolation",
+    "responses_async_history_definitions_survive_none_without_dispatch",
+    "responses_async_late_results_preserve_chronology_and_chat_boundary",
+    "responses_async_media_results_keep_original_feature_order_and_ids",
+    "responses_async_mixed_batch_keeps_synchronous_result_requirement",
+    "responses_async_opaque_ids_preserve_binding_without_prompt_noise",
+    "responses_async_partial_and_mixed_calls_do_not_continue",
+    "responses_async_rate_reserves_one_extra_step_and_cancel_keeps_call",
+    "responses_async_reasoning_steps_preserve_pending_history_policy",
+    "responses_async_rejects_late_orphan_duplicate_type_and_caller",
+    "responses_async_schema_binding_rejects_execution_policy_rewrite",
+    "responses_async_truncation_and_compaction_keep_unreturned_call"
+  ],
+  "source_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "reviewed_source_changes": {
+    "include/q4t/server/chat_tool_history.h": {
+      "previous": "655110859390e1dcb8b8aa87dc64887d0a5ce7f169175001cf62596178f0fc0c",
+      "corrected": "666b7d5f6ded8fa6df01ead3719db7d34d0034f2e74b53e8204b139a0c17679a"
+    },
+    "src/server/chat_contract.cpp": {
+      "previous": "388124f9368f1356485b15cb887b207a128de11ce5e9625a89697ca45a20d97a",
+      "corrected": "6f21320d82691c82d54818276c04296f3196b8033b5ff91d32782feab287703e"
+    },
+    "src/server/chat_template.cpp": {
+      "previous": "2873df70a397eeaf3b26f952abb458f6792af909bf2bebea09224f013329b588",
+      "corrected": "fc8eddbd0d150839ba8a96ae7c66328d96aec0db9030b04d7a94c3956d3afb90"
+    },
+    "src/server/chat_tool_history.cpp": {
+      "previous": "a8c6210b9d3ffc644c69f55e27956e85176aa977398398b5422bef7ad0d4973c",
+      "corrected": "0cdad43c59a930bcde34f68ffb5041df350401dc08ac9bba4cce77e819a0c166"
+    }
+  },
+  "cpu_model_starts": 0
+}
