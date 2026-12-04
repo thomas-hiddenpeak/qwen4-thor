@@ -1,0 +1,136 @@
+{
+  "status": "PASS_FILES_CAPACITY_AND_NATIVE_ROLLBACK",
+  "source": "816102050793e35726ed663045a2b4db5aaea4b2",
+  "source_main_merge": "9910da1691038613ee27fd343edd7409ef7fb9dc",
+  "registered_revision_during_test": 680,
+  "issued": false,
+  "profiles": {
+    "primary": "161ac82f7b43364bcd5c201ba2c7dc84a9be9f21870012a121c4190d8b4ab949",
+    "light": "e24c08bad781911e52df7fd40698744988f5b49afae1d4f317f9a0cbefea95e4"
+  },
+  "profile_reader": "d1ce66344822fd29da7a8634bf8a881f16f6bc85f918f57347501c470b46051b",
+  "qualification": "65ef78576ac16c86c2d2607058f3fc54c704b739d0465d267543f20a9d27fe16",
+  "prior_capacity_reconstructed": true,
+  "negative_controls": [
+    "light/altered-json-ttl",
+    "light/altered-ttl",
+    "light/changed-chat",
+    "light/configuration",
+    "light/different-content",
+    "light/extra-files",
+    "light/foreign-read",
+    "light/gateway",
+    "light/mixed-input",
+    "light/older-reader",
+    "light/other-capacity",
+    "light/other-lease",
+    "primary/altered-json-ttl",
+    "primary/altered-ttl",
+    "primary/changed-chat",
+    "primary/configuration",
+    "primary/different-content",
+    "primary/extra-files",
+    "primary/foreign-read",
+    "primary/gateway",
+    "primary/mixed-input",
+    "primary/older-reader",
+    "primary/other-capacity",
+    "primary/other-lease"
+  ],
+  "engine_sha256": {
+    "primary": "54406b310e2be6f19688cbeb480ce7f65d12e17e2c2f8273066e0e4efa4528be",
+    "fallback": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261"
+  },
+  "manifests": {
+    "primary": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
+    "fallback": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb"
+  },
+  "sdk": "openai-node 7.47.0",
+  "real_model_starts": 2,
+  "requests": 9,
+  "sdk_requests": 8,
+  "multipart_requests": 1,
+  "distinct_request_ids": 9,
+  "file_bytes": 3868,
+  "content_sha256": "eda5baa15bdea9b8e0840405a9abc2d7c3a6196741e3bad249d4834638112e3a",
+  "ttl_seconds": 7200,
+  "foreign_status": 404,
+  "answers": [
+    "42",
+    "42"
+  ],
+  "strict_samples": 358,
+  "same_guardian": true,
+  "automatic_previous_version_consumed": true,
+  "stopped_and_cleaned": true,
+  "protected_files": 20,
+  "operator_surface": {
+    "status": "VERIFIED_SIGNED_DECLARATIONS",
+    "roles": {
+      "primary": {
+        "manifest": "e8a9914b64355923c47c24fb1720e83de8e5199d3a937aebdea54cfbbd8524fa",
+        "schemas": {
+          "schemas/application.json": "6981c55dac0d8c37a413035b0a8920d053b4c83a9c12b7da67c05495749e3ac4",
+          "schemas/openapi.json": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2"
+        },
+        "native_inputs": 86,
+        "service_scripts": 170,
+        "declared": 219,
+        "required": 231,
+        "exact_success": 219
+      },
+      "fallback": {
+        "manifest": "2353100b9126752d5feddbda58a8ec02d0f8d641788991a2986532f1cdbeddfb",
+        "schemas": {
+          "schemas/application.json": "0e3a7e917c23b1f940dd1a74bfc701073b6944628e0f5bc72f3c4eec694dc2bb",
+          "schemas/openapi.json": "d7f99a3d14703ff4aff982676615e1fb1e42b26448050808c1e88edff7ccd9d5"
+        },
+        "native_inputs": 86,
+        "service_scripts": 170,
+        "declared": 219,
+        "required": 231,
+        "exact_success": 219
+      }
+    },
+    "native_source": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+    "previous_operator_receipt": "894bd7ca3e144c262ef2aed4ab6630d15d9ee39bf4b2b1f0232d1c26cdfe6162",
+    "remaining": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ],
+    "model_starts": 0
+  },
+  "initial_attempt": {
+    "model_starts": 1,
+    "multipart_requests": 1,
+    "sdk_requests": 0,
+    "gateway_faults": 0,
+    "status": "CLIENT_ASSERTION_FAILED",
+    "cause": "The original actor assumed a hyphenated ID. The signed Files schema requires a nonempty string. The original file was created correctly and all subsequent reads reuse its opaque ID.",
+    "raw_receipt": "819ff1c14e4c5705b7a9fc2fd5f9b5c87ede8a43aa0e3245ec6adf84504f1d40",
+    "strict_samples": 260,
+    "failed_actor": "05565841c9bcb3af57216ef592cd54f5e5442de3ac0d5704a78c1d7a49555a15",
+    "failed_sdk_stderr": "e0c323fcf357856bdf55c201907d6b639ad82fd275b52b9829ab60308bdb6f90"
+  },
+  "independent_clock_answer_quality_open": true,
+  "original_sources": {
+    "plan.json": "b756e12b5763084c6a92432c8a1e9daa7bf4717ef4bd15e9f7811928ed2fc21f",
+    "result.json": "e5064eacf6bea48b7402be4c32633d57efb7de9b4b525eb2963c4964998f03e0",
+    "business.json": "ca49324eff88d6c66479a9c177efdff200efd78ede8b7a0ac97c2d701724a58c",
+    "primary-sdk.json": "45144b9ecb757d5c2a210d72578d826c1b0a2d43180aa5f37745323deeb9eb50",
+    "fallback-sdk.json": "414af7ec8848452ffafe7a789e4db8c9064b016480d4976027992c93e3c61013",
+    "injected.json": "281fc803eb6d7c9ded77181422a84c89bc08bc16eb6eb0162de8924c7f01c773",
+    "exit.json": "112028939939325248c0273b7c161654cafab8ec8c967c70c752c77e5cdbe404",
+    "nvml-queries.jsonl": "296d7e4a90198d7215401bc8447d56576e535c47e507544e57addf7b038f9c9e"
+  }
+}
