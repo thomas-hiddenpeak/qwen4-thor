@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+轻量配置也通过了工具历史短验。官方 Node SDK 在主、轻两档分别收到 6 个带具体字段的 400；随后两次工具回合均读到本机真实的 rev682 发行记录，流式回答与工具内容一致，独立 Chat 均答 42。两档共 2 次模型启动、18 个 SDK 请求，各核对 114 项启动参数。新容量记录可逐字节还原上一版，38 个篡改样例均被拒绝。此项修复尚待发行。 [两档实机回执](evidence/serve-tool-history-error-paths-20261204/profiles.json)
+
 PR #320 的推送检查通过，PR 检查在 Responses 部分启动失败用例中超时。该用例原先比较整个进程的线程数量，较早线程退出会影响结果。Responses 和 Batch 的用例现逐个检查线程 ID。新增反例保留一条替代线程，确认它能被发现。Thor 用当前源码重建后，4 项 CPU 用例通过，覆盖实际任务恢复和扫描器重试。下一步复核本次提交的两项公开检查。 [CI 失败与本机验收](evidence/serve-managed-weight-charge-20261204/ci-thread-cleanup.json)
 
 Chat 的工具历史现在能把错误定位到具体调用、参数或回填 ID。旧版的 21 个反例中，20 个只报 `messages`，另一个误指向 `content`。55 项定向 CPU 用例通过。实机官方 Node SDK 收到 6 个带准确字段的 400；随后模型调用只读工具，客户端读出 Files 发行回执，同一进程在 SSE 中返回版本 682 和状态 STOPPED，独立 Chat 答出 42。共 1 次模型启动、9 次 SDK 请求。这项工具历史修复已在候选程序验证，待随包登记。 [原生反例与回归](evidence/serve-tool-history-error-paths-20261204/cpu.json) · [实机工具闭环](evidence/serve-tool-history-error-paths-20261204/business.json)

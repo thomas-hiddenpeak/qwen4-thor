@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "evidence/serve-chat-field-paths-20261204/registered.json",
@@ -1511,7 +1512,10 @@
         "tool_calls_validated": true,
         "sdk_requests": 9,
         "registered_revision_at_measurement": 682,
-        "issued": false
+        "issued": false,
+        "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
+        "both_capacities_verified": true,
+        "cumulative_sdk_requests": 18
       }
     },
     {
@@ -2389,6 +2393,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
@@ -4250,7 +4255,10 @@
         "sdk_requests": 9,
         "registered_revision_at_measurement": 682,
         "issued": false,
-        "asynchronous_scope": "CPU association and rendering tests"
+        "asynchronous_scope": "CPU association and rendering tests",
+        "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
+        "both_capacities_verified": true,
+        "cumulative_sdk_requests": 18
       }
     },
     {
@@ -9879,6 +9887,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
@@ -12058,7 +12067,10 @@
         "tool_calls_validated": true,
         "sdk_requests": 9,
         "registered_revision_at_measurement": 682,
-        "issued": false
+        "issued": false,
+        "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
+        "both_capacities_verified": true,
+        "cumulative_sdk_requests": 18
       }
     },
     {
@@ -14622,6 +14634,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
@@ -16339,7 +16352,10 @@
         "tool_calls_validated": true,
         "sdk_requests": 9,
         "registered_revision_at_measurement": 682,
-        "issued": false
+        "issued": false,
+        "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
+        "both_capacities_verified": true,
+        "cumulative_sdk_requests": 18
       }
     },
     {
@@ -16367,6 +16383,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
@@ -18567,7 +18584,10 @@
         "tool_calls_validated": true,
         "sdk_requests": 9,
         "registered_revision_at_measurement": 682,
-        "issued": false
+        "issued": false,
+        "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
+        "both_capacities_verified": true,
+        "cumulative_sdk_requests": 18
       },
       "release_revision_680": {
         "revision": 680,
