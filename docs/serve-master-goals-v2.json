@@ -13124,7 +13124,7 @@
     {
       "id": "R06",
       "required": true,
-      "state": "delivered",
+      "state": "implementation_in_progress",
       "implementation": "已验证旧版本有界自动回退、持久预算与防振荡",
       "acceptance": "已验证旧版本有界自动回退、持久预算与防振荡",
       "depends_on": [
@@ -13160,7 +13160,9 @@
         "evidence/serve-mediawiki-search-20261202/managed.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/cpu.json",
+        "evidence/serve-version-preparation-20261204/business.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -13209,7 +13211,9 @@
           "title": "可用交付与继续总目标"
         }
       ],
-      "remaining": [],
+      "remaining": [
+        "Qualify and issue the ChatKit successor after bounded version preparation and an actual retained-program switch."
+      ],
       "capability_upgrade": {
         "state": "actual_profiles_and_package_passed_version_and_delivery_pending",
         "plan": "docs/SERVE_CAPABILITY_UPGRADE_2026-11-12.md",
@@ -13461,6 +13465,16 @@
         "preflight_sha256": "bb5d17cb15561dabe772bf979b0cec3f8e1a4e8a726ba59d32e27b5aeaece4f9",
         "same_build_spare_tested_separately": "8ce341d71e88005d1577cdcbe9fd3acfb13d80b934a70b1a5b9a4c18a789ed6c",
         "delivery": "evidence/serve-object-store-initialization-20261204/delivery.json"
+      },
+      "version_preparation_history_20261204": {
+        "state": "managed_recovery_passed_issue_pending",
+        "evidence": "evidence/serve-version-preparation-20261204/cpu.json",
+        "original_model_starts": 0,
+        "original_requests": 0,
+        "device_default_changed": false,
+        "managed": "evidence/serve-version-preparation-20261204/business.json",
+        "real_model_starts": 2,
+        "sdk_requests": 9
       }
     },
     {
@@ -16235,7 +16249,9 @@
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "evidence/serve-version-preparation-20261204/cpu.json",
+        "evidence/serve-version-preparation-20261204/business.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -18317,6 +18333,16 @@
         "binary_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-object-store-initialization-20261204/delivery.json"
+      },
+      "version_preparation_history_20261204": {
+        "state": "managed_recovery_passed_issue_pending",
+        "evidence": "evidence/serve-version-preparation-20261204/cpu.json",
+        "original_model_starts": 0,
+        "original_requests": 0,
+        "device_default_changed": false,
+        "managed": "evidence/serve-version-preparation-20261204/business.json",
+        "real_model_starts": 2,
+        "sdk_requests": 9
       }
     },
     {

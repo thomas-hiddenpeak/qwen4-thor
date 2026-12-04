@@ -1,0 +1,59 @@
+{
+  "scope": "Bounded availability of the version journal before role launch.",
+  "candidate_issued": false,
+  "observed_on_device": {
+    "default_revision": 678,
+    "default_desired": "STOPPED",
+    "private_lease": "COMMAND_FAILED",
+    "strict_monitor_samples": 430,
+    "all_sampled_compute_pids_empty": true,
+    "model_starts": 0,
+    "sdk_requests": 0,
+    "controller_generation": 0,
+    "fault_injected": false,
+    "normal_private_stop": true,
+    "readiness_deadline_seconds": 275,
+    "observed_last_state": "STARTING",
+    "native_version_prepare_deadline_seconds": 30,
+    "native_reason_at_timeout_not_captured": true,
+    "source_hashes": {
+      "driver.log": "d1b29c7bfa34259b4203aaedfa0c0ebb63109a679ecd6e07c7022bd6d52fa26b",
+      "plan.json": "76a35e765c86f193827c710ad43ba68e6b257e842066cd57a94367c0f5c11871",
+      "transitions.jsonl": "b2926a47e7a86f6f20a675b40cfa8eee59f08bbeb5e8622be664e66d73698dbb",
+      "stop.stdout": "facfc78e68c70beafd27adb0416d055422b3cd64bcf18e4c54a961877c5d7fa8",
+      "lease/exit.json": "3bbcef401cbf2755a7a04850060189281d9e3b326828bcf6ed84dbe1cec4fb53",
+      "lease/nvml-queries.jsonl": "c0a44710822aa0f3fcdc57b5e119cbd0ec6d678dcb9b3cde8b2050564fe78274"
+    }
+  },
+  "before_lease_setup": {
+    "stage": "lease_output_root",
+    "lease_started": false,
+    "model_starts": 0,
+    "requests": 0,
+    "wrapper_sha256": "c21eabe7f83b697a1e22a735455268547beef599487c53c7252592ed9e7e46a6",
+    "log_sha256": "8530348c2b61456d46908acb67a8bf1532cdcb4134261929a45c462df5e0a1ba",
+    "plan_sha256": "fa92eacca49ac42421d3629ce4be447bcf986fb16b2187457044f4387c7a7100"
+  },
+  "cpu": {
+    "earlier_sealed_seconds": 29.38732360024005,
+    "sealed_seconds": 29.689579610712826,
+    "candidate_seconds": 16.49645249079913,
+    "matched_preparation_result": true,
+    "input_registration_sha256": "c8f0239513f0eecde697f8c2f98ef74953a0e61ac61036163bf4461e12a6826e",
+    "unchanged_state_sha256": "781ae784c15ca9ea66547e037c001d6ffacd78a50e36fd7464d0ef3aab8989e0",
+    "source_files_sha256": {
+      "tools/serve_recovery/profile_evidence.py": "9c3173fd2ff9fc313b597971c568a9e275130d7c14f5b11c269fcfd353377d76",
+      "tools/serve_recovery/profile_live_reuse.py": "a83993d14964f57128b404d116da1d532f3a7a17cbe8606ed9368d954af4dba1"
+    },
+    "raw_comparison_sha256": "32a1a0a7bff1819a25587cf2083adfab24619a58f12f813242684c180e8e1e0d",
+    "targeted_checks": 36,
+    "source_mutations": 41,
+    "first_fixture_attempts_without_required_tracked_files": 2,
+    "model_starts": 0,
+    "sdk_requests": 0,
+    "selected_manifest_sha256": "c396d1ef24959e82fb928bcf3fc6b7fcf8abd74b7d32599c86a5c75cb87ea613"
+  },
+  "managed_repeat": "pending",
+  "source_check_scope": "Within one registration, identical canonical content for a directly reconstructed and fully verified predecessor. A failed validation never seeds reuse.",
+  "engine_sha256": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261"
+}

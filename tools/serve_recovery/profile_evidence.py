@@ -1661,10 +1661,14 @@ def _validate_live_record(value):
     # or a filesystem path cannot establish equality with an earlier record.
     digest = profile_live_reuse.record_hash(value)
     if digest not in seen:
-        profile_live_reuse.validate(value)
-        # Two capacities in each of the root, primary and fallback packages.
-        if len(seen) < 6:
-            seen.add(digest)
+        verified = [digest]
+        profile_live_reuse.validate(value, on_verified_predecessor=verified.append)
+        # A retained fallback is often the exact predecessor just reconstructed
+        # and checked from the primary. Keep at most one parent per record for
+        # two capacities in each of the root, primary and fallback packages.
+        for identity in verified:
+            if len(seen) < 12:
+                seen.add(identity)
 
 
 def validate(value, registry, name, digest):
