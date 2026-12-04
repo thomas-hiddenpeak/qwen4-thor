@@ -1464,12 +1464,18 @@
         "real_tool_result_after_recovery": 672
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "cpu_native_browser_and_official_event_parser_verified",
+        "state": "native_stream_single_write_readback_verified_delivery_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false
+        "issued": false,
+        "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
+        "short_business_model_starts": 1,
+        "short_business_requests": 8,
+        "thread_writes": 1,
+        "read_by_original_id": true,
+        "unchanged_core_chat": "42"
       }
     },
     {
@@ -4164,12 +4170,18 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "cpu_native_browser_and_official_event_parser_verified",
+        "state": "native_stream_single_write_readback_verified_delivery_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false
+        "issued": false,
+        "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
+        "short_business_model_starts": 1,
+        "short_business_requests": 8,
+        "thread_writes": 1,
+        "read_by_original_id": true,
+        "unchanged_core_chat": "42"
       }
     },
     {
@@ -5340,12 +5352,18 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "cpu_native_browser_and_official_event_parser_verified",
+        "state": "native_stream_single_write_readback_verified_delivery_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false
+        "issued": false,
+        "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
+        "short_business_model_starts": 1,
+        "short_business_requests": 8,
+        "thread_writes": 1,
+        "read_by_original_id": true,
+        "unchanged_core_chat": "42"
       }
     },
     {
@@ -11802,12 +11820,18 @@
         }
       },
       "chatkit_uncertain_retry_20261204": {
-        "state": "cpu_native_browser_and_official_event_parser_verified",
+        "state": "native_stream_single_write_readback_verified_delivery_pending",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
         "unchanged_controls": 10,
         "model_starts": 0,
-        "issued": false
+        "issued": false,
+        "business": "evidence/serve-chatkit-uncertain-retry-20261204/business.json",
+        "short_business_model_starts": 1,
+        "short_business_requests": 8,
+        "thread_writes": 1,
+        "read_by_original_id": true,
+        "unchanged_core_chat": "42"
       }
     },
     {
