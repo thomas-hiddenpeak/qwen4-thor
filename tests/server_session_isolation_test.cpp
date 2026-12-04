@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -319,20 +320,40 @@ Q4T_TEST(session_cache_partial_restore_loss_evicts_generation_and_rebuilds) {
   Q4T_CHECK(cache.Save("same", f.prefix, f.Ranges(), Copy, Active, 71));
   cache.Release("same", true);
   Q4T_CHECK(cache.Acquire("same"));
-  const auto old_generation = cache.Health().generation;
+  const auto worker = cache.Health();
+  Q4T_CHECK(prefix_pid > 0 && worker.worker_pid > 0 &&
+            prefix_pid != worker.worker_pid);
   std::fill(f.data.begin(), f.data.end(), 0);
   int copies = 0;
+  Clock::time_point stopped;
   const auto copy_and_stop = [&](void* host, void* state, size_t n,
                                  bool restore) {
     Copy(host, state, n, restore);
-    if (++copies == 1 && kill(cache.Health().worker_pid, SIGSTOP))
-      return q4t::Status::Fail("owned worker pause");
+    if (++copies == 1) {
+      if (kill(worker.worker_pid, SIGSTOP) != 0)
+        return q4t::Status::Fail("owned worker pause");
+      stopped = Clock::now();
+    }
     return q4t::Status();
   };
   const auto start = Clock::now();
   int32_t d0 = -1;
-  Q4T_CHECK(!cache.Restore("same", f.Ranges(), copy_and_stop, Active, &d0));
-  Q4T_CHECK(Clock::now() - start < 2300ms && copies == 1 && d0 == -1);
+  const auto status =
+      cache.Restore("same", f.Ranges(), copy_and_stop, Active, &d0);
+  const auto returned = Clock::now();
+  Q4T_CHECK(stopped != Clock::time_point{});
+  using Millis = std::chrono::duration<double, std::milli>;
+  std::printf(
+      "[CACHE_PARTIAL_RESTORE] healthy_ms=%.3f fault_ms=%.3f "
+      "copies=%d d0=%d status=%s\n",
+      Millis(stopped - start).count(), Millis(returned - stopped).count(),
+      copies, static_cast<int>(d0), status.message().c_str());
+  Q4T_CHECK(!status);
+  Q4T_CHECK(copies == 1);
+  Q4T_CHECK(d0 == -1);
+  // The first block was read, verified and copied before the worker stopped.
+  // The IPC deadline applies to the subsequent stalled read and its cleanup.
+  Q4T_CHECK(returned - stopped < 2300ms);
   Q4T_CHECK(f.data.front() == 91 &&
             f.data.back() == 0);  // Actual partial copy.
   Q4T_CHECK(cache.Match("same", f.prefix) == 0 && cache.Bytes() == 0);
@@ -344,7 +365,7 @@ Q4T_TEST(session_cache_partial_restore_loss_evicts_generation_and_rebuilds) {
   // complete snapshot and verifies it survives only after a successful release.
   std::fill(f.data.begin(), f.data.end(), 37);
   Q4T_CHECK(SessionCacheTestPeer::Recover(cache));
-  Q4T_CHECK(cache.Health().generation != old_generation);
+  Q4T_CHECK(cache.Health().generation != worker.generation);
   Q4T_CHECK(cache.Save("same", f.prefix, f.Ranges(), Copy, Active, 93));
   cache.Release("same", true);
   Q4T_CHECK(cache.Acquire("same"));

@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "production_changed": false,
+  "gpu_model_starts": 0,
+  "original_ci": {
+    "commit": "aedb4ce856c78f03a6b3075e15e9bdef539c1008",
+    "push": 47333098945,
+    "push_result": "FAILURE",
+    "pull_request": 47333106883,
+    "pull_result": "SUCCESS",
+    "reported_assertion": "Clock::now() - start < 2300ms && copies == 1 && d0 == -1",
+    "independent_subvalues_in_ci_log": false,
+    "failed_log_sha256": "27a2d56fcd7f8ea24ee65b7d70e15c3bebc6862eed6526934c46978cebd3e333"
+  },
+  "contract": {
+    "staging_bytes": 8388608,
+    "remaining_bytes": 71,
+    "default_single_ipc_ms": 2000,
+    "maximum_observed_fault_wait_assertion_ms": 2300,
+    "preserved": [
+      "one partial copy",
+      "unpublished d0",
+      "entry eviction and lease ownership",
+      "unaffected prefix worker",
+      "new generation and complete byte-for-byte rebuild"
+    ]
+  },
+  "slow_healthy_control": {
+    "test_only_delay_ms": 450,
+    "old": {
+      "result": "EXPECTED_FAIL",
+      "total_ms": 2461.347,
+      "fault_ms": 2000.066,
+      "copies": 1,
+      "d0": -1,
+      "test_source_sha256": "7f48f656891165b9879847c076e643e450f14c0be17d8ac300393e67a7b3d07e",
+      "log_sha256": "76f8c00b2c77d358ab77e81324bc50d94208de136838562861e1f5de4824d02d"
+    },
+    "corrected": {
+      "result": "PASS",
+      "healthy_ms": 461.746,
+      "fault_ms": 2000.075,
+      "copies": 1,
+      "d0": -1,
+      "returned_error": "cache storage time limit exceeded",
+      "test_source_sha256": "3b06572368158a466d1d666e06abc3c34150d9bc7d1ad4656ca682bdd050e608",
+      "log_sha256": "7c3e3b43451989069c42f9dc16f9ef314a7a8d185292ec91f4d4186e0269994a"
+    }
+  },
+  "unmodified_timing_path": {
+    "healthy_ms": 10.724,
+    "fault_ms": 2000.06,
+    "copies": 1,
+    "d0": -1,
+    "returned_error": "cache storage time limit exceeded",
+    "checks": 4,
+    "cases": [
+      "session_cache_partial_restore_loss_evicts_generation_and_rebuilds",
+      "cache_io_stopped_worker_deadline_and_cancellation_are_bounded",
+      "session_cache_cancelled_write_is_unpublished_and_not_replayed",
+      "session_cache_unavailable_directory_preserves_session_contract"
+    ],
+    "log_sha256": "8492cd0b7e2e9763f27210df04d54a04b6daea2e5a18d795aa02c01d3a15fdea"
+  },
+  "native_host_build": {
+    "test_source": "tests/server_session_isolation_test.cpp",
+    "final_source_sha256": "9d79f731d1e017af2d3da22236c1b4bebae272761964865201c5881ce8d4ffe1",
+    "binary_sha256": "5c0cc692d0c20e7dca41ce7fa40ea8a5310e6bd1ea25ad5452a82280ae2ad45a",
+    "configure_sha256": "fba9959aed3cf3de1eac3fba08fd7e9a3b4b6e94baf2d31ebdc104f35c4df770",
+    "initial_build_sha256": "f363badd3e49fa853f8debe9c3ff917fa5def44d0635713a1ff3dce6c0b8f719",
+    "controlled_build_sha256": "c7d793989bf2aa9c4997c8a785f98428a00563d2fea59298b1ec4cc9348babc2",
+    "final_build_sha256": "c7d793989bf2aa9c4997c8a785f98428a00563d2fea59298b1ec4cc9348babc2"
+  },
+  "serve_inventory": {
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  }
+}
