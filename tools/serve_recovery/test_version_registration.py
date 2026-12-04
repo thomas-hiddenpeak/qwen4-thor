@@ -483,6 +483,43 @@ class QualificationScopeTests(unittest.TestCase):
                         profile_evidence._validate_live_record(record)
             self.assertEqual(validate.call_count, 2)
 
+    def test_verified_direct_predecessor_is_reused_only_for_identical_content(self):
+        from tools.serve_recovery import profile_evidence, profile_live_reuse
+        older = {'profile': 'primary', 'reused_business': {'history': [1]}}
+        newer = {'profile': 'primary', 'reused_business': {'history': [1, 2]}}
+
+        def validate(value, *, on_verified_predecessor=None):
+            if value == newer:
+                on_verified_predecessor(profile_live_reuse.record_hash(older))
+
+        with mock.patch.object(profile_live_reuse, 'validate', side_effect=validate) as check:
+            with profile_evidence.qualification_scope():
+                profile_evidence._validate_live_record(newer)
+                profile_evidence._validate_live_record(copy.deepcopy(older))
+                changed = copy.deepcopy(older)
+                changed['reused_business']['history'].append(3)
+                profile_evidence._validate_live_record(changed)
+                self.assertEqual([call.args[0] for call in check.call_args_list], [newer, changed])
+            with profile_evidence.qualification_scope():
+                profile_evidence._validate_live_record(older)
+                self.assertEqual(check.call_count, 3)
+
+    def test_rejected_record_does_not_authorize_its_reported_predecessor(self):
+        from tools.serve_recovery import profile_evidence, profile_live_reuse
+        older, newer = {'history': [1]}, {'history': [1, 2]}
+
+        def validate(value, *, on_verified_predecessor=None):
+            if value == newer:
+                on_verified_predecessor(profile_live_reuse.record_hash(older))
+                raise ValueError('rejected record')
+
+        with mock.patch.object(profile_live_reuse, 'validate', side_effect=validate) as check:
+            with profile_evidence.qualification_scope():
+                with self.assertRaisesRegex(ValueError, 'rejected record'):
+                    profile_evidence._validate_live_record(newer)
+                profile_evidence._validate_live_record(older)
+                self.assertEqual(check.call_count, 2)
+
 
 if __name__ == '__main__':
     unittest.main()
