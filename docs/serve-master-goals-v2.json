@@ -1464,6 +1464,7 @@
         "real_tool_result_after_recovery": 672
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -4186,6 +4187,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -5389,6 +5391,7 @@
         "managed_sdk_requests": 9
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,
@@ -11878,6 +11881,7 @@
         "guarded_business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       },
       "chatkit_uncertain_retry_20261204": {
+        "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
         "state": "primary_and_light_stream_recovery_verified_light_clock_answers_open",
         "evidence": "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "corrected_uncertain_outcomes": 6,

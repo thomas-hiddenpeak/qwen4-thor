@@ -1,0 +1,180 @@
+{
+  "clock_evidence": "94a35769a797b548355e98dd48efcd6de669ebbf168b8415eedc4fb2314b9aa4",
+  "engine": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+  "parent_manifests": {
+    "fallback": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+    "primary": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046"
+  },
+  "physical_roles": {
+    "light": {
+      "before_allocations": {
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "observed_available_bytes": 123482103808,
+        "observed_total_bytes": 131920637952,
+        "required_bytes": 114234016052,
+        "state": "admitted"
+      },
+      "business_sha256": "7f00dcbdf3f4601c6a442d5040edee246d72aee2919a480ac541a098814200fe",
+      "capabilities_sha256": "927d45509ab4269908a410baa6ce7429280de2618a5a0d33bdacd76ddf425d05",
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": false,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "configuration_sha256": "65b35ee3d23810f90d98ac887dfd1e75e10df68d87531fbe6366534410bf838f",
+      "engine": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "lease_sha256": "f3b59a594fab4097116f9c8de85bab0348efaf045e79270e1ecdce8c3718ea33",
+      "model_exit": 0,
+      "observed_clock_quality": "CORE_PASS_CLOCK_QUALITY_FAILED",
+      "observed_command": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "ports_free": true,
+      "profile": "light",
+      "protocol": "09a779907f90ccc27f7aaf78984e5ff8ea77f91a25e41822ca1882e2c9297956",
+      "qualified_parent_manifest": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+      "registered_revision_at_test": 676,
+      "retained_engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+      "retained_profile_sha256": "84d85ff2f8316b611eaba35923e3d36c86ec1d445d25704cb12dc77a8a0e1db5",
+      "sampled_clock_quality_open": true,
+      "source": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+      "stream": {
+        "allow_retry": false,
+        "confirmed_posts": 1,
+        "events": [
+          "stream_options",
+          "progress_update",
+          "error"
+        ],
+        "fsync_before_loss": true,
+        "independent_chat": "42",
+        "items_preserved": [
+          "item_7b0933e419d279c19e618d6550b811ae",
+          "msg_a4d2e32ee97cd1e102b3bda6a2b12928"
+        ],
+        "lost_receipts": 1,
+        "original_revision": 2,
+        "readback_sha256": "892bb9d0c01265cdc5675b78c660f41ffebe0c09364638e4e4fd4eb9175ef86b",
+        "recovered_revision": 3,
+        "same_model": true,
+        "thread": "cthr_52182bdc7d8fd71d6b134d0b47aa6e37",
+        "writes": 1
+      }
+    },
+    "primary": {
+      "before_allocations": {
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "observed_available_bytes": 123232043008,
+        "observed_total_bytes": 131920637952,
+        "required_bytes": 120783008684,
+        "state": "admitted"
+      },
+      "business_sha256": "582ef70151def2a715baf49e3ba6f184cea6a31ebe7eb21b7c8cdc0536666968",
+      "capabilities_sha256": "5c81513b865960782793b0dd34bbe4b705cd39bf572262349dd80ed7d76bbace",
+      "capacity": {
+        "allow_media": true,
+        "host": "127.0.0.1",
+        "max_inflight_requests": 8,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_queued_requests": 3,
+        "max_seq": 1,
+        "max_tokens": 256,
+        "memory_recovery_margin_mib": 512,
+        "min_available_memory_mib": 2048,
+        "mtp_enabled": true,
+        "mtp_k": 3,
+        "name": "native-managed-capacity-v2",
+        "request_deadline_ms": 1200000,
+        "startup_memory_headroom_mib": 2048
+      },
+      "configuration_sha256": "1050b1be8fe92b9b574836393c1494d8d1d09d3fe577665ec5e0fcaa9c5524ee",
+      "engine": "976f2d06a66f1a9e7f2761fcd34ceee2b8c0c309fcaabf0d8c1ddca2ae30c261",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "lease_sha256": "f453c85700d50275cc971940de7064dd58b28f0ec219b01aa617c6ce7e3723e2",
+      "model_exit": 0,
+      "observed_clock_quality": "PASS",
+      "observed_command": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "ports_free": true,
+      "profile": "primary",
+      "protocol": "09a779907f90ccc27f7aaf78984e5ff8ea77f91a25e41822ca1882e2c9297956",
+      "qualified_parent_manifest": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+      "registered_revision_at_test": 676,
+      "retained_engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+      "retained_profile_sha256": "4da7efa2092228896e5df23b0979eb8832839e9fe50e604e7ed19c3d910179a1",
+      "sampled_clock_quality_open": true,
+      "source": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+      "stream": {
+        "allow_retry": false,
+        "confirmed_posts": 1,
+        "events": [
+          "stream_options",
+          "progress_update",
+          "error"
+        ],
+        "fsync_before_loss": true,
+        "independent_chat": "42",
+        "items_preserved": [
+          "item_6f6391c36d07247291120ebfe18bae5c",
+          "msg_28c1e2ef4dc112ee2820540c7610268e"
+        ],
+        "lost_receipts": 1,
+        "original_revision": 2,
+        "readback_sha256": "48531c9a5a6b67d80f8d1c1c1e7aa4dc0b1486fd3c185a3594eb2b6e64ecd6af",
+        "recovered_revision": 3,
+        "same_model": true,
+        "thread": "cthr_772e738900e3ed686afda91ae082e604",
+        "writes": 1
+      }
+    }
+  },
+  "protocol": "09a779907f90ccc27f7aaf78984e5ff8ea77f91a25e41822ca1882e2c9297956",
+  "public_head": "f6c6770b58c622459350ba0d0bc5bf07850756c4",
+  "public_merge": "fa6b6dc2120bfbc7d69e83e5b639c9929a6ceaa0",
+  "qualification_inputs": {
+    "docs/serve-application-v1.schema.json": "0e3a7e917c23b1f940dd1a74bfc701073b6944628e0f5bc72f3c4eec694dc2bb",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/serve_recovery/profile_acceptance.py": "daa01f6e0cf37f227df60dad456f3cf1d85d6a979317ffeabbcf71468cffd39e",
+    "tools/serve_recovery/profile_contract.py": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5"
+  },
+  "qualified_sources": "71faecdfe6e2f1fe11e9eab4515e4b6cf2d5d20ed0721b7f9820e8b6873de9b2",
+  "released": false,
+  "scope": "Typed ChatKit uncertain-write terminal, stable thread readback and continued Chat; sampled clock answers remain open.",
+  "source": "b57921083f328a0e22e6389c7cc3b39c7a68a020",
+  "source_evidence": "add2866da9d6e3f9357afa5db845737ef5f68e085a3d1b45e93f726172b8fb5b",
+  "strict_leases": {
+    "light": {
+      "all_queries_ok": true,
+      "cleanup_complete": true,
+      "env_abort": false,
+      "lease_result_sha256": "f3b59a594fab4097116f9c8de85bab0348efaf045e79270e1ecdce8c3718ea33",
+      "nvml_queries": 48,
+      "status": "PASS"
+    },
+    "primary": {
+      "all_queries_ok": true,
+      "cleanup_complete": true,
+      "env_abort": false,
+      "lease_result_sha256": "f453c85700d50275cc971940de7064dd58b28f0ec219b01aa617c6ce7e3723e2",
+      "nvml_queries": 41,
+      "status": "PASS"
+    }
+  },
+  "witnesses": {
+    "light": "e6a18c837ed5647fe1e68346c42dd64e170c5068ef9ad354b32dce7312883d12",
+    "primary": "0ec2df3e05d2eb17c4f75843abfa377900d37ebfb393c397a7592632149e72a5"
+  }
+}
