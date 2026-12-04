@@ -1,0 +1,49 @@
+{
+  "status": "RECOVERED_AND_VERIFIED",
+  "attempts": [
+    {
+      "attempt": 1,
+      "outcome": "COMMAND_FAILED",
+      "phase": "before private service initialization",
+      "reason": "The child entered through sudo with different core-file limits.",
+      "starts": 0,
+      "sdk_requests": 0,
+      "successful_empty_gpu_samples": 3,
+      "lease_sha256": "e507befd675a6a1ee124251b7df0e67543671acf6b7df95ba2548fe06b87c946",
+      "stderr_sha256": "395754f2be9169374ee572735549b159397222919a83cfc2f11d2aca891fdcdb",
+      "protected_files": 20,
+      "recovery": "Apply the one-byte core-file limit in the scoped child and check inheritance from the CPU service subprocess."
+    },
+    {
+      "attempt": 2,
+      "outcome": "ENV_ABORT",
+      "reason": "The exclusive guard detected two concurrent host-test processes. Neither held an NVIDIA compute context.",
+      "starts": 1,
+      "sdk_requests": 0,
+      "observed_gpu_contexts": 1,
+      "samples": 225,
+      "lease_sha256": "628cc7732844653d755992fba4b87e73521b84ab452f55903e01665697bd8c57",
+      "events_sha256": "61287e6471b72b4f2f6e99908adfc1b4d1e8c1c37b86ed4c87122ea6081f538e",
+      "guard_cleanup_exception": "PermissionError while signaling the privileged helper",
+      "private_group_retired_after_empty_kernel_check": true,
+      "protected_files": 20,
+      "recovery": "Serialize host fixtures with the device phase; retire only the original, empty group after validating its inode, owner, caps and kernel counters."
+    },
+    {
+      "attempt": 3,
+      "outcome": "COMPLETED",
+      "starts": 2,
+      "sdk_requests": 9,
+      "samples": 437,
+      "lease_sha256": "5d84248b5e7f3fdced28e9d64d68822eaea477e3d8980dc863122fadf0fe8cc0",
+      "business_sha256": "3047312f60ba2e9b94caa445bfd45655f990742ca1e908649e5a17715bf9f8c1",
+      "profile_switch": "candidate to registered rev682 fallback",
+      "same_guardian": true,
+      "private_group_removed": true,
+      "kernel_oom_kills": 0,
+      "protected_files": 20
+    }
+  ],
+  "affected_production_registration": false,
+  "successful_run": "evidence/serve-managed-weight-charge-20261204/managed.json"
+}
