@@ -13699,6 +13699,7 @@
         "R07"
       ],
       "evidence": [
+        "evidence/serve-managed-weight-charge-20261204/business.json",
         "evidence/serve-managed-weight-charge-20261204/device.json",
         "evidence/serve-managed-weight-charge-20261204/cpu.json",
         "evidence/serve-model-asset-headroom-20261203/registered-base.json",
@@ -14027,14 +14028,18 @@
         }
       },
       "speech_weight_upload_headroom_20261204": {
-        "state": "kernel_charge_measured_live_guard_implemented",
+        "state": "same_process_http_pressure_and_recovery_verified",
         "isolated_processes": 4,
         "device_model_starts": 0,
         "focused_cpu_checks": 39,
         "upload_window_bytes": 4194304,
         "observed_margin_bytes": 536870912,
         "whole_device_enforcement": false,
-        "separate_http_validation": "pending"
+        "separate_http_validation": "evidence/serve-managed-weight-charge-20261204/business.json",
+        "successful_model_starts": 1,
+        "successful_sdk_calls": 6,
+        "initial_observer_aborts": 1,
+        "physically_issued": false
       }
     },
     {
