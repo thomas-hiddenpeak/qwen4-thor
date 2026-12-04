@@ -4322,7 +4322,8 @@
         "evidence/serve-object-store-initialization-20261204/package-source.json",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
-        "evidence/serve-object-store-initialization-20261204/delivery.json"
+        "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -5354,7 +5355,7 @@
       },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
-        "issued": false,
+        "issued": true,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
@@ -5371,7 +5372,11 @@
           "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
           "restores_previous_profiles": true,
           "physical_issuance": "pending"
-        }
+        },
+        "registered_revision": 678,
+        "delivery": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "rollback_revision": 676,
+        "guarded_business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       },
       "registered_object_initialization_676": {
         "revision": 676,
@@ -9911,7 +9916,8 @@
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
-        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -11851,7 +11857,7 @@
       },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
-        "issued": false,
+        "issued": true,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
@@ -11868,7 +11874,11 @@
           "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
           "restores_previous_profiles": true,
           "physical_issuance": "pending"
-        }
+        },
+        "registered_revision": 678,
+        "delivery": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "rollback_revision": 676,
+        "guarded_business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       },
       "chatkit_uncertain_retry_20261204": {
         "capacity_qualification": "evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json",
@@ -12154,7 +12164,8 @@
         "evidence/serve-vault-name-bounds-20261130/capacity.json",
         "evidence/serve-vector-batch-presentation-20261130/native-checks.json",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
-        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json"
+        "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12247,7 +12258,7 @@
       },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
-        "issued": false,
+        "issued": true,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
@@ -12264,7 +12275,11 @@
           "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
           "restores_previous_profiles": true,
           "physical_issuance": "pending"
-        }
+        },
+        "registered_revision": 678,
+        "delivery": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "rollback_revision": 676,
+        "guarded_business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       }
     },
     {
@@ -12573,7 +12588,8 @@
         "evidence/serve-object-store-initialization-20261204/package-source.json",
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
-        "evidence/serve-object-store-initialization-20261204/delivery.json"
+        "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -12767,7 +12783,7 @@
       },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
-        "issued": false,
+        "issued": true,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
@@ -12784,7 +12800,11 @@
           "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
           "restores_previous_profiles": true,
           "physical_issuance": "pending"
-        }
+        },
+        "registered_revision": 678,
+        "delivery": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "rollback_revision": 676,
+        "guarded_business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       },
       "registered_object_initialization_676": {
         "revision": 676,
@@ -13140,6 +13160,7 @@
         "evidence/serve-mediawiki-search-20261202/managed.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
         "evidence/serve-version-preparation-20261204/business.json"
       ],
@@ -13191,7 +13212,6 @@
         }
       ],
       "remaining": [
-        "Register the guarded release with its previously accepted executable and hand it to operators.",
         "Qualify and issue the ChatKit successor after bounded version preparation and an actual retained-program switch."
       ],
       "capability_upgrade": {
@@ -13413,14 +13433,19 @@
         "managed_history": "docs/evidence/serve-mediawiki-search-20261202/managed.json"
       },
       "distinct_fallback_20261204": {
-        "state": "two_real_automatic_switches_passed_guarded_release_pending",
+        "state": "guarded_release_delivered",
         "evidence": "evidence/serve-distinct-version-fallback-20261204/registration.json",
         "targeted_cpu": 45,
         "historical_registration_replay": true,
         "previous_primary": "rev674",
         "candidate_primary": "rev676",
         "next_guarded_candidate": "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
-        "business": "evidence/serve-distinct-version-fallback-20261204/business.json"
+        "business": "evidence/serve-distinct-version-fallback-20261204/business.json",
+        "revision": 678,
+        "receipt": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "actual_switches": 2,
+        "previous_accepted_revision": 676,
+        "registered_previous_engine": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10"
       },
       "guarded_operator_source_20261204": {
         "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
@@ -13561,10 +13586,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 676,
-        "receipt": "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src/.q4t-work/cold676-01/plan.json",
-        "plan_sha256": "51498a20e2c0f789241ef5e666c9845dfe2680207aee09e1d7357724d0e433cb",
+        "revision": 678,
+        "receipt": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src/.q4t-work/cold678-01/plan.json",
+        "plan_sha256": "2f393ec0d46404b8ac5800e8fbd5b895ad575cadc0ef499a9395bd4aba36e514",
         "model_starts": 0,
         "executed": false
       },
@@ -16148,7 +16173,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev676_delivered_remaining_deliveries",
+      "state": "rev678_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -16224,6 +16249,7 @@
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
         "evidence/serve-version-preparation-20261204/business.json"
       ],
@@ -16247,13 +16273,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 676,
+        "revision": 678,
         "state": "STOPPED",
-        "primary_manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
-        "fallback_manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
-        "binary_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+        "primary_manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046",
+        "fallback_manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "binary_sha256": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-object-store-initialization-20261204/delivery.json"
+        "evidence": "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -18246,7 +18272,7 @@
       },
       "ambiguous_write_retry_20261204": {
         "state": "primary_light_native_tls_verified",
-        "issued": false,
+        "issued": true,
         "stock_sdk_gateway_pairs": 12,
         "fixed_posts_per_call": 1,
         "previous_posts_per_call": 3,
@@ -18263,7 +18289,11 @@
           "engine": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
           "restores_previous_profiles": true,
           "physical_issuance": "pending"
-        }
+        },
+        "registered_revision": 678,
+        "delivery": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "rollback_revision": 676,
+        "guarded_business": "evidence/serve-distinct-version-fallback-20261204/business.json"
       },
       "guarded_operator_source_20261204": {
         "evidence": "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
@@ -18294,6 +18324,15 @@
         "predecessor": 674,
         "managed_model_starts": 2,
         "managed_sdk_requests": 9
+      },
+      "release_revision_676": {
+        "revision": 676,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e",
+        "fallback_manifest_sha256": "dcc95ff09b0fa38b666122949b3293d476ab7881bbc36798f40d7ba8bbc74489",
+        "binary_sha256": "f2199959a868ecac95bc9d9136d2be46194e7481d3f3851d38bd27759b234f10",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-object-store-initialization-20261204/delivery.json"
       },
       "version_preparation_history_20261204": {
         "state": "managed_recovery_passed_issue_pending",
@@ -18395,7 +18434,8 @@
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-distinct-version-fallback-20261204/operator-source.json",
-        "evidence/serve-object-store-initialization-20261204/delivery.json"
+        "evidence/serve-object-store-initialization-20261204/delivery.json",
+        "evidence/serve-distinct-version-fallback-20261204/delivery.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -18483,22 +18523,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "5c68370a44802886c684e576eb034a47eb0df3ee2c56c6deaf68840e5ecbcc97",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "6e878c716b00c041334752d90d1d234ed0ae018cff081ca075d368ddfc6c1cd0",
-        "checked_at": "2026-12-04T02:18:11.866973+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "04f1f91199423f5ff5a19b06f87a7c5c31e1dc8ebe8f7c57d15d35e91958f932",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "a731c7963861c4e02c99ce2d9e5a29ef8ac21ff855b93555b220a406e393f1de",
+        "checked_at": "2026-12-04T05:34:48.148501+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 676,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-day-src",
+        "revision": 678,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/distinct-version-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/object-store-init-src/.q4t-work/store-initialization-release/guardian-primary/bundle",
-          "manifest_sha256": "100582fabd39f6ab32580332cd9975a3faf34db72cb20ab888ca2b2bafa6323e"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/ambiguous-write-retry-src/.q4t-work/ambiguous-write-retry/guardian-guarded-primary/bundle",
+          "manifest_sha256": "509c3dda355296f6dd31bb8dd1e90e8d50736daa59956db8e86b18cc387e2046"
         },
-        "source_commit": "6f66beb7fbc934295fb211953a52d74239078447",
-        "handoff_sha256": "03146e36ab089906e780be00c724603508c738ee69fddc4b8db1f0fcce12dcde",
-        "source_files": 735,
+        "source_commit": "c444d6ee6cd71b0fe8ad1fd89218d6c4f1ebfdd8",
+        "handoff_sha256": "a789860d0f92969faaff8ae8a8c74f63a58f15666262eb7147b8f99e1318378b",
+        "source_files": 736,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -18907,9 +18947,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 676,
-        "receipt": "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "plan_sha256": "5c68370a44802886c684e576eb034a47eb0df3ee2c56c6deaf68840e5ecbcc97",
+        "revision": 678,
+        "receipt": "evidence/serve-distinct-version-fallback-20261204/delivery.json",
+        "plan_sha256": "04f1f91199423f5ff5a19b06f87a7c5c31e1dc8ebe8f7c57d15d35e91958f932",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
