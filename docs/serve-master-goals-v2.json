@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
@@ -1515,7 +1516,10 @@
         "issued": false,
         "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "both_capacities_verified": true,
-        "cumulative_sdk_requests": 18
+        "cumulative_sdk_requests": 18,
+        "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
+        "replay_clients": 6,
+        "replay_http_requests": 54
       }
     },
     {
@@ -2393,6 +2397,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
@@ -4258,7 +4263,10 @@
         "asynchronous_scope": "CPU association and rendering tests",
         "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "both_capacities_verified": true,
-        "cumulative_sdk_requests": 18
+        "cumulative_sdk_requests": 18,
+        "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
+        "replay_clients": 6,
+        "replay_http_requests": 54
       }
     },
     {
@@ -9887,6 +9895,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
@@ -12070,7 +12079,10 @@
         "issued": false,
         "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "both_capacities_verified": true,
-        "cumulative_sdk_requests": 18
+        "cumulative_sdk_requests": 18,
+        "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
+        "replay_clients": 6,
+        "replay_http_requests": 54
       }
     },
     {
@@ -14648,6 +14660,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
@@ -16369,7 +16382,10 @@
         "issued": false,
         "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "both_capacities_verified": true,
-        "cumulative_sdk_requests": 18
+        "cumulative_sdk_requests": 18,
+        "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
+        "replay_clients": 6,
+        "replay_http_requests": 54
       }
     },
     {
@@ -16397,6 +16413,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
         "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "evidence/serve-tool-history-error-paths-20261204/business.json",
         "evidence/serve-tool-history-error-paths-20261204/cpu.json",
@@ -18611,7 +18628,10 @@
         "issued": false,
         "capacity_evidence": "evidence/serve-tool-history-error-paths-20261204/profiles.json",
         "both_capacities_verified": true,
-        "cumulative_sdk_requests": 18
+        "cumulative_sdk_requests": 18,
+        "sdk_replay": "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
+        "replay_clients": 6,
+        "replay_http_requests": 54
       },
       "speech_weight_capacity_20261204": {
         "state": "qualified_and_verified_managed_speech_switch_pending_issuance",

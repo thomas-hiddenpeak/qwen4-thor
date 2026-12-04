@@ -1,0 +1,126 @@
+{
+  "status": "VERIFIED_OFFICIAL_CHAT_SDK_WIRE_REPLAY",
+  "source": "recorded primary native TLS responses",
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "live_source_requests": 9,
+  "live_sdk": "node-7.47.0",
+  "replayed_requests": 54,
+  "typed_bad_requests": 36,
+  "tool_calls": 6,
+  "structured_streams": 6,
+  "independent_chats": 6,
+  "model_starts": 0,
+  "source_engine": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+  "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+  "source_wire": "3add3747a8d443b2fd2890ad3c0d2de544ec4c6e2a02f9ab85d4fb678f75b0f0",
+  "actors": {
+    "tool_wire_replay.py": "feed6f5396cb339350dbace2ccc28dde10f75cd0b745313db65de4ae2bed5226",
+    "tool_wire_replay_sdk.py": "7c8a6fea08626dc2eb7fe8d09e5eaeeaada400ec5da384342072ec06c5f961fc",
+    "tool_wire_replay_sdk.mjs": "c7b353d02fd42e15200f4f0ca62357fb287a2d68e9dd58ead70acfdbbcde3299"
+  },
+  "per_sdk": {
+    "python-2.8.1": {
+      "result_sha256": "aa85f2abc346689adba03c41657852b4bd511acd4ada0952a7c8b3aea878bc3b",
+      "transport_sha256": "283db5351d452e47c06d6913922ba0f90fb09214180b618ff42d7912a8598c3d",
+      "finish": [
+        "stop"
+      ],
+      "output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "tokens": 23
+    },
+    "python-2.33.0": {
+      "result_sha256": "97038581386abf21b6b9c9aff7fffee30be6336971a068838b8d6f9eb93b24b4",
+      "transport_sha256": "283db5351d452e47c06d6913922ba0f90fb09214180b618ff42d7912a8598c3d",
+      "finish": [
+        "stop"
+      ],
+      "output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "tokens": 23
+    },
+    "python-3.42.1": {
+      "result_sha256": "972335c32d5989ead8e489f4b45b16f6337c48dc86484e853441008288ac6cb8",
+      "transport_sha256": "3136cb4d8772c1d9f5e4271a5b0ec0a4e8eb2c720b860022d229419a977ee117",
+      "finish": [
+        "stop"
+      ],
+      "output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "tokens": 23
+    },
+    "python-3.55.1": {
+      "result_sha256": "75fc3a7d82c845ee1df468b0984e583a86c69c964070fa235d6656472fd1226d",
+      "transport_sha256": "3136cb4d8772c1d9f5e4271a5b0ec0a4e8eb2c720b860022d229419a977ee117",
+      "finish": [
+        "stop"
+      ],
+      "output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "tokens": 23
+    },
+    "node-6.34.0": {
+      "result_sha256": "3af92e7237cde273568f5ee14e7d1d0aafba96377edfafa298435ff5b903b888",
+      "transport_sha256": "3138c0dbcb4965a041d45bfb753b6853da37b1cf35aeca25685317e85174fe6a",
+      "finish": [
+        "stop"
+      ],
+      "output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "tokens": 23
+    },
+    "node-7.47.0": {
+      "result_sha256": "0a507948ad5abd2c53c1e3a6026f456783a0b082dd3dedfc8fc3f39955a677e9",
+      "transport_sha256": "3138c0dbcb4965a041d45bfb753b6853da37b1cf35aeca25685317e85174fe6a",
+      "finish": [
+        "stop"
+      ],
+      "output": {
+        "revision": 682,
+        "desired": "STOPPED"
+      },
+      "tokens": 23
+    }
+  },
+  "typed_exception": "BadRequestError",
+  "error_code": "invalid_request",
+  "error_parameters": [
+    "messages[1].tool_calls",
+    "messages[1].tool_calls[0].function.name",
+    "messages[1].tool_calls[0].function[\"x.y[1]\"]",
+    "messages[1].tool_calls[0].custom.input",
+    "messages[2].tool_call_id",
+    "messages[1].tool_calls[1].id"
+  ],
+  "source_after_speech_integration": {
+    "measured_source": "d18feaac9db28a13b76deb0c338a62c0e18a4efb",
+    "integrated_source": "987a0c17835fa13f5b039257d6926c7e410b443a",
+    "native_build_inputs": 1351,
+    "matching_inputs": 1350,
+    "compiled_protocol_inputs": 1123,
+    "all_compiled_inputs_identical": true,
+    "inventory_entry": "tools/serve_recovery/profile_live_reuse.py",
+    "old_reader_sha256": "d1ce66344822fd29da7a8634bf8a881f16f6bc85f918f57347501c470b46051b",
+    "reviewed_speech_reader_sha256": "1a8f4cdd480d9530d7355d300f8948d001b0cd4086247bbc85ef9235337e8c2f",
+    "old_inventory_sha256": "5d965924b57d9e3a0a335313f4ffd9dab13510ad2fa4a334550f523ce1a1d16b",
+    "new_inventory_sha256": "76d0e1ee17be4dfe5a50686728e1fdf1ff96b5a62c65fbaa5f0a9d36bc29095e",
+    "other_inventory_changes": 0
+  }
+}
