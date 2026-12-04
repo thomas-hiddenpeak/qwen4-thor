@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+设备已登记 rev678，保留 STOPPED 意图。满盘后写入结果不确定时，服务向官方 SDK 返回原对象 ID 和重试指示。自动版本回退已登记为真正的 rev676 旧程序。两组隔离切换共完成 18 次 SDK 请求，原客户读回故障前的数据，跨客户访问返回 404。发行登记启动模型 0 次，长稳和整机冷故障操作入口均完成预检。 [设备发行与操作交接](evidence/serve-distinct-version-fallback-20261204/delivery.json)
+
 Q02 已将 ChatKit 写入确认丢失的真实结果绑定到主、轻配置及各自使用的模型、网关和租约。两档的旧容量记录均可还原，时钟回答质量继续开放。设备发布另行核对。[容量验收](evidence/serve-chatkit-uncertain-retry-20261204/capacity-qualification.json)
 
 A01/A07/A08/A12 已核对签发会话在原生编码器收到的时间和角色。两档配置对相同输入和种子给出了相同的错误答案。失败记录按模型回答质量保留，新增源回归覆盖最终模板和浏览器公开记录。时钟措辞试验未改善两个开启样例，组合程序的发行单独登记。[对照记录](evidence/serve-agent-clock-context-20261204/comparison.json)
