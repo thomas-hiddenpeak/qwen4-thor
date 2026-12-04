@@ -1,0 +1,68 @@
+{
+  "schema": "q4t-binary-worker-reap-ci-v1",
+  "status": "PASS_TARGETED_THOR_CPU",
+  "date": "2026-12-04",
+  "checks": {
+    "prior": {
+      "tests": 1,
+      "failed": 1,
+      "log_sha256": "cf5376be6e09333775a379c95ab33619f17c611ceabfa7ef21d6aa9ebc7f908a"
+    },
+    "full_affected": {
+      "tests": 13,
+      "failed": 0,
+      "log_sha256": "785d57608d89e22eaca5d8d2748db8d20ed03a062f029f47a348551db52d249f"
+    },
+    "repeat": {
+      "tests": 3,
+      "failed": 0,
+      "log_sha256": "ced7588019e1b80a94f54c138828d054bb7e746e7f165075fe1ce89b207873db"
+    },
+    "cases": [
+      "binary_manifest_rejects_inconsistent_or_unbounded_content",
+      "binary_durable_chunks_exact_bytes_private_files_and_restart",
+      "binary_empty_file_and_scope_isolation",
+      "binary_quota_rejection_is_atomic_and_reclaimed_after_delete",
+      "binary_publication_parent_conflict_preserves_staging",
+      "binary_terminal_and_multiple_artifacts_share_one_commit",
+      "binary_download_pin_survives_file_deletion_then_releases_chunks",
+      "binary_abandoned_upload_and_reader_expire_after_restart",
+      "binary_abort_capacity_cancellation_and_deadline_do_not_publish",
+      "binary_inner_checksum_and_canonical_encoding_precede_output",
+      "binary_unknown_append_recovers_original_decision_without_replay",
+      "binary_unknown_publication_recovers_file_and_removes_stage",
+      "binary_unknown_stage_creation_keeps_identity_and_blocks_replay"
+    ],
+    "tested_worker_sources": {
+      "src/server/object_store.cpp": "21be1c598287e4f21c712ffa3c76ba1ce8b7dc0de8f67fcce99174ac59e72423",
+      "src/server/object_worker.cpp": "dff8ddb2dee942cd474e0efc9cb742cab606745c07accbe69c4b1685bbc74af7",
+      "src/server/grammar_process.cpp": "67ddca7db2f6bcb0e2451c3775382dd63a87d3cc643b091c49a5d31a92622754",
+      "src/server/binary_store.cpp": "43ee167fde214cdc2b84db1b7598ce72af9c41376270c1f20dabf026a512fbe6",
+      "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
+      "include/q4t/server/object_store.h": "6dd0ad095c9db2e3223b0a088b0920f9b1ad49d3d19c8f1ce0eb04e45716164a",
+      "include/q4t/server/grammar_process.h": "5e3f0498408085cf750f070ae7adb242af273ae2ab01bc15982deb5a45a6b886",
+      "include/q4t/server/binary_store.h": "2c34a2d9a27ed8d5721196bc49758e65e80b78aa4dcaf1c52db47a79c0920d32"
+    },
+    "source": "02579271d3aff6f428866714cf0a5a5db301ed75dcf060f53df46a795e8e7f6e",
+    "generated_prior": "a7887510ea0832d27afaa9a9ea290139c61f0bd7b056cc2814b97196dff4d656",
+    "previous_test_program": "841e1be3c3931fc865c0b8fc5dd69d77ee6d818dc943e596bd86dc89854a45dd",
+    "corrected_test_program": "55f44afa58002239a07e62423c2f5e944e99bd9848069efaaf6ad8043e9762e0",
+    "source_changes": "test fixture only",
+    "model_starts": 0
+  },
+  "failed_push": {
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47251618949",
+    "head": "ba8c77f4d211bb984805a3f010cd3f5c32a2d722",
+    "failed": [
+      "binary_unknown_append_recovers_original_decision_without_replay",
+      "binary_unknown_publication_recovers_file_and_removes_stage",
+      "binary_unknown_stage_creation_keeps_identity_and_blocks_replay"
+    ],
+    "original_log_sha256": "90fe48424babad8bd9992f6b12cc80aee734591869d6369ef9d3a728b5893bc1",
+    "error": "object_cleanup_pending"
+  },
+  "concurrent_success": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47251625493",
+  "observed": "The caller had no queued operations while the previous object worker still owned its cleanup slot. The generation may reopen only after actual child reap.",
+  "control": "The previous test helper returned with workers_reaped zero after the deferred OS wait. The guarded test explicitly requires exactly one confirmed reap before readback.",
+  "preserved": "Unknown mutation and recovery of the original stage or file ID without a second write; runtime and published binaries unchanged."
+}
