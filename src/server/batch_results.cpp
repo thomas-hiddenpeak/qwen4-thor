@@ -59,11 +59,12 @@ ObjectReply Save(ObjectStore& objects, const BinaryAccess& access,
     Identify(&result, root.id);
   return result;
 }
-void Close(ObjectStore& objects, BinaryRead* read) noexcept {
+void Close(ObjectStore& objects, BinaryRead* read,
+           Clock::time_point deadline =
+               Clock::now() + std::chrono::milliseconds(250)) noexcept {
   if (read->id.empty() || read->closed || read->commit_unknown) return;
   try {
-    BinaryAccess access{
-        read->scope, Clock::now() + std::chrono::milliseconds(250), {}};
+    BinaryAccess access{read->scope, deadline, {}};
     if (!BinaryStore(objects).Close(access, read).ok())
       objects.RecordAuxiliaryCleanupFailure();
   } catch (...) {
@@ -326,6 +327,8 @@ ObjectReply BatchState::ReadInputRow(const BinaryAccess& access,
   restored.line = index + 1;
   restored.offset = start;
   *row = std::move(restored);
+  cleanup.Release();
+  Close(objects_, &read, access.deadline);
   return {};
 }
 
@@ -532,6 +535,8 @@ ObjectReply BatchState::RecountUsage(const BinaryAccess& access,
       if (!reply.ok()) return reply;
       line += bytes;
     }
+    close.Release();
+    Close(objects_, &read, access.deadline);
   }
   Json result;
   auto limits = kApplicationJsonLimits;
@@ -775,6 +780,10 @@ ObjectReply BatchState::Finalize(const BinaryAccess& access,
           consumed += chunk.size();
           ++source_chunk;
         }
+        // A healthy result read releases its pin within the normal I/O
+        // deadline. Reserve the shorter cleanup deadline for unwinding.
+        close.Release();
+        Close(objects_, &read, access.deadline);
         if (source_chunk != read.manifest.chunks.size()) break;
         source_chunk = 0;
       }
