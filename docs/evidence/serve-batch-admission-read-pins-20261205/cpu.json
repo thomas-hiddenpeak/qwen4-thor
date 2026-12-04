@@ -1,0 +1,96 @@
+{
+  "scope": "Creating a Batch and reading validation input with a delayed, successful durable storage acknowledgment.",
+  "baseline": "3dfdfb87794ebdab8f4f736a79d35fd67863a197",
+  "baseline_failures": {
+    "batch_creation_read_close_keeps_lookup_available": {
+      "exit": 1,
+      "sha256": "41d623d4690bd538c947a1425da3eff494904882ca1894da45b006475217e383",
+      "code": "object_cleanup_pending"
+    },
+    "batch_validation_read_close_keeps_row_available": {
+      "exit": 1,
+      "sha256": "bc3039dc3f28800c2cc86ad25438fe202c3eeda183d475b8f60a3c78d2dc598d",
+      "code": "object_cleanup_pending"
+    }
+  },
+  "actual_erase_delay_ms": 450,
+  "unwind_cleanup_ms": 250,
+  "object_io_default_ms": 2000,
+  "validated": [
+    {
+      "name": "batch_creation_read_close_keeps_lookup_available",
+      "exit": 0,
+      "log_sha256": "05ec72ef51415050cdc0a0b2167c5857905ac5ddd9526936910b4fe5667f0c9e"
+    },
+    {
+      "name": "batch_validation_read_close_keeps_row_available",
+      "exit": 0,
+      "log_sha256": "3a68df54f8d3898adc72605cc173743c454f53e31ec4778612ece6035d2fe90b"
+    },
+    {
+      "name": "batch_state_auxiliary_pin_cleanup_failure_keeps_creation_success",
+      "exit": 0,
+      "log_sha256": "7212e722ac4fa82c3f56d184371ac3aaa885c7c1fc70f1e882f79970670c96fe"
+    },
+    {
+      "name": "batch_state_actual_unknown_page_receipt_commits_root_and_page_once",
+      "exit": 0,
+      "log_sha256": "a2a1aa8e4f0a7390b0f27d2d1489f95e2384682ca428cd429a57e9e20ad3fff6"
+    },
+    {
+      "name": "batch_validation_driver_yields_one_row_and_admits_only_after_whole_file",
+      "exit": 0,
+      "log_sha256": "f6799ae29caf260ce4663aefb5dfb658fb0d6985c90b103e190db36ae677f1ab"
+    },
+    {
+      "name": "batch_validation_driver_restart_rechecks_source_and_reuses_deleted_file",
+      "exit": 0,
+      "log_sha256": "8ebe37a43938d05144929c4b98f258fd3a410122059cac638aa1d4c0e64ba522"
+    },
+    {
+      "name": "batch_results_slow_confirmed_read_close_preserves_object_worker",
+      "exit": 0,
+      "log_sha256": "ebd1149e507ca963a6d26120272d043ad47ef95494a128c478e88d5a5d6cfccb"
+    },
+    {
+      "name": "batch_results_input_and_legacy_usage_release_slow_confirmed_pins",
+      "exit": 0,
+      "log_sha256": "9e06a0f12f99c9d73583cb47121ee83ef3784a9dc3a1d882cd97b8cc66498766"
+    },
+    {
+      "name": "batch_results_actual_unknown_finish_commits_result_and_counts_once",
+      "exit": 0,
+      "log_sha256": "3ab4e92f86ad9a397895f5424895919891dff968e7ab7958e9365933f7858364"
+    },
+    {
+      "name": "batch_results_mixed_files_restart_and_terminal_private_resource_reclamation",
+      "exit": 0,
+      "log_sha256": "924bff4d94643de24152fc864dc0b3f52cdaa6380807a59d743f5bd65173ecf6"
+    }
+  ],
+  "source_sha256": {
+    "src/server/binary_store.cpp": "1472cd797345a99602befc9cd26016d273730557d3c4feb7a092f794ee47a9df",
+    "src/server/batch_state.cpp": "a06b271a40c05da09cae66d5badab39430e3408d159b992198f8136b96bc82fc",
+    "src/server/batch_results.cpp": "33ad696b2adf830b18f4b1de981c1dfc44b8561e892c199bac0942728234c7b2",
+    "src/server/batch_validation.cpp": "0b75f2f6bd9be63daa140f8eb9acb0075e503d6caadaf7a0e50d6050a01f9302",
+    "tests/server_batch_preparation_test.cpp": "708f6a882f3996d269995b8233eb6885728c207e0796607be3d7f695479bba78",
+    "include/q4t/server/binary_store.h": "4af31fef3eba71bb7c63b65d5206d992289274ae43317b49ec3224b43448f513"
+  },
+  "reviewed_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1424,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "confirmed_cleanup_behavior": "The request's remaining I/O deadline applies to confirmed creation, successful validation and completed result reads. Read-pin cleanup errors remain auxiliary.",
+  "prior_failure_behavior": "Unknown commits retain outstanding ownership. Unwinding a failed operation has a short best-effort cleanup deadline.",
+  "first_reproduction": "d134812963e69d3bbc40fdc3289787c866f7697694bfd7a0d6e252d57ac13b54",
+  "gpu_model_starts": 0,
+  "physical_registration": false,
+  "real_sdk_requests": 0
+}

@@ -59,18 +59,6 @@ ObjectReply Save(ObjectStore& objects, const BinaryAccess& access,
     Identify(&result, root.id);
   return result;
 }
-void Close(ObjectStore& objects, BinaryRead* read,
-           Clock::time_point deadline =
-               Clock::now() + std::chrono::milliseconds(250)) noexcept {
-  if (read->id.empty() || read->closed || read->commit_unknown) return;
-  try {
-    BinaryAccess access{read->scope, deadline, {}};
-    if (!BinaryStore(objects).Close(access, read).ok())
-      objects.RecordAuxiliaryCleanupFailure();
-  } catch (...) {
-    objects.RecordAuxiliaryCleanupFailure();
-  }
-}
 void Abort(ObjectStore& objects, BinaryStage* stage) noexcept {
   if (stage->id.empty() || stage->closed || stage->commit_unknown) return;
   try {
@@ -289,7 +277,7 @@ ObjectReply BatchState::ReadInputRow(const BinaryAccess& access,
   BinaryStore binary(objects_);
   auto reply = binary.Open(access, ObjectKind::kBatch, id, 3600, &read);
   if (!reply.ok()) return reply;
-  ScopeExit cleanup([&] { Close(objects_, &read); });
+  ScopeExit cleanup([&] { binary.CloseBestEffort(read); });
   const uint64_t start = position.GetInt("offset");
   const uint64_t finish = start + position.GetInt("wire_bytes");
   BatchInputRow restored;
@@ -328,7 +316,7 @@ ObjectReply BatchState::ReadInputRow(const BinaryAccess& access,
   restored.offset = start;
   *row = std::move(restored);
   cleanup.Release();
-  Close(objects_, &read, access.deadline);
+  binary.CloseBestEffort(read, access.deadline);
   return {};
 }
 
@@ -519,7 +507,7 @@ ObjectReply BatchState::RecountUsage(const BinaryAccess& access,
         binary.Open(access, ObjectKind::kToolRun, row.GetString("result_id"),
                     3600, &read, &result_data);
     if (!reply.ok()) return reply;
-    ScopeExit close([&] { Close(objects_, &read); });
+    ScopeExit close([&] { binary.CloseBestEffort(read); });
     const auto* successful = result_data.Find("successful");
     if (result_data.GetString("format") != "q4t.batch_result.v1" ||
         result_data.GetString("batch_id") != id ||
@@ -536,7 +524,7 @@ ObjectReply BatchState::RecountUsage(const BinaryAccess& access,
       line += bytes;
     }
     close.Release();
-    Close(objects_, &read, access.deadline);
+    binary.CloseBestEffort(read, access.deadline);
   }
   Json result;
   auto limits = kApplicationJsonLimits;
@@ -755,7 +743,7 @@ ObjectReply BatchState::Finalize(const BinaryAccess& access,
             binary.Open(access, ObjectKind::kToolRun,
                         row.GetString("result_id"), 3600, &read, &result_data);
         if (!reply.ok()) return reply;
-        ScopeExit close([&] { Close(objects_, &read); });
+        ScopeExit close([&] { binary.CloseBestEffort(read); });
         const auto* successful = result_data.Find("successful");
         if (result_data.GetString("format") != "q4t.batch_result.v1" ||
             result_data.GetString("batch_id") != id ||
@@ -783,7 +771,7 @@ ObjectReply BatchState::Finalize(const BinaryAccess& access,
         // A healthy result read releases its pin within the normal I/O
         // deadline. Reserve the shorter cleanup deadline for unwinding.
         close.Release();
-        Close(objects_, &read, access.deadline);
+        binary.CloseBestEffort(read, access.deadline);
         if (source_chunk != read.manifest.chunks.size()) break;
         source_chunk = 0;
       }

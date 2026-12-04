@@ -1,6 +1,7 @@
 // Bounded binary persistence on the isolated, quota-accounted object worker.
 #pragma once
 
+#include <chrono>
 #include <vector>
 
 #include "q4t/server/object_store.h"
@@ -84,6 +85,12 @@ class BinaryStore {
   ObjectReply Read(const BinaryAccess& access, const BinaryRead& read,
                    size_t chunk, std::string* bytes);
   ObjectReply Close(const BinaryAccess& access, BinaryRead* read);
+  // Pin release is auxiliary after a confirmed read. Use the request deadline
+  // on success and the short default when unwinding a failed operation.
+  void CloseBestEffort(BinaryRead& read,
+                       std::chrono::steady_clock::time_point deadline =
+                           std::chrono::steady_clock::now() +
+                           std::chrono::milliseconds(250)) noexcept;
 
  private:
   ObjectReply BeginStage(const BinaryAccess& access, uint64_t max_bytes,

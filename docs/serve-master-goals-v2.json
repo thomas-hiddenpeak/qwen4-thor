@@ -5638,6 +5638,8 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-batch-admission-read-pins-20261205/business.json",
+        "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
         "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-file-expiration-form-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/inventory.json",
@@ -13325,6 +13327,8 @@
       "acceptance": "grammar有界清理、请求外生命周期、未回收占槽；结构化能力降级但普通文本继续",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-batch-admission-read-pins-20261205/business.json",
+        "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
         "SERVE_GRAMMAR_REAP_2026-11-08.md",
         "evidence/serve-grammar-reap-20261108/audit.json",
         "evidence/serve-grammar-reap-20261108/business-01/result.json",
@@ -16812,6 +16816,8 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-batch-admission-read-pins-20261205/business.json",
+        "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
         "evidence/serve-batch-finalize-cleanup-20261205/cache-batch.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
@@ -26299,5 +26305,26 @@
     "restored_tokens": 1104,
     "registered_during_test": 686,
     "issued": false
+  },
+  "batch_creation_validation_read_release_20261205": {
+    "evidence": "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
+    "actual_delayed_durable_acks": 2,
+    "old_failures": 2,
+    "targeted_cpu": 10,
+    "baseline": "3dfdfb87794ebdab8f4f736a79d35fd67863a197",
+    "registered": false,
+    "business": "evidence/serve-batch-admission-read-pins-20261205/business.json",
+    "source": "cf49920681f00cff0a41f6995e69d8726a4ed0ef",
+    "normal_binary": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+    "real_requests": 18,
+    "model_starts": 2,
+    "immediate_read_http": [
+      200,
+      200
+    ],
+    "completed_rows": [
+      2,
+      2
+    ]
   }
 }
