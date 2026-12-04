@@ -625,7 +625,9 @@ Status ValidateChatMessageProfile(const io::Json& messages,
       return invalid(path + ".refusal",
                      "refusal requires assistant and a string or null");
     const auto* content = message.Find("content");
-    const auto* calls = message.GetArray("tool_calls");
+    const auto* calls = message.Find("tool_calls");
+    if (role == "assistant" && calls && !calls->IsNull() && !calls->IsArray())
+      return invalid(path + ".tool_calls", "tool_calls must be an array");
     const auto* legacy = message.Find("function_call");
     std::string audio_id;
     const auto audio_status = ChatAudioHistoryId(message, &audio_id, nullptr);

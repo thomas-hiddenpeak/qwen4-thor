@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Chat 的工具历史现在能把错误定位到具体调用、参数或回填 ID。旧版的 21 个反例中，20 个只报 `messages`，另一个误指向 `content`。55 项定向 CPU 用例通过。实机官方 Node SDK 收到 6 个带准确字段的 400；随后模型调用只读工具，客户端读出 Files 发行回执，同一进程在 SSE 中返回版本 682 和状态 STOPPED，独立 Chat 答出 42。共 1 次模型启动、9 次 SDK 请求。这项工具历史修复已在候选程序验证，待随包登记。 [原生反例与回归](evidence/serve-tool-history-error-paths-20261204/cpu.json) · [实机工具闭环](evidence/serve-tool-history-error-paths-20261204/business.json)
+
 ASR 和 TTS 受压时，四版 Python 与两版 Node SDK 均将实机返回的 503 解码为 `InternalServerError`，并保留各自的资源耗尽错误码。36 次本机 HTTP 回放使用原始响应体，六版客户端均读回中文转写、24 kHz WAV 和 Chat 答案。另表记录 Python 2.8.1 在主、轻两档真实服务上的 12 次请求。 [客户端回放与原始响应摘要](evidence/serve-managed-weight-charge-20261204/sdk-replay.json)
 
 Chat 嵌套字段报错已从 rev674 随默认包发行。核对 rev672 至 rev680 的五个登记包，rev672 使用旧实现，随后四包的请求校验和模板源码摘要均与已测修复一致。原候选的 14 次 SDK 请求包含 11 次带字段路径的 400 和 3 次正常流式回答。A01 已补登记首次发行版本，原始候选实测记录仍可查。 [登记包与 SDK 回执](evidence/serve-chat-field-paths-20261204/registered.json)
