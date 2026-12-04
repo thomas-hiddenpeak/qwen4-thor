@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+设备已登记 rev688，默认服务意图为 `STOPPED`，自动回退包为 rev686。七种错误在两档模型上均返回原请求的具体字段。隔离网关故障后，旧版接续了官方 Python SDK 默认序列化的真实工具调用，从真实 Files 工具回填中流式返回 rev682 和 STOPPED。随后独立 Chat 答出 42。主、轻配置共 20 条实机请求，托管切换另有 4 条。另有四版 Python SDK 的 12 条序列化对照。登记时启动模型 0 次，长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-legacy-history-paths-20261204/delivery.json)
+
 长稳交接会根据包内的容量记录选择语音请求。新采样器交替执行中文快读、慢读，并把合成的 WAV 原样交给 ASR。两种容量的四份真实录音经 8 次本机 HTTP 回放复核，旧包仍可重验原 MP3。38 项针对性 CPU 检查通过。24 小时实跑由用户安排。 操作入口已核对 738 项源文件与验收资料，以及 12 个编解码模块。 [计划与操作入口](evidence/serve-soak-sampled-speech-20261205/operator.json) [音频回放与反例](evidence/serve-soak-sampled-speech-20261205/cpu.json)
 
 实机复现了跨四代容量记录的自动回退卡在模型启动前。相同登记在修复前校验用时 31.17 秒，超过原生 30 秒时限。修复后为 17.54 秒，登记及回退许可摘要相同。修复后新版完成两行 Batch，隔离网关退出，原监护进程切至 rev686。官方 Python SDK 用原 ID 取回相同批次和完整的 29,746 字节输出，后续 Chat 答 42。两次模型启动、10 个真实请求，另有六个 SDK 版本完成 42 个回放请求。实机短验时设备登记为 rev686。 [原始超时与版本校验](evidence/serve-version-prepare-history-20261205/cpu.json) [自动回退与客户端回执](evidence/serve-version-prepare-history-20261205/business.json)

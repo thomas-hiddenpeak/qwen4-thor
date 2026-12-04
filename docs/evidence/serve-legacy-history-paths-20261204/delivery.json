@@ -1,0 +1,216 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 688,
+    "version_revision": 273,
+    "profile_revision": 156,
+    "previous_profile_revision": 155,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075",
+    "fallback": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc",
+    "engine": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 686,
+  "engine_source": "a36d2c3f29384121dea43a3dab3041848b016116",
+  "operator_source": "37f8d79d052aa2af2687a4f1a577c5bc14f7366e",
+  "native_source": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+  "reviewed_source": {
+    "head": "37f8d79d052aa2af2687a4f1a577c5bc14f7366e",
+    "merge": "d60a9486f8a8e3a15b13aa91c726e30962d88f80",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/333",
+    "head_in_main": true,
+    "checks": [
+      {
+        "event": "pull_request",
+        "name": "host-contracts",
+        "run": 47415576183,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47415576183",
+        "conclusion": "SUCCESS"
+      },
+      {
+        "event": "push",
+        "name": "host-contracts",
+        "run": 47415559408,
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47415559408",
+        "conclusion": "SUCCESS"
+      }
+    ],
+    "files": {
+      "tools/serve_recovery/profile_live_reuse.py": "73431c70d5be07c6981f0ae64a810b2e5b8128d6cde17da1747550981f9cc4ff",
+      "tools/serve_audit/inventory.json": "c259b904145820f879cf5173b4f55e45d48c5d83e574d36e3bf97bca35132ef4",
+      "tools/serve_chat_input/managed_legacy_tool_continuation.mjs": "f120c1d2d6d59f1e4b3972028a366dc3fa756caedc3c9d1112d723348d36352f",
+      "docs/evidence/serve-legacy-history-paths-20261204/managed.json": "9d1089d5e51cf2ccbaadb846796f50a9550e6ebaeca33bac70af226ecca21329"
+    }
+  },
+  "previous_delivery_sha256": "33202c2a2c147acf6c535bd539d6ef8ad63c9ad8909d9a18b67fe2b80935f1f5",
+  "business_sha256": "9d1089d5e51cf2ccbaadb846796f50a9550e6ebaeca33bac70af226ecca21329",
+  "business_switches": 1,
+  "business_model_starts": 2,
+  "business_sdk_requests": 4,
+  "business_multipart_requests": 0,
+  "business_nvml_samples": 376,
+  "tool_name": "read_project_release",
+  "real_call_id": "call_chatcmpl-auto-6e1547ad60f35438701d3c701ec9c16a_0",
+  "streamed_tool_result": {
+    "revision": 682,
+    "desired": "STOPPED"
+  },
+  "independent_chat": "42",
+  "history_serializer": "openai-python 3.55.1",
+  "default_history_fields": [
+    "annotations",
+    "audio",
+    "content",
+    "function_call",
+    "refusal",
+    "role",
+    "tool_calls"
+  ],
+  "registered_fallback_engine": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+  "registered_fallback_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "primary_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "retained_old_generation": "04ddaac8be27beada00b0c5ddd08026f3f345ff10087387e99f9bff76815a218",
+  "leases": {
+    "maintenance": {
+      "status": "COMPLETED",
+      "receipt_sha256": "36c719cc3c58a05c13cdbe92257eaaf42458693dea9a55ef689abf0a7ca8b740",
+      "samples": 1779,
+      "monitor_sha256": "1c9a7241590a910eaabae69b2bd8e399e2e7a00a90fadc24f2091455ecf09402",
+      "model_contexts": 0,
+      "worker_reaped": true
+    },
+    "publication": {
+      "status": "COMPLETED",
+      "receipt_sha256": "29abff2d3c96f4c359cd47df03bc818f29110c6fd7ac6b39a639ebf09754e7ac",
+      "samples": 1690,
+      "monitor_sha256": "22c61ddfb1d27f93c5bbaa633decb96eb12bccdf640248ab198c58af5d03ca52",
+      "model_contexts": 0,
+      "worker_reaped": true
+    }
+  },
+  "retention_maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "5004148106c5c5a2458dff908647784ea746158c6fe6e040c22bd46e8d003654"
+        ],
+        "sha256": "3c050601abcc309707bf40b73ddb9b7a834de4164f4988858888839245928a95",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "ecc6ad22-c0bf-4384-b717-b3c32906d8f9"
+        ],
+        "sha256": "8e32467c307995254f415c60a9bd6f9b513feab504471322f70131904a718bcb",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "b0bc59e8-8750-4b07-a2d2-fa2f427550ab"
+        ],
+        "sha256": "dd73838a165c5015aa37b17143f44739feaa7927d535a944e691c4fe6e9fa620",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "4c4f01f39fee15b67e0d3de766cd176cb9e32b650360466c4043b51e541805e8",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "78d1ba673fdfe4cf820807cc2bdcc32c526cbf5d9a026124dc56f52954ce7148",
+    "checked_at": "2026-12-04T22:01:58.036534+00:00",
+    "minimum_evidence_free_bytes": 12884901888,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "audio_pairs": 25,
+    "hours_executed": 0,
+    "software_modules": 12,
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "source": "37f8d79d052aa2af2687a4f1a577c5bc14f7366e"
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/legacy-history-day-src/.q4t-work/cold688-01/plan.json",
+    "plan_sha256": "faef70fe7e893b58a861d85f30e12109b2076d7a74fd218e8530ab9cc20f5dc0",
+    "model_actions": 0,
+    "host_units_modified": false,
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b"
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "method_coverage": {
+    "required_methods": 231,
+    "declared": 219,
+    "missing_declaration": 12,
+    "exact_success_declarations": 219,
+    "declared_with_different_success": 0,
+    "sources_sha256": {
+      "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+      "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+    },
+    "openapi_sha256": {
+      "primary": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2",
+      "fallback": "854b48385f9c80674421c47b452c059c8af67ba26ee5bd9cf44806ebb63416e2"
+    },
+    "remaining_declarations": [
+      "DELETE /videos/{video_id}",
+      "GET /videos",
+      "GET /videos/{video_id}",
+      "GET /videos/{video_id}/content",
+      "POST /content_provenance_checks",
+      "POST /images/edits",
+      "POST /images/generations",
+      "POST /images/variations",
+      "POST /videos",
+      "POST /videos/edits",
+      "POST /videos/extensions",
+      "POST /videos/{video_id}/remix"
+    ]
+  },
+  "historical_input_check": {
+    "files_verified": 111,
+    "current_files_verified": 110,
+    "reviewed_path": "tools/serve_recovery/profile_live_reuse.py",
+    "reviewed_head": "37f8d79d052aa2af2687a4f1a577c5bc14f7366e",
+    "reviewed_merge": "d60a9486f8a8e3a15b13aa91c726e30962d88f80",
+    "reviewed_and_installed_sha256": "73431c70d5be07c6981f0ae64a810b2e5b8128d6cde17da1747550981f9cc4ff",
+    "working_tree_reader_sha256": "d9936fb72380e0ef10aab6801dcb07c2bceaf97dc9594a9ee8c95c46f41faab2",
+    "primary_manifest_sha256": "718dd5fc8c03682810b85d80f3e4efc37e7a4f744b1d078e48be11bec2835075",
+    "original_file_set_sha256": "e03d3479e16a43a34cdff9039bd4a98bf5bb45d601b87eb291a535d61eb458c9"
+  },
+  "inspection_inputs_sha256": "e03d3479e16a43a34cdff9039bd4a98bf5bb45d601b87eb291a535d61eb458c9",
+  "frozen_publication_inputs": 111,
+  "operator_protected_files": 20,
+  "sampled_clock_quality_open": true,
+  "chat_client_qualification": {
+    "direct_sdk": "openai-node 7.47.0",
+    "direct_profile_calls": 20,
+    "native_managed_calls": 4,
+    "cpu_serializer_versions": [
+      "2.8.1",
+      "2.33.0",
+      "3.42.1",
+      "3.55.1"
+    ],
+    "cpu_serializer_calls": 12,
+    "real_history_serializer": "openai-python 3.55.1",
+    "host_cases": [
+      "chat_contract_error_param_is_explicit",
+      "chat_message_profile_rejects_invalid_shapes",
+      "chat_contract_nested_error_locations",
+      "legacy_tools_errors_keep_the_field_supplied_by_the_client",
+      "legacy_tools_null_history_field_preserves_modern_calls_and_prompt"
+    ],
+    "profiles_sha256": "3e04ede8c4697aa55afadcaa52f51c7a2d663c857191c56a7650c2cd37d991b4"
+  }
+}
