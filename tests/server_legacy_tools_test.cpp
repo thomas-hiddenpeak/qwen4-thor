@@ -1,6 +1,7 @@
 #include "q4t/server/legacy_tools.h"
 
 #include "q4t/server/chat_choices.h"
+#include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_plan.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chat_response_parser.h"
@@ -145,6 +146,82 @@ Q4T_TEST(legacy_tools_history_rejects_missing_or_wrong_result) {
         &error));
     Q4T_CHECK(error.starts_with("messages"));
   }
+  return true;
+}
+
+Q4T_TEST(legacy_tools_errors_keep_the_field_supplied_by_the_client) {
+  using Case = std::pair<std::string, std::string>;
+  for (
+      const auto& [body, expected] : std::vector<Case>{
+          {R"({"messages":[{"role":"assistant","content":null,
+             "function_call":null,"tool_calls":[{"id":"a","type":"function",
+             "function":{"name":"read","arguments":7}}]},
+             {"role":"tool","tool_call_id":"a","content":"ok"}]})",
+           "messages[0].tool_calls[0].function.arguments"},
+          {R"({"messages":[{"role":"assistant","function_call":null,
+             "tool_calls":[{"id":"a","type":"function","function":{
+             "name":"read","arguments":"{}"}}]}]})",
+           "messages[0].tool_calls[0].id"},
+          {R"({"messages":[{"role":"assistant","tool_calls_extra":1,
+             "function_call":{"name":"read","arguments":"{}"}},
+             {"role":"function","name":"read","content":"ok"}]})",
+           "messages[0].tool_calls_extra"},
+          {R"({"messages":[{"role":"user","content":"q"}],"tool_choice_extra":1,
+             "functions":[{"name":"read"}],"function_call":"auto"})",
+           "tool_choice_extra"},
+          {R"({"messages":[{"role":"user","content":"q"},
+             {"role":"assistant","function_call":{"name":"read",
+             "arguments":"{}"}}]})",
+           "messages[1].function_call"},
+          {R"({"messages":[{"role":"function","name":"read","content":"x"}]})",
+           "messages[0].role"},
+          {R"({"messages":[{"role":"assistant","function_call":{
+             "name":"read","arguments":"{}"}},{"role":"user","content":"x"}]})",
+           "messages[1].role"},
+          {R"({"messages":[{"role":"assistant","function_call":{
+             "name":"read","arguments":"{}"}},{"role":"function","name":"other",
+             "content":"x"}]})",
+           "messages[1].name"},
+          {R"({"messages":[{"role":"user","content":"q"}],"functions":[
+             {"name":"read","parameters":"bad"}]})",
+           "functions[0].parameters"},
+          {R"({"messages":[{"role":"user","content":"q"}],"functions":[
+             {"name":"read"}],"function_call":{"name":"other"}})",
+           "function_call.name"}}) {
+    const auto request = Parse(body);
+    std::string field;
+    Q4T_CHECK(!ValidateChatContract(request, "m", false, &field));
+    Q4T_CHECK(field == expected);
+    ChatRequestPlan plan;
+    ChatPlanError error;
+    Q4T_CHECK(!PlanChatRequest(request, Config(), &plan, &error));
+    Q4T_CHECK(error.param == expected);
+  }
+  return true;
+}
+
+Q4T_TEST(legacy_tools_null_history_field_preserves_modern_calls_and_prompt) {
+  const auto plain = Parse(R"({"messages":[{"role":"user","content":"q"},
+    {"role":"assistant","tool_calls":[{"id":"a","type":"function",
+    "function":{"name":"read","arguments":"{}"}}]},
+    {"role":"tool","tool_call_id":"a","content":"真实记录"}]})");
+  auto with_null = plain;
+  for (auto& [name, messages] : with_null.object)
+    if (name == "messages")
+      messages.array[1].object.emplace_back("function_call", Json{});
+  std::string prompts[2];
+  size_t index = 0;
+  for (const auto* input : {&plain, static_cast<const Json*>(&with_null)}) {
+    ChatRequestPlan plan;
+    ChatPlanError error;
+    std::vector<VisionItem> items;
+    Q4T_CHECK(PlanChatRequest(*input, Config(), &plan, &error));
+    Q4T_CHECK(!plan.legacy_output);
+    Q4T_CHECK(PrepareChatPrompt(*input, plan.constraints, &prompts[index++],
+                                &items, &error.param));
+  }
+  Q4T_CHECK(prompts[0] == prompts[1]);
+  Q4T_CHECK(prompts[1].find("真实记录") != std::string::npos);
   return true;
 }
 

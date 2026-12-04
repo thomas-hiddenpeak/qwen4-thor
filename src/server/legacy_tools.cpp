@@ -130,7 +130,8 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
       const auto path = "messages[" + std::to_string(i) + ']';
       const auto role = message.GetString("role");
       if (role == "function") {
-        if (pending_id.empty()) return invalid(path, "orphan function result");
+        if (pending_id.empty())
+          return invalid(path + ".role", "orphan function result");
         auto status = InputFields(message, {"role", "name", "content"},
                                   error_param, path);
         if (!status) return status;
@@ -149,7 +150,7 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
         continue;
       }
       if (!pending_id.empty())
-        return invalid(path, "function result must follow its call");
+        return invalid(path + ".role", "function result must follow its call");
       const auto* function = message.Find("function_call");
       if (!function) continue;
       if (role != "assistant")
@@ -169,6 +170,8 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
         if (!arguments || !arguments->IsString())
           return invalid(path + ".function_call.arguments",
                          "expected JSON text");
+        if (i + 1 == messages.array.size())
+          return invalid(path + ".function_call", "function result missing");
         pending_id = "q4t_legacy_" + std::to_string(i);
         auto calls = Array();
         calls.array.push_back(Object({{"id", String(pending_id)},
@@ -179,8 +182,6 @@ Status NormalizeLegacyTools(const io::Json& original, LegacyToolRequest* out,
       Erase(&message, "function_call");
     }
   }
-  if (!pending_id.empty())
-    return invalid("messages", "function result missing");
   return Status();
 }
 
@@ -191,19 +192,26 @@ void LegacyToolErrorParam(const io::Json& original, std::string* param) {
     const auto field = param->find("].function");
     if (field != param->npos) param->erase(field + 1, 9);
   } else if (Nonnull(original, "function_call") &&
-             param->starts_with("tool_choice")) {
+             (*param == "tool_choice" || param->starts_with("tool_choice."))) {
     if (param->starts_with("tool_choice.function")) param->erase(11, 9);
     param->replace(0, 11, "function_call");
   }
   const auto* messages = original.GetArray("messages");
   if (!messages) return;
   for (size_t i = 0; i < messages->array.size(); ++i) {
-    if (!messages->array[i].Has("function_call")) continue;
-    const auto prefix = "messages[" + std::to_string(i) + "].tool_calls";
-    if (!param->starts_with(prefix)) continue;
-    auto suffix = param->substr(prefix.size());
-    if (suffix.starts_with("[0].function")) suffix.erase(0, 12);
-    *param = "messages[" + std::to_string(i) + "].function_call" + suffix;
+    if (!Nonnull(messages->array[i], "function_call")) continue;
+    const auto path = "messages[" + std::to_string(i) + ']';
+    const auto calls = path + ".tool_calls";
+    const auto call = calls + "[0]";
+    if (*param != calls && !param->starts_with(call)) continue;
+    // Only this generated call belongs to the deprecated source field.
+    // Normalization supplies its ID and type, which both refer to the call.
+    const auto function = call + ".function";
+    if (param->starts_with(function + '.')) {
+      param->replace(0, function.size(), path + ".function_call");
+    } else {
+      *param = path + ".function_call";
+    }
     return;
   }
 }

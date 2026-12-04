@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Chat 客户端回放带有 `function_call: null` 的工具历史时，出错参数现指向实际填写的 `tool_calls`。缺少旧式函数结果会指向发起调用的消息，错误的后续角色会指向对应的 role。8 个定向反例中旧版错指 7 个，修正后全部命中。17 项原生用例通过。四版官方 Python SDK 默认序列化均会携带空旧字段。官方 Node SDK 在同一 Thor 进程收到 7 个带准确字段路径的 400，随后读取了项目实际发行记录。经 Python 3.55.1 默认序列化的工具回填通过 SSE 返回 rev682 和 STOPPED，独立 Chat 回答 42。候选待随包登记。 [实机业务](evidence/serve-legacy-history-paths-20261204/business.json)
+
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)
 
 四版 Python 和两版 Node 官方 SDK 均能把 6 种工具历史错误解码为 BadRequestError，保留完整字段路径。六版客户端都解析出函数调用，回填真实发行记录后读完结构化 SSE，并收到独立回答 42。54 次本机 HTTP 回放逐项比对了来自同一真实主配置模型的请求内容及响应字节。两档直接访问 Thor 的 18 次请求由 Node 7.47.0 发出。待按已核对的主、轻配置封包。 [客户端逐项回执](evidence/serve-tool-history-error-paths-20261204/sdk-replay.json)

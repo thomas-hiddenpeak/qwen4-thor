@@ -1,5 +1,7 @@
 # 当前状态（2026-12-04）
 
+Chat 客户端回放带有 `function_call: null` 的工具历史时，出错参数现指向实际填写的 `tool_calls`。缺少旧式函数结果会指向发起调用的消息，错误的后续角色会指向对应的 role。8 个定向反例中旧版错指 7 个，修正后全部命中。17 项原生用例通过。四版官方 Python SDK 默认序列化均会携带空旧字段。官方 Node SDK 在同一 Thor 进程收到 7 个带准确字段路径的 400，随后读取了项目实际发行记录。经 Python 3.55.1 默认序列化的工具回填通过 SSE 返回 rev682 和 STOPPED，独立 Chat 回答 42。候选待随包登记。 [反例与原生用例](evidence/serve-legacy-history-paths-20261204/cpu.json) · [实机业务](evidence/serve-legacy-history-paths-20261204/business.json)
+
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)
 
 会话缓存故障短验现从暂停其 I/O 子进程时计时。Thor 给首个健康块加 450 毫秒延迟后，旧用例用时 2461 毫秒，触发 2300 毫秒断言；实际故障等待为 2000 毫秒，只复制了一块，后续状态未发布。相同延迟下修正后的用例完成了跨代重建，正式源码的四项定向 CPU 检查均通过。PR #323 已保留原始 CI 失败，下一步核对修正提交的两项公开检查。[测试记录](evidence/serve-managed-weight-charge-20261204/ci-cache-restore-deadline.json)
