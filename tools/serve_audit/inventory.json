@@ -4760,7 +4760,7 @@
     "src/server/input_contract.cpp": "23234835afe065049c19d68863f338f90b122f6d7682630b640a41e29626ac80",
     "src/server/input_snapshot.cpp": "32b0bdb416abacabd175881e7091b05c11271ca6ac0bd83abdd1516bd0549438",
     "src/server/input_snapshot_bindings.cpp": "6fd1f18ab5e125f945f285d0f6be63a2ba8893ad69fbf52a7343f95d2d74f985",
-    "src/server/legacy_tools.cpp": "b0bffcd3c780f35f336b40a152e9837077b9a4c6ea3ede737fcbb14b8514587c",
+    "src/server/legacy_tools.cpp": "ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb",
     "src/server/live_audio_fixture.cpp": "5e800790a4fbbb7dae4b402121293931c32716cdff262e7ff47b43b6fdce2c5d",
     "src/server/live_audio_input.cpp": "c529fcfb8e95791c9c1832abb346c1792f2753798c6889fab4830e1b8a182233",
     "src/server/live_audio_output.cpp": "e99c0e65fe334cb2df0e31d9c402703de7a21a807b594198aed8c72188256d37",

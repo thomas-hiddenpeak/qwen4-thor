@@ -1,0 +1,181 @@
+{
+  "status": "PASS_NATIVE_CHAT_CONTRACT_AND_PREFLIGHT",
+  "base_commit": "b6929ecf35605133b144423437896734f52aa488",
+  "base_source_sha256": "b0bffcd3c780f35f336b40a152e9837077b9a4c6ea3ede737fcbb14b8514587c",
+  "fixed_source_sha256": "ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb",
+  "test_sha256": "eb6f34925824244adb67285bf365eaa1635395c1515f1913d1d2c8139d172693",
+  "source_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1423,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "old_contract": {
+    "binary_sha256": "295008f6fc037e03af2ad00e0ea5cd602692b9cdbfced4aa4929aeb27e2fe1c9",
+    "selection_sha256": "bf5b741ece18747791644a6767ebdbd6e518aa8f32a39fa6c51b03f789b89051",
+    "output_sha256": "c2b11d701270995f9b2cf9647826ea351ece6b37d2753a164c3b625ec9881430",
+    "passed": [
+      "legacy_tools_null_history_field_preserves_modern_calls_and_prompt"
+    ],
+    "failed": [
+      "legacy_tools_errors_keep_the_field_supplied_by_the_client"
+    ],
+    "reused_original_output": true
+  },
+  "initial_candidate_selection": {
+    "runner": "host without optional XGrammar",
+    "selection_sha256": "9b5d7c1376713f2c095af0ebd5b83d7492181f5ce48907e729418e58b7fd73d3",
+    "output_sha256": "199b4d4e14bca664abb59b51a8dcbdad899e9b889dba87b86dbd4aa30bedcc6e",
+    "observed": "Unknown or duplicate selected test: structured_decoder_legacy_single_function_and_none_masks",
+    "tests_executed": 0
+  },
+  "candidate_contract": {
+    "host": {
+      "binary_sha256": "50f03441ee3bee744ebb706df64f1b517400cbdbabd9459f1c31e3187b704252",
+      "selection_sha256": "acbf6739a90befc1d961a9aa8934c3b24d6556432a30c155b49848949a0dc9c1",
+      "output_sha256": "86e695411b21d8dc84ca7c26517198ead879c834a13cbf348e6553b6e2b091f8",
+      "passed": [
+        "chat_annotations_tool_history_and_legacy_normalization_preserve_data",
+        "chat_tool_history_reports_source_fields",
+        "chat_tool_history_reports_async_source_fields",
+        "chat_tool_history_identified_order",
+        "chat_tool_history_missing_duplicate_orphan",
+        "legacy_tools_plan_template_and_original_immutable",
+        "legacy_tools_error_paths_and_ambiguous_controls",
+        "legacy_tools_history_roundtrip_and_modern_migration",
+        "legacy_tools_replay_preserves_rejected_arguments_and_result",
+        "legacy_tools_history_rejects_missing_or_wrong_result",
+        "legacy_tools_errors_keep_the_field_supplied_by_the_client",
+        "legacy_tools_null_history_field_preserves_modern_calls_and_prompt",
+        "legacy_tools_incremental_response_every_split",
+        "legacy_tools_truncation_and_second_call_are_not_success",
+        "legacy_tools_null_controls_and_new_output_remain_modern",
+        "legacy_tools_choice_wire_finish_and_usage"
+      ],
+      "failed": [],
+      "seconds": 0.05391948018223047,
+      "exit": 0
+    },
+    "native_xgrammar": {
+      "binary_sha256": "21a0431ab13d5c2d47559942f7ad6f000547cd06bfddc729187204764837b423",
+      "selection_sha256": "9a72f4d28f5e713aa9d559d8ad087ff3468ec7b18076e5a465baed49ed47d319",
+      "output_sha256": "910ddcfc5eadff06a2e776182939bebc01e67164965b6a87e70a1334c5135196",
+      "passed": [
+        "structured_decoder_legacy_single_function_and_none_masks"
+      ],
+      "failed": [],
+      "seconds": 0.23212179727852345,
+      "exit": 0
+    },
+    "passed": [
+      "chat_annotations_tool_history_and_legacy_normalization_preserve_data",
+      "chat_tool_history_reports_source_fields",
+      "chat_tool_history_reports_async_source_fields",
+      "chat_tool_history_identified_order",
+      "chat_tool_history_missing_duplicate_orphan",
+      "legacy_tools_plan_template_and_original_immutable",
+      "legacy_tools_error_paths_and_ambiguous_controls",
+      "legacy_tools_history_roundtrip_and_modern_migration",
+      "legacy_tools_replay_preserves_rejected_arguments_and_result",
+      "legacy_tools_history_rejects_missing_or_wrong_result",
+      "legacy_tools_errors_keep_the_field_supplied_by_the_client",
+      "legacy_tools_null_history_field_preserves_modern_calls_and_prompt",
+      "legacy_tools_incremental_response_every_split",
+      "legacy_tools_truncation_and_second_call_are_not_success",
+      "legacy_tools_null_controls_and_new_output_remain_modern",
+      "legacy_tools_choice_wire_finish_and_usage",
+      "structured_decoder_legacy_single_function_and_none_masks"
+    ],
+    "failed": [],
+    "grammar_build": {
+      "native_engine": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+      "native_protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102",
+      "runner": "21a0431ab13d5c2d47559942f7ad6f000547cd06bfddc729187204764837b423",
+      "source": {
+        "tests/test_main.cpp": "00b9381f4748d13a83f2d792a73deeb94bf7010866d61d0ff9fd9c7c01825d83",
+        "tests/server_structured_decoder_test.cpp": "96d7cd42349c5e8e4329d2d1ef2eda566328d1633b9fed1a659647de6d597d4e",
+        "src/server/structured_decoder.cpp": "7a63e79a3f7d47394ffeb3238f15fd017e2076b4c1ce340f8974eb25bd18dcfe",
+        "src/server/legacy_tools.cpp": "ebbe4cfb6ca7b046e089e83e6988e6b6c41f7d66bcaaf766a42d6ca4f1e4b6bb"
+      },
+      "native_libraries": {
+        "libq4t_server.a": "cf1395a2d832b5b0d5131b21fa2dfa938e1913c825993c5df3d4458b2151967b",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "74db2812dd3fb931d62c0e799b6fcc48ba1a3cdfb4f1375bc21465a850e88012"
+      },
+      "compile_flags": [
+        "/usr/bin/g++-14",
+        "-DQ4T_ENABLE_XGRAMMAR=1",
+        "-DQ4T_STARTUP_RESERVATION=1",
+        "-DXGRAMMAR_ENABLE_CPPTRACE=0",
+        "-DXGRAMMAR_ENABLE_INTERNAL_CHECK=0",
+        "-I/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/history-types-src/include",
+        "-I/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/include",
+        "-I/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/history-types-src/third_party",
+        "-I/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/history-types-src/cmake/../include",
+        "-isystem",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/3rdparty/picojson",
+        "-isystem",
+        "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/sdk-run-observations-src/build/engine/_deps/q4t_xgrammar-src/3rdparty/dlpack/include",
+        "-isystem",
+        "/usr/local/cuda-13.3/targets/sbsa-linux/include",
+        "-isystem",
+        "/usr/local/cuda-13.3/targets/sbsa-linux/include/cccl",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c++23",
+        "-Wall",
+        "-Wextra"
+      ],
+      "compile_units": [
+        "tests/test_main.cpp",
+        "tests/server_structured_decoder_test.cpp"
+      ],
+      "driver": "f0e23bdb576bb659e13f71ecf66ad7e7d50d50532d6fe5641db4ea77df1622d0"
+    }
+  },
+  "entry_points": [
+    "ValidateChatContract",
+    "PlanChatRequest",
+    "PrepareChatPrompt",
+    "StructuredDecoder::Select"
+  ],
+  "fixed_test_cases": 17,
+  "source_field_cases": 10,
+  "valid_mixed_null_cases": 2,
+  "isolated_path_expected": [
+    "messages[0].tool_calls[0].function.arguments",
+    "messages[0].tool_calls[0].id",
+    "messages[0].tool_calls_extra",
+    "tool_choice_extra",
+    "messages[1].function_call",
+    "messages[0].role",
+    "messages[1].role",
+    "messages[1].name"
+  ],
+  "isolated_original": [
+    "messages[0].function_call.arguments",
+    "messages[0].function_call[0].id",
+    "messages[0].function_call_extra",
+    "function_call_extra",
+    "messages",
+    "messages[0]",
+    "messages[1]",
+    "messages[1].name"
+  ],
+  "isolated_fixed": [
+    "messages[0].tool_calls[0].function.arguments",
+    "messages[0].tool_calls[0].id",
+    "messages[0].tool_calls_extra",
+    "tool_choice_extra",
+    "messages[1].function_call",
+    "messages[0].role",
+    "messages[1].role",
+    "messages[1].name"
+  ],
+  "model_loads": 0,
+  "http_requests": 0
+}

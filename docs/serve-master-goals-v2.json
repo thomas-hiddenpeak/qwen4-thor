@@ -61,8 +61,14 @@
       "depends_on": [],
       "evidence": [
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "evidence/serve-builtin-speech-20261204/acoustic.json",
+        "evidence/serve-builtin-speech-20261204/upstream-generation.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
         "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -1543,7 +1549,58 @@
         "supported_observation": "Vivian fast and slow preserved text and changed both observed timing measures in the requested direction",
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
-        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "observed_acoustics": {
+          "evidence": "evidence/serve-builtin-speech-20261204/acoustic.json",
+          "waveform_pcm_byte_matches": 2,
+          "fixed_observed_histories": true,
+          "talker_positions": 155,
+          "predictor_positions": 210,
+          "within_numeric_contract": 365,
+          "top1_matches": 365,
+          "max_total_variation": 0.009406696073710918,
+          "maximum_relative_l2": 9.24773172202195e-06,
+          "original_fast_quality": "unresolved",
+          "free_running_reference": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+          "ordinary_listening": "deferred",
+          "candidate_evidence": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+          "candidate_component_codes_equal": [
+            448,
+            1056
+          ],
+          "native_candidate_unprompted_asr": 2,
+          "candidate_through_serve": "pending"
+        }
+      },
+      "legacy_history_source_fields_20261204": {
+        "state": "native_and_real_sdk_qualified_pending_package",
+        "base": "b6929ecf35605133b144423437896734f52aa488",
+        "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+        "native_cases": 17,
+        "sdk": "node-7.47.0",
+        "actual_http_calls": 10,
+        "error_fields": [
+          "messages[1].tool_calls[0].function.arguments",
+          "messages[1].tool_calls[0].id",
+          "messages[1].tool_calls_extra",
+          "tool_choice_extra",
+          "messages[1].function_call",
+          "messages[1].role",
+          "messages[2].role"
+        ],
+        "tool_result": {
+          "revision": 682,
+          "desired": "STOPPED"
+        },
+        "independent_chat": "42",
+        "cpu": "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "business": "evidence/serve-legacy-history-paths-20261204/business.json",
+        "both_capacities_verified": true,
+        "capacities": "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "two_profile_requests": 20,
+        "rejected_mutations": 50,
+        "issued": false
       }
     },
     {
@@ -9926,9 +9983,15 @@
       ],
       "evidence": [
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
+        "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "evidence/serve-builtin-speech-20261204/acoustic.json",
+        "evidence/serve-builtin-speech-20261204/upstream-generation.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
         "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -12137,7 +12200,28 @@
         "supported_observation": "Vivian fast and slow preserved text and changed both observed timing measures in the requested direction",
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
-        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "observed_acoustics": {
+          "evidence": "evidence/serve-builtin-speech-20261204/acoustic.json",
+          "waveform_pcm_byte_matches": 2,
+          "fixed_observed_histories": true,
+          "talker_positions": 155,
+          "predictor_positions": 210,
+          "within_numeric_contract": 365,
+          "top1_matches": 365,
+          "max_total_variation": 0.009406696073710918,
+          "maximum_relative_l2": 9.24773172202195e-06,
+          "original_fast_quality": "unresolved",
+          "free_running_reference": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+          "ordinary_listening": "deferred",
+          "candidate_evidence": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+          "candidate_component_codes_equal": [
+            448,
+            1056
+          ],
+          "native_candidate_unprompted_asr": 2,
+          "candidate_through_serve": "pending"
+        }
       },
       "speech_pressure_sdk_matrix_20261204": {
         "client": "openai-python 2.8.1",
@@ -12181,6 +12265,36 @@
         ],
         "registered_revision": 684,
         "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
+      },
+      "legacy_history_source_fields_20261204": {
+        "state": "native_and_real_sdk_qualified_pending_package",
+        "base": "b6929ecf35605133b144423437896734f52aa488",
+        "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+        "native_cases": 17,
+        "sdk": "node-7.47.0",
+        "actual_http_calls": 10,
+        "error_fields": [
+          "messages[1].tool_calls[0].function.arguments",
+          "messages[1].tool_calls[0].id",
+          "messages[1].tool_calls_extra",
+          "tool_choice_extra",
+          "messages[1].function_call",
+          "messages[1].role",
+          "messages[2].role"
+        ],
+        "tool_result": {
+          "revision": 682,
+          "desired": "STOPPED"
+        },
+        "independent_chat": "42",
+        "cpu": "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "business": "evidence/serve-legacy-history-paths-20261204/business.json",
+        "both_capacities_verified": true,
+        "capacities": "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "two_profile_requests": 20,
+        "rejected_mutations": 50,
+        "issued": false
       }
     },
     {
@@ -14765,6 +14879,8 @@
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "evidence/serve-builtin-speech-20261204/acoustic.json",
+        "evidence/serve-builtin-speech-20261204/upstream-generation.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
         "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "evidence/serve-tool-history-error-paths-20261204/sdk-replay.json",
@@ -16511,7 +16627,28 @@
         "supported_observation": "Vivian fast and slow preserved text and changed both observed timing measures in the requested direction",
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
-        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+        "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json",
+        "observed_acoustics": {
+          "evidence": "evidence/serve-builtin-speech-20261204/acoustic.json",
+          "waveform_pcm_byte_matches": 2,
+          "fixed_observed_histories": true,
+          "talker_positions": 155,
+          "predictor_positions": 210,
+          "within_numeric_contract": 365,
+          "top1_matches": 365,
+          "max_total_variation": 0.009406696073710918,
+          "maximum_relative_l2": 9.24773172202195e-06,
+          "original_fast_quality": "unresolved",
+          "free_running_reference": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+          "ordinary_listening": "deferred",
+          "candidate_evidence": "evidence/serve-builtin-speech-20261204/upstream-generation.json",
+          "candidate_component_codes_equal": [
+            448,
+            1056
+          ],
+          "native_candidate_unprompted_asr": 2,
+          "candidate_through_serve": "pending"
+        }
       }
     },
     {

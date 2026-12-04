@@ -1,0 +1,215 @@
+{
+  "scope": "Two original Ryan requests, one unchanged seed per utterance, independent generation, no code forcing or seed search.",
+  "cases": [
+    {
+      "label": "ryan-fast",
+      "original_body": "345f3f41fdc3ee219955bf3b6e4d7174cfab60385e4f2d8397936532f9c22a04",
+      "text": "你好，会议下午三点开始。",
+      "instruction": "请用很快的语速清晰地说出这句话，不要增加或重复词语。",
+      "original": {
+        "wave": "fac76cc75288dd869cbd800bf5949918d2a9e28d0bb8b73e60c0d0d8188f22fc",
+        "pcm": "63c80f7310c1a64690b824f2d77c12770c173bcee37c3dfe83abbc7bd66e1fb0",
+        "duration_ms": 9200,
+        "original_native_asr": "他象征他，比八外用意。所以，像里弗里普因，在家参观魁北，先从侏罗纪水晶角度的渐通回的银色表。",
+        "independent_asr": "他象征他，比八外用意。所以像里弗里普因，在家他们魁博，先出主若继续进角度流，见通回的银色表。"
+      },
+      "first_differing_draw": {
+        "frame": 1,
+        "group": 0,
+        "real_native": 1342,
+        "real_upstream": 415,
+        "upstream_rng_on_native_logits": 415,
+        "noise_argmax_on_native_logits": 415,
+        "native_choice_mass": 0.0033723898231983185,
+        "upstream_choice_mass": 0.12032989412546158,
+        "logit_sha256": "a425de8e5a5f559c178c3c849ebf4be1115844b676d6dd4c1ef1fb879ae63447"
+      },
+      "common_prefix_codes": 16,
+      "same_history_sampler_replay": 17,
+      "measured_native_logit_comparison": {
+        "case": 0,
+        "frame": 1,
+        "group": 0,
+        "selected": 1342,
+        "cosine": 0.9999999999972903,
+        "relative_l2": 2.4883938566828694e-06,
+        "numerical_contract": true,
+        "native_draw_probability": 0.0033723898231983185,
+        "official_draw_probability": 0.0033723965752869844,
+        "total_variation": 5.746001875195361e-06,
+        "native_top1": 1028,
+        "official_top1": 1028
+      },
+      "upstream_free_speech": {
+        "wave": "6771c586e644c105b3e88f38c4400439d564c69c33877a20ee2a29ce74cf595b",
+        "pcm": "ec9c182f143a0ac251e728d02605c45198692b2a7d3c25297ea5dccd2e613512",
+        "frames": 28,
+        "duration_ms": 2240.0,
+        "active_span_ms": 2100.0,
+        "transcript": "你好，会议下午三点开始。",
+        "asr_generated_tokens": 11
+      },
+      "native_candidate": {
+        "wave": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+        "pcm": "9430b2a1a51c6ee23e7cfdc5cbe81f70e44bad07b3d30abebc125ea595831bbb",
+        "frames": 28,
+        "duration_ms": 2240.0,
+        "active_span_ms": 2100.0,
+        "transcript": "你好，会议下午三点开始。",
+        "asr_generated_tokens": 11
+      },
+      "identical_acoustic_codes": 448,
+      "code_matrix_sha256": "73355e9d2c0373560354443de56973c94f4a09dfff9ba4240195f89d87088b05",
+      "natural_end_both": true
+    },
+    {
+      "label": "ryan-slow",
+      "original_body": "c8e5405241f683770f8c8e9daaaecbfaf1ea2973157c0ddb20b9bc22a6875175",
+      "text": "你好，会议下午三点开始。",
+      "instruction": "请放慢语速，清晰地说出这句话，不要增加或重复词语。",
+      "original": {
+        "wave": "519408e83e476e38beac5bba887eb84a88afb849ba953230a116f075da49d187",
+        "pcm": "0cc9ba4cfa85e2b2241e61f8e4a49ff7dc89b66e4d252798d353de7a93605ecf",
+        "duration_ms": 3040,
+        "original_native_asr": "你好，会议下午三点开始。",
+        "independent_asr": null
+      },
+      "first_differing_draw": {
+        "frame": 1,
+        "group": 0,
+        "real_native": 70,
+        "real_upstream": 415,
+        "upstream_rng_on_native_logits": 415,
+        "noise_argmax_on_native_logits": 415,
+        "native_choice_mass": 0.0036764356773346663,
+        "upstream_choice_mass": 0.1635020524263382,
+        "logit_sha256": "fa2acd39cd53ebcc0e2ca53fb4af7a57c66b1429d13a7b7ec7a34bc41c048d42"
+      },
+      "common_prefix_codes": 16,
+      "same_history_sampler_replay": 17,
+      "measured_native_logit_comparison": {
+        "case": 1,
+        "frame": 1,
+        "group": 0,
+        "selected": 70,
+        "cosine": 0.9999999999987377,
+        "relative_l2": 1.628749611807559e-06,
+        "numerical_contract": true,
+        "native_draw_probability": 0.0036764356773346663,
+        "official_draw_probability": 0.0036763667594641447,
+        "total_variation": 1.1546335940693098e-06,
+        "native_top1": 1028,
+        "official_top1": 1028
+      },
+      "upstream_free_speech": {
+        "wave": "6bbe2df8e252685d4a895823b85eedaf743b408cd0daf7e9a1a4ed5033b11a5a",
+        "pcm": "0933bfd7efb56f65f370b234e947f3c1a70796fb76063810e8a5d2d071e69d0b",
+        "frames": 66,
+        "duration_ms": 5280.0,
+        "active_span_ms": 5160.0,
+        "transcript": "你好，会议下午三点开始。",
+        "asr_generated_tokens": 11
+      },
+      "native_candidate": {
+        "wave": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42",
+        "pcm": "757179217901d3193276d739d4786042f9a3b1c4a9a212d7f1e4f79c4707ef64",
+        "frames": 66,
+        "duration_ms": 5280.0,
+        "active_span_ms": 5160.0,
+        "transcript": "你好，会议下午三点开始。",
+        "asr_generated_tokens": 11
+      },
+      "identical_acoustic_codes": 1056,
+      "code_matrix_sha256": "59df9208df941c2324ccc061b30ebbd133070d02d5c817808a065e1b7beaef55",
+      "natural_end_both": true
+    }
+  ],
+  "unchanged_input": {
+    "reference_seed": 0,
+    "native_seed": 0,
+    "language": "auto",
+    "dtype": "float32",
+    "talker_safetensors": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+    "codec_safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "eligible_frames": 200,
+    "temperature": 0.9,
+    "top_k": 50,
+    "repetition_penalty": 1.05,
+    "original_source_commit": "816102050793e35726ed663045a2b4db5aaea4b2"
+  },
+  "reference": {
+    "modeling": "25c42656bcf810f06ef6bc1839bd7083f3c8cfedac3a147c4060b4262b1c96a0",
+    "decoder": "844e8dd8c0182ef9c6463c874631c22ef3c5a4fd1899dd657016164cc5379628",
+    "formatters": "e1da450732857c1f5fe3e36ebab85db2f6dc6a48caaff6973f463384e30275e4",
+    "transformers": "4.57.6",
+    "torch": "2.14.0+cpu",
+    "cpu_talker_loads": 1,
+    "cpu_codec_loads": 1,
+    "idle_gpu_samples": 94,
+    "cuda_contexts": 0,
+    "chunk_frames": 300
+  },
+  "candidate": {
+    "changed_sources": {
+      "include/q4t/audio/tts_generation.h": {
+        "previous": "55899e7aa3ccc6c2a5f359eccd1c179b5d27a3f45ef5559f40f6c8e47f0d560e",
+        "candidate": "a0e72ec5e3c438ff7d5863968f3cea9ce301a56bfd3d65f6bf8e92ae428b08fd"
+      },
+      "include/q4t/audio/tts_model.h": {
+        "previous": "cbafb77b6d294f4e5a4c5bb66ae4a649328a4443a48bc7a9b9cb512c645b60ea",
+        "candidate": "e6582db8b2256af8d18d93a668b608e854252dd53f7c147b102b193a3735de1a"
+      },
+      "src/audio/tts_generation.cpp": {
+        "previous": "4151769461a6ef69d73358c140e20d54184629c6973a95c12b517e7403379826",
+        "candidate": "f2c408e5f26c662bf896ed06fb57218005f14142e61618f59d9d032871391b5f"
+      },
+      "src/audio/tts_model.cu": {
+        "previous": "06c7a836130d355f62e9fc339973dacc2771ceb162cf2234567048fc7269e8e0",
+        "candidate": "1842de5995b13e0dcd9a6fe675722141ea7e8169a094379e8c43eba0a82cfcfc"
+      }
+    },
+    "patch_sha256": "43dbf416a9df29e41706c04464b0d17df1208cc282b2f7390af71190d4aa22c3",
+    "component": "8fb64e98b5ac45b01d901a3e6951d072bf44a495b7410efec7bc21cdb19b9a65",
+    "model_components": {
+      "utterances": 2,
+      "talker_loads": 1,
+      "codec_loads": 1,
+      "reaped_asset_workers": 2,
+      "allocations": 6,
+      "releases": 6
+    },
+    "gpu_processes": 1,
+    "strict_nvml_samples": 20,
+    "native_chunk_frames": 16,
+    "production_files_preserved": 20,
+    "main_llm_loads": 0,
+    "new_http_requests": 0,
+    "release_registered": false
+  },
+  "neutral_asr": {
+    "empty_prompt": "<|im_start|>system\n<|im_end|>\n<|im_start|>user\n<|audio_start|><|audio_pad|><|audio_end|><|im_end|>\n<|im_start|>assistant\n",
+    "script": "19b7598b3f0a5cea2381ff1a491a5ba2a8391d4cbf215827194b2e781692bb34",
+    "cpu_models": 2,
+    "utterances": 4,
+    "source_text_given": false,
+    "style_given": false,
+    "both_candidate_contents_correct": true,
+    "idle_gpu_samples": [
+      16,
+      16
+    ]
+  },
+  "evidence": {
+    "portable.json": "05e213013621ff48834613178264725f22e1f4dc4ec5c04e0007ce04cb4dbaeb",
+    "free-01/plan.json": "2a3f14ccfde8b35c2ae381323988e512d146d190a9a344909846454478142aee",
+    "free-01/generation.json": "239b03cfc96de92cf77718966f67e5ff8b8b96e0aafbe4f6314fdc7a038db854",
+    "free-01/checked-generation.json": "837022b091e0cbbd14359b5362148ea3b2169d5ec0c6452f463da3fef6a4bcd9",
+    "free-01/transcription.json": "77278e484ccad0caa0ff08e47e952986b66f219ccba97c3acc6f44e1306b0321",
+    "free-01/first-draws.json": "45468ebfc223ce6dedab084106b6975ec7cc1a6465eafffc45381f0e47404950",
+    "free-01/sampler-candidate/inputs.json": "82823341f3fa8a9f90cb35fc42dc259abba767b8488d53e4c66bd3bbfef5d17f",
+    "free-01/sampler-candidate/generation.json": "9e790b7b6c39288a09c19d011f09714c2a85d914fb8b2dfd78dc62fd07e61ad2",
+    "free-01/sampler-candidate/checked-generation.json": "9808d4dbc2bceb824391e94d1e037d0ae0a2d86cfbb95540d9b3b6ef5cedbbc4",
+    "free-01/sampler-candidate/transcription.json": "99412d049303200ef3623440183a635ed8ab74d9b95f09b420876f1e9de32c6d"
+  },
+  "next": "Verify the served application and scope of the other voices. Human listening remains open."
+}

@@ -1,0 +1,184 @@
+{
+  "status": "VERIFIED_LEGACY_FIELD_ERRORS_AND_NULL_HISTORY_RELEASE_QUERY",
+  "profile": "primary",
+  "attempt": "01",
+  "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+  "protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102",
+  "registered_revision": 684,
+  "official_calls": 10,
+  "real_model_starts": 1,
+  "model_pid": 1332132,
+  "same_process": true,
+  "native_tls": true,
+  "zero_sdk_retries": true,
+  "strict_samples": 40,
+  "lease_sha256": "4acf1a91bc671c0c779b87aaef9e9e9a5c5d800371f4aa567be6841cc340e6f6",
+  "native_registration_sha256": "6a589513d4c3d22556c27c59873e535b4185a3c39b9514b74f016e7d730c492d",
+  "retained_files": 20,
+  "model_exit": 0,
+  "ports_released": true,
+  "sdk_sha256": "f39de1e299faf232eed06f11908a8194c15182dcb59ce5e80987be67508f6e19",
+  "cpu_phase": "8d10596156da8a716f5f046777857ee7abc7d1d275d95d6ae88710d344df8c9c",
+  "wire": {
+    "sdk": "node-7.47.0",
+    "statuses": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      200,
+      200,
+      200
+    ],
+    "parameter_paths": [
+      "messages[1].tool_calls[0].function.arguments",
+      "messages[1].tool_calls[0].id",
+      "messages[1].tool_calls_extra",
+      "tool_choice_extra",
+      "messages[1].function_call",
+      "messages[1].role",
+      "messages[2].role"
+    ],
+    "exec_count": 1,
+    "tool_name": "read_project_release",
+    "tool_output": {
+      "revision": 682,
+      "desired": "STOPPED"
+    },
+    "streamed_output": {
+      "revision": 682,
+      "desired": "STOPPED"
+    },
+    "stream_chunks": 25,
+    "distinct_ids": 10,
+    "independent_chat": "42",
+    "document_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+    "exchanges": [
+      {
+        "request_id": "req-1e044d6d71b39a96525eccd22ae591b9",
+        "request_sha256": "f351ffd7e76add0a992659255b1894440bec08d323dc1d74e91eb310590d8a4b",
+        "response_sha256": "6d813fe62aa5947eb6f7ddf4586826c2e00d46dbf4a03872de851c4a6473b83e"
+      },
+      {
+        "request_id": "req-9dcdb00e6370693cdbe44c98b393ab71",
+        "request_sha256": "5d8490d5a4deb33d5137b2801d88c6549e6f3e2faf46317d91d975651a034604",
+        "response_sha256": "50e7be86d21766efa5dd0a54ad689afd573198e2c906892f6490c946a676c8b8"
+      },
+      {
+        "request_id": "req-a15fa8209130a82e8432ff04b11bb691",
+        "request_sha256": "9304373744a1ffbfbecd045f53c411f33ecac179c8876ee7ed2c17fce3aed3a4",
+        "response_sha256": "29860cfc05fb588f1f595d2ce1649078f0feb602e190d324bcafcea3439bcd98"
+      },
+      {
+        "request_id": "req-b61cdfdb20eec292392377a136748266",
+        "request_sha256": "7385877aa4bbf4f3fe4f91e1007a9de7e41899af4fc9cbf42553d00942a85754",
+        "response_sha256": "e95208792a03fa806dd601e030835c873270269ffcc51f6fd00636deef332b24"
+      },
+      {
+        "request_id": "req-a974ab475ab5be3af317b091afeb7609",
+        "request_sha256": "a37763c21d3617451bf0d1a23192eaff8fd8696156e9d80649e048e4acb2dffd",
+        "response_sha256": "40c1d6d6051215eaa7597942e1d83c3c19d9dd46e89f9e3125fd8e97fc45078a"
+      },
+      {
+        "request_id": "req-81e997d35c3597f37c44a941258e9c3c",
+        "request_sha256": "c9224c5b638612c28e463ef4c8eb186a1275a7835803120d1517a74965b81ec9",
+        "response_sha256": "d12a1cbd21b7637e8661872d06a4777d3bcc493bbaec0331ea027f8499a1ef2a"
+      },
+      {
+        "request_id": "req-2fad2c0aeaa63f72af318c80915b13ae",
+        "request_sha256": "63364c7cd56d22ff441b5a2832c489d7fbef49eec77d4600df00b6244d03ed33",
+        "response_sha256": "060ac68c7579363ceade29e07fcd2aaa0bc985c1c4f61bb2f83e0c0ea6fe3a45"
+      },
+      {
+        "request_id": "req-f71b13ac10ddfc9392b230e6ac667856",
+        "request_sha256": "5d1f70d260c77ef76ace9fa91e0cacb09610ece7427eee1516ba94da1f07de7a",
+        "response_sha256": "655eaf14730ee190323a2738f67e938e154a89ad9683aebff90cb7a0d8d24a55"
+      },
+      {
+        "request_id": "req-b68d5badd3d030bc86fbdae1005e7c13",
+        "request_sha256": "62737a1eecc7d2eb7e78adf42b6414b3b52ce5ea20459a076992e27a24446b21",
+        "response_sha256": "e7b7bec527076d6eea3fbce7694436ef8378fa943d2cb69afc013d5151de6f5d"
+      },
+      {
+        "request_id": "req-454c78bb9c669f9d6787f4dc818d8a62",
+        "request_sha256": "9b73597aa78b378ce3320b8bfb19a66097032982cf7eb3d03b74ee2514ef715d",
+        "response_sha256": "8b08029549008a91657e0e194e390dab1b8ac4e8b100838ae38390f8b8dc8acf"
+      }
+    ]
+  },
+  "raw_exchange_set": "ba79bcb670407004b5f74dba9880b188013f22cf965bec67bc39da9320bc575e",
+  "signed_source_release": 682,
+  "model_package_started_in_private_network_namespace": true,
+  "built_candidate": {
+    "build_inputs": 1351,
+    "build_inputs_sha256": "3cb05ef66cd31bbad19d094e0eb5744cb19cf4f077910c0852c29eae7d1bcd15",
+    "changed_build_inputs": [
+      "src/server/legacy_tools.cpp",
+      "tools/serve_audit/inventory.json"
+    ],
+    "changed_compiled": [
+      "src/server/legacy_tools.cpp"
+    ],
+    "compiled": 1123,
+    "compiled_source_manifest": "62b36ecb3918dc144263002cfe7555ef6e831888660c6dbea94d1f3817f0eb19",
+    "engine": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+    "previous_engine": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+    "previous_pinned_build": "68dd1223af9a1b94203c0f548902dfc1434fe2ac09d2d774277aa5b6946f3233",
+    "previous_protocol": "47d9439209018adffaac8c3bb44a7758b7824ba951c99c6c23c1bc20f0f7a9a9",
+    "prior_cache": "d716855bff33d2018c51db746377b40c191ef96a42722c034a523c4a3fcbc0f4",
+    "protocol": "2569f4250ac451bb6a75154fe6a60e532336fe903fb509c7a41298ddbe964102"
+  },
+  "default_history_round_trip": {
+    "offline_versions": [
+      "2.8.1",
+      "2.33.0",
+      "3.42.1",
+      "3.55.1"
+    ],
+    "offline_stock_transport_calls": 12,
+    "offline_gpus": 0,
+    "default_fields": [
+      "annotations",
+      "audio",
+      "content",
+      "function_call",
+      "refusal",
+      "role",
+      "tool_calls"
+    ],
+    "local_original_response_sha256": "247b362cd48ce3037277ee6e30b9f56a4e665394345f125d3872897042dc5e54",
+    "real_request_history_serializer": "openai-python 3.55.1 ChatCompletionMessage.model_dump()",
+    "real_https_client": "openai-node 7.47.0",
+    "real_tool_input_sha256": "62737a1eecc7d2eb7e78adf42b6414b3b52ce5ea20459a076992e27a24446b21"
+  },
+  "request_observer_sha256": "563edf98b062908d91153832891fd63de3fc79a01a67e77d10025362d561270f",
+  "wire_reader_sha256": "371f67105ea4d6db204ceb898c3febac54f37829e7a6e32bfdc1dfc2f5907ab0",
+  "offline_actor_controls": {
+    "status": "PASS_OFFLINE_SDK_SERIALIZATION_AND_EVIDENCE_READER",
+    "sdk": "node-7.47.0",
+    "requests": 10,
+    "negative_controls": [
+      "null alias misreported instead of actual modern arguments",
+      "omitted null field in real tool replay",
+      "wrong source field on unknown top-level key",
+      "stream missing its terminal marker"
+    ],
+    "original_successful_exchange_source": "3add3747a8d443b2fd2890ad3c0d2de544ec4c6e2a02f9ab85d4fb678f75b0f0",
+    "reference_release_sha256": "ff9f1d1aeb6cf476365d0cfb16fd84d0bb4a8b46c070972cafbfdf6d7652b454",
+    "synthetic_error_envelopes": 7,
+    "previous_real_success_envelopes": 3,
+    "network_connections": 0,
+    "model_loads": 0,
+    "actor_sha256": "563edf98b062908d91153832891fd63de3fc79a01a67e77d10025362d561270f",
+    "wire_reader_sha256": "371f67105ea4d6db204ceb898c3febac54f37829e7a6e32bfdc1dfc2f5907ab0",
+    "preloader_sha256": "066007993ec3785e9e4f9f23e284bca6c68a13664305ea9b765467fd7748487f"
+  },
+  "config_sha256": "ef863763dfa577c3b3be91c1b1213ca648f2a5d7ef6579efd3026e88424d803b",
+  "native_capabilities_sha256": "6da240ddc89992387cd07bf01a7ba2ac3775e0e5fd1d3fad4f387f22699f75e8",
+  "command_arguments": 114,
+  "actual_http_result_sha256": "6e4bf1cead1cf06df57bde83191cf271c316c56cd5ce0e286aa2cee661c0efe1",
+  "exchange_transcripts_sha256": "ba79bcb670407004b5f74dba9880b188013f22cf965bec67bc39da9320bc575e"
+}

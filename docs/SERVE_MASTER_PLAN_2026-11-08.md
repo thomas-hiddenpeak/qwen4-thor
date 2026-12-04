@@ -2,9 +2,17 @@
 
 主配置生成查询 Files 发行记录的工具调用后，隔离网关退出。原监护进程切到已登记的 rev684，官方 Node SDK 将刚获得的调用 ID 和本机文件的读取结果回填。旧版在 SSE 中返回 rev682 和 STOPPED，随后普通 Chat 答出 42。指标记录了两次模型启动与四条业务请求，测试结束时端口和进程均已回收。两档容量记录可还原上一版，工具历史修复待设备登记。 [工具回填、进程与租约回执](evidence/serve-tool-history-error-paths-20261204/managed.json)
 
+对 Ryan 的两条原始请求，官方 CPU 实现独立生成了 2.24 秒和 5.28 秒的语音。原生原版首次在第二帧选择了不同的声学码。改用请求内共享的采样序列后，原生候选在同一种子下独立生成，快读的 448 个码、慢读的 1,056 个码均逐项与官方一致。独立 ASR 没有收到原文，两段都转写为“你好，会议下午三点开始。”。原始错句仍保留；候选待服务入口验收，人工听感待验。 [音频、声学码与独立转写](evidence/serve-builtin-speech-20261204/upstream-generation.json)
+
+主、轻两档各用 10 条官方 SDK 请求验证了工具回填。Python SDK 保留了空的 function_call 和真实 tool_calls；两档均读到本机发行记录，流式返回 rev682、STOPPED，随后独立 Chat 回答 42。两个旧的公开测试仍把孤立函数结果定位到整条消息。已在本机复现，并将两处期望改为实际返回的 messages[0].role，两项及三项相邻合同均通过。容量校验拒绝了 50 个篡改样例。接下来验证已登记旧包接手未完成的工具回合。 [两档实测](evidence/serve-legacy-history-paths-20261204/profiles.json) [公开用例复核](evidence/serve-legacy-history-paths-20261204/host-contracts.json)
+
+Chat 客户端回放带有 `function_call: null` 的工具历史时，出错参数现指向实际填写的 `tool_calls`。缺少旧式函数结果会指向发起调用的消息，错误的后续角色会指向对应的 role。8 个定向反例中旧版错指 7 个，修正后全部命中。17 项原生用例通过。四版官方 Python SDK 默认序列化均会携带空旧字段。官方 Node SDK 在同一 Thor 进程收到 7 个带准确字段路径的 400，随后读取了项目实际发行记录。经 Python 3.55.1 默认序列化的工具回填通过 SSE 返回 rev682 和 STOPPED，独立 Chat 回答 42。候选待随包登记。 [实机业务](evidence/serve-legacy-history-paths-20261204/business.json)
+
 设备已登记 rev684，默认服务意图为 `STOPPED`，rev682 已作为独立回退版本验证。两档模型各经过 6 次真实语音和 Chat 请求，监护进程又完成 9 次官方 SDK 请求。ASR 和 TTS 在内存写入受限时各返回 503，原模型均继续提供 Chat，余量恢复后完成转写和合成。网关切换后，旧版也完成转写、合成及 Chat。登记期间模型启动 0 次。Python 2.8.1 的三类接口共有 21 条实机记录。另有四版 Python 和两版 Node 对原始响应的 36 次本机回放，12 次 503 均保留了具体错误码。24 小时长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-managed-weight-charge-20261204/delivery.json)
 
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)
+
+已逐字节复现 rev682 的 Ryan 快读、慢读两段原始 HTTP 音频。固定实际生成的声学码历史，官方 CPU 模型对 155 个主预测和 210 个分组预测给出的分数全部符合现有 FP32 误差界，365 次比较的最高分码也全部一致。快读实际在第 115 帧结束，慢读在第 38 帧结束，两处官方结束概率分别为 99.79% 和 99.99%。原快读的内容偏差仍保留。本次比较覆盖已观测的历史，上游独立生成和正常播放听感仍待复核。 [声学码与原始音频对照](evidence/serve-builtin-speech-20261204/acoustic.json)
 
 四版 Python 和两版 Node 官方 SDK 均能把 6 种工具历史错误解码为 BadRequestError，保留完整字段路径。六版客户端都解析出函数调用，回填真实发行记录后读完结构化 SSE，并收到独立回答 42。54 次本机 HTTP 回放逐项比对了来自同一真实主配置模型的请求内容及响应字节。两档直接访问 Thor 的 18 次请求由 Node 7.47.0 发出。待按已核对的主、轻配置封包。 [客户端逐项回执](evidence/serve-tool-history-error-paths-20261204/sdk-replay.json)
 
