@@ -1,0 +1,32 @@
+{
+  "issue": "The two pre-existing tests expected the whole message for an orphan function result.",
+  "field": "messages[0].role",
+  "previous_head": "4daa0da4e4ca3cbf3db1dff2748efb5ad68da9f7",
+  "github_runs": {
+    "push": 47361652044,
+    "pull_request": 47361660310
+  },
+  "original_logs": {
+    "push": "935ba2702a9c8a0c7998c8133ae789e9eb822d6442894b6aaf95f17ca3410a50",
+    "pr": "185b60ec40f68e087e44198c17b330e8d58063b3aff698de80735d44df047e83"
+  },
+  "reproduced": [
+    "chat_contract_error_param_is_explicit",
+    "chat_message_profile_rejects_invalid_shapes"
+  ],
+  "checked": [
+    "chat_contract_error_param_is_explicit",
+    "chat_message_profile_rejects_invalid_shapes",
+    "chat_contract_nested_error_locations",
+    "legacy_tools_errors_keep_the_field_supplied_by_the_client",
+    "legacy_tools_null_history_field_preserves_modern_calls_and_prompt"
+  ],
+  "new_cases": 0,
+  "engine_rebuilt": false,
+  "executable_before": "50f03441ee3bee744ebb706df64f1b517400cbdbabd9459f1c31e3187b704252",
+  "executable_after": "06c19beed911d90d2c93295438158f77157685db066e095420a816452767a2fe",
+  "test_sources": {
+    "tests/server_chat_contract_test.cpp": "96408c80f115a923c4a1679fd0dda8f8281189846a624daa7e055487f409b3af",
+    "tests/server_chat_message_profile_test.cpp": "c31d291ca3370f988b63955f188f8904ad4653b3f1badeb8a66cc2f70d8e6bcd"
+  }
+}

@@ -114,7 +114,7 @@ Q4T_TEST(chat_contract_error_param_is_explicit) {
       {R"({"prompt":"x","stream_options":{"include_usage":1}})",
        "stream_options.include_usage"},
       {R"({"messages":[{"role":"function","content":"x"}]})",
-       "messages[0]"},  // Legacy role is valid; this result has no call.
+       "messages[0].role"},  // This function result has no preceding call.
       {R"({"prompt":"x","unknown":true})", "unknown"},
       {R"([])", "body"}};
   for (const auto& [wire, expected] : cases) {

@@ -1,5 +1,9 @@
 # 当前状态（2026-12-04）
 
+主、轻两档各用 10 条官方 SDK 请求验证了工具回填。Python SDK 保留了空的 function_call 和真实 tool_calls；两档均读到本机发行记录，流式返回 rev682、STOPPED，随后独立 Chat 回答 42。两个旧的公开测试仍把孤立函数结果定位到整条消息。已在本机复现，并将两处期望改为实际返回的 messages[0].role，两项及三项相邻合同均通过。容量校验拒绝了 50 个篡改样例。接下来验证已登记旧包接手未完成的工具回合。 [两档实测](evidence/serve-legacy-history-paths-20261204/profiles.json) [公开用例复核](evidence/serve-legacy-history-paths-20261204/host-contracts.json)
+
+Chat 客户端回放带有 `function_call: null` 的工具历史时，出错参数现指向实际填写的 `tool_calls`。缺少旧式函数结果会指向发起调用的消息，错误的后续角色会指向对应的 role。8 个定向反例中旧版错指 7 个，修正后全部命中。17 项原生用例通过。四版官方 Python SDK 默认序列化均会携带空旧字段。官方 Node SDK 在同一 Thor 进程收到 7 个带准确字段路径的 400，随后读取了项目实际发行记录。经 Python 3.55.1 默认序列化的工具回填通过 SSE 返回 rev682 和 STOPPED，独立 Chat 回答 42。候选待随包登记。 [反例与原生用例](evidence/serve-legacy-history-paths-20261204/cpu.json) · [实机业务](evidence/serve-legacy-history-paths-20261204/business.json)
+
 设备已登记 rev684，默认服务意图为 `STOPPED`，rev682 已作为独立回退版本验证。两档模型各经过 6 次真实语音和 Chat 请求，监护进程又完成 9 次官方 SDK 请求。ASR 和 TTS 在内存写入受限时各返回 503，原模型均继续提供 Chat，余量恢复后完成转写和合成。网关切换后，旧版也完成转写、合成及 Chat。登记期间模型启动 0 次。Python 2.8.1 的三类接口共有 21 条实机记录。另有四版 Python 和两版 Node 对原始响应的 36 次本机回放，12 次 503 均保留了具体错误码。24 小时长稳和整机冷故障的操作入口已预检。 [发行与操作交接](evidence/serve-managed-weight-charge-20261204/delivery.json)
 
 rev682 主档通过官方 Python SDK 合成了 9 个内置音色。13 次合成、13 次原始 WAV 无提示转写和 1 次独立 Chat 均成功，Chat 答 42。10 段转写与原文一致，Ono Anna、Dylan 的问候由“你好”变为“您好”。Vivian 快读和慢读分别为 2.16 和 6.48 秒，Ryan 快读为 9.20 秒、慢读为 3.04 秒，快读的转写偏离原句。13 个真实请求的 311 行提示构造与固定上游逐行一致。使用相同 ASR 权重的官方 CPU 实现也将两段问候识别为“您好”；Ryan 快读再次得到偏离原句的长文本。生成质量和正常播放听感仍分别待验。 [业务记录](evidence/serve-builtin-speech-20261204/business.json) · [独立转写](evidence/serve-builtin-speech-20261204/reference-asr.json)

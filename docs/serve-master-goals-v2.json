@@ -60,6 +60,10 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
         "evidence/serve-builtin-speech-20261204/cpu.json",
@@ -1538,6 +1542,36 @@
         "open_observation": "Ryan fast changed the transcribed sentence and lengthened measured speech; two neutral greetings also differ",
         "reference_asr": "evidence/serve-builtin-speech-20261204/reference-asr.json",
         "conditioning": "evidence/serve-builtin-speech-20261204/conditioning.json"
+      },
+      "legacy_history_source_fields_20261204": {
+        "state": "native_and_real_sdk_qualified_pending_package",
+        "base": "b6929ecf35605133b144423437896734f52aa488",
+        "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+        "native_cases": 17,
+        "sdk": "node-7.47.0",
+        "actual_http_calls": 10,
+        "error_fields": [
+          "messages[1].tool_calls[0].function.arguments",
+          "messages[1].tool_calls[0].id",
+          "messages[1].tool_calls_extra",
+          "tool_choice_extra",
+          "messages[1].function_call",
+          "messages[1].role",
+          "messages[2].role"
+        ],
+        "tool_result": {
+          "revision": 682,
+          "desired": "STOPPED"
+        },
+        "independent_chat": "42",
+        "cpu": "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "business": "evidence/serve-legacy-history-paths-20261204/business.json",
+        "both_capacities_verified": true,
+        "capacities": "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "two_profile_requests": 20,
+        "rejected_mutations": 50,
+        "issued": false
       }
     },
     {
@@ -9913,6 +9947,10 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "evidence/serve-legacy-history-paths-20261204/business.json",
         "evidence/serve-managed-weight-charge-20261204/delivery.json",
         "evidence/serve-builtin-speech-20261204/business.json",
         "evidence/serve-builtin-speech-20261204/conditioning.json",
@@ -12163,6 +12201,36 @@
         ],
         "registered_revision": 684,
         "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
+      },
+      "legacy_history_source_fields_20261204": {
+        "state": "native_and_real_sdk_qualified_pending_package",
+        "base": "b6929ecf35605133b144423437896734f52aa488",
+        "candidate": "3135799dec9afc8aea606d8cbaf8ba93ae1748fcbbada29bb97fd29cb8543443",
+        "native_cases": 17,
+        "sdk": "node-7.47.0",
+        "actual_http_calls": 10,
+        "error_fields": [
+          "messages[1].tool_calls[0].function.arguments",
+          "messages[1].tool_calls[0].id",
+          "messages[1].tool_calls_extra",
+          "tool_choice_extra",
+          "messages[1].function_call",
+          "messages[1].role",
+          "messages[2].role"
+        ],
+        "tool_result": {
+          "revision": 682,
+          "desired": "STOPPED"
+        },
+        "independent_chat": "42",
+        "cpu": "evidence/serve-legacy-history-paths-20261204/cpu.json",
+        "business": "evidence/serve-legacy-history-paths-20261204/business.json",
+        "both_capacities_verified": true,
+        "capacities": "evidence/serve-legacy-history-paths-20261204/profiles.json",
+        "host_regressions": "evidence/serve-legacy-history-paths-20261204/host-contracts.json",
+        "two_profile_requests": 20,
+        "rejected_mutations": 50,
+        "issued": false
       }
     },
     {
