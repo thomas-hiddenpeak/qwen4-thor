@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+实机复现了跨四代容量记录的自动回退卡在模型启动前。相同登记在修复前校验用时 31.17 秒，超过原生 30 秒时限。修复后为 17.54 秒，登记及回退许可摘要相同。修复后新版完成两行 Batch，隔离网关退出，原监护进程切至 rev686。官方 Python SDK 用原 ID 取回相同批次和完整的 29,746 字节输出，后续 Chat 答 42。两次模型启动、10 个真实请求，另有六个 SDK 版本完成 42 个回放请求。实机短验时设备登记为 rev686。 [原始超时与版本校验](evidence/serve-version-prepare-history-20261205/cpu.json) [自动回退与客户端回执](evidence/serve-version-prepare-history-20261205/business.json)
+
 Batch 创建与输入校验的修复已在 Thor 主、轻配置验证。官方 Python SDK 在每档创建后立即查询原批次，均返回 200，最终两行完成、失败为零，均可下载。两档合计 18 个请求、两次模型启动。每行 17 个 token 的全部 12 个候选概率与前一版一致。两档的存储工作进程都持续可用，独立 Chat 均答 42。450 毫秒延迟由 CPU 故障用例覆盖。此候选尚待登记。 [实机业务回执](evidence/serve-batch-admission-read-pins-20261205/business.json)
 
 原生 Batch 创建和输入校验各复现了一次存储故障。私有读句柄已持久删除，确认延迟 450 毫秒，随后正常查询得到 object_cleanup_pending。已将成功操作释放读句柄的时限统一为本次请求剩余的 I/O 时限。真实确认丢失、提交结果不确定和失败退出仍走原有处理。原版两个用例都失败，修复版连同相邻场景共通过 10 项 CPU 检查。下一步用正式构建验证实际客户端。 [定向故障回归](evidence/serve-batch-admission-read-pins-20261205/cpu.json)

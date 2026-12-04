@@ -1,0 +1,89 @@
+{
+  "scope": "Exact sealed service sources and independently qualified capacity records for the current and retained applications.",
+  "sealed_manifest_sha256": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+  "service_sources": 170,
+  "service_inventory_sha256": "a6693505e757244002f176dccfe3db48786632ed428e22562d90da6b2fe93a51",
+  "source_sha256": {
+    "tools/serve_recovery/profile_evidence.py": "d06c1b8bed1590864a1c68b80a40765c753f8aa592f386af8660ddeee951f722",
+    "tools/serve_recovery/profile_live_reuse.py": "d9936fb72380e0ef10aab6801dcb07c2bceaf97dc9594a9ee8c95c46f41faab2"
+  },
+  "source_programs": {
+    "primary": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+    "fallback": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d"
+  },
+  "profiles": {
+    "primary": [
+      {
+        "version": 148,
+        "record_sha256": "1d5c18093a078563571b7afcfd229367fcf135a096bbef8b6cb8486aa51a11d9",
+        "business_observation_sha256": "6ab9ed80f45018b816c0fd9adb30688a98b68585a0612845009560e35b2d1d00",
+        "independent_qualification_sha256": "08a84a08dd7c20662cdede61a73b96ba12959e59fb0d35b9f6657a61cccd14d7",
+        "prior_negative_controls": 78
+      },
+      {
+        "version": 147,
+        "record_sha256": "98ab37abb2bf88b2d8aed0972f2fee8507630078533761b895dbe08878f0c2a2",
+        "business_observation_sha256": "86a6c8bf859077956468f4abd00feba33668a085ee15f87fc342fd9e1ec75f1c",
+        "independent_qualification_sha256": "9a1b6c2d6cac3758072f90edfed58924159b4afe032704ca0d337b2c9499358b",
+        "prior_negative_controls": 46
+      },
+      {
+        "version": 146,
+        "record_sha256": "48c2055b263b00a7cbf6929c238203695b49d4c1f865d4677ed54a54aefcbfbc",
+        "business_observation_sha256": "ef22da8b7fab6eac52b4dbd3d04ddbbc45f7f524b23e46609835e91b0d716f45",
+        "independent_qualification_sha256": "70b1c3dcd1bcdb6ceb676ba2b475dba7cf2fa937c9a8efcd70b5a2e469eba7d0",
+        "prior_negative_controls": 46
+      },
+      {
+        "version": 145,
+        "record_sha256": "15f38bd845edddfecbcbdbe25058f0e4841055f48a6f24f17b894193fb5340c3",
+        "business_observation_sha256": "6d0dc7a5959ed6a848ec248a358bba57b9416c182dca731dfeb0e5b52b434853",
+        "independent_qualification_sha256": "9451939119f2e073819637d11360573d07cc78e3b2471fe912dddd5b5c665d83",
+        "prior_negative_controls": 50
+      },
+      {
+        "version": 144,
+        "record_sha256": "8b281736346078b3c745df8851c00c8f75e592094ddca74fc11dd4a934681015",
+        "registered_revision": 686
+      }
+    ],
+    "light": [
+      {
+        "version": 148,
+        "record_sha256": "0f1d179de7b413e422d74dbaf2546e614170987d51130257ba1fa55b3112002e",
+        "business_observation_sha256": "3ca16189e92ddfbf7c66fbbd5b1da6eda4b9148e901965ca6d1a5441c1680be1",
+        "independent_qualification_sha256": "08a84a08dd7c20662cdede61a73b96ba12959e59fb0d35b9f6657a61cccd14d7",
+        "prior_negative_controls": 78
+      },
+      {
+        "version": 147,
+        "record_sha256": "31bc918d61caf9a9fa1868701aacd8e677d629c12d69494a3575af0a300a5c69",
+        "business_observation_sha256": "2ad6a27bf5adbaeb8265121b4c3b1f0efdb644ef0bf1b363754edc8cd301def6",
+        "independent_qualification_sha256": "9a1b6c2d6cac3758072f90edfed58924159b4afe032704ca0d337b2c9499358b",
+        "prior_negative_controls": 46
+      },
+      {
+        "version": 146,
+        "record_sha256": "22eb44793e379d08c7037fbc102522f288eccd2f58b6c594e18087622f96445c",
+        "business_observation_sha256": "a47eee62b4e0cb27772c7766478e0b774e071e1d7dc067b953b46110b6068000",
+        "independent_qualification_sha256": "70b1c3dcd1bcdb6ceb676ba2b475dba7cf2fa937c9a8efcd70b5a2e469eba7d0",
+        "prior_negative_controls": 46
+      },
+      {
+        "version": 145,
+        "record_sha256": "0e0a61709100b61a915207b49bb9d92a08d2b2e0df6347c4ded3e0c1e13c1a0f",
+        "business_observation_sha256": "06ef4ba93a18856fcd34dc1957ed8a96a566a4e80a6b2b563f8dbf79e9602617",
+        "independent_qualification_sha256": "9451939119f2e073819637d11360573d07cc78e3b2471fe912dddd5b5c665d83",
+        "prior_negative_controls": 50
+      },
+      {
+        "version": 144,
+        "record_sha256": "f6c3bb41b539547087020db668f2b9d5c64d2206ff4199d823bab8b62a560a81",
+        "registered_revision": 686
+      }
+    ]
+  },
+  "modified_profile_rejections": 8,
+  "additional_model_starts": 0,
+  "scope_limit": "This source handoff does not issue an intermediate release or start the physical default."
+}

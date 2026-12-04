@@ -504,6 +504,28 @@ class QualificationScopeTests(unittest.TestCase):
                 profile_evidence._validate_live_record(older)
                 self.assertEqual(check.call_count, 3)
 
+    def test_both_capacities_can_reuse_a_nonadjacent_verified_release(self):
+        from tools.serve_recovery import profile_evidence, profile_live_reuse
+        histories = {
+            role: [dict(profile=role, revision=i) for i in range(20)]
+            for role in ('primary', 'light')
+        }
+
+        def validate(value, *, on_verified_predecessor=None):
+            for prior in histories[value['profile']][:value['revision']]:
+                on_verified_predecessor(profile_live_reuse.record_hash(prior))
+
+        with mock.patch.object(profile_live_reuse, 'validate', side_effect=validate) as walk:
+            with profile_evidence.qualification_scope():
+                for history in histories.values():
+                    profile_evidence._validate_live_record(history[-1])
+                for history in histories.values():
+                    profile_evidence._validate_live_record(copy.deepcopy(history[-5]))
+                self.assertEqual(walk.call_count, 2)
+                changed = dict(histories['light'][-5], observation='changed')
+                profile_evidence._validate_live_record(changed)
+                self.assertEqual(walk.call_count, 3)
+
     def test_rejected_record_does_not_authorize_its_reported_predecessor(self):
         from tools.serve_recovery import profile_evidence, profile_live_reuse
         older, newer = {'history': [1]}, {'history': [1, 2]}

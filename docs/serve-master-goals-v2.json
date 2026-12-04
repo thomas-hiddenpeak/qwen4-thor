@@ -5654,7 +5654,8 @@
         "evidence/serve-vector-batch-presentation-20261130/candidate.json",
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-file-expiration-form-20261204/cpu.json",
-        "evidence/serve-file-expiration-form-20261204/business.json"
+        "evidence/serve-file-expiration-form-20261204/business.json",
+        "evidence/serve-version-prepare-history-20261205/business.json"
       ],
       "release": null,
       "plan": "SERVE_FILES_UPLOADS_BATCH_2026-11-10.md",
@@ -10191,7 +10192,8 @@
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/cpu.json",
-        "evidence/serve-file-expiration-form-20261204/business.json"
+        "evidence/serve-file-expiration-form-20261204/business.json",
+        "evidence/serve-version-prepare-history-20261205/business.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14571,7 +14573,10 @@
         "evidence/serve-hosted-tool-history-20261203/delivery.json",
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
-        "evidence/serve-responses-budget-fields-20261204/delivery.json"
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "evidence/serve-version-prepare-history-20261205/cpu.json",
+        "evidence/serve-version-prepare-history-20261205/profiles.json",
+        "evidence/serve-version-prepare-history-20261205/business.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -15113,7 +15118,8 @@
         "evidence/serve-inference-sdk-matrix-20261204/business.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
-        "evidence/serve-responses-budget-fields-20261204/delivery.json"
+        "evidence/serve-responses-budget-fields-20261204/delivery.json",
+        "evidence/serve-version-prepare-history-20261205/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -16902,7 +16908,10 @@
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
         "evidence/serve-version-preparation-20261204/business.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-version-prepare-history-20261205/cpu.json",
+        "evidence/serve-version-prepare-history-20261205/profiles.json",
+        "evidence/serve-version-prepare-history-20261205/business.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -26325,6 +26334,22 @@
     "completed_rows": [
       2,
       2
-    ]
+    ],
+    "managed": "evidence/serve-version-prepare-history-20261205/business.json"
+  },
+  "nonadjacent_version_preparation_20261205": {
+    "cpu": "evidence/serve-version-prepare-history-20261205/cpu.json",
+    "independently_validated_profiles": "evidence/serve-version-prepare-history-20261205/profiles.json",
+    "actual_rollback": "evidence/serve-version-prepare-history-20261205/business.json",
+    "prior_release": 686,
+    "native_prepare_timeout_seconds": 30,
+    "old_seconds": 31.165,
+    "repaired_seconds": 17.535,
+    "targeted_cpu_tests": 39,
+    "real_model_starts": 2,
+    "real_sdk_requests": 10,
+    "sdk_versions_replayed": 6,
+    "loopback_http_requests": 42,
+    "package_registered": false
   }
 }

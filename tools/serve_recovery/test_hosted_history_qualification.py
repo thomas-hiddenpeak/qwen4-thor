@@ -95,12 +95,16 @@ class ProfileHistoryEnvelope(unittest.TestCase):
         self.assertEqual(current['reused_business']['history'], prior['reused_business'])
         original = ledger.canonical(current)
         verify = live.validate
+        ancestors = []
+        report = ancestors.append
         with mock.patch.dict(live.HOSTED_HISTORY_REVIEWED, primary=live.record_hash(current)), \
              mock.patch.object(live, 'previous_record', wraps=live.previous_record) as reconstruct, \
              mock.patch.object(live, 'validate') as verify_ancestor:
-            self.assertEqual(verify(current), current['reused_business'])
+            self.assertEqual(verify(current, on_verified_predecessor=report),
+                             current['reused_business'])
             reconstruct.assert_called_once_with(current)
-            verify_ancestor.assert_called_once_with(prior)
+            verify_ancestor.assert_called_once_with(prior, on_verified_predecessor=report)
+            self.assertEqual(ancestors, [live.record_hash(prior)])
         self.assertEqual(ledger.canonical(current), original)
 
     def test_alternate_compression_of_the_same_predecessor_is_rejected(self):

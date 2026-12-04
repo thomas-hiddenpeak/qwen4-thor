@@ -1,0 +1,301 @@
+{
+  "scope": "One isolated native service. The current program creates and finishes a Batch. Its previous issued program serves the same persisted job after the native gateway exits.",
+  "source_base": "f966127b1b94418f1e78a9c9449b03155244f3d2",
+  "engine_source": "cf49920681f00cff0a41f6995e69d8726a4ed0ef",
+  "engine_source_pr": 334,
+  "engines": {
+    "primary": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+    "fallback": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d"
+  },
+  "service_manifests": {
+    "primary": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+    "fallback": "a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc"
+  },
+  "issued_fallback_revision": 686,
+  "physical_revision_during_trial": 686,
+  "physical_desired": "STOPPED",
+  "production_model_starts": 0,
+  "strict_lease": {
+    "status": "COMPLETED",
+    "samples": 383,
+    "model_starts": 2,
+    "sdk_requests": 10,
+    "raw_requests": 0,
+    "original_exit_sha256": "cf65a3f7099131cdffeba1d35d9e770d4599f730bd01d9afa41a048bb1e9a180",
+    "single_compute_pid_per_sample": true,
+    "last_sample_empty": true,
+    "monitor_reaped": true,
+    "registered_files_unchanged": 20
+  },
+  "switch": {
+    "fault_role": "private native gateway",
+    "signal": "SIGABRT",
+    "ownership": "pidfd and start ticks",
+    "guardian_unchanged": true,
+    "model_generations": [
+      1,
+      2
+    ],
+    "fallback_consumed": true,
+    "normal_stop": true,
+    "ports_released": true
+  },
+  "customer": {
+    "sdk": "openai-python 3.55.1",
+    "batch_id": "batch_dc2368b333fb32deee5dcdcf42fd4c7c",
+    "input_file_id": "file_418072f5a2c42c433b919460c10120d9",
+    "output_file_id": "file_03ddf0d3e40643ae87960cb4cfd5f0bf",
+    "first_get": 200,
+    "owner_retrieved_original_batch": true,
+    "output_bytes": 29746,
+    "file_sha256": "0903cab0b0be28d9159954a8177b3defaa96a504043c5560ccdabd37a2ff5ee9",
+    "two_jsonl_rows": [
+      {
+        "id": "chatcmpl-auto-0cf1ed8c66e122f1e69203058f91928a",
+        "request": "req_tool_run_56ec97254636d00db056007ae309e87d",
+        "custom_id": "cache-write",
+        "line_sha256": "0ebde69edc27e20ae2d1e5b312494b24389ffd70bf1c9320d594a1029b02c235",
+        "bytes": 14871,
+        "cached": 0
+      },
+      {
+        "id": "chatcmpl-auto-df2fb448be39d7c4e0ff12e69a9a29f3",
+        "request": "req_tool_run_84a3cc906679ecc608933d1e2a8bfcbf",
+        "custom_id": "cache-read",
+        "line_sha256": "80ed4cfbfae96d95e0215e458b8d7d0bd0b86e5f4718c17fa873982e3324f4cc",
+        "bytes": 14873,
+        "cached": 1104
+      }
+    ],
+    "logprobs_per_response": 17,
+    "candidates_per_token": 12,
+    "usage": {
+      "input_tokens": 2222,
+      "output_tokens": 36,
+      "total_tokens": 2258,
+      "input_tokens_details": {
+        "cached_tokens": 1104
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "independent_chat": "42",
+    "requests": [
+      {
+        "label": "upload",
+        "id": "req-1f42c4fe83e2caba9f73985d14e5042f",
+        "method": "POST",
+        "path": "/files",
+        "status": 200,
+        "body": "3a2aa0b66d68e23296801dd3d872819b04ef2b3f0d243bbc9b40b8e73597bf27",
+        "wire": "f720dfc4aa4a763423a700be6b9844ecc7a534bb1093cd2d9bd35708cb0b7580"
+      },
+      {
+        "label": "create",
+        "id": "req-b74b80d2d14598a540a9302806a06911",
+        "method": "POST",
+        "path": "/batches",
+        "status": 200,
+        "body": "865821a45fdd5592b9b32544565c4a178841eb0c30b0b2da2531c841392e6b02",
+        "wire": "c8ea4a02efa72d686b500bdf958da5ceb7dcd8935f541ef41b12aaec628e8192"
+      },
+      {
+        "label": "poll-00",
+        "id": "req-5ea11e19c1f5ca6dac8623a5607a182c",
+        "method": "GET",
+        "path": "/batches/batch_dc2368b333fb32deee5dcdcf42fd4c7c",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "8a1af3c6ae0d5c7171128f3caaeb3ee7f8b26587bf17c223aa86cb17db6622e7"
+      },
+      {
+        "label": "poll-01",
+        "id": "req-d90db2c9231afe3b00e8773792f11a49",
+        "method": "GET",
+        "path": "/batches/batch_dc2368b333fb32deee5dcdcf42fd4c7c",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "8a1af3c6ae0d5c7171128f3caaeb3ee7f8b26587bf17c223aa86cb17db6622e7"
+      },
+      {
+        "label": "poll-02",
+        "id": "req-32a83cf3a90a5ea47f5d00f98ad797e2",
+        "method": "GET",
+        "path": "/batches/batch_dc2368b333fb32deee5dcdcf42fd4c7c",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "99b03b7435d8cbee8d3c602feed4b8c80d111d7ccdf0ff88562b9ecadee6c75d"
+      },
+      {
+        "label": "poll-03",
+        "id": "req-ea0c5e389802071513dadabbdf4af3c1",
+        "method": "GET",
+        "path": "/batches/batch_dc2368b333fb32deee5dcdcf42fd4c7c",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "42120f3e582fed3030917c2653c925fbd24a0ce9068f94978946b1cf38900917"
+      },
+      {
+        "label": "download",
+        "id": "req-4a96d63beb4f0d3662847b226bc36582",
+        "method": "GET",
+        "path": "/files/file_03ddf0d3e40643ae87960cb4cfd5f0bf/content",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "0903cab0b0be28d9159954a8177b3defaa96a504043c5560ccdabd37a2ff5ee9"
+      },
+      {
+        "label": "retrieve",
+        "id": "req-b8baf51499bf114dc4699ce66d8377b3",
+        "method": "GET",
+        "path": "/batches/batch_dc2368b333fb32deee5dcdcf42fd4c7c",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "42120f3e582fed3030917c2653c925fbd24a0ce9068f94978946b1cf38900917"
+      },
+      {
+        "label": "download",
+        "id": "req-38b6b57366bdef8873ed6986009ace6e",
+        "method": "GET",
+        "path": "/files/file_03ddf0d3e40643ae87960cb4cfd5f0bf/content",
+        "status": 200,
+        "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "wire": "0903cab0b0be28d9159954a8177b3defaa96a504043c5560ccdabd37a2ff5ee9"
+      },
+      {
+        "label": "chat",
+        "id": "req-382ad248e906d68ff8dfa91d1c521475",
+        "method": "POST",
+        "path": "/chat/completions",
+        "status": 200,
+        "body": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+        "wire": "42602d9761b51fd2ff80d49484e746c3a6653cc2b8db644239aba414ecc1692a"
+      }
+    ]
+  },
+  "compatibility_replay": {
+    "transport": "Loopback replays exact previously captured HTTP responses and original request IDs.",
+    "sdks": [
+      "python-2.8.1",
+      "node-7.47.0",
+      "python-3.42.1",
+      "python-2.33.0",
+      "node-6.34.0",
+      "python-3.55.1"
+    ],
+    "requests": 42,
+    "new_native_requests": 0,
+    "new_model_starts": 0,
+    "installed_sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+    "harness": {
+      "driver": "a3e1e238018e448439c090a0601a6e05ad35288387de01006084c4200e9b6b33",
+      "python": "adcf1ea7c0e1b14e3b8af19def0f8dbe1bbe235e8f265b44371fade7dfdbeb33",
+      "node": "37d7eefcd3a756aae294ef366074dde76549af21ce60fe0b1144f762262f9176",
+      "common_reader": "490b4683f10dff7133380799831e3b0756880d86ab0cffc85902f59eade841a3"
+    },
+    "pairs": [
+      {
+        "producer": "python-2.8.1",
+        "consumer": "node-7.47.0",
+        "http_requests": 7,
+        "ticket_sha256": "89734d3958c188571ea2d5cc4196012161d65d6b9955d4f5845fc09af4c25a7b"
+      },
+      {
+        "producer": "node-7.47.0",
+        "consumer": "python-3.42.1",
+        "http_requests": 7,
+        "ticket_sha256": "47bc6a51c57c4c5f9349669af54ac24eff1217afde9d7eea617913ae46878a52"
+      },
+      {
+        "producer": "python-3.42.1",
+        "consumer": "python-2.33.0",
+        "http_requests": 7,
+        "ticket_sha256": "d32636744713b60ff28227270dbf379fdd882978c79c0152c1ad1661990da832"
+      },
+      {
+        "producer": "python-2.33.0",
+        "consumer": "node-6.34.0",
+        "http_requests": 7,
+        "ticket_sha256": "4e7d97f48743267bd71a402efd9d8f3d97f3832087848d79f91865783c2ed58a"
+      },
+      {
+        "producer": "node-6.34.0",
+        "consumer": "python-3.55.1",
+        "http_requests": 7,
+        "ticket_sha256": "5c0f3849ae382cf058dc35ca26e493693fa270b289338fe49d925ba170deff87"
+      },
+      {
+        "producer": "python-3.55.1",
+        "consumer": "python-2.8.1",
+        "http_requests": 7,
+        "ticket_sha256": "afdc1dbce6ee6d7ed75a23b15a6ff0e68a591f3f82f7ac7ab2a8b2884373d9b9"
+      }
+    ]
+  },
+  "independently_issued_storage": {
+    "revision": 686,
+    "worker_engine": "8b4c0f5c3ecda8d81c7f5f78a3fb1e0b60038b6b3d4b288a7a574388282d834d",
+    "source_sha256": "77674af4eed41ac186521fc6629ed39f33127e7e48da470228abacf561d2434e",
+    "protected_reads_denied": 10,
+    "additional_model_starts": 0,
+    "profiles": {
+      "primary": {
+        "completed_rows": 2,
+        "returned_batch_equals_http": true,
+        "output_bytes": 29746,
+        "output_sha256": "3cb004fd489eec9edf90fbbef517a52f3af7964422e8c1136b6c27e429fa11d7",
+        "denied_cross_client_reads": 5
+      },
+      "light": {
+        "completed_rows": 2,
+        "returned_batch_equals_http": true,
+        "output_bytes": 29746,
+        "output_sha256": "ba63366bbfc8ec8ed3a4b1f65a3e3fc54ead1958446fabd6e28ba49fc126806d",
+        "denied_cross_client_reads": 5
+      }
+    }
+  },
+  "sources": {
+    "verified_business": "512461d5cd20b57ffe03cbfda7fbb7cc2db4d7ba2f605f13eb08293a1af8879d",
+    "profiles": "c89c59ae174ed5ea16f23a46a03d79a93a9fd6a3fc77fdc8c773bc7fefcc4ab8",
+    "cpu": "9ec7f187e53b46fb541c5eab7ba948fb4062cc6fa938568721cb96cdb51dc134",
+    "native_wire": {
+      "plan.json": "956bedfa0f1266ae1109a01181bd7181b48aa9428b378ea1bada8fed4a196c43",
+      "result.json": "92483762d42884d331dba09cf723cc33b598052ff8d923920e9edd6a1739493e",
+      "primary-observed.json": "687503493c9ac80808b2d3b44758df0fb493452eb0f061649a97bb1283eea8a7",
+      "fallback-observed.json": "0462db15e7de2d5d1a4d1ee66e5f1f7d276ff61d5e100024e86050e16611837d",
+      "injected.json": "5e00d3f2fcefdfa359acba484ed158f68ab7366cd754d4b0d7996aff18dd39c6",
+      "lease/exit.json": "cf65a3f7099131cdffeba1d35d9e770d4599f730bd01d9afa41a048bb1e9a180",
+      "lease/nvml-queries.jsonl": "5d2a6b0e145a585e93ad31079ca4eafe6200c32b5a3496228381940bf82b0340",
+      "business.json": "1613c451c81f72dd2ba3f05aa356eb7dddf1c0b3a379a3cf433f8fdf215ad855",
+      "pending-batch.json": "50a75603dcc10bab97cce84a9956ec4526e681da38544fda2c7b50fa7398dcea",
+      "completed-batch.json": "f7195837f7e084ced24989cd5d5e3480a240aa92288191663d6c66964f842b0e",
+      "primary-sdk.json": "50a75603dcc10bab97cce84a9956ec4526e681da38544fda2c7b50fa7398dcea",
+      "fallback-sdk.json": "f7195837f7e084ced24989cd5d5e3480a240aa92288191663d6c66964f842b0e",
+      "primary-upload.request": "3a2aa0b66d68e23296801dd3d872819b04ef2b3f0d243bbc9b40b8e73597bf27",
+      "primary-upload.wire": "f720dfc4aa4a763423a700be6b9844ecc7a534bb1093cd2d9bd35708cb0b7580",
+      "primary-create.request": "865821a45fdd5592b9b32544565c4a178841eb0c30b0b2da2531c841392e6b02",
+      "primary-create.wire": "c8ea4a02efa72d686b500bdf958da5ceb7dcd8935f541ef41b12aaec628e8192",
+      "primary-poll-00.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "primary-poll-00.wire": "8a1af3c6ae0d5c7171128f3caaeb3ee7f8b26587bf17c223aa86cb17db6622e7",
+      "primary-poll-01.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "primary-poll-01.wire": "8a1af3c6ae0d5c7171128f3caaeb3ee7f8b26587bf17c223aa86cb17db6622e7",
+      "primary-poll-02.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "primary-poll-02.wire": "99b03b7435d8cbee8d3c602feed4b8c80d111d7ccdf0ff88562b9ecadee6c75d",
+      "primary-poll-03.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "primary-poll-03.wire": "42120f3e582fed3030917c2653c925fbd24a0ce9068f94978946b1cf38900917",
+      "primary-download.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "primary-download.wire": "0903cab0b0be28d9159954a8177b3defaa96a504043c5560ccdabd37a2ff5ee9",
+      "fallback-retrieve.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fallback-retrieve.wire": "42120f3e582fed3030917c2653c925fbd24a0ce9068f94978946b1cf38900917",
+      "fallback-download.request": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fallback-download.wire": "0903cab0b0be28d9159954a8177b3defaa96a504043c5560ccdabd37a2ff5ee9",
+      "fallback-chat.request": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+      "fallback-chat.wire": "42602d9761b51fd2ff80d49484e746c3a6653cc2b8db644239aba414ecc1692a"
+    },
+    "sdk_replay": "cb741af7903a47b20120d510c6604a83d490e240ebd05a20baab8e0e3e1f0b5f",
+    "final_inventory": "42519f150120782e2d505b1d034ed47f48485fb163cad68cec389528e8298d7a"
+  },
+  "qualified_package_issued": false
+}
