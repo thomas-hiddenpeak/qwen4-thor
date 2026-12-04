@@ -1,0 +1,17 @@
+{
+  "source_commit": "86d0e761bc981d4934e1d0c87b0001898790bec2",
+  "reachable_from": "0fdc1a809bcd551075a3f59c86e586b17236ae53",
+  "anchoring_commit_tree_unchanged": true,
+  "engine_sha256": "0ebe257e89c899d5f1956c67ea60a5495b8ae808c9e29368e684b99a2ca95db2",
+  "engine_release_sha256": "beb4325147ef94f5d7f2727f8c98aafe2ffa99e3a8ff8276d1f740c77ca75640",
+  "qualified_source_manifest_sha256": "1f787bd697c593894363043d1f917cb2f9c46a1891295f5cd9cfaa4c95d45a8d",
+  "qualified_files_verified": 1350,
+  "native_build_inputs": 1122,
+  "patch_files": [
+    "src/server/http_response.cpp",
+    "src/service/ingress_transport.cpp",
+    "tools/serve_audit/inventory.json"
+  ],
+  "measured_runtime_sources_match_review": true,
+  "prior_measured_source_proof_sha256": "ba987453c95dd31234870a7dd7b9fadaebf758f3e0a212d73b0ddd6542a7ac25"
+}
