@@ -1,0 +1,329 @@
+{
+  "status": "two_measured_profiles_and_sealed_payload",
+  "source": "ff8290ff2aca6408bf2096ae7a8b26521e651b1d",
+  "registered_at_test": 696,
+  "qualified_engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+  "protocol": "24b11b213e869cd63abe69af71c588ae011a222bbb3fef4ffacc8bfe8f044be4",
+  "reader": "88ed42ebcd0c022f99cf7dc3125fd980f4a7db8ee68968026f2f5dfd903ec355",
+  "migration": "d86a95235d2227c9b8f8d4080ef1da4b5c43cab51a1b429e0238adce9cdc3ce7",
+  "accepted_inputs": "d0408bc9023d7a4552dccc884ecb43e267892f7f2e5b81b958a5c17b8312904a",
+  "witness_sha256": {
+    "primary": "906d788f8c036a5f5bebd3cf458cb7e32198f0597f58e1431ba4e49bfd860b6d",
+    "light": "8e3dd0030d862cc38ad3a9262419181cf9689e66f0a1b987b4e30d3ac8879258"
+  },
+  "roles": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+      "protocol": "24b11b213e869cd63abe69af71c588ae011a222bbb3fef4ffacc8bfe8f044be4",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+      "retained_profile_sha256": "395cda991dd7151714f214e0c1e999465d9f46457f7d559d6644176e31b59d07",
+      "lease_sha256": "f4c6df6b030bc6421379a91de4d5d429ccfe8b5310fde296bb525157ed48bee4",
+      "configured_lease_sha256": "5e04efb51c849d89522013b1e03a4f03fd3a9abd30e35238ab2aa0dde1fea0b5",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123549683712
+      },
+      "configuration_sha256": "1007e98b6cee11cf97b9f3ba985402364bd77df4139450b24e16525190b083ba",
+      "capabilities_sha256": "b2dbfddba2e90f141940b49f42fed5fadb59692ebe5175ad1798417feeb60a4f",
+      "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "model_pid": 1751369,
+      "normalized_argument_count": 114,
+      "configured_source_config": "46e35f208b371e199f127c0e0997457d22dba396bb39227082eb79fff9e29664",
+      "configured_model_pid": 1747476,
+      "public_sdk_receipt": "77c2875700dbfb75542df006e6e4930b1b51173ef2013fbd66f4cf9e6a58f73f",
+      "observed_node_payloads": "0141fd2895d17ef0ac4378dcdbf7b0ea9b3f78aec0f50900ba5285a61ef74848",
+      "page_sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1",
+      "page_bytes": 147525,
+      "release_notes": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "actual_search_query": "prefixsearch opensearch",
+      "sdk_version": "7.47.0",
+      "sdk_http_requests": 10,
+      "default_sdk_http_requests": 3,
+      "capability_http_requests": 2,
+      "by_original_id": [
+        {
+          "id": "resp_2c2da571a7326fd25ac9fcc773c9995b",
+          "offline": false,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 0,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        },
+        {
+          "id": "resp_4d72da9fd0e13370d81b53e8eac26900",
+          "offline": true,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 37,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        }
+      ],
+      "citation": {
+        "sdk-chat": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-live": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-offline": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        }
+      },
+      "configured_independent_chat": "42",
+      "foreign_search_status": 403,
+      "default_two_clients": {
+        "sdk": "7.47.0",
+        "denial": {
+          "status": 503,
+          "code": "web_search_not_configured"
+        },
+        "answers": [
+          "42",
+          "42"
+        ],
+        "statuses": [
+          503,
+          200,
+          200
+        ]
+      },
+      "lease_cleanup": true
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+      "protocol": "24b11b213e869cd63abe69af71c588ae011a222bbb3fef4ffacc8bfe8f044be4",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+      "retained_profile_sha256": "69fc575d1dd051d10c59b035b3295af3473236fb6f8d9fdb811a5c846cf83879",
+      "lease_sha256": "f4c6df6b030bc6421379a91de4d5d429ccfe8b5310fde296bb525157ed48bee4",
+      "configured_lease_sha256": "5e04efb51c849d89522013b1e03a4f03fd3a9abd30e35238ab2aa0dde1fea0b5",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 121895464960
+      },
+      "configuration_sha256": "061c80f383a103afe07da682d70758bae6aafdd45de0ec4405adfede16b63b3f",
+      "capabilities_sha256": "02b783a9cce8bc5ae3f36712edffd4d38acbef8066f16d9f7df22277c9b69e7f",
+      "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "model_pid": 1752136,
+      "normalized_argument_count": 114,
+      "configured_source_config": "601f50d8f2ab0df951c7bd6fa329deec57356536a376df5f7aa2f59e109966c7",
+      "configured_model_pid": 1748356,
+      "public_sdk_receipt": "77c2875700dbfb75542df006e6e4930b1b51173ef2013fbd66f4cf9e6a58f73f",
+      "observed_node_payloads": "0141fd2895d17ef0ac4378dcdbf7b0ea9b3f78aec0f50900ba5285a61ef74848",
+      "page_sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1",
+      "page_bytes": 147525,
+      "release_notes": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "actual_search_query": "prefixsearch opensearch",
+      "sdk_version": "7.47.0",
+      "sdk_http_requests": 10,
+      "default_sdk_http_requests": 3,
+      "capability_http_requests": 2,
+      "by_original_id": [
+        {
+          "id": "resp_41854ef964ff66dea8644e0daba67555",
+          "offline": false,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 0,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        },
+        {
+          "id": "resp_15480f0ab2465624c7597bff69f344bc",
+          "offline": true,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 37,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        }
+      ],
+      "citation": {
+        "sdk-chat": {
+          "answer": "continuation[source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 12,
+            "end_index": 73,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-live": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-offline": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        }
+      },
+      "configured_independent_chat": "42",
+      "foreign_search_status": 403,
+      "default_two_clients": {
+        "sdk": "7.47.0",
+        "denial": {
+          "status": 503,
+          "code": "web_search_not_configured"
+        },
+        "answers": [
+          "42",
+          "42"
+        ],
+        "statuses": [
+          503,
+          200,
+          200
+        ]
+      },
+      "lease_cleanup": true
+    }
+  },
+  "profile_sha256": {
+    "primary": "45788e24ffb7ab08e1cce45c24879655da4be4d2b2332cc17395db47cabfed7d",
+    "light": "855514769079a639abc520204f1668c0470b92116310ec19e70aed0d7c84e203"
+  },
+  "rev696_profiles_reconstructed": {
+    "primary": "395cda991dd7151714f214e0c1e999465d9f46457f7d559d6644176e31b59d07",
+    "light": "69fc575d1dd051d10c59b035b3295af3473236fb6f8d9fdb811a5c846cf83879"
+  },
+  "negatives": {
+    "primary/incorrect-page": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/incorrect-source-digest": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/empty-source": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/different-query": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/no-citation": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/lost-offline-answer": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/unrestricted-search": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/missing-default-client": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/no-independent-chat": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/wrong-lease": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/wrong-configured-lease": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/missing-cleanup": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/absent-receipt": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "primary/Chat-missing-fulltext": "MediaWiki requires matching Chat and Responses provider declarations",
+    "primary/Responses-missing-fulltext": "MediaWiki requires matching Chat and Responses provider declarations",
+    "primary/Chat-unknown-provider": "MediaWiki requires matching Chat and Responses provider declarations",
+    "primary/Responses-unknown-provider": "MediaWiki requires matching Chat and Responses provider declarations",
+    "primary/Chat-nonboolean": "MediaWiki requires matching Chat and Responses provider declarations",
+    "primary/Responses-nonboolean": "MediaWiki requires matching Chat and Responses provider declarations",
+    "light/incorrect-page": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/incorrect-source-digest": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/empty-source": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/different-query": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/no-citation": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/lost-offline-answer": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/unrestricted-search": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/missing-default-client": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/no-independent-chat": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/wrong-lease": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/wrong-configured-lease": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/missing-cleanup": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/absent-receipt": "MediaWiki full-text discovery and opt-in defaults differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/Chat-missing-fulltext": "MediaWiki requires matching Chat and Responses provider declarations",
+    "light/Responses-missing-fulltext": "MediaWiki requires matching Chat and Responses provider declarations",
+    "light/Chat-unknown-provider": "MediaWiki requires matching Chat and Responses provider declarations",
+    "light/Responses-unknown-provider": "MediaWiki requires matching Chat and Responses provider declarations",
+    "light/Chat-nonboolean": "MediaWiki requires matching Chat and Responses provider declarations",
+    "light/Responses-nonboolean": "MediaWiki requires matching Chat and Responses provider declarations"
+  },
+  "default_lease": {
+    "samples": 65,
+    "sha256": "f4c6df6b030bc6421379a91de4d5d429ccfe8b5310fde296bb525157ed48bee4",
+    "exited": true
+  },
+  "additional_default_model_starts": 2,
+  "additional_sdk_requests": 6,
+  "additional_capabilities_reads": 2,
+  "seal": {
+    "manifest_sha256": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+    "service_sources": 170,
+    "notices": 38
+  },
+  "attempted_pair": {
+    "candidate": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+    "proposed_fallback_is_installed_revision": 696,
+    "proposed_fallback": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
+    "result": "rejected",
+    "reason": "The previous executable advertises only title discovery and cannot run the new full-text policy.",
+    "original_error": "tools.serve_recovery.ledger.LedgerError: migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features",
+    "log_sha256": "2ea721958adb5e5c2bc1d6b828728c7a16ca3991617aee38b0072bcd17463a04"
+  },
+  "registered": false
+}

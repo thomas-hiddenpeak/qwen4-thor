@@ -270,3 +270,9 @@ provider.fetch 只约束索引连接，默认 HTTPS，索引请求禁止跳转�
 ```
 
 使用内网 Wiki 时，在相应的两份 `fetch.allowed_networks` 中填写实际服务网段。程序校验索引回显的查询及标题、描述、URL 三列，按 `max_pages` 请求最多 32 个候选。引用的 URL、标题和摘要来自随后单独抓取的页面。离线查询需要同一客户、提供方配置、过滤条件和查询已有缓存。索引故障只影响本次搜索，普通 Chat 可继续提供服务。 [Thor 原生验证](evidence/serve-mediawiki-search-20261202/cpu.json)
+
+## 按正文检索 MediaWiki
+
+将上例的 `provider.type` 设为 `mediawiki_search`，即可用正文里的术语查找页面。Chat 和 Responses 都使用部署指定的 Action API。一次查询最多读取 `max_pages` 个候选，按搜索结果的 `index` 排序，再从允许访问的 `fullurl` 抓取原页生成引用。原站需要启用全文搜索。 [搜索接口](https://www.mediawiki.org/wiki/API:Search) · [页面 URL 字段](https://www.mediawiki.org/wiki/API:Info)
+
+标题搜索与全文搜索各自保存离线查询。切换后先在线执行一次查询，随后同一客户可离线重读。上游返回有效的空结果时保存空查询。上游报错、搜索结果缺少排名或页面地址时，这次搜索会报错，先前已验证的查询仍可读取。

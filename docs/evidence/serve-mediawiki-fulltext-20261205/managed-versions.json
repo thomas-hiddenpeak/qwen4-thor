@@ -1,0 +1,173 @@
+{
+  "status": "PASS",
+  "source_commit": "7037608989b9065b9bf719a83a0a0a40905399cc",
+  "registered_during_test": 696,
+  "service_source_files": 170,
+  "primary_manifest": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+  "fallback_manifest": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+  "primary_origin_sha256": "b0f1ca5188b1f382d1788a2a16f2ae8b16c6eb14fde2149ee159b46ff24954c2",
+  "fallback_origin_sha256": "43ad3632d9d002f232c2a2fd49b58fb75880f541f368644f83496e59f7f2d0b4",
+  "programs": {
+    "primary": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+    "fallback": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37"
+  },
+  "automatic_permit": true,
+  "consumed": true,
+  "same_guardian": true,
+  "fault": {
+    "role": "gateway",
+    "signal": "SIGABRT"
+  },
+  "model_starts": 2,
+  "sdk_requests": 11,
+  "source_response": "resp_4d72da9fd0e13370d81b53e8eac26900",
+  "derived_response": "resp_fc950e805a40232e4df141f7ec36e861",
+  "primary": {
+    "observed": {
+      "parent": "resp_4d72da9fd0e13370d81b53e8eac26900",
+      "answer": "42",
+      "citations": [
+        {
+          "type": "url_citation",
+          "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+          "title": "Release notes/1.25 - MediaWiki",
+          "start_index": 13,
+          "end_index": 74
+        }
+      ],
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "independent": null,
+      "finish": null,
+      "tail": []
+    },
+    "requests": [
+      {
+        "id": "req-b0a56d146df2830f55aaa857651ad679",
+        "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+        "method": "GET",
+        "status": 200,
+        "file": "01.wire",
+        "sha256": "735a07464c052783f31a3df4ece7e0d24a8f431cb5a6d7b85d71323c22725c35"
+      },
+      {
+        "id": "req-ac6eef9e5c84d1061ee8e4d505c85583",
+        "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+        "method": "GET",
+        "status": 404,
+        "file": "02.wire",
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "id": "req-0ebb24a8a264f6c2ff201f8771d67057",
+        "path": "/v1/chat/completions",
+        "method": "POST",
+        "status": 503,
+        "file": "03.wire",
+        "sha256": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+      },
+      {
+        "id": "req-760dfb7c51a874b54e3aec766c95e2fb",
+        "path": "/v1/responses",
+        "method": "POST",
+        "status": 200,
+        "file": "04.wire",
+        "sha256": "6bc73b4f77c52d0affdd9284139ba83ecc2d0bb20b11ef87f5578fefac71cdca"
+      }
+    ]
+  },
+  "fallback": {
+    "observed": {
+      "parent": "resp_4d72da9fd0e13370d81b53e8eac26900",
+      "answer": "42",
+      "citations": [
+        {
+          "type": "url_citation",
+          "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+          "title": "Release notes/1.25 - MediaWiki",
+          "start_index": 13,
+          "end_index": 74
+        }
+      ],
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "independent": "42",
+      "finish": "stop",
+      "tail": [
+        {
+          "sequence": 35,
+          "type": "response.output_item.done"
+        },
+        {
+          "sequence": 36,
+          "type": "response.completed"
+        }
+      ]
+    },
+    "requests": [
+      {
+        "id": "req-21602521e93728b100ea7d370e55ba9f",
+        "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+        "method": "GET",
+        "status": 200,
+        "file": "01.wire",
+        "sha256": "735a07464c052783f31a3df4ece7e0d24a8f431cb5a6d7b85d71323c22725c35"
+      },
+      {
+        "id": "req-02c647c2bda8bbc0cbee6fa66ffdf773",
+        "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+        "method": "GET",
+        "status": 404,
+        "file": "02.wire",
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "id": "req-fde3a50725f907d23fc081762f507e4a",
+        "path": "/v1/chat/completions",
+        "method": "POST",
+        "status": 503,
+        "file": "03.wire",
+        "sha256": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+      },
+      {
+        "id": "req-52510151890ddb5ef59823fd3aeedd10",
+        "path": "/v1/responses/resp_fc950e805a40232e4df141f7ec36e861",
+        "method": "GET",
+        "status": 200,
+        "file": "04.wire",
+        "sha256": "6bc73b4f77c52d0affdd9284139ba83ecc2d0bb20b11ef87f5578fefac71cdca"
+      },
+      {
+        "id": "req-5f68a4368f00d89f4364a2ae840012fe",
+        "path": "/v1/responses/resp_fc950e805a40232e4df141f7ec36e861",
+        "method": "GET",
+        "status": 404,
+        "file": "05.wire",
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      {
+        "id": "req-0a1d93ba08de374670804a5c4195419f",
+        "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+        "method": "GET",
+        "status": 200,
+        "file": "06.wire",
+        "sha256": "52e187eb640d0c4e5d00d8a3bb8485ff1b9047b0e5cb21e12f25ed79dcd9f974"
+      },
+      {
+        "id": "req-26f1e107373d1fcdc18c494a43e66db7",
+        "path": "/v1/chat/completions",
+        "method": "POST",
+        "status": 200,
+        "file": "07.wire",
+        "sha256": "b8a3b177b26f7c8aebbc185f336facb8284ffa8f53462bb67a3b6833031094ef"
+      }
+    ]
+  },
+  "raw_sha256": "89333889a729b7c5b7623d6689ce84bc2dc69f36e0dc3fcedc01f7b7b9c5d440",
+  "lease_sha256": "dcf8d21d126591a35eba6dd35108a575c585009f335c40ad6c5011413bb9ce20",
+  "strict_samples": 401,
+  "probe_count": 1,
+  "protected_files": 20,
+  "normal_stop": true,
+  "ports_free": true,
+  "nvml_worker_reaped": true,
+  "independent_source_sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1"
+}

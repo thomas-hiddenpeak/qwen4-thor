@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "source": "44a05dce27d048e72da7742aea5711f08ae20071",
+  "engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+  "manifest_sha256": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+  "origin_sha256": "43ad3632d9d002f232c2a2fd49b58fb75880f541f368644f83496e59f7f2d0b4",
+  "service_release_sha256": "9a78e94b735b1b28b64079e4ad0ecf6391c65e878995e8b5cbd34732131bbf4b",
+  "acceptance_sha256": "4dcd930929976fd0221bf110c9036dc7519f61284d9ac2f55c86c9de8b059ddf",
+  "registered_revision": 696,
+  "programs": {
+    "primary": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+    "fallback": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37"
+  },
+  "source_response": "resp_4d72da9fd0e13370d81b53e8eac26900",
+  "derived_response": "resp_b87109a4999fe0a9fe9d450ac686e011",
+  "primary": {
+    "parent": "resp_4d72da9fd0e13370d81b53e8eac26900",
+    "answer": "42",
+    "citations": [
+      {
+        "type": "url_citation",
+        "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+        "title": "Release notes/1.25 - MediaWiki",
+        "start_index": 13,
+        "end_index": 74
+      }
+    ],
+    "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+    "independent": null,
+    "finish": null,
+    "tail": []
+  },
+  "replacement": {
+    "parent": "resp_4d72da9fd0e13370d81b53e8eac26900",
+    "answer": "42",
+    "citations": [
+      {
+        "type": "url_citation",
+        "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+        "title": "Release notes/1.25 - MediaWiki",
+        "start_index": 13,
+        "end_index": 74
+      }
+    ],
+    "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+    "independent": "42",
+    "finish": "stop",
+    "tail": [
+      {
+        "sequence": 35,
+        "type": "response.output_item.done"
+      },
+      {
+        "sequence": 36,
+        "type": "response.completed"
+      }
+    ]
+  },
+  "same_guardian": true,
+  "version_changed": false,
+  "starts": 2,
+  "sdk_requests": 11,
+  "protected": 20,
+  "strict_samples": 198,
+  "lease": "a7002335667f7c798b878c01b7691494a216ee028015157f9f24f95b844462d7",
+  "first_attempt": {
+    "status": "ENV_ABORT",
+    "reason": "competing workload during lease",
+    "other_processes": "Two project CPU test processes in a separate process tree",
+    "compute_contexts": 0,
+    "receipt_sha256": "39d43fa0bd359380ce4ead80b7023fe8224d4d965e1c6008bed8a9b2cd3f2ea0"
+  }
+}

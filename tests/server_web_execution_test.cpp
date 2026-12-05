@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <filesystem>
@@ -15,6 +16,7 @@
 #include <thread>
 
 #include "../src/server/object_protocol.h"
+#include "../src/server/web_provider.h"
 #include "q4t/server/completion_response.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/test.h"
@@ -870,6 +872,174 @@ Q4T_TEST(web_mediawiki_provider_rejects_invalid_columns_before_page_fetch) {
   Q4T_CHECK(Ok(Run(objects, policy, &budget, &output)) &&
             output.sources.empty() && page.requests == 0 &&
             index.requests == 8);
+  return true;
+}
+
+Q4T_TEST(web_mediawiki_fulltext_uses_rank_and_reads_original_pages) {
+  Directory directory;
+  Site index, page, outside;
+  auto config = ProviderConfig(index, page);
+  Set(&config, "max_pages", Number(3));
+  Set(&Field(config, "provider"), "type", String("mediawiki_opensearch"));
+  const auto titles = Configured(config);
+  Set(&Field(config, "provider"), "type", String("mediawiki_search"));
+  const auto policy = Configured(config);
+  Q4T_CHECK(policy.sha256 != titles.sha256 &&
+            WebDeploymentPolicyDescription(&policy).GetString("backend") ==
+                "mediawiki_search");
+  const std::string query = "needle 中文 &?";
+  const auto first = page.Url("/z"), second = page.Url("/a");
+  const auto row = [](int rank, const std::string& url) {
+    return Object({{"index", Number(rank)},
+                   {"fullurl", String(url)},
+                   {"title", String("UNVERIFIED")}});
+  };
+  const auto rows =
+      Array({row(3, outside.Url()), row(2, second), row(1, first)});
+  index.JsonReply(
+      "/api/search/?action=query&format=json&formatversion=2"
+      "&generator=search&prop=info&inprop=url&gsrlimit=3"
+      "&gsrsearch=needle%20%E4%B8%AD%E6%96%87%20%26%3F",
+      OutputJson(Object({{"batchcomplete", Boolean(true)},
+                         {"continue", Object({{"gsroffset", Number(3)}})},
+                         {"query", Object({{"pages", rows}})}})));
+  FileInputBudget discovery;
+  std::vector<std::string> urls;
+  const std::vector<std::string> queries{query};
+  Q4T_CHECK(Ok(DiscoverWebUrls(policy, {}, queries, Access(), &discovery, &urls,
+                               {})) &&
+            urls == std::vector<std::string>({first, second}) &&
+            discovery.used_files == 1 && page.requests == 0);
+  const std::string body = "<title>Operations</title><p>needle 中文</p>";
+  page.Page("/z", body);
+  page.Page("/a", "<title>Second source</title><p>needle</p>");
+  WebExecutionResult result;
+  WebExecutionBudget budget;
+  {
+    ObjectStore objects(directory.objects);
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &result, {}, Query(query))) &&
+              result.sources.size() == 2 && !result.cached &&
+              result.context.GetString("coverage") == "mediawiki_search" &&
+              OutputJson(result.context).find("UNVERIFIED") ==
+                  std::string::npos);
+    Q4T_CHECK(std::ranges::any_of(result.sources, [&](const WebPage& source) {
+      return source.url == first && source.title == "Operations" &&
+             source.source_sha256 == Digest(body);
+    }));
+  }
+  ObjectStore reopened(directory.objects);
+  WebSearchOptions offline;
+  offline.external_web_access = false;
+  Q4T_CHECK(
+      Ok(Run(reopened, policy, &budget, &result, offline, Query(query))) &&
+      result.cached && result.sources.size() == 2);
+  Q4T_CHECK(
+      Run(reopened, titles, &budget, &result, offline, Query(query)).code ==
+      "web_index_unavailable");
+  Q4T_CHECK(Run(reopened, policy, &budget, &result, offline, Query(query),
+                Access("client:web-b"))
+                .code == "web_index_unavailable");
+  Q4T_CHECK(index.requests == 2 && page.requests == 2 &&
+            outside.requests == 0 && budget.acquisition.used_files == 3);
+  return true;
+}
+
+Q4T_TEST(web_mediawiki_fulltext_distinguishes_empty_and_invalid_batches) {
+  Directory directory;
+  Site index, page;
+  auto config = ProviderConfig(index, page);
+  Set(&config, "max_pages", Number(2));
+  Set(&Field(config, "provider"), "type", String("mediawiki_search"));
+  const auto policy = Configured(config);
+  const auto path =
+      "/api/search/?action=query&format=json&formatversion=2"
+      "&generator=search&prop=info&inprop=url&gsrlimit=2&gsrsearch=alpha";
+  ObjectStore objects(directory.objects);
+  WebExecutionResult output;
+  const auto wrapped = [](const Json& pages) {
+    return Object({{"batchcomplete", Boolean(true)},
+                   {"query", Object({{"pages", pages}})}});
+  };
+  const auto row =
+      Object({{"index", Number(1)}, {"fullurl", String(page.Url())}});
+  auto no_rank = row, fractional = row, no_url = row;
+  Set(&no_rank, "index", Number(0));
+  Json half;
+  Q4T_CHECK(q4t::io::ParseJson("1.5", &half));
+  Set(&fractional, "index", half);
+  Set(&no_url, "fullurl", String(""));
+  const auto empty = Object({{"batchcomplete", Boolean(true)}});
+  auto warning = empty, error = empty, partial = empty;
+  Set(&warning, "warnings", Object());
+  Set(&error, "error", Object());
+  Set(&partial, "continue", Object());
+  for (const auto& invalid :
+       {Object(), warning, error, partial, wrapped(Object()),
+        wrapped(Array({no_rank})), wrapped(Array({fractional})),
+        wrapped(Array({no_url})), wrapped(Array({row, row})),
+        wrapped(Array({row, row, row}))}) {
+    WebExecutionBudget budget;
+    index.JsonReply(path, OutputJson(invalid));
+    const auto reply = Run(objects, policy, &budget, &output);
+    Q4T_CHECK(reply.http_status == 502 &&
+              reply.code == "web_search_provider_invalid" &&
+              page.requests == 0 && budget.acquisition.used_files == 1);
+  }
+  WebSearchOptions offline;
+  offline.external_web_access = false;
+  WebExecutionBudget budget;
+  Q4T_CHECK(Run(objects, policy, &budget, &output, offline).code ==
+            "web_index_unavailable");
+  index.JsonReply(path, OutputJson(empty));
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &output)) && !output.cached &&
+            output.sources.empty());
+  Q4T_CHECK(Ok(Run(objects, policy, &budget, &output, offline)) &&
+            output.cached && output.sources.empty() && page.requests == 0 &&
+            budget.acquisition.used_files == 1);
+  return true;
+}
+
+Q4T_TEST(web_mediawiki_replica_lag_is_a_temporary_search_failure) {
+  Directory directory;
+  Site index, page;
+  ObjectStore objects(directory.objects);
+  for (const auto& kind : {"mediawiki_opensearch", "mediawiki_search"}) {
+    auto config = ProviderConfig(index, page);
+    Set(&config, "max_pages", Number(1));
+    Set(&Field(config, "provider"), "type", String(kind));
+    const auto policy = Configured(config);
+    const bool full_text = std::string_view(kind) == "mediawiki_search";
+    const auto path =
+        full_text
+            ? "/api/search/?action=query&format=json&formatversion=2"
+              "&generator=search&prop=info&inprop=url&gsrlimit=1&gsrsearch="
+              "alpha"
+            : "/api/search/?action=opensearch&format=json&limit=1&search=alpha";
+    index.JsonReply(
+        path,
+        R"({"error":{"code":"maxlag","info":"private upstream detail"}})");
+    WebExecutionBudget budget;
+    WebExecutionResult output;
+    const auto failure = Run(objects, policy, &budget, &output);
+    Q4T_CHECK(failure.http_status == 503 &&
+              failure.code == "web_search_provider_unavailable" &&
+              failure.message.find("private") == std::string::npos &&
+              budget.acquisition.used_files == 1 && page.requests == 0);
+    WebSearchOptions offline;
+    offline.external_web_access = false;
+    Q4T_CHECK(Run(objects, policy, &budget, &output, offline).code ==
+              "web_index_unavailable");
+    index.JsonReply(path, R"({"error":{"code":"badvalue"}})");
+    budget = {};
+    Q4T_CHECK(Run(objects, policy, &budget, &output).http_status == 502);
+    index.JsonReply(path, full_text ? R"({"batchcomplete":true})"
+                                    : R"(["alpha",[],[],[]])");
+    budget = {};
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &output)) && !output.cached &&
+              output.sources.empty());
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &output, offline)) &&
+              output.cached && page.requests == 0);
+  }
   return true;
 }
 

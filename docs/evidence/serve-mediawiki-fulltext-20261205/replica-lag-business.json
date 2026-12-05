@@ -1,0 +1,133 @@
+{
+  "engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+  "protocol": "77e2da1d8a18662a3c69d2eef392a13eff8595f1b4ecfa358e614112cdd5e32b",
+  "source": "e8ee3bf85a1d241c7ecb53d5f2c2ea8a5fd9890a",
+  "registered_revision": 696,
+  "physical_model_starts": 2,
+  "real_sdk_requests": 8,
+  "separate_tls_capability_reads": 2,
+  "samples": 84,
+  "lease_sha256": "b15593707d9cc55213c5b90d08782d2591be629b226f1d663c8701d3d979c81a",
+  "monitor_reaped": true,
+  "observations": {
+    "primary": {
+      "mtp": true,
+      "sdk": "7.47.0",
+      "observed_command": 114,
+      "model_exit": 0,
+      "mode": "default",
+      "statuses": [
+        503,
+        200,
+        200
+      ],
+      "answers": [
+        "42",
+        "42"
+      ],
+      "denial": {
+        "status": 503,
+        "code": "web_search_not_configured"
+      }
+    },
+    "light": {
+      "mtp": false,
+      "sdk": "7.47.0",
+      "observed_command": 116,
+      "model_exit": 0,
+      "mode": "configured",
+      "statuses": [
+        503,
+        200,
+        200,
+        200,
+        404
+      ],
+      "upstream": [
+        {
+          "query": [
+            "prefixsearch opensearch"
+          ],
+          "response": 200,
+          "bytes": 466,
+          "sha256": "0c2c2f8ac1a7c482c4991fbd76077de9831e618a3e39c4dc3514285d965f659f"
+        },
+        {
+          "query": [
+            "prefixsearch opensearch"
+          ],
+          "response": 200,
+          "bytes": 488,
+          "sha256": "88a02607d3b296d576b4906ebb5411c377fbc95497f983420846dae386e8a957"
+        }
+      ],
+      "upstream_error": {
+        "status": 503,
+        "code": "web_search_provider_unavailable",
+        "message": "Search provider is temporarily unavailable"
+      },
+      "independent": "42",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "source_sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1",
+      "chat": "continuation[source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "chat_citations": [
+        {
+          "type": "url_citation",
+          "url_citation": {
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+            "title": "Release notes/1.25 - MediaWiki",
+            "start_index": 12,
+            "end_index": 73
+          }
+        }
+      ],
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "offline": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "offline_citations": [
+        {
+          "type": "url_citation",
+          "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+          "title": "Release notes/1.25 - MediaWiki",
+          "start_index": 13,
+          "end_index": 74
+        }
+      ],
+      "events": 37,
+      "terminal": "response.completed",
+      "peer": 404,
+      "requests": [
+        {
+          "file": "client-01.wire",
+          "status": 503,
+          "path": "/v1/chat/completions",
+          "sha256": "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f"
+        },
+        {
+          "file": "client-02.wire",
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "sha256": "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b"
+        },
+        {
+          "file": "client-03.wire",
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "sha256": "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d"
+        },
+        {
+          "file": "client-04.wire",
+          "status": 200,
+          "path": "/v1/responses",
+          "sha256": "63459031b154e31e1cdfb845584f24bfd4f83b1bce56d9468642209bb729902f"
+        },
+        {
+          "file": "client-05.wire",
+          "status": 404,
+          "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+          "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+        }
+      ]
+    }
+  },
+  "upstream_test": "The loopback index first replayed a previously downloaded real MediaWiki HTTP 200 maxlag response, then returned the ranked page metadata. The recovered native page fetch reached the real HTTPS source."
+}

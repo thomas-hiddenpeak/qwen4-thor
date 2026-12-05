@@ -60,9 +60,10 @@ def web_search_capabilities(value):
     if 'optional_providers' in chat or 'optional_providers' in web:
         providers = chat.get('optional_providers')
         original = {'mwmbl_v2': True}
+        title_index = dict(original, mediawiki_opensearch=True)
         ledger.require(package.same_json(providers, web.get('optional_providers')) and
                        any(package.same_json(providers, supported) for supported in
-                           (original, dict(original, mediawiki_opensearch=True))),
+                           (original, title_index, dict(title_index, mediawiki_search=True))),
                        'inconsistent optional web discovery provider')
     for object_, enabled, disabled in (
         (chat, ('pre_answer_search', 'json', 'stream', 'url_citations',
