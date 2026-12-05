@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+ChatKit 浏览器已能从流式消息和历史中取回文档、图片所属的线程 ID。同一文档发送到第二个线程时返回新线程 ID。删除原文件后，再读第一个线程仍得到原消息、附件 ID 和图片预览。主、轻配置通过 36 条真实客户端请求，单独查询项目登记文件均答出 rev694，另一用户和另一客户端均收到 404。图文混合提问三次中一次答对，两次在原生 Responses 中被模型拒答，原文已保留。此次短验期间设备登记为 rev694。 [业务与协议回执](evidence/serve-chatkit-attachment-projection-20261205/business.json) · [模型原始回答](evidence/serve-chatkit-attachment-projection-20261205/model-answers.json)
+
 A12、Q01 的 Agent 与 Speech 流式业务已通过真实客户端验证。固定版本的官方 OpenAPI 有 15 个提供 SSE 的推理与应用服务方法。六版 SDK 已验证其中 13 个方法的全部 78 个组合，包括 60 个具名事件接口、12 个通用事件流和 6 个具名 Speech 字节流。图像生成与编辑的 12 个流式组合等待真实后端。发行包将两条 Responses Beta 流表示为标准路径上的 beta 查询参数。浏览器 ChatKit 的验收独立记录。Agent 与语音短验一次模型启动、25 次 TLS 请求。Beta 补验一次启动、10 次请求，结构化字段复核一次启动、3 次请求。复用 rev632 的六条完整会话订阅。已有成功业务方法为 219/231，故障后的 HTTP 和流式组合分别为 29 和 12。 [实机回执](evidence/serve-session-speech-streams-20261205/session-speech.json) · [完整矩阵](evidence/serve-session-speech-streams-20261205/matrix.csv)
 
 Thor 已登记 rev694，服务意图为 STOPPED，自动回退包为 rev692。新包带有与实际 ChatKit 回包一致的 OpenAPI。隔离网关异常退出后，同一监护进程切换到旧程序，原会话读取了相同线程、标题和消息，另一客户收到 404，独立流式 Chat 答出 42。四版 Python 和两版 Node SDK 已逐一回放真实的消息列表和越权拒绝响应。登记时模型启动零次。24 小时长稳入口和设备级 NVML 冷启动入口已完成静态预检，长稳实跑由用户安排，设备冷启动待验。 [发行回执](evidence/serve-chatkit-thread-metadata-20261205/issued.json)

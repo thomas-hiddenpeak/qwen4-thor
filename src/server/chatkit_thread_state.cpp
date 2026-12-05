@@ -32,6 +32,21 @@ ObjectReply Corrupt() {
   return Error(503, "chatkit_thread_invalid", "Invalid stored ChatKit thread");
 }
 
+void OmitNullFields(Json* value) {
+  std::erase_if(value->object,
+                [](const auto& field) { return field.second.IsNull(); });
+}
+
+Json BrowserAttachment(const Json& attachment, const std::string& thread_id) {
+  auto result = Object({{"thread_id", String(thread_id)}});
+  for (const auto* key : {"id", "name", "mime_type", "type"})
+    if (const auto* value = attachment.Find(key)) Set(&result, key, *value);
+  if (attachment.GetString("type") == "image" &&
+      Nonnull(attachment, "preview_url"))
+    Set(&result, "preview_url", *attachment.Find("preview_url"));
+  return result;
+}
+
 bool ConfirmedClientCall(const Json& response, const Json& call) {
   const auto terminal = response.GetString("status");
   if (terminal != "completed" && terminal != "incomplete") return false;
@@ -557,9 +572,22 @@ io::Json ClientItem(io::Json item) {
       quote = String(part.GetString("text"));
       return true;
     });
+    for (auto& part : parts) {
+      if (part.GetString("type") == "input_tag") OmitNullFields(&part);
+    }
     if (!quote.IsNull()) Set(&item, "quoted_text", std::move(quote));
+    if (const auto* attachments = item.GetArray("attachments")) {
+      // The persisted message owns the association, including in old threads
+      // whose uploaded file may have since been reused or deleted.
+      const auto thread_id = item.GetString("thread_id");
+      auto files = Array();
+      for (const auto& attachment : attachments->array)
+        files.array.push_back(BrowserAttachment(attachment, thread_id));
+      Set(&item, "attachments", std::move(files));
+    }
     auto& options = Field(item, "inference_options");
     if (options.IsNull()) options = Object();
+    OmitNullFields(&options);
   }
   return item;
 }

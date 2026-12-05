@@ -4442,6 +4442,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-attachment-projection-20261205/business.json",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
@@ -26600,5 +26601,23 @@
     "post_recovery_http_pairs": 29,
     "post_recovery_stream_pairs": 12,
     "browser_protocol": "separately qualified ChatKit input and event contract"
+  },
+  "chatkit_attachment_projection_20261205": {
+    "tasks": [
+      "A08",
+      "Q01"
+    ],
+    "state": "targeted_native_contract_and_file_queries_verified_mixed_quality_open",
+    "installed_at_test": 694,
+    "cpu_passed": 10,
+    "completed_profile_requests": 36,
+    "preliminary_model_refusals": 1,
+    "mixed_profile_native_refusals": 1,
+    "document_only_exact_revisions": [
+      694,
+      694
+    ],
+    "release_pending": true,
+    "evidence": "evidence/serve-chatkit-attachment-projection-20261205/business.json"
   }
 }

@@ -4621,7 +4621,7 @@
     "src/server/chatkit_sessions.cpp": "d7286651eadc70430ad1c9dfa799946210bd0d106be796d86c9da96077aefb20",
     "src/server/chatkit_structured.cpp": "f8b104ce151f3c66c969a0b25bd634fbd4f06643def7c67782b5a60de78ef0fa",
     "src/server/chatkit_structured.h": "e760610b96560c1de2090750cf5f6ee45c9616c97202939ae1cac3b6abb62fc5",
-    "src/server/chatkit_thread_state.cpp": "fe65fce39896e39eac2be9b6c87e75c20f98154e18d4313cb6a4f1d2b67c4609",
+    "src/server/chatkit_thread_state.cpp": "1e9a0dd590f3d104f4a37f3b29458e38722b9044147421ae4cf6c74695716965",
     "src/server/chatkit_thread_state.h": "0b2630b0b416791d578247548c697fca51bef6df33883db35bc98d6b68f6d718",
     "src/server/chatkit_threads.cpp": "9782ac233fae55121f0ea6572df1fb120c677bafc1272d66c270bba39c107e00",
     "src/server/chatkit_transcription.cpp": "2865c9ef84e699d0385be8dbe90ea922bee92794eab0f82e30108690c2c4e36c",

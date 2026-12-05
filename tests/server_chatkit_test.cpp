@@ -1999,6 +1999,82 @@ Q4T_TEST(chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes) {
             projected.GetArray("content")->array.size() == 1);
   return true;
 }
+Q4T_TEST(chatkit_browser_message_attachments_belong_to_their_own_thread) {
+  const auto doc = Object({{"id", String("file_doc")},
+                           {"name", String("release.txt")},
+                           {"mime_type", String("text/plain")},
+                           {"type", String("file")},
+                           {"preview_url", {}}});
+  const auto image =
+      Object({{"id", String("file_image")},
+              {"name", String("scene.png")},
+              {"mime_type", String("image/png")},
+              {"type", String("image")},
+              {"preview_url", String("https://example.test/p")}});
+  auto message = Object({{"id", String("msg_test")},
+                         {"type", String("chatkit.user_message")},
+                         {"created_at", Number(100)},
+                         {"attachments", Array({doc, image})},
+                         {"inference_options", {}},
+                         {"content", Array()}});
+  for (const auto* thread : {"cthr_first", "cthr_second"}) {
+    Set(&message, "thread_id", String(thread));
+    const auto browser = chatkit_detail::ClientItem(message);
+    const auto& files = browser.GetArray("attachments")->array;
+    Q4T_CHECK(files.size() == 2 && files[0].GetString("thread_id") == thread &&
+              files[1].GetString("thread_id") == thread);
+    Q4T_CHECK(!files[0].Has("preview_url") &&
+              files[0].GetString("id") == doc.GetString("id") &&
+              files[1].GetString("preview_url") ==
+                  image.GetString("preview_url"));
+    auto management = message;
+    chatkit_detail::ProjectManagementItem(&management);
+    Q4T_CHECK(OutputJson(*management.GetArray("attachments")) ==
+              OutputJson(Array({doc, image})));
+  }
+  return true;
+}
+
+Q4T_TEST(chatkit_browser_message_omits_unset_options_and_preserves_tag_data) {
+  auto tag = Object({{"type", String("input_tag")},
+                     {"id", String("record")},
+                     {"text", String("release")},
+                     {"group", {}},
+                     {"interactive", Boolean(false)},
+                     {"data", Object({{"value", {}}})}});
+  auto message = Object({{"type", String("chatkit.user_message")},
+                         {"created_at", Number(100)},
+                         {"thread_id", String("cthr_test")},
+                         {"content", Array({tag})},
+                         {"attachments", Array()}});
+  const auto tool = Object({{"id", String("release_lookup")}});
+  for (const auto& model : {Json{}, String("local-model")}) {
+    for (const auto& choice : {Json{}, tool}) {
+      Set(&message, "inference_options",
+          Object({{"model", model}, {"tool_choice", choice}}));
+      auto browser = chatkit_detail::ClientItem(message);
+      const auto& options = *browser.Find("inference_options");
+      Q4T_CHECK(options.IsObject() && options.Has("model") == !model.IsNull() &&
+                options.Has("tool_choice") == !choice.IsNull());
+      if (!model.IsNull()) Q4T_CHECK(options.GetString("model") == model.str);
+      if (!choice.IsNull())
+        Q4T_CHECK(options.Find("tool_choice")->GetString("id") ==
+                  "release_lookup");
+      const auto& part = browser.GetArray("content")->array.front();
+      Q4T_CHECK(!part.Has("group") && part.Has("interactive") &&
+                !part.GetBool("interactive") &&
+                part.Find("data")->Has("value") &&
+                part.Find("data")->Find("value")->IsNull());
+    }
+  }
+  Set(&tag, "group", String("release-records"));
+  Set(&message, "content", Array({tag}));
+  const auto browser = chatkit_detail::ClientItem(message);
+  Q4T_CHECK(browser.GetArray("content")->array.front().GetString("group") ==
+            "release-records");
+  return true;
+}
+
 Q4T_TEST(chatkit_image_attachment_resolves_original_pixels_and_scoped_file) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
