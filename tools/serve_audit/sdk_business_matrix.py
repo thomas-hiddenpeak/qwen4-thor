@@ -10,6 +10,7 @@ import re
 from tools.serve_audit.sdk_business_evidence import Catalog
 from tools.serve_audit.model_inference_evidence import model_inference_campaigns
 from tools.serve_audit.stream_sdk_evidence import stream_campaigns
+from tools.serve_audit import stored_audio_recovery
 
 
 def require(ok, message):
@@ -353,16 +354,39 @@ def assemble(evidence, directory, verify):
     return table, summary
 
 
+def published_matrix(evidence, directory, verify):
+    if not (directory / 'observations.json').is_file():
+        return assemble(evidence, directory, verify)
+
+    record, wire = stored_audio_recovery.load(directory)
+    baseline = evidence / 'serve-inference-sdk-matrix-20261204'
+    require(record['baseline'] == f'{baseline.name}/matrix.csv', 'unknown recovery baseline')
+    original, previous = assemble(evidence, baseline, verify)
+    table = stored_audio_recovery.matrix(original.encode(), record, wire)
+    rows = list(csv.DictReader(io.StringIO(table)))
+    return table, {
+        'methods': previous['methods'],
+        'sdk_versions': previous['sdk_versions'],
+        'method_version_rows': len(rows),
+        'post_recovery_http_pairs': sum(bool(row['post_recovery_http']) for row in rows),
+        'post_recovery_stream_pairs': sum(bool(row['post_recovery_stream']) for row in rows),
+        'baseline_matrix_sha256': previous['matrix_sha256'],
+        'stored_chat_recovery': stored_audio_recovery.verify(record, wire),
+        'matrix_sha256': hashlib.sha256(table.encode()).hexdigest(),
+    }
+
+
 if __name__ == '__main__':
     import argparse
     from tools.serve_audit.inference_contract_cases import verify
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directory', type=Path, help='Directory containing the native business and six SDK captures')
+    parser.add_argument('directory', type=Path, nargs='?', help='Published campaign directory (default: latest)')
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    table, summary = assemble(args.evidence, args.directory, verify)
+    directory = args.directory or args.evidence / 'serve-stored-audio-sdk-20261205'
+    table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))
     else:

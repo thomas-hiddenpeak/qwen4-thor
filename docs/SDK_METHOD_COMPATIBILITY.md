@@ -57,11 +57,13 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
-逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 method、path 和 sdk 选行，可看到实机 HTTP 状态、从官方异常取得的错误字段、实机流式结果，以及该版本在接管后实际消费的流。例如 Chat 的温度错误为 400，参数为 temperature。Responses 的未知模型为 404，参数为 model。historical_http_status_counts 来自此前的 116 组业务，用于区分历史状态频次与本轮 24 次调用和 12 次路由补录。两次托管故障后各有六份从原对象续流至完成的 SDK 回执。空白表示此表未收录该组合的回执。 [下载 CSV](evidence/serve-inference-sdk-matrix-20261204/matrix.csv) · [来源与计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
+逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-stored-audio-sdk-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 
-在仓库根目录可用以下命令按原始回执重建统计。
+在仓库根目录运行以下命令，分别从原始回执重建当前 CSV、当前统计和 12 月 4 日的历史统计。
 
 ```bash
+python3 -m tools.serve_audit.sdk_business_matrix
+python3 -m tools.serve_audit.sdk_business_matrix --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-inference-sdk-matrix-20261204 --summary
 ```
 

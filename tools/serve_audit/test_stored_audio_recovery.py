@@ -46,6 +46,15 @@ class StoredAudioRecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'version change'):
             audit.verify(self.case, self.bodies)
 
+    def test_public_matrix_rebuilds_the_earlier_and_current_observations(self):
+        from .inference_contract_cases import verify
+        from .sdk_business_matrix import published_matrix
+        table, counts = published_matrix(self.directory.parent, self.directory, verify)
+        self.assertEqual(table, (self.directory / 'matrix.csv').read_text())
+        self.assertEqual(counts['baseline_matrix_sha256'], audit.digest(self.baseline))
+        self.assertEqual(counts['stored_chat_recovery']['private_404s'], 6)
+        self.assertEqual(counts['post_recovery_stream_pairs'], 12)
+
     def test_duplicate_request_cannot_be_credited_to_another_reader(self):
         self.actor['requests'][1]['id'] = self.actor['requests'][0]['id']
         with self.assertRaisesRegex(ValueError, 'request identity'):
