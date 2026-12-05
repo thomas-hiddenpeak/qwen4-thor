@@ -1,0 +1,227 @@
+{
+  "scope": "ChatKit browser user-message projection; targeted CPU checks on Thor",
+  "baseline": "d0c7c972297b7b46b560f6520e63128395511870",
+  "baseline_source_sha256": "fe65fce39896e39eac2be9b6c87e75c20f98154e18d4313cb6a4f1d2b67c4609",
+  "candidate_source_sha256": "1e9a0dd590f3d104f4a37f3b29458e38722b9044147421ae4cf6c74695716965",
+  "original_failures": [
+    {
+      "name": "chatkit_browser_message_attachments_belong_to_their_own_thread",
+      "first_check": "CHECK failed: files.size() == 2 && files[0].GetString(\"thread_id\") == thread && files[1].GetString(\"thread_id\") == thread (line 2023)",
+      "exit": 1
+    },
+    {
+      "name": "chatkit_browser_message_omits_unset_options_and_preserves_tag_data",
+      "first_check": "CHECK failed: options.IsObject() && options.Has(\"model\") == !model.IsNull() && options.Has(\"tool_choice\") == !choice.IsNull() (line 2055)",
+      "exit": 1
+    }
+  ],
+  "regression_source_sha256": "f852f12bf8277d1a70d1b49691e4e9c6a7ab225686afb29af876e14b5ea9e18a",
+  "baseline_and_candidate_regressions_identical_after_formatting": true,
+  "cases": [
+    {
+      "name": "chatkit_browser_message_attachments_belong_to_their_own_thread",
+      "exit": 0,
+      "output": "dd24372769f9626ff04f7b925095f1f87b85d4375e0953689ac7ed64a04f49bf"
+    },
+    {
+      "name": "chatkit_browser_message_omits_unset_options_and_preserves_tag_data",
+      "exit": 0,
+      "output": "56338113b3935fcec70ca7ef9002e3933be76604912d384838e81d59c4356032"
+    },
+    {
+      "name": "chatkit_entity_mentions_preserve_browser_sdk_and_model_contracts",
+      "exit": 0,
+      "output": "6046adadc55199d2422e48f46a52ab81d0bd338a55cd3df2a380423c88c26970"
+    },
+    {
+      "name": "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+      "exit": 0,
+      "output": "45056d203f65739c981b581f5ce809c5a980a852d7991d5920575631aa0561c7"
+    },
+    {
+      "name": "chatkit_image_attachment_resolves_original_pixels_and_scoped_file",
+      "exit": 0,
+      "output": "1789d86b147d2c063b6d65d504c0e46b7c119190eb39c34c6be6faf6e1f4ec22"
+    },
+    {
+      "name": "chatkit_preview_codec_outage_keeps_scoped_image_input",
+      "exit": 0,
+      "output": "92d5a11f68bfae59b472a5bd52745d1671bed8eac6acd43ad9b54368e77df341"
+    },
+    {
+      "name": "chatkit_attachment_publication_requires_a_live_owner_and_actual_binary",
+      "exit": 0,
+      "output": "cd08ad5b67b08b3ee39daae7e477e691e4316ff35ad80cbc2c31220a4b5519a0"
+    },
+    {
+      "name": "chatkit_two_phase_document_binds_credential_bytes_and_publication",
+      "exit": 0,
+      "output": "d828fbcf89fcb2ff2e2c8b379a36290c6cc38d6b939cfcc49b744e12db9e580b"
+    },
+    {
+      "name": "chatkit_browser_page_defaults_and_management_zero_are_distinct",
+      "exit": 0,
+      "output": "8f226770372e29390df0647cacb35c2330fbfcbd06c68b2415e95ddaf7a5c8ca"
+    },
+    {
+      "name": "chatkit_browser_request_shapes_cover_every_operation",
+      "exit": 0,
+      "output": "a4eb92e74522b6802869e55292deadfb0ec37cd4c2d8fe81096db1ef1af6665a"
+    }
+  ],
+  "passed": 10,
+  "candidate_host_binary": "08df57d29ddb66d8fa6a0af2062c00997dfc431d4438514e7600a1a661d9def6",
+  "harness_fixture_failures": [
+    [
+      "chatkit_image_attachment_resolves_original_pixels_and_scoped_file",
+      "CHECK failed: input (line 2099)"
+    ],
+    [
+      "chatkit_preview_codec_outage_keeps_scoped_image_input",
+      "CHECK failed: input (line 2256)"
+    ]
+  ],
+  "fixture_recheck": "Copied the tracked PNG/JPEG fixtures next to the unchanged CPU executable and reran only the two fixture readers.",
+  "official_reference": {
+    "upstream": {
+      "repository": "openai/chatkit-python",
+      "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+      "files": {
+        "chatkit/types.py": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+        "chatkit/server.py": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+        "LICENSE": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+      }
+    },
+    "threads": [
+      "cthr_previous",
+      "cthr_next"
+    ],
+    "attachments": [
+      "file_document",
+      "file_picture"
+    ],
+    "saved_associations": 4,
+    "post_delete_reads": 4,
+    "user_projection": {
+      "cthr_previous": {
+        "attachments": [
+          {
+            "id": "file_document",
+            "name": "thor-registration.txt",
+            "mime_type": "text/plain",
+            "thread_id": "cthr_previous",
+            "type": "file"
+          },
+          {
+            "id": "file_picture",
+            "name": "scene.png",
+            "mime_type": "image/png",
+            "thread_id": "cthr_previous",
+            "type": "image",
+            "preview_url": "https://example.test/p"
+          }
+        ],
+        "inference_options": {
+          "model": "local-model"
+        },
+        "content": [
+          {
+            "type": "input_tag",
+            "id": "record",
+            "text": "Release",
+            "data": {
+              "source": "registration",
+              "annotation": null
+            },
+            "interactive": false
+          },
+          {
+            "type": "input_text",
+            "text": "Read the attached record."
+          }
+        ]
+      },
+      "cthr_next": {
+        "attachments": [
+          {
+            "id": "file_document",
+            "name": "thor-registration.txt",
+            "mime_type": "text/plain",
+            "thread_id": "cthr_next",
+            "type": "file"
+          },
+          {
+            "id": "file_picture",
+            "name": "scene.png",
+            "mime_type": "image/png",
+            "thread_id": "cthr_next",
+            "type": "image",
+            "preview_url": "https://example.test/p"
+          }
+        ],
+        "inference_options": {
+          "model": "local-model"
+        },
+        "content": [
+          {
+            "type": "input_tag",
+            "id": "record",
+            "text": "Release",
+            "data": {
+              "source": "registration",
+              "annotation": null
+            },
+            "interactive": false
+          },
+          {
+            "type": "input_text",
+            "text": "Read the attached record."
+          }
+        ]
+      }
+    }
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "warning_free_native_build": {
+    "base": "d0c7c972297b7b46b560f6520e63128395511870",
+    "predecessor": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
+    "protocol": "ff6f34df14b3a3593f70c80a14bf5b4f91c0ea5f3c4e0db70546471df8fae8c1",
+    "prior_protocol": "18fd3c1331534ee6dabc8d36af3f34503384b020e0e588bd94b0e725f09cf26b",
+    "executable": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+    "changed_compiled": [
+      "src/server/chatkit_thread_state.cpp"
+    ],
+    "compiled_protocol_files": 1124,
+    "inputs": 1351,
+    "inputs_sha256": "4ad76f0f904c3ea584ff9b186eabc8165623e854b236fdca2e3d1d2b42a5b38c",
+    "cpu_sha256": "7a2494ef79aca0ebfac0713bba23bc2580abad4014d87e13532d8ccfd44a2a6b",
+    "inventory_sha256": "7ad15dd733203b34142d688466529f3893f1458a54229fb5f6922579269ee6cd",
+    "build_log": "75df97a772f591510aefcf29a1cc962290fabf4b346db21beb0c8819134042cf",
+    "warnings": 0,
+    "settings": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_C_COMPILER": "/usr/bin/cc",
+      "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.3/bin/nvcc",
+      "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CUDA_ARCHITECTURES": "75",
+      "CMAKE_CXX_SCAN_FOR_MODULES": "OFF",
+      "Q4T_BUILD_TESTS": "OFF",
+      "Q4T_CUDA_ARCHITECTURES": "110a",
+      "Q4T_ENABLE_NATIVE_TLS": "ON",
+      "Q4T_ENABLE_XGRAMMAR": "ON"
+    },
+    "final_build_log": "d06d729eb7db55f75e043109aef5ab9fe4e2c51074602e9c0014b344c0d9e9e8",
+    "final_configure_log": "55c4c917e3a03a7bd7ffdb2c515ddf844f512216af16105bff024aea22c62b4c"
+  }
+}
