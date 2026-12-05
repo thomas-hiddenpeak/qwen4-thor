@@ -1,5 +1,9 @@
 # 当前状态（2026-12-05）
 
+兼容矩阵可用 `python3 -m tools.serve_audit.sdk_business_matrix` 直接重建。当前 1,386 行中，29 个方法与 SDK 版本组合有恢复后 HTTP 回执，12 个有恢复后流式回执。 [用法与历史快照](SDK_METHOD_COMPATIBILITY.md#按方法查真实业务回包)
+
+同一监护进程切换到 rev690 后，四版官方 Python SDK 与两版 Node SDK 都能按原 Chat ID 取回故障前生成的 180,524 字节 WAV，跨客户读取均返回 404。六版只回填音频 ID 的流式续聊均复述原句，各收到 9 个文本增量、一次 `stop`、109 个输入 token 的用量和 `[DONE]`。实机共两次模型启动、21 条请求。 [逐请求回执](evidence/serve-stored-audio-sdk-20261205/observations.json) · [更新后的六版矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
+
 Thor 主、轻配置各生成了一段真实的 24 kHz WAV。客户端用返回的音频 ID 续聊，单段文本、拆分文本及相同拒答在原生预检中得到逐字节相同的提示和相同的 token ID。额外文字保留换行，不同的拒答也能回填。两档均经 SSE 复述原句，跨客户端访问返回 404，随后普通 Chat 答出 42。共两次模型启动、24 条 SDK 请求。四版 Python 与两版 Node SDK 另对原始响应完成 24 个回放请求。两份新容量记录均可还原原发行记录，34 个改写反例均被拒绝。 短验时设备登记为 rev690。 [真实语音与客户端回执](evidence/serve-chat-audio-history-parts-20261205/business.json)
 
 设备已登记 rev690，服务意图为 STOPPED，自动回退指向实测的 rev686。两种程序之间取回了原 Batch 文件及已存聊天的逐 token 概率。独立的语音回退短验中，旧程序也成功转写了故障前生成的同一录音。长稳与冷启动检查入口均已绑定实际主包。24 小时实跑由用户安排，实际设备冷启动仍待验。 [登记、回退与操作入口](evidence/serve-version-prepare-history-20261205/issued.json)

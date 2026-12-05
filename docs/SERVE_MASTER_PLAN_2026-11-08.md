@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A12 已补齐已存 Chat 的按 ID 读取和流式续聊在六版客户端上的恢复后实测。候选包生成的同一段语音，在原生监护切换到 rev690 后经 6 次授权读取、6 次跨客户拒绝和 6 次流式复述核对。矩阵更新 2 个方法的 12 个版本格，已有成功业务覆盖仍为 219/231 个方法。 [验收摘要](evidence/serve-stored-audio-sdk-20261205/summary.json) · [兼容矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
+
 Thor 主、轻配置各生成了一段真实的 24 kHz WAV。客户端用返回的音频 ID 续聊，单段文本、拆分文本及相同拒答在原生预检中得到逐字节相同的提示和相同的 token ID。额外文字保留换行，不同的拒答也能回填。两档均经 SSE 复述原句，跨客户端访问返回 404，随后普通 Chat 答出 42。共两次模型启动、24 条 SDK 请求。四版 Python 与两版 Node SDK 另对原始响应完成 24 个回放请求。两份新容量记录均可还原原发行记录，34 个改写反例均被拒绝。 短验时设备登记为 rev690。 [真实语音与客户端回执](evidence/serve-chat-audio-history-parts-20261205/business.json)
 
 设备已登记 rev690，服务意图为 STOPPED，自动回退指向实测的 rev686。两种程序之间取回了原 Batch 文件及已存聊天的逐 token 概率。独立的语音回退短验中，旧程序也成功转写了故障前生成的同一录音。长稳与冷启动检查入口均已绑定实际主包。24 小时实跑由用户安排，实际设备冷启动仍待验。 [登记、回退与操作入口](evidence/serve-version-prepare-history-20261205/issued.json)

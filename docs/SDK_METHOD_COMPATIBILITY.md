@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+2026-12-05 实测 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 的 `chat.completions.retrieve`。服务切换到已登记的旧版本 rev690 后，六个客户端均能用原 Chat ID 取回 180,524 字节的相同录音，换用另一客户密钥查询同一 ID 均收到 `NotFoundError`（HTTP 404，`object_not_found`）。本次用原生网关的隔离回环入口，四版 Python 均启用了严格响应校验。当前完整矩阵含 231 个方法 × 6 个版本。 [逐请求回执](evidence/serve-stored-audio-sdk-20261205/observations.json) · [兼容矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
+
 显式配置的上游不可用时，新在线查询返回 web_search_provider_unavailable。已有来源仍在保留期内时，external_web_access=false 的请求可使用它；故障后的 Responses SSE 终态含原页面引用。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
 
 托管故障后可按原 ID 读取带引用的 Responses，并按 sequence_number 续流。Python 2.8.1 与 Node 6.34.0 收到 in-memory，其他四版收到 in_memory。离线把新版原始响应直接交给 Python 2.8.1 严格解析时保留了两条失败记录。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
@@ -55,11 +57,13 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
-逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 method、path 和 sdk 选行，可看到实机 HTTP 状态、从官方异常取得的错误字段、实机流式结果，以及该版本在接管后实际消费的流。例如 Chat 的温度错误为 400，参数为 temperature。Responses 的未知模型为 404，参数为 model。historical_http_status_counts 来自此前的 116 组业务，用于区分历史状态频次与本轮 24 次调用和 12 次路由补录。两次托管故障后各有六份从原对象续流至完成的 SDK 回执。空白表示此表未收录该组合的回执。 [下载 CSV](evidence/serve-inference-sdk-matrix-20261204/matrix.csv) · [来源与计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
+逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-stored-audio-sdk-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 
-在仓库根目录可用以下命令按原始回执重建统计。
+在仓库根目录运行以下命令，分别从原始回执重建当前 CSV、当前统计和 12 月 4 日的历史统计。
 
 ```bash
+python3 -m tools.serve_audit.sdk_business_matrix
+python3 -m tools.serve_audit.sdk_business_matrix --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-inference-sdk-matrix-20261204 --summary
 ```
 

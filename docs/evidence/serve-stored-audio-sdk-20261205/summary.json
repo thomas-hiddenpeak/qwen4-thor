@@ -1,0 +1,28 @@
+{
+  "readers": 6,
+  "sdk_requests": 21,
+  "owner_gets": 6,
+  "private_404s": 6,
+  "streams": 6,
+  "wav_bytes": 180524,
+  "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+  "prompt_tokens": 109,
+  "matrix_sha256": "94d99e235017fa3a2a03485dc74d6158fdcf9df0df8f679fdbd4b6f3c733fe55",
+  "versions": [
+    "node-6.34.0",
+    "node-7.47.0",
+    "python-2.33.0",
+    "python-2.8.1",
+    "python-3.42.1",
+    "python-3.55.1"
+  ],
+  "matrix_rows": 1386,
+  "method_version_cells_updated": 12,
+  "cpu_rehearsal_exchanges": 19,
+  "partial_attempt_model_starts": 0,
+  "preflight_corrections": [
+    "historical Node package has a separate npm integrity record",
+    "lease output bound to its matching checkout"
+  ],
+  "historical_node_integrity": "sha512-yEr2jdGf4tVFYG6ohmr3pF6VJuveP0EA/sS8TBx+4Eq5NT10alu5zg2dmxMXMgqpihRDQlFGpRt2XwsGj+Fyxw=="
+}

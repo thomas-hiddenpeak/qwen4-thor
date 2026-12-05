@@ -1,0 +1,356 @@
+{
+  "scope": "Official SDKs through a private native managed gateway; tenant assignment follows the recorded actor and separate sealed client keys.",
+  "baseline_sha256": "de094112177c75c9ee8232a770757362dccc9c8e41dfb1ad730eb6a717225f78",
+  "baseline": "serve-inference-sdk-matrix-20261204/matrix.csv",
+  "device": {
+    "primary": {
+      "generation": 1,
+      "guardian_pid": 1571183,
+      "model_pid": 1571238,
+      "model_start_ticks": 461879402,
+      "engine": "fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054",
+      "manifest": "b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a",
+      "raw_observation_sha256": "a47d6338f7d3cd59fad5a41b11d48bae07d97b442da69e81443a6bbfb1b7b2f0"
+    },
+    "fallback": {
+      "generation": 2,
+      "guardian_pid": 1571183,
+      "model_pid": 1572969,
+      "model_start_ticks": 461888223,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "manifest": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+      "raw_observation_sha256": "d955adbdc31f91f4bc13bf35eb05eed537affc04b443f3c97da73917b4387030"
+    },
+    "lease_status": "COMPLETED",
+    "lease_sha256": "88dc257dbd838918958325d02124ed9078aa585340b877cc4249cf1aaef257f1",
+    "nvml_samples": 402,
+    "nvml_snapshot_sha256": "bee82c5e5b7de6e2959aab869b8f2470ca11db0e7a65f46a4180093f87878aa7",
+    "model_starts": 2,
+    "sdk_requests": 21,
+    "fault_role": "gateway",
+    "signal": "SIGABRT",
+    "registered_fallback_consumed": true,
+    "normal_stop": true,
+    "ports_released": true,
+    "strict_actor_set_reaped": true,
+    "production_files_unchanged": 20,
+    "observed_installed_revision": 690,
+    "installed_desired": "STOPPED",
+    "managed_result_sha256": "9019a9ab51c0ca4a9b1649534ead2686ea599feb3cef6cdb9081748bbbb6fde1"
+  },
+  "production_registration_changed_by_test": false,
+  "model_test_source": "c578f653261a98e6370e9b475abd19feae6eeccddf773d4c084dbc0c1e8770df",
+  "published_actors": {
+    "stored_audio_reader.py": "6cbaf553128b1737ce9aaf18101aef16ddc6a45baa808f0bec93f951d7371f86",
+    "stored_audio_reader.mjs": "629d24cb5e9eb309796e6f6f4a80205949a5eadc219b8ee44bd008b49026903f"
+  },
+  "driver_sha256": "204d3fcf458cf896be0d551fe632a30cd53b29b9b00cfc778349fea22ded1691",
+  "reader_driver_sha256": "ee1e55960888ee9ed61056e5aebe9267a0b7e47e941fd8b337fc4afa2c4bf88d",
+  "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "writer": {
+    "sdk": "python-3.55.1",
+    "generation": 1,
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "status": 200,
+        "body": "42e6ad4016844de3cf557845b68d302879acfa596cc283d7ee3b728655f37020",
+        "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+        "id": "req-cb14698987e1cbc6405086b8fc773cce",
+        "client": "alpha"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/preflight",
+        "status": 200,
+        "body": "1daba2eada8b25963e8fc2bf1c5e4a5e14ed67c1f92afb6f810c200647069a3c",
+        "wire": "926909a953c0fa32df25bb21c2f151d7b01c99bdeee183c9ea7f84d58f92f14a",
+        "id": "req-1b7c7887ea3fb060928b164c8603a224",
+        "client": "alpha"
+      }
+    ]
+  },
+  "readers": {
+    "python-2.8.1": {
+      "sdk": "python-2.8.1",
+      "strict": true,
+      "error": "NotFoundError",
+      "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+      "wav_bytes": 180524,
+      "chunks": 9,
+      "finish": "stop",
+      "prompt_tokens": 109,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 200,
+          "id": "req-31eb868d55f8d1068952d996bbe60515",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+          "client": "alpha"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 404,
+          "id": "req-c018d8076416ad05680f58eb5fb28be5",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "client": "beta"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-8ed7bfb1885ae32025c9edc94199f05d",
+          "body": "841e2743fdffff4f0fa524383ad06a9bc5986c0480963af14887f6699ad193ee",
+          "wire": "e50d278cc11d906b0f5f4445b96aadc7887dd1e4e245907d4ee6f15df8ecd057",
+          "client": "alpha"
+        }
+      ],
+      "generation": 2,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "raw_actor_sha256": "7f765b114b8e985b3b946edff07dba31b3d429ae7072961a17015cbb68658c78"
+    },
+    "node-6.34.0": {
+      "sdk": "node-6.34.0",
+      "error": "NotFoundError",
+      "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+      "wav_bytes": 180524,
+      "chunks": 9,
+      "finish": "stop",
+      "prompt_tokens": 109,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 200,
+          "id": "req-6cd7ea134eedadeb9bc18086386e279d",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+          "client": "alpha"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 404,
+          "id": "req-71fc83fed975a06035567d96cee7b477",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "client": "beta"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-be2c513fb04a458be04f4deb4c2a5093",
+          "body": "e7a7f02ed24e4dd399484aadc743392978172ab836ea6e607740d3ddc3dd607f",
+          "wire": "1793a460b86a81d99e5b2e37117d89ddb4bee060d5ee475f7cd1fd4548c89483",
+          "client": "alpha"
+        }
+      ],
+      "generation": 2,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "raw_actor_sha256": "6d45dbb7e4a3498dad3af1e4fb5c9c2bc00fa65de9955eddec68f92a9aab2af4"
+    },
+    "python-2.33.0": {
+      "sdk": "python-2.33.0",
+      "strict": true,
+      "error": "NotFoundError",
+      "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+      "wav_bytes": 180524,
+      "chunks": 9,
+      "finish": "stop",
+      "prompt_tokens": 109,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 200,
+          "id": "req-4b1305ef8b63ffd1d68338671bb394a5",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+          "client": "alpha"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 404,
+          "id": "req-cb248912a1ba05119748f36d545aa4b7",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "client": "beta"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-2ede63df5998c0451597e4fd02de6daf",
+          "body": "841e2743fdffff4f0fa524383ad06a9bc5986c0480963af14887f6699ad193ee",
+          "wire": "f0c434fc12a2663b91f355f519dae2f9bb992b3cbe1abed40faa1bd98b9b8542",
+          "client": "alpha"
+        }
+      ],
+      "generation": 2,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "raw_actor_sha256": "84e9f699137d5be3e56df278f5af2861b5eb06d6b428f395edae3cd414e52bd7"
+    },
+    "node-7.47.0": {
+      "sdk": "node-7.47.0",
+      "error": "NotFoundError",
+      "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+      "wav_bytes": 180524,
+      "chunks": 9,
+      "finish": "stop",
+      "prompt_tokens": 109,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 200,
+          "id": "req-bf9b9e576914d12e9a0e6288a0783166",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+          "client": "alpha"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 404,
+          "id": "req-d560041d7ab706c29f450ff162345916",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "client": "beta"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-117283b3a5d856c2dcc6fe7cc8cd7816",
+          "body": "e7a7f02ed24e4dd399484aadc743392978172ab836ea6e607740d3ddc3dd607f",
+          "wire": "d5d19f4dab5595ab7cf49d6144d71e1b64b26bd33e1e128e2b4ffe5404953766",
+          "client": "alpha"
+        }
+      ],
+      "generation": 2,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "raw_actor_sha256": "5f5fa154798b19fa643d3703f50280c7f3a927718e582b9ae85ba8c49cdd3c2b"
+    },
+    "python-3.42.1": {
+      "sdk": "python-3.42.1",
+      "strict": true,
+      "error": "NotFoundError",
+      "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+      "wav_bytes": 180524,
+      "chunks": 9,
+      "finish": "stop",
+      "prompt_tokens": 109,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 200,
+          "id": "req-da604acd2b53335403d788e91999bac8",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+          "client": "alpha"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 404,
+          "id": "req-c9851b281d1a5a83cc6fcc4330d1dfb9",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "client": "beta"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-f2554aa40bfbf6f178c17ed7e2bb7229",
+          "body": "71c3ba34a579319e4f0f2d2751c035b0d375facd59045f619ef450d788a231fe",
+          "wire": "fa2d6d401106e1150c4900c8ba1bb4c7bba816b7f4b5409964ffa265c56bde52",
+          "client": "alpha"
+        }
+      ],
+      "generation": 2,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "raw_actor_sha256": "aa475680f0dea98c2eb76d6f03852c043bba6ce1a8e3bccc19b2b5497fafdac3"
+    },
+    "python-3.55.1": {
+      "sdk": "python-3.55.1",
+      "strict": true,
+      "error": "NotFoundError",
+      "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+      "wav_bytes": 180524,
+      "chunks": 9,
+      "finish": "stop",
+      "prompt_tokens": 109,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 200,
+          "id": "req-89dd5b47752652fd41dc5373d2380cc1",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "fcce523e4f449fcb054cb2f5831ae517a8bc4e2bbee4c8d197d4fe1798d5f3df",
+          "client": "alpha"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-d7b55f0210a8d1813e906edcf2f0ff97",
+          "query": "",
+          "status": 404,
+          "id": "req-0831c3c2a1faa89e893b63e2132ce907",
+          "body": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "client": "beta"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-eca9c25bc52a8e15bca569f2d06c089b",
+          "body": "71c3ba34a579319e4f0f2d2751c035b0d375facd59045f619ef450d788a231fe",
+          "wire": "47785d5ee4a8d5b7bbe3e47037c69db7b7d9d1b572dae47916a6c5b860966cb8",
+          "client": "alpha"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "query": "",
+          "status": 200,
+          "id": "req-c025cdb3f093b02e56deb98e68392058",
+          "body": "b26ecb2a99e1cbabe71777f60f0a74d2cd98e46ad004c61d1a4fe6ea41082488",
+          "wire": "69655928352579adc7fa7fe6e9fd0679e013bab09cd5a3d6ee0b7587b57e3c39",
+          "client": "alpha"
+        }
+      ],
+      "generation": 2,
+      "engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+      "raw_actor_sha256": "6391dd41154a3f59aafe830207f61cdf266727fb623f3fe242a9c67ce9a72232"
+    }
+  },
+  "wire_gzip_sha256": "f6d09c79f16cf8c22b48188821355397d8c540da1e5e9db3fb4df6f2cf803a42",
+  "wire_deduplicated_members": 17
+}
