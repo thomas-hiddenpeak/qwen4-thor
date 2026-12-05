@@ -564,24 +564,36 @@ io::Json ClientItem(io::Json item) {
   return item;
 }
 
-io::Json ClientThread(const io::Json& data) {
-  const auto& t = *data.Find("thread");
+io::Json BrowserPage(io::Json rows, bool has_more) {
+  auto page =
+      Object({{"data", std::move(rows)}, {"has_more", Boolean(has_more)}});
+  if (has_more)
+    Set(&page, "after",
+        String(page.GetArray("data")->array.back().GetString("id")));
+  return page;
+}
+
+io::Json ClientThread(const io::Json& thread, const io::Json* stored_items) {
   auto items = Array();
-  const auto* stored = data.GetArray("items");
-  if (stored) {
-    for (const auto& item : stored->array) {
+  if (stored_items) {
+    for (const auto& item : stored_items->array) {
       if (items.array.size() == 20) break;
       items.array.push_back(ClientItem(item));
     }
   }
-  const bool more = stored && items.array.size() < stored->array.size();
-  auto after = more ? String(items.array.back().GetString("id")) : Json{};
-  return Object({{"id", String(t.GetString("id"))},
-                 {"created_at", String(Date(t.GetInt("created_at")))},
-                 {"title", *t.Find("title")},
-                 {"status", *t.Find("status")},
-                 {"items", Object({{"data", std::move(items)},
-                                   {"has_more", Boolean(more)},
-                                   {"after", std::move(after)}})}});
+  const bool more =
+      stored_items && items.array.size() < stored_items->array.size();
+  const auto& stored_status = *thread.Find("status");
+  auto status = Object({{"type", String(stored_status.GetString("type"))}});
+  if (Nonnull(stored_status, "reason"))
+    Set(&status, "reason", *stored_status.Find("reason"));
+  auto result =
+      Object({{"id", *thread.Find("id")},
+              {"created_at", String(Date(thread.GetInt("created_at")))},
+              {"status", std::move(status)},
+              {"metadata", Object()},
+              {"items", BrowserPage(std::move(items), more)}});
+  if (Nonnull(thread, "title")) Set(&result, "title", *thread.Find("title"));
+  return result;
 }
 }  // namespace q4t::server::chatkit_detail

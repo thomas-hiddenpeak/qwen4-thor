@@ -358,8 +358,9 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
   if (title) {
     Set(&Field(data, "thread"), "title", *title);
     if (streaming)
-      events.array.push_back(Object({{"type", String("thread.updated")},
-                                     {"thread", ClientThread(data)}}));
+      events.array.push_back(
+          Object({{"type", String("thread.updated")},
+                  {"thread", ClientThread(Field(data, "thread"))}}));
   }
   const auto* next_state = run.value.Find("state");
   if (next_state) Set(&data, "action_state", *next_state);

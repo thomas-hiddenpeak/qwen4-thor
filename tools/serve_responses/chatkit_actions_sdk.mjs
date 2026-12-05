@@ -180,7 +180,7 @@ assert.equal(finished[2].level,'info');
 assert.equal(finished[3].item_id,widget.id);
 const committed = await snapshot();
 assert.equal(committed.title,title);
-assert.deepEqual(finished[4].thread,committed);
+assert.deepEqual(finished[4].thread, {...committed, items: {data: [], has_more: false}});
 assert.deepEqual(committed.items.data.map(item=>item.id),before.items.data.slice(0,-1).map(item=>item.id));
 const managed = await owner.beta.chatkit.threads.retrieve(thread);
 assert.equal(managed.title,title);

@@ -26487,5 +26487,21 @@
     "typed_stream_pairs": 30,
     "new_model_starts": 0,
     "new_sdk_requests": 0
+  },
+  "chatkit_thread_metadata_20261205": {
+    "tasks": [
+      "A01",
+      "A08",
+      "A12",
+      "Q01",
+      "Q02"
+    ],
+    "state": "targeted_host_verified_device_acceptance_pending",
+    "registered_revision": 692,
+    "official_chatkit": "1.6.5",
+    "baseline_failures": 2,
+    "native_passed": 9,
+    "client_checks": 16,
+    "evidence": "evidence/serve-chatkit-thread-metadata-20261205/cpu.json"
   }
 }

@@ -25,6 +25,13 @@ async function request(grant, type, params, expected=200) {
   return (await response.text()).split(/\r?\n/).filter(line=>line.startsWith('data: '))
     .map(line=>JSON.parse(line.slice(6)));
 }
+// The pinned 2026-11-25 binary embedded its first history page in title events.
+function checkTitleEvent(event, saved) {
+  const expected = plan.legacy_thread_snapshot ? saved :
+    {...saved, items: {data: [], has_more: false}};
+  assert.deepEqual(event, expected);
+}
+
 const action = (grant, thread_id, type, item_id=null, status=200) =>
   request(grant,'threads.custom_action',{thread_id,item_id,action:{type}},status);
 
@@ -56,7 +63,7 @@ async function prepare() {
   const widget=shown.find(e=>e.type==='thread.item.done').item;
   assert.equal(widget.widget.children[0].value,revision);
   const saved=await request(grant,'threads.get_by_id',{thread_id:thread});
-  assert.deepEqual(shown.at(-1).thread,saved);
+  checkTitleEvent(shown.at(-1).thread, saved);
   assert.equal(saved.title,'Pending '+revision);
   const items=await owner.beta.chatkit.threads.listItems(thread,{order:'asc'});
   assert.equal(items.data[1].id,form.id);
@@ -84,7 +91,7 @@ async function restore(source) {
   assert.equal(done[3].item_id,widget);
   const saved=await get();
   assert.equal(saved.title,'Verified '+revision);
-  assert.deepEqual(done[4].thread,saved);
+  checkTitleEvent(done[4].thread, saved);
   assert.deepEqual(saved.items.data.map(i=>i.id),[user,form]);
   await action(reader,thread,'finish',widget,404);
   const reply=await request(reader,'threads.add_structured_input',{thread_id:thread,item_id:form,

@@ -685,10 +685,8 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
   if (!detail::BeginStreamingResponse(fd, http->State(), {access.deadline}))
     return;
   if (create) {
-    auto thread = chatkit_detail::ClientThread(Field(row.value, "data"));
-    Set(&thread, "items",
-        Object(
-            {{"data", Array()}, {"after", {}}, {"has_more", Boolean(false)}}));
+    auto thread =
+        chatkit_detail::ClientThread(Field(Field(row.value, "data"), "thread"));
     if (!Emit(fd,
               Object({{"type", String("thread.created")},
                       {"thread", std::move(thread)}}),

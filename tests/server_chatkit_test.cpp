@@ -625,6 +625,29 @@ Q4T_TEST(chatkit_retry_selects_legacy_user_identity_and_discards_only_future) {
   return true;
 }
 
+Q4T_TEST(chatkit_browser_thread_headers_follow_public_status_and_title) {
+  auto thread =
+      Object({{"id", String("cthr_review")},
+              {"created_at", Number(100)},
+              {"title", {}},
+              {"status", Object({{"type", String("locked")}, {"reason", {}}})},
+              {"metadata", Object({{"internal", String("private")}})}});
+  const auto locked = chatkit_detail::ClientThread(thread);
+  Q4T_CHECK(!locked.Has("title") && !locked.Find("status")->Has("reason"));
+  Q4T_CHECK(locked.Find("metadata")->IsObject() &&
+            locked.Find("metadata")->object.empty());
+  Set(&thread, "title", String(""));
+  Set(&thread, "status",
+      Object(
+          {{"type", String("closed")}, {"reason", String("Finished review")}}));
+  const auto closed = chatkit_detail::ClientThread(thread);
+  Q4T_CHECK(closed.Has("title") && closed.Find("title")->IsString() &&
+            closed.GetString("title").empty());
+  Q4T_CHECK(closed.Find("status")->GetString("type") == "closed" &&
+            closed.Find("status")->GetString("reason") == "Finished review");
+  return true;
+}
+
 Q4T_TEST(chatkit_browser_page_defaults_and_management_zero_are_distinct) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -668,6 +691,32 @@ Q4T_TEST(chatkit_browser_page_defaults_and_management_zero_are_distinct) {
                          {"created_by", String(grant.session)}});
     Q4T_CHECK(objects.Execute(write, access.deadline).ok());
   }
+  const auto identity = Object({{"thread_id", String(last)}});
+  auto get = [&] {
+    return chatkit_detail::BrowserOperation(objects, access, grant,
+                                            "threads.get_by_id", identity);
+  };
+  const auto before = get();
+  Q4T_CHECK(before.ok() && !before.value.Has("title") &&
+            before.value.Find("metadata") &&
+            before.value.Find("metadata")->IsObject() &&
+            before.value.Find("metadata")->object.empty());
+  const auto& page = *before.value.Find("items");
+  Q4T_CHECK(page.GetArray("data")->array.size() == 20 &&
+            page.GetBool("has_more") &&
+            page.GetString("after") == "msg_test_19");
+  auto rename = identity;
+  Set(&rename, "title", String("Updated release"));
+  const auto updated = chatkit_detail::BrowserOperation(
+      objects, access, grant, "threads.update", rename);
+  Q4T_CHECK(updated.ok() &&
+            updated.value.GetString("title") == "Updated release");
+  const auto& update_page = *updated.value.Find("items");
+  Q4T_CHECK(update_page.GetArray("data")->array.empty() &&
+            !update_page.GetBool("has_more") && !update_page.Has("after"));
+  const auto after = get();
+  Q4T_CHECK(after.ok() && after.value.GetString("title") == "Updated release" &&
+            OutputJson(*after.value.Find("items")) == OutputJson(page));
   for (bool threads : {true, false}) {
     auto base = threads ? Object() : Object({{"thread_id", String(last)}});
     const char* op = threads ? "threads.list" : "items.list";
@@ -692,6 +741,7 @@ Q4T_TEST(chatkit_browser_page_defaults_and_management_zero_are_distinct) {
     Set(&next, "after", String(omitted.value.GetString("after")));
     const auto page = list(next);
     Q4T_CHECK(page.ok() && !page.value.GetBool("has_more") &&
+              !page.value.Has("after") &&
               page.value.GetArray("data")->array.front().GetString("id") ==
                   prefix + "0");
     auto invalid = base;
@@ -929,7 +979,8 @@ Q4T_TEST(chatkit_feedback_is_atomic_tenant_scoped_and_durable) {
   Q4T_CHECK(feedback && feedback->object.size() == 2 &&
             feedback->GetString("msg_a") == "negative" &&
             feedback->GetString("msg_b") == "positive");
-  const auto history = chatkit_detail::ClientThread(data);
+  const auto history = chatkit_detail::ClientThread(*data.Find("thread"),
+                                                    data.GetArray("items"));
   Q4T_CHECK(!history.Has("feedback") &&
             OutputJson(history).find("negative") == std::string::npos);
   return true;
@@ -1137,6 +1188,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   const auto handlers = Object(
       {{"show", String("text({state:actionContext.action.payload,widget:{type:'"
                        "Card',children:[]}})")},
+       {"rename", String("text({title:'Review in progress'})")},
        {"finish",
         String("progress('checking');text({notices:[{level:'info',"
                "message:'saved'}],title:'Reviewed',remove_sender:true})")},
@@ -1220,6 +1272,20 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   Q4T_CHECK(widget.GetString("type") == "widget" &&
             widget.Find("widget")->IsObject());
   const auto id = *widget.Find("id");
+  const auto renamed_event = dispatch(access, "rename", {}, id, true);
+  Q4T_CHECK(renamed_event.ok() && renamed_event.value.array.size() == 1);
+  const auto& update = renamed_event.value.array.front();
+  const auto& header = *update.Find("thread");
+  Q4T_CHECK(update.GetString("type") == "thread.updated" &&
+            header.GetString("title") == "Review in progress");
+  const auto& page = *header.Find("items");
+  Q4T_CHECK(page.GetArray("data")->array.empty() && !page.GetBool("has_more") &&
+            !page.Has("after"));
+  const auto history = chatkit_detail::BrowserOperation(
+      objects, access, grant, "threads.get_by_id",
+      Object({{"thread_id", String(put.id)}}));
+  Q4T_CHECK(history.ok() && OutputJson(*history.value.Find("items")->GetArray(
+                                "data")) == OutputJson(Array({widget})));
   Q4T_CHECK(dispatch(access, "invalid", {}, id, false).http_status == 502);
   Q4T_CHECK(dispatch(access, "read", {}, id, false).http_status == 502);
   auto check = dispatch(access, "read", {}, id, true);
@@ -1281,7 +1347,9 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
             events[2].GetString("type") == "thread.updated");
   auto saved = chatkit_detail::ReadThread(objects, access, put.id, &grant);
   Q4T_CHECK(saved.ok());
-  const auto thread = chatkit_detail::ClientThread(*saved.value.Find("data"));
+  const auto& data = *saved.value.Find("data");
+  const auto thread = chatkit_detail::ClientThread(*data.Find("thread"),
+                                                   data.GetArray("items"));
   Q4T_CHECK(thread.GetString("title") == "Reviewed" &&
             thread.Find("items")->GetArray("data")->array.empty() &&
             OutputJson(thread) == OutputJson(*events[2].Find("thread")));
