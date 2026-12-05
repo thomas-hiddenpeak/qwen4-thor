@@ -1,0 +1,142 @@
+{
+  "source_matrix_sha256": "94d99e235017fa3a2a03485dc74d6158fdcf9df0df8f679fdbd4b6f3c733fe55",
+  "matrix_sha256": "5ffef595d7ff8f4f386f1feaf41dc4b576d5e113db6189275971fad02cebfe8b",
+  "typed_stream_pairs": 30,
+  "newly_credited_pairs": 11,
+  "reused_streams": [
+    {
+      "method": "POST",
+      "path": "/audio/transcriptions",
+      "sdk": "python-2.8.1",
+      "trace": "req-cee0b66e5649619364eef687c1d977b0",
+      "revision": 602,
+      "capture": "serve-transcription-discovery-20261128/sdk-wire/python-2.8.1.json",
+      "capture_sha256": "5b1692ef456a85f5d91a8acd81451e305d581524a8de0959d2fb3d255b85deb4",
+      "receipt": "serve-transcription-discovery-20261128/clients.json",
+      "receipt_sha256": "fd6b8be5268818f0b4b7e32c5577c080205ea0b74bbf4b89b16db12ad1f906df"
+    },
+    {
+      "method": "POST",
+      "path": "/audio/transcriptions",
+      "sdk": "python-2.33.0",
+      "trace": "req-ba0a4ee73eea3da5f54dafbedc72fbf7",
+      "revision": 602,
+      "capture": "serve-transcription-discovery-20261128/sdk-wire/python-2.33.0.json",
+      "capture_sha256": "7c709373633b2c495b36cf093a67c070c20427f7f52c6c8c409730ab9efc8da8",
+      "receipt": "serve-transcription-discovery-20261128/clients.json",
+      "receipt_sha256": "fd6b8be5268818f0b4b7e32c5577c080205ea0b74bbf4b89b16db12ad1f906df"
+    },
+    {
+      "method": "POST",
+      "path": "/audio/transcriptions",
+      "sdk": "python-3.42.1",
+      "trace": "req-90f6342583cbe3ab7985de7e294551e9",
+      "revision": 602,
+      "capture": "serve-transcription-discovery-20261128/sdk-wire/python-3.42.1.json",
+      "capture_sha256": "d672ed3b7f5922ae4f238228024848d85b119a586e31af6fff853d0cc381c228",
+      "receipt": "serve-transcription-discovery-20261128/clients.json",
+      "receipt_sha256": "fd6b8be5268818f0b4b7e32c5577c080205ea0b74bbf4b89b16db12ad1f906df"
+    },
+    {
+      "method": "POST",
+      "path": "/audio/transcriptions",
+      "sdk": "python-3.55.1",
+      "trace": "req-fae83b5aa06954fbc952e22207b92157",
+      "revision": 602,
+      "capture": "serve-transcription-discovery-20261128/sdk-wire/python-3.55.1.json",
+      "capture_sha256": "66561a713430485a7f633263861a6bbd95ca2de4c0cfe4d7fe05619f6143ad6f",
+      "receipt": "serve-transcription-discovery-20261128/clients.json",
+      "receipt_sha256": "fd6b8be5268818f0b4b7e32c5577c080205ea0b74bbf4b89b16db12ad1f906df"
+    },
+    {
+      "method": "POST",
+      "path": "/audio/transcriptions",
+      "sdk": "node-6.34.0",
+      "trace": "req-d0b196e5a7a2c4ea6d5691b4112a0853",
+      "revision": 602,
+      "capture": "serve-transcription-discovery-20261128/sdk-wire/node-6.34.0.json",
+      "capture_sha256": "be18ad2d991d05d3de576fb8aa527efc86088842aa8256832ab01a4bf139b442",
+      "receipt": "serve-transcription-discovery-20261128/clients.json",
+      "receipt_sha256": "fd6b8be5268818f0b4b7e32c5577c080205ea0b74bbf4b89b16db12ad1f906df"
+    },
+    {
+      "method": "POST",
+      "path": "/audio/transcriptions",
+      "sdk": "node-7.47.0",
+      "trace": "req-d5f5d953216d1e389a2deeb55864b83a",
+      "revision": 602,
+      "capture": "serve-transcription-discovery-20261128/sdk-wire/node-7.47.0.json",
+      "capture_sha256": "0c02f46db5191fd73452312b6e1bca580eb93753e33211ac39cd87c407fa6349",
+      "receipt": "serve-transcription-discovery-20261128/clients.json",
+      "receipt_sha256": "fd6b8be5268818f0b4b7e32c5577c080205ea0b74bbf4b89b16db12ad1f906df"
+    },
+    {
+      "method": "POST",
+      "path": "/responses",
+      "sdk": "python-2.8.1",
+      "trace": "req-97168368490f7a4d5821cd9aa49eb545",
+      "revision": 604,
+      "capture": "serve-interpreter-output-discovery-20261128/sdk-wire/python-2.8.1.json",
+      "capture_sha256": "377e089e0e1893228bc15d97fd1ed538fb910e9b4a085a453ac42b4fd3317c8c",
+      "receipt": "serve-interpreter-output-discovery-20261128/clients.json",
+      "receipt_sha256": "cd8756a78c824ebfc172960c993aad8c16cf51b15af33abbbe0df73aec768736"
+    },
+    {
+      "method": "POST",
+      "path": "/responses",
+      "sdk": "python-2.33.0",
+      "trace": "req-87517bb4dfa1cdc3b0750c0f0b39d786",
+      "revision": 604,
+      "capture": "serve-interpreter-output-discovery-20261128/sdk-wire/python-2.33.0.json",
+      "capture_sha256": "22bf67742976cc03271b22be335123f83ea89af090a1be1446355ccd2e700f39",
+      "receipt": "serve-interpreter-output-discovery-20261128/clients.json",
+      "receipt_sha256": "cd8756a78c824ebfc172960c993aad8c16cf51b15af33abbbe0df73aec768736"
+    },
+    {
+      "method": "POST",
+      "path": "/responses",
+      "sdk": "python-3.42.1",
+      "trace": "req-f9976d9eacd9eb77522bd9389861bba0",
+      "revision": 604,
+      "capture": "serve-interpreter-output-discovery-20261128/sdk-wire/python-3.42.1.json",
+      "capture_sha256": "fe71c055eb3c37517ca6a028af92bf8d22923d2db800f1ad752fca6478498da9",
+      "receipt": "serve-interpreter-output-discovery-20261128/clients.json",
+      "receipt_sha256": "cd8756a78c824ebfc172960c993aad8c16cf51b15af33abbbe0df73aec768736"
+    },
+    {
+      "method": "POST",
+      "path": "/responses",
+      "sdk": "python-3.55.1",
+      "trace": "req-faedcd11647bda22dadd3add124264eb",
+      "revision": 604,
+      "capture": "serve-interpreter-output-discovery-20261128/sdk-wire/python-3.55.1.json",
+      "capture_sha256": "3188bb3bd70b936bfdacaf2484c4cbf76df16377a878118f94b5bdbc4811cf03",
+      "receipt": "serve-interpreter-output-discovery-20261128/clients.json",
+      "receipt_sha256": "cd8756a78c824ebfc172960c993aad8c16cf51b15af33abbbe0df73aec768736"
+    },
+    {
+      "method": "POST",
+      "path": "/responses",
+      "sdk": "node-6.34.0",
+      "trace": "req-f6c2645413c09dee2e624d3e03dfb156",
+      "revision": 604,
+      "capture": "serve-interpreter-output-discovery-20261128/sdk-wire/node-6.34.0.json",
+      "capture_sha256": "27591e159dca807d9267c88af45f6bba18826e2ed7296fc2a53c84a52dd2475b",
+      "receipt": "serve-interpreter-output-discovery-20261128/clients.json",
+      "receipt_sha256": "cd8756a78c824ebfc172960c993aad8c16cf51b15af33abbbe0df73aec768736"
+    },
+    {
+      "method": "POST",
+      "path": "/responses",
+      "sdk": "node-7.47.0",
+      "trace": "req-84d63c0c573a952e7dbfec6ed5096807",
+      "revision": 604,
+      "capture": "serve-interpreter-output-discovery-20261128/sdk-wire/node-7.47.0.json",
+      "capture_sha256": "7e5a1993a94f8b6a15e27128e0483fc0be48f36c3a2f5b9e11181853386290c9",
+      "receipt": "serve-interpreter-output-discovery-20261128/clients.json",
+      "receipt_sha256": "cd8756a78c824ebfc172960c993aad8c16cf51b15af33abbbe0df73aec768736"
+    }
+  ],
+  "additional_model_starts": 0,
+  "additional_sdk_requests": 0
+}

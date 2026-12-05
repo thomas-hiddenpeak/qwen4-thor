@@ -10,7 +10,7 @@ import re
 from tools.serve_audit.sdk_business_evidence import Catalog
 from tools.serve_audit.model_inference_evidence import model_inference_campaigns
 from tools.serve_audit.stream_sdk_evidence import stream_campaigns
-from tools.serve_audit import stored_audio_recovery
+from tools.serve_audit import issued_typed_streams, stored_audio_recovery
 
 
 def require(ok, message):
@@ -354,10 +354,7 @@ def assemble(evidence, directory, verify):
     return table, summary
 
 
-def published_matrix(evidence, directory, verify):
-    if not (directory / 'observations.json').is_file():
-        return assemble(evidence, directory, verify)
-
+def stored_chat_matrix(evidence, directory, verify):
     record, wire = stored_audio_recovery.load(directory)
     baseline = evidence / 'serve-inference-sdk-matrix-20261204'
     require(record['baseline'] == f'{baseline.name}/matrix.csv', 'unknown recovery baseline')
@@ -376,6 +373,27 @@ def published_matrix(evidence, directory, verify):
     }
 
 
+def published_matrix(evidence, directory, verify):
+    receipt = directory / 'issued-streams.json'
+    if receipt.is_file():
+        source = evidence / 'serve-stored-audio-sdk-20261205'
+        original, previous = stored_chat_matrix(evidence, source, verify)
+        versions = previous['sdk_versions']
+        table, coverage = issued_typed_streams.annotate(
+            original, versions, issued_typed_streams.issued_exchanges(evidence, versions))
+        require(read(receipt) == coverage, 'issued typed-stream receipt differs')
+        return table, {
+            **previous,
+            'matrix_sha256': coverage['matrix_sha256'],
+            'issued_stream_source_sha256': coverage['source_matrix_sha256'],
+            'typed_stream_pairs': coverage['typed_stream_pairs'],
+            'reused_issued_streams': len(coverage['reused_streams']),
+        }
+    if (directory / 'observations.json').is_file():
+        return stored_chat_matrix(evidence, directory, verify)
+    return assemble(evidence, directory, verify)
+
+
 if __name__ == '__main__':
     import argparse
     from tools.serve_audit.inference_contract_cases import verify
@@ -385,7 +403,7 @@ if __name__ == '__main__':
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    directory = args.directory or args.evidence / 'serve-stored-audio-sdk-20261205'
+    directory = args.directory or args.evidence / 'serve-issued-stream-matrix-20261205'
     table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))

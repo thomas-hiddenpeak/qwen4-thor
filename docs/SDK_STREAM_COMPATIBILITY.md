@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 均通过了两条实机流式路径。rev602 的转写流含两个说话人的分段，末事件的文本、分段、时长和用量与同一录音的普通响应一致。rev604 的标准 Responses 流含完整的代码解释器调用，以 `response.completed` 结束，随后读回的输出与流终态一致。逐客户端保留了原始请求 ID、发行版本与回执摘要。 [逐请求记录](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
+
 隔离网关故障、监护进程切换到已登记的 rev690 后，四版 Python 与两版 Node 均以 `assistant.audio.id` 引用切换前生成的真实语音。`chat.completions.create(stream=true)` 在六版中各返回 9 个文本增量，拼接结果与原转写完全一致，均有一次 `stop`、相同的 109 个输入 token 和一个 `[DONE]`。该记录验证新建的续聊流。 [回执与原始流](evidence/serve-stored-audio-sdk-20261205/observations.json) · [逐方法矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
 
 显式配置的上游不可用时，新在线查询返回 web_search_provider_unavailable。已有来源仍在保留期内时，external_web_access=false 的请求可使用它；故障后的 Responses SSE 终态含原页面引用。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
