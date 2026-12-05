@@ -1,0 +1,97 @@
+{
+  "scope": "Authenticated assistant.audio.id in Chat histories using string, split text, refusal parts and independent refusal fields.",
+  "base": "3f785a81a79a3f9617f584e266927202cf45c1ce",
+  "source": "src/server/chat_audio_history.cpp",
+  "tests": "tests/server_chat_audio_output_test.cpp",
+  "retained": {
+    "tests": [
+      {
+        "name": "chat_audio_history_split_text_is_the_same_utterance",
+        "exit": 1,
+        "log": "e4f5d5afb15d361ae68a9d95398ed4da5898fdab3596a47ee2e730c1e408bda0"
+      },
+      {
+        "name": "chat_audio_history_distinct_text_parts_keep_the_scalar_boundary",
+        "exit": 1,
+        "log": "dffae7caf18b939cc7172c40e92b6705dd12e67532e1d6068dff9a185c640876"
+      },
+      {
+        "name": "chat_audio_history_refusal_parts_remain_renderable",
+        "exit": 1,
+        "log": "4d545ce1884c0858688b3fbeb62cc48e073947a4d2956b5a392913303679590c"
+      }
+    ],
+    "inputs": {
+      "src/server/chat_audio_history.cpp": "1fa4824f3e5580a872523ec1fa689694552dd5e40acd5b8316894bc59103ab4b",
+      "tests/server_chat_audio_output_test.cpp": "887953299fa119428721902d31cbf1474de09cb6126b9b16940e1184a0812e42"
+    },
+    "program": "1578396edf43dae5fba36a50102baab5872efb0c2901280ec5b2896c3188044b"
+  },
+  "retained_failures": {
+    "chat_audio_history_split_text_is_the_same_utterance": "CHECK failed: OutputJson(*message.Find(\"content\")) == OutputJson(parts) (line 376)",
+    "chat_audio_history_distinct_text_parts_keep_the_scalar_boundary": "CHECK failed: observed == expected (line 415)",
+    "chat_audio_history_refusal_parts_remain_renderable": "CHECK failed: PrepareChatPrompt(resolved, {}, &prompt, &media, &param) (line 450)"
+  },
+  "candidate": {
+    "tests": [
+      {
+        "name": "chat_audio_history_split_text_is_the_same_utterance",
+        "exit": 0,
+        "log": "677fed40d24d6c928cd5c8761f3914bd19c809406976b86ca988d942c611d5b2"
+      },
+      {
+        "name": "chat_audio_history_distinct_text_parts_keep_the_scalar_boundary",
+        "exit": 0,
+        "log": "b6907822c6e75e6a42743bc609952aa62c6a34b6f7de14d26358c4781c5d82c8"
+      },
+      {
+        "name": "chat_audio_history_refusal_parts_remain_renderable",
+        "exit": 0,
+        "log": "22be447b2fc3fab39e83c11595df7ba7ac7307f66600ae2c256501296620f8e7"
+      },
+      {
+        "name": "chat_audio_output_history_survives_restart_and_is_client_private",
+        "exit": 0,
+        "log": "1b91af3627ba73b4eccb1570cf66ab00eabddf1790be5c7ca86e4b726897fb06"
+      },
+      {
+        "name": "chat_audio_output_history_preserves_additional_text_and_atomic_batch",
+        "exit": 0,
+        "log": "5b9e2676221a802053cc8d957b09ffed732594f78a1607e9c0acf3ea4186899a"
+      },
+      {
+        "name": "chat_audio_output_history_rejects_incomplete_receipt_and_expired_publish",
+        "exit": 0,
+        "log": "f4943df96620bcfac7dfe71595ea1011d22e2bd31bbc1696f367ad6ca16aaa68"
+      },
+      {
+        "name": "chat_audio_output_history_shape_never_bypasses_resolution",
+        "exit": 0,
+        "log": "7503e4b1f55684821b08e73896f49239bd306cd007456488d90ffe15ab0c5730"
+      },
+      {
+        "name": "chat_audio_output_attachment_preserves_tool_refusal_and_schema_text",
+        "exit": 0,
+        "log": "2d0354a37de441e26d8c30e0698f42bcd12a33d3bc94acb99a81d0ca0d1e8c1d"
+      }
+    ],
+    "inputs": {
+      "src/server/chat_audio_history.cpp": "edd2f5b22daa71378bb4de664a21e123f00fa33b27d814d1b9eb51751acb24f5",
+      "tests/server_chat_audio_output_test.cpp": "887953299fa119428721902d31cbf1474de09cb6126b9b16940e1184a0812e42"
+    },
+    "program": "a10cb723dc4860eba62c33323ae2b8a084a4e656b4c7fa82fc0099dda9ec0b0f"
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "source_anchor": "edd2f5b22daa71378bb4de664a21e123f00fa33b27d814d1b9eb51751acb24f5",
+  "gpu_model_starts": 0
+}

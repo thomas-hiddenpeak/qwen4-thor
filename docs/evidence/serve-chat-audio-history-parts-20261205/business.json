@@ -1,0 +1,274 @@
+{
+  "source_commit": "fe9dbd6d49a951b91ad95f4f1c8518b080cfb598",
+  "native_build": {
+    "source": "fe9dbd6d49a951b91ad95f4f1c8518b080cfb598",
+    "executable": "fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054",
+    "protocol": "52f1ea4b21a7b618c046387f1a753703f7b4daf7ed0f57f2b9661455f05d3137",
+    "predecessor": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+    "prior_protocol": "fcafd10bf56dab2aa3bde70f0f50654438bde8bad0b21fe4f7a4b1adf9ccb5f0",
+    "inputs": 1351,
+    "inputs_sha256": "fc99b0ab8290bc3bb7bf46378d39bcc5e35a5b1ee710c2dbb70f7de7650e0ad3",
+    "compiled_protocol_files": 1124,
+    "compiled_protocol_sources_sha256": "c88dfa717b743ff926f8a62735c3a953cdce92f3e71f757602c73933320d6ba7",
+    "changed_compiled": [
+      "src/server/chat_audio_history.cpp"
+    ],
+    "warnings": 0,
+    "cpu": "bb9d1594d1d65bbd99c9420ef7be3df9f12256d356290441ae714f1761fbc44f",
+    "inventory": "7ad15dd733203b34142d688466529f3893f1458a54229fb5f6922579269ee6cd",
+    "build_log": "3249680ce3f8c1cce0942cd5cb47d4d5a22d1bc556de897da980413d5f350393",
+    "production_issued": false
+  },
+  "installed_at_test": {
+    "revision": 690,
+    "manifest": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+    "desired": "STOPPED"
+  },
+  "role_results": {
+    "primary": {
+      "model_pid": 1554014,
+      "model_exit": 0,
+      "ports_free": true,
+      "command": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "configuration": "80e351fa4b8b7e65362bf65a407c6e1e4ae90632108db17eb64d5d18e9f65065",
+      "sdk": "3.55.1",
+      "sdk_sha256": "69ef90dcf18072ab192e33130b5d69cc408d1c842ca222a177602ba7edca62b6",
+      "sdk_requests": 12,
+      "audio_id": "audio_2fe437413bf64447b75095215cedbc6d",
+      "audio": {
+        "format": "wav",
+        "rate": 24000,
+        "samples": 90240,
+        "audio_tokens": 752,
+        "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+        "transcript": "Hello, this is a native speech test."
+      },
+      "previews": {
+        "plain": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "scalar": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "split": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "distinct_scalar": {
+          "bytes": 541,
+          "tokens": 113,
+          "prompt_sha256": "516acef514df5fb599e971f6de302635112604b95fd1f3b5e2ed7be8cb03fb7c",
+          "token_ids_sha256": "70a5d234fe2e4268a33932a9730138a4b82fc1364eff35b7e0ff600b64e6c6f9"
+        },
+        "distinct_parts": {
+          "bytes": 541,
+          "tokens": 113,
+          "prompt_sha256": "516acef514df5fb599e971f6de302635112604b95fd1f3b5e2ed7be8cb03fb7c",
+          "token_ids_sha256": "70a5d234fe2e4268a33932a9730138a4b82fc1364eff35b7e0ff600b64e6c6f9"
+        },
+        "equal_refusal": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "distinct_refusal": {
+          "bytes": 542,
+          "tokens": 113,
+          "prompt_sha256": "4a86fe1beed716c148c6a8e7ac53388092e52d2b75ae4059fd9694786f95d970",
+          "token_ids_sha256": "98acd41670dc4773122b266fcd2343d634cebff0b8c7ec8fb044164c91ae3a5a"
+        },
+        "separate_refusal": {
+          "bytes": 542,
+          "tokens": 113,
+          "prompt_sha256": "4a86fe1beed716c148c6a8e7ac53388092e52d2b75ae4059fd9694786f95d970",
+          "token_ids_sha256": "98acd41670dc4773122b266fcd2343d634cebff0b8c7ec8fb044164c91ae3a5a"
+        }
+      },
+      "foreign_status": 404,
+      "foreign_param": "messages[0].audio.id",
+      "independent_answer": "42",
+      "continuation": "Hello, this is a native speech test.",
+      "finish": [
+        "stop"
+      ],
+      "stream_text_events": 9,
+      "stream_prompt_tokens": 109,
+      "native_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91"
+    },
+    "light": {
+      "model_pid": 1555175,
+      "model_exit": 0,
+      "ports_free": true,
+      "command": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "configuration": "6f706aaf712b3e0916e867e53edab5fb09c852ea64e1764652679aee26471e5c",
+      "sdk": "3.55.1",
+      "sdk_sha256": "dcb4d500c7ad6ae6c954717a3e922c220cc0a6021809dd7d9ba69c89f3d8c9c8",
+      "sdk_requests": 12,
+      "audio_id": "audio_04b51938f454eef478fa04dd63db37c6",
+      "audio": {
+        "format": "wav",
+        "rate": 24000,
+        "samples": 90240,
+        "audio_tokens": 752,
+        "wav_sha256": "1afa706c874f5b0222693da335211bd40c53b8355f624d26c50e91bdb25c7250",
+        "transcript": "Hello, this is a native speech test."
+      },
+      "previews": {
+        "plain": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "scalar": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "split": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "distinct_scalar": {
+          "bytes": 541,
+          "tokens": 113,
+          "prompt_sha256": "516acef514df5fb599e971f6de302635112604b95fd1f3b5e2ed7be8cb03fb7c",
+          "token_ids_sha256": "70a5d234fe2e4268a33932a9730138a4b82fc1364eff35b7e0ff600b64e6c6f9"
+        },
+        "distinct_parts": {
+          "bytes": 541,
+          "tokens": 113,
+          "prompt_sha256": "516acef514df5fb599e971f6de302635112604b95fd1f3b5e2ed7be8cb03fb7c",
+          "token_ids_sha256": "70a5d234fe2e4268a33932a9730138a4b82fc1364eff35b7e0ff600b64e6c6f9"
+        },
+        "equal_refusal": {
+          "bytes": 526,
+          "tokens": 109,
+          "prompt_sha256": "127d2e7425bab7531315dc2bcaa0b2a2157991cf8f7de7c5e9a4f125240e3019",
+          "token_ids_sha256": "a6de3266a5096382dfbc428fe562611b251ebe404ed82f03b6f793fff0f5574f"
+        },
+        "distinct_refusal": {
+          "bytes": 542,
+          "tokens": 113,
+          "prompt_sha256": "4a86fe1beed716c148c6a8e7ac53388092e52d2b75ae4059fd9694786f95d970",
+          "token_ids_sha256": "98acd41670dc4773122b266fcd2343d634cebff0b8c7ec8fb044164c91ae3a5a"
+        },
+        "separate_refusal": {
+          "bytes": 542,
+          "tokens": 113,
+          "prompt_sha256": "4a86fe1beed716c148c6a8e7ac53388092e52d2b75ae4059fd9694786f95d970",
+          "token_ids_sha256": "98acd41670dc4773122b266fcd2343d634cebff0b8c7ec8fb044164c91ae3a5a"
+        }
+      },
+      "foreign_status": 404,
+      "foreign_param": "messages[0].audio.id",
+      "independent_answer": "42",
+      "continuation": "Hello, this is a native speech test.",
+      "finish": [
+        "stop"
+      ],
+      "stream_text_events": 9,
+      "stream_prompt_tokens": 109,
+      "native_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91"
+    }
+  },
+  "live_model_starts": 2,
+  "official_sdk_requests": 24,
+  "authenticated_capabilities_reads": 2,
+  "private_client_denials": 2,
+  "strict_nvml_samples": 105,
+  "lease": "717f3ad4d83ac047ec08eb16e5034f68d1a0f2bd53e7b619582f0b0876e5dd27",
+  "both_ports_and_models_released": true,
+  "production_files_unchanged": 20,
+  "release_issued": false,
+  "raw_native_business_sha256": "c578f653261a98e6370e9b475abd19feae6eeccddf773d4c084dbc0c1e8770df",
+  "client_consumer_sha256": "53526bb23b1d19ce4dd9f468de1e84e59243c5620e48b6e3a8aa132254ef76f7",
+  "controller_sha256": "6addf8f46c77df3f56d045c171e1ea2a991ec52885fe5fba28410e0cfef972e0",
+  "official_clients": {
+    "versions": [
+      "python-2.8.1",
+      "node-6.34.0",
+      "python-2.33.0",
+      "node-7.47.0",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "scope": "Replay of the original recorded native HTTP response bytes; outgoing SDK history messages and request bodies individually checked.",
+    "localhost_exchanges": 24,
+    "additional_model_starts": 0,
+    "result_sha256": "b66e27540147334346a951df303faf9a297669c5e4809fd9851d9f5b11ac51b0"
+  },
+  "capacity_verification": {
+    "status": "PASS",
+    "source_commit": "fe9dbd6d49a951b91ad95f4f1c8518b080cfb598",
+    "engine": "fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054",
+    "protocol": "52f1ea4b21a7b618c046387f1a753703f7b4daf7ed0f57f2b9661455f05d3137",
+    "profile_digests": {
+      "primary": "f3b94d6914aa971a2727867feb72c2f0126a6e0e90d3ff95e56cbbb93fd920ee",
+      "light": "765d8effbd5096b53d15985b5d3d57d4897c523671050d7790c7b3e3765cbd03"
+    },
+    "parent_engine": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
+    "prior_profiles": {
+      "primary": "1d5c18093a078563571b7afcfd229367fcf135a096bbef8b6cb8486aa51a11d9",
+      "light": "0f1d179de7b413e422d74dbaf2546e614170987d51130257ba1fa55b3112002e"
+    },
+    "prior_capacity_bytes_reconstructed": true,
+    "accepted_inputs": "769f50dc5cc8602c086fc8de1127c3f3f8d1cfd20eae7cc4ada2ef296d974f68",
+    "registry": "f4b471dbc1c8feeb821053e776c3169adfc8617774125a30ea0ffbed123547d2",
+    "reader_sha256": "905613468402901f7599f7c0b94f0cb6a5117b563cee9d237d4793221fec9317",
+    "negative_controls": {
+      "primary/wrong-wav": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/no-audio": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/stale-audio-id": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/foreign-readable": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/missing-refusal": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/lost-separator": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/open-sse": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/wrong-continuation": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/lost-ordinary-chat": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/foreign-lease": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/failed-cleanup": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/changed-tokens-split": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/changed-tokens-distinct_parts": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/changed-tokens-distinct_refusal": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/absent-receipt": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "primary/other-scope": "profile evidence identity differs",
+      "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+      "light/wrong-wav": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/no-audio": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/stale-audio-id": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/foreign-readable": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/missing-refusal": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/lost-separator": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/open-sse": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/wrong-continuation": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/lost-ordinary-chat": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/foreign-lease": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/failed-cleanup": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/changed-tokens-split": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/changed-tokens-distinct_parts": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/changed-tokens-distinct_refusal": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/absent-receipt": "Scoped audio ID with segmented text, refusal and streaming continuation differs from this capacity",
+      "light/other-scope": "profile evidence identity differs",
+      "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+    },
+    "physical_model_starts": 2,
+    "real_sdk_requests": 24,
+    "capabilities_reads": 2,
+    "model_starts_in_qualification": 0,
+    "release_issued": false
+  },
+  "raw_source_inputs_sha256": "769f50dc5cc8602c086fc8de1127c3f3f8d1cfd20eae7cc4ada2ef296d974f68"
+}

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -163,7 +163,9 @@
         "evidence/serve-responses-budget-fields-20261204/qualification.json",
         "evidence/serve-responses-budget-fields-20261204/managed-recovery.json",
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
+        "evidence/serve-chat-audio-history-parts-20261205/business.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -6034,7 +6036,9 @@
         "evidence/serve-live-outbound-sip-20261201/candidate-sdk-dial.json",
         "evidence/serve-live-outbound-sip-20261201/initial-offer.json",
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
-        "evidence/serve-live-outbound-sip-20261201/profiles.json"
+        "evidence/serve-live-outbound-sip-20261201/profiles.json",
+        "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
+        "evidence/serve-chat-audio-history-parts-20261205/business.json"
       ],
       "release": null,
       "findings": [
@@ -10202,7 +10206,9 @@
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-file-expiration-form-20261204/cpu.json",
         "evidence/serve-file-expiration-form-20261204/business.json",
-        "evidence/serve-version-prepare-history-20261205/business.json"
+        "evidence/serve-version-prepare-history-20261205/business.json",
+        "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
+        "evidence/serve-chat-audio-history-parts-20261205/business.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15136,7 +15142,9 @@
         "evidence/serve-inference-sdk-matrix-20261204/matrix.json",
         "evidence/serve-inference-sdk-matrix-20261204/matrix.csv",
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
-        "evidence/serve-version-prepare-history-20261205/business.json"
+        "evidence/serve-version-prepare-history-20261205/business.json",
+        "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
+        "evidence/serve-chat-audio-history-parts-20261205/business.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -16930,7 +16938,8 @@
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-version-prepare-history-20261205/cpu.json",
         "evidence/serve-version-prepare-history-20261205/profiles.json",
-        "evidence/serve-version-prepare-history-20261205/business.json"
+        "evidence/serve-version-prepare-history-20261205/business.json",
+        "evidence/serve-chat-audio-history-parts-20261205/business.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -26414,5 +26423,18 @@
     "sdk_versions_replayed": 6,
     "loopback_http_requests": 42,
     "package_registered": false
+  },
+  "chat_audio_history_content_parts_20261205": {
+    "cpu": "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
+    "baseline_failures": 3,
+    "candidate_passes": 8,
+    "real_chat_audio": "evidence/serve-chat-audio-history-parts-20261205/business.json",
+    "device_issue": "pending",
+    "live_starts": 2,
+    "sdk_requests": 24,
+    "real_scope_denials": 2,
+    "recorded_client_exchanges": 24,
+    "capacity_negative_controls": 34,
+    "registered_at_test": 690
   }
 }

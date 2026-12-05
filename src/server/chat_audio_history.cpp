@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <ctime>
+#include <string_view>
+#include <utility>
 
 #include "object_protocol.h"
 #include "q4t/server/chat_audio_output.h"
@@ -18,6 +20,69 @@ ObjectReply Invalid(const std::string& param, const std::string& message) {
   auto reply = Error(400, "invalid_request", message);
   reply.value = Object({{"param", String(param)}});
   return reply;
+}
+
+// The prompt renderer joins adjacent text parts without a separator. Compare
+// the whole utterance while retaining the original parts and cache markers.
+bool SameText(const Json& content, std::string_view text) {
+  if (content.IsString()) return content.str == text;
+  if (!content.IsArray()) return false;
+  for (const auto& part : content.array) {
+    const auto* segment = part.Find("text");
+    if (part.GetString("type") != "text" || !segment || !segment->IsString() ||
+        !text.starts_with(segment->str))
+      return false;
+    text.remove_prefix(segment->str.size());
+  }
+  return text.empty();
+}
+
+ObjectReply MergeTranscript(Json& message, const std::string& transcript,
+                            const std::string& message_path) {
+  auto& content = Field(message, "content");
+  if (!content.IsNull() && !content.IsString() && !content.IsArray())
+    return Invalid(message_path + ".content", "Invalid assistant content");
+  const auto* refusal = message.Find("refusal");
+  if (refusal && !refusal->IsString() && !refusal->IsNull())
+    return Invalid(message_path + ".refusal", "Invalid assistant refusal");
+  if ((refusal && refusal->IsString() && refusal->str == transcript) ||
+      SameText(content, transcript))
+    return {};
+
+  if (content.IsArray() && content.array.size() == 1) {
+    const auto& part = content.array.front();
+    const auto* text = part.Find("refusal");
+    if (part.GetString("type") == "refusal" && part.object.size() == 2 &&
+        text && text->IsString()) {
+      if (text->str == transcript) return {};
+      // A refusal part must stand alone. Keep the refusal in its other
+      // standard representation when the audio supplies separate text.
+      auto combined = text->str;
+      if (refusal && refusal->IsString() && !refusal->str.empty() &&
+          refusal->str != combined) {
+        if (!combined.empty()) combined += "\n\n";
+        combined += refusal->str;
+      }
+      content = String(transcript);
+      Set(&message, "refusal", String(std::move(combined)));
+      return {};
+    }
+  }
+  // The template already emits identical content and refusal once. Keep
+  // that behavior in the rendered copy when appending a different utterance.
+  if (refusal && refusal->IsString() && SameText(content, refusal->str))
+    Field(message, "refusal") = {};
+  if (content.IsNull()) {
+    content = String(transcript);
+  } else if (content.IsString()) {
+    if (!content.str.empty()) content.str += '\n';
+    content.str += transcript;
+  } else {
+    auto suffix = SameText(content, "") ? transcript : "\n" + transcript;
+    content.array.push_back(Object(
+        {{"type", String("text")}, {"text", String(std::move(suffix))}}));
+  }
+  return {};
 }
 }  // namespace
 
@@ -87,7 +152,8 @@ ObjectReply ResolveChatAudioHistory(ObjectStore* objects,
     auto& messages = Field(next, "messages").array;
     for (size_t index = 0; index < messages.size(); ++index) {
       auto& message = messages[index];
-      const auto param = "messages[" + std::to_string(index) + "].audio";
+      const auto path = "messages[" + std::to_string(index) + "]";
+      const auto param = path + ".audio";
       std::string id;
       ChatPlanError error;
       const auto parsed = ChatAudioHistoryId(message, &id, &error);
@@ -118,21 +184,8 @@ ObjectReply ResolveChatAudioHistory(ObjectStore* objects,
       if (transcript.size() > (1U << 20) - total_bytes)
         return Invalid(param, "Audio history exceeds text capacity");
       total_bytes += transcript.size();
-      auto& content = Field(message, "content");
-      // Equal text/audio is one utterance. Additional caller-supplied text is
-      // preserved in order, never silently overwritten by the reference.
-      if (content.IsNull()) {
-        if (message.GetString("refusal") != transcript)
-          content = String(transcript);
-      } else if (content.IsString()) {
-        if (content.str != transcript) content.str += "\n" + transcript;
-      } else if (content.IsArray()) {
-        content.array.push_back(
-            Object({{"type", String("text")}, {"text", String(transcript)}}));
-      } else {
-        return Invalid("messages[" + std::to_string(index) + "].content",
-                       "Invalid assistant content");
-      }
+      auto merged = MergeTranscript(message, transcript, path);
+      if (!merged.ok()) return merged;
       std::erase_if(message.object,
                     [](const auto& field) { return field.first == "audio"; });
     }
