@@ -1,0 +1,240 @@
+{
+  "scope": "Measured primary/light capacity, distinct retained rev694 and actual managed rollback",
+  "native_qualification": {
+    "status": "PASS",
+    "source_commit": "6a579caa44de6785c1c4a68091c5211508e01236",
+    "engine": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+    "protocol": "ff6f34df14b3a3593f70c80a14bf5b4f91c0ea5f3c4e0db70546471df8fae8c1",
+    "profile_digests": {
+      "primary": "395cda991dd7151714f214e0c1e999465d9f46457f7d559d6644176e31b59d07",
+      "light": "69fc575d1dd051d10c59b035b3295af3473236fb6f8d9fdb811a5c846cf83879"
+    },
+    "parent_engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
+    "prior_profiles": {
+      "primary": "57e6a3da54c2925f482e2a391ce902451634605ffb5f2c3157d4c74f560013e0",
+      "light": "926f549b07fbf07ee59e036e9a2d23ad9038f42d951daa42fadb155d823a8cd1"
+    },
+    "prior_capacity_bytes_reconstructed": true,
+    "accepted_inputs": "f6d59fe7a9bc3520b11b3bbb55c2cca62cde2c369662443e127232acb9001ea3",
+    "registry": "5546dec01d2cc405c070ea56f09ef1f4c871a33ae429ea289bf7f3efe3d6cb09",
+    "reader_sha256": "f7f745840bcf7e9f0a6e60d790206d6cc431b17fe5c9c53ffd28fa57381bf438",
+    "negative_controls": {
+      "primary/wrong-thread": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/same-second-thread": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/missing-document": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/lost-message": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/deleted-file-readable": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/missing-browser-wire": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/hidden-model-refusal": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/foreign-readable": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/wrong-release": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/lost-business-requests": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/lost-independent-chat": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/foreign-lease": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/wrong-wire": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/failed-cleanup": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/absent-receipt": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "primary/other-scope": "profile evidence identity differs",
+      "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+      "light/wrong-thread": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/same-second-thread": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/missing-document": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/lost-message": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/deleted-file-readable": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/missing-browser-wire": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/hidden-model-refusal": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/foreign-readable": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/wrong-release": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/lost-business-requests": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/lost-independent-chat": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/foreign-lease": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/wrong-wire": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/failed-cleanup": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/absent-receipt": "Signed ChatKit user-message attachments and file-only release query differs from this capacity",
+      "light/other-scope": "profile evidence identity differs",
+      "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+    },
+    "physical_model_starts": 2,
+    "real_sdk_requests": 36,
+    "capabilities_reads": 2,
+    "model_starts_in_qualification": 0,
+    "release_issued": false
+  },
+  "measured_profile_source_sha256": "f6d59fe7a9bc3520b11b3bbb55c2cca62cde2c369662443e127232acb9001ea3",
+  "accepted_source": "6a579caa44de6785c1c4a68091c5211508e01236",
+  "rejected_duplicate": "fallback is not another payload",
+  "candidate_manifest": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
+  "retained_manifest": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+  "automatic_permit": {
+    "format": "q4t-profile-migration-permit-v1",
+    "from_registry": "9c77bd2028f6fa66b0a7f25ee1e82d702c8da5841beeceb3ad212192235aceb3",
+    "to_registry": "94937e4d9dbfdcddd89430b154332f71613e753474b1cf68c3765ca814f6b506",
+    "profiles": {
+      "primary": "627ebdd0badbf29d0b185e98939e8ee5e3e50cef8c49e543ec0b504b62702c1e",
+      "light": "a14aef7989723d111d5ff116c9e0be7928eef5339350cef45f94a11a500bc839"
+    },
+    "from_configuration": {
+      "version": 1,
+      "degrade_below_mib": 8192,
+      "recover_above_mib": 16384,
+      "pressure_seconds": 30,
+      "recovery_seconds": 120,
+      "minimum_light_seconds": 300,
+      "cooldown_seconds": 300,
+      "switches_per_hour": 2,
+      "switches_per_day": 4
+    },
+    "to_configuration": {
+      "version": 1,
+      "degrade_below_mib": 8192,
+      "recover_above_mib": 16384,
+      "pressure_seconds": 30,
+      "recovery_seconds": 120,
+      "minimum_light_seconds": 300,
+      "cooldown_seconds": 300,
+      "switches_per_hour": 2,
+      "switches_per_day": 4
+    },
+    "from_identity": "79c71948d6e562a332ae04e23bb2401763f12986156c6d8fcf993c14f8f58557",
+    "to_identity": "6a1199312b3349d43e7f637b44ad8736b1e887a3fb87ba6bb99a9fd139d443fc",
+    "capabilities_sha256": "dce901e9ee03057009260dd1a1398d3722c89aac44f8079a6593fce40f62bcc9",
+    "automatic": true
+  },
+  "result": {
+    "status": "PASS",
+    "starts": 2,
+    "requests": 11,
+    "sdk_requests": 11,
+    "raw_requests": 0,
+    "normal_stop": true,
+    "ports_free": true,
+    "model_pids": [
+      1696794,
+      1697700
+    ],
+    "same_guardian": true,
+    "consumed": true,
+    "programs": {
+      "primary": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+      "fallback": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571"
+    },
+    "fault_signal": "SIGABRT",
+    "fault_role": "gateway",
+    "stored_thread": {
+      "thread": "cthr_b00d7403557020fa8d8ea90f579ffc9a",
+      "file": "file_b847137c7699e0d60da6d3b3a4f9a37f",
+      "user": "item_41ffd32236b6261986fd4dfc1c6e44da",
+      "message_ids": [
+        "item_41ffd32236b6261986fd4dfc1c6e44da",
+        "msg_8f35793d815f5173f49f06e9c641ba75"
+      ],
+      "management_sha256": "ac7ab77705d19542977b3e7d0398c53e77e85f09df31ecd76fbec841d01bb56f",
+      "answer_sha256": "4a595932ed4ca4f0b63ee5e10dd70dcd3c06304ab64f2ebf2acfcf5e125b3da1",
+      "document_sha256": "114ce98fd413a934f66ab414b4171648a2af9efdd43935f458c74acf25834816"
+    },
+    "primary": {
+      "browser_thread": "cthr_b00d7403557020fa8d8ea90f579ffc9a",
+      "deleted": "file_b847137c7699e0d60da6d3b3a4f9a37f",
+      "revision": 694,
+      "events": [
+        "thread.created",
+        "thread.item.done",
+        "stream_options",
+        "thread.item.added",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.done"
+      ]
+    },
+    "fallback": {
+      "ordinary": "42",
+      "finish": "stop",
+      "foreign_http": 404,
+      "original_grant_read": true,
+      "deleted_file_http": 404,
+      "old_browser_attachment": {
+        "id": "file_b847137c7699e0d60da6d3b3a4f9a37f",
+        "name": "thor-registration.txt",
+        "mime_type": "text/plain",
+        "type": "file",
+        "preview_url": null
+      },
+      "management_bytes_logically_equal": true,
+      "done": true
+    },
+    "protected": 20,
+    "cycle": "737cca3d-f961-4077-a512-8ea2527b7e4d",
+    "request_traces": [
+      "req-2fb2ec00b27ed6890a146b08dc4a5cb6",
+      "req-daf8862740378f180f6056beeea1c8c2",
+      "req-686381c8f87cf31c53351990fb8e7ad5",
+      "req-8f58dc904fa2280b72e7b732468a36df",
+      "req-ac9fb99f0f2eab16655037bdf48a2a96",
+      "req-0b78279d95c0c5a0488de05802ee3b8c",
+      "req-c54c6412c48224b6a1f0655372e72f6a",
+      "req-92bda231933fde495b0e7c05ae7653b1",
+      "req-c558ce645015521301387e95cdafd8eb",
+      "req-a41d3defcba3eb8b8171f7fc4c6b1fc1",
+      "req-bf391d6c2da86303667936ff75d78878"
+    ],
+    "guardian_probe_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "captured_probe_count": 1,
+    "probe_pid": 1697628,
+    "probe_sampled_by_nvml": false,
+    "observer": "9bd01b6dcf0be7906dfa51da09bb399c9367174660800639ac1b32f2ee9c743f",
+    "owned_gpu_pids": [
+      1696794,
+      1697700
+    ],
+    "lease": "7e42f10ee481e7327512216fdf7786931db2b101d10dc00b3b940e6423964fac",
+    "nvml_queries": 384,
+    "lease_status": "COMPLETED"
+  },
+  "probe_witness": {
+    "guardian": 1696703,
+    "executable_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "pid": 1697628,
+    "start_ticks": 464198962,
+    "captured_proc_samples": 8,
+    "nvml_observed": false,
+    "cpu_checks": {
+      "helper_sha256": "9bd01b6dcf0be7906dfa51da09bb399c9367174660800639ac1b32f2ee9c743f",
+      "actual_child_seen": true,
+      "observer_samples": 20,
+      "rejected": [
+        "parent",
+        "pid",
+        "start_ticks",
+        "samples",
+        "inode",
+        "exe",
+        "unknown-gpu",
+        "missing-model",
+        "missing-probe"
+      ],
+      "model_starts": 0
+    }
+  },
+  "earlier_postflight": {
+    "lease_status": "COMPLETED",
+    "verified_monitor_samples": 389,
+    "foreign_conflicts": 0,
+    "client_requests": 11,
+    "extra_lease_owned_pid": 1693871,
+    "gpu_samples_for_extra_pid": 1,
+    "executable_path_available": false,
+    "rejected_condition": "Earlier post-check allowed only the two model PIDs. The probe executable was not captured in that run.",
+    "raw_result_sha256": "0e657f728934fa681338d8efda1f044cb0e813f63c18c22839c192b017e123c8",
+    "lease_sha256": "f839fee3a5bc6d1cf28c19ee5eb20a005f26287bdcf34765e4f99d1437bb7cb1"
+  },
+  "raw_result_sha256": "81087c1835e63f7b5f9e6111bbca65e2dc54f3c9c6f3ca0e9e63810dbac99a1a",
+  "check_count": 34,
+  "release_registered": false
+}

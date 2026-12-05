@@ -26618,6 +26618,14 @@
       694
     ],
     "release_pending": true,
-    "evidence": "evidence/serve-chatkit-attachment-projection-20261205/business.json"
+    "evidence": "evidence/serve-chatkit-attachment-projection-20261205/business.json",
+    "qualification": "evidence/serve-chatkit-attachment-projection-20261205/qualification.json",
+    "managed_recovery": {
+      "starts": 2,
+      "requests": 11,
+      "retained_revision": 694,
+      "independent_chat": "42",
+      "checked_negative_profiles": 34
+    }
   }
 }
