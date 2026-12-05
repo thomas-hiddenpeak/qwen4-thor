@@ -1,6 +1,7 @@
 """Verify recorded native Chat recovery and add its observations to the SDK matrix."""
 import argparse
 import base64
+from collections import Counter
 import csv
 import gzip
 import hashlib
@@ -160,10 +161,12 @@ def matrix(baseline, record, bodies):
         if key[0] in CLIENTS and key[1:] in (('GET', STORED), ('POST', CHAT)):
             require(key not in changes, 'duplicate method and SDK')
             changes.add(key)
-            field = 'post_recovery_http' if row['method'] == 'GET' else 'post_recovery_stream'
-            observations = ([CAMPAIGN + '/200=1', CAMPAIGN + '/404=1']
-                            if row['method'] == 'GET' else [CAMPAIGN])
-            row[field] = ' '.join(row[field].split() + observations)
+            requests = record['readers'][row['sdk']]['requests']
+            statuses = Counter(r['status'] for r in requests if r['method'] == row['method'])
+            observations = [f'{CAMPAIGN}/{code}={count}' for code, count in sorted(statuses.items())]
+            row['post_recovery_http'] = ' '.join(row['post_recovery_http'].split() + observations)
+            if row['method'] == 'POST':
+                row['post_recovery_stream'] = ' '.join(row['post_recovery_stream'].split() + [CAMPAIGN])
         writer.writerow(row)
     require(len(changes) == 2 * len(CLIENTS), 'missing SDK matrix cell')
     return output.getvalue()

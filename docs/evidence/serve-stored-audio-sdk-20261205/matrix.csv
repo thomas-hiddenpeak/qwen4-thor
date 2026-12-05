@@ -401,12 +401,12 @@ GET,/chat/completions,python-3.42.1,resource,200=1,,,,,
 GET,/chat/completions,python-3.55.1,resource,200=1,,,,,
 GET,/chat/completions,node-6.34.0,resource,200=1,,,,,
 GET,/chat/completions,node-7.47.0,resource,200=1,,,,,
-POST,/chat/completions,python-2.8.1,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,
-POST,/chat/completions,python-2.33.0,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,
-POST,/chat/completions,python-3.42.1,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,
-POST,/chat/completions,python-3.55.1,resource,200=27 404=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,
-POST,/chat/completions,node-6.34.0,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,
-POST,/chat/completions,node-7.47.0,resource,200=3,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,batch-gateway-restore/200=1 batch-model-restore/200=1
+POST,/chat/completions,python-2.8.1,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,stored-audio-gateway-rollback/200=1
+POST,/chat/completions,python-2.33.0,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,stored-audio-gateway-rollback/200=1
+POST,/chat/completions,python-3.42.1,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,stored-audio-gateway-rollback/200=1
+POST,/chat/completions,python-3.55.1,resource,200=27 404=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,stored-audio-gateway-rollback/200=2
+POST,/chat/completions,node-6.34.0,resource,200=1,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,stored-audio-gateway-rollback/200=1
+POST,/chat/completions,node-7.47.0,resource,200=3,400/invalid_request/temperature,chat_completions,stored-audio-gateway-rollback,,batch-gateway-restore/200=1 batch-model-restore/200=1 stored-audio-gateway-rollback/200=1
 GET,/chat/completions/{completion_id},python-2.8.1,resource,200=2 404=2,,,,,stored-audio-gateway-rollback/200=1 stored-audio-gateway-rollback/404=1
 GET,/chat/completions/{completion_id},python-2.33.0,resource,200=2 404=2,,,,,stored-audio-gateway-rollback/200=1 stored-audio-gateway-rollback/404=1
 GET,/chat/completions/{completion_id},python-3.42.1,resource,200=2 404=2,,,,,stored-audio-gateway-rollback/200=1 stored-audio-gateway-rollback/404=1

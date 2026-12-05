@@ -38,8 +38,13 @@ class StoredAudioRecoveryTests(unittest.TestCase):
                 key = right['sdk'], right['method'], right['path']
                 changes[key] = {k for k in left if left[k] != right[k]}
         expected = {(s, 'GET', audit.STORED): {'post_recovery_http'} for s in audit.CLIENTS}
-        expected.update({(s, 'POST', audit.CHAT): {'post_recovery_stream'} for s in audit.CLIENTS})
+        expected.update({(s, 'POST', audit.CHAT): {'post_recovery_http', 'post_recovery_stream'}
+                         for s in audit.CLIENTS})
         self.assertEqual(changes, expected)
+        for row in after:
+            if row['method'] == 'POST' and row['path'] == audit.CHAT:
+                submitted = 2 if row['sdk'] == 'python-3.55.1' else 1
+                self.assertIn(f'{audit.CAMPAIGN}/200={submitted}', row['post_recovery_http'].split())
 
     def test_replayed_generation_cannot_count_as_live_recovery(self):
         self.case['device']['fallback']['model_pid'] = self.case['device']['primary']['model_pid']
@@ -53,6 +58,7 @@ class StoredAudioRecoveryTests(unittest.TestCase):
         self.assertEqual(table, (self.directory / 'matrix.csv').read_text())
         self.assertEqual(counts['baseline_matrix_sha256'], audit.digest(self.baseline))
         self.assertEqual(counts['stored_chat_recovery']['private_404s'], 6)
+        self.assertEqual(counts['post_recovery_http_pairs'], 29)
         self.assertEqual(counts['post_recovery_stream_pairs'], 12)
 
     def test_duplicate_request_cannot_be_credited_to_another_reader(self):
