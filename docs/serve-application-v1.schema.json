@@ -40170,8 +40170,7 @@
       },
       "required": [
         "data",
-        "has_more",
-        "after"
+        "has_more"
       ],
       "type": "object"
     },
@@ -40225,9 +40224,6 @@
           ]
         }
       },
-      "required": [
-        "updated_item"
-      ],
       "type": "object"
     },
     "chatkit_browser_output_thread": {
@@ -40317,8 +40313,7 @@
       },
       "required": [
         "data",
-        "has_more",
-        "after"
+        "has_more"
       ],
       "type": "object"
     },

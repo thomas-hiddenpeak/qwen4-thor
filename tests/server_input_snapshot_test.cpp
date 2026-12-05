@@ -8,9 +8,9 @@
 #include <thread>
 
 #include "../src/server/object_protocol.h"
-#include "q4t/server/grammar_process.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/test.h"
+#include "support/object_worker.h"
 
 namespace {
 using namespace q4t::server;
@@ -85,18 +85,6 @@ struct Injection {
   }
   ~Injection() { ObjectWorkerEntryForTesting({}); }
 };
-void Reaped(ObjectStore& objects) {
-  const auto deadline = Clock::now() + 3s;
-  do {
-    detail::PollIsolatedWorkers(IsolatedWorkerDomain::kObjects);
-    const auto health = objects.Health();
-    if (!health.pending && health.workers_started > 0 &&
-        health.workers_started == health.workers_reaped)
-      return;
-    std::this_thread::sleep_for(1ms);
-  } while (Clock::now() < deadline);
-  throw std::runtime_error("snapshot worker was not reaped");
-}
 }  // namespace
 
 Q4T_TEST(input_snapshot_exact_binary_metadata_and_empty_parts_survive_restart) {
@@ -322,7 +310,7 @@ Q4T_TEST(input_snapshot_unknown_stage_commit_is_not_replayed_or_erased) {
             failed.value.GetString("id") == hold.id && reference.id.empty());
   Q4T_CHECK(Save(snapshots, &reference, &hold).commit_unknown &&
             snapshots.Release(Access(), &hold).commit_unknown);
-  Reaped(objects);
+  q4t::test::WaitForRetiredObjectWorker(objects);
   Q4T_CHECK(Count(objects) == 1 && objects.Health().workers_started == 2);
   return true;
 }
@@ -340,7 +328,7 @@ Q4T_TEST(input_snapshot_unknown_publish_recovers_original_root_and_hold) {
             failed.value.GetString("id") == reference.id);
   Q4T_CHECK(Save(snapshots, &reference, &hold).commit_unknown &&
             snapshots.Release(Access(), &hold).commit_unknown);
-  Reaped(objects);
+  q4t::test::WaitForRetiredObjectWorker(objects);
   Q4T_CHECK(Count(objects) == 4);
   InputSnapshot value;
   Q4T_CHECK(Ok(snapshots.Read(Access(), reference, kBinding, {}, &value)) &&
@@ -402,7 +390,7 @@ Q4T_TEST(input_snapshot_actual_lost_cleanup_receipt_keeps_verified_content) {
   Q4T_CHECK(restored.parts == std::vector<std::string>{"actual payload"} &&
             restored.metadata.GetString("text") == "中文" &&
             objects.Health().auxiliary_cleanup_failures == 1);
-  Reaped(objects);
+  q4t::test::WaitForRetiredObjectWorker(objects);
   // A real content validation error retains its cause even when the second
   // read lease's cleanup also loses its receipt in the replacement IO worker.
   const auto bad = snapshots.Read(Access(), reference, Digest("wrong binding"),
@@ -410,7 +398,7 @@ Q4T_TEST(input_snapshot_actual_lost_cleanup_receipt_keeps_verified_content) {
   Q4T_CHECK(bad.code == "input_snapshot_inconsistent" &&
             restored.parts.empty() &&
             objects.Health().auxiliary_cleanup_failures == 2);
-  Reaped(objects);
+  q4t::test::WaitForRetiredObjectWorker(objects);
   Q4T_CHECK(objects.Health().workers_started == 2);
   return true;
 }

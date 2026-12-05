@@ -1,0 +1,144 @@
+{
+  "source_base": "4673306ebbd8852e2af801b876dd7c4f33963142",
+  "registered_before": 692,
+  "scope": "Browser thread headers, JSON rename, workflow SSE title events, nonempty history and page cursors",
+  "reference": {
+    "upstream": {
+      "repository": "openai/chatkit-python",
+      "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+      "files": {
+        "chatkit/types.py": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+        "chatkit/server.py": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+        "LICENSE": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+      }
+    },
+    "version": "1.6.5",
+    "management_response": {
+      "title": "Updated release",
+      "id": "cthr_test",
+      "created_at": "2026-12-05T00:00:00Z",
+      "status": {
+        "type": "active"
+      },
+      "metadata": {},
+      "items": {
+        "data": [],
+        "has_more": false
+      }
+    },
+    "action_event": {
+      "type": "thread.updated",
+      "thread": {
+        "title": "Workflow title",
+        "id": "cthr_test",
+        "created_at": "2026-12-05T00:00:00Z",
+        "status": {
+          "type": "active"
+        },
+        "metadata": {},
+        "items": {
+          "data": [],
+          "has_more": false
+        }
+      }
+    },
+    "stream_types": [
+      "stream_options",
+      "thread.updated"
+    ],
+    "get_items": 20,
+    "get_after": "msg_test_19",
+    "get_header_fields": [
+      "created_at",
+      "id",
+      "items",
+      "metadata",
+      "status"
+    ],
+    "retained_rows": 21
+  },
+  "reference_sha256": "5cfc92e8da5b27a5a951626a2880575bd72400bb7afe41a8ba7e6e7b97bb3431",
+  "reference_driver_sha256": "4eb5d173520222a61c52c7031c2926c02cf975f3586f112d13f56e474205d184",
+  "original_native_failures": [
+    {
+      "name": "chatkit_browser_page_defaults_and_management_zero_are_distinct",
+      "exit": 1,
+      "output": "d4fe7d5693b994c9a4ea6fd8bea4f5ffc9b124acff1663c0375f22ba0a2112f8"
+    },
+    {
+      "name": "chatkit_actions_bind_owner_and_commit_state_with_widget",
+      "exit": 1,
+      "output": "f2acf314b07fd0a845777c86b4c4deadd4f9f054a7141428b9521d75789ea06f"
+    }
+  ],
+  "candidate_native": [
+    {
+      "name": "chatkit_browser_page_defaults_and_management_zero_are_distinct",
+      "exit": 0,
+      "output": "8f226770372e29390df0647cacb35c2330fbfcbd06c68b2415e95ddaf7a5c8ca"
+    },
+    {
+      "name": "chatkit_actions_bind_owner_and_commit_state_with_widget",
+      "exit": 0,
+      "output": "05df6babb71ff0eaf6a1e0c74a477d2217be5e5c4fdde8aa635db8a8b2bf0904"
+    },
+    {
+      "name": "chatkit_browser_thread_headers_follow_public_status_and_title",
+      "exit": 0,
+      "output": "1780061b64d4f057529aeff7bb7a9dc195fae5716f186a5c9504f282bd9af8c9"
+    },
+    {
+      "name": "chatkit_thread_history_enforces_identity_workflow_retention_and_cursors",
+      "exit": 0,
+      "output": "a71bd504396e54c178f2bc8d265c93ea0ab0adcc29a289c47a9d7f7007ba47b9"
+    },
+    {
+      "name": "chatkit_feedback_is_atomic_tenant_scoped_and_durable",
+      "exit": 0,
+      "output": "fb1d60775e77aea47b86ebee3ef39fdb96caee76259fe5d79268e008fb95f258"
+    },
+    {
+      "name": "chatkit_migrates_pending_calls_from_earlier_thread_turns",
+      "exit": 0,
+      "output": "81c15ec4a0987223b0872f88801e0ae1ffce0ab5c1644a0b0e4dd53c746e6ced"
+    },
+    {
+      "name": "chatkit_generation_errors_finish_only_a_delivered_browser_stream",
+      "exit": 0,
+      "output": "2dceb024be14a490e3109c6bde251370c61895ef29822d8725007f093eddb6e7"
+    },
+    {
+      "name": "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+      "exit": 0,
+      "output": "45056d203f65739c981b581f5ce809c5a980a852d7991d5920575631aa0561c7"
+    },
+    {
+      "name": "chatkit_browser_request_shapes_cover_every_operation",
+      "exit": 0,
+      "output": "a4eb92e74522b6802869e55292deadfb0ec37cd4c2d8fe81096db1ef1af6665a"
+    }
+  ],
+  "compiled_units_sha256": {
+    "src/server/chatkit_client.cpp": "7b3ce666a0ed8da1834590d5e27faaf02dc9019c3db92322e4a66cf6d275d711",
+    "src/server/chatkit_thread_state.cpp": "fe65fce39896e39eac2be9b6c87e75c20f98154e18d4313cb6a4f1d2b67c4609",
+    "src/server/chatkit_threads.cpp": "9782ac233fae55121f0ea6572df1fb120c677bafc1272d66c270bba39c107e00",
+    "src/server/chatkit_actions.cpp": "9d1950e66474053933b583ed939eeacdc035f5858e9de92a772951cdb1dc955f",
+    "tests/server_chatkit_test.cpp": "d341c5e371d0c6fba7ee769f6cac9951d01809e0a9e5cb4ddad9c1ebe63a6c2a",
+    "src/server/chatkit_thread_state.h": "0b2630b0b416791d578247548c697fca51bef6df33883db35bc98d6b68f6d718"
+  },
+  "native_result_sha256": "dd26503affd798aba68ac347793aa3aec8a7021ac581ca8ece1667dce07f9c33",
+  "related_python_checks": 16,
+  "related_python_log_sha256": "9aa93753b9ab48c248183981fdc8678fdf23ce8f63f829d54b7ac22420a0f8ff",
+  "source_inventory": {
+    "current": true,
+    "negative_checks": 41
+  },
+  "first_harness_result": {
+    "cause": "The temporary test translation unit could not find its adjacent public request fixture.",
+    "fixture": "tests/fixtures/chatkit_browser_requests.json",
+    "fixture_sha256": "da08cd41fb48b44cb80ff1da97dd585f988529212ad021db09edeebdddf3666c",
+    "log_sha256": "5088db70d46cf21b01cab6718c74b606b05e4fb2fe10eb6e729ca185234afbce"
+  },
+  "targeted_host_status": "PASS",
+  "model_starts_in_host_tests": 0
+}

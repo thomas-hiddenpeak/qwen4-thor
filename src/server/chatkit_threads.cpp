@@ -160,13 +160,8 @@ ObjectReply ClientPage(ObjectStore& objects, const StateAccess& access,
   if (!page.ok()) return page;
   Json data = Array();
   for (const auto& row : page.value.GetArray("data")->array)
-    data.array.push_back(threads ? ClientThread(Object({{"thread", row}}))
-                                 : ClientItem(row));
-  const auto more = page.value.GetBool("has_more");
-  auto after = more ? Field(page.value, "last_id") : Json{};
-  page.value = Object({{"data", std::move(data)},
-                       {"has_more", Boolean(more)},
-                       {"after", std::move(after)}});
+    data.array.push_back(threads ? ClientThread(row) : ClientItem(row));
+  page.value = BrowserPage(std::move(data), page.value.GetBool("has_more"));
   return page;
 }
 // Feedback belongs to the user/workflow-scoped thread. Keep it outside the
@@ -255,7 +250,7 @@ ObjectReply BrowserOperation(ObjectStore& objects, const StateAccess& access,
   auto& data = Field(row.value, "data");
   ObjectReply result;
   if (operation == "threads.get_by_id") {
-    result.value = ClientThread(data);
+    result.value = ClientThread(Field(data, "thread"), data.GetArray("items"));
     return result;
   }
   ObjectRequest write;
@@ -271,7 +266,7 @@ ObjectReply BrowserOperation(ObjectStore& objects, const StateAccess& access,
     if (!title || !title->IsString())
       return Invalid("title", "Expected a thread title");
     Set(&Field(data, "thread"), "title", *title);
-    result.value = ClientThread(data);
+    result.value = ClientThread(Field(data, "thread"));
     write.operation = ObjectOperation::kPut;
     write.expires_at = row.value.GetInt("expires_at");
     write.data = std::move(data);

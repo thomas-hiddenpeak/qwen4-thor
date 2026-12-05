@@ -128,7 +128,7 @@ assert.deepEqual(state.map(e=>e.type),['stream_options','thread.item.replaced'])
 assert.equal(state[1].item.widget.children[0].value,'2');
 const note="reader's \"release report\"\n二次复核";
 const empty=await act(reader,false,'remember',note,widget.id);
-assert.deepEqual(empty,{updated_item:null});
+assert.deepEqual(empty,{});
 const echoed=await act(first,false,'echo_note',null,widget.id);
 assert.equal(echoed.updated_item.widget.children[0].value,note);
 const sdkPage=await (await owner.beta.chatkit.threads.listItems(thread,{order:'asc'}).asResponse()).json();
@@ -180,7 +180,7 @@ assert.equal(finished[2].level,'info');
 assert.equal(finished[3].item_id,widget.id);
 const committed = await snapshot();
 assert.equal(committed.title,title);
-assert.deepEqual(finished[4].thread,committed);
+assert.deepEqual(finished[4].thread, {...committed, items: {data: [], has_more: false}});
 assert.deepEqual(committed.items.data.map(item=>item.id),before.items.data.slice(0,-1).map(item=>item.id));
 const managed = await owner.beta.chatkit.threads.retrieve(thread);
 assert.equal(managed.title,title);

@@ -1,0 +1,71 @@
+{
+  "ci": {
+    "head": "3f681a4cd3d8ce6cfa467e622e3db93653673b6a",
+    "event": "pull_request",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47469796527",
+    "attempt": 1,
+    "failed": [
+      "vector_index_snapshot_unknown_commit_keeps_original_identity",
+      "vector_index_invalid_or_cancelled_write_publishes_nothing",
+      "vector_stores_create_contract_scope_and_atomic_source_validation",
+      "vector_stores_quota_rejection_never_publishes_partial_members",
+      "vector_stores_concurrent_attach_preserves_counts_and_independent_jobs"
+    ],
+    "suite": {
+      "total": 4139,
+      "passed": 4134,
+      "failed": 5
+    },
+    "failed_step_log_sha256": "4b6d54f064336b67d51f66d19a0b5356a2ee603c8c848d95a4f06f58cf732531",
+    "push_same_head": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47469791725",
+    "push_conclusion": "success"
+  },
+  "prior": {
+    "probe": "Original recovery predicate with the existing test-only hook holding child reaping",
+    "read_error": "object_cleanup_pending",
+    "workers_started": 1,
+    "workers_reaped": 0,
+    "expectation_failed": "vector_index_snapshot_unknown_commit_keeps_original_identity",
+    "host_log_sha256": "122b896169a10b215081a56dd4d731bd92399e9161eebaf1b36592bbd63d5cbf"
+  },
+  "corrected": {
+    "scope": "Host fixtures only",
+    "held_read": {
+      "http": 503,
+      "code": "object_cleanup_pending",
+      "exposed_chunks": 0,
+      "workers_started": 1,
+      "workers_reaped": 0
+    },
+    "after_confirmed_reap": {
+      "original_reference_id": true,
+      "bitwise_index_equal": true,
+      "workers_started": 2,
+      "workers_reaped": 1,
+      "mutation_replayed": false
+    },
+    "selected": [
+      "vector_index_snapshot_unknown_commit_keeps_original_identity",
+      "vector_index_snapshot_bytes_and_scope_survive_worker_restart",
+      "vector_index_invalid_or_cancelled_write_publishes_nothing",
+      "vector_stores_create_contract_scope_and_atomic_source_validation",
+      "vector_stores_quota_rejection_never_publishes_partial_members",
+      "vector_stores_concurrent_attach_preserves_counts_and_independent_jobs",
+      "input_snapshot_unknown_stage_commit_is_not_replayed_or_erased",
+      "input_snapshot_unknown_publish_recovers_original_root_and_hold",
+      "binary_unknown_append_recovers_original_decision_without_replay",
+      "input_snapshot_actual_lost_cleanup_receipt_keeps_verified_content"
+    ],
+    "passed": 10,
+    "failed": 0,
+    "main_log_sha256": "66fa087fb5f4a9ed486f6a8eb50de4fe4152490b87405d558ea87fa0e36194a1",
+    "extra_log_sha256": "b320142b926976351f15e63c54b08693e0baf6f9763a77d9e9fb8e15f5d60dd6",
+    "program_sha256": "f3d8cd7485b523a3806a1a375c7514838f52051914beda7099ab573af0b81003",
+    "sources": {
+      "tests/server_vector_index_test.cpp": "562ec0c944d1202a9443093674785dc6e561db444a5a1c982fdaeb7d7e5fe5e6",
+      "tests/server_input_snapshot_test.cpp": "f2f1e552b37bacf0cd9f678a2389cbb5fa26aed332d4285fbaa5d4c9a766835a",
+      "tests/support/object_worker.h": "a718e906a1e8fdf41c6f187e941bd6ea5d895756d883a286befd8202b906c049"
+    },
+    "model_starts": 0
+  }
+}

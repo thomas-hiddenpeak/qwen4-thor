@@ -424,6 +424,9 @@ def business(stage, capabilities):
         params['interruptedRetry'] = dict(release=str(interrupted.RELEASE),
                                           capture=str(stage.out/'interrupted-retry-wire'),
                                           store=command[command.index('--object-store-dir') + 1])
+    if spec.key == BROWSER_KEY:
+        params['legacy_thread_snapshot'] = (
+            plan['binary_sha256'] == package.read(BROWSER_PROOF)['runs']['02']['binary'])
     if spec.actor == frame_profiles.ACTOR:
         params.update(frame_profiles.sdk_parameters(stage))
     if spec.actor == visual_profiles.ACTOR:

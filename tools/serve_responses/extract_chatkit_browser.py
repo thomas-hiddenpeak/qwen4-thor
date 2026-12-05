@@ -65,9 +65,8 @@ def main():
                 raise ValueError('conflicting declaration for ' + key)
         root = wire(schema)
         if name in ('threads_page', 'items_page'):
-            root['required'] = ['data', 'has_more', 'after']
-        elif name == 'sync':
-            root['required'] = ['updated_item']
+            # ChatKitServer omits a null cursor when serializing the final page.
+            root['required'] = ['data', 'has_more']
         definitions[PREFIX + name] = root
     graph = dict(repository='openai/chatkit-python', revision=REVISION, sources_sha256=hashes,
                  pydantic=pydantic.__version__, definitions=definitions)

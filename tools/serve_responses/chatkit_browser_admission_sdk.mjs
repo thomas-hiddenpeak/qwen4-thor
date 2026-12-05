@@ -78,7 +78,11 @@ const title = 'Accepted project record';
 const updated = await send('threads.update', {thread_id: thread, title},
   {metadata: {source: {requests: [2]}}, extension: true});
 assert.equal(updated.status, 200);
-assert.equal((await updated.json()).title, title);
+const renamed = await updated.json();
+assert.equal(renamed.title, title);
+assert.equal(renamed.id, thread);
+assert.deepEqual(renamed.items, {data: [], has_more: false});
+assert.deepEqual(renamed.metadata, {});
 assert.equal((await owner.beta.chatkit.threads.retrieve(thread)).title, title);
 assert.deepEqual(await history(), items);
 await assert.rejects(client(plan.other).beta.chatkit.threads.retrieve(thread), error => error.status === 404);

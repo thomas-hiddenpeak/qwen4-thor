@@ -358,8 +358,9 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
   if (title) {
     Set(&Field(data, "thread"), "title", *title);
     if (streaming)
-      events.array.push_back(Object({{"type", String("thread.updated")},
-                                     {"thread", ClientThread(data)}}));
+      events.array.push_back(
+          Object({{"type", String("thread.updated")},
+                  {"thread", ClientThread(Field(data, "thread"))}}));
   }
   const auto* next_state = run.value.Find("state");
   if (next_state) Set(&data, "action_state", *next_state);
@@ -376,8 +377,13 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
     if (!saved.ok()) return saved;
   }
   ObjectReply reply;
-  reply.value = streaming ? std::move(events)
-                          : Object({{"updated_item", std::move(visible)}});
+  if (streaming) {
+    reply.value = std::move(events);
+  } else {
+    reply.value = Object({});
+    if (!visible.IsNull())
+      Set(&reply.value, "updated_item", std::move(visible));
+  }
   return reply;
 }
 }  // namespace q4t::server::chatkit_detail
