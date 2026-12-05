@@ -27,6 +27,26 @@ def capacity(role):
 
 
 class MediaWikiCapacity(unittest.TestCase):
+    def test_replica_lag_witness_binds_the_real_http_result_to_its_model(self):
+        path = ROOT / 'docs/evidence/serve-mediawiki-fulltext-20261205/replica-lag-capacity.json'
+        report = json.loads(path.read_bytes())
+        for role, observed in report['roles'].items():
+            row = dict(profile=role, identity=dict(binary_sha256=report['engine'],
+                       protocol_sha256=report['protocol']),
+                       environment=dict(lease_result_sha256=observed['lease_sha256']),
+                       business=dict(live=dict(observation=observed, acceptance_sha256=report['accepted_inputs'],
+                           evidence_sha256={live.MEDIAWIKI_LAG_RECEIPT: ledger.digest(observed)})))
+            customer = live.mediawiki_lag_witness(row)['customer']
+            if role == 'light':
+                self.assertEqual(customer['upstream_error']['code'], 'web_search_provider_unavailable')
+                self.assertEqual(customer['statuses'], [503, 200, 200, 200, 404])
+            else:
+                self.assertEqual(customer['denial']['code'], 'web_search_not_configured')
+                self.assertEqual(customer['answers'], ['42', '42'])
+            row['identity']['binary_sha256'] = report['prior']
+            with self.assertRaises(ValueError):
+                live.mediawiki_lag_witness(row)
+
     def test_full_text_requires_the_registered_capacity_and_its_default_business(self):
         path = ROOT / 'docs/evidence/serve-mediawiki-fulltext-20261205/capacity.json'
         report = json.loads(path.read_bytes())

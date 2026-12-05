@@ -1,0 +1,248 @@
+{
+  "source": "e8ee3bf85a1d241c7ecb53d5f2c2ea8a5fd9890a",
+  "engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+  "prior": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+  "protocol": "77e2da1d8a18662a3c69d2eef392a13eff8595f1b4ecfa358e614112cdd5e32b",
+  "accepted_inputs": "7c93791d418154883feeff376a6db9ac013a1d9d43cfaf9132a15ead57df21de",
+  "profile_sha256": {
+    "primary": "0c47a661ee0f5ba0f36f3fc198f1ad413f070f105d2cb8abaac468837faca034",
+    "light": "1e61ce77d38bac4a36daa017cd5cf9047e0dd92114aecc3e75fbb62007e76161"
+  },
+  "prior_profiles": {
+    "primary": "45788e24ffb7ab08e1cce45c24879655da4be4d2b2332cc17395db47cabfed7d",
+    "light": "855514769079a639abc520204f1668c0470b92116310ec19e70aed0d7c84e203"
+  },
+  "scope": "The primary used the unconfigured default. The light service isolated replica lag, answered independent Chat, fetched the external source after recovery and served an offline cited answer.",
+  "reviewed_role_sha256": {
+    "primary": "c6f3f059eeb5b7d972155154202c3eab6272ba0fa9f26ece0752712bc0a732c1",
+    "light": "26aaaefb41506b9628b165b109451a36609cf181dc1ff717a153074428ff78d3"
+  },
+  "roles": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+      "protocol": "77e2da1d8a18662a3c69d2eef392a13eff8595f1b4ecfa358e614112cdd5e32b",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+      "retained_profile_sha256": "45788e24ffb7ab08e1cce45c24879655da4be4d2b2332cc17395db47cabfed7d",
+      "lease_sha256": "b15593707d9cc55213c5b90d08782d2591be629b226f1d663c8701d3d979c81a",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123106660352
+      },
+      "configuration_sha256": "6316f78b1b1696fa126e7ae09f33609c08d105b300586a1767cb50cee35105f7",
+      "capabilities_sha256": "8d0be33f0f8a5d91d244466fd72d8a9b4d72deb8addd946cc74e6c1c187d9a8a",
+      "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "service_command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "model_pid": 1765062,
+      "sdk_version": "7.47.0",
+      "customer": {
+        "mode": "default",
+        "statuses": [
+          503,
+          200,
+          200
+        ],
+        "answers": [
+          "42",
+          "42"
+        ],
+        "denial": {
+          "status": 503,
+          "code": "web_search_not_configured"
+        }
+      },
+      "lease_cleanup": true,
+      "prior_recovered_package": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+      "prior_recovery_lease": "a7002335667f7c798b878c01b7691494a216ee028015157f9f24f95b844462d7",
+      "signed_public_error": "0c2c2f8ac1a7c482c4991fbd76077de9831e618a3e39c4dc3514285d965f659f"
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+      "protocol": "77e2da1d8a18662a3c69d2eef392a13eff8595f1b4ecfa358e614112cdd5e32b",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+      "retained_profile_sha256": "855514769079a639abc520204f1668c0470b92116310ec19e70aed0d7c84e203",
+      "lease_sha256": "b15593707d9cc55213c5b90d08782d2591be629b226f1d663c8701d3d979c81a",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 121802465280
+      },
+      "configuration_sha256": "ee5b087d1c2927d58118ed8dec460c6e050a91dc0f271f5859feed23964d9d9c",
+      "capabilities_sha256": "46e8dbcb400c9b97c3081f5f6a943c9b734a0a138ead94d4e22d854b4761dcb9",
+      "normalized_arguments": "2a4397bca1b17ae1e09a8da765a14c74b2840a6b18fb6194f759758312ff6505",
+      "service_command_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "model_pid": 1765801,
+      "sdk_version": "7.47.0",
+      "customer": {
+        "mode": "configured",
+        "statuses": [
+          503,
+          200,
+          200,
+          200,
+          404
+        ],
+        "upstream": [
+          {
+            "query": [
+              "prefixsearch opensearch"
+            ],
+            "response": 200,
+            "bytes": 466,
+            "sha256": "0c2c2f8ac1a7c482c4991fbd76077de9831e618a3e39c4dc3514285d965f659f"
+          },
+          {
+            "query": [
+              "prefixsearch opensearch"
+            ],
+            "response": 200,
+            "bytes": 488,
+            "sha256": "88a02607d3b296d576b4906ebb5411c377fbc95497f983420846dae386e8a957"
+          }
+        ],
+        "upstream_error": {
+          "status": 503,
+          "code": "web_search_provider_unavailable",
+          "message": "Search provider is temporarily unavailable"
+        },
+        "independent": "42",
+        "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+        "source_sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1",
+        "chat": "continuation[source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+        "chat_citations": [
+          {
+            "type": "url_citation",
+            "url_citation": {
+              "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+              "title": "Release notes/1.25 - MediaWiki",
+              "start_index": 12,
+              "end_index": 73
+            }
+          }
+        ],
+        "response": "resp_21c45259e37d8eae553078e89d359797",
+        "offline": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+        "offline_citations": [
+          {
+            "type": "url_citation",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+            "title": "Release notes/1.25 - MediaWiki",
+            "start_index": 13,
+            "end_index": 74
+          }
+        ],
+        "events": 37,
+        "terminal": "response.completed",
+        "peer": 404,
+        "requests": [
+          {
+            "file": "client-01.wire",
+            "status": 503,
+            "path": "/v1/chat/completions",
+            "sha256": "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f"
+          },
+          {
+            "file": "client-02.wire",
+            "status": 200,
+            "path": "/v1/chat/completions",
+            "sha256": "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b"
+          },
+          {
+            "file": "client-03.wire",
+            "status": 200,
+            "path": "/v1/chat/completions",
+            "sha256": "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d"
+          },
+          {
+            "file": "client-04.wire",
+            "status": 200,
+            "path": "/v1/responses",
+            "sha256": "63459031b154e31e1cdfb845584f24bfd4f83b1bce56d9468642209bb729902f"
+          },
+          {
+            "file": "client-05.wire",
+            "status": 404,
+            "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+            "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+          }
+        ]
+      },
+      "lease_cleanup": true,
+      "prior_recovered_package": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+      "prior_recovery_lease": "a7002335667f7c798b878c01b7691494a216ee028015157f9f24f95b844462d7",
+      "signed_public_error": "0c2c2f8ac1a7c482c4991fbd76077de9831e618a3e39c4dc3514285d965f659f"
+    }
+  },
+  "reader": "eec1286d7896bee810263f1257751cf33b8ecb036c2bb91c45f4328cec1b3426",
+  "negative_controls": {
+    "primary/lost-client-outcome": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/wrong-retained-program": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/wrong-api-error": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/missing-physical-start": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/wrong-command": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/wrong-capability": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/changed-default": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/absent-prior-recovery": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/other-lease": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/failed-cleanup": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/absent-receipt": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/wrong-retained-program": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/wrong-api-error": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/missing-physical-start": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/wrong-command": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/wrong-capability": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/changed-default": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/absent-prior-recovery": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/other-lease": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/failed-cleanup": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/absent-receipt": "Wiki replica-lag isolation and source recovery differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "old_records_reconstructed": true
+}
