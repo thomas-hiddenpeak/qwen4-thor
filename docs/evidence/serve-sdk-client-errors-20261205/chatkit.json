@@ -1,0 +1,144 @@
+{
+  "native_client": "node-7.47.0",
+  "lease_sha256": "7e42f10ee481e7327512216fdf7786931db2b101d10dc00b3b940e6423964fac",
+  "qualified_result_sha256": "81087c1835e63f7b5f9e6111bbca65e2dc54f3c9c6f3ca0e9e63810dbac99a1a",
+  "captured_denial": {
+    "method": "GET",
+    "path": "/v1/chatkit/threads/cthr_b00d7403557020fa8d8ea90f579ffc9a",
+    "request_id": "req-c558ce645015521301387e95cdafd8eb",
+    "http_status": 404,
+    "body_utf8": "{\"error\":{\"message\":\"Object not found\",\"type\":\"invalid_request_error\",\"code\":\"object_not_found\",\"param\":null}}"
+  },
+  "source_client_sha256": "ea45102a11b09c5d045a4558aca241ddee0117d6c75e9e52f012059d86453e67",
+  "replay": {
+    "versions": {
+      "python-2.8.1": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "python-2.33.0": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "python-3.42.1": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "python-3.55.1": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "node-6.34.0": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": false,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "node-7.47.0": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": false,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      }
+    },
+    "scope": "Official SDK management page and recorded foreign denial",
+    "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+    "real_managed_result_sha256": "81087c1835e63f7b5f9e6111bbca65e2dc54f3c9c6f3ca0e9e63810dbac99a1a",
+    "original_tls_result_sha256": "316698f4007f7a52d1a0c396ba4d19b2c5957a92d2182262238c2a16a2c5a477",
+    "captured_device_responses": [
+      {
+        "path": "/v1/chatkit/threads/cthr_2c9b843f9c69a5836aa3e80d927ca149/items",
+        "status": 200,
+        "trace": "req-1faad230129ba3d8b7967daf862137a4",
+        "phase": "primary",
+        "sha256": "8ee84443855b2f3ac04f762f160533bd89b0abbfd09d0c6c0a195829b6eeceae"
+      },
+      {
+        "path": "/v1/chatkit/threads/cthr_0085e52e6417b4b5efb1ca0d87d3071b/items",
+        "status": 200,
+        "trace": "req-857eeace80137eb3b1f4ec7859b9a74e",
+        "phase": "light",
+        "sha256": "02854c91651aa87742224ad5ce69b69b73b9ea351472a522bf8fffa93c6c2152"
+      },
+      {
+        "path": "/v1/chatkit/threads/cthr_b00d7403557020fa8d8ea90f579ffc9a/items",
+        "status": 200,
+        "trace": "req-92bda231933fde495b0e7c05ae7653b1",
+        "phase": "fallback",
+        "sha256": "a7dac900011cc21ca306b500fbad416764f185481b191af3f5fbd4aa0b70117e"
+      },
+      {
+        "path": "/v1/chatkit/threads/cthr_b00d7403557020fa8d8ea90f579ffc9a",
+        "status": 404,
+        "trace": "req-c558ce645015521301387e95cdafd8eb",
+        "phase": "fallback",
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ],
+    "same_managed_page_bytes": true,
+    "loopback_exchanges": 24,
+    "native_requests": 0,
+    "model_starts": 0,
+    "sources": {
+      "attachment_reader_check.py": "46ab529ebcaab1ccfec4c2cd384341ba20b6261082c92504885df05492fdce15",
+      "attachment_reader.py": "4e60eed21b57995e477e2b5a724dfb29d80f5bf084232411d0eed48901402fb0",
+      "attachment_reader.mjs": "9a0e4c9fe0d48ec379058d64ecd2eebdb20e5b61a30e9ec5276449a0cacd563b"
+    }
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 696,
+    "version_revision": 277,
+    "profile_revision": 160,
+    "previous_profile_revision": 159,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
+    "fallback": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+    "engine": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous_revision": 694,
+  "exercised_fallback_revision": 694,
+  "registered_from": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+  "source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/348",
+  "source_commit": "248fc5eab11204b1302df1d27335c73bcf228e52",
+  "reviewed_commit": "248fc5eab11204b1302df1d27335c73bcf228e52",
+  "source_merge": "6e1e0af60552d17969d501cad526538287c7486d",
+  "native_source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/347",
+  "native_source": "6a579caa44de6785c1c4a68091c5211508e01236",
+  "native_source_merge": "1f9ef9f6cc2656ec163c3d6dfb5c45ed8ee2584a",
+  "prior_release_record": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/345",
+  "required_methods": 231,
+  "declared_methods": 219,
+  "deferred_resource_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "signed_source_files": 170,
+  "device_lease_sha256": "af121dc0be1b41e27a15b0aeb54402e055bf239f04c2e98ee8ac664479a9d684",
+  "strict_registration_samples": 3607,
+  "publication_input_count": 85,
+  "inputs_sha256": "320fb0c9e726abde061c99c0e320a8a83787747b3bc9d5ad1c40bc50cbed1579",
+  "day": {
+    "source": "248fc5eab11204b1302df1d27335c73bcf228e52",
+    "source_commit": "248fc5eab11204b1302df1d27335c73bcf228e52",
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-src/.q4t-work/chatkit-attachment-projection/accepted-candidate/bundle",
+      "manifest_sha256": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "7b541c1834a1c9996ceb6f85e9298395174e6fb6ecc59e0c82dc86d88f9664e9",
+    "handoff_sha256": "eb4c18c56ba11f4fa2dc1d393c6ba9a54ac0d598391b57cb5790ee859b3e4bc7",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "f5e5709a6ab67484b164efb7e5f970295fbd39f37c3af1f8d0d6c2b2680c1605",
+    "source_files": 738,
+    "checked": true,
+    "checked_at": "2026-12-05T06:34:20.765189+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "2f8db17917f1d9e41cf5358ffa5892db3b0c891ab75de510b95adc076976fc26",
+    "checked": true,
+    "source": "248fc5eab11204b1302df1d27335c73bcf228e52",
+    "service_id": "ff888536-5142-49a6-963f-64eab0bc7640",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "day_owner": "user",
+  "long_run_hours": 0,
+  "real_cold_start": false,
+  "role_business": {
+    "receipt": "business.json",
+    "sha256": "e2ad8fb31908aacacbf123e8703723f2666f7bad06d3c93bfe43c6b84f0ca61c",
+    "model_starts": 2,
+    "client_requests": 36,
+    "discovery_requests": 2,
+    "separate_tls": true,
+    "document_only": {
+      "exact_revision": 2,
+      "tested": 2
+    },
+    "combined": {
+      "native_refusals": 2,
+      "exact_revision": 1
+    }
+  },
+  "cross_version": {
+    "status": "PASS",
+    "source_head": "248fc5eab11204b1302df1d27335c73bcf228e52",
+    "programs": {
+      "primary": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+      "fallback": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571"
+    },
+    "primary_manifest": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
+    "fallback_manifest": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+    "exercised_durable_registration": 694,
+    "stored_thread": {
+      "thread": "cthr_b00d7403557020fa8d8ea90f579ffc9a",
+      "file": "file_b847137c7699e0d60da6d3b3a4f9a37f",
+      "user": "item_41ffd32236b6261986fd4dfc1c6e44da",
+      "message_ids": [
+        "item_41ffd32236b6261986fd4dfc1c6e44da",
+        "msg_8f35793d815f5173f49f06e9c641ba75"
+      ],
+      "management_sha256": "ac7ab77705d19542977b3e7d0398c53e77e85f09df31ecd76fbec841d01bb56f",
+      "answer_sha256": "4a595932ed4ca4f0b63ee5e10dd70dcd3c06304ab64f2ebf2acfcf5e125b3da1",
+      "document_sha256": "114ce98fd413a934f66ab414b4171648a2af9efdd43935f458c74acf25834816"
+    },
+    "primary": {
+      "browser_thread": "cthr_b00d7403557020fa8d8ea90f579ffc9a",
+      "deleted": "file_b847137c7699e0d60da6d3b3a4f9a37f",
+      "revision": 694,
+      "events": [
+        "thread.created",
+        "thread.item.done",
+        "stream_options",
+        "thread.item.added",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.updated",
+        "thread.item.done"
+      ]
+    },
+    "fallback": {
+      "ordinary": "42",
+      "finish": "stop",
+      "foreign_http": 404,
+      "original_grant_read": true,
+      "deleted_file_http": 404,
+      "old_browser_attachment": {
+        "id": "file_b847137c7699e0d60da6d3b3a4f9a37f",
+        "name": "thor-registration.txt",
+        "mime_type": "text/plain",
+        "type": "file",
+        "preview_url": null
+      },
+      "management_bytes_logically_equal": true,
+      "done": true
+    },
+    "same_guardian": true,
+    "real_model_starts": 2,
+    "actual_sdk_requests": 7,
+    "signed_browser_requests": 4,
+    "actual_client_requests": 11,
+    "nvml_queries": 384,
+    "lease_sha256": "7e42f10ee481e7327512216fdf7786931db2b101d10dc00b3b940e6423964fac",
+    "owned_tree_and_ports_released": true,
+    "stored_messages_equal": true,
+    "original_browser_grant_after_switch": true,
+    "raw_managed_result_sha256": "81087c1835e63f7b5f9e6111bbca65e2dc54f3c9c6f3ca0e9e63810dbac99a1a",
+    "verified_publication_origin_sha256": "c1451fbbba16f162a91a0a4fc3551a11d8fea70f4dec8717901cc5dbd0243b19",
+    "production_files_unchanged": 20
+  },
+  "qualification_sha256": "27fe2f201ae24a85888b9a5d4519aac75cf25a4a71cad479bf0348d20cd93c50",
+  "sdk_error_matrix": {
+    "path": "evidence/serve-sdk-client-errors-20261205/matrix.csv",
+    "sha256": "996d0ab9c9465376b369627ea4144e630fd23fe3cfacf2ed70fad00f661f665c",
+    "method_version_rows": 1386,
+    "original_historical_error_pairs": 453,
+    "scoped_device_errors": 7,
+    "scoped_replay_errors": 18
+  },
+  "sdk_management_replay": {
+    "versions": {
+      "python-2.8.1": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "python-2.33.0": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "python-3.42.1": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "python-3.55.1": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": true,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "node-6.34.0": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": false,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      },
+      "node-7.47.0": {
+        "pages": 3,
+        "attachments_checked": 5,
+        "original_message_ids": 6,
+        "strict_python": false,
+        "error_status": 404,
+        "error_code": "object_not_found",
+        "original_traces": [
+          "req-1faad230129ba3d8b7967daf862137a4",
+          "req-857eeace80137eb3b1f4ec7859b9a74e",
+          "req-92bda231933fde495b0e7c05ae7653b1",
+          "req-c558ce645015521301387e95cdafd8eb"
+        ]
+      }
+    },
+    "scope": "Official SDK management page and recorded foreign denial",
+    "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+    "real_managed_result_sha256": "81087c1835e63f7b5f9e6111bbca65e2dc54f3c9c6f3ca0e9e63810dbac99a1a",
+    "original_tls_result_sha256": "316698f4007f7a52d1a0c396ba4d19b2c5957a92d2182262238c2a16a2c5a477",
+    "captured_device_responses": [
+      {
+        "path": "/v1/chatkit/threads/cthr_2c9b843f9c69a5836aa3e80d927ca149/items",
+        "status": 200,
+        "trace": "req-1faad230129ba3d8b7967daf862137a4",
+        "phase": "primary",
+        "sha256": "8ee84443855b2f3ac04f762f160533bd89b0abbfd09d0c6c0a195829b6eeceae"
+      },
+      {
+        "path": "/v1/chatkit/threads/cthr_0085e52e6417b4b5efb1ca0d87d3071b/items",
+        "status": 200,
+        "trace": "req-857eeace80137eb3b1f4ec7859b9a74e",
+        "phase": "light",
+        "sha256": "02854c91651aa87742224ad5ce69b69b73b9ea351472a522bf8fffa93c6c2152"
+      },
+      {
+        "path": "/v1/chatkit/threads/cthr_b00d7403557020fa8d8ea90f579ffc9a/items",
+        "status": 200,
+        "trace": "req-92bda231933fde495b0e7c05ae7653b1",
+        "phase": "fallback",
+        "sha256": "a7dac900011cc21ca306b500fbad416764f185481b191af3f5fbd4aa0b70117e"
+      },
+      {
+        "path": "/v1/chatkit/threads/cthr_b00d7403557020fa8d8ea90f579ffc9a",
+        "status": 404,
+        "trace": "req-c558ce645015521301387e95cdafd8eb",
+        "phase": "fallback",
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      }
+    ],
+    "same_managed_page_bytes": true,
+    "loopback_exchanges": 24,
+    "native_requests": 0,
+    "model_starts": 0,
+    "sources": {
+      "attachment_reader_check.py": "46ab529ebcaab1ccfec4c2cd384341ba20b6261082c92504885df05492fdce15",
+      "attachment_reader.py": "4e60eed21b57995e477e2b5a724dfb29d80f5bf084232411d0eed48901402fb0",
+      "attachment_reader.mjs": "9a0e4c9fe0d48ec379058d64ecd2eebdb20e5b61a30e9ec5276449a0cacd563b"
+    },
+    "local_receipt_sha256": "cb267750170af21cc3093063813f9743510f1a6d6fc8616e4ee048eaf54b2833",
+    "initial_collector_checks": "Two offline archive checks stopped before any client I/O. The published capture includes an extra earlier refusal. The successful reader checks both archive digests and matches each primary/light row."
+  },
+  "request_accounting": {
+    "node_actor_http": 11,
+    "official_sdk_methods": 7,
+    "signed_browser_http": 4,
+    "raw_driver_labels": {
+      "sdk_requests": 11,
+      "raw_requests": 0
+    },
+    "basis": "The original driver grouped all Node actor traffic in its SDK counter. Each direct browser route was classified using the 11 saved method paths and the exercised client implementation."
+  },
+  "recovery_probe": {
+    "live_proc_samples": 8,
+    "signed_executable_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "observed_by_nvml": false,
+    "prior_attempt": "Earlier post-check allowed only the two model PIDs. The probe executable was not captured in that run."
+  }
+}

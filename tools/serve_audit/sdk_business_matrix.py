@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from tools.serve_audit import sdk_error_evidence
 from tools.serve_audit.sdk_business_evidence import Catalog
 from tools.serve_audit.model_inference_evidence import model_inference_campaigns
 from tools.serve_audit.stream_sdk_evidence import stream_campaigns
@@ -375,6 +376,11 @@ def stored_chat_matrix(evidence, directory, verify):
 
 
 def published_matrix(evidence, directory, verify):
+    if (directory / 'sdk-errors.json').is_file():
+        original, previous = published_matrix(evidence, evidence / sdk_error_evidence.BASELINE, verify)
+        table, observed = sdk_error_evidence.build(evidence, directory, original, previous['sdk_versions'])
+        require(observed == read(directory / 'sdk-errors.json'), 'scoped SDK error receipt differs')
+        return table, {**previous, **observed}
     if (directory / 'session-speech.json').is_file():
         source = evidence / 'serve-assistant-streams-20261205'
         original, previous = published_matrix(evidence, source, verify)
@@ -420,7 +426,7 @@ if __name__ == '__main__':
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    directory = args.directory or args.evidence / 'serve-session-speech-streams-20261205'
+    directory = args.directory or args.evidence / sdk_error_evidence.CAMPAIGN
     table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))

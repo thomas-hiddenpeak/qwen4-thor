@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+231 个方法与六版 SDK 的总表保留了全部 1,386 行。原历史状态列已有 453 行包含 4xx，包括 ChatKit 线程以往的 404。新增的两列标明观测来源。设备上 Python 2.8.1 遇到六次语音资源 503，Node 7.47.0 在附件回退后遇到一次跨客户 404。另有 18 条六版 SDK 对这些错误回包的本地回放。 `device_error_context` 和 `replayed_sdk_error` 可分别筛选。 [完整矩阵](evidence/serve-sdk-client-errors-20261205/matrix.csv)
+
+ChatKit 管理接口的附件也经六版 SDK 回放验证。主、轻档的原始页面各含已删除文件的元数据及图片预览，监护回退后的页面含同一登记文件。Python 2.8.1、2.33.0、3.42.1、3.55.1 以严格响应校验读取，Node 6.34.0、7.47.0 使用具名方法读取。每版均保留五个附件出现位置，读到相同消息，并从原始跨客户回包得到 404。24 条本机回环请求复用了设备上的响应。 [SDK 与设备发行回执](evidence/serve-chatkit-attachment-projection-20261205/issued.json)
+
 固定版本的官方 OpenAPI 有 15 个提供 SSE 的推理与应用服务方法。六版 SDK 已验证其中 13 个方法的全部 78 个组合，包括 60 个具名事件接口、12 个通用事件流和 6 个具名 Speech 字节流。图像生成与编辑的 12 个流式组合等待真实后端。发行包将两条 Responses Beta 流表示为标准路径上的 beta 查询参数。浏览器 ChatKit 的验收独立记录。另核对 rev594 的 5 条 Responses Beta 完整流，在 rev694 补验 4 次创建与 3 次原 ID 回读，共 77 个事件，另一个客户的 3 次回读均为 404。按行查看 `typed_device_stream`、`generic_device_stream` 或 `device_byte_stream`。`official_sse_status` 标记完整流已验或等待真实后端。需要机器提取发行号时，三版自由文本未精确返回所需值的客户端通过 agent.text.format 指定 JSON Schema，实测均取得正确整数。Python 3.42.1、3.55.1 及 Node 7.47.0 的 Agents 提供具名方法，其他三版通过公开的通用流接口订阅。所有六版的 Speech 具名方法都返回字节，应用须依次读取 `speech.audio.delta` 并处理 `speech.audio.done`。本次重组的 WAV 通过了原始上传字节与实际 ASR 双重核对。 [实机回执](evidence/serve-session-speech-streams-20261205/session-speech.json) · [完整矩阵](evidence/serve-session-speech-streams-20261205/matrix.csv) · [官方 OpenAPI 固定快照](https://github.com/openai/openai-openapi/blob/926a7b8133226630bac025350e84b0ca5c31d45a/openapi.json)
 
 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 都通过了 Assistants 的三个具名流式入口。创建与回填时可读到相同的工具调用 ID，回填后读到真实发行号 692。六版均收到旧工具步骤的完成事件。若通过最终步骤快照读取，Node 会包含这一步，Python 只含本次订阅中新建的步骤。每条流均核对了 SDK 事件、原始 SSE 和末尾的 `[DONE]`。 [当时的矩阵](evidence/serve-assistant-streams-20261205/matrix.csv) · [六版 SDK 与原始回包](evidence/serve-assistant-streams-20261205/assistant-streams.json)
