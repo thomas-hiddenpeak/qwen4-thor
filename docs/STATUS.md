@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+Thor 已登记 rev694，服务意图为 STOPPED，自动回退包为 rev692。新包带有与实际 ChatKit 回包一致的 OpenAPI。隔离网关异常退出后，同一监护进程切换到旧程序，原会话读取了相同线程、标题和消息，另一客户收到 404，独立流式 Chat 答出 42。四版 Python 和两版 Node SDK 已逐一回放真实的消息列表和越权拒绝响应。登记时模型启动零次。24 小时长稳入口和设备级 NVML 冷启动入口已完成静态预检，长稳实跑由用户安排，设备冷启动待验。 [发行回执](evidence/serve-chatkit-thread-metadata-20261205/issued.json)
+
 在 Thor 的 rev692 上，六版官方 SDK 的三个 Assistants 流式入口均已实测。每个客户端新建线程并启动 Run，从真实模型收到工具调用，用原调用 ID 回填设备发行号 692，再在同一线程发起独立 Run 并答出 42。六次跨客户读取均返回 404。18 条流收到 210 个具名事件。矩阵中有实机流式证据的方法与 SDK 版本组合由 30 增至 48，已有成功回包的方法仍为 219/231。 [逐请求回执](evidence/serve-assistant-streams-20261205/assistant-streams.json) · [当前矩阵](evidence/serve-assistant-streams-20261205/matrix.csv)
 
 公开主机检查在向量索引写入回执丢失后出现 5 项失败。Thor 的 CPU 复现确认，旧进程已启动 1 次、回收 0 次时，续读得到 503。回归用例现先核对这一拒绝，再等待操作系统确认回收，用原 ID 读回逐位相同的索引。10 项相关检查通过，未启动模型。 [失败记录与定向复验](evidence/serve-chatkit-thread-metadata-20261205/host-object-recovery.json)
@@ -2458,13 +2460,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev692**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev692 发行回执](evidence/serve-chat-audio-history-parts-20261205/issued.json)
+本机登记的发行版本为 **rev694**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev694 发行回执](evidence/serve-chatkit-thread-metadata-20261205/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a` |
-| 回退服务包清单 | `0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176` |
-| 默认引擎 | `fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054` |
+| 主服务包清单 | `f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8` |
+| 回退服务包清单 | `b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a` |
+| 默认引擎 | `035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

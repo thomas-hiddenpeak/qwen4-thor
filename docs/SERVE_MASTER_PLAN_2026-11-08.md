@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev694，服务意图为 STOPPED，自动回退包为 rev692。新包带有与实际 ChatKit 回包一致的 OpenAPI。隔离网关异常退出后，同一监护进程切换到旧程序，原会话读取了相同线程、标题和消息，另一客户收到 404，独立流式 Chat 答出 42。四版 Python 和两版 Node SDK 已逐一回放真实的消息列表和越权拒绝响应。登记时模型启动零次。24 小时长稳入口和设备级 NVML 冷启动入口已完成静态预检，长稳实跑由用户安排，设备冷启动待验。 [发行回执](evidence/serve-chatkit-thread-metadata-20261205/issued.json)
+
 A12、Q01 已在同一设备发行版完成六版官方 SDK 的 Assistants 流式工具闭环。原子创建线程和 Run、在已有线程启动 Run、回填工具结果续流各有六条真实记录。18 条流收到 210 个具名事件。矩阵中有实机流式证据的方法与 SDK 版本组合由 30 增至 48，已有成功回包的方法仍为 219/231。 恢复后已有 HTTP 与流式记录的组合分别为 29 和 12。 [业务回执](evidence/serve-assistant-streams-20261205/assistant-streams.json) · [兼容矩阵](evidence/serve-assistant-streams-20261205/matrix.csv)
 
 Thor 已通过 ChatKit 线程标题与历史的原生 TLS 短验。主、轻配置各启动一次，28 次客户端请求覆盖直接改名、流式与同步工作流改名、按原 ID 取回消息和跨客户隔离。两档从真实发行记录各答出 rev692，改名前后的消息 ID 和内容一致。官方 ChatKit 1.6.5 与发布的 OpenAPI 均接受 12 个 JSON 回包和 39 个流式事件。末页省略游标，仅修改标题的同步操作返回空对象。设备登记仍为 rev692。 [设备回执](evidence/serve-chatkit-thread-metadata-20261205/business.json) · [原始回包](evidence/serve-chatkit-thread-metadata-20261205/wire.json.gz)
