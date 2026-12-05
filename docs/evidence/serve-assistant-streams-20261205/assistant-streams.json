@@ -1,0 +1,313 @@
+{
+  "revision": 692,
+  "manifest": "b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a",
+  "engine": "fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054",
+  "protocol": "52f1ea4b21a7b618c046387f1a753703f7b4daf7ed0f57f2b9661455f05d3137",
+  "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "release_receipt": "serve-chat-audio-history-parts-20261205/issued.json",
+  "release_sha256": "a919d59bd36ec5ac2456858d48d42b8a67f887b5bec12c96592d503847c875fd",
+  "publication_sha256": "9e9ab73f53027636b07e9720557517ffef23ba4a448a945878614a8ffef010f8",
+  "baseline_sha256": "5ffef595d7ff8f4f386f1feaf41dc4b576d5e113db6189275971fad02cebfe8b",
+  "wire_sha256": "14c6c841de097385e737aa04ca78b1c6165b46e02d2e38372120fd87f53a1402",
+  "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "sdk_implementations": {
+    "node-6.34.0": {
+      "module": "lib/AssistantStream.mjs",
+      "sha256": "9ad9c296869f241e8195028182910f8b1b23e3f4ee38b7938571f9b0b527dfae"
+    },
+    "node-7.47.0": {
+      "module": "lib/AssistantStream.mjs",
+      "sha256": "0a5bf14c52d32a2988a8f900b0d86a27b0abe56be1b3aa5c97688d2372a6002d"
+    },
+    "python-2.33.0": {
+      "module": "openai/lib/streaming/_assistants.py",
+      "sha256": "2d45928a7998a29408910e714a0ef76fa0566e4464412e49bd7eb6c3f57dc52c"
+    },
+    "python-2.8.1": {
+      "module": "openai/lib/streaming/_assistants.py",
+      "sha256": "2d45928a7998a29408910e714a0ef76fa0566e4464412e49bd7eb6c3f57dc52c"
+    },
+    "python-3.42.1": {
+      "module": "openai/lib/streaming/_assistants.py",
+      "sha256": "2d17b6b84c80f49bc9079effbffdac0b59ea6caf7dfd25765b7b65493c71abe6"
+    },
+    "python-3.55.1": {
+      "module": "openai/lib/streaming/_assistants.py",
+      "sha256": "2d17b6b84c80f49bc9079effbffdac0b59ea6caf7dfd25765b7b65493c71abe6"
+    }
+  },
+  "capture_sources": {
+    "build/assistant-streams/device.py": "c422e597ec14091c58a2857937eafd9196754ac136cceda122378b1c6f169a44",
+    "tools/serve_audit/assistant_stream_business.py": "7e1a1712441b616f99e5f1902df4a6dfde847aef5f8f40b14ce3cc5bf2661e43",
+    "tools/serve_audit/assistant_stream_reader.py": "d068c789593aec81d100b14d636fd5694bd5d1896f0dffd5c9672a50f833ca50",
+    "tools/serve_audit/assistant_stream_reader.mjs": "870fb5534dc580fd084a83630bd922b62225e87b3b1cac0b76cd72c01830c425"
+  },
+  "reviewed_verifier_sha256": "3277db832949b610296500dd100e12502a4dd4f7c417f3441b9e4eb2b580a41c",
+  "device": {
+    "capacity": "primary",
+    "model_starts": 1,
+    "sdk_requests": 30,
+    "strict_samples": 55,
+    "lease_status": "COMPLETED",
+    "worker_reaped": true,
+    "exit": 0,
+    "ports_free": true,
+    "protected_files": 20,
+    "auxiliary_cleanup_failures": 0,
+    "command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+    "arguments": 114,
+    "pid": 1643313,
+    "source_result_sha256": "3edef76a21ab7dcc7114848c1d7f811a9b2383e464d0aafd5fb1760263f4b121",
+    "lease_sha256": "9dec31bb7dad97088f2d92d3e6cab2d5c50eb590468ab8e6337c6b305faee003"
+  },
+  "previous_invalid_budget": {
+    "request": {
+      "assistant_id": "asst_107873070c2212ed3fd0b856f85a1687",
+      "additional_messages": [
+        {
+          "role": "user",
+          "content": "Compute 17 + 25. Reply only with the decimal number."
+        }
+      ],
+      "instructions": "Answer arithmetic requests with only the decimal number.",
+      "max_completion_tokens": 128,
+      "tool_choice": "none",
+      "stream": true
+    },
+    "response": {
+      "error": {
+        "message": "Field exceeds its size bounds",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "max_completion_tokens"
+      }
+    },
+    "status": 400,
+    "completed_tool_result": 692,
+    "original_wire_sha256": {
+      "1.wire": "d3b3d62fb9d653bd7562781f096fb3534c88f8c6b7db2c58d3377e760ccc1343",
+      "2.wire": "ecf7524d85d21d677f9bda796874d0a3de537980747322c34158ebf719e76f02",
+      "3.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "4.wire": "7e5fa2b675adbadbfeae8250ac1eb65c7ac6d05d4b132b2b2c1431116af5506c",
+      "5.wire": "1ceb10cca8763e1fbc158cef5e1cef2ef193da976beb46ffd67cef87e600112e",
+      "5.request": "346fc1dd5262969c4d9656e46f518ee4860f1b919be9ee8f902fc78d8fdef7a0"
+    },
+    "observed_error": "object_not_found",
+    "model_starts": 1,
+    "sdk_requests": 5,
+    "strict_samples": 36,
+    "owned_model_exit": 0,
+    "ports_free": true,
+    "lease_sha256": "1bf73940afcc2c71279e9f969f2718c6cf5d4ded54da9d0b030d8732a563be12",
+    "run_sha256": "dc8e94f66e87f73c55fd8ce5daa45f65876cfbc2570fc3eeefb1a1c78c4c83b1"
+  },
+  "total_model_starts": 2,
+  "total_sdk_requests": 35,
+  "preflight": {
+    "model_starts": 0,
+    "sdk_rehearsal_requests": 30,
+    "noncanonical_lease_output_rejected_before_start": true
+  },
+  "snapshot_semantics": {
+    "python": "A submission records steps created during its subscription. The earlier tool step completion is a typed event.",
+    "node": "The final step snapshots also include the completed earlier tool step."
+  },
+  "first_offline_review": {
+    "python-2.8.1": "passed",
+    "node-6.34.0": "SDK step snapshots differ from this subscription",
+    "python-2.33.0": "passed",
+    "node-7.47.0": "SDK step snapshots differ from this subscription",
+    "python-3.42.1": "passed",
+    "python-3.55.1": "passed"
+  },
+  "coverage": {
+    "matrix_sha256": "55ab0315f5249b6f208fe77ffb0294b41a5ba7a2ff321e530978e7ccc9f166a0",
+    "typed_stream_pairs": 48,
+    "new_assistant_stream_pairs": 18,
+    "assistant_streams": [
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "sdk": "node-6.34.0",
+        "trace": "req-58b9e614d7eb4df5b7c8bf7978c610a7",
+        "terminal": "thread.run.requires_action",
+        "events": 10,
+        "thread": "thread_af4506851491f82d6689b74ca9b285cb",
+        "run": "run_0260f488e34952ee0a292d9d71e7d7fe"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "sdk": "node-6.34.0",
+        "trace": "req-ce234a66c9c5121287a1954a30c2170a",
+        "terminal": "thread.run.completed",
+        "events": 13,
+        "thread": "thread_af4506851491f82d6689b74ca9b285cb",
+        "run": "run_0260f488e34952ee0a292d9d71e7d7fe"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "sdk": "node-6.34.0",
+        "trace": "req-490896e866de77897b1df9fd5f61f99b",
+        "terminal": "thread.run.completed",
+        "events": 12,
+        "thread": "thread_af4506851491f82d6689b74ca9b285cb",
+        "run": "run_dfa3791bc57572b4cb60514e0e2bf26d"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "sdk": "node-7.47.0",
+        "trace": "req-fb0560f12c8aeef37089eea423ea5fbd",
+        "terminal": "thread.run.requires_action",
+        "events": 10,
+        "thread": "thread_f2bbbfc901d8cc323b7fe4e6374cad10",
+        "run": "run_039528a6f087536481456c401f546970"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "sdk": "node-7.47.0",
+        "trace": "req-087783b8cce5b74c3d99285414a152e0",
+        "terminal": "thread.run.completed",
+        "events": 13,
+        "thread": "thread_f2bbbfc901d8cc323b7fe4e6374cad10",
+        "run": "run_039528a6f087536481456c401f546970"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "sdk": "node-7.47.0",
+        "trace": "req-96d43b54e62f499d6bb04df47b5f68d7",
+        "terminal": "thread.run.completed",
+        "events": 12,
+        "thread": "thread_f2bbbfc901d8cc323b7fe4e6374cad10",
+        "run": "run_5608868d0ee896530b35010c99c4252f"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "sdk": "python-2.33.0",
+        "trace": "req-4eb5d0d7cf68ce4f596a164d2e1bbb33",
+        "terminal": "thread.run.requires_action",
+        "events": 10,
+        "thread": "thread_6a840783b78a750f9a71e92c6deddebe",
+        "run": "run_f151d464f8e77d95a109a695eb0c7e2b"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "sdk": "python-2.33.0",
+        "trace": "req-45042f8433d90f44a0aab6de4478a898",
+        "terminal": "thread.run.completed",
+        "events": 13,
+        "thread": "thread_6a840783b78a750f9a71e92c6deddebe",
+        "run": "run_f151d464f8e77d95a109a695eb0c7e2b"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "sdk": "python-2.33.0",
+        "trace": "req-4453a80cbb3d67d8499b493e1b7a20e3",
+        "terminal": "thread.run.completed",
+        "events": 12,
+        "thread": "thread_6a840783b78a750f9a71e92c6deddebe",
+        "run": "run_26419cd490e384532055c624b4d79100"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "sdk": "python-2.8.1",
+        "trace": "req-486b171c2b1e897c4c21b9e09b1e23ff",
+        "terminal": "thread.run.requires_action",
+        "events": 10,
+        "thread": "thread_00259535812197b690728c9e15c0eee8",
+        "run": "run_3bf340e9ea2692a17a62c5874d623482"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "sdk": "python-2.8.1",
+        "trace": "req-6270f15badb88b234c6bf87a2eaeb518",
+        "terminal": "thread.run.completed",
+        "events": 13,
+        "thread": "thread_00259535812197b690728c9e15c0eee8",
+        "run": "run_3bf340e9ea2692a17a62c5874d623482"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "sdk": "python-2.8.1",
+        "trace": "req-2ecb048eb96371964174865e0a126a6a",
+        "terminal": "thread.run.completed",
+        "events": 12,
+        "thread": "thread_00259535812197b690728c9e15c0eee8",
+        "run": "run_fd13a4779629b2a891607cd54d9bd22e"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "sdk": "python-3.42.1",
+        "trace": "req-0bfd12e35ca6e7c23007e822a5583fa7",
+        "terminal": "thread.run.requires_action",
+        "events": 10,
+        "thread": "thread_a35435f0977b5233c6b42427eebd48c6",
+        "run": "run_0b3cc5b01b234015c6c274ae8561364f"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "sdk": "python-3.42.1",
+        "trace": "req-b919cddef0fad3d9c55f8777bae6e15d",
+        "terminal": "thread.run.completed",
+        "events": 13,
+        "thread": "thread_a35435f0977b5233c6b42427eebd48c6",
+        "run": "run_0b3cc5b01b234015c6c274ae8561364f"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "sdk": "python-3.42.1",
+        "trace": "req-ad91bb4962b2848b6a03554705201f9e",
+        "terminal": "thread.run.completed",
+        "events": 12,
+        "thread": "thread_a35435f0977b5233c6b42427eebd48c6",
+        "run": "run_ab0a82e2b341472d439b1e06a7dd7351"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "sdk": "python-3.55.1",
+        "trace": "req-ebb89b7a0d65d87f764c18094c2b686f",
+        "terminal": "thread.run.requires_action",
+        "events": 10,
+        "thread": "thread_1595915767c8c297100fecc504237afb",
+        "run": "run_9592e38b44c3a10c05713b04f207ebd9"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "sdk": "python-3.55.1",
+        "trace": "req-8dcc1fd5129ef0391cc3999d2cf452db",
+        "terminal": "thread.run.completed",
+        "events": 13,
+        "thread": "thread_1595915767c8c297100fecc504237afb",
+        "run": "run_9592e38b44c3a10c05713b04f207ebd9"
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "sdk": "python-3.55.1",
+        "trace": "req-335a1bf3223452329fe2a6132b113b7f",
+        "terminal": "thread.run.completed",
+        "events": 12,
+        "thread": "thread_1595915767c8c297100fecc504237afb",
+        "run": "run_2ae48c1d00dbecba91beee33ebde1876"
+      }
+    ],
+    "sdk_requests": 30,
+    "typed_events": 210
+  }
+}

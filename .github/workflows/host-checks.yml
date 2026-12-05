@@ -194,6 +194,7 @@ jobs:
           tools.serve_audit.test_stored_chat_receipt
           tools.serve_audit.test_stored_audio_recovery
           tools.serve_audit.test_issued_typed_streams
+          tools.serve_audit.test_assistant_stream_evidence
           tools.serve_audit.test_response_handoff_receipt
           tools.serve_audit.test_scope_methods
           tools.serve_audit.test_sdk_business_evidence
