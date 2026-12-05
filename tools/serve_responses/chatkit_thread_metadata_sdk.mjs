@@ -25,7 +25,7 @@ mkdirSync(plan.out, {mode: 0o700});
 async function transport(input, options) {
   const url = new URL(input.url ?? input);
   assert.equal(url.origin, base.origin);
-  assert.ok(url.pathname.startsWith('/v1/') && calls.length < 13);
+  assert.ok(url.pathname.startsWith('/v1/') && calls.length < 14);
   const response = await fetch(input, options);
   const trace = response.headers.get('x-request-id');
   assert.match(trace, /^req-[a-f0-9]{32}$/);
@@ -37,7 +37,8 @@ const client = apiKey => new OpenAI({
   baseURL: plan.base, apiKey, maxRetries: 0, timeout: 60000, fetch: transport
 });
 const owner = client(plan.key);
-const actions = {rename: "progress('Checking release'); text({title:actionContext.action.payload});"};
+const actions = {rename: "if (actionContext.streaming) progress('Checking release'); " +
+  "text({title:actionContext.action.payload});"};
 const file = await owner.files.create({
   purpose: 'user_data', file: new File([JSON.stringify({actions})], 'review.json', {type: 'application/json'})
 });
@@ -100,10 +101,16 @@ assert.deepEqual(events.map(e => e.type), ['stream_options', 'progress_update', 
 assert.equal(events[1].text, 'Checking release');
 const finalHeader = {...header, title: finalTitle};
 assert.deepEqual(events[2].thread, finalHeader);
+const syncTitle = finalTitle + ' (confirmed)';
+const sync = await browser('threads.sync_custom_action', {
+  ...identity, action: {type: 'rename', payload: syncTitle}
+});
+assert.deepEqual(sync, {});
+const confirmed = {...finalHeader, title: syncTitle};
 const final = await browser('threads.get_by_id', identity);
-assert.deepEqual(final, {...finalHeader, items: saved.items});
+assert.deepEqual(final, {...confirmed, items: saved.items});
 const threads = await browser('threads.list', {});
-assert.deepEqual(threads, {data: [finalHeader], has_more: false});
+assert.deepEqual(threads, {data: [confirmed], has_more: false});
 const items = await browser('items.list', {...identity, order: 'asc'});
 assert.deepEqual(items, final.items);
 const managed = await owner.beta.chatkit.threads.listItems(thread, {order: 'asc'});
@@ -115,9 +122,9 @@ const chat = await owner.chat.completions.create({model: plan.model, temperature
   chat_template_kwargs: {enable_thinking: false},
   messages: [{role: 'user', content: 'Compute 17 plus 25. Reply only with the number.'}]});
 assert.equal(chat.choices[0].message.content.trim(), '42');
-assert.equal(calls.length, 13);
-assert.equal(new Set(calls.map(c => c.trace)).size, 13);
+assert.equal(calls.length, 14);
+assert.equal(new Set(calls.map(c => c.trace)).size, 14);
 process.stdout.write(JSON.stringify({sdk: version, release_sha256: sha(source), revision, thread,
   messages: ids, original_items_sha256: sha(JSON.stringify(saved.items)), final_items_sha256: sha(JSON.stringify(final.items)),
   renamed_page: renamed.items, action_page: events[2].thread.items, action_events: events.map(e => e.type),
-  peer_status: 404, chat: '42', calls, wire}));
+  sync_result: sync, peer_status: 404, chat: '42', calls, wire}));

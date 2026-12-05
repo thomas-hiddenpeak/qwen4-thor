@@ -377,8 +377,13 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
     if (!saved.ok()) return saved;
   }
   ObjectReply reply;
-  reply.value = streaming ? std::move(events)
-                          : Object({{"updated_item", std::move(visible)}});
+  if (streaming) {
+    reply.value = std::move(events);
+  } else {
+    reply.value = Object({});
+    if (!visible.IsNull())
+      Set(&reply.value, "updated_item", std::move(visible));
+  }
   return reply;
 }
 }  // namespace q4t::server::chatkit_detail

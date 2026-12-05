@@ -1,6 +1,6 @@
 # 当前状态（2026-12-05）
 
-ChatKit 浏览器改名与工作流标题更新现在只返回线程元数据。原版在有历史的线程上，两种操作都附带旧消息。固定的官方 ChatKit 1.6.5 对同一组输入返回空消息页，按 ID 读取仍得到首批 20 条与下一页游标。两项原版回归失败已保留，候选通过 9 项原生 CPU 检查和 16 项相关客户端检查。设备当前登记为 rev692，候选待原生 TLS 业务短验。 [上游对照及原版复现](./evidence/serve-chatkit-thread-metadata-20261205/cpu.json)
+Thor 已通过 ChatKit 线程标题与历史的原生 TLS 短验。主、轻配置各启动一次，28 次客户端请求覆盖直接改名、流式与同步工作流改名、按原 ID 取回消息和跨客户隔离。两档从真实发行记录各答出 rev692，改名前后的消息 ID 和内容一致。官方 ChatKit 1.6.5 与发布的 OpenAPI 均接受 12 个 JSON 回包和 39 个流式事件。末页省略游标，仅修改标题的同步操作返回空对象。设备登记仍为 rev692。 [设备回执](evidence/serve-chatkit-thread-metadata-20261205/business.json) · [原始回包](evidence/serve-chatkit-thread-metadata-20261205/wire.json.gz)
 
 Thor 已登记 rev692，服务意图为 STOPPED，自动回退包为 rev690。隔离网关故障后，同一监护进程完成切换，旧版按原聊天 ID 取回逐字节一致的 180,524 字节 WAV，并仅凭原音频 ID 完成流式续聊。四版 Python 和两版 Node SDK 均已回放故障前后的真实回包。登记期间模型启动零次。新包的 24 小时长稳入口及设备级 NVML 冷启动入口均已完成静态预检，长稳实跑由用户安排，设备冷启动待验。 [发行回执](evidence/serve-chat-audio-history-parts-20261205/issued.json)
 

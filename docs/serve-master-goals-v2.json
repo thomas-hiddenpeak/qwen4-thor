@@ -26496,12 +26496,18 @@
       "Q01",
       "Q02"
     ],
-    "state": "targeted_host_verified_device_acceptance_pending",
+    "state": "native_tls_primary_and_light_verified_release_pending",
     "registered_revision": 692,
     "official_chatkit": "1.6.5",
     "baseline_failures": 2,
     "native_passed": 9,
-    "client_checks": 16,
-    "evidence": "evidence/serve-chatkit-thread-metadata-20261205/cpu.json"
+    "client_checks": 17,
+    "evidence": "evidence/serve-chatkit-thread-metadata-20261205/cpu.json",
+    "final_model_starts": 2,
+    "final_client_requests": 28,
+    "verified_browser_json_responses": 12,
+    "verified_stream_events": 39,
+    "final_engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
+    "business": "evidence/serve-chatkit-thread-metadata-20261205/business.json"
   }
 }

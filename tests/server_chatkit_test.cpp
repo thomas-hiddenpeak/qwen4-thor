@@ -1281,6 +1281,8 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   const auto& page = *header.Find("items");
   Q4T_CHECK(page.GetArray("data")->array.empty() && !page.GetBool("has_more") &&
             !page.Has("after"));
+  const auto sync_title = dispatch(access, "rename", {}, id, false);
+  Q4T_CHECK(sync_title.ok() && OutputJson(sync_title.value) == "{}");
   const auto history = chatkit_detail::BrowserOperation(
       objects, access, grant, "threads.get_by_id",
       Object({{"thread_id", String(put.id)}}));
