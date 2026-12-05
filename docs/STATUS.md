@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+隔离网关异常退出后，同一监护进程已从修复副本延迟处理的程序切到另一份具备全文搜索的程序。原客户按 ID 读回相同的来源、引用和派生回答，另一客户读两条回答均收到 404，独立流式对话答出 42。两次模型启动、11 个 SDK 请求、401 次设备采样均有记录。rev696 的实际部署与本次自动回退包身份分别保留。下一步在主线检查通过后登记发行。 [跨版本实机回执](evidence/serve-mediawiki-fulltext-20261205/managed-versions.json) · [容量证据](evidence/serve-mediawiki-fulltext-20261205/replica-lag-capacity.json)
+
 实机客户端已验证搜索源延迟只影响相应搜索。轻配置收到 503 后，同一模型继续回答 42。索引恢复后，在线 Chat 与离线流式 Responses 都答出 `continuation`，引用可独立下载的发行说明。默认主配置的两名客户也在搜索返回 503 后正常对话。两档共 8 个 SDK 请求、84 次设备采样。保留的全文搜索程序通过同程序崩溃恢复，两个不同程序之间的切换待验。 [搜索故障与恢复回包](evidence/serve-mediawiki-fulltext-20261205/replica-lag-business.json) · [保留程序的恢复记录](evidence/serve-mediawiki-fulltext-20261205/retained-program-recovery.json)
 
 MediaWiki 的真实副本延迟响应返回 HTTP 200，正文才标明 maxlag。此前服务把这类响应报为 502。候选已能在标题与全文两种模式下向客户端返回 503，原站内部错误文本不会进入回包。旧实现的定向复现失败，新实现与相邻路径共 6 项 CPU 检查通过。下一步在模型运行期间验证客户端回包、同进程对话以及原站恢复后的搜索。 [原站响应与原生回归](evidence/serve-mediawiki-fulltext-20261205/replica-lag.json)
