@@ -5,11 +5,15 @@
 #include <filesystem>
 #include <numeric>
 #include <stdexcept>
+#include <thread>
 
 #include "../src/server/object_protocol.h"
 #include "q4t/server/embedding_assets.h"
+#include "q4t/server/grammar_process.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/lifetime.h"
 #include "q4t/test.h"
+#include "support/object_worker.h"
 
 namespace {
 using namespace q4t::server;
@@ -283,6 +287,8 @@ Q4T_TEST(vector_index_snapshot_unknown_commit_keeps_original_identity) {
   const auto original = Index();
   InputSnapshotRef reference;
   InputSnapshotHold hold;
+  detail::DeferGrammarReapingForTesting(true);
+  ScopeExit resume([] { detail::DeferGrammarReapingForTesting(false); });
   const auto result =
       SaveVectorIndex(snapshots, Access(), original, 60, &reference, &hold);
   Q4T_CHECK(result.commit_unknown && hold.commit_unknown &&
@@ -293,11 +299,29 @@ Q4T_TEST(vector_index_snapshot_unknown_commit_keeps_original_identity) {
           .commit_unknown &&
       reference.id == identity);
   Q4T_CHECK(snapshots.Release(Access(), &hold).commit_unknown);
+  const auto domain = IsolatedWorkerDomain::kObjects;
+  const auto deadline = Clock::now() + 3s;
+  while (!detail::IsolatedCleanupPending(domain) && Clock::now() < deadline)
+    std::this_thread::sleep_for(1ms);
+  Q4T_CHECK(detail::IsolatedCleanupPending(domain));
+
   VectorIndex restored;
+  const auto blocked = ReadVectorIndex(snapshots, Access(), reference,
+                                       original.identity, &restored);
+  Q4T_CHECK(blocked.code == "object_cleanup_pending" &&
+            blocked.http_status == 503 && restored.chunks.empty());
+  const auto held = objects.Health();
+  Q4T_CHECK(held.workers_started == 1 && held.workers_reaped == 0);
+
+  resume.Run();
+  q4t::test::WaitForRetiredObjectWorker(objects);
   Q4T_CHECK(ReadVectorIndex(snapshots, Access(), reference, original.identity,
                             &restored)
                 .ok() &&
             Same(original, restored));
+  const auto recovered = objects.Health();
+  Q4T_CHECK(recovered.workers_started == 2 && recovered.workers_reaped == 1 &&
+            reference.id == identity);
   return true;
 }
 
