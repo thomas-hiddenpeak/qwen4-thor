@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+Thor 已登记 rev692，服务意图为 STOPPED，自动回退包为 rev690。隔离网关故障后，同一监护进程完成切换，旧版按原聊天 ID 取回逐字节一致的 180,524 字节 WAV，并仅凭原音频 ID 完成流式续聊。四版 Python 和两版 Node SDK 均已回放故障前后的真实回包。登记期间模型启动零次。新包的 24 小时长稳入口及设备级 NVML 冷启动入口均已完成静态预检，长稳实跑由用户安排，设备冷启动待验。 [发行回执](evidence/serve-chat-audio-history-parts-20261205/issued.json)
+
 兼容矩阵可用 `python3 -m tools.serve_audit.sdk_business_matrix` 直接重建。当前 1,386 行中，29 个方法与 SDK 版本组合有恢复后 HTTP 回执，12 个有恢复后流式回执。 [用法与历史快照](SDK_METHOD_COMPATIBILITY.md#按方法查真实业务回包)
 
 同一监护进程切换到 rev690 后，四版官方 Python SDK 与两版 Node SDK 都能按原 Chat ID 取回故障前生成的 180,524 字节 WAV，跨客户读取均返回 404。六版只回填音频 ID 的流式续聊均复述原句，各收到 9 个文本增量、一次 `stop`、109 个输入 token 的用量和 `[DONE]`。实机共两次模型启动、21 条请求。 [逐请求回执](evidence/serve-stored-audio-sdk-20261205/observations.json) · [更新后的六版矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
@@ -2448,13 +2450,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev690**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev690 发行回执](evidence/serve-version-prepare-history-20261205/issued.json)
+本机登记的发行版本为 **rev692**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev692 发行回执](evidence/serve-chat-audio-history-parts-20261205/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176` |
-| 回退服务包清单 | `a5387426ffb3fcf0b92bc99091b22863cac57feae5d9cb301fb72879ad44e5fc` |
-| 默认引擎 | `f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa` |
+| 主服务包清单 | `b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a` |
+| 回退服务包清单 | `0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176` |
+| 默认引擎 | `fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
