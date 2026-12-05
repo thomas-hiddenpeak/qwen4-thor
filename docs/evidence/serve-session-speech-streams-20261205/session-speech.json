@@ -1,0 +1,810 @@
+{
+  "revision": 694,
+  "manifest": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+  "engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
+  "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "protocol": "18fd3c1331534ee6dabc8d36af3f34503384b020e0e588bd94b0e725f09cf26b",
+  "release_receipt": "serve-chatkit-thread-metadata-20261205/issued.json",
+  "release_sha256": "337748e98ef7ca2c4fe8f1d46c9ccde56c43f0f86b9b549a737199bcf155259f",
+  "openapi_sha256": "3a5e9909c35baaec998fa69d60541b21b547f782e2a88f3b0191d7b3d79b13bd",
+  "engine_manifest_sha256": "d155ea016843d2c5a4060881d3173cc2ad7fcf1074c6a2a4615601ff6b5a6d26",
+  "engine_schema_path": "declarations/schemas/openapi.json",
+  "baseline_sha256": "55ab0315f5249b6f208fe77ffb0294b41a5ba7a2ff321e530978e7ccc9f166a0",
+  "wire_sha256": "629d788233506e5fe082711fdab8b7a3ad52409f051b86adcacfe9384e4f306c",
+  "source": {
+    "build/agent-stream-scope/device.py": "1695d1508a00ee6a2d61f3a41c7272e8bffcc7c075fd7c63b9b76301e175f37f",
+    "tools/serve_audit/session_speech_business.py": "3fe88703253045946da8695ed1a1afd3ea0da1ad30d7449e70282bd3fb937d77",
+    "tools/serve_audit/session_speech_reader.py": "64bf46490aa72fccf275cc898fbad6a5d3f686c698a076d20c4eb207e92a7b54",
+    "tools/serve_audit/session_speech_reader.mjs": "df3f097ebe02c711a813b374a6a34361bf8b302043a14d9b543027825c855ec5"
+  },
+  "sdk_versions": {
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "speech_result": "HttpxBinaryResponseContent",
+      "speech": {
+        "module": "openai.resources.audio.speech",
+        "sha256": "6a3b2cd0f108e029ce8583b9b46b59128748061e0f0e1db56e143bc38b98ca35"
+      },
+      "agent_create": null
+    },
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "speech_result": "Response",
+      "speech": {
+        "module": "resources/audio/speech.mjs",
+        "sha256": "a8e5e9486b3994b40f581c7fda43b7fa4db3dc26eaf9b5f7a2f841c60f70a14b"
+      },
+      "agent_create": null
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "speech_result": "HttpxBinaryResponseContent",
+      "speech": {
+        "module": "openai.resources.audio.speech",
+        "sha256": "0d66825dc285a997176da595ccb9212f94a655d508458913e1b4f5d79514ee38"
+      },
+      "agent_create": null
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "speech_result": "Response",
+      "speech": {
+        "module": "resources/audio/speech.mjs",
+        "sha256": "b28038d4fa9cf1576a23e81ff02074a8cea8c2f3b21754d99782f20008767ae9"
+      },
+      "agent_create": {
+        "module": "resources/beta/agents/sessions/sessions.mjs",
+        "sha256": "8c11ba76bebb841c89101b31decc450f6ca4b240cf2ba56bc9ef54164184fe8f"
+      }
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "speech_result": "HttpxBinaryResponseContent",
+      "speech": {
+        "module": "openai.resources.audio.speech",
+        "sha256": "2e871dd9db0b6c786350ae27228ee7ddf1344391be130f0e6e9e952f11535018"
+      },
+      "agent_create": {
+        "module": "openai.resources.beta.agents.sessions.sessions",
+        "sha256": "e878b2ffb25b60f4ec182213050bb76d2314339f8d0ffe1f38686307f2a6e0b3"
+      }
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "speech_result": "HttpxBinaryResponseContent",
+      "speech": {
+        "module": "openai.resources.audio.speech",
+        "sha256": "2e871dd9db0b6c786350ae27228ee7ddf1344391be130f0e6e9e952f11535018"
+      },
+      "agent_create": {
+        "module": "openai.resources.beta.agents.sessions.sessions",
+        "sha256": "bcdff0b69ef6b63abe675840467b175dd94dc3b23a7631a3a5a301d6ee46ea82"
+      }
+    }
+  },
+  "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "subscription_source": {
+    "revision": 632,
+    "manifest": "fa5f232bdf0dd83d6fff6a7acd4e60dedd65a4cc9601ae32403a35a6c1f22745",
+    "requests": 163,
+    "transport": "native TLS, issued engine and ingress, two private tenants",
+    "wire": "serve-environment-sdk-20261130/issued-six-sdk-wire.json",
+    "wire_sha256": "3005bdc5838b1f3a1b8c4204cf30b7c1aa246bb90410090d2a80173de8594edd",
+    "receipt": "serve-environment-sdk-20261130/issued-six-sdk.json",
+    "receipt_sha256": "f1dff50dab7bac253a875df27ed73c7199c4794fce3dc47c2a6ae5718ce63649"
+  },
+  "matrix_verifier_sha256": "e746d84ac07d0575410f9f7ea85118b02b931cf33b344c5c917b721b95097646",
+  "device": {
+    "starts": 1,
+    "sdk_requests": 25,
+    "exit": 0,
+    "samples": 177,
+    "ports_free": true,
+    "protected_files": 20,
+    "worker_reaped": true,
+    "lease_status": "COMPLETED",
+    "lease_sha256": "371f42c6a779b95bfa6a2dffc25be06f0aa484389523b7a8627ab1606e60b30d",
+    "plan_sha256": "d8c1843e70d11e242240e332ecfc40bb777f922031e5c1d034ac31e2b81c738e",
+    "source_sha256": "539b83fb0543c657147d0bfa725db425edc8b45c25ac68292b6792864e9405c1",
+    "pid": 1662983,
+    "command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+    "auxiliary_cleanup_failures": 0
+  },
+  "cpu_rehearsal": {
+    "local_requests": 25,
+    "model_starts": 0,
+    "source": "Local rehearsal with a synthetic Agent creation event and a recorded speech waveform."
+  },
+  "beta": {
+    "revision": 694,
+    "manifest": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+    "engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
+    "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+    "protocol": "18fd3c1331534ee6dabc8d36af3f34503384b020e0e588bd94b0e725f09cf26b",
+    "release_receipt": "serve-chatkit-thread-metadata-20261205/issued.json",
+    "release_sha256": "337748e98ef7ca2c4fe8f1d46c9ccde56c43f0f86b9b549a737199bcf155259f",
+    "archived": {
+      "receipt": "serve-responses-sdk-business-20261128/business.json",
+      "receipt_sha256": "4bb4106e0625c3a949bd7010c634811f4c99f203b23ec30b36e469ddd948e65e",
+      "wire_sha256": "3a59a33b6734389b8efcd11ca02ce390485a184adc9ab19e48cb42c23d297735",
+      "revision": 594
+    },
+    "observations": [
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "sdk": "python-3.42.1",
+        "trace": "req-21a6c7f6447eadf23f587b1f0f7575e2",
+        "query": "beta=true&stream=true",
+        "events": 11,
+        "response": "resp_a02c03e1820c37f2e462b90567a5f097",
+        "revision": 594,
+        "source": "archived"
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "sdk": "python-3.55.1",
+        "trace": "req-90b98e50c2570dea824113dbe7fb7e08",
+        "query": "beta=true&stream=true",
+        "events": 11,
+        "response": "resp_2231b74f3ced1b00763521c08b890e12",
+        "revision": 594,
+        "source": "archived"
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "sdk": "python-3.55.1",
+        "trace": "req-67c11a3f792b2ada5c2fbf0bf3584b6e",
+        "query": "beta=true",
+        "events": 11,
+        "response": "resp_32e51a15597b9cc0dc92ec44f95c782d",
+        "revision": 594,
+        "source": "archived"
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "sdk": "node-7.47.0",
+        "trace": "req-92b82e54baf399dd54ab9b12b40712c9",
+        "query": "beta=true&stream=true",
+        "events": 11,
+        "response": "resp_0231b52ff8edd3c1bb7660617d2562da",
+        "revision": 594,
+        "source": "archived"
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "sdk": "node-7.47.0",
+        "trace": "req-29a97eb542d46adb539d92f7283de50d",
+        "query": "beta=true",
+        "events": 11,
+        "response": "resp_0919fa8f8355827be99a0567da0beeb0",
+        "revision": 594,
+        "source": "archived"
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "sdk": "node-6.34.0",
+        "trace": "req-9f23f84d204e1f9ff2c3df5715b5f6cb",
+        "query": "beta=true",
+        "events": 11,
+        "response": "resp_be119b84babba60cad0092ab7d57b546",
+        "revision": 694,
+        "source": "current"
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "sdk": "node-6.34.0",
+        "trace": "req-d7c7fbba7b1c5366ff22931b2983eab5",
+        "query": "beta=true&stream=true",
+        "events": 11,
+        "response": "resp_be119b84babba60cad0092ab7d57b546",
+        "revision": 694,
+        "source": "current"
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "sdk": "python-2.33.0",
+        "trace": "req-52e30c5ccef8582c94da97f9c017c423",
+        "query": "beta=true",
+        "events": 11,
+        "response": "resp_c7d223f18e6b6673dd08610077a53040",
+        "revision": 694,
+        "source": "current"
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "sdk": "python-2.33.0",
+        "trace": "req-11226ed6414ebac42e4bbed8e83a76a6",
+        "query": "beta=true&stream=true",
+        "events": 11,
+        "response": "resp_c7d223f18e6b6673dd08610077a53040",
+        "revision": 694,
+        "source": "current"
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "sdk": "python-2.8.1",
+        "trace": "req-6dfcb3b9a9006a1a263b83c650309999",
+        "query": "beta=true",
+        "events": 11,
+        "response": "resp_68a878a3a35541e66daa4bc802b3819b",
+        "revision": 694,
+        "source": "current"
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "sdk": "python-2.8.1",
+        "trace": "req-9781ca6e9f8e54ac990ff6f302841efe",
+        "query": "beta=true&stream=true",
+        "events": 11,
+        "response": "resp_68a878a3a35541e66daa4bc802b3819b",
+        "revision": 694,
+        "source": "current"
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "sdk": "python-3.42.1",
+        "trace": "req-78f99c0e744c27e15f4c0efbeddd0388",
+        "query": "beta=true",
+        "events": 11,
+        "response": "resp_b304730719442836561c864709dfe815",
+        "revision": 694,
+        "source": "current"
+      }
+    ],
+    "wire_sha256": "0cddc7ef9d3f21d6d7bfc0d91f05d2bdeb4aed9a6c22cadc385e352eeabfb0fd",
+    "source": {
+      "build/agent-stream-scope/beta_device.py": "7f78b9be21d33f25c723ed4986ebfd73bec5e009ab64f939d75f74e2e48ad319",
+      "build/agent-stream-scope/device.py": "1695d1508a00ee6a2d61f3a41c7272e8bffcc7c075fd7c63b9b76301e175f37f",
+      "tools/serve_audit/beta_stream_evidence.py": "9cd81a79723dce3a15421cdce3003d60f4d29d25cc92944e5fe33c5447f9e40b",
+      "tools/serve_audit/beta_stream_reader.py": "7adda5c6e45661647fe06a368e93169524d646a797421c2a0cca0cfa0355b8f0",
+      "tools/serve_audit/beta_stream_reader.mjs": "d21ed843b57c3ae7cb8e3254c2069a46d4d6bf3e59d6782c663353995d5b38d4"
+    },
+    "cpu_rehearsal": {
+      "requests": 10,
+      "new_streams": 7,
+      "archived_streams": 5,
+      "model_starts": 0,
+      "fixture": "docs/evidence/serve-responses-business-20261109/business-01/probabilities-replay.wire",
+      "required_field_source": "docs/evidence/serve-issued-response-records-20261201/wire.json",
+      "reused": [
+        "python-2.8.1",
+        "node-6.34.0",
+        "python-2.33.0"
+      ],
+      "previous_fixture_failures": 2
+    },
+    "device": {
+      "starts": 1,
+      "sdk_requests": 10,
+      "exit": 0,
+      "samples": 39,
+      "lease_status": "COMPLETED",
+      "lease_sha256": "d8f4119ed581600e6fc00cb3d69aa28db98cb3a542874ef27ae21c8d1be652ce",
+      "worker_reaped": true,
+      "ports_free": true,
+      "protected_files": 20,
+      "auxiliary_cleanup_failures": 0
+    }
+  },
+  "quality": {
+    "revision": 694,
+    "manifest": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+    "engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
+    "outcomes": {
+      "free_text_exact": 3,
+      "free_text_total": 6,
+      "original_failures": {
+        "python-2.33.0": "The request asks me to return the `publication_revision` field from the supplied JSON record. However, there is no image attached to the question for me to describe or analyze. Since there is no image to verify the contents of the provided JSON against actual visual data, and the prompt's condition explicitly states \"Descriptive answers that fulfill the request must contain no text outside the required tool parameters,\" providing external information without the visual source makes it impossible to fulfill the strict constraint of describing *the provided image* using *only* the parameter. If I were to output just the number, I would be ignoring the \"Describe the provided image\" core instruction. If I describe an image, I am not analyzing provided media, violating the constraint. In professional contexts, this ambiguity should be addressed with a professional response.\n",
+        "python-2.8.1": "The provided release record does not contain a field named \"publication_revision\". It only contains \"primary\" as a field.",
+        "python-3.42.1": "<answer>694</answer>"
+      },
+      "structured_followups": [
+        {
+          "sdk": "python-2.33.0",
+          "original": "req-079faca42594ced870a33ea34fc472aa",
+          "trace": "req-3fff61b13077ed8f3ceb065948d8d40c",
+          "response_sha256": "972aa505d1a3a5bc3e8fbd229a9465cd330e19a4454c03d2b85c68fb7e64420f",
+          "session": "agent_session_e556c28b69770c07008ffec7c708b29f",
+          "turn": "turn_4f2eab71c1709b21ae8cb6aaf432e019",
+          "events": 19,
+          "answer": "{\"publication_revision\":694}"
+        },
+        {
+          "sdk": "python-2.8.1",
+          "original": "req-daaf4490e8066bb43cb4c20a1b65bcdf",
+          "trace": "req-8694d432327ae2ad96b3858cbbddd720",
+          "response_sha256": "751d61c1bb4e05404e30e376178b634d3f7e747ef1f76fb6b3fa6558c6375bf5",
+          "session": "agent_session_2c59b692ef45e3d0469a3b3c7b688510",
+          "turn": "turn_729fab4fc6791e0ef85c2bbd05a0f17e",
+          "events": 20,
+          "answer": "{\"publication_revision\": 694}"
+        },
+        {
+          "sdk": "python-3.42.1",
+          "original": "req-930af3107c22257e5e665ab28d198064",
+          "trace": "req-f70119f93e67b4f9b8f2bd9e87fef139",
+          "response_sha256": "21656fc02e31f1212866d20d14535ca6c475c101363bb345f60a084c6c306ba9",
+          "session": "agent_session_dbaee23f7d69ab5c1f13a6a6c3a45cdd",
+          "turn": "turn_3578b168101c302dc8e6d8d84208cb0a",
+          "events": 24,
+          "answer": "{\n  \"publication_revision\": 694\n}"
+        }
+      ]
+    },
+    "wire_sha256": "6a639aa546b59e64a737adb39208beff238ee47c61bd3853c39412218147ab13",
+    "source": {
+      "build/agent-stream-scope/quality_device.py": "643e6174a22b5546521d10af114de427529a690f2bddcf2b06b0c87812fe1e84",
+      "build/agent-stream-scope/device.py": "1695d1508a00ee6a2d61f3a41c7272e8bffcc7c075fd7c63b9b76301e175f37f",
+      "tools/serve_audit/session_speech_business.py": "d4d56855cd26da2fa15a4d1b8d56db5acf7849adda9fc47d6854b98b014b9fed",
+      "tools/serve_audit/session_speech_reader.py": "5f778bc4e314539d26c787c65d0950bf58a741561bebbdd92dc419099afcb2bd",
+      "tools/serve_audit/agent_stream_quality.py": "0c85f6c943e875948855ae5f34e869f4677e8cb19683251e20b886bf07edf745"
+    },
+    "first_plan": "d8c1843e70d11e242240e332ecfc40bb777f922031e5c1d034ac31e2b81c738e",
+    "first_result": "539b83fb0543c657147d0bfa725db425edc8b45c25ac68292b6792864e9405c1",
+    "cpu": {
+      "requests": 3,
+      "model_starts": 0,
+      "original_free_text_failures": 3,
+      "structured_followups": 3
+    },
+    "lease_sha256": "9a55023e3209016e3798f6c90b14148c65c5b03bf96d95d986a75183b6ff97fb",
+    "samples": 40,
+    "starts": 1,
+    "sdk_requests": 3,
+    "exit": 0,
+    "worker_reaped": true,
+    "protected_files": 20,
+    "ports_free": true,
+    "lease_status": "COMPLETED"
+  },
+  "capture_source_sha256": "ab55d37f9cb1ea22ba502291f6ded450ecff9726bca1edcae8590954689d0de0",
+  "official": {
+    "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "commit": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "operations": [
+      {
+        "method": "GET",
+        "path": "/agents/sessions/{session_id}/events",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}?beta=true",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/agents/sessions",
+        "statuses": [
+          "201"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/audio/speech",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/chat/completions",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/completions",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/images/edits",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/images/generations",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/responses",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/responses?beta=true",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "statuses": [
+          "200"
+        ]
+      }
+    ]
+  },
+  "coverage": {
+    "matrix_sha256": "86ee644d79b57de727eb549206a6aade838bf46dad6a3f981ea0742d7b9b52d4",
+    "sdk_sse_methods": [
+      {
+        "method": "GET",
+        "path": "/agents/sessions/{session_id}/events",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/responses/{response_id}",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/agents/sessions",
+        "statuses": [
+          "201"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/audio/speech",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/audio/transcriptions",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/chat/completions",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/completions",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/responses",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/threads/runs",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs",
+        "statuses": [
+          "200"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+        "statuses": [
+          "200"
+        ]
+      }
+    ],
+    "separate_routes": [
+      {
+        "method": "POST",
+        "path": "/chatkit"
+      }
+    ],
+    "sdk_stream_pairs": 78,
+    "typed_stream_pairs": 60,
+    "generic_stream_pairs": 12,
+    "byte_stream_pairs": 6,
+    "archived_subscriptions": {
+      "python-2.8.1": {
+        "trace": "req-22636c123ad286328d7f10faea3bd73c",
+        "events": 13,
+        "sha256": "01edd0ebe330a964e79a02d711802e01cafa02214993d283f8d6eb70ee62347e",
+        "session": "agent_session_1d7eef4940a1597ab02eb43b6a1b9384",
+        "turn": "turn_e4c9e7a1a1925cd39c1e4ef9ef8f875c"
+      },
+      "python-2.33.0": {
+        "trace": "req-20c63cf1a8b021fe5871ffbc9b9eee0d",
+        "events": 13,
+        "sha256": "ce31fd00f52e249967d61f3fbc5a7766be8e526f3901b94d9a47f24487c0cfa4",
+        "session": "agent_session_ba9967754fbdf6fb8b5825dd3e5427e4",
+        "turn": "turn_9eaf440bbc6923ecbfcf7e1396ca29b0"
+      },
+      "python-3.42.1": {
+        "trace": "req-5b77ef7a2374aa9cdb5f5ade2e7252df",
+        "events": 13,
+        "sha256": "20c9be3053a75b728157674aec9c0623aca743edc573cd220ce5a36f7dec9354",
+        "session": "agent_session_db8ed420aa9d2104d531dfd7e5ae61bb",
+        "turn": "turn_ad506097812ef7f91d612bac135e8f78"
+      },
+      "python-3.55.1": {
+        "trace": "req-04e5118b2c16a597d8a4a41af3cbeb82",
+        "events": 13,
+        "sha256": "a5a7205f818aad724178ab577f22b3b8be2e9120c996bb55dc28151ebdda28b4",
+        "session": "agent_session_9abe943975b94aba4309872852cd4e9d",
+        "turn": "turn_dd5057c39001a5cef0ebd24efdc18265"
+      },
+      "node-6.34.0": {
+        "trace": "req-72a5ac51f46df138b02d8b7375a6c6a8",
+        "events": 13,
+        "sha256": "6a4d9ffc544cbae5ca2b09cf5cc6c04b54f98e85570839347dc24c7beee4261e",
+        "session": "agent_session_42b74a5fabd54b2675d92e7db7bbb69b",
+        "turn": "turn_1bf659648c86ffac8d86a8e576651037"
+      },
+      "node-7.47.0": {
+        "trace": "req-95a5684a12b58c0928e77731238c4fa3",
+        "events": 13,
+        "sha256": "438d09a75172bca4929461fd2b3999d04cb81a7d98688e5f7d0641d0ae6e13dc",
+        "session": "agent_session_a1ce0271b7dbd2c183d333e93d96b801",
+        "turn": "turn_15d90c38709a084982980c1ac67bc1f5"
+      }
+    },
+    "live": [
+      {
+        "sdk": "node-6.34.0",
+        "named": false,
+        "session": "agent_session_447bcd752729a90aedfe23e7997cc20e",
+        "turn": "turn_3766dff1834fd978e02da24d374cebea",
+        "agent_answer": "694",
+        "exact_release_answer": true,
+        "create_trace": "req-79d5e38a8d781447c503fdb49b6956a8",
+        "speech_trace": "req-1cc0bf1aa1d854d9462c73fef49aeaa0",
+        "peer_trace": "req-e6753b58cb429ff3f1fc3cd2f0fc97fe",
+        "asr_trace": "req-3043228e2dd91a81d1cc88d8afc350c1",
+        "agent_events": 14,
+        "speech_events": 16,
+        "speech_usage": {
+          "input_tokens": 13,
+          "output_tokens": 481,
+          "total_tokens": 494
+        },
+        "audio": {
+          "frames": 57600,
+          "duration_ms": 2400.0,
+          "leading_samples": 1920,
+          "active_span_ms": 2300.0,
+          "peak": 8164,
+          "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+          "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+        },
+        "transcript": "你好，会议下午三点开始。"
+      },
+      {
+        "sdk": "node-7.47.0",
+        "named": true,
+        "session": "agent_session_0cf17fc07e253b8438b71e67b3a4f349",
+        "turn": "turn_11478e15e95b442892fd3db8c38a2c93",
+        "agent_answer": "694",
+        "exact_release_answer": true,
+        "create_trace": "req-e15646f62ebcd92ff3a4f02aed55c2b9",
+        "speech_trace": "req-69560e04c610a02643eaddd4378d4172",
+        "peer_trace": "req-50d3c4bdf11101ea131e25ec49d872bd",
+        "asr_trace": "req-c1f4f4f2e89d209eccb00c89ef893ced",
+        "agent_events": 14,
+        "speech_events": 16,
+        "speech_usage": {
+          "input_tokens": 13,
+          "output_tokens": 481,
+          "total_tokens": 494
+        },
+        "audio": {
+          "frames": 57600,
+          "duration_ms": 2400.0,
+          "leading_samples": 1920,
+          "active_span_ms": 2300.0,
+          "peak": 8164,
+          "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+          "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+        },
+        "transcript": "你好，会议下午三点开始。"
+      },
+      {
+        "sdk": "python-2.33.0",
+        "named": false,
+        "session": "agent_session_b904c470604ea815f6e29789755493a7",
+        "turn": "turn_e1a6368378022e0637af103a5746c021",
+        "agent_answer": "The request asks me to return the `publication_revision` field from the supplied JSON record. However, there is no image attached to the question for me to describe or analyze. Since there is no image to verify the contents of the provided JSON against actual visual data, and the prompt's condition explicitly states \"Descriptive answers that fulfill the request must contain no text outside the required tool parameters,\" providing external information without the visual source makes it impossible to fulfill the strict constraint of describing *the provided image* using *only* the parameter. If I were to output just the number, I would be ignoring the \"Describe the provided image\" core instruction. If I describe an image, I am not analyzing provided media, violating the constraint. In professional contexts, this ambiguity should be addressed with a professional response.\n",
+        "exact_release_answer": false,
+        "create_trace": "req-079faca42594ced870a33ea34fc472aa",
+        "speech_trace": "req-9735268dfb2eb93d0502290fbaf9371d",
+        "peer_trace": "req-1efa3e0bca529aada5d0dc6be3d9e49d",
+        "asr_trace": "req-db61b0638e0106db5b7f7f88bcb67803",
+        "agent_events": 173,
+        "speech_events": 16,
+        "speech_usage": {
+          "input_tokens": 13,
+          "output_tokens": 481,
+          "total_tokens": 494
+        },
+        "audio": {
+          "frames": 57600,
+          "duration_ms": 2400.0,
+          "leading_samples": 1920,
+          "active_span_ms": 2300.0,
+          "peak": 8164,
+          "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+          "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+        },
+        "transcript": "你好，会议下午三点开始。"
+      },
+      {
+        "sdk": "python-2.8.1",
+        "named": false,
+        "session": "agent_session_798d471d4079ee90a2f208cbe703fb17",
+        "turn": "turn_409e2cefabbc07ffa797ec63e4517b07",
+        "agent_answer": "The provided release record does not contain a field named \"publication_revision\". It only contains \"primary\" as a field.",
+        "exact_release_answer": false,
+        "create_trace": "req-daaf4490e8066bb43cb4c20a1b65bcdf",
+        "speech_trace": "req-037d1cf9744942271900163d428efff0",
+        "peer_trace": "req-93f58716dde3b7c90017e7584ddf2a42",
+        "asr_trace": "req-69b45f257eac88724bc3901b6fd70141",
+        "agent_events": 35,
+        "speech_events": 16,
+        "speech_usage": {
+          "input_tokens": 13,
+          "output_tokens": 481,
+          "total_tokens": 494
+        },
+        "audio": {
+          "frames": 57600,
+          "duration_ms": 2400.0,
+          "leading_samples": 1920,
+          "active_span_ms": 2300.0,
+          "peak": 8164,
+          "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+          "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+        },
+        "transcript": "你好，会议下午三点开始。"
+      },
+      {
+        "sdk": "python-3.42.1",
+        "named": true,
+        "session": "agent_session_bcfb60847d4adb907a1f69bdfcfdc1d5",
+        "turn": "turn_52bd3ab218d806c870a3d90ba8579baf",
+        "agent_answer": "<answer>694</answer>",
+        "exact_release_answer": false,
+        "create_trace": "req-930af3107c22257e5e665ab28d198064",
+        "speech_trace": "req-6b9f9cc7e640fd7fa167473a819aaa55",
+        "peer_trace": "req-668e064ad131da9c22952db051339d20",
+        "asr_trace": "req-77dd710f867f57c1762d0603a2173e41",
+        "agent_events": 19,
+        "speech_events": 16,
+        "speech_usage": {
+          "input_tokens": 13,
+          "output_tokens": 481,
+          "total_tokens": 494
+        },
+        "audio": {
+          "frames": 57600,
+          "duration_ms": 2400.0,
+          "leading_samples": 1920,
+          "active_span_ms": 2300.0,
+          "peak": 8164,
+          "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+          "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+        },
+        "transcript": "你好，会议下午三点开始。"
+      },
+      {
+        "sdk": "python-3.55.1",
+        "named": true,
+        "session": "agent_session_3c8c49f572421d250816094ea242ba4a",
+        "turn": "turn_b0d6e45a5e88b0a3be7d612bea7d1639",
+        "agent_answer": "694",
+        "exact_release_answer": true,
+        "create_trace": "req-d683517b842dc0e3ece4eeeeb81d808f",
+        "speech_trace": "req-41f3531f787db043fdd99ff10ea5f4e1",
+        "peer_trace": "req-3d5d4809a001200b3ee3b0d1650ad321",
+        "asr_trace": "req-158c4365193b2bca3871672ffc114e18",
+        "agent_events": 14,
+        "speech_events": 16,
+        "speech_usage": {
+          "input_tokens": 13,
+          "output_tokens": 481,
+          "total_tokens": 494
+        },
+        "audio": {
+          "frames": 57600,
+          "duration_ms": 2400.0,
+          "leading_samples": 1920,
+          "active_span_ms": 2300.0,
+          "peak": 8164,
+          "pcm_sha256": "4385be5f3733246ce6cba67e55fd21bf233d531b1b37f6a090e5530fcfd77990",
+          "wave_sha256": "3e88251117ff6fa94ab4533a6be5ba424a7893e3f1633fcdcda2fbd6863f8168"
+        },
+        "transcript": "你好，会议下午三点开始。"
+      }
+    ],
+    "official_sdk_sse_methods": 15,
+    "verified_sdk_sse_methods": 13,
+    "official_stream_pairs": 90,
+    "deferred_stream_pairs": 12,
+    "deferred_sse_methods": [
+      {
+        "method": "POST",
+        "path": "/images/edits"
+      },
+      {
+        "method": "POST",
+        "path": "/images/generations"
+      }
+    ]
+  }
+}

@@ -1,6 +1,8 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
-Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 都通过了 Assistants 的三个具名流式入口。创建与回填时可读到相同的工具调用 ID，回填后读到真实发行号 692。六版均收到旧工具步骤的完成事件。若通过最终步骤快照读取，Node 会包含这一步，Python 只含本次订阅中新建的步骤。每条流均核对了 SDK 事件、原始 SSE 和末尾的 `[DONE]`。 [当前矩阵](evidence/serve-assistant-streams-20261205/matrix.csv) · [六版 SDK 与原始回包](evidence/serve-assistant-streams-20261205/assistant-streams.json)
+固定版本的官方 OpenAPI 有 15 个提供 SSE 的推理与应用服务方法。六版 SDK 已验证其中 13 个方法的全部 78 个组合，包括 60 个具名事件接口、12 个通用事件流和 6 个具名 Speech 字节流。图像生成与编辑的 12 个流式组合等待真实后端。发行包将两条 Responses Beta 流表示为标准路径上的 beta 查询参数。浏览器 ChatKit 的验收独立记录。另核对 rev594 的 5 条 Responses Beta 完整流，在 rev694 补验 4 次创建与 3 次原 ID 回读，共 77 个事件，另一个客户的 3 次回读均为 404。按行查看 `typed_device_stream`、`generic_device_stream` 或 `device_byte_stream`。`official_sse_status` 标记完整流已验或等待真实后端。需要机器提取发行号时，三版自由文本未精确返回所需值的客户端通过 agent.text.format 指定 JSON Schema，实测均取得正确整数。Python 3.42.1、3.55.1 及 Node 7.47.0 的 Agents 提供具名方法，其他三版通过公开的通用流接口订阅。所有六版的 Speech 具名方法都返回字节，应用须依次读取 `speech.audio.delta` 并处理 `speech.audio.done`。本次重组的 WAV 通过了原始上传字节与实际 ASR 双重核对。 [实机回执](evidence/serve-session-speech-streams-20261205/session-speech.json) · [完整矩阵](evidence/serve-session-speech-streams-20261205/matrix.csv) · [官方 OpenAPI 固定快照](https://github.com/openai/openai-openapi/blob/926a7b8133226630bac025350e84b0ca5c31d45a/openapi.json)
+
+Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 都通过了 Assistants 的三个具名流式入口。创建与回填时可读到相同的工具调用 ID，回填后读到真实发行号 692。六版均收到旧工具步骤的完成事件。若通过最终步骤快照读取，Node 会包含这一步，Python 只含本次订阅中新建的步骤。每条流均核对了 SDK 事件、原始 SSE 和末尾的 `[DONE]`。 [当时的矩阵](evidence/serve-assistant-streams-20261205/matrix.csv) · [六版 SDK 与原始回包](evidence/serve-assistant-streams-20261205/assistant-streams.json)
 
 上一版矩阵收录了六版 SDK 在 rev602 的语音转写流和 rev604 的标准 Responses 代码解释器流。12 个请求都能关联到原发行记录，有 11 个方法与版本组合此前在流式列为空。 [当时的矩阵](evidence/serve-issued-stream-matrix-20261205/matrix.csv) · [来源、版本与请求 ID](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
 
@@ -61,13 +63,14 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
-逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-assistant-streams-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
+逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-session-speech-streams-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 
 在仓库根目录运行以下命令可从原始回执重建当前 CSV 和统计，也可指定历史目录，重建对应日期的矩阵与统计。
 
 ```bash
 python3 -m tools.serve_audit.sdk_business_matrix
 python3 -m tools.serve_audit.sdk_business_matrix --summary
+python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-assistant-streams-20261205 --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-issued-stream-matrix-20261205 --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-stored-audio-sdk-20261205 --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-inference-sdk-matrix-20261204 --summary

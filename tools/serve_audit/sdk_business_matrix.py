@@ -10,7 +10,8 @@ import re
 from tools.serve_audit.sdk_business_evidence import Catalog
 from tools.serve_audit.model_inference_evidence import model_inference_campaigns
 from tools.serve_audit.stream_sdk_evidence import stream_campaigns
-from tools.serve_audit import assistant_stream_evidence, issued_typed_streams, stored_audio_recovery
+from tools.serve_audit import assistant_stream_evidence, issued_typed_streams
+from tools.serve_audit import session_speech_evidence, stored_audio_recovery
 
 
 def require(ok, message):
@@ -374,6 +375,14 @@ def stored_chat_matrix(evidence, directory, verify):
 
 
 def published_matrix(evidence, directory, verify):
+    if (directory / 'session-speech.json').is_file():
+        source = evidence / 'serve-assistant-streams-20261205'
+        original, previous = published_matrix(evidence, source, verify)
+        table, coverage = session_speech_evidence.published(evidence, directory, original, previous['sdk_versions'])
+        fields = ('matrix_sha256', 'sdk_stream_pairs', 'typed_stream_pairs', 'generic_stream_pairs', 'byte_stream_pairs',
+                  'official_sdk_sse_methods', 'verified_sdk_sse_methods', 'official_stream_pairs', 'deferred_stream_pairs')
+        return table, {**previous, **{name: coverage[name] for name in fields},
+                       'declared_sdk_sse_methods': len(coverage['sdk_sse_methods'])}
     if (directory / 'assistant-streams.json').is_file():
         source = evidence / 'serve-issued-stream-matrix-20261205'
         original, previous = published_matrix(evidence, source, verify)
@@ -411,7 +420,7 @@ if __name__ == '__main__':
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    directory = args.directory or args.evidence / 'serve-assistant-streams-20261205'
+    directory = args.directory or args.evidence / 'serve-session-speech-streams-20261205'
     table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))

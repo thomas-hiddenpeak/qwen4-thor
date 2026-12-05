@@ -10068,6 +10068,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-session-speech-streams-20261205/session-speech.json",
+        "evidence/serve-session-speech-streams-20261205/matrix.csv",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-assistant-streams-20261205/matrix.csv",
         "evidence/serve-assistant-streams-20261205/assistant-streams.json",
@@ -15039,6 +15041,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-session-speech-streams-20261205/session-speech.json",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-assistant-streams-20261205/assistant-streams.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
@@ -26555,5 +26558,47 @@
     "foreign_404s": 6,
     "model_starts_including_invalid_budget": 2,
     "sdk_requests_including_invalid_budget": 35
+  },
+  "agent_speech_sdk_streams_20261205": {
+    "tasks": [
+      "A12",
+      "Q01"
+    ],
+    "evidence": "evidence/serve-session-speech-streams-20261205/session-speech.json",
+    "matrix": "evidence/serve-session-speech-streams-20261205/matrix.csv",
+    "revision": 694,
+    "subscription_revision": 632,
+    "device_requests": 38,
+    "model_starts": 3,
+    "agent_and_speech_requests": 25,
+    "beta_requests": 10,
+    "structured_agent_requests": 3,
+    "plain_agent_exact": 3,
+    "plain_agent_total": 6,
+    "structured_agent_correct": 3,
+    "archived_subscriptions": 6,
+    "agent_create_events": 269,
+    "archived_agent_events": 78,
+    "speech_events": 96,
+    "speech_asr_round_trips": 6,
+    "peer_404s": 6,
+    "official_sse_methods": 15,
+    "issued_direct_sse_methods": 11,
+    "verified_sse_methods": 13,
+    "official_sse_pairs": 90,
+    "sdk_stream_pairs": 78,
+    "typed_event_pairs": 60,
+    "generic_event_pairs": 12,
+    "byte_stream_pairs": 6,
+    "deferred_image_stream_pairs": 12,
+    "beta_revision": 694,
+    "beta_archived": 5,
+    "beta_current": 7,
+    "beta_peer_404s": 3,
+    "methods_with_success": 219,
+    "scoped_methods": 231,
+    "post_recovery_http_pairs": 29,
+    "post_recovery_stream_pairs": 12,
+    "browser_protocol": "separately qualified ChatKit input and event contract"
   }
 }

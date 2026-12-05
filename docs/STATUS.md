@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+固定版本的官方 OpenAPI 有 15 个提供 SSE 的推理与应用服务方法。六版 SDK 已验证其中 13 个方法的全部 78 个组合，包括 60 个具名事件接口、12 个通用事件流和 6 个具名 Speech 字节流。图像生成与编辑的 12 个流式组合等待真实后端。发行包将两条 Responses Beta 流表示为标准路径上的 beta 查询参数。浏览器 ChatKit 的验收独立记录。Thor rev694 上，六条自由文本 Agent 请求有三条精确返回发行号 694，一条返回带标签的正确数字，两条答错。对这三版客户端单独改用整数 JSON Schema，三次都读回正确发行号。schema 不包含预期数值。六次跨客户读取均为 404。每个客户端随后从 Speech 事件重组 24 kHz WAV，将该音频原样送入转写，六次都读回“你好，会议下午三点开始”。最后的独立 Chat 答出 42。另核对 rev594 的 5 条 Responses Beta 完整流，在 rev694 补验 4 次创建与 3 次原 ID 回读，共 77 个事件，另一个客户的 3 次回读均为 404。 [实机回执](evidence/serve-session-speech-streams-20261205/session-speech.json) · [完整矩阵](evidence/serve-session-speech-streams-20261205/matrix.csv)
+
 Thor 已登记 rev694，服务意图为 STOPPED，自动回退包为 rev692。新包带有与实际 ChatKit 回包一致的 OpenAPI。隔离网关异常退出后，同一监护进程切换到旧程序，原会话读取了相同线程、标题和消息，另一客户收到 404，独立流式 Chat 答出 42。四版 Python 和两版 Node SDK 已逐一回放真实的消息列表和越权拒绝响应。登记时模型启动零次。24 小时长稳入口和设备级 NVML 冷启动入口已完成静态预检，长稳实跑由用户安排，设备冷启动待验。 [发行回执](evidence/serve-chatkit-thread-metadata-20261205/issued.json)
 
 在 Thor 的 rev692 上，六版官方 SDK 的三个 Assistants 流式入口均已实测。每个客户端新建线程并启动 Run，从真实模型收到工具调用，用原调用 ID 回填设备发行号 692，再在同一线程发起独立 Run 并答出 42。六次跨客户读取均返回 404。18 条流收到 210 个具名事件。矩阵中有实机流式证据的方法与 SDK 版本组合由 30 增至 48，已有成功回包的方法仍为 219/231。 [逐请求回执](evidence/serve-assistant-streams-20261205/assistant-streams.json) · [当前矩阵](evidence/serve-assistant-streams-20261205/matrix.csv)
