@@ -1,0 +1,72 @@
+{
+  "stage": "native CPU and live provider input",
+  "candidate": {
+    "base": "44a05dce27d048e72da7742aea5711f08ae20071",
+    "predecessor_native_source": "9a921365bd928ac895ed1329ea29909f0c644f3c",
+    "binary": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+    "previous_binary": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+    "protocol": "77e2da1d8a18662a3c69d2eef392a13eff8595f1b4ecfa358e614112cdd5e32b",
+    "previous_protocol": "24b11b213e869cd63abe69af71c588ae011a222bbb3fef4ffacc8bfe8f044be4",
+    "protocol_inputs": 1124,
+    "changed": {
+      "src/server/web_provider.cpp": "3cd7f4ee3d8f8c3e54ec4a49ad1be1d2a368a89207eff7bc1fc8c5774bdcd0f8"
+    },
+    "settings": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_C_COMPILER": "/usr/bin/cc",
+      "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.3/bin/nvcc",
+      "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CUDA_ARCHITECTURES": "75",
+      "CMAKE_CXX_SCAN_FOR_MODULES": "OFF",
+      "Q4T_BUILD_TESTS": "OFF",
+      "Q4T_CUDA_ARCHITECTURES": "110a",
+      "Q4T_ENABLE_NATIVE_TLS": "ON",
+      "Q4T_ENABLE_XGRAMMAR": "ON"
+    },
+    "warnings": 0,
+    "inputs_count": 1351,
+    "inputs_sha256": "2eb1218ebd809705ed954129600e0b246ae0899189cafda1817f6b149cc48cca"
+  },
+  "upstream": {
+    "http": 200,
+    "upstream_error": "maxlag",
+    "retry_after": "5",
+    "document_bytes": 466,
+    "sha256": "0c2c2f8ac1a7c482c4991fbd76077de9831e618a3e39c4dc3514285d965f659f",
+    "source": "https://www.mediawiki.org/wiki/Manual:Maxlag_parameter"
+  },
+  "old_native": {
+    "engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+    "passed": false,
+    "business_class": "The preceding full-text provider returned a generic HTTP 502 for this valid MediaWiki error. The new 503 regression failed on the previous implementation.",
+    "case_sha256": "e931b5a65d55f5d91dad7767e62d1c5959001d74040fe511e5471d64fcfddf74"
+  },
+  "current_native": [
+    {
+      "case": "web_mediawiki_replica_lag_is_a_temporary_search_failure",
+      "sha256": "6f24a94e0968e8ce4b81e929636fce53313fab8a111e22ac4596c5d5f2f05012"
+    },
+    {
+      "case": "web_mediawiki_fulltext_distinguishes_empty_and_invalid_batches",
+      "sha256": "0969f59ba00172c627c26991c4637cc15ac6a4c9efba637eee57cdd4672c54ec"
+    },
+    {
+      "case": "web_mediawiki_fulltext_uses_rank_and_reads_original_pages",
+      "sha256": "783e008e493d841ba19e7dbf26e6063f7f71b566dc19e77a5265cb445f58ff9b"
+    },
+    {
+      "case": "web_mediawiki_provider_rejects_invalid_columns_before_page_fetch",
+      "sha256": "ff6d983fe5d2f881b023830496cff345ef90605d653ff6bc1508bb80d6c6a2af"
+    },
+    {
+      "case": "web_provider_unavailable_is_distinct_from_an_empty_result",
+      "sha256": "355d2e170b3f5c05081c139018f0bfff2a8e2e20cccb49dec33bbc62e42d1925"
+    },
+    {
+      "case": "web_provider_failure_and_partial_search_keep_complete_cache",
+      "sha256": "1ed5e507736029b1c23be1ecd18d1168bd48d926c2ccb27dff59aedb9f212333"
+    }
+  ],
+  "scope": "Both MediaWiki API modes return the stable provider-unavailable 503 for replica lag. Other invalid provider errors retain HTTP 502. Outages do not create an empty offline answer. The next valid response can be cached. The external HTTP 200 was captured independently on mediawiki.org."
+}

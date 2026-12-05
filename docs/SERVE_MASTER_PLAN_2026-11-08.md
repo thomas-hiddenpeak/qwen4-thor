@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+MediaWiki 的真实副本延迟响应返回 HTTP 200，正文才标明 maxlag。此前服务把这类响应报为 502。候选已能在标题与全文两种模式下向客户端返回 503，原站内部错误文本不会进入回包。旧实现的定向复现失败，新实现与相邻路径共 6 项 CPU 检查通过。下一步在模型运行期间验证客户端回包、同进程对话以及原站恢复后的搜索。 [原站响应与原生回归](evidence/serve-mediawiki-fulltext-20261205/replica-lag.json)
+
 网页全文搜索候选已用默认发行参数补验。主、轻配置各有两个客户端在搜索返回 503 后继续对话，4 次回答均为 42。两份容量记录可还原 rev696，42 项改写检查被拒绝。rev696 缺少新搜索能力，实际配对被恢复控制器拒绝。设备仍登记为 rev696，待提供具备同一能力的第二个已验程序。 [真实容量与回退拒绝记录](evidence/serve-mediawiki-fulltext-20261205/capacity.json)
 
 按正文搜索 MediaWiki 的候选已通过两档 Thor 实机短验。同一查询在标题索引中返回 0 条，在全文索引中找到 3 页。候选按相关性取得发行说明，原文的 147,525 字节与独立下载一致。主、轻两档的 Chat、在线 Responses 和离线流式 Responses 均答出 `continuation` 并引用该页。两次流式回包各有 37 个事件，4 次跨客户回读均为 404，2 次越权搜索均为 403，独立 Chat 均答 42。两次启动共用一把 GPU 锁，155 次监控采样通过。短验时设备登记为 rev696。 [CPU 与公开站点对照](evidence/serve-mediawiki-fulltext-20261205/cpu.json) · [实机客户端回执](evidence/serve-mediawiki-fulltext-20261205/business.json)

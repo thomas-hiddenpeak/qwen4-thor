@@ -130,6 +130,13 @@ ObjectReply Discover(const WebDeploymentPolicy& policy,
                       .reject_duplicate_keys = true}))
     return Error(502, "web_search_provider_invalid",
                  "Invalid search provider response");
+  if (provider.kind != WebSearchProvider::Kind::kMwmblV2) {
+    // The Action API reports replica lag in an otherwise successful HTTP 200.
+    const auto* error = data.Find("error");
+    if (error && error->GetString("code") == "maxlag")
+      return Error(503, "web_search_provider_unavailable",
+                   "Search provider is temporarily unavailable");
+  }
   Json ranked;
   const Json* results = nullptr;
   switch (provider.kind) {

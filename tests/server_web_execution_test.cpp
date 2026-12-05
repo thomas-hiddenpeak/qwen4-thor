@@ -999,6 +999,50 @@ Q4T_TEST(web_mediawiki_fulltext_distinguishes_empty_and_invalid_batches) {
   return true;
 }
 
+Q4T_TEST(web_mediawiki_replica_lag_is_a_temporary_search_failure) {
+  Directory directory;
+  Site index, page;
+  ObjectStore objects(directory.objects);
+  for (const auto& kind : {"mediawiki_opensearch", "mediawiki_search"}) {
+    auto config = ProviderConfig(index, page);
+    Set(&config, "max_pages", Number(1));
+    Set(&Field(config, "provider"), "type", String(kind));
+    const auto policy = Configured(config);
+    const bool full_text = std::string_view(kind) == "mediawiki_search";
+    const auto path =
+        full_text
+            ? "/api/search/?action=query&format=json&formatversion=2"
+              "&generator=search&prop=info&inprop=url&gsrlimit=1&gsrsearch="
+              "alpha"
+            : "/api/search/?action=opensearch&format=json&limit=1&search=alpha";
+    index.JsonReply(
+        path,
+        R"({"error":{"code":"maxlag","info":"private upstream detail"}})");
+    WebExecutionBudget budget;
+    WebExecutionResult output;
+    const auto failure = Run(objects, policy, &budget, &output);
+    Q4T_CHECK(failure.http_status == 503 &&
+              failure.code == "web_search_provider_unavailable" &&
+              failure.message.find("private") == std::string::npos &&
+              budget.acquisition.used_files == 1 && page.requests == 0);
+    WebSearchOptions offline;
+    offline.external_web_access = false;
+    Q4T_CHECK(Run(objects, policy, &budget, &output, offline).code ==
+              "web_index_unavailable");
+    index.JsonReply(path, R"({"error":{"code":"badvalue"}})");
+    budget = {};
+    Q4T_CHECK(Run(objects, policy, &budget, &output).http_status == 502);
+    index.JsonReply(path, full_text ? R"({"batchcomplete":true})"
+                                    : R"(["alpha",[],[],[]])");
+    budget = {};
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &output)) && !output.cached &&
+              output.sources.empty());
+    Q4T_CHECK(Ok(Run(objects, policy, &budget, &output, offline)) &&
+              output.cached && page.requests == 0);
+  }
+  return true;
+}
+
 Q4T_TEST(web_provider_verified_sources_query_cache_and_offline_url) {
   Directory directory;
   Site provider, page;
