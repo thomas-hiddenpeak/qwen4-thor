@@ -4429,6 +4429,15 @@
         "registered_revision": 686,
         "previous_revision": 684,
         "delivery": "evidence/serve-tool-history-error-paths-20261204/delivery.json"
+      },
+      "mediawiki_fulltext_20261205": {
+        "status": "primary_and_light_live_verified_pending_release",
+        "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
+        "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
+        "sdk": "OpenAI Node 7.47.0",
+        "real_sdk_requests": 20,
+        "public_page_bytes": 147525,
+        "registered_at_test": 696
       }
     },
     {
@@ -9499,7 +9508,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Required broader native web-provider coverage; configured-site implementation merged in PR40",
+        "Qualify and issue full-text MediaWiki discovery. Mwmbl and MediaWiki title discovery were already released. Track broader configured-provider coverage against concrete retrieval tasks.",
         "Actual configured cloud account permission/pagination/content acceptance",
         "Remaining builtin/tool VM file/video and typed-output combinations"
       ],
@@ -10048,6 +10057,15 @@
         "business": "evidence/serve-hosted-tool-history-20261203/business.json",
         "registered_revision_during_test": 668,
         "candidate_installed_by_test": false
+      },
+      "mediawiki_fulltext_20261205": {
+        "status": "primary_and_light_live_verified_pending_release",
+        "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
+        "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
+        "sdk": "OpenAI Node 7.47.0",
+        "real_sdk_requests": 20,
+        "public_page_bytes": 147525,
+        "registered_at_test": 696
       }
     },
     {
@@ -12458,6 +12476,15 @@
         "original_historical_error_pairs": 453,
         "scoped_device_errors": 7,
         "scoped_replay_errors": 18
+      },
+      "mediawiki_fulltext_20261205": {
+        "status": "primary_and_light_live_verified_pending_release",
+        "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
+        "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
+        "sdk": "OpenAI Node 7.47.0",
+        "real_sdk_requests": 20,
+        "public_page_bytes": 147525,
+        "registered_at_test": 696
       }
     },
     {
@@ -16861,6 +16888,15 @@
           "final_binary_direct_calls": 10,
           "final_binary_model_starts": 2
         }
+      },
+      "mediawiki_fulltext_20261205": {
+        "status": "primary_and_light_live_verified_pending_release",
+        "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
+        "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
+        "sdk": "OpenAI Node 7.47.0",
+        "real_sdk_requests": 20,
+        "public_page_bytes": 147525,
+        "registered_at_test": 696
       }
     },
     {

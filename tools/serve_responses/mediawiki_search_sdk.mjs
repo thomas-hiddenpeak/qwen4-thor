@@ -9,16 +9,33 @@ const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);
 const plan = JSON.parse(Buffer.concat(chunks).toString());
 const {OpenAI, version} = loadSdk(plan.sdk);
+const provider = plan.provider ?? 'mediawiki_opensearch';
+assert.ok(['mediawiki_opensearch', 'mediawiki_search'].includes(provider));
+const fullText = provider === 'mediawiki_search';
+const requests = [];
+async function capture(input, init) {
+  assert.ok(requests.length < 10, 'full-text business request budget exceeded');
+  const url = new URL(input instanceof Request ? input.url : input);
+  const row = {method: init?.method ?? 'GET', path: url.pathname};
+  requests.push(row);
+  const result = await fetch(input, init);
+  row.status = result.status;
+  return result;
+}
 const client = key => new OpenAI({
-  baseURL: plan.base, apiKey: key, maxRetries: 0, timeout: 90_000
+  baseURL: plan.base, apiKey: key, maxRetries: 0, timeout: 90_000,
+  ...(fullText && {fetch: capture})
 });
 const owner = client(plan.key);
 const peer = client(plan.other);
 const save = (name, value) => writeFileSync(resolve(plan.output, name + '.json'),
   JSON.stringify(value) + '\n', {flag: 'wx', mode: 0o600});
-const task = 'Which parameter contains the required search string for MediaWiki action=opensearch? ' +
+const task = fullText ?
+  'In the retrieved release notes, what word names the capability that list=prefixsearch now supports? ' +
+  'Reply with just that word followed by the exact citation_marker from the retrieved page.' :
+  'Which parameter contains the required search string for MediaWiki action=opensearch? ' +
   'Reply with only the parameter name followed by the exact citation_marker from the retrieved page.';
-const query = 'API:Opensearch';
+const query = fullText ? 'prefixsearch opensearch' : 'API:Opensearch';
 const marker = '[source](<' + plan.source + '>)';
 
 function verifyAnswer(text, annotations, nested) {
@@ -27,11 +44,12 @@ function verifyAnswer(text, annotations, nested) {
     assert.equal(item.type, 'url_citation');
     const citation = nested ? item.url_citation : item;
     assert.equal(citation.url, plan.source);
-    assert.match(citation.title, /opensearch/i);
+    assert.match(citation.title, fullText ? /Release notes\/1\.25/i : /opensearch/i);
     assert.equal(Array.from(text).slice(citation.start_index, citation.end_index).join(''), marker);
   }
   const answer = text.replaceAll(marker, '').trim();
-  assert.match(answer, /^[`*]*search[`*]*[.!]?$/i, 'answer did not name the documented parameter');
+  assert.match(answer, fullText ? /^[`*]*continuation[`*]*[.!]?$/i : /^[`*]*search[`*]*[.!]?$/i,
+    'answer did not match the documented fact');
 }
 
 const options = {model: plan.model, temperature: 0};
@@ -43,6 +61,7 @@ try {
   const pre = await owner.post('/chat/preflight', {body: {request: chat, include_prompt: true}});
   assert.ok(pre.prompt.includes(plan.source) && pre.prompt.includes(plan.digest),
     'independently acquired page digest missing from actual Chat prompt');
+  if (fullText) assert.ok(pre.prompt.includes('list=prefixsearch now supports continuation'));
   outcome.prompt_sha256 = createHash('sha256').update(pre.prompt).digest('hex');
   const completion = await owner.chat.completions.create(chat);
   save('sdk-chat', completion);
@@ -52,7 +71,7 @@ try {
   outcome.chat = choice.message.content;
   for (const offline of [false, true]) {
     const request = {...options, input: task, max_output_tokens: 512, max_tool_calls: 1,
-      instructions: 'Search once using exactly this title: ' + query +
+      instructions: (fullText ? 'Search once using exactly this query: ' : 'Search once using exactly this title: ') + query +
         '. Answer from the returned page. Copy its citation_marker exactly, including angle brackets.',
       reasoning: {effort: 'none'}, parallel_tool_calls: false, store: true,
       tools: [{type: 'web_search', search_context_size: 'low', external_web_access: !offline}],
@@ -75,6 +94,7 @@ try {
     assert.equal(calls.length, 1);
     assert.equal(calls[0].status, 'completed');
     assert.equal(calls[0].action.type, 'search');
+    if (fullText) assert.deepEqual(calls[0].action.queries ?? [calls[0].action.query], [query]);
     assert.deepEqual(calls[0].action.sources.map(item => item.url), [plan.source]);
     const parts = response.output.filter(item => item.type === 'message')
       .flatMap(item => item.content).filter(part => part.type === 'output_text');
@@ -96,6 +116,7 @@ try {
   save('sdk-independent', result);
   outcome.independent = result.choices[0].message.content.trim();
   assert.equal(outcome.independent, '42');
+  if (fullText) outcome.requests = requests;
   save('sdk-business', outcome);
 }
 process.stdout.write(JSON.stringify(outcome));

@@ -1,0 +1,306 @@
+{
+  "status": "PASS",
+  "stage": "Targeted Thor public full-text Chat and Responses. Release qualification is tracked separately.",
+  "registered_revision": 696,
+  "source_base": "9a921365bd928ac895ed1329ea29909f0c644f3c",
+  "candidate_engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+  "prior_engine": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+  "protocol": "24b11b213e869cd63abe69af71c588ae011a222bbb3fef4ffacc8bfe8f044be4",
+  "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "actor_sha256": "6cbfcfbcec0ae7c6689a0c2ee86be44e262758d1ec651c07c03a75585ba17a3d",
+  "driver_sha256": "ed15f0d0309e36e0917f37a6ce84b91d668a37ec5d7a46f910f1437781312338",
+  "source": {
+    "query": "prefixsearch opensearch",
+    "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+    "document_bytes": 147525,
+    "sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1"
+  },
+  "roles": {
+    "primary": {
+      "mtp": true,
+      "model": "qwen3.8-flash-next",
+      "configuration_sha256": "46e35f208b371e199f127c0e0997457d22dba396bb39227082eb79fff9e29664",
+      "capabilities_sha256": "b2dbfddba2e90f141940b49f42fed5fadb59692ebe5175ad1798417feeb60a4f",
+      "source_prompt_sha256": "708fb0b9767afac10f551c4a8d9f588ba5da3a7dd4b319b8fd42861fc2987015",
+      "actual_node_client": {
+        "name": "openai",
+        "version": "7.47.0"
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/chat/preflight",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_2c2da571a7326fd25ac9fcc773c9995b",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_2c2da571a7326fd25ac9fcc773c9995b",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_4d72da9fd0e13370d81b53e8eac26900",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 403
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200
+        }
+      ],
+      "answers": {
+        "sdk-chat": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-live": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-offline": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        }
+      },
+      "stored_responses": [
+        {
+          "id": "resp_2c2da571a7326fd25ac9fcc773c9995b",
+          "offline": false,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 0,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        },
+        {
+          "id": "resp_4d72da9fd0e13370d81b53e8eac26900",
+          "offline": true,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 37,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        }
+      ],
+      "offline_events": 37,
+      "offline_events_by_type": {
+        "response.created": 1,
+        "response.in_progress": 1,
+        "response.output_item.added": 2,
+        "response.web_search_call.in_progress": 1,
+        "response.web_search_call.searching": 1,
+        "response.web_search_call.completed": 1,
+        "response.output_item.done": 2,
+        "response.content_part.added": 1,
+        "response.output_text.delta": 23,
+        "response.output_text.annotation.added": 1,
+        "response.output_text.done": 1,
+        "response.content_part.done": 1,
+        "response.completed": 1
+      },
+      "denied_peer_search": 403,
+      "independent_chat": "42",
+      "clean_model_exit": 0,
+      "ports_released": true
+    },
+    "light": {
+      "mtp": false,
+      "model": "qwen3.8-flash-next",
+      "configuration_sha256": "601f50d8f2ab0df951c7bd6fa329deec57356536a376df5f7aa2f59e109966c7",
+      "capabilities_sha256": "02b783a9cce8bc5ae3f36712edffd4d38acbef8066f16d9f7df22277c9b69e7f",
+      "source_prompt_sha256": "708fb0b9767afac10f551c4a8d9f588ba5da3a7dd4b319b8fd42861fc2987015",
+      "actual_node_client": {
+        "name": "openai",
+        "version": "7.47.0"
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/chat/preflight",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_41854ef964ff66dea8644e0daba67555",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_41854ef964ff66dea8644e0daba67555",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_15480f0ab2465624c7597bff69f344bc",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_15480f0ab2465624c7597bff69f344bc",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 403
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200
+        }
+      ],
+      "answers": {
+        "sdk-chat": {
+          "answer": "continuation[source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 12,
+            "end_index": 73,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-live": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        },
+        "sdk-offline": {
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "citation": {
+            "start_index": 13,
+            "end_index": 74,
+            "title": "Release notes/1.25 - MediaWiki",
+            "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+          }
+        }
+      },
+      "stored_responses": [
+        {
+          "id": "resp_41854ef964ff66dea8644e0daba67555",
+          "offline": false,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 0,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        },
+        {
+          "id": "resp_15480f0ab2465624c7597bff69f344bc",
+          "offline": true,
+          "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+          "events": 37,
+          "stored": true,
+          "peer": 404,
+          "source": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+        }
+      ],
+      "offline_events": 37,
+      "offline_events_by_type": {
+        "response.created": 1,
+        "response.in_progress": 1,
+        "response.output_item.added": 2,
+        "response.web_search_call.in_progress": 1,
+        "response.web_search_call.searching": 1,
+        "response.web_search_call.completed": 1,
+        "response.output_item.done": 2,
+        "response.content_part.added": 1,
+        "response.output_text.delta": 23,
+        "response.output_text.annotation.added": 1,
+        "response.output_text.done": 1,
+        "response.content_part.done": 1,
+        "response.completed": 1
+      },
+      "denied_peer_search": 403,
+      "independent_chat": "42",
+      "clean_model_exit": 0,
+      "ports_released": true
+    }
+  },
+  "model_starts": 2,
+  "real_sdk_requests": 20,
+  "separate_tls_capabilities_reads": 2,
+  "environment": {
+    "compute_backend": "nvml",
+    "strict_samples": 155,
+    "successful_queries": 155,
+    "elapsed_seconds": 155.945,
+    "observed_only_both_owned_models": true,
+    "sampled_compute_pids_at_exit": [],
+    "worker_reaped": true,
+    "lease_exit_sha256": "5e04efb51c849d89522013b1e03a4f03fd3a9abd30e35238ab2aa0dde1fea0b5",
+    "protected_operational_files": 20
+  },
+  "sdk_decoded_payloads": {
+    "path": "sdk-output.json.gz",
+    "sha256": "0141fd2895d17ef0ac4378dcdbf7b0ea9b3f78aec0f50900ba5285a61ef74848"
+  },
+  "fixture_sources": {
+    "title_and_body": "4fdd150cab32d3d26ac678bc6fa4b8b23afa0ec484a4a7cff895a7fcb3efcd5c"
+  },
+  "delivery_at_test": "rev696 stayed STOPPED. Both listeners were isolated and owned by the test."
+}

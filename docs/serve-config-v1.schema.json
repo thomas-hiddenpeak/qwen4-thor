@@ -3981,7 +3981,8 @@
           "enum": [
             "native_configured_sites",
             "mwmbl_v2",
-            "mediawiki_opensearch"
+            "mediawiki_opensearch",
+            "mediawiki_search"
           ]
         },
         "seed_count": {
