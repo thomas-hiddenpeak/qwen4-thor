@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
@@ -4441,6 +4442,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chatkit-uncertain-retry-20261204/cpu.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
@@ -10066,6 +10068,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-assistant-streams-20261205/matrix.csv",
         "evidence/serve-assistant-streams-20261205/assistant-streams.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
@@ -14022,6 +14025,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
@@ -14128,10 +14132,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 692,
-        "receipt": "evidence/serve-chat-audio-history-parts-20261205/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/audio-history-parts-day-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "b44d87fc70e3305ee1bfc7740da221534393b69c2b544b092188c7ace5ce2b86",
+        "revision": 694,
+        "receipt": "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-thread-metadata-day-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "7b3365018477a3bd6876cc92bca0d0b999c50ece0c3a3b69af63bf120cc94eaa",
         "model_starts": 0,
         "executed": false
       },
@@ -14557,6 +14561,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
@@ -15034,6 +15039,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-assistant-streams-20261205/assistant-streams.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-stored-audio-sdk-20261205/observations.json",
@@ -16857,13 +16863,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev692_delivered_remaining_deliveries",
+      "state": "rev694_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
@@ -16979,13 +16986,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 692,
+        "revision": 694,
         "state": "STOPPED",
-        "primary_manifest_sha256": "b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a",
-        "fallback_manifest_sha256": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
-        "binary_sha256": "fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054",
+        "primary_manifest_sha256": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+        "fallback_manifest_sha256": "b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a",
+        "binary_sha256": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chat-audio-history-parts-20261205/issued.json"
+        "evidence": "evidence/serve-chatkit-thread-metadata-20261205/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19164,6 +19171,15 @@
         "binary_sha256": "f14d5d890272d9c082b5a75139c1b2365a5d8dacf5642e7dd6ba486102616eaa",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-version-prepare-history-20261205/issued.json"
+      },
+      "release_revision_692": {
+        "revision": 692,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a",
+        "fallback_manifest_sha256": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
+        "binary_sha256": "fc0d0836613b9f112f3aa7246d7de9f51cc60d231eca9f1142205b6175215054",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chat-audio-history-parts-20261205/issued.json"
       }
     },
     {
@@ -19176,6 +19192,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
@@ -19353,21 +19370,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/audio-history-parts-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "0b8f9927116ada600c7ad01d2af75ee1ebcb3894c5378b6474fd5994a8a92d9a",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/audio-history-parts-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "677c33a1232e6322a63c1b5c9a6dfb7810df748780f8177805c09284a08ff50d",
-        "checked_at": "2026-12-04T23:35:46.374010+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-thread-metadata-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "57ef3d68afcef11d21a081ea3322d569591387da0fccfd380caa28a9e4fbe84e",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-thread-metadata-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "28ee448dac9eb3ed9e5bd60f30df38a37c137cce10791f2cfa6b5f3b0460e501",
+        "checked_at": "2026-12-05T02:58:19.048996+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 692,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/audio-history-parts-day-src",
+        "revision": 694,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-thread-metadata-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/audio-history-parts-src/.q4t-work/audio-history-parts/accepted-candidate/bundle",
-          "manifest_sha256": "b1c82aa120f010b3d69d07b223f5fd71bd06cf13df01b7c686d3e89594c53c0a"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/audio-history-parts-src/.q4t-work/chatkit-thread-metadata/accepted-candidate/bundle",
+          "manifest_sha256": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8"
         },
-        "source_commit": "562ab0848583e2d055e160adfd8fb2911775f504",
-        "handoff_sha256": "222992a8282d591023518f0a991c4cd97dab906c11cf5bdf198c6f9bf45be724",
+        "source_commit": "3f681a4cd3d8ce6cfa467e622e3db93653673b6a",
+        "handoff_sha256": "bfea862bd1306647bd6393d5ae9b25fb8107cb3b7008bc9fe3aeec3356407f28",
         "source_files": 738,
         "checked": true
       },
@@ -19777,9 +19794,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 692,
-        "receipt": "evidence/serve-chat-audio-history-parts-20261205/issued.json",
-        "plan_sha256": "0b8f9927116ada600c7ad01d2af75ee1ebcb3894c5378b6474fd5994a8a92d9a",
+        "revision": 694,
+        "receipt": "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
+        "plan_sha256": "57ef3d68afcef11d21a081ea3322d569591387da0fccfd380caa28a9e4fbe84e",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -26499,8 +26516,8 @@
       "Q01",
       "Q02"
     ],
-    "state": "native_tls_primary_and_light_verified_release_pending",
-    "registered_revision": 692,
+    "state": "delivered_on_stopped_thor_revision_694",
+    "registered_revision": 694,
     "official_chatkit": "1.6.5",
     "baseline_failures": 2,
     "native_passed": 9,
@@ -26511,7 +26528,9 @@
     "verified_browser_json_responses": 12,
     "verified_stream_events": 39,
     "final_engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
-    "business": "evidence/serve-chatkit-thread-metadata-20261205/business.json"
+    "business": "evidence/serve-chatkit-thread-metadata-20261205/business.json",
+    "exercised_fallback_revision": 692,
+    "registration": "evidence/serve-chatkit-thread-metadata-20261205/issued.json"
   },
   "six_sdk_assistant_streams_20261205": {
     "tasks": [
