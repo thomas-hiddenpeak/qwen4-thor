@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+2026-12-05 实测 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 的 `chat.completions.retrieve`。服务切换到已登记的旧版本 rev690 后，六个客户端均能用原 Chat ID 取回 180,524 字节的相同录音，换用另一客户密钥查询同一 ID 均收到 `NotFoundError`（HTTP 404，`object_not_found`）。本次用原生网关的隔离回环入口，四版 Python 均启用了严格响应校验。当前完整矩阵含 231 个方法 × 6 个版本。 [逐请求回执](evidence/serve-stored-audio-sdk-20261205/observations.json) · [兼容矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
+
 显式配置的上游不可用时，新在线查询返回 web_search_provider_unavailable。已有来源仍在保留期内时，external_web_access=false 的请求可使用它；故障后的 Responses SSE 终态含原页面引用。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
 
 托管故障后可按原 ID 读取带引用的 Responses，并按 sequence_number 续流。Python 2.8.1 与 Node 6.34.0 收到 in-memory，其他四版收到 in_memory。离线把新版原始响应直接交给 Python 2.8.1 严格解析时保留了两条失败记录。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)

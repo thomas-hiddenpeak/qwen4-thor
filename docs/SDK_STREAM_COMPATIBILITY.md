@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+隔离网关故障、监护进程切换到已登记的 rev690 后，四版 Python 与两版 Node 均以 `assistant.audio.id` 引用切换前生成的真实语音。`chat.completions.create(stream=true)` 在六版中各返回 9 个文本增量，拼接结果与原转写完全一致，均有一次 `stop`、相同的 109 个输入 token 和一个 `[DONE]`。该记录验证新建的续聊流。 [回执与原始流](evidence/serve-stored-audio-sdk-20261205/observations.json) · [逐方法矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
+
 显式配置的上游不可用时，新在线查询返回 web_search_provider_unavailable。已有来源仍在保留期内时，external_web_access=false 的请求可使用它；故障后的 Responses SSE 终态含原页面引用。 [实机记录](evidence/serve-mediawiki-search-20261202/configured-outage.json)
 
 托管故障后可按原 ID 读取带引用的 Responses，并按 sequence_number 续流。Python 2.8.1 与 Node 6.34.0 收到 in-memory，其他四版收到 in_memory。离线把新版原始响应直接交给 Python 2.8.1 严格解析时保留了两条失败记录。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)

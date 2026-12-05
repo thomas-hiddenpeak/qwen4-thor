@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-legacy-history-paths-20261204/managed.json",
@@ -6003,6 +6004,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
         "evidence/serve-live-media-discovery-20261201/delivery.json",
@@ -10060,6 +10062,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-stored-audio-sdk-20261205/matrix.csv",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-legacy-history-paths-20261204/managed.json",
@@ -14545,6 +14548,7 @@
         "R06"
       ],
       "evidence": [
+        "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
@@ -15020,6 +15024,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
@@ -26436,5 +26441,18 @@
     "recorded_client_exchanges": 24,
     "capacity_negative_controls": 34,
     "registered_at_test": 690
+  },
+  "stored_chat_audio_six_sdk_recovery_20261205": {
+    "summary": "evidence/serve-stored-audio-sdk-20261205/summary.json",
+    "observations": "evidence/serve-stored-audio-sdk-20261205/observations.json",
+    "matrix": "evidence/serve-stored-audio-sdk-20261205/matrix.csv",
+    "live_official_sdk_versions": 6,
+    "model_starts": 2,
+    "sdk_requests": 21,
+    "owner_gets": 6,
+    "foreign_404s": 6,
+    "audio_id_streams": 6,
+    "method_version_cells_updated": 12,
+    "verified_fallback_revision": 690
   }
 }
