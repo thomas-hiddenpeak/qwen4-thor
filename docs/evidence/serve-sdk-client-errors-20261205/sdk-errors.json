@@ -1,0 +1,10 @@
+{
+  "matrix_sha256": "996d0ab9c9465376b369627ea4144e630fd23fe3cfacf2ed70fad00f661f665c",
+  "input_matrix_sha256": "86ee644d79b57de727eb549206a6aade838bf46dad6a3f981ea0742d7b9b52d4",
+  "method_version_rows": 1386,
+  "historical_error_pairs": 453,
+  "device_observations": 7,
+  "scoped_device_pairs": 3,
+  "replay_observations": 18,
+  "scoped_replay_pairs": 18
+}
