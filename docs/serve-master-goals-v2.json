@@ -10066,6 +10066,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-assistant-streams-20261205/matrix.csv",
+        "evidence/serve-assistant-streams-20261205/assistant-streams.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-issued-stream-matrix-20261205/matrix.csv",
         "evidence/serve-stored-audio-sdk-20261205/matrix.csv",
@@ -15032,6 +15034,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-assistant-streams-20261205/assistant-streams.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
@@ -26509,5 +26512,29 @@
     "verified_stream_events": 39,
     "final_engine": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
     "business": "evidence/serve-chatkit-thread-metadata-20261205/business.json"
+  },
+  "six_sdk_assistant_streams_20261205": {
+    "tasks": [
+      "A12",
+      "Q01"
+    ],
+    "evidence": "evidence/serve-assistant-streams-20261205/assistant-streams.json",
+    "matrix": "evidence/serve-assistant-streams-20261205/matrix.csv",
+    "wire": "evidence/serve-assistant-streams-20261205/wire.json.gz",
+    "revision": 692,
+    "sdk_versions": 6,
+    "methods": 3,
+    "typed_streams": 18,
+    "typed_events": 210,
+    "new_method_version_pairs": 18,
+    "typed_stream_pairs": 48,
+    "successful_methods": 219,
+    "in_scope_methods": 231,
+    "post_recovery_http_pairs": 29,
+    "post_recovery_stream_pairs": 12,
+    "completed_campaign_requests": 30,
+    "foreign_404s": 6,
+    "model_starts_including_invalid_budget": 2,
+    "sdk_requests_including_invalid_budget": 35
   }
 }

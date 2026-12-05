@@ -1,6 +1,8 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
-当前完整矩阵还收录了六版 SDK 在 rev602 的语音转写流和 rev604 的标准 Responses 代码解释器流。12 个请求都能关联到原发行记录，有 11 个方法与版本组合此前在流式列为空。 [当前矩阵](evidence/serve-issued-stream-matrix-20261205/matrix.csv) · [来源、版本与请求 ID](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
+Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 都通过了 Assistants 的三个具名流式入口。创建与回填时可读到相同的工具调用 ID，回填后读到真实发行号 692。六版均收到旧工具步骤的完成事件。若通过最终步骤快照读取，Node 会包含这一步，Python 只含本次订阅中新建的步骤。每条流均核对了 SDK 事件、原始 SSE 和末尾的 `[DONE]`。 [当前矩阵](evidence/serve-assistant-streams-20261205/matrix.csv) · [六版 SDK 与原始回包](evidence/serve-assistant-streams-20261205/assistant-streams.json)
+
+上一版矩阵收录了六版 SDK 在 rev602 的语音转写流和 rev604 的标准 Responses 代码解释器流。12 个请求都能关联到原发行记录，有 11 个方法与版本组合此前在流式列为空。 [当时的矩阵](evidence/serve-issued-stream-matrix-20261205/matrix.csv) · [来源、版本与请求 ID](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
 
 2026-12-05 实测 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 的 `chat.completions.retrieve`。服务切换到已登记的旧版本 rev690 后，六个客户端均能用原 Chat ID 取回 180,524 字节的相同录音，换用另一客户密钥查询同一 ID 均收到 `NotFoundError`（HTTP 404，`object_not_found`）。本次用原生网关的隔离回环入口，四版 Python 均启用了严格响应校验。当前完整矩阵含 231 个方法 × 6 个版本。 [逐请求回执](evidence/serve-stored-audio-sdk-20261205/observations.json) · [兼容矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
 
@@ -59,13 +61,14 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按方法查真实业务回包
 
-逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-issued-stream-matrix-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
+逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-assistant-streams-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 
-在仓库根目录运行以下命令可从原始回执重建当前 CSV 和统计，也可指定目录重建已存 Chat 矩阵与 12 月 4 日的历史统计。
+在仓库根目录运行以下命令可从原始回执重建当前 CSV 和统计，也可指定历史目录，重建对应日期的矩阵与统计。
 
 ```bash
 python3 -m tools.serve_audit.sdk_business_matrix
 python3 -m tools.serve_audit.sdk_business_matrix --summary
+python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-issued-stream-matrix-20261205 --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-stored-audio-sdk-20261205 --summary
 python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-inference-sdk-matrix-20261204 --summary
 ```

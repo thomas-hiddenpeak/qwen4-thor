@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+在 Thor 的 rev692 上，六版官方 SDK 的三个 Assistants 流式入口均已实测。每个客户端新建线程并启动 Run，从真实模型收到工具调用，用原调用 ID 回填设备发行号 692，再在同一线程发起独立 Run 并答出 42。六次跨客户读取均返回 404。18 条流收到 210 个具名事件。矩阵中有实机流式证据的方法与 SDK 版本组合由 30 增至 48，已有成功回包的方法仍为 219/231。 [逐请求回执](evidence/serve-assistant-streams-20261205/assistant-streams.json) · [当前矩阵](evidence/serve-assistant-streams-20261205/matrix.csv)
+
 公开主机检查在向量索引写入回执丢失后出现 5 项失败。Thor 的 CPU 复现确认，旧进程已启动 1 次、回收 0 次时，续读得到 503。回归用例现先核对这一拒绝，再等待操作系统确认回收，用原 ID 读回逐位相同的索引。10 项相关检查通过，未启动模型。 [失败记录与定向复验](evidence/serve-chatkit-thread-metadata-20261205/host-object-recovery.json)
 
 Thor 已通过 ChatKit 线程标题与历史的原生 TLS 短验。主、轻配置各启动一次，28 次客户端请求覆盖直接改名、流式与同步工作流改名、按原 ID 取回消息和跨客户隔离。两档从真实发行记录各答出 rev692，改名前后的消息 ID 和内容一致。官方 ChatKit 1.6.5 与发布的 OpenAPI 均接受 12 个 JSON 回包和 39 个流式事件。末页省略游标，仅修改标题的同步操作返回空对象。设备登记仍为 rev692。 [设备回执](evidence/serve-chatkit-thread-metadata-20261205/business.json) · [原始回包](evidence/serve-chatkit-thread-metadata-20261205/wire.json.gz) 主、轻两份容量记录能还原 rev692 对应的原记录。候选包自带修正后的 OpenAPI，加载器拒绝了 32 个改写反例，已生成与实际 rev692 回退包的配对记录。 [配对回执](evidence/serve-chatkit-thread-metadata-20261205/capacity.json)
