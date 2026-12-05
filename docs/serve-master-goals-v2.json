@@ -4431,13 +4431,15 @@
         "delivery": "evidence/serve-tool-history-error-paths-20261204/delivery.json"
       },
       "mediawiki_fulltext_20261205": {
-        "status": "primary_and_light_live_verified_pending_release",
+        "status": "configured_and_default_live_verified_sealed_needs_capable_recovery_payload",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
         "real_sdk_requests": 20,
         "public_page_bytes": 147525,
-        "registered_at_test": 696
+        "registered_at_test": 696,
+        "capacity": "docs/evidence/serve-mediawiki-fulltext-20261205/capacity.json",
+        "default_sdk_requests": 6
       }
     },
     {
@@ -10059,13 +10061,15 @@
         "candidate_installed_by_test": false
       },
       "mediawiki_fulltext_20261205": {
-        "status": "primary_and_light_live_verified_pending_release",
+        "status": "configured_and_default_live_verified_sealed_needs_capable_recovery_payload",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
         "real_sdk_requests": 20,
         "public_page_bytes": 147525,
-        "registered_at_test": 696
+        "registered_at_test": 696,
+        "capacity": "docs/evidence/serve-mediawiki-fulltext-20261205/capacity.json",
+        "default_sdk_requests": 6
       }
     },
     {
@@ -12478,13 +12482,15 @@
         "scoped_replay_errors": 18
       },
       "mediawiki_fulltext_20261205": {
-        "status": "primary_and_light_live_verified_pending_release",
+        "status": "configured_and_default_live_verified_sealed_needs_capable_recovery_payload",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
         "real_sdk_requests": 20,
         "public_page_bytes": 147525,
-        "registered_at_test": 696
+        "registered_at_test": 696,
+        "capacity": "docs/evidence/serve-mediawiki-fulltext-20261205/capacity.json",
+        "default_sdk_requests": 6
       }
     },
     {
@@ -16890,13 +16896,15 @@
         }
       },
       "mediawiki_fulltext_20261205": {
-        "status": "primary_and_light_live_verified_pending_release",
+        "status": "configured_and_default_live_verified_sealed_needs_capable_recovery_payload",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
         "real_sdk_requests": 20,
         "public_page_bytes": 147525,
-        "registered_at_test": 696
+        "registered_at_test": 696,
+        "capacity": "docs/evidence/serve-mediawiki-fulltext-20261205/capacity.json",
+        "default_sdk_requests": 6
       }
     },
     {
