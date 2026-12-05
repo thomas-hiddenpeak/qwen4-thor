@@ -2545,6 +2545,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-issued-stream-matrix-20261205/issued-streams.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
         "evidence/serve-tool-history-error-paths-20261204/managed.json",
@@ -6004,6 +6005,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-issued-stream-matrix-20261205/issued-streams.json",
         "evidence/serve-stored-audio-sdk-20261205/observations.json",
         "evidence/serve-prompt-voice-20261201/delivery.json",
         "evidence/serve-prompt-voice-20261201/managed.json",
@@ -10062,6 +10064,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-issued-stream-matrix-20261205/matrix.csv",
         "evidence/serve-stored-audio-sdk-20261205/matrix.csv",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-legacy-history-paths-20261204/delivery.json",
@@ -26454,5 +26457,18 @@
     "audio_id_streams": 6,
     "method_version_cells_updated": 12,
     "verified_fallback_revision": 690
+  },
+  "issued_typed_streams_20261205": {
+    "evidence": "evidence/serve-issued-stream-matrix-20261205/issued-streams.json",
+    "matrix": "evidence/serve-issued-stream-matrix-20261205/matrix.csv",
+    "source_revisions": [
+      602,
+      604
+    ],
+    "original_stream_requests_reused": 12,
+    "newly_credited_method_version_pairs": 11,
+    "typed_stream_pairs": 30,
+    "new_model_starts": 0,
+    "new_sdk_requests": 0
   }
 }

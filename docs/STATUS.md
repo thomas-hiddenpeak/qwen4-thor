@@ -1,5 +1,7 @@
 # 当前状态（2026-12-05）
 
+已把两组既有发行记录中的 SDK 流式结果纳入公开矩阵。六版客户端在 rev602 读到两个说话人的转写分段和终态，在 rev604 读到代码解释器完成事件并按原 ID 取回相同输出。共复核 12 条真实流，补齐 11 个版本组合。当前有 30 个方法与版本组合具备实机流式记录。 [逐请求来源](evidence/serve-issued-stream-matrix-20261205/issued-streams.json) · [当前矩阵](evidence/serve-issued-stream-matrix-20261205/matrix.csv)
+
 兼容矩阵可用 `python3 -m tools.serve_audit.sdk_business_matrix` 直接重建。当前 1,386 行中，29 个方法与 SDK 版本组合有恢复后 HTTP 回执，12 个有恢复后流式回执。 [用法与历史快照](SDK_METHOD_COMPATIBILITY.md#按方法查真实业务回包)
 
 同一监护进程切换到 rev690 后，四版官方 Python SDK 与两版 Node SDK 都能按原 Chat ID 取回故障前生成的 180,524 字节 WAV，跨客户读取均返回 404。六版只回填音频 ID 的流式续聊均复述原句，各收到 9 个文本增量、一次 `stop`、109 个输入 token 的用量和 `[DONE]`。实机共两次模型启动、21 条请求。 [逐请求回执](evidence/serve-stored-audio-sdk-20261205/observations.json) · [更新后的六版矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)

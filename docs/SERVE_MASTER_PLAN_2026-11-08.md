@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A12 的普通流式覆盖由 19 个方法与版本组合增至 30 个。复用 rev602 的双说话人转写和 rev604 的标准 Responses 代码解释器实机记录，逐条核对 SDK、请求 ID、操作及流终态。故障后的 HTTP 和流式覆盖分别为 29 和 12 个组合。 [逐请求回执](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
+
 A12 已补齐已存 Chat 的按 ID 读取和流式续聊在六版客户端上的恢复后实测。候选包生成的同一段语音，在原生监护切换到 rev690 后经 6 次授权读取、6 次跨客户拒绝和 6 次流式复述核对。矩阵更新 2 个方法的 12 个版本格，已有成功业务覆盖仍为 219/231 个方法。 [验收摘要](evidence/serve-stored-audio-sdk-20261205/summary.json) · [兼容矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)
 
 Thor 主、轻配置各生成了一段真实的 24 kHz WAV。客户端用返回的音频 ID 续聊，单段文本、拆分文本及相同拒答在原生预检中得到逐字节相同的提示和相同的 token ID。额外文字保留换行，不同的拒答也能回填。两档均经 SSE 复述原句，跨客户端访问返回 404，随后普通 Chat 答出 42。共两次模型启动、24 条 SDK 请求。四版 Python 与两版 Node SDK 另对原始响应完成 24 个回放请求。两份新容量记录均可还原原发行记录，34 个改写反例均被拒绝。 短验时设备登记为 rev690。 [真实语音与客户端回执](evidence/serve-chat-audio-history-parts-20261205/business.json)
