@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+rev700 写入的倒序评分定义在两个独立程序、各自两档容量下均返回同一 400 字段错误，新 Run 数始终为零。主程序写出的作业携带显式 [0, 1]，回退程序接着完成；反向接手的作业保留原省略写法，分数和首条记录均一致。已验证保留程序的独立封包。 [升级业务](evidence/serve-eval-score-range-20261207/upgrade.json) · [保留包容量](evidence/serve-eval-score-range-20261207/eval-run-admission-capacity.json)
+
 新提交的 Evals Run 会把省略的默认区间 [0, 1] 固化到作业，外部取回的定义保留客户原文。显式长小数端点逐字保留。6 项主机回归通过，当前和保留版本正在准备真实升级与回退短验。 [作业持久化](evidence/serve-eval-score-range-20261207/frozen-score-ranges.json)
 
 从旧版读入倒序评分区间后，新版会在创建 Run 时返回 400，保留原定义供查看和删除。主机复现的旧行为已修复，5 项针对性检查通过。 [旧定义准入](evidence/serve-eval-score-range-20261207/legacy-run-admission.json)

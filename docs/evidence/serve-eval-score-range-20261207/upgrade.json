@@ -1,0 +1,176 @@
+{
+  "scope": "Upgrade real rev700 definitions; continue primary jobs on the retained binary and retained jobs on the primary binary.",
+  "registered_revision": 700,
+  "sdk": "7.47.0",
+  "sources": {
+    "candidate": "2afcf0fe3163fe9a5ef7279b5101610be20ec850",
+    "retained": "7dd9d484d358f75d251c769958a6dd642389551e"
+  },
+  "binaries": {
+    "candidate": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+    "retained": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+    "installed": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1"
+  },
+  "protocols": {
+    "candidate": "b762de514f1969217cb95bebddb7b53195e21d563394991874a850d5c83a1397",
+    "retained": "0acfb73e6eaaddf1f55474ae60e02f7ac1d9a5fca3e921c3309ae4e9bf1c3b98"
+  },
+  "old_eval_id": "eval_e7c9d84a02dcd7b29a8fe8654f6e7de5",
+  "valid_eval_id": "eval_8cf62169489469a805b37a275cafe6a1",
+  "legacy_definition_sha256": "082eaf995d3838a05601e281d521f688410f886f337df43813bad87672c1525a",
+  "legacy_definition_stayed_readable": true,
+  "new_runs_for_legacy_invalid_definition": 0,
+  "observed_admission": {
+    "primary": {
+      "new_invalid_definition": 400,
+      "old_invalid_run": 400,
+      "param": "testing_criteria[1].range",
+      "other_client": 404
+    },
+    "retained-light": {
+      "new_invalid_definition": 400,
+      "old_invalid_run": 400,
+      "param": "testing_criteria[1].range",
+      "other_client": 404
+    },
+    "light": {
+      "new_invalid_definition": 400,
+      "old_invalid_run": 400,
+      "param": "testing_criteria[1].range",
+      "other_client": 404
+    },
+    "retained-primary": {
+      "new_invalid_definition": 400,
+      "old_invalid_run": 400,
+      "param": "testing_criteria[1].range",
+      "other_client": 404
+    }
+  },
+  "jobs": {
+    "first": {
+      "id": "evalrun_de400a8bd7d4b4fa4b27fe72e27e3ffb",
+      "creator": "primary",
+      "first_status": "in_progress",
+      "first_count": 1,
+      "preserved_item_ids": [
+        "outputitem_73f512e3f9a1ae58c619e8706eb63b63"
+      ],
+      "final_count": 4,
+      "scores": [
+        [
+          1,
+          2.5
+        ],
+        [
+          0,
+          -1.5
+        ],
+        [
+          1,
+          2.5
+        ],
+        [
+          0,
+          -1.5
+        ]
+      ],
+      "counts": {
+        "total": 4,
+        "errored": 0,
+        "passed": 2,
+        "failed": 2
+      },
+      "invocations": 8,
+      "submitted_private_range": [
+        0,
+        1
+      ],
+      "signed_range": [
+        -1.5,
+        2.5
+      ]
+    },
+    "second": {
+      "id": "evalrun_a0c80779aaaaec2c95d2220e8b7d49ad",
+      "creator": "retained-light",
+      "first_status": "in_progress",
+      "first_count": 1,
+      "preserved_item_ids": [
+        "outputitem_6aa8d150d8bb9ecfdd284f18d267be34"
+      ],
+      "final_count": 3,
+      "scores": [
+        [
+          0,
+          -1.5
+        ],
+        [
+          1,
+          2.5
+        ],
+        [
+          0,
+          -1.5
+        ]
+      ],
+      "counts": {
+        "total": 3,
+        "errored": 0,
+        "passed": 1,
+        "failed": 2
+      },
+      "invocations": 6,
+      "submitted_private_range": null,
+      "signed_range": [
+        -1.5,
+        2.5
+      ]
+    },
+    "third": {
+      "id": "evalrun_df86f7ac7db16bd89c13f823cb73b926",
+      "creator": "retained-primary",
+      "first_status": "completed",
+      "first_count": 1,
+      "preserved_item_ids": [
+        "outputitem_31fdc1ebc0af0ce15151a92236530764"
+      ],
+      "final_count": 1,
+      "scores": [
+        [
+          1,
+          2.5
+        ]
+      ],
+      "counts": {
+        "total": 1,
+        "errored": 0,
+        "passed": 1,
+        "failed": 0
+      },
+      "invocations": 2,
+      "submitted_private_range": null,
+      "signed_range": [
+        -1.5,
+        2.5
+      ]
+    }
+  },
+  "independent_chat": "42",
+  "actor_sha256": "4fb813e836bcd43e26a148963e1b626ac0270b16f59d63d1ce574f0355a48fc8",
+  "lease": {
+    "starts": 5,
+    "model_grades": 16,
+    "requests": 126,
+    "samples": 204,
+    "sha256": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+    "elapsed_seconds": 205.131,
+    "ports_released": 15,
+    "protected_files": 20
+  },
+  "capabilities_sha256": {
+    "candidate": "646ffc8712a240461f7d923ed2640faaf693b76d884ecf108e27a594db996bff",
+    "retained": "9adb133b0f3f26868f10b7e4fb54bbaa846209c665e929f2fd12a7da6be16111"
+  },
+  "device_receipt_sha256": "e9580cfb66113945c68002bff64129884f4421195b8e2186f45b6ad2c4c8cde3",
+  "deployed": false
+}

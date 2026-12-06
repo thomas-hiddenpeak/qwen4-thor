@@ -1,0 +1,178 @@
+{
+  "status": "qualified_sealed",
+  "native_source": "7dd9d484d358f75d251c769958a6dd642389551e",
+  "registered_revision_at_test": 700,
+  "native": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+  "protocol": "0acfb73e6eaaddf1f55474ae60e02f7ac1d9a5fca3e921c3309ae4e9bf1c3b98",
+  "parent_native": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+  "manifest": "91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7",
+  "retained_manifest": "d3812efbec0a1d1ff56ccfdf923affbccb2ac5a248b4aee0f1feca521df0f5c0",
+  "profile_digests": {
+    "primary": "c7947e0f9c58cc3bb9889f2cf1f4944ef1dfa8c0eea13618dfea272fa3296ed7",
+    "light": "b17a79ac45e9d706d1d4066d5bbc1ae17fdba687a89b0b3f8875324dd731aed4"
+  },
+  "parent_profiles": {
+    "primary": "9df589d3486699dee5b8d636280e51b1752b6ea2084cfd08e2a741b3fde2c935",
+    "light": "698fe45bcfd7f1c24dc9c6e3660cd5e45079d7b8577545db0ac5abf477bccc04"
+  },
+  "evidence_sha256": "deafbe9be984f5d6ab39731699592932f1d4a528bfd5dc962774f683095a1417",
+  "roles": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+      "protocol": "0acfb73e6eaaddf1f55474ae60e02f7ac1d9a5fca3e921c3309ae4e9bf1c3b98",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+      "retained_profile_sha256": "9df589d3486699dee5b8d636280e51b1752b6ea2084cfd08e2a741b3fde2c935",
+      "lease_sha256": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123120304128
+      },
+      "configuration_sha256": "04e2990317839c1f86ec66d6db37875aaf2022aee39b3f7e311543540993f419",
+      "capabilities_sha256": "ae987b1ceca21ae2168fcab138d40cceda6d9bc98a3e94cf972b116142787040",
+      "normalized_arguments": "cac15af2921671ff9d6b9216fec516c6d297599d25fe0d2800f6eb714e4b1d5f",
+      "model_pid": 2075796,
+      "lease_cleanup": true,
+      "sdk_sha256": "c544a2f1b86be1a0c0a561bb287b9f1c756389e3b94d53932f19d1e0742fc53d",
+      "retained_sdk_sha256": "6f614bccce2ee01554bcac501f6861e62b8dbcd5ebc085cc158f210dfcbb9c21",
+      "customer": {
+        "role": "retained-primary",
+        "evidence": "475de8cfe5dc4b9a84d5c0ab9448f5b9bf86b74905f26e04ccd92eb86336f0c0",
+        "model_starts_for_this_capacity": 1,
+        "new_invalid_definition": 400,
+        "historical_invalid_run": 400,
+        "foreign_client": 404,
+        "error_field": "testing_criteria[1].range",
+        "historical_digest": "082eaf995d3838a05601e281d521f688410f886f337df43813bad87672c1525a",
+        "observed_job_rows": {
+          "first": 4,
+          "second": 3,
+          "third": 1
+        },
+        "per_run_private_ranges": {
+          "first": [
+            0,
+            1
+          ],
+          "second": null,
+          "third": null
+        }
+      }
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+      "protocol": "0acfb73e6eaaddf1f55474ae60e02f7ac1d9a5fca3e921c3309ae4e9bf1c3b98",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+      "retained_profile_sha256": "698fe45bcfd7f1c24dc9c6e3660cd5e45079d7b8577545db0ac5abf477bccc04",
+      "lease_sha256": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123130277888
+      },
+      "configuration_sha256": "18d98dcd0ead831b52aa792d75e92d825530b49a27a840b6a8fa5461ff376cbb",
+      "capabilities_sha256": "e7276cadac35c4eb2ebdce017142def84db04b2955b783f5c98b241bcf9afb3e",
+      "normalized_arguments": "dc55c89f03726b8f6cbae4e9d1a3c4dcd9734415a48bc95e302fc8be5c46849b",
+      "model_pid": 2074152,
+      "lease_cleanup": true,
+      "sdk_sha256": "8488c983d5c4ab3f2c6ec136d965af46e3689e0ee91f355fa2cb02322b49fe16",
+      "retained_sdk_sha256": "6f614bccce2ee01554bcac501f6861e62b8dbcd5ebc085cc158f210dfcbb9c21",
+      "customer": {
+        "role": "retained-light",
+        "evidence": "475de8cfe5dc4b9a84d5c0ab9448f5b9bf86b74905f26e04ccd92eb86336f0c0",
+        "model_starts_for_this_capacity": 1,
+        "new_invalid_definition": 400,
+        "historical_invalid_run": 400,
+        "foreign_client": 404,
+        "error_field": "testing_criteria[1].range",
+        "historical_digest": "082eaf995d3838a05601e281d521f688410f886f337df43813bad87672c1525a",
+        "observed_job_rows": {
+          "first": 4,
+          "second": 1
+        },
+        "per_run_private_ranges": {
+          "first": [
+            0,
+            1
+          ],
+          "second": null
+        }
+      }
+    }
+  },
+  "reader_sha256": "859372b0237fd63a424b45dfde559ceab48d9ff01d2e63f219b496fdef8ca87b",
+  "history_byte_identical": true,
+  "negative_controls": {
+    "primary/lost-client-outcome": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/wrong-retained-program": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/missing-role-observation": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/missing-physical-start": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/wrong-command": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/wrong-capability": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/changed-default": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/absent-prior-read": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/other-lease": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/failed-cleanup": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/absent-receipt": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/wrong-retained-program": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/missing-role-observation": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/missing-physical-start": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/wrong-command": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/wrong-capability": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/changed-default": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/absent-prior-read": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/other-lease": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/failed-cleanup": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/absent-receipt": "Legacy Evals admission and resumed signed scores differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "qualification_sha256": "8c1b19920db5d3b4006fc3e5fc3fc2dacfa2e9211a4bb338a1a64fa350569586",
+  "pair_sha256": "a8aac42356128977e968c469d472b4bfa437303dbf20da32a23fc061258ea5c1",
+  "installed": false
+}
