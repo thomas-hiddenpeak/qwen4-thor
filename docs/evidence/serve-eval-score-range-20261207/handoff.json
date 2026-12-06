@@ -1,0 +1,166 @@
+{
+  "source": "19294446743544708d8d38a84deb230dc6d6b397",
+  "driver_sha256": "d766cfd0325bbbe168b3e8c174cbf4b6a070937f404dc6cb0e480b1cc0b51561",
+  "actor_sha256": "85b8e56e815bc9e544ce3ad5e564e47527b98a87d1ba18d78d1819f8b9324a44",
+  "sdk": "7.47.0",
+  "source_revision": 700,
+  "controls": {
+    "invalid_new_definition_http": {
+      "primary": 400,
+      "light": 400,
+      "prior": 201
+    },
+    "owner_read": 200,
+    "foreign_read": 404,
+    "prior_new_valid_grades": [
+      {
+        "id": "outputitem_27ed1cda480d8921a1b2ab73b2ee3cc7",
+        "index": 0,
+        "submitted": "700",
+        "status": "pass",
+        "scores": [
+          1,
+          2.5
+        ],
+        "passed": [
+          true,
+          true
+        ]
+      }
+    ],
+    "independent_peer_chat": "42"
+  },
+  "shared": {
+    "evaluation": "eval_40a9ff760ff04e52ab3d1b25f1d234a4",
+    "run": "evalrun_0ca4bd89281864609040ab309ad82995",
+    "primary_first": [
+      {
+        "id": "outputitem_367dae75bd0ea803a4411a4d911be823",
+        "index": 0,
+        "submitted": "700",
+        "status": "pass",
+        "scores": [
+          1,
+          2.5
+        ],
+        "passed": [
+          true,
+          true
+        ]
+      }
+    ],
+    "light_completed": [
+      {
+        "id": "outputitem_367dae75bd0ea803a4411a4d911be823",
+        "index": 0,
+        "submitted": "700",
+        "status": "pass",
+        "scores": [
+          1,
+          2.5
+        ],
+        "passed": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "outputitem_1f734b1387ca16f9df0af98cbe6a6521",
+        "index": 1,
+        "submitted": "698",
+        "status": "fail",
+        "scores": [
+          0,
+          -1.5
+        ],
+        "passed": [
+          false,
+          false
+        ]
+      },
+      {
+        "id": "outputitem_a118ebc960c6eda85fa6f6b9b2b9f4d9",
+        "index": 2,
+        "submitted": "700",
+        "status": "pass",
+        "scores": [
+          1,
+          2.5
+        ],
+        "passed": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": "outputitem_edb308227ab54405d61dfab82e36c270",
+        "index": 3,
+        "submitted": "698",
+        "status": "fail",
+        "scores": [
+          0,
+          -1.5
+        ],
+        "passed": [
+          false,
+          false
+        ]
+      }
+    ],
+    "counts": {
+      "total": 4,
+      "errored": 0,
+      "passed": 2,
+      "failed": 2
+    },
+    "usage": [
+      {
+        "model_name": "qwen3.8-flash-next",
+        "invocation_count": 8,
+        "prompt_tokens": 2496,
+        "completion_tokens": 122,
+        "total_tokens": 2618,
+        "cached_tokens": 0
+      }
+    ],
+    "retained_completed_rows_sha256": "4d076d2e1a5594d9073c1844e6ccab1713efd7422bb16729a3e8e5a75900651a",
+    "retained_light_second_run": "evalrun_7c66c0ef1f474cdbf589bc580fa7bd7c",
+    "light_second_result": [
+      {
+        "id": "outputitem_6f2b509d44e2fc7ef7b7ebf1d8b5d206",
+        "index": 0,
+        "submitted": "698",
+        "status": "fail",
+        "scores": [
+          0,
+          -1.5
+        ],
+        "passed": [
+          false,
+          false
+        ]
+      }
+    ],
+    "identical_on_prior": true
+  },
+  "lease": {
+    "starts": 3,
+    "model_grades": 12,
+    "sdk_requests": 97,
+    "nvml_samples": 131,
+    "seconds": 132.924,
+    "protected_files": 20,
+    "sha256": "2a903985119ba3c8e2f08d62c6a32a353e705f2dfbf6eab0bc051bb46d27e1a6",
+    "actual_config_reads": 3,
+    "tls_capabilities_reads": 3,
+    "ports_released": 9
+  },
+  "capacity_pair": "e368d3c133081c3a05c8e1e03b769a7fe9995dd92aba3348bab8a46cdf013678",
+  "device_receipt_sha256": "c75391f25575246fcdb507b5aafbc25180e1c9ee168be7f4e76a745f2cf061a9",
+  "boundaries": {
+    "process_replacement": "explicit shutdown and restart on shared storage",
+    "installed_revision": 700,
+    "prior_new_invalid_definition": "rev700 admitted the inverted interval; it was deleted before running.",
+    "automatic_switch_exercised": false
+  }
+}

@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A08、Q01、Q02 已在同一 GPU 租约验证 Evals 评分的主轻档接续和实际 rev700 的读写边界。主档与轻档各返回了准确的区间错误，保留两份旧容量凭据。已封包的候选尚待监护切换验收。 [业务记录](evidence/serve-eval-score-range-20261207/handoff.json) · [封包记录](evidence/serve-eval-score-range-20261207/capacity.json)
+
 Evals 的模型评分在省略 `range` 时采用闭区间 [0, 1]，自定义范围和通过阈值按原始十进制比较。旧进程留下的待结算越界分数会标记评分失败，恢复时复用原模型结果。主机复现的三项缺陷均已通过回归，另三项相关用例通过。Thor 上用官方 Node SDK 核对发布记录 700 与 698，两种评分分别得到 1、0 和 2.5、−1.5。隔离候选启动一次，13 次 SDK 请求，登记版本为 rev700。 [评分验收](evidence/serve-eval-score-range-20261207/business.json)
 
 Thor 已登记 rev700，服务意图为 `STOPPED`，登记期间模型启动 0 次。Chat 和预检会指出非 PDF 文件所在的具体字段。自动回退包为原来登记的 rev698，它保留相同的 PDF、录音和客户边界，文件错误的参数仍为空。24 小时长稳与设备级 NVML 冷启动均已完成入口检查。 [发行回执](evidence/serve-chat-media-source-errors-20261207/issued.json)
