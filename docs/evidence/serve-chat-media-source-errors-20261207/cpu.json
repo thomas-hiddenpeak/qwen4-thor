@@ -1,0 +1,97 @@
+{
+  "before": {
+    "units": {
+      "src/server/file_expansion.cpp": "656ece940bc1a0ac757a5a224f12598d4ea3b31d6459518b86afa54a503d8421",
+      "src/server/file_source.cpp": "c7e57b4a354149e6f062438cabd169cca5e1d8a6ddb49eb88a3635457259f18f"
+    },
+    "test_sha256": "3262bffd96b138309845a02f81d655684436fda79028a467aa99b1250d0ea84e",
+    "program": "73c75e3a0830923672b15d1f30dd11e20279dc596828413afe1b1471da763995",
+    "cases": [
+      {
+        "case": "chat_files_report_original_message_and_selected_source_on_error",
+        "exit": 1,
+        "log_sha256": "a6bb338c5867990ea8e3562f7a1420d4c726ac34940b9bb045b76315309043ff"
+      }
+    ]
+  },
+  "after": {
+    "units": {
+      "src/server/file_expansion.cpp": "caa29857a5d46bb3c1065a9e5a61c35eb15ee71b1a7748b11de0e30e5ae3035a",
+      "src/server/file_source.cpp": "bc73b39e98e6de0ba7627fc6b21014a58c0e40deee22ed15a9127edeb832d63d"
+    },
+    "test_sha256": "1db973bcba066db3cde3aabe5b42a586cda3318d32b337b72189b2a673fc04ba",
+    "program": "9af53ccba08ece377b70c1f352eb73d2c8ab7475425f0bfc4eb847afb765ecd8",
+    "cases": [
+      {
+        "case": "chat_files_report_original_message_and_selected_source_on_error",
+        "exit": 0,
+        "log_sha256": "bf012f41fcb7760203b963d04d9b2c9079457c703a6e26448f6de059b5f67337"
+      },
+      {
+        "case": "chat_files_media_role_and_pdf_contract_do_not_silently_drop_content",
+        "exit": 0,
+        "log_sha256": "f7802e3c8e5146f28b21ddf4453fc20ff1bba2afba14b7dc07d058b9361a58f9"
+      },
+      {
+        "case": "chat_files_pdf_reaches_template_and_preflight_without_public_rewrite",
+        "exit": 0,
+        "log_sha256": "14a93081c0a31fe1ab7e6b7a274bf163f2f1df1d2d9ba0474f7c08bb3bac543d"
+      },
+      {
+        "case": "chat_files_stored_originals_replay_after_restart_and_decoder_outage",
+        "exit": 0,
+        "log_sha256": "b8657095b9fc6c7744457db9c59f428a9096b1ee0ecc2728ad3cf972020f03e3"
+      },
+      {
+        "case": "chat_files_validate_whole_envelope_before_any_state_or_decoder_io",
+        "exit": 0,
+        "log_sha256": "cd2111a8ef061fdcf534bc4b7d4e366cd1d043765b264ff181a8fa56af5bde30"
+      },
+      {
+        "case": "chat_files_cancellation_deadline_and_ordinary_text_are_isolated",
+        "exit": 0,
+        "log_sha256": "80fcbecceaadc4a6413749167d8613e1a67e54884a9cc32c025002e84046e7ec"
+      },
+      {
+        "case": "file_expansion_actual_pdf_page_and_chat_profile_are_complete",
+        "exit": 0,
+        "log_sha256": "69e70f0bd035d69d6581e2340bdedd01ad0bc8c2819adefea50b1ab0acf22e9f"
+      },
+      {
+        "case": "file_expansion_frozen_history_survives_delete_restart_and_codec_outage",
+        "exit": 0,
+        "log_sha256": "7890bd5f3daf4edff68561c0e71df7bf3145dd5b63352d5fcff85891e80222b7"
+      },
+      {
+        "case": "file_source_inline_identity_and_chat_restriction",
+        "exit": 0,
+        "log_sha256": "d5bcb72080a640cd83d063799d697056022e55cfc11fbd95f864cc142e07c885"
+      },
+      {
+        "case": "chat_storage_original_messages_preserve_parts_and_tool_history",
+        "exit": 0,
+        "log_sha256": "6cbe63a8929b33f2a68c15d364a1462f0d45cf1d03a8c2a993c019ecf200390b"
+      },
+      {
+        "case": "chat_storage_reopens_original_refusals_and_pages_without_mutation",
+        "exit": 0,
+        "log_sha256": "609397192215d4a0207570d469dcaca13242c0591642a5e3d10ac02f3fd7fab2"
+      }
+    ]
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "source_base": "a64eb6f6ed53e9d1d71857d8242c28cd94e62d39",
+  "build_warnings": 0,
+  "configuration_sha256": "c83afe00f19784bd29bf2d7be1153ef15a5ec3bafa9b88a6eff0e553d7ce12a3",
+  "native_build_log_sha256": "19212afe799f72d5333eb881a03a0cce78ab38214f2a1d6363c5b8082e7ce805"
+}
