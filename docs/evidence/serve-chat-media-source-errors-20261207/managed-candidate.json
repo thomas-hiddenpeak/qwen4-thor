@@ -1,0 +1,153 @@
+{
+  "status": "PASS",
+  "source_commit": "00d18c39f48d80c8378a97b56cd8faf45c00c05e",
+  "native_source": "d16dd4f0f4e9f52cd8d713ca55cdff1a0bb69275",
+  "registered_during_test": 698,
+  "primary_manifest": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+  "fallback_manifest": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+  "primary_origin_sha256": "677e539a4457502439ada466b67c5053d452f40f761325849afe68684f4d7969",
+  "fallback_origin_sha256": "b0f1ca5188b1f382d1788a2a16f2ae8b16c6eb14fde2149ee159b46ff24954c2",
+  "service_source_files": 170,
+  "source_files_per_role": {
+    "primary": 170,
+    "fallback": 170
+  },
+  "programs": {
+    "primary": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+    "fallback": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d"
+  },
+  "automatic_permit": true,
+  "consumed": true,
+  "same_guardian": true,
+  "fault": {
+    "role": "gateway",
+    "signal": "SIGABRT"
+  },
+  "model_starts": 2,
+  "sdk_requests": 11,
+  "protected_files": 20,
+  "normal_stop": true,
+  "ports_free": true,
+  "nvml_worker_reaped": true,
+  "lease_sha256": "340181ac2eef9f2c8ea7549e128c040cc97cd0823f9b0901e099deeba1e18862",
+  "receipt_sha256": "92bf4071c98b39f4a9ed831d75e8f5667059fff88b3732c6207e49d96b922fee",
+  "strict_samples": 481,
+  "probe_count": 1,
+  "stored_chat": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+  "original_pdf_sha256": "6ad28f6668fcf876f51bca07b717f07f472bb9c253e9cf8ff5b779a646143a0c",
+  "original_audio_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c",
+  "observed": {
+    "primary": {
+      "observations": {
+        "invalid": [
+          {
+            "code": "invalid_file_format",
+            "param": "messages[1].content[1].file.file_data",
+            "status": 400
+          },
+          {
+            "code": "invalid_file_format",
+            "param": "messages[1].content[1].file.file_data",
+            "status": 400
+          }
+        ],
+        "readers": [
+          "python-3.55.1"
+        ],
+        "trace_count": 5,
+        "roles": [
+          "user",
+          "assistant",
+          "user"
+        ],
+        "kinds": [
+          [
+            "file"
+          ],
+          null,
+          [
+            "input_audio",
+            "text"
+          ]
+        ],
+        "ids": [
+          "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+          "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+        ]
+      },
+      "http_statuses": [
+        400,
+        400,
+        200,
+        200,
+        404
+      ],
+      "page_and_peer_sha256": [
+        "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+        "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ]
+    },
+    "fallback": {
+      "observations": {
+        "invalid": [
+          {
+            "code": "invalid_file_format",
+            "param": null,
+            "status": 400
+          },
+          {
+            "code": "invalid_file_format",
+            "param": null,
+            "status": 400
+          }
+        ],
+        "readers": [
+          "python-3.55.1"
+        ],
+        "trace_count": 5,
+        "roles": [
+          "user",
+          "assistant",
+          "user"
+        ],
+        "kinds": [
+          [
+            "file"
+          ],
+          null,
+          [
+            "input_audio",
+            "text"
+          ]
+        ],
+        "ids": [
+          "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+          "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+        ],
+        "answer": {
+          "revision": 698,
+          "hour_24": 15
+        },
+        "finish": "stop",
+        "new_chat": "chatcmpl-auto-20987c857ecec5f6a9b8392ef5b7a371",
+        "audio_tokens": 29
+      },
+      "http_statuses": [
+        400,
+        400,
+        200,
+        200,
+        404,
+        200
+      ],
+      "page_and_peer_sha256": [
+        "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+        "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ]
+    }
+  }
+}

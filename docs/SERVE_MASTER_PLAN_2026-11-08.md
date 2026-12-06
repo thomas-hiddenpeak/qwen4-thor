@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+已在封装后的新主包和实际 rev698 回退包上验证自动切换。新包的 Chat 与预检都能指出非 PDF 的输入字段。隔离网关退出后，rev698 读回同一客户的 PDF 和录音，再次答出版本 698 和下午 3 点，另一客户收到 404。rev698 的文件格式错误仍返回空参数。两次模型启动和 11 条 SDK 请求结束后，端口和模型进程均已释放。 [发行候选回退](evidence/serve-chat-media-source-errors-20261207/managed-candidate.json)
+
 Q02 已为两档修复程序核对能力、启动资源记录、实际命令、客户结果和前代凭据，保留 rev698 的原始发行包。 [容量验收](evidence/serve-chat-media-source-errors-20261207/capacity.json)
 
 A12、R06、Q01 已验证 rev698 自动回退后的 Chat 消息分页。四版 Python、两版 Node 通过各自 SDK 的游标读取同一历史 PDF 和录音，六次跨客户读取均为 404。按实际方法与版本更新 1,386 项矩阵。 [故障与续答](evidence/serve-chat-media-source-errors-20261207/media-recovery.json) · [矩阵](evidence/serve-chat-media-source-errors-20261207/matrix.csv)
