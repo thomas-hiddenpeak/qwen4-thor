@@ -37,6 +37,11 @@ class EvalRunUpgradeQualification(unittest.TestCase):
                           live.eval_run_admission_witness, live.EVAL_RUN_ADMISSION_RECEIPT,
                           live.EVAL_RUN_ADMISSION_WITNESSES)
 
+    def test_primary_program_with_frozen_ranges(self):
+        self.check_record('eval-run-frozen-range-capacity.json', '',
+                          live.eval_run_frozen_range_witness, live.EVAL_RUN_FROZEN_RANGE_RECEIPT,
+                          live.EVAL_RUN_FROZEN_RANGE_WITNESSES)
+
     def test_both_directions_settle_the_original_project_rows(self):
         handoff = json.loads((ROOT / 'upgrade.json').read_bytes())
         for name, size, scale in [('first', 4, [0, 1]), ('second', 3, None)]:

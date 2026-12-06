@@ -1,0 +1,174 @@
+{
+  "status": "qualified_sealed",
+  "native_source": "2afcf0fe3163fe9a5ef7279b5101610be20ec850",
+  "registered_revision_at_test": 700,
+  "native": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+  "protocol": "b762de514f1969217cb95bebddb7b53195e21d563394991874a850d5c83a1397",
+  "parent_native": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+  "manifest": "39d8efd3e37f9feefc38001df9c04bef7b94aa71c08225053cbccb70ed9e4ad8",
+  "retained_manifest": "91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7",
+  "profile_digests": {
+    "primary": "1c1e88b2078cfe8586f65ddb41cab1ca81ea7ba16f17849189bba86c3a1a4006",
+    "light": "63baa6503616132674eeb72afaa631038025062b2d24073dfd2463e128d1a3d9"
+  },
+  "parent_profiles": {
+    "primary": "c7947e0f9c58cc3bb9889f2cf1f4944ef1dfa8c0eea13618dfea272fa3296ed7",
+    "light": "b17a79ac45e9d706d1d4066d5bbc1ae17fdba687a89b0b3f8875324dd731aed4"
+  },
+  "evidence_sha256": "4c24b676cb26dfede2c7f3a3f9a1dce3af19718a33f289092c64e365a12e75e1",
+  "roles": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+      "protocol": "b762de514f1969217cb95bebddb7b53195e21d563394991874a850d5c83a1397",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+      "retained_profile_sha256": "c7947e0f9c58cc3bb9889f2cf1f4944ef1dfa8c0eea13618dfea272fa3296ed7",
+      "lease_sha256": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122330898432
+      },
+      "configuration_sha256": "931f0257de41ccc8facd993c9c5805be221b78404cfa4fdcf46bf2b343e7ec94",
+      "capabilities_sha256": "12fd590731f35b75cc9b1bba18adaf621a382cebf97453fb20dbc0411314a21f",
+      "normalized_arguments": "cac15af2921671ff9d6b9216fec516c6d297599d25fe0d2800f6eb714e4b1d5f",
+      "model_pid": 2073057,
+      "lease_cleanup": true,
+      "sdk_sha256": "31a06c2664da8327c317e89a921aba1203771f40374370e7a9d5f1fecc4aba4f",
+      "retained_sdk_sha256": "6f614bccce2ee01554bcac501f6861e62b8dbcd5ebc085cc158f210dfcbb9c21",
+      "customer": {
+        "role": "primary",
+        "evidence": "475de8cfe5dc4b9a84d5c0ab9448f5b9bf86b74905f26e04ccd92eb86336f0c0",
+        "model_starts_for_this_capacity": 1,
+        "new_invalid_definition": 400,
+        "historical_invalid_run": 400,
+        "foreign_client": 404,
+        "error_field": "testing_criteria[1].range",
+        "historical_digest": "082eaf995d3838a05601e281d521f688410f886f337df43813bad87672c1525a",
+        "observed_job_rows": {
+          "first": 1
+        },
+        "per_run_private_ranges": {
+          "first": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+      "protocol": "b762de514f1969217cb95bebddb7b53195e21d563394991874a850d5c83a1397",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+      "retained_profile_sha256": "b17a79ac45e9d706d1d4066d5bbc1ae17fdba687a89b0b3f8875324dd731aed4",
+      "lease_sha256": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123176611840
+      },
+      "configuration_sha256": "1a30c73ee2fa5db1e4573ef075211832c73d1fa6cfdeaf9ebd3896cda53bf48e",
+      "capabilities_sha256": "f9cc42be1e155ba56bb953cce7bc09a4002adcc43323f9f1112b4f5c9100cc75",
+      "normalized_arguments": "dc55c89f03726b8f6cbae4e9d1a3c4dcd9734415a48bc95e302fc8be5c46849b",
+      "model_pid": 2074997,
+      "lease_cleanup": true,
+      "sdk_sha256": "b68ac86ed200912bb3c19a952b48618b21da5e0230270ed8d2cb9c610882ead2",
+      "retained_sdk_sha256": "6f614bccce2ee01554bcac501f6861e62b8dbcd5ebc085cc158f210dfcbb9c21",
+      "customer": {
+        "role": "light",
+        "evidence": "475de8cfe5dc4b9a84d5c0ab9448f5b9bf86b74905f26e04ccd92eb86336f0c0",
+        "model_starts_for_this_capacity": 1,
+        "new_invalid_definition": 400,
+        "historical_invalid_run": 400,
+        "foreign_client": 404,
+        "error_field": "testing_criteria[1].range",
+        "historical_digest": "082eaf995d3838a05601e281d521f688410f886f337df43813bad87672c1525a",
+        "observed_job_rows": {
+          "first": 4,
+          "second": 3
+        },
+        "per_run_private_ranges": {
+          "first": [
+            0,
+            1
+          ],
+          "second": null
+        }
+      }
+    }
+  },
+  "reader_sha256": "dc8f4b347b0f7a459076378aafe6aa13e79226b0cdabab8a92cb3a7d5db56ccc",
+  "history_byte_identical": true,
+  "negative_controls": {
+    "primary/lost-client-outcome": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/wrong-retained-program": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/missing-role-observation": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/missing-physical-start": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/wrong-command": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/wrong-capability": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/changed-default": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/absent-prior-read": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/other-lease": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/failed-cleanup": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/absent-receipt": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/wrong-retained-program": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/missing-role-observation": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/missing-physical-start": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/wrong-command": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/wrong-capability": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/changed-default": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/absent-prior-read": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/other-lease": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/failed-cleanup": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/absent-receipt": "Durable Evals defaults and bidirectional run recovery differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "qualification_sha256": "69b153521778e23b371f53ec3c4cb8b607582a40108be39be2d68955d2317d73",
+  "pair_sha256": "aee8ccac3d3c7e28f704967e87c72c96a812b294769b1f955b5e0d79eda57146",
+  "installed": false
+}
