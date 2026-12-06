@@ -14636,6 +14636,17 @@
         "previous_revision": 682,
         "registered_revision": 684,
         "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
+      },
+      "nvmap_allocation_visibility_20261207": {
+        "evidence": "evidence/serve-resource-nvmap-20261207/device.json",
+        "observed": true,
+        "physical_limit_proved": false,
+        "real_allocations": 2,
+        "model_starts": 0,
+        "held_pid_delta": {
+          "device": 0,
+          "async-retained": 0
+        }
       }
     },
     {

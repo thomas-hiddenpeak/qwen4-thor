@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+Thor 上分别用 cudaMalloc 和保留型 CUDA 池分配 256 MiB，并由 GPU 写满。直接分配持有时该进程计数相对基线的增量为 0 字节，异步池持有时该进程计数相对基线的增量为 0 字节。释放与 trim 的池计数、系统总量及该 PID 的原始读数均已记录。全服务统一内存硬上限仍待独立证明。本次 NvMap 全局总量在所有检查点也为零，/proc/meminfo 缺少 NvMapMemUsed。CUDA 池自身记录了完整的 256 MiB，同步释放后仍保留 256 MiB，trim 后回到零。 [设备回执](evidence/serve-resource-nvmap-20261207/device.json)
+
 Thor 已登记 rev698，服务意图为 `STOPPED`。MediaWiki 全文搜索的自动回退包与主程序均通过实机验收。原先登记的 rev696 已单独保留。网关故障后，原客户可读回同一来源与派生回答，另一客户收到 404。搜索上游副本延迟时，普通 Chat 在同一模型继续可用。四版 Python 和两版 Node SDK 各自从 Thor 读回同一条带引用的 37 事件流。首轮登记因回执属于隔离验收实例而在写入意图前被拒绝。第二轮为实际服务绑定发行回执，沿用原业务结论及摘要。登记启动模型 0 次。24 小时长稳与设备级 NVML 冷启动均已完成入口检查。 [发行回执](evidence/serve-mediawiki-fulltext-20261205/issued.json)
 
 隔离网关异常退出后，同一监护进程已从修复副本延迟处理的程序切到另一份具备全文搜索的程序。原客户按 ID 读回相同的来源、引用和派生回答，另一客户读两条回答均收到 404，独立流式对话答出 42。两次模型启动、11 个 SDK 请求、401 次设备采样均有记录。rev696 的实际部署与本次自动回退包身份分别保留。下一步在主线检查通过后登记发行。 [跨版本实机回执](evidence/serve-mediawiki-fulltext-20261205/managed-versions.json) · [容量证据](evidence/serve-mediawiki-fulltext-20261205/replica-lag-capacity.json)

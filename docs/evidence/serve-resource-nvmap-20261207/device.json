@@ -1,0 +1,225 @@
+{
+  "status": "PASS_OBSERVATION",
+  "registered_revision": 698,
+  "payload_bytes_each": 268435456,
+  "allocations": 2,
+  "worked_modes": [
+    "device",
+    "async-retained"
+  ],
+  "model_starts": 0,
+  "driver": {
+    "device": {
+      "pid": 1948911,
+      "phases": {
+        "baseline": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 105152749568,
+          "pool_used": null,
+          "pool_reserved": null,
+          "touch": "context_initialized"
+        },
+        "held": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 104852393984,
+          "pool_used": null,
+          "pool_reserved": null,
+          "touch": "gpu_all_words_verified_edges"
+        },
+        "freed": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 105126133760,
+          "pool_used": null,
+          "pool_reserved": null,
+          "touch": "release_returned_success"
+        }
+      },
+      "owned_row_deltas": {
+        "held": 0,
+        "freed": 0
+      }
+    },
+    "async-retained": {
+      "pid": 1949002,
+      "phases": {
+        "baseline": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 105140641792,
+          "pool_used": 0,
+          "pool_reserved": 0,
+          "touch": "context_initialized"
+        },
+        "held": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 104865890304,
+          "pool_used": 268435456,
+          "pool_reserved": 268435456,
+          "touch": "gpu_all_words_verified_edges"
+        },
+        "freed": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 104869126144,
+          "pool_used": 0,
+          "pool_reserved": 268435456,
+          "touch": "release_returned_success"
+        },
+        "trimmed": {
+          "owned_client_bytes": [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "nvmap_table_total_range": [
+            0,
+            0
+          ],
+          "meminfo_nvmap_used_range": null,
+          "cuda_free": 105147224064,
+          "pool_used": 0,
+          "pool_reserved": 0,
+          "touch": "pool_trim_returned_success"
+        }
+      },
+      "owned_row_deltas": {
+        "held": 0,
+        "freed": 0,
+        "trimmed": 0
+      }
+    }
+  },
+  "debugfs_writes": 0,
+  "cgroup_limits_changed": false,
+  "source_sha256": {
+    "tools/serve_startup_memory/nvmap_accounting.py": "e55723dd716a087f1955f369dcf956a6553c57cf3d3c61cf3478cb263d658137",
+    "tools/serve_startup_memory/test_nvmap_accounting.py": "b9b18721a71741cce5ff7dee2ff8e96b9cf1273c485beb17418ef36699f3dbc8",
+    "tools/serve_startup_memory/pool_accounting.py": "b2cf4268178a4a562d0aa547ab019675829425e98859d72dd58cd128a327ef3e",
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
+  },
+  "native_probe_sha256": "85837625d316db09eb93b778a75fdc183275f10d185770ff4f383a19da9bfed3",
+  "native_source_sha256": "dee0bfc922480ec66f120c36b63e497beb5b813a79e3278687426a3b2c8b0c8c",
+  "verified_device_input": "docs/evidence/serve-resource-pool-quota-20261202/memory-max.json",
+  "original_measurement_sha256": "a318e16bb2132ebfceb9042e5a788b30113ff9c0b0ae189d78781e1b9be80bcf",
+  "lease_sha256": "7c3e3ada940beeeab9f1c4aa43fd1edb9a59b94b9451efc17216ed7f1f9fd004",
+  "strict_samples": 12,
+  "owned_probe_samples": [
+    4,
+    5
+  ],
+  "protected_files": 20,
+  "monitor_reaped": true,
+  "focused_cpu_tests": 6,
+  "cpu_sha256": "ebef04279829b140ea59a20db868ea539941bb8d54468a1c383fc5140faa451d",
+  "full_service_memory_limit_proved": false,
+  "documented_system_total": "https://docs.nvidia.com/cuda/cuda-for-tegra-appnote/index.html#estimating-total-allocatable-device-memory-on-an-integrated-gpu-device",
+  "platform": {
+    "kernel": "6.8.12-1021-tegra",
+    "tegra_release": "# R39 (release), REVISION: 2.1, GCID: 46758480, BOARD: generic, EABI: aarch64, DATE: Fri Aug  7 05:54:22 AM UTC 2026",
+    "cgroup_controllers": [
+      "cpuset",
+      "cpu",
+      "io",
+      "memory",
+      "hugetlb",
+      "pids"
+    ],
+    "kernel_memcg": true,
+    "kernel_dmabuf_sysfs_stats": false,
+    "dmabuf_sysfs_directory": false
+  }
+}
