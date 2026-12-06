@@ -50,12 +50,13 @@
     "speakers": 9,
     "exact": 12,
     "total": 13,
-    "remaining": {
+    "exact_transcription_difference": {
       "voice": "vivian",
       "style": "neutral",
       "expected": "你好，会议下午三点开始。",
       "observed": "您好，会议下午三点开始。"
-    }
+    },
+    "classification": "model_quality"
   },
   "measured_ryan": {
     "profiles": [

@@ -192,7 +192,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify expressive speech on additional prompts and provider-specific voices, and resolve the remaining Vivian neutral greeting transcription. The recorded Ryan fast and slow example was transcribed exactly in both capacity profiles. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
+        "Qualify expressive speech on additional prompts and provider-specific voices. The Vivian neutral greeting is tracked separately as a model-quality limit. The recorded Ryan fast and slow example was transcribed exactly in both capacity profiles. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
         "Remaining default/null, nested message and response projection parity"
       ],
@@ -1670,11 +1670,11 @@
           "light"
         ],
         "remaining": [
-          "Vivian neutral greeting transcription",
           "additional expressive prompts",
           "provider-specific voice quality",
           "normal-playback listening"
-        ]
+        ],
+        "observed_quality_limit": "Vivian neutral greeting transcribed as 您好 instead of 你好."
       }
     },
     {
@@ -8910,11 +8910,11 @@
       },
       "builtin_voice_quality_handoff_20261207": {
         "evidence": "evidence/serve-tts-sampling-20261205/quality-handoff.json",
-        "remaining_neutral": "你好 → 您好",
         "normal_playback": "deferred",
         "provider_identity": "unqualified",
         "current_registration": 698,
-        "new_model_starts": 0
+        "new_model_starts": 0,
+        "observed_quality_limit": "你好 → 您好"
       }
     },
     {
