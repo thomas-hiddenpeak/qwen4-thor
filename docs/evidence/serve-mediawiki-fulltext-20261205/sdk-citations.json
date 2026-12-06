@@ -1,0 +1,222 @@
+{
+  "registered_at_capture": 696,
+  "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+  "stored_response": "resp_21c45259e37d8eae553078e89d359797",
+  "real_tls": {
+    "model_starts": 1,
+    "requests": 6,
+    "new_generations": 0,
+    "strict_samples": 34,
+    "lease": "f2a8cc96dd7c23433ffe3b9fa963d38d27eba808a4b14b757bcde2d4381bf6b5",
+    "release": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+    "model_exit": 0,
+    "listener_ports_released": true,
+    "monitor_reaped": true
+  },
+  "loopback": {
+    "exchanges": 30,
+    "model_starts": 0,
+    "native_requests": 0,
+    "shared_device_json": [
+      {
+        "file": "client-01.wire",
+        "status": 503,
+        "path": "/v1/chat/completions",
+        "sha256": "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "method": "POST",
+        "kind": "json"
+      },
+      {
+        "file": "client-02.wire",
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "sha256": "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "method": "POST",
+        "kind": "json"
+      },
+      {
+        "file": "client-03.wire",
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "sha256": "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "method": "POST",
+        "kind": "json"
+      },
+      {
+        "file": "client-05.wire",
+        "status": 404,
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "method": "GET",
+        "kind": "json"
+      }
+    ],
+    "upstream_503_code": "web_search_provider_unavailable",
+    "foreign_404_code": "object_not_found",
+    "lag_device_lease": "b15593707d9cc55213c5b90d08782d2591be629b226f1d663c8701d3d979c81a"
+  },
+  "clients": {
+    "node-6.34.0": {
+      "tls_request": {
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "status": 200,
+        "sha256": "76bf39d190dbbf821bf73f38fc372544b36239b20d67f25fb70207c23ca37207",
+        "trace": "req-e426a7b121b7d70b264839094e553164",
+        "lang": "js",
+        "package": "6.34.0"
+      },
+      "tls_events": 37,
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "retention": "in-memory",
+      "strict_python": false,
+      "loopback_response_sha256": [
+        "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "76bf39d190dbbf821bf73f38fc372544b36239b20d67f25fb70207c23ca37207",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ],
+      "decoded_503": "InternalServerError",
+      "decoded_404": "NotFoundError"
+    },
+    "node-7.47.0": {
+      "tls_request": {
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "status": 200,
+        "sha256": "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "trace": "req-c36c4569a4dac11b89e668eb8d71fdee",
+        "lang": "js",
+        "package": "7.47.0"
+      },
+      "tls_events": 37,
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "retention": "in_memory",
+      "strict_python": false,
+      "loopback_response_sha256": [
+        "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ],
+      "decoded_503": "InternalServerError",
+      "decoded_404": "NotFoundError"
+    },
+    "python-2.33.0": {
+      "tls_request": {
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "status": 200,
+        "sha256": "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "trace": "req-d2d0b778738f291da42a8366e4cd41ca",
+        "lang": "python",
+        "package": "2.33.0"
+      },
+      "tls_events": 37,
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "retention": "in_memory",
+      "strict_python": true,
+      "loopback_response_sha256": [
+        "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ],
+      "decoded_503": "InternalServerError",
+      "decoded_404": "NotFoundError"
+    },
+    "python-2.8.1": {
+      "tls_request": {
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "status": 200,
+        "sha256": "69afffb1e968d1daf2bc9060422a56a2f31ebb0f56a7a3e991556c77678c9257",
+        "trace": "req-766b4b8e2e43682226c39e317005259f",
+        "lang": "python",
+        "package": "2.8.1"
+      },
+      "tls_events": 37,
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "retention": "in-memory",
+      "strict_python": true,
+      "loopback_response_sha256": [
+        "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "69afffb1e968d1daf2bc9060422a56a2f31ebb0f56a7a3e991556c77678c9257",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ],
+      "decoded_503": "InternalServerError",
+      "decoded_404": "NotFoundError"
+    },
+    "python-3.42.1": {
+      "tls_request": {
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "status": 200,
+        "sha256": "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "trace": "req-a88092d71fd828a59a71afe62ec2be6d",
+        "lang": "python",
+        "package": "3.42.1"
+      },
+      "tls_events": 37,
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "retention": "in_memory",
+      "strict_python": true,
+      "loopback_response_sha256": [
+        "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ],
+      "decoded_503": "InternalServerError",
+      "decoded_404": "NotFoundError"
+    },
+    "python-3.55.1": {
+      "tls_request": {
+        "path": "/v1/responses/resp_21c45259e37d8eae553078e89d359797",
+        "status": 200,
+        "sha256": "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "trace": "req-c0ae45c3a8436d5fa2ac982292796e2a",
+        "lang": "python",
+        "package": "3.55.1"
+      },
+      "tls_events": 37,
+      "response": "resp_21c45259e37d8eae553078e89d359797",
+      "source": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+      "answer": "continuation [source](<https://www.mediawiki.org/wiki/Release_notes/1.25>)",
+      "retention": "in_memory",
+      "strict_python": true,
+      "loopback_response_sha256": [
+        "1d7f2c74c4530938624611cc7bc0fc1d5d7d945400d692f74e2f4cef5c2ec11f",
+        "0e1c1e605d887bb2a69172d2eddadaeda86d8efdc1710e9f3ff347114a8ffc2b",
+        "fa6a21ee210657397f13c670b2c391cd2c48dd09dacefc4ad6325ead5bf4f87d",
+        "abcb1ed71adc013672f641fef0408834172218723a59268b4c7ac8abc75487a9",
+        "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      ],
+      "decoded_503": "InternalServerError",
+      "decoded_404": "NotFoundError"
+    }
+  },
+  "archived_wire_sha256": "4e335fcfb2a593c94ff838730074bf63444f173349b0cd2f5ac35635b45fac12",
+  "unique_bodies": 7,
+  "strict_old_sdk_against_modern_capture": {
+    "outcome": "REJECTED",
+    "sdk": "python-2.8.1",
+    "source_sdk": "node-7.47.0",
+    "field": "response.prompt_cache_retention",
+    "sent": "in_memory",
+    "expected": "in-memory",
+    "stderr_sha256": "452d7279bca5e6962d66964b5514cfb7c946d88654ee0779aba3850424484f20"
+  },
+  "transport_scope": "The six device reads used the original stored response and the real client headers. Loopback replay reused the original error, Chat and citation bodies and the stream negotiated by each client. Node 6.34.0 also received its top-level output_text convenience field."
+}

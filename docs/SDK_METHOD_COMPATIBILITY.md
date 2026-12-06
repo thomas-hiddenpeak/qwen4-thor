@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+六版官方 SDK 从 Thor 按同一 Responses ID 分别读回了 37 个事件、原页引用及相同终态。Python 2.8.1 与 Node 6.34.0 收到 `in-memory`，其他四版收到 `in_memory`。老版 Node 同时收到终态的 `output_text`。四版 Python 均使用严格校验。将新版 Node 的原始回包直接交给旧版 Python 时，旧版拒绝了缓存期限拼写。30 条本地回放复用了各版实际协商的流和原始 Chat、503、404 回包。 [逐客户端记录](evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json) 总表保留 1,386 个方法与版本组合，用 cited_response_stream_read 标明这六次实机读取。 [兼容矩阵](evidence/serve-mediawiki-fulltext-20261205/matrix.csv)
+
 231 个方法与六版 SDK 的总表保留了全部 1,386 行。原历史状态列已有 453 行包含 4xx，包括 ChatKit 线程以往的 404。新增的两列标明观测来源。设备上 Python 2.8.1 遇到六次语音资源 503，Node 7.47.0 在附件回退后遇到一次跨客户 404。另有 18 条六版 SDK 对这些错误回包的本地回放。 `device_error_context` 和 `replayed_sdk_error` 可分别筛选。 [完整矩阵](evidence/serve-sdk-client-errors-20261205/matrix.csv)
 
 ChatKit 管理接口的附件也经六版 SDK 回放验证。主、轻档的原始页面各含已删除文件的元数据及图片预览，监护回退后的页面含同一登记文件。Python 2.8.1、2.33.0、3.42.1、3.55.1 以严格响应校验读取，Node 6.34.0、7.47.0 使用具名方法读取。每版均保留五个附件出现位置，读到相同消息，并从原始跨客户回包得到 404。24 条本机回环请求复用了设备上的响应。 [SDK 与设备发行回执](evidence/serve-chatkit-attachment-projection-20261205/issued.json)

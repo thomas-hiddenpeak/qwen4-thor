@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -4431,7 +4431,7 @@
         "delivery": "evidence/serve-tool-history-error-paths-20261204/delivery.json"
       },
       "mediawiki_fulltext_20261205": {
-        "status": "distinct_program_recovery_verified_pending_deployment",
+        "status": "issued_with_distinct_fulltext_rollback",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
@@ -4445,7 +4445,10 @@
         "distinct_program_recovery": "docs/evidence/serve-mediawiki-fulltext-20261205/managed-versions.json",
         "lag_sdk_requests": 8,
         "managed_sdk_requests": 11,
-        "durable_version_switch": true
+        "durable_version_switch": true,
+        "physical_revision": 698,
+        "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       }
     },
     {
@@ -9516,7 +9519,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify and issue full-text MediaWiki discovery. Mwmbl and MediaWiki title discovery were already released. Track broader configured-provider coverage against concrete retrieval tasks.",
+        "Track broader configured-provider coverage against concrete retrieval tasks.",
         "Actual configured cloud account permission/pagination/content acceptance",
         "Remaining builtin/tool VM file/video and typed-output combinations"
       ],
@@ -10067,7 +10070,7 @@
         "candidate_installed_by_test": false
       },
       "mediawiki_fulltext_20261205": {
-        "status": "distinct_program_recovery_verified_pending_deployment",
+        "status": "issued_with_distinct_fulltext_rollback",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
@@ -10081,7 +10084,10 @@
         "distinct_program_recovery": "docs/evidence/serve-mediawiki-fulltext-20261205/managed-versions.json",
         "lag_sdk_requests": 8,
         "managed_sdk_requests": 11,
-        "durable_version_switch": true
+        "durable_version_switch": true,
+        "physical_revision": 698,
+        "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       }
     },
     {
@@ -12494,7 +12500,7 @@
         "scoped_replay_errors": 18
       },
       "mediawiki_fulltext_20261205": {
-        "status": "distinct_program_recovery_verified_pending_deployment",
+        "status": "issued_with_distinct_fulltext_rollback",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
@@ -12508,7 +12514,10 @@
         "distinct_program_recovery": "docs/evidence/serve-mediawiki-fulltext-20261205/managed-versions.json",
         "lag_sdk_requests": 8,
         "managed_sdk_requests": 11,
-        "durable_version_switch": true
+        "durable_version_switch": true,
+        "physical_revision": 698,
+        "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       }
     },
     {
@@ -14080,14 +14089,17 @@
         "previous_accepted_revision": 678
       },
       "mediawiki_fulltext_20261205": {
-        "status": "distinct_program_recovery_verified_pending_deployment",
+        "status": "issued_with_distinct_fulltext_rollback",
         "replica_lag": "docs/evidence/serve-mediawiki-fulltext-20261205/replica-lag-business.json",
         "retained_program": "docs/evidence/serve-mediawiki-fulltext-20261205/retained-program-recovery.json",
         "distinct_program_recovery": "docs/evidence/serve-mediawiki-fulltext-20261205/managed-versions.json",
         "lag_sdk_requests": 8,
         "managed_sdk_requests": 11,
         "durable_version_switch": true,
-        "registered_at_test": 696
+        "registered_at_test": 696,
+        "physical_revision": 698,
+        "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       }
     },
     {
@@ -14208,10 +14220,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 696,
-        "receipt": "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "2f8db17917f1d9e41cf5358ffa5892db3b0c891ab75de510b95adc076976fc26",
+        "revision": 698,
+        "receipt": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "4064233a6434f6cbf9e1fe38c7e76b4b2ca127abbdca420c5cc8493b6f0aa7c1",
         "model_starts": 0,
         "executed": false
       },
@@ -16924,7 +16936,7 @@
         }
       },
       "mediawiki_fulltext_20261205": {
-        "status": "distinct_program_recovery_verified_pending_deployment",
+        "status": "issued_with_distinct_fulltext_rollback",
         "cpu": "docs/evidence/serve-mediawiki-fulltext-20261205/cpu.json",
         "business": "docs/evidence/serve-mediawiki-fulltext-20261205/business.json",
         "sdk": "OpenAI Node 7.47.0",
@@ -16938,7 +16950,10 @@
         "distinct_program_recovery": "docs/evidence/serve-mediawiki-fulltext-20261205/managed-versions.json",
         "lag_sdk_requests": 8,
         "managed_sdk_requests": 11,
-        "durable_version_switch": true
+        "durable_version_switch": true,
+        "physical_revision": 698,
+        "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       }
     },
     {
@@ -16959,7 +16974,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev696_delivered_remaining_deliveries",
+      "state": "rev698_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -17083,13 +17098,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 696,
+        "revision": 698,
         "state": "STOPPED",
-        "primary_manifest_sha256": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
-        "fallback_manifest_sha256": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
-        "binary_sha256": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+        "primary_manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+        "fallback_manifest_sha256": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+        "binary_sha256": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chatkit-attachment-projection-20261205/issued.json"
+        "evidence": "evidence/serve-mediawiki-fulltext-20261205/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19286,6 +19301,15 @@
         "binary_sha256": "035e056685612e62f28f48e0a55b29fc2112a4fd118234de27c81d590ddef571",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-thread-metadata-20261205/issued.json"
+      },
+      "release_revision_696": {
+        "revision": 696,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
+        "fallback_manifest_sha256": "f1e0210183ae9776965041938c123599e7cba41c5b126180abb36626d2330bd8",
+        "binary_sha256": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chatkit-attachment-projection-20261205/issued.json"
       }
     },
     {
@@ -19478,21 +19502,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "7b541c1834a1c9996ceb6f85e9298395174e6fb6ecc59e0c82dc86d88f9664e9",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "f5e5709a6ab67484b164efb7e5f970295fbd39f37c3af1f8d0d6c2b2680c1605",
-        "checked_at": "2026-12-05T06:34:20.765189+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "626c7f787d4c20db6624318b96eeaf4e9bb0224d03efa092f623f5a3a243c298",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "334894e6c85c43b2454c0328e54e7c44e818537bcb85c9c10a05e7e38aba999e",
+        "checked_at": "2026-12-05T10:41:30.788404+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 696,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-day-src",
+        "revision": 698,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-attachment-projection-src/.q4t-work/chatkit-attachment-projection/accepted-candidate/bundle",
-          "manifest_sha256": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-src/.q4t-work/mediawiki-fulltext-recovery/accepted-candidate/bundle",
+          "manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d"
         },
-        "source_commit": "248fc5eab11204b1302df1d27335c73bcf228e52",
-        "handoff_sha256": "eb4c18c56ba11f4fa2dc1d393c6ba9a54ac0d598391b57cb5790ee859b3e4bc7",
+        "source_commit": "ba3580591bf75164c987b5d65747a3d7ee139854",
+        "handoff_sha256": "82f4212b4dfffacc9a02cbb278cacc4c5ac8565d5f6cd9b97a570a63bc29a169",
         "source_files": 738,
         "checked": true
       },
@@ -19902,9 +19926,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 696,
-        "receipt": "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
-        "plan_sha256": "7b541c1834a1c9996ceb6f85e9298395174e6fb6ecc59e0c82dc86d88f9664e9",
+        "revision": 698,
+        "receipt": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
+        "plan_sha256": "626c7f787d4c20db6624318b96eeaf4e9bb0224d03efa092f623f5a3a243c298",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
