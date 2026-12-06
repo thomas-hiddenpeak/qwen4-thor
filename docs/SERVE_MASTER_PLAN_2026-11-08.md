@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Q02 已为两档修复程序核对能力、启动资源记录、实际命令、客户结果和前代凭据，保留 rev698 的原始发行包。 [容量验收](evidence/serve-chat-media-source-errors-20261207/capacity.json)
+
 A12、R06、Q01 已验证 rev698 自动回退后的 Chat 消息分页。四版 Python、两版 Node 通过各自 SDK 的游标读取同一历史 PDF 和录音，六次跨客户读取均为 404。按实际方法与版本更新 1,386 项矩阵。 [故障与续答](evidence/serve-chat-media-source-errors-20261207/media-recovery.json) · [矩阵](evidence/serve-chat-media-source-errors-20261207/matrix.csv)
 
 A01、A12、Q01 已在两个容量配置验证 Chat 媒体错误位置及旧会话分页。四版 Python 与两版 Node 的默认客户端读回完整 PDF 和录音。Python 显式严格模型仍拒绝合法的 user/file/input_audio 组合。正常停机再打开旧记录与故障接管分别计证。 [CPU 校验](evidence/serve-chat-media-source-errors-20261207/cpu.json) · [设备结果](evidence/serve-chat-media-source-errors-20261207/business.json)
