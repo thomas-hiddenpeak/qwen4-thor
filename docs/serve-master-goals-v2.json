@@ -5687,7 +5687,8 @@
         "cross_capacity": "evidence/serve-eval-score-range-20261207/handoff.json",
         "prior_new_invalid_definition_http": 201,
         "managed": "evidence/serve-eval-score-range-20261207/managed.json",
-        "legacy_definition_run_admission": "evidence/serve-eval-score-range-20261207/legacy-run-admission.json"
+        "legacy_definition_run_admission": "evidence/serve-eval-score-range-20261207/legacy-run-admission.json",
+        "frozen_run_ranges": "evidence/serve-eval-score-range-20261207/frozen-score-ranges.json"
       }
     },
     {

@@ -74,7 +74,8 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   const auto* criteria = eval->Find("testing_criteria");
   if (!config || !config->Find("schema") || !criteria || !criteria->IsArray())
     return InvalidRecord();
-  auto valid = ValidateScoreRanges(*criteria);
+  Json run_criteria;
+  auto valid = ValidateScoreRanges(*criteria, &run_criteria);
   if (!valid.ok()) return valid;
   auto run =
       Read(ObjectKind::kEvalRun, access, NewObjectId(ObjectKind::kEvalRun));
@@ -112,7 +113,7 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
                      formatted.message);
   run.data = Object({{"format", String("q4t.eval_run.v1")},
                      {"resource", resource},
-                     {"criteria", *criteria},
+                     {"criteria", std::move(run_criteria)},
                      {"schema", *config->Find("schema")},
                      {"output_ids", Array()},
                      {"row", Number(0)},

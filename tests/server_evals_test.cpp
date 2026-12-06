@@ -885,6 +885,49 @@ Q4T_TEST(evals_run_rejects_an_inverted_range_saved_by_an_older_server) {
   return true;
 }
 
+Q4T_TEST(evals_run_freezes_effective_score_ranges_and_preserves_definition) {
+  Fixture fixture;
+  ObjectRequest get;
+  get.kind = ObjectKind::kEvalRun;
+  get.scope = "client:alpha";
+  std::string path;
+  Json criteria;
+  {
+    ObjectStore store(fixture.options);
+    const auto eval = Request(store, "POST", "/v1/evals", R"({
+      "data_source_config":{"type":"custom","item_schema":{"type":"object"}},
+      "testing_criteria":[{"type":"score_model","name":"Unit","model":"cpu",
+        "input":[{"role":"user","content":"Grade"}]},
+        {"type":"score_model","name":"Exact","model":"cpu",
+        "input":[{"role":"user","content":"Grade"}],
+        "range":[1.00000000000000001,1.00000000000000002]},
+        {"type":"string_check","name":"Copy","input":"a","operation":"eq",
+        "reference":"a"}]})");
+    Q4T_CHECK(eval.http_status == 201);
+    path = "/v1/evals/" + eval.value.GetString("id");
+    criteria = *eval.value.Find("testing_criteria");
+    auto run = Request(store, "POST", path + "/runs", R"({
+      "data_source":{"type":"jsonl","source":{"type":"file_content",
+      "content":[{"item":{},"sample":{"output_text":"700"}}]}}})");
+    Q4T_CHECK(run.http_status == 201);
+    get.id = run.value.GetString("id");
+  }
+  ObjectStore store(fixture.options);
+  const auto public_eval = Request(store, "GET", path);
+  Q4T_CHECK(public_eval.ok() && !criteria.array[0].Has("range") &&
+            OutputJson(*public_eval.value.Find("testing_criteria")) ==
+                OutputJson(criteria));
+  const auto row = store.Execute(get, std::chrono::steady_clock::now() + 10s);
+  Q4T_CHECK(row.ok());
+  const auto* saved = row.value.Find("data")->GetArray("criteria");
+  Q4T_CHECK(saved && saved->array.size() == 3);
+  Set(&criteria.array[0], "range", Array({Number(0), Number(1)}));
+  Q4T_CHECK(OutputJson(*saved) == OutputJson(criteria));
+  Q4T_CHECK(OutputJson(*saved->array[1].Find("range")) ==
+            "[1.00000000000000001,1.00000000000000002]");
+  return true;
+}
+
 Q4T_TEST(evals_restore_checks_an_unpublished_model_score_without_resampling) {
   StateAccess auth{"client:alpha", std::chrono::steady_clock::now() + 15s, {}};
   struct Case {

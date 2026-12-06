@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+新提交的 Evals Run 会把省略的默认区间 [0, 1] 固化到作业，外部取回的定义保留客户原文。显式长小数端点逐字保留。6 项主机回归通过，当前和保留版本正在准备真实升级与回退短验。 [作业持久化](evidence/serve-eval-score-range-20261207/frozen-score-ranges.json)
+
 从旧版读入倒序评分区间后，新版会在创建 Run 时返回 400，保留原定义供查看和删除。主机复现的旧行为已修复，5 项针对性检查通过。 [旧定义准入](evidence/serve-eval-score-range-20261207/legacy-run-admission.json)
 
 封包后的评分候选通过监护切换实测。隔离网关异常退出后，同一监护进程拉起实际 rev700，Python SDK 读取的两个 Run、五条评分与切换前完全相同，其他客户收到 404。rev700 对新倒序区间仍返回 201。已为评分候选生成可供后续发行引用的来源与业务回执，设备仍登记 rev700。 [监护切换](evidence/serve-eval-score-range-20261207/managed.json)
