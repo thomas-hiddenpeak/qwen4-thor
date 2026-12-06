@@ -5680,7 +5680,7 @@
         "rollback_revision": 678
       },
       "eval_score_range_20261207": {
-        "state": "sealed_candidate_and_managed_switch_verified",
+        "state": "final_pair_qualified_awaiting_registration",
         "evidence": "evidence/serve-eval-score-range-20261207/business.json",
         "registered_at_acceptance": 700,
         "capacity": "evidence/serve-eval-score-range-20261207/capacity.json",
@@ -5692,7 +5692,8 @@
         "upgrade": "evidence/serve-eval-score-range-20261207/upgrade.json",
         "retained_candidate": "evidence/serve-eval-score-range-20261207/eval-run-admission-capacity.json",
         "independent_fallback_switch": "evidence/serve-eval-score-range-20261207/eval-run-admission-managed.json",
-        "frozen_range_package": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json"
+        "frozen_range_package": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json",
+        "final_managed": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json"
       }
     },
     {
@@ -19387,7 +19388,8 @@
         "primary_capacity": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json",
         "fallback_capacity": "evidence/serve-eval-score-range-20261207/eval-run-admission-capacity.json",
         "fallback_switch": "evidence/serve-eval-score-range-20261207/eval-run-admission-managed.json",
-        "registered_during_test": 700
+        "registered_during_test": 700,
+        "verified_pair": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json"
       }
     },
     {
