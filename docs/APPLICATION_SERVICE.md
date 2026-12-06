@@ -2,6 +2,23 @@
 
 截至 2026 年 12 月 4 日，当前接入范围见 [API 兼容矩阵](#api-兼容矩阵)，设备发行身份见[项目状态](STATUS.md)。下文带 rev 的条目保留各版本验收时的结论。
 
+### 分页读取已存 Chat 的文件和录音
+
+`GET /v1/chat/completions/{completion_id}/messages` 保留输入角色以及
+`content_parts` 里的 `file`、`input_audio`、`text` 和 `image_url`。
+四版 Python 和两版 Node SDK 的默认分页接口均读回了相同的文件和录音。
+四版 Python SDK 的严格消息模型只接受 assistant 角色，且其内容项、
+两版 TypeScript 的内容项声明都只列出文本和图片。需要严格校验的
+调用方可以读取 SDK 收到的 JSON，并按 HTTP 消息协议校验。
+[官方消息协议](https://developers.openai.com/api/reference/resources/chat/subresources/completions/subresources/messages/methods/list) · [实机与 SDK 类型记录](evidence/serve-chat-media-source-errors-20261207/business.json)
+
+```python
+response = client.chat.completions.messages.with_raw_response.list(
+    completion_id, order="asc", limit=20
+)
+page = response.http_response.json()
+```
+
 ### 字典工具调用与空正文更新
 
 rev536 已发行字典工具参数引用修复及四个可省略正文的更新入口。严格 Python 客户端按模型给出的版本读取两份真实发布记录，按原工具调用 ID 回填，流式得到受保护文件数 13。模型进程退出及网关故障切换至独立回退包后，原 Chat 和 Agent 的摘要一致，跨客户读取返回 404，独立 Chat 均答 42。发布保持 STOPPED，13 份客户与恢复状态摘要一致。[发行记录](evidence/serve-tool-map-references-20261126/delivery.json)

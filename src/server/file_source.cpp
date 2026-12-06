@@ -190,9 +190,13 @@ ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
     auto reply = ReadLocalFileInput(objects, bounded, source, budget, &content);
     if (!reply.ok()) return reply;
     if (source.pdf_only &&
-        ClassifyFileDocument(content) != FileDocumentFormat::kPdf)
-      return Error(400, "invalid_file_format",
-                   "Chat file input requires a PDF");
+        ClassifyFileDocument(content) != FileDocumentFormat::kPdf) {
+      auto invalid =
+          Error(400, "invalid_file_format", "Chat file input requires a PDF");
+      invalid.value = object_detail::Object(
+          {{"param", object_detail::String(source.param)}});
+      return invalid;
+    }
     if (ShortcutKind(content).empty()) {
       next.content = std::move(content);
     } else {
