@@ -1,0 +1,88 @@
+{
+  "scope": "reuse_of_measured_voice_examples_and_current_component_identity",
+  "registered_revision": 698,
+  "registered_manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+  "registered_native_source": "e8ee3bf85a1d241c7ecb53d5f2c2ea8a5fd9890a",
+  "registered_engine_sha256": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+  "speech_tested_native_source": "bfbc1a2e932ead8096a6352ee71f07d945fd110b",
+  "speech_tested_engine_sha256": "9d94f810f3ffce30c9867a00fab3724aa30a4435ec976afd497b135030ddb46d",
+  "source_trees": {
+    "include/q4t/audio": {
+      "files": 38,
+      "tree": "e1396b6be52023b6b820fab4732bb82a900284f4"
+    },
+    "src/audio": {
+      "files": 50,
+      "tree": "aa616ed958605809f2ca223e491044c45de9efc6"
+    }
+  },
+  "acoustic_source_sha256": {
+    "include/q4t/audio/tts_generation.h": "a0e72ec5e3c438ff7d5863968f3cea9ce301a56bfd3d65f6bf8e92ae428b08fd",
+    "include/q4t/audio/tts_model.h": "e6582db8b2256af8d18d93a668b608e854252dd53f7c147b102b193a3735de1a",
+    "src/audio/tts_generation.cpp": "2067c6f996a59b28687effe5dd87d0d7b84465eddedf253bd818e35d18a1227c",
+    "src/audio/tts_model.cu": "c284b66db861a0a42d50ffbe4f9b8d5a9464fb107d2b4d83f2957f3563f5033d"
+  },
+  "verified_assets": {
+    "talker": {
+      "bytes": 3833402552,
+      "sha256": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137"
+    },
+    "codec": {
+      "bytes": 682293092,
+      "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+    },
+    "asr": {
+      "bytes": 1876091704,
+      "sha256": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea"
+    }
+  },
+  "speaker_config_sha256": "17a07f527a1c25ea30b4e023a184482a23d3e279d697b1dc81b1bde498d29cf9",
+  "native_tts_revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+  "native_asr_revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+  "checked_archived_requests": 37,
+  "historical_baseline": {
+    "original_exact": 10,
+    "of": 13,
+    "ryan_fast_exact": false,
+    "ryan_fast_ms": 9200
+  },
+  "nine_voices": {
+    "speakers": 9,
+    "exact": 12,
+    "total": 13,
+    "remaining": {
+      "voice": "vivian",
+      "style": "neutral",
+      "expected": "你好，会议下午三点开始。",
+      "observed": "您好，会议下午三点开始。"
+    }
+  },
+  "measured_ryan": {
+    "profiles": [
+      "primary",
+      "light"
+    ],
+    "exact_transcription": "你好，会议下午三点开始。",
+    "styles": {
+      "fast": {
+        "duration_ms": 2240,
+        "wave_sha256": "225a9b993ee39107aac383190b6a7bf0ae9107798b47ace6338b5665a3c15c5c"
+      },
+      "slow": {
+        "duration_ms": 5280,
+        "wave_sha256": "4012b6c1d089d25c11e4c228afb1e873922ba6702a5c7417cfc369f6207b2d42"
+      }
+    }
+  },
+  "human_listening": "deferred",
+  "provider_voice_identity": "unqualified",
+  "other_prompts": "unqualified",
+  "new_model_starts": 0,
+  "new_http_requests": 0,
+  "receipts": {
+    "evidence/serve-builtin-speech-20261204/business.json": "c2c2c23c1bc43f3a762e057d4a81558b13cba7838e07cd4837af6a5bed7ad251",
+    "evidence/serve-tts-sampling-20261205/business.json": "c7ce83d7f787bbe3cd93e1feebfd09709ad74a7d7f48d9e0f37accfc86481b9c",
+    "evidence/serve-tts-sampling-20261205/capacities.json": "da7e01546e336ba0f780254039939630f42936dbcf8cb4248d0684599e815c71",
+    "evidence/serve-mediawiki-fulltext-20261205/issued.json": "52d75f8edd65aafa4f5369019a558766f5954d50db311b940a84c1db9a63babe"
+  }
+}

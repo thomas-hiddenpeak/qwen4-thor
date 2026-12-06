@@ -192,7 +192,7 @@
         "existing_evidence_reviewed": true
       },
       "remaining_required": [
-        "Qualify builtin voice and expressive-style fidelity beyond the nine local speaker requests in rev682, including Ryan fast intelligibility, optional normal-playback review and provider-specific speakers. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
+        "Qualify expressive speech on additional prompts and provider-specific voices, and resolve the remaining Vivian neutral greeting transcription. The recorded Ryan fast and slow example was transcribed exactly in both capacity profiles. Sample-voice reference ICL shipped for Speech/Chat in rev336 and prompt-voice Live in rev646.",
         "Normal-playback listening/similarity remains pending; 4x normalized content positives and counterexamples already accepted",
         "Remaining default/null, nested message and response projection parity"
       ],
@@ -1659,6 +1659,22 @@
         "matched_probability_rows": 17,
         "cached_tokens": 1104,
         "issued": false
+      },
+      "builtin_voice_quality_handoff_20261207": {
+        "evidence": "evidence/serve-tts-sampling-20261205/quality-handoff.json",
+        "historical_exact": 10,
+        "measured_exact": 12,
+        "samples": 13,
+        "ryan_fast_slow_profiles": [
+          "primary",
+          "light"
+        ],
+        "remaining": [
+          "Vivian neutral greeting transcription",
+          "additional expressive prompts",
+          "provider-specific voice quality",
+          "normal-playback listening"
+        ]
       }
     },
     {
@@ -8891,6 +8907,14 @@
         "state": "issued_rev648_recovery_verified",
         "delivery": "evidence/serve-speech-voice-discovery-20261202/delivery.json",
         "scope": "Actual CustomVoice names, registered Base voice selection, field-specific model and voice errors, SDKs and both managed recovery paths."
+      },
+      "builtin_voice_quality_handoff_20261207": {
+        "evidence": "evidence/serve-tts-sampling-20261205/quality-handoff.json",
+        "remaining_neutral": "你好 → 您好",
+        "normal_playback": "deferred",
+        "provider_identity": "unqualified",
+        "current_registration": 698,
+        "new_model_starts": 0
       }
     },
     {
