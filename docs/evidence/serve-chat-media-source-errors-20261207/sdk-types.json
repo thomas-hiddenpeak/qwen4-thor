@@ -1,0 +1,458 @@
+{
+  "source_wire_sha256": "5b1bb430ecd6a75662d8dd57cec95d0138c1940438050d76f0dcd37783695dba",
+  "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "results": {
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "declaration_sha256": "92b504ef1ceee8359ceb8ff200e0013867ccf3e685784e7d1c317540ba0e81e9",
+      "rows": [
+        {
+          "id": "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        },
+        {
+          "id": "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "assistant",
+          "accepted": true
+        },
+        {
+          "id": "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        }
+      ]
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "declaration_sha256": "254722b7c0149d4ceb109228912d799ecb0267fee0f9d70479713d15e8dbe928",
+      "rows": [
+        {
+          "id": "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        },
+        {
+          "id": "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "assistant",
+          "accepted": true
+        },
+        {
+          "id": "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        }
+      ]
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "declaration_sha256": "ac0fa38f4cc482727a6ff7f545e5dea8ec37c00ad2ec4d31782a2130f6780666",
+      "rows": [
+        {
+          "id": "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        },
+        {
+          "id": "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "assistant",
+          "accepted": true
+        },
+        {
+          "id": "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        }
+      ]
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "declaration_sha256": "ac0fa38f4cc482727a6ff7f545e5dea8ec37c00ad2ec4d31782a2130f6780666",
+      "rows": [
+        {
+          "id": "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        },
+        {
+          "id": "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "assistant",
+          "accepted": true
+        },
+        {
+          "id": "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51",
+          "role": "user",
+          "accepted": false,
+          "errors": [
+            {
+              "path": [
+                "role"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "text"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartText",
+                "type"
+              ],
+              "kind": "literal_error"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "image_url"
+              ],
+              "kind": "missing"
+            },
+            {
+              "path": [
+                "content_parts",
+                0,
+                "ChatCompletionContentPartImage",
+                "type"
+              ],
+              "kind": "literal_error"
+            }
+          ]
+        }
+      ]
+    },
+    "node-6.34.0": {
+      "declaration_sha256": "5835c6949faff266a8e3723bbeaf00380200e73c4dd859afc471770d2c079d79",
+      "field": "content_parts",
+      "declared_part_types": [
+        "text",
+        "image_url"
+      ]
+    },
+    "node-7.47.0": {
+      "declaration_sha256": "e6c7dd6a3f60a7726a342181f54cf4191142d958867ed71a61421a7918fb5f39",
+      "field": "content_parts",
+      "declared_part_types": [
+        "text",
+        "image_url"
+      ]
+    }
+  }
+}

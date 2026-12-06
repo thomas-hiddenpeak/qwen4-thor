@@ -230,6 +230,53 @@ Q4T_TEST(chat_files_media_role_and_pdf_contract_do_not_silently_drop_content) {
   return true;
 }
 
+Q4T_TEST(chat_files_report_original_message_and_selected_source_on_error) {
+  Fixture fixture;
+  ObjectStore objects(fixture.objects);
+  FileUpload upload(objects, Access(), "multipart/form-data; boundary=chat");
+  Q4T_CHECK(Ok(upload.Feed(
+      "--chat\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+      "user_data\r\n--chat\r\nContent-Disposition: form-data; name=\"file\";"
+      " filename=\"report.txt\"\r\n\r\nplain text\r\n--chat--\r\n",
+      Access().deadline)));
+  const auto stored = upload.Finish();
+  Q4T_CHECK(Ok(stored) && !stored.value.GetString("id").empty());
+  const auto check = [&](Json part, int status, std::string_view code,
+                         std::string_view field) {
+    auto request = Request(std::move(part));
+    auto& messages = Field(request, "messages").array;
+    auto& parts = Field(messages[0], "content").array;
+    parts.insert(parts.begin(), Object({{"type", String("text")},
+                                        {"text", String("Read the source.")}}));
+    messages.insert(messages.begin(),
+                    Object({{"role", String("developer")},
+                            {"content", String("Be brief.")}}));
+    ChatRequestPlan plan;
+    ChatFileInputs files(&objects);
+    auto result = files.Prepare(request, fixture.config, Access(), &plan);
+    const auto expected = "messages[1].content[1]." + std::string(field);
+    return result.http_status == status && result.code == code &&
+           result.value.GetString("param") == expected;
+  };
+  const auto file = [](const char* field, std::string value) {
+    return Object({{"type", String("file")},
+                   {"file", Object({{field, String(std::move(value))}})}});
+  };
+  Q4T_CHECK(check(file("file_data", "eA=="), 400, "invalid_file_format",
+                  "file.file_data"));
+  Q4T_CHECK(check(file("file_id", stored.value.GetString("id")), 400,
+                  "invalid_file_format", "file.file_id"));
+  Q4T_CHECK(check(file("file_id", "file_absent"), 404, "object_not_found",
+                  "file.file_id"));
+  auto image = Image();
+  Set(&Field(image, "image_url"), "url",
+      String("data:image/png;base64," +
+             Base64(Bytes("file_images/webp/alpha.webp"))));
+  Q4T_CHECK(
+      check(std::move(image), 400, "media_format_mismatch", "image_url.url"));
+  return true;
+}
+
 Q4T_TEST(chat_files_cancellation_deadline_and_ordinary_text_are_isolated) {
   Fixture fixture;
   ObjectStore objects(fixture.objects);

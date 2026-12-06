@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A12、R06、Q01 已验证 rev698 自动回退后的 Chat 消息分页。四版 Python、两版 Node 通过各自 SDK 的游标读取同一历史 PDF 和录音，六次跨客户读取均为 404。按实际方法与版本更新 1,386 项矩阵。 [故障与续答](evidence/serve-chat-media-source-errors-20261207/media-recovery.json) · [矩阵](evidence/serve-chat-media-source-errors-20261207/matrix.csv)
+
+A01、A12、Q01 已在两个容量配置验证 Chat 媒体错误位置及旧会话分页。四版 Python 与两版 Node 的默认客户端读回完整 PDF 和录音。Python 显式严格模型仍拒绝合法的 user/file/input_audio 组合。正常停机再打开旧记录与故障接管分别计证。 [CPU 校验](evidence/serve-chat-media-source-errors-20261207/cpu.json) · [设备结果](evidence/serve-chat-media-source-errors-20261207/business.json)
+
 Thor 已登记 rev698，服务意图为 `STOPPED`。MediaWiki 全文搜索的自动回退包与主程序均通过实机验收。原先登记的 rev696 已单独保留。网关故障后，原客户可读回同一来源与派生回答，另一客户收到 404。搜索上游副本延迟时，普通 Chat 在同一模型继续可用。四版 Python 和两版 Node SDK 各自从 Thor 读回同一条带引用的 37 事件流。首轮登记因回执属于隔离验收实例而在写入意图前被拒绝。第二轮为实际服务绑定发行回执，沿用原业务结论及摘要。登记启动模型 0 次。24 小时长稳与设备级 NVML 冷启动均已完成入口检查。 [发行回执](evidence/serve-mediawiki-fulltext-20261205/issued.json)
 
 隔离网关异常退出后，同一监护进程已从修复副本延迟处理的程序切到另一份具备全文搜索的程序。原客户按 ID 读回相同的来源、引用和派生回答，另一客户读两条回答均收到 404，独立流式对话答出 42。两次模型启动、11 个 SDK 请求、401 次设备采样均有记录。rev696 的实际部署与本次自动回退包身份分别保留。下一步在主线检查通过后登记发行。 [跨版本实机回执](evidence/serve-mediawiki-fulltext-20261205/managed-versions.json) · [容量证据](evidence/serve-mediawiki-fulltext-20261205/replica-lag-capacity.json)

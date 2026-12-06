@@ -13,6 +13,7 @@ from tools.serve_audit.model_inference_evidence import model_inference_campaigns
 from tools.serve_audit.stream_sdk_evidence import stream_campaigns
 from tools.serve_audit import assistant_stream_evidence, issued_typed_streams
 from tools.serve_audit import session_speech_evidence, stored_audio_recovery
+from tools.serve_audit import media_message_recovery
 
 
 def require(ok, message):
@@ -376,6 +377,13 @@ def stored_chat_matrix(evidence, directory, verify):
 
 
 def published_matrix(evidence, directory, verify):
+    if (directory / 'media-recovery.json').is_file():
+        parent = evidence / media_message_recovery.PARENT
+        original, previous = published_matrix(evidence, parent, verify)
+        table, observation = media_message_recovery.annotate(directory, parent, original)
+        require(observation == read(directory / 'recovery-matrix.json'),
+                'stored message recovery matrix differs')
+        return table, {**previous, **observation}
     if (directory / 'sdk-citations.json').is_file():
         original, previous = published_matrix(evidence, evidence / sdk_error_evidence.CAMPAIGN, verify)
         table, observed = citation_evidence.annotate(directory, original, previous['sdk_versions'])
@@ -431,7 +439,7 @@ if __name__ == '__main__':
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    directory = args.directory or args.evidence / citation_evidence.CAMPAIGN
+    directory = args.directory or args.evidence / media_message_recovery.DIRECTORY
     table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))

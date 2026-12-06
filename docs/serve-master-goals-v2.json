@@ -168,7 +168,8 @@
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
-        "evidence/serve-chat-audio-history-parts-20261205/business.json"
+        "evidence/serve-chat-audio-history-parts-20261205/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/business.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -10292,7 +10293,9 @@
         "evidence/serve-file-expiration-form-20261204/business.json",
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
-        "evidence/serve-chat-audio-history-parts-20261205/business.json"
+        "evidence/serve-chat-audio-history-parts-20261205/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -13797,7 +13800,8 @@
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
         "evidence/serve-version-preparation-20261204/business.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -15293,7 +15297,9 @@
         "evidence/serve-responses-budget-fields-20261204/delivery.json",
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
-        "evidence/serve-chat-audio-history-parts-20261205/business.json"
+        "evidence/serve-chat-audio-history-parts-20261205/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -26793,5 +26799,33 @@
     "registered_revision": 696,
     "exercised_fallback_revision": 694,
     "registration": "evidence/serve-chatkit-attachment-projection-20261205/issued.json"
+  },
+  "chat_source_errors_20261207": {
+    "tasks": [
+      "A01",
+      "A12",
+      "Q01"
+    ],
+    "stage": "targeted_cpu_and_native_tls_verified",
+    "publication_revision_at_test": 698,
+    "model_starts": 3,
+    "sdk_requests": 37,
+    "profiles": [
+      "primary",
+      "light"
+    ],
+    "default_client_versions": 6,
+    "post_failure_evidence_in_this_run": false,
+    "cpu": "evidence/serve-chat-media-source-errors-20261207/cpu.json",
+    "device": "evidence/serve-chat-media-source-errors-20261207/business.json",
+    "sdk": "evidence/serve-chat-media-source-errors-20261207/sdk-types.json",
+    "issued_gateway_recovery": {
+      "evidence": "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
+      "matrix": "evidence/serve-chat-media-source-errors-20261207/matrix.csv",
+      "starts": 2,
+      "native_sdk_requests": 22,
+      "post_recovery_http_pairs": 35,
+      "source_release": 698
+    }
   }
 }

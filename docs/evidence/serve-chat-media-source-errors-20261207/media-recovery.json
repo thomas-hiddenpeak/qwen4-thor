@@ -1,0 +1,482 @@
+{
+  "device": {
+    "physical_revision": 698,
+    "primary_manifest": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+    "fallback_manifest": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+    "primary_engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+    "fallback_engine": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+    "generations": [
+      1,
+      2
+    ],
+    "model_starts": 2,
+    "model_reaped": true,
+    "ports_released": true,
+    "same_guardian": true,
+    "automatic_fallback_consumed": true,
+    "protected_files": 20,
+    "lease_status": "COMPLETED",
+    "lease_sha256": "9d735d4b391f7c071aa040b3fc56e843bbce5ea58e42374526354652ac538f5d",
+    "monitor_reaped": true,
+    "samples": 472,
+    "observed_probe_count": 1,
+    "fault": {
+      "role": "gateway",
+      "signal": "SIGABRT"
+    },
+    "sdk_requests": 22,
+    "receipt_sha256": "448575b5046ab99910ccc72fdd17d6555863033608f0691f6e68e00944f4337e"
+  },
+  "stored_completion_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+  "before_fault": {
+    "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+    "ids": [
+      "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+      "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+      "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+    ],
+    "roles": [
+      "user",
+      "assistant",
+      "user"
+    ],
+    "kinds": [
+      [
+        "file"
+      ],
+      null,
+      [
+        "input_audio",
+        "text"
+      ]
+    ],
+    "parsed_parts_equal_wire": true,
+    "denial": "object_not_found",
+    "sdk": "python-3.55.1",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+        "query": "limit=2&order=asc",
+        "role": "owner",
+        "version": "3.55.1",
+        "status": 200,
+        "id": "req-3dc6a43914de18cf202e118408877895",
+        "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+        "query": "limit=2&order=asc&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "role": "owner",
+        "version": "3.55.1",
+        "status": 200,
+        "id": "req-f218821495201990446592c40c8a7ed8",
+        "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+        "query": "",
+        "role": "peer",
+        "version": "3.55.1",
+        "status": 404,
+        "id": "req-c59c4f2d624e16ef713e14ee20cf6b35",
+        "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "after_fault": {
+    "node-6.34.0": {
+      "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+      "sdk": "node-6.34.0",
+      "denial": "object_not_found",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "order=asc&limit=2",
+          "role": "owner",
+          "version": "6.34.0",
+          "status": 200,
+          "id": "req-eec8fb3d1a7df19e5b5e46bc8f9f288a",
+          "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "order=asc&limit=2&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "owner",
+          "version": "6.34.0",
+          "status": 200,
+          "id": "req-968aabc29adb4f96455c09c4c7ce7796",
+          "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "",
+          "role": "peer",
+          "version": "6.34.0",
+          "status": 404,
+          "id": "req-ba6649ba03936e51f5e5ce34ae8d6592",
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "ids": [
+        "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+        "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+      ],
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "parsed_parts_equal_wire": true,
+      "kinds": [
+        [
+          "file"
+        ],
+        null,
+        [
+          "input_audio",
+          "text"
+        ]
+      ]
+    },
+    "node-7.47.0": {
+      "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+      "sdk": "node-7.47.0",
+      "denial": "object_not_found",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "order=asc&limit=2",
+          "role": "owner",
+          "version": "7.47.0",
+          "status": 200,
+          "id": "req-51a3dd9690d081aa68a43d8bf2f3a0a5",
+          "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "order=asc&limit=2&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "owner",
+          "version": "7.47.0",
+          "status": 200,
+          "id": "req-ba24ea49ced033fb5377f129a589bb6e",
+          "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "",
+          "role": "peer",
+          "version": "7.47.0",
+          "status": 404,
+          "id": "req-fffc358f1e8ecdda37697760d090b1d8",
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "ids": [
+        "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+        "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+      ],
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "parsed_parts_equal_wire": true,
+      "kinds": [
+        [
+          "file"
+        ],
+        null,
+        [
+          "input_audio",
+          "text"
+        ]
+      ]
+    },
+    "python-2.33.0": {
+      "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+      "ids": [
+        "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+        "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+      ],
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "kinds": [
+        [
+          "file"
+        ],
+        null,
+        [
+          "input_audio",
+          "text"
+        ]
+      ],
+      "parsed_parts_equal_wire": true,
+      "denial": "object_not_found",
+      "sdk": "python-2.33.0",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc",
+          "role": "owner",
+          "version": "2.33.0",
+          "status": 200,
+          "id": "req-b7ac657501b2633fc49a86c6f49e2b99",
+          "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "owner",
+          "version": "2.33.0",
+          "status": 200,
+          "id": "req-b0a4d3d0f61bf3519434f10c1918fd1e",
+          "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "",
+          "role": "peer",
+          "version": "2.33.0",
+          "status": 404,
+          "id": "req-89903d3286db81cf6d750720c60e80e6",
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "python-2.8.1": {
+      "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+      "ids": [
+        "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+        "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+      ],
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "kinds": [
+        [
+          "file"
+        ],
+        null,
+        [
+          "input_audio",
+          "text"
+        ]
+      ],
+      "parsed_parts_equal_wire": true,
+      "denial": "object_not_found",
+      "sdk": "python-2.8.1",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc",
+          "role": "owner",
+          "version": "2.8.1",
+          "status": 200,
+          "id": "req-dd211c9334a3e1f946d536fd1995b923",
+          "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "owner",
+          "version": "2.8.1",
+          "status": 200,
+          "id": "req-6d3fba9e2e675c6e790111527110963e",
+          "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "",
+          "role": "peer",
+          "version": "2.8.1",
+          "status": 404,
+          "id": "req-009e19136f74c7ff8e94f1af72944de8",
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "python-3.42.1": {
+      "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+      "ids": [
+        "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+        "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+      ],
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "kinds": [
+        [
+          "file"
+        ],
+        null,
+        [
+          "input_audio",
+          "text"
+        ]
+      ],
+      "parsed_parts_equal_wire": true,
+      "denial": "object_not_found",
+      "sdk": "python-3.42.1",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc",
+          "role": "owner",
+          "version": "3.42.1",
+          "status": 200,
+          "id": "req-fa14e79999830921058c13fbff266ad2",
+          "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "owner",
+          "version": "3.42.1",
+          "status": 200,
+          "id": "req-3337a629de874c16b8624fcb6cbc29e6",
+          "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "",
+          "role": "peer",
+          "version": "3.42.1",
+          "status": 404,
+          "id": "req-21426b4714be0b58806b347946e2e6bf",
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "python-3.55.1": {
+      "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e",
+      "ids": [
+        "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+        "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+        "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+      ],
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "kinds": [
+        [
+          "file"
+        ],
+        null,
+        [
+          "input_audio",
+          "text"
+        ]
+      ],
+      "parsed_parts_equal_wire": true,
+      "denial": "object_not_found",
+      "sdk": "python-3.55.1",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc",
+          "role": "owner",
+          "version": "3.55.1",
+          "status": 200,
+          "id": "req-58bf5247ef4396ae10a3c1607703c607",
+          "wire_sha256": "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "limit=2&order=asc&after=chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+          "role": "owner",
+          "version": "3.55.1",
+          "status": 200,
+          "id": "req-c7d57b513b9a4065eeac705f820d7a9b",
+          "wire_sha256": "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/chat/completions/chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e/messages",
+          "query": "",
+          "role": "peer",
+          "version": "3.55.1",
+          "status": 404,
+          "id": "req-e7c5dbbd99a7bf45b4440dfd1d403007",
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  },
+  "continuation": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "query": "",
+      "role": "owner",
+      "version": "3.55.1",
+      "status": 200,
+      "id": "req-f6588f1e80c505d9bfece832e923da86",
+      "wire_sha256": "f7741766625d1868d0b93adae9c45c1031153e62679642be5f383f9e0312f21b",
+      "request_sha256": "81b3a98015316d2f7c3c35534a9230f92670361a72b5c7f2052b9448db2479b8"
+    },
+    "raw_reply": "{\"id\":\"chatcmpl-auto-46744ca58ad23d2b15e35d455e0e738a\",\"object\":\"chat.completion\",\"created\":1796582550,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"revision\\\":698,\\\"hour_24\\\":15}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":{\"prompt_tokens\":2387,\"completion_tokens\":27,\"total_tokens\":2414,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":29},\"q4t_audio_preparation\":{\"input_tokens\":44,\"output_tokens\":11,\"audio_tokens\":29}},\"metadata\":null}"
+  },
+  "tenant_scope": "Owner and peer of the isolated issued service, using the same durable messages and distinct keys.",
+  "transport": "Issued native HTTP on isolated loopback; the separate capacity run exercised native TLS.",
+  "parent_matrix_sha256": "9f36ac1dbdcd02f515489b9526bc843d11c0828bd426843c6f5a492d122bcbf5",
+  "sdk_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "actor_sha256": {
+    "py": "d8e1b37cacba1efee0ab20285d4e3dbc6732f9ddf44f91bcf80e02fb8be96275",
+    "mjs": "4549566a826f037814ab6aefe93130d66d7ac32f7dc913e6ac3940b9f3f395c8"
+  }
+}

@@ -147,14 +147,18 @@ struct Candidate {
   bool image = false;
 };
 ObjectReply Scan(const Json& item, const Json& value, std::string path,
-                 FileInputProfile profile, size_t maximum, size_t* work,
-                 std::vector<Candidate>* files, size_t depth = 0) {
+                 std::string chat_param, FileInputProfile profile,
+                 size_t maximum, size_t* work, std::vector<Candidate>* files,
+                 size_t depth = 0) {
   if (!*work || depth > 16) return Capacity();
   --*work;
   if (value.IsArray()) {
     for (size_t i = 0; i < value.array.size(); ++i) {
-      auto reply = Scan(item, value.array[i], path + '/' + std::to_string(i),
-                        profile, maximum, work, files, depth + 1);
+      const auto index = std::to_string(i);
+      auto reply =
+          Scan(item, value.array[i], path + '/' + index,
+               chat_param.empty() ? "" : chat_param + '[' + index + ']',
+               profile, maximum, work, files, depth + 1);
       if (!reply.ok()) return reply;
     }
   } else if (value.IsObject()) {
@@ -164,10 +168,13 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
       if (files->size() >= maximum) return Capacity();
       Candidate candidate{&item, std::make_shared<Json>(value), path, {}};
       candidate.image = type == "input_image" || type == "image_url";
+      // Snapshot bindings are item-relative. Chat errors address the original
+      // public request, including its message index.
+      const auto& param = chat_param.empty() ? path : chat_param;
       auto reply = candidate.image
-                       ? ParseImageInputSource(*candidate.part, profile, path,
+                       ? ParseImageInputSource(*candidate.part, profile, param,
                                                &candidate.source)
-                       : ParseFileInputSource(*candidate.part, profile, path,
+                       : ParseFileInputSource(*candidate.part, profile, param,
                                               &candidate.source);
       if (!reply.ok()) return reply;
       files->push_back(std::move(candidate));
@@ -176,13 +183,14 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
       auto status =
           DecodeResponsesProgramOutput(value.GetString("result"), &content);
       if (!status) return Invalid(status.message());
-      return Scan(item, content, path + "/result", profile, maximum, work,
+      return Scan(item, content, path + "/result", {}, profile, maximum, work,
                   files, depth + 1);
     } else {
       for (const auto* key : {"content", "output", "results"})
         if (const auto* child = value.Find(key)) {
-          auto reply = Scan(item, *child, path + '/' + key, profile, maximum,
-                            work, files, depth + 1);
+          auto reply = Scan(item, *child, path + '/' + key,
+                            chat_param.empty() ? "" : chat_param + '.' + key,
+                            profile, maximum, work, files, depth + 1);
           if (!reply.ok()) return reply;
         }
     }
@@ -355,9 +363,13 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
   if (!reply.ok()) return reply;
   std::vector<Candidate> candidates;
   size_t work = 262144;
-  for (const auto& item : items.array) {
-    reply =
-        Scan(item, item, {}, profile, options_.max_files, &work, &candidates);
+  for (size_t i = 0; i < items.array.size(); ++i) {
+    const auto& item = items.array[i];
+    auto param = profile == FileInputProfile::kChat
+                     ? "messages[" + std::to_string(i) + ']'
+                     : "";
+    reply = Scan(item, item, {}, std::move(param), profile, options_.max_files,
+                 &work, &candidates);
     if (!reply.ok()) return reply;
   }
   // Validate every source/identity before any acquisition or snapshot IO.
@@ -376,6 +388,9 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
     if (candidate.image) entry.image.emplace();
     entry.item_id = candidate.item->GetString("id");
     entry.path = candidate.path;
+    const auto& param = profile == FileInputProfile::kChat
+                            ? candidate.source.param
+                            : entry.path;
     if (!InputValueIdentity(*candidate.part, &entry.identity))
       return Capacity();
     if (const auto* breakpoint =
@@ -398,7 +413,7 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
                   : ReadFileInputSnapshot(snapshots, access, entry.reference,
                                           entry.identity, options_.extraction,
                                           options_.storage, &entry.snapshot);
-      if (!reply.ok()) return At(reply, entry.path);
+      if (!reply.ok()) return At(reply, param);
       if ((candidate.image ? entry.image->detail : entry.snapshot.detail) !=
           candidate.source.detail)
         return Invalid();
@@ -411,12 +426,12 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
       if (require_frozen)
         return At(
             Invalid("Queued file input is missing its immutable snapshot"),
-            entry.path);
+            param);
       if (candidate.image) {
         reply =
             ReadFileImage(objects_, access, candidate.source, options_.fetch,
                           options_.image, &budget, &*entry.image, control);
-        if (!reply.ok()) return At(reply, entry.path);
+        if (!reply.ok()) return At(reply, param);
       } else {
         reply =
             ResolveFileInput(objects_, access, candidate.source, options_.fetch,
@@ -438,7 +453,7 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
               usage.image_bytes + 1024 > extraction.pdf.max_image_bytes ||
               usage.pixels >= extraction.pdf.max_pixels ||
               usage.videos >= options_.max_files)
-            return At(Capacity(), entry.path);
+            return At(Capacity(), param);
           extraction.pdf.max_image_bytes -= usage.image_bytes;
           extraction.pdf.max_pixels -= usage.pixels;
         }
@@ -446,14 +461,14 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
                                     candidate.source.pdf_only,
                                     entry.snapshot.detail, access,
                                     &entry.snapshot.document, control);
-        if (!reply.ok()) return At(reply, entry.path);
+        if (!reply.ok()) return At(reply, param);
       }
     }
     reply = candidate.image ? ChargeImage(*entry.image, options_, &usage)
                             : Charge(entry.snapshot, options_, &usage);
-    if (!reply.ok()) return At(reply, entry.path);
+    if (!reply.ok()) return At(reply, param);
     if (Retained(usage) > options_.max_retained_bytes)
-      return At(Capacity(), entry.path);
+      return At(Capacity(), param);
     budget.used_bytes = usage.source_bytes;
     budget.used_files = usage.files;
     prepared.push_back(std::move(entry));
@@ -827,8 +842,8 @@ ObjectReply FileExpansion::Render(const Json& original, Json* expanded) const {
                      Array({intervals.array[i], intervals.array[last]})}}));
       }
       // Explain the visual payload, not just its machine-readable provenance.
-      // ValidateVideoSnapshot guarantees chronological order and both endpoints.
-      // Sampling does not provide evidence about omitted intervals.
+      // ValidateVideoSnapshot guarantees chronological order and both
+      // endpoints. Sampling does not provide evidence about omitted intervals.
       if (!text_part("Decoded video frames follow in chronological order, "
                      "including the first and last decoded frames. "
                      "Timestamps refer to positions in the source video. "
