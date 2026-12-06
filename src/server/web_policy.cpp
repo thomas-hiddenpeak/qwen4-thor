@@ -69,6 +69,8 @@ Status ParseWebDeploymentPolicy(std::string_view raw,
     const auto type = value_provider->GetString("type");
     if (type == "mediawiki_opensearch")
       provider.kind = WebSearchProvider::Kind::kMediaWikiOpenSearch;
+    else if (type == "mediawiki_search")
+      provider.kind = WebSearchProvider::Kind::kMediaWikiSearch;
     else if (type != "mwmbl_v2")
       return Invalid();
     const auto* fetch = value_provider->Find("fetch");

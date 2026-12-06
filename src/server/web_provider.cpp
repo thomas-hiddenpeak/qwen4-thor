@@ -1,10 +1,13 @@
 #include "web_provider.h"
 
 #include <algorithm>
+#include <limits>
+#include <map>
 #include <set>
 
 #include "file_fetch_internal.h"
 #include "object_protocol.h"
+#include "q4t/server/input_contract.h"
 
 namespace q4t::server {
 namespace {
@@ -18,6 +21,11 @@ std::string QueryUrl(const WebSearchProvider& provider, std::string_view query,
   if (provider.kind == WebSearchProvider::Kind::kMediaWikiOpenSearch)
     url += "?action=opensearch&format=json&limit=" + std::to_string(limit) +
            "&search=";
+  else if (provider.kind == WebSearchProvider::Kind::kMediaWikiSearch)
+    url +=
+        "?action=query&format=json&formatversion=2&generator=search"
+        "&prop=info&inprop=url&gsrlimit=" +
+        std::to_string(limit) + "&gsrsearch=";
   else
     url += "?q=";
   for (unsigned char c : query) {
@@ -37,8 +45,8 @@ std::string QueryUrl(const WebSearchProvider& provider, std::string_view query,
 // The Action API returns the query and parallel title, description and URL
 // columns. Only a subsequent, separately authorized page fetch supplies text.
 const Json* OpenSearchUrls(const Json& data, const std::string& query) {
-  if (!data.IsArray() || data.array.size() != 4 ||
-      !data.array[0].IsString() || data.array[0].str != query)
+  if (!data.IsArray() || data.array.size() != 4 || !data.array[0].IsString() ||
+      data.array[0].str != query)
     return nullptr;
   const auto& urls = data.array[3];
   if (!urls.IsArray()) return nullptr;
@@ -49,6 +57,34 @@ const Json* OpenSearchUrls(const Json& data, const std::string& query) {
       return nullptr;
   }
   return &urls;
+}
+
+bool FullTextUrls(const Json& data, size_t limit, Json* urls) {
+  // prop=info completes in one batch. A continuation can still indicate
+  // additional search hits beyond the requested window.
+  if (!data.GetBool("batchcomplete") || data.Has("error") ||
+      data.Has("errors") || data.Has("warnings"))
+    return false;
+  *urls = Array();
+  const auto* query = data.Find("query");
+  if (!query) return !data.Has("continue");
+  const auto* pages = query->GetArray("pages");
+  if (!pages || pages->array.size() > limit ||
+      (pages->array.empty() && data.Has("continue")))
+    return false;
+  // Generator pages arrive in page order. 'index' is the search rank.
+  std::map<int, const Json*> ranked;
+  for (const auto& page : pages->array) {
+    const auto* rank = page.Find("index");
+    const auto* url = page.Find("fullurl");
+    if (!rank || !IsInputInteger(*rank) || rank->number < 1 ||
+        rank->number > std::numeric_limits<int>::max() || !url ||
+        !url->IsString() || url->str.empty() ||
+        !ranked.emplace(static_cast<int>(rank->number), url).second)
+      return false;
+  }
+  for (const auto& entry : ranked) urls->array.push_back(*entry.second);
+  return true;
 }
 
 ObjectReply Discover(const WebDeploymentPolicy& policy,
@@ -94,16 +130,34 @@ ObjectReply Discover(const WebDeploymentPolicy& policy,
                       .reject_duplicate_keys = true}))
     return Error(502, "web_search_provider_invalid",
                  "Invalid search provider response");
-  const bool wiki =
-      provider.kind == WebSearchProvider::Kind::kMediaWikiOpenSearch;
-  const auto* results = wiki ? OpenSearchUrls(data, query)
-                             : data.GetArray("results");
-  if (!results || (!wiki && data.GetString("query") != query))
+  if (provider.kind != WebSearchProvider::Kind::kMwmblV2) {
+    // The Action API reports replica lag in an otherwise successful HTTP 200.
+    const auto* error = data.Find("error");
+    if (error && error->GetString("code") == "maxlag")
+      return Error(503, "web_search_provider_unavailable",
+                   "Search provider is temporarily unavailable");
+  }
+  Json ranked;
+  const Json* results = nullptr;
+  switch (provider.kind) {
+    case WebSearchProvider::Kind::kMwmblV2:
+      if (data.GetString("query") == query) results = data.GetArray("results");
+      break;
+    case WebSearchProvider::Kind::kMediaWikiOpenSearch:
+      results = OpenSearchUrls(data, query);
+      break;
+    case WebSearchProvider::Kind::kMediaWikiSearch:
+      if (FullTextUrls(data, policy.max_pages, &ranked)) results = &ranked;
+      break;
+  }
+  if (!results)
     return Error(502, "web_search_provider_invalid",
                  "Invalid search provider response");
   std::set<std::string> unique;
   for (const auto& item : results->array) {
-    const auto raw = wiki ? item.str : item.GetString("url");
+    const auto raw = provider.kind == WebSearchProvider::Kind::kMwmblV2
+                         ? item.GetString("url")
+                         : item.str;
     if (raw.empty())
       return Error(502, "web_search_provider_invalid",
                    "Missing search result URL");

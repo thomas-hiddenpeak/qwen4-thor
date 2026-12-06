@@ -1,0 +1,169 @@
+{
+  "status": "PASS",
+  "base_commit": "9a921365bd928ac895ed1329ea29909f0c644f3c",
+  "registered_revision": 696,
+  "registered_engine_sha256": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
+  "old_policy_exit": 2,
+  "old_policy_error": "Invalid web search deployment policy",
+  "candidate_engine_sha256": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+  "compiled_protocol_sha256": "24b11b213e869cd63abe69af71c588ae011a222bbb3fef4ffacc8bfe8f044be4",
+  "compiled_inputs": 1124,
+  "changed_native_inputs": {
+    "include/q4t/server/web_execution.h": "141268ec4ad7875f5a0138b2442d61b2068077e7eaccb4d6869e39ffbdd7e022",
+    "src/server/chat_capabilities.cpp": "b602e3f769399b530d67f938bcd62c94ce28f84b8d56e7082038b41b3ff9df47",
+    "src/server/web_policy.cpp": "5e2c1981a5cc27973aa69e82f37a7e5ffc079330165e8f9411f7027a181a2ef3",
+    "src/server/web_provider.cpp": "04650a5f686573321329107d24684122d9fec01da0b621f5d4285dc292cfe77e"
+  },
+  "release_warnings": 0,
+  "reference": {
+    "search": "https://www.mediawiki.org/wiki/API:Search",
+    "page_url": "https://www.mediawiki.org/wiki/API:Info",
+    "query": "https://www.mediawiki.org/wiki/API:Query"
+  },
+  "public_query": "prefixsearch opensearch",
+  "title_hits": 0,
+  "returned_in_provider_order": [
+    {
+      "rank": 2,
+      "title": "MediaWiki 1.24/wmf7",
+      "url": "https://www.mediawiki.org/wiki/MediaWiki_1.24/wmf7"
+    },
+    {
+      "rank": 1,
+      "title": "Release notes/1.25",
+      "url": "https://www.mediawiki.org/wiki/Release_notes/1.25"
+    },
+    {
+      "rank": 3,
+      "title": "Release notes/1.25/en",
+      "url": "https://www.mediawiki.org/wiki/Release_notes/1.25/en"
+    }
+  ],
+  "independent_page": {
+    "url": "https://www.mediawiki.org/wiki/Release_notes/1.25",
+    "sha256": "47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1",
+    "bytes": 147525,
+    "observed_excerpt": "list=prefixsearch now supports continuation",
+    "origin_preflight": "verified public source SHA256=47f3d3ccf2288ee7394d1f63183eb870b0cb6bcd0ddeb39d24548cd07af517d1 content_bytes=147525 total_received=148065"
+  },
+  "empty_query_reply": {
+    "batchcomplete": true
+  },
+  "provider_documents": {
+    "title-control.json": {
+      "bytes": 36,
+      "sha256": "8b75f6505280d7fa8ad8af32b3b9d1603ebb3947a86e49abe5bbcd0d13ce5a11"
+    },
+    "body-hits.json": {
+      "bytes": 1457,
+      "sha256": "acd965ff17d0a83c8b1a68c345114e1c5f33ea3a344a1a07d92a820eff814c66"
+    },
+    "no-hits.json": {
+      "bytes": 22,
+      "sha256": "4a165b1e1a667cd2588c1dd91ac1fcbad9590ae7c62e028d1372e7d72f012340"
+    }
+  },
+  "native_cases": [
+    {
+      "name": "web_mediawiki_fulltext_uses_rank_and_reads_original_pages",
+      "exit": 0,
+      "passed": true,
+      "sha256": "783e008e493d841ba19e7dbf26e6063f7f71b566dc19e77a5265cb445f58ff9b"
+    },
+    {
+      "name": "web_mediawiki_fulltext_distinguishes_empty_and_invalid_batches",
+      "exit": 0,
+      "passed": true,
+      "sha256": "0969f59ba00172c627c26991c4637cc15ac6a4c9efba637eee57cdd4672c54ec"
+    },
+    {
+      "name": "web_mediawiki_provider_verifies_pages_and_scopes_cached_queries",
+      "exit": 0,
+      "passed": true,
+      "sha256": "ebf6de7e31fe6876d7da3983b701eac51af062c5c6474c58f80ddfb9f96a1b3f"
+    },
+    {
+      "name": "web_mediawiki_provider_rejects_invalid_columns_before_page_fetch",
+      "exit": 0,
+      "passed": true,
+      "sha256": "ff6d983fe5d2f881b023830496cff345ef90605d653ff6bc1508bb80d6c6a2af"
+    },
+    {
+      "name": "web_provider_private_selection_and_redaction",
+      "exit": 0,
+      "passed": true,
+      "sha256": "da27c1feb34119602244b369e9a4192c3231e2ef483d26c393a3a589398773fe"
+    },
+    {
+      "name": "web_provider_verified_sources_query_cache_and_offline_url",
+      "exit": 0,
+      "passed": true,
+      "sha256": "cd37994d2434fb5297849a841bfcea18b61055de35b64086828faf239f59c683"
+    },
+    {
+      "name": "web_provider_failure_and_partial_search_keep_complete_cache",
+      "exit": 0,
+      "passed": true,
+      "sha256": "1ed5e507736029b1c23be1ecd18d1168bd48d926c2ccb27dff59aedb9f212333"
+    },
+    {
+      "name": "web_provider_egress_budget_redirect_and_cancellation",
+      "exit": 0,
+      "passed": true,
+      "sha256": "4ccba3d9c03c4f30943154c0f285dbfef7bbc35fe74c41f67ec6d4359f80cc16"
+    },
+    {
+      "name": "web_provider_unavailable_is_distinct_from_an_empty_result",
+      "exit": 0,
+      "passed": true,
+      "sha256": "355d2e170b3f5c05081c139018f0bfff2a8e2e20cccb49dec33bbc62e42d1925"
+    },
+    {
+      "name": "web_provider_source_preflight",
+      "exit": 0,
+      "passed": true,
+      "sha256": "af4f90538dc1751209ed690370126ecb4b052512e0199e5ec430645afd0d7691"
+    }
+  ],
+  "profile_migration_tests": 6,
+  "sealed_declaration_tests": 2,
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "schema_provenance": {
+    "source_commit": "9a921365bd928ac895ed1329ea29909f0c644f3c",
+    "same_rules": true,
+    "unchanged_native_files_with_refreshed_sha256": [
+      "include/q4t/server/refusal_frame.h",
+      "include/q4t/server/responses_plan.h",
+      "src/model/model.cu",
+      "src/runtime/system_memory.cpp",
+      "src/server/batch_results.cpp",
+      "src/server/batch_state.cpp",
+      "src/server/batch_validation.cpp",
+      "src/server/chat_contract.cpp",
+      "src/server/chat_generation.cpp",
+      "src/server/chat_server.cpp",
+      "src/server/chat_template.cpp",
+      "src/server/chat_tool_history.cpp",
+      "src/server/http_response.cpp",
+      "src/server/legacy_tools.cpp",
+      "src/server/object_worker.cpp",
+      "src/server/responses_execution.cpp",
+      "src/server/responses_plan.cpp",
+      "src/server/responses_state.cpp"
+    ]
+  },
+  "initial_probe": {
+    "site_policy": "Old test route denied the independent page. Re-resolved the same hostname, verified its TLS certificate and permitted only the current named destination in the private test deployment.",
+    "standalone_acquisition": "Initial verification helper omitted the object-worker dispatch. Both the native host test and real service fetched the independent original after the helper was corrected."
+  }
+}

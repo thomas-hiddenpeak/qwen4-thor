@@ -57,6 +57,9 @@ class WebPolicyPackage(unittest.TestCase):
     def test_mediawiki_seals_the_selected_provider_for_both_clients(self):
         self.check_provider_package('mediawiki_opensearch')
 
+    def test_mediawiki_fulltext_seals_the_selected_provider_for_both_clients(self):
+        self.check_provider_package('mediawiki_search')
+
     def check_provider_package(self, provider):
         path = self.policy()
         value = pkg.read(path)

@@ -86,8 +86,17 @@ class WebMigrationTests(unittest.TestCase):
         new = migration.semantic_capabilities(caps)
         self.assertTrue(migration.explicit_extension(old, new))
         self.assertFalse(migration.explicit_extension(new, old))
+        chat['optional_providers']['mediawiki_search'] = True
+        with self.assertRaises(ValueError):
+            migration.semantic_capabilities(caps)
+        responses['optional_providers']['mediawiki_search'] = True
+        fulltext = migration.semantic_capabilities(caps)
+        self.assertTrue(migration.explicit_extension(new, fulltext))
+        self.assertFalse(migration.explicit_extension(fulltext, new))
         for invalid in ({'mediawiki_opensearch': True},
                         {'mwmbl_v2': True, 'mediawiki_opensearch': 1},
+                        {'mwmbl_v2': True, 'mediawiki_search': True},
+                        {'mwmbl_v2': True, 'mediawiki_opensearch': True, 'mediawiki_search': 1},
                         {'mwmbl_v2': True, 'other': True}):
             for owner in (chat, responses):
                 owner['optional_providers'] = invalid
