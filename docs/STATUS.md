@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+Thor 已登记 rev700，服务意图为 `STOPPED`，登记期间模型启动 0 次。Chat 和预检会指出非 PDF 文件所在的具体字段。自动回退包为原来登记的 rev698，它保留相同的 PDF、录音和客户边界，文件错误的参数仍为空。24 小时长稳与设备级 NVML 冷启动均已完成入口检查。 [发行回执](evidence/serve-chat-media-source-errors-20261207/issued.json)
+
 已在封装后的新主包和实际 rev698 回退包上验证自动切换。新包的 Chat 与预检都能指出非 PDF 的输入字段。隔离网关退出后，rev698 读回同一客户的 PDF 和录音，再次答出版本 698 和下午 3 点，另一客户收到 404。rev698 的文件格式错误仍返回空参数。两次模型启动和 11 条 SDK 请求结束后，端口和模型进程均已释放。 [回退验收](evidence/serve-chat-media-source-errors-20261207/managed-candidate.json)
 
 已为具有 Chat 媒体错误定位修复的独立服务包生成主、轻两档容量凭据。逐字节重建了 rev698 的两份前代凭据，26 项替换或缺失反例均被拒绝。另两次只读启动取回实际配置、能力声明及旧会话，在这两次启动中提交的生成请求为零。已登记的主包作为可回退版本保留，生产登记尚为 rev698。 [容量与包身份](evidence/serve-chat-media-source-errors-20261207/capacity.json)
@@ -2492,13 +2494,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev698**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev698 发行回执](evidence/serve-mediawiki-fulltext-20261205/issued.json)
+本机登记的发行版本为 **rev700**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev700 发行回执](evidence/serve-chat-media-source-errors-20261207/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d` |
-| 回退服务包清单 | `4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba` |
-| 默认引擎 | `73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d` |
+| 主服务包清单 | `486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60` |
+| 回退服务包清单 | `7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d` |
+| 默认引擎 | `74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

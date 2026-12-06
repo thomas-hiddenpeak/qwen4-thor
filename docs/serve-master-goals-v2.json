@@ -14250,10 +14250,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 698,
-        "receipt": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "4064233a6434f6cbf9e1fe38c7e76b4b2ca127abbdca420c5cc8493b6f0aa7c1",
+        "revision": 700,
+        "receipt": "evidence/serve-chat-media-source-errors-20261207/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "7c49cbf9be2e2e8f3fde124a62fcfa1adececcda33f5890d08a01400da790668",
         "model_starts": 0,
         "executed": false
       },
@@ -17018,7 +17018,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev698_delivered_remaining_deliveries",
+      "state": "rev700_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -17144,13 +17144,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 698,
+        "revision": 700,
         "state": "STOPPED",
-        "primary_manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
-        "fallback_manifest_sha256": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
-        "binary_sha256": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+        "primary_manifest_sha256": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+        "fallback_manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+        "binary_sha256": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-mediawiki-fulltext-20261205/issued.json"
+        "evidence": "evidence/serve-chat-media-source-errors-20261207/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19356,6 +19356,15 @@
         "binary_sha256": "45f0022b8cede7201f35d82e1b6632d7e9143199552d914579021ddd23386c2b",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-attachment-projection-20261205/issued.json"
+      },
+      "release_revision_698": {
+        "revision": 698,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+        "fallback_manifest_sha256": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+        "binary_sha256": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-mediawiki-fulltext-20261205/issued.json"
       }
     },
     {
@@ -19548,22 +19557,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "626c7f787d4c20db6624318b96eeaf4e9bb0224d03efa092f623f5a3a243c298",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "334894e6c85c43b2454c0328e54e7c44e818537bcb85c9c10a05e7e38aba999e",
-        "checked_at": "2026-12-05T10:41:30.788404+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "1aaaff50cde52ac01032c74ea0965325375d21215b9941fdbcf3f073cd4c912d",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "07fdf5f2ace9fa656b22ef9e7100f5a8c6f17cb69a30be3891bc4b6c0764c0e7",
+        "checked_at": "2026-12-06T19:11:39.950275+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 698,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src",
+        "revision": 700,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-src/.q4t-work/mediawiki-fulltext-recovery/accepted-candidate/bundle",
-          "manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/stored-chat-media-projection-src/.q4t-work/chat-media-source-errors/accepted-candidate/bundle",
+          "manifest_sha256": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60"
         },
-        "source_commit": "ba3580591bf75164c987b5d65747a3d7ee139854",
-        "handoff_sha256": "82f4212b4dfffacc9a02cbb278cacc4c5ac8565d5f6cd9b97a570a63bc29a169",
-        "source_files": 738,
+        "source_commit": "1c4b6e2375d7229608b365913ed162735239249c",
+        "handoff_sha256": "d66b435d03c8d4d0fb02b520609f2ab9ab262984df5c585b6366baf44f3bd713",
+        "source_files": 739,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -19972,9 +19981,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 698,
-        "receipt": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
-        "plan_sha256": "626c7f787d4c20db6624318b96eeaf4e9bb0224d03efa092f623f5a3a243c298",
+        "revision": 700,
+        "receipt": "evidence/serve-chat-media-source-errors-20261207/issued.json",
+        "plan_sha256": "1aaaff50cde52ac01032c74ea0965325375d21215b9941fdbcf3f073cd4c912d",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -26840,6 +26849,11 @@
       "fallback_revision": 698,
       "fallback_error_param": null,
       "primary_error_param": "messages[1].content[1].file.file_data"
+    },
+    "issued": {
+      "receipt": "evidence/serve-chat-media-source-errors-20261207/issued.json",
+      "revision": 700,
+      "fallback_revision": 698
     }
   }
 }
