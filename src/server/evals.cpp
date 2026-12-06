@@ -4,6 +4,7 @@
 #include <chrono>
 #include <set>
 
+#include "eval_model_grading.h"
 #include "eval_runs.h"
 #include "object_protocol.h"
 #include "q4t/server/application_query.h"
@@ -253,6 +254,15 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     if (!parsed) return Invalid("body", parsed.message());
     auto checked = Checked(input, collection ? "create" : "update");
     if (!checked.ok()) return checked;
+    if (const auto* criteria = input.GetArray("testing_criteria")) {
+      for (size_t i = 0; i < criteria->array.size(); ++i) {
+        const auto& criterion = criteria->array[i];
+        if (criterion.GetString("type") == "score_model" &&
+            !eval_detail::ParseScoreRange(criterion))
+          return Invalid("testing_criteria[" + std::to_string(i) + "].range",
+                         "Expected two ordered, finite score endpoints");
+      }
+    }
     if (const auto* metadata = input.Find("metadata")) {
       std::string param;
       auto valid = ValidateChatMetadata(*metadata, &param);

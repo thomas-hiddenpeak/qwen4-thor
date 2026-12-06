@@ -1,8 +1,19 @@
 #pragma once
 
+#include <optional>
+
 #include "eval_sampling.h"
 
 namespace q4t::server::eval_detail {
+struct ScoreRange {
+  io::Json minimum;
+  io::Json maximum;
+
+  bool Contains(const io::Json* score) const;
+};
+std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion);
+bool PassingModelScore(const io::Json& criterion, const io::Json& score);
+io::Json FailedModelGrade(const io::Json& criterion, const ObjectReply& error);
 bool CosineCriterion(const io::Json& criterion);
 bool ModelCriterion(const io::Json& criterion);
 void RecordModelUsage(io::Json* resource, const io::Json& sample);
