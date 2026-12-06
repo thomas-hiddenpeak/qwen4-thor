@@ -1,0 +1,204 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 698,
+    "version_revision": 278,
+    "profile_revision": 161,
+    "previous_profile_revision": 160,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+    "fallback": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+    "engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "registered_from": "737102bda07297e5a293accd14e01f7d8f7a36dca5ab78bf8ceca68c3b0519eb",
+  "previous_revision": 696,
+  "prior_registered_release": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/349",
+  "prior_registration_preserved": true,
+  "automatic_fallback_manifest": "4299ea29fdb53afd223fcd468fc2a748cf8ce4e61a06682407d9238644e6d2ba",
+  "automatic_fallback_native": "337dbde0a4aa352674d61f7be7dd2fdc2b0abcadbda36b253d7b17e0d72b6d37",
+  "fallback_origin_sha256": "43ad3632d9d002f232c2a2fd49b58fb75880f541f368644f83496e59f7f2d0b4",
+  "source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/350",
+  "source_commit": "ba3580591bf75164c987b5d65747a3d7ee139854",
+  "reviewed_commit": "ba3580591bf75164c987b5d65747a3d7ee139854",
+  "source_merge": "cb0574f3932e88405af1598a7fb3b58d8383618c",
+  "native_source": "e8ee3bf85a1d241c7ecb53d5f2c2ea8a5fd9890a",
+  "native_source_merge": "cb0574f3932e88405af1598a7fb3b58d8383618c",
+  "native_source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/350",
+  "source_checks": [
+    {
+      "event": "pull_request",
+      "name": "host-contracts",
+      "run": 47510442318,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47510442318",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "event": "push",
+      "name": "host-contracts",
+      "run": 47510438914,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47510438914",
+      "conclusion": "SUCCESS"
+    }
+  ],
+  "signed_source_files": 170,
+  "deferred_resource_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "required_methods": 231,
+  "declared_methods": 219,
+  "device_lease_sha256": "8b5b255846f1ebdc84aee4450633af123bd317f06e476c3115b3f2d7fa3a2857",
+  "strict_registration_samples": 1340,
+  "publication_input_count": 76,
+  "inputs_sha256": "429ea6ddf0daab86a4bcf9d3a91e88dca22470d5cc787b7c774463b98052ca48",
+  "qualification_sha256": "16e1dce2ce5fb65b5b8720c256d656b92e425318f65b269b5f04f63118398401",
+  "day": {
+    "source": "ba3580591bf75164c987b5d65747a3d7ee139854",
+    "source_commit": "ba3580591bf75164c987b5d65747a3d7ee139854",
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-src/.q4t-work/mediawiki-fulltext-recovery/accepted-candidate/bundle",
+      "manifest_sha256": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "626c7f787d4c20db6624318b96eeaf4e9bb0224d03efa092f623f5a3a243c298",
+    "handoff_sha256": "82f4212b4dfffacc9a02cbb278cacc4c5ac8565d5f6cd9b97a570a63bc29a169",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "334894e6c85c43b2454c0328e54e7c44e818537bcb85c9c10a05e7e38aba999e",
+    "source_files": 738,
+    "checked": true,
+    "checked_at": "2026-12-05T10:41:30.788404+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/mediawiki-fulltext-lag-day-src/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "4064233a6434f6cbf9e1fe38c7e76b4b2ca127abbdca420c5cc8493b6f0aa7c1",
+    "checked": true,
+    "source": "ba3580591bf75164c987b5d65747a3d7ee139854",
+    "service_id": "350f50d4-3f92-407a-bde5-03f0308c2cb1",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "day_owner": "user",
+  "long_run_hours": 0,
+  "real_cold_start": false,
+  "search": {
+    "business": "business.json",
+    "default_and_qualification": "capacity.json",
+    "lag_fault": "replica-lag-business.json",
+    "source_bytes": 147525
+  },
+  "cross_version": {
+    "receipt": "managed-versions.json",
+    "sha256": "eab68bcdac2a417bebc532dbf3baca0b7053b140d8e66d0b5930d9c7524f037a",
+    "sdk_requests": 11,
+    "model_starts": 2,
+    "strict_samples": 401,
+    "same_guardian": true,
+    "different_programs": true,
+    "source_and_derived_responses_preserved": true
+  },
+  "retained_program_recovery": {
+    "receipt": "retained-program-recovery.json",
+    "sha256": "50cc608e566cbf0ae4a32457d369143af880132fc310ce2108072fa9c1236111",
+    "first_attempt": "ENV_ABORT",
+    "isolated_retry": "COMPLETED"
+  },
+  "sdk_citation_reads": {
+    "receipt": "sdk-citations.json",
+    "sha256": "592a711290b0e48909591f2de402d96cb6aa62fe0bfb95a8ae066d59afb1a40d",
+    "sdk_versions": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "real_tls_reads": 6,
+    "model_starts": 1,
+    "new_generations": 0,
+    "original_events_each": 37,
+    "local_compatibility_exchanges": 30
+  },
+  "deployment_binding": {
+    "qualified_release_sha256": "d16a6bb1d7d6f1083b99ac8058ea662f182466b123f863ed27884915eb49c3e0",
+    "deployed_release_sha256": "9dc0bca86fa277bb7e8fe37b52dba45a71a355e491dba88fb07c47547a92006b",
+    "original_decision_sha256": "b47aa7b6618813c09127e3a2b99c2096c2851b4958a24f8ad9f4443089071e90",
+    "original_qualification_preserved": true,
+    "separate_service_ids": true,
+    "first_attempt": "COMMAND_FAILED",
+    "first_native_error": {
+      "status": "FAILED",
+      "category": "RuntimeError"
+    },
+    "first_intent_created": false,
+    "first_lease_sha256": "3de37d483973ec58c9b6f11b63c8c45d5832bb186b46d65eb1ab4a6e1dcbc69f",
+    "first_lease_queries": 2441,
+    "first_sampled_compute_pids": 0,
+    "deployment_driver_receipt_sha256": "ff8b2615625881e204025682f45bf95f0a4d8df5532dbe6252f2f8e5b6310303",
+    "targeted_native_refusals": {
+      "isolated_release_at_installed_target": "accepted publication identity differs",
+      "altered_qualification_digest": "qualification origin digest differs",
+      "wrong_installed_revision": "Receipt differs from the installed registration",
+      "wrong_target_service": "accepted publication identity differs",
+      "wrong_target_directory": "accepted publication identity differs"
+    },
+    "focused_cpu_cases": 3,
+    "cpu_sha256": "91493e8466155b76e530193e983e0f7f79bddc2b7f62f070066b0d0bc65f1e89",
+    "operator_sha256": "a979d51fc60e5e273d7b68d4877c775760a9a06a7ae4dfda1f2c22896365d5e4"
+  },
+  "sdk_error_matrix": {
+    "path": "evidence/serve-mediawiki-fulltext-20261205/matrix.csv",
+    "method_version_rows": 1386,
+    "matrix_sha256": "9f36ac1dbdcd02f515489b9526bc843d11c0828bd426843c6f5a492d122bcbf5",
+    "citation_parent_matrix_sha256": "996d0ab9c9465376b369627ea4144e630fd23fe3cfacf2ed70fad00f661f665c",
+    "cited_response_tls_pairs": 6,
+    "citation_device_errors": 2,
+    "citation_replayed_errors": 12,
+    "device_observations": 9,
+    "scoped_device_pairs": 5,
+    "replay_observations": 30,
+    "scoped_replay_pairs": 30
+  }
+}

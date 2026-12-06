@@ -1,0 +1,11 @@
+{
+  "matrix_sha256": "9f36ac1dbdcd02f515489b9526bc843d11c0828bd426843c6f5a492d122bcbf5",
+  "citation_parent_matrix_sha256": "996d0ab9c9465376b369627ea4144e630fd23fe3cfacf2ed70fad00f661f665c",
+  "cited_response_tls_pairs": 6,
+  "citation_device_errors": 2,
+  "citation_replayed_errors": 12,
+  "device_observations": 9,
+  "scoped_device_pairs": 5,
+  "replay_observations": 30,
+  "scoped_replay_pairs": 30
+}
