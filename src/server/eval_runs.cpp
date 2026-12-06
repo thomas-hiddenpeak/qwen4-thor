@@ -74,6 +74,8 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   const auto* criteria = eval->Find("testing_criteria");
   if (!config || !config->Find("schema") || !criteria || !criteria->IsArray())
     return InvalidRecord();
+  auto valid = ValidateScoreRanges(*criteria);
+  if (!valid.ok()) return valid;
   auto run =
       Read(ObjectKind::kEvalRun, access, NewObjectId(ObjectKind::kEvalRun));
   if (run.id.empty())

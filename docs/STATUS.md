@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+从旧版读入倒序评分区间后，新版会在创建 Run 时返回 400，保留原定义供查看和删除。主机复现的旧行为已修复，5 项针对性检查通过。 [旧定义准入](evidence/serve-eval-score-range-20261207/legacy-run-admission.json)
+
 封包后的评分候选通过监护切换实测。隔离网关异常退出后，同一监护进程拉起实际 rev700，Python SDK 读取的两个 Run、五条评分与切换前完全相同，其他客户收到 404。rev700 对新倒序区间仍返回 201。已为评分候选生成可供后续发行引用的来源与业务回执，设备仍登记 rev700。 [监护切换](evidence/serve-eval-score-range-20261207/managed.json)
 
 Evals 评分已通过主档到轻档的续跑。主档提交一条结果后停止，轻档按原 Run ID 完成四条，逐字段保留首条结果。实际 rev700 用原客户身份读回两次 Run，并能执行有效的新评分，但倒序区间仍返回 201。两档候选已封包，设备默认仍为 rev700。 [续跑记录](evidence/serve-eval-score-range-20261207/handoff.json) · [容量凭据](evidence/serve-eval-score-range-20261207/capacity.json)

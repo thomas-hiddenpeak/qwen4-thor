@@ -255,13 +255,8 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     auto checked = Checked(input, collection ? "create" : "update");
     if (!checked.ok()) return checked;
     if (const auto* criteria = input.GetArray("testing_criteria")) {
-      for (size_t i = 0; i < criteria->array.size(); ++i) {
-        const auto& criterion = criteria->array[i];
-        if (criterion.GetString("type") == "score_model" &&
-            !eval_detail::ParseScoreRange(criterion))
-          return Invalid("testing_criteria[" + std::to_string(i) + "].range",
-                         "Expected two ordered, finite score endpoints");
-      }
+      auto valid = eval_detail::ValidateScoreRanges(*criteria);
+      if (!valid.ok()) return valid;
     }
     if (const auto* metadata = input.Find("metadata")) {
       std::string param;

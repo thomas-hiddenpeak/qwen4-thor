@@ -12,6 +12,7 @@ struct ScoreRange {
   bool Contains(const io::Json* score) const;
 };
 std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion);
+ObjectReply ValidateScoreRanges(const io::Json& criteria);
 bool PassingModelScore(const io::Json& criterion, const io::Json& score);
 io::Json FailedModelGrade(const io::Json& criterion, const ObjectReply& error);
 bool CosineCriterion(const io::Json& criterion);

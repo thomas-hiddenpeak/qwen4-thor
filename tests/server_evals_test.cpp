@@ -841,6 +841,50 @@ Q4T_TEST(evals_score_range_rejects_invalid_definitions_before_storage) {
   return true;
 }
 
+Q4T_TEST(evals_run_rejects_an_inverted_range_saved_by_an_older_server) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  const auto created = Request(store, "POST", "/v1/evals", R"({
+    "data_source_config":{"type":"custom","item_schema":{"type":"object"}},
+    "testing_criteria":[{"type":"string_check","name":"Copy","input":"a",
+      "operation":"eq","reference":"a"},{"type":"score_model","name":"Score",
+      "model":"cpu","input":[{"role":"user","content":"Grade"}]}]})");
+  Q4T_CHECK(created.http_status == 201);
+  ObjectRequest get;
+  get.kind = ObjectKind::kEval;
+  get.scope = "client:alpha";
+  get.id = created.value.GetString("id");
+  const auto deadline = std::chrono::steady_clock::now() + 10s;
+  auto original = store.Execute(get, deadline);
+  Q4T_CHECK(original.ok());
+  auto legacy = get;
+  legacy.operation = ObjectOperation::kPut;
+  legacy.expected_revision = original.value.GetInt("revision");
+  legacy.data = *original.value.Find("data");
+  auto& resource = Field(legacy.data, "resource");
+  auto& criterion = Field(resource, "testing_criteria").array[1];
+  Set(&criterion, "range", Array({Number(2), Number(-1)}));
+  Q4T_CHECK(store.Execute(legacy, deadline).ok());
+  const auto before = store.Execute(get, deadline);
+  const auto path = "/v1/evals/" + get.id;
+  const auto body = R"({"data_source":{"type":"jsonl","source":{
+    "type":"file_content","content":[{"item":{},"sample":{"output_text":"700"}}]}}})";
+  Q4T_CHECK(
+      Request(store, "POST", path + "/runs", body, "client:beta").http_status ==
+      404);
+  const auto rejected = Request(store, "POST", path + "/runs", body);
+  Q4T_CHECK(rejected.http_status == 400 && rejected.code == "invalid_request" &&
+            rejected.value.GetString("param") == "testing_criteria[1].range");
+  const auto after = store.Execute(get, deadline);
+  Q4T_CHECK(before.ok() && after.ok() &&
+            before.value.GetInt("revision") == after.value.GetInt("revision"));
+  const auto runs = Request(store, "GET", path + "/runs");
+  Q4T_CHECK(runs.ok() && runs.value.GetArray("data")->array.empty());
+  Q4T_CHECK(Request(store, "GET", path).ok());
+  Q4T_CHECK(Request(store, "DELETE", path).ok());
+  return true;
+}
+
 Q4T_TEST(evals_restore_checks_an_unpublished_model_score_without_resampling) {
   StateAccess auth{"client:alpha", std::chrono::steady_clock::now() + 15s, {}};
   struct Case {
