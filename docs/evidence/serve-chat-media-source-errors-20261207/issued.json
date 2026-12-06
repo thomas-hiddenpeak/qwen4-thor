@@ -1,0 +1,186 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 700,
+    "version_revision": 279,
+    "profile_revision": 162,
+    "previous_profile_revision": 161,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+    "fallback": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+    "engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "registered_from": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+  "previous_revision": 698,
+  "prior_registered_release": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/350",
+  "prior_registration_preserved": true,
+  "automatic_fallback_manifest": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+  "automatic_fallback_native": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+  "fallback_origin_sha256": "b0f1ca5188b1f382d1788a2a16f2ae8b16c6eb14fde2149ee159b46ff24954c2",
+  "source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/355",
+  "source_commit": "1c4b6e2375d7229608b365913ed162735239249c",
+  "reviewed_commit": "1c4b6e2375d7229608b365913ed162735239249c",
+  "source_merge": "5004bf76298bfbd35191bc236bad31899d8d0f05",
+  "native_source": "d16dd4f0f4e9f52cd8d713ca55cdff1a0bb69275",
+  "native_source_merge": "8333b035c91bfb9de9183342390789dac3d481f7",
+  "native_source_pr": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/354",
+  "source_checks": [
+    {
+      "event": "pull_request",
+      "name": "host-contracts",
+      "run": 47689558419,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47689558419",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "event": "push",
+      "name": "host-contracts",
+      "run": 47689520428,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47689520428",
+      "conclusion": "SUCCESS"
+    }
+  ],
+  "native_source_checks": [
+    {
+      "event": "pull_request",
+      "name": "host-contracts",
+      "run": 47687309428,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47687309428",
+      "conclusion": "SUCCESS"
+    },
+    {
+      "event": "push",
+      "name": "host-contracts",
+      "run": 47687304669,
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47687304669",
+      "conclusion": "SUCCESS"
+    }
+  ],
+  "signed_source_files": 170,
+  "required_methods": 231,
+  "declared_methods": 219,
+  "deferred_resource_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "device_lease_sha256": "f9159a917aa1436331d6c9fe415e888bf7cb04126ea986c4552af05f27eeb01d",
+  "strict_registration_samples": 3669,
+  "publication_input_count": 39,
+  "inputs_sha256": "7a8c8e119578f7b77c9000c2667be3cd67c86668d41cb401799771c1d9f05caa",
+  "qualification_sha256": "ae963d57f236948c539697188f1daedcc4c75284ef7aba8e0418f4cdd52204eb",
+  "day": {
+    "source": "1c4b6e2375d7229608b365913ed162735239249c",
+    "source_commit": "1c4b6e2375d7229608b365913ed162735239249c",
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/stored-chat-media-projection-src/.q4t-work/chat-media-source-errors/accepted-candidate/bundle",
+      "manifest_sha256": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "1aaaff50cde52ac01032c74ea0965325375d21215b9941fdbcf3f073cd4c912d",
+    "handoff_sha256": "d66b435d03c8d4d0fb02b520609f2ab9ab262984df5c585b6366baf44f3bd713",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "07fdf5f2ace9fa656b22ef9e7100f5a8c6f17cb69a30be3891bc4b6c0764c0e7",
+    "source_files": 739,
+    "checked": true,
+    "checked_at": "2026-12-06T19:11:39.950275+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-media-source-errors-day-src/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "7c49cbf9be2e2e8f3fde124a62fcfa1adececcda33f5890d08a01400da790668",
+    "checked": true,
+    "source": "1c4b6e2375d7229608b365913ed162735239249c",
+    "service_id": "9a784d92-1eae-4745-a9d1-3f93c3f86069",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "day_owner": "user",
+  "long_run_hours": 0,
+  "real_cold_start": false,
+  "deployment_binding": {
+    "qualification_origin_sha256": "677e539a4457502439ada466b67c5053d452f40f761325849afe68684f4d7969",
+    "qualified_release_sha256": "39ade87e584b37362fe112c5a1ce3a20ff0878ed49da6e0409c2028e1404588c",
+    "release_sha256": "fd2a56cb4d2e408639b1f2a8d486acff4885344f345e1eb2471d4c307bb97e7f",
+    "decision_sha256": "1c7c1f086fe714d8368f4db40aee7e8ae65aec061692556f88723fa805c81774",
+    "distinct_service_ids": true,
+    "physical_revision": 698,
+    "operator_sha256": "a979d51fc60e5e273d7b68d4877c775760a9a06a7ae4dfda1f2c22896365d5e4",
+    "model_starts": 0
+  },
+  "chat_source": {
+    "cpu": "cpu.json",
+    "device": "business.json",
+    "sdk": "sdk-types.json",
+    "capacity": "capacity.json",
+    "initial_text_fixture": {
+      "receipt": "business.json",
+      "field": "baseline_text_fixture",
+      "result": "COMMAND_FAILED"
+    },
+    "error_param_on_primary": "messages[1].content[1].file.file_data",
+    "error_param_on_fallback": null
+  },
+  "cross_version": {
+    "receipt": "managed-candidate.json",
+    "sha256": "dff7ba1420faf840fb9eeb17cbfafce133fee2c3496e15fbb69f38feb7bb991e",
+    "model_starts": 2,
+    "sdk_requests": 11,
+    "strict_samples": 481,
+    "stored_messages_preserved": true,
+    "same_guardian": true,
+    "different_programs": true,
+    "replayed_original_parts": true,
+    "after_recovery_answer": {
+      "revision": 698,
+      "hour_24": 15
+    }
+  },
+  "sdk_error_matrix": {
+    "path": "evidence/serve-chat-media-source-errors-20261207/matrix.csv",
+    "method_version_rows": 1386,
+    "post_recovery_http_pairs": 35,
+    "recovered_message_readers": 6,
+    "matrix_sha256": "e59223f527e36472b28a7ce87ecb55a37be605dc3be0d9e2bc4ac1c5b7d7acbd"
+  }
+}
