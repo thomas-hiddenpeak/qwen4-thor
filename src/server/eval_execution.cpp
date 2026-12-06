@@ -155,6 +155,16 @@ ObjectReply Score(const Json& criteria, const Json& row,
                        error->GetString("message"));
       }
       result.value = *grade;
+      // A pending row can carry a score accepted by an older worker.
+      if (type == "score_model" && !grade->Has("error")) {
+        const auto range = ParseScoreRange(grader);
+        if (!range || !range->Contains(grade->Find("score")))
+          result.value = FailedModelGrade(
+              grader, BadInput("sample", "Invalid model grader score"));
+        else
+          Set(&result.value, "passed",
+              Boolean(PassingModelScore(grader, *grade->Find("score"))));
+      }
     } else if (type == "string_check")
       result = GradeString(grader, row, &budget);
     else if (type == "python")

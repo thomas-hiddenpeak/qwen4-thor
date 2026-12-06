@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Evals 的模型评分在省略 `range` 时采用闭区间 [0, 1]，自定义范围和通过阈值按原始十进制比较。旧进程留下的待结算越界分数会标记评分失败，恢复时复用原模型结果。主机复现的三项缺陷均已通过回归，另三项相关用例通过。Thor 上用官方 Node SDK 核对发布记录 700 与 698，两种评分分别得到 1、0 和 2.5、−1.5。隔离候选启动一次，13 次 SDK 请求，登记版本为 rev700。 [评分验收](evidence/serve-eval-score-range-20261207/business.json)
+
 Thor 已登记 rev700，服务意图为 `STOPPED`，登记期间模型启动 0 次。Chat 和预检会指出非 PDF 文件所在的具体字段。自动回退包为原来登记的 rev698，它保留相同的 PDF、录音和客户边界，文件错误的参数仍为空。24 小时长稳与设备级 NVML 冷启动均已完成入口检查。 [发行回执](evidence/serve-chat-media-source-errors-20261207/issued.json)
 
 已在封装后的新主包和实际 rev698 回退包上验证自动切换。新包的 Chat 与预检都能指出非 PDF 的输入字段。隔离网关退出后，rev698 读回同一客户的 PDF 和录音，再次答出版本 698 和下午 3 点，另一客户收到 404。rev698 的文件格式错误仍返回空参数。两次模型启动和 11 条 SDK 请求结束后，端口和模型进程均已释放。 [发行候选回退](evidence/serve-chat-media-source-errors-20261207/managed-candidate.json)

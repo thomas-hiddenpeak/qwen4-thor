@@ -1,0 +1,186 @@
+{
+  "stage": "Evals score_model range, pass threshold and pending row recovery",
+  "base": "bf4af2e0f1e5370b32992e1160ca58234ec79795",
+  "installed_revision_at_acceptance": 700,
+  "reference": {
+    "schema": "GraderScoreModel.range",
+    "pinned_openapi": "926a7b8133226630bac025350e84b0ca5c31d45a",
+    "openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "published_reference": "https://developers.openai.com/api/reference/resources/evals/methods/create/"
+  },
+  "range": {
+    "default": [
+      0,
+      1
+    ],
+    "inclusive": true,
+    "explicit_signed_fractional": true,
+    "omitted_range_preserved_on_public_definition": true,
+    "admission_error": "testing_criteria[1].range",
+    "comparison": "exact JSON decimal for range and score-model pass threshold"
+  },
+  "recovery": {
+    "unpublished_score_checkpoint": "Revalidate against the saved definition at settlement without sampling again.",
+    "unit_scale_probes": [
+      "-0.125",
+      "0",
+      "0.49999999999999999",
+      "0.5",
+      "1",
+      "1.00000000000000001"
+    ],
+    "invalid_score": "failed criterion, score zero and invalid_request error; distinct from a valid zero",
+    "settled_historical_outputs": "read path unchanged"
+  },
+  "sources": {
+    "src/server/eval_execution.cpp": "e97805f2d35f972fafcbf82bffe87bbba1f111e1126005bcea9b6b8a92502b97",
+    "src/server/eval_model_grading.cpp": "a959f2709483d95ef2b561bf095784f879fdac01b720ab464f794cf0fae373b1",
+    "src/server/eval_model_grading.h": "50015c422e32c9530ca00f5a56a1a2f4be789c913a966ea757f67b36354d1541",
+    "src/server/evals.cpp": "3d02344f0dbe16741e03df1d2a7d78d3f73a8bf51e61ef35b67f4644bd963d6a"
+  },
+  "actor": {
+    "path": "tools/serve_responses/eval_score_range_sdk.mjs",
+    "sha256": "b7d3340f901a790d358176726cc5d9c5821e2e767e31e1d973d2cce4be367109"
+  },
+  "cpu": {
+    "same_test_source": "8e84c87a4aaefbd287d260ed2201e37caeda32a0c92746fa1477c4dec8136de4",
+    "before": [
+      {
+        "case": "evals_score_range_rejects_invalid_definitions_before_storage",
+        "exit": 1,
+        "log_sha256": "5b0e1a2a2889bb1736075c1e1f2fd9463bbe4aa70fc5ab18cb625ca19bb6580c"
+      },
+      {
+        "case": "evals_model_graders_resume_without_replacing_the_original_sample",
+        "exit": 1,
+        "log_sha256": "8ce1814758c007877c8398ad30328ee72a743026e18761af868d206e56709446"
+      },
+      {
+        "case": "evals_restore_checks_an_unpublished_model_score_without_resampling",
+        "exit": 1,
+        "log_sha256": "e39a3002a53269ce17677a3faa57b9971e560883c2c003d44c68efb08832bc09"
+      }
+    ],
+    "after": [
+      {
+        "case": "evals_score_range_rejects_invalid_definitions_before_storage",
+        "exit": 0,
+        "log_sha256": "40adf2ca12350d1ac21f173f904ccffbeb487a15b938f41a9dcc0e0da8bd4e62"
+      },
+      {
+        "case": "evals_model_graders_resume_without_replacing_the_original_sample",
+        "exit": 0,
+        "log_sha256": "98c89c4d6117d87c60278ea8cd3c7a53638308c48861c819f7494112a4992ed9"
+      },
+      {
+        "case": "evals_restore_checks_an_unpublished_model_score_without_resampling",
+        "exit": 0,
+        "log_sha256": "c3a1eb7a6ed3bff681116bcaa5f3116b85c1e5dd41f311d9fb037152749cd8ca"
+      },
+      {
+        "case": "evals_definitions_validate_http_grader_schema_and_sources",
+        "exit": 0,
+        "log_sha256": "aa18a403fe5d4cd6ac2e5f6d69f46476237919d33b87461819a51b8cca53c8d6"
+      },
+      {
+        "case": "evals_runs_persist_real_pass_fail_outputs_and_filter_by_parent",
+        "exit": 0,
+        "log_sha256": "a17f2932a0b3684accd65f988c8f8ee0054eadf667ba00298522b4e6e95969be"
+      },
+      {
+        "case": "evals_interrupted_text_replays_once_with_original_input_and_seed",
+        "exit": 0,
+        "log_sha256": "6865314779f98711db001e7aaeacfbdda5907646b387b78d4e6d434b60c60116"
+      }
+    ],
+    "baseline_binary": "8615ede65d7c3d1d49e32383d1c4536b54550bc242d7fff833f45df93dd48f5e",
+    "candidate_binary": "6e8ab363544b45ad081b8d3b9a0c82bc67a177b61466746c9dedc94982759934",
+    "intermediate": {
+      "receipt_sha256": "26be58422d8baf46901392474046d035f30d3cab3e1d377326b803d76f643bf9",
+      "failures": [
+        "evals_model_graders_resume_without_replacing_the_original_sample",
+        "evals_restore_checks_an_unpublished_model_score_without_resampling"
+      ],
+      "cause": "The first candidate and its test fixture used an integer-only JSON builder for fractional values. The final path keeps the original JSON number and uses the schema decimal comparator."
+    }
+  },
+  "device": {
+    "engine_sha256": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+    "protocol_sha256": "c00a63017aa61100ad97595aefc453e71742db2e165daac237b93383827533e7",
+    "sdk": "OpenAI Node 7.47.0",
+    "source_revision": "700",
+    "old_revision": "698",
+    "rows": [
+      {
+        "submitted": "700",
+        "status": "pass",
+        "results": [
+          {
+            "name": "Unit scale",
+            "score": 1,
+            "passed": true,
+            "model_result": 1
+          },
+          {
+            "name": "Signed scale",
+            "score": 2.5,
+            "passed": true,
+            "model_result": 2.5
+          }
+        ]
+      },
+      {
+        "submitted": "698",
+        "status": "fail",
+        "results": [
+          {
+            "name": "Unit scale",
+            "score": 0,
+            "passed": false,
+            "model_result": 0
+          },
+          {
+            "name": "Signed scale",
+            "score": -1.5,
+            "passed": false,
+            "model_result": -1.5
+          }
+        ]
+      }
+    ],
+    "result_counts": {
+      "total": 2,
+      "errored": 0,
+      "passed": 1,
+      "failed": 1
+    },
+    "per_model_usage": [
+      {
+        "model_name": "qwen3.8-flash-next",
+        "invocation_count": 4,
+        "prompt_tokens": 1248,
+        "completion_tokens": 61,
+        "total_tokens": 1309,
+        "cached_tokens": 0
+      }
+    ],
+    "independent_chat": "42",
+    "invalid_definition": 400,
+    "other_project_read": 404,
+    "model_starts": 1,
+    "model_grades": 4,
+    "sdk_requests": 13,
+    "nvml_samples": 47,
+    "elapsed_seconds": 45.231,
+    "ports_released": 3,
+    "protected_files": 20,
+    "sdk_receipt_sha256": "7a32e1066d874e4725eb5a74a83ae2ba9b560b5d11ae72ed9963d89165b00282",
+    "strict_lease_receipt_sha256": "14714e7e4bb0d45d6550b10c2418be9a6ff2590b45d9a7c603abdb4f3655f138"
+  },
+  "source_inventory": {
+    "reviewed_sources": 1425,
+    "mutation_checks": 41,
+    "receipt_sha256": "7ad15dd733203b34142d688466529f3893f1458a54229fb5f6922579269ee6cd"
+  },
+  "delivery": "Source candidate passed targeted CPU and native TLS business checks. Physical production registration at acceptance was rev700, STOPPED."
+}

@@ -700,6 +700,7 @@ Q4T_TEST(evals_model_graders_resume_without_replacing_the_original_sample) {
   Fixture f;
   std::string eval, id;
   std::atomic<int> calls{0};
+  std::atomic<bool> saw_unit_range{false}, saw_custom_range{false};
   for (int phase = 0; phase < 2; ++phase) {
     ObjectStore store(f.options);
     ClientAdmission clients;
@@ -715,9 +716,18 @@ Q4T_TEST(evals_model_graders_resume_without_replacing_the_original_sample) {
       ++calls;
       ResponseDelta delta;
       delta.kind = ResponseDelta::Kind::kContent;
-      delta.text = format->GetString("name") == "eval_label"
-                       ? R"({"label":"right"})"
-                       : R"({"result":0.75,"steps":[]})";
+      if (format->GetString("name") == "eval_label") {
+        delta.text = R"({"label":"right"})";
+      } else {
+        const auto& score =
+            *format->Find("schema")->Find("properties")->Find("result");
+        const auto low = score.GetNumber("minimum", -100);
+        const auto high = score.GetNumber("maximum", 100);
+        if (low == 0 && high == 1) saw_unit_range = true;
+        if (low == -3.5 && high == 2) saw_custom_range = true;
+        delta.text = low == -3.5 ? R"({"result":2,"steps":[]})"
+                                 : R"({"result":0.75,"steps":[]})";
+      }
       std::string wire;
       if (!job.run->Append(delta, "null", &wire) ||
           !job.run->Finish(false, 0, {4, 0, 2, 0}, std::time(nullptr), &wire)
@@ -733,7 +743,10 @@ Q4T_TEST(evals_model_graders_resume_without_replacing_the_original_sample) {
           "labels":["right","wrong"],"passing_labels":["right"]},
           {"type":"score_model","model":"cpu","name":"Rate",
           "input":[{"role":"user","content":"Rate {{sample.output_text}}"}],
-          "range":[0,1],"pass_threshold":0.8,"sampling_params":{"max_completions_tokens":48,"seed":15}}]})",
+          "pass_threshold":0.75000000000000001,"sampling_params":{"max_completions_tokens":48,"seed":15}},
+          {"type":"score_model","model":"cpu","name":"Signed scale",
+          "input":[{"role":"user","content":"Rate {{sample.output_text}}"}],
+          "range":[-3.5,2],"pass_threshold":1}]})",
                                 auth.scope);
       Q4T_CHECK(definition.ok());
       eval = "/v1/evals/" + definition.value.GetString("id") + "/runs";
@@ -766,25 +779,148 @@ Q4T_TEST(evals_model_graders_resume_without_replacing_the_original_sample) {
         std::this_thread::sleep_for(1ms);
       }
     }
-    Q4T_CHECK(reached && calls == (phase ? 2 : 1));
+    Q4T_CHECK(reached && calls == (phase ? 3 : 1));
     if (phase) {
+      Q4T_CHECK(saw_unit_range && saw_custom_range);
       const auto path = eval + "/" + id;
       const auto final = Request(store, "GET", path, {}, auth.scope);
       Q4T_CHECK(final.ok() &&
                 final.value.Find("result_counts")->GetInt("failed") == 1);
       const auto& usage = final.value.GetArray("per_model_usage")->array[0];
-      Q4T_CHECK(usage.GetInt("invocation_count") == 2 &&
-                usage.GetInt("total_tokens") == 12);
+      Q4T_CHECK(usage.GetInt("invocation_count") == 3 &&
+                usage.GetInt("total_tokens") == 18);
       auto page = Request(store, "GET", path + "/output_items", {}, auth.scope);
       Q4T_CHECK(page.ok() && page.value.GetArray("data")->array.size() == 1);
       const auto& row = page.value.GetArray("data")->array[0];
       Q4T_CHECK(row.Find("sample")->GetArray("output")->array[0].GetString(
                     "content") == "157");
       const auto& scores = row.GetArray("results")->array;
-      Q4T_CHECK(scores.size() == 2 && scores[0].GetInt("score") == 1 &&
+      Q4T_CHECK(scores.size() == 3 && scores[0].GetInt("score") == 1 &&
                 scores[0].Find("sample")->GetString("label") == "right" &&
                 scores[1].GetNumber("score") == 0.75 &&
-                !scores[1].GetBool("passed"));
+                !scores[1].GetBool("passed") &&
+                scores[2].GetNumber("score") == 2 &&
+                scores[2].GetBool("passed"));
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(evals_score_range_rejects_invalid_definitions_before_storage) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  Json input;
+  Q4T_CHECK(io::ParseJson(R"({
+    "data_source_config":{"type":"logs"},
+    "testing_criteria":[{"type":"string_check","name":"Copy","input":"a",
+      "operation":"eq","reference":"a"},{"type":"score_model","name":"Score",
+      "model":"cpu","input":[{"role":"user","content":"Rate the sample"}]}]
+  })",
+                          &input));
+  auto& criterion = Field(input, "testing_criteria").array[1];
+  for (const auto& range :
+       {Array(), Array({Number(0)}), Array({Number(0), Number(1), Number(2)}),
+        Array({Number(1), Number(-1)})}) {
+    Set(&criterion, "range", range);
+    const auto invalid = Request(store, "POST", "/v1/evals", OutputJson(input));
+    Q4T_CHECK(invalid.http_status == 400 &&
+              invalid.value.GetString("param") == "testing_criteria[1].range");
+  }
+  const auto empty = Request(store, "GET", "/v1/evals");
+  Q4T_CHECK(empty.ok() && empty.value.GetArray("data")->array.empty());
+  Json singleton;
+  Q4T_CHECK(io::ParseJson("[-0.5,-0.5]", &singleton, true));
+  Set(&criterion, "range", singleton);
+  const auto valid = Request(store, "POST", "/v1/evals", OutputJson(input));
+  Q4T_CHECK(valid.http_status == 201);
+  const auto reopened =
+      Request(store, "GET", "/v1/evals/" + valid.value.GetString("id"));
+  Q4T_CHECK(reopened.ok() &&
+            OutputJson(*reopened.value.Find("testing_criteria")) ==
+                OutputJson(*input.Find("testing_criteria")));
+  return true;
+}
+
+Q4T_TEST(evals_restore_checks_an_unpublished_model_score_without_resampling) {
+  StateAccess auth{"client:alpha", std::chrono::steady_clock::now() + 15s, {}};
+  struct Case {
+    const char* spelling;
+    bool outside;
+    bool passes;
+  };
+  for (const auto& [spelling, outside, passes] :
+       {Case{"-0.125", true, false}, Case{"0", false, false},
+        Case{"0.49999999999999999", false, false}, Case{"0.5", false, true},
+        Case{"1", false, true}, Case{"1.00000000000000001", true, false}}) {
+    Json score;
+    Q4T_CHECK(io::ParseJson(spelling, &score, true));
+    Fixture fixture;
+    std::string path;
+    ObjectRequest get;
+    get.kind = ObjectKind::kEvalRun;
+    get.scope = auth.scope;
+    {
+      ObjectStore store(fixture.options);
+      const auto eval = Request(store, "POST", "/v1/evals", R"({
+        "data_source_config":{"type":"custom","item_schema":{"type":"object"}},
+        "testing_criteria":[{"type":"score_model","model":"cpu","name":"Score",
+          "input":[{"role":"user","content":"Rate the sample"}]}]})");
+      Q4T_CHECK(eval.ok());
+      const auto runs = "/v1/evals/" + eval.value.GetString("id") + "/runs";
+      const auto run = Request(store, "POST", runs, R"({"data_source":{
+        "type":"jsonl","source":{"type":"file_content","content":[
+        {"item":{},"sample":{"output_text":"157"}}]}}})");
+      Q4T_CHECK(run.ok());
+      get.id = run.value.GetString("id");
+      path = runs + "/" + get.id;
+      auto row = store.Execute(get, auth.deadline);
+      Q4T_CHECK(row.ok() &&
+                eval_detail::AdvanceRun(store, auth, row.value).ok());
+      row = store.Execute(get, auth.deadline);
+      Q4T_CHECK(row.ok());
+      auto checkpoint = get;
+      checkpoint.operation = ObjectOperation::kPut;
+      checkpoint.expected_revision = row.value.GetInt("revision");
+      checkpoint.data = *row.value.Find("data");
+      Set(&checkpoint.data, "grading_row",
+          Object({{"item", Object()},
+                  {"sample", Object({{"output_text", String("157")}})}}));
+      auto grade =
+          Object({{"name", String("Score")},
+                  {"type", String("score_model")},
+                  {"score", score},
+                  {"passed", Boolean(score.number >= 0.5)},
+                  {"sample", Object({{"result", score}, {"steps", Array()}})}});
+      Set(&checkpoint.data, "model_results", Object({{"0", std::move(grade)}}));
+      Q4T_CHECK(store.Execute(checkpoint, auth.deadline).ok());
+    }
+    ObjectStore store(fixture.options);
+    for (int step = 0; step < 2; ++step) {
+      auto row = store.Execute(get, auth.deadline);
+      Q4T_CHECK(row.ok() &&
+                eval_detail::AdvanceRun(store, auth, row.value).ok());
+    }
+    const auto run = Request(store, "GET", path);
+    const auto page = Request(store, "GET", path + "/output_items");
+    Q4T_CHECK(run.ok() && run.value.GetString("status") == "completed" &&
+              page.ok() && page.value.GetArray("data")->array.size() == 1);
+    const auto& row = page.value.GetArray("data")->array.front();
+    const auto& counts = *run.value.Find("result_counts");
+    Q4T_CHECK(counts.GetInt("errored") == 0 &&
+              counts.GetInt("failed") == !passes);
+    const auto& results = row.GetArray("results")->array;
+    Q4T_CHECK(results.size() == 1);
+    if (outside) {
+      Q4T_CHECK(row.GetString("status") == "fail" &&
+                !results.front().GetBool("passed") &&
+                results.front().GetNumber("score", -1) == 0 &&
+                results.front().Has("error") &&
+                results.front().Find("error")->GetString("code") ==
+                    "invalid_request");
+    } else {
+      Q4T_CHECK(row.GetString("status") == (passes ? "pass" : "fail") &&
+                !results.front().Has("error") &&
+                results.front().GetNumber("score", -1) == score.number);
     }
   }
   return true;

@@ -1,14 +1,20 @@
 #include "eval_model_grading.h"
 
 #include <algorithm>
-#include <cmath>
 
-#include "eval_run_state.h"
 #include "eval_grading.h"
+#include "eval_run_state.h"
+#include "q4t/server/schema_decimal.h"
 
 namespace q4t::server::eval_detail {
 namespace {
 using namespace object_detail;
+
+bool AtMost(std::string_view low, std::string_view high) {
+  SchemaDecimal a, b;
+  return SchemaDecimal::Parse(low, &a) && SchemaDecimal::Parse(high, &b) &&
+         a.Compare(b) <= 0;
+}
 
 Json RecordSchema(Json properties, Json required) {
   return Object({{"type", String("object")},
@@ -17,7 +23,8 @@ Json RecordSchema(Json properties, Json required) {
                  {"additionalProperties", Boolean(false)}});
 }
 
-ObjectReply GraderSource(const Json& criterion, Json* source) {
+ObjectReply GraderSource(const Json& criterion, const ScoreRange& range,
+                         Json* source) {
   const bool label = criterion.GetString("type") == "label_model";
   const auto* input = criterion.GetArray("input");
   if (!input) return InvalidRecord();
@@ -42,16 +49,9 @@ ObjectReply GraderSource(const Json& criterion, Json* source) {
                                                     {"enum", *labels}})}}),
                           Array({String("label")}));
   } else {
-    auto score = Object({{"type", String("number")}});
-    const auto* range = criterion.GetArray("range");
-    if (range) {
-      if (range->array.size() != 2 ||
-          range->array[0].number > range->array[1].number)
-        return BadInput("testing_criteria.range",
-                        "Expected increasing score endpoints");
-      Set(&score, "minimum", range->array[0]);
-      Set(&score, "maximum", range->array[1]);
-    }
+    auto score = Object({{"type", String("number")},
+                         {"minimum", range.minimum},
+                         {"maximum", range.maximum}});
     auto text = Object({{"type", String("string")}});
     auto step =
         RecordSchema(Object({{"description", text}, {"conclusion", text}}),
@@ -85,7 +85,8 @@ ObjectReply GraderSource(const Json& criterion, Json* source) {
   return {};
 }
 
-ObjectReply ReadGrade(const Json& criterion, const Json& sample, Json* out) {
+ObjectReply ReadGrade(const Json& criterion, const ScoreRange& range,
+                      const Json& sample, Json* out) {
   const auto* value = sample.Find("output_json");
   if (!value || !value->IsObject() ||
       sample.GetString("finish_reason") != "stop")
@@ -110,15 +111,10 @@ ObjectReply ReadGrade(const Json& criterion, const Json& sample, Json* out) {
     score = Number(passed ? 1 : 0);
   } else {
     const auto* actual = value->Find("result");
-    const auto* range = criterion.GetArray("range");
-    if (!actual || !actual->IsNumber() || !std::isfinite(actual->number) ||
-        !value->GetArray("steps") ||
-        (range &&
-         (range->array.size() != 2 || actual->number < range->array[0].number ||
-          actual->number > range->array[1].number)))
+    if (!range.Contains(actual) || !value->GetArray("steps"))
       return BadInput("sample", "Invalid model grader score");
     score = *actual;
-    passed = score.number >= criterion.GetNumber("pass_threshold", 0.5);
+    passed = PassingModelScore(criterion, score);
   }
   *out = Object({{"type", String(type)},
                  {"name", String(criterion.GetString("name"))},
@@ -128,6 +124,41 @@ ObjectReply ReadGrade(const Json& criterion, const Json& sample, Json* out) {
   return {};
 }
 }  // namespace
+
+bool ScoreRange::Contains(const io::Json* score) const {
+  if (!score || !score->IsNumber()) return false;
+  const auto actual = OutputJson(*score);
+  return AtMost(OutputJson(minimum), actual) &&
+         AtMost(actual, OutputJson(maximum));
+}
+
+std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion) {
+  const auto* range = criterion.Find("range");
+  if (!range)
+    return ScoreRange{object_detail::Number(0), object_detail::Number(1)};
+  if (!range->IsArray() || range->array.size() != 2) return std::nullopt;
+  const auto& low = range->array[0];
+  const auto& high = range->array[1];
+  if (!low.IsNumber() || !high.IsNumber() ||
+      !AtMost(OutputJson(low), OutputJson(high)))
+    return std::nullopt;
+  return ScoreRange{low, high};
+}
+
+bool PassingModelScore(const io::Json& criterion, const io::Json& score) {
+  const auto* threshold = criterion.Find("pass_threshold");
+  return AtMost(threshold ? OutputJson(*threshold) : "0.5", OutputJson(score));
+}
+
+io::Json FailedModelGrade(const io::Json& criterion, const ObjectReply& error) {
+  using namespace object_detail;
+  return Object({{"name", String(criterion.GetString("name"))},
+                 {"type", String(criterion.GetString("type"))},
+                 {"score", Number(0)},
+                 {"passed", Boolean(false)},
+                 {"error", Object({{"code", String(error.code)},
+                                   {"message", String(error.message)}})}});
+}
 
 bool CosineCriterion(const Json& criterion) {
   return criterion.GetString("type") == "text_similarity" &&
@@ -192,10 +223,14 @@ ObjectReply AdvanceModelGrade(ObjectStore& objects, const StateAccess& access,
     Json source, jury = row, grade;
     ObjectReply result;
     const bool cosine = CosineCriterion(criterion);
+    const auto range = ParseScoreRange(criterion);
     if (cosine) {
       result = GradeCosine(criterion, row, owner->embed, &grade, &resource);
+    } else if (!range) {
+      result = BadInput("testing_criteria.range",
+                        "Expected two ordered, finite score endpoints");
     } else {
-      result = GraderSource(criterion, &source);
+      result = GraderSource(criterion, *range, &source);
       if (result.ok())
         result =
             SampleRow(objects, access, *owner, write, source, &jury, consumed);
@@ -212,17 +247,9 @@ ObjectReply AdvanceModelGrade(ObjectStore& objects, const StateAccess& access,
     if (result.ok() && !cosine) {
       const auto& sample = *jury.Find("sample");
       RecordModelUsage(&resource, sample);
-      result = ReadGrade(criterion, sample, &grade);
+      result = ReadGrade(criterion, *range, sample, &grade);
     }
-    if (!result.ok()) {
-      grade =
-          Object({{"name", String(criterion.GetString("name"))},
-                  {"type", String(criterion.GetString("type"))},
-                  {"score", Number(0)},
-                  {"passed", Boolean(false)},
-                  {"error", Object({{"code", String(result.code)},
-                                    {"message", String(result.message)}})}});
-    }
+    if (!result.ok()) grade = FailedModelGrade(criterion, result);
     Set(&Field(write.data, "model_results"), std::to_string(index),
         std::move(grade));
   }

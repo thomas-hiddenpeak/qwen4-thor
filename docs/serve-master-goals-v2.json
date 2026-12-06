@@ -5678,6 +5678,11 @@
         "registered_revision": 680,
         "delivery": "evidence/serve-version-preparation-20261204/delivery.json",
         "rollback_revision": 678
+      },
+      "eval_score_range_20261207": {
+        "state": "source_and_business_verified",
+        "evidence": "evidence/serve-eval-score-range-20261207/business.json",
+        "registered_at_acceptance": 700
       }
     },
     {
@@ -26593,7 +26598,8 @@
       "receipt": "docs/evidence/serve-evals-20261125/stored-chat-files.json",
       "issued": false
     },
-    "stored_chat_files_delivery": "evidence/serve-project-safety-20261125/delivery.json"
+    "stored_chat_files_delivery": "evidence/serve-project-safety-20261125/delivery.json",
+    "score_model_range": "evidence/serve-eval-score-range-20261207/business.json"
   },
   "project_safety_20261125": {
     "stage": "issued",
