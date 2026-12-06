@@ -169,7 +169,8 @@
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
-        "evidence/serve-chat-media-source-errors-20261207/business.json"
+        "evidence/serve-chat-media-source-errors-20261207/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -13801,7 +13802,8 @@
         "evidence/serve-version-preparation-20261204/cpu.json",
         "evidence/serve-version-preparation-20261204/business.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
-        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
+        "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -15299,7 +15301,8 @@
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
         "evidence/serve-chat-media-source-errors-20261207/business.json",
-        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
+        "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -17117,7 +17120,9 @@
         "evidence/serve-version-prepare-history-20261205/cpu.json",
         "evidence/serve-version-prepare-history-20261205/profiles.json",
         "evidence/serve-version-prepare-history-20261205/business.json",
-        "evidence/serve-chat-audio-history-parts-20261205/business.json"
+        "evidence/serve-chat-audio-history-parts-20261205/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/capacity.json",
+        "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -26826,6 +26831,15 @@
       "native_sdk_requests": 22,
       "post_recovery_http_pairs": 35,
       "source_release": 698
+    },
+    "qualified_candidate": "evidence/serve-chat-media-source-errors-20261207/capacity.json",
+    "sealed_candidate_recovery": {
+      "evidence": "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json",
+      "starts": 2,
+      "sdk_requests": 11,
+      "fallback_revision": 698,
+      "fallback_error_param": null,
+      "primary_error_param": "messages[1].content[1].file.file_data"
     }
   }
 }

@@ -1,5 +1,9 @@
 # 当前状态（2026-12-07）
 
+已在封装后的新主包和实际 rev698 回退包上验证自动切换。新包的 Chat 与预检都能指出非 PDF 的输入字段。隔离网关退出后，rev698 读回同一客户的 PDF 和录音，再次答出版本 698 和下午 3 点，另一客户收到 404。rev698 的文件格式错误仍返回空参数。两次模型启动和 11 条 SDK 请求结束后，端口和模型进程均已释放。 [回退验收](evidence/serve-chat-media-source-errors-20261207/managed-candidate.json)
+
+已为具有 Chat 媒体错误定位修复的独立服务包生成主、轻两档容量凭据。逐字节重建了 rev698 的两份前代凭据，26 项替换或缺失反例均被拒绝。另两次只读启动取回实际配置、能力声明及旧会话，在这两次启动中提交的生成请求为零。已登记的主包作为可回退版本保留，生产登记尚为 rev698。 [容量与包身份](evidence/serve-chat-media-source-errors-20261207/capacity.json)
+
 已用 rev698 的实际主包和自动回退包验证旧 Chat 消息。隔离网关异常退出后，同一监护进程完成切换。六版 SDK 均通过原游标取回完整 PDF 和录音，跨客户均收到 404。接管程序根据取回的材料答出发行号 698 和会议时间 15 点。故障后有真实 HTTP 记录的方法与版本组合由 29 增至 35。 [恢复与请求记录](evidence/serve-chat-media-source-errors-20261207/media-recovery.json) · [矩阵](evidence/serve-chat-media-source-errors-20261207/matrix.csv)
 
 Chat 和预检接口现可把非 PDF 文件的错误定位到具体消息、内容项和 `file_data` 或 `file_id`。rev698 的同一请求返回空字段。两档候选均通过原生 TLS 验证。四版 Python 与两版 Node SDK 用各自的分页方法读取了 rev698 留存的 PDF、录音和原始角色，另一客户各收到 404。三次真实回答均从文件读出发行号 698、从录音读出会议时间 15 点。登记包仍为 rev698。 [实机记录](evidence/serve-chat-media-source-errors-20261207/business.json)

@@ -1,0 +1,275 @@
+{
+  "status": "PASS",
+  "source": "d16dd4f0f4e9f52cd8d713ca55cdff1a0bb69275",
+  "engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+  "protocol": "8006ebc5fc5ae74f63548bb03d6327a06c6fc718ae32983726cb2d7bb0baab75",
+  "registered_at_test": 698,
+  "prior_engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+  "profile_digests": {
+    "primary": "8f2ea7f3aae19d03b6dfe34573c31987ca99ad91de85a6ca6fbf5f3db555aeb7",
+    "light": "81999cf896aced2324b1ba096e24add3fcebf8ccab05a5d7ec672ceb29cb9603"
+  },
+  "reviewed_predecessor_profiles": {
+    "primary": "0c47a661ee0f5ba0f36f3fc198f1ad413f070f105d2cb8abaac468837faca034",
+    "light": "1e61ce77d38bac4a36daa017cd5cf9047e0dd92114aecc3e75fbb62007e76161"
+  },
+  "roles": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+      "protocol": "8006ebc5fc5ae74f63548bb03d6327a06c6fc718ae32983726cb2d7bb0baab75",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+      "retained_profile_sha256": "0c47a661ee0f5ba0f36f3fc198f1ad413f070f105d2cb8abaac468837faca034",
+      "lease_sha256": "12e1d32f01917357ebb5047b010cfa3bf719c6a87a108e6b7fabe1a0d06f47e8",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123397775360
+      },
+      "configuration_sha256": "6068e44afb75d8039de6f54f03e526ea070cb3dedaf5ab093d9f0c566a6e7282",
+      "capabilities_sha256": "3d12cb53f92f49c2527ae75d775f505a8446ce80693d1b69de99f083a81c7f83",
+      "normalized_arguments": "cac15af2921671ff9d6b9216fec516c6d297599d25fe0d2800f6eb714e4b1d5f",
+      "model_pid": 1991693,
+      "signed_public_error": "954bdd155af1e44b3bae612a8ae315e9e8594b049dafc679507ea98e23ca06fe",
+      "prior_recovery_lease": "9d735d4b391f7c071aa040b3fc56e843bbce5ea58e42374526354652ac538f5d",
+      "lease_cleanup": true,
+      "customer": {
+        "accepted": "227b31827d117af90ca835998da6bb8c27e34614bad75cb8299d11fa8699dc03",
+        "profile": "primary",
+        "creation": {
+          "id": "chatcmpl-auto-9fb4e4de076fa31c91959d118e21e4cb",
+          "answer": {
+            "revision": 698,
+            "hour_24": 15
+          },
+          "source_match": true,
+          "audio_tokens": 29,
+          "completion_tokens": 27
+        },
+        "invalid": [
+          {
+            "code": "invalid_file_format",
+            "param": "messages[1].content[1].file.file_data",
+            "status": 400
+          },
+          {
+            "code": "invalid_file_format",
+            "param": "messages[1].content[1].file.file_data",
+            "status": 400
+          }
+        ],
+        "cpu": "248c8a4cbe51826b77dc0ccb94241cd37ed1ac9e803d7fc663b6240812493a8c",
+        "http_lease": "f06a2a3bdca7fe604188e4ba61aa8f2328489f4714f684daac18071e95d265c1",
+        "historical_record": {
+          "ids": [
+            "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+            "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+            "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+          ],
+          "stored_source_sha256": [
+            "7e28d3a29578446023fc37a93640383d7be3e99ec8958e804b222336923c5e61",
+            "7672490f888c066df66b03bb44b2c3222b4133e559f656e7ca0350c59365b912"
+          ],
+          "roles": [
+            "user",
+            "assistant",
+            "user"
+          ],
+          "kinds": [
+            [
+              "file"
+            ],
+            null,
+            [
+              "input_audio",
+              "text"
+            ]
+          ],
+          "parsed_parts_equal_wire": true,
+          "wire_sha256": [
+            "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+            "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+            "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+          ],
+          "sdk": "python-3.55.1",
+          "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e"
+        },
+        "before_fault": "cb28d6f7ca2c31361672e501d443e73825c22a20722311c96d46992a27f7ef1e"
+      }
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+      "protocol": "8006ebc5fc5ae74f63548bb03d6327a06c6fc718ae32983726cb2d7bb0baab75",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "73d499e4e427a4458bcacf580374ed87308b395573a87a86523f391673000d9d",
+      "retained_profile_sha256": "1e61ce77d38bac4a36daa017cd5cf9047e0dd92114aecc3e75fbb62007e76161",
+      "lease_sha256": "12e1d32f01917357ebb5047b010cfa3bf719c6a87a108e6b7fabe1a0d06f47e8",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123024457728
+      },
+      "configuration_sha256": "4c3958e44d2aefe975ec6495a537ddf119edf72a71ac6b99be0a43f92353b082",
+      "capabilities_sha256": "436d968280c729f005f8ca8349422c7f3f0856a1dd75515e5ed3b345cb0dde20",
+      "normalized_arguments": "dc55c89f03726b8f6cbae4e9d1a3c4dcd9734415a48bc95e302fc8be5c46849b",
+      "model_pid": 1992483,
+      "signed_public_error": "954bdd155af1e44b3bae612a8ae315e9e8594b049dafc679507ea98e23ca06fe",
+      "prior_recovery_lease": "9d735d4b391f7c071aa040b3fc56e843bbce5ea58e42374526354652ac538f5d",
+      "lease_cleanup": true,
+      "customer": {
+        "accepted": "227b31827d117af90ca835998da6bb8c27e34614bad75cb8299d11fa8699dc03",
+        "profile": "light",
+        "creation": {
+          "id": "chatcmpl-auto-ceba73388bbf49bb5233db60ff2d0507",
+          "answer": {
+            "revision": 698,
+            "hour_24": 15
+          },
+          "source_match": true,
+          "audio_tokens": 29,
+          "completion_tokens": 27
+        },
+        "invalid": [
+          {
+            "code": "invalid_file_format",
+            "param": "messages[1].content[1].file.file_data",
+            "status": 400
+          },
+          {
+            "code": "invalid_file_format",
+            "param": "messages[1].content[1].file.file_data",
+            "status": 400
+          }
+        ],
+        "cpu": "248c8a4cbe51826b77dc0ccb94241cd37ed1ac9e803d7fc663b6240812493a8c",
+        "http_lease": "f06a2a3bdca7fe604188e4ba61aa8f2328489f4714f684daac18071e95d265c1",
+        "historical_record": {
+          "ids": [
+            "chatmsg_b611c9ab55ca2ebe559eecca9d580a1dde36c58720f0ecb0a842fc6ecd96c250",
+            "chatmsg_05a108f8a8ade5414b90ed1c64fec8a9faef7933bc4ba0fb9a2c0ecf2947ab8f",
+            "chatmsg_ed2c60b0f97257ff688ff93b12930bf5fee229a82912e53eaec1842b76dc5b51"
+          ],
+          "stored_source_sha256": [
+            "7e28d3a29578446023fc37a93640383d7be3e99ec8958e804b222336923c5e61",
+            "7672490f888c066df66b03bb44b2c3222b4133e559f656e7ca0350c59365b912"
+          ],
+          "roles": [
+            "user",
+            "assistant",
+            "user"
+          ],
+          "kinds": [
+            [
+              "file"
+            ],
+            null,
+            [
+              "input_audio",
+              "text"
+            ]
+          ],
+          "parsed_parts_equal_wire": true,
+          "wire_sha256": [
+            "d64facc246da3cf344a49bb5dab4d29bfa12ee5d17576c6b0f3330b08d71c094",
+            "d712b0fd64e873a89df1158826676cd926df9e018245c42766af747af60f323f",
+            "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+          ],
+          "sdk": "python-3.55.1",
+          "chat_id": "chatcmpl-auto-bdfd4bb7d7ea96bdeae3ccfb393a632e"
+        },
+        "before_fault": "cb28d6f7ca2c31361672e501d443e73825c22a20722311c96d46992a27f7ef1e"
+      }
+    }
+  },
+  "prior_capacity_bytes_reconstructed": true,
+  "qualification_sha256": "f5cab64f0e67817272c5cd40457bee409931780a8c2b92a1711a2ba886eaaba4",
+  "evidence_sha256": "42b34babc42099641760daa3cc20b9577caa3f7d79491a9285f480852f8c3e1e",
+  "reader_sha256": "2ec0d9f6cede52601657a900955c1ad62f992f959185804ddd0c3971fce786c6",
+  "negative_controls": {
+    "primary/lost-client-outcome": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/wrong-retained-program": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/wrong-api-error": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/missing-physical-start": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/wrong-command": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/wrong-capability": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/changed-default": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/absent-prior-recovery": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/other-lease": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/failed-cleanup": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/absent-receipt": "Chat media source fields and stored message pagination differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/wrong-retained-program": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/wrong-api-error": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/missing-physical-start": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/wrong-command": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/wrong-capability": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/changed-default": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/absent-prior-recovery": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/other-lease": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/failed-cleanup": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/absent-receipt": "Chat media source fields and stored message pagination differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "capacity_capture": {
+    "status": "PASS",
+    "roles": "2173eff5252ade3abb24d0cc9a1b7277f5aaf2333fe91fceb73ff57fe6e29c8e",
+    "plan": "a7e2ff27358492fa9484b463a0c5ddae4fd2fbdf46f3540a07557a47fd9b5adc",
+    "lease": "12e1d32f01917357ebb5047b010cfa3bf719c6a87a108e6b7fabe1a0d06f47e8",
+    "model_starts": 2,
+    "model_generations_submitted": 0,
+    "sdk_reads": 6,
+    "capabilities_http": 2,
+    "config_http": 2,
+    "nvml_samples": 65,
+    "monitor_reaped": true,
+    "protected": 20
+  },
+  "candidate_manifest": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+  "automatic_fallback": "7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d",
+  "fallback_registration_sha256": "296534fd571fa0fad308201f1243d0de8fde1e7e86ef7679262eb0dc6bddf259",
+  "pair_sha256": "32f473eb204815e94df2eeb8bfa91a68eeb98a70f2b16505acece6226edf362b",
+  "published": false
+}
