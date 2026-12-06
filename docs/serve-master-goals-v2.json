@@ -5680,12 +5680,13 @@
         "rollback_revision": 678
       },
       "eval_score_range_20261207": {
-        "state": "qualified_sealed_candidate",
+        "state": "sealed_candidate_and_managed_switch_verified",
         "evidence": "evidence/serve-eval-score-range-20261207/business.json",
         "registered_at_acceptance": 700,
         "capacity": "evidence/serve-eval-score-range-20261207/capacity.json",
         "cross_capacity": "evidence/serve-eval-score-range-20261207/handoff.json",
-        "prior_new_invalid_definition_http": 201
+        "prior_new_invalid_definition_http": 201,
+        "managed": "evidence/serve-eval-score-range-20261207/managed.json"
       }
     },
     {
@@ -14138,7 +14139,8 @@
         "physical_revision": 698,
         "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
-      }
+      },
+      "eval_score_handoff_20261207": "evidence/serve-eval-score-range-20261207/managed.json"
     },
     {
       "id": "R07",
