@@ -10294,7 +10294,8 @@
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
-        "evidence/serve-chat-media-source-errors-20261207/business.json"
+        "evidence/serve-chat-media-source-errors-20261207/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -13799,7 +13800,8 @@
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/cpu.json",
         "evidence/serve-version-preparation-20261204/business.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -15296,7 +15298,8 @@
         "evidence/serve-version-prepare-history-20261205/business.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
-        "evidence/serve-chat-media-source-errors-20261207/business.json"
+        "evidence/serve-chat-media-source-errors-20261207/business.json",
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -26815,6 +26818,14 @@
     "post_failure_evidence_in_this_run": false,
     "cpu": "evidence/serve-chat-media-source-errors-20261207/cpu.json",
     "device": "evidence/serve-chat-media-source-errors-20261207/business.json",
-    "sdk": "evidence/serve-chat-media-source-errors-20261207/sdk-types.json"
+    "sdk": "evidence/serve-chat-media-source-errors-20261207/sdk-types.json",
+    "issued_gateway_recovery": {
+      "evidence": "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
+      "matrix": "evidence/serve-chat-media-source-errors-20261207/matrix.csv",
+      "starts": 2,
+      "native_sdk_requests": 22,
+      "post_recovery_http_pairs": 35,
+      "source_release": 698
+    }
   }
 }

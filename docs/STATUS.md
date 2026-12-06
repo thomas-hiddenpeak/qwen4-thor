@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+已用 rev698 的实际主包和自动回退包验证旧 Chat 消息。隔离网关异常退出后，同一监护进程完成切换。六版 SDK 均通过原游标取回完整 PDF 和录音，跨客户均收到 404。接管程序根据取回的材料答出发行号 698 和会议时间 15 点。故障后有真实 HTTP 记录的方法与版本组合由 29 增至 35。 [恢复与请求记录](evidence/serve-chat-media-source-errors-20261207/media-recovery.json) · [矩阵](evidence/serve-chat-media-source-errors-20261207/matrix.csv)
+
 Chat 和预检接口现可把非 PDF 文件的错误定位到具体消息、内容项和 `file_data` 或 `file_id`。rev698 的同一请求返回空字段。两档候选均通过原生 TLS 验证。四版 Python 与两版 Node SDK 用各自的分页方法读取了 rev698 留存的 PDF、录音和原始角色，另一客户各收到 404。三次真实回答均从文件读出发行号 698、从录音读出会议时间 15 点。登记包仍为 rev698。 [实机记录](evidence/serve-chat-media-source-errors-20261207/business.json)
 
 已按原始请求和 WAV 核对九音色回归。Ryan 快、慢读在主配置和轻配置下都逐字转写正确，时长分别为 2.24 秒和 5.28 秒。九音色的 13 例中有 12 例逐字匹配，Vivian 中性问候中的“你好”被转写成“您好”。rev698 的音频源码目录、合成权重、编解码权重和转写权重与这些用例一致。本次复核读取了既有录音，新增模型启动 0 次。其他文本的表现、供应商音色一致性和正常播放听感仍待验。 [语音验收核对](evidence/serve-tts-sampling-20261205/quality-handoff.json)

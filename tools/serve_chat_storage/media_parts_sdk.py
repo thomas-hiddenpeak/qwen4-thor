@@ -2,6 +2,7 @@
 from contextlib import ExitStack
 import json
 from pathlib import Path
+import socket
 import ssl
 import sys
 from urllib.parse import urlsplit
@@ -14,7 +15,14 @@ def run(config):
     directory.mkdir(mode=0o700)
     assert openai.__version__ == config['version']
     origin = urlsplit(config['base'])
-    assert (origin.scheme, origin.hostname, origin.path) == ('https', '127.0.0.1', '/v1')
+    assert (origin.hostname, origin.path) == ('127.0.0.1', '/v1')
+    if origin.scheme == 'https':
+        tls = ssl.create_default_context(cafile=config['certificate'])
+    else:
+        assert origin.scheme == 'http' and config['parent_netns'] > 0
+        assert Path('/proc/self/ns/net').stat().st_ino != config['parent_netns']
+        assert socket.if_nameindex() == [(1, 'lo')]
+        tls = True
     roles = {'Bearer ' + config[role]: role for role in ('owner', 'peer')}
     exchanges = []
 
@@ -32,7 +40,6 @@ def run(config):
                               version=request.headers['x-stainless-package-version'],
                               status=response.status_code, id=response.headers['x-request-id']))
 
-    tls = ssl.create_default_context(cafile=config['certificate'])
     with ExitStack() as stack:
         def client(role):
             transport = openai.DefaultHttpxClient(verify=tls, trust_env=False,

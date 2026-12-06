@@ -1,6 +1,7 @@
 // Exercise the SDK's own cursor and error handling on a stored Chat.
 import assert from 'node:assert/strict';
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {networkInterfaces} from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 
@@ -10,9 +11,14 @@ const OpenAI = require(process.argv[2]).default;
 const version = JSON.parse(readFileSync(path.join(process.argv[2], 'package.json'))).version;
 assert.equal(version, config.version);
 const base = new URL(config.base);
-assert.equal(base.protocol, 'https:');
 assert.equal(base.hostname, '127.0.0.1');
 assert.equal(base.pathname, '/v1');
+if (base.protocol !== 'https:') {
+  assert.equal(base.protocol, 'http:');
+  assert.ok(config.parent_netns > 0);
+  assert.notEqual(statSync('/proc/self/ns/net').ino, config.parent_netns);
+  assert.deepEqual(Object.keys(networkInterfaces()), ['lo']);
+}
 mkdirSync(config.capture, {mode: 0o700});
 const requests = [];
 function client(role) {
