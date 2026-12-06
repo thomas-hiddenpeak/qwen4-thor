@@ -280,3 +280,9 @@ python3 -B tools/evalscope/gpu_exclusive.py --compute-backend nvml --nvml-sessio
 每个探针使用同样的私有匿名映射，分别申请 32 和 256 MiB。映射两端的保护页让观察进程按实际地址范围读取 `smaps`。CPU 写入每个字，GPU 原地变换。GPU 同步后、CPU 再次访问前，观察进程读取已驻留匿名页和资源域计量。随后 CPU 逐字复核并解除映射。如果内核回收超额进程，回执同时记录受保护的 PID、退出信号、资源域内 OOM 事件和最后到达的阶段。完整服务的物理 DRAM 上限仍需覆盖其他分配器和子进程。[CPU 和构建记录](evidence/serve-resource-pageable-charge-20261203/cpu.json)
 
 Thor 的 32 MiB 匿名映射经 CPU 初始化后，GPU 原地变换了 8,388,608 个字。GPU 同步后、CPU 再次访问前，两次内核采样均表明整段映射驻留，随后 CPU 逐字读回通过。同一资源叶的 256 MiB 请求在 CPU 填充阶段被内核回收。硬限额为 128 MiB，两个短进程和临时资源域均已回收，模型启动 0 次。后续把已实测的分配路径与实际应用的配额、释放和恢复接通。 [实机记录](evidence/serve-resource-pageable-charge-20261203/device.json)
+
+## 2026-12-07 的 NvMap 进程计量
+
+Thor 上分别用 cudaMalloc 和保留型 CUDA 池分配 256 MiB，并由 GPU 写满。直接分配持有时该进程计数相对基线的增量为 0 字节，异步池持有时该进程计数相对基线的增量为 0 字节。释放与 trim 的池计数、系统总量及该 PID 的原始读数均已记录。全服务统一内存硬上限仍待独立证明。本次 NvMap 全局总量在所有检查点也为零，/proc/meminfo 缺少 NvMapMemUsed。CUDA 池自身记录了完整的 256 MiB，同步释放后仍保留 256 MiB，trim 后回到零。 [设备回执](evidence/serve-resource-nvmap-20261207/device.json)
+
+用资源诊断工具 `tools.serve_startup_memory.nvmap_accounting` 在独占 GPU 租约内传入既有 `memory_probe` 可复验。采集器记录目标子进程所有匹配行和系统总量，保留零值、缺行及多行的区别。设备要求特权读取 debugfs 时，操作员可用 `--sudo-read` 只读固定表。NVIDIA 将该表的 total 用于估计设备已分配内存。 [CUDA for Tegra](https://docs.nvidia.com/cuda/cuda-for-tegra-appnote/index.html#estimating-total-allocatable-device-memory-on-an-integrated-gpu-device)
