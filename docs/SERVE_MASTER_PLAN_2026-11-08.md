@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev710。主包和独立回退包均随附 Chat 流式客户端。两份实际服务各处理一条混合工具请求和一条结果回填请求，官方 Python SDK 从对应安装目录还原工具调用，用户收到的回答包含两份项目文档的实际内容指纹。登记期间模型启动 0 次，服务意图为 STOPPED。 [实机发行与回退](evidence/serve-chat-reader-delivery-20261207/issued.json)
+
 A07、A12、Q01 继续跟踪旧版 Office 文件在 Responses 计数和生成间的稳定性。已在 CPU 上消除由转换容器摘要引入的提示差异，并通过嵌入文档和表格快照回读检查。四次受监控的模型启动已结束。自由文本拒绝帧后的 502、使用正确 CA 的实际音频 ID 续聊和修复版 GPU 短验保留为未完成项。 [CPU 回归](evidence/serve-word-prompt-parity-20261208/cpu.json) · [业务原始响应](evidence/serve-word-prompt-parity-20261208/http.json)
 
 Thor 已登记 rev708，主包和独立回退包都支持隔离损坏的 ChatKit 历史。网关故障后，原三张浏览器凭据均能继续使用，原线程保留四个历史条目，前后续聊后共有八个条目，两次均答出原发行号 704。登记启动模型 0 次，服务意图为 STOPPED，13 份既有服务文件逐字节一致。原 rev706 主包与其发行记录可用于人工回退。 [实机发行](evidence/serve-chatkit-history-scope-20261207/issued.json)
