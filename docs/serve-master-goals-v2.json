@@ -20440,7 +20440,8 @@
         "checked_package": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
         "operator_evidence": "evidence/serve-soak-sampled-speech-20261205/operator.json"
       },
-      "chat_sse_framing_installed_20261208": "evidence/serve-chat-sse-framing-20261208/installed-http.json"
+      "chat_sse_framing_installed_20261208": "evidence/serve-chat-sse-framing-20261208/installed-http.json",
+      "chat_sse_framing_sealed_20261208": "evidence/serve-chat-sse-framing-20261208/sealed-services.json"
     }
   ],
   "next_task": "Complete remaining ChatKit browser behavior, media, provenance and resource recovery.",

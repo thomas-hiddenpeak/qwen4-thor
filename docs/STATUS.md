@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+Chat 客户端修复也已装入主、回退两份完整受管候选包。每份校验 223 项模型资产和各自的恢复配置，封包内的客户端用留存音频完成 18 次本机 HTTP 回放。公开主机检查已纳入 Python 与 Node 客户端回归用例。[候选封包记录](evidence/serve-chat-sse-framing-20261208/sealed-services.json)
+
 主包和独立回退包中的 Python 与 Node Chat 客户端已通过换行兼容短验。实际服务留存的 138,300 字节音频响应分别用 LF、CRLF、CR、开头 BOM 和混合换行回放。两个安装共 36 次本机 HTTP 请求，正常响应均还原出相同的 99,840 字节 PCM，6 次缺少终止空行的响应均报错。Node SDK 7.47 在有效期帧补出的空结束原因也已处理。这组客户端包待设备发行。[安装与回放记录](evidence/serve-chat-sse-framing-20261208/installed-http.json)
 
 修复后的主程序和独立回退程序均已通过旧版 Word 到音频续聊的实机验收。两种程序各跑主、轻两档，收到 24 个 SDK 响应。四档的输入计数和生成用量均为 421 个 token，自由文本和结构化回答均读出原文第二段。两套发行包又各从 `q4t service run` 启动一次，共处理 12 条请求。包内 Python 客户端读取合成语音，Node 只回传音频 ID，两个服务均答对并正常停止。短验时 Thor 的登记版本为 rev710。新包待登记。 [主程序](evidence/serve-word-prompt-parity-20261208/primary-business.json) · [独立回退](evidence/serve-word-prompt-parity-20261208/fallback-business.json) · [两包托管业务](evidence/serve-word-prompt-parity-20261208/managed.json) · [包与容量身份](evidence/serve-word-prompt-parity-20261208/packages.json)
