@@ -62,8 +62,11 @@ ObjectReply Execute(const StateAccess& access, const Json& code, Json context,
   for (const auto& [key, value] : result.object)
     if (key != "state" && key != "widget" && key != "effects" &&
         key != "progress" && key != "notices" && key != "title" &&
-        key != "status" && key != "remove_sender")
+        key != "status" && key != "allowed_image_domains" &&
+        key != "remove_sender")
       return BadOutput();
+  if (!ValidImageDomains(result.Find("allowed_image_domains")))
+    return BadOutput();
   run.value = std::move(result);
   return run;
 }
@@ -146,7 +149,8 @@ ObjectReply OpenWorkflow(ObjectStore& objects, const StateAccess& access,
       objects, access, agent_detail::DefinitionKind::kChatKitWorkflow,
       grant.session, *snapshot, definition);
   if (!opened.ok()) return opened;
-  if (definition->GetString("id") != workflow->GetString("id"))
+  if (definition->GetString("id") != workflow->GetString("id") ||
+      !ValidImageDomains(definition->Find("chatkit_allowed_image_domains")))
     return Error(503, "workflow_record_invalid", "Invalid workflow snapshot");
   return {};
 }
@@ -201,14 +205,21 @@ ObjectReply BindActionFile(ObjectStore& objects, const StateAccess& access,
       io::ParseJson(source, &deployment, true, kApplicationJsonLimits);
   CryptoWipe(&source);
   const auto* actions = deployment.Find("actions");
-  if (!parsed || !actions || !actions->IsObject() || actions->object.empty())
-    return Invalid("workflow", "Expected a deployment with named actions");
-  for (const auto& [name, code] : actions->object)
-    if (name.empty() || !code.IsString() || code.str.empty() ||
-        code.str.size() > kWorkerCodeBytes ||
-        code.str.find('\0') != std::string::npos)
-      return Invalid("workflow", "Invalid action name or handler source");
-  Set(workflow, "chatkit_actions", *actions);
+  const auto* domains = deployment.Find("allowed_image_domains");
+  if (!parsed || !ValidImageDomains(domains) ||
+      (actions && !actions->IsObject()) ||
+      ((!actions || actions->object.empty()) && !domains))
+    return Invalid("workflow",
+                   "Expected named actions or allowed image domains");
+  if (actions) {
+    for (const auto& [name, code] : actions->object)
+      if (name.empty() || !code.IsString() || code.str.empty() ||
+          code.str.size() > kWorkerCodeBytes ||
+          code.str.find('\0') != std::string::npos)
+        return Invalid("workflow", "Invalid action name or handler source");
+    Set(workflow, "chatkit_actions", *actions);
+  }
+  if (domains) Set(workflow, "chatkit_allowed_image_domains", *domains);
   return {};
 }
 
@@ -259,10 +270,14 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
   const auto* variables =
       grant.data.Find("session")->Find("workflow")->Find("state_variables");
   const auto now = std::time(nullptr);
+  const auto* prior_domains = data.Find("allowed_image_domains");
+  auto thread_context = Field(data, "thread");
+  if (prior_domains && prior_domains->IsArray())
+    Set(&thread_context, "allowed_image_domains", *prior_domains);
   auto context =
       Object({{"action", Object({{"type", *action->Find("type")},
                                  {"payload", payload ? *payload : Json{}}})},
-              {"thread", Field(data, "thread")},
+              {"thread", std::move(thread_context)},
               {"sender", sender ? ClientItem(*sender) : Json{}},
               {"state", state ? *state : Json{}},
               {"state_variables", variables ? *variables : Object()},
@@ -349,6 +364,10 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
   auto& thread = Field(data, "thread");
   auto metadata = ApplyThreadMetadata(run.value, &thread, &metadata_changed);
   if (!metadata.ok()) return metadata;
+  const auto* domains = run.value.Find("allowed_image_domains");
+  const bool domains_changed =
+      domains && OutputJson(*domains) !=
+                     (prior_domains ? OutputJson(*prior_domains) : "null");
   if (update) {
     if (final_widget) {
       if (provisional) {
@@ -384,12 +403,15 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
     events.array.push_back(Object(
         {{"type", String("thread.item.removed")}, {"item_id", sender_key}}));
   }
-  if (metadata_changed && streaming)
-    events.array.push_back(Object({{"type", String("thread.updated")},
-                                   {"thread", ClientThread(thread)}}));
+  if ((metadata_changed || domains_changed) && streaming)
+    events.array.push_back(
+        Object({{"type", String("thread.updated")},
+                {"thread", ClientThread(thread, nullptr,
+                                        domains ? domains : prior_domains)}}));
+  if (domains_changed) Set(&data, "allowed_image_domains", *domains);
   const auto* next_state = run.value.Find("state");
   if (next_state) Set(&data, "action_state", *next_state);
-  if (next_state || update || erase || metadata_changed) {
+  if (next_state || update || erase || metadata_changed || domains_changed) {
     ObjectRequest put;
     put.kind = ObjectKind::kChatKitThread;
     put.operation = ObjectOperation::kPut;

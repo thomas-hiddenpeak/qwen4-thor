@@ -741,7 +741,7 @@
     "src/server/object_retention.cpp": "104455090c03fd50cccddcd69cb1d0c4e3161578ef843428420bde785e8b45cb",
     "src/server/object_store.cpp": "21be1c598287e4f21c712ffa3c76ba1ce8b7dc0de8f67fcce99174ac59e72423",
     "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
-    "src/server/object_worker.cpp": "d293c85418c7e6ba3509fb6b0c65b910545bed49a1ea40f29b0191cf1749b14d",
+    "src/server/object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251",
     "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
     "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
     "src/server/prediction.cpp": "7e8ccdf7c44dd5c8245230577d42eb7d4cd17c6e2efcf5534a02e6744815733f",

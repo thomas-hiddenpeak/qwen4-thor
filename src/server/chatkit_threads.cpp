@@ -161,9 +161,10 @@ ObjectReply ClientPage(ObjectStore& objects, const StateAccess& access,
       threads ? source.value : Field(Field(source.value, "data"), "items");
   auto page = assistant_detail::PageAssistantRows(rows, query);
   if (!page.ok()) return page;
-  Json data = Array();
-  for (const auto& row : page.value.GetArray("data")->array)
-    data.array.push_back(threads ? ClientThread(row) : ClientItem(row));
+  auto data = std::move(Field(page.value, "data"));
+  if (!threads) {
+    for (auto& item : data.array) item = ClientItem(std::move(item));
+  }
   page.value = BrowserPage(std::move(data), page.value.GetBool("has_more"));
   return page;
 }
@@ -253,7 +254,8 @@ ObjectReply BrowserOperation(ObjectStore& objects, const StateAccess& access,
   auto& data = Field(row.value, "data");
   ObjectReply result;
   if (operation == "threads.get_by_id") {
-    result.value = ClientThread(Field(data, "thread"), data.GetArray("items"));
+    result.value = ClientThread(Field(data, "thread"), data.GetArray("items"),
+                                data.Find("allowed_image_domains"));
     return result;
   }
   ObjectRequest write;
@@ -269,7 +271,8 @@ ObjectReply BrowserOperation(ObjectStore& objects, const StateAccess& access,
     if (!title || !title->IsString())
       return Invalid("title", "Expected a thread title");
     Set(&Field(data, "thread"), "title", *title);
-    result.value = ClientThread(Field(data, "thread"));
+    result.value = ClientThread(Field(data, "thread"), nullptr,
+                                data.Find("allowed_image_domains"));
     write.operation = ObjectOperation::kPut;
     write.expires_at = row.value.GetInt("expires_at");
     write.data = std::move(data);

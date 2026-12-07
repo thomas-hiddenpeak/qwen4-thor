@@ -28,8 +28,10 @@ ObjectReply AppendUserContent(const io::Json& parts, io::Json* content,
                               io::Json* model);
 void ProjectManagementItem(io::Json* item);
 io::Json BrowserPage(io::Json rows, bool has_more);
+bool ValidImageDomains(const io::Json* domains);
 // Pass stored items only when the browser requests the thread history.
 io::Json ClientThread(const io::Json& thread,
-                      const io::Json* stored_items = nullptr);
+                      const io::Json* stored_items = nullptr,
+                      const io::Json* image_domains = nullptr);
 io::Json ClientItem(io::Json item);
 }  // namespace q4t::server::chatkit_detail

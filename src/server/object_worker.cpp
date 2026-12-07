@@ -2091,7 +2091,8 @@ class DiskStore {
         // Internal list projection. Browser visibility and cursor selection
         // depend on the originating workflow and session, never on item text.
         auto projection = Object({{"thread", *thread}});
-        for (const char* key : {"workflow", "created_by", "session_only"})
+        for (const char* key :
+             {"workflow", "created_by", "session_only", "allowed_image_domains"})
           if (const auto* value = stored->Find(key)) Set(&projection, key, *value);
         Set(&record, "data", std::move(projection));
       }

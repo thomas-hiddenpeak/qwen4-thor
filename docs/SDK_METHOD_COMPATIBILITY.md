@@ -90,6 +90,8 @@ python3 -m tools.serve_audit.sdk_business_matrix docs/evidence/serve-inference-s
 
 Agent 注册五个方法已通过六版 SDK 的真实业务验证。Python 3.42.1、3.55.1 和 Node 7.47.0 调用命名资源，Python 2.8.1、2.33.0 和 Node 6.34.0 用公开通用 HTTP 方法发送 Agents Beta 选择头。 [实机回执](evidence/serve-agents-sdk-20261130/issued-six-sdk.json)
 
+在 q4t 的工作流部署文件中，`allowed_image_domains` 接受字符串数组。部署文件的 ID 填在 Agent 的 `metadata.q4t_chatkit_actions_file`。新线程继承该数组，已注册的动作可通过返回同名字段更新当前线程。空数组会回传为 `[]`，返回 `null` 会清除配置。浏览器可在 `thread.created`、`thread.updated`、线程详情和列表读取配置。项目管理端的线程保持其公开响应格式。Node 7.47.0 配合真实浏览器协议请求已在主程序两档容量验证。 [浏览器 JSON、SSE 与上游类型复核](evidence/serve-chatkit-image-domains-20261208/compatibility.json)
+
 ChatKit 的六个方法通过六版 SDK 的会话签发、真实浏览器工具回填、项目端翻页、撤销和删除验证。一次性凭据在响应 schema 验证后仅保存摘要。 [实机回执](evidence/serve-chatkit-sdk-20261129/issued-six-sdk.json)
 
 已登记 rev620 的六版 SDK 均通过端点、目录、翻页、轮换和签名回调。在签名测试回包中可读取订阅端的实际 HTTP 状态；创建与轮换返回的一次性密钥仅以摘要进入便携回执。 [实机回执](evidence/serve-webhooks-20261124/issued-six-sdk.json)

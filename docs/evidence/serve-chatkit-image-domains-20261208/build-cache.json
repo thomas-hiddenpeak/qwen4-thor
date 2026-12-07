@@ -1,0 +1,26 @@
+{
+  "scope": "Seven closed Thor CMake build directories. Only intermediate server *.cpp.o.ddi.i files.",
+  "checked_at": "2026-12-08T06:38:30.512814+08:00",
+  "anchor": "ca3e93617b28268654d78a2b07c7abf993dc80bd",
+  "files": 3605,
+  "builds": {
+    "clock-resource": 515,
+    "clock-answer": 515,
+    "clock-text-resolution": 515,
+    "clock-confidentiality": 515,
+    "clock-public-reading": 515,
+    "clock-browser-limit": 515,
+    "clock-prefill-dispatch": 515
+  },
+  "original_allocated": 13447389184,
+  "archived_bytes": 121804313,
+  "archive_sha256": "1c0e0e03ea2887548dcc7736642a78f7e7757d3a2b35ed76413e4ef084913b7c",
+  "sample_restores": 7,
+  "protected_files": 21,
+  "net_reclaimed_bytes_before_receipt": 13322895360,
+  "free_before": 10637897728,
+  "free_after": 23957630976,
+  "source_reference": "origin/codex/clock-resource-release",
+  "restore": "On this device use .q4t-work/disk-cleanup-20261208-closed-clock-preprocessor-cache/RESTORE.txt",
+  "prior": "November router dump archive and earlier linker cache receipts are recorded in the rev714 maintenance evidence."
+}

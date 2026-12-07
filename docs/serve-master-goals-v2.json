@@ -1692,6 +1692,10 @@
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
         "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      },
+      "chatkit_image_domains_20261208": {
+        "state": "primary_native_two_capacities_verified_pending_independent_rollback_and_registration",
+        "evidence": "evidence/serve-chatkit-image-domains-20261208/compatibility.json"
       }
     },
     {
@@ -5717,7 +5721,11 @@
       "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
       "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json",
       "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
-      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+      "chatkit_image_domains_20261208": {
+        "state": "primary_native_two_capacities_verified_pending_independent_rollback_and_registration",
+        "evidence": "evidence/serve-chatkit-image-domains-20261208/compatibility.json"
+      }
     },
     {
       "id": "A09",
@@ -12628,6 +12636,10 @@
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
         "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      },
+      "chatkit_image_domains_20261208": {
+        "state": "primary_native_two_capacities_verified_pending_independent_rollback_and_registration",
+        "evidence": "evidence/serve-chatkit-image-domains-20261208/compatibility.json"
       }
     },
     {
@@ -17118,6 +17130,10 @@
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
         "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      },
+      "chatkit_image_domains_20261208": {
+        "state": "primary_native_two_capacities_verified_pending_independent_rollback_and_registration",
+        "evidence": "evidence/serve-chatkit-image-domains-20261208/compatibility.json"
       }
     },
     {
@@ -19584,6 +19600,10 @@
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
         "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      },
+      "chatkit_image_domains_20261208": {
+        "state": "primary_native_two_capacities_verified_pending_independent_rollback_and_registration",
+        "evidence": "evidence/serve-chatkit-image-domains-20261208/compatibility.json"
       }
     },
     {
