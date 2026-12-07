@@ -1,0 +1,194 @@
+{
+  "model_starts": 2,
+  "client_requests": 12,
+  "chat_requests": 4,
+  "lease_held_for_both": true,
+  "physical_revision": 710,
+  "protected_files": 20,
+  "status": "PASS",
+  "strict_samples": 326,
+  "monitor_reaped": true,
+  "plan_sha256": "f3d587b69d3faa745c8b03703b344660e0c59d9556556440e71366b792e47066",
+  "lease_sha256": "8918d52f1c61a168a6becb9dfd7fc188acdcbe6479757184abe7608dabf6e0e2",
+  "packages": {
+    "fallback": {
+      "package": "61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445",
+      "model_pid": 2382916,
+      "engine": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+      "model_generation": 1,
+      "normal_stop": true,
+      "ports_free": true,
+      "no_remaining_children": true,
+      "responses": {
+        "corrupt": {
+          "bytes": 133,
+          "sha256": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+          "request_sha256": "cbc29abb03fbcd0c5f437294c667a03634b92c59029dc9c0a4b0410568f6742a"
+        },
+        "count": {
+          "bytes": 53,
+          "sha256": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+          "request_sha256": "e9bac5b555a2af4c6c99f4e086d122a8de10bac3193eb8e9bc62faf6c03402ac"
+        },
+        "document": {
+          "bytes": 1414,
+          "sha256": "18466e02e7a23e6d1c1d984f4d6faf0ba0fec46e9bd01788eb9af353671fe116",
+          "request_sha256": "a8f9cd4a7f309cd49d1ea23835dd3f294a7169cf2615c3cb9763e397941ddf19"
+        },
+        "audio": {
+          "bytes": 138300,
+          "sha256": "25b21602a26a6cd7183c9ebe4960419020ce011c8b4b6a51e7bdb03ba2abb6ab",
+          "request_sha256": "24e6028e504714ae9052d56b883d17ec48dbadb315fcca6caa3e47cc25cb75ca"
+        },
+        "continuation": {
+          "bytes": 345,
+          "sha256": "76b94d1edaeb0848d0c3fe039b65b1c734c11c75c348277ec7ce30f0c285f6e4",
+          "request_sha256": "f452415ee822c10b58fe5807c73b6566c67f4a47850457270962748309fc97e2"
+        },
+        "free-text": {
+          "bytes": 1141,
+          "sha256": "42d04ad63ea2b2479e5af557bb6f5eb28c10aff3e7b12f0ff0346a42b27d835c",
+          "request_sha256": "ccdf570ce0d33dccbeac7f18876bf34b3f74b4bdfbb3cba2664001c8c107e6de"
+        }
+      },
+      "python_requests": [
+        "/v1/responses",
+        "/v1/responses/input_tokens",
+        "/v1/responses",
+        "/v1/chat/completions",
+        "/v1/responses"
+      ],
+      "node_requests": 1,
+      "continuation_messages": [
+        {
+          "role": "assistant",
+          "content": null,
+          "audio": {
+            "id": "audio_653b218bfbb28ff05fc59994ab31e962"
+          }
+        },
+        {
+          "role": "user",
+          "content": "Repeat the previous assistant sentence exactly, without adding words."
+        }
+      ],
+      "client_sha256": "7b41a27cbd4174902209cd3268ed6203fd845c2a727504de42c38da08c4ce85f",
+      "cleanup_sha256": "aed492b0a5c789e45d87171f652ddd60a7de1518af8167768ed447706a598f92",
+      "outcomes": {
+        "corrupt_status": 400,
+        "corrupt_code": "invalid_file_document",
+        "workspace_after_invalid": null,
+        "document_status": 200,
+        "input_tokens_count": 421,
+        "paragraph": "Real second paragraph",
+        "input_tokens_used": 421,
+        "workspace_after_valid": null,
+        "audio_status": 200,
+        "audio_bytes": 99840,
+        "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+        "transcript": "Real second paragraph",
+        "audio_format": "pcm16",
+        "audio_from_document": true,
+        "continuation": "Real second paragraph",
+        "continuation_wire_sha256": "76b94d1edaeb0848d0c3fe039b65b1c734c11c75c348277ec7ce30f0c285f6e4",
+        "history_fields": [
+          "id"
+        ],
+        "free_text_status": 200,
+        "free_text": "Real second paragraph",
+        "workspace_after_free_text": null
+      }
+    },
+    "primary": {
+      "package": "aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6",
+      "model_pid": 2384456,
+      "engine": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+      "model_generation": 1,
+      "normal_stop": true,
+      "ports_free": true,
+      "no_remaining_children": true,
+      "responses": {
+        "corrupt": {
+          "bytes": 133,
+          "sha256": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+          "request_sha256": "cbc29abb03fbcd0c5f437294c667a03634b92c59029dc9c0a4b0410568f6742a"
+        },
+        "count": {
+          "bytes": 53,
+          "sha256": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+          "request_sha256": "e9bac5b555a2af4c6c99f4e086d122a8de10bac3193eb8e9bc62faf6c03402ac"
+        },
+        "document": {
+          "bytes": 1414,
+          "sha256": "8d42470cda147846f0e9c8ed1d058ab4e82adf6329549ffdeb232b5011525c7c",
+          "request_sha256": "a8f9cd4a7f309cd49d1ea23835dd3f294a7169cf2615c3cb9763e397941ddf19"
+        },
+        "audio": {
+          "bytes": 133756,
+          "sha256": "8165cf922efe5ae7f95aed1cd51a461fff959cd7d1cb9925a40c4613444b7a36",
+          "request_sha256": "0fdfd4a89f32846f45dbfcbe8b351f68393422f00d97f5aaa5aca00417127235"
+        },
+        "continuation": {
+          "bytes": 345,
+          "sha256": "febd514f948940a16b36585e493dfdd8c53bc9b27990056c3d5ae15d806634f7",
+          "request_sha256": "7449c815e857881f59f33bd852d1f3a3fea2befd63af8f19a544a9a9d3f69f70"
+        },
+        "free-text": {
+          "bytes": 1141,
+          "sha256": "07e6b169548ebabb26b494f528295c5c6d9a47c72630102e329a27a27c7dab5c",
+          "request_sha256": "ccdf570ce0d33dccbeac7f18876bf34b3f74b4bdfbb3cba2664001c8c107e6de"
+        }
+      },
+      "python_requests": [
+        "/v1/responses",
+        "/v1/responses/input_tokens",
+        "/v1/responses",
+        "/v1/chat/completions",
+        "/v1/responses"
+      ],
+      "node_requests": 1,
+      "continuation_messages": [
+        {
+          "role": "assistant",
+          "content": null,
+          "audio": {
+            "id": "audio_bd4edb19cf1146ab4cf6625f1b47dc8e"
+          }
+        },
+        {
+          "role": "user",
+          "content": "Repeat the previous assistant sentence exactly, without adding words."
+        }
+      ],
+      "client_sha256": "28ce456019f32aae8aab64382272f5259c53ea8c2222a6f0476adb48926ce302",
+      "cleanup_sha256": "0f285264081f8cf84489f64f8e695f73ebc77e725948e89755025f8cd02ff736",
+      "outcomes": {
+        "corrupt_status": 400,
+        "corrupt_code": "invalid_file_document",
+        "workspace_after_invalid": null,
+        "document_status": 200,
+        "input_tokens_count": 421,
+        "paragraph": "Real second paragraph",
+        "input_tokens_used": 421,
+        "workspace_after_valid": null,
+        "audio_status": 200,
+        "audio_bytes": 99884,
+        "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+        "transcript": "Real second paragraph",
+        "audio_format": "wav",
+        "audio_from_document": true,
+        "continuation": "Real second paragraph",
+        "continuation_wire_sha256": "febd514f948940a16b36585e493dfdd8c53bc9b27990056c3d5ae15d806634f7",
+        "history_fields": [
+          "id"
+        ],
+        "free_text_status": 200,
+        "free_text": "Real second paragraph",
+        "workspace_after_free_text": null
+      }
+    }
+  },
+  "port_scope": "isolated loopback network namespace",
+  "wire_archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+  "physical_default_changed": false
+}

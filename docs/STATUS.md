@@ -1,8 +1,10 @@
 # 当前状态（2026-12-08）
 
-Thor 已登记 rev710。主包和独立回退包均随附 Chat 流式客户端。两份实际服务各处理一条混合工具请求和一条结果回填请求，官方 Python SDK 从对应安装目录还原工具调用，用户收到的回答包含两份项目文档的实际内容指纹。登记期间模型启动 0 次，服务意图为 STOPPED。 [实机发行与回退](evidence/serve-chat-reader-delivery-20261207/issued.json)
+修复后的主程序和独立回退程序均已通过旧版 Word 到音频续聊的实机验收。两种程序各跑主、轻两档，收到 24 个 SDK 响应。四档的输入计数和生成用量均为 421 个 token，自由文本和结构化回答均读出原文第二段。两套发行包又各从 `q4t service run` 启动一次，共处理 12 条请求。包内 Python 客户端读取合成语音，Node 只回传音频 ID，两个服务均答对并正常停止。短验时 Thor 的登记版本为 rev710。新包待登记。 [主程序](evidence/serve-word-prompt-parity-20261208/primary-business.json) · [独立回退](evidence/serve-word-prompt-parity-20261208/fallback-business.json) · [两包托管业务](evidence/serve-word-prompt-parity-20261208/managed.json) · [包与容量身份](evidence/serve-word-prompt-parity-20261208/packages.json)
 
-同一份旧版 Word 在 Responses 计数时得到 485 个输入 token，生成时上报 487。已定位到 LibreOffice 每次导出的中间文件摘要进入了模型提示。候选保留快照中的原始和转换摘要，提示使用原件摘要、转换器信息和文档正文。用实机保存的请求在 Thor 的 CPU 上重新转换四次，提示逐字节一致，原生分词均为 421。损坏文档的 400 和结构化读取正确段落已在修复前的程序上实测。自由文本返回的 502、发行包的 GPU 复核及真实音频 ID 续聊仍待验收。 [CPU 复现与修复](evidence/serve-word-prompt-parity-20261208/cpu.json) · [实机逐次结果](evidence/serve-word-prompt-parity-20261208/http.json)
+修复前曾上报 485 和 487 两个输入计数，自由文本请求曾收到 502。CPU 复现确认 LibreOffice 每次导出的容器摘要会改变模型提示。提示现在使用原件摘要、转换器信息和正文，快照继续保存实际转换产物的摘要。修复版用原失败请求复测成功，旧版 502 的原始生成 token 未留存。 [首次实测](evidence/serve-word-prompt-parity-20261208/http.json) · [提示差异定位](evidence/serve-word-prompt-parity-20261208/cpu.json)
+
+Thor 已登记 rev710。主包和独立回退包均随附 Chat 流式客户端。两份实际服务各处理一条混合工具请求和一条结果回填请求，官方 Python SDK 从对应安装目录还原工具调用，用户收到的回答包含两份项目文档的实际内容指纹。登记期间模型启动 0 次，服务意图为 STOPPED。 [实机发行与回退](evidence/serve-chat-reader-delivery-20261207/issued.json)
 
 Chat 主包和回退包已用常规打包入口装入 Python 与 Node 两种客户端。旧版 Python 双文件包可原样重封。两份新安装均通过 10 个客户端文件的校验，并用两种语言逐字节读回七路留存音频。设备登记与新原生程序的业务短验另行核对。[安装与回放证据](evidence/serve-chat-audio-readers-20261207/packages.json)
 

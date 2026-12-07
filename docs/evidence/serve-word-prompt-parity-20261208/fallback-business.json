@@ -1,0 +1,174 @@
+{
+  "program": "fallback",
+  "source": "5229660011513680cc202fe2390cfc1ea5d048cd",
+  "binary": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+  "protocol": "cff9dcc11668a31b9e2fbb82e66eac4bfa28aa22ec72d4f6da6788a6bd1df119",
+  "prior_revision": 710,
+  "prior_default": "0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5",
+  "preparation": "87c49a274243b16510608ae37d2194d5ab20328f7a96883513a48550e9a64375",
+  "digest_of_real_run": "5db9927d00b29a78d8425b2927ba3e71fd85fa9d9c33b32ca431c7c395ce7f85",
+  "status": "PASS",
+  "starts": 2,
+  "sdk_responses": 12,
+  "node_http_responses": 2,
+  "passing_node_continuations": 2,
+  "extra_diagnostics": 0,
+  "strict_samples": 117,
+  "strict_status": "COMPLETED",
+  "clean": true,
+  "protected_files": 20,
+  "wire_archive_sha256": "3a4a8ffca06a61b1459365a79ed2a6eed82939cb3ba8aab624b2d12f15e285cd",
+  "wires": 12,
+  "capacities": {
+    "primary": {
+      "model_pid": 2375222,
+      "model_exit": 0,
+      "status": "PASS",
+      "sdk": "PASS",
+      "outcomes": {
+        "corrupt_status": 400,
+        "corrupt_code": "invalid_file_document",
+        "workspace_after_invalid": [
+          ".q4t-codec-root"
+        ],
+        "document_status": 200,
+        "input_tokens_count": 421,
+        "paragraph": "Real second paragraph",
+        "input_tokens_used": 421,
+        "workspace_after_valid": [
+          ".q4t-codec-root"
+        ],
+        "audio_status": 200,
+        "audio_bytes": 99884,
+        "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+        "transcript": "Real second paragraph",
+        "audio_format": "wav",
+        "audio_from_document": true,
+        "continuation": "Real second paragraph",
+        "continuation_wire_sha256": "08fcdc65138fb43d31f446ae5c8e808cddd6ea78e36a34550fc54c39c506a065",
+        "history_fields": [
+          "id"
+        ],
+        "free_text_status": 200,
+        "free_text": "Real second paragraph",
+        "workspace_after_free_text": [
+          ".q4t-codec-root"
+        ]
+      },
+      "errors": {},
+      "received": {
+        "corrupt": {
+          "bytes": 133,
+          "sha256": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+          "request_sha256": "cbc29abb03fbcd0c5f437294c667a03634b92c59029dc9c0a4b0410568f6742a"
+        },
+        "count": {
+          "bytes": 53,
+          "sha256": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+          "request_sha256": "e9bac5b555a2af4c6c99f4e086d122a8de10bac3193eb8e9bc62faf6c03402ac"
+        },
+        "document": {
+          "bytes": 1414,
+          "sha256": "d3855a09430bc95fd42d60b72b21ae322d5f2e376ee26a4ec52c37fb7b92877e",
+          "request_sha256": "a8f9cd4a7f309cd49d1ea23835dd3f294a7169cf2615c3cb9763e397941ddf19"
+        },
+        "audio": {
+          "bytes": 133756,
+          "sha256": "48b0ad20fe29b8bc38aac8755d531670f0cbfa2619a52ce784cbd2219968a892",
+          "request_sha256": "0fdfd4a89f32846f45dbfcbe8b351f68393422f00d97f5aaa5aca00417127235"
+        },
+        "continuation": {
+          "bytes": 345,
+          "sha256": "08fcdc65138fb43d31f446ae5c8e808cddd6ea78e36a34550fc54c39c506a065",
+          "request_sha256": "6a11799dc9256239b4962baa101c59a1a52479ee193b90b7550559b7977ba7e0"
+        },
+        "free-text": {
+          "bytes": 1141,
+          "sha256": "aac56f55519c2acf0940ad17fffa2a492e687e2e280b1a39cec3d8c6077f5c14",
+          "request_sha256": "ccdf570ce0d33dccbeac7f18876bf34b3f74b4bdfbb3cba2664001c8c107e6de"
+        }
+      },
+      "configuration_sha256": "71b7187e3d19699298fe8cea78ba48b68878c0176048fc5e5475a016cdfb3312",
+      "capabilities_sha256": "a9e08ec661206012810d3d2398c951e2202f6659bcaa57b41763055fbb33b9eb",
+      "witness_sha256": "92258a3084b4de0de9262fcf35bdde303792a1a18f1b818d47cbcaf742b95eda",
+      "process_reaped": true,
+      "ports_released": true,
+      "independent_raw_replay": null
+    },
+    "light": {
+      "model_pid": 2376187,
+      "model_exit": 0,
+      "status": "PASS",
+      "sdk": "PASS",
+      "outcomes": {
+        "corrupt_status": 400,
+        "corrupt_code": "invalid_file_document",
+        "workspace_after_invalid": [
+          ".q4t-codec-root"
+        ],
+        "document_status": 200,
+        "input_tokens_count": 421,
+        "paragraph": "Real second paragraph",
+        "input_tokens_used": 421,
+        "workspace_after_valid": [
+          ".q4t-codec-root"
+        ],
+        "audio_status": 200,
+        "audio_bytes": 99840,
+        "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+        "transcript": "Real second paragraph",
+        "audio_format": "pcm16",
+        "audio_from_document": true,
+        "continuation": "Real second paragraph",
+        "continuation_wire_sha256": "97e3ba05b4dae950d71bf7d1507ca0e27de303de2cc575f12ca5bb274c22af56",
+        "history_fields": [
+          "id"
+        ],
+        "free_text_status": 200,
+        "free_text": "Real second paragraph",
+        "workspace_after_free_text": [
+          ".q4t-codec-root"
+        ]
+      },
+      "errors": {},
+      "received": {
+        "corrupt": {
+          "bytes": 133,
+          "sha256": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+          "request_sha256": "cbc29abb03fbcd0c5f437294c667a03634b92c59029dc9c0a4b0410568f6742a"
+        },
+        "count": {
+          "bytes": 53,
+          "sha256": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+          "request_sha256": "e9bac5b555a2af4c6c99f4e086d122a8de10bac3193eb8e9bc62faf6c03402ac"
+        },
+        "document": {
+          "bytes": 1414,
+          "sha256": "a9aadffffd37e9c12711ac0734c7e9204b749b4c37535314ae7e7942c944eb1c",
+          "request_sha256": "a8f9cd4a7f309cd49d1ea23835dd3f294a7169cf2615c3cb9763e397941ddf19"
+        },
+        "audio": {
+          "bytes": 138284,
+          "sha256": "c94a1a2ca91f75062be34c89b91298848f33b7ddde092f53b7a7b0576aba6b64",
+          "request_sha256": "24e6028e504714ae9052d56b883d17ec48dbadb315fcca6caa3e47cc25cb75ca"
+        },
+        "continuation": {
+          "bytes": 345,
+          "sha256": "97e3ba05b4dae950d71bf7d1507ca0e27de303de2cc575f12ca5bb274c22af56",
+          "request_sha256": "81b210f67dd24c4d54db8ad99f8c6c122e48d8a3dac0434ecf8e265a7f763cfa"
+        },
+        "free-text": {
+          "bytes": 1141,
+          "sha256": "65434e9c5b05e9bcc6001e7172c8a2d80f690623f5cd0a40604a397a6cff3018",
+          "request_sha256": "ccdf570ce0d33dccbeac7f18876bf34b3f74b4bdfbb3cba2664001c8c107e6de"
+        }
+      },
+      "configuration_sha256": "a63b0d3f40ad8f1fd652f96330c0ae0e8891448ca07f5e5aeab66ed0144f462d",
+      "capabilities_sha256": "cc5a1faa33c6918a67120a2897d245e13e56ee38c3f25c019d66c66202b27aee",
+      "witness_sha256": "f90e75b3eb6c27a1f2c2ca5025c1a529f3f94356523b352ce1288b1fe62d38d4",
+      "process_reaped": true,
+      "ports_released": true,
+      "independent_raw_replay": null
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "packages": {
+    "primary": {
+      "role": "primary",
+      "manifest_sha256": "aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6",
+      "engine_manifest_sha256": "41b61f9aeae2f2dc94f553ee1a2376bf43365221b8dbc7cbc3d4813d22ca129f",
+      "parent": "0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5",
+      "binary": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+      "protocol": "933cb8fb48d78a39119f939aacf0b171037beb46e4d5f34c538aaddc1a511486",
+      "native_source": "26f084c072bc1360da88525be09353796e33e430",
+      "client_source": "923f7f82cc1fa266a2e501dfc5c832c88b3a9bc7",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+        "tools/examples/chat_client.py": "7a12545a7f915963c7f42faaa236bbea731b80db4f797f365208204545614263",
+        "tools/examples/deadline_http.py": "6fd8625e3705e269a255eb3b791bf7c77ac4dde7fed41a11c3106cc0da0ed792",
+        "tools/examples/js/chat_client.mjs": "b5cbbc5db02f5456f504a7bc4ed6d38d2df1c45bb6a99b98a582d48d1c9fc841",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+      },
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "b4f48ecfadc636b6d6fbcac7ace757b096a73ff77acc1b31f1acab2863bae3ac",
+        "tools/serve_service/package.py": "b617fb2d6ef492464e5a56c8a1eb45cb3d5a885d87d8c7867958bbe395a7b03c"
+      },
+      "profile_sha256": {
+        "primary": "e56e0662afa88b1a85d6e132cd4c721ab41e45723b67c0dec91819eec05beaf6",
+        "light": "0b70324c0c5f5851dbcdcbbdc08506bbc3b21fcd375c6024152eb3ab3ddb3004"
+      },
+      "model_assets": 223,
+      "source_http": "3bd035e10b641dd3c4969b5e96b5d09638504e808a414d25bfe57d4df160671b",
+      "model_starts": 0,
+      "qualification_sha256": "7199d07ed277f341f628041cb0006544959ab4aaf2addba93805500917f443d6",
+      "negative_controls": [
+        "light/absent-prior-read",
+        "light/absent-receipt",
+        "light/changed-default",
+        "light/failed-cleanup",
+        "light/lost-client-outcome",
+        "light/missing-physical-start",
+        "light/missing-role-observation",
+        "light/other-lease",
+        "light/other-scope",
+        "light/wrong-capability",
+        "light/wrong-command",
+        "light/wrong-ingress",
+        "light/wrong-retained-program",
+        "primary/absent-prior-read",
+        "primary/absent-receipt",
+        "primary/changed-default",
+        "primary/failed-cleanup",
+        "primary/lost-client-outcome",
+        "primary/missing-physical-start",
+        "primary/missing-role-observation",
+        "primary/other-lease",
+        "primary/other-scope",
+        "primary/wrong-capability",
+        "primary/wrong-command",
+        "primary/wrong-ingress",
+        "primary/wrong-retained-program"
+      ],
+      "prior_profiles": {
+        "primary": "981abf73c96c2272d22ac5b0a196716b89d579b9390d6ba3e4034f77e2e6ca83",
+        "light": "1f51aa279f824c50d85bbc837363222326ffdb628dab6f743cd79aab01fca7cc"
+      },
+      "source_starts": 2,
+      "accepted_inputs": "3d08365f7e87da824556feb8b8bfd7686531b912320f370460d5838fe3fcd7d8"
+    },
+    "fallback": {
+      "role": "fallback",
+      "manifest_sha256": "61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445",
+      "engine_manifest_sha256": "22d186b065fb35d36060dfe2af9195cfd97099985e9a49bf5bd49fe84b20872e",
+      "parent": "0b35daebe54d2b64cfeede04798891958f3f1430f3611ceff7de9ce85ee52251",
+      "binary": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+      "protocol": "cff9dcc11668a31b9e2fbb82e66eac4bfa28aa22ec72d4f6da6788a6bd1df119",
+      "native_source": "5229660011513680cc202fe2390cfc1ea5d048cd",
+      "client_source": "923f7f82cc1fa266a2e501dfc5c832c88b3a9bc7",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+        "tools/examples/chat_client.py": "7a12545a7f915963c7f42faaa236bbea731b80db4f797f365208204545614263",
+        "tools/examples/deadline_http.py": "6fd8625e3705e269a255eb3b791bf7c77ac4dde7fed41a11c3106cc0da0ed792",
+        "tools/examples/js/chat_client.mjs": "b5cbbc5db02f5456f504a7bc4ed6d38d2df1c45bb6a99b98a582d48d1c9fc841",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+      },
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "b4f48ecfadc636b6d6fbcac7ace757b096a73ff77acc1b31f1acab2863bae3ac",
+        "tools/serve_service/package.py": "b617fb2d6ef492464e5a56c8a1eb45cb3d5a885d87d8c7867958bbe395a7b03c"
+      },
+      "profile_sha256": {
+        "primary": "09ce24748caf91757c22cd4da14a74c8919d98568165247c561a2adf6712e353",
+        "light": "489b96eeb138c61ea4f8dd3adba27df8b5b238bb69bd19d2f0bd80df951214b0"
+      },
+      "model_assets": 223,
+      "source_http": "aacf0f9fd62480b651f6e9fd074c25e995eb271a65cda909cbeebf2dc45d132b",
+      "model_starts": 0,
+      "qualification_sha256": "da618c19d8f8e44af139c7afc182db252cf764c773644dafdb22f5a6718a55ab",
+      "negative_controls": [
+        "light/absent-prior-read",
+        "light/absent-receipt",
+        "light/changed-default",
+        "light/failed-cleanup",
+        "light/lost-client-outcome",
+        "light/missing-physical-start",
+        "light/missing-role-observation",
+        "light/other-lease",
+        "light/other-scope",
+        "light/wrong-capability",
+        "light/wrong-command",
+        "light/wrong-ingress",
+        "light/wrong-retained-program",
+        "primary/absent-prior-read",
+        "primary/absent-receipt",
+        "primary/changed-default",
+        "primary/failed-cleanup",
+        "primary/lost-client-outcome",
+        "primary/missing-physical-start",
+        "primary/missing-role-observation",
+        "primary/other-lease",
+        "primary/other-scope",
+        "primary/wrong-capability",
+        "primary/wrong-command",
+        "primary/wrong-ingress",
+        "primary/wrong-retained-program"
+      ],
+      "prior_profiles": {
+        "primary": "b46e87d47a057b406ca2e8bf51b982aaf6a3285b21879456d3bf8f6d6ab07491",
+        "light": "95dc0c4783901d1ba8676ab92e6a907bcae3d3e3e09652cee5be1e441278854a"
+      },
+      "source_starts": 2,
+      "accepted_inputs": "2c0dac14cffe01589b0e919be1bb6c08bf5ce0fe7b7d883e4844f0f3c02d45fb"
+    }
+  },
+  "physical_revision_at_qualification": 710
+}
