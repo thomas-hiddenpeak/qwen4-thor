@@ -28,6 +28,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
@@ -1173,10 +1174,10 @@ Q4T_TEST(chatkit_entity_mentions_preserve_browser_sdk_and_model_contracts) {
             model.array[1].GetString("text") == "see ");
   return true;
 }
-Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
-  Fixture fixture;
-  ObjectStore objects(fixture.options);
-  const auto access = Access();
+
+bool SeedActionThread(ObjectStore& objects, const StateAccess& access,
+                      const std::string& thread_id, const Json& handlers,
+                      chatkit_detail::Grant* grant) {
   const auto now = std::time(nullptr);
   const auto workflow = String("agent_app");
   const auto session =
@@ -1184,7 +1185,110 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
               {"workflow", Object({{"id", workflow}})},
               {"chatkit_configuration",
                Object({{"history", Object({{"enabled", Boolean(true)}})}})}});
-  chatkit_detail::Grant grant{"cksess_local", Object({{"session", session}})};
+  *grant = {"cksess_local", Object({{"session", session}})};
+  const auto definition =
+      Object({{"id", workflow}, {"chatkit_actions", handlers}});
+  std::string sealed;
+  Q4T_CHECK(StateCipher(objects)
+                .Seal(OutputJson(definition),
+                      {"q4t.chatkit", "workflow", "snapshot", grant->session},
+                      access, &sealed)
+                .ok());
+  Set(&grant->data, "workflow_snapshot", String(sealed));
+  ObjectRequest put;
+  put.scope = access.scope;
+  put.operation = ObjectOperation::kPut;
+  put.kind = ObjectKind::kChatKitThread;
+  put.id = thread_id;
+  put.data = Object(
+      {{"thread", Object({{"id", String(put.id)},
+                          {"user", String("reader")},
+                          {"object", String("chatkit.thread")},
+                          {"created_at", Number(now)},
+                          {"title", {}},
+                          {"status", Object({{"type", String("active")}})}})},
+       {"items", Array()},
+       {"workflow", workflow},
+       {"created_by", String(grant->session)}});
+  Q4T_CHECK(objects.Execute(put, access.deadline, {}).ok());
+  return true;
+}
+
+Q4T_TEST(chatkit_workflow_status_transitions_are_atomic_and_idempotent) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const std::string id = "cthr_status";
+  const auto handlers =
+      Object({{"transition", String("text(actionContext.action.payload)")}});
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(SeedActionThread(objects, access, id, handlers, &grant));
+  auto dispatch = [&](const Json& result, bool stream = true) {
+    const auto params = Object(
+        {{"thread_id", String(id)},
+         {"action",
+          Object({{"type", String("transition")}, {"payload", result}})}});
+    return chatkit_detail::DispatchAction(objects, access, grant, params,
+                                          stream);
+  };
+  auto read = [&] {
+    return chatkit_detail::ReadThread(objects, access, id, &grant).value;
+  };
+  const auto locked =
+      Object({{"type", String("locked")}, {"reason", String("Review")}});
+  const auto result =
+      Object({{"title", String("Pending")}, {"status", locked}});
+  const auto update = dispatch(result);
+  Q4T_CHECK(update.ok() && update.value.array.size() == 1);
+  const auto& event = update.value.array.front();
+  Q4T_CHECK(event.GetString("type") == "thread.updated");
+  const auto& header = *event.Find("thread");
+  Q4T_CHECK(header.GetString("title") == "Pending" &&
+            OutputJson(*header.Find("status")) == OutputJson(locked));
+  const auto saved = read();
+  auto reordered = result;
+  std::ranges::reverse(Field(reordered, "status").object);
+  const auto repeated = dispatch(reordered);
+  Q4T_CHECK(repeated.ok() && repeated.value.array.empty() &&
+            read().GetInt("revision") == saved.GetInt("revision"));
+  for (const auto& invalid :
+       {Json{}, String("locked"), Object(),
+        Object({{"type", String("future")}}),
+        Object({{"type", String("active")}, {"reason", {}}}),
+        Object({{"type", String("locked")}, {"reason", Number(1)}}),
+        Object({{"type", String("closed")}, {"other", {}}})}) {
+    const auto failure = dispatch(Object({{"status", invalid},
+                                          {"title", String("Discard")},
+                                          {"state", String("Discard")}}));
+    Q4T_CHECK(failure.http_status == 502 &&
+              failure.ClientCode() == "chatkit_action_invalid_result");
+  }
+  const auto unchanged = read();
+  Q4T_CHECK(unchanged.GetInt("revision") == saved.GetInt("revision") &&
+            OutputJson(*unchanged.Find("data")) ==
+                OutputJson(*saved.Find("data")));
+  const auto closed = Object({{"type", String("closed")}});
+  const auto sync = dispatch(Object({{"status", closed}}), false);
+  Q4T_CHECK(sync.ok() && OutputJson(sync.value) == "{}");
+  const auto stored = read();
+  const auto& thread = *stored.Find("data")->Find("thread");
+  const auto& status = *thread.Find("status");
+  Q4T_CHECK(status.GetString("type") == "closed" && status.Find("reason") &&
+            status.Find("reason")->IsNull());
+  Q4T_CHECK(
+      !chatkit_detail::ClientThread(thread).Find("status")->Has("reason"));
+  const auto active = Object({{"type", String("active")}});
+  const auto reopened = dispatch(Object({{"status", active}}));
+  Q4T_CHECK(reopened.ok() && reopened.value.array.size() == 1 &&
+            OutputJson(*read().Find("data")->Find("thread")->Find("status")) ==
+                OutputJson(active));
+  return true;
+}
+
+Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
   const auto handlers = Object(
       {{"show", String("text({state:actionContext.action.payload,widget:{type:'"
                        "Card',children:[]}})")},
@@ -1227,35 +1331,13 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
         String("text({state:'wrong',widget:{type:'Card',children:[17]}})")},
        {"read", String("text({effects:[{name:'read',data:{answer:actionContext."
                        "state}}]})")}});
-  const auto definition =
-      Object({{"id", workflow}, {"chatkit_actions", handlers}});
-  std::string sealed;
-  Q4T_CHECK(StateCipher(objects)
-                .Seal(OutputJson(definition),
-                      {"q4t.chatkit", "workflow", "snapshot", grant.session},
-                      access, &sealed)
-                .ok());
-  Set(&grant.data, "workflow_snapshot", String(sealed));
-  ObjectRequest put;
-  put.scope = access.scope;
-  put.operation = ObjectOperation::kPut;
-  put.kind = ObjectKind::kChatKitThread;
-  put.id = "cthr_actions";
-  put.data = Object(
-      {{"thread", Object({{"id", String(put.id)},
-                          {"user", String("reader")},
-                          {"object", String("chatkit.thread")},
-                          {"created_at", Number(now)},
-                          {"title", {}},
-                          {"status", Object({{"type", String("active")}})}})},
-       {"items", Array()},
-       {"workflow", workflow},
-       {"created_by", String(grant.session)}});
-  Q4T_CHECK(objects.Execute(put, access.deadline, {}).ok());
+  const std::string thread_id = "cthr_actions";
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(SeedActionThread(objects, access, thread_id, handlers, &grant));
   auto dispatch = [&](const StateAccess& who, std::string name, Json payload,
                       Json sender, bool streaming,
                       const std::function<bool(const Json&)>& progress = {}) {
-    auto params = Object({{"thread_id", String(put.id)},
+    auto params = Object({{"thread_id", String(thread_id)},
                           {"item_id", sender},
                           {"action", Object({{"type", String(std::move(name))},
                                              {"payload", payload}})}});
@@ -1285,7 +1367,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   Q4T_CHECK(sync_title.ok() && OutputJson(sync_title.value) == "{}");
   const auto history = chatkit_detail::BrowserOperation(
       objects, access, grant, "threads.get_by_id",
-      Object({{"thread_id", String(put.id)}}));
+      Object({{"thread_id", String(thread_id)}}));
   Q4T_CHECK(history.ok() && OutputJson(*history.value.Find("items")->GetArray(
                                 "data")) == OutputJson(Array({widget})));
   Q4T_CHECK(dispatch(access, "invalid", {}, id, false).http_status == 502);
@@ -1329,14 +1411,14 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   bool renamed = false;
   auto race = dispatch(access, "finish", {}, id, true, [&](const Json&) {
     auto params = Object(
-        {{"thread_id", String(put.id)}, {"title", String("Other writer")}});
+        {{"thread_id", String(thread_id)}, {"title", String("Other writer")}});
     renamed = chatkit_detail::BrowserOperation(objects, access, grant,
                                                "threads.update", params)
                   .ok();
     return renamed;
   });
   Q4T_CHECK(renamed && race.http_status == 409);
-  auto after_bad = chatkit_detail::ReadThread(objects, access, put.id, &grant);
+  auto after_bad = chatkit_detail::ReadThread(objects, access, thread_id, &grant);
   Q4T_CHECK(after_bad.ok() &&
             after_bad.value.Find("data")->GetArray("items")->array.size() == 1);
   progress.clear();
@@ -1347,7 +1429,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
             events[1].GetString("type") == "thread.item.removed" &&
             events[1].GetString("item_id") == id.str &&
             events[2].GetString("type") == "thread.updated");
-  auto saved = chatkit_detail::ReadThread(objects, access, put.id, &grant);
+  auto saved = chatkit_detail::ReadThread(objects, access, thread_id, &grant);
   Q4T_CHECK(saved.ok());
   const auto& data = *saved.value.Find("data");
   const auto thread = chatkit_detail::ClientThread(*data.Find("thread"),
@@ -1361,7 +1443,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
     return true;
   };
   auto item_count = [&]() {
-    auto record = chatkit_detail::ReadThread(objects, access, put.id, &grant);
+    auto record = chatkit_detail::ReadThread(objects, access, thread_id, &grant);
     return record.value.Find("data")->GetArray("items")->array.size();
   };
   Q4T_CHECK(
@@ -1401,7 +1483,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   const auto& complete = seq.value.array.front();
   Q4T_CHECK(complete.GetString("type") == "thread.item.done" &&
             complete.Find("item")->GetString("id") == new_id.str);
-  auto latest = chatkit_detail::ReadThread(objects, access, put.id, &grant);
+  auto latest = chatkit_detail::ReadThread(objects, access, thread_id, &grant);
   const auto& record = *latest.value.Find("data");
   Q4T_CHECK(record.GetString("action_state") == "done" &&
             record.GetArray("items")->array.size() == 1 &&
@@ -1435,7 +1517,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
             change.GetString("component_id") == "label" &&
             OutputJson(*change.Find("component")) == OutputJson(component));
   auto committed_widget = [&]() {
-    auto read = chatkit_detail::ReadThread(objects, access, put.id, &grant);
+    auto read = chatkit_detail::ReadThread(objects, access, thread_id, &grant);
     return chatkit_detail::ClientItem(
         read.value.Find("data")->GetArray("items")->array.front());
   };
@@ -1478,7 +1560,7 @@ Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
         if (ev.GetString("type") != "thread.item.added") return true;
         return chatkit_detail::BrowserOperation(
                    objects, access, grant, "threads.update",
-                   Object({{"thread_id", String(put.id)},
+                   Object({{"thread_id", String(thread_id)},
                            {"title", String("Concurrent")}}))
             .ok();
       });

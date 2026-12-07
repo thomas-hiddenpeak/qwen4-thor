@@ -11,6 +11,7 @@
 #include "q4t/server/files.h"
 #include "q4t/server/program_worker.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/schema_graph.h"
 
 namespace q4t::server::chatkit_detail {
 namespace {
@@ -61,10 +62,36 @@ ObjectReply Execute(const StateAccess& access, const Json& code, Json context,
   for (const auto& [key, value] : result.object)
     if (key != "state" && key != "widget" && key != "effects" &&
         key != "progress" && key != "notices" && key != "title" &&
-        key != "remove_sender")
+        key != "status" && key != "remove_sender")
       return BadOutput();
   run.value = std::move(result);
   return run;
+}
+
+ObjectReply ApplyThreadMetadata(const Json& result, Json* thread,
+                                bool* changed) {
+  const auto* title = result.Find("title");
+  const auto* status = result.Find("status");
+  if (!title && !status) return {};
+  auto next = *thread;
+  if (title) Set(&next, "title", *title);
+  if (status) {
+    auto value = *status;
+    const auto type = value.GetString("type");
+    // Management readers require a nullable reason for both inactive states.
+    if ((type == "locked" || type == "closed") && !value.Has("reason"))
+      Set(&value, "reason", Json{});
+    Set(&next, "status", std::move(value));
+  }
+  ChatPlanError error;
+  std::string before, after;
+  if (!ValidateChatKit(next, "thread", &error) ||
+      !CanonicalSchemaValue(*thread, &before) ||
+      !CanonicalSchemaValue(next, &after))
+    return BadOutput();
+  *changed = before != after;
+  if (*changed) *thread = std::move(next);
+  return {};
 }
 
 ObjectReply PrepareEvents(const Json& result, bool streaming, Json* events) {
@@ -318,8 +345,10 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
                  (remove->boolean && (!streaming || !sender || update))))
     return BadOutput();
   const bool erase = remove && remove->boolean;
-  const auto* title = run.value.Find("title");
-  if (title && !title->IsString() && !title->IsNull()) return BadOutput();
+  bool metadata_changed = false;
+  auto& thread = Field(data, "thread");
+  auto metadata = ApplyThreadMetadata(run.value, &thread, &metadata_changed);
+  if (!metadata.ok()) return metadata;
   if (update) {
     if (final_widget) {
       if (provisional) {
@@ -355,16 +384,12 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
     events.array.push_back(Object(
         {{"type", String("thread.item.removed")}, {"item_id", sender_key}}));
   }
-  if (title) {
-    Set(&Field(data, "thread"), "title", *title);
-    if (streaming)
-      events.array.push_back(
-          Object({{"type", String("thread.updated")},
-                  {"thread", ClientThread(Field(data, "thread"))}}));
-  }
+  if (metadata_changed && streaming)
+    events.array.push_back(Object({{"type", String("thread.updated")},
+                                   {"thread", ClientThread(thread)}}));
   const auto* next_state = run.value.Find("state");
   if (next_state) Set(&data, "action_state", *next_state);
-  if (next_state || update || erase || title) {
+  if (next_state || update || erase || metadata_changed) {
     ObjectRequest put;
     put.kind = ObjectKind::kChatKitThread;
     put.operation = ObjectOperation::kPut;

@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-07",
+  "area": "ChatKit registered thread status transitions",
+  "installed_reference_revision": 704,
+  "registered_before": {
+    "status": "EXPECTED_LEGACY_FAILURE",
+    "engine_sha256": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+    "tls_model_starts": 0,
+    "test_executable": "c30e04270bad6a76d70381aa0ca4420d93aeee012f2e47724cf37d2e03bbda07",
+    "test_source": "daa9b653673fd48260d7c781f39ea2bbeb51c84b2bd8f7f376f3b12d8c7763e7",
+    "tests": [
+      {
+        "name": "chatkit_workflow_status_transitions_are_atomic_and_idempotent",
+        "exit": 1,
+        "log": "8970069ddd517530fb279e1b516057af586f223e18e16907d2e90d10f911d054"
+      }
+    ]
+  },
+  "candidate": {
+    "status": "PASS",
+    "engine_sha256": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+    "tls_model_starts": 0,
+    "test_executable": "829542a025193e57f92b12e0632afbf31a7de783188903b9733396c45a0bba0a",
+    "test_source": "daa9b653673fd48260d7c781f39ea2bbeb51c84b2bd8f7f376f3b12d8c7763e7",
+    "tests": [
+      {
+        "name": "chatkit_workflow_status_transitions_are_atomic_and_idempotent",
+        "exit": 0,
+        "log": "a42ea80020bcf5fd91377af9d4326dc6abe58e802961ddb93263b4ace8e74c3e"
+      },
+      {
+        "name": "chatkit_actions_bind_owner_and_commit_state_with_widget",
+        "exit": 0,
+        "log": "05df6babb71ff0eaf6a1e0c74a477d2217be5e5c4fdde8aa635db8a8b2bf0904"
+      },
+      {
+        "name": "chatkit_browser_thread_headers_follow_public_status_and_title",
+        "exit": 0,
+        "log": "1780061b64d4f057529aeff7bb7a9dc195fae5716f186a5c9504f282bd9af8c9"
+      },
+      {
+        "name": "chatkit_browser_page_defaults_and_management_zero_are_distinct",
+        "exit": 0,
+        "log": "8f226770372e29390df0647cacb35c2330fbfcbd06c68b2415e95ddaf7a5c8ca"
+      },
+      {
+        "name": "chatkit_browser_request_shapes_cover_every_operation",
+        "exit": 0,
+        "log": "a4eb92e74522b6802869e55292deadfb0ec37cd4c2d8fe81096db1ef1af6665a"
+      },
+      {
+        "name": "chatkit_registered_schema_constrains_generation_from_issued_workflow",
+        "exit": 0,
+        "log": "03bf6cb3efde0f2d75f1298a8b589b4e03c2a0dfd4ffb7689437203565ec1125"
+      }
+    ]
+  },
+  "original_failure": [
+    "CHECK failed: update.ok() && update.value.array.size() == 1 (line 1242)",
+    "[FAIL] chatkit_workflow_status_transitions_are_atomic_and_idempotent",
+    "1 tests, 0 passed, 1 failed, 0 skipped"
+  ],
+  "native": {
+    "executable": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+    "protocol": "58a1f6c3424a54ba5859f55c49ced0e21df5d395398d3a1d4931b234e8b41071",
+    "warnings": 0,
+    "source_count": 1124,
+    "predecessor": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+    "revision": 704,
+    "changed_sources": {
+      "src/server/chatkit_actions.cpp": "71796c9b3973f3beadacc67b4003f35475d2ab44cad9f6f0c555d0a8298ff35b",
+      "src/server/chatkit_client.cpp": "df7e68b7bbddd27455d998318ed074b95c2633064e153073cd1c64e1b6308484"
+    },
+    "settings": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.3/bin/nvcc",
+      "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+      "Q4T_CUDA_ARCHITECTURES": "110a",
+      "Q4T_ENABLE_NATIVE_TLS": "ON",
+      "Q4T_ENABLE_XGRAMMAR": "ON",
+      "Q4T_SERVE_FAULT_INJECTION": "OFF",
+      "Q4T_STARTUP_RESOURCE_PLAN": "OFF"
+    },
+    "configure_log": "6a0d582475a43118b171c68ed4ff65aaed8d0baacaf84cb6b39eae14001b9c2a",
+    "build_log": "da5bae08eb3a854734d57060af727e834ba329a2100ba2da092ee6556d408ecf",
+    "inventory_sha256": "003c013c1dbf57eb81716e643fd3ecc3d95e40a0dd01360b58039c6b3f98287b"
+  },
+  "references": {
+    "node": {
+      "version": "6.34.0",
+      "module": "resources/beta/chatkit/threads.d.ts",
+      "sha256": "3d1d9da2d56775638c09023c15fdd3b5e5dd0843bacaf0e46dedcf585717ba69"
+    },
+    "browser": {
+      "repository": "openai/chatkit-python",
+      "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+      "types_sha256": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "server_sha256": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d"
+    }
+  },
+  "coverage": [
+    "scoped registered action and journal writes",
+    "title and status in one event",
+    "omitted reason as nullable management field",
+    "repeat with reordered keys preserves revision",
+    "invalid output preserves thread and private action state",
+    "closed and explicitly reopened thread",
+    "existing widget/action and request controls"
+  ]
+}

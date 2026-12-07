@@ -27015,5 +27015,25 @@
     "unit_invocations": 28,
     "new_device_requests": 0,
     "checks": "evidence/serve-eval-python-cursors-20261207/checks.json"
+  },
+  "chatkit_thread_status_20261207": {
+    "tasks": [
+      "A08",
+      "A12",
+      "Q01",
+      "Q02"
+    ],
+    "state": "candidate_native_business_verified_independent_fallback_pending",
+    "installed_revision": 704,
+    "models_started": 2,
+    "client_requests": 64,
+    "cpu_checks": 6,
+    "profiles": [
+      "primary",
+      "light"
+    ],
+    "input_operations": 4,
+    "evidence": "evidence/serve-chatkit-thread-status-20261207/business.json",
+    "cpu": "evidence/serve-chatkit-thread-status-20261207/cpu.json"
   }
 }
