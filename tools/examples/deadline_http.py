@@ -126,6 +126,12 @@ class FramedResponse(http.client.HTTPResponse):
             raise http.client.IncompleteRead(value, self.length)
         return value
 
+    def read1(self, size=-1):
+        value = super().read1(size)
+        if size != 0 and not value and self.length not in (None, 0):
+            raise http.client.IncompleteRead(value, self.length)
+        return value
+
     def _read_and_discard_trailer(self):
         # http.client otherwise accepts EOF in place of the terminal empty
         # trailer line. A valid JSON/SSE payload cannot repair broken framing.
@@ -225,5 +231,11 @@ class Response:
     def readline(self, size=-1):
         remaining(self.deadline)
         value = self.response.readline(size)
+        remaining(self.deadline)
+        return value
+
+    def read1(self, size=-1):
+        remaining(self.deadline)
+        value = self.response.read1(size)
         remaining(self.deadline)
         return value

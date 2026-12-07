@@ -1,0 +1,50 @@
+{
+  "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+  "input_receipt": "installed-http.json",
+  "input_receipt_sha256": "37dcaf593dac70d8e214ed57f02b0130243448f5d9fdbc74d7631454607612be",
+  "clients": [
+    "Python standard library",
+    "Node SDK 6.34.0",
+    "Node SDK 7.47.0"
+  ],
+  "model_starts": 0,
+  "local_http_requests": 36,
+  "decoded": 30,
+  "expected_incomplete_streams": 6,
+  "pcm_bytes": 99840,
+  "pcm_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+  "services": {
+    "primary": {
+      "manifest_sha256": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+      "engine_manifest_sha256": "70cd83c22908265d18c734cd5744f40ec06840646750dfb38ab44f5fa1c0569e",
+      "parent": "aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6",
+      "binary": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+      "native_source": "26f084c072bc1360da88525be09353796e33e430",
+      "reader_count": 10,
+      "model_assets": 223,
+      "native_source_count": 86,
+      "service_sources": 170,
+      "unchanged_profiles": {
+        "primary": "e56e0662afa88b1a85d6e132cd4c721ab41e45723b67c0dec91819eec05beaf6",
+        "light": "0b70324c0c5f5851dbcdcbbdc08506bbc3b21fcd375c6024152eb3ab3ddb3004"
+      },
+      "wire_replay_sha256": "a312ac7cc1d07a667615613c01829555fee4003767d335e5e62b48aeb61b60f4"
+    },
+    "fallback": {
+      "manifest_sha256": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+      "engine_manifest_sha256": "4c08a56c1d049843d3e2e00990ee247ed92d5e1bbc6ee7aeaea45d48f54cb149",
+      "parent": "61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445",
+      "binary": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+      "native_source": "5229660011513680cc202fe2390cfc1ea5d048cd",
+      "reader_count": 10,
+      "model_assets": 223,
+      "native_source_count": 86,
+      "service_sources": 170,
+      "unchanged_profiles": {
+        "primary": "09ce24748caf91757c22cd4da14a74c8919d98568165247c561a2adf6712e353",
+        "light": "489b96eeb138c61ea4f8dd3adba27df8b5b238bb69bd19d2f0bd80df951214b0"
+      },
+      "wire_replay_sha256": "a312ac7cc1d07a667615613c01829555fee4003767d335e5e62b48aeb61b60f4"
+    }
+  }
+}

@@ -709,6 +709,39 @@ class _Stream:
                                    self.moderation, self.moderation_usage)
 
 
+def _sse_lines(response, max_bytes, max_event_bytes):
+    """Yield original lines, including their CR, LF or CRLF terminator."""
+    read = getattr(response, "read1", None) or response.readline
+    endings = re.compile(rb"\r\n?|\n")
+    pending = bytearray()
+    total = 0
+    while True:
+        chunk = read(min(65536, max_event_bytes + 1, max_bytes - total + 1))
+        if not chunk:
+            if pending:
+                yield bytes(pending)
+            return
+        total += len(chunk)
+        require(total <= max_bytes, "response byte budget exceeded")
+        start = 0
+        if pending.endswith(b"\r"):
+            # A CR at the end of the last read may be half of CRLF.
+            if chunk.startswith(b"\n"):
+                pending.extend(b"\n")
+                start = 1
+            yield bytes(pending)
+            pending.clear()
+        for ending in endings.finditer(chunk, start):
+            if ending.end() == len(chunk) and ending.group() == b"\r":
+                break
+            pending.extend(chunk[start:ending.end()])
+            yield bytes(pending)
+            pending.clear()
+            start = ending.end()
+        pending.extend(chunk[start:])
+        require(len(pending) <= max_event_bytes, "SSE event byte budget exceeded")
+
+
 def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
              max_event_bytes=MAX_EVENT_BYTES):
     """Return only after successful terminal AND EOF; no partial tool callback."""
@@ -716,19 +749,18 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
             type(max_event_bytes) is int and max_event_bytes > 0,
             "byte limits must be positive integers")
     state, data, done = _Stream(), [], False
-    total = event_size = 0
-    while True:
-        raw = response.readline(min(max_event_bytes, max_bytes - total) + 1)
-        if not raw:
-            break
-        total += len(raw)
-        require(total <= max_bytes, "response byte budget exceeded")
+    event_size = 0
+    first_line = True
+    for raw in _sse_lines(response, max_bytes, max_event_bytes):
         event_size += len(raw)
         require(event_size <= max_event_bytes, "SSE event byte budget exceeded")
         if sink:
             sink(raw)
-        require(raw.endswith(b"\n"), "incomplete or oversized SSE line")
-        line = raw[:-1].removesuffix(b"\r")
+        require(raw.endswith((b"\r", b"\n")), "incomplete SSE line")
+        line = raw.removesuffix(b"\n").removesuffix(b"\r")
+        if first_line:
+            line = line.removeprefix(b"\xef\xbb\xbf")
+            first_line = False
         if not line:
             if data:
                 require(not done, "SSE event after DONE")
