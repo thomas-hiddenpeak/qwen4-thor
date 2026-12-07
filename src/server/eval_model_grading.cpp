@@ -1,6 +1,8 @@
 #include "eval_model_grading.h"
 
 #include <algorithm>
+#include <string_view>
+#include <vector>
 
 #include "eval_grading.h"
 #include "eval_run_state.h"
@@ -23,6 +25,30 @@ Json RecordSchema(Json properties, Json required) {
                  {"additionalProperties", Boolean(false)}});
 }
 
+ObjectReply ValidateLabels(const Json& grader, const std::string& field) {
+  const auto* labels = grader.GetArray("labels");
+  if (!labels || labels->array.empty())
+    return BadInput(field + ".labels", "Expected at least one label");
+  const auto* passing = grader.GetArray("passing_labels");
+  if (!passing)
+    return BadInput(field + ".passing_labels", "Expected an array of labels");
+  std::vector<std::string_view> choices;
+  choices.reserve(labels->array.size());
+  for (const auto& label : labels->array) {
+    if (!label.IsString())
+      return BadInput(field + ".labels", "Expected string labels");
+    choices.push_back(label.str);
+  }
+  std::sort(choices.begin(), choices.end());
+  for (const auto& value : passing->array) {
+    if (!value.IsString() ||
+        !std::binary_search(choices.begin(), choices.end(), value.str))
+      return BadInput(field + ".passing_labels",
+                      "Passing label is outside the declared labels");
+  }
+  return {};
+}
+
 ObjectReply GraderSource(const Json& criterion, const ScoreRange& range,
                          Json* source) {
   const bool label = criterion.GetString("type") == "label_model";
@@ -36,15 +62,9 @@ ObjectReply GraderSource(const Json& criterion, const ScoreRange& range,
           key == "max_completions_tokens" ? "max_completion_tokens" : key,
           value);
   if (label) {
+    auto valid = ValidateLabels(criterion, "testing_criteria");
+    if (!valid.ok()) return valid;
     const auto* labels = criterion.GetArray("labels");
-    const auto* passing = criterion.GetArray("passing_labels");
-    if (!labels || labels->array.empty() || !passing)
-      return BadInput("testing_criteria.labels", "Expected at least one label");
-    for (const auto& value : passing->array)
-      if (std::none_of(labels->array.begin(), labels->array.end(),
-                       [&](const Json& v) { return v.str == value.str; }))
-        return BadInput("testing_criteria.passing_labels",
-                        "Passing label is outside the declared labels");
     schema = RecordSchema(Object({{"label", Object({{"type", String("string")},
                                                     {"enum", *labels}})}}),
                           Array({String("label")}));
@@ -145,12 +165,18 @@ std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion) {
   return ScoreRange{low, high};
 }
 
-ObjectReply ValidateScoreRanges(const io::Json& criteria,
-                                io::Json* run_criteria) {
+ObjectReply ValidateModelCriteria(const io::Json& criteria,
+                                  io::Json* run_criteria) {
   if (run_criteria) *run_criteria = criteria;
   for (size_t i = 0; i < criteria.array.size(); ++i) {
     const auto& grader = criteria.array[i];
-    if (grader.GetString("type") != "score_model") continue;
+    const auto type = grader.GetString("type");
+    if (type == "label_model") {
+      auto valid =
+          ValidateLabels(grader, "testing_criteria[" + std::to_string(i) + "]");
+      if (!valid.ok()) return valid;
+    }
+    if (type != "score_model") continue;
     const auto range = ParseScoreRange(grader);
     if (!range)
       return BadInput("testing_criteria[" + std::to_string(i) + "].range",

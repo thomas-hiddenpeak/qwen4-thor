@@ -14,8 +14,8 @@ struct ScoreRange {
 std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion);
 // A run stores the effective ranges so another worker can resume it without
 // consulting the issuing server's defaults. Keep the public criteria intact.
-ObjectReply ValidateScoreRanges(const io::Json& criteria,
-                                io::Json* run_criteria = nullptr);
+ObjectReply ValidateModelCriteria(const io::Json& criteria,
+                                  io::Json* run_criteria = nullptr);
 bool PassingModelScore(const io::Json& criterion, const io::Json& score);
 io::Json FailedModelGrade(const io::Json& criterion, const ObjectReply& error);
 bool CosineCriterion(const io::Json& criterion);

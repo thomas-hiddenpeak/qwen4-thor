@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A08、Q01 的标签评分准入已完成候选实机短验。新定义和历史定义的新运行都要求通过标签属于候选集合。跨客户请求保留 404，有效的历史定义继续执行项目范围记录上的正、负评分。Q02 仍需核对发行组合及回退。 [验收回执](evidence/serve-eval-label-selection-20261207/business.json)
+
 A08、A12、Q01、Q02 已验证 Evals 的元数据、分页合同与跨版本续读。四版 Python、两版 Node 在 rev702 原生 TLS 上各执行 12 个方法，在主程序切至已登记的独立回退程序后沿用原进程和游标。31 个方法与 SDK 组合取得此次回退后的 HTTP 记录，兼容矩阵累计为 65 个。四份客户端文件按摘要独立交付。其他应用、资源恢复和真实后端的范围仍见各子目标。 [业务回执](evidence/serve-eval-client-contract-20261207/business.json) · [逐方法记录](evidence/serve-eval-client-contract-20261207/matrix.csv)
 
 Thor 已登记 rev702，服务意图为 `STOPPED`，登记期间模型启动 0 次。主程序和独立自动回退程序均拒绝对 rev700 遗留的倒序评分区间启动新 Run，原有定义和已完成的评分仍可读取。rev700 的签名包保留供人工回退。24 小时长稳和设备级 NVML 冷启动均已核对操作入口。 [发行回执](evidence/serve-eval-score-range-20261207/issued.json)

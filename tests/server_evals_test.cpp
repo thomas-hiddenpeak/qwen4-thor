@@ -806,6 +806,83 @@ Q4T_TEST(evals_model_graders_resume_without_replacing_the_original_sample) {
   return true;
 }
 
+Q4T_TEST(evals_label_selection_is_checked_before_saving_or_starting_a_run) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  Json input;
+  Q4T_CHECK(io::ParseJson(R"({
+    "data_source_config":{"type":"custom","item_schema":{"type":"object"}},
+    "testing_criteria":[{"type":"string_check","name":"Copy","input":"a",
+      "operation":"eq","reference":"a"},{"type":"label_model","name":"Review",
+      "model":"cpu","input":[{"role":"user","content":"Classify"}]}]})",
+                          &input));
+  auto& grader = Field(input, "testing_criteria").array[1];
+  const auto labels = Array({String("review"), String("OK"), String("通过")});
+  struct Example {
+    Json labels;
+    Json passing;
+    const char* field;
+  };
+  for (const auto& example :
+       {Example{Array(), Array(), "labels"},
+        Example{labels, Array({String("OK"), String("ok")}),
+                "passing_labels"}}) {
+    Set(&grader, "labels", example.labels);
+    Set(&grader, "passing_labels", example.passing);
+    auto reply = Request(store, "POST", "/v1/evals", OutputJson(input));
+    Q4T_CHECK(reply.http_status == 400 && reply.code == "invalid_request" &&
+              reply.value.GetString("param") ==
+                  std::string("testing_criteria[1].") + example.field);
+  }
+  const auto empty = Request(store, "GET", "/v1/evals");
+  Q4T_CHECK(empty.ok() && empty.value.GetArray("data")->array.empty());
+  Set(&grader, "labels", labels);
+  std::string id;
+  for (const auto& passing : {Array(), Array({String("通过"), String("OK")})}) {
+    Set(&grader, "passing_labels", passing);
+    const auto reply = Request(store, "POST", "/v1/evals", OutputJson(input));
+    Q4T_CHECK(reply.http_status == 201);
+    id = reply.value.GetString("id");
+    auto detail = Request(store, "GET", "/v1/evals/" + id);
+    Q4T_CHECK(detail.ok() &&
+              OutputJson(*detail.value.Find("testing_criteria")) ==
+                  OutputJson(*input.Find("testing_criteria")));
+  }
+
+  ObjectRequest get;
+  get.kind = ObjectKind::kEval;
+  get.scope = "client:alpha";
+  get.id = id;
+  const auto deadline = std::chrono::steady_clock::now() + 10s;
+  const auto row = store.Execute(get, deadline);
+  Q4T_CHECK(row.ok());
+  auto legacy = get;
+  legacy.operation = ObjectOperation::kPut;
+  legacy.expected_revision = row.value.GetInt("revision");
+  legacy.data = *row.value.Find("data");
+  auto& saved = Field(Field(legacy.data, "resource"), "testing_criteria");
+  Set(&saved.array[1], "passing_labels", Array({String("unknown")}));
+  Q4T_CHECK(store.Execute(legacy, deadline).ok());
+  const auto before = store.Execute(get, deadline);
+  const auto path = "/v1/evals/" + id;
+  const auto body = R"({"data_source":{"type":"jsonl","source":{
+    "type":"file_content","content":[{"item":{},"sample":{"output_text":"OK"}}]}}})";
+  Q4T_CHECK(
+      Request(store, "POST", path + "/runs", body, "client:beta").http_status ==
+      404);
+  auto rejected = Request(store, "POST", path + "/runs", body);
+  Q4T_CHECK(rejected.http_status == 400 && rejected.code == "invalid_request" &&
+            rejected.value.GetString("param") ==
+                "testing_criteria[1].passing_labels");
+  auto after = store.Execute(get, deadline);
+  Q4T_CHECK(before.ok() && after.ok() &&
+            OutputJson(before.value) == OutputJson(after.value));
+  auto runs = Request(store, "GET", path + "/runs");
+  Q4T_CHECK(runs.ok() && runs.value.GetArray("data")->array.empty());
+  Q4T_CHECK(Request(store, "GET", path).ok());
+  return true;
+}
+
 Q4T_TEST(evals_score_range_rejects_invalid_definitions_before_storage) {
   Fixture fixture;
   ObjectStore store(fixture.options);
