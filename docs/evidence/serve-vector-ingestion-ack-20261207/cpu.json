@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "old_expected_failure": true,
+  "fixture_io_timeout_ms_before": 250,
+  "default_io_timeout_ms": 2000,
+  "delay_on_committed_erase_ms": 350,
+  "normal_runtime_unchanged": true,
+  "source_sha256": "a51c5cd193d3b419c9039e71b0cf4614e2fabeecc36102cb18400195c3258b31",
+  "origin_ci": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47719473650/job/146303516866",
+  "worker_sha256": "d293c85418c7e6ba3509fb6b0c65b910545bed49a1ea40f29b0191cf1749b14d",
+  "instrumented_worker_sha256": "51431c5971cf63d175b59887bdb0d9dfc439012107a1a6e40fdb1029f91cd4b8",
+  "tests": [
+    {
+      "variant": "original-late-receipt",
+      "case": "vector_ingestion_unknown_parent_commit_retains_original_hold_and_published_index",
+      "exit": 1,
+      "log_sha256": "c9f0644ba2e7326d0b5a60d030a5b3580d909257a0382d981def6f5fcc59b4f7"
+    },
+    {
+      "variant": "fixed-late-receipt",
+      "case": "vector_ingestion_unknown_parent_commit_retains_original_hold_and_published_index",
+      "exit": 0,
+      "log_sha256": "7b7e90ed8c514aa11e80dd011e5c94ca941b0924815343cb080e99cbb79e1993"
+    },
+    {
+      "variant": "normal-worker",
+      "case": "vector_ingestion_unknown_parent_commit_retains_original_hold_and_published_index",
+      "exit": 0,
+      "log_sha256": "7b7e90ed8c514aa11e80dd011e5c94ca941b0924815343cb080e99cbb79e1993"
+    },
+    {
+      "variant": "normal-worker",
+      "case": "vector_ingestion_unknown_snapshot_commit_is_reconciled_without_model_replay",
+      "exit": 0,
+      "log_sha256": "0f8f2c1287bf16ef83f86ef5276bef6fc79c56f535cd4e5f4c57e57ab2cd692d"
+    },
+    {
+      "variant": "normal-worker",
+      "case": "vector_ingestion_native_quota_charges_chunks_without_extra_external_rpm",
+      "exit": 0,
+      "log_sha256": "abf16f9326dbbbc65e28d03b503e32facf06cbf7340050836697a7987ac02d48"
+    },
+    {
+      "variant": "normal-worker",
+      "case": "vector_jobs_persistent_queue_executes_exactly_once_and_retains_index",
+      "exit": 0,
+      "log_sha256": "47bf512f033a60c5cbb396c6b1ddd2557a00a95d50d614b8e57ecd6475be3ce8"
+    }
+  ],
+  "new_gpu_starts": 0,
+  "actual_ci_message": "object_timeout while releasing the temporary snapshot hold",
+  "cause_reproduced": "bounded delayed receipt",
+  "original_ci_delay_duration_measured": false,
+  "ordinary_control_failures": 0,
+  "unchanged_source_pr_check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47719480304",
+  "default_timeout_source": "include/q4t/server/object_store.h"
+}
