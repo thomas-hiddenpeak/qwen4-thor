@@ -1,0 +1,42 @@
+{
+  "official_openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "required": {
+    "eval": [
+      "id",
+      "data_source_config",
+      "object",
+      "testing_criteria",
+      "name",
+      "created_at",
+      "metadata"
+    ],
+    "eval.run": [
+      "object",
+      "id",
+      "eval_id",
+      "status",
+      "model",
+      "name",
+      "created_at",
+      "report_url",
+      "result_counts",
+      "per_model_usage",
+      "per_testing_criteria_results",
+      "data_source",
+      "metadata",
+      "error"
+    ],
+    "eval.run.output_item": [
+      "object",
+      "id",
+      "run_id",
+      "eval_id",
+      "created_at",
+      "status",
+      "datasource_item_id",
+      "datasource_item",
+      "results",
+      "sample"
+    ]
+  }
+}

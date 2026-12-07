@@ -1,0 +1,193 @@
+{
+  "scope": "standalone Evals reader required fields, grading records and cursor-page entries",
+  "official_schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "required_fields": {
+    "eval": [
+      "id",
+      "data_source_config",
+      "object",
+      "testing_criteria",
+      "name",
+      "created_at",
+      "metadata"
+    ],
+    "eval.run": [
+      "object",
+      "id",
+      "eval_id",
+      "status",
+      "model",
+      "name",
+      "created_at",
+      "report_url",
+      "result_counts",
+      "per_model_usage",
+      "per_testing_criteria_results",
+      "data_source",
+      "metadata",
+      "error"
+    ],
+    "eval.run.output_item": [
+      "object",
+      "id",
+      "run_id",
+      "eval_id",
+      "created_at",
+      "status",
+      "datasource_item_id",
+      "datasource_item",
+      "results",
+      "sample"
+    ]
+  },
+  "captured_successes": 175,
+  "distinct_success_bodies": 99,
+  "source_captures": {
+    "evidence/serve-eval-client-contract-20261207/wire.json.gz": "7f6a78ef15c2635256057ccf613a0cd9267d3d1fa6604694ed432bf175764645",
+    "evidence/serve-eval-label-selection-20261207/capacity-wire.json.gz": "fafc6bb47e01162c62eafc09bf0bcb0f8a70ac7ab97ddb29e53a9c288e77ed58",
+    "evidence/serve-eval-label-selection-20261207/eval-label-retained-switch-wire.json.gz": "4180b2487cdcccc55cf2f11b5e0ba137e94fd84db0795e3f70d507f74831ad8a"
+  },
+  "signed_packages_during_qualification": {
+    "primary": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+    "fallback": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be"
+  },
+  "signed_module_before": "2acbac649c2dd46fbf06890790fc7de7dad22ce2bc9f9a8acf21fdb6df948879",
+  "candidate_module": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+  "original_node_missing_fields": {
+    "eval": {
+      "count": 7,
+      "accepted_without": [
+        "data_source_config",
+        "testing_criteria",
+        "name",
+        "created_at"
+      ]
+    },
+    "eval.run": {
+      "count": 14,
+      "accepted_without": [
+        "eval_id",
+        "status",
+        "created_at",
+        "report_url",
+        "result_counts",
+        "data_source"
+      ]
+    },
+    "eval.run.output_item": {
+      "count": 10,
+      "accepted_without": [
+        "run_id",
+        "eval_id",
+        "created_at",
+        "status",
+        "datasource_item_id",
+        "datasource_item",
+        "results"
+      ]
+    }
+  },
+  "original_missing_by_kind": {
+    "eval": 4,
+    "eval.run": 6,
+    "eval.run.output_item": 7
+  },
+  "all_four_python_sdks_already_reject_missing": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1"
+  ],
+  "sdk_results": {
+    "node-6.34.0": {
+      "required_fields_rejected": 31,
+      "captured_bodies": 99,
+      "targeted": {
+        "version": "6.34.0",
+        "requests": 164,
+        "required_fields": 31,
+        "nested_item_cases": 12,
+        "nested_run_cases": 5,
+        "valid_extended_or_nullable_cases": 2,
+        "source_responses": 175,
+        "distinct_bodies": 99
+      },
+      "paging_regression": {
+        "version": "6.34.0",
+        "calls": 22,
+        "verified_pages": 2,
+        "malformed_pages": 10,
+        "malformed_posts": 4,
+        "repeated_cursor": true,
+        "foreign_status": 404
+      }
+    },
+    "node-7.47.0": {
+      "required_fields_rejected": 31,
+      "captured_bodies": 99,
+      "targeted": {
+        "version": "7.47.0",
+        "requests": 164,
+        "required_fields": 31,
+        "nested_item_cases": 12,
+        "nested_run_cases": 5,
+        "valid_extended_or_nullable_cases": 2,
+        "source_responses": 175,
+        "distinct_bodies": 99
+      },
+      "paging_regression": {
+        "version": "7.47.0",
+        "calls": 22,
+        "verified_pages": 2,
+        "malformed_pages": 10,
+        "malformed_posts": 4,
+        "repeated_cursor": true,
+        "foreign_status": 404
+      }
+    }
+  },
+  "type_checks": {
+    "node-6.34.0": {
+      "passed": true,
+      "command": [
+        "--noEmit",
+        "--strict",
+        "--target",
+        "ES2022",
+        "--module",
+        "NodeNext",
+        "--moduleResolution",
+        "NodeNext",
+        "test_eval_types.mts"
+      ],
+      "version": "Version 5.9.3"
+    },
+    "node-7.47.0": {
+      "passed": true,
+      "command": [
+        "--noEmit",
+        "--strict",
+        "--target",
+        "ES2022",
+        "--module",
+        "NodeNext",
+        "--moduleResolution",
+        "NodeNext",
+        "test_eval_types.mts"
+      ],
+      "version": "Version 5.9.3"
+    }
+  },
+  "standalone_file_sha256": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+    "tools/serve_responses/eval_client.py": "8e0c792436f4aeb94bc9af603905a3495fc99cadd025794096fb6c1880960451"
+  },
+  "standalone_tar_sha256": "99d942852dcaeda78f28156b0679ea5ee04a572a0fbb3786ee616ec6e411191b",
+  "published_as": "independent_client",
+  "engine_changed": false,
+  "new_device_requests": 0,
+  "model_starts": 0,
+  "unchecked_nested_variants": "This check covers resource envelopes, counts, scores and samples. Variant-specific grader and run-input options keep their separate contract evidence."
+}
