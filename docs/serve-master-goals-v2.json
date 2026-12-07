@@ -5680,13 +5680,20 @@
         "rollback_revision": 678
       },
       "eval_score_range_20261207": {
-        "state": "sealed_candidate_and_managed_switch_verified",
+        "state": "final_pair_qualified_awaiting_registration",
         "evidence": "evidence/serve-eval-score-range-20261207/business.json",
         "registered_at_acceptance": 700,
         "capacity": "evidence/serve-eval-score-range-20261207/capacity.json",
         "cross_capacity": "evidence/serve-eval-score-range-20261207/handoff.json",
         "prior_new_invalid_definition_http": 201,
-        "managed": "evidence/serve-eval-score-range-20261207/managed.json"
+        "managed": "evidence/serve-eval-score-range-20261207/managed.json",
+        "legacy_definition_run_admission": "evidence/serve-eval-score-range-20261207/legacy-run-admission.json",
+        "frozen_run_ranges": "evidence/serve-eval-score-range-20261207/frozen-score-ranges.json",
+        "upgrade": "evidence/serve-eval-score-range-20261207/upgrade.json",
+        "retained_candidate": "evidence/serve-eval-score-range-20261207/eval-run-admission-capacity.json",
+        "independent_fallback_switch": "evidence/serve-eval-score-range-20261207/eval-run-admission-managed.json",
+        "frozen_range_package": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json",
+        "final_managed": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json"
       }
     },
     {
@@ -19376,7 +19383,14 @@
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-mediawiki-fulltext-20261205/issued.json"
       },
-      "eval_score_capacity_20261207": "evidence/serve-eval-score-range-20261207/capacity.json"
+      "eval_score_capacity_20261207": "evidence/serve-eval-score-range-20261207/capacity.json",
+      "eval_run_upgrade_packages_20261207": {
+        "primary_capacity": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json",
+        "fallback_capacity": "evidence/serve-eval-score-range-20261207/eval-run-admission-capacity.json",
+        "fallback_switch": "evidence/serve-eval-score-range-20261207/eval-run-admission-managed.json",
+        "registered_during_test": 700,
+        "verified_pair": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json"
+      }
     },
     {
       "id": "Q03",

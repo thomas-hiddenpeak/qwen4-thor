@@ -1,0 +1,44 @@
+{
+  "scope": "Reject a new run using an inverted range in a definition saved by an older server, before publishing the run or changing the parent.",
+  "previous_range_implementation": "19294446743544708d8d38a84deb230dc6d6b397",
+  "before": {
+    "case": "evals_run_rejects_an_inverted_range_saved_by_an_older_server",
+    "exit": 1,
+    "log_sha256": "43a459d44580e22f426de3cf66257de259c3ac962774d5a98418eba178dc388e"
+  },
+  "after": [
+    {
+      "case": "evals_run_rejects_an_inverted_range_saved_by_an_older_server",
+      "exit": 0,
+      "log_sha256": "822ba2404236af9e791d9df0bce64adb17c3a0bd23ea97797ff168f63beab715"
+    },
+    {
+      "case": "evals_restore_checks_an_unpublished_model_score_without_resampling",
+      "exit": 0,
+      "log_sha256": "c3a1eb7a6ed3bff681116bcaa5f3116b85c1e5dd41f311d9fb037152749cd8ca"
+    },
+    {
+      "case": "evals_score_range_rejects_invalid_definitions_before_storage",
+      "exit": 0,
+      "log_sha256": "40adf2ca12350d1ac21f173f904ccffbeb487a15b938f41a9dcc0e0da8bd4e62"
+    },
+    {
+      "case": "evals_model_graders_resume_without_replacing_the_original_sample",
+      "exit": 0,
+      "log_sha256": "98c89c4d6117d87c60278ea8cd3c7a53638308c48861c819f7494112a4992ed9"
+    },
+    {
+      "case": "evals_runs_persist_real_pass_fail_outputs_and_filter_by_parent",
+      "exit": 0,
+      "log_sha256": "a17f2932a0b3684accd65f988c8f8ee0054eadf667ba00298522b4e6e95969be"
+    }
+  ],
+  "candidate_host_binary": "51cd44fb1f13e8f94861128e5c7fdbd43585d93795207fdbfdee5620eb1d4ab4",
+  "sources": {
+    "src/server/eval_model_grading.cpp": "06dbbc36732cf7f424507aaa3240442024321953f5e11697350b0c4e67bdd987",
+    "src/server/eval_model_grading.h": "4bca3774cc4cf99a443a6a128d6540ef1f584e3aa53a753f05b0898ed7248365",
+    "src/server/eval_runs.cpp": "7fa652835013dab25c98a31bcb00f502a929fd386593d41f12c6a64c2cf61d40",
+    "src/server/evals.cpp": "3b6063e1bcfcca0dea42b296f202eb41e3bbe6d6659fb0d09b1e39caeb74498e"
+  },
+  "real_device_validation": "pending"
+}

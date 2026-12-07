@@ -1,5 +1,11 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A08、R06、Q01 和 Q02 的发行组合已完成实机短验。两个程序均拦截对旧错误定义的新 Run，保留原有成功记录。 [最终组合回执](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json)
+
+Q02 已核对新主包和独立回退包的主、轻容量。设备发行前还须验证这两个包之间的监护切换。 [新主包容量](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json)
+
+A08、R06、Q01、Q02 已在实际 rev700 和两套独立修复程序之间验证旧定义、跨客户隔离以及双向接续。四个容量入口都拒绝对错误定义创建 Run，15 个监听端口均已释放。 [升级验收](evidence/serve-eval-score-range-20261207/upgrade.json)
+
 R06、Q01 已验证监护进程将封包后的评分候选切换到实际 rev700，两个 Run 的五条原始评分、客户隔离和一次新查询均通过。旧版的新定义校验仍有差异，后续配对需覆盖新提交。 [原生监护业务回执](evidence/serve-eval-score-range-20261207/managed.json)
 
 A08、Q01、Q02 已在同一 GPU 租约验证 Evals 评分的主轻档接续和实际 rev700 的读写边界。主档与轻档各返回了准确的区间错误，保留两份旧容量凭据。已封包的候选尚待监护切换验收。 [业务记录](evidence/serve-eval-score-range-20261207/handoff.json) · [封包记录](evidence/serve-eval-score-range-20261207/capacity.json)

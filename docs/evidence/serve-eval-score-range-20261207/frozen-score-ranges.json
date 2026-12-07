@@ -1,0 +1,50 @@
+{
+  "scope": "Freeze default score ranges in a new durable run while preserving the exact public definition and any explicitly supplied decimals.",
+  "retained_source": "7dd9d484d358f75d251c769958a6dd642389551e",
+  "before": {
+    "case": "evals_run_freezes_effective_score_ranges_and_preserves_definition",
+    "exit": 1,
+    "log_sha256": "680eb596258c72f9d3bf2bd8fdf02a8a8317cb225257a53fad6e80fa4ee767bd"
+  },
+  "after": [
+    {
+      "case": "evals_run_rejects_an_inverted_range_saved_by_an_older_server",
+      "exit": 0,
+      "log_sha256": "822ba2404236af9e791d9df0bce64adb17c3a0bd23ea97797ff168f63beab715"
+    },
+    {
+      "case": "evals_run_freezes_effective_score_ranges_and_preserves_definition",
+      "exit": 0,
+      "log_sha256": "ac7633be2e2277446e99616a0e0d45f023bdc593b103b5b681163859c6b24c9f"
+    },
+    {
+      "case": "evals_restore_checks_an_unpublished_model_score_without_resampling",
+      "exit": 0,
+      "log_sha256": "c3a1eb7a6ed3bff681116bcaa5f3116b85c1e5dd41f311d9fb037152749cd8ca"
+    },
+    {
+      "case": "evals_score_range_rejects_invalid_definitions_before_storage",
+      "exit": 0,
+      "log_sha256": "40adf2ca12350d1ac21f173f904ccffbeb487a15b938f41a9dcc0e0da8bd4e62"
+    },
+    {
+      "case": "evals_model_graders_resume_without_replacing_the_original_sample",
+      "exit": 0,
+      "log_sha256": "98c89c4d6117d87c60278ea8cd3c7a53638308c48861c819f7494112a4992ed9"
+    },
+    {
+      "case": "evals_runs_persist_real_pass_fail_outputs_and_filter_by_parent",
+      "exit": 0,
+      "log_sha256": "a17f2932a0b3684accd65f988c8f8ee0054eadf667ba00298522b4e6e95969be"
+    }
+  ],
+  "host_binary": "e0bdaf94affee0ca869c65ece2f5ab497159883ab7229f930b6adabe4e709c88",
+  "native_binary": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+  "sources": {
+    "src/server/eval_model_grading.cpp": "770b64946a50ef7ce9d1809dc38a67d6dfd33b84b9fe130d173171bdf09ff5bd",
+    "src/server/eval_model_grading.h": "8090042e7be4b71985133a04635f85a55c395f18c1d3df312dbf555fc1a74faa",
+    "src/server/evals.cpp": "3b6063e1bcfcca0dea42b296f202eb41e3bbe6d6659fb0d09b1e39caeb74498e",
+    "src/server/eval_runs.cpp": "ccb561e941f0d9631825462ae1ecff7af2458b0db73ceb2adaaf35e833403925"
+  },
+  "device_upgrade_and_rollback": "pending"
+}

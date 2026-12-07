@@ -73,6 +73,28 @@ def run(config):
             invalid_status = requests[-1]["status"]
             owner.evals.delete(admitted.id)
         assert invalid_status == config["invalid_status"]
+        historical_status = None
+        if legacy_id := config.get("legacy_id"):
+            historical = wire(owner.evals.with_raw_response.retrieve(legacy_id))
+            assert historical["testing_criteria"][1]["range"] == [2, -1]
+            source = {"type": "jsonl", "source": {"type": "file_content", "content": [
+                {"item": {"revision": str(config["source_revision"]), "index": 0},
+                 "sample": {"output_text": str(config["source_revision"])}}]}}
+            try:
+                peer.evals.runs.create(legacy_id, data_source=source)
+            except openai.NotFoundError:
+                pass
+            else:
+                raise AssertionError("foreign customer could submit a run")
+            try:
+                owner.evals.runs.create(legacy_id, data_source=source)
+            except openai.BadRequestError as error:
+                assert error.param == "testing_criteria[1].range"
+                historical_status = error.status_code
+            else:
+                raise AssertionError("invalid historical definition produced a new run")
+            page = wire(owner.evals.runs.with_raw_response.list(legacy_id))
+            assert page["data"] == [] and not page["has_more"]
         answer = None
         if config["phase"] == "fallback":
             current, prior = config["source_revision"], config["prior_revision"]
@@ -85,10 +107,13 @@ def run(config):
             answer = result.choices[0].message.content.strip()
             assert answer == str(current)
     assert len({r["id"] for r in requests}) == len(requests)
-    return dict(sdk=openai.__version__, evaluation=evaluation,
-                runs=[previous["shared"]["id"], previous["created"]["id"]],
-                rows=[r["id"] for r in previous["shared"]["rows"] + previous["created"]["rows"]],
-                new_invalid_http=invalid_status, foreign_read=404, release_answer=answer, requests=requests)
+    result = dict(sdk=openai.__version__, evaluation=evaluation,
+                  runs=[previous["shared"]["id"], previous["created"]["id"]],
+                  rows=[r["id"] for r in previous["shared"]["rows"] + previous["created"]["rows"]],
+                  new_invalid_http=invalid_status, foreign_read=404, release_answer=answer, requests=requests)
+    if historical_status is not None:
+        result["historical_invalid_run_http"] = historical_status
+    return result
 
 
 if __name__ == "__main__":

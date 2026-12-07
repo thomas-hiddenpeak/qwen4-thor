@@ -145,6 +145,24 @@ std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion) {
   return ScoreRange{low, high};
 }
 
+ObjectReply ValidateScoreRanges(const io::Json& criteria,
+                                io::Json* run_criteria) {
+  if (run_criteria) *run_criteria = criteria;
+  for (size_t i = 0; i < criteria.array.size(); ++i) {
+    const auto& grader = criteria.array[i];
+    if (grader.GetString("type") != "score_model") continue;
+    const auto range = ParseScoreRange(grader);
+    if (!range)
+      return BadInput("testing_criteria[" + std::to_string(i) + "].range",
+                      "Expected two ordered, finite score endpoints");
+    if (run_criteria && !grader.Has("range"))
+      object_detail::Set(
+          &run_criteria->array[i], "range",
+          object_detail::Array({range->minimum, range->maximum}));
+  }
+  return {};
+}
+
 bool PassingModelScore(const io::Json& criterion, const io::Json& score) {
   const auto* threshold = criterion.Find("pass_threshold");
   return AtMost(threshold ? OutputJson(*threshold) : "0.5", OutputJson(score));
