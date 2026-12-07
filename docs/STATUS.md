@@ -1,6 +1,6 @@
 # 当前状态（2026-12-08）
 
-ChatKit 浏览器能从 `status` 区分等待工具回填和已经回填 `null` 的调用，两种情况下均省略 `output`。布尔值、零、空字符串、空集合和结果对象中的空值均按原类型返回。管理接口保留序列化的工具结果。原程序复现了两项字段差异，修复后六项 CPU 检查通过。主程序已在 Thor 构建，真实工具往返待验。 [字段对照与原始失败](evidence/serve-chatkit-tool-output-20261208/cpu.json)
+ChatKit 浏览器能从 `status` 区分等待工具回填和已经回填 `null` 的调用，两种情况下均省略 `output`。布尔值、零、空字符串、空集合和结果对象中的空值均按原类型返回。管理接口保留序列化的工具结果。原程序复现了两项字段差异，修复后六项 CPU 检查通过。主程序与独立回退程序均已在 Thor 构建。从已记录的前置提交实际还原了回退源码。四版 Python 和两版 Node SDK 读回历史发行的两页 ChatKit 管理响应，四版 Python 均启用了严格响应校验。新版本的真实工具往返待验。 [字段对照与原始失败](evidence/serve-chatkit-tool-output-20261208/cpu.json) · [回退源码还原](evidence/serve-chatkit-tool-output-20261208/rollback-restore.json) · [历史响应复核](evidence/serve-chatkit-tool-output-20261208/reader-control.json)
 
 ChatKit 图片域名配置已在主程序和独立回退程序的两档容量上验证。四组原生 TLS 短验共完成 96 个客户端请求，两份受管包再从各自默认入口完成 48 个请求。每个线程在更新和清空策略后都能继续查到发行号 714，两个封包各自正常停止。设备登记待完成。 [正常启动与回退](evidence/serve-chatkit-image-domains-20261208/managed-qualification.json) · [主程序与回退包](evidence/serve-chatkit-image-domains-20261208/packages.json)
 

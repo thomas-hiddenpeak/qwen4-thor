@@ -1,0 +1,55 @@
+{
+  "source": {
+    "scope": "Reader control using JSON values from a previous release",
+    "revision": 620,
+    "transcript": "00daa7d3a04b521320082897d3e45840e98c53804770ffeca86d31adf82297d6"
+  },
+  "sdk_reads": 12,
+  "loopback_tls": true,
+  "model_starts": 0,
+  "sdk_readers": {
+    "python-2.8.1": {
+      "pages": [
+        "533796d3ffc72e9007d96bf78129a602307a4f24f3845c0376b4fab23cdf5ee1",
+        "05a21917565e6f72614d72f63ee33e93b6db00b91ea9c206f21b0a309944d3bd"
+      ],
+      "strict_response_validation": true
+    },
+    "python-2.33.0": {
+      "pages": [
+        "533796d3ffc72e9007d96bf78129a602307a4f24f3845c0376b4fab23cdf5ee1",
+        "05a21917565e6f72614d72f63ee33e93b6db00b91ea9c206f21b0a309944d3bd"
+      ],
+      "strict_response_validation": true
+    },
+    "python-3.42.1": {
+      "pages": [
+        "533796d3ffc72e9007d96bf78129a602307a4f24f3845c0376b4fab23cdf5ee1",
+        "05a21917565e6f72614d72f63ee33e93b6db00b91ea9c206f21b0a309944d3bd"
+      ],
+      "strict_response_validation": true
+    },
+    "python-3.55.1": {
+      "pages": [
+        "533796d3ffc72e9007d96bf78129a602307a4f24f3845c0376b4fab23cdf5ee1",
+        "05a21917565e6f72614d72f63ee33e93b6db00b91ea9c206f21b0a309944d3bd"
+      ],
+      "strict_response_validation": true
+    },
+    "node-6.34.0": {
+      "pages": [
+        "533796d3ffc72e9007d96bf78129a602307a4f24f3845c0376b4fab23cdf5ee1",
+        "05a21917565e6f72614d72f63ee33e93b6db00b91ea9c206f21b0a309944d3bd"
+      ],
+      "strict_response_validation": false
+    },
+    "node-7.47.0": {
+      "pages": [
+        "533796d3ffc72e9007d96bf78129a602307a4f24f3845c0376b4fab23cdf5ee1",
+        "05a21917565e6f72614d72f63ee33e93b6db00b91ea9c206f21b0a309944d3bd"
+      ],
+      "strict_response_validation": false
+    }
+  },
+  "client_reader_sha256": "8544af656c97d54bc91c72384e8feb02bc820b5db628de726db653404681bf44"
+}
