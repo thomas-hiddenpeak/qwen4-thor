@@ -1,0 +1,101 @@
+{
+  "scope": "offline SDK replay of both selected packages from the actual gateway-fault switch",
+  "capture": "eval-label-primary-switch-wire.json.gz",
+  "capture_sha256": "514f444ca534cb829a7db77054a022af2834d57f36b806ee888f290669de6b41",
+  "observed_live_sdk": "python-3.55.1",
+  "captured_eval_requests": 16,
+  "package_manifests": {
+    "primary": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+    "fallback": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be"
+  },
+  "validated_versions": {
+    "primary": {
+      "python-2.8.1": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-2.33.0": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.42.1": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.55.1": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "node-6.34.0": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "node-7.47.0": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      }
+    },
+    "fallback": {
+      "python-2.8.1": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-2.33.0": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.42.1": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.55.1": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "node-6.34.0": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "node-7.47.0": {
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      }
+    }
+  },
+  "graded_rows": [
+    "outputitem_132bea573d2926df328e06df60af2ad9",
+    "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+    "outputitem_c6c528142a5f0d83f18f30b916582951"
+  ],
+  "sdk_transports": 96,
+  "typed_resource_reads": 60,
+  "field_errors": 24,
+  "owner_isolation_errors": 12,
+  "error_field": "testing_criteria[0].passing_labels",
+  "new_http_requests_to_device": 0,
+  "new_model_starts": 0,
+  "usage": {
+    "python": "python -IB switch_reader.py CLIENT_DIR WIRE_GZ ROLE python-SDK_VERSION",
+    "node": "node switch_reader.mjs CLIENT_DIR WIRE_GZ ROLE node-SDK_VERSION SDK_DIR",
+    "roles": [
+      "primary",
+      "fallback"
+    ]
+  },
+  "drivers": {
+    "switch_reader.py": "856fc87cec8d4cc7f1ce9b8966109227066d7b16faed75de9f93a5847fe0c4c2",
+    "switch_reader.mjs": "e074b8dc4ad2dae8dbd2cb4e64c151c15cda1fdc538cf3942a564bf7cda69f59"
+  }
+}

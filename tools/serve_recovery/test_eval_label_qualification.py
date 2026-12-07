@@ -104,6 +104,68 @@ class LabelQualification(unittest.TestCase):
         self.assertIsNone(first['fallback_chat']['received_content'])
         self.assertFalse(first['fallback_chat']['raw_http_body_retained'])
 
+    def test_issued_pair_recovers_the_same_rows_and_rejects_both_invalid_requests(self):
+        result = load('eval-label-primary-managed.json')
+        issued = load('issued.json')
+        publication = issued['publication']
+        capacity = load('eval-label-primary-control-capacity.json')
+        retained = load('eval-label-retained-managed.json')
+        self.assertEqual(publication['primary'], result['primary_manifest'])
+        self.assertEqual(publication['primary'], capacity['manifest'])
+        self.assertEqual(publication['fallback'], result['fallback_manifest'])
+        self.assertEqual(publication['fallback'], retained['primary_manifest'])
+        self.assertNotEqual(publication['primary'], capacity['superseded_primary_manifest'])
+        self.assertEqual(publication['engine'], result['programs']['primary'])
+        self.assertEqual(issued['automatic_fallback_native'], result['programs']['fallback'])
+        self.assertNotEqual(result['programs']['primary'], result['programs']['fallback'])
+        self.assertEqual(issued['recovery_preparation']['qualified_root'], publication['primary'])
+        self.assertEqual(issued['recovery_preparation']['original_root'],
+                         capacity['superseded_primary_manifest'])
+        self.assertEqual((publication['desired'], publication['model_starts']), ('STOPPED', 0))
+
+        raw = (EVIDENCE / 'eval-label-primary-switch-wire.json.gz').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), result['wire_sha256'])
+        phases = json.loads(gzip.decompress(raw))
+        expected = result['completed_records']
+        self.assertEqual(expected, retained['completed_records'])
+        self.assertEqual(len(expected['rows']), 3)
+        self.assertTrue(result['same_guardian'] and result['consumed'])
+        self.assertEqual((result['model_starts'], result['sdk_requests']), (2, 17))
+        trace_ids = set()
+        outputs = {}
+        for role in ('primary', 'fallback'):
+            with self.subTest(role=role):
+                events = phases[role]['requests']
+                trace_ids.update(event['id'] for event in events)
+                self.assertEqual(phases[role]['runs'], expected['runs'])
+                self.assertEqual(phases[role]['rows'], expected['rows'])
+                outputs[role] = [row for event in events if event['path'].endswith('/output_items')
+                                 for row in event['reply']['data']]
+                self.assertEqual([row['id'] for row in outputs[role]], expected['rows'])
+                self.assertTrue(any(r['tenant'] == 'peer' and r['status'] == 404 for r in events))
+                paths = ('/v1/evals', f"/v1/evals/{expected['evaluation']}/runs")
+                for path in paths:
+                    event, = [r for r in events if (r['method'], r['path']) == ('POST', path)]
+                    self.assertEqual(event['status'], 400)
+                    self.assertEqual(event['reply']['error']['param'], 'testing_criteria[0].passing_labels')
+        self.assertEqual(outputs['primary'], outputs['fallback'])
+        self.assertEqual(len(trace_ids), result['sdk_requests'])
+        self.assertEqual(phases['fallback']['release_answer'], '702')
+
+        replay = load('managed-client-replay.json')
+        self.assertEqual(replay['capture_sha256'], result['wire_sha256'])
+        self.assertEqual(replay['graded_rows'], expected['rows'])
+        self.assertEqual((replay['new_model_starts'], replay['new_http_requests_to_device']), (0, 0))
+        for role, counts in replay['validated_versions'].items():
+            self.assertEqual(replay['package_manifests'][role], publication[role])
+            self.assertEqual(set(counts), {
+                'python-2.8.1', 'python-2.33.0', 'python-3.42.1', 'python-3.55.1',
+                'node-6.34.0', 'node-7.47.0'})
+            for values in counts.values():
+                self.assertEqual(values, {'typed': 5, 'bad_request': 2, 'not_found': 1})
+        for name, digest in replay['drivers'].items():
+            self.assertEqual(hashlib.sha256((EVIDENCE / name).read_bytes()).hexdigest(), digest)
+
     def test_two_real_payloads_exceeded_the_existing_preparation_deadline(self):
         record = load('preparation.json')
         failed = record['failed_attempt']
