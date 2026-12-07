@@ -1,0 +1,70 @@
+{
+  "scope": "Independent fallback label selection",
+  "source": "60c8b4c795cb6f7675370d54ec460a981a3975d2",
+  "status": "qualified_sealed",
+  "original_revision": 702,
+  "previous_native": "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30",
+  "native": "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb",
+  "protocol": "0325964cd23027c13a4f1a5eafbe2933fb841f8e2d303e20c9757e7378db41e0",
+  "manifest": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
+  "predecessor_manifest": "91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7",
+  "strict_evals_client_files": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "2acbac649c2dd46fbf06890790fc7de7dad22ce2bc9f9a8acf21fdb6df948879",
+    "tools/serve_responses/eval_client.py": "8e0c792436f4aeb94bc9af603905a3495fc99cadd025794096fb6c1880960451"
+  },
+  "capacity_witnesses": {
+    "primary": "c31a05e6a2c983f5d2a47159f860d5243885b65872c325ca5a36462f969079c2",
+    "light": "bd18090086888c2cd63a33ff199c0ceed1fc629f3d6e637c6c290548bd7b5b7e"
+  },
+  "signed_profile_digests": {
+    "primary": "a12883c2db85a8efae78f72c57a2ad478035fa38a131158f06c8068517473db0",
+    "light": "79f6afca9a61839f2dc3ab94b6aebe6798096a98614d16b94f070361f71cea20"
+  },
+  "previous_profile_digests": {
+    "primary": "c7947e0f9c58cc3bb9889f2cf1f4944ef1dfa8c0eea13618dfea272fa3296ed7",
+    "light": "b17a79ac45e9d706d1d4066d5bbc1ae17fdba687a89b0b3f8875324dd731aed4"
+  },
+  "predecessor_reconstructed": true,
+  "mutation_controls": {
+    "primary/lost-client-outcome": "Evals label selection differs from this capacity",
+    "primary/wrong-retained-program": "Evals label selection differs from this capacity",
+    "primary/missing-role-observation": "Evals label selection differs from this capacity",
+    "primary/missing-physical-start": "Evals label selection differs from this capacity",
+    "primary/wrong-command": "Evals label selection differs from this capacity",
+    "primary/wrong-capability": "Evals label selection differs from this capacity",
+    "primary/changed-default": "Evals label selection differs from this capacity",
+    "primary/absent-prior-read": "Evals label selection differs from this capacity",
+    "primary/other-lease": "Evals label selection differs from this capacity",
+    "primary/failed-cleanup": "Evals label selection differs from this capacity",
+    "primary/absent-receipt": "Evals label selection differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "Evals label selection differs from this capacity",
+    "light/wrong-retained-program": "Evals label selection differs from this capacity",
+    "light/missing-role-observation": "Evals label selection differs from this capacity",
+    "light/missing-physical-start": "Evals label selection differs from this capacity",
+    "light/wrong-command": "Evals label selection differs from this capacity",
+    "light/wrong-capability": "Evals label selection differs from this capacity",
+    "light/changed-default": "Evals label selection differs from this capacity",
+    "light/absent-prior-read": "Evals label selection differs from this capacity",
+    "light/other-lease": "Evals label selection differs from this capacity",
+    "light/failed-cleanup": "Evals label selection differs from this capacity",
+    "light/absent-receipt": "Evals label selection differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "capacity_evidence": "54925c65b9fbec09f1a734e9a7ccaf0490e70130da75cec457dd2911b7372f66",
+  "source_input_digests": {
+    "src/server/eval_model_grading.cpp": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+    "src/server/eval_model_grading.h": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+    "src/server/eval_runs.cpp": "81fe602dbdda23afe19e89a65224d730c2fff79329cd7a15ae18a011ee722e68",
+    "src/server/evals.cpp": "f12da2e1c1ae2070a81dacd8533bfff5e8700753e4266ffd46d21a69a9214839"
+  },
+  "reader_sha256": "a1aae6a831621490f11d6d8ab4778560ae560057e2c84c80f41ef363f33104ba",
+  "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "qualified_models": 2,
+  "model_starts_during_sealing": 0,
+  "issued": false
+}

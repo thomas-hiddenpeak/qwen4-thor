@@ -5697,7 +5697,8 @@
         "issued": "evidence/serve-eval-score-range-20261207/issued.json"
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json"
+      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
+      "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json"
     },
     {
       "id": "A09",
@@ -12576,7 +12577,8 @@
         "stock_strict_nullable_conflict": true,
         "new_device_http": 0
       },
-      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json"
+      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
+      "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json"
     },
     {
       "id": "N01",
@@ -17031,7 +17033,8 @@
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json"
+      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
+      "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json"
     },
     {
       "id": "Q02",
@@ -19427,7 +19430,9 @@
         "evidence": "evidence/serve-chat-media-source-errors-20261207/issued.json"
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json"
+      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
+      "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json",
+      "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json"
     },
     {
       "id": "Q03",
@@ -26944,6 +26949,10 @@
     "sdk_requests": 21,
     "model_gradings": 2,
     "registered_revision": 702,
-    "automatic_fallback_qualification": "pending"
+    "automatic_fallback_qualification": "two_sealed_programs_pending_managed_switch",
+    "normal_build_capacities": "evidence/serve-eval-label-selection-20261207/capacities.json",
+    "retained_capacity": "evidence/serve-eval-label-selection-20261207/eval-label-retained-capacity.json",
+    "primary_capacity": "evidence/serve-eval-label-selection-20261207/eval-label-primary-capacity.json",
+    "packaged_clients": "evidence/serve-eval-label-selection-20261207/sealed-clients.json"
   }
 }

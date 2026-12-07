@@ -1,0 +1,57 @@
+{
+  "stage": "two_sealed_distributions_and_independent_lineage",
+  "packages": {
+    "retained": {
+      "manifest_sha256": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
+      "installed_readers": {
+        "tools/serve_responses/eval_client.py": "8e0c792436f4aeb94bc9af603905a3495fc99cadd025794096fb6c1880960451",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "2acbac649c2dd46fbf06890790fc7de7dad22ce2bc9f9a8acf21fdb6df948879",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "replayed_pages": {
+        "python-2.8.1": 2,
+        "python-2.33.0": 2,
+        "python-3.42.1": 2,
+        "python-3.55.1": 2,
+        "node-6.34.0": 2,
+        "node-7.47.0": 2
+      }
+    },
+    "candidate": {
+      "manifest_sha256": "ad7cdbf3d4aaac0862f65ab17f8f14ec9b694c11b17618026b43ff5d1ed5a180",
+      "installed_readers": {
+        "tools/serve_responses/eval_client.py": "8e0c792436f4aeb94bc9af603905a3495fc99cadd025794096fb6c1880960451",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "2acbac649c2dd46fbf06890790fc7de7dad22ce2bc9f9a8acf21fdb6df948879",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "replayed_pages": {
+        "python-2.8.1": 2,
+        "python-2.33.0": 2,
+        "python-3.42.1": 2,
+        "python-3.55.1": 2,
+        "node-6.34.0": 2,
+        "node-7.47.0": 2
+      }
+    }
+  },
+  "wire_sha256": "7f6a78ef15c2635256057ccf613a0cd9267d3d1fa6604694ed432bf175764645",
+  "negative_lineage_controls": [
+    "candidate/primary/other-registered-parent",
+    "candidate/primary/sibling-receipts",
+    "candidate/primary/swapped-capacity",
+    "candidate/light/other-registered-parent",
+    "candidate/light/sibling-receipts",
+    "candidate/light/swapped-capacity",
+    "retained/primary/other-registered-parent",
+    "retained/primary/sibling-receipts",
+    "retained/primary/swapped-capacity",
+    "retained/light/other-registered-parent",
+    "retained/light/sibling-receipts",
+    "retained/light/swapped-capacity"
+  ],
+  "prior_profile_controls": 52,
+  "starts": 0,
+  "new_device_requests": 0
+}
