@@ -2360,15 +2360,25 @@ Q4T_TEST(responses_foreground_unknown_begin_is_closed_without_model_execution) {
   ResetForegroundWorker reset;
   ObjectWorkerEntryForTesting("--q4t-object-worker-lost-ack");
   Fixture f;
-  f.options.io_timeout_ms = 100;
+  f.options.io_timeout_ms = 5000;
   ObjectStore objects(f.options);
   std::atomic<int> calls{0};
   ResponsesJobs jobs(objects, {}, [&](auto&) { ++calls; });
   ResponsesExecution run(objects, &jobs, true);
   Q4T_CHECK(PrepareForeground(run));
+  const auto record = std::filesystem::path(f.options.directory) /
+                      (object_detail::Digest(Access().scope) + ".response." +
+                       run.Id() + ".json");
+  // Interrupt the missing receipt only after the first write is visible.
+  bool published = false;
+  run.BindCancellation(Clock::now() + 5s, [&] {
+    published = std::filesystem::is_regular_file(record);
+    return published;
+  });
   std::string wire;
   const auto result = run.Begin(&wire);
-  Q4T_CHECK(!result.ok() && result.commit_unknown && !run.Begun());
+  Q4T_CHECK(published && !result.ok() && result.commit_unknown && !run.Begun());
+  run.BindCancellation(Clock::now() + 5s, {});
   Q4T_CHECK(jobs.Health().foreground_active == 1);
   Q4T_CHECK(Ok(run.CloseUnfinished()));
   Q4T_CHECK(Wait([&] { return jobs.Health().foreground_owned == 0; }));
