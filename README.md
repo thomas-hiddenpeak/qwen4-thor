@@ -443,11 +443,16 @@ for await (const page of iterEvalPages('eval.run.output_item', after =>
 ```
 
 rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配这组客户端。
-在客户端源码目录执行以下命令，即可校验 Python 模块、Node 模块和两份
-TypeScript 声明。 [客户端文件清单](docs/evidence/serve-eval-client-contract-20261207/client-files.sha256)
+复现这批原版客户端时，在对应源码版本的仓库根目录校验四个文件。 [原版客户端文件清单](docs/evidence/serve-eval-client-contract-20261207/client-files.sha256)
 
 ```bash
 sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha256
+```
+
+当前源码可独立搭配这些服务包。Node 读取器检查定义、运行和评分结果的全部顶层必填字段，并核对评分值、通过标志、样本及 token 用量。错误会带上具体字段，例如 `results[0].score`。校验当前源码时使用下面的清单。 [实机回包回放](docs/evidence/serve-eval-node-required-20261207/checks.json)
+
+```bash
+sha256sum -c docs/evidence/serve-eval-node-required-20261207/client-files.sha256
 ```
 
 使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。

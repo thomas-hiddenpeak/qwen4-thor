@@ -12,25 +12,97 @@ function checkedError(error, field) {
     typeof error.message === 'string'), field);
 }
 
+const isString = value => typeof value === 'string';
+
+function fields(value, names, valid, prefix = '') {
+  for (const name of names) expect(valid(value[name]), prefix + name);
+}
+
+function rows(values, field, check) {
+  expect(Array.isArray(values), field);
+  for (const [index, value] of values.entries()) {
+    const path = field + '[' + index + ']';
+    expect(record(value), path);
+    check(value, path + '.');
+  }
+}
+
+const tokenCounts = ['prompt_tokens', 'completion_tokens', 'total_tokens', 'cached_tokens'];
+
+function checkedSample(sample) {
+  expect(record(sample), 'sample');
+  checkedError(sample.error, 'sample.error');
+  fields(sample, ['finish_reason', 'model'], isString, 'sample.');
+  fields(sample, ['temperature', 'top_p'], Number.isFinite, 'sample.');
+  fields(sample, ['max_completion_tokens', 'seed'], Number.isInteger, 'sample.');
+  expect(record(sample.usage), 'sample.usage');
+  fields(sample.usage, tokenCounts, Number.isInteger, 'sample.usage.');
+  rows(sample.input, 'sample.input', (message, path) => {
+    fields(message, ['role', 'content'], isString, path);
+  });
+  rows(sample.output, 'sample.output', (message, path) => {
+    for (const key of ['role', 'content']) {
+      if (Object.hasOwn(message, key)) expect(isString(message[key]), path + key);
+    }
+  });
+}
+
+function checkedGrade(grade, path) {
+  expect(isString(grade.name), path + 'name');
+  expect(Number.isFinite(grade.score), path + 'score');
+  expect(typeof grade.passed === 'boolean', path + 'passed');
+  if (Object.hasOwn(grade, 'type')) expect(isString(grade.type), path + 'type');
+  if (Object.hasOwn(grade, 'sample')) {
+    expect(grade.sample === null || record(grade.sample), path + 'sample');
+  }
+}
+
+function checkedRun(value) {
+  fields(value, ['eval_id', 'report_url', 'status'], isString);
+  expect(record(value.data_source), 'data_source');
+  expect(record(value.result_counts), 'result_counts');
+  fields(value.result_counts, ['total', 'errored', 'failed', 'passed'],
+         Number.isInteger, 'result_counts.');
+  checkedError(value.error, 'error');
+  for (const key of ['model', 'name']) {
+    expect(value[key] === null || isString(value[key]), key);
+  }
+  if (value.per_model_usage !== null) {
+    rows(value.per_model_usage, 'per_model_usage', (usage, path) => {
+      expect(isString(usage.model_name), path + 'model_name');
+      fields(usage, ['invocation_count', ...tokenCounts], Number.isInteger, path);
+    });
+  }
+  if (value.per_testing_criteria_results !== null) {
+    rows(value.per_testing_criteria_results, 'per_testing_criteria_results', (result, path) => {
+      expect(isString(result.testing_criteria), path + 'testing_criteria');
+      fields(result, ['passed', 'failed'], Number.isInteger, path);
+    });
+  }
+}
+
 function checkedResource(kind, value) {
   expect(record(value) && value.object === kind, 'object');
-  expect(typeof value.id === 'string' && value.id.length > 0, 'id');
+  expect(isString(value.id) && value.id.length > 0, 'id');
+  expect(Number.isInteger(value.created_at), 'created_at');
   if (kind === 'eval.run.output_item') {
-    expect(record(value.sample), 'sample');
-    checkedError(value.sample.error, 'sample.error');
+    fields(value, ['run_id', 'eval_id', 'status'], isString);
+    expect(Number.isInteger(value.datasource_item_id), 'datasource_item_id');
+    expect(record(value.datasource_item), 'datasource_item');
+    checkedSample(value.sample);
+    rows(value.results, 'results', checkedGrade);
     return value;
   }
   expect(kind === 'eval' || kind === 'eval.run', 'object');
   expect(value.metadata === null || (record(value.metadata) &&
-    Object.values(value.metadata).every(v => typeof v === 'string')), 'metadata');
+    Object.values(value.metadata).every(isString)), 'metadata');
   if (kind === 'eval.run') {
-    checkedError(value.error, 'error');
-    for (const key of ['model', 'name']) {
-      expect(value[key] === null || typeof value[key] === 'string', key);
-    }
-    for (const key of ['per_model_usage', 'per_testing_criteria_results']) {
-      expect(value[key] === null || Array.isArray(value[key]), key);
-    }
+    checkedRun(value);
+  } else {
+    expect(isString(value.name), 'name');
+    expect(record(value.data_source_config), 'data_source_config');
+    expect(Array.isArray(value.testing_criteria) && value.testing_criteria.every(record),
+           'testing_criteria');
   }
   return value;
 }

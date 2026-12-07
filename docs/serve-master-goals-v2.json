@@ -1677,7 +1677,8 @@
           "normal-playback listening"
         ],
         "observed_quality_limit": "Vivian neutral greeting transcribed as 您好 instead of 你好."
-      }
+      },
+      "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json"
     },
     {
       "id": "A02",
@@ -12578,7 +12579,8 @@
         "new_device_http": 0
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json"
+      "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json",
+      "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json"
     },
     {
       "id": "N01",
@@ -26959,5 +26961,16 @@
     "preparation": "evidence/serve-eval-label-selection-20261207/preparation.json",
     "retained_switch": "evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json",
     "failed_retained_chat": "evidence/serve-eval-label-selection-20261207/retained-switch-first-attempt.json"
+  },
+  "eval_node_required_fields_20261207": {
+    "state": "standalone_client_qualified",
+    "evidence": "evidence/serve-eval-node-required-20261207/checks.json",
+    "checksum_file": "evidence/serve-eval-node-required-20261207/client-files.sha256",
+    "before_missing_accepted": 17,
+    "required_fields_checked": 31,
+    "real_distinct_bodies": 99,
+    "actual_model_starts": 0,
+    "current_sealed_readers_updated": false,
+    "scope": "Node resource and page envelopes, grading results, usage accounting and sample fields"
   }
 }

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+独立 Node Evals 读取器已补齐三个资源对象全部 31 个顶层必填字段，并检查评分、样本和用量计数。原版在缺失 17 个字段时仍会返回成功对象，包括缺少 Run 状态和缺少评分列表。官方 Node SDK 6.34.0 和 7.47.0 经修正版逐一拒绝缺字段反例，从 175 条设备成功回包中取得的 99 种不同正文均可逐字段读回。四版 Python 客户端原本已拒绝这 31 类缺失。 [针对性验证](evidence/serve-eval-node-required-20261207/checks.json)
+
 隔离监护器同时使用两份新封包时，版本校验反复超时，463 次设备采样均未出现模型进程。两个程序从不同前代继承了相同的历史。修复后会核对新记录、实际重建的父记录和迁移内容，再复用本次已经验证的祖先。真实登记的校验由 35.7 秒降至 19.4 秒，监护器原有期限为 30 秒。独立回退包已经通过实际监护切换。设备当前登记 rev702，新主包需重验启动。 [故障与复核](evidence/serve-eval-label-selection-20261207/preparation.json) · [回退包](evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json)
 
 两份常规 Thor 构建各自通过了主、轻容量，在两档均拒绝为旧的无效标签定义创建运行。第一轮测试在一条评分落盘后达到轮询上限。下一轮沿用原任务 ID，第一条评分逐字段一致，原任务的两条评分最终为 1、0；回退程序还实际执行了空通过集合的评分，结果为 0。四次启动结束后复核了 12 个测试端口和 20 份生产文件。两份独立封包均带有已用六版 SDK 验证的客户端。Thor 当前登记 rev702。 [业务与构建记录](evidence/serve-eval-label-selection-20261207/capacities.json) · [双包客户端](evidence/serve-eval-label-selection-20261207/sealed-clients.json)
