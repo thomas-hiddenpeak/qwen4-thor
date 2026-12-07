@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+Thor 已登记 rev702，服务意图为 `STOPPED`，登记期间模型启动 0 次。主程序和独立自动回退程序均拒绝对 rev700 遗留的倒序评分区间启动新 Run，原有定义和已完成的评分仍可读取。rev700 的签名包保留供人工回退。24 小时长稳和设备级 NVML 冷启动均已核对操作入口。 [发行回执](evidence/serve-eval-score-range-20261207/issued.json)
+
 向量索引已提交、确认消息丢失的测试曾在正常释放临时引用时超时。将该次删除的回执延后 350 毫秒后，旧夹具复现同一报错。使用对象库默认 2 秒时限的夹具确认了释放结果，四项无注入的正常恢复用例通过。 [针对性复核](evidence/serve-vector-ingestion-ack-20261207/cpu.json)
 
 对真实评分记录的离线复核发现，四版 Python SDK 的内置严格类型都会拒绝成功样本的空错误字段。项目读取器可严格读取三个 Run 和八条评分，仍会拒绝缺失字段和不完整的错误对象。四版 Python 和两版 Node 共回放 84 个 SDK 请求，两版 TypeScript 的类型检查均通过。 [客户端回执](evidence/serve-eval-score-range-20261207/strict-clients.json)
@@ -2514,13 +2516,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev700**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev700 发行回执](evidence/serve-chat-media-source-errors-20261207/issued.json)
+本机登记的发行版本为 **rev702**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev702 发行回执](evidence/serve-eval-score-range-20261207/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60` |
-| 回退服务包清单 | `7f7ef956563167c7d613c4e2912292eac1cc0ab53870f263e21c84a0de85f98d` |
-| 默认引擎 | `74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1` |
+| 主服务包清单 | `39d8efd3e37f9feefc38001df9c04bef7b94aa71c08225053cbccb70ed9e4ad8` |
+| 回退服务包清单 | `91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7` |
+| 默认引擎 | `f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
