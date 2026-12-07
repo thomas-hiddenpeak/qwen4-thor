@@ -1,5 +1,9 @@
 # 当前状态（2026-12-07）
 
+封包后的评分候选通过监护切换实测。隔离网关异常退出后，同一监护进程拉起实际 rev700，Python SDK 读取的两个 Run、五条评分与切换前完全相同，其他客户收到 404。rev700 对新倒序区间仍返回 201。已为评分候选生成可供后续发行引用的来源与业务回执，设备仍登记 rev700。 [监护切换](evidence/serve-eval-score-range-20261207/managed.json)
+
+Evals 评分已通过主档到轻档的续跑。主档提交一条结果后停止，轻档按原 Run ID 完成四条，逐字段保留首条结果。实际 rev700 用原客户身份读回两次 Run，并能执行有效的新评分，但倒序区间仍返回 201。两档候选已封包，设备默认仍为 rev700。 [续跑记录](evidence/serve-eval-score-range-20261207/handoff.json) · [容量凭据](evidence/serve-eval-score-range-20261207/capacity.json)
+
 Evals 的模型评分在省略 `range` 时采用闭区间 [0, 1]，自定义范围和通过阈值按原始十进制比较。旧进程留下的待结算越界分数会标记评分失败，恢复时复用原模型结果。主机复现的三项缺陷均已通过回归，另三项相关用例通过。Thor 上用官方 Node SDK 核对发布记录 700 与 698，两种评分分别得到 1、0 和 2.5、−1.5。隔离候选启动一次，13 次 SDK 请求，登记版本为 rev700。 [评分验收](evidence/serve-eval-score-range-20261207/business.json)
 
 Thor 已登记 rev700，服务意图为 `STOPPED`，登记期间模型启动 0 次。Chat 和预检会指出非 PDF 文件所在的具体字段。自动回退包为原来登记的 rev698，它保留相同的 PDF、录音和客户边界，文件错误的参数仍为空。24 小时长稳与设备级 NVML 冷启动均已完成入口检查。 [发行回执](evidence/serve-chat-media-source-errors-20261207/issued.json)

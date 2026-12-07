@@ -1,0 +1,232 @@
+{
+  "status": "two_capacities_qualified_sealed_candidate",
+  "source": "19294446743544708d8d38a84deb230dc6d6b397",
+  "engine": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+  "protocol": "c00a63017aa61100ad97595aefc453e71742db2e165daac237b93383827533e7",
+  "prior_engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+  "registered_revision_at_test": 700,
+  "candidate_manifest": "d3812efbec0a1d1ff56ccfdf923affbccb2ac5a248b4aee0f1feca521df0f5c0",
+  "prior_manifest": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+  "roles": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+      "protocol": "c00a63017aa61100ad97595aefc453e71742db2e165daac237b93383827533e7",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+      "retained_profile_sha256": "8f2ea7f3aae19d03b6dfe34573c31987ca99ad91de85a6ca6fbf5f3db555aeb7",
+      "lease_sha256": "2a903985119ba3c8e2f08d62c6a32a353e705f2dfbf6eab0bc051bb46d27e1a6",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123309084672
+      },
+      "configuration_sha256": "7c15e0c640b4465aa27cf1ebfa98d2dcba85edabc2278622d4eb7e584633d866",
+      "capabilities_sha256": "721a43130939551d53fe94fc800aa6853733c5e31b4911de482ee182eb1199c2",
+      "normalized_arguments": "cac15af2921671ff9d6b9216fec516c6d297599d25fe0d2800f6eb714e4b1d5f",
+      "model_pid": 2054518,
+      "lease_cleanup": true,
+      "sdk_sha256": "7f3e6a91afa1960c825cb3a5ec1558c0e7c7c16e39993dc2b2d5c40d14be2550",
+      "retained_sdk_sha256": "1ed812a9ecdc02e4012683712327e2ef309ac7cfe8c443625c2d265e56ba825e",
+      "customer": {
+        "profile": "primary",
+        "source": "c73462ea18590c214d5aa5a2bdb1aa823faac10759c13393d1e9b8970fcf42ca",
+        "handoff": "d13a6c87567bbe06b5026b5324ec74ffc78d1f3e30defb69745df4e893703635",
+        "first_rows": [
+          {
+            "id": "outputitem_367dae75bd0ea803a4411a4d911be823",
+            "index": 0,
+            "submitted": "700",
+            "status": "pass",
+            "scores": [
+              1,
+              2.5
+            ],
+            "passed": [
+              true,
+              true
+            ]
+          }
+        ],
+        "run": "evalrun_0ca4bd89281864609040ab309ad82995",
+        "status": "in_progress",
+        "new_invalid_range_http": 400,
+        "peer": 404,
+        "prior_invalid_range_http": 201
+      }
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+      "protocol": "c00a63017aa61100ad97595aefc453e71742db2e165daac237b93383827533e7",
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "retained_engine": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
+      "retained_profile_sha256": "81999cf896aced2324b1ba096e24add3fcebf8ccab05a5d7ec672ceb29cb9603",
+      "lease_sha256": "2a903985119ba3c8e2f08d62c6a32a353e705f2dfbf6eab0bc051bb46d27e1a6",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 122894704640
+      },
+      "configuration_sha256": "4d73b35728d4e223943d8228e06b4e1279fa3ee7b69f8b7671a215e026967755",
+      "capabilities_sha256": "38c28c98746929850b11084f8e43d2a9ba217f40036236eb211e7ee867010b92",
+      "normalized_arguments": "dc55c89f03726b8f6cbae4e9d1a3c4dcd9734415a48bc95e302fc8be5c46849b",
+      "model_pid": 2055396,
+      "lease_cleanup": true,
+      "sdk_sha256": "6026950aa87ae12e854af49df1fbcd6887ee9c7856c9c7dccd25211f40c84f04",
+      "retained_sdk_sha256": "1ed812a9ecdc02e4012683712327e2ef309ac7cfe8c443625c2d265e56ba825e",
+      "customer": {
+        "profile": "light",
+        "source": "c73462ea18590c214d5aa5a2bdb1aa823faac10759c13393d1e9b8970fcf42ca",
+        "handoff": "d13a6c87567bbe06b5026b5324ec74ffc78d1f3e30defb69745df4e893703635",
+        "first_rows": [
+          {
+            "id": "outputitem_367dae75bd0ea803a4411a4d911be823",
+            "index": 0,
+            "submitted": "700",
+            "status": "pass",
+            "scores": [
+              1,
+              2.5
+            ],
+            "passed": [
+              true,
+              true
+            ]
+          },
+          {
+            "id": "outputitem_1f734b1387ca16f9df0af98cbe6a6521",
+            "index": 1,
+            "submitted": "698",
+            "status": "fail",
+            "scores": [
+              0,
+              -1.5
+            ],
+            "passed": [
+              false,
+              false
+            ]
+          },
+          {
+            "id": "outputitem_a118ebc960c6eda85fa6f6b9b2b9f4d9",
+            "index": 2,
+            "submitted": "700",
+            "status": "pass",
+            "scores": [
+              1,
+              2.5
+            ],
+            "passed": [
+              true,
+              true
+            ]
+          },
+          {
+            "id": "outputitem_edb308227ab54405d61dfab82e36c270",
+            "index": 3,
+            "submitted": "698",
+            "status": "fail",
+            "scores": [
+              0,
+              -1.5
+            ],
+            "passed": [
+              false,
+              false
+            ]
+          }
+        ],
+        "run": "evalrun_0ca4bd89281864609040ab309ad82995",
+        "status": "completed",
+        "new_invalid_range_http": 400,
+        "peer": 404,
+        "prior_invalid_range_http": 201
+      }
+    }
+  },
+  "evidence_sha256": "4ff189e91dec3ac8c32f86099513ad1095d79ee3b0db5cb85d6d806166bf2754",
+  "profile_digests": {
+    "primary": "9df589d3486699dee5b8d636280e51b1752b6ea2084cfd08e2a741b3fde2c935",
+    "light": "698fe45bcfd7f1c24dc9c6e3660cd5e45079d7b8577545db0ac5abf477bccc04"
+  },
+  "prior_profile_digests": {
+    "primary": "8f2ea7f3aae19d03b6dfe34573c31987ca99ad91de85a6ca6fbf5f3db555aeb7",
+    "light": "81999cf896aced2324b1ba096e24add3fcebf8ccab05a5d7ec672ceb29cb9603"
+  },
+  "prior_capacity_bytes_reconstructed": true,
+  "reader_sha256": "aa3cf6259b93a94b71231307a41e85efe56370597dbc3ee1a7fbb62d9e6dc2d2",
+  "qualification_sha256": "b4af3158d0493dfd0204b83732a80ff6e82276bee511ea99bed33eba977d3c71",
+  "negative_controls": {
+    "primary/lost-client-outcome": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/wrong-retained-program": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/missing-role-observation": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/missing-physical-start": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/wrong-command": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/wrong-capability": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/changed-default": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/absent-prior-read": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/other-lease": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/failed-cleanup": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/absent-receipt": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/wrong-retained-program": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/missing-role-observation": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/missing-physical-start": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/wrong-command": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/wrong-capability": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/changed-default": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/absent-prior-read": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/other-lease": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/failed-cleanup": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/absent-receipt": "Evals score ranges and durable grading across capacities differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "actual_service_command_sha256": {
+    "primary": "cac15af2921671ff9d6b9216fec516c6d297599d25fe0d2800f6eb714e4b1d5f",
+    "light": "dc55c89f03726b8f6cbae4e9d1a3c4dcd9734415a48bc95e302fc8be5c46849b"
+  },
+  "same_application_capabilities": "e368d3c133081c3a05c8e1e03b769a7fe9995dd92aba3348bab8a46cdf013678",
+  "registered": false
+}

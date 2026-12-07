@@ -1,0 +1,52 @@
+{
+  "status": "sealed_candidate_tested_as_primary_and_qualified_for_retention",
+  "capacity_reader_source": "0474f3ad908c6f5d19fcda70f484f57711b31c7b",
+  "native_source": "19294446743544708d8d38a84deb230dc6d6b397",
+  "candidate_manifest": "d3812efbec0a1d1ff56ccfdf923affbccb2ac5a248b4aee0f1feca521df0f5c0",
+  "retained_rev700_manifest": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+  "candidate_origin": "794c9f19766dc8171f8379da121c8266c529e61b3cc3ee6515116839584eb0bd",
+  "registered_generation_at_test": 700,
+  "shared": {
+    "evaluation": "eval_40a9ff760ff04e52ab3d1b25f1d234a4",
+    "runs": [
+      "evalrun_0ca4bd89281864609040ab309ad82995",
+      "evalrun_7c66c0ef1f474cdbf589bc580fa7bd7c"
+    ],
+    "rows": [
+      "outputitem_367dae75bd0ea803a4411a4d911be823",
+      "outputitem_1f734b1387ca16f9df0af98cbe6a6521",
+      "outputitem_a118ebc960c6eda85fa6f6b9b2b9f4d9",
+      "outputitem_edb308227ab54405d61dfab82e36c270",
+      "outputitem_6f2b509d44e2fc7ef7b7ebf1d8b5d206"
+    ]
+  },
+  "observed_programs": {
+    "primary": "bd717e10bc6a30ba66254e073441a97b2a6aa4b220d052b677a9a59fe07db317",
+    "fallback": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1"
+  },
+  "guardian_unchanged": true,
+  "gateway_fault": "SIGABRT",
+  "source_files": {
+    "primary": 170,
+    "fallback": 170
+  },
+  "model_starts": 2,
+  "python_sdk": "3.55.1",
+  "requests": 16,
+  "peer_read": 404,
+  "release_answer": "700",
+  "invalid_new_definition_http": {
+    "primary": 400,
+    "fallback": 201
+  },
+  "nvml_queries": 404,
+  "probe_count": 1,
+  "lease_sha256": "222cb68b42a216fdc277f8717dd042c4c40000b40b969e330b1e09f7c150951f",
+  "protected_files": 20,
+  "ports_free": true,
+  "lease_worker_reaped": true,
+  "raw_business_sha256": "78a76e20d64de7f865aa93afe2766b06026aa33d507102b9cfe6559d20b8cd94",
+  "verified_receipt_sha256": "015a4ce0e57796c5c3c8cba68cbe0241a8f35226c66d4b1612c44348c11f428e",
+  "postflight": "Two writers used the same observation filename; the SDK output replaced the readiness row. The first postflight raised KeyError. Distinct byte copies retained during the run verify both observations.",
+  "installed": false
+}
