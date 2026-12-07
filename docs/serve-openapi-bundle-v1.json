@@ -23501,6 +23501,19 @@
                   "output_tokens"
                 ],
                 "additionalProperties": false
+              },
+              "prompt_tokens_details": {
+                "type": "object",
+                "properties": {
+                  "cached_tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "audio_tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
               }
             }
           },
@@ -23673,7 +23686,35 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "tool_calls": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/toolCall"
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annotations": {
+                          "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/urlCitations"
+                        },
+                        "reasoning": {
+                          "type": "string"
+                        },
+                        "reasoning_content": {
+                          "type": "string"
                         }
+                      },
+                      "not": {
+                        "required": [
+                          "reasoning",
+                          "reasoning_content"
+                        ]
                       }
                     },
                     "finish_reason": {
@@ -23834,7 +23875,37 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "role": {
+                          "const": "assistant"
+                        },
+                        "content": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tool_calls": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/toolCallDelta"
+                          }
+                        },
+                        "annotations": {
+                          "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/urlCitations"
+                        },
+                        "reasoning": {
+                          "type": "string"
+                        },
+                        "reasoning_content": {
+                          "type": "string"
                         }
+                      },
+                      "not": {
+                        "required": [
+                          "reasoning",
+                          "reasoning_content"
+                        ]
                       }
                     },
                     "finish_reason": {
@@ -24260,6 +24331,176 @@
               "model_steps"
             ],
             "additionalProperties": false
+          },
+          "toolFunctionDelta": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "toolCustomDelta": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "toolCall": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "function"
+                  },
+                  "function": {
+                    "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/toolFunctionDelta",
+                    "required": [
+                      "name",
+                      "arguments"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "function"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "custom"
+                  },
+                  "custom": {
+                    "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/toolCustomDelta",
+                    "required": [
+                      "name",
+                      "input"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "custom"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "toolCallDelta": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "function"
+                  },
+                  "function": {
+                    "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/toolFunctionDelta"
+                  }
+                },
+                "required": [
+                  "index"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "custom"
+                  },
+                  "custom": {
+                    "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/toolCustomDelta"
+                  }
+                },
+                "required": [
+                  "index"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "urlCitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "url_citation"
+                },
+                "url_citation": {
+                  "type": "object",
+                  "properties": {
+                    "start_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "start_index",
+                    "end_index",
+                    "title",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "type",
+                "url_citation"
+              ],
+              "additionalProperties": false
+            }
           }
         }
       },
@@ -101547,6 +101788,19 @@
                   "output_tokens"
                 ],
                 "additionalProperties": false
+              },
+              "prompt_tokens_details": {
+                "type": "object",
+                "properties": {
+                  "cached_tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "audio_tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
               }
             }
           },
@@ -101719,7 +101973,35 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "tool_calls": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_toolCall"
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "annotations": {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_urlCitations"
+                        },
+                        "reasoning": {
+                          "type": "string"
+                        },
+                        "reasoning_content": {
+                          "type": "string"
                         }
+                      },
+                      "not": {
+                        "required": [
+                          "reasoning",
+                          "reasoning_content"
+                        ]
                       }
                     },
                     "finish_reason": {
@@ -101880,7 +102162,37 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "role": {
+                          "const": "assistant"
+                        },
+                        "content": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tool_calls": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_toolCallDelta"
+                          }
+                        },
+                        "annotations": {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_urlCitations"
+                        },
+                        "reasoning": {
+                          "type": "string"
+                        },
+                        "reasoning_content": {
+                          "type": "string"
                         }
+                      },
+                      "not": {
+                        "required": [
+                          "reasoning",
+                          "reasoning_content"
+                        ]
                       }
                     },
                     "finish_reason": {
@@ -102306,6 +102618,176 @@
               "model_steps"
             ],
             "additionalProperties": false
+          },
+          "chat_toolFunctionDelta": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "chat_toolCustomDelta": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "chat_toolCall": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "function"
+                  },
+                  "function": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_toolFunctionDelta",
+                    "required": [
+                      "name",
+                      "arguments"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "function"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "custom"
+                  },
+                  "custom": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_toolCustomDelta",
+                    "required": [
+                      "name",
+                      "input"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "custom"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "chat_toolCallDelta": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "function"
+                  },
+                  "function": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_toolFunctionDelta"
+                  }
+                },
+                "required": [
+                  "index"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "const": "custom"
+                  },
+                  "custom": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_toolCustomDelta"
+                  }
+                },
+                "required": [
+                  "index"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "chat_urlCitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "url_citation"
+                },
+                "url_citation": {
+                  "type": "object",
+                  "properties": {
+                    "start_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "end_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "start_index",
+                    "end_index",
+                    "title",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "type",
+                "url_citation"
+              ],
+              "additionalProperties": false
+            }
           },
           "stored_chat_query": {
             "type": "object",

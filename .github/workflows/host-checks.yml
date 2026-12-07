@@ -387,10 +387,11 @@ jobs:
           tools.serve_protocol.test_http_errors
           tools.serve_responses.test_chatkit_browser_outputs
           tools.serve_responses.test_stream_media_contract
-      - name: Check Chat citation history schemas and clients
+      - name: Check Chat citations, tool responses and stream readers
         run: >-
           build/public-host/schema-venv/bin/python -B -m unittest
           tools.serve_protocol.test_chat_annotations
+          tools.serve_protocol.test_chat_output_contract
       - name: Check Chat moderation schemas and client publication
         run: >-
           build/public-host/schema-venv/bin/python -B -m unittest
