@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+向量索引已提交、确认消息丢失的测试曾在正常释放临时引用时超时。将该次删除的回执延后 350 毫秒后，旧夹具复现同一报错。使用对象库默认 2 秒时限的夹具确认了释放结果，四项无注入的正常恢复用例通过。 [针对性复核](evidence/serve-vector-ingestion-ack-20261207/cpu.json)
+
 对真实评分记录的离线复核发现，四版 Python SDK 的内置严格类型都会拒绝成功样本的空错误字段。项目读取器可严格读取三个 Run 和八条评分，仍会拒绝缺失字段和不完整的错误对象。四版 Python 和两版 Node 共回放 84 个 SDK 请求，两版 TypeScript 的类型检查均通过。 [客户端回执](evidence/serve-eval-score-range-20261207/strict-clients.json)
 
 最终主包和回退包在同一监护进程下完成网关故障切换。Python SDK 的 23 次请求覆盖切换前后的 400 字段错误、跨客户 404 和七条历史评分；回退后的新 Chat 答出 700。406 次设备采样覆盖两次启动，退出后所有测试端口已释放，20 份生产状态文件摘要一致。 [最终组合回执](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json)

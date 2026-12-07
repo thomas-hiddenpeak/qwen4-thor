@@ -351,7 +351,8 @@ Q4T_TEST(
 Q4T_TEST(
     vector_ingestion_unknown_parent_commit_retains_original_hold_and_published_index) {
   Fixture fixture;
-  fixture.options.io_timeout_ms = 250;
+  // The injection loses the publication acknowledgement. The later read and
+  // hold release use the ordinary object-store deadline after worker recovery.
   VectorIngestionPrepared prepared;
   {
     ObjectStore objects(fixture.options);
@@ -374,6 +375,7 @@ Q4T_TEST(
                 .value.GetString("status") == "completed");
   Q4T_CHECK(result.committed_input == prepared.input_tokens);
   Q4T_CHECK(Ok(InputSnapshotStore(objects).Release(Access(), &result.hold)));
+  Q4T_CHECK(result.hold.released && !result.hold.commit_unknown);
   return true;
 }
 
