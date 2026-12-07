@@ -1,0 +1,66 @@
+{
+  "scope": "ChatKit workflow state admission and reopening",
+  "source": "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+  "status": "qualified_sealed",
+  "installed_at_test": 704,
+  "previous_native": "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb",
+  "native": "1b4007120071b10b64d78e627754605bcad7796686d778d5e227ab13e95cd850",
+  "protocol": "e50fbc6c8d152bae2966a870b8b355dcc72a1d09fee71ac4875ff4e33a40ef3f",
+  "manifest": "42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c",
+  "predecessor_manifest": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
+  "strict_evals_clients": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+    "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf"
+  },
+  "capacity_witnesses": {
+    "primary": "931a9e85964a39a711b06a95d52dd3b619caef65728444a6db4fad961aa4b4b6",
+    "light": "fafdb4d04af9c3e87a3653b85583d422f696974ad13a0860e03ee547ebf6148b"
+  },
+  "signed_profiles": {
+    "primary": "7d9622aed4522c11633e2b292fbf8188969820610e61e5d5e0a122878add4dd2",
+    "light": "51b33643d819989538f9399fca84e308b27d1cad0c1317eb746663a14efb25df"
+  },
+  "predecessor_profiles": {
+    "primary": "a12883c2db85a8efae78f72c57a2ad478035fa38a131158f06c8068517473db0",
+    "light": "79f6afca9a61839f2dc3ab94b6aebe6798096a98614d16b94f070361f71cea20"
+  },
+  "reconstructed": true,
+  "negative_controls": {
+    "primary/lost-client-outcome": "ChatKit thread state admission differs from this capacity",
+    "primary/wrong-retained-program": "ChatKit thread state admission differs from this capacity",
+    "primary/missing-role-observation": "ChatKit thread state admission differs from this capacity",
+    "primary/missing-physical-start": "ChatKit thread state admission differs from this capacity",
+    "primary/wrong-command": "ChatKit thread state admission differs from this capacity",
+    "primary/wrong-capability": "ChatKit thread state admission differs from this capacity",
+    "primary/changed-default": "ChatKit thread state admission differs from this capacity",
+    "primary/absent-prior-read": "ChatKit thread state admission differs from this capacity",
+    "primary/other-lease": "ChatKit thread state admission differs from this capacity",
+    "primary/failed-cleanup": "ChatKit thread state admission differs from this capacity",
+    "primary/absent-receipt": "ChatKit thread state admission differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "ChatKit thread state admission differs from this capacity",
+    "light/wrong-retained-program": "ChatKit thread state admission differs from this capacity",
+    "light/missing-role-observation": "ChatKit thread state admission differs from this capacity",
+    "light/missing-physical-start": "ChatKit thread state admission differs from this capacity",
+    "light/wrong-command": "ChatKit thread state admission differs from this capacity",
+    "light/wrong-capability": "ChatKit thread state admission differs from this capacity",
+    "light/changed-default": "ChatKit thread state admission differs from this capacity",
+    "light/absent-prior-read": "ChatKit thread state admission differs from this capacity",
+    "light/other-lease": "ChatKit thread state admission differs from this capacity",
+    "light/failed-cleanup": "ChatKit thread state admission differs from this capacity",
+    "light/absent-receipt": "ChatKit thread state admission differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "targeted_business": "a6d27ce122f5a7002366bcf6a0e7dcf74ed5fa86a5b7d83e3f2c998b32ed8eac",
+  "source_units": {
+    "src/server/chatkit_actions.cpp": "71796c9b3973f3beadacc67b4003f35475d2ab44cad9f6f0c555d0a8298ff35b",
+    "src/server/chatkit_client.cpp": "df7e68b7bbddd27455d998318ed074b95c2633064e153073cd1c64e1b6308484"
+  },
+  "reader_sha256": "f4b37cfd2defda752c156ca9301224be2ea672c422339db885064f3e2f33e0c6",
+  "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "issued": false
+}

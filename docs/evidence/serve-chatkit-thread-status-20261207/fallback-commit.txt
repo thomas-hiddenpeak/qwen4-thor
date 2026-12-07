@@ -1,0 +1,6 @@
+tree 962c48e4a3e5e92c61020f3106252002f6b196f8
+parent 60c8b4c795cb6f7675370d54ec460a981a3975d2
+author Thomas <thomashiddenpeak@gmail.com> 1796632293 +0800
+committer Thomas <thomashiddenpeak@gmail.com> 1796632293 +0800
+
+Preserve locked ChatKit input across the independent rev704 rollback lineage

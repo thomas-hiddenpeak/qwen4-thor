@@ -27023,7 +27023,7 @@
       "Q01",
       "Q02"
     ],
-    "state": "candidate_native_business_verified_independent_fallback_pending",
+    "state": "both_independent_programs_sealed_managed_switch_pending",
     "installed_revision": 704,
     "models_started": 2,
     "client_requests": 64,
@@ -27034,6 +27034,14 @@
     ],
     "input_operations": 4,
     "evidence": "evidence/serve-chatkit-thread-status-20261207/business.json",
-    "cpu": "evidence/serve-chatkit-thread-status-20261207/cpu.json"
+    "cpu": "evidence/serve-chatkit-thread-status-20261207/cpu.json",
+    "candidate_and_retained_model_starts": 4,
+    "candidate_and_retained_client_requests": 128,
+    "automatic_fallback_business": "evidence/serve-chatkit-thread-status-20261207/fallback-business.json",
+    "qualified_packages": [
+      "evidence/serve-chatkit-thread-status-20261207/primary-capacity.json",
+      "evidence/serve-chatkit-thread-status-20261207/fallback-capacity.json"
+    ],
+    "reader_replay": "evidence/serve-chatkit-thread-status-20261207/sealed-clients.json"
   }
 }

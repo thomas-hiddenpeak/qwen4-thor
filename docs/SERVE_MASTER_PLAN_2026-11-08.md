@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+ChatKit 主程序和独立回退程序均已封装。两份程序各自的主、轻配置都验证了锁定与关闭状态的四条输入拒绝路径，重新开放后均从原对话答出发行号 704。两个原生版本累计启动四次，处理 128 条业务请求。两包内的 Evals 客户端也已用四版 Python、两版 Node SDK 回放已登记的评分记录。实机默认登记为 rev704，托管切换另行验收。 [独立回退业务](evidence/serve-chatkit-thread-status-20261207/fallback-business.json) · [主包](evidence/serve-chatkit-thread-status-20261207/primary-capacity.json) · [回退包](evidence/serve-chatkit-thread-status-20261207/fallback-capacity.json) · [随包客户端](evidence/serve-chatkit-thread-status-20261207/sealed-clients.json)
+
 ChatKit 工作流可以锁定、关闭和重新开放线程。主、轻两档各验证八次输入拒绝，覆盖新增消息、重试、工具结果和结构化输入。只读历史保持原条目 ID。重新开放后，模型从原线程再次答出发行号 704。六项 CPU 检查与 64 条实机业务请求通过。设备登记仍为 rev704，独立回退程序的状态继承和新包登记待验。 [定向检查](evidence/serve-chatkit-thread-status-20261207/cpu.json) · [Thor 业务记录](evidence/serve-chatkit-thread-status-20261207/business.json)
 
 Python 的 Evals 分页读取器现在遵守非空末页的 `has_more=false`。显式请求下一页会在本地结束。同步、异步客户端都能识别服务器重发的游标，包括从原游标恢复后再次遇到它。同一页发起两次独立重试仍能读取下一页。四版 SDK 各通过 7 项针对性测试；循环和终页错误使用既有设备回包构造，在离线传输上复现。 该修复以独立客户端交付。 [分页验证](evidence/serve-eval-python-cursors-20261207/checks.json)
