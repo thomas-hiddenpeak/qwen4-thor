@@ -14708,6 +14708,13 @@
         "registered_revision": 684,
         "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
       },
+      "drm_fdinfo_observation_20261207": {
+        "cpu_evidence": "evidence/serve-resource-drm-fdinfo-20261207/cpu.json",
+        "qualified_cpu_tests": 5,
+        "observer_lifecycle_cases": 5,
+        "hardware_observation": "pending",
+        "physical_limit_proved": false
+      },
       "nvmap_allocation_visibility_20261207": {
         "evidence": "evidence/serve-resource-nvmap-20261207/device.json",
         "observed": true,
