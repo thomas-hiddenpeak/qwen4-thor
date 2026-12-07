@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+Thor 已登记 rev710。主包和独立回退包均随附 Chat 流式客户端。两份实际服务各处理一条混合工具请求和一条结果回填请求，官方 Python SDK 从对应安装目录还原工具调用，用户收到的回答包含两份项目文档的实际内容指纹。登记期间模型启动 0 次，服务意图为 STOPPED。 [实机发行与回退](evidence/serve-chat-reader-delivery-20261207/issued.json)
+
 同一份旧版 Word 在 Responses 计数时得到 485 个输入 token，生成时上报 487。已定位到 LibreOffice 每次导出的中间文件摘要进入了模型提示。候选保留快照中的原始和转换摘要，提示使用原件摘要、转换器信息和文档正文。用实机保存的请求在 Thor 的 CPU 上重新转换四次，提示逐字节一致，原生分词均为 421。损坏文档的 400 和结构化读取正确段落已在修复前的程序上实测。自由文本返回的 502、发行包的 GPU 复核及真实音频 ID 续聊仍待验收。 [CPU 复现与修复](evidence/serve-word-prompt-parity-20261208/cpu.json) · [实机逐次结果](evidence/serve-word-prompt-parity-20261208/http.json)
 
 Chat 主包和回退包已用常规打包入口装入 Python 与 Node 两种客户端。旧版 Python 双文件包可原样重封。两份新安装均通过 10 个客户端文件的校验，并用两种语言逐字节读回七路留存音频。设备登记与新原生程序的业务短验另行核对。[安装与回放证据](evidence/serve-chat-audio-readers-20261207/packages.json)
@@ -2569,12 +2571,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev708**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev708 发行回执](evidence/serve-chatkit-history-scope-20261207/issued.json)
+本机登记的发行版本为 **rev710**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev710 发行回执](evidence/serve-chat-reader-delivery-20261207/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35` |
-| 回退服务包清单 | `f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0` |
+| 主服务包清单 | `0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5` |
+| 回退服务包清单 | `0b35daebe54d2b64cfeede04798891958f3f1430f3611ceff7de9ce85ee52251` |
 | 默认引擎 | `c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。

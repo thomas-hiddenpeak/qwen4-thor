@@ -1,0 +1,110 @@
+{
+  "scope": "Installed strict Python SDK in two separate, real managed service instances on the same lease. Native private loopback gateway.",
+  "physical_revision_during_short_test": 708,
+  "model_starts": 2,
+  "chats": 4,
+  "tool_executions": 4,
+  "roles": {
+    "fallback": {
+      "package": "0b35daebe54d2b64cfeede04798891958f3f1430f3611ceff7de9ce85ee52251",
+      "engine": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+      "sdk": "3.55.1",
+      "model_starts": 1,
+      "chat_requests": 2,
+      "project_documents_sha256_prefix": {
+        "docs/MODEL.md": "74092694",
+        "docs/ARCHITECTURE.md": "ae0b4c29"
+      },
+      "answer": "74092694 ae0b4c29",
+      "traces": [
+        {
+          "id": "chat-dist-f021c96d77f74d448d63522f3c065b43",
+          "operation": "mixed",
+          "status": 200,
+          "sha256": "dc800c1cf48699e5bf09c1ac895691f23cbfceeebfd42871882ace71cd3f795f",
+          "finish": "tool_calls",
+          "usage": {
+            "prompt_tokens": 779,
+            "completion_tokens": 95,
+            "total_tokens": 874
+          }
+        },
+        {
+          "id": "chat-dist-4d08ed7f5e9a4c04909bb401a9ffde7a",
+          "operation": "receipts",
+          "status": 200,
+          "sha256": "628f6a7d5bb57634dd7a2a7679d1b261fca15969ae5b350a5ffbd4b274548ef4",
+          "finish": "stop",
+          "usage": {
+            "prompt_tokens": 1102,
+            "completion_tokens": 16,
+            "total_tokens": 1118,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        }
+      ],
+      "receipt": "879e522df70807ca349419b3ed76d384fab2ee9c1d54a79b123c375b96ea3230",
+      "normal_stop": true,
+      "origin_sha256": "ddf71a2ecb7f3bf9f4ca20b8ba87ff9bb300db3e0838c661f0ccff3bd40347d6",
+      "service_decision_sha256": "7217d68a2ad7a1a0172a0b95d0b9247eb2a4f19740e9e391fcb1552a3c087327"
+    },
+    "primary": {
+      "package": "0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5",
+      "engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+      "sdk": "3.55.1",
+      "model_starts": 1,
+      "chat_requests": 2,
+      "project_documents_sha256_prefix": {
+        "docs/MODEL.md": "74092694",
+        "docs/ARCHITECTURE.md": "ae0b4c29"
+      },
+      "answer": "74092694 ae0b4c29",
+      "traces": [
+        {
+          "id": "chat-dist-f39d99f37eeb4016b8a5d4e0ce3773d2",
+          "operation": "mixed",
+          "status": 200,
+          "sha256": "6aa7626b190db75501aa2ef655c46c2c07e01af490a241ea29396480cbd5fbed",
+          "finish": "tool_calls",
+          "usage": {
+            "prompt_tokens": 779,
+            "completion_tokens": 95,
+            "total_tokens": 874
+          }
+        },
+        {
+          "id": "chat-dist-4df5bbd62c04453aa629e4af71405965",
+          "operation": "receipts",
+          "status": 200,
+          "sha256": "59ce5788325c21b5866920f4d8723e8df3952ea6a228c85973b38e1ec71fdf05",
+          "finish": "stop",
+          "usage": {
+            "prompt_tokens": 1102,
+            "completion_tokens": 16,
+            "total_tokens": 1118,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        }
+      ],
+      "receipt": "de0be5995c6119602c081e39b361aec4f85a50f71566d122d5b42f81dfe44394",
+      "normal_stop": true,
+      "origin_sha256": "73cf007860486ad0d9008b50c15396ab01abbd585a2729b3366cc40caf08ed8e",
+      "service_decision_sha256": "8eff07205c3544780ea0fa5c8cc3ceb4f09b3b112dbf4bb319ae02f31bb0ac5f"
+    }
+  },
+  "injected_faults": 0,
+  "strict_samples": 302,
+  "lease": "a3d081cc813790ed76d84997ae749487db6b95224620593fbf60be78ff57cbdc",
+  "original_result": "6a25b6eaf92eca331959a68c83a496ef008d7ddbbdac9005bf9dc558bdf7d86a",
+  "actor": "installed_business.py",
+  "actor_sha256": "b134a738788ee0b837e354d8850a28572f3a43a1f4fe3a1ef443eb20aadcd8a2",
+  "fixture_replay": "python -IB installed_business.py <bundle> <checkout> <new-output> --fixture-only",
+  "captures_sha256": "028dba37c938c4ae52bc2a6fb9744611527ad2204290e3901c279ba24da92d5a",
+  "protected_files": 20,
+  "customer_intent": "STOPPED",
+  "monitor_reaped": true
+}
