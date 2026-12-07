@@ -95,10 +95,9 @@ std::string Bytes(const char* path) {
   if (!in) throw std::runtime_error("original fixture");
   return std::string(std::istreambuf_iterator<char>(in), {});
 }
-std::string Prompt(const ResponsesExecution& run) {
+std::string Prompt(const ResponsesGenerationPlan& plan) {
   std::string prompt, param;
   std::vector<VisionItem> images;
-  const auto& plan = run.Generation();
   auto status = PrepareChatPrompt(
       plan.chat.Request(plan.generation_request), plan.chat.constraints,
       &prompt, &images, &param, nullptr, nullptr, false,
@@ -107,6 +106,9 @@ std::string Prompt(const ResponsesExecution& run) {
       plan.chat.prepared_source_data);
   if (!status) throw std::runtime_error(status.message());
   return prompt;
+}
+std::string Prompt(const ResponsesExecution& run) {
+  return Prompt(run.Generation());
 }
 bool FinishFixture(ResponsesExecution& run, int64_t completed = 43) {
   std::string wire;
@@ -121,6 +123,29 @@ constexpr auto kSheetFixture =
     R"({"summary":"CPU step receipt fixture: alpha 42 and beta 7",)"
     R"("headers":["name: row label","value: quantity"]})";
 }  // namespace
+
+Q4T_TEST(responses_legacy_document_count_and_generation_share_source_prompt) {
+  Fixture fixture;
+  ObjectStore objects(fixture.objects);
+  const auto word = Bytes("file_legacy/word.doc");
+  const auto id = Upload(objects, word, "word.doc");
+  const auto request = Request(Stored(id));
+  auto counting = fixture.config;
+  counting.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan counted;
+  Q4T_CHECK(Ok(PrepareResponsesTokenCount(request, counting, objects, Access(),
+                                         &envelope, &counted)));
+  ResponsesExecution execution(objects);
+  Q4T_CHECK(Ok(execution.Prepare(request, fixture.config, Access(), 42)));
+  const auto prompt = Prompt(execution);
+  Q4T_CHECK(prompt == Prompt(counted));
+  Q4T_CHECK(prompt.find(Digest(word)) != std::string::npos &&
+            prompt.find("Real second paragraph") != std::string::npos &&
+            prompt.find("libreofficekit") != std::string::npos &&
+            prompt.find("output_sha256") == std::string::npos);
+  return true;
+}
 
 Q4T_TEST(evals_reopen_deleted_file_history_uses_owned_snapshot) {
   Fixture fixture;

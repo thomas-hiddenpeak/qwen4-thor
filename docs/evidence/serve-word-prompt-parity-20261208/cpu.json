@@ -1,0 +1,126 @@
+{
+  "scope": "Independent native Responses count and generation, same saved HTTP inputs, actual Word converter and original Qwen tokenizer, without model loading.",
+  "native": {
+    "original-01": [
+      {
+        "case": "1-count",
+        "tokens": 477,
+        "bytes": 1900,
+        "prompt_sha256": "e5156b9ea95c1da2421371c3d533bcda2e5f3382b45d5cabb90e509530cb372b"
+      },
+      {
+        "case": "2-document",
+        "tokens": 487,
+        "bytes": 1900,
+        "prompt_sha256": "a799a60e10df312f3f9926f0d4db0d393173b3d873bfe14613de1c580421075f"
+      },
+      {
+        "case": "3-count",
+        "tokens": 482,
+        "bytes": 1900,
+        "prompt_sha256": "b83ae79ef034c0f479ffa2c8007a641df9a3f80ef509fb3e799afceb781f0c5b"
+      },
+      {
+        "case": "4-document",
+        "tokens": 488,
+        "bytes": 1900,
+        "prompt_sha256": "5ddd579140395a0f764908eafb4b53d2b2f81bd1c81960cac90d189002b9b65f"
+      }
+    ],
+    "corrected-01": [
+      {
+        "case": "1-count",
+        "tokens": 421,
+        "bytes": 1817,
+        "prompt_sha256": "94e92d943196b9ec3665b8de0674c2269ebc25ca054a517d3724b561833bfc27"
+      },
+      {
+        "case": "2-document",
+        "tokens": 421,
+        "bytes": 1817,
+        "prompt_sha256": "94e92d943196b9ec3665b8de0674c2269ebc25ca054a517d3724b561833bfc27"
+      },
+      {
+        "case": "3-count",
+        "tokens": 421,
+        "bytes": 1817,
+        "prompt_sha256": "94e92d943196b9ec3665b8de0674c2269ebc25ca054a517d3724b561833bfc27"
+      },
+      {
+        "case": "4-document",
+        "tokens": 421,
+        "bytes": 1817,
+        "prompt_sha256": "94e92d943196b9ec3665b8de0674c2269ebc25ca054a517d3724b561833bfc27"
+      }
+    ],
+    "native_input": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7",
+    "model_starts": 0,
+    "warnings": 0
+  },
+  "host": {
+    "cases": {
+      "original-responses_legacy_document_count_and_generation_share_source_prompt": {
+        "exit": 1,
+        "sha256": "0fdcb640adbb3d80a82083316a1e88b0c8779cd027bf5dc99426136034bcdd63"
+      },
+      "corrected-responses_legacy_document_count_and_generation_share_source_prompt": {
+        "exit": 0,
+        "sha256": "384bff013738d1c1a2afd84a9c98d846df0e495765c03be2e993a8e1811a0210"
+      },
+      "corrected-file_snapshot_real_nested_pages_conversion_and_restart_without_codecs": {
+        "exit": 0,
+        "sha256": "d8113171877b248963e470853fbd82b89662ffb895de8ede8cbf2db534e77ea2"
+      },
+      "corrected-file_snapshot_real_sheets_and_private_indirect_source_are_exact": {
+        "exit": 0,
+        "sha256": "282bbfec7d3e314d86528e35225c85d0b6b5db9e75d01bbcd73717a7c391fdbb"
+      }
+    },
+    "verified_objects": 781,
+    "archive_sha256": "3034f1fb924fc0b6709815c600b51bbea5939bd1a043000aa346b1604860376d",
+    "retained_host_commit": "83d8dad32c8b768958fa8cfa8cd750bbe01f40f3",
+    "source_deltas": [
+      "src/server/file_expansion.cpp",
+      "src/server/file_legacy.cpp",
+      "src/server/file_source.cpp"
+    ],
+    "model_starts": 0,
+    "compile_warnings": 0
+  },
+  "tokenizer_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+  "model_manifest_sha256": "82a3edabab61f8b6d4844877ba7cc21e7cc85608e147655fea0af7e14bf710fc",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "test_source": "e455e9cc9e01bc08668d28667586406127b30767fe1e35ca0dc1eb7986471d78",
+  "loopback_tls": {
+    "scope": "CPU loopback response fixture, actual pinned SDK and PCM read from the prior GPU response",
+    "models": 0,
+    "real_llm_continuations": 0,
+    "loopback_requests": [
+      {
+        "model": "qwen3.8-flash-next",
+        "audio_history_fields": [
+          "id"
+        ],
+        "tls": "TLSv1.3"
+      }
+    ],
+    "sdk": "7.47.0",
+    "actual_audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+    "audio_bytes": 99840,
+    "source_wire_sha256": "7b86d1140efc93578a1bbe7c9bd8d3abc13f8eb18ac380d25d23fbc61f773224",
+    "source_transcript": "Real second paragraph",
+    "installed_node": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "source_leaf_rejection": true
+  },
+  "standalone_compiler_setup": "The initial attempt to link the entire host test translation unit to the production binary required test-only worker selectors. The native prompt measurement and host suite subsequently ran as separate verified entry points."
+}

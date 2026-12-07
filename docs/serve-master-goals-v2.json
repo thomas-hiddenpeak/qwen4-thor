@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -27133,5 +27133,22 @@
     "installed_revision": 708,
     "issue": "evidence/serve-chatkit-history-scope-20261207/issued.json",
     "manual_rollback_revision": 706
+  },
+  "office_prompt_stability_20261208": {
+    "tasks": [
+      "A07",
+      "A12",
+      "Q01",
+      "Q02"
+    ],
+    "cpu": "evidence/serve-word-prompt-parity-20261208/cpu.json",
+    "live_before_correction": "evidence/serve-word-prompt-parity-20261208/http.json",
+    "phase": "targeted_cpu_verified",
+    "pending": [
+      "HTTP parity using corrected native program",
+      "Free-text Word document returned 502 after refusal closing frame",
+      "Live assistant audio history continued with only its ID through a CA-signed TLS endpoint",
+      "Role package validation and registration"
+    ]
   }
 }

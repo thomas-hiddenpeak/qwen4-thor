@@ -203,13 +203,14 @@ const FileSheetAugmentation* Summary(const FileInputSnapshot& file,
     if (generated.sheet_index == index) return &generated;
   return nullptr;
 }
-Json Conversion(const FileDocumentConversion& conversion) {
+// Office exports can contain different bytes on each conversion. The snapshot
+// retains the export digest. Model prompts identify the original file by SHA.
+Json PromptConversion(const FileDocumentConversion& conversion) {
   return Object({{"codec", String(conversion.codec)},
                  {"product", String(conversion.product)},
                  {"version", String(conversion.version)},
                  {"build_id", String(conversion.build_id)},
-                 {"output_format", String(conversion.output_format)},
-                 {"output_sha256", String(conversion.output_sha256)}});
+                 {"output_format", String(conversion.output_format)}});
 }
 Json Source(const FileInputSnapshot& file) {
   auto result = Object({{"filename", String(file.source.content.filename)},
@@ -217,7 +218,7 @@ Json Source(const FileInputSnapshot& file) {
   if (!file.source.content.file_id.empty())
     Set(&result, "file_id", String(file.source.content.file_id));
   if (!file.document.conversion.codec.empty())
-    Set(&result, "conversion", Conversion(file.document.conversion));
+    Set(&result, "conversion", PromptConversion(file.document.conversion));
   auto embedded = Array();
   for (const auto& child : file.document.embedded) {
     auto path = Array();
@@ -225,7 +226,7 @@ Json Source(const FileInputSnapshot& file) {
     embedded.array.push_back(
         Object({{"path", std::move(path)},
                 {"sha256", String(child.source_sha256)},
-                {"conversion", Conversion(child.conversion)}}));
+                {"conversion", PromptConversion(child.conversion)}}));
   }
   if (!embedded.array.empty()) Set(&result, "embedded", std::move(embedded));
   // No URLs or shortcut queries: provenance may contain signed credentials.
