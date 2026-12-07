@@ -1,5 +1,9 @@
 # 当前状态（2026-12-08）
 
+12 月 8 日复查，jtop 和相机服务均已停用并取消开机启动，风扇控制正常，/dev/media0 没有使用者。11 月的 127,680 份路由器调试转储已按天无损归档，净释放 85.34 GiB。真实 NVML 失能冷启动按用户安排继续暂缓。 [设备清理记录](evidence/serve-chat-sse-framing-20261208/host-maintenance.json)
+
+Thor 已登记 rev714。两份受管包各用包内 Node SDK 7.47 客户端接收真实 PCM 音频流，再由 Python 客户端只凭音频 ID 续聊。两次启动共完成四个 Chat 请求。登记保留了 STOPPED 意图、13 份客户与恢复状态，以及可人工回退的 rev712 主包。 [实机回执](evidence/serve-chat-sse-framing-20261208/issued.json)
+
 Realtime 凭据候选已通过 Thor 实机短验。六个官方 Python 和 Node SDK 均从
 `POST /v1/realtime/sessions` 读到旧版字段及 OpenAPI 声明的输出模态、音频配置
 和实际 token 预算。Node 使用签发的凭据建立 WebSocket，模型答出 `42` 并正常关闭。
@@ -2585,12 +2589,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev712**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev712 发行回执](evidence/serve-word-prompt-parity-20261208/issued.json)
+本机登记的发行版本为 **rev714**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev714 发行回执](evidence/serve-chat-sse-framing-20261208/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6` |
-| 回退服务包清单 | `61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445` |
+| 主服务包清单 | `d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6` |
+| 回退服务包清单 | `4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d` |
 | 默认引擎 | `e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。

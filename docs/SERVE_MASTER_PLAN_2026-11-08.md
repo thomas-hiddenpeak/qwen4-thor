@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev714。两份受管包各用包内 Node SDK 7.47 客户端接收真实 PCM 音频流，再由 Python 客户端只凭音频 ID 续聊。两次启动共完成四个 Chat 请求。登记保留了 STOPPED 意图、13 份客户与恢复状态，以及可人工回退的 rev712 主包。 [实机回执](evidence/serve-chat-sse-framing-20261208/issued.json)
+
 Thor 已登记 rev712。主包和独立回退包均能读取旧版 Word、返回一致的 421 个输入 token，并通过包内 Python 与 Node 客户端从语音 ID 续聊。登记保留 STOPPED 意图和 13 份客户与恢复文件。原 rev710 主包保留供人工回退。 [实机发行与回退](evidence/serve-word-prompt-parity-20261208/issued.json)
 
 A12 的 Chat 客户端现可处理 CR、LF、CRLF 和开头的 UTF-8 BOM。官方 Node SDK 6.34 和 7.47 均已用同一份真实音频完成回放，使用量、结束帧与原始响应摘要逐项核对。Q03 已验证主包和独立回退包随附的客户端。[验收记录](evidence/serve-chat-sse-framing-20261208/installed-http.json)

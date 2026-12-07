@@ -1,0 +1,161 @@
+{
+  "source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+  "status": "PASS",
+  "model_starts": 2,
+  "chat_requests": 4,
+  "source_predecessor_revision": 712,
+  "clients": [
+    "Distributed Node reader with openai 7.47.0",
+    "Distributed Python standard-library reader"
+  ],
+  "tasks": [
+    "Node streamed native PCM to completion",
+    "Python continued using the assistant audio ID only"
+  ],
+  "packages": {
+    "fallback": {
+      "package": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+      "binary": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+      "client_sha256": "343a9f3e22f8a8e5a31e5a95e944b29e689bc4437adbfeb4a084dcd0e059ab09",
+      "model_generation": 1,
+      "normal_stop": true,
+      "ports_free": true,
+      "no_remaining_children": true,
+      "responses": {
+        "audio": {
+          "bytes": 138118,
+          "sha256": "e30f7e2a3385ab2d91a2fbae1571f02404b7d9c3404132538d4a6828bdce3ed0",
+          "request_sha256": "79206ed223cbbec48e538ecd31a82efc8841747f2e31fc41f4f4e6b08778f90f",
+          "stream": true
+        },
+        "continuation": {
+          "bytes": 348,
+          "sha256": "983f55ac8580871f24df4c799e961737e7f07eaf06e27fcde861bb279d27c4e7",
+          "request_sha256": "cb9b5f22dbdb8335757d402ec6178b86691fcbd7a062b5b8c1b2abba426e1622",
+          "stream": false
+        }
+      },
+      "metrics": {
+        "mode": "live",
+        "status": "PASS",
+        "requests": 2,
+        "chat_requests": 2,
+        "node_sdk": "7.47.0",
+        "native_expiry_only_frames": 1,
+        "sse_events": 18,
+        "sse_terminal_and_eof": true,
+        "pcm_bytes": 99840,
+        "pcm_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+        "pcm_rms": 2630.5823568247506,
+        "audio_tokens": 416,
+        "audio_total_tokens": 521,
+        "transcript": "Real second paragraph",
+        "answer": "Real second paragraph",
+        "followup_usage": 107,
+        "history_fields": [
+          "id"
+        ],
+        "audio_wire": "e30f7e2a3385ab2d91a2fbae1571f02404b7d9c3404132538d4a6828bdce3ed0",
+        "continuation_wire": "983f55ac8580871f24df4c799e961737e7f07eaf06e27fcde861bb279d27c4e7"
+      }
+    },
+    "primary": {
+      "package": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+      "binary": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+      "client_sha256": "813825b85d822eb573daab487e4bab335ceae195434c25cd0a59d7e9e2904483",
+      "model_generation": 1,
+      "normal_stop": true,
+      "ports_free": true,
+      "no_remaining_children": true,
+      "responses": {
+        "audio": {
+          "bytes": 138102,
+          "sha256": "0937ea42fe62b96642e62199e500f2ac33be9106698c5f012393adfa52e037ff",
+          "request_sha256": "b78ca71771629d70b551259ec4a7e4ac97fc2caeb31cd77772be520dc2adb377",
+          "stream": true
+        },
+        "continuation": {
+          "bytes": 348,
+          "sha256": "dc26bfe7ee4ccd80a8632a81a2f9dc20083026949b8bef6f3da680f512661195",
+          "request_sha256": "7e02d9b428ccde1fe0ffd09392b669a63fc97b9a7d75c25e5350d5fb05fbb5ae",
+          "stream": false
+        }
+      },
+      "metrics": {
+        "mode": "live",
+        "status": "PASS",
+        "requests": 2,
+        "chat_requests": 2,
+        "node_sdk": "7.47.0",
+        "native_expiry_only_frames": 1,
+        "sse_events": 18,
+        "sse_terminal_and_eof": true,
+        "pcm_bytes": 99840,
+        "pcm_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+        "pcm_rms": 2630.5823568247506,
+        "audio_tokens": 416,
+        "audio_total_tokens": 521,
+        "transcript": "Real second paragraph",
+        "answer": "Real second paragraph",
+        "followup_usage": 107,
+        "history_fields": [
+          "id"
+        ],
+        "audio_wire": "0937ea42fe62b96642e62199e500f2ac33be9106698c5f012393adfa52e037ff",
+        "continuation_wire": "dc26bfe7ee4ccd80a8632a81a2f9dc20083026949b8bef6f3da680f512661195"
+      }
+    }
+  },
+  "protected_files": 20,
+  "strict_samples": 329,
+  "lease_sha256": "acb4b6aab50ab1f1183942523b89eb365c820d07c3984785a43972e0b9bf9615",
+  "lease_held_for_both": true,
+  "queries_finished_and_reaped": true,
+  "wire_archive": "managed-wires.json.gz",
+  "wire_archive_sha256": "d1b15a330495dc92f39155fbaec8b621addd17b7092d88838d72715b467801e7",
+  "rehearsal": {
+    "type": "retained predecessor responses",
+    "http_requests": 4,
+    "model_starts": 0
+  },
+  "client_accounting": {
+    "roles": {
+      "primary": {
+        "admitted": 2,
+        "settled_tokens": 628,
+        "other_client_admitted": 0,
+        "other_client_settled_tokens": 0,
+        "service_manifest": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+        "journal_sha256": "6616ecb27cd45195365fb96727eb1cefdc3b967fae53099b3be1e36b0879e7ce",
+        "response_usage": {
+          "audio": 521,
+          "continuation": 107
+        },
+        "response_sha256": {
+          "audio": "0937ea42fe62b96642e62199e500f2ac33be9106698c5f012393adfa52e037ff",
+          "continuation": "dc26bfe7ee4ccd80a8632a81a2f9dc20083026949b8bef6f3da680f512661195"
+        }
+      },
+      "fallback": {
+        "admitted": 2,
+        "settled_tokens": 628,
+        "other_client_admitted": 0,
+        "other_client_settled_tokens": 0,
+        "service_manifest": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+        "journal_sha256": "41f0099671057927e0f47ed5e9eec576e9ee97d73fd4529c830cc7b97162e1cd",
+        "response_usage": {
+          "audio": 521,
+          "continuation": 107
+        },
+        "response_sha256": {
+          "audio": "e30f7e2a3385ab2d91a2fbae1571f02404b7d9c3404132538d4a6828bdce3ed0",
+          "continuation": "983f55ac8580871f24df4c799e961737e7f07eaf06e27fcde861bb279d27c4e7"
+        }
+      }
+    },
+    "source": "terminal HTTP usage and sealed per-client ledger",
+    "wrong_token_wrong_owner_duplicate_rejected": true,
+    "rolling_window_control": true,
+    "additional_http_requests": 0
+  }
+}
