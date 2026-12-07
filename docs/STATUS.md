@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+新准备的受管包可随支持用量终态的 Chat 服务分发标准库 Python 流读取器。原主包和回退包均缺少这两个文件。10 项 CPU 检查通过，包含从独立安装目录读取真实混合工具流、完整性检查以及从旧包重新打包。两份实际程序的封包与交付继续。[打包与旧版回退检查](evidence/serve-chat-reader-delivery-20261207/cpu.json)
+
 Chat 完成响应、已存响应和 SSE 现在都有函数工具、自定义工具、推理字段和引用的类型声明。6 个官方 SDK 各读回 9 份历史 HTTP 响应中的 114 个 JSON 对象。4 版 Python 的严格模型拒收混合自定义工具流，使用同一个 SDK 的字节流和项目解析器可以按索引还原两项调用，并拒绝截断和类型不符的流。主包与回退包在私有副本上均通过声明校验，设备登记仍使用原声明。[实机响应回放与发行声明校验](evidence/serve-chat-wire-contract-20261207/result.json)
 
 一次受控网关故障触发监护器切换到另一份已验收封包。切换前签发的三张浏览器凭据继续生效，真实线程的四个原始条目保留，前后两次续聊后共有八个条目。两次回答均返回此前查询的发行号 704，独立流式对话答出 42。切换短验共两次模型启动、25 条请求。独立回退包另以一次启动、14 条请求完成验收。 长稳和整机 NVML 冷启动入口已核对。 [切换实测](evidence/serve-chatkit-history-scope-20261207/candidate-managed.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/retained-managed.json) · [运维检查](evidence/serve-chatkit-history-scope-20261207/operator-checks.json)
