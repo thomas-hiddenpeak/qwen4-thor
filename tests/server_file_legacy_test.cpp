@@ -181,13 +181,19 @@ Q4T_TEST(file_legacy_actual_ppt_slide_order) {
 }
 Q4T_TEST(file_legacy_corrupt_input_is_local_and_next_document_works) {
   Fixture fixture;
+  // Delay the cleanup worker before its request is sent. The converter has
+  // already returned the bad-document result and the caller is still live.
+  size_t starts = 0;
+  fixture.control.worker_started = [&] {
+    if (++starts == 2) std::this_thread::sleep_for(250ms);
+  };
   auto input = Input("word.doc");
   input.bytes.resize(32);
   FileDocument output;
   output.text = "stale";
   Q4T_CHECK(fixture.Read(input, &output).http_status == 400 &&
             output.text.empty() && output.source_sha256.empty() &&
-            fixture.Clean());
+            fixture.Clean() && starts == 2);
   Q4T_CHECK(fixture.Read(Input("word.doc"), &output).ok() && fixture.Clean());
   return true;
 }

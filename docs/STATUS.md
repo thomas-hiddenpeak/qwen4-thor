@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+向量快照丢失提交回执后，恢复读取现用正常对象存储时限。旧文档转换出错时，仍有效的请求可在自身时限内清理工作区。定向延迟复现了两个 CI 故障，修复后两项复现与三项相邻保护测试通过。发行包待验证。[故障与恢复证据](evidence/serve-worker-recovery-deadlines-20261207/result.json)
+
 Chat 完成响应、已存响应和 SSE 现在都有函数工具、自定义工具、推理字段和引用的类型声明。6 个官方 SDK 各读回 9 份历史 HTTP 响应中的 114 个 JSON 对象。4 版 Python 的严格模型拒收混合自定义工具流，使用同一个 SDK 的字节流和项目解析器可以按索引还原两项调用，并拒绝截断和类型不符的流。主包与回退包在私有副本上均通过声明校验，设备登记仍使用原声明。[实机响应回放与发行声明校验](evidence/serve-chat-wire-contract-20261207/result.json)
 
 一次受控网关故障触发监护器切换到另一份已验收封包。切换前签发的三张浏览器凭据继续生效，真实线程的四个原始条目保留，前后两次续聊后共有八个条目。两次回答均返回此前查询的发行号 704，独立流式对话答出 42。切换短验共两次模型启动、25 条请求。独立回退包另以一次启动、14 条请求完成验收。 长稳和整机 NVML 冷启动入口已核对。 [切换实测](evidence/serve-chatkit-history-scope-20261207/candidate-managed.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/retained-managed.json) · [运维检查](evidence/serve-chatkit-history-scope-20261207/operator-checks.json)

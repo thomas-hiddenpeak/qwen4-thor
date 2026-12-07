@@ -211,10 +211,16 @@ ObjectReply ParseLegacyFileDocument(const FileInputContent& input,
     clean.operation = Operation::kClean;
     auto cleanup_access = bounded;
     auto cleanup_control = control;
-    if (!reply.ok()) {
+    // Invalid input can leave a live request with time to remove its workspace.
+    // A cancelled or expiring request gets a short independent cleanup grace.
+    const auto grace = Clock::now() + 100ms;
+    if (!reply.ok() &&
+        (bounded.deadline <= grace ||
+         (access.cancelled && access.cancelled()) ||
+         (control.cancelled && control.cancelled()))) {
       cleanup_access.cancelled = {};
       cleanup_control.cancelled = {};
-      cleanup_access.deadline = Clock::now() + 100ms;
+      cleanup_access.deadline = grace;
     }
     bool cleaned_owner = false;
     auto cleanup = Exchange({}, options, cleanup_access, clean, &cleaned_owner,
