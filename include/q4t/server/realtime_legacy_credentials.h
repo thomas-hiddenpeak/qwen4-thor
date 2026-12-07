@@ -12,4 +12,7 @@ ObjectReply LegacyConversationCredential(const io::Json& body, io::Json* grant,
 io::Json LegacyConversationResource(const io::Json& session,
                                     const io::Json* requested_modalities,
                                     double temperature);
+io::Json LegacyConversationCredentialResource(
+    const io::Json& session, const io::Json* requested_modalities,
+    double temperature);
 }  // namespace q4t::server

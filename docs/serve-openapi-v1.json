@@ -21586,7 +21586,7 @@
                       ]
                     },
                     "input_audio_transcription": {
-                      "$ref": "serve-application-v1.schema.json#/$defs/realtime_198"
+                      "$ref": "serve-application-v1.schema.json#/$defs/realtime_508/properties/transcription"
                     },
                     "input_audio_noise_reduction": {
                       "$ref": "serve-application-v1.schema.json#/$defs/realtime_508/properties/noise_reduction"
@@ -21686,6 +21686,34 @@
                         "value",
                         "expires_at"
                       ]
+                    },
+                    "output_modalities": {
+                      "$ref": "serve-application-v1.schema.json#/$defs/realtime_187/properties/output_modalities"
+                    },
+                    "max_output_tokens": {
+                      "$ref": "serve-application-v1.schema.json#/$defs/realtime_187/properties/max_output_tokens"
+                    },
+                    "audio": {
+                      "$ref": "serve-application-v1.schema.json#/$defs/realtime_187/properties/audio",
+                      "properties": {
+                        "input": {
+                          "properties": {
+                            "transcription": {
+                              "type": "object"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "include": {
+                      "type": "array",
+                      "maxItems": 1,
+                      "items": {
+                        "const": "item.input_audio_transcription.logprobs"
+                      }
+                    },
+                    "expires_at": {
+                      "type": "integer"
                     }
                   },
                   "additionalProperties": false,
@@ -21694,7 +21722,10 @@
                     "id",
                     "object",
                     "temperature",
-                    "modalities"
+                    "modalities",
+                    "output_modalities",
+                    "max_output_tokens",
+                    "audio"
                   ]
                 }
               }
@@ -21768,7 +21799,7 @@
                     ]
                   },
                   "input_audio_transcription": {
-                    "$ref": "serve-application-v1.schema.json#/$defs/realtime_198"
+                    "$ref": "serve-application-v1.schema.json#/$defs/realtime_508/properties/transcription"
                   },
                   "input_audio_noise_reduction": {
                     "$ref": "serve-application-v1.schema.json#/$defs/realtime_508/properties/noise_reduction"

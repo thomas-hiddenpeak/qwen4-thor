@@ -110,6 +110,31 @@ class VoiceContract(unittest.TestCase):
                     {'client_secret':{'expires_at':{'seconds':15}}}, {'client_secret':{'value':'x'}}):
             self.assertFalse(wire.is_valid(bad), bad)
 
+    def test_legacy_conversation_credential_response_includes_effective_settings(self):
+        bundle = standalone_openapi(self.spec)
+        op = bundle['paths']['/v1/realtime/sessions']['post']
+        def validator(body):
+            schema = body['content']['application/json']['schema']
+            return Draft202012Validator({'components':bundle['components'], **schema})
+        request = validator(op['requestBody'])
+        response = validator(op['responses']['200'])
+        audio = {'input': {'format': {'type':'audio/pcmu'}, 'turn_detection':None},
+                 'output': {'format': {'type':'audio/pcma'}}}
+        resource = dict(id='sess_test', object='realtime.session',
+                        client_secret={'value':'example', 'expires_at':1000},
+                        temperature=.8, modalities=['text','audio'], output_modalities=['audio'],
+                        max_response_output_tokens=23, max_output_tokens=23,
+                        input_audio_transcription=None, audio=audio)
+        self.assertTrue(request.is_valid({'input_audio_transcription': None}))
+        self.assertTrue(response.is_valid(resource))
+        for field in ('output_modalities', 'max_output_tokens', 'audio'):
+            with self.subTest(field=field):
+                self.assertFalse(request.is_valid({field:resource[field]}))
+                self.assertFalse(response.is_valid({k:v for k,v in resource.items() if k != field}))
+        self.assertFalse(response.is_valid(dict(resource, audio={'input': {'transcription':None}})))
+        self.assertTrue(response.is_valid(dict(resource, audio={
+            'input': {'transcription': {'model':'whisper-1'}}})))
+
     def test_legacy_transcription_credentials_bind_format_and_expiry(self):
         op = self.paths['/v1/realtime/transcription_sessions']['post']
         bundled = standalone_openapi(self.spec)

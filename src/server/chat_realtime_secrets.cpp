@@ -135,8 +135,9 @@ void ChatServer::IssueRealtimeSecret(int fd, const HttpRequestHeaders& headers,
         MakeRealtimeCallbacks(client, legacy_temperature), bytes);
     reply = preview.PreviewCredential(startup, &resource);
     if (reply.ok() && legacy_temperature)
-      legacy_resource = LegacyConversationResource(resource,
-          requested_modes.IsNull() ? nullptr : &requested_modes, *legacy_temperature);
+      legacy_resource = LegacyConversationCredentialResource(
+          resource, requested_modes.IsNull() ? nullptr : &requested_modes,
+          *legacy_temperature);
     if (reply.ok() && startup.Has("prompt") && resource.Has("prompt"))
       Set(&startup, "prompt", Field(resource, "prompt"));
   }

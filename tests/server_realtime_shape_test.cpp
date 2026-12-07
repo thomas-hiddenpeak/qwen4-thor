@@ -3,6 +3,7 @@
 #include "q4t/server/realtime_client_secrets.h"
 #include "q4t/server/realtime_client_ticket.h"
 #include "q4t/server/realtime_legacy_credentials.h"
+#include "q4t/server/realtime_legacy_events.h"
 #include "../src/server/object_protocol.h"
 
 #include <filesystem>
@@ -163,6 +164,73 @@ Q4T_TEST(realtime_legacy_conversation_redemption_keeps_sampling_private) {
     Q4T_CHECK(q4t::io::ParseJson(bad, &input));
     Q4T_CHECK(!LegacyConversationCredential(input, &request, &temperature).ok());
   }
+  return true;
+}
+
+Q4T_TEST(realtime_legacy_credential_returns_effective_session_in_both_formats) {
+  using namespace q4t::server;
+  using namespace q4t::server::object_detail;
+  Json request, grant;
+  Q4T_CHECK(q4t::io::ParseJson(R"({
+    "modalities":["audio","text"],"max_response_output_tokens":64,
+    "input_audio_format":"g711_ulaw","output_audio_format":"g711_alaw",
+    "input_audio_transcription":{"model":"whisper-1"},
+    "turn_detection":null,"voice":"vivian","speed":1.25
+  })", &request));
+  double temperature = 0;
+  Q4T_CHECK(LegacyConversationCredential(request, &grant, &temperature).ok());
+  auto& session = Field(grant, "session");
+  Set(&session, "include",
+      Array({String("item.input_audio_transcription.logprobs")}));
+  Set(&session, "private_marker", String("server-only"));
+  auto http = LegacyConversationCredentialResource(
+      session, request.Find("modalities"), temperature);
+  Q4T_CHECK(OutputJson(Field(http, "modalities")) == R"(["audio","text"])");
+  Q4T_CHECK(OutputJson(Field(http, "output_modalities")) == R"(["audio"])");
+  Q4T_CHECK(http.GetInt("max_response_output_tokens") == 64);
+  Q4T_CHECK(http.GetInt("max_output_tokens") == 64);
+  Q4T_CHECK(http.GetString("input_audio_format") == "g711_ulaw");
+  Q4T_CHECK(http.GetString("output_audio_format") == "g711_alaw");
+  Q4T_CHECK(http.GetNumber("speed") == 1.25);
+  Q4T_CHECK(OutputJson(Field(http, "audio")) ==
+            OutputJson(Field(session, "audio")));
+  Q4T_CHECK(OutputJson(Field(http, "include")) ==
+            OutputJson(Field(session, "include")));
+  Q4T_CHECK(!http.Has("private_marker") && !http.Has("expires_at"));
+  for (const auto* type : {"session.created", "session.updated"}) {
+    auto event = Object({{"type", String(type)}, {"session", session}});
+    Q4T_CHECK(EncodeLegacyRealtimeEvent(&event, temperature, 64, "vivian"));
+    auto& wire = Field(event, "session");
+    Q4T_CHECK(wire.GetInt("max_response_output_tokens") == 64);
+    Q4T_CHECK(OutputJson(Field(wire, "modalities")) == R"(["text","audio"])");
+    Q4T_CHECK(wire.Has("include") && !wire.Has("audio") &&
+              !wire.Has("output_modalities") && !wire.Has("max_output_tokens"));
+  }
+  return true;
+}
+
+Q4T_TEST(realtime_legacy_credential_default_audio_preserves_nullable_fields) {
+  using namespace q4t::server;
+  using namespace q4t::server::object_detail;
+  Json session;
+  Q4T_CHECK(q4t::io::ParseJson(R"({
+    "output_modalities":["text"],"max_output_tokens":"inf","include":null,
+    "audio":{"input":{"transcription":null,"turn_detection":null},
+             "output":{"format":{"type":"audio/pcm","rate":24000}}}
+  })", &session));
+  auto http = LegacyConversationCredentialResource(session, nullptr, 0.8);
+  Q4T_CHECK(http.GetString("max_response_output_tokens") == "inf");
+  Q4T_CHECK(http.GetString("max_output_tokens") == "inf");
+  Q4T_CHECK(OutputJson(Field(http, "modalities")) == R"(["text"])");
+  Q4T_CHECK(OutputJson(Field(http, "output_modalities")) == R"(["text"])");
+  Q4T_CHECK(http.GetString("output_audio_format") == "pcm16");
+  Q4T_CHECK(http.Has("input_audio_transcription") &&
+            http.Find("input_audio_transcription")->IsNull());
+  const auto& input = Field(Field(http, "audio"), "input");
+  Q4T_CHECK(!input.Has("transcription") && input.Has("turn_detection") &&
+            input.Find("turn_detection")->IsNull());
+  Q4T_CHECK(Field(Field(session, "audio"), "input").Has("transcription"));
+  Q4T_CHECK(!http.Has("include") && !http.Has("client_secret"));
   return true;
 }
 
