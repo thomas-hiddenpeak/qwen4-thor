@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+Thor 已登记 rev708，主包和独立回退包都支持隔离损坏的 ChatKit 历史。网关故障后，原三张浏览器凭据均能继续使用，原线程保留四个历史条目，前后续聊后共有八个条目，两次均答出原发行号 704。登记启动模型 0 次，服务意图为 STOPPED，13 份既有服务文件逐字节一致。原 rev706 主包与其发行记录可用于人工回退。 [实机发行](evidence/serve-chatkit-history-scope-20261207/issued.json)
+
 Chat 完成响应、已存响应和 SSE 现在都有函数工具、自定义工具、推理字段和引用的类型声明。6 个官方 SDK 各读回 9 份历史 HTTP 响应中的 114 个 JSON 对象。4 版 Python 的严格模型拒收混合自定义工具流，使用同一个 SDK 的字节流和项目解析器可以按索引还原两项调用，并拒绝截断和类型不符的流。主包与回退包在私有副本上均通过声明校验，设备登记仍使用原声明。[实机响应回放与发行声明校验](evidence/serve-chat-wire-contract-20261207/result.json)
 
 一次受控网关故障触发监护器切换到另一份已验收封包。切换前签发的三张浏览器凭据继续生效，真实线程的四个原始条目保留，前后两次续聊后共有八个条目。两次回答均返回此前查询的发行号 704，独立流式对话答出 42。切换短验共两次模型启动、25 条请求。独立回退包另以一次启动、14 条请求完成验收。 长稳和整机 NVML 冷启动入口已核对。 [切换实测](evidence/serve-chatkit-history-scope-20261207/candidate-managed.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/retained-managed.json) · [运维检查](evidence/serve-chatkit-history-scope-20261207/operator-checks.json)
@@ -2553,13 +2555,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev706**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev706 发行回执](evidence/serve-chatkit-thread-status-20261207/issued.json)
+本机登记的发行版本为 **rev708**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev708 发行回执](evidence/serve-chatkit-history-scope-20261207/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53` |
-| 回退服务包清单 | `42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c` |
-| 默认引擎 | `fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012` |
+| 主服务包清单 | `ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35` |
+| 回退服务包清单 | `f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0` |
+| 默认引擎 | `c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
