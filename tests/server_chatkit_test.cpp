@@ -1379,6 +1379,135 @@ Q4T_TEST(chatkit_workflow_status_transitions_are_atomic_and_idempotent) {
   return true;
 }
 
+Q4T_TEST(chatkit_image_domains_persist_only_in_browser_thread_metadata) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const std::string id = "cthr_image_domains";
+  const auto handlers = Object(
+      {{"write", String("text(actionContext.action.payload)")},
+       {"copy", String("text({allowed_image_domains:"
+                       "actionContext.thread.allowed_image_domains})")}});
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(SeedActionThread(objects, access, id, handlers, &grant));
+  const auto identity = Object({{"thread_id", String(id)}});
+  auto get = [&] {
+    return chatkit_detail::BrowserOperation(objects, access, grant,
+                                            "threads.get_by_id", identity);
+  };
+  auto action = [&](const Json& payload, bool streaming = true,
+                    const std::string& name = "write") {
+    auto params = identity;
+    Set(&params, "action",
+        Object({{"type", String(name)}, {"payload", payload}}));
+    return chatkit_detail::DispatchAction(objects, access, grant, params,
+                                          streaming);
+  };
+  auto revision = [&] {
+    return chatkit_detail::ReadThread(objects, access, id)
+        .value.GetInt("revision");
+  };
+  const std::string field = "allowed_image_domains";
+  const auto domains =
+      Array({String("images.example.test"), String("media.example.test")});
+  const auto has_domains = [&](const Json& value) {
+    const auto* saved = value.GetArray(field);
+    return saved && OutputJson(*saved) == OutputJson(domains);
+  };
+  Q4T_CHECK(get().ok() && !get().value.Has(field));
+  const auto changed = action(Object({{field, domains}}));
+  Q4T_CHECK(changed.ok() && changed.value.array.size() == 1);
+  const auto& event = changed.value.array.front();
+  Q4T_CHECK(event.GetString("type") == "thread.updated" &&
+            event.Find("thread") && has_domains(*event.Find("thread")));
+  const auto saved = revision();
+  const auto copied = action(Object(), true, "copy");
+  Q4T_CHECK(copied.ok() && copied.value.array.empty() && revision() == saved);
+  const auto invalid = action(
+      Object({{"title", String("discard")}, {field, Array({Number(1)})}}));
+  Q4T_CHECK(invalid.http_status == 502 && revision() == saved);
+  const auto restored = get();
+  Q4T_CHECK(restored.ok() && !restored.value.Has("title") &&
+            has_domains(restored.value));
+  const auto listed = chatkit_detail::BrowserOperation(
+      objects, access, grant, "threads.list", Object());
+  Q4T_CHECK(listed.ok() && listed.value.GetArray("data") &&
+            listed.value.GetArray("data")->array.size() == 1 &&
+            has_domains(listed.value.GetArray("data")->array[0]));
+  auto rename = identity;
+  Set(&rename, "title", String("Image gallery"));
+  // Only the deployed workflow can change the policy. This field in a browser
+  // request must not be mistaken for the trusted workflow result.
+  Set(&rename, field, Array());
+  const auto renamed = chatkit_detail::BrowserOperation(
+      objects, access, grant, "threads.update", rename);
+  Q4T_CHECK(renamed.ok() &&
+            has_domains(renamed.value));
+  const auto api = HandleChatKit(objects, access, "GET",
+                                 "/v1/chatkit/threads/" + id, {}, {});
+  Q4T_CHECK(api.ok() && !api.value.Has(field));
+  const auto peer = chatkit_detail::BrowserOperation(
+      objects, Access("client:peer"), grant, "threads.get_by_id", identity);
+  Q4T_CHECK(peer.http_status == 404);
+  const auto empty = action(Object({{field, Array()}}), false);
+  Q4T_CHECK(empty.ok() && get().value.GetArray(field) &&
+            get().value.GetArray(field)->array.empty());
+  const auto cleared = action(Object({{field, Json{}}}));
+  Q4T_CHECK(cleared.ok() && cleared.value.array.size() == 1 &&
+            cleared.value.array[0].Find("thread") &&
+            !cleared.value.array[0].Find("thread")->Has(field) &&
+            !get().value.Has(field));
+  const auto last = revision();
+  const auto again = action(Object({{field, Json{}}}));
+  Q4T_CHECK(again.ok() && again.value.array.empty() && revision() == last);
+  return true;
+}
+
+Q4T_TEST(chatkit_image_domains_bind_from_an_owner_deployment_file) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const BinaryAccess owner{access.scope, access.deadline, access.cancelled};
+  auto bind = [&](const Json& content, const StateAccess& reader,
+                  Json* workflow) {
+    FileUpload upload(objects, owner, "multipart/form-data; boundary=domain");
+    std::string wire =
+        "--domain\r\nContent-Disposition: form-data; name=\"purpose\""
+        "\r\n\r\nassistants\r\n--domain\r\nContent-Disposition: "
+        "form-data; name=\"file\"; filename=\"workflow.json\""
+        "\r\nContent-Type: application/json\r\n\r\n";
+    wire += OutputJson(content) + "\r\n--domain--\r\n";
+    auto result = upload.Feed(wire, access.deadline);
+    if (result.ok()) result = upload.Finish();
+    if (!result.ok()) return result;
+    *workflow = Object({{"metadata", Object({{"q4t_chatkit_actions_file",
+                                              *result.value.Find("id")}})}});
+    return chatkit_detail::BindActionFile(objects, reader, workflow);
+  };
+  const std::string field = "allowed_image_domains";
+  const auto domains = Array({String("images.example.test")});
+  Json workflow;
+  Q4T_CHECK(bind(Object({{field, domains}}), access, &workflow).ok());
+  Q4T_CHECK(OutputJson(*workflow.Find("chatkit_allowed_image_domains")) ==
+                OutputJson(domains) &&
+            !workflow.Has("chatkit_actions"));
+  const auto with_action = Object(
+      {{field, Array()}, {"actions", Object({{"show", String("text({})")}})}});
+  Q4T_CHECK(bind(with_action, access, &workflow).ok() &&
+            workflow.GetArray("chatkit_allowed_image_domains")->array.empty() &&
+            workflow.Find("chatkit_actions")->Has("show"));
+  Q4T_CHECK(bind(Object({{field, Json{}}}), access, &workflow).ok());
+  Q4T_CHECK(bind(Object({{field, Array({String("ok"), Number(7)})}}), access,
+                 &workflow)
+                .http_status == 400);
+  Q4T_CHECK(
+      bind(Object({{"actions", Object()}}), access, &workflow).http_status ==
+      400);
+  Q4T_CHECK(bind(with_action, Access("client:other"), &workflow).http_status ==
+            404);
+  return true;
+}
+
 Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

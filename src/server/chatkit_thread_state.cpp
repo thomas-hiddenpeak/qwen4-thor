@@ -426,10 +426,11 @@ ObjectReply BrowserHistory(ObjectStore& objects, const StateAccess& access,
       if (!only_id.empty() && id != only_id) continue;
       const auto& thread = *data->Find("thread");
       ChatPlanError error;
-      if (thread.GetString("id") != id ||
+      const auto* domains = data->Find("allowed_image_domains");
+      if (thread.GetString("id") != id || !ValidImageDomains(domains) ||
           !ValidateChatKit(thread, "thread", &error))
         return Corrupt();
-      result.value.array.push_back(thread);
+      result.value.array.push_back(ClientThread(thread, nullptr, domains));
       if (!only_id.empty()) return result;
     }
     if (!page.value.GetBool("has_more")) break;
@@ -468,6 +469,7 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
     const auto* thread = data.Find("thread");
     ChatPlanError error;
     if (!thread || !ValidateChatKit(*thread, "thread", &error) ||
+        (grant && !ValidImageDomains(data.Find("allowed_image_domains"))) ||
         thread->GetString("id") != id || !data.GetArray("items"))
       return Corrupt();
     auto checked = CheckStoredClientCalls(objects, access, &data);
@@ -601,7 +603,16 @@ io::Json BrowserPage(io::Json rows, bool has_more) {
   return page;
 }
 
-io::Json ClientThread(const io::Json& thread, const io::Json* stored_items) {
+bool ValidImageDomains(const io::Json* domains) {
+  return !domains || domains->IsNull() ||
+         (domains->IsArray() &&
+          std::ranges::all_of(domains->array, [](const Json& name) {
+            return name.IsString();
+          }));
+}
+
+io::Json ClientThread(const io::Json& thread, const io::Json* stored_items,
+                      const io::Json* image_domains) {
   auto items = Array();
   if (stored_items) {
     for (const auto& item : stored_items->array) {
@@ -622,6 +633,8 @@ io::Json ClientThread(const io::Json& thread, const io::Json* stored_items) {
               {"metadata", Object()},
               {"items", BrowserPage(std::move(items), more)}});
   if (Nonnull(thread, "title")) Set(&result, "title", *thread.Find("title"));
+  if (image_domains && image_domains->IsArray())
+    Set(&result, "allowed_image_domains", *image_domains);
   return result;
 }
 }  // namespace q4t::server::chatkit_detail

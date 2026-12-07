@@ -258,6 +258,11 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
   auto opened =
       chatkit_detail::OpenWorkflow(objects, access, grant, &definition);
   if (!opened.ok()) return opened;
+  if (create) {
+    if (const auto* domains =
+            definition.GetArray("chatkit_allowed_image_domains"))
+      Set(&write.data, "allowed_image_domains", *domains);
+  }
   if (const auto* metadata = definition.Find("metadata")) {
     const auto tool = metadata->GetString("q4t_chatkit_structured_input_tool");
     const auto* tools = definition.GetArray("tools");
@@ -691,8 +696,9 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
   if (!detail::BeginStreamingResponse(fd, http->State(), {access.deadline}))
     return;
   if (create) {
-    auto thread =
-        chatkit_detail::ClientThread(Field(Field(row.value, "data"), "thread"));
+    const auto& data = Field(row.value, "data");
+    auto thread = chatkit_detail::ClientThread(
+        *data.Find("thread"), nullptr, data.Find("allowed_image_domains"));
     if (!Emit(fd,
               Object({{"type", String("thread.created")},
                       {"thread", std::move(thread)}}),

@@ -1,0 +1,680 @@
+{
+  "status": "PASS",
+  "source": "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+  "engine": "402b1e4de87067fed01616a9e695ea0867a519de10929aa2895b2ea24174164e",
+  "protocol": "4d1b894bc25a9d3eab2567bacfd73ed576e4aedee92381ed477d642804a53bfa",
+  "parent_engine": "8263f7f1e622e7e707b1f1195c4519cfc89c069ea6415c93ecca26b7bae0aa68",
+  "changed_sources": {
+    "src/server/chatkit_actions.cpp": "3a6c983ce254d33254df371bd4bd2e80388b0799049feafd7fa4b62834e919af",
+    "src/server/chatkit_client.cpp": "52ec7c5794d257836d285913882e028daf82ab68cbb75b327af7e85bb21592da",
+    "src/server/chatkit_thread_state.cpp": "fa7f87ee9a13da4be1f9d28fbbf2a59a66c3c24e59e683bb1a63a93a5156f58d",
+    "src/server/chatkit_thread_state.h": "06d070c778985dbb52d24affe9194764d3a29e9a8a99372c52b182e0ef440c77",
+    "src/server/chatkit_threads.cpp": "78ae93931c3164f73898c2a458b520fba37fd0adff030c5a4f1c7908c14a05af",
+    "src/server/object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251"
+  },
+  "actual": 714,
+  "starts": 2,
+  "client_requests": 48,
+  "discoveries": 2,
+  "strict_samples": 72,
+  "profiles": {
+    "primary": {
+      "configuration": "6ecf2410201957785fc25eec350746cf29f6868b399d9e69415e6ec258f82fd6",
+      "capabilities": "372e188a23b0919be22243ba92aa8959cee59ba6d0f9d6fa3bc3938888c5df97",
+      "model_exit": 0,
+      "sdk_sha256": "95e0e023419ff50c225e9a9b95314d0a7cea4a424eaaf0922a6f01b2d680e4ef",
+      "sdk": {
+        "sdk": "7.47.0",
+        "thread": "cthr_de898ac1b3355a949b3a8bf0d71a9375",
+        "item_ids": [
+          "item_c983f54675d70a35aa41dd65b0b20903",
+          "msg_b4be32d34ef2ab96ee3bfbcd1ec7d19f",
+          "item_4294f0d13abfb2e21e0fb8e84c0da178",
+          "msg_0b980cf6e8c7b1ce9b897fe6572345e6"
+        ],
+        "revision": 714,
+        "initialAnswer": {
+          "revision": 714
+        },
+        "continuedAnswer": {
+          "revision": 714
+        },
+        "initial": [
+          "static.example.test"
+        ],
+        "rotated": [
+          "media.example.test",
+          "static.example.test"
+        ],
+        "cleared": true,
+        "peer_status": 404,
+        "other_user_status": 404,
+        "invalid_update": 502,
+        "calls": [
+          {
+            "path": "/v1/files",
+            "status": 200,
+            "trace": "req-e5d236d66d7ae8fce9f24545fb769db9"
+          },
+          {
+            "path": "/v1/agents",
+            "status": 201,
+            "trace": "req-aa5f8ca2ebede63a4d79ba7d78d92816"
+          },
+          {
+            "path": "/v1/chatkit/sessions",
+            "status": 200,
+            "trace": "req-8ce2cccbbbf2147fac6203f1b6686948"
+          },
+          {
+            "path": "/v1/chatkit/sessions",
+            "status": 200,
+            "trace": "req-c23173a1cc6344c3fef9bffc5b98ac0c"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-58bf4611cd359c00da7a91126c3c0565"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-1b70f7d31a02136e0d562d42d688e617"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-baced2b12fbe6b0f0688b4163bda53ba"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-30861c291fce752cb2d2f686d29d888d"
+          },
+          {
+            "path": "/v1/chatkit/threads/cthr_de898ac1b3355a949b3a8bf0d71a9375",
+            "status": 200,
+            "trace": "req-84f5d5f4a6850ee338dae483de982ac4"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-9be925a555b75b6a4b0f6941ffa4a983"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-2582f1fe58cc5bd4f21584ae70b6962f"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 502,
+            "trace": "req-b646433026a79fc39b9584a8edd563fd"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-9dfaea5f9594b03c444cf6ddb5d7a0ac"
+          },
+          {
+            "path": "/v1/chatkit/sessions",
+            "status": 200,
+            "trace": "req-1bda69b57dd137f3bccccb80ea658933"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-cff9c917ba5a32e03a30b9ea3043935f"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 404,
+            "trace": "req-d037117c2cb94a64508a89783f13a6fb"
+          },
+          {
+            "path": "/v1/chatkit/threads/cthr_de898ac1b3355a949b3a8bf0d71a9375",
+            "status": 404,
+            "trace": "req-7f8850f7947b83e2cee327cf7b7de9aa"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-61b13f542faa8d94fe3daff181be681c"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-8ad039de347423d7b1e55ce810fdf9e9"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-2cb121499da1ba84b1d40993757f541d"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-51fdc2fc542613e79161c09ed55b2e38"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-f8e3145fe3e6affad3558f8f21f1ab54"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-16768e91bb6fcc772514d5e630b459ca"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-8daa6fdd03505b1c5099f40f2455764d"
+          }
+        ],
+        "wire": [
+          {
+            "type": "threads.create",
+            "status": 200,
+            "file": "01-threads.create.wire",
+            "sha256": "b91d2dc56ffb8e9490f512427a01bf36783b43a32b25fc25751481b9be7f0a3c"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "02-threads.get_by_id.wire",
+            "sha256": "360a793b6727f6c90fa3948af7adb81d1bf24b396ed88649d8df9ce0365b3ba2"
+          },
+          {
+            "type": "threads.list",
+            "status": 200,
+            "file": "03-threads.list.wire",
+            "sha256": "b84ee689aa3b3746f399b2447945f2204083a598a1766ab6adb6e4dd756cae23"
+          },
+          {
+            "type": "threads.update",
+            "status": 200,
+            "file": "04-threads.update.wire",
+            "sha256": "6322af3282d10ab8b3ba0f02bdc19b3a4aac626016a404f66e05474a26b49107"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "05-threads.custom_action.wire",
+            "sha256": "1527c78efeebe507dea7a981c90ea25b8e7b810d39b141a3639ac6b713d347cc"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "06-threads.custom_action.wire",
+            "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+          },
+          {
+            "type": "threads.sync_custom_action",
+            "status": 502,
+            "file": "07-threads.sync_custom_action.wire",
+            "sha256": "feb146388a301f02c606b2b10613aaa012241954b1eb88c7717253ab9fac68fc"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "08-threads.get_by_id.wire",
+            "sha256": "fb0ca3aa1c5af644ca1e679adb84fd83d007ca1f7c23a03f73141ccd2d7b897f"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "09-threads.get_by_id.wire",
+            "sha256": "fb0ca3aa1c5af644ca1e679adb84fd83d007ca1f7c23a03f73141ccd2d7b897f"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 404,
+            "file": "10-threads.get_by_id.wire",
+            "sha256": "83b4c9aa014220d51a1b3154d4bcf2f8a42a82d72162da6cd1a6f95d62e04c1f"
+          },
+          {
+            "type": "threads.sync_custom_action",
+            "status": 200,
+            "file": "11-threads.sync_custom_action.wire",
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "12-threads.get_by_id.wire",
+            "sha256": "e8aba1d44c1430d0b3ee160f285aad145108ed110192c1d8fe77d27961884a3a"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "13-threads.custom_action.wire",
+            "sha256": "74e21482ef29b93f52ecfe83c245dfd427cc5773a03575ef4c643023abe01de7"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "14-threads.custom_action.wire",
+            "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "15-threads.get_by_id.wire",
+            "sha256": "c92fb0941db23adb2a5e22aa5815a41bbf17b08297126cebe01f014774b135e2"
+          },
+          {
+            "type": "threads.add_user_message",
+            "status": 200,
+            "file": "16-threads.add_user_message.wire",
+            "sha256": "0275c7b9a83002407027ca3d4a7486d69c9c77ea0859d58edfc170a5c3b5e860"
+          },
+          {
+            "type": "items.list",
+            "status": 200,
+            "file": "17-items.list.wire",
+            "sha256": "2789288bc05b73d81bbd0a17579519512dd20995dd7c2cce060174547c61bdbe"
+          }
+        ]
+      },
+      "upstream_checks": {
+        "01-threads.create.wire": {
+          "events": 14,
+          "sha256": "b91d2dc56ffb8e9490f512427a01bf36783b43a32b25fc25751481b9be7f0a3c"
+        },
+        "02-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "360a793b6727f6c90fa3948af7adb81d1bf24b396ed88649d8df9ce0365b3ba2"
+        },
+        "03-threads.list.wire": {
+          "threads": 1,
+          "sha256": "b84ee689aa3b3746f399b2447945f2204083a598a1766ab6adb6e4dd756cae23"
+        },
+        "04-threads.update.wire": {
+          "threads": 1,
+          "sha256": "6322af3282d10ab8b3ba0f02bdc19b3a4aac626016a404f66e05474a26b49107"
+        },
+        "05-threads.custom_action.wire": {
+          "events": 2,
+          "sha256": "1527c78efeebe507dea7a981c90ea25b8e7b810d39b141a3639ac6b713d347cc"
+        },
+        "06-threads.custom_action.wire": {
+          "events": 1,
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+        },
+        "08-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "fb0ca3aa1c5af644ca1e679adb84fd83d007ca1f7c23a03f73141ccd2d7b897f"
+        },
+        "09-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "fb0ca3aa1c5af644ca1e679adb84fd83d007ca1f7c23a03f73141ccd2d7b897f"
+        },
+        "12-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "e8aba1d44c1430d0b3ee160f285aad145108ed110192c1d8fe77d27961884a3a"
+        },
+        "13-threads.custom_action.wire": {
+          "events": 2,
+          "sha256": "74e21482ef29b93f52ecfe83c245dfd427cc5773a03575ef4c643023abe01de7"
+        },
+        "14-threads.custom_action.wire": {
+          "events": 1,
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+        },
+        "15-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "c92fb0941db23adb2a5e22aa5815a41bbf17b08297126cebe01f014774b135e2"
+        },
+        "16-threads.add_user_message.wire": {
+          "events": 13,
+          "sha256": "0275c7b9a83002407027ca3d4a7486d69c9c77ea0859d58edfc170a5c3b5e860"
+        }
+      }
+    },
+    "light": {
+      "configuration": "57b4704ff5084674b6d10d195fddbc8c64e9186c913c5992259d0a0a43f59a89",
+      "capabilities": "894d109b36cf41979d70c67921eade2bbbd057873f60c861738d9e22fb45ee31",
+      "model_exit": 0,
+      "sdk_sha256": "f5552c5849f16738953189325c5e85e8a3bf53e15eb00cc1bcf24bdec1b023ae",
+      "sdk": {
+        "sdk": "7.47.0",
+        "thread": "cthr_4ce1129180c43a93363a2d240e0644d1",
+        "item_ids": [
+          "item_7543566ea07b68ba3a8d41afec867dd4",
+          "msg_5950e03b0c3dfc5e0b3e8cd56989bdef",
+          "item_8230f06dff87d2ec0666ac6fca8b4a16",
+          "msg_f8dcd77d4a4478dbf9d3d240e3ef0f13"
+        ],
+        "revision": 714,
+        "initialAnswer": {
+          "revision": 714
+        },
+        "continuedAnswer": {
+          "revision": 714
+        },
+        "initial": [
+          "static.example.test"
+        ],
+        "rotated": [
+          "media.example.test",
+          "static.example.test"
+        ],
+        "cleared": true,
+        "peer_status": 404,
+        "other_user_status": 404,
+        "invalid_update": 502,
+        "calls": [
+          {
+            "path": "/v1/files",
+            "status": 200,
+            "trace": "req-63150baac62700d749723410e03f55ad"
+          },
+          {
+            "path": "/v1/agents",
+            "status": 201,
+            "trace": "req-b1b4ea87132efb40bca7fe26134a4b7c"
+          },
+          {
+            "path": "/v1/chatkit/sessions",
+            "status": 200,
+            "trace": "req-5c5d5d1d6005548a2dd8ca483cc594e8"
+          },
+          {
+            "path": "/v1/chatkit/sessions",
+            "status": 200,
+            "trace": "req-4911b82f0b6390ac729176d62682bae2"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-4840e51e4793328cb8c5d3d948b1f618"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-0df52cca0622674cae3de0761f176e7b"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-0df98ec660ccb30fce6194022cd9e0a6"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-443e95bb682d702ff6ba8b239b6e896d"
+          },
+          {
+            "path": "/v1/chatkit/threads/cthr_4ce1129180c43a93363a2d240e0644d1",
+            "status": 200,
+            "trace": "req-09a369a8461a9cc5ea058829543721cc"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-96da349c52b1fd858f1d3bb0cac4b3e9"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-f6787d03f340a73faf72c00c05d8beb9"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 502,
+            "trace": "req-34c6aeb98c72ec822266461196def8ba"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-bcc818e2c2d66e63a01bae43cae829ae"
+          },
+          {
+            "path": "/v1/chatkit/sessions",
+            "status": 200,
+            "trace": "req-bbad0569bbd7713151d01e19790151df"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-f16919980aa0219b119d3ebada0f6d4f"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 404,
+            "trace": "req-00f38334ea445ee4e9bda89b023cfa8e"
+          },
+          {
+            "path": "/v1/chatkit/threads/cthr_4ce1129180c43a93363a2d240e0644d1",
+            "status": 404,
+            "trace": "req-115fa0e32970653e9f4a74fcfcd5cfea"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-d895ab95485b75cc336ab0cb23d0a9b8"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-d837d93ad77bc337635d8749eadeb56a"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-7c68903ca8b0e55b4cd997011aab912a"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-9d6bc3f59a7fc51ccbf9b7d3fa8029ab"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-0b66325f92d48a26ad00e12635957b8d"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-aad69d79b7091119129d02555a0f7ce2"
+          },
+          {
+            "path": "/v1/chatkit",
+            "status": 200,
+            "trace": "req-f8aa838b1d40431d1015891e894fa90d"
+          }
+        ],
+        "wire": [
+          {
+            "type": "threads.create",
+            "status": 200,
+            "file": "01-threads.create.wire",
+            "sha256": "1773a95d43f10a6896f727865d325239e279a46d44ab4e665691d87aae432e25"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "02-threads.get_by_id.wire",
+            "sha256": "ce9bc73bd82ba3b6dfd47712fafbcd0e09af712b016ce8a31fb79a2b3c6291c0"
+          },
+          {
+            "type": "threads.list",
+            "status": 200,
+            "file": "03-threads.list.wire",
+            "sha256": "b9acb50301f39aafb3b543bc11bfe02a612d9f7917d81db4565f1055fc505578"
+          },
+          {
+            "type": "threads.update",
+            "status": 200,
+            "file": "04-threads.update.wire",
+            "sha256": "49265e7ffdd3640cb1a6b6a7059c44d777c0cc5df82bd5b7d08ffde1b801006d"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "05-threads.custom_action.wire",
+            "sha256": "27118bd714b2d089764275011adab7c0edf3749b55c59e76615dfab6efa9992c"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "06-threads.custom_action.wire",
+            "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+          },
+          {
+            "type": "threads.sync_custom_action",
+            "status": 502,
+            "file": "07-threads.sync_custom_action.wire",
+            "sha256": "feb146388a301f02c606b2b10613aaa012241954b1eb88c7717253ab9fac68fc"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "08-threads.get_by_id.wire",
+            "sha256": "36246af7a5f6beaf0fae1c0bf52bdeeb37ede193765766e3c2130a5a09173834"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "09-threads.get_by_id.wire",
+            "sha256": "36246af7a5f6beaf0fae1c0bf52bdeeb37ede193765766e3c2130a5a09173834"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 404,
+            "file": "10-threads.get_by_id.wire",
+            "sha256": "83b4c9aa014220d51a1b3154d4bcf2f8a42a82d72162da6cd1a6f95d62e04c1f"
+          },
+          {
+            "type": "threads.sync_custom_action",
+            "status": 200,
+            "file": "11-threads.sync_custom_action.wire",
+            "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "12-threads.get_by_id.wire",
+            "sha256": "8482f2fb4b7b72dfa3fc27fee3fc21f3f8cb0ccf05de9285c7ebb993614b9ece"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "13-threads.custom_action.wire",
+            "sha256": "4b48bc54ab65e8a99f25d72f92125d1c4f1852e9adc32fc99d86d9a4e45f9f1e"
+          },
+          {
+            "type": "threads.custom_action",
+            "status": 200,
+            "file": "14-threads.custom_action.wire",
+            "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+          },
+          {
+            "type": "threads.get_by_id",
+            "status": 200,
+            "file": "15-threads.get_by_id.wire",
+            "sha256": "17a72463f85f9d8ccd54b0a36694c79f5ee7e70b82e15cb8be6e7de4302c3615"
+          },
+          {
+            "type": "threads.add_user_message",
+            "status": 200,
+            "file": "16-threads.add_user_message.wire",
+            "sha256": "38a8fe012affeea03a87f72a8adae28b49fb86b4870be61d248f7ff2e6406a09"
+          },
+          {
+            "type": "items.list",
+            "status": 200,
+            "file": "17-items.list.wire",
+            "sha256": "0265613f6d1cefa72e202e4cb56428cc3e5d7decc7c758d5cc5f9c9f39922388"
+          }
+        ]
+      },
+      "upstream_checks": {
+        "01-threads.create.wire": {
+          "events": 14,
+          "sha256": "1773a95d43f10a6896f727865d325239e279a46d44ab4e665691d87aae432e25"
+        },
+        "02-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "ce9bc73bd82ba3b6dfd47712fafbcd0e09af712b016ce8a31fb79a2b3c6291c0"
+        },
+        "03-threads.list.wire": {
+          "threads": 1,
+          "sha256": "b9acb50301f39aafb3b543bc11bfe02a612d9f7917d81db4565f1055fc505578"
+        },
+        "04-threads.update.wire": {
+          "threads": 1,
+          "sha256": "49265e7ffdd3640cb1a6b6a7059c44d777c0cc5df82bd5b7d08ffde1b801006d"
+        },
+        "05-threads.custom_action.wire": {
+          "events": 2,
+          "sha256": "27118bd714b2d089764275011adab7c0edf3749b55c59e76615dfab6efa9992c"
+        },
+        "06-threads.custom_action.wire": {
+          "events": 1,
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+        },
+        "08-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "36246af7a5f6beaf0fae1c0bf52bdeeb37ede193765766e3c2130a5a09173834"
+        },
+        "09-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "36246af7a5f6beaf0fae1c0bf52bdeeb37ede193765766e3c2130a5a09173834"
+        },
+        "12-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "8482f2fb4b7b72dfa3fc27fee3fc21f3f8cb0ccf05de9285c7ebb993614b9ece"
+        },
+        "13-threads.custom_action.wire": {
+          "events": 2,
+          "sha256": "4b48bc54ab65e8a99f25d72f92125d1c4f1852e9adc32fc99d86d9a4e45f9f1e"
+        },
+        "14-threads.custom_action.wire": {
+          "events": 1,
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+        },
+        "15-threads.get_by_id.wire": {
+          "threads": 1,
+          "sha256": "17a72463f85f9d8ccd54b0a36694c79f5ee7e70b82e15cb8be6e7de4302c3615"
+        },
+        "16-threads.add_user_message.wire": {
+          "events": 13,
+          "sha256": "38a8fe012affeea03a87f72a8adae28b49fb86b4870be61d248f7ff2e6406a09"
+        }
+      }
+    }
+  },
+  "actual_lease": "02c75bd147c675c591e276b825177554f38f824ee923f86b68bc4160cffbc89b",
+  "driver": "87e96c4378ee3459c31eaaec6a57c8702a900421c3e25e5091be317ab02b6288",
+  "actor": "7f343ce0b3943b9b79ec7cbf6e2bc8f5d4e60694bb984f4d7270c1d0a6292162",
+  "source_restore": {
+    "bundle_sha256": "03e688fa81060d4760bfc30590d34958978e2c29099219a1765a88885d1666c7",
+    "bytes": 271004,
+    "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+    "restored": "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+    "restored_commits": [
+      "60c8b4c795cb6f7675370d54ec460a981a3975d2",
+      "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+      "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+      "17bb99626cec1dbf411fdc8402a83813f5908aad",
+      "5229660011513680cc202fe2390cfc1ea5d048cd",
+      "8abf3e7e9e163df8bc73ec1f9664c6ef433947e4",
+      "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928"
+    ],
+    "native_source_files": {
+      "src/server/chatkit_actions.cpp": "3a6c983ce254d33254df371bd4bd2e80388b0799049feafd7fa4b62834e919af",
+      "src/server/chatkit_client.cpp": "52ec7c5794d257836d285913882e028daf82ab68cbb75b327af7e85bb21592da",
+      "src/server/chatkit_thread_state.cpp": "fa7f87ee9a13da4be1f9d28fbbf2a59a66c3c24e59e683bb1a63a93a5156f58d",
+      "src/server/chatkit_thread_state.h": "06d070c778985dbb52d24affe9194764d3a29e9a8a99372c52b182e0ef440c77",
+      "src/server/chatkit_threads.cpp": "78ae93931c3164f73898c2a458b520fba37fd0adff030c5a4f1c7908c14a05af",
+      "src/server/object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251"
+    },
+    "baseline_files": 16,
+    "existing_fallback_objects": false,
+    "configured_remotes_during_restore": 0
+  },
+  "wire_sha256": "87c18e444d4788ff7f5ffe6f9cf03117fd9f715ad0572bfa59f0d3bc2bddf822"
+}
