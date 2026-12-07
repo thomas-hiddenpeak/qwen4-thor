@@ -402,6 +402,26 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
   --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
 ```
 
+在 Evals 输出中，成功样本的 `sample.error` 为 `null`。Run 的
+`error`、`model`、`name`、`per_model_usage` 和
+`per_testing_criteria_results` 也允许为 `null`。
+开启严格响应校验的 Python 客户端可以用以下类型读取这些字段。
+字段缺失、错误对象缺少 `message` 等情况仍会触发校验错误。
+
+```python
+from openai.pagination import SyncCursorPage
+from tools.serve_responses.eval_client import EvalOutputItem, EvalRun
+
+runs = client.evals.runs
+run = runs.with_raw_response.retrieve(run_id, eval_id=eval_id).parse(to=EvalRun)
+page = runs.output_items.with_raw_response.list(run_id, eval_id=eval_id)
+items = page.parse(to=SyncCursorPage[EvalOutputItem]).data
+```
+
+带有 `eval_sdk_readers` 清单的引擎包通过同一条 `verify-clients` 命令
+校验 Python 模块和 TypeScript 声明。TypeScript 客户端可将 SDK 读回的
+对象标注为 `EvalRun` 或 `EvalOutputItem`。 [Python 类型](tools/serve_responses/eval_client.py) · [TypeScript 类型](tools/serve_responses/eval_client.d.ts)
+
 使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。
 以下示例使用已启用严格响应校验的 OpenAI 客户端。
 如果项目仍使用 2.8.1 或 2.33.0，可在官方 SDK 的同一次请求上指定

@@ -686,6 +686,42 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'lacks the declared'):
             pkg.verify_response_readers(target, digest)
 
+    def test_eval_readers_are_bound_to_the_served_capability(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['evals'] = {'endpoint': '/v1/evals'}
+        pkg.save(release, metadata)
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        digest = receipt['manifest_sha256']
+        files = {name: pkg.sha(ROOT/name) for name in pkg.EVAL_READERS}
+        self.assertEqual(pkg.read(target/'manifest.json')['eval_sdk_readers'], files)
+        self.assertEqual(pkg.verify_response_readers(target, digest), files)
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), files)
+        path = target/'clients'/pkg.EVAL_READERS[1]
+        path.chmod(0o600)
+        path.write_text('changed')
+        with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
+            pkg.verify_response_readers(target, digest)
+
+    def test_historical_eval_package_keeps_its_original_client_files(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol'].update(evals={'endpoint': '/v1/evals'},
+            responses={'compaction': {'enabled': True}})
+        pkg.save(release, metadata)
+        with mock.patch.object(pkg, 'EVAL_READERS', ()):
+            receipt = pkg.prepare(binary, release, model, self.root/'historical')
+        target = Path(receipt['package'])
+        original = pkg.verify_response_readers(target, receipt['manifest_sha256'])
+        self.assertEqual(set(original), {pkg.RESPONSE_READERS['compaction']})
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), original)
+        self.assertNotIn('eval_sdk_readers', pkg.read(Path(copy['package'])/'manifest.json'))
+
     def test_package_or_model_changes_are_rejected(self):
         binary, release, model = self.fixture()
         receipt = pkg.prepare(binary, release, model, self.root/'package')

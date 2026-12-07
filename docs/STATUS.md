@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+对真实评分记录的离线复核发现，四版 Python SDK 的内置严格类型都会拒绝成功样本的空错误字段。项目读取器可严格读取三个 Run 和八条评分，仍会拒绝缺失字段和不完整的错误对象。四版 Python 和两版 Node 共回放 84 个 SDK 请求，两版 TypeScript 的类型检查均通过。 [客户端回执](evidence/serve-eval-score-range-20261207/strict-clients.json)
+
 最终主包和回退包在同一监护进程下完成网关故障切换。Python SDK 的 23 次请求覆盖切换前后的 400 字段错误、跨客户 404 和七条历史评分；回退后的新 Chat 答出 700。406 次设备采样覆盖两次启动，退出后所有测试端口已释放，20 份生产状态文件摘要一致。 [最终组合回执](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json)
 
 新主包和独立回退包均已封装。回退包单独完成监护切换，19 次 SDK 请求中跨租户读取返回 404，两份已完成 Run 的七条输出均可回读。设备仍登记 rev700。 [回退包实机切换](evidence/serve-eval-score-range-20261207/eval-run-admission-managed.json) · [新主包容量](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json)
