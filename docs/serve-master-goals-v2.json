@@ -27064,6 +27064,11 @@
     "focused_cpu_checks": 6,
     "native_handler_reads_per_build": 12,
     "new_model_starts": 0,
-    "issued": false
+    "issued": false,
+    "signed_grants": "evidence/serve-chatkit-history-scope-20261207/signed-grants.json",
+    "signed_grant_processes_per_original": 2,
+    "independently_minted_sessions": 6,
+    "signed_grant_cpu_checks": 26,
+    "signed_grant_model_starts": 0
   }
 }
