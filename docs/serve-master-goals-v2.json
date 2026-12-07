@@ -5695,7 +5695,8 @@
         "frozen_range_package": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json",
         "final_managed": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json",
         "issued": "evidence/serve-eval-score-range-20261207/issued.json"
-      }
+      },
+      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json"
     },
     {
       "id": "A09",
@@ -12573,7 +12574,8 @@
         "node_versions": 2,
         "stock_strict_nullable_conflict": true,
         "new_device_http": 0
-      }
+      },
+      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json"
     },
     {
       "id": "N01",
@@ -17026,7 +17028,8 @@
         "physical_revision": 698,
         "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
-      }
+      },
+      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json"
     },
     {
       "id": "Q02",
@@ -19420,7 +19423,8 @@
         "binary_sha256": "74cf39e167bec55867de029058d0ed1ee136dcf77b72f6eff0b9cd2f199e98e1",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chat-media-source-errors-20261207/issued.json"
-      }
+      },
+      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json"
     },
     {
       "id": "Q03",
@@ -26911,5 +26915,22 @@
       "revision": 700,
       "fallback_revision": 698
     }
+  },
+  "eval_client_cursor_recovery_20261207": {
+    "receipt": "evidence/serve-eval-client-contract-20261207/business.json",
+    "matrix": "evidence/serve-eval-client-contract-20261207/matrix.csv",
+    "standalone": "evidence/serve-eval-client-contract-20261207/standalone.json",
+    "device_revision": 702,
+    "strict_named_eval_methods": 12,
+    "sdk_versions": 6,
+    "strict_eval_method_version_pairs": 72,
+    "native_tls_eval_requests": 120,
+    "tls_independent_chat_requests": 1,
+    "gateway_switch_requests": 49,
+    "live_cursors_in_original_processes": 18,
+    "observed_post_recovery_method_version_pairs": 31,
+    "cumulative_post_recovery_method_version_pairs": 65,
+    "new_model_starts": 3,
+    "device_publication_changed": false
   }
 }

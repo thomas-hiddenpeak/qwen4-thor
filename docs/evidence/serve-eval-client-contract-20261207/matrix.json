@@ -1,0 +1,6 @@
+{
+  "matrix_sha256": "4ccdc52f3ed2b8887dbd4fdcc96a9e5963f095fa119779bc4250310560cfa6e2",
+  "strict_eval_method_pairs": 72,
+  "eval_cursor_campaign_pairs": 31,
+  "post_recovery_http_pairs": 65
+}

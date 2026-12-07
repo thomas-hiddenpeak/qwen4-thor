@@ -695,7 +695,9 @@ class PackageTests(unittest.TestCase):
         target = Path(receipt['package'])
         digest = receipt['manifest_sha256']
         files = {name: pkg.sha(ROOT/name) for name in pkg.EVAL_READERS}
-        self.assertEqual(pkg.read(target/'manifest.json')['eval_sdk_readers'], files)
+        manifest = pkg.read(target/'manifest.json')
+        self.assertEqual(manifest['eval_sdk_readers'], files)
+        self.assertEqual(manifest['eval_sdk_readers_version'], 2)
         self.assertEqual(pkg.verify_response_readers(target, digest), files)
         with mock.patch.object(pkg, 'ROOT', target/'source'):
             copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
@@ -705,6 +707,27 @@ class PackageTests(unittest.TestCase):
         path.write_text('changed')
         with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
             pkg.verify_response_readers(target, digest)
+
+    def test_eval_reader_version_keeps_or_rejects_exact_file_sets(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['evals'] = {'endpoint': '/v1/evals'}
+        pkg.save(release, metadata)
+        with mock.patch.object(pkg, 'EVAL_READERS', pkg.EVAL_READERS_V1):
+            receipt = pkg.prepare(binary, release, model, self.root/'two-readers')
+        target = Path(receipt['package'])
+        original = pkg.verify_response_readers(target, receipt['manifest_sha256'])
+        self.assertEqual(set(original), set(pkg.EVAL_READERS_V1))
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            repacked = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        self.assertEqual(pkg.verify_response_readers(repacked['package'], repacked['manifest_sha256']), original)
+        self.assertNotIn('eval_sdk_readers_version', pkg.read(Path(repacked['package'])/'manifest.json'))
+        manifest = pkg.read(target/'manifest.json')
+        for version in (True, 2, 3):
+            with self.subTest(version=version):
+                pkg.save(target/'manifest.json', dict(manifest, eval_sdk_readers_version=version))
+                with self.assertRaisesRegex(RuntimeError, 'Evals SDK reader'):
+                    pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
 
     def test_historical_eval_package_keeps_its_original_client_files(self):
         binary, release, model = self.fixture()

@@ -402,25 +402,53 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
   --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
 ```
 
-在 Evals 输出中，成功样本的 `sample.error` 为 `null`。Run 的
-`error`、`model`、`name`、`per_model_usage` 和
-`per_testing_criteria_results` 也允许为 `null`。
+在 Evals 输出中，定义和 Run 都带有 `metadata`，值为字符串映射或
+`null`。成功样本的 `sample.error` 为 `null`。Run 的 `error`、
+`model`、`name`、`per_model_usage` 和 `per_testing_criteria_results`
+也允许为 `null`。
 开启严格响应校验的 Python 客户端可以用以下类型读取这些字段。
 字段缺失、错误对象缺少 `message` 等情况仍会触发校验错误。
 
 ```python
-from openai.pagination import SyncCursorPage
-from tools.serve_responses.eval_client import EvalOutputItem, EvalRun
+from tools.serve_responses.eval_client import EvalDefinition, EvalOutputItem, EvalPage, EvalRun
 
+definition = client.evals.with_raw_response.retrieve(eval_id).parse(to=EvalDefinition)
 runs = client.evals.runs
 run = runs.with_raw_response.retrieve(run_id, eval_id=eval_id).parse(to=EvalRun)
-page = runs.output_items.with_raw_response.list(run_id, eval_id=eval_id)
-items = page.parse(to=SyncCursorPage[EvalOutputItem]).data
+raw = runs.output_items.with_raw_response.list(run_id, eval_id=eval_id, limit=20)
+page = raw.parse(to=EvalPage[EvalOutputItem])
+for item in page:  # SDK 根据原过滤条件请求后续各页
+    print(item.id, item.status)
 ```
 
 带有 `eval_sdk_readers` 清单的引擎包通过同一条 `verify-clients` 命令
-校验 Python 模块和 TypeScript 声明。TypeScript 客户端可将 SDK 读回的
-对象标注为 `EvalRun` 或 `EvalOutputItem`。 [Python 类型](tools/serve_responses/eval_client.py) · [TypeScript 类型](tools/serve_responses/eval_client.d.ts)
+校验随包声明的文件。新版分页读取器核对首尾 ID、页类型和
+`has_more`。异步 Python 客户端对原请求使用
+`AsyncEvalPage[EvalOutputItem]`，通过 `async for` 继续读页。
+
+含 `eval_sdk_readers_version: 2` 的包还提供 Node 读取器。它通过
+官方 SDK 已发请求的 `asResponse()` 检查 Evals 对象类型、可空字段和
+分页游标。读取器把成功回包中的字段错误直接交还调用者。创建、更新、
+取消和读取均可使用 `readEvalResource`。下面的分页调用会保留输出项的查询条件。
+
+```javascript
+import {iterEvalPages, readEvalResource} from './tools/serve_responses/eval_client.mjs';
+
+const run = await readEvalResource('eval.run', client.evals.runs.retrieve(runId, {eval_id: evalId}));
+for await (const page of iterEvalPages('eval.run.output_item', after =>
+  client.evals.runs.outputItems.list(run.id, {eval_id: evalId, limit: 20, after})
+)) {
+  for (const item of page.data) console.log(item.id, item.status);
+}
+```
+
+rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配这组客户端。
+在客户端源码目录执行以下命令，即可校验 Python 模块、Node 模块和两份
+TypeScript 声明。 [客户端文件清单](docs/evidence/serve-eval-client-contract-20261207/client-files.sha256)
+
+```bash
+sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha256
+```
 
 使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。
 以下示例使用已启用严格响应校验的 OpenAI 客户端。

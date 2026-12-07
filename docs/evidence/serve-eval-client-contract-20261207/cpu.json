@@ -1,0 +1,135 @@
+{
+  "status": "PASS",
+  "base": "87c83de511e4887d8ceb09ef48617e2ce4992417",
+  "previous_readers_commit": "0f55bf5d37436cd79f1cb3d35eda0ac2fb3e3b05",
+  "previous_readers_observation": {
+    "python-2.8.1": {
+      "definition_missing_metadata": "accepted",
+      "definition_numeric_metadata_value": "rejected",
+      "run_missing_metadata": "accepted",
+      "run_numeric_metadata_value": "rejected",
+      "page_missing_object": "accepted",
+      "page_missing_first_id": "accepted",
+      "page_missing_last_id": "accepted",
+      "page_missing_has_more": "accepted",
+      "page_wrong_object": "accepted",
+      "page_mismatched_last_id": "accepted"
+    },
+    "python-2.33.0": {
+      "definition_missing_metadata": "accepted",
+      "definition_numeric_metadata_value": "rejected",
+      "run_missing_metadata": "accepted",
+      "run_numeric_metadata_value": "rejected",
+      "page_missing_object": "accepted",
+      "page_missing_first_id": "accepted",
+      "page_missing_last_id": "accepted",
+      "page_missing_has_more": "accepted",
+      "page_wrong_object": "accepted",
+      "page_mismatched_last_id": "accepted"
+    },
+    "python-3.42.1": {
+      "definition_missing_metadata": "accepted",
+      "definition_numeric_metadata_value": "rejected",
+      "run_missing_metadata": "accepted",
+      "run_numeric_metadata_value": "rejected",
+      "page_missing_object": "accepted",
+      "page_missing_first_id": "accepted",
+      "page_missing_last_id": "accepted",
+      "page_missing_has_more": "accepted",
+      "page_wrong_object": "accepted",
+      "page_mismatched_last_id": "accepted"
+    },
+    "python-3.55.1": {
+      "definition_missing_metadata": "accepted",
+      "definition_numeric_metadata_value": "rejected",
+      "run_missing_metadata": "accepted",
+      "run_numeric_metadata_value": "rejected",
+      "page_missing_object": "accepted",
+      "page_missing_first_id": "accepted",
+      "page_missing_last_id": "accepted",
+      "page_missing_has_more": "accepted",
+      "page_wrong_object": "accepted",
+      "page_mismatched_last_id": "accepted"
+    }
+  },
+  "source_exchanges_sha256": "8a273c953b5cfdb09bfa25779d66b5584ec65abf8894a1a9af0ca1841f7502eb",
+  "python": {
+    "python-2.8.1": {
+      "tests": 5,
+      "pydantic_v1": "2.8.1 1.10.26 2"
+    },
+    "python-2.33.0": {
+      "tests": 5,
+      "pydantic_v1": "2.33.0 1.10.26 2"
+    },
+    "python-3.42.1": {
+      "tests": 5,
+      "pydantic_v1": "3.42.1 1.10.26 2"
+    },
+    "python-3.55.1": {
+      "tests": 5,
+      "pydantic_v1": "3.55.1 1.10.26 2"
+    }
+  },
+  "node": {
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "calls": 22,
+      "verified_pages": 2,
+      "malformed_pages": 10,
+      "malformed_posts": 4,
+      "repeated_cursor": true,
+      "foreign_status": 404
+    },
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "calls": 22,
+      "verified_pages": 2,
+      "malformed_pages": 10,
+      "malformed_posts": 4,
+      "repeated_cursor": true,
+      "foreign_status": 404
+    }
+  },
+  "typescript": "5.9.3",
+  "typechecked_versions": [
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "package_cases": 6,
+  "source_mutation_checks": 41,
+  "previous_engine_packages": {
+    "primary": {
+      "wrapper_sha256": "39d8efd3e37f9feefc38001df9c04bef7b94aa71c08225053cbccb70ed9e4ad8",
+      "engine_manifest_sha256": "82bbca8db8f31c8e1640fe6473602c5f112349569f33d3ff035a1d7ff3ab5987",
+      "published_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      }
+    },
+    "fallback": {
+      "wrapper_sha256": "91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7",
+      "engine_manifest_sha256": "e9c6376d1479a7d0e573bd48f68744628224caed0ffb7e535b0ace532ba8fd86",
+      "published_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      }
+    },
+    "rev700_manual": {
+      "wrapper_sha256": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+      "engine_manifest_sha256": "7fbf591798be010e6970deaa6e18c742aaa8020207b7e9fd95af866f8b04afe4",
+      "published_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      }
+    }
+  },
+  "standalone_file_sha256": {
+    "tools/serve_responses/eval_client.py": "8e0c792436f4aeb94bc9af603905a3495fc99cadd025794096fb6c1880960451",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "2acbac649c2dd46fbf06890790fc7de7dad22ce2bc9f9a8acf21fdb6df948879",
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+  },
+  "standalone_archive_sha256": "3c830db2950ff1dcee10abcf3d867cb5cc3531d1aca2d8d5ec88c1bc102ba938",
+  "new_engine_registration": false
+}
