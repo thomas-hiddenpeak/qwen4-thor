@@ -27071,7 +27071,7 @@
       "Q01",
       "Q02"
     ],
-    "state": "targeted_cpu_verified",
+    "state": "two_independent_programs_both_capacities_sealed",
     "cpu": "evidence/serve-chatkit-history-scope-20261207/cpu.json",
     "malformed_record": "valid object envelope with invalid ChatKit status",
     "focused_cpu_checks": 6,
@@ -27082,6 +27082,16 @@
     "signed_grant_processes_per_original": 2,
     "independently_minted_sessions": 6,
     "signed_grant_cpu_checks": 26,
-    "signed_grant_model_starts": 0
+    "signed_grant_model_starts": 0,
+    "measured_during_registration": 706,
+    "capacity_model_starts": 4,
+    "capacity_http_requests": 84,
+    "discovery_requests": 4,
+    "sdk_versions": 6,
+    "sdk_real_response_decodes": 144,
+    "history_sdk_evidence": "evidence/serve-chatkit-history-scope-20261207/sdk-readback.json",
+    "physical_default_adopted": false,
+    "candidate_capacity": "evidence/serve-chatkit-history-scope-20261207/primary-capacity.json",
+    "retained_capacity": "evidence/serve-chatkit-history-scope-20261207/fallback-capacity.json"
   }
 }

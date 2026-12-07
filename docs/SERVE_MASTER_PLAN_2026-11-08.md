@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主包与独立回退包各在常规和轻容量配置下通过原生 TLS 业务短验。四次启动共 84 条业务请求。每种配置均可访问健康对话，窗口外的归档线程返回 404，可见范围内的损坏记录返回 503。两包均从历史线程续答原发行号 704，保留原四条消息并新增两条。四版 Python 和两版 Node SDK 分别读回 24 个真实管理响应。设备短验时登记为 rev706。 [业务短验](evidence/serve-chatkit-history-scope-20261207/business.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/fallback-business.json) · [客户端读取](evidence/serve-chatkit-history-scope-20261207/sdk-readback.json)
+
 网关异常后，同一监护进程自动启动独立回退程序。原浏览器凭据仍能读取锁定线程及原来的两个条目；四类输入均返回 409。已登记的工作流重新开放线程后，模型在原线程答出先前查询的发行号 704，管理 SDK 读回四个有序条目。跨客户读取返回 404，独立流式 Chat 答 42。此次短验共两次模型启动、19 个请求，20 份受保护记录一致。另一项前驱回退短验覆盖读取锁定历史。设备默认仍为 rev704。 [实际切换](evidence/serve-chatkit-thread-status-20261207/candidate-managed.json) · [前驱回退](evidence/serve-chatkit-thread-status-20261207/retained-managed.json)
 
 ChatKit 主程序和独立回退程序均已封装。两份程序各自的主、轻配置都验证了锁定与关闭状态的四条输入拒绝路径，重新开放后均从原对话答出发行号 704。两个原生版本累计启动四次，处理 128 条业务请求。两包内的 Evals 客户端也已用四版 Python、两版 Node SDK 回放已登记的评分记录。实机默认登记为 rev704，托管切换另行验收。 [独立回退业务](evidence/serve-chatkit-thread-status-20261207/fallback-business.json) · [主包](evidence/serve-chatkit-thread-status-20261207/primary-capacity.json) · [回退包](evidence/serve-chatkit-thread-status-20261207/fallback-capacity.json) · [随包客户端](evidence/serve-chatkit-thread-status-20261207/sealed-clients.json)

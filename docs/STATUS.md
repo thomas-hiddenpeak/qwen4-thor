@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+主包与独立回退包各在常规和轻容量配置下通过原生 TLS 业务短验。四次启动共 84 条业务请求。每种配置均可访问健康对话，窗口外的归档线程返回 404，可见范围内的损坏记录返回 503。两包均从历史线程续答原发行号 704，保留原四条消息并新增两条。四版 Python 和两版 Node SDK 分别读回 24 个真实管理响应。设备短验时登记为 rev706。 [业务短验](evidence/serve-chatkit-history-scope-20261207/business.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/fallback-business.json) · [客户端读取](evidence/serve-chatkit-history-scope-20261207/sdk-readback.json)
+
 主、轻两个实际模型就绪后分别检查了 23 和 23 个 GPU 设备描述符，内核在这些描述符上均未报告标准 DRM 内存字段。 两次采样均复用 ChatKit 短验。单进程物理硬限额仍待平台实证。 [内核与 NVML 实测](evidence/serve-resource-drm-fdinfo-20261207/device.json)
 
 R08 的运维工具可以按模型进程身份读取 Linux 显卡文件描述符公开的内存计数。五项 CPU 用例通过，覆盖缺值、实测零值、计量单位、读取上限与进程身份。采样程序缺失、超时或无法写入时，被观察的子进程均可正常退出。 已排入下一次模型业务短验，按进程实测内核返回的字段。 [CPU 记录](evidence/serve-resource-drm-fdinfo-20261207/cpu.json)

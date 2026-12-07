@@ -1,0 +1,32 @@
+{
+  "source_check": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "command": [
+    "tools.serve_recovery.test_chatkit_history_qualification",
+    "tools.serve_recovery.test_chatkit_status_qualification",
+    "tools.serve_recovery.test_eval_label_qualification"
+  ],
+  "tests": [
+    "test_actual_management_and_browser_bodies_preserve_history_scope",
+    "test_observation_is_specific_to_program_capacity_and_outcome",
+    "test_both_profiles_bind_their_own_parent_and_business_decisions",
+    "test_payloads_match_the_recorded_http_errors_and_thread",
+    "test_alternate_native_source_can_be_addressed_by_its_git_id",
+    "test_both_distributions_ship_the_qualified_readers",
+    "test_issued_pair_recovers_the_same_rows_and_rejects_both_invalid_requests",
+    "test_measured_parent_and_capacity",
+    "test_partial_run_and_recovered_grades",
+    "test_retained_switch_preserves_records_and_exposes_old_admission",
+    "test_two_real_payloads_exceeded_the_existing_preparation_deadline"
+  ],
+  "reader_sha256": "1202698a9adc578fa3d10d2644f9cab9c04717fb6cadbc8a65bec3fecc85fb4a"
+}
