@@ -1,0 +1,264 @@
+{
+  "scope": "Chat completion, stored completion and SSE nested output declarations and SDK consumption",
+  "parent_source": "c15cb420c16ddbcde9327254c891f65a2120aff7",
+  "before": {
+    "known_invalid_values_accepted_by_validator": {
+      "complete_calls": 42,
+      "streamed_calls": 16,
+      "content_role_reasoning": 10,
+      "citations": 5,
+      "cached_usage": 2
+    }
+  },
+  "after": {
+    "known_invalid_values_accepted_by_validator": 0,
+    "focused_host_tests": 14,
+    "package_tests": 2,
+    "application_and_public_generators": "unchanged upon regeneration",
+    "model_starts": 0,
+    "live_http_requests": 0
+  },
+  "sdk": {
+    "scope": "Official SDK readers with local replay of retained HTTP response bytes",
+    "model_starts": 0,
+    "live_http_requests": 0,
+    "inputs": [
+      {
+        "case": "function-json",
+        "source": "serve-tool-stream-20261108/business-01/auto-json.wire",
+        "member": null,
+        "frames": 1,
+        "sha256": "63ffa184dcf134216c5da2ce3b978399f5c11837efdff711c2dc65e918d7f83f"
+      },
+      {
+        "case": "custom-json",
+        "source": "serve-custom-tools-20261108/business-03/regex.wire",
+        "member": null,
+        "frames": 1,
+        "sha256": "3a96ef69dc470554a95e5cca36f6a020a3fa6a5be9331ee9337ee484c72cc82e"
+      },
+      {
+        "case": "parallel-function-sse",
+        "source": "serve-tool-stream-20261108/business-01/parallel.wire",
+        "member": null,
+        "frames": 36,
+        "sha256": "18f9003bb697298dd6815cdc89ab6eb321239f834899e0f7d75f47d67de6c446"
+      },
+      {
+        "case": "mixed-tool-sse",
+        "source": "serve-custom-tools-20261108/business-03/mixed.wire",
+        "member": null,
+        "frames": 33,
+        "sha256": "5ac1b115b7fe7defa937e2d9343e1de4ffdaf98d7c3f8e17056b76de58d8bf73"
+      },
+      {
+        "case": "citation-json",
+        "source": "serve-web-search-business-20261117/records.tar.gz",
+        "member": "business-03/chat_json.wire",
+        "frames": 1,
+        "sha256": "e242489884bb75685732f46c89753ff56f090db483ba647ff4b6e6ebb912d4f7"
+      },
+      {
+        "case": "citation-sse",
+        "source": "serve-web-search-business-20261117/records.tar.gz",
+        "member": "business-03/chat_sse.wire",
+        "frames": 31,
+        "sha256": "a4d201069213d2cdd01e55c90e5a8ec065072d0023462078029f3c4c2bff31f4"
+      },
+      {
+        "case": "cache-sse",
+        "source": "serve-chat-cache-business-20261116/business.tar.gz",
+        "member": "business-02/target_hit.wire",
+        "frames": 9,
+        "sha256": "102d1a239165f012db59b938c0bd956bada4914e448e6e9e5e6ed92eb91a4a45"
+      },
+      {
+        "case": "stored-json",
+        "source": "serve-chat-storage-prefix-20261109/business-01/json-retrieve.wire",
+        "member": null,
+        "frames": 1,
+        "sha256": "1814ac589fcabd15135affca459fa4f570bd4b69de857fdd122c9d5dd41d4c66"
+      },
+      {
+        "case": "stored-sse-result",
+        "source": "serve-chat-storage-prefix-20261109/business-01/stream-stored.wire",
+        "member": null,
+        "frames": 1,
+        "sha256": "afb21a90534dfbaa99de4da34e1f9de1d05d7856c97693fafd7f7b687f4318c0"
+      }
+    ],
+    "readers": {
+      "python-2.8.1": 114,
+      "python-2.33.0": 114,
+      "python-3.42.1": 114,
+      "python-3.55.1": 114,
+      "node-6.34.0": 114,
+      "node-7.47.0": 114
+    },
+    "result": "all decoded response objects equal original JSON including nested fields"
+  },
+  "strict_python_models": {
+    "python-2.8.1": {
+      "function-json": 1,
+      "custom-json": 1,
+      "parallel-function-sse": 36,
+      "mixed-tool-sse": "APIResponseValidationError",
+      "citation-json": 1,
+      "citation-sse": 31,
+      "cache-sse": 9,
+      "stored-json": 1,
+      "stored-sse-result": 1
+    },
+    "python-2.33.0": {
+      "function-json": 1,
+      "custom-json": 1,
+      "parallel-function-sse": 36,
+      "mixed-tool-sse": "APIResponseValidationError",
+      "citation-json": 1,
+      "citation-sse": 31,
+      "cache-sse": 9,
+      "stored-json": 1,
+      "stored-sse-result": 1
+    },
+    "python-3.42.1": {
+      "function-json": 1,
+      "custom-json": 1,
+      "parallel-function-sse": 36,
+      "mixed-tool-sse": "APIResponseValidationError",
+      "citation-json": 1,
+      "citation-sse": 31,
+      "cache-sse": 9,
+      "stored-json": 1,
+      "stored-sse-result": 1
+    },
+    "python-3.55.1": {
+      "function-json": 1,
+      "custom-json": 1,
+      "parallel-function-sse": 36,
+      "mixed-tool-sse": "APIResponseValidationError",
+      "citation-json": 1,
+      "citation-sse": 31,
+      "cache-sse": 9,
+      "stored-json": 1,
+      "stored-sse-result": 1
+    }
+  },
+  "strict_python_byte_reader": {
+    "python-2.8.1": {
+      "mixed-tool-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "0b3a6ae2d84c8dea3d2110054091b3c89c9d3f6bd40466ac31c5f54227687686"
+      },
+      "mixed-tool-sse/missing-terminal": {
+        "outcome": "rejected",
+        "reason": "missing DONE or incomplete SSE event at EOF"
+      },
+      "mixed-tool-sse/wrong-call-kind": {
+        "outcome": "rejected",
+        "reason": "missing initial tool payload"
+      },
+      "parallel-function-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "d547833e28bd0e460e27d2f399a9efd466217bf0fcb9f5d14844456ddeb55ee4"
+      }
+    },
+    "python-2.33.0": {
+      "mixed-tool-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "0b3a6ae2d84c8dea3d2110054091b3c89c9d3f6bd40466ac31c5f54227687686"
+      },
+      "mixed-tool-sse/missing-terminal": {
+        "outcome": "rejected",
+        "reason": "missing DONE or incomplete SSE event at EOF"
+      },
+      "mixed-tool-sse/wrong-call-kind": {
+        "outcome": "rejected",
+        "reason": "missing initial tool payload"
+      },
+      "parallel-function-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "d547833e28bd0e460e27d2f399a9efd466217bf0fcb9f5d14844456ddeb55ee4"
+      }
+    },
+    "python-3.42.1": {
+      "mixed-tool-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "0b3a6ae2d84c8dea3d2110054091b3c89c9d3f6bd40466ac31c5f54227687686"
+      },
+      "mixed-tool-sse/missing-terminal": {
+        "outcome": "rejected",
+        "reason": "missing DONE or incomplete SSE event at EOF"
+      },
+      "mixed-tool-sse/wrong-call-kind": {
+        "outcome": "rejected",
+        "reason": "missing initial tool payload"
+      },
+      "parallel-function-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "d547833e28bd0e460e27d2f399a9efd466217bf0fcb9f5d14844456ddeb55ee4"
+      }
+    },
+    "python-3.55.1": {
+      "mixed-tool-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "0b3a6ae2d84c8dea3d2110054091b3c89c9d3f6bd40466ac31c5f54227687686"
+      },
+      "mixed-tool-sse/missing-terminal": {
+        "outcome": "rejected",
+        "reason": "missing DONE or incomplete SSE event at EOF"
+      },
+      "mixed-tool-sse/wrong-call-kind": {
+        "outcome": "rejected",
+        "reason": "missing initial tool payload"
+      },
+      "parallel-function-sse/valid": {
+        "outcome": "accepted",
+        "calls": 2,
+        "assembled_calls_sha256": "d547833e28bd0e460e27d2f399a9efd466217bf0fcb9f5d14844456ddeb55ee4"
+      }
+    }
+  },
+  "qualified_parent_declaration_check": {
+    "roles": {
+      "primary": {
+        "parent_package": "ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35",
+        "engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "changed": [
+          "schemas/application.json",
+          "schemas/openapi.json",
+          "schemas/response.json"
+        ],
+        "verified_declarations": 13,
+        "capabilities_sha256": "211909c9138558d442ca02030521743167bc6df6b749d7abbf8c613c86597248",
+        "configuration_sha256": "0b5af10e404d92f182c16a2a71f57e82db8c88658058544f9e575e282a18140c"
+      },
+      "fallback": {
+        "parent_package": "f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0",
+        "engine": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+        "changed": [
+          "schemas/application.json",
+          "schemas/openapi.json",
+          "schemas/response.json"
+        ],
+        "verified_declarations": 13,
+        "capabilities_sha256": "5e2cf672533e03ba8a4bf35fc9c30df7e06cae1d3aacdd0c2faf07aa25abb469",
+        "configuration_sha256": "c4d601b05d6e7cbf3e2eb8a6eea646190e264394476501e9d38d410e56f8b4fc"
+      }
+    },
+    "schemas": {
+      "serve-transport-v1.schema.json": "cf70526cecddf19c748ed9aad8ba1e7e5f41ac1a25b71caa034762608354081b",
+      "serve-application-v1.schema.json": "8fdaf475d24076f8ab67d60b500f93f4746222bd39842a6a99fddd5750c536e1",
+      "serve-openapi-bundle-v1.json": "16dae1934db691b3a78d225cd87076226368dbd216a6ea22585141ec715b59d1"
+    },
+    "declared": 219,
+    "in_scope": 231,
+    "check": "verified both sealed parents and the candidate declarations in private copies; no installed manifest changed"
+  }
+}

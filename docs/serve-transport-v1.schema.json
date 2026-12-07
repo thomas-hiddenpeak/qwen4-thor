@@ -140,6 +140,19 @@
             "output_tokens"
           ],
           "additionalProperties": false
+        },
+        "prompt_tokens_details": {
+          "type": "object",
+          "properties": {
+            "cached_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "audio_tokens": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -312,7 +325,35 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "tool_calls": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/toolCall"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "annotations": {
+                    "$ref": "#/$defs/urlCitations"
+                  },
+                  "reasoning": {
+                    "type": "string"
+                  },
+                  "reasoning_content": {
+                    "type": "string"
                   }
+                },
+                "not": {
+                  "required": [
+                    "reasoning",
+                    "reasoning_content"
+                  ]
                 }
               },
               "finish_reason": {
@@ -473,7 +514,37 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "role": {
+                    "const": "assistant"
+                  },
+                  "content": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tool_calls": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/toolCallDelta"
+                    }
+                  },
+                  "annotations": {
+                    "$ref": "#/$defs/urlCitations"
+                  },
+                  "reasoning": {
+                    "type": "string"
+                  },
+                  "reasoning_content": {
+                    "type": "string"
                   }
+                },
+                "not": {
+                  "required": [
+                    "reasoning",
+                    "reasoning_content"
+                  ]
                 }
               },
               "finish_reason": {
@@ -899,6 +970,176 @@
         "model_steps"
       ],
       "additionalProperties": false
+    },
+    "toolFunctionDelta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "toolCustomDelta": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "input": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "toolCall": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "function"
+            },
+            "function": {
+              "$ref": "#/$defs/toolFunctionDelta",
+              "required": [
+                "name",
+                "arguments"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "function"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "custom"
+            },
+            "custom": {
+              "$ref": "#/$defs/toolCustomDelta",
+              "required": [
+                "name",
+                "input"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "custom"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "toolCallDelta": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "function"
+            },
+            "function": {
+              "$ref": "#/$defs/toolFunctionDelta"
+            }
+          },
+          "required": [
+            "index"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "custom"
+            },
+            "custom": {
+              "$ref": "#/$defs/toolCustomDelta"
+            }
+          },
+          "required": [
+            "index"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "urlCitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "url_citation"
+          },
+          "url_citation": {
+            "type": "object",
+            "properties": {
+              "start_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "start_index",
+              "end_index",
+              "title",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "url_citation"
+        ],
+        "additionalProperties": false
+      }
     }
   }
 }

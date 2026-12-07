@@ -2,6 +2,22 @@
 
 截至 2026 年 12 月 4 日，当前接入范围见 [API 兼容矩阵](#api-兼容矩阵)，设备发行身份见[项目状态](STATUS.md)。下文带 rev 的条目保留各版本验收时的结论。
 
+### Chat 工具调用与严格 Python 客户端
+
+函数工具的终态消息携带 `id`、`type: function`、`function.name` 和字符串 `function.arguments`。自定义工具使用 `type: custom`、`custom.name` 和字符串 `custom.input`。SSE 通过 `index` 关联分片，后续片段可以只携带参数或输入的一部分。已存回答沿用相同的终态结构。[传输声明](serve-transport-v1.schema.json)
+
+四版 Python SDK 启用严格响应类型校验时，内置的工具分片类型只接受 `function`。使用自定义工具且需要严格校验时，可通过官方 SDK 接收字节，再交给项目解析器。请求应包含用量终态。解析器收到完整调用、用量、`[DONE]` 与 EOF 后才返回结果。[实际 SDK 版本与回放记录](evidence/serve-chat-wire-contract-20261207/result.json)
+
+```python
+from tools.examples.chat_client import read_sse_chunks
+
+with client.chat.completions.with_streaming_response.create(
+    model=model, messages=messages, tools=tools, stream=True,
+    stream_options={"include_usage": True},
+) as response:
+    completion = read_sse_chunks(response.iter_bytes(chunk_size=8192))
+```
+
 ### 分页读取已存 Chat 的文件和录音
 
 `GET /v1/chat/completions/{completion_id}/messages` 保留输入角色以及

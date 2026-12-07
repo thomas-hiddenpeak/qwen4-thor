@@ -6,6 +6,7 @@ tool execution, retries, or model imports happen when this module is imported.
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+import io
 import json
 import math
 import secrets
@@ -667,6 +668,42 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
             raise ProtocolError("unsupported SSE field")
     require(done and not data, "missing DONE or incomplete SSE event at EOF")
     return state.result()
+
+
+class _ChunkInput(io.RawIOBase):
+    """Expose a byte iterator as a bounded-read binary stream."""
+
+    def __init__(self, chunks):
+        super().__init__()
+        self.chunks = iter(chunks)
+        self.pending = memoryview(b"")
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        if not buffer:
+            return 0
+        if not self.pending:
+            for chunk in self.chunks:
+                require(isinstance(chunk, bytes), "SSE transport must yield bytes")
+                if chunk:
+                    self.pending = memoryview(chunk)
+                    break
+            else:
+                return 0
+        count = min(len(buffer), len(self.pending))
+        buffer[:count] = self.pending[:count]
+        self.pending = self.pending[count:]
+        return count
+
+
+def read_sse_chunks(chunks, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
+                    max_event_bytes=MAX_EVENT_BYTES):
+    """Read an SDK byte iterator through the same Chat SSE and terminal checks."""
+    with io.BufferedReader(_ChunkInput(chunks)) as response:
+        return read_sse(response, sink=sink, max_bytes=max_bytes,
+                        max_event_bytes=max_event_bytes)
 
 
 def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES):

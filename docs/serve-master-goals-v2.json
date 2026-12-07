@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chat-wire-contract-20261207/result.json",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
         "evidence/serve-stored-audio-sdk-20261205/observations.json",
@@ -10160,6 +10161,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chat-wire-contract-20261207/result.json",
         "evidence/serve-sdk-client-errors-20261205/matrix.csv",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
         "evidence/serve-session-speech-streams-20261205/session-speech.json",
