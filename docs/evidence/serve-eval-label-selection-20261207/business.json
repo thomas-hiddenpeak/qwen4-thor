@@ -1,0 +1,46 @@
+{
+  "stage": "candidate_native_tls_on_thor",
+  "sdk": "python-3.55.1",
+  "registered_revision": 702,
+  "candidate_sha256": "d5a9c281cf6fec0e601375e441c9b79ee3e7a4cc2b2f07e70a9cf31eee6799e8",
+  "registered_engine": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+  "issued_receipt_sha256": "e9ea8d5da4acf4704108e4773d651955c8be8f74ff207d844b44762fe47730e9",
+  "fixed": 20,
+  "starts": 1,
+  "requests": 21,
+  "status_codes": {
+    "200": 14,
+    "400": 3,
+    "404": 2,
+    "201": 2
+  },
+  "seconds": 48.032,
+  "original_definition_unchanged": "ad02dcd78222a480c18c4beb887f1825c2eb9dc305dd04c15d4a9e0c526d084a",
+  "runs_on_invalid_definition": 0,
+  "grades": {
+    "valid_run": "evalrun_fcaac85e908d1068cbaf21aa07105b91",
+    "labels": [
+      "correct",
+      "incorrect"
+    ],
+    "scores": [
+      1.0,
+      0.0
+    ],
+    "independent_chat": "42",
+    "model_gradings": 2
+  },
+  "operation_schemas": {
+    "operation": 21
+  },
+  "openapi_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "lease": "0e8fb0155879b169a1514a5c0229f35020bb4d47a383be06cd23ce4ed381bae3",
+  "samples": 50,
+  "worker_reaped": true,
+  "ports_free": true,
+  "model_exit": 0,
+  "deployed": false,
+  "device_receipt_sha256": "6c0433855ed9fb6472c845f747098a89786a4c5b0b385e2900189f1b3bc1761c",
+  "wire_sha256": "4d3b894728f471ecedaf1740eba80ea7192d8eac55b352e5ab3505d4931e4efe",
+  "cpu_sha256": "625663c3b7fb6230d630a674627aceb41a2b2aa1a7b6331e1d9aad17f099f58f"
+}

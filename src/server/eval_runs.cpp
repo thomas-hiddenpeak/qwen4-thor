@@ -75,7 +75,7 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   if (!config || !config->Find("schema") || !criteria || !criteria->IsArray())
     return InvalidRecord();
   Json run_criteria;
-  auto valid = ValidateScoreRanges(*criteria, &run_criteria);
+  auto valid = ValidateModelCriteria(*criteria, &run_criteria);
   if (!valid.ok()) return valid;
   auto run =
       Read(ObjectKind::kEvalRun, access, NewObjectId(ObjectKind::kEvalRun));

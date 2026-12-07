@@ -255,7 +255,7 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     auto checked = Checked(input, collection ? "create" : "update");
     if (!checked.ok()) return checked;
     if (const auto* criteria = input.GetArray("testing_criteria")) {
-      auto valid = eval_detail::ValidateScoreRanges(*criteria);
+      auto valid = eval_detail::ValidateModelCriteria(*criteria);
       if (!valid.ok()) return valid;
     }
     if (const auto* metadata = input.Find("metadata")) {

@@ -1,0 +1,79 @@
+{
+  "stage": "targeted_native_label_selection",
+  "previous": {
+    "cpu_fixture_sha256": "e0bdaf94affee0ca869c65ece2f5ab497159883ab7229f930b6adabe4e709c88",
+    "label_source_sha256": "770b64946a50ef7ce9d1809dc38a67d6dfd33b84b9fe130d173171bdf09ff5bd",
+    "records": [
+      {
+        "post_status": 201,
+        "input_labels": [
+          "ok",
+          "other"
+        ],
+        "passing": [
+          "missing"
+        ],
+        "resource": "eval_80746bc411ba996ed812f75c79878c09",
+        "error": null,
+        "get_status": 200,
+        "run_post_status": 201,
+        "run_status": "queued"
+      },
+      {
+        "post_status": 201,
+        "input_labels": [],
+        "passing": [],
+        "resource": "eval_fbda0612e631f275789fe308ec6521de",
+        "error": null,
+        "get_status": 200
+      },
+      {
+        "post_status": 201,
+        "input_labels": [
+          "ok",
+          "other"
+        ],
+        "passing": [],
+        "resource": "eval_c2f90ce66e247d460eebde9f10a67f89",
+        "error": null,
+        "get_status": 200
+      },
+      {
+        "post_status": 201,
+        "input_labels": [
+          "ok",
+          "other"
+        ],
+        "passing": [
+          "ok"
+        ],
+        "resource": "eval_e31270eacf57caee4102b6574be6d0e9",
+        "error": null,
+        "get_status": 200
+      }
+    ],
+    "model_starts": 0
+  },
+  "native": {
+    "predecessor": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+    "relink": "f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976",
+    "candidate": "d5a9c281cf6fec0e601375e441c9b79ee3e7a4cc2b2f07e70a9cf31eee6799e8",
+    "helper": "383441ef5f27b85a31300c6845e228f4577cc74ef7bda42cd6634755226bed44",
+    "source": {
+      "src/server/eval_model_grading.cpp": "62c9061680c18d07595e756c2c4e3c48862329858528401d437323a818a91924",
+      "src/server/evals.cpp": "f12da2e1c1ae2070a81dacd8533bfff5e8700753e4266ffd46d21a69a9214839",
+      "src/server/eval_runs.cpp": "b5208ac1105b43fcd40ed312a0da45be7452427657e7b0fdbf75f331c83d03bf"
+    },
+    "tests": "2d8c8de16585f5395ff9c1eafe2e0614ca26125893c0ba15a9641506d7bc2321"
+  },
+  "cases": [
+    "evals_model_graders_resume_without_replacing_the_original_sample",
+    "evals_label_selection_is_checked_before_saving_or_starting_a_run",
+    "evals_score_range_rejects_invalid_definitions_before_storage",
+    "evals_run_rejects_an_inverted_range_saved_by_an_older_server",
+    "evals_run_freezes_effective_score_ranges_and_preserves_definition",
+    "evals_runs_persist_real_pass_fail_outputs_and_filter_by_parent"
+  ],
+  "inventory_mutation_checks": 41,
+  "model_starts": 0
+}
