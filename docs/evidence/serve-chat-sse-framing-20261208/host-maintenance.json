@@ -1,0 +1,80 @@
+{
+  "observed_at": "2026-12-08T03:21:34+08:00",
+  "units": {
+    "jtop.service": {
+      "MainPID": "0",
+      "Id": "jtop.service",
+      "RequiredBy": "",
+      "WantedBy": "",
+      "TriggeredBy": "",
+      "ActiveState": "inactive",
+      "FragmentPath": "/etc/systemd/system/jtop.service",
+      "UnitFileState": "disabled",
+      "UnitFilePreset": "enabled"
+    },
+    "nvargus-daemon.service": {
+      "MainPID": "0",
+      "Id": "nvargus-daemon.service",
+      "RequiredBy": "",
+      "WantedBy": "",
+      "TriggeredBy": "",
+      "ActiveState": "inactive",
+      "FragmentPath": "/etc/systemd/system/nvargus-daemon.service",
+      "UnitFileState": "disabled",
+      "UnitFilePreset": "enabled"
+    },
+    "nvfancontrol.service": {
+      "MainPID": "1849",
+      "Id": "nvfancontrol.service",
+      "RequiredBy": "",
+      "WantedBy": "multi-user.target",
+      "TriggeredBy": "",
+      "ActiveState": "active",
+      "FragmentPath": "/etc/systemd/system/nvfancontrol.service",
+      "UnitFileState": "enabled",
+      "UnitFilePreset": "enabled"
+    }
+  },
+  "service_packages": {
+    "jtop": "jetson-stats 7.2.1",
+    "argus": "nvidia-l4t-camera 39.2.1-20260806224157"
+  },
+  "device": "/dev/media0",
+  "camera_holders": [],
+  "last_recorded_camera_client": "gst-plugin-scanner",
+  "last_recorded_camera_client_at": "2026-11-25T07:42:11+08:00",
+  "after_shutdown_business": {
+    "model_starts": 1,
+    "sdk_calls": 13,
+    "chat": "42",
+    "lease": "COMPLETED",
+    "strict_nvml_queries": 69
+  },
+  "november": {
+    "files": 127680,
+    "archives": 29,
+    "all_members_verified": true,
+    "sample_restores": 6,
+    "loose_originals_remaining": 0,
+    "reclaimed_bytes": 91629432832,
+    "verification_sha256": "6245910ffbc332eac3fab37ee6aa00c21245f431c1d554a2aae2445f166402ee"
+  },
+  "closed_build_caches": {
+    "issued-static-libraries": {
+      "members": 147,
+      "restored_samples": 2,
+      "protected_files": 36,
+      "reclaimed_bytes": 758493184,
+      "receipt_sha256": "2aef42793f049589d8c37b57aa2b5ad9ac55b8bd0cecee9a025e4a4559e532a5"
+    },
+    "issued-linker-cache": {
+      "members": 24,
+      "restored_samples": 2,
+      "protected_files": 36,
+      "reclaimed_bytes": 610136064,
+      "receipt_sha256": "406da4b8261f82ae620bdce71bb2e5b20ee30ab4868729749c9710eb5a8b0cfa"
+    }
+  },
+  "available_bytes": 13543796736,
+  "operator_preflight_required_bytes": 12884901888
+}
