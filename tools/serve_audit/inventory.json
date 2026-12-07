@@ -4705,7 +4705,7 @@
     "src/server/file_image.cpp": "69739e492ea56d979ebd66b639d0fb37fcdf29f9e8c49fe98bd66223695ee59c",
     "src/server/file_input.cpp": "068820bb336b73553d954f343df1c0c5eec65ec05923d05127c33f84486673d7",
     "src/server/file_input_policy.cpp": "4d9267f34d599d62118cd9d5fe7178acbe4d0ba348c232c9e728893b4fe6c3ca",
-    "src/server/file_legacy.cpp": "703a27b9ec77721d4fe1ac90637cb611390a185278773bf13131e45f13e9271c",
+    "src/server/file_legacy.cpp": "f4c184e96fe81c8931d3404530361ef6eaf2d22753c65559f5300889d9d90fb6",
     "src/server/file_legacy_protocol.h": "8d85f5fa2c5663c89129f1aed65ccb6da8cb21aa8fac698bdd357c6f410dc2e4",
     "src/server/file_legacy_sandbox.cpp": "7d71fb3f591ce0c10160ad18cd9456e63b3ba3e9b13c1eb1a7bb20de389019a9",
     "src/server/file_legacy_worker.cpp": "be77dc971df99aa04e90b0150ae4085221f53a7a48ba8001a3374a0c5f7c1e05",

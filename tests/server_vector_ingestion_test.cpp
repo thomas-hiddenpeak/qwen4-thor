@@ -320,7 +320,8 @@ Q4T_TEST(
 Q4T_TEST(
     vector_ingestion_unknown_snapshot_commit_is_reconciled_without_model_replay) {
   Fixture fixture;
-  fixture.options.io_timeout_ms = 250;
+  // The worker loses the snapshot acknowledgement. A healthy worker then
+  // reads the committed snapshot under the normal object-store deadline.
   VectorIngestionPrepared prepared;
   {
     ObjectStore objects(fixture.options);

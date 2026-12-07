@@ -1,0 +1,132 @@
+{
+  "cases": [
+    {
+      "variant": "original",
+      "test": "vector_ingestion_unknown_snapshot_commit_is_reconciled_without_model_replay",
+      "exit": 1,
+      "log_sha256": "de17395ecc1227bfd720ce86751bb197b77716c458f5e9fa3b0911d647e6a84e",
+      "output": [
+        "object_timeout: Object operation has no confirmed receipt",
+        "  CHECK failed: Ok(VectorStores(objects).Finish( Access(), prepared.claim, prepared.identity, result.snapshot)) (line 348)",
+        "[FAIL] vector_ingestion_unknown_snapshot_commit_is_reconciled_without_model_replay",
+        "1 tests, 0 passed, 1 failed, 0 skipped"
+      ]
+    },
+    {
+      "variant": "original",
+      "test": "file_legacy_corrupt_input_is_local_and_next_document_works",
+      "exit": 1,
+      "log_sha256": "89ecd620a84dca438145d3ed5e78fd61a7656a608c6b7bd8046a0cffb0f81c96",
+      "output": [
+        "legacy worker status=9 reaped=1",
+        "legacy word.doc: 400 invalid_file_document",
+        "  CHECK failed: fixture.Read(input, &output).http_status == 400 && output.text.empty() && output.source_sha256.empty() && fixture.Clean() && starts == 2 (line 194)",
+        "[FAIL] file_legacy_corrupt_input_is_local_and_next_document_works",
+        "1 tests, 0 passed, 1 failed, 0 skipped"
+      ]
+    },
+    {
+      "variant": "fixed",
+      "test": "vector_ingestion_unknown_snapshot_commit_is_reconciled_without_model_replay",
+      "exit": 0,
+      "log_sha256": "0f8f2c1287bf16ef83f86ef5276bef6fc79c56f535cd4e5f4c57e57ab2cd692d",
+      "output": [
+        "[PASS] vector_ingestion_unknown_snapshot_commit_is_reconciled_without_model_replay",
+        "1 tests, 1 passed, 0 failed, 0 skipped"
+      ]
+    },
+    {
+      "variant": "fixed",
+      "test": "file_legacy_corrupt_input_is_local_and_next_document_works",
+      "exit": 0,
+      "log_sha256": "2e19ee3f8474a2621ababa929000b7754e01c0540924009d0df361415e21f4ec",
+      "output": [
+        "legacy word.doc: 400 invalid_file_document",
+        "legacy worker status=9 reaped=1",
+        "[PASS] file_legacy_corrupt_input_is_local_and_next_document_works",
+        "1 tests, 1 passed, 0 failed, 0 skipped"
+      ]
+    },
+    {
+      "variant": "fixed",
+      "test": "vector_ingestion_unknown_parent_commit_retains_original_hold_and_published_index",
+      "exit": 0,
+      "log_sha256": "7b7e90ed8c514aa11e80dd011e5c94ca941b0924815343cb080e99cbb79e1993",
+      "output": [
+        "[PASS] vector_ingestion_unknown_parent_commit_retains_original_hold_and_published_index",
+        "1 tests, 1 passed, 0 failed, 0 skipped"
+      ]
+    },
+    {
+      "variant": "fixed",
+      "test": "file_legacy_preflight_and_active_cancellation_are_bounded",
+      "exit": 0,
+      "log_sha256": "d4b453ba8eee72c63947e1cf3c5675b8bff00ad9ca726184f9916b12558cfca9",
+      "output": [
+        "legacy worker status=9 reaped=1",
+        "legacy worker status=9 reaped=1",
+        "legacy word.doc: 408 request_deadline_exceeded",
+        "[PASS] file_legacy_preflight_and_active_cancellation_are_bounded",
+        "1 tests, 1 passed, 0 failed, 0 skipped"
+      ]
+    },
+    {
+      "variant": "fixed",
+      "test": "file_legacy_resource_rejection_cleans_and_publishes_nothing",
+      "exit": 0,
+      "log_sha256": "802d8e2a2e42864369fbef5b9d9ff8a8a545c00236e9716477354389e69169ac",
+      "output": [
+        "legacy worker status=768 reaped=1",
+        "legacy word.doc: 413 file_document_capacity",
+        "legacy worker status=9 reaped=1",
+        "legacy word.doc: 413 file_document_capacity",
+        "legacy worker status=9 reaped=1",
+        "legacy word.doc: 413 file_document_capacity",
+        "[PASS] file_legacy_resource_rejection_cleans_and_publishes_nothing",
+        "1 tests, 1 passed, 0 failed, 0 skipped"
+      ]
+    }
+  ],
+  "retained_host_commit": "83d8dad32c8b768958fa8cfa8cd750bbe01f40f3",
+  "verified_archive_objects": 781,
+  "disk_objects_removed_on_exit": true,
+  "model_starts": 0,
+  "archive_sha256": "3034f1fb924fc0b6709815c600b51bbea5939bd1a043000aa346b1604860376d",
+  "scope": "CPU recovery deadlines following actual CI failures",
+  "origin_ci": {
+    "snapshot": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47836089534/job/146687274352",
+    "document": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47836602066/job/146689099446"
+  },
+  "controlled_delays_ms": {
+    "snapshot_recovery_get": 350,
+    "cleanup_worker_start": 250
+  },
+  "snapshot": {
+    "before_test_io_ms": 250,
+    "after_default_io_ms": 2000,
+    "worker_ack_injection_unchanged": true
+  },
+  "legacy": {
+    "original_failure_grace_ms": 100,
+    "corrected_live_request": "remaining bounded request deadline and cancellation",
+    "cancelled_or_expiring_cleanup_grace_ms": 100
+  },
+  "source_sha256": {
+    "src/server/file_legacy.cpp": "f4c184e96fe81c8931d3404530361ef6eaf2d22753c65559f5300889d9d90fb6",
+    "tests/server_file_legacy_test.cpp": "1572ac05b194b3deb3f5eed09112ecee189eb74ab6594a706a8c761341e0d722",
+    "tests/server_vector_ingestion_test.cpp": "166c90843b6c5ceceb644990a0d6610494262b79ed681358ff92e769e9c4504d"
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "original_ci_delays_measured": false,
+  "registered_device_release": false
+}
