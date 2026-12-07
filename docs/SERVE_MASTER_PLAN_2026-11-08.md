@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev708，主包和独立回退包都支持隔离损坏的 ChatKit 历史。网关故障后，原三张浏览器凭据均能继续使用，原线程保留四个历史条目，前后续聊后共有八个条目，两次均答出原发行号 704。登记启动模型 0 次，服务意图为 STOPPED，13 份既有服务文件逐字节一致。原 rev706 主包与其发行记录可用于人工回退。 [实机发行](evidence/serve-chatkit-history-scope-20261207/issued.json)
+
 A01、A12、Q02 的 Chat 读取器已从两份真实封包分别通过官方 Python SDK 验证。每包均保留其各自父版本的模型程序、223 项模型资产和两种容量配置。新增客户端尚待设备登记。[双包证据](evidence/serve-chat-reader-delivery-20261207/packages.json)
 
 A01、A12 已核实 Chat 的终态 JSON、已存回答与 SSE 对工具调用的嵌套投影。签封包中的 219 个现有方法及其成功状态仍逐项匹配。严格 Python 客户端可用 SDK 字节流经过同一套项目工具终态校验。本项已完成源码与离线客户端短验，受管发行登记另记。[实机响应回放与发行声明校验](evidence/serve-chat-wire-contract-20261207/result.json)
