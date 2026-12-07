@@ -264,6 +264,7 @@ jobs:
           tools.serve_recovery.test_chatkit_schema_qualification
           tools.serve_recovery.test_chatkit_quote_qualification
           tools.serve_recovery.test_chatkit_browser_admission_qualification
+          tools.serve_recovery.test_chatkit_status_qualification
           tools.serve_recovery.test_chatkit_delegation_qualification
           tools.serve_recovery.test_chatkit_limit_qualification
           tools.serve_recovery.test_asset_memory_qualification

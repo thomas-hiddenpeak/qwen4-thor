@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "source_commit": "2d2de0cd0358b6d2145713ee160993ccf2e3b2b6",
+  "native_source": "83b90b33d3cd56f53e2f31c9e3eda069f77f5c87",
+  "registered_during_test": 704,
+  "primary_manifest": "d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53",
+  "fallback_manifest": "42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c",
+  "physical_default": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+  "primary_origin_sha256": "be48177b5279ff3195282f0ab611b8a30b153d6b463de1c728c10085147898fb",
+  "fallback_origin_sha256": "972550c2378049e3c6825ec962dfebc3faf1256371243246daa296ab3b00b9d8",
+  "programs": {
+    "primary": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+    "fallback": "1b4007120071b10b64d78e627754605bcad7796686d778d5e227ab13e95cd850"
+  },
+  "service_sources": {
+    "primary": 170,
+    "fallback": 170
+  },
+  "original_grant": true,
+  "receipt": {
+    "thread": "cthr_0e41db257baffc530d1c7845f7e00cbc",
+    "ids": [
+      "item_08275ea9e1bb2750101766d9544e9c01",
+      "msg_12245b7bd60bb31ed9d12a642073ddd2"
+    ],
+    "revision": 704
+  },
+  "primary": {
+    "state": {
+      "type": "locked",
+      "reason": "Review required"
+    },
+    "denied": 1,
+    "answer": 704
+  },
+  "fallback": {
+    "state": {
+      "type": "locked",
+      "reason": "Review required"
+    },
+    "denied": 4,
+    "peer": 404,
+    "resumed_revision": 704,
+    "final_ids": [
+      "item_08275ea9e1bb2750101766d9544e9c01",
+      "msg_12245b7bd60bb31ed9d12a642073ddd2",
+      "item_5df59fa6d3f91c26cbfa6f013680db63",
+      "msg_e483479caa73eea0c29b80ff5bba06e0"
+    ],
+    "ordinary": "42",
+    "finish": "stop"
+  },
+  "automatic_permit": true,
+  "consumed": true,
+  "same_guardian": true,
+  "fault": {
+    "role": "gateway",
+    "signal": "SIGABRT"
+  },
+  "model_starts": 2,
+  "client_requests": 19,
+  "sdk_requests": 9,
+  "browser_requests": 10,
+  "protected_files": 20,
+  "normal_stop": true,
+  "ports_free": true,
+  "nvml_worker_reaped": true,
+  "strict_samples": 428,
+  "lease_sha256": "8c835e9c6cec633db6d29cf42cd5c87d90e07d493936f1e9759e49e2d0913eca",
+  "receipt_sha256": "4df4476bb035c6e3613f5c3fd3f4ee4012fba00961ab47b990427ba55a6b9606",
+  "wire_sha256": "cd0437b7f29ffddd10aa7fc13b9d3742a7a37a79d4f4f044ae559a24a5b36404",
+  "sdk": "7.47.0",
+  "installed": false
+}

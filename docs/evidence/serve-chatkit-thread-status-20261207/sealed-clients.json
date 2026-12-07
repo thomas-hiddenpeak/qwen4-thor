@@ -1,0 +1,163 @@
+{
+  "scope": "Replay each new sealed Evals reader on the original rev704 registration traffic",
+  "source_receipt_sha256": "1a74101a77409b5075dae2a889d51180b51544b58fae329b75db9a670dcdf5ec",
+  "original_wire_sha256": "514f444ca534cb829a7db77054a022af2834d57f36b806ee888f290669de6b41",
+  "client_files": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+    "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf"
+  },
+  "validated": {
+    "candidate": {
+      "python-2.8.1": {
+        "sdk": "python-2.8.1",
+        "role": "primary",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-2.33.0": {
+        "sdk": "python-2.33.0",
+        "role": "primary",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.42.1": {
+        "sdk": "python-3.42.1",
+        "role": "primary",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.55.1": {
+        "sdk": "python-3.55.1",
+        "role": "primary",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "node-6.34.0": {
+        "sdk": "node-6.34.0",
+        "role": "primary",
+        "typed": 5,
+        "not_found": 1,
+        "bad_request": 2,
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ]
+      },
+      "node-7.47.0": {
+        "sdk": "node-7.47.0",
+        "role": "primary",
+        "typed": 5,
+        "not_found": 1,
+        "bad_request": 2,
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ]
+      }
+    },
+    "retained": {
+      "python-2.8.1": {
+        "sdk": "python-2.8.1",
+        "role": "fallback",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-2.33.0": {
+        "sdk": "python-2.33.0",
+        "role": "fallback",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.42.1": {
+        "sdk": "python-3.42.1",
+        "role": "fallback",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "python-3.55.1": {
+        "sdk": "python-3.55.1",
+        "role": "fallback",
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ],
+        "typed": 5,
+        "bad_request": 2,
+        "not_found": 1
+      },
+      "node-6.34.0": {
+        "sdk": "node-6.34.0",
+        "role": "fallback",
+        "typed": 5,
+        "not_found": 1,
+        "bad_request": 2,
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ]
+      },
+      "node-7.47.0": {
+        "sdk": "node-7.47.0",
+        "role": "fallback",
+        "typed": 5,
+        "not_found": 1,
+        "bad_request": 2,
+        "rows": [
+          "outputitem_132bea573d2926df328e06df60af2ad9",
+          "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+          "outputitem_c6c528142a5f0d83f18f30b916582951"
+        ]
+      }
+    }
+  },
+  "new_model_starts": 0,
+  "new_http_requests": 0
+}

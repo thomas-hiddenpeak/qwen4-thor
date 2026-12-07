@@ -170,6 +170,12 @@ ObjectReply Submit(int fd, ObjectStore& objects, ResponsesJobs& jobs,
     write.expected_revision = old.value.GetInt("revision");
     write.expires_at = old.value.GetInt("expires_at");
     write.data = Field(old.value, "data");
+    const auto status =
+        write.data.Find("thread")->Find("status")->GetString("type");
+    if (status == "locked")
+      return Error(409, "chatkit_thread_locked", "The thread is locked");
+    if (status == "closed")
+      return Error(409, "chatkit_thread_closed", "The thread is closed");
     if (!write.data.GetString("pending_response").empty())
       return Error(409, "chatkit_thread_busy",
                    "A thread response is in progress");

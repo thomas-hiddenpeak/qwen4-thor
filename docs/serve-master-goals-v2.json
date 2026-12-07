@@ -27015,5 +27015,39 @@
     "unit_invocations": 28,
     "new_device_requests": 0,
     "checks": "evidence/serve-eval-python-cursors-20261207/checks.json"
+  },
+  "chatkit_thread_status_20261207": {
+    "tasks": [
+      "A08",
+      "A12",
+      "Q01",
+      "Q02"
+    ],
+    "state": "managed_switch_verified_waiting_review_and_physical_registration",
+    "installed_revision": 704,
+    "models_started": 2,
+    "client_requests": 64,
+    "cpu_checks": 6,
+    "profiles": [
+      "primary",
+      "light"
+    ],
+    "input_operations": 4,
+    "evidence": "evidence/serve-chatkit-thread-status-20261207/business.json",
+    "cpu": "evidence/serve-chatkit-thread-status-20261207/cpu.json",
+    "candidate_and_retained_model_starts": 4,
+    "candidate_and_retained_client_requests": 128,
+    "automatic_fallback_business": "evidence/serve-chatkit-thread-status-20261207/fallback-business.json",
+    "qualified_packages": [
+      "evidence/serve-chatkit-thread-status-20261207/primary-capacity.json",
+      "evidence/serve-chatkit-thread-status-20261207/fallback-capacity.json"
+    ],
+    "reader_replay": "evidence/serve-chatkit-thread-status-20261207/sealed-clients.json",
+    "managed_switch": "evidence/serve-chatkit-thread-status-20261207/candidate-managed.json",
+    "fallback_origin": "evidence/serve-chatkit-thread-status-20261207/retained-managed.json",
+    "managed_requests": 19,
+    "managed_model_starts": 2,
+    "retained_origin_requests": 12,
+    "registered_during_switch": 704
   }
 }

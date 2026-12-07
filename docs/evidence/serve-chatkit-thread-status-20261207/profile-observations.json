@@ -1,0 +1,416 @@
+{
+  "retained": {
+    "acceptance_sha256": "e6df1ada9c63c92ee26ebb5bffb09214038487f531ea24ff23fb13edfe78ee7b",
+    "witnesses": {
+      "primary": "931a9e85964a39a711b06a95d52dd3b619caef65728444a6db4fad961aa4b4b6",
+      "light": "fafdb4d04af9c3e87a3653b85583d422f696974ad13a0860e03ee547ebf6148b"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "1b4007120071b10b64d78e627754605bcad7796686d778d5e227ab13e95cd850",
+        "protocol": "e50fbc6c8d152bae2966a870b8b355dcc72a1d09fee71ac4875ff4e33a40ef3f",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb",
+        "retained_profile_sha256": "a12883c2db85a8efae78f72c57a2ad478035fa38a131158f06c8068517473db0",
+        "lease_sha256": "2fba477a332004f5c9126d467127a043e7f94fac85d0b46a2b5d6bbe7d49d82a",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123389267968
+        },
+        "configuration_sha256": "7c2dee3417a93aa6913b39b2a164630c7d857b20a06a2d98b23a66ce3bc3cd2c",
+        "capabilities_sha256": "89e2001be6100ade8a4969de1b5963a8eff18e7a58ad0fd0b72a1f1eaf8ff2c0",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2221993,
+        "lease_cleanup": true,
+        "sdk_sha256": "84724ac4ea54412e134388effc2aa9cdd08154c133fa0d0e62d8bd38fdeb702c",
+        "retained_sdk_sha256": "5d31751bd56debc477e2dc4b4f3c0101d3ac7c247a970dd6031ebfc4a86af367",
+        "customer": {
+          "actual_requests": 32,
+          "thread": "cthr_3e29be0a11f2aa37d9dbbbe1b39fc6f7",
+          "items": [
+            "item_3d0d9acf1dd6de438095786f17460361",
+            "msg_c01239d20d6a9eb5aba4eceb326f57a1",
+            "item_bd318aff58f59c94ebccae5b2e3b7f00",
+            "msg_c3d32e3ddf5b75533c458bf4ed19667d"
+          ],
+          "sdk": "7.47.0",
+          "denials": [
+            {
+              "state": "locked",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_closed"
+            }
+          ],
+          "original_revision": 704,
+          "resumed_revision": 704,
+          "other_user": 404,
+          "peer": 404,
+          "chat": "42",
+          "receipt_sha256": "a6d27ce122f5a7002366bcf6a0e7dcf74ed5fa86a5b7d83e3f2c998b32ed8eac"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "1b4007120071b10b64d78e627754605bcad7796686d778d5e227ab13e95cd850",
+        "protocol": "e50fbc6c8d152bae2966a870b8b355dcc72a1d09fee71ac4875ff4e33a40ef3f",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb",
+        "retained_profile_sha256": "79f6afca9a61839f2dc3ab94b6aebe6798096a98614d16b94f070361f71cea20",
+        "lease_sha256": "2fba477a332004f5c9126d467127a043e7f94fac85d0b46a2b5d6bbe7d49d82a",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123433680896
+        },
+        "configuration_sha256": "1338a225919944dcc691233ad9fc8cc8e4cdf0962d92162e8329b48236544436",
+        "capabilities_sha256": "4453f57104a9aee10e98be37172b22c5b4194ee1a889f16deb4eb7c4521a37c0",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2222811,
+        "lease_cleanup": true,
+        "sdk_sha256": "941f40c26cee27cd02fd5a1b5881ac144e49c428a49aa9e031085640cc4e2b1a",
+        "retained_sdk_sha256": "2408d9573568323c4e5270066564c1dc5a559eae1b588241418e3cb0b33f69d5",
+        "customer": {
+          "actual_requests": 32,
+          "thread": "cthr_7df5cf4fbc7dc8099e97f86db12ae986",
+          "items": [
+            "item_c7a0bdfc9b88d149ed126069ee026642",
+            "msg_87abbb8323b8b8206060968a01161c5e",
+            "item_d18dbd6b36a2592dbf9e795e4d27517d",
+            "msg_4de46628802fffb3df7581556b4120f7"
+          ],
+          "sdk": "7.47.0",
+          "denials": [
+            {
+              "state": "locked",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_closed"
+            }
+          ],
+          "original_revision": 704,
+          "resumed_revision": 704,
+          "other_user": 404,
+          "peer": 404,
+          "chat": "42",
+          "receipt_sha256": "a6d27ce122f5a7002366bcf6a0e7dcf74ed5fa86a5b7d83e3f2c998b32ed8eac"
+        }
+      }
+    }
+  },
+  "candidate": {
+    "acceptance_sha256": "727deb5e3cc6e9e77e54175037f0114df27351ca50b699d480766e2320542e3d",
+    "witnesses": {
+      "primary": "652adb9b9b697f000499aa73cd2dedc4bc96d9aa0e901e585a3eda0bc90e59e7",
+      "light": "b4b2599fdeff154a1f8a38df1628d5ce17d3d228c8aa1cb227133f2860f097e4"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+        "protocol": "58a1f6c3424a54ba5859f55c49ced0e21df5d395398d3a1d4931b234e8b41071",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+        "retained_profile_sha256": "bd787028d027a69aa9ef42541e75d0a7c5607c7148ff6411439ebf3ee8b90c7f",
+        "lease_sha256": "5c7490c1678d70e7c92345b9690112b93dc5098f3cd0461d50ba70bd1e432941",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123239448576
+        },
+        "configuration_sha256": "136866aea307682d86cf96dd334b009e30d21dce7d8c1800cabf4f471a192435",
+        "capabilities_sha256": "ab98d7ac7e01dd938d6ba25a639022ab18467fa76c09fd9d59979952512fea9a",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2214928,
+        "lease_cleanup": true,
+        "sdk_sha256": "262dfd798241f3b918f8fcf564f76dfb33344819fbca616e3a8a3f222ae17406",
+        "retained_sdk_sha256": "8ae10117e2225f39b14a832c75da36268ac89b3aa0aa7de3af031ac0221bd62a",
+        "customer": {
+          "actual_requests": 32,
+          "thread": "cthr_5ca23b789e2d2a1af4e7c215c64d8f4f",
+          "items": [
+            "item_16e405c24fb4a84f10571af521f3e579",
+            "msg_82972f33478b7df446d6e01c5ca5e36f",
+            "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+            "msg_83fe43104150510a7033deb359877616"
+          ],
+          "sdk": "7.47.0",
+          "denials": [
+            {
+              "state": "locked",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_closed"
+            }
+          ],
+          "original_revision": 704,
+          "resumed_revision": 704,
+          "other_user": 404,
+          "peer": 404,
+          "chat": "42",
+          "receipt_sha256": "658575a7b89513ef9660cc4915217ba5cd78d005f4f46c5932fe0522b14f71d8"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+        "protocol": "58a1f6c3424a54ba5859f55c49ced0e21df5d395398d3a1d4931b234e8b41071",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+        "retained_profile_sha256": "e4d999a76598e7d9e0e7a8fdb8bcaf64a42cec967dc5b09038b4084641986d83",
+        "lease_sha256": "5c7490c1678d70e7c92345b9690112b93dc5098f3cd0461d50ba70bd1e432941",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123493986304
+        },
+        "configuration_sha256": "db68df5dc6593cebfeaa5483966d2ff755ddea36af5658729e9b20a28cf41d76",
+        "capabilities_sha256": "f466f9bf39a0a4d55452d5cea7156e7d38546825c5048ed8353c7bfd1ab8c2ef",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2215837,
+        "lease_cleanup": true,
+        "sdk_sha256": "0fd43a4f668449f25a8d4c621be0cfd2fda991f67a0174641930d90bcdab8565",
+        "retained_sdk_sha256": "8e2fbfaba460073ac26dfb9cae05a06c9f4241af5a1643be852960257dd1dc40",
+        "customer": {
+          "actual_requests": 32,
+          "thread": "cthr_5ece4e12c3c4036edc99a90aa2e2efb8",
+          "items": [
+            "item_8d532f36dc8edee022c28730b290c08c",
+            "msg_75423fa0007574f2dc3be4d149259a86",
+            "item_af5cfc3e7740b84d5e343bd148b3fd95",
+            "msg_2ebb790a72f70beb65798975c762f50e"
+          ],
+          "sdk": "7.47.0",
+          "denials": [
+            {
+              "state": "locked",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "locked",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_locked"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_user_message",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.retry_after_item",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_client_tool_output",
+              "code": "chatkit_thread_closed"
+            },
+            {
+              "state": "closed",
+              "type": "threads.add_structured_input",
+              "code": "chatkit_thread_closed"
+            }
+          ],
+          "original_revision": 704,
+          "resumed_revision": 704,
+          "other_user": 404,
+          "peer": 404,
+          "chat": "42",
+          "receipt_sha256": "658575a7b89513ef9660cc4915217ba5cd78d005f4f46c5932fe0522b14f71d8"
+        }
+      }
+    }
+  }
+}

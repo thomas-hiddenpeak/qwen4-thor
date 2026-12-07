@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "case": "normal-original-2",
+      "program": "host-original",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.179,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "slow-original-2",
+      "program": "delayed-original",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "EXPECTED_ORIGINAL_FAILURE",
+      "seconds": 0.174,
+      "log_sha256": "2d7bc3c601b79c9cbdd353d74bd74d39687881ea54ccb7bf747bd7d2164599c7"
+    },
+    {
+      "case": "normal-current-0",
+      "program": "host-current",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.113,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "normal-current-1",
+      "program": "host-current",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.113,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "normal-current-2",
+      "program": "host-current",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.113,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "slow-current-0",
+      "program": "delayed-current",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.414,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "slow-current-1",
+      "program": "delayed-current",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.415,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "slow-current-2",
+      "program": "delayed-current",
+      "test": "responses_foreground_unknown_begin_is_closed_without_model_execution",
+      "result": "PASS",
+      "seconds": 0.416,
+      "log_sha256": "9df98a4758d45d85f2006b9ff6cb4794673414ccf13d82315b271c81eb3340f4"
+    },
+    {
+      "case": "responses_foreground_unknown_success_preserves_committed_result",
+      "program": "host-current",
+      "test": "responses_foreground_unknown_success_preserves_committed_result",
+      "result": "PASS",
+      "seconds": 0.204,
+      "log_sha256": "b47b565a2cfc77cc690c349a1235b16a1c1b6b9e9e84697cbae2083beb25752c"
+    },
+    {
+      "case": "responses_foreground_unknown_checkpoint_preserves_partial_output",
+      "program": "host-current",
+      "test": "responses_foreground_unknown_checkpoint_preserves_partial_output",
+      "result": "PASS",
+      "seconds": 0.205,
+      "log_sha256": "86b6e289e459d62ce96e12b06cbb66b58712f8a6e987b12ef24e6d08624a1f85"
+    }
+  ],
+  "ci_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47787326826/job/146520663217",
+  "fixture_source_sha256": "1dead01ac5609bc0f63267352794df9c677a34021e629aeed1056ca8f4ed41aa",
+  "prior_source_sha256": "689136aef3679d8c61b3ddfe43b86cb0bfcf92972ae6cc8909cc660ed311418e",
+  "delay_scope": "One 300 ms delay before fsync of the first actual Response record in each slow- test, followed by the real fsync",
+  "fixture_driver_sha256": "c3b1b8b1230f50030e7312b1d8c93067699f86a44bd1fb84704956cb10ca3997",
+  "engine": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+  "model_starts": 0,
+  "device_requests": 0,
+  "first_diagnostic": "A trial delaying every object-store temporary also slowed recovery. The accepted control delayed only the first Response write.",
+  "ci_pull_request_on_previous_head": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47787337895",
+  "observed_failure": "With the 100 ms store deadline, the delayed original and the push job could both reach reconciliation without the response file. The normal original passed.",
+  "corrected_assertions": "The cancellation callback observes the published response path before interrupting the lost receipt; a fresh read returns failed / response_execution_interrupted, one reconciliation, zero execution calls."
+}
