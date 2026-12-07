@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chat-reader-delivery-20261207/issued.json",
         "evidence/serve-chat-reader-delivery-20261207/packages.json",
         "evidence/serve-chat-wire-contract-20261207/result.json",
@@ -2570,6 +2571,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-issued-stream-matrix-20261205/issued-streams.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-tool-history-error-paths-20261204/delivery.json",
@@ -10163,6 +10165,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chat-reader-delivery-20261207/issued.json",
         "evidence/serve-chat-reader-delivery-20261207/packages.json",
         "evidence/serve-chat-wire-contract-20261207/result.json",
@@ -15233,6 +15236,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
         "evidence/serve-session-speech-streams-20261205/session-speech.json",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
@@ -17094,6 +17098,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/packages.json",
         "evidence/serve-chat-reader-delivery-20261207/issued.json",
         "evidence/serve-chat-reader-delivery-20261207/packages.json",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
@@ -27148,6 +27153,7 @@
   },
   "office_prompt_stability_20261208": {
     "tasks": [
+      "A01",
       "A07",
       "A12",
       "Q01",
@@ -27155,12 +27161,22 @@
     ],
     "cpu": "evidence/serve-word-prompt-parity-20261208/cpu.json",
     "live_before_correction": "evidence/serve-word-prompt-parity-20261208/http.json",
-    "phase": "targeted_cpu_verified",
+    "phase": "native_and_managed_sdk_business_verified",
     "pending": [
-      "HTTP parity using corrected native program",
-      "Free-text Word document returned 502 after refusal closing frame",
-      "Live assistant audio history continued with only its ID through a CA-signed TLS endpoint",
-      "Role package validation and registration"
-    ]
+      "Stopped-device registration and physical handoff for the two newly qualified packages"
+    ],
+    "observed_physical_revision": 710,
+    "source_starts": 4,
+    "source_sdk_responses": 24,
+    "supervised_starts": 2,
+    "supervised_sdk_responses": 12,
+    "source_business": [
+      "evidence/serve-word-prompt-parity-20261208/primary-business.json",
+      "evidence/serve-word-prompt-parity-20261208/fallback-business.json"
+    ],
+    "managed": "evidence/serve-word-prompt-parity-20261208/managed.json",
+    "packages": "evidence/serve-word-prompt-parity-20261208/packages.json",
+    "prior_failure_retained": true,
+    "original_502_raw_generation_available": false
   }
 }

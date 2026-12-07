@@ -1,0 +1,324 @@
+{
+  "retained": {
+    "acceptance_sha256": "2c0dac14cffe01589b0e919be1bb6c08bf5ce0fe7b7d883e4844f0f3c02d45fb",
+    "witnesses": {
+      "primary": "32fc44730924ffef22b845294774725162404668b686e21a7db27f7cf84a7a0e",
+      "light": "75af10b831c4f84df115d37709df39236cef7ccac8e4837d3a33ee8eb344a7f9"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+        "protocol": "cff9dcc11668a31b9e2fbb82e66eac4bfa28aa22ec72d4f6da6788a6bd1df119",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+        "retained_profile_sha256": "b46e87d47a057b406ca2e8bf51b982aaf6a3285b21879456d3bf8f6d6ab07491",
+        "lease_sha256": "50cfa2f789d3111dfe91daa452b1d9d1c22ba1be26ebf3678a9871606b93e113",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123310882816
+        },
+        "configuration_sha256": "71b7187e3d19699298fe8cea78ba48b68878c0176048fc5e5475a016cdfb3312",
+        "capabilities_sha256": "a9e08ec661206012810d3d2398c951e2202f6659bcaa57b41763055fbb33b9eb",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2375222,
+        "lease_cleanup": true,
+        "sdk_sha256": "e3c74a4db9b48c9fe3863057175b882e53afb21e64ab5f0b2ad4089777b106f9",
+        "retained_sdk_sha256": "d1fbc3718f4fdc99563c364e11ca7f3851c71701b577699e278baf5e7b70860e",
+        "customer": {
+          "python_sdk": "3.55.1",
+          "node_sdk": "7.47.0",
+          "requests": 6,
+          "source_sha256": "621678fac50d54b2a5ed4b92b61d0ede6ab437ff5a5a26c59e7a5d365f192cfd",
+          "receipt_sha256": "aacf0f9fd62480b651f6e9fd074c25e995eb271a65cda909cbeebf2dc45d132b",
+          "wire_archive_sha256": "3a4a8ffca06a61b1459365a79ed2a6eed82939cb3ba8aab624b2d12f15e285cd",
+          "corrupt_status": 400,
+          "corrupt_code": "invalid_file_document",
+          "counted": 421,
+          "used": 421,
+          "word_paragraph": "Real second paragraph",
+          "original_free_text": "Real second paragraph",
+          "audio_format": "wav",
+          "audio_bytes": 99884,
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "transcript": "Real second paragraph",
+          "history_fields": [
+            "id"
+          ],
+          "continued_answer": "Real second paragraph",
+          "workspace_after_invalid": [
+            ".q4t-codec-root"
+          ],
+          "workspace_after_valid": [
+            ".q4t-codec-root"
+          ],
+          "responses": {
+            "corrupt": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+            "count": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+            "document": "d3855a09430bc95fd42d60b72b21ae322d5f2e376ee26a4ec52c37fb7b92877e",
+            "audio": "48b0ad20fe29b8bc38aac8755d531670f0cbfa2619a52ce784cbd2219968a892",
+            "continuation": "08fcdc65138fb43d31f446ae5c8e808cddd6ea78e36a34550fc54c39c506a065",
+            "free-text": "aac56f55519c2acf0940ad17fffa2a492e687e2e280b1a39cec3d8c6077f5c14"
+          }
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+        "protocol": "cff9dcc11668a31b9e2fbb82e66eac4bfa28aa22ec72d4f6da6788a6bd1df119",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+        "retained_profile_sha256": "95dc0c4783901d1ba8676ab92e6a907bcae3d3e3e09652cee5be1e441278854a",
+        "lease_sha256": "50cfa2f789d3111dfe91daa452b1d9d1c22ba1be26ebf3678a9871606b93e113",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123253714944
+        },
+        "configuration_sha256": "a63b0d3f40ad8f1fd652f96330c0ae0e8891448ca07f5e5aeab66ed0144f462d",
+        "capabilities_sha256": "cc5a1faa33c6918a67120a2897d245e13e56ee38c3f25c019d66c66202b27aee",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2376187,
+        "lease_cleanup": true,
+        "sdk_sha256": "7bf6253c538e28cc5ed55a39bbe28e9ea84db859a6733c6a5d665b401434d24f",
+        "retained_sdk_sha256": "c8f6a3b6840fea9bbefb58d87c9899e165c230f3856856a19c2c0e9fcd067497",
+        "customer": {
+          "python_sdk": "3.55.1",
+          "node_sdk": "7.47.0",
+          "requests": 6,
+          "source_sha256": "621678fac50d54b2a5ed4b92b61d0ede6ab437ff5a5a26c59e7a5d365f192cfd",
+          "receipt_sha256": "aacf0f9fd62480b651f6e9fd074c25e995eb271a65cda909cbeebf2dc45d132b",
+          "wire_archive_sha256": "3a4a8ffca06a61b1459365a79ed2a6eed82939cb3ba8aab624b2d12f15e285cd",
+          "corrupt_status": 400,
+          "corrupt_code": "invalid_file_document",
+          "counted": 421,
+          "used": 421,
+          "word_paragraph": "Real second paragraph",
+          "original_free_text": "Real second paragraph",
+          "audio_format": "pcm16",
+          "audio_bytes": 99840,
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "transcript": "Real second paragraph",
+          "history_fields": [
+            "id"
+          ],
+          "continued_answer": "Real second paragraph",
+          "workspace_after_invalid": [
+            ".q4t-codec-root"
+          ],
+          "workspace_after_valid": [
+            ".q4t-codec-root"
+          ],
+          "responses": {
+            "corrupt": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+            "count": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+            "document": "a9aadffffd37e9c12711ac0734c7e9204b749b4c37535314ae7e7942c944eb1c",
+            "audio": "c94a1a2ca91f75062be34c89b91298848f33b7ddde092f53b7a7b0576aba6b64",
+            "continuation": "97e3ba05b4dae950d71bf7d1507ca0e27de303de2cc575f12ca5bb274c22af56",
+            "free-text": "65434e9c5b05e9bcc6001e7172c8a2d80f690623f5cd0a40604a397a6cff3018"
+          }
+        }
+      }
+    }
+  },
+  "candidate": {
+    "acceptance_sha256": "3d08365f7e87da824556feb8b8bfd7686531b912320f370460d5838fe3fcd7d8",
+    "witnesses": {
+      "primary": "ef8488c2c4a0b7ca4ea22d1b7ae3a3698c042e2e98a3c0c78170165ec623a4bf",
+      "light": "e6927be0816ae9033be0d4729844d5e1677af9c1a535b78bacfaf229c6eea817"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+        "protocol": "933cb8fb48d78a39119f939aacf0b171037beb46e4d5f34c538aaddc1a511486",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "retained_profile_sha256": "981abf73c96c2272d22ac5b0a196716b89d579b9390d6ba3e4034f77e2e6ca83",
+        "lease_sha256": "d227a70d14191605912e678b09455128786e3d611d5779c56830b3c14c376b8f",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123395543040
+        },
+        "configuration_sha256": "9760be843d6a25810a7216672967e36275f56a310f33e3f8cd735b6006d5377d",
+        "capabilities_sha256": "e4a8ce72b9280fdef791f29241772bcf78bd549cc5a5ddeee95b622d285563a1",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2372829,
+        "lease_cleanup": true,
+        "sdk_sha256": "1760152989cc1cb05af9bd061c60b50aa69f00e8fb8c21910a1c529d8fa362a8",
+        "retained_sdk_sha256": "3a1a5b0c16ad82af876367c18a8cac59c874ba71cbf77c62505a8f4b2b94920a",
+        "customer": {
+          "python_sdk": "3.55.1",
+          "node_sdk": "7.47.0",
+          "requests": 6,
+          "source_sha256": "621678fac50d54b2a5ed4b92b61d0ede6ab437ff5a5a26c59e7a5d365f192cfd",
+          "receipt_sha256": "3bd035e10b641dd3c4969b5e96b5d09638504e808a414d25bfe57d4df160671b",
+          "wire_archive_sha256": "418c8e5bf264d891dca969c56f0b4dd2a195a89546a238dec1cf8a14f2ec4a18",
+          "corrupt_status": 400,
+          "corrupt_code": "invalid_file_document",
+          "counted": 421,
+          "used": 421,
+          "word_paragraph": "Real second paragraph",
+          "original_free_text": "Real second paragraph",
+          "audio_format": "wav",
+          "audio_bytes": 99884,
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "transcript": "Real second paragraph",
+          "history_fields": [
+            "id"
+          ],
+          "continued_answer": "Real second paragraph",
+          "workspace_after_invalid": [
+            ".q4t-codec-root"
+          ],
+          "workspace_after_valid": [
+            ".q4t-codec-root"
+          ],
+          "responses": {
+            "corrupt": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+            "count": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+            "document": "026300183fa4b095f0c6879fe4989ed7d45b6bcd5bc413f27e87b5600978e84f",
+            "audio": "c43b17342ffded7929ba7f0e300fea41ef8a4f3d93fdc70bf52fcfd148d45d4a",
+            "continuation": "df96597679ca350b9a52ad4c474f9f0420a7774cba4b365e92f5f34247913838",
+            "free-text": "f0d3ffc35147fc6bcbbccb955c766ce6828a573687c5ed43d6edd51c730cb5ca"
+          }
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+        "protocol": "933cb8fb48d78a39119f939aacf0b171037beb46e4d5f34c538aaddc1a511486",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "retained_profile_sha256": "1f51aa279f824c50d85bbc837363222326ffdb628dab6f743cd79aab01fca7cc",
+        "lease_sha256": "d227a70d14191605912e678b09455128786e3d611d5779c56830b3c14c376b8f",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123451682816
+        },
+        "configuration_sha256": "b77a4c0cfe421533077f7acc34b9d7b5e7498b736e54da4206dd216051634c44",
+        "capabilities_sha256": "ba081792b3bc592a308acdf612336c7c2ae97714b48c6947f004692c2bd47d12",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2374331,
+        "lease_cleanup": true,
+        "sdk_sha256": "2ac07447c6c1caada63a0e47e27e048b365f13a66e0bf044629cfe63620f459c",
+        "retained_sdk_sha256": "fc036d6e4a7fdef4dfe4bda34bef8c4d0c7b2d8e30d9ef0b2926bd26e60e37dc",
+        "customer": {
+          "python_sdk": "3.55.1",
+          "node_sdk": "7.47.0",
+          "requests": 6,
+          "source_sha256": "621678fac50d54b2a5ed4b92b61d0ede6ab437ff5a5a26c59e7a5d365f192cfd",
+          "receipt_sha256": "3bd035e10b641dd3c4969b5e96b5d09638504e808a414d25bfe57d4df160671b",
+          "wire_archive_sha256": "418c8e5bf264d891dca969c56f0b4dd2a195a89546a238dec1cf8a14f2ec4a18",
+          "corrupt_status": 400,
+          "corrupt_code": "invalid_file_document",
+          "counted": 421,
+          "used": 421,
+          "word_paragraph": "Real second paragraph",
+          "original_free_text": "Real second paragraph",
+          "audio_format": "pcm16",
+          "audio_bytes": 99840,
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "transcript": "Real second paragraph",
+          "history_fields": [
+            "id"
+          ],
+          "continued_answer": "Real second paragraph",
+          "workspace_after_invalid": [
+            ".q4t-codec-root"
+          ],
+          "workspace_after_valid": [
+            ".q4t-codec-root"
+          ],
+          "responses": {
+            "corrupt": "0e1f3d489884c78aeec9230445bb9bd9146bd8d280ec5e126241c0b22bd63794",
+            "count": "d64c83a218517dfdb49db575fa8aba7e0719790d7c5522f435beeb4a36388701",
+            "document": "f5ac8c3c3a018716449d190ae393649d66d548b6b074cec8e314f3c5622a0499",
+            "audio": "a330102f0be3d4cc69b23551c5275f309a091f25215528e1f45e43f35582ccd7",
+            "continuation": "6e89cb52987aa9c299c24a01d7c6d626a5d7a22a91f8326abf4abeb91973bf11",
+            "free-text": "0aca06f0430f7411b28042688c4ce25a185d868b16832afa8f0e5fe5017d3386"
+          }
+        }
+      }
+    }
+  }
+}

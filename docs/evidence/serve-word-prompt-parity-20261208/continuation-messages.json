@@ -1,0 +1,66 @@
+{
+  "primary/primary": {
+    "messages": [
+      {
+        "role": "assistant",
+        "content": null,
+        "audio": {
+          "id": "audio_9a06056502d61e6421960f9ab99e38a7"
+        }
+      },
+      {
+        "role": "user",
+        "content": "Repeat the previous assistant sentence exactly, without adding words."
+      }
+    ],
+    "request_sha256": "f4ab774558acdb43f33c677aa9e87d848fa6cbc0866b3ef2d8f69f3aabfe6ece"
+  },
+  "primary/light": {
+    "messages": [
+      {
+        "role": "assistant",
+        "content": null,
+        "audio": {
+          "id": "audio_34d10aa48808778966dbe132c99e89a3"
+        }
+      },
+      {
+        "role": "user",
+        "content": "Repeat the previous assistant sentence exactly, without adding words."
+      }
+    ],
+    "request_sha256": "acab8b2efbe4732fd37795d1780ce5eae29096052a45c55003113e4770c7595b"
+  },
+  "fallback/primary": {
+    "messages": [
+      {
+        "role": "assistant",
+        "content": null,
+        "audio": {
+          "id": "audio_0a19b846b4821a7885cc78ab88bdbcdc"
+        }
+      },
+      {
+        "role": "user",
+        "content": "Repeat the previous assistant sentence exactly, without adding words."
+      }
+    ],
+    "request_sha256": "6a11799dc9256239b4962baa101c59a1a52479ee193b90b7550559b7977ba7e0"
+  },
+  "fallback/light": {
+    "messages": [
+      {
+        "role": "assistant",
+        "content": null,
+        "audio": {
+          "id": "audio_fe5819afccdcac5d88840b045ba6bd19"
+        }
+      },
+      {
+        "role": "user",
+        "content": "Repeat the previous assistant sentence exactly, without adding words."
+      }
+    ],
+    "request_sha256": "81b210f67dd24c4d54db8ad99f8c6c122e48d8a3dac0434ecf8e265a7f763cfa"
+  }
+}

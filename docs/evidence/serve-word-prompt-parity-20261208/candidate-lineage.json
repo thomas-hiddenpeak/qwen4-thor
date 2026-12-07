@@ -1,0 +1,34 @@
+{
+  "primary": {
+    "native_source": "26f084c072bc1360da88525be09353796e33e430",
+    "parent": "36fe65bc0611c08385466088147947dcb1dfb23c",
+    "retained_binary": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+    "native_binary": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+    "protocol": "933cb8fb48d78a39119f939aacf0b171037beb46e4d5f34c538aaddc1a511486",
+    "retained_protocol": "bbcea002bdb56ee32b68cd877e5cbe5be932212d866a67f700f0dd01c2fc20a6",
+    "source_count": 1124,
+    "changed": {
+      "src/server/file_expansion.cpp": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7",
+      "src/server/file_legacy.cpp": "f4c184e96fe81c8931d3404530361ef6eaf2d22753c65559f5300889d9d90fb6"
+    },
+    "changed_cmake_settings": [],
+    "binary_build_log_sha256": "b1a1ed900f5ee531320edf5235b972dd2b017209dd419466675b27532c04e845",
+    "compiler_warnings": 0
+  },
+  "fallback": {
+    "native_source": "5229660011513680cc202fe2390cfc1ea5d048cd",
+    "parent": "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+    "retained_binary": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+    "native_binary": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+    "protocol": "cff9dcc11668a31b9e2fbb82e66eac4bfa28aa22ec72d4f6da6788a6bd1df119",
+    "retained_protocol": "be80fc6cae2d2d3edea72751de29a6a5151c7d8b269fcbe163a5f146f28b058d",
+    "source_count": 1124,
+    "changed": {
+      "src/server/file_expansion.cpp": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7",
+      "src/server/file_legacy.cpp": "f4c184e96fe81c8931d3404530361ef6eaf2d22753c65559f5300889d9d90fb6"
+    },
+    "changed_cmake_settings": [],
+    "binary_build_log_sha256": "f3a87ab2d2127821b480044a3fcadfd10d9f0dfc79b6ec7526583e5f29ecbf36",
+    "compiler_warnings": 0
+  }
+}
