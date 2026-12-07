@@ -1,0 +1,50 @@
+{
+  "parent_source": "addd6054688c3dec23270d4c1080f22b6b7f4e29",
+  "parent_packages": {
+    "primary": {
+      "package": "ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35",
+      "engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+      "prior_readers": [
+        "tools/serve_responses/compact_client.py",
+        "tools/serve_responses/eval_client.d.mts",
+        "tools/serve_responses/eval_client.d.ts",
+        "tools/serve_responses/eval_client.mjs",
+        "tools/serve_responses/eval_client.py",
+        "tools/serve_responses/program_client.py"
+      ],
+      "chat_reader_present": false
+    },
+    "fallback": {
+      "package": "f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0",
+      "engine": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+      "prior_readers": [
+        "tools/serve_responses/compact_client.py",
+        "tools/serve_responses/eval_client.d.mts",
+        "tools/serve_responses/eval_client.d.ts",
+        "tools/serve_responses/eval_client.mjs",
+        "tools/serve_responses/eval_client.py",
+        "tools/serve_responses/program_client.py"
+      ],
+      "chat_reader_present": false
+    }
+  },
+  "baseline": "Real packages lacked the reader; the original packager failed to deliver it in the focused fixture.",
+  "targeted_cpu": [
+    "test_chat_reader_ships_with_its_import_and_parses_retained_wire",
+    "test_chat_reader_damage_stays_outside_model_verification",
+    "test_chat_reader_inventory_is_complete_and_historical_repack_is_preserved",
+    "test_chat_reader_requires_stream_usage_capability",
+    "test_response_readers_ship_independently_of_the_engine",
+    "test_recovery_wrapper_repackages_readers_from_its_bound_engine",
+    "test_old_package_without_responses_needs_no_client_files",
+    "test_eval_readers_are_bound_to_the_served_capability",
+    "test_eval_reader_version_keeps_or_rejects_exact_file_sets",
+    "test_historical_eval_package_keeps_its_original_client_files"
+  ],
+  "installed_file_digests": {
+    "tools/examples/chat_client.py": "56aed88a6350161c36f95cbb802fe2246322161bc7753e6fc2a365b72b8062a6",
+    "tools/examples/deadline_http.py": "6fd8625e3705e269a255eb3b791bf7c77ac4dde7fed41a11c3106cc0da0ed792"
+  },
+  "fixture_business": "Isolated interpreter imported only client package contents and reassembled function and custom calls from retained mixed.wire",
+  "model_starts": 0
+}
