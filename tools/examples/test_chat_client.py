@@ -81,6 +81,64 @@ class Response(io.BytesIO):
 
 
 class ClientContracts(unittest.TestCase):
+    def test_audio_json_stream_and_followup_history(self):
+        audio = dict(id="audio_turn-1", expires_at=42, transcript="早安", data="AAEC/w==")
+        for content in (None, audio["transcript"]):
+            msg = dict(role="assistant", content=content, audio=audio)
+            deltas = [dict(content=content), dict(audio={"id": audio["id"]}),
+                      dict(audio={"transcript": "早", "data": "AA"}),
+                      dict(audio={"transcript": "安", "data": "EC/w=="}),
+                      dict(audio={"expires_at": 42})]
+            left = completion(msg, "stop")
+            right = client.read_sse(io.BytesIO(stream(deltas, finish="stop")))
+            self.assertEqual(left.message, msg)
+            self.assertEqual(right.message, msg)
+            history = [dict(role="user", content="问候")]
+            self.assertEqual(client.append_final(history, right), history + [
+                dict(role="assistant", content=content, audio={"id": audio["id"]})])
+            self.assertEqual(right.message["audio"], audio)
+            self.assertEqual(len(history), 1)
+
+    def test_audio_rejects_corrupt_data_and_incomplete_stream(self):
+        audio = dict(id="audio_one", expires_at=42, transcript="hello", data="AQ==")
+        msg = dict(role="assistant", content=None, audio=audio)
+        for bad in ({"id": "other"}, {"id": "audio_a\n"}, {"expires_at": True},
+                    {"expires_at": 1 << 53}, {"data": "AQ==@@"}, {"data": "AR=="},
+                    {"data": ""}, {"transcript": None}, {"unknown": 0}):
+            with self.subTest(bad=bad), self.assertRaises(client.ProtocolError):
+                completion(dict(msg, audio={**audio, **bad}), "stop")
+        for delta in ({"id": "audio_conflict"}, {"expires_at": 41}, {}, {"other": 1}):
+            with self.subTest(delta=delta), self.assertRaises(client.ProtocolError):
+                client.read_sse(io.BytesIO(stream([{"audio": audio}, {"audio": delta}],
+                                                  finish="stop")))
+        for field in audio:
+            with self.subTest(missing=field), self.assertRaises(client.ProtocolError):
+                fragment = {k: v for k, v in audio.items() if k != field}
+                client.read_sse(io.BytesIO(stream([{"audio": fragment}], finish="stop")))
+        with self.assertRaises(client.ProtocolError):
+            client.read_sse(io.BytesIO(stream([{"audio": audio}], finish="stop")
+                                      .split(b"data: [DONE]")[0]))
+
+    def test_audio_usage_without_reasoning_or_cache_counts(self):
+        wire = whole(dict(role="assistant", content="ok"), "stop")
+        usage = dict(prompt_tokens=20, completion_tokens=10, total_tokens=30,
+                     completion_tokens_details={"audio_tokens": 6},
+                     prompt_tokens_details={"audio_tokens": 2},
+                     q4t_audio_synthesis={"input_tokens": 3, "output_tokens": 7})
+        def read(counts):
+            return client.read_json(io.BytesIO(json.dumps({**wire, "usage": counts}).encode()))
+        self.assertEqual(read(usage).usage, usage)
+        for field, changes in (
+            ("completion_tokens_details", {"audio_tokens": 8}),
+            ("prompt_tokens_details", {"audio_tokens": 21}),
+            ("q4t_audio_synthesis", {"input_tokens": 21, "output_tokens": 7}),
+            ("q4t_audio_synthesis", {"input_tokens": True, "output_tokens": 7}),
+            ("q4t_audio_synthesis", {"input_tokens": 3}),
+            ("q4t_thinking_budget", {"limit": 1, "consumed": 0, "forced_closure_tokens": 0}),
+        ):
+            with self.subTest(field=field, changes=changes), self.assertRaises(client.ProtocolError):
+                read({**usage, field: changes})
+
     def test_stream_obfuscation_preserves_tools_usage_and_request_options(self):
         events = [chunk(dict(role="assistant", content=""))]
         events.extend(chunk(delta) for delta in tool_deltas())
