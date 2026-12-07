@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev702，服务意图为 `STOPPED`，登记期间模型启动 0 次。主程序和独立自动回退程序均拒绝对 rev700 遗留的倒序评分区间启动新 Run，原有定义和已完成的评分仍可读取。rev700 的签名包保留供人工回退。24 小时长稳和设备级 NVML 冷启动均已核对操作入口。 [发行回执](evidence/serve-eval-score-range-20261207/issued.json)
+
 A12、Q01、Q02 的 Evals 客户端校验已覆盖详情和分页。已在六版 SDK 复核成功记录和可空字段，原设备包的签名与客户端清单已独立核对。 [客户端回执](evidence/serve-eval-score-range-20261207/strict-clients.json)
 
 A08、R06、Q01 和 Q02 的发行组合已完成实机短验。两个程序均拦截对旧错误定义的新 Run，保留原有成功记录。 [最终组合回执](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json)
