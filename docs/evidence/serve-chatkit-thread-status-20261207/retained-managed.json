@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "source_commit": "2d2de0cd0358b6d2145713ee160993ccf2e3b2b6",
+  "native_source": "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+  "registered_during_test": 704,
+  "primary_manifest": "42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c",
+  "fallback_manifest": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
+  "physical_default": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+  "primary_origin_sha256": "972550c2378049e3c6825ec962dfebc3faf1256371243246daa296ab3b00b9d8",
+  "fallback_origin_sha256": "1184eb8044d090ac5fd85d3bc9bb493e9496066ab83c58156ccf89b7ef2a6895",
+  "programs": {
+    "primary": "1b4007120071b10b64d78e627754605bcad7796686d778d5e227ab13e95cd850",
+    "fallback": "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb"
+  },
+  "service_sources": {
+    "primary": 170,
+    "fallback": 170
+  },
+  "original_grant": true,
+  "receipt": {
+    "thread": "cthr_daa8282dc36d08d41497f5ed1c620957",
+    "ids": [
+      "item_0be69bd7d5055d7d6124e2e2c4efdd18",
+      "msg_5e1c5c820af6cf2cc8a7f3b8b6c0efd8"
+    ],
+    "revision": 704
+  },
+  "primary": {
+    "state": {
+      "type": "locked",
+      "reason": "Review required"
+    },
+    "denied": 1,
+    "answer": 704
+  },
+  "fallback": {
+    "state": {
+      "type": "locked",
+      "reason": "Review required"
+    },
+    "denied": 0,
+    "peer": 404,
+    "ordinary": "42",
+    "finish": "stop"
+  },
+  "automatic_permit": true,
+  "consumed": true,
+  "same_guardian": true,
+  "fault": {
+    "role": "gateway",
+    "signal": "SIGABRT"
+  },
+  "model_starts": 2,
+  "client_requests": 12,
+  "sdk_requests": 8,
+  "browser_requests": 4,
+  "protected_files": 20,
+  "normal_stop": true,
+  "ports_free": true,
+  "nvml_worker_reaped": true,
+  "strict_samples": 424,
+  "lease_sha256": "4aec3c90ac820452b6cb31d04d6bc9f8431012e2db94b9d0d13ef25279ef4720",
+  "receipt_sha256": "ca9233b863e0b8a34a8ea165276142e2ccdf591df3b3783b26961ae86c1a077d",
+  "wire_sha256": "c613c388cf04ad914be42a87af77c5dee34fd13886489de54cb0c96977fd495d",
+  "sdk": "7.47.0",
+  "installed": false
+}

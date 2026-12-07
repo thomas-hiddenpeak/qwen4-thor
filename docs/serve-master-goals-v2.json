@@ -27023,7 +27023,7 @@
       "Q01",
       "Q02"
     ],
-    "state": "both_independent_programs_sealed_managed_switch_pending",
+    "state": "managed_switch_verified_waiting_review_and_physical_registration",
     "installed_revision": 704,
     "models_started": 2,
     "client_requests": 64,
@@ -27042,6 +27042,12 @@
       "evidence/serve-chatkit-thread-status-20261207/primary-capacity.json",
       "evidence/serve-chatkit-thread-status-20261207/fallback-capacity.json"
     ],
-    "reader_replay": "evidence/serve-chatkit-thread-status-20261207/sealed-clients.json"
+    "reader_replay": "evidence/serve-chatkit-thread-status-20261207/sealed-clients.json",
+    "managed_switch": "evidence/serve-chatkit-thread-status-20261207/candidate-managed.json",
+    "fallback_origin": "evidence/serve-chatkit-thread-status-20261207/retained-managed.json",
+    "managed_requests": 19,
+    "managed_model_starts": 2,
+    "retained_origin_requests": 12,
+    "registered_during_switch": 704
   }
 }
