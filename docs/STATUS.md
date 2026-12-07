@@ -6,6 +6,8 @@ Realtime 凭据候选已通过 Thor 实机短验。六个官方 Python 和 Node 
 一次模型启动共处理 9 次签发，20 份受保护文件一致。下一步验证独立回退包并登记发行。
 [候选实测](evidence/serve-realtime-credential-response-20261208/candidate.json)
 
+独立回退程序也已完成轻配置短验。六个官方 SDK 读到了两种格式的会话配置，新凭据连接真实模型并得到 `42`。一次启动处理 9 次凭据请求，38 次 NVML 采样均通过，退出后端口已释放。7,447 字节的源码包可从已合入主线的前置提交恢复六个回退提交。主、回退程序的发行封包和设备登记仍在进行。[回退实测与源码身份](evidence/serve-realtime-credential-response-20261208/fallback.json)
+
 Thor 已登记 rev712。主包和独立回退包均能读取旧版 Word、返回一致的 421 个输入 token，并通过包内 Python 与 Node 客户端从语音 ID 续聊。登记保留 STOPPED 意图和 13 份客户与恢复文件。原 rev710 主包保留供人工回退。 [实机发行与回退](evidence/serve-word-prompt-parity-20261208/issued.json)
 
 Chat 客户端修复也已装入主、回退两份完整受管候选包。每份校验 223 项模型资产和各自的恢复配置，封包内的客户端用留存音频完成 18 次本机 HTTP 回放。公开主机检查已纳入 Python 与 Node 客户端回归用例。[候选封包记录](evidence/serve-chat-sse-framing-20261208/sealed-services.json)
