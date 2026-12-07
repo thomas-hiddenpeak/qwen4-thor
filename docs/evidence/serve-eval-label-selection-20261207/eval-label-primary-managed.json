@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "source_commit": "9b420e7177f3f3a875f7acbec706a2ce1068ca68",
+  "native_source": "e3879f700b8a86dd434a0427024b8a734faa3efb",
+  "previous_source": "70b62364b050ffbdb59d49a736b3f732803053df",
+  "registered_during_test": 702,
+  "primary_manifest": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+  "fallback_manifest": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
+  "physical_default": "39d8efd3e37f9feefc38001df9c04bef7b94aa71c08225053cbccb70ed9e4ad8",
+  "primary_origin_sha256": "1640584c167b3ade9d29460afd9ecd4ff1a14c3c5f33014c9f1527d14887c67d",
+  "fallback_origin_sha256": "1184eb8044d090ac5fd85d3bc9bb493e9496066ab83c58156ccf89b7ef2a6895",
+  "service_sources": {
+    "primary": 170,
+    "fallback": 170
+  },
+  "programs": {
+    "primary": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+    "fallback": "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb"
+  },
+  "automatic_permit": true,
+  "consumed": true,
+  "same_guardian": true,
+  "fault": {
+    "role": "gateway",
+    "signal": "SIGABRT"
+  },
+  "model_starts": 2,
+  "sdk_requests": 17,
+  "protected_files": 20,
+  "normal_stop": true,
+  "ports_free": true,
+  "nvml_worker_reaped": true,
+  "lease_sha256": "63b94a6b1dd3dbe495aeca4c408b65eed955ff64764dcf9abad2dd43d1d9f363",
+  "receipt_sha256": "d267c037df866be2dcf8413524e1d5f60b4f3b0035ec743af79663ba8494fb67",
+  "strict_samples": 415,
+  "probe_count": 1,
+  "sdk": "3.55.1",
+  "release_answer": "702",
+  "completed_records": {
+    "evaluation": "eval_b03f35f59d26481fbf6b71fc378d26e8",
+    "runs": [
+      "evalrun_a36dea85cba7ced9838d61532dbc5c73",
+      "evalrun_889dfcd8c062a7a3ba80a9eba0fd4e73"
+    ],
+    "rows": [
+      "outputitem_132bea573d2926df328e06df60af2ad9",
+      "outputitem_ae384d3c2fbe4102707ff4336d3c3ddb",
+      "outputitem_c6c528142a5f0d83f18f30b916582951"
+    ]
+  },
+  "new_definition": {
+    "primary": 400,
+    "fallback": 400
+  },
+  "historical_new_run": {
+    "primary": 400,
+    "fallback": 400
+  },
+  "foreign_read": 404,
+  "checked_schemas": {
+    "primary": {
+      "operation": 8
+    },
+    "fallback": {
+      "operation": 9
+    }
+  },
+  "wire_sha256": "514f444ca534cb829a7db77054a022af2834d57f36b806ee888f290669de6b41",
+  "installed": false
+}

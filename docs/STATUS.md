@@ -1,12 +1,14 @@
 # 当前状态（2026-12-07）
 
+Thor 已登记 rev704，服务意图为 `STOPPED`，登记启动模型 0 次。实际主包和独立自动回退包均拒绝为旧的无效标签定义创建运行，都携带六版 SDK 已复核的客户端文件。原先两包同用时版本准备超出 30 秒。修复后，真实监护器启动主程序，网关故障后又启动独立回退程序。两次启动共完成 17 个 SDK 请求，原客户读回三条完整评分，另一客户收到 404，独立对话正确返回测试所查询的历史发行号 702。四版 Python 和两版 Node SDK 在离线回放中均读回完整评分，并保留 400 字段名和跨客户 404。原 rev702 主包及其发行凭据保留供人工回退。用户执行的 24 小时长稳和暂缓的设备级 NVML 冷启动均已核对入口。 [发行回执](evidence/serve-eval-label-selection-20261207/issued.json)
+
 独立 Node Evals 读取器已补齐三个资源对象全部 31 个顶层必填字段，并检查评分、样本和用量计数。原版在缺失 17 个字段时仍会返回成功对象，包括缺少 Run 状态和缺少评分列表。官方 Node SDK 6.34.0 和 7.47.0 经修正版逐一拒绝缺字段反例，从 175 条设备成功回包中取得的 99 种不同正文均可逐字段读回。四版 Python 客户端原本已拒绝这 31 类缺失。 [针对性验证](evidence/serve-eval-node-required-20261207/checks.json)
 
-隔离监护器同时使用两份新封包时，版本校验反复超时，463 次设备采样均未出现模型进程。两个程序从不同前代继承了相同的历史。修复后会核对新记录、实际重建的父记录和迁移内容，再复用本次已经验证的祖先。真实登记的校验由 35.7 秒降至 19.4 秒，监护器原有期限为 30 秒。独立回退包已经通过实际监护切换。设备当前登记 rev702，新主包需重验启动。 [故障与复核](evidence/serve-eval-label-selection-20261207/preparation.json) · [回退包](evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json)
+隔离监护器同时使用两份新封包时，版本校验反复超时，463 次设备采样均未出现模型进程。两个程序从不同前代继承了相同的历史。修复后会核对新记录、实际重建的父记录和迁移内容，再复用本次已经验证的祖先。真实登记的校验由 35.7 秒降至 19.4 秒，监护器原有期限为 30 秒。独立回退包已经通过实际监护切换。该次诊断时设备登记 rev702，新主包随后通过顶部记录的启动与切换验收。 [故障与复核](evidence/serve-eval-label-selection-20261207/preparation.json) · [回退包](evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json)
 
-两份常规 Thor 构建各自通过了主、轻容量，在两档均拒绝为旧的无效标签定义创建运行。第一轮测试在一条评分落盘后达到轮询上限。下一轮沿用原任务 ID，第一条评分逐字段一致，原任务的两条评分最终为 1、0；回退程序还实际执行了空通过集合的评分，结果为 0。四次启动结束后复核了 12 个测试端口和 20 份生产文件。两份独立封包均带有已用六版 SDK 验证的客户端。Thor 当前登记 rev702。 [业务与构建记录](evidence/serve-eval-label-selection-20261207/capacities.json) · [双包客户端](evidence/serve-eval-label-selection-20261207/sealed-clients.json)
+两份常规 Thor 构建各自通过了主、轻容量，在两档均拒绝为旧的无效标签定义创建运行。第一轮测试在一条评分落盘后达到轮询上限。下一轮沿用原任务 ID，第一条评分逐字段一致，原任务的两条评分最终为 1、0；回退程序还实际执行了空通过集合的评分，结果为 0。四次启动结束后复核了 12 个测试端口和 20 份生产文件。两份独立封包均带有已用六版 SDK 验证的客户端。这轮容量验收时 Thor 登记 rev702。 [业务与构建记录](evidence/serve-eval-label-selection-20261207/capacities.json) · [双包客户端](evidence/serve-eval-label-selection-20261207/sealed-clients.json)
 
-候选程序会在保存 Evals 标签评分器、或为旧定义创建新运行时检查候选标签和通过标签。rev702 对无效定义和随后的运行都返回 201。候选在原生 TLS 上返回带字段路径的 400，旧定义仍可读取，数据文件摘要相同。合法的旧定义完成两条真实模型评分，分别得到 1 和 0，另一客户随后通过 Chat 得到 42。设备仍登记 rev702。 [针对性检查](evidence/serve-eval-label-selection-20261207/cpu.json) · [实机回执](evidence/serve-eval-label-selection-20261207/business.json)
+候选程序会在保存 Evals 标签评分器、或为旧定义创建新运行时检查候选标签和通过标签。rev702 对无效定义和随后的运行都返回 201。候选在原生 TLS 上返回带字段路径的 400，旧定义仍可读取，数据文件摘要相同。合法的旧定义完成两条真实模型评分，分别得到 1 和 0，另一客户随后通过 Chat 得到 42。这轮回归使用 rev702 作对照。 [针对性检查](evidence/serve-eval-label-selection-20261207/cpu.json) · [实机回执](evidence/serve-eval-label-selection-20261207/business.json)
 
 rev702 已通过六版官方 SDK 的 Evals 严格读取和分页恢复短验。原生 TLS 上的 120 条 Evals 请求覆盖全部 12 个具名方法，响应均通过对应的官方 OpenAPI 合同。隔离网关故障后，六个原客户端进程各自继续读取原游标，合并两页得到原有的 2 个定义、3 个运行和 4 条评分。跨客户读取六次均返回 404。兼容矩阵累计有 65 个方法与 SDK 组合取得恢复后 HTTP 记录，其中包含按预期拒绝的请求。两次独立 Chat 均答出 42。客户端文件可独立用于已登记的主包和回退包。 [实机记录](evidence/serve-eval-client-contract-20261207/business.json) · [兼容矩阵](evidence/serve-eval-client-contract-20261207/matrix.csv) · [客户端校验清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
 
@@ -2526,13 +2528,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev702**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev702 发行回执](evidence/serve-eval-score-range-20261207/issued.json)
+本机登记的发行版本为 **rev704**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev704 发行回执](evidence/serve-eval-label-selection-20261207/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `39d8efd3e37f9feefc38001df9c04bef7b94aa71c08225053cbccb70ed9e4ad8` |
-| 回退服务包清单 | `91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7` |
-| 默认引擎 | `f4fdecac6e6340a9d3bbd1d3dd751fc65e9b4dcd46bb845ae70efb6d25c82976` |
+| 主服务包清单 | `e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f` |
+| 回退服务包清单 | `defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be` |
+| 默认引擎 | `99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

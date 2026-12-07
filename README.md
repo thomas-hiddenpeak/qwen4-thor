@@ -442,6 +442,8 @@ for await (const page of iterEvalPages('eval.run.output_item', after =>
 }
 ```
 
+rev704 的主包和自动回退包均在 `engine/clients/` 随附这四个文件，可用下方原版清单核对。网关切换后可继续读取原 Run 及其评分。 [实机恢复记录](docs/evidence/serve-eval-label-selection-20261207/eval-label-primary-managed.json) · [六版 SDK 回放](docs/evidence/serve-eval-label-selection-20261207/managed-client-replay.json)
+
 rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配这组客户端。
 复现这批原版客户端时，在对应源码版本的仓库根目录校验四个文件。 [原版客户端文件清单](docs/evidence/serve-eval-client-contract-20261207/client-files.sha256)
 
