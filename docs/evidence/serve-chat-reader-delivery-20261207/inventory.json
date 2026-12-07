@@ -1,0 +1,33 @@
+{
+  "failed_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47829140631/job/146663106214",
+  "command": "python3 -B tools/serve_audit/check_inventory.py --self-check",
+  "implementation_commit": "fddb556ba6c7ff341e11855f36b8e3b619918628",
+  "reviewed_source": "tools/serve_service/package.py",
+  "previous_sha256": "63da4c4f919aa3d02542ea0ef1593c70afde319edc0787a6f366e1bbeea34a35",
+  "current_sha256": "230a7990f6334f85434a4132c16b59f82bb46a1826c3e111601917f54f0d8509",
+  "before": {
+    "inventory_current": false,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": [
+      "sources_sha256 requires renewed review: ['tools/serve_service/package.py']"
+    ]
+  },
+  "after": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "change": "New package creation and the explicit verify-clients operation pin the two Chat reader files. Existing engine verification and older package inventories keep their contracts."
+}

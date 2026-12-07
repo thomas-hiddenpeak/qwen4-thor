@@ -35,6 +35,7 @@ RESPONSE_READERS = {
     'compaction': 'tools/serve_responses/compact_client.py',
     'programmatic_tools': 'tools/serve_responses/program_client.py',
 }
+CHAT_READERS = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
 EVAL_READERS_V1 = ('tools/serve_responses/eval_client.py',
                    'tools/serve_responses/eval_client.d.ts')
 EVAL_READERS = (*EVAL_READERS_V1, 'tools/serve_responses/eval_client.mjs',
@@ -824,6 +825,14 @@ def response_reader_paths(metadata):
             if responses.get(feature, {}).get('enabled') is True]
 
 
+def chat_reader_paths(metadata):
+    chat = metadata.get('chat_protocol', {}).get('chat')
+    if (isinstance(chat, dict) and chat.get('stream') is True and
+            chat.get('stream_include_usage') is True):
+        return CHAT_READERS
+    return ()
+
+
 def eval_reader_paths(metadata):
     capability = metadata.get('chat_protocol', {}).get('evals')
     if isinstance(capability, dict) and capability.get('endpoint') == '/v1/evals':
@@ -843,6 +852,12 @@ def _verified_client_files(package, digest):
     files = manifest.get('response_sdk_readers', {})
     require(type(files) is dict and set(files) == set(paths),
             'package lacks the declared Responses SDK readers')
+    if 'chat_sdk_readers' in manifest:
+        chat_files = manifest['chat_sdk_readers']
+        require(chat_reader_paths(metadata) and type(chat_files) is dict and
+                set(chat_files) == set(CHAT_READERS),
+                'package lacks the declared Chat SDK readers')
+        files = {**files, **chat_files}
     if 'eval_sdk_readers' in manifest or 'eval_sdk_readers_version' in manifest:
         version = manifest.get('eval_sdk_readers_version', 1)
         require(type(version) is int and version in (1, 2), 'unknown Evals SDK reader version')
@@ -1029,11 +1044,13 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
     require({'config.json', 'tokenizer.json', 'tokenizer_config.json'} <=
             model_files.keys(), 'model metadata incomplete')
     response_paths = response_reader_paths(metadata)
+    chat_paths = chat_reader_paths(metadata)
     eval_paths = eval_reader_paths(metadata)
     reader_root = ROOT
     retained_readers = None
     parent = ROOT.parent
-    if (response_paths or eval_paths) and ROOT.name == 'source' and (parent/'manifest.json').is_file():
+    if ((response_paths or chat_paths or eval_paths) and ROOT.name == 'source' and
+            (parent/'manifest.json').is_file()):
         # Engine packages own their clients directly. A recovery package
         # authenticates a nested engine manifest containing the reader hashes.
         enclosing = read(parent/'manifest.json')
@@ -1045,10 +1062,11 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             expected_manifest = sha(parent/'manifest.json')
         retained_readers = _verified_client_files(reader_package, expected_manifest)
         require(set(response_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
-        # Historical packages can serve Evals without distributing typed readers.
+        # Repackages preserve the reader inventory shipped by their verified parent.
+        chat_paths = [name for name in chat_paths if name in retained_readers]
         eval_paths = [name for name in eval_paths if name in retained_readers]
         reader_root = reader_package/'clients'
-    reader_paths = [*response_paths, *eval_paths]
+    reader_paths = [*response_paths, *chat_paths, *eval_paths]
     target = private_directory(output, repository)
     for name, image in images.items():
         with (target/name).open('xb') as stream:
@@ -1143,6 +1161,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
                 require(files[name] == retained_readers[name], 'client reader changed during preparation')
         if response_paths:
             manifest['response_sdk_readers'] = {name: files[name] for name in response_paths}
+        if chat_paths:
+            manifest['chat_sdk_readers'] = {name: files[name] for name in chat_paths}
         if eval_paths:
             manifest['eval_sdk_readers'] = {name: files[name] for name in eval_paths}
             if tuple(eval_paths) != EVAL_READERS_V1:
