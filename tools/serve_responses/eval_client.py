@@ -1,4 +1,6 @@
 """Strict Evals resources and cursor pages for the OpenAI Python SDK."""
+from itertools import islice
+from threading import Lock
 from typing import Generic, Literal, TypeVar
 
 import pydantic
@@ -39,6 +41,7 @@ class EvalOutputItem(OutputItemRetrieveResponse):
 
 
 ItemT = TypeVar("ItemT", bound=EvalDefinition | EvalRun | EvalOutputItem)
+_cursor_lock = Lock()
 
 
 def _check_cursors(items, first_id, last_id, has_more):
@@ -54,6 +57,38 @@ class _EvalCursorFields(BaseModel):
     first_id: pydantic.StrictStr
     last_id: pydantic.StrictStr
     has_more: pydantic.StrictBool
+    _cursors: dict[str, None] = pydantic.PrivateAttr(default_factory=dict)
+    _cursor_count: int = pydantic.PrivateAttr(default=0)
+
+    def next_page_info(self):
+        if not self.has_more:
+            return None
+        return super().next_page_info()
+
+    def _set_private_attributes(self, *args, **kwargs):
+        # The SDK binds the original request here for both raw and subsequent pages.
+        super()._set_private_attributes(*args, **kwargs)
+        after = (self._options.params or {}).get("after")
+        if self.data and self.last_id == after:
+            raise ValueError("Evals returned a repeated continuation cursor")
+        self._cursors = dict.fromkeys(cursor for cursor in (after, self.last_id)
+                                      if isinstance(cursor, str) and cursor)
+        self._cursor_count = len(self._cursors)
+
+    def _continue_with(self, page):
+        if not page.data:
+            return page
+        with _cursor_lock:
+            cursors = self._cursors
+            if len(cursors) > self._cursor_count:
+                # An explicit retry from an earlier page starts an independent branch.
+                cursors = dict.fromkeys(islice(cursors, self._cursor_count))
+            if page.last_id in cursors:
+                raise ValueError("Evals returned a repeated continuation cursor")
+            cursors[page.last_id] = None
+            page._cursors = cursors
+            page._cursor_count = len(cursors)
+        return page
 
     if hasattr(pydantic, "model_validator"):
         @pydantic.model_validator(mode="after")
@@ -70,6 +105,12 @@ class _EvalCursorFields(BaseModel):
 class EvalPage(_EvalCursorFields, SyncCursorPage[ItemT], Generic[ItemT]):
     """An Evals list response with the SDK's synchronous pagination."""
 
+    def get_next_page(self):
+        return self._continue_with(super().get_next_page())
+
 
 class AsyncEvalPage(_EvalCursorFields, AsyncCursorPage[ItemT], Generic[ItemT]):
     """An Evals list response with the SDK's asynchronous pagination."""
+
+    async def get_next_page(self):
+        return self._continue_with(await super().get_next_page())

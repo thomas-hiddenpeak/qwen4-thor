@@ -1678,7 +1678,8 @@
         ],
         "observed_quality_limit": "Vivian neutral greeting transcribed as 您好 instead of 你好."
       },
-      "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json"
+      "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json",
+      "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json"
     },
     {
       "id": "A02",
@@ -12582,7 +12583,8 @@
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
       "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json",
       "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json",
-      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json"
+      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
+      "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json"
     },
     {
       "id": "N01",
@@ -26993,5 +26995,25 @@
     "actual_model_starts": 0,
     "current_sealed_readers_updated": false,
     "scope": "Node resource and page envelopes, grading results, usage accounting and sample fields"
+  },
+  "eval_python_pagination_20261207": {
+    "standalone_client": true,
+    "physical_package_revision": 704,
+    "changed_engine": false,
+    "signed_client_changed": false,
+    "synchronous": true,
+    "asynchronous": true,
+    "prevents_terminal_request": true,
+    "protects_resumed_and_repeated_cursors": true,
+    "independent_concurrent_retries": true,
+    "sdk_versions": [
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "unit_invocations": 28,
+    "new_device_requests": 0,
+    "checks": "evidence/serve-eval-python-cursors-20261207/checks.json"
   }
 }
