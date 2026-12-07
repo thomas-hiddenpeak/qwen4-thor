@@ -1,0 +1,219 @@
+{
+  "scope": "Official-client offline projection of the 12 archived real managed HTTP responses from the Word and audio workflow.",
+  "original": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+  "network_requests": 0,
+  "model_starts": 0,
+  "unique_original_responses": 12,
+  "client_decodes": 72,
+  "original_response_bytes_decodes": 68,
+  "native_negotiated_responses": 4,
+  "client_results": {
+    "python-2.8.1": {
+      "sdk": "python-2.8.1",
+      "strict": true,
+      "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+      "results": {
+        "fallback": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "audio_bytes": 99840,
+          "format": "pcm16",
+          "native_negotiated": {
+            "document": {
+              "original": "18466e02e7a23e6d1c1d984f4d6faf0ba0fec46e9bd01788eb9af353671fe116",
+              "wire": "35b56dfcb5092c7f041d780f3701091f60da26bc87bea4afecbfabbde1619975",
+              "sdk_lang": "python",
+              "sdk_version": "2.8.1"
+            },
+            "free-text": {
+              "original": "42d04ad63ea2b2479e5af557bb6f5eb28c10aff3e7b12f0ff0346a42b27d835c",
+              "wire": "1cd90299b0c6e6a928b56d77f8fe74108f216cbb858178aaba9d0dd2f0e1c609",
+              "sdk_lang": "python",
+              "sdk_version": "2.8.1"
+            }
+          }
+        },
+        "primary": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "audio_bytes": 99884,
+          "format": "wav",
+          "native_negotiated": {
+            "document": {
+              "original": "8d42470cda147846f0e9c8ed1d058ab4e82adf6329549ffdeb232b5011525c7c",
+              "wire": "b3a1d31623254b937edab1137f114fa721c40f0f89422595c6b27326e8b13732",
+              "sdk_lang": "python",
+              "sdk_version": "2.8.1"
+            },
+            "free-text": {
+              "original": "07e6b169548ebabb26b494f528295c5c6d9a47c72630102e329a27a27c7dab5c",
+              "wire": "0c5f73f4123626c73e246986f8ae4854226449051f32b602ad2a6e8c0a14c9dd",
+              "sdk_lang": "python",
+              "sdk_version": "2.8.1"
+            }
+          }
+        }
+      }
+    },
+    "python-2.33.0": {
+      "sdk": "python-2.33.0",
+      "strict": true,
+      "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+      "results": {
+        "fallback": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "audio_bytes": 99840,
+          "format": "pcm16"
+        },
+        "primary": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "audio_bytes": 99884,
+          "format": "wav"
+        }
+      }
+    },
+    "python-3.42.1": {
+      "sdk": "python-3.42.1",
+      "strict": true,
+      "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+      "results": {
+        "fallback": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "audio_bytes": 99840,
+          "format": "pcm16"
+        },
+        "primary": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "audio_bytes": 99884,
+          "format": "wav"
+        }
+      }
+    },
+    "python-3.55.1": {
+      "sdk": "python-3.55.1",
+      "strict": true,
+      "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+      "results": {
+        "fallback": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "audio_bytes": 99840,
+          "format": "pcm16"
+        },
+        "primary": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "audio_bytes": 99884,
+          "format": "wav"
+        }
+      }
+    },
+    "node-6.34.0": {
+      "sdk": "node-6.34.0",
+      "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+      "results": {
+        "fallback": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "audio_bytes": 99840,
+          "format": "pcm16"
+        },
+        "primary": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "audio_bytes": 99884,
+          "format": "wav"
+        }
+      }
+    },
+    "node-7.47.0": {
+      "sdk": "node-7.47.0",
+      "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+      "results": {
+        "fallback": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+          "audio_bytes": 99840,
+          "format": "pcm16"
+        },
+        "primary": {
+          "responses": 6,
+          "count": 421,
+          "used": 421,
+          "free_text": "Real second paragraph",
+          "continued": "Real second paragraph",
+          "audio_sha256": "8c497ce009d35db890f599da9c480f33c123c655bdd427712a44d0ef989307c6",
+          "audio_bytes": 99884,
+          "format": "wav"
+        }
+      }
+    }
+  },
+  "native_projectors": {
+    "fallback": "de2f31a953ba286ce60066a7f8504797408340065b02b387ea0974a12a82ceff",
+    "primary": "15e78bf6ad02530b10ad7757bea31a8a32d0a2face397b09da82ca8717076abb"
+  },
+  "old_python_counterexample": {
+    "version": "2.8.1",
+    "resource": "Responses",
+    "field": "prompt_cache_retention",
+    "direct_modern_response": "in_memory",
+    "accepted_legacy_view": "in-memory",
+    "error": "APIResponseValidationError",
+    "original_error_sha256": "1e915a19ba2f618db0446075a8e6966a44b027e615f5eef5bd4efed2478e1452",
+    "note": "Replaying a modern representation under the older SDK fails. The existing native response view, selected by the actual SDK headers, changes only the deprecated enum spelling."
+  },
+  "scripts": {
+    "sdk_read.py": "76a1f67961d557168747143e24318b10691f5439d03c7d0baf11a1dba16725f0",
+    "sdk_read.mjs": "1dacb4e55dd64a069899513e345a80f15d7345053da490d15125ee3bfa5bae26",
+    "sdk_response_view.cc": "0b9cc2e46de14e9109b17f9a80f8255f35c55b28fdc5b2bdeda3855cd7131800"
+  }
+}
