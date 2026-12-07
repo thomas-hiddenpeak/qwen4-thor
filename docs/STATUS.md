@@ -4,6 +4,8 @@ Chat 主包和回退包已用常规打包入口装入 Python 与 Node 两种客�
 
 Python 与 Node 的 Chat 客户端现在会保留 JSON 和流式语音响应的音频、转写、有效期与用量，后续对话仅回传音频 ID。六份实机成功响应共七路 WAV、PCM 或 MP3 与留存音频逐字节一致，两端都拒绝了实机截断流。源码短验通过，发行包交付待验。[短验记录](evidence/serve-chat-audio-readers-20261207/summary.json)
 
+向量快照丢失提交回执后，恢复读取现用正常对象存储时限。旧文档转换出错时，仍有效的请求可在自身时限内清理工作区。定向延迟复现了两个 CI 故障，修复后两项复现与三项相邻保护测试通过。发行包待验证。[故障与恢复证据](evidence/serve-worker-recovery-deadlines-20261207/result.json)
+
 Thor 已登记 rev708，主包和独立回退包都支持隔离损坏的 ChatKit 历史。网关故障后，原三张浏览器凭据均能继续使用，原线程保留四个历史条目，前后续聊后共有八个条目，两次均答出原发行号 704。登记启动模型 0 次，服务意图为 STOPPED，13 份既有服务文件逐字节一致。原 rev706 主包与其发行记录可用于人工回退。 [实机发行](evidence/serve-chatkit-history-scope-20261207/issued.json)
 
 审计清单已复核 Chat 客户端打包逻辑的源码摘要。原 CI 只报告这一处摘要过期；更新后，1,425 项源码摘要和 41 项变异检查全部通过。 [核对记录](evidence/serve-chat-reader-delivery-20261207/inventory.json)
