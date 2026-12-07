@@ -1,0 +1,60 @@
+{
+  "transport": "Offline replay of original native TLS management responses from the two-program recovery trial; all native HTTP and GPU activity belongs to candidate-managed.json.",
+  "original_wire": "candidate-switch-wire.json.gz",
+  "wire_sha256": "cd0437b7f29ffddd10aa7fc13b9d3742a7a37a79d4f4f044ae559a24a5b36404",
+  "thread_before_and_after": "The stored thread ID, locked status and Review required reason were identical.",
+  "ordered_history": "First page reproduced both original items. The second page returned all four original and resumed items byte-for-field through each SDK.",
+  "admission": "The foreign credential response raised the SDK not-found exception with object_not_found.",
+  "python_validation": "Official strict_response_validation enabled; all populated response fields compared with the wire.",
+  "node_validation": "Public SDK resource and page data compared field-for-field with the wire.",
+  "sdk_results": {
+    "node-6.34.0": {
+      "replies": 5,
+      "locked_threads": 2,
+      "item_pages": 2,
+      "foreign_404": 1
+    },
+    "node-7.47.0": {
+      "replies": 5,
+      "locked_threads": 2,
+      "item_pages": 2,
+      "foreign_404": 1
+    },
+    "python-2.33.0": {
+      "strict": true,
+      "replies": 5,
+      "locked_threads": 2,
+      "item_pages": 2,
+      "foreign_404": 1
+    },
+    "python-2.8.1": {
+      "strict": true,
+      "replies": 5,
+      "locked_threads": 2,
+      "item_pages": 2,
+      "foreign_404": 1
+    },
+    "python-3.42.1": {
+      "strict": true,
+      "replies": 5,
+      "locked_threads": 2,
+      "item_pages": 2,
+      "foreign_404": 1
+    },
+    "python-3.55.1": {
+      "strict": true,
+      "replies": 5,
+      "locked_threads": 2,
+      "item_pages": 2,
+      "foreign_404": 1
+    }
+  },
+  "local_sdk_responses": 30,
+  "new_device_http_requests": 0,
+  "new_model_starts": 0,
+  "initial_harness": "The initial shared Python harness imported httpx. The two Python 3 SDKs use httpx2. The final replay selected the transport from the installed SDK in all four Python environments.",
+  "standalone_replay": {
+    "read_thread.py": "5ba10c0a0cf6939b5ae26363c32f47189d6fa115b41c91c96da5db67dd616efb",
+    "read_thread.mjs": "7f021f8fb21280af2d7f5323c52eb2677a749372dab007c360e60206b9daa217"
+  }
+}
