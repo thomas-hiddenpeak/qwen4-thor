@@ -1,6 +1,6 @@
 # 当前状态（2026-12-08）
 
-ChatKit 工作流现在可设置、更新和清空线程的 `allowed_image_domains`。主程序候选在两档容量通过 48 个真实客户端请求。线程创建、列表、详情和更新事件均可读回同一配置，跨用户和跨客户读取均返回 404。两档都从同一会话前后读回设备发行号 714。独立回退包和设备登记仍待验收。 [业务与协议回执](evidence/serve-chatkit-image-domains-20261208/compatibility.json)
+ChatKit 图片域名配置已在主程序和独立回退程序的两档容量上验证。四组原生 TLS 短验共完成 96 个客户端请求，两份受管包再从各自默认入口完成 48 个请求。每个线程在更新和清空策略后都能继续查到发行号 714，两个封包各自正常停止。设备登记待完成。 [正常启动与回退](evidence/serve-chatkit-image-domains-20261208/managed-qualification.json) · [主程序与回退包](evidence/serve-chatkit-image-domains-20261208/packages.json)
 
 主程序与独立回退程序均已完成两档容量的 Realtime 凭据验证。三项补测在原生 TLS 上把会话预算从 64 调为 48，使用继承后的预算答出 `42`。回退轻配置复用原先六版 SDK 的 9 次签发记录。两份完整受管包还从各自默认回环入口签发凭据、更新会话并完成模型回答，随后正常停止。 设备登记待完成。 [封包身份](evidence/serve-realtime-credential-response-20261208/packages.json) · [受管业务](evidence/serve-realtime-credential-response-20261208/managed-qualification.json)
 
