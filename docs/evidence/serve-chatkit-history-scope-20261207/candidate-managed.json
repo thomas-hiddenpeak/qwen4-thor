@@ -1,0 +1,132 @@
+{
+  "status": "PASS",
+  "source_commit": "f2f1e5da12e337b17dbefe64a0bbc409278f5f4f",
+  "native_source": "36fe65bc0611c08385466088147947dcb1dfb23c",
+  "registered_during_test": 706,
+  "primary_manifest": "ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35",
+  "primary_origin_sha256": "320c63ea3e61290fa1a5e585129568294318f0b42e7ddfc2a656f4babc18a07b",
+  "physical_default": "d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53",
+  "programs": {
+    "primary": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+    "fallback": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42"
+  },
+  "service_sources": {
+    "primary": 170,
+    "fallback": 170
+  },
+  "receipt": {
+    "thread": "cthr_5ca23b789e2d2a1af4e7c215c64d8f4f",
+    "revision": 704,
+    "original_items": [
+      "item_16e405c24fb4a84f10571af521f3e579",
+      "msg_82972f33478b7df446d6e01c5ca5e36f",
+      "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+      "msg_83fe43104150510a7033deb359877616"
+    ],
+    "sessions": {
+      "reader": "cksess_d0458e6c24987a51b74e86759fe88248b73c9dc383d03613221fdf94cf9a1b6f",
+      "narrow": "cksess_2afbccad88cd31c6caceda4fafae20963f2f7462e83faff99f5608f33f28ce8c",
+      "wide": "cksess_504c3b0a0d53988995b725281b003efd47e81164ddae4cd38283dd7e80b25556"
+    }
+  },
+  "phases": {
+    "primary": {
+      "before_items": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616"
+      ],
+      "after_items": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616",
+        "item_8d07b66080154756eb7cd16358be84a2",
+        "msg_ab7ccbfa34b5e7e0618b6bf848fcce8e"
+      ],
+      "answer": {
+        "revision": 704
+      },
+      "ordinary": "42",
+      "finish": "stop",
+      "decisions": {
+        "grant.reader": 200,
+        "grant.narrow": 200,
+        "grant.wide": 200,
+        "management.list_reader": 200,
+        "reader.get_own": 200,
+        "archive.narrow_get_old": 404,
+        "archive.wide_list": 503,
+        "archive.wide_get_old": 503,
+        "archive.wide_get_recent": 200,
+        "reader.before_items": 200,
+        "peer.get_foreign": 404,
+        "reader.continue": 200,
+        "reader.after_items": 200,
+        "peer.chat": 200
+      }
+    },
+    "fallback": {
+      "before_items": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616",
+        "item_8d07b66080154756eb7cd16358be84a2",
+        "msg_ab7ccbfa34b5e7e0618b6bf848fcce8e"
+      ],
+      "after_items": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616",
+        "item_8d07b66080154756eb7cd16358be84a2",
+        "msg_ab7ccbfa34b5e7e0618b6bf848fcce8e",
+        "item_b409910c3b94641af70a9381a8fee32c",
+        "msg_bc51cf462d86bd497a2188d0d6097391"
+      ],
+      "answer": {
+        "revision": 704
+      },
+      "ordinary": "42",
+      "finish": "stop",
+      "decisions": {
+        "management.list_reader": 200,
+        "reader.get_own": 200,
+        "archive.narrow_get_old": 404,
+        "archive.wide_list": 503,
+        "archive.wide_get_old": 503,
+        "archive.wide_get_recent": 200,
+        "reader.before_items": 200,
+        "peer.get_foreign": 404,
+        "reader.continue": 200,
+        "reader.after_items": 200,
+        "peer.chat": 200
+      }
+    }
+  },
+  "model_starts": 2,
+  "client_requests": 25,
+  "browser_requests": 12,
+  "sdk_requests": 13,
+  "faults": 1,
+  "original_grants_created": 3,
+  "original_grants_resumed": 3,
+  "consumed": true,
+  "same_guardian": true,
+  "normal_stop": true,
+  "ports_free": true,
+  "protected_files": 20,
+  "strict_samples": 431,
+  "lease_sha256": "578cee6851ce1f64c90da6bb600020a5a997586eb4c23a6a399ac0bb041f30f7",
+  "monitor_reaped": true,
+  "wire_sha256": "cc91df1423b5754336074dd5e7c6d4d3bb660c760de75b88c3e76f07c8038277",
+  "receipt_sha256": "bbcfe12fdda72db78772a5ad2fcb51f8f5cb2c34723511485744da4ccfbcd3f3",
+  "transport": "native loopback gateway",
+  "sdk": "7.47.0",
+  "installed": false,
+  "automatic_permit": true,
+  "fallback_manifest": "f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0",
+  "fallback_origin_sha256": "630c18a612a749f5f62d7b5f5dba61d25f28e9c0254ec96cd9d83d7b86364aea"
+}
