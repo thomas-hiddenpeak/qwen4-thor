@@ -18,7 +18,7 @@ with client.chat.completions.with_streaming_response.create(
     completion = read_sse_chunks(response.iter_bytes(chunk_size=8192))
 ```
 
-支持 `stream_include_usage` 的新受管包会把读取器与 `deadline_http.py` 一同放在 `engine/clients/tools/examples/`。以该引擎包的 `manifest_sha256` 运行 `service.py verify-clients` 可校验两份文件。把 `engine/clients` 加入客户端的 `PYTHONPATH` 后即可使用上面的导入方式。旧包按各自登记的客户端文件重新打包。[打包与旧版回退检查](evidence/serve-chat-reader-delivery-20261207/cpu.json)
+支持 `stream_include_usage` 的新包将 Python 读取器和传输模块放在 `engine/clients/tools/examples/`，Node 的 `chat_client.mjs` 与 `node_transport.mjs` 位于其 `js/` 子目录。Python 可将 `engine/clients` 加入 `PYTHONPATH`，Node 可直接导入已安装的 ES 模块。用引擎包的 `manifest_sha256` 运行 `service.py verify-clients` 可校验客户端文件。重新打包会保留旧包原有的客户端清单。两种读取器均支持音频转写和仅凭音频 ID 续聊。[安装验证](evidence/serve-chat-audio-readers-20261207/packages.json)
 
 ### 分页读取已存 Chat 的文件和录音
 

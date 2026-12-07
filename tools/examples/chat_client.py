@@ -6,6 +6,7 @@ tool execution, retries, or model imports happen when this module is imported.
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+import base64
 import io
 import json
 import math
@@ -168,10 +169,11 @@ def _usage(value, choice_count=1):
     details = value.get("completion_tokens_details")
     if details is not None:
         require(isinstance(details, dict), "invalid completion token details")
-        reasoning = details.get("reasoning_tokens")
-        require(type(reasoning) is int and
-                0 <= reasoning <= value["completion_tokens"],
-                "invalid reasoning token count")
+        for key in ("reasoning_tokens", "audio_tokens"):
+            if key in details:
+                require(type(details[key]) is int and
+                        0 <= details[key] <= value["completion_tokens"],
+                        "invalid completion token detail: " + key)
         prediction_keys = ("accepted_prediction_tokens", "rejected_prediction_tokens")
         if any(key in details for key in prediction_keys):
             require(all(type(details.get(key)) is int and details[key] >= 0
@@ -180,7 +182,8 @@ def _usage(value, choice_count=1):
                     "invalid prediction token count")
     budget = value.get("q4t_thinking_budget")
     if budget is not None:
-        require(isinstance(budget, dict) and details is not None,
+        require(isinstance(budget, dict) and details is not None and
+                "reasoning_tokens" in details,
                 "invalid thinking budget accounting")
         for key in ("limit", "consumed", "forced_closure_tokens"):
             require(type(budget.get(key)) is int and budget[key] >= 0,
@@ -193,9 +196,20 @@ def _usage(value, choice_count=1):
     if "prompt_tokens_details" in value:
         details = value["prompt_tokens_details"]
         require(isinstance(details, dict), "invalid prompt token details")
-        cached = details.get("cached_tokens")
-        require(type(cached) is int and 0 <= cached <= value["prompt_tokens"],
-                "invalid cached token count")
+        for key in ("cached_tokens", "audio_tokens"):
+            if key in details:
+                require(type(details[key]) is int and
+                        0 <= details[key] <= value["prompt_tokens"],
+                        "invalid prompt token detail: " + key)
+    if "q4t_audio_synthesis" in value:
+        audio = value["q4t_audio_synthesis"]
+        require(isinstance(audio, dict) and set(audio) == {"input_tokens", "output_tokens"},
+                "invalid audio synthesis usage")
+        for key, total in (("input_tokens", "prompt_tokens"), ("output_tokens", "completion_tokens")):
+            require(type(audio[key]) is int and 0 <= audio[key] <= value[total],
+                    "invalid audio synthesis token count")
+        require((value.get("completion_tokens_details") or {}).get("audio_tokens", 0) <= audio["output_tokens"],
+                "audio tokens exceed synthesis output")
     return deepcopy(value)
 
 
@@ -218,14 +232,71 @@ def _annotations(value, content):
     return deepcopy(value)
 
 
+def _audio_identity(key, value):
+    if key == "id":
+        require(isinstance(value, str) and
+                re.fullmatch(r"audio_[A-Za-z0-9_-]{1,250}", value),
+                "invalid audio id")
+    else:
+        require(type(value) is int and 0 < value <= (1 << 53) - 1,
+                "invalid audio expiry")
+
+
+def _audio_message(value):
+    require(isinstance(value, dict) and
+            set(value) == {"id", "expires_at", "transcript", "data"},
+            "incomplete or unknown Chat audio fields")
+    for key in ("id", "expires_at"):
+        _audio_identity(key, value[key])
+    _text(value["transcript"], "invalid audio transcript")
+    data = _text(value["data"], "missing audio data", True)
+    try:
+        decoded = base64.b64decode(data, validate=True)
+    except ValueError as error:
+        raise ProtocolError("invalid audio base64") from error
+    require(base64.b64encode(decoded).decode("ascii") == data,
+            "invalid audio base64")
+
+
+class _AudioStream:
+    def __init__(self):
+        self.fields = {}
+        self.data = []
+        self.transcript = []
+
+    def feed(self, delta):
+        require(isinstance(delta, dict) and delta and
+                set(delta) <= {"id", "expires_at", "transcript", "data"},
+                "invalid audio delta")
+        for key in ("id", "expires_at"):
+            if key in delta:
+                value = delta[key]
+                _audio_identity(key, value)
+                require(self.fields.get(key, value) == value,
+                        "audio identity changed mid-stream")
+                self.fields[key] = value
+        if "data" in delta:
+            self.data.append(_text(delta["data"], "invalid audio data", True))
+        if "transcript" in delta:
+            self.transcript.append(_text(delta["transcript"], "invalid audio transcript"))
+
+    def result(self):
+        require(self.transcript, "missing audio transcript")
+        return {**self.fields, "transcript": "".join(self.transcript),
+                "data": "".join(self.data)}
+
+
 def _message(value):
     require(isinstance(value, dict) and value.get("role") == "assistant",
             "expected assistant message")
     require(not (set(value) - {"role", "content", "reasoning_content", "reasoning",
-                               "refusal", "tool_calls", "function_call", "annotations"}), "unsupported message field")
+                               "refusal", "tool_calls", "function_call", "annotations",
+                               "audio"}), "unsupported message field")
     require("content" in value, "missing message content")
     if value["content"] is not None:
         _text(value["content"], "invalid content")
+    if value.get("audio") is not None:
+        _audio_message(value["audio"])
     if value.get("annotations") is not None:
         _annotations(value["annotations"], value["content"])
     if value.get("refusal") is not None:
@@ -442,6 +513,7 @@ class _ChoiceStream:
         self.refusal = None
         self.function_call = None
         self.annotations = None
+        self.audio = None
 
     def feed(self, event):
         _envelope(event, "chat.completion.chunk")
@@ -471,12 +543,17 @@ class _ChoiceStream:
         delta = choice.get("delta")
         require(isinstance(delta, dict), "missing delta")
         require(not (set(delta) - {"role", "content", "reasoning_content", "reasoning",
-                                   "refusal", "tool_calls", "function_call", "annotations"}), "unsupported delta field")
+                                   "refusal", "tool_calls", "function_call", "annotations",
+                                   "audio"}), "unsupported delta field")
         if "role" in delta:
             require(not self.role and delta["role"] == "assistant",
                     "invalid or duplicate assistant role")
             self.role = True
         require(self.role, "delta before assistant role")
+        if delta.get("audio") is not None:
+            if self.audio is None:
+                self.audio = _AudioStream()
+            self.audio.feed(delta["audio"])
         if delta.get("content") is not None:
             self.content.append(_text(delta["content"], "invalid content"))
         if delta.get("annotations") is not None:
@@ -548,6 +625,10 @@ class _ChoiceStream:
                 "incomplete SSE terminal")
         content, reasoning = "".join(self.content), "".join(self.reasoning)
         message = dict(role="assistant", content=content)
+        if self.audio is not None:
+            message["audio"] = self.audio.result()
+            if not content:
+                message["content"] = None
         if self.annotations is not None:
             message["annotations"] = self.annotations
         if self.refusal is not None:
@@ -1112,9 +1193,16 @@ def prepare_tool_calls(completion, validators, *, custom_validators=None):
     return planned
 
 
+def _history_message(value):
+    message = _message(value)
+    if message.get("audio") is not None:
+        message["audio"] = {"id": message["audio"]["id"]}
+    return message
+
+
 def append_tool_results(history, completion, results):
     require(completion.finish_reason in ("tool_calls", "function_call"), "not a completed tool turn")
-    message = _message(completion.message)
+    message = _history_message(completion.message)
     calls = _invocation_calls(message)
     require(calls and isinstance(results, dict) and
             set(results) == {c["id"] for c in calls},
@@ -1133,4 +1221,4 @@ def append_final(history, completion):
             not completion.message.get("tool_calls") and
             not completion.message.get("function_call"),
             "length or tool turn is not a final answer")
-    return deepcopy(history) + [_message(completion.message)]
+    return deepcopy(history) + [_history_message(completion.message)]

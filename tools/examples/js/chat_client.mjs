@@ -177,8 +177,11 @@ function usage(value, choiceCount = 1) {
   }
   requireValue(value.total_tokens === value.prompt_tokens + value.completion_tokens, 'usage total mismatch');
   const details = value.completion_tokens_details, budget = value.q4t_thinking_budget;
-  if (details != null) requireValue(object(details) && integer(details.reasoning_tokens) &&
-    details.reasoning_tokens <= value.completion_tokens, 'reasoning usage mismatch');
+  if (details != null) {
+    requireValue(object(details), 'invalid completion token details');
+    for (const key of ['reasoning_tokens', 'audio_tokens']) if (Object.hasOwn(details, key))
+      requireValue(integer(details[key]) && details[key] <= value.completion_tokens, 'completion token detail mismatch');
+  }
   if (details && ('accepted_prediction_tokens' in details || 'rejected_prediction_tokens' in details)) {
     requireValue(integer(details.accepted_prediction_tokens) && integer(details.rejected_prediction_tokens) &&
       details.accepted_prediction_tokens + details.rejected_prediction_tokens <= value.completion_tokens,
@@ -190,9 +193,19 @@ function usage(value, choiceCount = 1) {
       budget.forced_closure_tokens <= 14 * choiceCount && budget.consumed + budget.forced_closure_tokens === details.reasoning_tokens,
     'thinking budget usage mismatch');
   }
-  if (value.prompt_tokens_details != null) requireValue(object(value.prompt_tokens_details) &&
-    integer(value.prompt_tokens_details.cached_tokens) && value.prompt_tokens_details.cached_tokens <= value.prompt_tokens,
-  'cached usage mismatch');
+  if (value.prompt_tokens_details != null) {
+    const prompt = value.prompt_tokens_details;
+    requireValue(object(prompt), 'invalid prompt token details');
+    for (const key of ['cached_tokens', 'audio_tokens']) if (Object.hasOwn(prompt, key))
+      requireValue(integer(prompt[key]) && prompt[key] <= value.prompt_tokens, 'prompt token detail mismatch');
+  }
+  if (Object.hasOwn(value, 'q4t_audio_synthesis')) {
+    const audio = value.q4t_audio_synthesis;
+    fields(audio, ['input_tokens', 'output_tokens']);
+    requireValue(integer(audio.input_tokens) && audio.input_tokens <= value.prompt_tokens &&
+      integer(audio.output_tokens) && audio.output_tokens <= value.completion_tokens &&
+      (details?.audio_tokens ?? 0) <= audio.output_tokens, 'audio synthesis usage mismatch');
+  }
   return clone(value);
 }
 
@@ -218,11 +231,44 @@ function annotations(value, content) {
   return clone(value);
 }
 
+function audioIdentity(key, value) {
+  if (key === 'id') {
+    requireValue(typeof value === 'string' && value.startsWith('audio_') &&
+      value.length > 6 && value.length <= 256 && !/[^A-Za-z0-9_-]/.test(value), 'invalid audio id');
+  } else {
+    requireValue(integer(value) && value > 0, 'invalid audio expiry');
+  }
+}
+
+function audioMessage(value) {
+  fields(value, ['id', 'expires_at', 'data', 'transcript']);
+  audioIdentity('id', value.id);
+  audioIdentity('expires_at', value.expires_at);
+  text(value.transcript, 'invalid audio transcript');
+  const data = text(value.data, 'missing audio data', true);
+  requireValue(Buffer.from(data, 'base64').toString('base64') === data, 'invalid audio base64');
+}
+
+function appendAudioDelta(state, delta) {
+  fields(delta, ['id', 'expires_at', 'data', 'transcript']);
+  requireValue(Object.keys(delta).length > 0, 'empty audio delta');
+  const audio = state.audio ??= { data: [], transcript: [] };
+  for (const key of ['id', 'expires_at']) {
+    if (!Object.hasOwn(delta, key)) continue;
+    audioIdentity(key, delta[key]);
+    requireValue(!Object.hasOwn(audio, key) || audio[key] === delta[key], 'audio identity changed');
+    audio[key] = delta[key];
+  }
+  if (Object.hasOwn(delta, 'data')) audio.data.push(text(delta.data, 'invalid audio data', true));
+  if (Object.hasOwn(delta, 'transcript')) audio.transcript.push(text(delta.transcript, 'invalid audio transcript'));
+}
+
 function message(value) {
-  fields(value, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations']);
+  fields(value, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations', 'audio']);
   requireValue(value.role === 'assistant' && Object.hasOwn(value, 'content'), 'expected assistant message');
   if (value.content !== null) text(value.content, 'invalid content');
   if (value.annotations != null) annotations(value.annotations, value.content);
+  if (value.audio != null) audioMessage(value.audio);
   if (value.refusal != null) text(value.refusal, 'invalid refusal');
   const reasoning = ['reasoning', 'reasoning_content'].filter(k => value[k] != null);
   requireValue(reasoning.length <= 1, 'mixed reasoning fields');
@@ -406,9 +452,10 @@ export function parseSseWire(raw) {
         state.logprobs[key].push(...probabilities[key]);
       }
     }
-    fields(delta, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations']);
+    fields(delta, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations', 'audio']);
     if (Object.hasOwn(delta, 'role')) { requireValue(!role && delta.role === 'assistant', 'invalid role delta'); role = true; }
     requireValue(role, 'delta before role');
+    if (delta.audio != null) appendAudioDelta(state, delta.audio);
     if (delta.refusal != null) {
       state.refusal ??= '';
       state.refusal += text(delta.refusal, 'invalid refusal');
@@ -477,7 +524,12 @@ export function parseSseWire(raw) {
   const choices = [...states.entries()].map(([index, state]) => {
     const { calls, content, reasoning, reasoningField } = state;
     requireValue(state.role, 'choice missing role');
-    const msg = { role: 'assistant', content: (calls.length || state.functionCall || state.refusal !== null) && !content ? null : content };
+    const msg = { role: 'assistant', content: (calls.length || state.functionCall || state.refusal !== null || state.audio) && !content ? null : content };
+    if (state.audio) {
+      const { id, expires_at, transcript, data } = state.audio;
+      requireValue(transcript.length > 0, 'missing audio transcript');
+      msg.audio = { id, expires_at, transcript: transcript.join(''), data: data.join('') };
+    }
     if (state.refusal !== null) msg.refusal = state.refusal;
     if (state.annotations !== null) msg.annotations = state.annotations;
     if (reasoning) msg[reasoningField] = reasoning;
@@ -509,9 +561,15 @@ function invocationCalls(msg) {
     [{ id: msg.function_call.name, type: 'function', function: msg.function_call }];
 }
 
+function historyMessage(value) {
+  const msg = message(value);
+  if (msg.audio != null) msg.audio = { id: msg.audio.id };
+  return msg;
+}
+
 export function appendToolResults(history, result, results) {
   requireValue(['tool_calls', 'function_call'].includes(result.finish_reason) && object(results), 'not a completed tool batch');
-  const msg = message(result.message), calls = invocationCalls(msg);
+  const msg = historyMessage(result.message), calls = invocationCalls(msg);
   requireValue(calls.length && calls.length === Object.keys(results).length && calls.every(c => Object.hasOwn(results, c.id)), 'provide exactly one result per tool ID');
   return [...clone(history), msg, ...calls.map(c => ({
     ...(msg.function_call != null ? { role: 'function', name: c.function.name } :
@@ -522,7 +580,7 @@ export function appendToolResults(history, result, results) {
 export function appendFinal(history, result) {
   requireValue(result.finish_reason === 'stop' && !result.message.tool_calls?.length &&
     !result.message.function_call, 'not a final response');
-  return [...clone(history), message(result.message)];
+  return [...clone(history), historyMessage(result.message)];
 }
 
 export const SCHEMA_INSTRUCTION = 'Return exactly one JSON object matching the following JSON Schema. ' +
