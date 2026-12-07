@@ -1686,7 +1686,13 @@
       },
       "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json",
       "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json",
-      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json"
+      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json",
+      "realtime_credential_package_qualification_20261208": {
+        "state": "managed_business_validated_pending_registration",
+        "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
+        "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      }
     },
     {
       "id": "A02",
@@ -8951,7 +8957,13 @@
         "new_model_starts": 0,
         "observed_quality_limit": "你好 → 您好"
       },
-      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json"
+      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json",
+      "realtime_credential_package_qualification_20261208": {
+        "state": "managed_business_validated_pending_registration",
+        "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
+        "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      }
     },
     {
       "id": "A11",
@@ -12610,6 +12622,12 @@
         "evidence": "evidence/serve-chat-sse-framing-20261208/issued.json",
         "managed_starts": 2,
         "chat_requests": 4
+      },
+      "realtime_credential_package_qualification_20261208": {
+        "state": "managed_business_validated_pending_registration",
+        "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
+        "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
       }
     },
     {
@@ -17094,7 +17112,13 @@
       "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
       "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json",
       "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
-      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+      "realtime_credential_package_qualification_20261208": {
+        "state": "managed_business_validated_pending_registration",
+        "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
+        "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+      }
     },
     {
       "id": "Q02",
@@ -19554,6 +19578,12 @@
         "binary_sha256": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-word-prompt-parity-20261208/issued.json"
+      },
+      "realtime_credential_package_qualification_20261208": {
+        "state": "managed_business_validated_pending_registration",
+        "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
+        "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
       }
     },
     {
