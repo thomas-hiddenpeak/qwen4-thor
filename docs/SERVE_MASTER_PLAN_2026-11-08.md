@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A12 的 Chat 客户端现可处理 CR、LF、CRLF 和开头的 UTF-8 BOM。官方 Node SDK 6.34 和 7.47 均已用同一份真实音频完成回放，使用量、结束帧与原始响应摘要逐项核对。Q03 已验证主包和独立回退包随附的客户端。[验收记录](evidence/serve-chat-sse-framing-20261208/installed-http.json)
+
 A01、A07、A12、Q01、Q02 已实测文件输入计数、原文提取、语音输出和引用音频 ID 的跨 SDK 连续调用。主、轻容量共四次启动，另从两份封装后的服务各启动一次。损坏文档返回 400 并完成清理。两包各校验十个已安装的客户端文件，主程序和回退程序拥有各自的容量记录。下一步将两份实际包及其可回退登记绑定到 Thor。 [两包业务](evidence/serve-word-prompt-parity-20261208/managed.json) · [容量与包](evidence/serve-word-prompt-parity-20261208/packages.json)
 
 Thor 已登记 rev710。主包和独立回退包均随附 Chat 流式客户端。两份实际服务各处理一条混合工具请求和一条结果回填请求，官方 Python SDK 从对应安装目录还原工具调用，用户收到的回答包含两份项目文档的实际内容指纹。登记期间模型启动 0 次，服务意图为 STOPPED。 [实机发行与回退](evidence/serve-chat-reader-delivery-20261207/issued.json)

@@ -148,8 +148,11 @@ class DeadlineTests(unittest.TestCase):
         self.assertTrue(self.peer.closed)
 
     def test_truncated_content_length_is_not_success(self):
+        def read_available(response):
+            while response.read1(100):
+                pass
         for consume in (lambda r: r.read(100),
-                        lambda r: (r.readline(), r.readline())):
+                        lambda r: (r.readline(), r.readline()), read_available):
             with self.subTest(consume=consume):
                 with self.assertRaises(http.client.IncompleteRead):
                     self.run_request(b'HTTP/1.1 200 OK\r\nContent-Length: 8\r\n\r\n{}',

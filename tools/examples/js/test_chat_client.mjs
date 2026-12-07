@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
-import { ChatClient, ProtocolError, parseJson, parseJsonWire, parseSseWire,
+import { ChatClient, MAX_EVENT_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
   prepareToolCalls, appendToolResults, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
@@ -49,6 +49,22 @@ test('Chat audio JSON and SSE preserve bytes and transcript, and history uses th
     assert.deepEqual(right.message.audio, audio);
     assert.equal(history.length, 1);
   }
+});
+
+test('SDK normalization of an omitted finish reason is limited to the audio expiry delta', async () => {
+  const frames = [event({ role: 'assistant', content: null }),
+    event({ audio: { id: 'audio_test', data: 'AA==', transcript: '好' } }),
+    event({ audio: { expires_at: 42 } }), event({}, 'stop'),
+    { ...event({}), choices: [], usage: COUNTS }];
+  delete frames[2].choices[0].finish_reason;
+  const wire = encode(frames);
+  const result = await client(wire, { stream: true }).api.chat(request(true));
+  assert.deepEqual(result.raw, wire);
+  assert.equal(result.message.audio.expires_at, 42);
+  assert.ok(!Object.hasOwn(parseSseWire(wire).events[2].choices[0], 'finish_reason'));
+  delete frames[0].choices[0].finish_reason;
+  await assert.rejects(client(encode(frames), { stream: true }).api.chat(request(true)),
+    /SDK\/wire interpretation differs/);
 });
 
 test('Chat audio rejects changed metadata, damaged data and incomplete streams', () => {
@@ -101,6 +117,33 @@ function toolMessage() {
   return { role: 'assistant', content: null, tool_calls: ['a', 'b'].map(id => ({ id,
     type: 'function', function: { name: 'read', arguments: JSON.stringify({ path: 'docs/MODEL.md', start_line: 1, line_count: 8 }) } })) };
 }
+
+test('SSE framing accepts CR, LF, CRLF and one initial BOM', () => {
+  const original = encode(streamEvents());
+  const expected = parseSseWire(original);
+  assert.deepEqual(parseSseWire(original.subarray(0, -1)), expected);
+  const frames = original.toString().split('\r\n\r\n').slice(0, -1);
+  for (const endings of [['\r'], ['\n'], ['\r\n'], ['\r', '\r\n', '\n']]) {
+    const body = '\uFEFF' + frames.map((frame, i) =>
+      frame + endings[i % endings.length].repeat(2)).join('');
+    assert.deepEqual(parseSseWire(Buffer.from(body)), expected);
+    const last = endings[(frames.length - 1) % endings.length];
+    assert.throws(() => parseSseWire(Buffer.from(body.slice(0, -last.length))), ProtocolError);
+  }
+  for (const prefix of ['\uFEFF\uFEFF', ':ok\r\r\uFEFF'])
+    assert.throws(() => parseSseWire(Buffer.concat([Buffer.from(prefix), original])), ProtocolError);
+});
+
+test('SSE event limit counts original BOM and delimiter bytes', () => {
+  const original = encode(streamEvents());
+  for (const ending of ['\r', '\n', '\r\n']) {
+    const prefix = '\uFEFF:';
+    const padding = 'x'.repeat(MAX_EVENT_BYTES - Buffer.byteLength(prefix) - 2 * ending.length);
+    const wire = extra => Buffer.concat([Buffer.from(prefix + padding + extra + ending.repeat(2)), original]);
+    assert.equal(parseSseWire(wire('')).result.message.content, '中文710003');
+    assert.throws(() => parseSseWire(wire('x')), ProtocolError);
+  }
+});
 
 test('Chat stream obfuscation preserves SDK deltas and explicit request options', async () => {
   const events = streamEvents();
@@ -260,7 +303,7 @@ const corruptions = {
   'mixed reasoning fields': events => { events[1].choices[0].delta = { reasoning: 'x', reasoning_content: 'x' }; return encode(events); },
   'duplicate role': events => { events[1].choices[0].delta.role = 'assistant'; return encode(events); },
   'data after DONE ignored by SDK': events => Buffer.concat([encode(events), encode([event({ content: 'late' })], false)]),
-  'partial last frame': events => encode(events).subarray(0, -1),
+  'partial last frame': events => encode(events).subarray(0, -2),
   'usage arithmetic': events => { events.at(-1).usage = { ...COUNTS, total_tokens: 999 }; return encode(events); },
 };
 for (const [name, mutate] of Object.entries(corruptions)) {

@@ -1,0 +1,203 @@
+{
+  "input": {
+    "archive": "docs/evidence/serve-word-prompt-parity-20261208/managed-wires.json.gz",
+    "archive_sha256": "9cd35fcaadc50604dccba45fc6fb1b6c146505097635422b8a1645a3aac6352c",
+    "record": "fallback/audio",
+    "wire_bytes": 138300,
+    "wire_sha256": "25b21602a26a6cd7183c9ebe4960419020ce011c8b4b6a51e7bdb03ba2abb6ab",
+    "model_acceptance": "docs/evidence/serve-word-prompt-parity-20261208/managed.json"
+  },
+  "before": {
+    "python_cr": "incomplete or oversized SSE line",
+    "python_bom": "unsupported SSE field",
+    "node_cr": "incomplete SSE line",
+    "node_747_original_lf": "SDK/wire interpretation differs",
+    "node_747_difference": "Only choice 0 of event 15 changed. The PCM expiry update omits finish_reason on the wire. SDK 7.47.0 sets it to null."
+  },
+  "unit": {
+    "python": 57,
+    "node": 61,
+    "producer_contract": 13
+  },
+  "contract": {
+    "source_anchors": 1425,
+    "mutation_checks": 41,
+    "generated_contract_matches": true,
+    "preexisting_hash_repaired": "src/server/file_expansion.cpp in docs/serve-input-semantics-v1.json"
+  },
+  "packages": {
+    "primary": {
+      "parent": "aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6",
+      "previous_engine_manifest": "41b61f9aeae2f2dc94f553ee1a2376bf43365221b8dbc7cbc3d4813d22ca129f",
+      "engine_manifest": "244ba07fe8c3a86d1675e61740710d1a2c228a6ec66b8ab26afed50ed129fb98",
+      "q4t": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+      "verified_clients": 10,
+      "updated_readers": {
+        "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab"
+      },
+      "model_metadata_files": 11
+    },
+    "fallback": {
+      "parent": "61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445",
+      "previous_engine_manifest": "22d186b065fb35d36060dfe2af9195cfd97099985e9a49bf5bd49fe84b20872e",
+      "engine_manifest": "3652df0857305698f8ea855d91107a286599ed11023988575814286cd814c791",
+      "q4t": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+      "verified_clients": 10,
+      "updated_readers": {
+        "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab"
+      },
+      "model_metadata_files": 11
+    }
+  },
+  "loopback": {
+    "entrypoints": [
+      "ChatClient.complete",
+      "ChatClient.chat"
+    ],
+    "model_starts": 0,
+    "per_installation": 18,
+    "installations": [
+      "primary",
+      "fallback"
+    ],
+    "installed_requests": 36,
+    "original_response_replayed": true,
+    "expected_rejections": 6,
+    "pcm_bytes": 99840,
+    "pcm_sha256": "428c4725b51363528e839a9e85118397b5b08fdc59949efb4302af9765d3cf59",
+    "primary_and_fallback_identical": true,
+    "clients": {
+      "python-stdlib": [
+        {
+          "name": "lf",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "fba0fa97097c64b0b23a7dffc6e6531f4a9c599500596f55c1f25113c9b14771"
+        },
+        {
+          "name": "crlf",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "25b21602a26a6cd7183c9ebe4960419020ce011c8b4b6a51e7bdb03ba2abb6ab"
+        },
+        {
+          "name": "cr",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "d71186d11a6ae7f0a2c6fd5ee17e8722ed1452e2c72d71d266e009259b6f0e5c"
+        },
+        {
+          "name": "bom-cr",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "2ac3e69e5273b8449d0ffb0322dc9fd580bdb53ae76df47b466ac71a162e51f5"
+        },
+        {
+          "name": "mixed",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "577f70d03d30b360c1dae102ace033b8deb22c5d1d31fb636d37af45ad3b94f9"
+        },
+        {
+          "name": "truncated",
+          "rejected": true,
+          "error": "missing DONE or incomplete SSE event at EOF"
+        }
+      ],
+      "node-6.34.0": [
+        {
+          "name": "lf",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "fba0fa97097c64b0b23a7dffc6e6531f4a9c599500596f55c1f25113c9b14771"
+        },
+        {
+          "name": "crlf",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "25b21602a26a6cd7183c9ebe4960419020ce011c8b4b6a51e7bdb03ba2abb6ab"
+        },
+        {
+          "name": "cr",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "d71186d11a6ae7f0a2c6fd5ee17e8722ed1452e2c72d71d266e009259b6f0e5c"
+        },
+        {
+          "name": "bom-cr",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "2ac3e69e5273b8449d0ffb0322dc9fd580bdb53ae76df47b466ac71a162e51f5"
+        },
+        {
+          "name": "mixed",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "577f70d03d30b360c1dae102ace033b8deb22c5d1d31fb636d37af45ad3b94f9"
+        },
+        {
+          "name": "truncated",
+          "rejected": true,
+          "error": "incomplete SSE terminal"
+        }
+      ],
+      "node-7.47.0": [
+        {
+          "name": "lf",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "fba0fa97097c64b0b23a7dffc6e6531f4a9c599500596f55c1f25113c9b14771"
+        },
+        {
+          "name": "crlf",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "25b21602a26a6cd7183c9ebe4960419020ce011c8b4b6a51e7bdb03ba2abb6ab"
+        },
+        {
+          "name": "cr",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "d71186d11a6ae7f0a2c6fd5ee17e8722ed1452e2c72d71d266e009259b6f0e5c"
+        },
+        {
+          "name": "bom-cr",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "2ac3e69e5273b8449d0ffb0322dc9fd580bdb53ae76df47b466ac71a162e51f5"
+        },
+        {
+          "name": "mixed",
+          "decoded": true,
+          "pcm_bytes": 99840,
+          "usage": 521,
+          "captured_sha256": "577f70d03d30b360c1dae102ace033b8deb22c5d1d31fb636d37af45ad3b94f9"
+        },
+        {
+          "name": "truncated",
+          "rejected": true,
+          "error": "incomplete SSE terminal"
+        }
+      ]
+    }
+  },
+  "device_registration": "not part of this client receipt"
+}

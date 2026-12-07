@@ -411,8 +411,9 @@ export function parseJsonWire(raw) {
 
 export function parseSseWire(raw) {
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
-  const source = new TextDecoder('utf-8', { fatal: true }).decode(raw);
-  requireValue(source.endsWith('\n'), 'incomplete SSE line');
+  // Keep the leading BOM until its original bytes have been counted.
+  const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
+  requireValue(source.endsWith('\r') || source.endsWith('\n'), 'incomplete SSE line');
   let data = [], eventBytes = 0, done = false, identity, counts = null;
   const states = new Map(), events = [];
   let metadata = {};
@@ -502,10 +503,13 @@ export function parseSseWire(raw) {
     Object.assign(state, { role, finish, content, reasoning, reasoningField });
     }
   }
-  for (let line of source.slice(0, -1).split('\n')) {
-    eventBytes += Buffer.byteLength(line) + 1;
+  let start = 0;
+  for (const ending of source.matchAll(/\r\n|[\r\n]/g)) {
+    let line = source.slice(start, ending.index);
+    eventBytes += Buffer.byteLength(line) + ending[0].length;
     requireValue(eventBytes <= MAX_EVENT_BYTES, 'SSE event byte limit');
-    if (line.endsWith('\r')) line = line.slice(0, -1);
+    if (start === 0 && line.startsWith('\uFEFF')) line = line.slice(1);
+    start = ending.index + ending[0].length;
     if (!line) {
       if (data.length) {
         requireValue(!done, 'SSE data after DONE');
@@ -646,6 +650,21 @@ export function validateCapabilities(value, model, protocolSha256) {
   return clone(value);
 }
 
+function sdkStreamEventMatches(wire, decoded) {
+  // The expiry-only audio choice omits finish_reason on the wire. SDK 7.47
+  // fills missing reasons with null; SDK 6.34 retains the original choice.
+  const choices = wire.choices.map((choice, index) => {
+    const audio = choice.delta.audio;
+    if (!Object.hasOwn(choice, 'finish_reason') &&
+        decoded?.choices?.[index]?.finish_reason === null &&
+        Object.keys(choice.delta).length === 1 && object(audio) &&
+        Object.keys(audio).length === 1 && Object.hasOwn(audio, 'expires_at'))
+      return { ...choice, finish_reason: null };
+    return choice;
+  });
+  return isDeepStrictEqual({ ...wire, choices }, decoded);
+}
+
 export class ChatClient {
   #apiKey;
   constructor(OpenAI, { baseURL = 'http://127.0.0.1:8080/v1', model = 'qwen3.8-flash-next',
@@ -748,9 +767,15 @@ export class ChatClient {
     }, options);
     try {
       const parsed = request.stream ? parseSseWire(response.raw) : parseJsonWire(response.raw);
-      const interpreted = request.stream ? response.value : { ...response.value };
-      if (!request.stream) delete interpreted._request_id;
-      requireValue(isDeepStrictEqual(request.stream ? interpreted : [interpreted], parsed.events), 'SDK/wire interpretation differs');
+      if (request.stream) {
+        requireValue(parsed.events.length === response.value.length &&
+          parsed.events.every((event, i) => sdkStreamEventMatches(event, response.value[i])),
+        'SDK/wire interpretation differs');
+      } else {
+        const interpreted = { ...response.value };
+        delete interpreted._request_id;
+        requireValue(isDeepStrictEqual([interpreted], parsed.events), 'SDK/wire interpretation differs');
+      }
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
       requireValue(parsed.result.model === request.model && (!request.request_id || parsed.result.id === request.request_id), 'request/response identity mismatch');
       return { ...parsed.result, raw: response.raw, headers: response.headers };

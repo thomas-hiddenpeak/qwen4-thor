@@ -12595,7 +12595,8 @@
       "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json",
       "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
       "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json",
-      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+      "chat_sse_framing_installed_20261208": "evidence/serve-chat-sse-framing-20261208/installed-http.json"
     },
     {
       "id": "N01",
@@ -20438,7 +20439,8 @@
         "operator_prepared": true,
         "checked_package": "0b1228c12f7bc7aa2cfdb9c061c4be00f38f26ec5badbb68c51a47202b87f176",
         "operator_evidence": "evidence/serve-soak-sampled-speech-20261205/operator.json"
-      }
+      },
+      "chat_sse_framing_installed_20261208": "evidence/serve-chat-sse-framing-20261208/installed-http.json"
     }
   ],
   "next_task": "Complete remaining ChatKit browser behavior, media, provenance and resource recovery.",

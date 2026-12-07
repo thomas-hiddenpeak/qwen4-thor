@@ -409,10 +409,51 @@ class ClientContracts(unittest.TestCase):
         with self.assertRaises(client.RemoteError):
             client.read_sse(io.BytesIO(wire))
 
+    def test_sse_line_endings_bom_and_exact_capture(self):
+        wire = stream(tool_deltas())
+        expected = client.read_sse(io.BytesIO(wire))
+        frames = wire.split(b"\r\n\r\n")[:-1]
+        for endings in ((b"\r",), (b"\n",), (b"\r\n",),
+                        (b"\r", b"\r\n", b"\n")):
+            body = b"\xef\xbb\xbf" + b"".join(
+                frame + endings[i % len(endings)] * 2
+                for i, frame in enumerate(frames))
+            with self.subTest(endings=endings):
+                capture = io.BytesIO()
+                pieces = (body[i:i + 1] for i in range(len(body)))
+                result = client.read_sse_chunks(pieces, sink=capture.write,
+                                                max_bytes=len(body))
+                self.assertEqual(result, expected)
+                self.assertEqual(capture.getvalue(), body)
+                with self.assertRaises(client.ProtocolError):
+                    client.read_sse(io.BytesIO(body), max_bytes=len(body) - 1)
+                last = endings[(len(frames) - 1) % len(endings)]
+                with self.assertRaises(client.ProtocolError):
+                    client.read_sse(io.BytesIO(body[:-len(last)]))
+
+    def test_sse_counts_bom_and_original_delimiters_in_event_budget(self):
+        wire = stream(tool_deltas())
+        limit = 512
+        for ending in (b"\r", b"\n", b"\r\n"):
+            prefix = b"\xef\xbb\xbf:"
+            padding = b"x" * (limit - len(prefix) - len(ending) * 2)
+            for extra in (b"", b"x"):
+                body = prefix + padding + extra + ending * 2 + wire
+                pieces = (body[i:i + 1] for i in range(len(body)))
+                with self.subTest(ending=ending, extra=extra):
+                    if extra:
+                        with self.assertRaises(client.ProtocolError):
+                            client.read_sse_chunks(pieces, max_event_bytes=limit)
+                    else:
+                        self.assertEqual(client.read_sse_chunks(pieces, max_event_bytes=limit).usage, USAGE)
+        for prefix in (b"\xef\xbb\xbf" * 2, b":ok\r\r\xef\xbb\xbf"):
+            with self.assertRaises(client.ProtocolError):
+                client.read_sse(io.BytesIO(prefix + wire))
+
     def test_must_read_through_eof(self):
         class BrokenEof(io.BytesIO):
-            def readline(self, size=-1):
-                value = super().readline(size)
+            def read1(self, size=-1):
+                value = super().read1(size)
                 if not value:
                     raise ConnectionResetError("lost connection before EOF")
                 return value
