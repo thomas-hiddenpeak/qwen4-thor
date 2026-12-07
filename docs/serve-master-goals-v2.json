@@ -1699,6 +1699,10 @@
         "fallback": "evidence/serve-chatkit-image-domains-20261208/fallback.json",
         "profiles": "evidence/serve-chatkit-image-domains-20261208/packages.json",
         "managed": "evidence/serve-chatkit-image-domains-20261208/managed-qualification.json"
+      },
+      "chatkit_tool_outputs_20261208": {
+        "state": "cpu_verified_device_business_pending",
+        "evidence": "evidence/serve-chatkit-tool-output-20261208/cpu.json"
       }
     },
     {
@@ -5731,6 +5735,10 @@
         "fallback": "evidence/serve-chatkit-image-domains-20261208/fallback.json",
         "profiles": "evidence/serve-chatkit-image-domains-20261208/packages.json",
         "managed": "evidence/serve-chatkit-image-domains-20261208/managed-qualification.json"
+      },
+      "chatkit_tool_outputs_20261208": {
+        "state": "cpu_verified_device_business_pending",
+        "evidence": "evidence/serve-chatkit-tool-output-20261208/cpu.json"
       }
     },
     {
@@ -12649,6 +12657,10 @@
         "fallback": "evidence/serve-chatkit-image-domains-20261208/fallback.json",
         "profiles": "evidence/serve-chatkit-image-domains-20261208/packages.json",
         "managed": "evidence/serve-chatkit-image-domains-20261208/managed-qualification.json"
+      },
+      "chatkit_tool_outputs_20261208": {
+        "state": "cpu_verified_device_business_pending",
+        "evidence": "evidence/serve-chatkit-tool-output-20261208/cpu.json"
       }
     },
     {
@@ -17146,6 +17158,10 @@
         "fallback": "evidence/serve-chatkit-image-domains-20261208/fallback.json",
         "profiles": "evidence/serve-chatkit-image-domains-20261208/packages.json",
         "managed": "evidence/serve-chatkit-image-domains-20261208/managed-qualification.json"
+      },
+      "chatkit_tool_outputs_20261208": {
+        "state": "cpu_verified_device_business_pending",
+        "evidence": "evidence/serve-chatkit-tool-output-20261208/cpu.json"
       }
     },
     {
@@ -19619,6 +19635,10 @@
         "fallback": "evidence/serve-chatkit-image-domains-20261208/fallback.json",
         "profiles": "evidence/serve-chatkit-image-domains-20261208/packages.json",
         "managed": "evidence/serve-chatkit-image-domains-20261208/managed-qualification.json"
+      },
+      "chatkit_tool_outputs_20261208": {
+        "state": "cpu_verified_device_business_pending",
+        "evidence": "evidence/serve-chatkit-tool-output-20261208/cpu.json"
       }
     },
     {

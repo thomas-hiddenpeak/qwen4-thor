@@ -2284,10 +2284,11 @@ Q4T_TEST(chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes) {
   Q4T_CHECK(output.ok() && output.value.array.size() == 1);
   auto item = output.value.array.front();
   Q4T_CHECK(item.GetString("arguments") == "{}" &&
-            item.GetString("status") == "in_progress");
+            item.GetString("status") == "in_progress" && item.Has("output") &&
+            item.Find("output")->IsNull());
   auto browser = chatkit_detail::ClientItem(item);
   Q4T_CHECK(browser.GetString("status") == "pending" &&
-            browser.Find("arguments")->IsObject());
+            browser.Find("arguments")->IsObject() && !browser.Has("output"));
   Set(&item, "status", String("completed"));
   Set(&item, "output", String(R"({"revision":476})"));
   browser = chatkit_detail::ClientItem(item);
@@ -2304,6 +2305,39 @@ Q4T_TEST(chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes) {
             projected.GetArray("content")->array.size() == 1);
   return true;
 }
+
+Q4T_TEST(chatkit_browser_tool_outputs_preserve_json_values) {
+  auto item = Object({{"id", String("fc_x")},
+                      {"thread_id", String("cthr_1")},
+                      {"type", String("chatkit.client_tool_call")},
+                      {"object", String("chatkit.thread_item")},
+                      {"created_at", Number(100)},
+                      {"status", String("completed")},
+                      {"name", String("lookup")},
+                      {"call_id", String("call_x")},
+                      {"arguments", String(R"({"query":null})")}});
+  for (const std::string encoded :
+       {"false", "0", R"("")", "[]", "{}", R"("null")",
+        R"({"ids":[9007199254740993,null],"note":null})", "null"}) {
+    Set(&item, "output", String(encoded));
+    const auto browser = chatkit_detail::ClientItem(item);
+    Q4T_CHECK(browser.GetString("status") == "completed" &&
+              browser.GetString("call_id") == "call_x");
+    const auto* arguments = browser.Find("arguments");
+    Q4T_CHECK(arguments && OutputJson(*arguments) == R"({"query":null})");
+    const auto* result = browser.Find("output");
+    if (encoded == "null") {
+      Q4T_CHECK(!result);
+    } else {
+      Q4T_CHECK(result && OutputJson(*result) == encoded);
+    }
+    auto management = item;
+    chatkit_detail::ProjectManagementItem(&management);
+    Q4T_CHECK(management.GetString("output") == encoded);
+  }
+  return true;
+}
+
 Q4T_TEST(chatkit_browser_message_attachments_belong_to_their_own_thread) {
   const auto doc = Object({{"id", String("file_doc")},
                            {"name", String("release.txt")},

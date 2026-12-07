@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+ChatKit 浏览器能从 `status` 区分等待工具回填和已经回填 `null` 的调用，两种情况下均省略 `output`。布尔值、零、空字符串、空集合和结果对象中的空值均按原类型返回。管理接口保留序列化的工具结果。原程序复现了两项字段差异，修复后六项 CPU 检查通过。主程序已在 Thor 构建，真实工具往返待验。 [工具结果合同](evidence/serve-chatkit-tool-output-20261208/cpu.json)
+
 ChatKit 图片域名配置已在主程序和独立回退程序的两档容量上验证。四组原生 TLS 短验共完成 96 个客户端请求，两份受管包再从各自默认入口完成 48 个请求。每个线程在更新和清空策略后都能继续查到发行号 714，两个封包各自正常停止。设备登记待完成。 [四组容量与封包回执](evidence/serve-chatkit-image-domains-20261208/packages.json)
 
 A01、A10、A12、Q01、Q02 已取得两套程序、四种容量组合和两个受管服务入口的 Realtime 凭据回执。两套包读取了配套的 OpenAPI，历史回退记录可逐字节重建。下一步登记可回退的设备发行。[容量与合同](evidence/serve-realtime-credential-response-20261208/profile-observations.json) · [受管业务](evidence/serve-realtime-credential-response-20261208/managed-qualification.json)

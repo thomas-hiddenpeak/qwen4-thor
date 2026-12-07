@@ -560,11 +560,16 @@ io::Json ClientItem(io::Json item) {
                   kApplicationJsonLimits);
     if (item.GetString("status") == "in_progress")
       Set(&item, "status", String("pending"));
-    if (!item.GetString("output").empty())
-      io::ParseJson(item.GetString("output"), &output, true,
-                    kApplicationJsonLimits);
+    if (const auto* encoded = item.Find("output");
+        encoded && encoded->IsString())
+      io::ParseJson(encoded->str, &output, true, kApplicationJsonLimits);
     Set(&item, "arguments", std::move(arguments));
-    Set(&item, "output", std::move(output));
+    if (output.IsNull()) {
+      std::erase_if(item.object,
+                    [](const auto& field) { return field.first == "output"; });
+    } else {
+      Set(&item, "output", std::move(output));
+    }
   }
   if (type == "user_message") {
     auto& parts = Field(item, "content").array;
