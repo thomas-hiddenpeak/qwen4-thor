@@ -686,6 +686,89 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'lacks the declared'):
             pkg.verify_response_readers(target, digest)
 
+    def chat_stream_fixture(self, include_usage=True):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        capability = dict(stream=True, stream_include_usage=include_usage)
+        metadata['chat_protocol']['chat'] = capability
+        declaration = metadata['release_declarations']
+        caps_file = Path(declaration['directory'])/'capabilities.json'
+        caps = pkg.read(caps_file)
+        caps['chat'] = capability
+        pkg.save(caps_file, caps)
+        declaration['files']['capabilities.json'] = pkg.sha(caps_file)
+        pkg.save(release, metadata)
+        return binary, release, model
+
+    def test_chat_reader_ships_with_its_import_and_parses_retained_wire(self):
+        binary, release, model = self.chat_stream_fixture()
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        names = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
+        hashes = {name: pkg.sha(ROOT/name) for name in names}
+        self.assertEqual(pkg.verify_response_readers(target, receipt['manifest_sha256']), hashes)
+        wire = ROOT/'docs/evidence/serve-custom-tools-20261108/business-03/mixed.wire'
+        # The reader must import and assemble a mixed tool stream outside the source checkout.
+        program = (
+            "import pathlib,sys; sys.path.insert(0,sys.argv[1]); "
+            "from tools.examples import chat_client; "
+            "assert pathlib.Path(chat_client.deadline_http.__file__).is_relative_to(sys.argv[1]); "
+            "data=pathlib.Path(sys.argv[2]).read_bytes(); "
+            "result=chat_client.read_sse_chunks([data[:7],data[7:]]); "
+            "assert result.finish_reason == 'tool_calls' and "
+            "{c['type'] for c in result.message['tool_calls']} == {'function','custom'}"
+        )
+        subprocess.run([sys.executable, '-IB', '-c', program, str(target/'clients'), str(wire)],
+                       cwd=self.root, check=True, timeout=10)
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), hashes)
+
+    def test_chat_reader_damage_stays_outside_model_verification(self):
+        binary, release, model = self.chat_stream_fixture()
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        digest = receipt['manifest_sha256']
+        helper = target/'clients/tools/examples/deadline_http.py'
+        helper.chmod(0o600)
+        helper.write_bytes(b'changed reader dependency')
+        with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
+            pkg.verify_response_readers(target, digest)
+        self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
+        helper.unlink()
+        with self.assertRaises(FileNotFoundError):
+            pkg.verify_response_readers(target, digest)
+        self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
+
+    def test_chat_reader_inventory_is_complete_and_historical_repack_is_preserved(self):
+        binary, release, model = self.chat_stream_fixture()
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        manifest = pkg.read(target/'manifest.json')
+        damaged = dict(manifest, chat_sdk_readers={
+            'tools/examples/chat_client.py': pkg.sha(ROOT/'tools/examples/chat_client.py')})
+        pkg.save(target/'manifest.json', damaged)
+        with self.assertRaisesRegex(RuntimeError, 'Chat SDK reader'):
+            pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
+        # Older sealed packages advertised streaming while shipping no Chat reader.
+        del manifest['chat_sdk_readers']
+        pkg.save(target/'manifest.json', manifest)
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'historical', repository=ROOT)
+        self.assertNotIn('chat_sdk_readers', pkg.verify(copy['package'], copy['manifest_sha256']))
+        self.assertFalse((Path(copy['package'])/'clients').exists())
+
+    def test_chat_reader_requires_stream_usage_capability(self):
+        binary, release, model = self.chat_stream_fixture(include_usage=False)
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        self.assertFalse((target/'clients').exists())
+        manifest = pkg.read(target/'manifest.json')
+        manifest['chat_sdk_readers'] = {}
+        pkg.save(target/'manifest.json', manifest)
+        with self.assertRaisesRegex(RuntimeError, 'Chat SDK reader'):
+            pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
+
     def test_eval_readers_are_bound_to_the_served_capability(self):
         binary, release, model = self.fixture()
         metadata = pkg.read(release)

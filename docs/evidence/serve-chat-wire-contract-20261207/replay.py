@@ -78,14 +78,26 @@ def read_sdk(case, *, strict, byte_stream=False, wire=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--emit', action='store_true')
+    parser.add_argument('--installed-engine', type=Path,
+                        help='import both Chat client modules from this verified engine package')
     args = parser.parse_args()
     cases = list(read_cases())
     if args.emit:
         print(json.dumps(cases))
         return
     import openai
-    sys.path.insert(0, str(ROOT))
-    from tools.examples.chat_client import ProtocolError
+    engine = args.installed_engine.resolve() if args.installed_engine else None
+    clients = engine / 'clients' if engine else ROOT
+    sys.path.insert(0, str(clients))
+    from tools.examples import chat_client
+    if engine:
+        pins = json.loads((engine / 'manifest.json').read_bytes())['chat_sdk_readers']
+        for module in (chat_client, chat_client.deadline_http):
+            relative = module.__name__.replace('.', '/') + '.py'
+            path = clients / relative
+            assert Path(module.__file__).resolve() == path
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == pins[relative]
+    ProtocolError = chat_client.ProtocolError
     sdk = 'python-' + openai.__version__
     for case in cases:
         assert read_sdk(case, strict=False) == len(case['frames'])

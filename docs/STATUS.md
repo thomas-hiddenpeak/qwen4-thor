@@ -2,6 +2,12 @@
 
 Thor 已登记 rev708，主包和独立回退包都支持隔离损坏的 ChatKit 历史。网关故障后，原三张浏览器凭据均能继续使用，原线程保留四个历史条目，前后续聊后共有八个条目，两次均答出原发行号 704。登记启动模型 0 次，服务意图为 STOPPED，13 份既有服务文件逐字节一致。原 rev706 主包与其发行记录可用于人工回退。 [实机发行](evidence/serve-chatkit-history-scope-20261207/issued.json)
 
+审计清单已复核 Chat 客户端打包逻辑的源码摘要。原 CI 只报告这一处摘要过期；更新后，1,425 项源码摘要和 41 项变异检查全部通过。 [核对记录](evidence/serve-chat-reader-delivery-20261207/inventory.json)
+
+新主包与独立回退包各自校验通过 8 个客户端文件。四版官方 Python SDK 均从对应安装目录读取了两项并行函数调用和一组函数／自定义工具调用，并拒绝截断或类型冲突的流。两包各以 9 份历史实机响应中的 114 个对象核对接口声明，五种损坏输出均被拒绝。两版官方 Node SDK 也逐对象复核了同一批响应。 本次未启动模型，两份新包待实机登记。[封包身份与复核步骤](evidence/serve-chat-reader-delivery-20261207/packages.json)
+
+新准备的受管包可随支持用量终态的 Chat 服务分发标准库 Python 流读取器。原主包和回退包均缺少这两个文件。10 项 CPU 检查通过，包含从独立安装目录读取真实混合工具流、完整性检查以及从旧包重新打包。两份实际程序的封包与交付继续。[打包与旧版回退检查](evidence/serve-chat-reader-delivery-20261207/cpu.json)
+
 Chat 完成响应、已存响应和 SSE 现在都有函数工具、自定义工具、推理字段和引用的类型声明。6 个官方 SDK 各读回 9 份历史 HTTP 响应中的 114 个 JSON 对象。4 版 Python 的严格模型拒收混合自定义工具流，使用同一个 SDK 的字节流和项目解析器可以按索引还原两项调用，并拒绝截断和类型不符的流。主包与回退包在私有副本上均通过声明校验，设备登记仍使用原声明。[实机响应回放与发行声明校验](evidence/serve-chat-wire-contract-20261207/result.json)
 
 一次受控网关故障触发监护器切换到另一份已验收封包。切换前签发的三张浏览器凭据继续生效，真实线程的四个原始条目保留，前后两次续聊后共有八个条目。两次回答均返回此前查询的发行号 704，独立流式对话答出 42。切换短验共两次模型启动、25 条请求。独立回退包另以一次启动、14 条请求完成验收。 长稳和整机 NVML 冷启动入口已核对。 [切换实测](evidence/serve-chatkit-history-scope-20261207/candidate-managed.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/retained-managed.json) · [运维检查](evidence/serve-chatkit-history-scope-20261207/operator-checks.json)

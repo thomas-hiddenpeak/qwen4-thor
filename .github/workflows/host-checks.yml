@@ -392,6 +392,10 @@ jobs:
           build/public-host/schema-venv/bin/python -B -m unittest
           tools.serve_protocol.test_chat_annotations
           tools.serve_protocol.test_chat_output_contract
+          tools.serve_service.test_service.PackageTests.test_chat_reader_ships_with_its_import_and_parses_retained_wire
+          tools.serve_service.test_service.PackageTests.test_chat_reader_damage_stays_outside_model_verification
+          tools.serve_service.test_service.PackageTests.test_chat_reader_inventory_is_complete_and_historical_repack_is_preserved
+          tools.serve_service.test_service.PackageTests.test_chat_reader_requires_stream_usage_capability
       - name: Check Chat moderation schemas and client publication
         run: >-
           build/public-host/schema-venv/bin/python -B -m unittest
