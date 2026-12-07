@@ -6,6 +6,7 @@
 
 主、轻两个实际模型就绪后分别检查了 23 和 23 个 GPU 设备描述符，内核在这些描述符上均未报告标准 DRM 内存字段。 两次采样均复用 ChatKit 短验。单进程物理硬限额仍待平台实证。 [内核与 NVML 实测](evidence/serve-resource-drm-fdinfo-20261207/device.json)
 
+Thor 已登记 rev706。新主程序和独立自动回退程序都执行 ChatKit 的锁定、关闭和重新开放规则。实机网关故障后，回退程序继续拒绝四种输入，重新开放后从原线程答出当时的发行号 704。原 rev704 主包及其发行记录保留供人工回退。登记时服务为 STOPPED，启动模型 0 次，13 份客户与恢复文件逐字节一致。用户执行的 24 小时长稳与暂缓的 NVML 冷启动均已预检。四版官方 Python SDK 在严格验证模式下、两版 Node SDK 通过公开方法，均逐字段读回锁定状态和两页线程历史，并将外部客户的 404 抛为未找到异常。六版共离线回放 30 条已捕获的管理响应。 [六版客户端](evidence/serve-chatkit-thread-status-20261207/managed-six-sdk.json) [发行与回退回执](evidence/serve-chatkit-thread-status-20261207/issued.json)
 R08 的运维工具可以按模型进程身份读取 Linux 显卡文件描述符公开的内存计数。五项 CPU 用例通过，覆盖缺值、实测零值、计量单位、读取上限与进程身份。采样程序缺失、超时或无法写入时，被观察的子进程均可正常退出。 已排入下一次模型业务短验，按进程实测内核返回的字段。 [CPU 记录](evidence/serve-resource-drm-fdinfo-20261207/cpu.json)
 
 从两份真实项目对话的私有副本中各签发三张浏览器凭据，签发进程退出后，由新进程打开同一对象库。26 项读取和授权判断通过。两个读取器均保留原四个条目 ID，错误客户和公开会话 ID 均返回 401。归档窗口外返回 404，窗口内损坏记录返回 503。 [跨进程凭据回执](evidence/serve-chatkit-history-scope-20261207/signed-grants.json)
@@ -2550,13 +2551,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev704**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev704 发行回执](evidence/serve-eval-label-selection-20261207/issued.json)
+本机登记的发行版本为 **rev706**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev706 发行回执](evidence/serve-chatkit-thread-status-20261207/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f` |
-| 回退服务包清单 | `defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be` |
-| 默认引擎 | `99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962` |
+| 主服务包清单 | `d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53` |
+| 回退服务包清单 | `42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c` |
+| 默认引擎 | `fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

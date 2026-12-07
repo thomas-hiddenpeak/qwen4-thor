@@ -5701,7 +5701,8 @@
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
       "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
       "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json",
-      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json"
+      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
     },
     {
       "id": "A09",
@@ -12584,7 +12585,8 @@
       "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json",
       "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json",
       "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
-      "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json"
+      "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json",
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
     },
     {
       "id": "N01",
@@ -14291,10 +14293,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 704,
-        "receipt": "evidence/serve-eval-label-selection-20261207/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/eval-label-day-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "1ac3ae5ad6bd20d2b9c7d8916c215d0d9ab603b949e1242032937117fe1a5025",
+        "revision": 706,
+        "receipt": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-status-day-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "d41f8b22593e11ccaca2c1557dd5748133fc3ad0d6f0a29512809381e33ca350",
         "model_starts": 0,
         "executed": false
       },
@@ -15166,7 +15168,8 @@
         "previous_customer_revision": 668,
         "real_tool_result_after_recovery": 672
       },
-      "eval_label_preparation_and_managed_recovery_20261207": "evidence/serve-eval-label-selection-20261207/issued.json"
+      "eval_label_preparation_and_managed_recovery_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
     },
     {
       "id": "R10",
@@ -17057,7 +17060,8 @@
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
       "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
       "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json",
-      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json"
+      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
     },
     {
       "id": "Q02",
@@ -17077,7 +17081,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev704_delivered_remaining_deliveries",
+      "state": "rev706_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -17203,13 +17207,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 704,
+        "revision": 706,
         "state": "STOPPED",
-        "primary_manifest_sha256": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
-        "fallback_manifest_sha256": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
-        "binary_sha256": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+        "primary_manifest_sha256": "d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53",
+        "fallback_manifest_sha256": "42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c",
+        "binary_sha256": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-eval-label-selection-20261207/issued.json"
+        "evidence": "evidence/serve-chatkit-thread-status-20261207/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19466,7 +19470,17 @@
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-eval-score-range-20261207/issued.json"
       },
-      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json"
+      "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
+      "release_revision_704": {
+        "revision": 704,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+        "fallback_manifest_sha256": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be",
+        "binary_sha256": "99adc5715e467000eac39f32e46c810257f864632f3a4d2a25828ad39b097962",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-eval-label-selection-20261207/issued.json"
+      },
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
     },
     {
       "id": "Q03",
@@ -19658,22 +19672,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/eval-label-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "77398e1fb55e4040049d4b3f48dce9cb7f533739bb6360c7e84fa7cb0d3c08e4",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/eval-label-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "1d73356005e9075e343df5dae61a820e0528150b881861b9ad81d96eb3fc25df",
-        "checked_at": "2026-12-07T05:44:01.964704+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-status-day-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "93e9257d25b66a410108b283c503bbe98ea7fb5fb3b241b2280ae62b903673c6",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-status-day-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "a381480d5d26082c442ef54f80e9cba7b5f9027ac3354885a041199b3d07bc3e",
+        "checked_at": "2026-12-07T09:15:51.749675+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 704,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/eval-label-day-src",
+        "revision": 706,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-status-day-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/eval-client-contract-src/.q4t-work/eval-label-primary-recovery/accepted-candidate/bundle",
-          "manifest_sha256": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/eval-client-contract-src/.q4t-work/chatkit-status-primary-recovery/accepted-candidate/bundle",
+          "manifest_sha256": "d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53"
         },
-        "source_commit": "9b420e7177f3f3a875f7acbec706a2ce1068ca68",
-        "handoff_sha256": "6abafbaf5d0778798b0264b27d1f4bfd5a4c3cfeb9d28a5b05fd2c9cd9460e71",
-        "source_files": 742,
+        "source_commit": "2d2de0cd0358b6d2145713ee160993ccf2e3b2b6",
+        "handoff_sha256": "cc2feb9830f0ea8d17ef10cf0306ab7687e582580f4f6efb32d550997a2b40ca",
+        "source_files": 743,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -20082,9 +20096,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 704,
-        "receipt": "evidence/serve-eval-label-selection-20261207/issued.json",
-        "plan_sha256": "77398e1fb55e4040049d4b3f48dce9cb7f533739bb6360c7e84fa7cb0d3c08e4",
+        "revision": 706,
+        "receipt": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+        "plan_sha256": "93e9257d25b66a410108b283c503bbe98ea7fb5fb3b241b2280ae62b903673c6",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -27036,8 +27050,8 @@
       "Q01",
       "Q02"
     ],
-    "state": "managed_switch_verified_waiting_review_and_physical_registration",
-    "installed_revision": 704,
+    "state": "issued_primary_and_distinct_fallback",
+    "installed_revision": 706,
     "models_started": 2,
     "client_requests": 64,
     "cpu_checks": 6,
@@ -27061,7 +27075,10 @@
     "managed_requests": 19,
     "managed_model_starts": 2,
     "retained_origin_requests": 12,
-    "registered_during_switch": 704
+    "registered_during_switch": 704,
+    "issue": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+    "manual_rollback_revision": 704,
+    "managed_six_sdk_replay": "evidence/serve-chatkit-thread-status-20261207/managed-six-sdk.json"
   },
   "chatkit_history_visibility_20261207": {
     "tasks": [
