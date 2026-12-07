@@ -35,7 +35,9 @@ RESPONSE_READERS = {
     'compaction': 'tools/serve_responses/compact_client.py',
     'programmatic_tools': 'tools/serve_responses/program_client.py',
 }
-CHAT_READERS = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
+CHAT_READERS_V1 = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
+CHAT_READERS = (*CHAT_READERS_V1, 'tools/examples/js/chat_client.mjs',
+                'tools/examples/js/node_transport.mjs')
 EVAL_READERS_V1 = ('tools/serve_responses/eval_client.py',
                    'tools/serve_responses/eval_client.d.ts')
 EVAL_READERS = (*EVAL_READERS_V1, 'tools/serve_responses/eval_client.mjs',
@@ -852,10 +854,13 @@ def _verified_client_files(package, digest):
     files = manifest.get('response_sdk_readers', {})
     require(type(files) is dict and set(files) == set(paths),
             'package lacks the declared Responses SDK readers')
-    if 'chat_sdk_readers' in manifest:
-        chat_files = manifest['chat_sdk_readers']
+    if 'chat_sdk_readers' in manifest or 'chat_sdk_readers_version' in manifest:
+        version = manifest.get('chat_sdk_readers_version', 1)
+        require(type(version) is int and version in (1, 2), 'unknown Chat SDK reader version')
+        expected = CHAT_READERS_V1 if version == 1 else CHAT_READERS
+        chat_files = manifest.get('chat_sdk_readers')
         require(chat_reader_paths(metadata) and type(chat_files) is dict and
-                set(chat_files) == set(CHAT_READERS),
+                set(chat_files) == set(expected),
                 'package lacks the declared Chat SDK readers')
         files = {**files, **chat_files}
     if 'eval_sdk_readers' in manifest or 'eval_sdk_readers_version' in manifest:
@@ -1163,6 +1168,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             manifest['response_sdk_readers'] = {name: files[name] for name in response_paths}
         if chat_paths:
             manifest['chat_sdk_readers'] = {name: files[name] for name in chat_paths}
+            if tuple(chat_paths) != CHAT_READERS_V1:
+                manifest['chat_sdk_readers_version'] = 2
         if eval_paths:
             manifest['eval_sdk_readers'] = {name: files[name] for name in eval_paths}
             if tuple(eval_paths) != EVAL_READERS_V1:

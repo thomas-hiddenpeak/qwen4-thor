@@ -704,8 +704,10 @@ class PackageTests(unittest.TestCase):
         binary, release, model = self.chat_stream_fixture()
         receipt = pkg.prepare(binary, release, model, self.root/'package')
         target = Path(receipt['package'])
-        names = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py')
+        names = ('tools/examples/chat_client.py', 'tools/examples/deadline_http.py',
+                 'tools/examples/js/chat_client.mjs', 'tools/examples/js/node_transport.mjs')
         hashes = {name: pkg.sha(ROOT/name) for name in names}
+        self.assertEqual(pkg.read(target/'manifest.json')['chat_sdk_readers_version'], 2)
         self.assertEqual(pkg.verify_response_readers(target, receipt['manifest_sha256']), hashes)
         wire = ROOT/'docs/evidence/serve-custom-tools-20261108/business-03/mixed.wire'
         # The reader must import and assemble a mixed tool stream outside the source checkout.
@@ -729,16 +731,21 @@ class PackageTests(unittest.TestCase):
         receipt = pkg.prepare(binary, release, model, self.root/'package')
         target = Path(receipt['package'])
         digest = receipt['manifest_sha256']
-        helper = target/'clients/tools/examples/deadline_http.py'
-        helper.chmod(0o600)
-        helper.write_bytes(b'changed reader dependency')
-        with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
-            pkg.verify_response_readers(target, digest)
-        self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
-        helper.unlink()
-        with self.assertRaises(FileNotFoundError):
-            pkg.verify_response_readers(target, digest)
-        self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
+        for name in ('deadline_http.py', 'js/node_transport.mjs'):
+            with self.subTest(name=name):
+                helper = target/'clients/tools/examples'/name
+                original = helper.read_bytes()
+                helper.chmod(0o600)
+                helper.write_bytes(b'changed reader dependency')
+                with self.assertRaisesRegex(RuntimeError, 'client reader changed'):
+                    pkg.verify_response_readers(target, digest)
+                self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
+                helper.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    pkg.verify_response_readers(target, digest)
+                self.assertEqual(pkg.verify(target, digest)['files']['q4t'], pkg.sha(binary))
+                helper.write_bytes(original)
+                helper.chmod(0o400)
 
     def test_chat_reader_inventory_is_complete_and_historical_repack_is_preserved(self):
         binary, release, model = self.chat_stream_fixture()
@@ -750,13 +757,39 @@ class PackageTests(unittest.TestCase):
         pkg.save(target/'manifest.json', damaged)
         with self.assertRaisesRegex(RuntimeError, 'Chat SDK reader'):
             pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
+        for invalid in (
+            {**manifest, 'chat_sdk_readers_version': True},
+            {**manifest, 'chat_sdk_readers_version': 3},
+            {**manifest, 'chat_sdk_readers_version': 1},
+            {k: v for k, v in manifest.items() if k != 'chat_sdk_readers'},
+            {**manifest, 'chat_sdk_readers': {k: v for k, v in manifest['chat_sdk_readers'].items()
+                                              if k != 'tools/examples/js/node_transport.mjs'}},
+        ):
+            pkg.save(target/'manifest.json', invalid)
+            with self.assertRaisesRegex(RuntimeError, 'Chat SDK reader'):
+                pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
         # Older sealed packages advertised streaming while shipping no Chat reader.
         del manifest['chat_sdk_readers']
+        del manifest['chat_sdk_readers_version']
         pkg.save(target/'manifest.json', manifest)
         with mock.patch.object(pkg, 'ROOT', target/'source'):
             copy = pkg.prepare(binary, release, model, self.root/'historical', repository=ROOT)
         self.assertNotIn('chat_sdk_readers', pkg.verify(copy['package'], copy['manifest_sha256']))
         self.assertFalse((Path(copy['package'])/'clients').exists())
+
+    def test_python_only_chat_package_keeps_its_two_readers_on_repack(self):
+        binary, release, model = self.chat_stream_fixture()
+        with mock.patch.object(pkg, 'CHAT_READERS', pkg.CHAT_READERS_V1):
+            receipt = pkg.prepare(binary, release, model, self.root/'python-only')
+        parent = Path(receipt['package'])
+        pins = pkg.verify_response_readers(parent, receipt['manifest_sha256'])
+        self.assertEqual(set(pins), set(pkg.CHAT_READERS_V1))
+        with mock.patch.object(pkg, 'ROOT', parent/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'repacked', repository=ROOT)
+        target = Path(copy['package'])
+        self.assertNotIn('chat_sdk_readers_version', pkg.read(target/'manifest.json'))
+        self.assertEqual(pkg.verify_response_readers(target, copy['manifest_sha256']), pins)
+        self.assertFalse((target/'clients/tools/examples/js').exists())
 
     def test_chat_reader_requires_stream_usage_capability(self):
         binary, release, model = self.chat_stream_fixture(include_usage=False)
