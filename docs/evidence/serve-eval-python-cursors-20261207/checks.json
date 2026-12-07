@@ -1,0 +1,385 @@
+{
+  "scope": "standalone Python Evals pagination, synchronous and asynchronous",
+  "previous_client_commit": "5cf83cbc37fcd355b6c6eb94c5efe873c2aedbf5",
+  "previous_checksum": "8e0c792436f4aeb94bc9af603905a3495fc99cadd025794096fb6c1880960451",
+  "new_checksum": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+  "page_fixture": {
+    "path": "evidence/serve-evals-20261125/issued-six-sdk-wire.json",
+    "sha256": "8a273c953b5cfdb09bfa25779d66b5584ec65abf8894a1a9af0ca1841f7502eb",
+    "sdk": "python-3.55.1",
+    "source": "two successful captured output pages; repeats and alternate has_more values were supplied by offline transports"
+  },
+  "before": {
+    "python-2.8.1": {
+      "terminal": {
+        "sync": {
+          "outcome": "another page returned",
+          "requests": 2
+        },
+        "async": {
+          "outcome": "another page returned",
+          "requests": 2
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        }
+      }
+    },
+    "python-2.33.0": {
+      "terminal": {
+        "sync": {
+          "outcome": "another page returned",
+          "requests": 2
+        },
+        "async": {
+          "outcome": "another page returned",
+          "requests": 2
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        }
+      }
+    },
+    "python-3.42.1": {
+      "terminal": {
+        "sync": {
+          "outcome": "another page returned",
+          "requests": 2
+        },
+        "async": {
+          "outcome": "another page returned",
+          "requests": 2
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        }
+      }
+    },
+    "python-3.55.1": {
+      "terminal": {
+        "sync": {
+          "outcome": "another page returned",
+          "requests": 2
+        },
+        "async": {
+          "outcome": "another page returned",
+          "requests": 2
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "duplicate cursor returned",
+          "requests": 1
+        }
+      }
+    }
+  },
+  "after": {
+    "python-2.8.1": {
+      "terminal": {
+        "sync": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 1
+        }
+      }
+    },
+    "python-2.33.0": {
+      "terminal": {
+        "sync": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 1
+        }
+      }
+    },
+    "python-3.42.1": {
+      "terminal": {
+        "sync": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 1
+        }
+      }
+    },
+    "python-3.55.1": {
+      "terminal": {
+        "sync": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "RuntimeError",
+          "requests": 1
+        }
+      },
+      "cycle": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 3
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 3
+        }
+      },
+      "resumed": {
+        "sync": {
+          "outcome": "ValueError",
+          "requests": 1
+        },
+        "async": {
+          "outcome": "ValueError",
+          "requests": 1
+        }
+      }
+    }
+  },
+  "supported_python_sdk_versions": [
+    "python-2.33.0",
+    "python-2.8.1",
+    "python-3.42.1",
+    "python-3.55.1"
+  ],
+  "unit_tests_per_python_sdk": 7,
+  "unit_test_invocations": 28,
+  "contract_cases": [
+    "normal two-page list",
+    "resume to a full final page",
+    "empty final page",
+    "immediate repeat",
+    "cycle across multiple pages",
+    "repeat the initial after",
+    "cycle back to initial after",
+    "independent concurrent retries and manual cycle detection"
+  ],
+  "actual_switch_replayed": {
+    "wire": "evidence/serve-eval-label-selection-20261207/eval-label-primary-switch-wire.json.gz",
+    "sha256": "514f444ca534cb829a7db77054a022af2834d57f36b806ee888f290669de6b41",
+    "two_real_package_manifests": {
+      "primary": "e384574381825b73b28c296d7ed4c48c94f8102f28e192473f2c621bd3bf9a3f",
+      "fallback": "defaa60ff63188bf596f7905033e86c73f900d1580ba5c7fc65859dbd346f8be"
+    },
+    "source_live_requests": 17,
+    "offline_transports": 96,
+    "results": {
+      "python-2.8.1": {
+        "primary": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        },
+        "fallback": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        }
+      },
+      "python-2.33.0": {
+        "primary": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        },
+        "fallback": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        }
+      },
+      "python-3.42.1": {
+        "primary": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        },
+        "fallback": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        }
+      },
+      "python-3.55.1": {
+        "primary": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        },
+        "fallback": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        }
+      },
+      "node-6.34.0": {
+        "primary": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        },
+        "fallback": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        }
+      },
+      "node-7.47.0": {
+        "primary": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        },
+        "fallback": {
+          "typed": 5,
+          "bad_request": 2,
+          "not_found": 1
+        }
+      }
+    }
+  },
+  "standalone_files": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+    "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf"
+  },
+  "standalone_tar_sha256": "19a9a163e5f6afa3ac2045c0eac65614fcfc85e0c654dbdb04e7aad116e7c6fe",
+  "service_revision": 704,
+  "signed_client_bytes_unchanged": true,
+  "new_requests_to_device": 0,
+  "new_model_starts": 0
+}

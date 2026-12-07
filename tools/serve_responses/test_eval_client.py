@@ -2,6 +2,8 @@
 import copy
 import asyncio
 import importlib
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -167,3 +169,123 @@ class EvalClientTest(unittest.TestCase):
 
         asyncio.run(run())
         self.assertEqual(len(calls), 2)
+
+    def test_cursor_stops_at_terminal_and_rejects_cycles_before_yielding(self):
+        import openai
+        from tools.serve_responses.eval_client import AsyncEvalPage, EvalOutputItem, EvalPage
+
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+        first, last = [r['reply'] for r in self._exchanges() if r['path'].endswith('/output_items')]
+        first_id, last_id = first['last_id'], last['last_id']
+        self.assertNotEqual(first_id, last_id)
+        row = first['data'][0]
+        empty = dict(object='list', data=[], first_id='', last_id='', has_more=False)
+        cases = (
+            ('normal', None, [first, last], [first_id, last_id], False),
+            ('resumed terminal', first_id, [last], [last_id], False),
+            ('empty after last record', last_id, [empty], [''], False),
+            ('immediate repeat', None, [first, dict(first, has_more=False)], [first_id], True),
+            ('longer cycle', None, [first, dict(last, has_more=True), first], [first_id, last_id], True),
+            ('resumed repeat', first_id, [first], [], True),
+            ('cycle to initial cursor', first_id,
+             [dict(last, has_more=True), dict(first, has_more=False)], [last_id], True),
+        )
+        config = dict(api_key='offline', base_url='http://localhost/v1',
+                      max_retries=0, _strict_response_validation=True)
+
+        for name, start, replies, expected, invalid in cases:
+            args = dict(eval_id=row['eval_id'], limit=1)
+            if start is not None:
+                args['after'] = start
+            for asynchronous in (False, True):
+                calls, emitted = [], []
+
+                def reply(request):
+                    i = len(calls)
+                    self.assertLess(i, len(replies), 'client made an extra HTTP request')
+                    after = start if i == 0 else replies[i - 1]['last_id']
+                    self.assertEqual(request.url.params.get('after'), after)
+                    self.assertEqual(request.url.params['limit'], '1')
+                    self.assertTrue(request.url.path.endswith('/' + row['run_id'] + '/output_items'))
+                    calls.append(request.url)
+                    return http.Response(200, json=replies[i])
+
+                def sync_run():
+                    transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply))
+                    with openai.OpenAI(http_client=transport, **config) as client:
+                        raw = client.evals.runs.output_items.with_raw_response.list(row['run_id'], **args)
+                        initial = raw.parse(to=EvalPage[EvalOutputItem])
+                        for page in initial.iter_pages():
+                            emitted.append(page.last_id)
+                        self.assertIsNone(page.next_page_info())
+                        with self.assertRaisesRegex(RuntimeError, 'No next page'):
+                            page.get_next_page()
+
+                async def async_run():
+                    transport = openai.DefaultAsyncHttpxClient(transport=http.MockTransport(reply))
+                    async with openai.AsyncOpenAI(http_client=transport, **config) as client:
+                        raw = await client.evals.runs.output_items.with_raw_response.list(row['run_id'], **args)
+                        initial = raw.parse(to=AsyncEvalPage[EvalOutputItem])
+                        async for page in initial.iter_pages():
+                            emitted.append(page.last_id)
+                        self.assertIsNone(page.next_page_info())
+                        with self.assertRaisesRegex(RuntimeError, 'No next page'):
+                            await page.get_next_page()
+
+                with self.subTest(scenario=name, asynchronous=asynchronous):
+                    expected_error = (self.assertRaisesRegex(ValueError, 'repeated continuation cursor')
+                                      if invalid else nullcontext())
+                    with expected_error:
+                        if asynchronous:
+                            asyncio.run(async_run())
+                        else:
+                            sync_run()
+                    self.assertEqual(emitted, expected)
+                    self.assertEqual(len(calls), len(replies))
+
+    def test_two_callers_can_retry_one_page_and_both_reject_a_later_cycle(self):
+        import openai
+        from tools.serve_responses.eval_client import AsyncEvalPage, EvalOutputItem, EvalPage
+
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+        first, last = [r['reply'] for r in self._exchanges() if r['path'].endswith('/output_items')]
+        first_id, last_id = first['last_id'], last['last_id']
+        row = first['data'][0]
+        calls = []
+        replies = {None: first, first_id: dict(last, has_more=True), last_id: first}
+
+        def reply(request):
+            after = request.url.params.get('after')
+            calls.append(after)
+            return http.Response(200, json=replies[after])
+
+        args = dict(eval_id=row['eval_id'], limit=1)
+        config = dict(api_key='offline', base_url='http://localhost/v1',
+                      max_retries=0, _strict_response_validation=True)
+        transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply))
+        with openai.OpenAI(http_client=transport, **config) as client:
+            raw = client.evals.runs.output_items.with_raw_response.list(row['run_id'], **args)
+            page = raw.parse(to=EvalPage[EvalOutputItem])
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(page.get_next_page) for _ in range(2)]
+                branches = [task.result() for task in futures]
+            for branch in branches:
+                self.assertEqual(branch.to_dict(), replies[first_id])
+                with self.assertRaisesRegex(ValueError, 'repeated continuation cursor'):
+                    branch.get_next_page()
+        self.assertEqual(calls, [None, first_id, first_id, last_id, last_id])
+        calls.clear()
+
+        async def run():
+            transport = openai.DefaultAsyncHttpxClient(transport=http.MockTransport(reply))
+            async with openai.AsyncOpenAI(http_client=transport, **config) as client:
+                raw = await client.evals.runs.output_items.with_raw_response.list(row['run_id'], **args)
+                page = raw.parse(to=AsyncEvalPage[EvalOutputItem])
+                branches = await asyncio.gather(page.get_next_page(), page.get_next_page())
+                for branch in branches:
+                    self.assertEqual(branch.to_dict(), replies[first_id])
+                    with self.assertRaisesRegex(ValueError, 'repeated continuation cursor'):
+                        await branch.get_next_page()
+
+        asyncio.run(run())
+        self.assertEqual(calls, [None, first_id, first_id, last_id, last_id])

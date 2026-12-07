@@ -451,10 +451,12 @@ rev702 的主包、自动回退包及人工保留的 rev700 都可独立搭配�
 sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha256
 ```
 
-当前源码可独立搭配这些服务包。Node 读取器检查定义、运行和评分结果的全部顶层必填字段，并核对评分值、通过标志、样本及 token 用量。错误会带上具体字段，例如 `results[0].score`。校验当前源码时使用下面的清单。 [实机回包回放](docs/evidence/serve-eval-node-required-20261207/checks.json)
+当前源码可独立搭配这些服务包。Node 读取器检查定义、运行和评分结果的全部顶层必填字段，并核对评分值、通过标志、样本及 token 用量。错误会带上具体字段，例如 `results[0].score`。 [实机回包回放](docs/evidence/serve-eval-node-required-20261207/checks.json)
+
+当前独立 Python 读取器在收到最后一页后会结束分页。手动调用 `get_next_page()` 会在本地抛出 SDK 的 `RuntimeError`。若服务回传已有的续页游标，手动取页和自动迭代都会抛出 `ValueError`，调用方可保留上一次成功的游标。同步和异步客户端行为一致。在当前源码根目录用下面的清单校验四个独立文件。 [分页回归](docs/evidence/serve-eval-python-cursors-20261207/checks.json)
 
 ```bash
-sha256sum -c docs/evidence/serve-eval-node-required-20261207/client-files.sha256
+sha256sum -c docs/evidence/serve-eval-python-cursors-20261207/client-files.sha256
 ```
 
 使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。
