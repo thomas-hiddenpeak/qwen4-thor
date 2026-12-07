@@ -526,6 +526,44 @@ class QualificationScopeTests(unittest.TestCase):
                 profile_evidence._validate_live_record(changed)
                 self.assertEqual(walk.call_count, 3)
 
+    def test_sibling_leaf_checks_its_edge_before_reusing_verified_ancestry(self):
+        from tools.serve_recovery import profile_evidence as evidence
+        from tools.serve_recovery import profile_live_reuse as live
+
+        parent = dict(profile='primary', format=live.EVAL_RUN_FROZEN_RANGE_RECORD)
+        envelope = {'previous': 'encoded parent'}
+        leaf = dict(profile='primary', format=live.EVAL_LABEL_PRIMARY_RECORD,
+                    reused_business=envelope)
+        parent_hash = live.record_hash(parent)
+        leaf_hash = live.record_hash(leaf)
+        verify_leaf = live.validate
+        notified = []
+        with (mock.patch.dict(live.EVAL_LABEL_PRIMARY_REVIEWED, primary=leaf_hash),
+              mock.patch.dict(live.EVAL_RUN_FROZEN_RANGE_REVIEWED, primary=parent_hash),
+              mock.patch.object(live, 'previous_record', return_value=parent) as unpack,
+              mock.patch.object(live, '_reuse_envelope', return_value=envelope) as edge,
+              mock.patch.object(live, 'validate') as walk):
+            with evidence.qualification_scope():
+                evidence._validate_live_record(parent)
+                walk.reset_mock()
+                verify_leaf(leaf, on_verified_predecessor=notified.append)
+                self.assertEqual(notified, [parent_hash])
+                walk.assert_not_called()
+                edge.assert_called_once_with(leaf, parent, parent_hash)
+                edge.return_value = {'previous': 'different edge'}
+                with self.assertRaisesRegex(ValueError, 'predecessor differs'):
+                    verify_leaf(leaf, on_verified_predecessor=notified.append)
+                edge.return_value = envelope
+                unpack.return_value = dict(parent, modified=True)
+                with self.assertRaisesRegex(ValueError, 'lost its issued predecessor'):
+                    verify_leaf(leaf, on_verified_predecessor=notified.append)
+                unpack.return_value = parent
+                verify_leaf(leaf)
+                walk.assert_called_once_with(parent, on_verified_predecessor=None)
+                walk.reset_mock()
+            verify_leaf(leaf, on_verified_predecessor=notified.append)
+            walk.assert_called_once()
+
     def test_rejected_record_does_not_authorize_its_reported_predecessor(self):
         from tools.serve_recovery import profile_evidence, profile_live_reuse
         older, newer = {'history': [1]}, {'history': [1, 2]}

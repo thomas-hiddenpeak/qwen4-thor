@@ -1,0 +1,33 @@
+{
+  "status": "COMMAND_FAILED",
+  "model_starts": 2,
+  "attempted_revision": 702,
+  "actual_engine_sha256": [
+    "fba54d2fa2e5e021409c95b46b52884809f0d1d06c91731022017fe9f851afbb",
+    "9ecd6da5f11a576acb1a3bc0b8a96c1fb93e4af5e8c4a1fb8c9b8dba7d0a9d30"
+  ],
+  "primary_eight_sdk_responses_sha256": "2c433fbdd4b1f936416295f7b75a8c0392027ab717473c3bcef91168a20d64c5",
+  "preserved_model_grades": 3,
+  "same_guardian": true,
+  "fallback_ready": true,
+  "registered_faults": 1,
+  "final_model_exit_confirmed": true,
+  "sdk_version": "3.55.1",
+  "fallback_chat": {
+    "temperature": 0,
+    "request_max_tokens": 32,
+    "received_content": null,
+    "raw_http_body_retained": false,
+    "finish_reason_known": false,
+    "diagnostic_sha256": "e43192dba42916aa27373bb5b2acc2372e80dc38e0753e21466053b65b8dbce1"
+  },
+  "fallback_model_completed_request_trace_ids": [
+    "req-d39e191cd89183dc28eb196c1c463d4b",
+    "req-f803bf4865ddde5b293c68d81187f104"
+  ],
+  "lease_sha256": "b90953442bc7f8c03c58ab6f9a3ed9221b5f4d483cfba62f633afe0c8cda4a47",
+  "monitor_reaped": true,
+  "original_driver_sha256": "5a2eba7188cfde231b4c5038d0a760fd7c790b9dfa9a28bd1e85c286aa913a4f",
+  "original_actor_sha256": "e54e0741a3fad29efa92f6aebf83269e7fbc61587ee38609b70e8e3a820aebcb",
+  "followup": "Persist each HTTP reply before parsing, use the previously exercised release-record prompt and allow up to 96 completion tokens."
+}

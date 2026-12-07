@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R06、Q02 的主程序准备阶段发现不同版本共享历史时重复校验的问题。旧实物的准备请求超过 30 秒，修复后对同一登记重放得到相同结果。回退程序的监护切换已取得完整评分、客户隔离及独立 Chat 回执。主包重验将沿用已核验的回退实物。 [准备阶段](evidence/serve-eval-label-selection-20261207/preparation.json) · [回退实机](evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json)
+
 A08、A12、Q01、Q02 已取得两个标签评分程序及各自两档容量的证据。原运行跨启动保留了首条输出，三个实际评分结果为 1、0、0。每个程序从自身登记的前代重建凭据，两条独立的回退历史和两套封包的客户端均已核验。实际监护切换与发行登记单独验收。 [容量短验](evidence/serve-eval-label-selection-20261207/capacities.json) · [封包核对](evidence/serve-eval-label-selection-20261207/sealed-clients.json)
 
 A08、Q01 的标签评分准入已完成候选实机短验。新定义和历史定义的新运行都要求通过标签属于候选集合。跨客户请求保留 404，有效的历史定义继续执行项目范围记录上的正、负评分。Q02 仍需核对发行组合及回退。 [验收回执](evidence/serve-eval-label-selection-20261207/business.json)

@@ -71,8 +71,58 @@ class LabelQualification(unittest.TestCase):
         self.assertEqual(first['installed_readers'], second['installed_readers'])
         self.assertEqual(len(first['installed_readers']), 4)
         signed = EVIDENCE.parent / 'serve-eval-client-contract-20261207/client-files.sha256'
-        files = dict(line.split(maxsplit=1)[::-1] for line in signed.read_text().splitlines())
+        files = {}
+        for line in signed.read_text().splitlines():
+            digest, path = line.split()
+            files[path] = digest
         self.assertEqual(first['installed_readers'], files)
         self.assertEqual(first['replayed_pages'], second['replayed_pages'])
         self.assertEqual(set(first['replayed_pages'].values()), {2})
         self.assertEqual(len(first['replayed_pages']), 6)
+
+    def test_retained_switch_preserves_records_and_exposes_old_admission(self):
+        result = load('eval-label-retained-managed.json')
+        raw = (EVIDENCE / 'eval-label-retained-switch-wire.json.gz').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), result['wire_sha256'])
+        phases = json.loads(gzip.decompress(raw))
+        rows = result['completed_records']['rows']
+        self.assertEqual(len(rows), 3)
+        seen = set()
+        for phase, batch in phases.items():
+            self.assertEqual(batch['rows'], rows)
+            events = batch['requests']
+            seen.update(r['id'] for r in events)
+            self.assertTrue(any(r['tenant'] == 'peer' and r['status'] == 404 for r in events))
+            creates = [r['status'] for r in events
+                       if (r['method'], r['path']) == ('POST', '/v1/evals')]
+            self.assertEqual(creates, [201 if phase == 'fallback' else 400])
+        self.assertTrue(result['same_guardian'] and result['consumed'])
+        self.assertEqual(len(seen), result['sdk_requests'])
+        self.assertEqual(phases['fallback']['release_answer'], '702')
+        first = load('retained-switch-first-attempt.json')
+        self.assertEqual(first['status'], 'COMMAND_FAILED')
+        self.assertIsNone(first['fallback_chat']['received_content'])
+        self.assertFalse(first['fallback_chat']['raw_http_body_retained'])
+
+    def test_two_real_payloads_exceeded_the_existing_preparation_deadline(self):
+        record = load('preparation.json')
+        failed = record['failed_attempt']
+        self.assertEqual(failed['status'], 'COMMAND_FAILED')
+        self.assertEqual(failed['observed_model_pids'], [])
+        self.assertGreater(failed['observed_prepare_timeouts'], 0)
+        self.assertGreater(record['before']['seconds'], failed['guardian_prepare_seconds'])
+        self.assertLess(record['after']['seconds'], failed['guardian_prepare_seconds'])
+        self.assertLess(record['after']['recursive_visits'], record['before']['recursive_visits'])
+        self.assertTrue(record['same_output_registration'])
+
+    def test_alternate_native_source_can_be_addressed_by_its_git_id(self):
+        capacities = load('capacities.json')
+        source = capacities['fallback_source_restore']
+        archive = (EVIDENCE / 'fallback-source.patch.gz').read_bytes()
+        self.assertEqual(hashlib.sha256(gzip.decompress(archive)).hexdigest(),
+                         source['patch_sha256'])
+        commit = (EVIDENCE / 'fallback-commit.txt').read_bytes()
+        obj = f'commit {len(commit)}'.encode() + bytes(1) + commit
+        self.assertEqual(hashlib.sha1(obj).hexdigest(), capacities['native']['retained']['source'])
+        self.assertEqual(commit.splitlines()[0].decode(), 'tree ' + source['tree'])
+        self.assertEqual(commit.splitlines()[1].decode(), 'parent ' + source['base'])

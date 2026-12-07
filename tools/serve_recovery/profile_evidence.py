@@ -1651,6 +1651,12 @@ def qualification_scope():
         _verified_live_records.reset(token)
 
 
+def live_record_verified(digest):
+    """Return whether this exact record passed in the current qualification."""
+    seen = _verified_live_records.get()
+    return seen is not None and digest in seen
+
+
 def _validate_live_record(value):
     from tools.serve_recovery import profile_live_reuse
     seen = _verified_live_records.get()
