@@ -14712,8 +14712,14 @@
         "cpu_evidence": "evidence/serve-resource-drm-fdinfo-20261207/cpu.json",
         "qualified_cpu_tests": 5,
         "observer_lifecycle_cases": 5,
-        "hardware_observation": "pending",
-        "physical_limit_proved": false
+        "hardware_observation": "evidence/serve-resource-drm-fdinfo-20261207/device.json",
+        "physical_limit_proved": false,
+        "actual_model_processes": 2,
+        "additional_model_starts": 0,
+        "observed_status": {
+          "primary": "no_standard_memory_fields_on_observed_gpu_descriptors",
+          "light": "no_standard_memory_fields_on_observed_gpu_descriptors"
+        }
       },
       "nvmap_allocation_visibility_20261207": {
         "evidence": "evidence/serve-resource-nvmap-20261207/device.json",

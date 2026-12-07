@@ -1,0 +1,560 @@
+{
+  "scope": "One process-bound fdinfo scan after readiness in each existing HTTP qualification, with strict NVML lease samples over its lifetime",
+  "cpu_evidence_sha256": "64c8422af3373803a1eaaa60c144232a1bb215a9c79dd53a47a7d2639e9c8c59",
+  "kernel": "6.8.12-1021-tegra",
+  "engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+  "protocol": "bbcea002bdb56ee32b68cd877e5cbe5be932212d866a67f700f0dd01c2fc20a6",
+  "registered_revision": 706,
+  "lease_sha256": "b562302ec517a86431a099cc90ead6cb855791fd1907695c3ca830a7dd3f5772",
+  "strict_samples": 73,
+  "application_model_starts": 2,
+  "application_requests": 42,
+  "additional_model_starts_for_measurement": 0,
+  "additional_model_requests_for_measurement": 0,
+  "protected_files_verified": 20,
+  "roles": {
+    "primary": {
+      "process": {
+        "pid": 2265803,
+        "start_ticks": 483390779,
+        "public_inode": 99618701,
+        "operations_inode": 99618702,
+        "executable_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21"
+      },
+      "optional_observation": {
+        "source_sha256": "4d4ff33048a1c541d57fa11b42b70f5df98a3aa0023c21a5d693385d45795554",
+        "engine_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "pid": 2265803,
+        "start_ticks": 483390779,
+        "status": "captured",
+        "sample": {
+          "descriptor_limit": 2048,
+          "descriptors_visited": 58,
+          "descriptors_with_memory_fields": 0,
+          "elapsed_seconds": 0.0012120455503463745,
+          "enumeration_capped": false,
+          "failures": {},
+          "gpu_descriptors": 23,
+          "parent": 2265778,
+          "pid": 2265803,
+          "read_limit_bytes": 32768,
+          "records": [
+            {
+              "device": [
+                10,
+                260
+              ],
+              "fd": 16,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvmap"
+            },
+            {
+              "device": [
+                195,
+                255
+              ],
+              "fd": 17,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidiactl"
+            },
+            {
+              "device": [
+                486,
+                0
+              ],
+              "fd": 18,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia-uvm"
+            },
+            {
+              "device": [
+                486,
+                0
+              ],
+              "fd": 19,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia-uvm"
+            },
+            {
+              "device": [
+                226,
+                128
+              ],
+              "fd": 20,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/dri/renderD128"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 21,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 23,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 24,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 25,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 32,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 33,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 35,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 36,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 38,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 39,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 41,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 42,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 43,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 44,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 45,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 46,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 47,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 48,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            }
+          ],
+          "scan_complete": true,
+          "start_ticks": 483390779,
+          "status": "no_standard_memory_fields_on_observed_gpu_descriptors"
+        }
+      },
+      "observation_sha256": "e53ef2490ea43257f9271c20b792709425c4003700d2c377968a4203dc50a276",
+      "nvml_samples_reporting_this_pid": 37,
+      "nvml_range_bytes": [
+        225140736,
+        87106150400
+      ],
+      "model_receipt_sha256": "761dba0086b646462e8f48e2d4eb57b4a191aaf1583086bd05747e758206c310"
+    },
+    "light": {
+      "process": {
+        "pid": 2266688,
+        "start_ticks": 483394660,
+        "public_inode": 99624593,
+        "operations_inode": 99624594,
+        "executable_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21"
+      },
+      "optional_observation": {
+        "source_sha256": "4d4ff33048a1c541d57fa11b42b70f5df98a3aa0023c21a5d693385d45795554",
+        "engine_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "pid": 2266688,
+        "start_ticks": 483394660,
+        "status": "captured",
+        "sample": {
+          "descriptor_limit": 2048,
+          "descriptors_visited": 58,
+          "descriptors_with_memory_fields": 0,
+          "elapsed_seconds": 0.0012965910136699677,
+          "enumeration_capped": false,
+          "failures": {},
+          "gpu_descriptors": 23,
+          "parent": 2265778,
+          "pid": 2266688,
+          "read_limit_bytes": 32768,
+          "records": [
+            {
+              "device": [
+                10,
+                260
+              ],
+              "fd": 16,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvmap"
+            },
+            {
+              "device": [
+                195,
+                255
+              ],
+              "fd": 17,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidiactl"
+            },
+            {
+              "device": [
+                486,
+                0
+              ],
+              "fd": 18,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia-uvm"
+            },
+            {
+              "device": [
+                486,
+                0
+              ],
+              "fd": 19,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia-uvm"
+            },
+            {
+              "device": [
+                226,
+                128
+              ],
+              "fd": 20,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/dri/renderD128"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 21,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 23,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 24,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 25,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 32,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 33,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 35,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 36,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 38,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 39,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 41,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 42,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 43,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 44,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 45,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 46,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 47,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            },
+            {
+              "device": [
+                195,
+                0
+              ],
+              "fd": 48,
+              "identity": {},
+              "memory_bytes": {},
+              "node": "/dev/nvidia0"
+            }
+          ],
+          "scan_complete": true,
+          "start_ticks": 483394660,
+          "status": "no_standard_memory_fields_on_observed_gpu_descriptors"
+        }
+      },
+      "observation_sha256": "9a2bad63272884d27ff98237fa34a16fe5815d5aaa6d323e071d12acb5f84ea2",
+      "nvml_samples_reporting_this_pid": 31,
+      "nvml_range_bytes": [
+        2653642752,
+        80925646848
+      ],
+      "model_receipt_sha256": "0846233e2b122adb064b384520ad390aefd7db193d0bf709f385b9450e9baaea"
+    }
+  },
+  "previous_allocation_probe_sha256": "1c71b662748399c3123a7ae2105e477635fa83ce0cbe5458be2e1232a80c52fa",
+  "gpu_observer_isolation_verified_by_cpu": true,
+  "independent_physical_limit_demonstrated": false
+}
