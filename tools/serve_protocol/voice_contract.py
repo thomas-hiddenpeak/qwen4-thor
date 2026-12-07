@@ -166,6 +166,7 @@ def add_voice_routes(paths, response, error):
         return {'$ref':realtime+'187/properties/'+name}
     options = {k:setting(k) for k in ('model','instructions','prompt','tools','tool_choice','tracing','truncation')}
     options.update({k:v for k,v in transcription.items() if k != 'include'})
+    options['input_audio_transcription'] = input_field('transcription')
     options.update(modalities=dict(type='array', minItems=1, maxItems=2, uniqueItems=True,
                                    items=dict(enum=['text','audio'])),
                    output_audio_format=transcription['input_audio_format'],
@@ -175,8 +176,14 @@ def add_voice_routes(paths, response, error):
                    max_response_output_tokens=dict(anyOf=[dict(const='inf'),
                        dict(type='integer',minimum=1,maximum=4096)]))
     legacy_body = obj(dict(options, client_secret=obj({'expires_after':duration}, [])), [])
-    legacy_resource = obj(dict(options, id=ident, object=dict(const='realtime.session'),
-                               client_secret=ticket), ['client_secret','id','object','temperature','modalities'])
+    audio = dict(setting('audio'), properties={
+        'input': {'properties': {'transcription': {'type': 'object'}}}})
+    legacy_resource = obj(dict(
+        options, id=ident, object=dict(const='realtime.session'), client_secret=ticket,
+        output_modalities=setting('output_modalities'), max_output_tokens=setting('max_output_tokens'),
+        audio=audio, include=transcription['include'], expires_at=dict(type='integer')),
+        ['client_secret','id','object','temperature','modalities',
+         'output_modalities','max_output_tokens','audio'])
     operation('post', conversation, json_result(legacy_resource),
               body=content('application/json', legacy_body))
     paths[conversation]['post']['requestBody']['required'] = False

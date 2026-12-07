@@ -1684,7 +1684,8 @@
         "observed_quality_limit": "Vivian neutral greeting transcribed as 您好 instead of 你好."
       },
       "eval_node_required_fields_20261207": "evidence/serve-eval-node-required-20261207/checks.json",
-      "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json"
+      "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json",
+      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json"
     },
     {
       "id": "A02",
@@ -8948,7 +8949,8 @@
         "current_registration": 698,
         "new_model_starts": 0,
         "observed_quality_limit": "你好 → 您好"
-      }
+      },
+      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json"
     },
     {
       "id": "A11",
@@ -12599,7 +12601,8 @@
       "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
       "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json",
       "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
-      "chat_sse_framing_installed_20261208": "evidence/serve-chat-sse-framing-20261208/installed-http.json"
+      "chat_sse_framing_installed_20261208": "evidence/serve-chat-sse-framing-20261208/installed-http.json",
+      "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json"
     },
     {
       "id": "N01",

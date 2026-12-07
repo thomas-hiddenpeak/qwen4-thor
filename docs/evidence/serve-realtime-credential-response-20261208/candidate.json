@@ -1,0 +1,412 @@
+{
+  "status": "PASS",
+  "sdk": {
+    "python-2.8.1": {
+      "request_id": "req-d03928ee0110df279dfd4b9b0afd7d2c",
+      "status": 200,
+      "wire_sha256": "506cc9dfa7fd87a3bccb5fa209fad984733cb7ebe4dd0be15b51a87dfa156f23",
+      "resource": {
+        "id": "sess_575b8729471a3dceae06b053bc77281e",
+        "object": "realtime.session",
+        "model": "qwen3.8-flash-next",
+        "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.8.1.",
+        "tools": [],
+        "tool_choice": "auto",
+        "truncation": "auto",
+        "max_response_output_tokens": 64,
+        "temperature": 0.75,
+        "modalities": [
+          "text"
+        ],
+        "input_audio_format": "pcm16",
+        "input_audio_transcription": null,
+        "turn_detection": null,
+        "output_audio_format": "pcm16",
+        "voice": "vivian",
+        "speed": 1,
+        "output_modalities": [
+          "text"
+        ],
+        "max_output_tokens": 64,
+        "audio": {
+          "output": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "voice": "vivian",
+            "speed": 1
+          },
+          "input": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "turn_detection": null
+          }
+        }
+      },
+      "sdk_extra_fields_preserved": true,
+      "validated_schemas": 2
+    },
+    "python-2.33.0": {
+      "request_id": "req-4aca75adc34c08b536999dd0fae38d1b",
+      "status": 200,
+      "wire_sha256": "efc8cbc659b66e69aea95379d7e57224652ab69acb0972954a3814811424f392",
+      "resource": {
+        "id": "sess_33bf777eafe63c034153b13d6b566581",
+        "object": "realtime.session",
+        "model": "qwen3.8-flash-next",
+        "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-2.33.0.",
+        "tools": [],
+        "tool_choice": "auto",
+        "truncation": "auto",
+        "max_response_output_tokens": 64,
+        "temperature": 0.75,
+        "modalities": [
+          "text"
+        ],
+        "input_audio_format": "pcm16",
+        "input_audio_transcription": null,
+        "turn_detection": null,
+        "output_audio_format": "pcm16",
+        "voice": "vivian",
+        "speed": 1,
+        "output_modalities": [
+          "text"
+        ],
+        "max_output_tokens": 64,
+        "audio": {
+          "output": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "voice": "vivian",
+            "speed": 1
+          },
+          "input": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "turn_detection": null
+          }
+        }
+      },
+      "sdk_extra_fields_preserved": true,
+      "validated_schemas": 2
+    },
+    "python-3.42.1": {
+      "request_id": "req-9e7d2eb3e3552d2af01e2d7109197e59",
+      "status": 200,
+      "wire_sha256": "0023424773eaddaeaceec7fabadb70acf13fdcd371a31dd01ec43a9553aeda3d",
+      "resource": {
+        "id": "sess_111d035d62b5488fd11c67474ddffd6d",
+        "object": "realtime.session",
+        "model": "qwen3.8-flash-next",
+        "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.42.1.",
+        "tools": [],
+        "tool_choice": "auto",
+        "truncation": "auto",
+        "max_response_output_tokens": 64,
+        "temperature": 0.75,
+        "modalities": [
+          "text"
+        ],
+        "input_audio_format": "pcm16",
+        "input_audio_transcription": null,
+        "turn_detection": null,
+        "output_audio_format": "pcm16",
+        "voice": "vivian",
+        "speed": 1,
+        "output_modalities": [
+          "text"
+        ],
+        "max_output_tokens": 64,
+        "audio": {
+          "output": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "voice": "vivian",
+            "speed": 1
+          },
+          "input": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "turn_detection": null
+          }
+        }
+      },
+      "sdk_extra_fields_preserved": true,
+      "validated_schemas": 2
+    },
+    "python-3.55.1": {
+      "request_id": "req-6c3b2fe5298e70cb5ebfd4663441c243",
+      "status": 200,
+      "wire_sha256": "104c26c443b30cdc8ff006956aa5aa7f6a345c114a3628145e142366eb3be02a",
+      "resource": {
+        "id": "sess_d997feb34cf4560b132762a4823af100",
+        "object": "realtime.session",
+        "model": "qwen3.8-flash-next",
+        "instructions": "Answer the arithmetic question using only the resulting integer. Session for python-3.55.1.",
+        "tools": [],
+        "tool_choice": "auto",
+        "truncation": "auto",
+        "max_response_output_tokens": 64,
+        "temperature": 0.75,
+        "modalities": [
+          "text"
+        ],
+        "input_audio_format": "pcm16",
+        "input_audio_transcription": null,
+        "turn_detection": null,
+        "output_audio_format": "pcm16",
+        "voice": "vivian",
+        "speed": 1,
+        "output_modalities": [
+          "text"
+        ],
+        "max_output_tokens": 64,
+        "audio": {
+          "output": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "voice": "vivian",
+            "speed": 1
+          },
+          "input": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "turn_detection": null
+          }
+        }
+      },
+      "sdk_extra_fields_preserved": true,
+      "validated_schemas": 2
+    },
+    "node-6.34.0": {
+      "request_id": "req-3404cd6b68c7220e8469e055529080b6",
+      "status": 200,
+      "wire_sha256": "d0c221e8fda9f1cabcde1b3b1d8735f5dca20a16da888e630b4796622bbb605c",
+      "resource": {
+        "id": "sess_43aae81bf5fe4494377455b0b45f1c7e",
+        "object": "realtime.session",
+        "model": "qwen3.8-flash-next",
+        "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-6.34.0.",
+        "tools": [],
+        "tool_choice": "auto",
+        "truncation": "auto",
+        "max_response_output_tokens": 64,
+        "temperature": 0.75,
+        "modalities": [
+          "text"
+        ],
+        "input_audio_format": "pcm16",
+        "input_audio_transcription": null,
+        "turn_detection": null,
+        "output_audio_format": "pcm16",
+        "voice": "vivian",
+        "speed": 1,
+        "output_modalities": [
+          "text"
+        ],
+        "max_output_tokens": 64,
+        "audio": {
+          "output": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "voice": "vivian",
+            "speed": 1
+          },
+          "input": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "turn_detection": null
+          }
+        }
+      },
+      "sdk_extra_fields_preserved": true,
+      "validated_schemas": 2
+    },
+    "node-7.47.0": {
+      "request_id": "req-4de22cdf91a596029a3f2d8a0be5f7d7",
+      "status": 200,
+      "wire_sha256": "fa6b13f89994e5c5720905178652acd061feef65e6f9f40ce1f1d275e20cf5eb",
+      "resource": {
+        "id": "sess_d268bc9d5d46226e19749e425727a90f",
+        "object": "realtime.session",
+        "model": "qwen3.8-flash-next",
+        "instructions": "Answer the arithmetic question using only the resulting integer. Session for node-7.47.0.",
+        "tools": [],
+        "tool_choice": "auto",
+        "truncation": "auto",
+        "max_response_output_tokens": 64,
+        "temperature": 0.75,
+        "modalities": [
+          "text"
+        ],
+        "input_audio_format": "pcm16",
+        "input_audio_transcription": null,
+        "turn_detection": null,
+        "output_audio_format": "pcm16",
+        "voice": "vivian",
+        "speed": 1,
+        "output_modalities": [
+          "text"
+        ],
+        "max_output_tokens": 64,
+        "audio": {
+          "output": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "voice": "vivian",
+            "speed": 1
+          },
+          "input": {
+            "format": {
+              "type": "audio/pcm",
+              "rate": 24000
+            },
+            "turn_detection": null
+          }
+        }
+      },
+      "sdk_extra_fields_preserved": true,
+      "validated_schemas": 2
+    }
+  },
+  "standard_control": true,
+  "default_budget": "inf",
+  "configured_budget": 23,
+  "legacy_formats": [
+    "g711_ulaw",
+    "g711_alaw"
+  ],
+  "opened_model": 1,
+  "credential_http": 9,
+  "websocket": {
+    "sdk": "node-7.47.0",
+    "issuer": "node-7.47.0",
+    "kind": "legacy",
+    "session": "sess_d083b63477ec08df15e0cfea712437d4",
+    "secret_sha256": "9b7b7c64c7aedfd83ffc9152dd2dc1c7ab0fff7913dfba2e613f055d50c9d323",
+    "business": true,
+    "instructions_sha256": "e42fb1559e15947d5854952f9456781bf1ed0ab7e453c1c0b08b44066e6e21b2",
+    "answer": "42",
+    "response": "resp_7d3ea6bf3cdcdcfe284d0b442eb8aff4",
+    "usage_tokens": 119,
+    "close_code": 1000,
+    "events": [
+      {
+        "type": "session.created",
+        "id": "event_c406502408faf4d0279e33ecc4da50f7"
+      },
+      {
+        "type": "conversation.created",
+        "id": "event_855c608d34a3bf7054debf60b8fbcdb2"
+      },
+      {
+        "type": "conversation.item.created",
+        "id": "event_f4fa2f2dfcceda02f5e6e4cebaab907f"
+      },
+      {
+        "type": "response.created",
+        "id": "event_c46c1e8442c364d50137741188cac44a"
+      },
+      {
+        "type": "response.output_item.added",
+        "id": "event_f12380eef8e5f66a962d78fe158d1b9c"
+      },
+      {
+        "type": "conversation.item.created",
+        "id": "event_2968b3634e35638ad319538ff1dc1943"
+      },
+      {
+        "type": "response.content_part.added",
+        "id": "event_2040e906a4344ae2ae1ba6a99a62336c"
+      },
+      {
+        "type": "response.text.delta",
+        "id": "event_6ec609537b49506d8b5ced1dc5635856"
+      },
+      {
+        "type": "response.text.delta",
+        "id": "event_7ab7fabc9d3eed32a8503a8bffed1eec"
+      },
+      {
+        "type": "response.text.done",
+        "id": "event_8ef9af042b112a45dbc2953e5e900baf"
+      },
+      {
+        "type": "response.content_part.done",
+        "id": "event_3c94e3d92cac910e8b28c0abcb889cc4"
+      },
+      {
+        "type": "response.output_item.done",
+        "id": "event_73f8b7ac067310e2e5a7ecbbaf6801ff"
+      },
+      {
+        "type": "response.done",
+        "id": "event_89bde2424931b9ecd90f57a6013fc3a0"
+      }
+    ]
+  },
+  "ready_seconds": 31.746,
+  "engine": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
+  "protocol": "780500de59b546413130c68a3c0e3dca25ed9fbb5b8870bf78f3b706745ff512",
+  "reference_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "local_bundle_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+  "protected_files": 20,
+  "historical_failures": 6,
+  "parent_engine": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+  "model_exit": 0,
+  "ports_released": true,
+  "elapsed_seconds": 37.977,
+  "scope": "Candidate Thor normal build, native TLS loopback, one strict private-network model startup; deployment registration pending.",
+  "source_sha256": {
+    "include/q4t/server/realtime_legacy_credentials.h": "55a6d3e13bec30748cd70096ae684e45b88698c8811dda44b88eaee56d8d7218",
+    "src/server/chat_realtime_secrets.cpp": "1bd67dbdfeb12bae2bc43fe151eb10b1648ee1eccf41cf73d88e1867c8e1ab21",
+    "src/server/realtime_legacy_credentials.cpp": "ccb90167bd61d26c171f269780c9cb458ca4e3b6528777e1823bf14d2301cf56"
+  },
+  "reference_openapi_version": "2.3.0",
+  "guard": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "samples": 41,
+    "worker_reaped": true,
+    "inherited": true,
+    "exit_sha256": "52bf385a07d84145f393666b6d16dc7f239c206ccd9b86e753c97875d7c4bfb4",
+    "samples_sha256": "b7c8f7c549526000d7e79cbee09a9638cd1fa4d011ced5d3b916af775fb63b69"
+  },
+  "checks": {
+    "native": 10,
+    "sdk_vectors": 594,
+    "sdk_vector_differences": 0,
+    "published_contract": 15,
+    "archived_issuance": 6,
+    "inventory_sources": 1425,
+    "inventory_mutations": 41,
+    "build_warnings": 0,
+    "voice-check.log_sha256": "66d275546ac3410f47e9d180d1733affdbf686d6a6de99288926ce588ab4aab1",
+    "historical-check-03.log_sha256": "5364bc59c974600f54aeb8e9a535c025995eb09740598b8b3426f0ac87bb813e",
+    "host-tests.log_sha256": "adbf2e4efd26b14dc135b178d67592046f17458bba212fa829e409d57ac0ff2a",
+    "inventory.log_sha256": "7ad15dd733203b34142d688466529f3893f1458a54229fb5f6922579269ee6cd"
+  },
+  "earlier_wire_sha256": "9c418831c1798c3ea4a90eff81230a3ce27fa9683508fb64bb6a9ae4288db006",
+  "native_build_log_sha256": "4dd006e666d19ca2513bf46ce920ffe199eca108af96bc8942051bd301746b4d"
+}

@@ -123,8 +123,11 @@ Json LegacyConversationResource(const Json& session, const Json* requested_modal
                                 double temperature) {
   auto flat = Object();
   for (const auto* k : {"id", "object", "model", "instructions", "tools",
-                        "tool_choice", "tracing", "prompt", "truncation"})
+                        "tool_choice", "tracing", "prompt", "truncation",
+                        "expires_at"})
     Copy(session, k, &flat, k);
+  if (const auto* include = session.GetArray("include"))
+    Set(&flat, "include", *include);
   Copy(session, "max_output_tokens", &flat, "max_response_output_tokens");
   Json number;
   number.type = Json::Type::kNumber;
@@ -150,5 +153,22 @@ Json LegacyConversationResource(const Json& session, const Json* requested_modal
     }
   }
   return flat;
+}
+
+Json LegacyConversationCredentialResource(
+    const Json& session, const Json* requested_modalities, double temperature) {
+  auto result = LegacyConversationResource(session, requested_modalities,
+                                           temperature);
+  // HTTP clients use both the OpenAPI resource and the older SDK aliases.
+  for (const auto* key : {"output_modalities", "max_output_tokens", "audio"})
+    Copy(session, key, &result, key);
+  if (result.Has("audio") && Field(result, "audio").Has("input")) {
+    auto& input = Field(Field(result, "audio"), "input");
+    // This response schema permits omission, but only an object when present.
+    std::erase_if(input.object, [](const auto& field) {
+      return field.first == "transcription" && field.second.IsNull();
+    });
+  }
+  return result;
 }
 }  // namespace q4t::server
