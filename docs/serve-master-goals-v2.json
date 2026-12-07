@@ -27049,5 +27049,21 @@
     "managed_model_starts": 2,
     "retained_origin_requests": 12,
     "registered_during_switch": 704
+  },
+  "chatkit_history_visibility_20261207": {
+    "tasks": [
+      "A01",
+      "A08",
+      "A12",
+      "Q01",
+      "Q02"
+    ],
+    "state": "targeted_cpu_verified",
+    "cpu": "evidence/serve-chatkit-history-scope-20261207/cpu.json",
+    "malformed_record": "valid object envelope with invalid ChatKit status",
+    "focused_cpu_checks": 6,
+    "native_handler_reads_per_build": 12,
+    "new_model_starts": 0,
+    "issued": false
   }
 }

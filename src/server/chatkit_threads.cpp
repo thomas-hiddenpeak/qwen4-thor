@@ -22,9 +22,13 @@ ObjectReply Invalid(const char* field, std::string message) {
   return result;
 }
 
-ObjectReply Thread(const Json& record) {
+ObjectReply ThreadHeader(const Json& record, const Json* only_user = nullptr) {
   const auto* stored = record.Find("data");
   const auto* thread = stored ? stored->Find("thread") : nullptr;
+  if (only_user) {
+    const auto* user = thread ? thread->Find("user") : nullptr;
+    if (!user || !user->IsString() || user->str != only_user->str) return {};
+  }
   ChatPlanError error;
   if (!thread || record.GetString("id") != thread->GetString("id") ||
       !ValidateChatKit(*thread, "thread", &error))
@@ -40,7 +44,7 @@ ObjectReply ListThreads(ObjectStore& objects, const StateAccess& access,
   scan.operation = ObjectOperation::kList;
   scan.limit = 100;
   scan.descending = false;
-  const auto user = query.GetString("user");
+  const auto* user = query.Find("user");
   auto rows = Array();
   for (;;) {
     auto page = objects.Execute(scan, access.deadline, access.cancelled);
@@ -49,10 +53,9 @@ ObjectReply ListThreads(ObjectStore& objects, const StateAccess& access,
     if (!records)
       return Error(503, "chatkit_thread_invalid", "Invalid stored thread page");
     for (const auto& record : records->array) {
-      auto thread = Thread(record);
+      auto thread = ThreadHeader(record, user);
       if (!thread.ok()) return thread;
-      if (!query.Has("user") || thread.value.GetString("user") == user)
-        rows.array.push_back(std::move(thread.value));
+      if (!thread.value.IsNull()) rows.array.push_back(std::move(thread.value));
     }
     if (!page.value.GetBool("has_more")) break;
     const auto end = page.value.GetString("last_id");
@@ -101,7 +104,7 @@ ObjectReply HandleChatKit(ObjectStore& objects, const StateAccess& access,
     return ListThreads(objects, access, std::move(request), query.value);
   auto prior = chatkit_detail::ReadThread(objects, access, request.id);
   if (!prior.ok()) return prior;
-  auto thread = Thread(prior.value);
+  auto thread = ThreadHeader(prior.value);
   if (!thread.ok()) return thread;
   if (method == "DELETE") {
     request.operation = ObjectOperation::kErase;

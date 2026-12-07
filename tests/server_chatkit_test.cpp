@@ -855,6 +855,100 @@ Q4T_TEST(
   Q4T_CHECK(erased.ok() && read("cthr_own").http_status == 404);
   return true;
 }
+Q4T_TEST(chatkit_history_record_errors_follow_user_and_thread_visibility) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const auto now = std::time(nullptr);
+  const auto session = Create(objects, access, 100);
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(session.ok() &&
+            chatkit_detail::Redeem(objects, access,
+                                   session.value.GetString("client_secret"),
+                                   now, &grant)
+                .ok());
+  auto& owner = Field(grant.data, "session");
+  const auto workflow = owner.Find("workflow")->GetString("id");
+  Set(&Field(Field(owner, "chatkit_configuration"), "history"),
+      "recent_threads", Number(1));
+  auto store = [&](const char* id, Json user, const std::string& flow,
+                   const std::string& creator, bool private_history, int age,
+                   const char* status) {
+    ObjectRequest put;
+    put.operation = ObjectOperation::kPut;
+    put.kind = ObjectKind::kChatKitThread;
+    put.scope = access.scope;
+    put.id = id;
+    put.created_at = now - age;
+    auto header = Object({{"id", String(id)},
+                          {"object", String("chatkit.thread")},
+                          {"created_at", Number(put.created_at)},
+                          {"title", {}},
+                          {"user", std::move(user)},
+                          {"status", Object({{"type", String(status)}})}});
+    put.data = Object({{"thread", std::move(header)},
+                       {"items", Array()},
+                       {"workflow", String(flow)},
+                       {"created_by", String(creator)},
+                       {"session_only", Boolean(private_history)}});
+    return objects.Execute(put, access.deadline);
+  };
+  auto management = [&](std::string query) {
+    return HandleChatKit(objects, access, "GET", "/v1/chatkit/threads" + query,
+                         "");
+  };
+  auto get = [&](const char* id) {
+    return chatkit_detail::BrowserOperation(
+        objects, access, grant, "threads.get_by_id",
+        Object({{"thread_id", String(id)}}));
+  };
+  auto list = [&] {
+    return chatkit_detail::BrowserOperation(objects, access, grant,
+                                            "threads.list", Object());
+  };
+  auto single = [](const ObjectReply& page) {
+    const auto* data = page.value.GetArray("data");
+    return page.ok() && data && data->array.size() == 1 &&
+           data->array.front().GetString("id") == "cthr_retained";
+  };
+  Q4T_CHECK(store("cthr_retained", String("reader"), workflow, "previous",
+                  false, 5, "active")
+                .ok());
+  Q4T_CHECK(store("cthr_person_bad", String("other"), workflow, "previous",
+                  false, 1, "invalid")
+                .ok());
+  Q4T_CHECK(management("").code == "chatkit_thread_invalid");
+  Q4T_CHECK(management("?user=other").code == "chatkit_thread_invalid");
+  Q4T_CHECK(single(management("?user=reader")));
+  Q4T_CHECK(single(list()) && get("cthr_retained").ok());
+
+  Q4T_CHECK(store("cthr_flow_bad", String("reader"), "agent_other", "previous",
+                  false, 2, "invalid")
+                .ok());
+  Q4T_CHECK(store("cthr_private_bad", String("reader"), workflow, "previous",
+                  true, 3, "invalid")
+                .ok());
+  Q4T_CHECK(store("cthr_old_bad", String("reader"), workflow, "previous", false,
+                  10, "invalid")
+                .ok());
+  Q4T_CHECK(store("cthr_unattributed", Json{}, workflow, grant.session, false,
+                  4, "active")
+                .ok());
+  Q4T_CHECK(single(list()) && get("cthr_retained").ok());
+  for (const auto* id : {"cthr_person_bad", "cthr_flow_bad", "cthr_private_bad",
+                         "cthr_old_bad", "cthr_unattributed"}) {
+    const auto hidden = get(id);
+    Q4T_CHECK(hidden.http_status == 404 && hidden.code == "object_not_found");
+  }
+  Q4T_CHECK(store("cthr_visible_bad", String("reader"), workflow, grant.session,
+                  false, 1, "invalid")
+                .ok());
+  Q4T_CHECK(list().code == "chatkit_thread_invalid");
+  Q4T_CHECK(get("cthr_visible_bad").code == "chatkit_thread_invalid");
+  Q4T_CHECK(get("cthr_retained").ok());
+  return true;
+}
+
 Q4T_TEST(
     chatkit_retains_only_live_dependencies_and_places_requests_in_correct_lanes) {
   const auto thread =
