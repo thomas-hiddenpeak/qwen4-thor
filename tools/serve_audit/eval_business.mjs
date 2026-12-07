@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 import {pathToFileURL} from 'node:url';
+import {iterEvalPages, readEvalPage, readEvalResource} from '../serve_responses/eval_client.mjs';
 
 const root = resolve(process.argv[2]);
 const {name, version} = JSON.parse(readFileSync(resolve(root, 'package.json')));
@@ -37,6 +38,7 @@ for (const tenant of ['owner','peer']) {
 function send(obj) { process.stdout.write(JSON.stringify(obj)+'\n'); }
 send({version});
 let outputPage;
+let checkedOutputPages;
 for await (const line of input) {
   const {op, args, params, tenant} = JSON.parse(line);
   const parts = op.replace('output_items','outputItems').split('.');
@@ -46,13 +48,27 @@ for await (const line of input) {
   wire = undefined;
   let parsed;
   try {
-    const result = method === 'next_page' ? await outputPage.getNextPage() : await api[method](...args, params);
-    if (op === 'runs.output_items.list') outputPage = result;
-    if (op.startsWith('runs.output_items.') && (method === 'list' || method === 'next_page')) {
-      assert.equal(result.hasNextPage(), result.body.has_more);
+    if (config.strict_reader && method !== 'delete') {
+      const kind = op.startsWith('runs.output_items.') ? 'eval.run.output_item' :
+        op.startsWith('runs.') ? 'eval.run' : 'eval';
+      if (op === 'runs.output_items.list') {
+        checkedOutputPages = iterEvalPages(kind, after => api.list(...args, {...params, after}));
+        parsed = (await checkedOutputPages.next()).value;
+      } else if (method === 'next_page') {
+        parsed = (await checkedOutputPages.next()).value;
+      } else {
+        const request = api[method](...args, params);
+        parsed = await (method === 'list' ? readEvalPage(kind, request) : readEvalResource(kind, request));
+      }
+    } else {
+      const result = method === 'next_page' ? await outputPage.getNextPage() : await api[method](...args, params);
+      if (op === 'runs.output_items.list') outputPage = result;
+      if (op.startsWith('runs.output_items.') && (method === 'list' || method === 'next_page')) {
+        assert.equal(result.hasNextPage(), result.body.has_more);
+      }
+      parsed = (method === 'list' || method === 'next_page') ?
+        {...result.body, data:result.data, has_more:result.has_more} : result;
     }
-    parsed = (method === 'list' || method === 'next_page') ?
-      {...result.body, data:result.data, has_more:result.has_more} : result;
   } catch (error) {
     if (!(error instanceof OpenAI.NotFoundError)) throw error;
     parsed = null;

@@ -35,8 +35,10 @@ RESPONSE_READERS = {
     'compaction': 'tools/serve_responses/compact_client.py',
     'programmatic_tools': 'tools/serve_responses/program_client.py',
 }
-EVAL_READERS = ('tools/serve_responses/eval_client.py',
-                'tools/serve_responses/eval_client.d.ts')
+EVAL_READERS_V1 = ('tools/serve_responses/eval_client.py',
+                   'tools/serve_responses/eval_client.d.ts')
+EVAL_READERS = (*EVAL_READERS_V1, 'tools/serve_responses/eval_client.mjs',
+                'tools/serve_responses/eval_client.d.mts')
 APPLICATION_LIMITS = dict(max_object_mib=16, max_client_mib=64, max_total_mib=256,
     max_client_objects=1000, max_total_objects=10000, io_timeout_ms=2000)
 # Absent in historical x-vector-only releases. Keep this behavior declaration
@@ -841,10 +843,13 @@ def _verified_client_files(package, digest):
     files = manifest.get('response_sdk_readers', {})
     require(type(files) is dict and set(files) == set(paths),
             'package lacks the declared Responses SDK readers')
-    if 'eval_sdk_readers' in manifest:
-        expected = eval_reader_paths(metadata)
-        eval_files = manifest['eval_sdk_readers']
-        require(expected and type(eval_files) is dict and set(eval_files) == set(expected),
+    if 'eval_sdk_readers' in manifest or 'eval_sdk_readers_version' in manifest:
+        version = manifest.get('eval_sdk_readers_version', 1)
+        require(type(version) is int and version in (1, 2), 'unknown Evals SDK reader version')
+        expected = EVAL_READERS_V1 if version == 1 else EVAL_READERS
+        eval_files = manifest.get('eval_sdk_readers')
+        require(eval_reader_paths(metadata) and type(eval_files) is dict and
+                set(eval_files) == set(expected),
                 'package lacks the declared Evals SDK readers')
         files = {**files, **eval_files}
     for name, expected in files.items():
@@ -1140,6 +1145,8 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             manifest['response_sdk_readers'] = {name: files[name] for name in response_paths}
         if eval_paths:
             manifest['eval_sdk_readers'] = {name: files[name] for name in eval_paths}
+            if tuple(eval_paths) != EVAL_READERS_V1:
+                manifest['eval_sdk_readers_version'] = 2
     if policy_raw is not None:
         manifest['version'] = 4
         manifest['client_policy'] = cp.binding(policy_raw)

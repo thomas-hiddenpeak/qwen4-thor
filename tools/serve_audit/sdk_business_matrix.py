@@ -13,7 +13,7 @@ from tools.serve_audit.model_inference_evidence import model_inference_campaigns
 from tools.serve_audit.stream_sdk_evidence import stream_campaigns
 from tools.serve_audit import assistant_stream_evidence, issued_typed_streams
 from tools.serve_audit import session_speech_evidence, stored_audio_recovery
-from tools.serve_audit import media_message_recovery
+from tools.serve_audit import eval_client_evidence, media_message_recovery
 
 
 def require(ok, message):
@@ -377,6 +377,11 @@ def stored_chat_matrix(evidence, directory, verify):
 
 
 def published_matrix(evidence, directory, verify):
+    if directory.name == eval_client_evidence.DIRECTORY:
+        original, previous = published_matrix(evidence, evidence / eval_client_evidence.PARENT, verify)
+        table, observed = eval_client_evidence.annotate(directory, original)
+        require(observed == read(directory / 'matrix.json'), 'strict Evals SDK matrix differs')
+        return table, {**previous, **observed}
     if (directory / 'media-recovery.json').is_file():
         parent = evidence / media_message_recovery.PARENT
         original, previous = published_matrix(evidence, parent, verify)
@@ -439,7 +444,7 @@ if __name__ == '__main__':
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    directory = args.directory or args.evidence / media_message_recovery.DIRECTORY
+    directory = args.directory or args.evidence / eval_client_evidence.DIRECTORY
     table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))

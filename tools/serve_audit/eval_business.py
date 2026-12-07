@@ -79,6 +79,15 @@ def python_client(config, stack):
     import openai
     assert openai.__version__ == config['version']
     wire = []
+    reader_types = {}
+    if config.get('strict_reader'):
+        from tools.serve_responses.eval_client import EvalDefinition, EvalOutputItem, EvalPage, EvalRun
+        reader_types = {
+            'create': EvalDefinition, 'retrieve': EvalDefinition, 'update': EvalDefinition,
+            'list': EvalPage[EvalDefinition], 'runs.create': EvalRun, 'runs.cancel': EvalRun,
+            'runs.retrieve': EvalRun, 'runs.list': EvalPage[EvalRun],
+            'runs.output_items.retrieve': EvalOutputItem, 'runs.output_items.list': EvalPage[EvalOutputItem],
+        }
 
     def capture(response):
         request = response.request
@@ -95,7 +104,8 @@ def python_client(config, stack):
     for tenant in ('owner','peer'):
         http = openai.DefaultHttpxClient(verify=context, trust_env=False, event_hooks={'response':[capture]})
         apis[tenant] = stack.enter_context(openai.OpenAI(api_key=config[tenant], base_url=config['base'],
-                    http_client=http, timeout=30, max_retries=0)).evals
+                    http_client=http, timeout=30, max_retries=0,
+                    _strict_response_validation=bool(reader_types))).evals
 
     output_page = None
 
@@ -106,11 +116,16 @@ def python_client(config, stack):
             result = output_page.get_next_page()
             assert not result.has_next_page() and len(wire) == 1
             return result.model_dump(exclude_unset=True), wire.pop()
+        parts = op.split('.')
         resource = apis[tenant]
-        for name in op.split('.'):
+        for name in parts[:-1]:
             resource = getattr(resource, name)
         try:
-            result = resource(*args, **params)
+            if op in reader_types:
+                raw = getattr(resource.with_raw_response, parts[-1])(*args, **params)
+                result = raw.parse(to=reader_types[op])
+            else:
+                result = getattr(resource, parts[-1])(*args, **params)
             if op == 'runs.output_items.list':
                 output_page = result
             parsed = result.model_dump(exclude_unset=True)
@@ -171,4 +186,5 @@ def main():
 
 
 if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     main()

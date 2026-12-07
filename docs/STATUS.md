@@ -1,5 +1,7 @@
 # 当前状态（2026-12-07）
 
+rev702 已通过六版官方 SDK 的 Evals 严格读取和分页恢复短验。原生 TLS 上的 120 条 Evals 请求覆盖全部 12 个具名方法，响应均通过对应的官方 OpenAPI 合同。隔离网关故障后，六个原客户端进程各自继续读取原游标，合并两页得到原有的 2 个定义、3 个运行和 4 条评分。跨客户读取六次均返回 404。兼容矩阵累计有 65 个方法与 SDK 组合取得恢复后 HTTP 记录，其中包含按预期拒绝的请求。两次独立 Chat 均答出 42。客户端文件可独立用于已登记的主包和回退包。 [实机记录](evidence/serve-eval-client-contract-20261207/business.json) · [兼容矩阵](evidence/serve-eval-client-contract-20261207/matrix.csv) · [客户端校验清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
+
 Thor 已登记 rev702，服务意图为 `STOPPED`，登记期间模型启动 0 次。主程序和独立自动回退程序均拒绝对 rev700 遗留的倒序评分区间启动新 Run，原有定义和已完成的评分仍可读取。rev700 的签名包保留供人工回退。24 小时长稳和设备级 NVML 冷启动均已核对操作入口。 [发行回执](evidence/serve-eval-score-range-20261207/issued.json)
 
 向量索引已提交、确认消息丢失的测试曾在正常释放临时引用时超时。将该次删除的回执延后 350 毫秒后，旧夹具复现同一报错。使用对象库默认 2 秒时限的夹具确认了释放结果，四项无注入的正常恢复用例通过。 [针对性复核](evidence/serve-vector-ingestion-ack-20261207/cpu.json)
