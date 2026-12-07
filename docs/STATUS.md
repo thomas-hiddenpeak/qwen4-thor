@@ -1,10 +1,12 @@
 # 当前状态（2026-12-08）
 
+Thor 已登记 rev712。主包和独立回退包均能读取旧版 Word、返回一致的 421 个输入 token，并通过包内 Python 与 Node 客户端从语音 ID 续聊。登记保留 STOPPED 意图和 13 份客户与恢复文件。原 rev710 主包保留供人工回退。 [实机发行与回退](evidence/serve-word-prompt-parity-20261208/issued.json)
+
 Chat 客户端修复也已装入主、回退两份完整受管候选包。每份校验 223 项模型资产和各自的恢复配置，封包内的客户端用留存音频完成 18 次本机 HTTP 回放。公开主机检查已纳入 Python 与 Node 客户端回归用例。[候选封包记录](evidence/serve-chat-sse-framing-20261208/sealed-services.json)
 
 主包和独立回退包中的 Python 与 Node Chat 客户端已通过换行兼容短验。实际服务留存的 138,300 字节音频响应分别用 LF、CRLF、CR、开头 BOM 和混合换行回放。两个安装共 36 次本机 HTTP 请求，正常响应均还原出相同的 99,840 字节 PCM，6 次缺少终止空行的响应均报错。Node SDK 7.47 在有效期帧补出的空结束原因也已处理。这组客户端包待设备发行。[安装与回放记录](evidence/serve-chat-sse-framing-20261208/installed-http.json)
 
-修复后的主程序和独立回退程序均已通过旧版 Word 到音频续聊的实机验收。两种程序各跑主、轻两档，收到 24 个 SDK 响应。四档的输入计数和生成用量均为 421 个 token，自由文本和结构化回答均读出原文第二段。两套发行包又各从 `q4t service run` 启动一次，共处理 12 条请求。包内 Python 客户端读取合成语音，Node 只回传音频 ID，两个服务均答对并正常停止。短验时 Thor 的登记版本为 rev710。新包待登记。 [主程序](evidence/serve-word-prompt-parity-20261208/primary-business.json) · [独立回退](evidence/serve-word-prompt-parity-20261208/fallback-business.json) · [两包托管业务](evidence/serve-word-prompt-parity-20261208/managed.json) · [包与容量身份](evidence/serve-word-prompt-parity-20261208/packages.json)
+修复后的主程序和独立回退程序均已通过旧版 Word 到音频续聊的实机验收。两种程序各跑主、轻两档，收到 24 个 SDK 响应。四档的输入计数和生成用量均为 421 个 token，自由文本和结构化回答均读出原文第二段。两套发行包又各从 `q4t service run` 启动一次，共处理 12 条请求。包内 Python 客户端读取合成语音，Node 只回传音频 ID，两个服务均答对并正常停止。短验时 Thor 的登记版本为 rev710。 [主程序](evidence/serve-word-prompt-parity-20261208/primary-business.json) · [独立回退](evidence/serve-word-prompt-parity-20261208/fallback-business.json) · [两包托管业务](evidence/serve-word-prompt-parity-20261208/managed.json) · [包与容量身份](evidence/serve-word-prompt-parity-20261208/packages.json)
 
 修复前曾上报 485 和 487 两个输入计数，自由文本请求曾收到 502。CPU 复现确认 LibreOffice 每次导出的容器摘要会改变模型提示。提示现在使用原件摘要、转换器信息和正文，快照继续保存实际转换产物的摘要。修复版用原失败请求复测成功，旧版 502 的原始生成 token 未留存。 [首次实测](evidence/serve-word-prompt-parity-20261208/http.json) · [提示差异定位](evidence/serve-word-prompt-parity-20261208/cpu.json)
 
@@ -2577,13 +2579,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev710**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev710 发行回执](evidence/serve-chat-reader-delivery-20261207/issued.json)
+本机登记的发行版本为 **rev712**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev712 发行回执](evidence/serve-word-prompt-parity-20261208/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5` |
-| 回退服务包清单 | `0b35daebe54d2b64cfeede04798891958f3f1430f3611ceff7de9ce85ee52251` |
-| 默认引擎 | `c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21` |
+| 主服务包清单 | `aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6` |
+| 回退服务包清单 | `61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445` |
+| 默认引擎 | `e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

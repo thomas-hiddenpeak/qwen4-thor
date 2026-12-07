@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chat-reader-delivery-20261207/issued.json",
         "evidence/serve-chat-reader-delivery-20261207/packages.json",
@@ -2571,6 +2572,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-issued-stream-matrix-20261205/issued-streams.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
@@ -10165,6 +10167,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chat-reader-delivery-20261207/issued.json",
         "evidence/serve-chat-reader-delivery-20261207/packages.json",
@@ -14303,10 +14306,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 710,
-        "receipt": "evidence/serve-chat-reader-delivery-20261207/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-stream-reader-day-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "5cda0edd32b933db1fd724d6c6f30fd3541215bfaf6a634ffc3c7f670ec2a68e",
+        "revision": 712,
+        "receipt": "evidence/serve-word-prompt-parity-20261208/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/word-audio-handoff-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "f50e0ab1d9fccedf812203a866d0be1b9726ca8b08178c7465c5499dd03153b9",
         "model_starts": 0,
         "executed": false
       },
@@ -15237,6 +15240,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
         "evidence/serve-session-speech-streams-20261205/session-speech.json",
@@ -17092,13 +17096,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev710_delivered_remaining_deliveries",
+      "state": "rev712_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/packages.json",
         "evidence/serve-chat-reader-delivery-20261207/issued.json",
         "evidence/serve-chat-reader-delivery-20261207/packages.json",
@@ -17221,13 +17226,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 710,
+        "revision": 712,
         "state": "STOPPED",
-        "primary_manifest_sha256": "0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5",
-        "fallback_manifest_sha256": "0b35daebe54d2b64cfeede04798891958f3f1430f3611ceff7de9ce85ee52251",
-        "binary_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "primary_manifest_sha256": "aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6",
+        "fallback_manifest_sha256": "61af76835f803beb6a1126003ab621580e83b06d5918da27ad1b5851c10e8445",
+        "binary_sha256": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chat-reader-delivery-20261207/issued.json"
+        "evidence": "evidence/serve-word-prompt-parity-20261208/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19512,6 +19517,15 @@
         "binary_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-history-scope-20261207/issued.json"
+      },
+      "release_revision_710": {
+        "revision": 710,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5",
+        "fallback_manifest_sha256": "0b35daebe54d2b64cfeede04798891958f3f1430f3611ceff7de9ce85ee52251",
+        "binary_sha256": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chat-reader-delivery-20261207/issued.json"
       }
     },
     {
@@ -19704,22 +19718,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-stream-reader-day-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "ef486f5c624b707ee1baeec8fa4593cbdcbcf1787176912b4d494f432c4d63ef",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-stream-reader-day-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "7200133ca12f4428d582385ff2902d5d2067496772dd4fd1f20c32e5de711706",
-        "checked_at": "2026-12-07T14:10:03.077869+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/word-audio-handoff-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "b5d1102b446f056ea09069d6c20fa3176d900fa397c68652018ba2309a85b582",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/word-audio-handoff-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "f6de5e8688284df37036f7b1fcda4632af977ab78fd8ed62fa4a0fcee67d8b42",
+        "checked_at": "2026-12-07T17:40:02.189233+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 710,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-stream-reader-day-src",
+        "revision": 712,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/word-audio-handoff-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-stream-client-delivery-src/build/client-distribution/primary/bundle",
-          "manifest_sha256": "0fda4d1e3156231e6d179c5ff01e81fc3a9366cea0f98070e2942deac1e1f9d5"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/worker-recovery-deadlines-src/build/word-prompt-delivery/primary/bundle",
+          "manifest_sha256": "aa1765eb0dfcee3463e586be2966b0e92ca247c1ff29b305a683e66c7e7484d6"
         },
-        "source_commit": "fddb556ba6c7ff341e11855f36b8e3b619918628",
-        "handoff_sha256": "f3343b109acce6b5ee1444da95ed4fa947abaaf8ec1d006fe226c3aeed3c25da",
-        "source_files": 744,
+        "source_commit": "9ebb65ae404fcf934d5588e33b88441ca3177b04",
+        "handoff_sha256": "d849e7874565f3c557fc292566f009d02b8dfeb87279699bc2a64781604437b6",
+        "source_files": 745,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -20128,9 +20142,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 710,
-        "receipt": "evidence/serve-chat-reader-delivery-20261207/issued.json",
-        "plan_sha256": "ef486f5c624b707ee1baeec8fa4593cbdcbcf1787176912b4d494f432c4d63ef",
+        "revision": 712,
+        "receipt": "evidence/serve-word-prompt-parity-20261208/issued.json",
+        "plan_sha256": "b5d1102b446f056ea09069d6c20fa3176d900fa397c68652018ba2309a85b582",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -27164,10 +27178,8 @@
     ],
     "cpu": "evidence/serve-word-prompt-parity-20261208/cpu.json",
     "live_before_correction": "evidence/serve-word-prompt-parity-20261208/http.json",
-    "phase": "native_and_managed_sdk_business_verified",
-    "pending": [
-      "Stopped-device registration and physical handoff for the two newly qualified packages"
-    ],
+    "phase": "issued_on_device",
+    "pending": [],
     "observed_physical_revision": 710,
     "source_starts": 4,
     "source_sdk_responses": 24,
@@ -27180,6 +27192,9 @@
     "managed": "evidence/serve-word-prompt-parity-20261208/managed.json",
     "packages": "evidence/serve-word-prompt-parity-20261208/packages.json",
     "prior_failure_retained": true,
-    "original_502_raw_generation_available": false
+    "original_502_raw_generation_available": false,
+    "installed_revision": 712,
+    "physical_handoff": "evidence/serve-word-prompt-parity-20261208/issued.json",
+    "six_official_sdk_replay": "evidence/serve-word-prompt-parity-20261208/sdk-readback.json"
   }
 }
