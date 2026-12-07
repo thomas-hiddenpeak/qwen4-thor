@@ -12562,6 +12562,16 @@
         "physical_revision": 698,
         "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
+      },
+      "eval_strict_clients_20261207": {
+        "receipt": "evidence/serve-eval-score-range-20261207/strict-clients.json",
+        "read_methods": 3,
+        "real_runs": 3,
+        "real_output_items": 8,
+        "python_versions": 4,
+        "node_versions": 2,
+        "stock_strict_nullable_conflict": true,
+        "new_device_http": 0
       }
     },
     {
@@ -19390,6 +19400,12 @@
         "fallback_switch": "evidence/serve-eval-score-range-20261207/eval-run-admission-managed.json",
         "registered_during_test": 700,
         "verified_pair": "evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json"
+      },
+      "eval_strict_readers_20261207": {
+        "receipt": "evidence/serve-eval-score-range-20261207/strict-clients.json",
+        "old_engine_packages_verified": 3,
+        "distribution": "source_and_new_evals_packages",
+        "installed_reader": false
       }
     },
     {

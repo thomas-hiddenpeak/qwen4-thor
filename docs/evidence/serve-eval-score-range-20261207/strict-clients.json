@@ -1,0 +1,245 @@
+{
+  "status": "PASS",
+  "fixture_sha256": "8c457a047532df2a9ad8ff8c71039a6d751bb6dae6702f992d383ddbe9eb45f6",
+  "source_lease": "9b1246f89803e4f4ee3b4443f73ad258021be989c5800c2e78fe1220186bc804",
+  "sdk_manifest_sha256": "4f9dc39eda1364abfc090841ec578f042a449adf73c4704affd2d4a44ed14f5c",
+  "official_schema_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+  "compiler_sha256": "3ae902c92cc44dace175c0e69e13a4b0899f6983c6121d76b9ab8dd5795e7675",
+  "required_nullable_run_fields": [
+    "error",
+    "model",
+    "name",
+    "per_model_usage",
+    "per_testing_criteria_results"
+  ],
+  "typed_python_sha256": "a3620580121898617d842e7aacf408fedf7758c8cbd8d0fa57c141f066ab4300",
+  "typescript_sha256": "40df3fbbcdcd1b808784f36dbbcea50d0a3f57edc87baf82694f05b8d247aa7c",
+  "clients": {
+    "python-2.8.1": {
+      "version": "2.8.1",
+      "strict_stock": {
+        "run": {
+          "rows": 3,
+          "strict_stock_failures": 3,
+          "fields": [
+            "error",
+            "model",
+            "name"
+          ]
+        },
+        "list_item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        },
+        "item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        }
+      },
+      "strict_typed": true,
+      "stored_run_get": 3,
+      "output_item_get": 8,
+      "output_pages": 3,
+      "negative_fields": [
+        "error",
+        "model",
+        "name",
+        "per_model_usage",
+        "per_testing_criteria_results",
+        "sample.error"
+      ],
+      "transport": "official SDK offline transport over saved JSON values"
+    },
+    "python-2.33.0": {
+      "version": "2.33.0",
+      "strict_stock": {
+        "run": {
+          "rows": 3,
+          "strict_stock_failures": 3,
+          "fields": [
+            "error",
+            "model",
+            "name"
+          ]
+        },
+        "list_item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        },
+        "item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        }
+      },
+      "strict_typed": true,
+      "stored_run_get": 3,
+      "output_item_get": 8,
+      "output_pages": 3,
+      "negative_fields": [
+        "error",
+        "model",
+        "name",
+        "per_model_usage",
+        "per_testing_criteria_results",
+        "sample.error"
+      ],
+      "transport": "official SDK offline transport over saved JSON values"
+    },
+    "python-3.42.1": {
+      "version": "3.42.1",
+      "strict_stock": {
+        "run": {
+          "rows": 3,
+          "strict_stock_failures": 3,
+          "fields": [
+            "error",
+            "model",
+            "name"
+          ]
+        },
+        "list_item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        },
+        "item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        }
+      },
+      "strict_typed": true,
+      "stored_run_get": 3,
+      "output_item_get": 8,
+      "output_pages": 3,
+      "negative_fields": [
+        "error",
+        "model",
+        "name",
+        "per_model_usage",
+        "per_testing_criteria_results",
+        "sample.error"
+      ],
+      "transport": "official SDK offline transport over saved JSON values"
+    },
+    "python-3.55.1": {
+      "version": "3.55.1",
+      "strict_stock": {
+        "run": {
+          "rows": 3,
+          "strict_stock_failures": 3,
+          "fields": [
+            "error",
+            "model",
+            "name"
+          ]
+        },
+        "list_item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        },
+        "item": {
+          "rows": 8,
+          "strict_stock_failures": 8,
+          "fields": [
+            "sample.error"
+          ]
+        }
+      },
+      "strict_typed": true,
+      "stored_run_get": 3,
+      "output_item_get": 8,
+      "output_pages": 3,
+      "negative_fields": [
+        "error",
+        "model",
+        "name",
+        "per_model_usage",
+        "per_testing_criteria_results",
+        "sample.error"
+      ],
+      "transport": "official SDK offline transport over saved JSON values"
+    },
+    "node-6.34.0": {
+      "version": "6.34.0",
+      "decoded_requests": 14,
+      "compiler": "5.9.3",
+      "typed_runs": 3,
+      "typed_items": 8,
+      "original_narrow_types_reproduced": 2,
+      "rejected_malformed": 2,
+      "live_http": false
+    },
+    "node-7.47.0": {
+      "version": "7.47.0",
+      "decoded_requests": 14,
+      "compiler": "5.9.3",
+      "typed_runs": 3,
+      "typed_items": 8,
+      "original_narrow_types_reproduced": 2,
+      "rejected_malformed": 2,
+      "live_http": false
+    }
+  },
+  "new_gpu_starts": 0,
+  "new_device_http_requests": 0,
+  "methods": [
+    "GET /v1/evals/{eval_id}/runs/{run_id}",
+    "GET /v1/evals/{eval_id}/runs/{run_id}/output_items",
+    "GET /v1/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}"
+  ],
+  "real_source": "evidence/serve-eval-score-range-20261207/upgrade.json",
+  "fixture": "tests/fixtures/eval_score_reader_records.json",
+  "python_sdk_replay_requests": 56,
+  "node_sdk_replay_requests": 28,
+  "package_tests": 5,
+  "mutation_controls": 41,
+  "actual_signed_prior_engines": {
+    "previous_default": {
+      "wrapper_manifest_sha256": "486f9d6663f9bd159c83a9579fc7aa587d04d541a1d12e59304fc3c1c5b19d60",
+      "engine_manifest_sha256": "7fbf591798be010e6970deaa6e18c742aaa8020207b7e9fd95af866f8b04afe4",
+      "authenticated_historical_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      }
+    },
+    "primary": {
+      "wrapper_manifest_sha256": "39d8efd3e37f9feefc38001df9c04bef7b94aa71c08225053cbccb70ed9e4ad8",
+      "engine_manifest_sha256": "82bbca8db8f31c8e1640fe6473602c5f112349569f33d3ff035a1d7ff3ab5987",
+      "authenticated_historical_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      }
+    },
+    "fallback": {
+      "wrapper_manifest_sha256": "91f02ef93f89b5a249454f1ee66dc38184881fce5bfb7c399afa2f743ae669f7",
+      "engine_manifest_sha256": "e9c6376d1479a7d0e573bd48f68744628224caed0ffb7e535b0ace532ba8fd86",
+      "authenticated_historical_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f"
+      }
+    }
+  },
+  "tested_package_contains_both_readers": true,
+  "device_engine_changed": false,
+  "device_registration_for_reader": false
+}

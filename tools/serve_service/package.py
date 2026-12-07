@@ -35,6 +35,8 @@ RESPONSE_READERS = {
     'compaction': 'tools/serve_responses/compact_client.py',
     'programmatic_tools': 'tools/serve_responses/program_client.py',
 }
+EVAL_READERS = ('tools/serve_responses/eval_client.py',
+                'tools/serve_responses/eval_client.d.ts')
 APPLICATION_LIMITS = dict(max_object_mib=16, max_client_mib=64, max_total_mib=256,
     max_client_objects=1000, max_total_objects=10000, io_timeout_ms=2000)
 # Absent in historical x-vector-only releases. Keep this behavior declaration
@@ -820,23 +822,43 @@ def response_reader_paths(metadata):
             if responses.get(feature, {}).get('enabled') is True]
 
 
-def verify_response_readers(package, digest):
-    """Check client distribution files without loading the SDK or model."""
+def eval_reader_paths(metadata):
+    capability = metadata.get('chat_protocol', {}).get('evals')
+    if isinstance(capability, dict) and capability.get('endpoint') == '/v1/evals':
+        return EVAL_READERS
+    return ()
+
+
+def _verified_client_files(package, digest):
     package = Path(package).resolve(strict=True)
     require(sha(package/'manifest.json') == digest, 'package manifest changed')
     manifest = read(package/'manifest.json')
     release = package/'q4t.release.json'
     require(sha(release) == manifest['files']['q4t.release.json'],
             'client release metadata changed')
-    paths = response_reader_paths(read(release))
+    metadata = read(release)
+    paths = response_reader_paths(metadata)
     files = manifest.get('response_sdk_readers', {})
-    require(paths and type(files) is dict and set(files) == set(paths),
+    require(type(files) is dict and set(files) == set(paths),
             'package lacks the declared Responses SDK readers')
+    if 'eval_sdk_readers' in manifest:
+        expected = eval_reader_paths(metadata)
+        eval_files = manifest['eval_sdk_readers']
+        require(expected and type(eval_files) is dict and set(eval_files) == set(expected),
+                'package lacks the declared Evals SDK readers')
+        files = {**files, **eval_files}
     for name, expected in files.items():
         path = package/'clients'/name
         require(path == path.resolve(), 'client reader path changed: '+name)
         regular(path)
         require(sha(path) == expected, 'client reader changed: '+name)
+    return files
+
+
+def verify_response_readers(package, digest):
+    """Check client distribution files without loading the SDK or model."""
+    files = _verified_client_files(package, digest)
+    require(files, 'package lacks the declared client readers')
     return files
 
 
@@ -1001,11 +1023,12 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
                    if p.is_file() and not p.is_symlink()}
     require({'config.json', 'tokenizer.json', 'tokenizer_config.json'} <=
             model_files.keys(), 'model metadata incomplete')
-    reader_paths = response_reader_paths(metadata)
+    response_paths = response_reader_paths(metadata)
+    eval_paths = eval_reader_paths(metadata)
     reader_root = ROOT
     retained_readers = None
     parent = ROOT.parent
-    if reader_paths and ROOT.name == 'source' and (parent/'manifest.json').is_file():
+    if (response_paths or eval_paths) and ROOT.name == 'source' and (parent/'manifest.json').is_file():
         # Engine packages own their clients directly. A recovery package
         # authenticates a nested engine manifest containing the reader hashes.
         enclosing = read(parent/'manifest.json')
@@ -1015,9 +1038,12 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
         else:
             reader_package = parent
             expected_manifest = sha(parent/'manifest.json')
-        retained_readers = verify_response_readers(reader_package, expected_manifest)
-        require(set(reader_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
+        retained_readers = _verified_client_files(reader_package, expected_manifest)
+        require(set(response_paths) <= retained_readers.keys(), 'parent lacks requested client readers')
+        # Historical packages can serve Evals without distributing typed readers.
+        eval_paths = [name for name in eval_paths if name in retained_readers]
         reader_root = reader_package/'clients'
+    reader_paths = [*response_paths, *eval_paths]
     target = private_directory(output, repository)
     for name, image in images.items():
         with (target/name).open('xb') as stream:
@@ -1110,7 +1136,10 @@ def prepare(binary, release, model, output, port=8080, restart_limit=0,
             files[name] = sha(dest)
             if retained_readers is not None:
                 require(files[name] == retained_readers[name], 'client reader changed during preparation')
-        manifest['response_sdk_readers'] = files
+        if response_paths:
+            manifest['response_sdk_readers'] = {name: files[name] for name in response_paths}
+        if eval_paths:
+            manifest['eval_sdk_readers'] = {name: files[name] for name in eval_paths}
     if policy_raw is not None:
         manifest['version'] = 4
         manifest['client_policy'] = cp.binding(policy_raw)

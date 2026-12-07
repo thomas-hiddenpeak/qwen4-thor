@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A12、Q01、Q02 的 Evals 客户端校验已覆盖详情和分页。已在六版 SDK 复核成功记录和可空字段，原设备包的签名与客户端清单已独立核对。 [客户端回执](evidence/serve-eval-score-range-20261207/strict-clients.json)
+
 A08、R06、Q01 和 Q02 的发行组合已完成实机短验。两个程序均拦截对旧错误定义的新 Run，保留原有成功记录。 [最终组合回执](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-managed.json)
 
 Q02 已核对新主包和独立回退包的主、轻容量。设备发行前还须验证这两个包之间的监护切换。 [新主包容量](evidence/serve-eval-score-range-20261207/eval-run-frozen-range-capacity.json)
