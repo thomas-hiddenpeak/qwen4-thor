@@ -1,0 +1,67 @@
+{
+  "scope": "Optional Chat client packaging and installation from real qualified primary and fallback binaries",
+  "parent_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/373",
+  "parent_engine_manifests": {
+    "primary": "6f7ff8c1cc816f1a1b3b138905d49025a278be7cfe480285621bc0039f01fac8",
+    "fallback": "82a3edabab61f8b6d4844877ba7cc21e7cc85608e147655fea0af7e14bf710fc"
+  },
+  "installed": {
+    "primary": {
+      "before": "6f7ff8c1cc816f1a1b3b138905d49025a278be7cfe480285621bc0039f01fac8",
+      "engine": "5d1c1d301d8db9abd30ac8638f33b799c0be33aa43e0b8e78e4b0e3e5dfe9950",
+      "binary": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+      "install_sha": "5d1c1d301d8db9abd30ac8638f33b799c0be33aa43e0b8e78e4b0e3e5dfe9950",
+      "verified_reader_files": 10,
+      "chat_sdk_readers_version": 2,
+      "chat": {
+        "tools/examples/chat_client.py": "7a12545a7f915963c7f42faaa236bbea731b80db4f797f365208204545614263",
+        "tools/examples/deadline_http.py": "6fd8625e3705e269a255eb3b791bf7c77ac4dde7fed41a11c3106cc0da0ed792",
+        "tools/examples/js/chat_client.mjs": "b5cbbc5db02f5456f504a7bc4ed6d38d2df1c45bb6a99b98a582d48d1c9fc841",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+      },
+      "old_chat_files": 2,
+      "wire_records": 7,
+      "wav_pcm_mp3_tracks": 7,
+      "replay_sha256": "36a636f0922d3c97786b205478ec253d55b185903fe758ad68fc83148a6b6203",
+      "installed_from_real_parent": true,
+      "model_starts": 0
+    },
+    "fallback": {
+      "before": "82a3edabab61f8b6d4844877ba7cc21e7cc85608e147655fea0af7e14bf710fc",
+      "engine": "f130a2874edf81136d6ecb6170d21411b66c733cff98c672c5fb6a4653f22ddc",
+      "binary": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+      "install_sha": "f130a2874edf81136d6ecb6170d21411b66c733cff98c672c5fb6a4653f22ddc",
+      "verified_reader_files": 10,
+      "chat_sdk_readers_version": 2,
+      "chat": {
+        "tools/examples/chat_client.py": "7a12545a7f915963c7f42faaa236bbea731b80db4f797f365208204545614263",
+        "tools/examples/deadline_http.py": "6fd8625e3705e269a255eb3b791bf7c77ac4dde7fed41a11c3106cc0da0ed792",
+        "tools/examples/js/chat_client.mjs": "b5cbbc5db02f5456f504a7bc4ed6d38d2df1c45bb6a99b98a582d48d1c9fc841",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+      },
+      "old_chat_files": 2,
+      "wire_records": 7,
+      "wav_pcm_mp3_tracks": 7,
+      "replay_sha256": "36a636f0922d3c97786b205478ec253d55b185903fe758ad68fc83148a6b6203",
+      "installed_from_real_parent": true,
+      "model_starts": 0
+    }
+  },
+  "package_source_sha256": "b617fb2d6ef492464e5a56c8a1eb45cb3d5a885d87d8c7867958bbe395a7b03c",
+  "targeted_package_cases": 7,
+  "package_tests_sha256": "60069e357f93f1761553d0f075b45f3f0bb9f73ff05a0206c6899576b3376776",
+  "source_anchor_check": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "native_business": "retained audio replay",
+  "model_starts": 0,
+  "registered": false
+}

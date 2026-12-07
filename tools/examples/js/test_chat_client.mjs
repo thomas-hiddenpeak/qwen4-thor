@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
+import { validateRead } from './project_profile.mjs';
 import { ChatClient, ProtocolError, parseJson, parseJsonWire, parseSseWire,
   prepareToolCalls, appendToolResults, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
@@ -30,6 +31,60 @@ function jsonResponse(message = { role: 'assistant', content: '中文710003' }, 
   return { id: ID, model: MODEL, created: 42, object: 'chat.completion', usage: COUNTS,
     choices: [{ index: 0, message, finish_reason: finish, logprobs: null }] };
 }
+test('Chat audio JSON and SSE preserve bytes and transcript, and history uses the ID', () => {
+  const audio = { id: 'audio_turn-1', expires_at: 42, transcript: '早安', data: 'AAEC/w==' };
+  for (const content of [null, audio.transcript]) {
+    const msg = { role: 'assistant', content, audio };
+    const left = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg)))).result;
+    const frames = [event({ role: 'assistant', content }), event({ audio: { id: audio.id } }),
+      event({ audio: { transcript: '早', data: 'AA' } }),
+      event({ audio: { transcript: '安', data: 'EC/w==' } }), event({ audio: { expires_at: 42 } }),
+      event({}, 'stop'), { ...event({}), choices: [], usage: COUNTS }];
+    const right = parseSseWire(encode(frames)).result;
+    assert.deepEqual(left.message, msg);
+    assert.deepEqual(right.message, msg);
+    const history = [{ role: 'user', content: '问候' }];
+    assert.deepEqual(appendFinal(history, right),
+      [...history, { role: 'assistant', content, audio: { id: audio.id } }]);
+    assert.deepEqual(right.message.audio, audio);
+    assert.equal(history.length, 1);
+  }
+});
+
+test('Chat audio rejects changed metadata, damaged data and incomplete streams', () => {
+  const audio = { id: 'audio_one', expires_at: 42, transcript: 'hello', data: 'AQ==' };
+  for (const change of [{ id: 'other' }, { id: 'audio_a\n' }, { expires_at: true },
+    { expires_at: 2 ** 53 }, { data: 'AQ==@@' }, { data: 'AR==' }, { data: '' },
+    { transcript: null }, { unknown: 0 }]) {
+    const msg = { role: 'assistant', content: null, audio: { ...audio, ...change } };
+    assert.throws(() => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg)))), ProtocolError);
+  }
+  const frames = parts => [event({ role: 'assistant' }), ...parts.map(a => event({ audio: a })),
+    event({}, 'stop'), { ...event({}), choices: [], usage: COUNTS }];
+  for (const delta of [{ id: 'audio_conflict' }, { expires_at: 41 }, {}, { other: 1 }])
+    assert.throws(() => parseSseWire(encode(frames([audio, delta]))), ProtocolError);
+  for (const field of Object.keys(audio)) {
+    const { [field]: missing, ...partial } = audio;
+    assert.throws(() => parseSseWire(encode(frames([partial]))), ProtocolError);
+  }
+  assert.throws(() => parseSseWire(encode(frames([audio]), false)), ProtocolError);
+});
+
+test('audio-only usage preserves counts and rejects inconsistent synthesis detail', () => {
+  const counts = { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30,
+    completion_tokens_details: { audio_tokens: 6 }, prompt_tokens_details: { audio_tokens: 2 },
+    q4t_audio_synthesis: { input_tokens: 3, output_tokens: 7 } };
+  const read = usage => parseJsonWire(Buffer.from(JSON.stringify({ ...jsonResponse(), usage }))).result;
+  assert.deepEqual(read(counts).usage, counts);
+  for (const change of [
+    { completion_tokens_details: { audio_tokens: 8 } }, { prompt_tokens_details: { audio_tokens: 21 } },
+    { q4t_audio_synthesis: { input_tokens: 21, output_tokens: 7 } },
+    { q4t_audio_synthesis: { input_tokens: true, output_tokens: 7 } },
+    { q4t_audio_synthesis: { input_tokens: 3 } },
+    { q4t_thinking_budget: { limit: 1, consumed: 0, forced_closure_tokens: 0 } },
+  ]) assert.throws(() => read({ ...counts, ...change }), ProtocolError);
+});
+
 function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey } = {}) {
   const requests = [];
   return { requests, api: new ChatClient(OpenAI, { timeoutMs, apiKey,
@@ -247,13 +302,24 @@ test('whole batch validation rejects a later unknown tool before execution', () 
 for (const [name, mutate] of [
   ['duplicate ID', msg => { msg.tool_calls[1].id = 'a'; }],
   ['incomplete argument', msg => { msg.tool_calls[0].function.arguments = '{"a":'; }],
-  ['rounded argument', msg => { msg.tool_calls[0].function.arguments = '{"start_line":1.0000000000000000001}'; }],
   ['wrong terminal', msg => { msg.tool_calls = []; }]]) {
   test('tool completion rejects ' + name, () => {
     const msg = toolMessage(); mutate(msg);
     assert.throws(() => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'tool_calls')))));
   });
 }
+
+test('fractional tool argument retains its lexeme and fails an integer-only tool', () => {
+  const msg = toolMessage();
+  const literal = '1.0000000000000000001';
+  msg.tool_calls[0].function.arguments =
+    `{"path":"docs/MODEL.md","start_line":${literal},"line_count":1}`;
+  const result = parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg, 'tool_calls')))).result;
+  const calls = prepareToolCalls(result, { read: () => {} });
+  assert.ok(calls[0].arguments.start_line instanceof ExactJsonNumber);
+  assert.equal(calls[0].arguments.start_line.lexeme, literal);
+  assert.throws(() => prepareToolCalls(result, { read: validateRead }), ProtocolError);
+});
 
 for (const status of [400, 503]) {
   test('SDK HTTP ' + status + ' error retains code/param with zero retries', async () => {

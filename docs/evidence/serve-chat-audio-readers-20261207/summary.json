@@ -1,0 +1,23 @@
+{
+  "scope": "Python and Node client output and assistant history projection",
+  "acceptance": "source CPU replay of retained native HTTP",
+  "qa": {
+    "python_cases": 55,
+    "node_cases": 58,
+    "node_sdk": "7.47.0",
+    "response_records": 7,
+    "successful_responses": 6,
+    "decoded_choices": 7,
+    "incomplete_audio_streams_rejected": 1
+  },
+  "inputs": {
+    "tools/examples/chat_client.py": "7a12545a7f915963c7f42faaa236bbea731b80db4f797f365208204545614263",
+    "tools/examples/js/chat_client.mjs": "b5cbbc5db02f5456f504a7bc4ed6d38d2df1c45bb6a99b98a582d48d1c9fc841",
+    "docs/serve-input-semantics-v1.json": "a456cfc4dcb8e0588222360342b6d20c6d99f6d028c61e1c5093bd2cdde8484d"
+  },
+  "real_outputs_sha256": "36a636f0922d3c97786b205478ec253d55b185903fe758ad68fc83148a6b6203",
+  "original_rejections_sha256": "1a98b668fe4b8c8c7836fddac666bea7ddbdbd100e4772d08543db48c51dbc87",
+  "contract_generator_check": true,
+  "new_model_loads": 0,
+  "installed_release_verified_for_these_changes": false
+}

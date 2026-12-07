@@ -1,0 +1,82 @@
+{
+  "archive_sha256": "d7f5a4c1bbe1b0aa8057b8e5a291321956fbf9ecc4bcee33304852a9e54eea22",
+  "records": [
+    {
+      "wire": "chat-http-06/json.wire",
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4",
+      "verified": [
+        {
+          "asset": "json-0.wav",
+          "bytes": 115244,
+          "sha256": "4b71ea245be97ca9d2d3f85b0f67594d46a71f9cb2a5bf41cfacaa06efaf0126"
+        }
+      ]
+    },
+    {
+      "wire": "chat-http-06/python.wire",
+      "sha256": "4df70264d4e84d77aaaa541c6837d7937a5aa625a5fb516ada6f946fe34e313b",
+      "verified": [
+        {
+          "asset": "python-0.pcm",
+          "bytes": 126720,
+          "sha256": "51f6876be6438e8479bfd12ab222e2161fdea9c2f1c06d450d1cef8e9c2a041d"
+        }
+      ]
+    },
+    {
+      "wire": "chat-http-06/javascript.wire",
+      "sha256": "c60061c8994983cf2b345eeb15180c57a38d9cc8700863efe8e6b8f91897f222",
+      "verified": [
+        {
+          "asset": "javascript-0.mp3",
+          "bytes": 30336,
+          "sha256": "bf72608db94161478f4e381b77a4520683a6435bf58aa7c934392a2f3688a712"
+        }
+      ]
+    },
+    {
+      "wire": "chat-http-06/schema.wire",
+      "sha256": "a074f0026666fdba1383180fcdbaedae5196e73c511206a06d27cf9b5360ac79",
+      "verified": [
+        {
+          "asset": "schema-0.mp3",
+          "bytes": 26496,
+          "sha256": "69ff844b4b890487d58d96eec48f2ae6ca78a4cf12c41c3dc31a29b72c125d75"
+        },
+        {
+          "asset": "schema-1.mp3",
+          "bytes": 26496,
+          "sha256": "69ff844b4b890487d58d96eec48f2ae6ca78a4cf12c41c3dc31a29b72c125d75"
+        }
+      ]
+    },
+    {
+      "wire": "chat-http-07/json.wire",
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4",
+      "verified": [
+        {
+          "asset": "json-0.wav",
+          "bytes": 115244,
+          "sha256": "4b71ea245be97ca9d2d3f85b0f67594d46a71f9cb2a5bf41cfacaa06efaf0126"
+        }
+      ]
+    },
+    {
+      "wire": "chat-http-07/stored-audio.wire",
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4",
+      "verified": [
+        {
+          "asset": "json-0.wav",
+          "bytes": 115244,
+          "sha256": "4b71ea245be97ca9d2d3f85b0f67594d46a71f9cb2a5bf41cfacaa06efaf0126"
+        }
+      ]
+    },
+    {
+      "wire": "chat-http-06/cancel.wire",
+      "sha256": "fb6ecc254992fb6ed0e6dfa45737b50d37dd09786e80382564290b972419657c",
+      "python_error": "missing DONE or incomplete SSE event at EOF",
+      "node_error": "incomplete SSE terminal"
+    }
+  ]
+}

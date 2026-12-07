@@ -1,0 +1,47 @@
+{
+  "archive_sha256": "d7f5a4c1bbe1b0aa8057b8e5a291321956fbf9ecc4bcee33304852a9e54eea22",
+  "records": [
+    {
+      "wire": "chat-http-06/json.wire",
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4",
+      "python_error": "unsupported message field",
+      "node_error": "reasoning usage mismatch"
+    },
+    {
+      "wire": "chat-http-06/python.wire",
+      "sha256": "4df70264d4e84d77aaaa541c6837d7937a5aa625a5fb516ada6f946fe34e313b",
+      "python_error": "unsupported delta field",
+      "node_error": "unsupported object field"
+    },
+    {
+      "wire": "chat-http-06/javascript.wire",
+      "sha256": "c60061c8994983cf2b345eeb15180c57a38d9cc8700863efe8e6b8f91897f222",
+      "python_error": "unsupported message field",
+      "node_error": "reasoning usage mismatch"
+    },
+    {
+      "wire": "chat-http-06/schema.wire",
+      "sha256": "a074f0026666fdba1383180fcdbaedae5196e73c511206a06d27cf9b5360ac79",
+      "python_error": "unsupported message field",
+      "node_error": "reasoning usage mismatch"
+    },
+    {
+      "wire": "chat-http-07/json.wire",
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4",
+      "python_error": "unsupported message field",
+      "node_error": "reasoning usage mismatch"
+    },
+    {
+      "wire": "chat-http-07/stored-audio.wire",
+      "sha256": "6a4a3d1462d00ece8c7c83e0f7fc59c53809a9b69d0bd42d3909a5023cf800c4",
+      "python_error": "unsupported message field",
+      "node_error": "reasoning usage mismatch"
+    },
+    {
+      "wire": "chat-http-06/cancel.wire",
+      "sha256": "fb6ecc254992fb6ed0e6dfa45737b50d37dd09786e80382564290b972419657c",
+      "python_error": "unsupported delta field",
+      "node_error": "unsupported object field"
+    }
+  ]
+}

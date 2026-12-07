@@ -46,6 +46,8 @@ e6fdd13b不变。
 
 ## 接口与职责
 
+Chat 返回音频时，Python 和 Node 的完整响应均可从 `message.audio` 读取 Base64 数据、转写、ID 和有效期。使用 `append_final` 或 `appendFinal` 续写会话，客户端会把音频投影为 `{"id": "audio_…"}`，已接收的完整响应仍可保存或播放。流式响应在结束标记和用量均到齐后才返回。[实机音频回放](evidence/serve-chat-audio-readers-20261207/summary.json)
+
 [chat_client.py](../tools/examples/chat_client.py)只用Python标准库，要求
 Python 3.11或更新版本。面向本项目的单choice、greedy、解析messages
 协议；不是通用OpenAI SDK，也不直接适配当前vLLM业务端点。
