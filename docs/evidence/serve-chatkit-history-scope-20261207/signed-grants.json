@@ -1,0 +1,112 @@
+{
+  "scope": "CPU native issuance and authenticated reads across separate processes on restored private stores",
+  "engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+  "client_source": "9cbdefab3b0342255903d60bda9b79ac0a26bd80474a780c4414662e3745f34c",
+  "test_binary": "1e900bc81fd3957c8efde9bfb69613e1c1a73ff0ee32e26f4e8a3493c08ee9e1",
+  "original_failed_check": {
+    "status": "original_check_failed",
+    "cause": "The fixture required every private restored header to stay byte-identical. Three successful session creations opened the registered action definition using Files::Open and BinaryStore; only its file record revision advanced.",
+    "files_compared": 13,
+    "unchanged": 12,
+    "old_file_sha256": "11891d9fb0be4719a0187abc47159a01a7c7a8f198a230f3e38ab5934046647b",
+    "new_file_sha256": "934d688550a94824b4d312db833af3fbaa47dee518f1c9e254536edb6821cb74",
+    "old_revision": 3,
+    "new_revision": 6,
+    "other_fields_equal": true,
+    "source_updated": false,
+    "model_starts": 0
+  },
+  "model_starts": 0,
+  "roles": {
+    "primary": {
+      "issued_grants": 3,
+      "credential_ids": [
+        "cksess_3a3228d31245547fc91e9d4769b812380a1019a5883874e7d26ebea39406f0f0",
+        "cksess_e84e6557eb2e01da5ab162a292ff80df873a6eaab684725d03452a1243a5bb1d",
+        "cksess_4356abb733ee1abd287f82a320d02c2a9fdd70fd3abaee33be7bd03464f5f39b"
+      ],
+      "original_thread": "cthr_5ca23b789e2d2a1af4e7c215c64d8f4f",
+      "original_items": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616"
+      ],
+      "registered_revision_read": 704,
+      "decisions": {
+        "redeem_0": 200,
+        "redeem_1": 200,
+        "redeem_2": 200,
+        "reader": 200,
+        "reader_list": 200,
+        "archive_narrow": 404,
+        "archive_narrow_list": 200,
+        "archive_wide": 503,
+        "archive_wide_list": 503,
+        "archive_recent": 200,
+        "archive_foreign": 404,
+        "foreign_credential": 401,
+        "public_id": 401
+      },
+      "decisions_sha256": "56cd212822dc769bfe8dbb27c6d921dce97a812e2b48afb41efec89116879b16",
+      "immutable_source_files": 11,
+      "unchanged_restored_files": 12,
+      "all_restored_files_unchanged_on_redemption": true,
+      "action_definition": {
+        "before": 3,
+        "after_mint": 6,
+        "data_unchanged": true
+      }
+    },
+    "light": {
+      "issued_grants": 3,
+      "credential_ids": [
+        "cksess_6e2e9b059c0a551692208b5f6348347a6928e46d5657b6a716b9e0319e18c03c",
+        "cksess_843b67c9f0bf2a522db25a4d9f79a289855441c0b8c9a9855b6da41e934cc53c",
+        "cksess_29fdf612d2ed9d70cfbc555e0b385428b70f96cbcb45819e70ea05b952c14865"
+      ],
+      "original_thread": "cthr_5ece4e12c3c4036edc99a90aa2e2efb8",
+      "original_items": [
+        "item_8d532f36dc8edee022c28730b290c08c",
+        "msg_75423fa0007574f2dc3be4d149259a86",
+        "item_af5cfc3e7740b84d5e343bd148b3fd95",
+        "msg_2ebb790a72f70beb65798975c762f50e"
+      ],
+      "registered_revision_read": 704,
+      "decisions": {
+        "redeem_0": 200,
+        "redeem_1": 200,
+        "redeem_2": 200,
+        "reader": 200,
+        "reader_list": 200,
+        "archive_narrow": 404,
+        "archive_narrow_list": 200,
+        "archive_wide": 503,
+        "archive_wide_list": 503,
+        "archive_recent": 200,
+        "archive_foreign": 404,
+        "foreign_credential": 401,
+        "public_id": 401
+      },
+      "decisions_sha256": "ab52063f22e2d845b84eb4ec66fd31a02e714068324a139a26145e57b651cd97",
+      "immutable_source_files": 11,
+      "unchanged_restored_files": 12,
+      "all_restored_files_unchanged_on_redemption": true,
+      "action_definition": {
+        "before": 3,
+        "after_mint": 6,
+        "data_unchanged": true
+      }
+    }
+  },
+  "source_gzip_sha256": "55bdc44144a886b1dad0151f49a1528c4fd301cb6f5d26a83a706734a8f6eb82",
+  "transport": "application handlers and object-store IPC",
+  "test_issuer": "Fixed values used only for private CPU fixtures",
+  "provenance": {
+    "original_business": "658575a7b89513ef9660cc4915217ba5cd78d005f4f46c5932fe0522b14f71d8",
+    "workflow_open": "src/server/chatkit_actions.cpp",
+    "file_pin": "src/server/files.cpp",
+    "fixture": "2db53ead52ee317d5fb01cbd3316d045c2bead7169279806813f90036e117efa",
+    "sdk_recovery_actor": "6622a290b85d22c29b26b84d497019d19f3e9c66a73b0a98b28ba1549d6c87a0"
+  }
+}

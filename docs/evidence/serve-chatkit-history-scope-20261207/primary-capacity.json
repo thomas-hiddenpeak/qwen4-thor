@@ -1,0 +1,67 @@
+{
+  "scope": "ChatKit history visibility and filtered user isolation",
+  "source": "36fe65bc0611c08385466088147947dcb1dfb23c",
+  "status": "qualified_sealed",
+  "installed_at_test": 706,
+  "previous_native": "fd93e8f7a28911cc6fde6a0d55bc30d0039a271b310e2a59ca09a1e6a19dd012",
+  "native": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+  "protocol": "bbcea002bdb56ee32b68cd877e5cbe5be932212d866a67f700f0dd01c2fc20a6",
+  "manifest": "ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35",
+  "predecessor_manifest": "d529a46beaff941371cb0d434c581b771d91eca3defccd7796f919667361ca53",
+  "strict_evals_clients": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+    "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf"
+  },
+  "capacity_witnesses": {
+    "primary": "60372899987314227efa88d09829fa840bac74d0db0ceb31a167efdea30cc522",
+    "light": "4415d41a1127fbd55e7a99c65432c6d84700341e921d6670fd080f97c66e127a"
+  },
+  "signed_profiles": {
+    "primary": "981abf73c96c2272d22ac5b0a196716b89d579b9390d6ba3e4034f77e2e6ca83",
+    "light": "1f51aa279f824c50d85bbc837363222326ffdb628dab6f743cd79aab01fca7cc"
+  },
+  "predecessor_profiles": {
+    "primary": "1fb846f3c1b9713f80e95f661b12f5a162917f1bbee166ba8e952efcfcb45b96",
+    "light": "691946a6b726a517d3825516a504c692d29f4ce703fef816c9e1ba115137a846"
+  },
+  "reconstructed": true,
+  "negative_controls": {
+    "primary/lost-client-outcome": "ChatKit history visibility differs from this capacity",
+    "primary/wrong-retained-program": "ChatKit history visibility differs from this capacity",
+    "primary/missing-role-observation": "ChatKit history visibility differs from this capacity",
+    "primary/missing-physical-start": "ChatKit history visibility differs from this capacity",
+    "primary/wrong-command": "ChatKit history visibility differs from this capacity",
+    "primary/wrong-capability": "ChatKit history visibility differs from this capacity",
+    "primary/changed-default": "ChatKit history visibility differs from this capacity",
+    "primary/absent-prior-read": "ChatKit history visibility differs from this capacity",
+    "primary/other-lease": "ChatKit history visibility differs from this capacity",
+    "primary/failed-cleanup": "ChatKit history visibility differs from this capacity",
+    "primary/absent-receipt": "ChatKit history visibility differs from this capacity",
+    "primary/other-scope": "profile evidence identity differs",
+    "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+    "light/lost-client-outcome": "ChatKit history visibility differs from this capacity",
+    "light/wrong-retained-program": "ChatKit history visibility differs from this capacity",
+    "light/missing-role-observation": "ChatKit history visibility differs from this capacity",
+    "light/missing-physical-start": "ChatKit history visibility differs from this capacity",
+    "light/wrong-command": "ChatKit history visibility differs from this capacity",
+    "light/wrong-capability": "ChatKit history visibility differs from this capacity",
+    "light/changed-default": "ChatKit history visibility differs from this capacity",
+    "light/absent-prior-read": "ChatKit history visibility differs from this capacity",
+    "light/other-lease": "ChatKit history visibility differs from this capacity",
+    "light/failed-cleanup": "ChatKit history visibility differs from this capacity",
+    "light/absent-receipt": "ChatKit history visibility differs from this capacity",
+    "light/other-scope": "profile evidence identity differs",
+    "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+  },
+  "targeted_business": "11b05c1b64647707fb27762e9325c7f43b6d728d7e9a230564b4e4007251e9f8",
+  "source_units": {
+    "src/server/chatkit_thread_state.cpp": "b6ad3b9b22c81ef5a7c9686e3b823ecc035c4f4dc452c9aa5386e4bc17d39fd9",
+    "src/server/chatkit_thread_state.h": "642ae314c726ea262293fc5cc1f687cb8d49a0d8faac7357c88f31ce5770d5ad",
+    "src/server/chatkit_threads.cpp": "b2b698f329acd4a91f3b9704b6a6fdaf89e840a4a3010f2f1928ad6708ad7974"
+  },
+  "reader_sha256": "1202698a9adc578fa3d10d2644f9cab9c04717fb6cadbc8a65bec3fecc85fb4a",
+  "ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+  "issued": false
+}

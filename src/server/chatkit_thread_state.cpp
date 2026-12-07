@@ -132,9 +132,10 @@ ObjectReply CheckStoredClientCalls(ObjectStore& objects,
 bool Owns(const Json& data, const Grant& grant) {
   const auto& session = *grant.data.Find("session");
   const auto* thread = data.Find("thread");
+  const auto* user = thread ? thread->Find("user") : nullptr;
   const bool own = data.GetString("created_by") == grant.session;
   const auto& history = *session.Find("chatkit_configuration")->Find("history");
-  return thread && thread->GetString("user") == session.GetString("user") &&
+  return user && user->IsString() && user->str == session.GetString("user") &&
          data.GetString("workflow") ==
              session.Find("workflow")->GetString("id") &&
          (own || (history.GetBool("enabled") && !data.GetBool("session_only")));
@@ -397,7 +398,7 @@ ObjectReply ProjectOutput(const Json& response, const std::string& id,
 }
 
 ObjectReply BrowserHistory(ObjectStore& objects, const StateAccess& access,
-                           const Grant& grant) {
+                           const Grant& grant, std::string_view only_id) {
   const auto& session = *grant.data.Find("session");
   const auto& history = *session.Find("chatkit_configuration")->Find("history");
   const auto limit = history.GetInt("recent_threads", -1);
@@ -408,7 +409,8 @@ ObjectReply BrowserHistory(ObjectStore& objects, const StateAccess& access,
   scan.scope = access.scope;
   scan.limit = 100;
   scan.descending = true;
-  auto rows = Array();
+  ObjectReply result;
+  result.value = Array();
   for (;;) {
     auto page = objects.Execute(scan, access.deadline, access.cancelled);
     if (!page.ok()) return page;
@@ -416,16 +418,19 @@ ObjectReply BrowserHistory(ObjectStore& objects, const StateAccess& access,
     if (!records) return Corrupt();
     for (const auto& record : records->array) {
       const auto* data = record.Find("data");
-      ChatPlanError error;
-      if (!data || !data->Find("thread") ||
-          !ValidateChatKit(*data->Find("thread"), "thread", &error) ||
-          data->Find("thread")->GetString("id") != record.GetString("id"))
-        return Corrupt();
-      if (!Owns(*data, grant)) continue;
+      if (!data || !Owns(*data, grant)) continue;
       if (data->GetString("created_by") != grant.session && limit >= 0 &&
           prior++ >= limit)
         continue;
-      rows.array.push_back(*data->Find("thread"));
+      const auto id = record.GetString("id");
+      if (!only_id.empty() && id != only_id) continue;
+      const auto& thread = *data->Find("thread");
+      ChatPlanError error;
+      if (thread.GetString("id") != id ||
+          !ValidateChatKit(thread, "thread", &error))
+        return Corrupt();
+      result.value.array.push_back(thread);
+      if (!only_id.empty()) return result;
     }
     if (!page.value.GetBool("has_more")) break;
     const auto next = page.value.GetString("last_id");
@@ -433,9 +438,7 @@ ObjectReply BrowserHistory(ObjectStore& objects, const StateAccess& access,
     scan.after = next;
   }
   // PageAssistantRows consumes creation order, reversing it for desc.
-  std::ranges::reverse(rows.array);
-  ObjectReply result;
-  result.value = std::move(rows);
+  std::ranges::reverse(result.value.array);
   return result;
 }
 
@@ -450,11 +453,6 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
     auto found = objects.Execute(read, access.deadline, access.cancelled);
     if (!found.ok()) return found;
     auto& data = Field(found.value, "data");
-    const auto* thread = data.Find("thread");
-    ChatPlanError error;
-    if (!thread || !ValidateChatKit(*thread, "thread", &error) ||
-        thread->GetString("id") != id || !data.GetArray("items"))
-      return Corrupt();
     if (grant) {
       if (!Owns(data, *grant)) return Missing();
       const auto& history = *grant->data.Find("session")
@@ -462,14 +460,16 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
                                  ->Find("history");
       if (data.GetString("created_by") != grant->session &&
           history.GetInt("recent_threads", -1) >= 0) {
-        auto visible = BrowserHistory(objects, access, *grant);
+        auto visible = BrowserHistory(objects, access, *grant, id);
         if (!visible.ok()) return visible;
-        if (std::ranges::none_of(visible.value.array, [&](const Json& t) {
-              return t.GetString("id") == id;
-            }))
-          return Missing();
+        if (visible.value.array.empty()) return Missing();
       }
     }
+    const auto* thread = data.Find("thread");
+    ChatPlanError error;
+    if (!thread || !ValidateChatKit(*thread, "thread", &error) ||
+        thread->GetString("id") != id || !data.GetArray("items"))
+      return Corrupt();
     auto checked = CheckStoredClientCalls(objects, access, &data);
     if (!checked.ok()) return checked;
     const auto pending = data.GetString("pending_response");

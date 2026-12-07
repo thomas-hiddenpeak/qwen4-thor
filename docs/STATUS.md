@@ -1,6 +1,17 @@
 # 当前状态（2026-12-07）
 
+一次受控网关故障触发监护器切换到另一份已验收封包。切换前签发的三张浏览器凭据继续生效，真实线程的四个原始条目保留，前后两次续聊后共有八个条目。两次回答均返回此前查询的发行号 704，独立流式对话答出 42。切换短验共两次模型启动、25 条请求。独立回退包另以一次启动、14 条请求完成验收。 长稳和整机 NVML 冷启动入口已核对。 [切换实测](evidence/serve-chatkit-history-scope-20261207/candidate-managed.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/retained-managed.json) · [运维检查](evidence/serve-chatkit-history-scope-20261207/operator-checks.json)
+
+主包与独立回退包各在常规和轻容量配置下通过原生 TLS 业务短验。四次启动共 84 条业务请求。每种配置均可访问健康对话，窗口外的归档线程返回 404，可见范围内的损坏记录返回 503。两包均从历史线程续答原发行号 704，保留原四条消息并新增两条。四版 Python 和两版 Node SDK 分别读回 24 个真实管理响应。设备短验时登记为 rev706。 [业务短验](evidence/serve-chatkit-history-scope-20261207/business.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/fallback-business.json) · [客户端读取](evidence/serve-chatkit-history-scope-20261207/sdk-readback.json)
+
+主、轻两个实际模型就绪后分别检查了 23 和 23 个 GPU 设备描述符，内核在这些描述符上均未报告标准 DRM 内存字段。 两次采样均复用 ChatKit 短验。单进程物理硬限额仍待平台实证。 [内核与 NVML 实测](evidence/serve-resource-drm-fdinfo-20261207/device.json)
+
 Thor 已登记 rev706。新主程序和独立自动回退程序都执行 ChatKit 的锁定、关闭和重新开放规则。实机网关故障后，回退程序继续拒绝四种输入，重新开放后从原线程答出当时的发行号 704。原 rev704 主包及其发行记录保留供人工回退。登记时服务为 STOPPED，启动模型 0 次，13 份客户与恢复文件逐字节一致。用户执行的 24 小时长稳与暂缓的 NVML 冷启动均已预检。四版官方 Python SDK 在严格验证模式下、两版 Node SDK 通过公开方法，均逐字段读回锁定状态和两页线程历史，并将外部客户的 404 抛为未找到异常。六版共离线回放 30 条已捕获的管理响应。 [六版客户端](evidence/serve-chatkit-thread-status-20261207/managed-six-sdk.json) [发行与回退回执](evidence/serve-chatkit-thread-status-20261207/issued.json)
+R08 的运维工具可以按模型进程身份读取 Linux 显卡文件描述符公开的内存计数。五项 CPU 用例通过，覆盖缺值、实测零值、计量单位、读取上限与进程身份。采样程序缺失、超时或无法写入时，被观察的子进程均可正常退出。 已排入下一次模型业务短验，按进程实测内核返回的字段。 [CPU 记录](evidence/serve-resource-drm-fdinfo-20261207/cpu.json)
+
+从两份真实项目对话的私有副本中各签发三张浏览器凭据，签发进程退出后，由新进程打开同一对象库。26 项读取和授权判断通过。两个读取器均保留原四个条目 ID，错误客户和公开会话 ID 均返回 401。归档窗口外返回 404，窗口内损坏记录返回 503。 [跨进程凭据回执](evidence/serve-chatkit-history-scope-20261207/signed-grants.json)
+
+ChatKit 的用户筛选现在先确定记录归属，再校验可见线程的内容。用真实保留的项目对话和两条测试归档记录复核时，旧程序在 12 个应用入口调用上均返回 503。修复后，6 个健康读取成功，2 个不可见线程返回 404，4 个确实包含损坏记录的读取保留 503。同一用户即使能看到损坏记录，仍可直接打开自己的健康线程。6 项针对性 CPU 用例通过，Thor 常规发行配置构建零警告。 [CPU 记录](evidence/serve-chatkit-history-scope-20261207/cpu.json)
 
 前台 Responses 的写入回执丢失用例原先允许 100 毫秒用于整个对象写入。一次远端任务在首次写入落盘前耗尽时限，后续读取返回 404。在 Thor 上仅延迟第一份 Response 的文件同步 300 毫秒，旧用例复现了同一失败。修复后的用例在已发布记录可见时中断等待，再从对象库读回失败终态，核对一次回收、零次模型执行。常规与慢写入各连续通过三次，另两项回执恢复用例通过。 [CPU 回执](evidence/serve-chatkit-thread-status-20261207/foreground-receipt-check.json)
 

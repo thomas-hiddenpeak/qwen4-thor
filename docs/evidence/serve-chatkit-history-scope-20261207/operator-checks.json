@@ -1,0 +1,43 @@
+{
+  "source_commit": "f2f1e5da12e337b17dbefe64a0bbc409278f5f4f",
+  "primary": "ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35",
+  "fallback": "f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0",
+  "prior_installed_revision": 706,
+  "candidate_service_sha256": "5e8e230f8df2c7574cd8dfd9caffe34b81c1d63b9cbe96c559ab924360023bd1",
+  "rollback_service_sha256": "1c14ec80e6df47ca83c568cb6714023f2e57f24172874f756d41908e60833d9e",
+  "verified_fallback_source": {
+    "parent": "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+    "tree": "8c4c83cdb958dbc16e85c486220ddc409a12201b",
+    "source": "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+    "patch_sha256": "7dc804270598c899d9a96d3dc7b14a0786b51b5e831785d54714164fd45f1e6c"
+  },
+  "user_day": {
+    "plan_sha256": "6fdd98a82af0380b98630b2c2893f80c94eee4bcd19b0f657daf2ebf88473c45",
+    "checked": true,
+    "executed_hours": 0
+  },
+  "deferred_cold": {
+    "plan_sha256": "c1afb59afc630ab4a3ce8ac223c5d0d4b5a04d4c54f7c132230a5c8369dbb7d8",
+    "checked": true,
+    "actually_executed": false
+  },
+  "signed_method_declarations": {
+    "primary": 219,
+    "fallback": 219
+  },
+  "required_methods": 231,
+  "resource_dependent_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ]
+}

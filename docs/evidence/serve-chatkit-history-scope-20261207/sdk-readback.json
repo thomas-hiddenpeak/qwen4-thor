@@ -1,0 +1,289 @@
+{
+  "scope": "Strict Python/native Node management readback of actual TLS responses",
+  "model_starts": 0,
+  "network_requests": 0,
+  "unique_original_responses": 24,
+  "client_decodes": 144,
+  "readers": {
+    "read_history.py": "fd37068c08de1e002fb8cafa3952daaafdb47feab319991ee9647a8e08aa314b",
+    "read_history.mjs": "2844499e71c39549c6be715898d9f888fbb81cc59fec5a18d6f5f035db1d4a5b"
+  },
+  "results": [
+    {
+      "program": "candidate",
+      "sdk": "python-2.8.1",
+      "wire_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "candidate",
+      "sdk": "python-2.33.0",
+      "wire_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "candidate",
+      "sdk": "python-3.42.1",
+      "wire_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "candidate",
+      "sdk": "python-3.55.1",
+      "wire_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "candidate",
+      "sdk": "node-6.34.0",
+      "wire_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        }
+      }
+    },
+    {
+      "program": "candidate",
+      "sdk": "node-7.47.0",
+      "wire_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        }
+      }
+    },
+    {
+      "program": "retained",
+      "sdk": "python-2.8.1",
+      "wire_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "retained",
+      "sdk": "python-2.33.0",
+      "wire_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "retained",
+      "sdk": "python-3.42.1",
+      "wire_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "retained",
+      "sdk": "python-3.55.1",
+      "wire_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "503": 2,
+            "404": 1
+          }
+        }
+      }
+    },
+    {
+      "program": "retained",
+      "sdk": "node-6.34.0",
+      "wire_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        }
+      }
+    },
+    {
+      "program": "retained",
+      "sdk": "node-7.47.0",
+      "wire_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+      "profiles": {
+        "primary": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        },
+        "light": {
+          "requests": 6,
+          "outcomes": {
+            "200": 3,
+            "404": 1,
+            "503": 2
+          }
+        }
+      }
+    }
+  ]
+}

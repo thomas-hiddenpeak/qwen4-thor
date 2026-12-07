@@ -1,0 +1,59 @@
+{
+  "scope": "Linux child descriptor observation and isolated failure paths",
+  "model_starts": 0,
+  "source_sha256": "4d4ff33048a1c541d57fa11b42b70f5df98a3aa0023c21a5d693385d45795554",
+  "fixture_sha256": "bb351c6ad0968ad59af9e1ddb6a400759a5435bdfef2eb1148b3a6faffc2bccd",
+  "observer_sha256": "8a7958403825d00a7c1892aa5110827cbbbc5168c56409a50494890338c76cb1",
+  "five_unit_tests": "d793eacaa061048142fb1bdc9057d77f41d6386e619e7fbfe039bd5809d61d84",
+  "cases": {
+    "ready": "captured",
+    "missing": "observer_unavailable",
+    "slow": "observer_timeout"
+  },
+  "observer_disabled": true,
+  "unwritable_output_isolated": true,
+  "observed_child_normal_exit": true,
+  "unit_command": "python3 -B -m unittest -v tools.serve_startup_memory.test_drm_fdinfo",
+  "unit_output": "test_absence_is_distinct_from_a_measured_zero (tools.serve_startup_memory.test_drm_fdinfo.DrmFdinfo.test_absence_is_distinct_from_a_measured_zero) ... ok\ntest_device_selection_excludes_regular_paths (tools.serve_startup_memory.test_drm_fdinfo.DrmFdinfo.test_device_selection_excludes_regular_paths) ... ok\ntest_identity_is_bound_to_a_real_child_and_an_absent_counter_stays_unknown (tools.serve_startup_memory.test_drm_fdinfo.DrmFdinfo.test_identity_is_bound_to_a_real_child_and_an_absent_counter_stays_unknown) ... ok\ntest_requested_and_resident_fields_are_kept_separate (tools.serve_startup_memory.test_drm_fdinfo.DrmFdinfo.test_requested_and_resident_fields_are_kept_separate) ... ok\ntest_unknown_units_and_conflicting_duplicate_records_are_rejected (tools.serve_startup_memory.test_drm_fdinfo.DrmFdinfo.test_unknown_units_and_conflicting_duplicate_records_are_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.016s\n\nOK\n",
+  "process_lifecycle": {
+    "ready": {
+      "source_sha256": "4d4ff33048a1c541d57fa11b42b70f5df98a3aa0023c21a5d693385d45795554",
+      "engine_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+      "pid": 2263932,
+      "start_ticks": 483304425,
+      "status": "captured",
+      "sample": {
+        "descriptor_limit": 2048,
+        "descriptors_visited": 3,
+        "descriptors_with_memory_fields": 0,
+        "elapsed_seconds": 0.0003974493592977524,
+        "enumeration_capped": false,
+        "failures": {},
+        "gpu_descriptors": 0,
+        "parent": 2263928,
+        "pid": 2263932,
+        "read_limit_bytes": 32768,
+        "records": [],
+        "scan_complete": true,
+        "start_ticks": 483304425,
+        "status": "no_matching_gpu_descriptor_observed"
+      }
+    },
+    "missing": {
+      "source_sha256": "4d4ff33048a1c541d57fa11b42b70f5df98a3aa0023c21a5d693385d45795554",
+      "engine_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+      "pid": 2263932,
+      "start_ticks": 483304425,
+      "status": "observer_unavailable"
+    },
+    "slow": {
+      "source_sha256": "4d4ff33048a1c541d57fa11b42b70f5df98a3aa0023c21a5d693385d45795554",
+      "engine_sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+      "pid": 2263932,
+      "start_ticks": 483304425,
+      "status": "observer_timeout"
+    }
+  },
+  "physical_limit_proved": false,
+  "observed_model_processes": 0
+}

@@ -14710,6 +14710,19 @@
         "registered_revision": 684,
         "delivery": "evidence/serve-managed-weight-charge-20261204/delivery.json"
       },
+      "drm_fdinfo_observation_20261207": {
+        "cpu_evidence": "evidence/serve-resource-drm-fdinfo-20261207/cpu.json",
+        "qualified_cpu_tests": 5,
+        "observer_lifecycle_cases": 5,
+        "hardware_observation": "evidence/serve-resource-drm-fdinfo-20261207/device.json",
+        "physical_limit_proved": false,
+        "actual_model_processes": 2,
+        "additional_model_starts": 0,
+        "observed_status": {
+          "primary": "no_standard_memory_fields_on_observed_gpu_descriptors",
+          "light": "no_standard_memory_fields_on_observed_gpu_descriptors"
+        }
+      },
       "nvmap_allocation_visibility_20261207": {
         "evidence": "evidence/serve-resource-nvmap-20261207/device.json",
         "observed": true,
@@ -27066,5 +27079,42 @@
     "issue": "evidence/serve-chatkit-thread-status-20261207/issued.json",
     "manual_rollback_revision": 704,
     "managed_six_sdk_replay": "evidence/serve-chatkit-thread-status-20261207/managed-six-sdk.json"
+  },
+  "chatkit_history_visibility_20261207": {
+    "tasks": [
+      "A01",
+      "A08",
+      "A12",
+      "Q01",
+      "Q02"
+    ],
+    "state": "managed_switch_and_independent_service_qualified",
+    "cpu": "evidence/serve-chatkit-history-scope-20261207/cpu.json",
+    "malformed_record": "valid object envelope with invalid ChatKit status",
+    "focused_cpu_checks": 6,
+    "native_handler_reads_per_build": 12,
+    "new_model_starts": 0,
+    "issued": false,
+    "signed_grants": "evidence/serve-chatkit-history-scope-20261207/signed-grants.json",
+    "signed_grant_processes_per_original": 2,
+    "independently_minted_sessions": 6,
+    "signed_grant_cpu_checks": 26,
+    "signed_grant_model_starts": 0,
+    "measured_during_registration": 706,
+    "capacity_model_starts": 4,
+    "capacity_http_requests": 84,
+    "discovery_requests": 4,
+    "sdk_versions": 6,
+    "sdk_real_response_decodes": 144,
+    "history_sdk_evidence": "evidence/serve-chatkit-history-scope-20261207/sdk-readback.json",
+    "physical_default_adopted": false,
+    "candidate_capacity": "evidence/serve-chatkit-history-scope-20261207/primary-capacity.json",
+    "retained_capacity": "evidence/serve-chatkit-history-scope-20261207/fallback-capacity.json",
+    "candidate_service": "evidence/serve-chatkit-history-scope-20261207/candidate-managed.json",
+    "standalone_recovery_package": "evidence/serve-chatkit-history-scope-20261207/retained-managed.json",
+    "preissued_sessions_redeemed_after_switch": 3,
+    "managed_model_starts": 3,
+    "managed_requests": 39,
+    "current_operator_evidence": "evidence/serve-chatkit-history-scope-20261207/operator-checks.json"
   }
 }

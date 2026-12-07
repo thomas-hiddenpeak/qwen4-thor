@@ -1,0 +1,199 @@
+{
+  "area": "User-filtered management reads, direct and listed browser history at two windows, stored query continuation and peer Chat on the independently patched automatic fallback",
+  "date": "2026-12-07",
+  "candidate": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+  "protocol": "be80fc6cae2d2d3edea72751de29a6a5151c7d8b269fcbe163a5f146f28b058d",
+  "source": "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+  "prior_installed_revision": 706,
+  "tested_service_manifest_sha256": "42c66d158d6d2c53788d4bf73760400d71b94fdc5cd5a31bc5e367c731cb074c",
+  "desired": "STOPPED",
+  "protected_files": 20,
+  "model_starts": 2,
+  "business_requests": 42,
+  "discovery_requests": 2,
+  "profiles": {
+    "primary": {
+      "thread": "cthr_5ca23b789e2d2a1af4e7c215c64d8f4f",
+      "original_item_ids": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616"
+      ],
+      "final_item_ids": [
+        "item_16e405c24fb4a84f10571af521f3e579",
+        "msg_82972f33478b7df446d6e01c5ca5e36f",
+        "item_cd47b2a1ff1ace65f842c001f6fa44c4",
+        "msg_83fe43104150510a7033deb359877616",
+        "item_bca7823efc605cad06c899f7ecff2127",
+        "msg_47393f7da2c40fe6efa14f93390ed44d"
+      ],
+      "continued_answer": {
+        "revision": 704
+      },
+      "independent_answer": "42",
+      "sdk": "7.47.0",
+      "original_receipt_sha256": "262dfd798241f3b918f8fcf564f76dfb33344819fbca616e3a8a3f222ae17406",
+      "original_files": 11,
+      "original_fixture_sha256": "7c1eb1c40f935fff19f77f98933954ddb90c3027435ee95dfeb1ffdeb3d11283",
+      "original_revision": 704,
+      "archive_threads": {
+        "recent": "cthr_recent_archive_review",
+        "older": "cthr_old_archive_review"
+      },
+      "preserved_archive_headers": 2,
+      "requests": 21,
+      "outcome_codes": {
+        "200": 13,
+        "404": 4,
+        "503": 4
+      },
+      "decisions": {
+        "reader.grant": 200,
+        "archive.narrow_grant": 200,
+        "archive.wide_grant": 200,
+        "management.list_reader": 200,
+        "management.list_archive": 503,
+        "management.list_all": 503,
+        "reader.list": 200,
+        "reader.get_own": 200,
+        "reader.get_foreign": 404,
+        "reader.original_items": 200,
+        "archive.narrow_list": 200,
+        "archive.narrow_get_recent": 200,
+        "archive.narrow_get_old": 404,
+        "archive.wide_list": 503,
+        "archive.wide_get_old": 503,
+        "archive.wide_get_recent": 200,
+        "peer.get_foreign": 404,
+        "archive.wide_get_foreign": 404,
+        "reader.continue": 200,
+        "reader.current_items": 200,
+        "peer.chat": 200
+      },
+      "retained_responses": 18,
+      "model_exit": 0,
+      "ports_released": true,
+      "protected_files_unchanged": true,
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "configuration_sha256": "c4d601b05d6e7cbf3e2eb8a6eea646190e264394476501e9d38d410e56f8b4fc",
+      "capabilities_sha256": "5e2cf672533e03ba8a4bf35fc9c30df7e06cae1d3aacdd0c2faf07aa25abb469",
+      "argv_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "sdk_receipt_sha256": "d1fbc3718f4fdc99563c364e11ca7f3851c71701b577699e278baf5e7b70860e"
+    },
+    "light": {
+      "thread": "cthr_5ece4e12c3c4036edc99a90aa2e2efb8",
+      "original_item_ids": [
+        "item_8d532f36dc8edee022c28730b290c08c",
+        "msg_75423fa0007574f2dc3be4d149259a86",
+        "item_af5cfc3e7740b84d5e343bd148b3fd95",
+        "msg_2ebb790a72f70beb65798975c762f50e"
+      ],
+      "final_item_ids": [
+        "item_8d532f36dc8edee022c28730b290c08c",
+        "msg_75423fa0007574f2dc3be4d149259a86",
+        "item_af5cfc3e7740b84d5e343bd148b3fd95",
+        "msg_2ebb790a72f70beb65798975c762f50e",
+        "item_4535ce4dd2f4ce5c2ceac6b6cd722d59",
+        "msg_47374a20a207949e7b5c06a364f48705"
+      ],
+      "continued_answer": {
+        "revision": 704
+      },
+      "independent_answer": "42",
+      "sdk": "7.47.0",
+      "original_receipt_sha256": "0fd43a4f668449f25a8d4c621be0cfd2fda991f67a0174641930d90bcdab8565",
+      "original_files": 11,
+      "original_fixture_sha256": "82bb4dca111c6ac6464c0af10767822deacef8fa53a3ed4daff9f72f86695da2",
+      "original_revision": 704,
+      "archive_threads": {
+        "recent": "cthr_recent_archive_review",
+        "older": "cthr_old_archive_review"
+      },
+      "preserved_archive_headers": 2,
+      "requests": 21,
+      "outcome_codes": {
+        "200": 13,
+        "404": 4,
+        "503": 4
+      },
+      "decisions": {
+        "reader.grant": 200,
+        "archive.narrow_grant": 200,
+        "archive.wide_grant": 200,
+        "management.list_reader": 200,
+        "management.list_archive": 503,
+        "management.list_all": 503,
+        "reader.list": 200,
+        "reader.get_own": 200,
+        "reader.get_foreign": 404,
+        "reader.original_items": 200,
+        "archive.narrow_list": 200,
+        "archive.narrow_get_recent": 200,
+        "archive.narrow_get_old": 404,
+        "archive.wide_list": 503,
+        "archive.wide_get_old": 503,
+        "archive.wide_get_recent": 200,
+        "peer.get_foreign": 404,
+        "archive.wide_get_foreign": 404,
+        "reader.continue": 200,
+        "reader.current_items": 200,
+        "peer.chat": 200
+      },
+      "retained_responses": 18,
+      "model_exit": 0,
+      "ports_released": true,
+      "protected_files_unchanged": true,
+      "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+      "configuration_sha256": "251237a15cb3995eb4c1614d53ba867f6eaa9867bd322ef426fbd82037cfea18",
+      "capabilities_sha256": "489a5a909babed1c4cfa6233d32bcf7e30728c29a520ee871cc99f2bda419ff8",
+      "argv_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "sdk_receipt_sha256": "c8f6a3b6840fea9bbefb58d87c9899e165c230f3856856a19c2c0e9fcd067497"
+    }
+  },
+  "actor_sha256": "e7225f822ae0554c57ece51b55925dcf77c3fe24655a16c915cee7ff42dd6154",
+  "fixture_sha256": "2db53ead52ee317d5fb01cbd3316d045c2bead7169279806813f90036e117efa",
+  "driver_sha256": "fb067742801e4195ecfbe9253fff4dc7a77d620b7ab1c879facfcae2028be19f",
+  "original_business_receipt_sha256": "658575a7b89513ef9660cc4915217ba5cd78d005f4f46c5932fe0522b14f71d8",
+  "wire_gzip_sha256": "72b003b524e232547ea2740b6b3bdb7f24e24e6828f8d8e8c0322d4358a59e2d",
+  "device_summary_sha256": "2dfa7b88146d7176125d8a65943f3d9ed46ab57ab3f965a3a9d0fcd8445f8671",
+  "strict_lease": {
+    "samples": 71,
+    "status": "COMPLETED",
+    "monitor_reaped": true,
+    "sha256": "e87f0befebb79c4fd505d25bf502ca8327705d239864441baafc3552ad948703"
+  },
+  "independent_native": {
+    "native_source": "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+    "previous_native": "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+    "binary": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+    "previous_engine": "1b4007120071b10b64d78e627754605bcad7796686d778d5e227ab13e95cd850",
+    "protocol": "be80fc6cae2d2d3edea72751de29a6a5151c7d8b269fcbe163a5f146f28b058d",
+    "previous_protocol": "e50fbc6c8d152bae2966a870b8b355dcc72a1d09fee71ac4875ff4e33a40ef3f",
+    "changed_sources": {
+      "src/server/chatkit_thread_state.cpp": "b6ad3b9b22c81ef5a7c9686e3b823ecc035c4f4dc452c9aa5386e4bc17d39fd9",
+      "src/server/chatkit_thread_state.h": "642ae314c726ea262293fc5cc1f687cb8d49a0d8faac7357c88f31ce5770d5ad",
+      "src/server/chatkit_threads.cpp": "b2b698f329acd4a91f3b9704b6a6fdaf89e840a4a3010f2f1928ad6708ad7974"
+    },
+    "settings": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.3/bin/nvcc",
+      "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-14",
+      "CMAKE_CXX_COMPILER": "/usr/bin/g++-14",
+      "Q4T_CUDA_ARCHITECTURES": "110a",
+      "Q4T_ENABLE_NATIVE_TLS": "ON",
+      "Q4T_ENABLE_XGRAMMAR": "ON",
+      "Q4T_SERVE_FAULT_INJECTION": "OFF",
+      "Q4T_STARTUP_RESOURCE_PLAN": "OFF"
+    },
+    "source_count": 1124,
+    "inventory_sha256": "25b12e2ae501cff014d0afe6018c4bab013d2b6fcce395cbb794a1f8c527a069",
+    "configure_log": "fb224e63b647d32880d6255c830cf68bc62f23a43503b773334640101f75adbb",
+    "build_log": "89e80e8b84dca09b3073fa1e925326905b65217c0a0c999c39d9128990e1db70",
+    "warnings": 0,
+    "focused_test": "chatkit_history_record_errors_follow_user_and_thread_visibility",
+    "test_log_sha256": "241b2e577e896799b9979ffdbbdc6dda8e766ee56e5c6e97aafd3d2ff3462312",
+    "test_executable": "744eaa00b94e025797d22a70ae20eae0d3ff95e597eeddb9803ab35f6cdd7fd1"
+  },
+  "independent_parent": "458f8a3f67c7cb89d10720679c16a8d3053a8f3a"
+}

@@ -1,5 +1,8 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+一次受控网关故障触发监护器切换到另一份已验收封包。切换前签发的三张浏览器凭据继续生效，真实线程的四个原始条目保留，前后两次续聊后共有八个条目。两次回答均返回此前查询的发行号 704，独立流式对话答出 42。切换短验共两次模型启动、25 条请求。独立回退包另以一次启动、14 条请求完成验收。 [切换实测](evidence/serve-chatkit-history-scope-20261207/candidate-managed.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/retained-managed.json) · [运维检查](evidence/serve-chatkit-history-scope-20261207/operator-checks.json)
+
+主包与独立回退包各在常规和轻容量配置下通过原生 TLS 业务短验。四次启动共 84 条业务请求。每种配置均可访问健康对话，窗口外的归档线程返回 404，可见范围内的损坏记录返回 503。两包均从历史线程续答原发行号 704，保留原四条消息并新增两条。四版 Python 和两版 Node SDK 分别读回 24 个真实管理响应。设备短验时登记为 rev706。 [业务短验](evidence/serve-chatkit-history-scope-20261207/business.json) · [独立回退](evidence/serve-chatkit-history-scope-20261207/fallback-business.json) · [客户端读取](evidence/serve-chatkit-history-scope-20261207/sdk-readback.json)
 Thor 已登记 rev706。新主程序和独立自动回退程序都执行 ChatKit 的锁定、关闭和重新开放规则。实机网关故障后，回退程序继续拒绝四种输入，重新开放后从原线程答出当时的发行号 704。原 rev704 主包及其发行记录保留供人工回退。登记时服务为 STOPPED，启动模型 0 次，13 份客户与恢复文件逐字节一致。用户执行的 24 小时长稳与暂缓的 NVML 冷启动均已预检。 [发行与回退回执](evidence/serve-chatkit-thread-status-20261207/issued.json)
 
 网关异常后，同一监护进程自动启动独立回退程序。原浏览器凭据仍能读取锁定线程及原来的两个条目；四类输入均返回 409。已登记的工作流重新开放线程后，模型在原线程答出先前查询的发行号 704，管理 SDK 读回四个有序条目。跨客户读取返回 404，独立流式 Chat 答 42。此次短验共两次模型启动、19 个请求，20 份受保护记录一致。另一项前驱回退短验覆盖读取锁定历史。设备默认仍为 rev704。 [实际切换](evidence/serve-chatkit-thread-status-20261207/candidate-managed.json) · [前驱回退](evidence/serve-chatkit-thread-status-20261207/retained-managed.json)

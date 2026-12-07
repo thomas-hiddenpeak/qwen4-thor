@@ -1,0 +1,25 @@
+{
+  "scope": "The four same Evals readers in both sealed programs reuse their previous official SDK traffic",
+  "prior_receipt_sha256": "661a2a1ac70737c0bf3534435bb050d3d572d6c9feba4a39ed80bf601f663574",
+  "previous_sdk_versions": 6,
+  "client_files": {
+    "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+    "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf"
+  },
+  "programs": {
+    "candidate": {
+      "manifest": "ec9216ac929301694ab85a68d936d680d7e4cd316ea046fc6ec1ca28027e6a35",
+      "engine": "c64be66c71fe84369e46344fd3f01b4b27c50e0f7f1591e4decac59418919d21",
+      "files": 4
+    },
+    "retained": {
+      "manifest": "f364c65e7d7640f237ac4148bda58bf7408a136ec98a83147efb6eebe4974dc0",
+      "engine": "533eadab27fdadb839a04f800fc185b9d2468c78d540f1246ae24ca21b638b42",
+      "files": 4
+    }
+  },
+  "model_starts": 0,
+  "http_requests": 0
+}
