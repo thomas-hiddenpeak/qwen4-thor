@@ -1,0 +1,35 @@
+{
+  "fixture_only": true,
+  "model_starts": 0,
+  "official_node_sdk": "7.47.0",
+  "client_sha256": "91480c7c21cd334b694e43baa385902de7b2afd0fc9c7c59d2d8959f14590e46",
+  "cases": {
+    "baseline": {
+      "observed": {
+        "upgrade": 1,
+        "update": 0,
+        "create": 1,
+        "close": 1
+      },
+      "client_exit": 0
+    },
+    "updated": {
+      "observed": {
+        "upgrade": 1,
+        "update": 1,
+        "create": 1,
+        "close": 1
+      },
+      "client_exit": 0
+    },
+    "changed": {
+      "observed": {
+        "upgrade": 1,
+        "update": 1,
+        "create": 0,
+        "close": 1
+      },
+      "client_exit": 1
+    }
+  }
+}

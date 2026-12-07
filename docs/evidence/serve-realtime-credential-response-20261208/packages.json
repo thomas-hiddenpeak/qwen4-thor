@@ -1,0 +1,172 @@
+{
+  "primary": {
+    "manifest_sha256": "d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99",
+    "engine_manifest_sha256": "2759d84aedc4153b9e9b1bfc7e0a8890c286db6c17b19bdae40f53f1976280c1",
+    "binary": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
+    "protocol": "780500de59b546413130c68a3c0e3dca25ed9fbb5b8870bf78f3b706745ff512",
+    "parent": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+    "native_source": "b93e6909cdd1ab024b7db5240587278a82fa5326",
+    "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+    "client_files": {
+      "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+      "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+      "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+    },
+    "reader_count": 10,
+    "source_files": 170,
+    "native_source_count": 86,
+    "model_assets": 223,
+    "profile_sha256": {
+      "primary": "6cfe685883ba3be83f61fc8c9c89ec374fbc6cae28d2595c019b860b826c4b87",
+      "light": "6f52aa1ad51c830954202d5ce650528eaea32d526033b6ab8a675f2f0fe173b8"
+    },
+    "capacity_qualification": "f3984100365a09f345e83164ae71141b76c47a59b7e1fb7669278a571e58c1ae",
+    "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+    "source_http": "022154895bd4047addcc0ab0b776daa0f579a6515c5afeab0aa93469bff148ec",
+    "prior_profiles": {
+      "primary": "e56e0662afa88b1a85d6e132cd4c721ab41e45723b67c0dec91819eec05beaf6",
+      "light": "0b70324c0c5f5851dbcdcbbdc08506bbc3b21fcd375c6024152eb3ab3ddb3004"
+    },
+    "reader_sha256": "b74edc3c186ccf234c5149865df5382c20bf47215b012e5b9616a7534dacd2d6",
+    "compared_origins": true,
+    "negative_controls": {
+      "primary/lost-credential-response": "Realtime session credentials differs from this capacity",
+      "primary/wrong-retained-program": "Realtime session credentials differs from this capacity",
+      "primary/missing-role-observation": "Realtime session credentials differs from this capacity",
+      "primary/missing-physical-start": "Realtime session credentials differs from this capacity",
+      "primary/wrong-command": "Realtime session credentials differs from this capacity",
+      "primary/wrong-capability": "Realtime session credentials differs from this capacity",
+      "primary/changed-default": "Realtime session credentials differs from this capacity",
+      "primary/absent-prior-read": "Realtime session credentials differs from this capacity",
+      "primary/other-lease": "Realtime session credentials differs from this capacity",
+      "primary/failed-cleanup": "Realtime session credentials differs from this capacity",
+      "primary/wrong-reply-budget": "Realtime session credentials differs from this capacity",
+      "primary/missing-wire-digests": "Realtime session credentials differs from this capacity",
+      "primary/absent-receipt": "Realtime session credentials differs from this capacity",
+      "primary/other-scope": "profile evidence identity differs",
+      "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+      "light/lost-credential-response": "Realtime session credentials differs from this capacity",
+      "light/wrong-retained-program": "Realtime session credentials differs from this capacity",
+      "light/missing-role-observation": "Realtime session credentials differs from this capacity",
+      "light/missing-physical-start": "Realtime session credentials differs from this capacity",
+      "light/wrong-command": "Realtime session credentials differs from this capacity",
+      "light/wrong-capability": "Realtime session credentials differs from this capacity",
+      "light/changed-default": "Realtime session credentials differs from this capacity",
+      "light/absent-prior-read": "Realtime session credentials differs from this capacity",
+      "light/other-lease": "Realtime session credentials differs from this capacity",
+      "light/failed-cleanup": "Realtime session credentials differs from this capacity",
+      "light/wrong-reply-budget": "Realtime session credentials differs from this capacity",
+      "light/missing-wire-digests": "Realtime session credentials differs from this capacity",
+      "light/absent-receipt": "Realtime session credentials differs from this capacity",
+      "light/other-scope": "profile evidence identity differs",
+      "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+    },
+    "acceptance_sha256": "f07e5da17be3b5583dd58157ee379279adb601a9a3ea745072288dd3237bc6c0",
+    "capture_context": {
+      "primary": {
+        "private_run": "current capacity capture",
+        "parent_package": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+        "completed_before_parent_was_registered": false,
+        "physical_revision_in_saved_run": 714
+      },
+      "light": {
+        "private_run": "current capacity capture",
+        "parent_package": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+        "completed_before_parent_was_registered": false,
+        "physical_revision_in_saved_run": 714
+      }
+    }
+  },
+  "fallback": {
+    "manifest_sha256": "49bf14af64806672d3703575c51b6d9f75289f33e5c0ad7018e04c9e4ab2121a",
+    "engine_manifest_sha256": "700159877bad2041f6a0d8e4ee172246f81746bcbcbf0702957a586a4b3c7edd",
+    "binary": "8263f7f1e622e7e707b1f1195c4519cfc89c069ea6415c93ecca26b7bae0aa68",
+    "protocol": "e3cdd7718877d33fb821c67227e0b5edc882a06624610516b03b8135383393c3",
+    "parent": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+    "native_source": "8abf3e7e9e163df8bc73ec1f9664c6ef433947e4",
+    "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+    "client_files": {
+      "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+      "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34",
+      "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab"
+    },
+    "reader_count": 10,
+    "source_files": 170,
+    "native_source_count": 86,
+    "model_assets": 223,
+    "profile_sha256": {
+      "primary": "7273d4aaffab593aa1beec88bba42e3e3a300b872443d4287521bcd87d3c4650",
+      "light": "0a18b1af447a55b04d2ed254bbe9242fbfa97580f3e97d395c1cf959d52e50e6"
+    },
+    "capacity_qualification": "317836efa32e2675f6db3c4934b93e6025e48625ba17355d812055554002ba13",
+    "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+    "source_http": "4e9fdded3b3bfa320b6837b0afc36c16f1ba856d9bdc9e032b34bc924e475a49",
+    "prior_profiles": {
+      "primary": "09ce24748caf91757c22cd4da14a74c8919d98568165247c561a2adf6712e353",
+      "light": "489b96eeb138c61ea4f8dd3adba27df8b5b238bb69bd19d2f0bd80df951214b0"
+    },
+    "reader_sha256": "b74edc3c186ccf234c5149865df5382c20bf47215b012e5b9616a7534dacd2d6",
+    "compared_origins": true,
+    "negative_controls": {
+      "primary/lost-credential-response": "Realtime session credentials differs from this capacity",
+      "primary/wrong-retained-program": "Realtime session credentials differs from this capacity",
+      "primary/missing-role-observation": "Realtime session credentials differs from this capacity",
+      "primary/missing-physical-start": "Realtime session credentials differs from this capacity",
+      "primary/wrong-command": "Realtime session credentials differs from this capacity",
+      "primary/wrong-capability": "Realtime session credentials differs from this capacity",
+      "primary/changed-default": "Realtime session credentials differs from this capacity",
+      "primary/absent-prior-read": "Realtime session credentials differs from this capacity",
+      "primary/other-lease": "Realtime session credentials differs from this capacity",
+      "primary/failed-cleanup": "Realtime session credentials differs from this capacity",
+      "primary/wrong-reply-budget": "Realtime session credentials differs from this capacity",
+      "primary/missing-wire-digests": "Realtime session credentials differs from this capacity",
+      "primary/absent-receipt": "Realtime session credentials differs from this capacity",
+      "primary/other-scope": "profile evidence identity differs",
+      "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+      "light/lost-credential-response": "Realtime session credentials differs from this capacity",
+      "light/wrong-retained-program": "Realtime session credentials differs from this capacity",
+      "light/missing-role-observation": "Realtime session credentials differs from this capacity",
+      "light/missing-physical-start": "Realtime session credentials differs from this capacity",
+      "light/wrong-command": "Realtime session credentials differs from this capacity",
+      "light/wrong-capability": "Realtime session credentials differs from this capacity",
+      "light/changed-default": "Realtime session credentials differs from this capacity",
+      "light/absent-prior-read": "Realtime session credentials differs from this capacity",
+      "light/other-lease": "Realtime session credentials differs from this capacity",
+      "light/failed-cleanup": "Realtime session credentials differs from this capacity",
+      "light/wrong-reply-budget": "Realtime session credentials differs from this capacity",
+      "light/missing-wire-digests": "Realtime session credentials differs from this capacity",
+      "light/absent-receipt": "Realtime session credentials differs from this capacity",
+      "light/other-scope": "profile evidence identity differs",
+      "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+    },
+    "acceptance_sha256": "97b0fe69200ae1ba95ec0078f3969f781f6c7d770b2f07c1a37d2b58db2185ca",
+    "capture_context": {
+      "primary": {
+        "private_run": "current capacity capture",
+        "parent_package": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+        "completed_before_parent_was_registered": false,
+        "physical_revision_in_saved_run": 714
+      },
+      "light": {
+        "private_run": "previously completed",
+        "parent_package": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+        "completed_before_parent_was_registered": true,
+        "physical_revision_in_saved_run": null
+      }
+    }
+  }
+}

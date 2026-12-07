@@ -1,0 +1,88 @@
+{
+  "native": [
+    {
+      "role": "primary",
+      "binary": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
+      "native_source": "b93e6909cdd1ab024b7db5240587278a82fa5326",
+      "source_inventory": "91d34487f66ecfec777cc5570bfb4a2dc7f4a957e0c1a1dd375d91e31f68862c",
+      "client_files": 10,
+      "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7"
+    },
+    {
+      "role": "fallback",
+      "binary": "8263f7f1e622e7e707b1f1195c4519cfc89c069ea6415c93ecca26b7bae0aa68",
+      "native_source": "8abf3e7e9e163df8bc73ec1f9664c6ef433947e4",
+      "source_inventory": "899b150f70f97a0fad95dfce332ce7f546a84b6c45758d4188bb4b1235c5f63b",
+      "client_files": 10,
+      "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7"
+    }
+  ],
+  "schema": {
+    "path": "/v1/realtime/sessions",
+    "preserved_paths": 166,
+    "parent_sha256": "16dae1934db691b3a78d225cd87076226368dbd216a6ea22585141ec715b59d1",
+    "bundle_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+    "upstream_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "projected_sdk_responses": {
+      "primary": 6,
+      "fallback": 6
+    },
+    "redacted_field": "client_secret",
+    "required_effective_fields": [
+      "audio",
+      "max_output_tokens",
+      "output_modalities"
+    ]
+  },
+  "scope": {
+    "required": 231,
+    "declared": 219,
+    "matching_success_status": 219,
+    "deferred": 12,
+    "evidence": "frozen scope versus the referenced OpenAPI declaration. This count measures declarations."
+  },
+  "managed_client_rehearsal": {
+    "fixture_only": true,
+    "model_starts": 0,
+    "checks": {
+      "complete": {
+        "observer": {
+          "issue": 1,
+          "scope": 1,
+          "upgrade": 1,
+          "update": 1,
+          "generate": 1
+        },
+        "client_exit": 0
+      },
+      "missing-contract-field": {
+        "observer": {
+          "issue": 1,
+          "scope": 0,
+          "upgrade": 0,
+          "update": 0,
+          "generate": 0
+        },
+        "client_exit": 1
+      },
+      "changed-session": {
+        "observer": {
+          "issue": 1,
+          "scope": 1,
+          "upgrade": 1,
+          "update": 1,
+          "generate": 0
+        },
+        "client_exit": 1
+      }
+    },
+    "schema_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+    "source_capture": "022154895bd4047addcc0ab0b776daa0f579a6515c5afeab0aa93469bff148ec",
+    "clients": {
+      "managed_issue.py": "992e0ff7b47e72e8e7776b16bba1c72869f36d24b543028398ed1941c891f550",
+      "managed_business.py": "0631ab6abeb6b56533984a4f98b3cf972c145aca2265b1e37629483338483137",
+      "managed_socket.mjs": "8f6dc323225f9a2f5841fdb7a208f76d5e300bdf89db5ad0e7b8e8132f5ad78c"
+    }
+  },
+  "device_registration_in_this_record": false
+}

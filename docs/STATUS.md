@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+主程序与独立回退程序均已完成两档容量的 Realtime 凭据验证。三项补测在原生 TLS 上把会话预算从 64 调为 48，使用继承后的预算答出 `42`。回退轻配置复用原先六版 SDK 的 9 次签发记录。两份完整受管包还从各自默认回环入口签发凭据、更新会话并完成模型回答，随后正常停止。 设备登记待完成。 [封包身份](evidence/serve-realtime-credential-response-20261208/packages.json) · [受管业务](evidence/serve-realtime-credential-response-20261208/managed-qualification.json)
+
 12 月 8 日复查，jtop 和相机服务均已停用并取消开机启动，风扇控制正常，/dev/media0 没有使用者。11 月的 127,680 份路由器调试转储已按天无损归档，净释放 85.34 GiB。真实 NVML 失能冷启动按用户安排继续暂缓。 [设备清理记录](evidence/serve-chat-sse-framing-20261208/host-maintenance.json)
 
 Thor 已登记 rev714。两份受管包各用包内 Node SDK 7.47 客户端接收真实 PCM 音频流，再由 Python 客户端只凭音频 ID 续聊。两次启动共完成四个 Chat 请求。登记保留了 STOPPED 意图、13 份客户与恢复状态，以及可人工回退的 rev712 主包。 [实机回执](evidence/serve-chat-sse-framing-20261208/issued.json)
@@ -9,6 +11,8 @@ Realtime 凭据候选已通过 Thor 实机短验。六个官方 Python 和 Node 
 和实际 token 预算。Node 使用签发的凭据建立 WebSocket，模型答出 `42` 并正常关闭。
 一次模型启动共处理 9 次签发，20 份受保护文件一致。下一步验证独立回退包并登记发行。
 [候选实测](evidence/serve-realtime-credential-response-20261208/candidate.json)
+
+独立回退程序也已完成轻配置短验。六个官方 SDK 读到了两种格式的会话配置，新凭据连接真实模型并得到 `42`。一次启动处理 9 次凭据请求，38 次 NVML 采样均通过，退出后端口已释放。7,447 字节的源码包可从已合入主线的前置提交恢复六个回退提交。主、回退程序的发行封包和设备登记仍在进行。[回退实测与源码身份](evidence/serve-realtime-credential-response-20261208/fallback.json)
 
 Thor 已登记 rev712。主包和独立回退包均能读取旧版 Word、返回一致的 421 个输入 token，并通过包内 Python 与 Node 客户端从语音 ID 续聊。登记保留 STOPPED 意图和 13 份客户与恢复文件。原 rev710 主包保留供人工回退。 [实机发行与回退](evidence/serve-word-prompt-parity-20261208/issued.json)
 

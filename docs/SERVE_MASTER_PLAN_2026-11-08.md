@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A10、A12、Q01、Q02 已取得两套程序、四种容量组合和两个受管服务入口的 Realtime 凭据回执。两套包读取了配套的 OpenAPI，历史回退记录可逐字节重建。下一步登记可回退的设备发行。[容量与合同](evidence/serve-realtime-credential-response-20261208/profile-observations.json) · [受管业务](evidence/serve-realtime-credential-response-20261208/managed-qualification.json)
+
 Thor 已登记 rev714。两份受管包各用包内 Node SDK 7.47 客户端接收真实 PCM 音频流，再由 Python 客户端只凭音频 ID 续聊。两次启动共完成四个 Chat 请求。登记保留了 STOPPED 意图、13 份客户与恢复状态，以及可人工回退的 rev712 主包。 [实机回执](evidence/serve-chat-sse-framing-20261208/issued.json)
 
 Thor 已登记 rev712。主包和独立回退包均能读取旧版 Word、返回一致的 421 个输入 token，并通过包内 Python 与 Node 客户端从语音 ID 续聊。登记保留 STOPPED 意图和 13 份客户与恢复文件。原 rev710 主包保留供人工回退。 [实机发行与回退](evidence/serve-word-prompt-parity-20261208/issued.json)

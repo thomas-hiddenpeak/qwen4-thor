@@ -24,6 +24,7 @@ async function main() {
   let input = '';
   for await (const part of process.stdin) {input += part; assert.ok(input.length < 18000);}
   const cfg = JSON.parse(input);
+  if (cfg.check_budget_update) assert.equal(cfg.kind,'legacy');
   const endpoint = new URL(cfg.base);
   assert.deepEqual([endpoint.protocol,endpoint.hostname,endpoint.pathname],['https:','127.0.0.1','/v1']);
   const root = resolve(process.argv[2]);
@@ -71,13 +72,28 @@ async function main() {
       if (cfg.kind==='legacy') {
         assert.equal(session.temperature,.75); assert.deepEqual(session.modalities,['text']);
       } else assert.deepEqual(session.output_modalities,['text']);
+      if (cfg.check_budget_update) {
+        const effectiveFields = ['audio','max_output_tokens','output_modalities'];
+        assert.ok(effectiveFields.every(key=>!(key in session)));
+        assert.equal(session.max_response_output_tokens,64);
+        connection.send({type:'session.update',session:{modalities:['text'],max_response_output_tokens:48}});
+        await wait(()=>events('session.updated').length===1);
+        const updated = events('session.updated')[0];
+        assert.equal(updated.session.id,session.id);
+        assert.equal(updated.session.max_response_output_tokens,48);
+        assert.deepEqual(updated.session.modalities,['text']);
+        assert.ok(effectiveFields.every(key=>!(key in updated.session)));
+        Object.assign(receipt,{created_budget:session.max_response_output_tokens,
+          updated_budget:updated.session.max_response_output_tokens,updated_event:updated.event_id});
+      }
       receipt.instructions_sha256=hash(session.instructions);
       if (cfg.business) {
         connection.send({type:'conversation.item.create',item:{type:'message',role:'user',
           content:[{type:'input_text',text:'What is 6 times 7? Reply with only the number.'}]}});
-        connection.send({type:'response.create',response:cfg.kind==='legacy' ?
-          {temperature:.6,max_response_output_tokens:48,modalities:['text']} :
-          {max_output_tokens:48,output_modalities:['text']}});
+        const response=cfg.kind==='legacy' ? {temperature:.6,max_response_output_tokens:48,modalities:['text']} :
+          {max_output_tokens:48,output_modalities:['text']};
+        if (cfg.check_budget_update) delete response.max_response_output_tokens;
+        connection.send({type:'response.create',response});
         await wait(()=>events('response.done').length===1);
         const generated=events('response.done')[0].response;
         const answer=generated.output.filter(v=>v.type==='message').flatMap(v=>v.content)

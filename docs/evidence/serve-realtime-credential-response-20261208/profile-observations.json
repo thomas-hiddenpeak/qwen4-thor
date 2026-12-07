@@ -1,0 +1,288 @@
+{
+  "retained": {
+    "acceptance_sha256": "97b0fe69200ae1ba95ec0078f3969f781f6c7d770b2f07c1a37d2b58db2185ca",
+    "witnesses": {
+      "primary": "8e7552a2a3e5696b6d6923e072e3b9ae42766b5956718351168c06212450f48d",
+      "light": "7223a0847bec17c0c4035f5f2a2ca04dfe7bee7987fc67d00af1aa3af47b7ecc"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "8263f7f1e622e7e707b1f1195c4519cfc89c069ea6415c93ecca26b7bae0aa68",
+        "protocol": "e3cdd7718877d33fb821c67227e0b5edc882a06624610516b03b8135383393c3",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+        "retained_profile_sha256": "09ce24748caf91757c22cd4da14a74c8919d98568165247c561a2adf6712e353",
+        "lease_sha256": "85304cfc75ba749e17e5d002e5f34c27ea13b6ac645960112bc935e675458453",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 121346908160
+        },
+        "configuration_sha256": "3884cd48dfb89a8b1529d439277d1af6bad7643189fc6a6e3181cbd64861907d",
+        "capabilities_sha256": "6ae4ebc1d9456ecb9ce21f9d08d7aee4c31dd1fea909a64b1252521d93178fd2",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2453078,
+        "lease_cleanup": true,
+        "sdk_sha256": "085080edea6ffeb5e317e3bc03c1a036fb8ebeddd00867f70ddb23411527d7da",
+        "retained_sdk_sha256": "e3c74a4db9b48c9fe3863057175b882e53afb21e64ab5f0b2ad4089777b106f9",
+        "customer": {
+          "clients": [
+            "python-3.55.1",
+            "node-7.47.0"
+          ],
+          "http_status": 200,
+          "created_tokens": 64,
+          "updated_tokens": 48,
+          "negative_request_status": 400,
+          "negative_field": "body.output_modalities",
+          "websocket_close": 1000,
+          "answer": "42",
+          "websocket_usage": 119,
+          "bundle_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+          "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+          "requests": 2,
+          "local_sessions": 1,
+          "wire_digests": {
+            "credential": "8fa61c6e50a6c56eea1d82a446532309e794076e28492cc2a5504db20c7203d4",
+            "negative": "4de1558abb8d41ea88cfd1f108a756fbf5f391541cf3e0b0466f6a8a2dea4f44",
+            "websocket": "c768674317bca36817afdfac567f71dafc7bfb4780c6b26f06c3e7630daa7d80"
+          },
+          "arguments_from": "live process command"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "8263f7f1e622e7e707b1f1195c4519cfc89c069ea6415c93ecca26b7bae0aa68",
+        "protocol": "e3cdd7718877d33fb821c67227e0b5edc882a06624610516b03b8135383393c3",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "601f4cd609c118d9adcb0cf229f0fbba4e9663e72b0a19edd5adb5d33a9ff9c5",
+        "retained_profile_sha256": "489b96eeb138c61ea4f8dd3adba27df8b5b238bb69bd19d2f0bd80df951214b0",
+        "lease_sha256": "1a53402b9fbd3f28aa71558d243561911bff6d5597c8ad1e0b97d78705722659",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123645644800
+        },
+        "configuration_sha256": "5d396ee5e923e87a13eb0ba987dc6ff74c4c1dcf21579bc3743916db309eed90",
+        "capabilities_sha256": "fd12296617efc308a17fa3381a70ab75f9aecd4b01a3066f0a1038eb35f0dbb7",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2437652,
+        "lease_cleanup": true,
+        "sdk_sha256": "93e8a0e3c55080617db2b01423e3bc5919a53c939b10b0dc6e31338f56d9d718",
+        "retained_sdk_sha256": "7bf6253c538e28cc5ed55a39bbe28e9ea84db859a6733c6a5d665b401434d24f",
+        "customer": {
+          "clients": [
+            "node-6.34.0",
+            "node-7.47.0",
+            "python-2.33.0",
+            "python-2.8.1",
+            "python-3.42.1",
+            "python-3.55.1"
+          ],
+          "http_status": 200,
+          "created_tokens": 64,
+          "updated_tokens": null,
+          "formats": [
+            "g711_ulaw",
+            "g711_alaw"
+          ],
+          "default_tokens": "inf",
+          "additional_tokens": 23,
+          "negative_request_status": null,
+          "websocket_close": 1000,
+          "answer": "42",
+          "websocket_usage": 119,
+          "bundle_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+          "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+          "requests": 9,
+          "local_sessions": 1,
+          "wire_digests": {
+            "python-2.8.1": "ad900c2e5d98fe2c65dd63529e628e092cb64cc5e8391f93b56fd8f059fea35f",
+            "python-2.33.0": "95271b056283aad3c1f4e8f1e2a7eb2c9155cda26cb17dad806987a531c4cb43",
+            "python-3.42.1": "4ef110a54a87f75f20893c80d9df415135947cd512f045710817e094a34ba43c",
+            "python-3.55.1": "908561cfb74b347f6ddf31659cfd3ac10e7c95401e3a58f398d679a05ddd2c93",
+            "node-6.34.0": "52f20d13f15b40d0030e3db99c0ea2736588def213cced3321c1181145f5cc7e",
+            "node-7.47.0": "e3ce3a9b371349ca95b93a9b55522db68b445a6a4f7d5512e98adaff3da05abf"
+          },
+          "arguments_from": "verified frozen launcher"
+        }
+      }
+    }
+  },
+  "candidate": {
+    "acceptance_sha256": "f07e5da17be3b5583dd58157ee379279adb601a9a3ea745072288dd3237bc6c0",
+    "witnesses": {
+      "primary": "17845cc02657dcf0d10b32e9d735443630274318be19abffe0c40b859d90a63a",
+      "light": "4cd39446082fe8475f7af7ba5ffb05b915c30cd7eb2af3859053a52ff361b104"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
+        "protocol": "780500de59b546413130c68a3c0e3dca25ed9fbb5b8870bf78f3b706745ff512",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+        "retained_profile_sha256": "e56e0662afa88b1a85d6e132cd4c721ab41e45723b67c0dec91819eec05beaf6",
+        "lease_sha256": "bbe1b15874c9126bfed8da968054d5ccce8bddde8273253f226eb2f87e7bf084",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123628584960
+        },
+        "configuration_sha256": "ff7d739d9b73cca27d29f936b1b303a7cebe7d5fc52923a0acfd5ea525862852",
+        "capabilities_sha256": "a28cd8548868248c3e13c068da7c34bc707133855fbdc0cfcb9379b8487ec0eb",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2451159,
+        "lease_cleanup": true,
+        "sdk_sha256": "d59953fc5180c3b98fefd50f325e80767727afc7501592223fd2fbe177bc2422",
+        "retained_sdk_sha256": "1760152989cc1cb05af9bd061c60b50aa69f00e8fb8c21910a1c529d8fa362a8",
+        "customer": {
+          "clients": [
+            "python-3.55.1",
+            "node-7.47.0"
+          ],
+          "http_status": 200,
+          "created_tokens": 64,
+          "updated_tokens": 48,
+          "negative_request_status": 400,
+          "negative_field": "body.output_modalities",
+          "websocket_close": 1000,
+          "answer": "42",
+          "websocket_usage": 119,
+          "bundle_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+          "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+          "requests": 2,
+          "local_sessions": 1,
+          "wire_digests": {
+            "credential": "2322f9bf9b8c7f4d075aa72b2f4428ba6035f5236be37479c79d7b2c12f146bf",
+            "negative": "4de1558abb8d41ea88cfd1f108a756fbf5f391541cf3e0b0466f6a8a2dea4f44",
+            "websocket": "afc42d8d670e5c4c8ee2b8dda02fcdf1b9a76ea570ebc6378cf85f5042387f3e"
+          },
+          "arguments_from": "live process command"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
+        "protocol": "780500de59b546413130c68a3c0e3dca25ed9fbb5b8870bf78f3b706745ff512",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+        "retained_profile_sha256": "0b70324c0c5f5851dbcdcbbdc08506bbc3b21fcd375c6024152eb3ab3ddb3004",
+        "lease_sha256": "bbe1b15874c9126bfed8da968054d5ccce8bddde8273253f226eb2f87e7bf084",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 121083994112
+        },
+        "configuration_sha256": "e6bd0b4ac6c6194f974dd591d825a04ab4cb0a102cd4459fab4abf86d09e78c8",
+        "capabilities_sha256": "cd5fb68785f1f8cd0fd6a7f4d604e1badecd2df6799d226ba48bb7c01a2ccbeb",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2451939,
+        "lease_cleanup": true,
+        "sdk_sha256": "7dd49479fe809888c6fa553de61a5b1037beaba6ce8a0ac7bab8435cee5b5a84",
+        "retained_sdk_sha256": "2ac07447c6c1caada63a0e47e27e048b365f13a66e0bf044629cfe63620f459c",
+        "customer": {
+          "clients": [
+            "python-3.55.1",
+            "node-7.47.0"
+          ],
+          "http_status": 200,
+          "created_tokens": 64,
+          "updated_tokens": 48,
+          "negative_request_status": 400,
+          "negative_field": "body.output_modalities",
+          "websocket_close": 1000,
+          "answer": "42",
+          "websocket_usage": 119,
+          "bundle_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+          "official_sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+          "requests": 2,
+          "local_sessions": 1,
+          "wire_digests": {
+            "credential": "4ebf3bb61ec639a5dc4a73490fddfd0a4668612dff9580069b6de3a49a689709",
+            "negative": "4de1558abb8d41ea88cfd1f108a756fbf5f391541cf3e0b0466f6a8a2dea4f44",
+            "websocket": "a2c50c5af1cc7456bf49ffc054d83907fce5406043c26ea62588c1ea986caf9f"
+          },
+          "arguments_from": "live process command"
+        }
+      }
+    }
+  }
+}
