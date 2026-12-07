@@ -1,0 +1,53 @@
+{
+  "scope": "startup of two distinct qualified programs with a shared historical ancestor",
+  "registered_revision": 702,
+  "failed_attempt": {
+    "status": "COMMAND_FAILED",
+    "lease": "eee1cea5496505ae92b812da821d331a21dcad5bfefa1b000307da5b28653974",
+    "root": "ad7cdbf3d4aaac0862f65ab17f8f14ec9b694c11b17618026b43ff5d1ed5a180",
+    "private_stop_confirmed": true,
+    "monitor_samples": 463,
+    "observed_model_pids": [],
+    "sdk_requests": 0,
+    "monitor_reaped": true,
+    "guardian_prepare_seconds": 30,
+    "client_wait_bound_seconds": 275,
+    "state_trace_sha256": "603514eaa1b54090d67ffb07972030c2065197b4b5fefbcb37bf2c840e9b1f73",
+    "observed_prepare_timeouts": 4
+  },
+  "real_registration_sha256": "951beefa56b9c7c13c0c6afad212c24c465c0bf22b025aff03af47e0c828b7c0",
+  "before": {
+    "seconds": 35.725376774556935,
+    "recursive_visits": 538,
+    "source": {
+      "profile_evidence": "d06c1b8bed1590864a1c68b80a40765c753f8aa592f386af8660ddeee951f722",
+      "profile_live_reuse": "a1aae6a831621490f11d6d8ab4778560ae560057e2c84c80f41ef363f33104ba",
+      "version_registration": "9b29eb531772bb43c4c4efd402880be4f52a5973216a861684a028a5e5c0b745",
+      "version_contract": "edb39f72f5bc282e3c505f56801e4c10dcd547ceecadb0f64aca34f790fd7d4f"
+    }
+  },
+  "after": {
+    "seconds": 19.38113699760288,
+    "recursive_visits": 272,
+    "source": {
+      "profile_evidence": "f7761c28931be7b50abeb379a357201b744a2a8369aec9894abab6ead5349a16",
+      "profile_live_reuse": "98128ecdd449a55b8b54555889c2e008b5f98694812eb7098f9473572798f23f",
+      "version_registration": "9b29eb531772bb43c4c4efd402880be4f52a5973216a861684a028a5e5c0b745",
+      "version_contract": "edb39f72f5bc282e3c505f56801e4c10dcd547ceecadb0f64aca34f790fd7d4f"
+    }
+  },
+  "old_revisited_profile_formats": 264,
+  "new_revisited_profile_formats": 2,
+  "same_output_registration": true,
+  "original_file_and_registry_checks_preserved": true,
+  "targeted_scope_tests": 6,
+  "negative_controls": [
+    "unverified predecessor",
+    "altered parent bytes",
+    "altered child edge",
+    "failed complete walk",
+    "cache lifetime"
+  ],
+  "model_starts": 0,
+  "new_device_requests": 0
+}

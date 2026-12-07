@@ -5697,7 +5697,8 @@
         "issued": "evidence/serve-eval-score-range-20261207/issued.json"
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json"
+      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
+      "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json"
     },
     {
       "id": "A09",
@@ -12576,7 +12577,8 @@
         "stock_strict_nullable_conflict": true,
         "new_device_http": 0
       },
-      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json"
+      "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
+      "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json"
     },
     {
       "id": "N01",
@@ -14161,7 +14163,8 @@
         "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       },
-      "eval_score_handoff_20261207": "evidence/serve-eval-score-range-20261207/managed.json"
+      "eval_score_handoff_20261207": "evidence/serve-eval-score-range-20261207/managed.json",
+      "shared_profile_ancestor_20261207": "evidence/serve-eval-label-selection-20261207/preparation.json"
     },
     {
       "id": "R07",
@@ -17031,7 +17034,8 @@
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json"
+      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
+      "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json"
     },
     {
       "id": "Q02",
@@ -19427,7 +19431,10 @@
         "evidence": "evidence/serve-chat-media-source-errors-20261207/issued.json"
       },
       "eval_client_cursor_recovery_20261207": "evidence/serve-eval-client-contract-20261207/business.json",
-      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json"
+      "eval_label_selection_20261207": "evidence/serve-eval-label-selection-20261207/business.json",
+      "eval_label_normal_builds_20261207": "evidence/serve-eval-label-selection-20261207/capacities.json",
+      "eval_label_packaged_clients_20261207": "evidence/serve-eval-label-selection-20261207/sealed-clients.json",
+      "shared_profile_ancestor_20261207": "evidence/serve-eval-label-selection-20261207/preparation.json"
     },
     {
       "id": "Q03",
@@ -26937,13 +26944,20 @@
     "device_publication_changed": false
   },
   "eval_label_selection_20261207": {
-    "stage": "candidate_native_http_verified",
+    "stage": "retained_switch_passed_primary_preparation_fixed_on_cpu",
     "cpu": "evidence/serve-eval-label-selection-20261207/cpu.json",
     "device": "evidence/serve-eval-label-selection-20261207/business.json",
     "model_starts": 1,
     "sdk_requests": 21,
     "model_gradings": 2,
     "registered_revision": 702,
-    "automatic_fallback_qualification": "pending"
+    "automatic_fallback_qualification": "original_pair_timed_out_corrected_root_under_qualification",
+    "normal_build_capacities": "evidence/serve-eval-label-selection-20261207/capacities.json",
+    "retained_capacity": "evidence/serve-eval-label-selection-20261207/eval-label-retained-capacity.json",
+    "primary_capacity": "evidence/serve-eval-label-selection-20261207/eval-label-primary-capacity.json",
+    "packaged_clients": "evidence/serve-eval-label-selection-20261207/sealed-clients.json",
+    "preparation": "evidence/serve-eval-label-selection-20261207/preparation.json",
+    "retained_switch": "evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json",
+    "failed_retained_chat": "evidence/serve-eval-label-selection-20261207/retained-switch-first-attempt.json"
   }
 }

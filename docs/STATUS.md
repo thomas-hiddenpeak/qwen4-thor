@@ -1,5 +1,9 @@
 # 当前状态（2026-12-07）
 
+隔离监护器同时使用两份新封包时，版本校验反复超时，463 次设备采样均未出现模型进程。两个程序从不同前代继承了相同的历史。修复后会核对新记录、实际重建的父记录和迁移内容，再复用本次已经验证的祖先。真实登记的校验由 35.7 秒降至 19.4 秒，监护器原有期限为 30 秒。独立回退包已经通过实际监护切换。设备当前登记 rev702，新主包需重验启动。 [故障与复核](evidence/serve-eval-label-selection-20261207/preparation.json) · [回退包](evidence/serve-eval-label-selection-20261207/eval-label-retained-managed.json)
+
+两份常规 Thor 构建各自通过了主、轻容量，在两档均拒绝为旧的无效标签定义创建运行。第一轮测试在一条评分落盘后达到轮询上限。下一轮沿用原任务 ID，第一条评分逐字段一致，原任务的两条评分最终为 1、0；回退程序还实际执行了空通过集合的评分，结果为 0。四次启动结束后复核了 12 个测试端口和 20 份生产文件。两份独立封包均带有已用六版 SDK 验证的客户端。Thor 当前登记 rev702。 [业务与构建记录](evidence/serve-eval-label-selection-20261207/capacities.json) · [双包客户端](evidence/serve-eval-label-selection-20261207/sealed-clients.json)
+
 候选程序会在保存 Evals 标签评分器、或为旧定义创建新运行时检查候选标签和通过标签。rev702 对无效定义和随后的运行都返回 201。候选在原生 TLS 上返回带字段路径的 400，旧定义仍可读取，数据文件摘要相同。合法的旧定义完成两条真实模型评分，分别得到 1 和 0，另一客户随后通过 Chat 得到 42。设备仍登记 rev702。 [针对性检查](evidence/serve-eval-label-selection-20261207/cpu.json) · [实机回执](evidence/serve-eval-label-selection-20261207/business.json)
 
 rev702 已通过六版官方 SDK 的 Evals 严格读取和分页恢复短验。原生 TLS 上的 120 条 Evals 请求覆盖全部 12 个具名方法，响应均通过对应的官方 OpenAPI 合同。隔离网关故障后，六个原客户端进程各自继续读取原游标，合并两页得到原有的 2 个定义、3 个运行和 4 条评分。跨客户读取六次均返回 404。兼容矩阵累计有 65 个方法与 SDK 组合取得恢复后 HTTP 记录，其中包含按预期拒绝的请求。两次独立 Chat 均答出 42。客户端文件可独立用于已登记的主包和回退包。 [实机记录](evidence/serve-eval-client-contract-20261207/business.json) · [兼容矩阵](evidence/serve-eval-client-contract-20261207/matrix.csv) · [客户端校验清单](evidence/serve-eval-client-contract-20261207/client-files.sha256)
