@@ -1,0 +1,129 @@
+{
+  "engine_sha256": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+  "registration": 718,
+  "upstream": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "attempts": [
+    {
+      "status": "ENV_ABORT",
+      "capacity": "primary",
+      "model_starts": 1,
+      "business_requests": 0,
+      "discovery": 0,
+      "phase": "before /readyz",
+      "strict_success_samples": 56,
+      "last_operation": "compute_v3[0]",
+      "timeout_seconds": 5.005309532396495,
+      "kernel_observation": "NVRM logged NV_ERR_NO_MEMORY in _memdescAllocInternal near teardown. Cause of the monitor delay remains undetermined.",
+      "lease_sha256": "1c706a24d07d2eb49ff9aafcecfe90437f2f470b28adb78f106312612fe35454",
+      "monitor_reaped": true,
+      "ports_free": true,
+      "production_intact": true,
+      "subsequent_idle_lease": "COMPLETED",
+      "subsequent_idle_queries": 6
+    },
+    {
+      "status": "COMMAND_FAILED",
+      "capacity": "light",
+      "model_starts": 1,
+      "business_requests": 36,
+      "discovery": 1,
+      "workflow_calls": 18,
+      "form_statuses": [
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        404,
+        404,
+        400,
+        404,
+        400,
+        409,
+        200,
+        409,
+        200,
+        200,
+        429
+      ],
+      "project_revision": 510,
+      "lookup_answer": "510",
+      "arithmetic": "42",
+      "workflow_peer": "42",
+      "form_value": "45709",
+      "form_answer_stream_and_page": "45709",
+      "management_output_preserved": true,
+      "typed_browser_captures": {
+        "wire/03-threads.create.wire": {
+          "sha256": "01d39a635ea6fa1db91edf55262f6bb9cce22a7d0f7ad64c80c53f6fe2d8cc22",
+          "kind": "events",
+          "count": 11
+        },
+        "wire/04-items.list.wire": {
+          "sha256": "333d3df801ac61391f7bfee3dacc1f61219a1a002a4bd18457f5ab866a47c713",
+          "kind": "items",
+          "count": 1
+        },
+        "wire/06-threads.add_client_tool_output.wire": {
+          "sha256": "3f8c86cecc249088641e8e5192417d215bcbfde91c5ea116afd675ff463b2475",
+          "kind": "events",
+          "count": 16
+        },
+        "wire/08-items.list.wire": {
+          "sha256": "d865bc4a1d8738a9276b12a92701d6f83badcab6e9c35449e8e276e847d80942",
+          "kind": "items",
+          "count": 1
+        },
+        "wire/16-threads.create.wire": {
+          "sha256": "b4b82308ba0dfa3d25c8349ae7c397d0679eb5332bfbdbc3bdab26482302e349",
+          "kind": "events",
+          "count": 15
+        },
+        "wire/17-items.list.wire": {
+          "sha256": "922298e4993e92ec9489ac734b1c473d8dab12e62aeb9a156eae1cbc69e68255",
+          "kind": "items",
+          "count": 1
+        },
+        "form-wire/03-threads.create.wire": {
+          "sha256": "9c53518f30f493d1851177063f193d7a08c1e6d0c38652944a824d98526f2e43",
+          "kind": "events",
+          "count": 4
+        },
+        "form-wire/07-items.list.wire": {
+          "sha256": "e3acff773f7a6129f991eabb3524570c83d07b6db519cca3fbd56759fae5eabc",
+          "kind": "items",
+          "count": 1
+        },
+        "form-wire/14-threads.add_structured_input.wire": {
+          "sha256": "e794b8920ad1f870ed22bed8c9f17622a66725121babeaf25fe48c1a3e690599",
+          "kind": "events",
+          "count": 11
+        },
+        "form-wire/17-items.list.wire": {
+          "sha256": "69939fc60bf045bad549363b77a062a3148d35482cf48bb36f08d0cdcda1bb92",
+          "kind": "items",
+          "count": 1
+        }
+      },
+      "typed_browser_objects": 62,
+      "form_peer_status": 429,
+      "code": "client_rpm_exhausted",
+      "published_peer_rpm": 1,
+      "model_exit": 0,
+      "ports_free": true,
+      "production_intact": true,
+      "strict_success_samples": 79,
+      "monitor_reaped": true,
+      "lease_sha256": "cec9be07edc9497ce1a1d39cc03588c94fe68b9d8f105e3070e8022292d36925"
+    }
+  ],
+  "test_pacing": {
+    "window_seconds": 60,
+    "applies_to_rpm": 1,
+    "cpu_cases": 8,
+    "service_policy_modified": false
+  },
+  "full_combined_qualification": "pending"
+}

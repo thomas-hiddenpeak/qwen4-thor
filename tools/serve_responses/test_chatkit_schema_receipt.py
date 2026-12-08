@@ -1,7 +1,9 @@
 """Refusals are valid typed service results and do not fulfill the release lookup."""
+import copy
+import json
 import unittest
 
-from tools.serve_responses.chatkit_schema_receipt import record_output
+from tools.serve_responses.chatkit_schema_receipt import record_output, workflow_publication_output
 
 
 FORMAT = {"type": "json_schema", "schema": {
@@ -54,3 +56,50 @@ class ChatKitSchemaReceiptTest(unittest.TestCase):
         data["events"].pop()
         with self.assertRaises(RuntimeError):
             record_output(data, item, FORMAT, {"revision": 650})
+
+
+class WorkflowPublicationTest(unittest.TestCase):
+    @staticmethod
+    def capture(revision=731, text=None):
+        source = {"publication_revision": revision, "desired": "STOPPED"}
+        if text is None:
+            text = json.dumps({"publication_revision": revision})
+        data, managed = views("output_text", text)
+        browser = {**copy.deepcopy(managed), "type": "assistant_message"}
+        schema = {"type": "object", "properties": {"publication_revision": {"type": "integer"}},
+                  "required": ["publication_revision"], "additionalProperties": False}
+        fmt = {"type": "json_schema", "schema": schema}
+        data["request"]["text"]["format"] = {**fmt, "name": "agent_output", "strict": True}
+        data.update(chatkit_thread_id="thread", own_input=[
+            {"type": "function_call_output", "call_id": "call", "output": json.dumps(source)}])
+        tool = {"type": "client_tool_call", "id": "item", "call_id": "call", "status": "completed",
+                "name": "read_project_publication", "output": source.copy()}
+        client = dict(revisionFormat=fmt, thread="thread", call="call", item="item",
+                      answer=str(revision), answerText=text, final={"data": [copy.deepcopy(browser)]},
+                      managementPage={"data": [managed]}, second=[
+                          {"type": "thread.item.replaced", "item": tool},
+                          {"type": "thread.item.done", "item": browser}])
+        return data, client, source
+
+    def test_revision_comes_from_tool(self):
+        for revision in (375, 731):
+            with self.subTest(revision=revision):
+                result = workflow_publication_output(*self.capture(revision))
+                self.assertEqual(result["value"], {"publication_revision": revision})
+
+    def test_wrong_and_ambiguous_replies_rejected(self):
+        for text in ('{"publication_revision":510}', '{"publication_revision":"731"}',
+                     '{"publication_revision":false}', '{"publication_revision":731,"extra":0}',
+                     '{"publication_revision":1,"publication_revision":731}', 'The answer is 731'):
+            with self.subTest(text=text), self.assertRaises((ValueError, RuntimeError)):
+                workflow_publication_output(*self.capture(text=text))
+
+    def test_cross_thread_call_and_changed_page_rejected(self):
+        for mutation in ("thread", "call", "page"):
+            data, client, source = self.capture()
+            if mutation == "page":
+                client["final"]["data"][0]["content"][0]["text"] = "731"
+            else:
+                client[mutation] = "other"
+            with self.subTest(mutation=mutation), self.assertRaises(RuntimeError):
+                workflow_publication_output(data, client, source)

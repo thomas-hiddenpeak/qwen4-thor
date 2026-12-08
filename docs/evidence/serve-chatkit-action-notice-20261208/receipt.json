@@ -1,0 +1,72 @@
+{
+  "scope": "CPU-only custom action dispatch using the public browser HTTP handler on a local socket pair, an issued session, a stored fixture thread and an uploaded QuickJS workflow. No inference is required by the action.",
+  "base_commit": "6cdf7161dede3d367225cc4986e509a825da5e6a",
+  "cpu": {
+    "base": "8c0b49dbc39011e09f0a1752c60efa1e1db68507",
+    "library": "257a0f1a11eac6e7cfc199e33b48c6914c36f1ca7480acfe2d83465500ce09c9",
+    "original_source_sha256": "3a6c983ce254d33254df371bd4bd2e80388b0799049feafd7fa4b62834e919af",
+    "updated_source_sha256": "728ab4c707440a3e46621e50622a4f5b654e8f2529a9540f78ac941154458350",
+    "test": "ae1ed14b8dbca1445e8b14cd67dc9987d21100d6dff38dfdfee0d1bc81af068a",
+    "results": [
+      {
+        "mode": "before",
+        "case": "chatkit_action_notice_preserves_present_titles",
+        "code": 1,
+        "log_sha256": "d2bee04c5e85e382a73cb2f80fd740b25683b40a6f32bae3e67c08baed2c418b"
+      },
+      {
+        "mode": "after",
+        "case": "chatkit_action_notice_preserves_present_titles",
+        "code": 0,
+        "log_sha256": "7c8587b9b8349bbd1b0bdf2e00ac68c7bf6127ebfcc763a884850ae5cac074b3"
+      },
+      {
+        "mode": "after",
+        "case": "chatkit_actions_bind_owner_and_commit_state_with_widget",
+        "code": 0,
+        "log_sha256": "05df6babb71ff0eaf6a1e0c74a477d2217be5e5c4fdde8aa635db8a8b2bf0904"
+      }
+    ],
+    "model_starts": 0
+  },
+  "wire": {
+    "before": {
+      "http_status": 200,
+      "content_type": "text/event-stream",
+      "sse_body": "data: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\"}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\",\"title\":null}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\",\"title\":\"\"}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\",\"title\":\"Project record\"}\r\n\r\n",
+      "body_sha256": "b997590d75012884fb8b83025c5190bd17646af700b228f55469fb219feb58b6",
+      "negative_http_status": 502,
+      "error_body_sha256": "feb146388a301f02c606b2b10613aaa012241954b1eb88c7717253ab9fac68fc"
+    },
+    "after": {
+      "http_status": 200,
+      "content_type": "text/event-stream",
+      "sse_body": "data: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\"}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\"}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\",\"title\":\"\"}\r\n\r\ndata: {\"type\":\"notice\",\"level\":\"info\",\"message\":\"Record available\",\"title\":\"Project record\"}\r\n\r\n",
+      "body_sha256": "e947e984a928cbfc6ba838953e361916b5081f5d81f5e6551c9eff35848af51c",
+      "negative_http_status": 502,
+      "error_body_sha256": "feb146388a301f02c606b2b10613aaa012241954b1eb88c7717253ab9fac68fc"
+    }
+  },
+  "negative_response": {
+    "error": {
+      "message": "The workflow action returned an invalid result",
+      "type": "server_error",
+      "code": "chatkit_action_invalid_result",
+      "param": null
+    }
+  },
+  "official": {
+    "repository": "openai/chatkit-python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "pydantic": "2.13.4",
+    "before_error": "notices.sse: object 3 /title: extra field",
+    "after": {
+      "file": "notices.sse",
+      "sha256": "e947e984a928cbfc6ba838953e361916b5081f5d81f5e6551c9eff35848af51c",
+      "objects": 5
+    }
+  },
+  "harness_sha256": "e28c528b1513c043239c6e8ef8660321978eabb434be167bee52f4594c36b48f",
+  "model_starts": 0,
+  "device_release": 720
+}

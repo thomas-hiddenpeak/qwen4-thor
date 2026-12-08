@@ -1508,6 +1508,47 @@ Q4T_TEST(chatkit_image_domains_bind_from_an_owner_deployment_file) {
   return true;
 }
 
+Q4T_TEST(chatkit_action_notice_preserves_present_titles) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const std::string thread = "cthr_notice";
+  const auto handlers = Object(
+      {{"notify", String("text({notices:actionContext.action.payload})")}});
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(SeedActionThread(objects, access, thread, handlers, &grant));
+  const auto dispatch = [&](Json notices) {
+    auto params = Object(
+        {{"thread_id", String(thread)},
+         {"action", Object({{"type", String("notify")},
+                            {"payload", std::move(notices)}})}});
+    return chatkit_detail::DispatchAction(objects, access, grant, params, true,
+                                          {});
+  };
+  const auto notice = Object({{"level", String("info")},
+                              {"message", String("Record available")}});
+  Json missing = notice, cleared = notice, empty = notice, titled = notice;
+  Set(&cleared, "title", {});
+  Set(&empty, "title", String(""));
+  Set(&titled, "title", String("Project record"));
+  const auto result = dispatch(Array({missing, cleared, empty, titled}));
+  Q4T_CHECK(result.ok() && result.value.IsArray() &&
+            result.value.array.size() == 4);
+  const auto& items = result.value.array;
+  for (const auto& item : items)
+    Q4T_CHECK(item.GetString("type") == "notice" &&
+              item.GetString("level") == "info" &&
+              item.GetString("message") == "Record available");
+  Q4T_CHECK(!items[0].Has("title") && !items[1].Has("title"));
+  Q4T_CHECK(items[2].Find("title") && items[2].Find("title")->IsString() &&
+            items[2].GetString("title").empty());
+  Q4T_CHECK(items[3].GetString("title") == "Project record");
+  Json invalid = notice;
+  Set(&invalid, "title", Number(7));
+  Q4T_CHECK(dispatch(Array({missing, invalid})).http_status == 502);
+  return true;
+}
+
 Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -1813,6 +1854,12 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
   Q4T_CHECK(pending.GetString("type") == "structured_input" &&
             pending.GetString("status") == "pending" &&
             pending.GetString("id") == "fc_form" && !pending.Has("call_id"));
+  const auto& questions = pending.GetArray("inputs")->array;
+  Q4T_CHECK(!questions.at(0).Has("answer") &&
+            questions.at(0).Find("multiple")->IsBool() &&
+            !questions.at(0).GetBool("multiple") &&
+            !questions.at(1).Has("answer") &&
+            !questions.at(1).Has("description"));
   auto& form = Field(item, "browser_form");
   const auto before = OutputJson(form);
   Json invalid;
@@ -1835,14 +1882,20 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
             inputs.at(1).Find("answer")->GetArray("values")->array.size() == 2);
   Q4T_CHECK(chatkit_detail::SubmitStructuredInput(input, &form).http_status ==
             409);
-  Set(&item, "output", String(OutputJson(form)));
+  Q4T_CHECK(!inputs.at(1).Has("description") &&
+            inputs.at(1).Find("answer")->Find("skipped")->IsBool() &&
+            !inputs.at(1).Find("answer")->GetBool("skipped"));
+  const auto stored_output = OutputJson(form);
+  Set(&item, "output", String(stored_output));
   Set(&item, "status", String("completed"));
   chatkit_detail::ProjectManagementItem(&item);
   Q4T_CHECK(!item.Has("browser_form") &&
             item.GetString("type") == "chatkit.client_tool_call" &&
             item.GetString("id") == "fc_form" &&
             item.GetString("call_id") == "call_form" &&
-            item.GetString("status") == "completed");
+            item.GetString("status") == "completed" &&
+            item.GetString("arguments") == call.GetString("arguments") &&
+            item.GetString("output") == stored_output);
   Set(&call, "arguments", String(R"({"inputs":[]})"));
   const auto invalid_form = chatkit_detail::ProjectOutput(
       Object({{"status", String("completed")}, {"output", Array({call})}}),
@@ -1851,6 +1904,40 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
             !invalid_form.value.array.at(0).Has("browser_form"));
   return true;
 }
+Q4T_TEST(chatkit_stored_forms_preserve_present_descriptions_and_skips) {
+  Json item;
+  Q4T_CHECK(io::ParseJson(R"({
+    "id":"fc_form","thread_id":"cthr_project","created_at":17,
+    "type":"chatkit.client_tool_call","browser_form":{
+      "status":"skipped","inputs":[
+        {"id":"a","type":"freeform","question":"A","description":null,
+         "answer":{"values":[],"skipped":true}},
+        {"id":"b","type":"freeform","question":"B","description":"",
+         "answer":null},
+        {"id":"c","type":"freeform","question":"C","description":"Help"},
+        {"id":"d","type":"multiple_choice","question":"D","options":[],
+         "multiple":false,"answer":{"values":[""],"skipped":false}}
+      ]}})", &item, true));
+  const auto original = OutputJson(item);
+  const auto view = chatkit_detail::ClientItem(item);
+  const auto& questions = view.GetArray("inputs")->array;
+  Q4T_CHECK(view.GetString("status") == "skipped" && questions.size() == 4 &&
+            !questions[0].Has("description") &&
+            questions[0].Find("answer")->GetBool("skipped") &&
+            questions[0].Find("answer")->GetArray("values")->array.empty() &&
+            !questions[1].Has("answer") &&
+            questions[1].Find("description")->IsString() &&
+            questions[1].GetString("description").empty() &&
+            questions[2].GetString("description") == "Help" &&
+            questions[3].GetArray("options")->array.empty() &&
+            questions[3].Has("multiple") && !questions[3].GetBool("multiple") &&
+            questions[3].Find("answer")->GetArray("values")->array.size() == 1 &&
+            questions[3].Find("answer")->Has("skipped") &&
+            !questions[3].Find("answer")->GetBool("skipped") &&
+            OutputJson(item) == original);
+  return true;
+}
+
 Q4T_TEST(chatkit_registered_web_search_preserves_scope_and_access_mode) {
   auto declaration =
       Object({{"type", String("web_search")},
@@ -1968,6 +2055,42 @@ Q4T_TEST(chatkit_generation_preserves_browser_and_management_citation_sources) {
   return true;
 }
 
+Q4T_TEST(chatkit_browser_workflow_projects_optional_fields_in_older_items) {
+  auto group = chatkit_detail::NewWorkflow(
+      Object({{"id", String("rs_legacy")}}), "cthr_legacy", 10);
+  auto& tasks = chatkit_detail::WorkflowTasks(group).array;
+  auto thought = chatkit_detail::PublicThought("Published step");
+  Set(&thought, "title", {});
+  tasks.push_back(thought);
+  Set(&thought, "title", String(""));
+  tasks.push_back(thought);
+  Set(&thought, "title", String("Read the receipt"));
+  tasks.push_back(thought);
+
+  const auto browser = chatkit_detail::ClientItem(group);
+  const auto* workflow = browser.Find("workflow");
+  Q4T_CHECK(workflow && !workflow->Has("summary"));
+  const auto& visible = workflow->GetArray("tasks")->array;
+  Q4T_CHECK(visible.size() == 3 && !visible[0].Has("title") &&
+            visible[0].GetString("content") == "Published step" &&
+            visible[0].GetString("status_indicator") == "none");
+  Q4T_CHECK(visible[1].Has("title") && visible[1].Find("title")->IsString() &&
+            visible[1].GetString("title").empty());
+  Q4T_CHECK(visible[2].GetString("title") == "Read the receipt");
+  Q4T_CHECK(tasks.front().Find("title")->IsNull() &&
+            group.Find("workflow")->Find("summary")->IsNull());
+
+  chatkit_detail::CloseWorkflow(group, 10);
+  const auto closed = chatkit_detail::ClientItem(group);
+  Q4T_CHECK(closed.Find("workflow")->Find("summary")->GetInt("duration", -1) ==
+            0);
+  chatkit_detail::ProjectManagementItem(&group);
+  const auto& managed = group.GetArray("tasks")->array;
+  Q4T_CHECK(managed.size() == 3 && managed[0].Find("heading")->IsNull() &&
+            managed[0].GetString("summary") == "Published step");
+  return true;
+}
+
 Q4T_TEST(chatkit_reasoning_workflow_updates_only_public_summaries) {
   using chatkit_detail::GenerationStream;
   Json response;
@@ -2041,6 +2164,11 @@ Q4T_TEST(chatkit_reasoning_workflow_updates_only_public_summaries) {
   Q4T_CHECK(observed.array[2].Find("update")->GetString("type") ==
             "workflow.task.updated");
   Q4T_CHECK(observed.array[3].Find("update")->GetInt("task_index") == 1);
+  Q4T_CHECK(!observed.array[0].Find("item")->Find("workflow")->Has("summary"));
+  for (size_t index : {1u, 2u, 3u}) {
+    const auto* task = observed.array[index].Find("update")->Find("task");
+    Q4T_CHECK(task && !task->Has("title") && task->Has("content"));
+  }
   Q4T_CHECK(observed.array[4].GetString("type") == "thread.item.done" &&
             OutputJson(*observed.array[4].Find("item")) == OutputJson(browser));
   Q4T_CHECK(observed.array[5].GetString("type") == "thread.item.added" &&

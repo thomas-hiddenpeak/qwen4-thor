@@ -1,0 +1,145 @@
+{
+  "scope": "Host page accounting during previously captured starts and model-file residency measured separately during stopped registration.",
+  "driver": {
+    "kernel": "6.8.12-1021-tegra",
+    "module_version": "595.78",
+    "module_sha256": "9ef9396ca6475c58152e8649d8fa437df1912141af2830955b21ebc81e466f88",
+    "loaded_srcversion": "01406A18AAA4C43F4A8F257",
+    "enable_system_memory_pools": 529,
+    "counter_calls": {
+      "nv_mem_pool_alloc_pages": {
+        "kernel_call": "mod_node_page_state",
+        "counter": "NR_KERNEL_MISC_RECLAIMABLE",
+        "number": 34
+      },
+      "nv_mem_pool_free_pages": {
+        "kernel_call": "mod_node_page_state",
+        "counter": "NR_KERNEL_MISC_RECLAIMABLE",
+        "number": 34
+      }
+    },
+    "allocation_paths": {
+      "nv_free_system_pages": [
+        "nv_mem_pool_free_pages"
+      ],
+      "nv_alloc_system_pages": [
+        "__alloc_pages",
+        "nv_free_system_pages",
+        "nv_mem_pool_alloc_pages"
+      ]
+    },
+    "kernel_header_sha256": "e3e21631578c781a82e93992311f5c4aa121d8331820be7694452a2807be7fd7"
+  },
+  "model_assets_while_stopped": {
+    "at": "2026-12-08T13:53:25.066755+00:00",
+    "manifest": "5304b9d370de69dc2a3fba060b58a527e2d41a5bb81fe749dcec877b077beded",
+    "files": 223,
+    "categories": {
+      "metadata": {
+        "files": 22,
+        "file_bytes": 81252174,
+        "resident_bytes": 55025664
+      },
+      "trunk_weights": {
+        "files": 197,
+        "file_bytes": 83995036096,
+        "resident_bytes": 48017408
+      },
+      "mtp_weights": {
+        "files": 3,
+        "file_bytes": 14734642001,
+        "resident_bytes": 147099648
+      },
+      "ple": {
+        "files": 1,
+        "file_bytes": 51200245760,
+        "resident_bytes": 61190144
+      }
+    },
+    "host_memory": {
+      "MemTotal": 131920637952,
+      "MemFree": 14900084736,
+      "MemAvailable": 123717611520,
+      "Cached": 23248441344,
+      "KReclaimable": 85347844096,
+      "SReclaimable": 1477459968,
+      "CmaFree": 70746112
+    },
+    "source": "fincore/mincore on sealed stat identities; no content read or cache advice"
+  },
+  "attempts": {
+    "short-02": {
+      "lease_status": "COMMAND_FAILED",
+      "samples": 83,
+      "host_samples_sha256": "32b18e2fb8623e94f560491881740d35260fc5ea54d1171a34c88b5dde5f7163",
+      "lease_sha256": "cec9be07edc9497ce1a1d39cc03588c94fe68b9d8f105e3070e8022292d36925",
+      "first_utc": "2026-12-08T13:03:34.754908+00:00",
+      "last_utc": "2026-12-08T13:04:56.798218+00:00",
+      "nonslab_reclaimable_bytes": {
+        "first": 77637648384,
+        "last": 3055591424,
+        "min": 729849856,
+        "max": 77637648384
+      },
+      "last_memavailable_bytes": 43444916224,
+      "last_memfree_bytes": 20799533056,
+      "host_counter_deltas": {
+        "allocstall_normal": 461,
+        "compact_stall": 796,
+        "pgscan_direct": 46365,
+        "oom_kill": 0
+      }
+    },
+    "short-03": {
+      "lease_status": "ENV_ABORT",
+      "samples": 150,
+      "host_samples_sha256": "e478b96adf62929f6eea415f4123bd775c9b8e1560dab3a7698c65a86f928667",
+      "lease_sha256": "4bb6c149dd8b1ff9a80ec853d7870a1b2d4adc1960e40b9d8baca03890c13b7c",
+      "first_utc": "2026-12-08T13:11:53.845774+00:00",
+      "last_utc": "2026-12-08T13:14:22.922740+00:00",
+      "nonslab_reclaimable_bytes": {
+        "first": 81718706176,
+        "last": 536911872,
+        "min": 536911872,
+        "max": 81718706176
+      },
+      "last_memavailable_bytes": 39152529408,
+      "last_memfree_bytes": 19561713664,
+      "host_counter_deltas": {
+        "allocstall_normal": 208,
+        "compact_stall": 374,
+        "pgscan_direct": 19522,
+        "oom_kill": 0
+      }
+    },
+    "fallback-light-01": {
+      "lease_status": "COMPLETED",
+      "samples": 118,
+      "host_samples_sha256": "a3d222dd8b779c6f7841476bd26436898c77749515ac47f42fd6ebcb5b50d03f",
+      "lease_sha256": "bc28ce2132bcc3ca4482695655fe68ce7d05a1ce6766f527564ebf78336bb026",
+      "first_utc": "2026-12-08T13:21:04.721938+00:00",
+      "last_utc": "2026-12-08T13:23:01.773995+00:00",
+      "nonslab_reclaimable_bytes": {
+        "first": 83870384128,
+        "last": 2948636672,
+        "min": 2881527808,
+        "max": 83870384128
+      },
+      "last_memavailable_bytes": 40631664640,
+      "last_memfree_bytes": 18541244416,
+      "host_counter_deltas": {
+        "allocstall_normal": 0,
+        "compact_stall": 2,
+        "pgscan_direct": 0,
+        "oom_kill": 0
+      }
+    }
+  },
+  "source_reference": {
+    "version": "595.80",
+    "pool_accounting": "https://github.com/NVIDIA/open-gpu-kernel-modules/blob/5be0ed832e155d862d5d81e6983b2861b6c980f7/kernel-open/nvidia/nv-vm.c#L437-L449",
+    "pool_sizes": "https://github.com/NVIDIA/open-gpu-kernel-modules/blob/5be0ed832e155d862d5d81e6983b2861b6c980f7/kernel-open/nvidia/nv-reg.h#L912-L929"
+  },
+  "measurement_boundary": "The driver participates in the host-wide reclaimable counter. These measurements do not identify a particular pool size, a lock holder, or the cause of a query timeout. The file sample is from a later stopped interval.",
+  "new_model_starts": 0
+}

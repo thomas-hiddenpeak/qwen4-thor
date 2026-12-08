@@ -47,3 +47,44 @@ def record_output(data, browser_item, issued_format, expected):
             list(expected.items()) == pairs and not isinstance(pairs[0][1], bool),
             "the generated JSON did not return the requested release record field")
     return {**result, "value": expected}
+
+
+def workflow_publication_output(data, client, publication):
+    """Verify that a browser workflow carried one real tool result to its typed reply."""
+    revision = publication["publication_revision"]
+    require(type(revision) is int, "the source publication revision must be an integer")
+    expected = {"publication_revision": revision}
+    schema = {"type": "object", "properties": {"publication_revision": {"type": "integer"}},
+              "required": ["publication_revision"], "additionalProperties": False}
+    issued = {"type": "json_schema", "schema": schema}
+    require(client["revisionFormat"] == issued and data["chatkit_thread_id"] == client["thread"],
+            "the response belongs to a different workflow or output contract")
+    own = data["own_input"]
+    require(len(own) == 1 and own[0].get("type") == "function_call_output" and
+            own[0].get("call_id") == client["call"] and json.loads(own[0]["output"]) == publication,
+            "the stored tool result differs from the source publication")
+    items = [event["item"] for event in client["second"] if event["type"] == "thread.item.replaced"
+             and event["item"]["type"] == "client_tool_call"]
+    require(len(items) == 1 and items[0]["name"] == "read_project_publication" and
+            items[0]["status"] == "completed" and items[0]["id"] == client["item"] and
+            items[0]["call_id"] == client["call"] and items[0]["output"] == publication,
+            "the browser did not complete the original publication call")
+    messages = [e["item"] for e in client["second"] if e["type"] == "thread.item.done"
+                and e["item"]["type"] == "assistant_message"]
+    require(len(messages) == 1, "expected one terminal browser message")
+    message = messages[0]
+    def page_message(key, kind):
+        items = [item for item in client[key]["data"] if item["id"] == message["id"]]
+        require(len(items) == 1 and items[0]["type"] == kind and
+                items[0]["content"] == message["content"],
+                "the terminal browser message differs from its persisted page")
+        return items[0]
+
+    require(client["answerText"] == "".join(part["text"] for part in message["content"]),
+            "the client changed the generated text")
+    page_message("final", "assistant_message")
+    managed = page_message("managementPage", "chatkit.assistant_message")
+    outcome = record_output(data, managed, issued, expected)
+    require(outcome["outcome"] == "output_text" and client["answer"] == str(revision),
+            "the workflow did not return the source revision")
+    return outcome

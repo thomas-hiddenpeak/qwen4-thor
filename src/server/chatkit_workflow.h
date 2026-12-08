@@ -10,6 +10,8 @@ const io::Json* ResumableWorkflow(const io::Json& items);
 io::Json NewWorkflow(const io::Json& reasoning, const std::string& thread,
                      int64_t created);
 io::Json PublicThought(const std::string& text);
+// Browser task updates and stored history use the same optional title.
+io::Json BrowserWorkflowTask(io::Json task);
 io::Json& WorkflowTasks(io::Json& item);
 void CloseWorkflow(io::Json& item, int64_t observed_at);
 void ManagementWorkflow(io::Json& item);

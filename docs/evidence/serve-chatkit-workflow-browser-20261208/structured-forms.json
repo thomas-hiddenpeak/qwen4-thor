@@ -1,0 +1,217 @@
+{
+  "scope": "ChatKit public workflow and structured-form projections from native C++ on Thor. Archived QA stores compared with the pinned ChatKit server serializer. HTTP observations for this binary are recorded separately.",
+  "engine": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+  "protocol": "5ac280a4da08fb6ca0c3fdbb86333b431e7e5587aaf66ca04e57b65760dae9c7",
+  "previous_workflow_engine": "8e98e1a6b4b22999cb6f464e0455511233ecc95f1ac57650a188bb08e08fe98f",
+  "stage_predecessor": "2cfd5a7d678bf116641c76498f53e8e6d873792dc502753e509c2c5855731459",
+  "reviewed_sources": {
+    "src/server/chatkit_client.cpp": "85404076508e19676a7680572f533742b0cd152c72a620b24979fcc8491461e1",
+    "src/server/chatkit_thread_state.cpp": "124c1df3e62370a561a4d4f0a2bae1435438e4089157919711ebbb7c22aeb1c4",
+    "src/server/chatkit_workflow.cpp": "25e9df2706489e3fe545a42d4abf526f1f753fc5b703e82c81b566b5bce6daa6",
+    "src/server/chatkit_workflow.h": "ca88554857061d1de49edb182a4ccf656011e3c83c7255bbcfdf1e4457d82238"
+  },
+  "sdk_actor_sha256": "91543e73f21652fbb88f00a229cceceb0cbe0f65a6a94f928008a0041a0b38a8",
+  "tests": {
+    "before": [
+      {
+        "name": "chatkit_browser_workflow_projects_optional_fields_in_older_items",
+        "outcome": "EXPECTED_REGRESSION",
+        "log_sha256": "f6fba568296c17ebcf12c0f58eeffeb9482343eee6d076f9bdcf9f147ac9e140"
+      },
+      {
+        "name": "chatkit_reasoning_workflow_updates_only_public_summaries",
+        "outcome": "EXPECTED_REGRESSION",
+        "log_sha256": "735459d82c24aea93d186693165654b5d0167db554e31f0adc5204b7678ce6f9"
+      },
+      {
+        "name": "chatkit_structured_answers_keep_browser_and_management_identity",
+        "outcome": "EXPECTED_REGRESSION",
+        "log_sha256": "f33f246d8a1776a0f3d9fd4cbebb318d2b8c13a8f80620957743aa644532ea58"
+      },
+      {
+        "name": "chatkit_stored_forms_preserve_present_descriptions_and_skips",
+        "outcome": "EXPECTED_REGRESSION",
+        "log_sha256": "75cd919b0dad63f79a90ba7a2bdb9a1da79c9368ad22bcdfd5ff61be27eb4931"
+      }
+    ],
+    "after": [
+      {
+        "name": "chatkit_browser_workflow_projects_optional_fields_in_older_items",
+        "outcome": "PASS",
+        "log_sha256": "daaf932492ed3823d7e850fd66970911605e47632487e980736ac47c37772787"
+      },
+      {
+        "name": "chatkit_reasoning_workflow_updates_only_public_summaries",
+        "outcome": "PASS",
+        "log_sha256": "b29cc71ac4be4a8179e033bf14c5d192577ea7f6bdb16caa00b20dd5c0dd9332"
+      },
+      {
+        "name": "chatkit_structured_answers_keep_browser_and_management_identity",
+        "outcome": "PASS",
+        "log_sha256": "ad1ee8000718956b7b7cb2ddcef52879fbddd389fb77976e1dfff846ce7c42bf"
+      },
+      {
+        "name": "chatkit_stored_forms_preserve_present_descriptions_and_skips",
+        "outcome": "PASS",
+        "log_sha256": "7e772b954773dba4f3ba7396b785827b39463b9f1495aaa6d0e8effa030b56a0"
+      },
+      {
+        "name": "chatkit_open_workflow_resumes_before_original_tool_and_drops_pending_cancel",
+        "outcome": "PASS",
+        "log_sha256": "bcb9dab4f1437122762f0540edc3d1d55f28e092c507a15ce9136b15207b922f"
+      },
+      {
+        "name": "chatkit_generation_numbers_only_visible_citations_per_item_and_part",
+        "outcome": "PASS",
+        "log_sha256": "7ad1cbcaf2a9cee7ef10addec0d88f438d3893c5df9ecba6a4e02187c24fb1a6"
+      },
+      {
+        "name": "chatkit_browser_tool_outputs_preserve_json_values",
+        "outcome": "PASS",
+        "log_sha256": "19b748bbb2a04a0b4a5e8d38c932af8de43b1abad68504aa3bc77af532aec1cc"
+      },
+      {
+        "name": "chatkit_browser_message_omits_unset_options_and_preserves_tag_data",
+        "outcome": "PASS",
+        "log_sha256": "56338113b3935fcec70ca7ef9002e3933be76604912d384838e81d59c4356032"
+      }
+    ],
+    "source_sha256": "ce17deabc0c62bd773b5ee8f37396fde68641c0fa36b039c1cca50e474ffde77",
+    "before_archive": "d34d4941e2357235f098f7a4e032c348da963e03daffb3232bfbb694257db00a",
+    "after_fixture": "567147dff57e781d2ce4f1f5163d7b9d35f5b128deb79eb0293f3d51e0922224"
+  },
+  "historical": {
+    "upstream": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "public_serializer": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+    "families": 29,
+    "threads": 35,
+    "items": 115,
+    "by_kind": {
+      "chatkit.user_message": 40,
+      "chatkit.assistant_message": 45,
+      "chatkit.widget": 5,
+      "chatkit.client_tool_call": 12,
+      "chatkit.task_group": 13
+    },
+    "before_match": 113,
+    "after_match": 115,
+    "management_unchanged": 115,
+    "changed": [
+      {
+        "family": "chatkit-combined-business-01",
+        "source_sha256": "d7bcdf459fb9e51b409408ff6f42eacae593efb717a7bdfd779bb29c964801df",
+        "index": 1,
+        "previous_sha256": "53f30ae6a3f814fc60a289a9c8ca62cc9f972d02d9fd5b8e0a1b32881b28dcfe",
+        "fixed_sha256": "b5b2eba88291cc0460b10f588ba897b736a1e7710a9115235d02cd65e919762e"
+      },
+      {
+        "family": "chatkit-structured-business-01",
+        "source_sha256": "d86b37b78cd5be1c71d6c6ab32bbb36593ffe2ee61788eec8276de0660ab3f07",
+        "index": 1,
+        "previous_sha256": "9ced4a7a2c58ce3fc3ec1c433d880b701ecea81bfcf1918ce9e4bed5e9f5db3c",
+        "fixed_sha256": "33a9ae0f80a8244bd04721b7f951c667a0504e48cdbb354e56187cc34a79f404"
+      }
+    ],
+    "input_files_sha256": {
+      "chatkit-actions-business-01": [
+        "50db899706df5bef8a54cd4a1400e91e35427bfe41f0b8e1f5866b8d0f1cc7e7"
+      ],
+      "chatkit-browser-output-business-01": [
+        "6869c014ec8c47ce8ce0c52ea71229b049827568eddae0d76a1b53e35fabd4f5"
+      ],
+      "chatkit-browser-output-business-02": [
+        "ba3c758532da3942eb941f438abd9bf4c7138cf7938cfd5f769ce24a912798b7"
+      ],
+      "chatkit-combined-business-01": [
+        "d7bcdf459fb9e51b409408ff6f42eacae593efb717a7bdfd779bb29c964801df"
+      ],
+      "chatkit-component-business-01": [
+        "c46ee3ae86d34ff8507a291fbe8ae97d068e0be6b90186cfd753e4eb25d4b367"
+      ],
+      "chatkit-disconnect-business-01": [
+        "f5964d49abc8fa8ca5d2a709d0e3f7581739bdf7c17d07af9fae62e1492d9128"
+      ],
+      "chatkit-disconnect-business-02": [
+        "2710b6e83cd4dc53efb7924d0e1ed4c04a754093d8387aac51e9f58eb6ef7925"
+      ],
+      "chatkit-fallback-business-01": [
+        "188acfd73d443579f9aa2555e6b401357d0a57b1430dfb659f9b549a82742946"
+      ],
+      "chatkit-files-business-02": [
+        "cd602cab4df3c16cf9d7729487c85aed239a5a817ae64cc8977112aba1860e48"
+      ],
+      "chatkit-generation-business-01": [
+        "c53fcb4a5339cf27318d043f9798377fd9835b453fbd9434ee6a0352a5f18246",
+        "72d987247a85fa126dbc448459fc21311c98f323b29b59d25921cda329cc2a82"
+      ],
+      "chatkit-generation-business-02": [
+        "835207f1e38b90ec585b0af0929258e607e6453b599bfc07ac64d1415e8a5835",
+        "a7516e197a6e6843dc271337f698557e3c5cc8402f80e86bc205aad8fca8d047"
+      ],
+      "chatkit-generation-fallback-business-01": [
+        "44053e942669174147a9a39e546483150c8656ce344d821e78a84bbbdd67288a"
+      ],
+      "chatkit-image-fallback-business-01": [
+        "921699f02ab0826c5ae2f422837159a40826eaa2a31b4761d025f0271f383833"
+      ],
+      "chatkit-image-input-business-02": [
+        "6bcac11476856f6854e7edbf4d77c39962c41ce019567198aa85d6e80a82b9a9"
+      ],
+      "chatkit-image-input-business-03": [
+        "64d2629ba67b266950cd17c56e394d398d1144e4bcf2c9513843d9603eb61b34",
+        "27c650aca4f532a99ab7a69db60db2295f8b0709456aa2a834779cfa82aa6fbc"
+      ],
+      "chatkit-image-input-business-04": [
+        "9fe3b684c11c2dbba3012c52275ed38f70aa68f98812afd6b9c6ad0727e4aad5",
+        "057ea75a74e656c2d5c621bcab894dbf36ff4cfdf7e58b1c7d332877fa9bc074"
+      ],
+      "chatkit-optional-business-01": [
+        "f033054814037d016327f9e9c59d0534989cb3079b55845af214ce3b21afa417"
+      ],
+      "chatkit-retry-business-01": [
+        "e809e12871bb7184d56373ba606f1b7388635bf35100414786eb7a53557ca5c5"
+      ],
+      "chatkit-retry-business-02": [
+        "d7bb936ceea13f24613b3018edc4f6c2808d1cd78d0ed095dc6141e92156287d"
+      ],
+      "chatkit-structured-business-01": [
+        "d86b37b78cd5be1c71d6c6ab32bbb36593ffe2ee61788eec8276de0660ab3f07"
+      ],
+      "chatkit-upload-business-02": [
+        "026d96c49ca8b80967d8cff77a21e2966e7b137635716e03a5ce0bb43164d0a5"
+      ],
+      "chatkit-widget-business-01": [
+        "c611b60497ec4155a3827836e9695ede2dbaa5b0563707f16bd4f483e77c87c9"
+      ],
+      "chatkit-widget-fallback-business-01": [
+        "680dc60e7f7cf9693e002579b82423d397b5d02312bc8bd3ce54dcb12e2db980"
+      ],
+      "chatkit-workflow-business-01": [
+        "72d5b62507846bfdbb8025e5d3d6b06ea5046f32e8814a9782d73475dda15fcc"
+      ],
+      "chatkit-workflow-business-02": [
+        "21d9946840b37d9888177f078b0ec7cd514aa01f4e3cd0bfd16dc05e2bb02339"
+      ],
+      "chatkit-workflow-business-03": [
+        "63fb5c958eff29f72eca28ad8638d2d39c6648ec002f33e8096c11128950a3b1"
+      ],
+      "chatkit-workflow-business-04": [
+        "b1a2361a7a6936de9e82b212d307167a45488ad59f39f967b5fddbbdec1c6595"
+      ],
+      "chatkit-workflow-business-05": [
+        "866e4d0ff91d918eeb9faa95340c65b7fba884c45ee9ee99104457738a4592cd",
+        "f537a9cb0c245760398a333b65d5baa94d009197ffdaefb4a7884bc3074c7f2e"
+      ],
+      "chatkit-workflow-fallback-business-01": [
+        "f537a9cb0c245760398a333b65d5baa94d009197ffdaefb4a7884bc3074c7f2e",
+        "f8cb50f59630fd381dbed53c12bf483ffa83c00313d0d4f4a20bf349805b2b99"
+      ]
+    },
+    "probe": "e5c8e59f8d4a1ec63e47af2d2b670b69c8a090b90197418d8213de27faec259d",
+    "workflow_values": 35,
+    "older_workflow_mismatches": 31
+  },
+  "native_warnings": 0,
+  "inventory_mutations": 41,
+  "model_starts_in_cpu_checks": 0
+}

@@ -1,0 +1,248 @@
+{
+  "scope": "Project publication and arithmetic via reasoning workflows, streamed task updates, native TLS, older row compatibility and official management history on two capacities",
+  "status": "PASS",
+  "registered_revision": 716,
+  "query_revision": 510,
+  "desired": "STOPPED",
+  "model_starts": 2,
+  "candidate": "8e98e1a6b4b22999cb6f464e0455511233ecc95f1ac57650a188bb08e08fe98f",
+  "protocol": "f4b011b61fc68f29c8a6ba33a6e200c851f1619ba8a9df36f708cac77da61bc4",
+  "observations": {
+    "primary": {
+      "calls": 18,
+      "persisted_workflows": 4,
+      "thought_tasks": 1,
+      "live_task_updates": 3,
+      "open_without_summary": 4,
+      "task_without_title": 1,
+      "answers": {
+        "publication": true,
+        "arithmetic": true
+      },
+      "command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "sdk_sha256": "280ee70ca4e09c305b51a0998707bc4d19215398146b1fddc3b1e19ae9636aba",
+      "model_exit": 0,
+      "ports_free": true,
+      "publication_answer": "510",
+      "math_answer": "42"
+    },
+    "light": {
+      "calls": 18,
+      "persisted_workflows": 4,
+      "thought_tasks": 1,
+      "live_task_updates": 3,
+      "open_without_summary": 4,
+      "task_without_title": 1,
+      "answers": {
+        "publication": true,
+        "arithmetic": true
+      },
+      "command_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "sdk_sha256": "72b4689e053a3b222e0203cf61194e8f276b1e459378e9099a0220626d0c9fe5",
+      "model_exit": 0,
+      "ports_free": true,
+      "publication_answer": "510",
+      "math_answer": "42"
+    }
+  },
+  "client_requests": 36,
+  "discovery_requests": 2,
+  "strict_samples": 104,
+  "lease_sha256": "1a4cfe665bc2d681db6d4bf63ee26ca6f42e74d6a2f0def33b6eb426e2f2fc8f",
+  "monitor_reaped": true,
+  "operational_files": 20,
+  "actor": "573333cf6eadc76681d71081bf586e2baf7673b8b71e4239a799afccc7da8264",
+  "capture": "ade4cce238d44cff042e66a63cb616e38c11c7b372781fb2678cf8971f54f3fe",
+  "driver": "0186639ccc7c3fba631c618a7ddffe97471c5793c9f949ec8d6a971d3159487a",
+  "replay": {
+    "upstream": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "public_service_source": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+    "validator_sha256": "65d0f3b30ebe7d3d6385d3f2289d00a97a041d92067dc7a3ffd765ead64c1461",
+    "browser_captures": {
+      "primary": [
+        {
+          "file": "03-threads.create.wire",
+          "kind": "events",
+          "objects": 11,
+          "sha256": "7459ade549cf39fe90dc974f8a1e8a4f39a32ba277a87834e2a6dfc479e6abc8"
+        },
+        {
+          "file": "04-items.list.wire",
+          "kind": "items",
+          "objects": 1,
+          "sha256": "2102780f898326637aee48cb9acdca99bc83ce017f0951568b4770824fe36e93"
+        },
+        {
+          "file": "06-threads.add_client_tool_output.wire",
+          "kind": "events",
+          "objects": 11,
+          "sha256": "3c2128f58fce7761a2e28e6543e28a7fe949a822c495374cefe6baf9144e7713"
+        },
+        {
+          "file": "08-items.list.wire",
+          "kind": "items",
+          "objects": 1,
+          "sha256": "aae39d38bc223f9f649adca988959e5bbf4bed181bec1d68f6c22ecfdec48b99"
+        },
+        {
+          "file": "16-threads.create.wire",
+          "kind": "events",
+          "objects": 15,
+          "sha256": "5d8712ae4bf2a70e80a6230c8e687ef3963fa1f6d3bbd18eec1372276eaaba55"
+        },
+        {
+          "file": "17-items.list.wire",
+          "kind": "items",
+          "objects": 1,
+          "sha256": "314425ba8f0d675e47643e6be792d92c4968878e46e6683e8773d294655b38af"
+        }
+      ],
+      "light": [
+        {
+          "file": "03-threads.create.wire",
+          "kind": "events",
+          "objects": 11,
+          "sha256": "9d73512809a9dabe78f09217d7719003b77c32b09a07d7f43005de3c4f4d3e9c"
+        },
+        {
+          "file": "04-items.list.wire",
+          "kind": "items",
+          "objects": 1,
+          "sha256": "7b9c708f4806af2d19f312be748602f59a0188000f24af79f7fd4091f0d7f547"
+        },
+        {
+          "file": "06-threads.add_client_tool_output.wire",
+          "kind": "events",
+          "objects": 11,
+          "sha256": "c460f694cf3544576226eed57b7c839eaf82f6f00904714dfed28f3ec438e269"
+        },
+        {
+          "file": "08-items.list.wire",
+          "kind": "items",
+          "objects": 1,
+          "sha256": "3ee7f2302d8583f7f22e7ad686cb34ba19c16fb4c8c789cd0cc69f25f316fdaa"
+        },
+        {
+          "file": "16-threads.create.wire",
+          "kind": "events",
+          "objects": 15,
+          "sha256": "e43cd55f364fab5b3b5dd5bd1e77579eec0ca8878a9d95eb5a5a85a0a501ff74"
+        },
+        {
+          "file": "17-items.list.wire",
+          "kind": "items",
+          "objects": 1,
+          "sha256": "3f687bc9facc6f55b7c593a6a5ee899173ac254879bf20f57fe8280ffcc73e8f"
+        }
+      ]
+    },
+    "browser_objects": 80,
+    "management_sdk_reads": 24,
+    "management_reader_sha256": "47636f1a158785c9a1ad6a00e53eeb4cb4d3ad02fde61206ee54530289571414",
+    "model_starts": 0
+  },
+  "management": {
+    "primary": {
+      "readers": {
+        "python-2.8.1": {
+          "pages": [
+            "12556c77fb1edc3cd749cbf850f2cd519e3cc39055d1703759f2a8dc85df0e25",
+            "b11889a0768ec686b2ecb6511dfb3521349ea1d83ba68a984292b99d5560eb06"
+          ],
+          "strict_response_validation": true
+        },
+        "python-2.33.0": {
+          "pages": [
+            "12556c77fb1edc3cd749cbf850f2cd519e3cc39055d1703759f2a8dc85df0e25",
+            "b11889a0768ec686b2ecb6511dfb3521349ea1d83ba68a984292b99d5560eb06"
+          ],
+          "strict_response_validation": true
+        },
+        "python-3.42.1": {
+          "pages": [
+            "12556c77fb1edc3cd749cbf850f2cd519e3cc39055d1703759f2a8dc85df0e25",
+            "b11889a0768ec686b2ecb6511dfb3521349ea1d83ba68a984292b99d5560eb06"
+          ],
+          "strict_response_validation": true
+        },
+        "python-3.55.1": {
+          "pages": [
+            "12556c77fb1edc3cd749cbf850f2cd519e3cc39055d1703759f2a8dc85df0e25",
+            "b11889a0768ec686b2ecb6511dfb3521349ea1d83ba68a984292b99d5560eb06"
+          ],
+          "strict_response_validation": true
+        },
+        "node-6.34.0": {
+          "pages": [
+            "12556c77fb1edc3cd749cbf850f2cd519e3cc39055d1703759f2a8dc85df0e25",
+            "b11889a0768ec686b2ecb6511dfb3521349ea1d83ba68a984292b99d5560eb06"
+          ],
+          "strict_response_validation": false
+        },
+        "node-7.47.0": {
+          "pages": [
+            "12556c77fb1edc3cd749cbf850f2cd519e3cc39055d1703759f2a8dc85df0e25",
+            "b11889a0768ec686b2ecb6511dfb3521349ea1d83ba68a984292b99d5560eb06"
+          ],
+          "strict_response_validation": false
+        }
+      },
+      "reads": 12,
+      "strict_python": true,
+      "scope": "Replay through a loopback TLS peer, using the exact management pages from the native deployment."
+    },
+    "light": {
+      "readers": {
+        "python-2.8.1": {
+          "pages": [
+            "9478b66fa734ede182617071d86a15bb99b53886f18dfafd97a0481231420b7c",
+            "62b173d57526fdf3ed80c5de429ddcff1040ffe737f3c94794c1d51f9390a8a8"
+          ],
+          "strict_response_validation": true
+        },
+        "python-2.33.0": {
+          "pages": [
+            "9478b66fa734ede182617071d86a15bb99b53886f18dfafd97a0481231420b7c",
+            "62b173d57526fdf3ed80c5de429ddcff1040ffe737f3c94794c1d51f9390a8a8"
+          ],
+          "strict_response_validation": true
+        },
+        "python-3.42.1": {
+          "pages": [
+            "9478b66fa734ede182617071d86a15bb99b53886f18dfafd97a0481231420b7c",
+            "62b173d57526fdf3ed80c5de429ddcff1040ffe737f3c94794c1d51f9390a8a8"
+          ],
+          "strict_response_validation": true
+        },
+        "python-3.55.1": {
+          "pages": [
+            "9478b66fa734ede182617071d86a15bb99b53886f18dfafd97a0481231420b7c",
+            "62b173d57526fdf3ed80c5de429ddcff1040ffe737f3c94794c1d51f9390a8a8"
+          ],
+          "strict_response_validation": true
+        },
+        "node-6.34.0": {
+          "pages": [
+            "9478b66fa734ede182617071d86a15bb99b53886f18dfafd97a0481231420b7c",
+            "62b173d57526fdf3ed80c5de429ddcff1040ffe737f3c94794c1d51f9390a8a8"
+          ],
+          "strict_response_validation": false
+        },
+        "node-7.47.0": {
+          "pages": [
+            "9478b66fa734ede182617071d86a15bb99b53886f18dfafd97a0481231420b7c",
+            "62b173d57526fdf3ed80c5de429ddcff1040ffe737f3c94794c1d51f9390a8a8"
+          ],
+          "strict_response_validation": false
+        }
+      },
+      "reads": 12,
+      "strict_python": true,
+      "scope": "Replay through a loopback TLS peer, using the exact management pages from the native deployment."
+    }
+  },
+  "wire_sha256": "a8cb5a64895b44db6cc6d36870dec069e0dbea4f5c14fbb8527ddaa808736486",
+  "recorded_archive": "browser-wire.json.gz",
+  "wire_bytes_uncompressed": 37723,
+  "user_device_publication": "This test used an isolated native candidate; the registered service retained its prior publication and stopped intent."
+}
