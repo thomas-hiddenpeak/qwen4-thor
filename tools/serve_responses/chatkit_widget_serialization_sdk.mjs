@@ -12,7 +12,7 @@ for await (const chunk of process.stdin) {
 }
 const p = JSON.parse(line);
 const endpoint = new URL(p.base);
-assert.equal(endpoint.protocol, 'https:');
+assert.equal(endpoint.protocol, p.managedLoopback === true ? 'http:' : 'https:');
 assert.equal(endpoint.hostname, '127.0.0.1');
 assert.equal(endpoint.pathname, '/v1');
 const record = readFileSync(p.record);
