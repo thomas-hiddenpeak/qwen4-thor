@@ -5759,6 +5759,10 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json",
         "revision": 720,
         "issued": "evidence/serve-chatkit-tool-output-20261208/issued.json"
+      },
+      "chatkit_action_notice_20261208": {
+        "state": "native_http_verified_device_issue_pending",
+        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
       }
     },
     {
@@ -12694,6 +12698,10 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json",
         "revision": 720,
         "issued": "evidence/serve-chatkit-tool-output-20261208/issued.json"
+      },
+      "chatkit_action_notice_20261208": {
+        "state": "native_http_verified_device_issue_pending",
+        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
       }
     },
     {

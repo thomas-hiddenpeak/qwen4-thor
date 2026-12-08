@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+ChatKit 浏览器通知现在会省略缺失或显式为 null 的标题，同时保留空字符串和实际标题。在本机用签发的会话运行自定义动作，旧库在第 3 个 SSE 对象多发了 title，修复后的全部 5 个对象与官方序列化一致。传入数字标题时，两版都返回 502。该动作无需启动模型，设备发行仍为 rev720。 [原始 SSE 与官方回放](evidence/serve-chatkit-action-notice-20261208/receipt.json)
+
 Thor 已登记 rev720 。主包与独立回退包的 ChatKit 默认入口均已验证工具回填、跨客户隔离及三次真实发行记录查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-tool-output-20261208/issued.json)
 
 Thor 已登记 rev718 的 ChatKit 线程图片域名配置。主包与独立回退包均已从默认入口验证域名更新、清空、跨客户隔离及真实发行号查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-image-domains-20261208/issued.json)
