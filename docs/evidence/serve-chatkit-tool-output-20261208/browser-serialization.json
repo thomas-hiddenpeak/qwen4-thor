@@ -1,0 +1,638 @@
+{
+  "upstream": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "serializer_sha256": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+  "tool_sha256": "65d0f3b30ebe7d3d6385d3f2289d00a97a041d92067dc7a3ffd765ead64c1461",
+  "released_programs": {
+    "primary/primary": {
+      "source_sha256": "d6f43506d83b50ec6ff6065c002527b74255ffac43d05b550cdc244738c253a9",
+      "counts": {
+        "events": 33,
+        "json_documents": 9,
+        "http_errors_separately_checked": 2
+      },
+      "wire": [
+        {
+          "file": "01-threads.create.wire",
+          "sha256": "6ca83b59ff6437ee404fffda348c9cf077b1b27a7f90690e30a312a4036957e2",
+          "shape": "events",
+          "objects": 14
+        },
+        {
+          "file": "02-threads.get_by_id.wire",
+          "sha256": "d684866a5c8e402f7d4e91249f61b1d5a48b6e2de0fb235b19f00f17f38b7b4e",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "03-threads.list.wire",
+          "sha256": "52df63354780f8b5b9a258bf50ab1c98600fd330887b4835b229911617d545a2",
+          "shape": "threads",
+          "objects": 1
+        },
+        {
+          "file": "04-threads.update.wire",
+          "sha256": "56dee4ba1821bc1b4194898579462a93612fa0fc381babb4fc791355d88f12e4",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "05-threads.custom_action.wire",
+          "sha256": "b58832c0557db332fad4e5ae280b37eaa5d7ff9c7490ad0286da73f1d307e2e1",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "06-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "08-threads.get_by_id.wire",
+          "sha256": "733812eecf66a3a43802ad61c0ea7f40812185d4790f6b8d1220b102ce4fcdb9",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "09-threads.get_by_id.wire",
+          "sha256": "733812eecf66a3a43802ad61c0ea7f40812185d4790f6b8d1220b102ce4fcdb9",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "11-threads.sync_custom_action.wire",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "shape": "action",
+          "objects": 1
+        },
+        {
+          "file": "12-threads.get_by_id.wire",
+          "sha256": "67b31bf1a793d9edf88a41e5129c089289fa29f6abd9f1737b7a49167a97924d",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "13-threads.custom_action.wire",
+          "sha256": "973947d22ff7714fd4a1e8ae786022a0e416f79b1a34efc47c640c9f261e44d1",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "14-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "15-threads.get_by_id.wire",
+          "sha256": "97881d106a3b507547aff42919c8a74eaf9a07d6d125a1c55866b95cc51e8f74",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "16-threads.add_user_message.wire",
+          "sha256": "5be19675dfc12b782d1c203f898313c6674429b99fd133df25f6bbd4500272e2",
+          "shape": "events",
+          "objects": 13
+        },
+        {
+          "file": "17-items.list.wire",
+          "sha256": "231bcb47e92568ca6dc0e2fd98800b7f93fa881313131b015bf1204f9da753f2",
+          "shape": "items",
+          "objects": 1
+        }
+      ]
+    },
+    "primary/light": {
+      "source_sha256": "df69c1b7be17a544dcbe2bf97b32dab1cb37a21b40c4955f4c62103913445be1",
+      "counts": {
+        "events": 33,
+        "json_documents": 9,
+        "http_errors_separately_checked": 2
+      },
+      "wire": [
+        {
+          "file": "01-threads.create.wire",
+          "sha256": "3aeaed221d9d759892de3d5c7c93fdb0e804cbb3702e0dbb685470d3472050b8",
+          "shape": "events",
+          "objects": 14
+        },
+        {
+          "file": "02-threads.get_by_id.wire",
+          "sha256": "70b7366e959db7eeb25b4dd4f0886b5700b2631a10cc981954c402ccf9457b99",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "03-threads.list.wire",
+          "sha256": "4b6a86d76f21eab47025268b29feb8efcb7be86edd5c55386a4e9091ccdc586c",
+          "shape": "threads",
+          "objects": 1
+        },
+        {
+          "file": "04-threads.update.wire",
+          "sha256": "baba87287ee293fd1f409d587bd1795ac04cbd5cdc5ec3881a4bd015459b3203",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "05-threads.custom_action.wire",
+          "sha256": "006d5c26ab3198c0cd6940b2f6d7dc9417c8553d7312e91d6b11d657878f1795",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "06-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "08-threads.get_by_id.wire",
+          "sha256": "8af74eb5c4336cbeeca5c8b9150da255f6ed550fd2afb6640dd955579bcf1e0f",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "09-threads.get_by_id.wire",
+          "sha256": "8af74eb5c4336cbeeca5c8b9150da255f6ed550fd2afb6640dd955579bcf1e0f",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "11-threads.sync_custom_action.wire",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "shape": "action",
+          "objects": 1
+        },
+        {
+          "file": "12-threads.get_by_id.wire",
+          "sha256": "8fb8f74917a85c5e79be67193ad13ac41147cc87d3dfbf9ec2bef99d60d0dd2d",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "13-threads.custom_action.wire",
+          "sha256": "4af44b47dced2f589a4a5a233b5c150644a8737017f7b2003fc4332a7ce0b354",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "14-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "15-threads.get_by_id.wire",
+          "sha256": "926cbd2e0f828c1f5631e25bf5a9ddbe2ad8a55b13606f8c4dc8337e3edbcb91",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "16-threads.add_user_message.wire",
+          "sha256": "c7965e905ac6651e516b3eec8d1e2f8e53a4e1820c9f615aa54a521df786c1bd",
+          "shape": "events",
+          "objects": 13
+        },
+        {
+          "file": "17-items.list.wire",
+          "sha256": "1930e2d83ca20b79204128cd40872cb21787acd17911bdb457cbac30f7c92ea5",
+          "shape": "items",
+          "objects": 1
+        }
+      ]
+    },
+    "rollback/primary": {
+      "source_sha256": "95e0e023419ff50c225e9a9b95314d0a7cea4a424eaaf0922a6f01b2d680e4ef",
+      "counts": {
+        "events": 33,
+        "json_documents": 9,
+        "http_errors_separately_checked": 2
+      },
+      "wire": [
+        {
+          "file": "01-threads.create.wire",
+          "sha256": "b91d2dc56ffb8e9490f512427a01bf36783b43a32b25fc25751481b9be7f0a3c",
+          "shape": "events",
+          "objects": 14
+        },
+        {
+          "file": "02-threads.get_by_id.wire",
+          "sha256": "360a793b6727f6c90fa3948af7adb81d1bf24b396ed88649d8df9ce0365b3ba2",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "03-threads.list.wire",
+          "sha256": "b84ee689aa3b3746f399b2447945f2204083a598a1766ab6adb6e4dd756cae23",
+          "shape": "threads",
+          "objects": 1
+        },
+        {
+          "file": "04-threads.update.wire",
+          "sha256": "6322af3282d10ab8b3ba0f02bdc19b3a4aac626016a404f66e05474a26b49107",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "05-threads.custom_action.wire",
+          "sha256": "1527c78efeebe507dea7a981c90ea25b8e7b810d39b141a3639ac6b713d347cc",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "06-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "08-threads.get_by_id.wire",
+          "sha256": "fb0ca3aa1c5af644ca1e679adb84fd83d007ca1f7c23a03f73141ccd2d7b897f",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "09-threads.get_by_id.wire",
+          "sha256": "fb0ca3aa1c5af644ca1e679adb84fd83d007ca1f7c23a03f73141ccd2d7b897f",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "11-threads.sync_custom_action.wire",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "shape": "action",
+          "objects": 1
+        },
+        {
+          "file": "12-threads.get_by_id.wire",
+          "sha256": "e8aba1d44c1430d0b3ee160f285aad145108ed110192c1d8fe77d27961884a3a",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "13-threads.custom_action.wire",
+          "sha256": "74e21482ef29b93f52ecfe83c245dfd427cc5773a03575ef4c643023abe01de7",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "14-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "15-threads.get_by_id.wire",
+          "sha256": "c92fb0941db23adb2a5e22aa5815a41bbf17b08297126cebe01f014774b135e2",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "16-threads.add_user_message.wire",
+          "sha256": "0275c7b9a83002407027ca3d4a7486d69c9c77ea0859d58edfc170a5c3b5e860",
+          "shape": "events",
+          "objects": 13
+        },
+        {
+          "file": "17-items.list.wire",
+          "sha256": "2789288bc05b73d81bbd0a17579519512dd20995dd7c2cce060174547c61bdbe",
+          "shape": "items",
+          "objects": 1
+        }
+      ]
+    },
+    "rollback/light": {
+      "source_sha256": "f5552c5849f16738953189325c5e85e8a3bf53e15eb00cc1bcf24bdec1b023ae",
+      "counts": {
+        "events": 33,
+        "json_documents": 9,
+        "http_errors_separately_checked": 2
+      },
+      "wire": [
+        {
+          "file": "01-threads.create.wire",
+          "sha256": "1773a95d43f10a6896f727865d325239e279a46d44ab4e665691d87aae432e25",
+          "shape": "events",
+          "objects": 14
+        },
+        {
+          "file": "02-threads.get_by_id.wire",
+          "sha256": "ce9bc73bd82ba3b6dfd47712fafbcd0e09af712b016ce8a31fb79a2b3c6291c0",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "03-threads.list.wire",
+          "sha256": "b9acb50301f39aafb3b543bc11bfe02a612d9f7917d81db4565f1055fc505578",
+          "shape": "threads",
+          "objects": 1
+        },
+        {
+          "file": "04-threads.update.wire",
+          "sha256": "49265e7ffdd3640cb1a6b6a7059c44d777c0cc5df82bd5b7d08ffde1b801006d",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "05-threads.custom_action.wire",
+          "sha256": "27118bd714b2d089764275011adab7c0edf3749b55c59e76615dfab6efa9992c",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "06-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "08-threads.get_by_id.wire",
+          "sha256": "36246af7a5f6beaf0fae1c0bf52bdeeb37ede193765766e3c2130a5a09173834",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "09-threads.get_by_id.wire",
+          "sha256": "36246af7a5f6beaf0fae1c0bf52bdeeb37ede193765766e3c2130a5a09173834",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "11-threads.sync_custom_action.wire",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "shape": "action",
+          "objects": 1
+        },
+        {
+          "file": "12-threads.get_by_id.wire",
+          "sha256": "8482f2fb4b7b72dfa3fc27fee3fc21f3f8cb0ccf05de9285c7ebb993614b9ece",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "13-threads.custom_action.wire",
+          "sha256": "4b48bc54ab65e8a99f25d72f92125d1c4f1852e9adc32fc99d86d9a4e45f9f1e",
+          "shape": "events",
+          "objects": 2
+        },
+        {
+          "file": "14-threads.custom_action.wire",
+          "sha256": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64",
+          "shape": "events",
+          "objects": 1
+        },
+        {
+          "file": "15-threads.get_by_id.wire",
+          "sha256": "17a72463f85f9d8ccd54b0a36694c79f5ee7e70b82e15cb8be6e7de4302c3615",
+          "shape": "thread",
+          "objects": 1
+        },
+        {
+          "file": "16-threads.add_user_message.wire",
+          "sha256": "38a8fe012affeea03a87f72a8adae28b49fb86b4870be61d248f7ff2e6406a09",
+          "shape": "events",
+          "objects": 13
+        },
+        {
+          "file": "17-items.list.wire",
+          "sha256": "0265613f6d1cefa72e202e4cb56428cc3e5d7decc7c758d5cc5f9c9f39922388",
+          "shape": "items",
+          "objects": 1
+        }
+      ]
+    }
+  },
+  "historical_sources_commit": "2f61a15c0a268d9c9268a73edf8cfe14ec22c1b0",
+  "other_browser_captures": {
+    "thread-status-20261207/browser-wire": {
+      "source": "docs/evidence/serve-chatkit-thread-status-20261207/browser-wire.json.gz",
+      "archive_sha256": "c6f1912f09e95d0313382240c15448c48060cd1cd5d8cad41e158a38f47c6f23",
+      "reviewed": [
+        {
+          "operation": "threads.create",
+          "objects": 14,
+          "shape": "events",
+          "wire": "f555087596f289d31780c627e84104706eb821be1b781299d4fc08ecde4d1458"
+        },
+        {
+          "operation": "threads.custom_action",
+          "objects": 2,
+          "shape": "events",
+          "wire": "487c10599ddcf7e1097c6e0c51903e980abbe4eab34be0fc5e56f596781642c0"
+        },
+        {
+          "operation": "threads.custom_action",
+          "objects": 1,
+          "shape": "events",
+          "wire": "b5097828d1de6c01a2a8143ca5e596626b424f9498388e5bbec9688c56d06a64"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "4a4278063f9f3076e0a17777d893ac97efeb25095a83b24f6eb1a1329e1fbb1c"
+        },
+        {
+          "operation": "threads.sync_custom_action",
+          "objects": 1,
+          "shape": "action",
+          "wire": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "0cc5eb87b58e0b250ef84f3c1a8ee01660a4ac4576705681e9ce156dc67e96f0"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "0cc5eb87b58e0b250ef84f3c1a8ee01660a4ac4576705681e9ce156dc67e96f0"
+        },
+        {
+          "operation": "threads.custom_action",
+          "objects": 2,
+          "shape": "events",
+          "wire": "bab80a5709b77ea82542464a925c410029fca156937169c960c4517f8c333a59"
+        },
+        {
+          "operation": "threads.add_user_message",
+          "objects": 13,
+          "shape": "events",
+          "wire": "88eb5e0666e46d924c4d6d5c37987b581467ea1bbb39a31329c2c4d7e1f24e6e"
+        },
+        {
+          "operation": "items.list",
+          "objects": 1,
+          "shape": "items",
+          "wire": "ab34061e37e0887dccae34742f880d93538eec402accdd4131ff83e8c0ffcfda"
+        }
+      ],
+      "differences": [],
+      "excluded": {
+        "http_error": 10
+      }
+    },
+    "history-scope-20261207/wire": {
+      "source": "docs/evidence/serve-chatkit-history-scope-20261207/wire.json.gz",
+      "archive_sha256": "c8889ea2c3a9a84f69362288c255c82cadf4686ecfc05f12289d44e393781817",
+      "reviewed": [
+        {
+          "operation": "reader.list",
+          "objects": 1,
+          "shape": "threads",
+          "wire": "73fd7b9c7e4849d609444ba258311216b7d041a6c44080e2b365acd1d11e440a"
+        },
+        {
+          "operation": "reader.get_own",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "cf1042ffb33001c0cf8b999c8815f6555f278a42922ba537f4683cff55ebb790"
+        },
+        {
+          "operation": "archive.narrow_list",
+          "objects": 1,
+          "shape": "threads",
+          "wire": "62294bce959297ec73d6fd850a6f375e0759007b453a2f9f4db8a16cb0a3f480"
+        },
+        {
+          "operation": "archive.narrow_get_recent",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "4397ac3fc51a025e67ebc352f8ebfaba7997629cbbb1ac5a9eac40a3241545ac"
+        },
+        {
+          "operation": "archive.wide_get_recent",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "4397ac3fc51a025e67ebc352f8ebfaba7997629cbbb1ac5a9eac40a3241545ac"
+        },
+        {
+          "operation": "reader.continue",
+          "objects": 13,
+          "shape": "events",
+          "wire": "2f1057ff53372d4dfdc31488955f8f75e889d796ab11eca8e5fa56bacb6a67c1"
+        }
+      ],
+      "differences": [],
+      "excluded": {
+        "separate_rest_resource": 4,
+        "http_error": 8
+      }
+    },
+    "attachment-projection-20261205/wire": {
+      "source": "docs/evidence/serve-chatkit-attachment-projection-20261205/wire.json.gz",
+      "archive_sha256": "967b11bd2aa711a8a832262b1a6b7749a161abdf6b1460cea12f32b3b6e820c8",
+      "reviewed": [
+        {
+          "operation": "threads.create",
+          "objects": 14,
+          "shape": "events",
+          "wire": "cb60adf38e4a557f9b03b269e5116c57c235e052a02bca08f1aa5069d611b44e"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "c905bcf36251dc41c91c2c5b2c816b169bc52967f8c6453f58e75c2a353e7f39"
+        },
+        {
+          "operation": "threads.create",
+          "objects": 14,
+          "shape": "events",
+          "wire": "9df43f9e0457e92c7cc57fe7e5c915940aa2e0198e882e632c390c6857dfe741"
+        },
+        {
+          "operation": "items.list",
+          "objects": 1,
+          "shape": "items",
+          "wire": "9b6215954dc5bc00ebea00d6674fbfa94a3286788910423bfeab69f907b1aaae"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "c905bcf36251dc41c91c2c5b2c816b169bc52967f8c6453f58e75c2a353e7f39"
+        }
+      ],
+      "differences": [],
+      "excluded": {
+        "upload": 2,
+        "attachments.delete": 2,
+        "management.items": 1,
+        "http_error": 1
+      }
+    },
+    "thread-metadata-20261205/wire": {
+      "source": "docs/evidence/serve-chatkit-thread-metadata-20261205/wire.json.gz",
+      "archive_sha256": "8dacdab09170a863cad11b734021e982ba9af1501e2198b05f1ca243f9725b80",
+      "reviewed": [
+        {
+          "operation": "threads.create",
+          "objects": 14,
+          "shape": "events",
+          "wire": "edbcbe2a09b6f8c727a0ac874f5a4ffee5394f9d655b895e828ac85d64990484"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "3f0beb27ccf34a28e330f2e698ac084164cb4669d0fb66e25120602c886f18c8"
+        },
+        {
+          "operation": "threads.update",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "f004bc10c63020f7c8994759da23120dbb56bf808039a48c8bf65000495bb17c"
+        },
+        {
+          "operation": "threads.custom_action",
+          "objects": 3,
+          "shape": "events",
+          "wire": "03f546eec9c6e0b516290ef1d56b1ec4243f0474f5af40a950a2ba67bb102b58"
+        },
+        {
+          "operation": "threads.sync_custom_action",
+          "objects": 1,
+          "shape": "action",
+          "wire": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        {
+          "operation": "threads.get_by_id",
+          "objects": 1,
+          "shape": "thread",
+          "wire": "ef9af5e956ef6685a1924a4ebb96b39277d651b3ac07968af270571816aba28c"
+        },
+        {
+          "operation": "threads.list",
+          "objects": 1,
+          "shape": "threads",
+          "wire": "a5b1e7e985939fb8ee4584a323b04121021001a974f8c7dc18e72eb8f6759da2"
+        },
+        {
+          "operation": "items.list",
+          "objects": 1,
+          "shape": "items",
+          "wire": "d1d8f54ac939afc12b8b890e4d60c91347336ee81ecc28c242e71cab18fdd354"
+        }
+      ],
+      "differences": [],
+      "excluded": {}
+    }
+  },
+  "reference_items": 10,
+  "negative_controls": {
+    "pending_explicit_null": "object 1 /item/output: extra field",
+    "completed_explicit_null": "object 1 /item/output: extra field",
+    "missing_pending_status": "object 1 /status: missing field",
+    "unknown_item_member": "object 1 /unused_item_field: extra field",
+    "truncated_final_event": "capture ends before the final event delimiter",
+    "empty_event_stream": "capture contains no JSON objects",
+    "hidden_completion": "hidden completion has no browser event",
+    "hidden_thread_item": "object 1 /items/data: different array length",
+    "hidden_page_item": "object 1 /data: different array length"
+  }
+}

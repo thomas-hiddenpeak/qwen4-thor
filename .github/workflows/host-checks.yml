@@ -207,6 +207,7 @@ jobs:
           tools.serve_audit.test_realtime_credential_evidence
           tools.serve_recovery.test_realtime_credential_qualification
           tools.serve_recovery.test_chatkit_image_domains_qualification
+          tools.serve_recovery.test_chatkit_tool_output_qualification
           tools.serve_audit.test_issued_realtime_credentials
           tools.serve_responses.test_realtime_credential_profiles
           tools.serve_audit.test_voice_sdk_evidence
@@ -375,7 +376,9 @@ jobs:
       - name: Check JavaScript schema input contracts
         run: node --test tools/examples/js/test_schema_client.mjs
       - name: Check Agent tool callbacks on an open stream
-        run: node --test tools/serve_responses/test_agent_program_stream.mjs
+        run: >-
+          node --test tools/serve_responses/test_agent_program_stream.mjs
+          tools/serve_responses/test_chatkit_tool_rounds.mjs
       - name: Realtime interrupted evidence journal
         run: |
           mkdir -p .q4t-work/realtime-journal-ci

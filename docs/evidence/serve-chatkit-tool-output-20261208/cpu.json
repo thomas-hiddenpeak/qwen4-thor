@@ -1,0 +1,156 @@
+{
+  "scope": "ChatKit browser tool call items and the separately typed management representation",
+  "reference": {
+    "repository": "openai/chatkit-python",
+    "commit": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "pydantic": "2.13.4",
+    "source_digests": {
+      "chatkit/types.py": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "chatkit/server.py": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+      "LICENSE": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    "fields": [
+      {
+        "name": "pending_absent",
+        "status": "pending",
+        "output_present": false
+      },
+      {
+        "name": "pending_null",
+        "status": "pending",
+        "output_present": false
+      },
+      {
+        "name": "completed_null",
+        "status": "completed",
+        "output_present": false
+      },
+      {
+        "name": "false",
+        "status": "completed",
+        "output_present": true,
+        "value": false
+      },
+      {
+        "name": "zero",
+        "status": "completed",
+        "output_present": true,
+        "value": 0
+      },
+      {
+        "name": "empty_string",
+        "status": "completed",
+        "output_present": true,
+        "value": ""
+      },
+      {
+        "name": "empty_array",
+        "status": "completed",
+        "output_present": true,
+        "value": []
+      },
+      {
+        "name": "empty_object",
+        "status": "completed",
+        "output_present": true,
+        "value": {}
+      },
+      {
+        "name": "text_null",
+        "status": "completed",
+        "output_present": true,
+        "value": "null"
+      },
+      {
+        "name": "nested",
+        "status": "completed",
+        "output_present": true,
+        "value": {
+          "ids": [
+            9007199254740993,
+            null
+          ],
+          "note": null
+        }
+      }
+    ],
+    "item_done_and_replaced_events": 20
+  },
+  "tested_native_source": "5959fa235713c11a37b6d2524a5d8154982692901c3526d760998b735534fbf1",
+  "old_native_source": "fa7f87ee9a13da4be1f9d28fbbf2a59a66c3c24e59e683bb1a63a93a5156f58d",
+  "test_source": "f1759dc2919406f236a6a9e0eed219c5e7d30975115bddd4f5883cb8c28ec0ac",
+  "predecessor_program": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
+  "normal_build": {
+    "binary": "2cfd5a7d678bf116641c76498f53e8e6d873792dc502753e509c2c5855731459",
+    "protocol": "a8b576eef96ef1e4f48f316734ee34395ae8611b79ff50b4e0563b77b9bd75a0",
+    "source_manifest": "f76bc099ae0d1998421fa4b02c05a27bc617b7660db1623a0818e3ae1d02403a",
+    "warnings": 0
+  },
+  "observations": {
+    "before": [
+      {
+        "name": "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+        "status": "EXPECTED_REGRESSION",
+        "log_sha256": "3f89329987d0ffff67aa2a3613558788dc7444f395da7a1beab012b4cf2b6e8c",
+        "actual_result": "1 tests, 0 passed, 1 failed, 0 skipped"
+      },
+      {
+        "name": "chatkit_browser_tool_outputs_preserve_json_values",
+        "status": "EXPECTED_REGRESSION",
+        "log_sha256": "868b67ef3f4473a5bb6288a782f5e205ec6fde8842f4b8212b79f76de40e7bc0",
+        "actual_result": "1 tests, 0 passed, 1 failed, 0 skipped"
+      }
+    ],
+    "after": [
+      {
+        "name": "chatkit_tool_call_preserves_sdk_and_browser_shapes_and_user_quotes",
+        "status": "PASS",
+        "log_sha256": "45056d203f65739c981b581f5ce809c5a980a852d7991d5920575631aa0561c7",
+        "actual_result": "1 tests, 1 passed, 0 failed, 0 skipped"
+      },
+      {
+        "name": "chatkit_browser_tool_outputs_preserve_json_values",
+        "status": "PASS",
+        "log_sha256": "19b748bbb2a04a0b4a5e8d38c932af8de43b1abad68504aa3bc77af532aec1cc",
+        "actual_result": "1 tests, 1 passed, 0 failed, 0 skipped"
+      },
+      {
+        "name": "chatkit_publishes_only_confirmed_function_calls",
+        "status": "PASS",
+        "log_sha256": "7177b745f94f07fbd185b36a27a8c60af1a6267bd49e2a0ca42cdfff708b7ba1",
+        "actual_result": "1 tests, 1 passed, 0 failed, 0 skipped"
+      },
+      {
+        "name": "chatkit_migrates_pending_calls_from_earlier_thread_turns",
+        "status": "PASS",
+        "log_sha256": "81c15ec4a0987223b0872f88801e0ae1ffce0ab5c1644a0b0e4dd53c746e6ced",
+        "actual_result": "1 tests, 1 passed, 0 failed, 0 skipped"
+      },
+      {
+        "name": "chatkit_browser_message_omits_unset_options_and_preserves_tag_data",
+        "status": "PASS",
+        "log_sha256": "56338113b3935fcec70ca7ef9002e3933be76604912d384838e81d59c4356032",
+        "actual_result": "1 tests, 1 passed, 0 failed, 0 skipped"
+      },
+      {
+        "name": "chatkit_image_domains_persist_only_in_browser_thread_metadata",
+        "status": "PASS",
+        "log_sha256": "3216f0c1ee0be7709179f29b44ae4cefa95901715a90a9072a505b6918b17e89",
+        "actual_result": "1 tests, 1 passed, 0 failed, 0 skipped"
+      }
+    ]
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "model_starts": 0,
+  "http_business": "pending"
+}

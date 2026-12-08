@@ -31,8 +31,10 @@ def main():
         clients = {}
         for role in ('owner', 'peer'):
             transport = openai.DefaultHttpxClient(verify=context, trust_env=False, event_hooks={'response': [observe]})
-            api = stack.enter_context(openai.OpenAI(api_key=config[role], base_url=config['base'],
-                                                    http_client=transport, max_retries=0, timeout=45))
+            api = stack.enter_context(openai.OpenAI(
+                api_key=config[role], base_url=config['base'], http_client=transport,
+                max_retries=0, timeout=45,
+                _strict_response_validation=config.get('strict_response_validation', False)))
             clients[role] = api.beta.chatkit
         send({'version': openai.__version__})
         page = None
