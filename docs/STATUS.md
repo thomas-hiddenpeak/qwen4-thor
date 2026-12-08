@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+冷启动与长稳准备已在 Thor 的同一封存包通过。输入缺失时会在创建私有服务前返回，补齐后可重试原路径。长稳先保存状态查询及停止命令，再发布计划。用户入口核对 751 份输入，保留 24 小时计划与 25 组语音任务。管理员也核对了冷启动的 746 份输入。42 项普通 CPU 检查与 2 项管理员检查通过。本轮预检启动模型 0 次，真实冷启动和 24 小时运行均待实跑。 [两种操作入口](evidence/serve-cold-plan-inputs-20261209/day-and-cold.json) · [原始工具请求与旧版失败](evidence/serve-cold-plan-inputs-20261209/preflight.json)
+
 动态组件与可选通知通过两份真实服务验收。两份程序在主容量与轻量容量共完成 48 次客户端请求，两份封包从默认入口另完成 24 次。6 次真实 Chat 均回答 42，签名动作按实际发行记录 720 填充组件。6 组管理接口保留原始 JSON，其他客户读取均返回 404。官方 ChatKit 序列化器逐字段核对了 138 个浏览器对象。自定义动作覆盖省略、空值、空字符串与非空字符串四种通知标题。 [原始响应与回执](evidence/serve-chatkit-widget-serialization-20261209/business.json) · [两份封包](evidence/serve-chatkit-widget-serialization-20261209/packages.json)
 
 Thor 已登记 rev722 。主包与独立回退包的 ChatKit 默认入口均查到发行号 510，回填实际提交的表单值，并通过跨客户隔离检查。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-workflow-browser-20261208/issued.json)

@@ -65,13 +65,29 @@ def check(plan):
     return manifest
 
 
+def initialize_plan(out, plan, service, engine):
+    from tools.serve_recovery import outer_manager
+    receipt = plan['package']
+    package = Path(receipt['package'])
+    state = out/'state'
+    with LEGACY['preparation_directory'](out):
+        initialized = service.initialize(receipt['package'], receipt['manifest_sha256'], state)
+        outer_manager.initialize(state, package, receipt['manifest_sha256'])
+        outer_manager.configure(state, package, receipt['manifest_sha256'], enabled=True)
+        engine.save(out/'handoff.json', dict(plan=str(out/'plan.json'),
+            status=[str(package/'bin/q4t'), 'service', 'status', '--state', str(state)],
+            stop=[str(package/'bin/q4t'), 'service', 'stop', '--state', str(state)],
+            persistent_service_installed=False, automatically_started=False, user_runs_day=True))
+        # The runnable plan is published only after its operator handoff is durable.
+        engine.save(out/'plan.json', dict(plan, service_id=initialized['service_id']))
+
+
 def prepare(args):
     bundle, _, _, _, service, engine = LEGACY['load_modules']()
-    from tools.serve_recovery import outer_manager
     engine.require(not subprocess.check_output(
         ['git', 'status', '--porcelain'], cwd=ROOT), 'commit reviewed sources')
     out = args.output.resolve()
-    engine.require(out.is_relative_to(ROOT/'.q4t-work') and not out.exists(),
+    engine.require(out.is_relative_to(ROOT/'.q4t-work') and not os.path.lexists(args.output),
                    'new private output required; preserve prior evidence')
     package = args.package.resolve(strict=True)
     refresh = runpy.run_path(str(ROOT/'tools/serve_recovery/cold_acceptance.py'))
@@ -90,12 +106,6 @@ def prepare(args):
         from tools.serve_soak import native_audio
         audio['audio_roundtrip'] = native_audio.binding(package, manifest)
         version = 3 if 'styles' in audio['audio_roundtrip'] else 2
-    out.mkdir(parents=True, mode=0o700)
-    initialized = service.initialize(receipt['package'],
-                                     receipt['manifest_sha256'], out/'state')
-    outer_manager.initialize(out/'state', package, receipt['manifest_sha256'])
-    outer_manager.configure(out/'state', package, receipt['manifest_sha256'],
-                            enabled=True)
     sources = subprocess.check_output(['git', 'ls-files', 'tools/serve_soak',
         'tools/serve_recovery', 'tools/serve_service', 'tools/serve_host',
         'tools/serve_ops', 'tools/serve_gateway', 'tools/evalscope',
@@ -108,7 +118,7 @@ def prepare(args):
     prefix = 'native_soak_audio_' if args.audio else 'native_soak_'
     plan = dict(version=version, scenario=prefix+args.profile,
         **CONTRACT.configuration(args.profile, audio=args.audio), **audio, package=receipt,
-        output=str(out), service_id=initialized['service_id'],
+        output=str(out),
         sources={n: engine.sha(ROOT/n) for n in sources},
         protected=[dict(path=str(ROOT/n), sha256=engine.sha(ROOT/n)) for n in
             ('build/q4t', 'build/q4t.release.json', 'build/service/manifest.json',
@@ -120,13 +130,7 @@ def prepare(args):
         package_reused_unchanged=True, default_changed=False)
     if native_commit is not None:
         plan['native_source_commit'] = native_commit
-    save(out/'plan.json', plan)
-    save(out/'handoff.json', dict(plan=str(out/'plan.json'),
-        status=[str(package/'bin/q4t'), 'service', 'status', '--state',
-                str(out/'state')],
-        stop=[str(package/'bin/q4t'), 'service', 'stop', '--state',
-              str(out/'state')], persistent_service_installed=False,
-        automatically_started=False, user_runs_day=True))
+    initialize_plan(out, plan, service, engine)
     print(json.dumps(dict(plan=str(out/'plan.json'), model_actions=0,
                           package=receipt, profile=args.profile)))
 

@@ -2,6 +2,8 @@
 import os
 import fcntl
 import ctypes
+import hashlib
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -9,7 +11,87 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from tools.serve_recovery import cold_acceptance as driver, ledger, lifecycle, usage_store
+from tools.serve_recovery import cold_acceptance as driver, ledger, lifecycle, profile_requests, usage_store
+from tools.serve_service import package
+
+
+class PreparationTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.out = self.root/'.q4t-work/cold'
+        self.receipt = dict(package=str(self.root/'package'), manifest_sha256='a'*64)
+        self.plan = dict(package=self.receipt, output=str(self.out))
+
+    def test_request_bytes_match_the_original_version_business_inputs(self):
+        # Canonical SHA-256 from serve-version-business-20261112/plan.json.
+        expected = {
+            'schema': '6d632a3807ba6a235536836be75ea73c8a56bba789290e03379fb9db3e50e25c',
+            'tool': 'ab46bd073472da6642ed7a4d5a069ebfa0fac37f27804b8a6f2caf9d185d4112',
+            'embedding': 'e150572cc993363a9334173065416612e1aa92051e4d23455a7495c112976ca6',
+        }
+        rows = profile_requests.requests()
+        for name, body in rows.items():
+            encoded = json.dumps(body, sort_keys=True, separators=(',', ':')).encode()
+            self.assertEqual(hashlib.sha256(encoded).hexdigest(), expected[name])
+        self.assertEqual(set(rows), set(expected))
+        rows['tool']['messages'].clear()
+        self.assertTrue(profile_requests.requests()['tool']['messages'])
+
+    def test_missing_document_is_reported_before_creating_or_initializing_state(self):
+        origin = Path(self.receipt['package'])
+        origin.mkdir()
+        package.save(origin/'gateway-policy.json', dict(listen_host='127.0.0.1'))
+        service = mock.Mock()
+        modules = (SimpleNamespace(NATIVE_SOURCES=set()), None, None, None, service, package)
+        def git(argv, **options):
+            if 'status' in argv: return b''
+            if 'ls-files' in argv: return ''
+            if '--git-common-dir' in argv: return str(self.root/'.git')
+            self.fail(argv)
+        with mock.patch.object(driver, 'ROOT', self.root), \
+             mock.patch.dict(driver.LEGACY, load_modules=lambda: modules), \
+             mock.patch.object(driver.subprocess, 'check_output', side_effect=git), \
+             mock.patch.object(driver, 'reviewed_package', return_value=(
+                 dict(ingress_mode='native', tls=False), self.receipt)):
+            with self.assertRaises(FileNotFoundError) as failure:
+                driver.prepare(SimpleNamespace(package=origin, output=self.out))
+        self.assertEqual(Path(failure.exception.filename), self.root/profile_requests.DOCUMENT)
+        self.assertFalse(self.out.exists())
+        service.initialize.assert_not_called()
+
+    def test_failed_plan_write_retains_state_and_same_destination_is_retryable(self):
+        def initialize(_package, _digest, state):
+            state.mkdir(mode=0o700)
+            return dict(service_id='service')
+        service = SimpleNamespace(initialize=mock.Mock(side_effect=initialize))
+        def save(path, value):
+            if path.name == 'plan.json':
+                raise OSError('injected plan write failure')
+            package.save(path, value)
+        with self.assertRaisesRegex(OSError, 'injected plan write failure'):
+            driver.initialize_plan(self.out, self.plan, service, SimpleNamespace(save=save))
+        failed, = self.out.parent.glob('cold.failed-*')
+        self.assertEqual(package.read(failed/'receipt.json'), self.receipt)
+        self.assertTrue((failed/'state').is_dir())
+        self.assertFalse((failed/'plan.json').exists())
+        self.assertFalse(self.out.exists())
+        prepared = driver.initialize_plan(self.out, self.plan, service, package)
+        self.assertEqual(package.read(self.out/'plan.json'), prepared)
+        self.assertEqual(prepared['service_id'], 'service')
+        with self.assertRaises(FileExistsError):
+            driver.initialize_plan(self.out, self.plan, service, package)
+        self.assertEqual(service.initialize.call_count, 2)
+
+    def test_failure_leaves_a_replacement_directory_untouched(self):
+        def replace(_package, _digest, _state):
+            self.out.rename(self.out.with_name('original'))
+            self.out.mkdir()
+            (self.out/'owner').write_text('replacement')
+            raise OSError('injected interruption')
+        with self.assertRaisesRegex(OSError, 'injected interruption'):
+            driver.initialize_plan(self.out, self.plan, SimpleNamespace(initialize=replace), package)
+        self.assertEqual((self.out/'owner').read_text(), 'replacement')
+        self.assertEqual(list(self.out.parent.glob('cold.failed-*')), [])
 
 
 class DriverTests(unittest.TestCase):

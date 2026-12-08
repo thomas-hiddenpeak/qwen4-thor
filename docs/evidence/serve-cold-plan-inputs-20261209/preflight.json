@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "source": "b2df0e43ba496e788f825035d3f03e6e7e3a03c0",
+  "previous_source": "bba1f3f1edbcc81000a8dcb4cde75d5ff2239ab5",
+  "sealed_package_sha256": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
+  "native_source": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+  "baseline": {
+    "first_prepare_missing_historical_plan": true,
+    "stopped_state_created": true,
+    "retry_refused": true,
+    "prepare_log_sha256": "6108c4075cd247925a9e3abfd4adcf52c6f542f984a748c76b91540b716231d0",
+    "retry_log_sha256": "a6429a5f5779579e5cc20c2b662b0b135d2f650911120e22a754ca0ba594a4ca"
+  },
+  "missing_required_document": {
+    "path": "docs/SERVE_MEMORY_STOP_2026-11-03.md",
+    "no_output_directory": true,
+    "same_output_retry_passed": true
+  },
+  "recovered": {
+    "historical_plan_in_checkout": false,
+    "request_sha256": "ab46bd073472da6642ed7a4d5a069ebfa0fac37f27804b8a6f2caf9d185d4112",
+    "matches_archived_json": true,
+    "required_source_count": 746,
+    "document_sha256": "2265eb26d4cbfd2a5fe87b86afdeae5276555299cafad0c6f60bae240f82dbdb",
+    "plan_sha256": "bca552f765b59ff1c3fb7c05a4bf237cbc9fd44b272c97e702d7e46a0449c8e5",
+    "verified_by_administrative_check": true,
+    "ordinary_owner_checked": true,
+    "desired": "STOPPED",
+    "existing_output_refused": true,
+    "unchanged_prepared_files": 23
+  },
+  "cpu_tests": {
+    "ordinary": 14,
+    "administrative_owner": 2,
+    "profile_requests": {
+      "ordinary": {
+        "schema": "6d632a3807ba6a235536836be75ea73c8a56bba789290e03379fb9db3e50e25c",
+        "tool": "ab46bd073472da6642ed7a4d5a069ebfa0fac37f27804b8a6f2caf9d185d4112",
+        "embedding": "e150572cc993363a9334173065416612e1aa92051e4d23455a7495c112976ca6"
+      },
+      "media_enabled": {
+        "schema": "6d632a3807ba6a235536836be75ea73c8a56bba789290e03379fb9db3e50e25c",
+        "tool": "ab46bd073472da6642ed7a4d5a069ebfa0fac37f27804b8a6f2caf9d185d4112",
+        "embedding": "e150572cc993363a9334173065416612e1aa92051e4d23455a7495c112976ca6",
+        "media": "dcf5080bffd4f31e79d86b12ffaf5cfdefbd17cbf85fb1fa17d44f04446f2f1e"
+      },
+      "service_sources_changed": [],
+      "native_sources_changed": [],
+      "media_file_sha256": "c1fddb4c848b966195302d193392a22856710fc6eb50640d891673f26de4b408"
+    },
+    "source_inventory": {
+      "inventory_current": true,
+      "semantics_certified": false,
+      "fields": 53,
+      "completion_fields": 21,
+      "routes": 247,
+      "native_routes": 409,
+      "reviewed_source_anchors": 1426,
+      "mutation_checks": 41,
+      "errors": []
+    }
+  },
+  "production_files_unchanged": 6,
+  "device_filter_installed": false,
+  "model_starts": 0,
+  "cold_fault_executed": false
+}
