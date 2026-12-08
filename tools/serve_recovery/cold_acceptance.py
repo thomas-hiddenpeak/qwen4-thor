@@ -15,6 +15,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.dont_write_bytecode = True
@@ -81,32 +82,50 @@ def reviewed_package(origin, bundle, engine, native_source_commit=None):
     return manifest, dict(package=str(origin), manifest_sha256=digest)
 
 
+def initialize_plan(out, plan, service, engine):
+    # Service identity includes the absolute state path and inode. Initialize
+    # in its final directory only after all read-only inputs have been checked.
+    receipt = plan['package']
+    out.mkdir(mode=0o700, parents=True)
+    created = out.lstat()
+    try:
+        initialized = service.initialize(receipt['package'], receipt['manifest_sha256'], out/'state')
+        prepared = dict(plan, service_id=initialized['service_id'],
+                        runtime_uid=created.st_uid, runtime_gid=created.st_gid)
+        engine.save(out/'receipt.json', receipt)
+        engine.save(out/'plan.json', prepared)
+    except BaseException as error:
+        try:
+            if os.path.samestat(created, out.lstat()):
+                failed = tempfile.mkdtemp(prefix=out.name+'.failed-', dir=out.parent)
+                out.rename(failed)
+                error.add_note('Incomplete cold preparation retained at '+failed)
+        except OSError as cleanup:
+            error.add_note(f'Could not preserve the incomplete preparation separately: {cleanup}')
+        raise
+    return prepared
+
+
 def prepare(args):
     bundle, _, _, _, service, engine = LEGACY['load_modules']()
     engine.require(not subprocess.check_output(['git','status','--porcelain'], cwd=ROOT),
                    'commit reviewed cold-start sources first')
     out = args.output.resolve()
-    engine.require(out.is_relative_to(ROOT/'.q4t-work') and not out.exists(),
+    engine.require(out.is_relative_to(ROOT/'.q4t-work') and not os.path.lexists(args.output),
                    'new private cold acceptance directory required')
-    out.mkdir(mode=0o700, parents=True)
+    from tools.serve_recovery import profile_requests
     origin = args.package.resolve(strict=True)
     native_commit = getattr(args, 'native_source_commit', None)
     old, receipt = reviewed_package(origin, bundle, engine, native_commit)
     gateway = engine.read(origin/'gateway-policy.json')
     engine.require(old['ingress_mode'] == 'native' and not old['tls'] and
         gateway['listen_host'] == '127.0.0.1', 'loopback cold business scope')
-    # Preinitialize only this disposable service so its root device-domain
-    # identity can be bound before entering the kernel-controlled domain.
-    initialized = service.initialize(receipt['package'], receipt['manifest_sha256'], out/'state')
-    engine.save(out/'receipt.json', receipt)
-    requests = engine.read(ROOT/'docs/evidence/serve-version-business-20261112/plan.json')['requests']
     names = subprocess.check_output(['git','ls-files','tools/serve_recovery','tools/serve_service',
         'tools/serve_host','tools/serve_ops','tools/serve_gateway','tools/evalscope','tools/examples',
         'src/service','include/q4t/service'], cwd=ROOT, text=True).splitlines()
-    document = 'docs/SERVE_MEMORY_STOP_2026-11-03.md'; names.append(document)
+    names.append(profile_requests.DOCUMENT)
     plan = dict(version=1, scenario='cold_device_domain', limits=LIMITS,
-        package=receipt, output=str(out), service_id=initialized['service_id'],
-        runtime_uid=out.stat().st_uid, runtime_gid=out.stat().st_gid,
+        package=receipt, output=str(out),
         lease_path=str(Path(subprocess.check_output(['git','rev-parse',
             '--path-format=absolute','--git-common-dir'], cwd=ROOT, text=True).strip()).parent/
             '.q4t-work/gpu-exclusive.lock'),
@@ -114,7 +133,7 @@ def prepare(args):
         protected=[dict(path=str(ROOT/p), sha256=engine.sha(ROOT/p)) for p in
             ('build/q4t','build/q4t.release.json','build/service/manifest.json','build/service.release.json')],
         source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        requests=dict(tool=requests['tool']),
+        requests=dict(tool=profile_requests.requests()['tool']),
         planned=dict(starts=1, self_checks=1, business_chats=2, probes=1),
         sequence=['independent empty-domain admission outside strict guard',
             'strict outer NVML guard inside allowed domain',
@@ -130,7 +149,7 @@ def prepare(args):
         host_root_filter_installed=False, other_services_modified=False)
     if native_commit is not None:
         plan['native_source_commit'] = native_commit
-    save(out/'plan.json', plan)
+    plan = initialize_plan(out, plan, service, engine)
     print(json.dumps(dict(plan=str(out/'plan.json'), service_id=plan['service_id'], limits=LIMITS,
                          manifest_sha256=receipt['manifest_sha256'], model_actions=False)))
 

@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT))
 from tools.evalscope.nvml_process_query import verify_lease_samples
 from tools.serve_ops import contracts
 from tools.serve_recovery import bundle, profile_contract, profile_evidence, profile_voice, profile_consumer
+from tools.serve_recovery import profile_requests
 from tools.serve_recovery import profile_realtime
 from tools.serve_recovery import profile_semantic
 from tools.serve_recovery import profile_conversation
@@ -41,7 +42,7 @@ from tools.serve_service import capacity, package
 from tools.serve_service.package import read, require, save, sha
 
 LIMITS = dict(starts=2, chats=8, controls=2000, seconds=900)
-DOCUMENT = 'docs/SERVE_MEMORY_STOP_2026-11-03.md'
+DOCUMENT = profile_requests.DOCUMENT
 SUCCESS = 'PASS_QUALIFIED_PRIMARY_LIGHT_BUSINESS'
 
 
@@ -134,23 +135,7 @@ def check_tts_family_reload(before, after, previous, encoded, identity,
 
 
 def requests(media=False):
-    base = dict(model='qwen3.8-flash-next', temperature=0,
-                enable_thinking=False, max_completion_tokens=256)
-    schema = dict(type='object', properties=dict(answer=dict(type='integer', const=42)),
-                  required=['answer'], additionalProperties=False)
-    tool = dict(type='function', function=dict(name='project_document', strict=True,
-        description='Read an actual project document and return its SHA256 digest.',
-        parameters=dict(type='object', properties=dict(path=dict(type='string', const=DOCUMENT)),
-                        required=['path'], additionalProperties=False)))
-    result = dict(
-        schema=dict(base, messages=[dict(role='user', content='Compute 17+25 as JSON.')],
-            response_format=dict(type='json_schema', json_schema=dict(
-                name='arithmetic', strict=True, schema=schema))),
-        tool=dict(base, messages=[dict(role='user', content='Use project_document to read '+
-            DOCUMENT+'. Then report only the first 12 hexadecimal digits of its actual SHA256.')],
-            tools=[tool], tool_choice='required', parallel_tool_calls=False),
-        embedding=dict(model='qwen3-embedding-0.6b', input='!',
-                       dimensions=32, encoding_format='float'))
+    result = profile_requests.requests()
     if media:
         result['media'] = profile_evidence.media_request(
             (ROOT/profile_evidence.MEDIA_FILE).read_bytes())
