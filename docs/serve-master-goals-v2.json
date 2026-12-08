@@ -14539,7 +14539,8 @@
         "package_manifest": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
         "same_output_retry": true,
         "model_starts": 0,
-        "actual_cold_execution": false
+        "actual_cold_execution": false,
+        "combined_preflight": "evidence/serve-cold-plan-inputs-20261209/day-and-cold.json"
       }
     },
     {
@@ -20841,7 +20842,11 @@
         "state": "ordinary_and_administrative_preflight_verified",
         "checked_sources": 746,
         "original_wire_request_preserved": true,
-        "day_hours_executed": 0
+        "day_hours_executed": 0,
+        "combined_evidence": "evidence/serve-cold-plan-inputs-20261209/day-and-cold.json",
+        "day_source_files": 751,
+        "day_planned_audio_pairs": 25,
+        "same_path_day_retry": true
       }
     }
   ],
