@@ -2,6 +2,8 @@
 
 Responses 已有 59 种事件与六版官方 SDK 的逐项对照。12 条实机记录经 72 个本机 SDK 请求读到 44 种事件。两版旧 Python SDK 将压缩进度构造成音频事件，修复后的项目读取器在四版 Python 中均保留正确类型及终态压缩项。主包和独立回退包中的读取器各通过四版 Python 的原始 SSE 复核，设备发行登记仍待交接。[逐事件兼容说明](SDK_STREAM_COMPATIBILITY.md#responses-压缩进度与逐事件验证)
 
+Thor 已登记 rev726 的 ChatKit 动态组件与通知标题修复。主包和独立回退包均保留了管理记录原文，浏览器端按官方模板输出，真实 Chat 均回答 42。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chatkit-widget-serialization-20261209/issued.json)
+
 rev724 实机在 67 个输出 token 时返回正常工具调用，预算降至 66 时仍返回完整参数和 `length`。Python 读取 JSON、Node 读取 SSE，均保留该调用且执行次数为零。正常调用读出项目发行号 722，模型按工具结果续答。主包与独立回退包的客户端安装各通过 10 次原始响应回放。 当前验证覆盖源码与两份客户端安装，设备默认版本另行登记。 [五条实机请求与回放](evidence/serve-chat-tool-budget-20261209/business.json)
 
 主包和独立回退包各从标准 Chat 流读到 42 和一次真实工具调用。客户端执行项目资料查询后，两包均从工具回填答出发行号 722。每包四个请求都按实际 token 结算，显式请求用量的响应与账本逐 token 相符，另一客户用量为零。 两次模型启动、八次 Chat，设备登记待完成。 [原始请求、回答与结算](evidence/serve-chat-optional-usage-20261209/business.json)
@@ -2649,13 +2651,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev724**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev724 发行回执](evidence/serve-guardian-stop-cleanup-20261209/issued.json)
+本机登记的发行版本为 **rev726**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev726 发行回执](evidence/serve-chatkit-widget-serialization-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666` |
-| 回退服务包清单 | `b13b182411577cbfbc4e8d2249afb90f903831e27cd7471050431041744d3d51` |
-| 默认引擎 | `31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa` |
+| 主服务包清单 | `5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980` |
+| 回退服务包清单 | `8c5d42ff70804f324f8cb5e2d5195bc9b195a5ee7de52f2d1b4b84b648fd69fa` |
+| 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
