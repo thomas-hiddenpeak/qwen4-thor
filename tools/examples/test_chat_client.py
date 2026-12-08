@@ -568,6 +568,34 @@ class ClientContracts(unittest.TestCase):
         with self.assertRaises(client.ProtocolError):
             client.append_final([], result)
 
+    def test_length_retains_incomplete_arguments_without_validating_a_tool(self):
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                raw = '{"key":'
+                function = dict(name='lookup', arguments=raw)
+                call = dict(id='call-0', type='function', function=function)
+                field = dict(function_call=function) if legacy else dict(tool_calls=[call])
+                delta = field if legacy else dict(tool_calls=[dict(index=0, **call)])
+                message = dict(role='assistant', content=None, **field)
+                streamed = client.read_sse(io.BytesIO(stream([delta], finish='length')))
+                for result in (completion(message, 'length'), streamed):
+                    self.assertEqual(result.finish_reason, 'length')
+                    for key, value in field.items():
+                        self.assertEqual(result.message[key], value)
+                    validate = MagicMock()
+                    with self.assertRaises(client.ProtocolError):
+                        client.prepare_tool_calls(result, {'lookup': validate})
+                    validate.assert_not_called()
+                    with self.assertRaises(client.ProtocolError):
+                        client.append_tool_results([], result, {'lookup' if legacy else 'call-0': 'answer'})
+                    with self.assertRaises(client.ProtocolError):
+                        client.append_final([], result)
+                with self.assertRaises(client.ProtocolError):
+                    completion(message, 'function_call' if legacy else 'tool_calls')
+                function['arguments'] = None
+                with self.assertRaises(client.ProtocolError):
+                    completion(message, 'length')
+
     def test_tool_plans_and_full_history_are_copied(self):
         result = completion()
         history = [{"role": "user", "content": "lookup"}]

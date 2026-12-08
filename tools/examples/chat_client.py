@@ -151,9 +151,12 @@ def load_json(value, *, exact_numbers=False):
         raise ProtocolError("invalid JSON: " + str(error)) from error
 
 
+def _argument_text(value):
+    return _text(value, "tool arguments must be a JSON string")
+
+
 def _arguments(value):
-    _text(value, "tool arguments must be a JSON string")
-    args = load_json(value, exact_numbers=True)
+    args = load_json(_argument_text(value), exact_numbers=True)
     require(isinstance(args, dict), "tool arguments must contain an object")
     return args
 
@@ -286,7 +289,7 @@ class _AudioStream:
                 "data": "".join(self.data)}
 
 
-def _message(value):
+def _message(value, *, check_arguments=_arguments):
     require(isinstance(value, dict) and value.get("role") == "assistant",
             "expected assistant message")
     require(not (set(value) - {"role", "content", "reasoning_content", "reasoning",
@@ -315,7 +318,7 @@ def _message(value):
         require(not calls and isinstance(function, dict) and
                 set(function) == {"name", "arguments"}, "invalid legacy function call")
         _text(function.get("name"), "missing function name", True)
-        _arguments(function.get("arguments"))
+        check_arguments(function.get("arguments"))
     for call in calls:
         require(isinstance(call, dict) and call.get("type") in ("function", "custom"),
                 "expected function or custom tool call")
@@ -332,7 +335,7 @@ def _message(value):
         if kind == "custom":
             _text(definition.get("input"), "custom input must be text")
         else:
-            _arguments(definition.get("arguments"))
+            check_arguments(definition.get("arguments"))
     return deepcopy(value)
 
 
@@ -426,9 +429,10 @@ def _completion(identifier, model, message, finish, usage, logprobs=None,
                 choice_count=1, moderation=None, moderation_usage=None):
     _text(identifier, "missing response id", True)
     _text(model, "missing response model", True)
-    message = _message(message)
     require(finish in ("stop", "tool_calls", "function_call", "length", "content_filter"),
             "unsupported or missing finish_reason")
+    # The token budget can end inside the arguments string.
+    message = _message(message, check_arguments=_argument_text if finish == "length" else _arguments)
     has_tools = bool(message.get("tool_calls"))
     require(finish != "tool_calls" or has_tools, "tool finish without calls")
     legacy = message.get("function_call") is not None

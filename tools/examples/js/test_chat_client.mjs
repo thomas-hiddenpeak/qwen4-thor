@@ -227,6 +227,40 @@ test('refusal JSON and streaming SDK preserve history and actual probabilities',
   assert.throws(() => prepareToolCalls(b, {}), ProtocolError);
 });
 
+test('length preserves modern, custom and legacy tool output without authorizing a turn', async () => {
+  for (const [type, input] of [['function', '{"key":"audit"}'], ['function', '{"key":'],
+    ['custom', 'READ docs/'], ['legacy', '{"key":"audit"}'], ['legacy', '{"key":']]) {
+    const payload = type === 'custom' ? { name: 'read', input } : { name: 'read', arguments: input };
+    const call = { id: 'call-0', type, [type]: payload };
+    const fields = type === 'legacy' ? { function_call: payload } : { tool_calls: [call] };
+    const delta = type === 'legacy' ? fields : { tool_calls: [{ index: 0, ...call }] };
+    const json = Buffer.from(JSON.stringify(jsonResponse({ role: 'assistant', content: null, ...fields }, 'length')));
+    const wire = encode([event({ role: 'assistant', content: '' }), event(delta),
+      event({}, 'length'), streamEvents().at(-1)]);
+    for (const [bytes, stream] of [[json, false], [wire, true]]) {
+      const result = await client(bytes, { stream }).api.chat(request(stream));
+      assert.equal(result.finish_reason, 'length');
+      for (const [key, value] of Object.entries(fields)) assert.deepEqual(result.message[key], value);
+      let validations = 0;
+      const registry = { read: () => { validations++; } };
+      assert.throws(() => prepareToolCalls(result, registry, registry), ProtocolError);
+      assert.throws(() => appendToolResults([], result, { [type === 'legacy' ? 'read' : call.id]: 'answer' }), ProtocolError);
+      assert.throws(() => appendFinal([], result), ProtocolError);
+      assert.equal(validations, 0);
+    }
+  }
+});
+
+test('the length terminal still requires typed arguments and a consistent tool identity', () => {
+  const functionCall = { id: 'a', type: 'function', function: { name: 'read', arguments: '{"path":' } };
+  const read = (calls, finish) => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(
+    { role: 'assistant', content: null, tool_calls: calls }, finish))));
+  assert.throws(() => read([functionCall], 'tool_calls'), ProtocolError);
+  assert.throws(() => read([functionCall, functionCall], 'length'), ProtocolError);
+  assert.throws(() => read([{ ...functionCall, function: { name: 'read', arguments: null } }], 'length'), ProtocolError);
+  assert.throws(() => read([{ ...functionCall, function: { name: 'read', arguments: '{}' } }], 'stop'), ProtocolError);
+});
+
 test('refusal truncation or mixed tool output cannot be executed', async () => {
   const events = [event({ role: 'assistant', content: '' }), event({ refusal: '不能' }),
     event({}, 'length'), { ...event({}), choices: [], usage: COUNTS }];
