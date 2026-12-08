@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+ChatKit 工作流及结构化表单已在主程序、独立回退程序的轻配置上完成真实业务读回。主配置的两次严格监控均在模型就绪前超时，当前版本等待两档容量及默认服务入口验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)
+
 结构化表单的可选字段已与官方浏览器序列化对齐。主程序与独立回退程序将分别用同一次模型启动验证工作流查询和表单问答，并核对两套管理视图。 [历史数据与定向核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
 
 ChatKit 浏览器对未生成的工作流摘要和未命名任务的标题采用与官方序列化一致的表示。主程序已在标准和轻量容量完成项目发行查询、跨会话历史读取和用户隔离检查。独立回退封包和设备登记待完成。 [原生 TLS 短验](evidence/serve-chatkit-workflow-browser-20261208/business.json)

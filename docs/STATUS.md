@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+主程序和独立回退程序在轻配置上各完成了 36 次 ChatKit 请求。工具查询均返回真实发行号 510，两个新表单分别回填 27853 和 84478，独立 Chat 均回答 42。官方浏览器序列化器分别复核 62 和 57 个对象，六版管理 SDK 各完成 24 次读回。独立回退的轻配置租约完整通过。主程序同租约内随后启动主配置，在 MTP 就绪前遇到 NVML 查询超时，整组结果为 ENV_ABORT。完整封包与切换等待主配置验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)
+
 在 35 个历史测试线程中，两个已回答的结构化表单向浏览器多发了空的 `description`。待答表单还会多发空的 `answer`。修复只处理浏览器表示，保留显式空字符串和布尔值，管理接口仍可读回原始工具参数和结果。修复后，29 组业务记录中的 115 个条目全部与官方序列化一致，115 个管理条目也与修复前一致。旧库复现 4 项失败，新库通过 8 项针对性 CPU 检查。工作流与表单将共用同一轮主程序和独立回退实机短验。 [表单与历史线程核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
 
 ChatKit 浏览器现在省略未生成的工作流摘要和未命名任务的标题。旧线程读回、新建线程的 SSE 和管理接口均已核对。Thor 两档容量各完成 18 次请求，通过工具查询答出历史发行号 510，并答出算术对照 42。两档各捕获三次任务更新。官方浏览器序列化器复核了 74 个事件和 6 份页面，六版管理 SDK 另读回 24 次。候选待独立回退封包与设备登记。 [实机和客户端记录](evidence/serve-chatkit-workflow-browser-20261208/business.json)
