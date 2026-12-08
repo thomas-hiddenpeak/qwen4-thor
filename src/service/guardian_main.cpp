@@ -946,7 +946,9 @@ class Guardian {
     gateway_gate_.Stop();
     controller_ready_ = false;
     model_ready_ = false;
-    cleanup_started_ = now;
+    // Drive waits for durable STOPPED or a journal fault before signalling
+    // the actors. Start their termination budget when cleanup can run.
+    cleanup_started_ = 0;
   }
   bool Submit(Purpose purpose, const std::string& operation, const Json& args,
               int64_t now) {
@@ -1226,7 +1228,7 @@ class Guardian {
     model_ready_ = false;
     controller_health_ = Json{};
     controller_socket_.Reset();
-    cleanup_started_ = now;
+    if (!stopping_) cleanup_started_ = now;
   }
   void CheckModel() {
     if (!model_ready_ || model_.pidfd.Get() < 0) return;
@@ -1645,6 +1647,7 @@ class Guardian {
     return empty;
   }
   bool CleanupController(int64_t now) {
+    if (cleanup_started_ == 0) cleanup_started_ = now;
     if ((stopping_ || version_draining_) && stop_handoff_ &&
         controller_.pidfd.Get() >= 0) {
       quota_handoff_grace_.Start(now, cleanup_started_, config_.term_ns);
