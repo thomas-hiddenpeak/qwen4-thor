@@ -1,6 +1,6 @@
 # 当前状态（2026-12-09）
 
-监护器现在从可以清理子进程时开始计算停止宽限期。Thor 上的隔离用例让停止意图写入延迟约半秒，原 rev720 监护程序会先回复清理未确认，修复后同一停止请求确认子进程树清理完成，随后验证租约已释放。另一项对照观察到超期的子进程仍然存活，监护器保留了拒绝确认的保护。12 项针对性 CPU 用例通过。设备发行待验。[复现、回执和反例](evidence/serve-guardian-stop-cleanup-20261209/targeted.json)
+监护器从可以清理子进程时开始计算停止宽限期。Thor 的 CPU 用例复现了旧版误报，也验证了子进程收到 TERM 后超期仍存活时会拒绝确认。修复后的主包和独立回退包各启动一次，各通过原生网关完成一条 Chat。主包私有日志延迟 526 毫秒，回退包使用普通停止命令，两者第一次停止回执均确认清理完成。两包均已封存，等待源码检查及前一项发行登记。 [CPU 复现和反例](evidence/serve-guardian-stop-cleanup-20261209/targeted.json) · [双包设备短验](evidence/serve-guardian-stop-cleanup-20261209/managed.json)
 
 本次工作流与表单的两份封包均在通知标题修复前构建。合并两项源码后，10 项针对性 CPU 检查通过，已核对实际使用的合并测试文件和运行时源码树。自定义动作通知省略空标题的行为仍待在发行包中验证。 [源码与封包身份](evidence/serve-chatkit-workflow-browser-20261208/forms-notice-source-integration.json)
 
