@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+主程序已在主、轻两档通过结构化工作流实测。两档从同一个真实工具结果生成整数对象 {"publication_revision":510}，浏览器 SSE、管理页面、持久化 Responses 终态逐字节一致。两个表单分别读回 65255、49464。72 条客户请求、110 个浏览器对象、48 次管理 SDK 读回和 251 次 NVML 查询通过。 独立回退程序两次主配置启动均已就绪，首条工作流处理期间，NVML 计算进程查询都超过 5 秒。第二次的超时窗口内，监控进程有 5 次采样明确等在 NVIDIA 资源管理器读锁上。该次诊断器没有读出多行 JSON 中的模型 PID，未取得模型栈；修正的读法已用三组真实标记做 CPU 复核。两次均已释放端口，受保护文件一致。设备登记仍为 rev720，回退两档及封包验收待续。 [主程序两档与原始响应](evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json) · [回退监控现场](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json)
+
 rev720 停服期间，浏览器工作流候选在同一租约内完成主、轻配置两次启动和 72 条请求。两个表单分别读回 21498、67992，算术均答 42。查询历史发行号时，两档都收到了工具返回的 510，主配置按要求只答数字，轻配置额外给出说明。原结果保留为 INCORRECT_MODEL_ANSWER。原生库重建提示后，两组替换对照都只改变工具值；163 个浏览器对象及 48 次管理 SDK 读回通过。工作流验收客户端现可显式要求整数 JSON 字段，继续实机核对。 主配置用时 53.258 秒就绪，268 次 NVML 查询全部完成，最慢 2.838 秒。5 次同时采到模型在驱动分配页时做内存规整、NVML 进程等待 NVIDIA 资源管理器读锁。锁持有者和前两次超时的直接成因仍待确认。 [实际回答与提示复核](evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json) · [启动等待栈](evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json)
 
 为定位主配置启动时的 NVML 超时，核对了本机 595.78 驱动。NVIDIA 驱动在系统页池借出和归还内存时都会更新 Linux 的非 slab 可回收页计数。上一次包含轻、主两次启动的记录中，该全机计数从 76.1 GiB 降到 0.5 GiB。另在停服登记期间实测，223 份模型资产合计驻留文件缓存 296.9 MiB。两个读数采于不同时点。本次等待位置与锁持有者仍待设备现场验证。 [本机内核模块与采样记录](evidence/serve-chatkit-workflow-browser-20261208/mtp-page-accounting.json)

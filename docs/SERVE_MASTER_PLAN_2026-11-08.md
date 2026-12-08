@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主程序已在主、轻两档通过结构化工作流实测。两档从同一个真实工具结果生成整数对象 {"publication_revision":510}，浏览器 SSE、管理页面、持久化 Responses 终态逐字节一致。两个表单分别读回 65255、49464。72 条客户请求、110 个浏览器对象、48 次管理 SDK 读回和 251 次 NVML 查询通过。 独立回退程序的两次首请求在严格 NVML 监控超时后中止，保留原记录。 [主程序两档与原始响应](evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json) · [回退监控现场](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json)
+
 主、轻配置已在 rev720 的严格租约下完成工作流和表单短验。轻配置有一次自然语言格式未遵循指令。接续验收使用严格对象字段核对工具事实、浏览器回放和持久化回答。 [实际回答与提示复核](evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json) · [启动等待栈](evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json)
 
 ChatKit 工作流及结构化表单已在主程序、独立回退程序的轻配置上完成真实业务读回。主配置的两次严格监控均在模型就绪前超时，当前版本等待两档容量及默认服务入口验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)
