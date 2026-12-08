@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev724 的监护器停止修复。主包和独立回退包均通过真实 Chat 和首次停止确认；登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-guardian-stop-cleanup-20261209/issued.json)
+
 Thor 已登记 rev722 。主包与独立回退包的 ChatKit 默认入口均查到发行号 510，回填实际提交的表单值，并通过跨客户隔离检查。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行记录](evidence/serve-chatkit-workflow-browser-20261208/issued.json)
 
 ChatKit 工作流与表单在主程序、独立回退程序的两档容量共执行 144 条业务请求，两份托管包通过各自的默认入口再执行 72 条。每组都用严格 JSON 对象返回工具实际读到的发行号 510，保留了用户提交的表单值和原始管理记录，独立 Chat 均答 42。 物理登记待发布。 [容量业务](evidence/serve-chatkit-workflow-browser-20261208/forms-native.json) · [默认服务](evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json) · [主包和回退包](evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json)
