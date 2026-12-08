@@ -1,0 +1,94 @@
+{
+  "primary": {
+    "role": "primary",
+    "manifest_sha256": "de0636d2c746d4284cfa650c6bf980c92a52dca6706ec139919632e6ae4d025c",
+    "engine_manifest_sha256": "e94a43e057307ee2474dea289bbb954c9f4a3a3a34a38898e88dc660e12bc25f",
+    "parent": "5304b9d370de69dc2a3fba060b58a527e2d41a5bb81fe749dcec877b077beded",
+    "binary": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+    "protocol": "5ac280a4da08fb6ca0c3fdbb86333b431e7e5587aaf66ca04e57b65760dae9c7",
+    "native_source": "8a5a39ff31ec9348a1635dc713bde183368250db",
+    "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+    "client_files": {
+      "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+      "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+      "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+    },
+    "reader_count": 10,
+    "source_files": 170,
+    "native_source_count": 86,
+    "service_sources": {
+      "tools/serve_recovery/profile_live_reuse.py": "98d798495f0609d7084653ae441f7227e5161d92169c861be5ac41ce34a294fa"
+    },
+    "profile_sha256": {
+      "primary": "a8cefcb6b0e7cfc6f30ee0effb7518b14354c8db752099a899944c19f9a3daa0",
+      "light": "a3145da1ace9248de9bfdc3d9ab856267414d4c18864cc91f13d4122a0539278"
+    },
+    "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+    "capacity_qualification": "4eaadb6dc24aa3464d7e6095cbd846492bcc8cbf85dd7dc496001057493d4fc0",
+    "model_assets": 223,
+    "source_http": "a4f33f33775cd1c507e3e5bfafbbfa2b44f3cd7fa2a93b6e05ec2d74499d7941",
+    "model_starts": 0,
+    "acceptance_sha256": "07e6c8b182131707a785c5c14db857fae7766d980c699e630a02a6c6fcd44dad",
+    "reader_sha256": "98d798495f0609d7084653ae441f7227e5161d92169c861be5ac41ce34a294fa",
+    "prior_profiles": {
+      "primary": "e65c250b2930841bf677d651f9ded0d2df8618469b93abcdfd731b666330921f",
+      "light": "a379e21327d09c0cbde9e8830e94d2ebcc7139362d119420ac0f52c65bd1a164"
+    },
+    "reconstructed_both_prior_profiles": true,
+    "negative_controls": 40,
+    "physical_revision_at_capture": 720
+  },
+  "fallback": {
+    "role": "fallback",
+    "manifest_sha256": "36ed76e7397623dfc817fcc5c073fd0863d67a46410a6bfa78941df163ac4487",
+    "engine_manifest_sha256": "5a718e2e2121c99d4b72c7094a5bcf425c294537375c8579e233ba0564e09bab",
+    "parent": "9d2c7fb148e16ee2d9b2cdb87961a08f0571bb7167d05cb99a8d36c9b7f538bd",
+    "binary": "2d4bcdcddfb30987ee82410c6b65ea9141bc727acbe099b9085a6b843fa08e5b",
+    "protocol": "1c2edc5ba19cc25f4375cdda11c5eb93a75a244f3572de8ab6766aeec80895b8",
+    "native_source": "9b29786c344390879eb56670a62be1f8ae0342df",
+    "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+    "client_files": {
+      "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+      "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+      "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+      "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+      "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab",
+      "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+      "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+      "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+      "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+      "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+    },
+    "reader_count": 10,
+    "source_files": 170,
+    "native_source_count": 86,
+    "service_sources": {
+      "tools/serve_recovery/profile_live_reuse.py": "98d798495f0609d7084653ae441f7227e5161d92169c861be5ac41ce34a294fa"
+    },
+    "profile_sha256": {
+      "primary": "ac0b1173ded0a4ea5526a844876abfc67ff4eaa3890a159bce9c8fa415afcac2",
+      "light": "565537732498f53290289004768a44eadae307d8a71955fd9f80628d288112fd"
+    },
+    "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+    "capacity_qualification": "2abd2880ca0fe08888fd93fe7aa9ab06ec3ce849ff0468c52bd3e00e079224b2",
+    "model_assets": 223,
+    "source_http": "75c4e5fdf8428f617967980d25096f82eb49d6c5a8274e14f850e512e15a6403",
+    "model_starts": 0,
+    "acceptance_sha256": "044366d4001fb4b36e238cddcf7195c87f76eb6ce4737adb8aa7639fde0d34b5",
+    "reader_sha256": "98d798495f0609d7084653ae441f7227e5161d92169c861be5ac41ce34a294fa",
+    "prior_profiles": {
+      "primary": "668bd4fa34c72ace9ff1b60340bbf07f26c1ca00d57d5bfd369f5fe8a2e762c7",
+      "light": "1f6019888ab55862f82b894b51c3a005f65c2735058aefcb62f6daeff81b5c12"
+    },
+    "reconstructed_both_prior_profiles": true,
+    "negative_controls": 40,
+    "physical_revision_at_capture": 720
+  }
+}

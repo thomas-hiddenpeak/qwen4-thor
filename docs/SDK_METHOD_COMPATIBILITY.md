@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+官方浏览器序列化器逐字段核对了两档容量的 220 个对象和托管入口的 110 个对象。六版管理 SDK 分别复读 96 和 48 次。 [容量业务](evidence/serve-chatkit-workflow-browser-20261208/forms-native.json) · [默认服务](evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json) · [主包和回退包](evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json)
+
 ChatKit 的浏览器工作流在两档容量各收到三次实时任务更新，已用固定版官方序列化器逐字段核对。管理 API 的可空标题在四版严格 Python SDK 和两版 Node SDK 读回一致，共 24 次。 [已捕获的响应与 SDK 版本](evidence/serve-chatkit-workflow-browser-20261208/business.json)
 
 ChatKit 的原生 TLS 实测使用 Node 7.47.0 的管理方法和浏览器协议。主、回退程序各用四版 Python SDK 的严格校验及两版 Node SDK读回四份实测管理页面，共 48 次回放。官方 ChatKit 序列化器还对两种程序两档容量的 222 个实际浏览器对象逐字段复核。 [主程序](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [回退程序](evidence/serve-chatkit-tool-output-20261208/fallback.json) · [附加历史回放与反例](evidence/serve-chatkit-tool-output-20261208/browser-serialization.json)

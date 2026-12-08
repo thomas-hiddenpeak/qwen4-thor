@@ -1,0 +1,970 @@
+{
+  "scope": "Workflow publication lookup, arithmetic, structured input, public stream and persisted management output.",
+  "status": "PASS",
+  "groups": {
+    "packages": {
+      "queries": 72,
+      "model_starts": 2,
+      "strict_nvml_samples": 482,
+      "lease_sha256": "98a1bda2b57f96a291c8180153ab2a4453e49c203c16ef2c93fe1114cb40a666",
+      "status": "PASS",
+      "registered_at_capture": 720,
+      "source_revision": 510,
+      "client": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+      "public_serializer_sha256": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+      "public_validator_sha256": "65d0f3b30ebe7d3d6385d3f2289d00a97a041d92067dc7a3ffd765ead64c1461",
+      "typed_browser_objects": 110,
+      "typed_management_reads": 48,
+      "members": {
+        "fallback": {
+          "calls": [
+            {
+              "index": 1,
+              "path": "/v1/agents",
+              "status": 201,
+              "trace": "req-c753cabcbc68a6928debb436cc39213b",
+              "mime": "application/json"
+            },
+            {
+              "index": 2,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-f5fe5fa931fc571da7b002010dfca7bd",
+              "mime": "application/json"
+            },
+            {
+              "index": 3,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-d2f412c658eb0960ceb7b9953c2feac7",
+              "mime": "text/event-stream",
+              "operation": "threads.create",
+              "sha256": "8f73ca1aaf8644ea00ef69247846f181596929e3600a412b5aca4741453e697e",
+              "file": "wire/03-threads.create.wire"
+            },
+            {
+              "index": 4,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-dc60bb5bcf406850808eeba1e681078a",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "6e9590ad524b4656c6b3c7f36a9e0a3984ba7959417892f257f54d4b8b20916e",
+              "file": "wire/04-items.list.wire"
+            },
+            {
+              "index": 5,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-a21ff8b1ee9a904ecbf0516b7b7840f7",
+              "mime": "application/json"
+            },
+            {
+              "index": 6,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-f7a2500a454c2fce6c863d45952cd9d6",
+              "mime": "text/event-stream",
+              "operation": "threads.add_client_tool_output",
+              "sha256": "91091a837187fd8829688c40af7867b9af0e82d346cefc4f4907b747ca423c20",
+              "file": "wire/06-threads.add_client_tool_output.wire"
+            },
+            {
+              "index": 7,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-0547e96d6a181dec8d45067515c263af",
+              "mime": "application/json"
+            },
+            {
+              "index": 8,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-3367fe41d17945357680f7ec5bfbddaa",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "8bc2d332564e68376a6584abf94b5b914d9bf998e5891820fe91dce0aff41083",
+              "file": "wire/08-items.list.wire"
+            },
+            {
+              "index": 9,
+              "path": "/v1/chatkit/threads/cthr_8b1b3be8482c0a7731b6ed337cb8bb22/items",
+              "status": 200,
+              "trace": "req-7ffd4bea508affaf2dd398e9cf62b298",
+              "mime": "application/json",
+              "sha256": "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+              "file": "wire/09-management.wire"
+            },
+            {
+              "index": 10,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-f5b25855406e375767a79bdb4168e1e1",
+              "mime": "application/json"
+            },
+            {
+              "index": 11,
+              "path": "/v1/chatkit",
+              "status": 404,
+              "trace": "req-e871549baf38df8b4ccf28947b5eb7db",
+              "mime": "application/json",
+              "operation": "items.list"
+            },
+            {
+              "index": 12,
+              "path": "/v1/chatkit/threads/cthr_8b1b3be8482c0a7731b6ed337cb8bb22",
+              "status": 404,
+              "trace": "req-6d69715b00a3f4841c226bcc6a03f98c",
+              "mime": "application/json"
+            },
+            {
+              "index": 13,
+              "path": "/v1/chat/completions",
+              "status": 200,
+              "trace": "req-5cfb3273ccf332644bc8ccfbea3e0f7f",
+              "mime": "application/json"
+            },
+            {
+              "index": 14,
+              "path": "/v1/agents",
+              "status": 201,
+              "trace": "req-d402e9668bdbb4ec5329df663d940d33",
+              "mime": "application/json"
+            },
+            {
+              "index": 15,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-8d5ff08c6353ebce34e07031925dfdf4",
+              "mime": "application/json"
+            },
+            {
+              "index": 16,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-fd659dbade8aac60a8e020209f489443",
+              "mime": "text/event-stream",
+              "operation": "threads.create",
+              "sha256": "2bb0cac7315250552e8cbd27fed5f44e675e4672bff166e807660ffe454b4f9f",
+              "file": "wire/16-threads.create.wire"
+            },
+            {
+              "index": 17,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-ca728c372697b100f3ae1651a3f50b90",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "e224f4ec75f19244d568b0abd2f4cd6b879de909b2f41eadaddcf89cef92a19f",
+              "file": "wire/17-items.list.wire"
+            },
+            {
+              "index": 18,
+              "path": "/v1/chatkit/threads/cthr_b7e92fe0fd356ce835e31b397d5d964d/items",
+              "status": 200,
+              "trace": "req-c0cccd7dbda1ff59048d26b66e114d1d",
+              "mime": "application/json",
+              "sha256": "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+              "file": "wire/18-management.wire"
+            },
+            {
+              "index": 1,
+              "path": "/v1/agents",
+              "status": 201,
+              "trace": "req-f92026bc52bbb45a659b571f40d849a9",
+              "mime": "application/json"
+            },
+            {
+              "index": 2,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-3408e2e964e39a096f6ed2c7c0505a6d",
+              "mime": "application/json"
+            },
+            {
+              "index": 3,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-f7a7a25754c5bb4e8f9d789b51ce0c7c",
+              "mime": "text/event-stream",
+              "operation": "threads.create",
+              "sha256": "e36219d9cb2a0e53d5e4b7e0b77311dd271ac9867bb3960f8ba24b166b6f9ebb",
+              "file": "form-wire/03-threads.create.wire"
+            },
+            {
+              "index": 4,
+              "path": "/v1/chatkit/threads/cthr_919ca0a76d0551ef59dc0315667a4722/items",
+              "status": 200,
+              "trace": "req-1d2048c863870230bf691a2b9b4069c0",
+              "mime": "application/json",
+              "sha256": "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+              "file": "form-wire/04-management.wire"
+            },
+            {
+              "index": 5,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-f95c73bec15f56649b287148596c68aa",
+              "mime": "application/json"
+            },
+            {
+              "index": 6,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-61ee24fe0932e24311c615d705f4e94f",
+              "mime": "application/json"
+            },
+            {
+              "index": 7,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-96eead6ed601df7179b67a71a7ff4d76",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "2ab02be8cb54d9bdecd9acaf7436bd5f2c07a8f94d9ea9ea9f825a1a94015419",
+              "file": "form-wire/07-items.list.wire"
+            },
+            {
+              "index": 8,
+              "path": "/v1/chatkit",
+              "status": 404,
+              "trace": "req-908d9d023e57ae549c94ae4314df9449",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 9,
+              "path": "/v1/chatkit/threads/cthr_919ca0a76d0551ef59dc0315667a4722",
+              "status": 404,
+              "trace": "req-12abef9450c2a78ba0d6a3875e8d78ca",
+              "mime": "application/json"
+            },
+            {
+              "index": 10,
+              "path": "/v1/chatkit",
+              "status": 400,
+              "trace": "req-9ac5b804b92de0f404c5acb9f9bc8f5c",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 11,
+              "path": "/v1/chatkit",
+              "status": 404,
+              "trace": "req-023939934a732b241eb93493490e6461",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 12,
+              "path": "/v1/chatkit",
+              "status": 400,
+              "trace": "req-4c4c7fc3b0c9e3cbe4dd2a366d631433",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 13,
+              "path": "/v1/chatkit",
+              "status": 409,
+              "trace": "req-d751269602bfbf43a1eca23ff25967c5",
+              "mime": "application/json",
+              "operation": "threads.add_client_tool_output"
+            },
+            {
+              "index": 14,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-dd28499292e3a44e901de1ff6dfcbae6",
+              "mime": "text/event-stream",
+              "operation": "threads.add_structured_input",
+              "sha256": "63a373d9d32964dbdd3e6e730146400fca510ccf6fd1c82bba626c5fd6d8a79d",
+              "file": "form-wire/14-threads.add_structured_input.wire"
+            },
+            {
+              "index": 15,
+              "path": "/v1/chatkit",
+              "status": 409,
+              "trace": "req-8181a2157c4f8a9786ba2d6a1358e6ca",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 16,
+              "path": "/v1/chatkit/threads/cthr_919ca0a76d0551ef59dc0315667a4722/items",
+              "status": 200,
+              "trace": "req-1ef72620bb19162e8552c24802e8d5cc",
+              "mime": "application/json",
+              "sha256": "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463",
+              "file": "form-wire/16-management.wire"
+            },
+            {
+              "index": 17,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-19d01738da4ccd6830ddf98c8420e4e2",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "953977fad021a2c2c3ff9da879b358c9d72ecf08d5c7b48c28e573d4bd13424f",
+              "file": "form-wire/17-items.list.wire"
+            },
+            {
+              "index": 18,
+              "path": "/v1/chat/completions",
+              "status": 200,
+              "trace": "req-e0db97a25ad530ebf18c8449edffd63d",
+              "mime": "application/json"
+            }
+          ],
+          "workflow": {
+            "calls": 18,
+            "persisted_workflows": 3,
+            "thought_tasks": 1,
+            "live_task_updates": 3,
+            "open_without_summary": 3,
+            "task_without_title": 1,
+            "answers": {
+              "publication": true,
+              "arithmetic": true
+            },
+            "structured_output": {
+              "outcome": "output_text",
+              "content_sha256": "ebc8a2396ff724bc47cc15de101c655a81a6c1482e35c14fecb2b42da5b25992",
+              "item": "msg_2a4ad2b0d180776b52561373ead13f01",
+              "response": "resp_e0cf821271a5efd75e10cb14cffcc733",
+              "value": {
+                "publication_revision": 510
+              }
+            }
+          },
+          "form": {
+            "calls": 18,
+            "browser_reads": 4,
+            "management_reads": 2,
+            "rejected": 7,
+            "user_value_returned": true,
+            "independent_chat": "42"
+          },
+          "publication_revision": 510,
+          "publication_answer": "510",
+          "raw_publication_text": "\n\n{\"publication_revision\":510}",
+          "workflow_arithmetic": "42",
+          "thread": "cthr_8b1b3be8482c0a7731b6ed337cb8bb22",
+          "math_thread": "cthr_b7e92fe0fd356ce835e31b397d5d964d",
+          "form_thread": "cthr_919ca0a76d0551ef59dc0315667a4722",
+          "form_id": "fc_b40df8459b26637073f781ac74c1b357",
+          "form_call": "call_resp_3cb690d024a4d50a95b214491b2a43cd_0",
+          "submitted_value": "42695",
+          "form_answer": "42695",
+          "browser_replay": [
+            {
+              "file": "wire/03-threads.create.wire",
+              "kind": "events",
+              "objects": 5,
+              "sha256": "8f73ca1aaf8644ea00ef69247846f181596929e3600a412b5aca4741453e697e"
+            },
+            {
+              "file": "wire/04-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "6e9590ad524b4656c6b3c7f36a9e0a3984ba7959417892f257f54d4b8b20916e"
+            },
+            {
+              "file": "wire/06-threads.add_client_tool_output.wire",
+              "kind": "events",
+              "objects": 15,
+              "sha256": "91091a837187fd8829688c40af7867b9af0e82d346cefc4f4907b747ca423c20"
+            },
+            {
+              "file": "wire/08-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "8bc2d332564e68376a6584abf94b5b914d9bf998e5891820fe91dce0aff41083"
+            },
+            {
+              "file": "wire/16-threads.create.wire",
+              "kind": "events",
+              "objects": 15,
+              "sha256": "2bb0cac7315250552e8cbd27fed5f44e675e4672bff166e807660ffe454b4f9f"
+            },
+            {
+              "file": "wire/17-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "e224f4ec75f19244d568b0abd2f4cd6b879de909b2f41eadaddcf89cef92a19f"
+            },
+            {
+              "file": "form-wire/03-threads.create.wire",
+              "kind": "events",
+              "objects": 4,
+              "sha256": "e36219d9cb2a0e53d5e4b7e0b77311dd271ac9867bb3960f8ba24b166b6f9ebb"
+            },
+            {
+              "file": "form-wire/07-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "2ab02be8cb54d9bdecd9acaf7436bd5f2c07a8f94d9ea9ea9f825a1a94015419"
+            },
+            {
+              "file": "form-wire/14-threads.add_structured_input.wire",
+              "kind": "events",
+              "objects": 11,
+              "sha256": "63a373d9d32964dbdd3e6e730146400fca510ccf6fd1c82bba626c5fd6d8a79d"
+            },
+            {
+              "file": "form-wire/17-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "953977fad021a2c2c3ff9da879b358c9d72ecf08d5c7b48c28e573d4bd13424f"
+            }
+          ],
+          "management_readers": {
+            "python-2.8.1": {
+              "pages": [
+                "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+                "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+                "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+                "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463"
+              ],
+              "strict_response_validation": true
+            },
+            "python-2.33.0": {
+              "pages": [
+                "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+                "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+                "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+                "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463"
+              ],
+              "strict_response_validation": true
+            },
+            "python-3.42.1": {
+              "pages": [
+                "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+                "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+                "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+                "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463"
+              ],
+              "strict_response_validation": true
+            },
+            "python-3.55.1": {
+              "pages": [
+                "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+                "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+                "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+                "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463"
+              ],
+              "strict_response_validation": true
+            },
+            "node-6.34.0": {
+              "pages": [
+                "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+                "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+                "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+                "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463"
+              ],
+              "strict_response_validation": false
+            },
+            "node-7.47.0": {
+              "pages": [
+                "4fd8af7f8e8ccd84f3499aceb94b21e59b58b4568b1d87cd8287e9f64e886fe3",
+                "1409a85e3c4a4ac12f01aef2b8137151998c525244c14dd120393a510c3f9d30",
+                "9966ecac5721d10d425354120881711b0dd2895c3199f87ad8d38402e0ab3b19",
+                "b334517c842ab420deb859722d3154e2c58d4e1e44809edc96d820f006482463"
+              ],
+              "strict_response_validation": false
+            }
+          }
+        },
+        "primary": {
+          "calls": [
+            {
+              "index": 1,
+              "path": "/v1/agents",
+              "status": 201,
+              "trace": "req-debaeeb83ae039c170fde40787784809",
+              "mime": "application/json"
+            },
+            {
+              "index": 2,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-98bd5ff477f781d581c3538b6507e530",
+              "mime": "application/json"
+            },
+            {
+              "index": 3,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-e51dea96e68b13f1260e691850b5499e",
+              "mime": "text/event-stream",
+              "operation": "threads.create",
+              "sha256": "a24bc3ae3f5659b5801f11811066de3a6a5445a7677d88245e01b68a6c2acad9",
+              "file": "wire/03-threads.create.wire"
+            },
+            {
+              "index": 4,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-cae12d1e1ed4cbbcf8a851e6e2471fc3",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "1a10c7f5bba04f17b4a24032d5b5a77fbed2c0b2546c14304b44b79a21754700",
+              "file": "wire/04-items.list.wire"
+            },
+            {
+              "index": 5,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-a1f5b17d509a0f61b175cca9cc291d07",
+              "mime": "application/json"
+            },
+            {
+              "index": 6,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-78b25cd6cef1707776a204afe842ced3",
+              "mime": "text/event-stream",
+              "operation": "threads.add_client_tool_output",
+              "sha256": "6d2dcfaa6b8f77d74a8533f30269cbf81f376f8d7d4dfe2cfb94b1aa0239c38b",
+              "file": "wire/06-threads.add_client_tool_output.wire"
+            },
+            {
+              "index": 7,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-5e9ebaf497020afc438b0ff27d992091",
+              "mime": "application/json"
+            },
+            {
+              "index": 8,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-b465ff8fa9bc9432023d5edcd9998a7a",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "ebd087f60774c175bd632f04444d71f1e2fdb05c34dd9111ec5f77a0bf067e39",
+              "file": "wire/08-items.list.wire"
+            },
+            {
+              "index": 9,
+              "path": "/v1/chatkit/threads/cthr_fd4cac060a934151642c2f37540a2f31/items",
+              "status": 200,
+              "trace": "req-b9454b87578fb2811f144fe55d3e0f46",
+              "mime": "application/json",
+              "sha256": "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+              "file": "wire/09-management.wire"
+            },
+            {
+              "index": 10,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-7e17a29cc6ae479ea91e76145096f5b1",
+              "mime": "application/json"
+            },
+            {
+              "index": 11,
+              "path": "/v1/chatkit",
+              "status": 404,
+              "trace": "req-055969549af54bf5f014c88911fec218",
+              "mime": "application/json",
+              "operation": "items.list"
+            },
+            {
+              "index": 12,
+              "path": "/v1/chatkit/threads/cthr_fd4cac060a934151642c2f37540a2f31",
+              "status": 404,
+              "trace": "req-921f79b0b7ce90a3e9486d5374fd9949",
+              "mime": "application/json"
+            },
+            {
+              "index": 13,
+              "path": "/v1/chat/completions",
+              "status": 200,
+              "trace": "req-86159bbe5316d55f5f6727578b4af0c4",
+              "mime": "application/json"
+            },
+            {
+              "index": 14,
+              "path": "/v1/agents",
+              "status": 201,
+              "trace": "req-2c28ebcd253f5f4de932344b341085dd",
+              "mime": "application/json"
+            },
+            {
+              "index": 15,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-0db756d25348994507ed25d1dddc053d",
+              "mime": "application/json"
+            },
+            {
+              "index": 16,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-931803c9bed91cdb3851400f42d346ec",
+              "mime": "text/event-stream",
+              "operation": "threads.create",
+              "sha256": "4c95f597a5e936d0cfd3d6461d3b1b7ffd30879586a4020cf10ab8b2e79be5b0",
+              "file": "wire/16-threads.create.wire"
+            },
+            {
+              "index": 17,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-bc3b52e8f1d0ee15b2586e76d75ae083",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "4267fe87023b19801b701ac4fa59c80bfc518d1d40489cf903ba613688008218",
+              "file": "wire/17-items.list.wire"
+            },
+            {
+              "index": 18,
+              "path": "/v1/chatkit/threads/cthr_59b200f4506ab39b41b9b3ae6fe2cca9/items",
+              "status": 200,
+              "trace": "req-6e5ff9a2bbd9c648bf22884cd00a7553",
+              "mime": "application/json",
+              "sha256": "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+              "file": "wire/18-management.wire"
+            },
+            {
+              "index": 1,
+              "path": "/v1/agents",
+              "status": 201,
+              "trace": "req-143335179869d036b93b27d291034b9b",
+              "mime": "application/json"
+            },
+            {
+              "index": 2,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-9747ac22d9c2e1b40775b9949ba0358d",
+              "mime": "application/json"
+            },
+            {
+              "index": 3,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-8292879d7c2e14c3d3bec5e5a0eaad4d",
+              "mime": "text/event-stream",
+              "operation": "threads.create",
+              "sha256": "6b8d5e35eb564913e7ad1a020d8df82b4a2c88ce3e0752314062cb77b7cb7011",
+              "file": "form-wire/03-threads.create.wire"
+            },
+            {
+              "index": 4,
+              "path": "/v1/chatkit/threads/cthr_bb542c75b676300c6762ceda45818911/items",
+              "status": 200,
+              "trace": "req-aafedea125e9369d4af6ec9bb54b2684",
+              "mime": "application/json",
+              "sha256": "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+              "file": "form-wire/04-management.wire"
+            },
+            {
+              "index": 5,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-b5a5a5841be18f35a957042d8167d699",
+              "mime": "application/json"
+            },
+            {
+              "index": 6,
+              "path": "/v1/chatkit/sessions",
+              "status": 200,
+              "trace": "req-835d45f42ea1e407725ae77b9da432c7",
+              "mime": "application/json"
+            },
+            {
+              "index": 7,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-85cc995107b9fefc54006b7e82fc61e0",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "844f848425db041ec6c173659775b2d7fedb0bd0c23637c37c525026750149d8",
+              "file": "form-wire/07-items.list.wire"
+            },
+            {
+              "index": 8,
+              "path": "/v1/chatkit",
+              "status": 404,
+              "trace": "req-0236f7e3bca143e10a8fd1302141303d",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 9,
+              "path": "/v1/chatkit/threads/cthr_bb542c75b676300c6762ceda45818911",
+              "status": 404,
+              "trace": "req-efd61ff762ada0a8d3cf74b2383881be",
+              "mime": "application/json"
+            },
+            {
+              "index": 10,
+              "path": "/v1/chatkit",
+              "status": 400,
+              "trace": "req-356a8975facd9bdc72fa8b5f3ddaae48",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 11,
+              "path": "/v1/chatkit",
+              "status": 404,
+              "trace": "req-9ae8c86c4ff3a416223aaaa342bd96fd",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 12,
+              "path": "/v1/chatkit",
+              "status": 400,
+              "trace": "req-5c3836d897c0ddfb686a18d15f5734e2",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 13,
+              "path": "/v1/chatkit",
+              "status": 409,
+              "trace": "req-3a67d824db255d12ab09f2b604affc6c",
+              "mime": "application/json",
+              "operation": "threads.add_client_tool_output"
+            },
+            {
+              "index": 14,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-028369b3f90d595cd26c393476bc26db",
+              "mime": "text/event-stream",
+              "operation": "threads.add_structured_input",
+              "sha256": "27da8621fb2f747a5ccd8da7627433929fee7798f5e7e47688cd507d22fdf517",
+              "file": "form-wire/14-threads.add_structured_input.wire"
+            },
+            {
+              "index": 15,
+              "path": "/v1/chatkit",
+              "status": 409,
+              "trace": "req-14368db454a4680887ac95d966cbb938",
+              "mime": "application/json",
+              "operation": "threads.add_structured_input"
+            },
+            {
+              "index": 16,
+              "path": "/v1/chatkit/threads/cthr_bb542c75b676300c6762ceda45818911/items",
+              "status": 200,
+              "trace": "req-7d052dd7b9aeed20c0274b4b7402ca5f",
+              "mime": "application/json",
+              "sha256": "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772",
+              "file": "form-wire/16-management.wire"
+            },
+            {
+              "index": 17,
+              "path": "/v1/chatkit",
+              "status": 200,
+              "trace": "req-cf4a859438201ab092a75b1ce07e59cb",
+              "mime": "application/json",
+              "operation": "items.list",
+              "sha256": "8350f0b3f50226de9cf27dca04381baa65d0e39935c1b4f4d9245142de34992a",
+              "file": "form-wire/17-items.list.wire"
+            },
+            {
+              "index": 18,
+              "path": "/v1/chat/completions",
+              "status": 200,
+              "trace": "req-09dc2844ababdf5f3db711bc11d2e27b",
+              "mime": "application/json"
+            }
+          ],
+          "workflow": {
+            "calls": 18,
+            "persisted_workflows": 3,
+            "thought_tasks": 1,
+            "live_task_updates": 3,
+            "open_without_summary": 3,
+            "task_without_title": 1,
+            "answers": {
+              "publication": true,
+              "arithmetic": true
+            },
+            "structured_output": {
+              "outcome": "output_text",
+              "content_sha256": "ebc8a2396ff724bc47cc15de101c655a81a6c1482e35c14fecb2b42da5b25992",
+              "item": "msg_7f70364ad0637f13078d80fa9d1adab3",
+              "response": "resp_f2bf428869384c97b6e043b6f524de01",
+              "value": {
+                "publication_revision": 510
+              }
+            }
+          },
+          "form": {
+            "calls": 18,
+            "browser_reads": 4,
+            "management_reads": 2,
+            "rejected": 7,
+            "user_value_returned": true,
+            "independent_chat": "42"
+          },
+          "publication_revision": 510,
+          "publication_answer": "510",
+          "raw_publication_text": "\n\n{\"publication_revision\":510}",
+          "workflow_arithmetic": "42",
+          "thread": "cthr_fd4cac060a934151642c2f37540a2f31",
+          "math_thread": "cthr_59b200f4506ab39b41b9b3ae6fe2cca9",
+          "form_thread": "cthr_bb542c75b676300c6762ceda45818911",
+          "form_id": "fc_887ccea8e8d19ce1ec7b47110d240d0a",
+          "form_call": "call_resp_198b4722c0cc0ac3a1e27f7fc67b74c9_0",
+          "submitted_value": "10163",
+          "form_answer": "10163",
+          "browser_replay": [
+            {
+              "file": "wire/03-threads.create.wire",
+              "kind": "events",
+              "objects": 5,
+              "sha256": "a24bc3ae3f5659b5801f11811066de3a6a5445a7677d88245e01b68a6c2acad9"
+            },
+            {
+              "file": "wire/04-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "1a10c7f5bba04f17b4a24032d5b5a77fbed2c0b2546c14304b44b79a21754700"
+            },
+            {
+              "file": "wire/06-threads.add_client_tool_output.wire",
+              "kind": "events",
+              "objects": 15,
+              "sha256": "6d2dcfaa6b8f77d74a8533f30269cbf81f376f8d7d4dfe2cfb94b1aa0239c38b"
+            },
+            {
+              "file": "wire/08-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "ebd087f60774c175bd632f04444d71f1e2fdb05c34dd9111ec5f77a0bf067e39"
+            },
+            {
+              "file": "wire/16-threads.create.wire",
+              "kind": "events",
+              "objects": 15,
+              "sha256": "4c95f597a5e936d0cfd3d6461d3b1b7ffd30879586a4020cf10ab8b2e79be5b0"
+            },
+            {
+              "file": "wire/17-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "4267fe87023b19801b701ac4fa59c80bfc518d1d40489cf903ba613688008218"
+            },
+            {
+              "file": "form-wire/03-threads.create.wire",
+              "kind": "events",
+              "objects": 4,
+              "sha256": "6b8d5e35eb564913e7ad1a020d8df82b4a2c88ce3e0752314062cb77b7cb7011"
+            },
+            {
+              "file": "form-wire/07-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "844f848425db041ec6c173659775b2d7fedb0bd0c23637c37c525026750149d8"
+            },
+            {
+              "file": "form-wire/14-threads.add_structured_input.wire",
+              "kind": "events",
+              "objects": 11,
+              "sha256": "27da8621fb2f747a5ccd8da7627433929fee7798f5e7e47688cd507d22fdf517"
+            },
+            {
+              "file": "form-wire/17-items.list.wire",
+              "kind": "items",
+              "objects": 1,
+              "sha256": "8350f0b3f50226de9cf27dca04381baa65d0e39935c1b4f4d9245142de34992a"
+            }
+          ],
+          "management_readers": {
+            "python-2.8.1": {
+              "pages": [
+                "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+                "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+                "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+                "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772"
+              ],
+              "strict_response_validation": true
+            },
+            "python-2.33.0": {
+              "pages": [
+                "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+                "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+                "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+                "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772"
+              ],
+              "strict_response_validation": true
+            },
+            "python-3.42.1": {
+              "pages": [
+                "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+                "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+                "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+                "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772"
+              ],
+              "strict_response_validation": true
+            },
+            "python-3.55.1": {
+              "pages": [
+                "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+                "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+                "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+                "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772"
+              ],
+              "strict_response_validation": true
+            },
+            "node-6.34.0": {
+              "pages": [
+                "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+                "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+                "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+                "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772"
+              ],
+              "strict_response_validation": false
+            },
+            "node-7.47.0": {
+              "pages": [
+                "096d2778a52f61e63a3cb31edb6597864098c559cdd4169ed7641f2bba309bf5",
+                "5ede93b740cf0a007fe56ed48b6848636c9564d9ad2e8ea0da16e0bc7bffd8aa",
+                "aed9f17b18a567a650da516161e8064ae17e0a40a76af521039ba8f728a5920e",
+                "ef2464171f6bb8b1cfee5fc1f70becc77fd70494466ec76821a2537f2ad8b772"
+              ],
+              "strict_response_validation": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "recorded_archive": "forms-managed-wire.json.gz",
+  "wire_sha256": "5e48bf0e8b5974b034bcd0bbea7f935a52396b66d96caecb1a415c33c7d20be0",
+  "uncompressed_bytes": 52045,
+  "model_starts": 2,
+  "queries": 72,
+  "typed_browser_objects": 110,
+  "typed_management_reads": 48,
+  "sdk_requests": 38,
+  "raw_requests": 34,
+  "project_answers": 2,
+  "form_answers": 2,
+  "arithmetic_answers": 6,
+  "client_requests": 72,
+  "protected_files": 20,
+  "monitor_reaped": true,
+  "physical_revision": 720,
+  "packages": {
+    "fallback": {
+      "binary": "2d4bcdcddfb30987ee82410c6b65ea9141bc727acbe099b9085a6b843fa08e5b",
+      "manifest": "36ed76e7397623dfc817fcc5c073fd0863d67a46410a6bfa78941df163ac4487",
+      "generation": 1,
+      "cleanup_sha256": "2a113b6de1991ccdbcadbee4b432cba813c15ec34d8b7ece2c8426cd0189a4f6"
+    },
+    "primary": {
+      "binary": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+      "manifest": "de0636d2c746d4284cfa650c6bf980c92a52dca6706ec139919632e6ae4d025c",
+      "generation": 1,
+      "cleanup_sha256": "bdaeaa936fb3c20fe707dbf2ef8d35533ab758180d0f4b151e0c5e505d4b56e0"
+    }
+  }
+}
