@@ -1,0 +1,22 @@
+{
+  "parent_receipt_sha256": "7129b96e4926e02bf61f8d96f3ecd41a00ede0d3c5faca68611f92a4e17dae71",
+  "sources_sha256": "6bbbc0cd19e1250ec2df320de3f3d797962c0c205072bc9047f65ffc3c40215c",
+  "observations_sha256": "289e8f7794aa6756d3e8d0ad95bbdbb508ea7f3bc941d0856d06149e1fb8c5a3",
+  "python_actor_sha256": "e28a4a72432c3ea172973003b22d739e01d1ea68688cd4e484759ab52e8985d9",
+  "node_actor_sha256": "b48f6e3121fb5359ed390e27df335f9d36843a89bede78b784592dc2641eae5d",
+  "reader_sha256": "171cca881eede813f11f02df06d49dc66ef3e3bf006d2914ec591284d2fbd5e3",
+  "matrix_sha256": "600149b880fb1796ed108515852f7b4df50559d48f82dc01421f14caae2f3589",
+  "model_starts": 0,
+  "summary": {
+    "sdk_frames": 3995,
+    "compact_reader_requests": 4,
+    "sdk_exceptions": 1,
+    "captured_event_types": 48,
+    "event_types": 59,
+    "case_requests": 84,
+    "source_events": 666,
+    "cells_with_capture": 288,
+    "additional_stock_requests": 12,
+    "compatible_tool_requests": 8
+  }
+}

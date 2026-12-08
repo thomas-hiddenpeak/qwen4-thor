@@ -173,9 +173,28 @@ with raw.parse(to=Stream[CompactStreamEvent]) as stream:
 
 主包和独立回退包各自封存了相同的读取器。隔离的 Python 进程从每包实际的 `engine/clients` 路径导入模块，四版 SDK 分别重放原始 111 帧，共 8 个额外的本地 HTTP 请求。每次观察到的类型和载荷都与源码回执逐项相同。[封包与读取回执](evidence/serve-responses-event-coverage-20261209/sealed-readers.json)
 
-当前记录覆盖 44/59 种事件。剩余 15 种涉及 Responses 音频与转录（4）、图像生成（4）、MCP 失败（2）、shell 命令与输出（5）。这些行显示 `no_capture`。在仓库根目录运行以下命令可用已经发布的回执重建矩阵。
+这批 12 条记录覆盖 44/59 种事件。其余 15 种涉及 Responses 音频与转录（4）、图像生成（4）、MCP 失败（2）、shell 命令与输出（5）。这些行显示 `no_capture`。在仓库根目录运行以下命令可用已经发布的回执重建矩阵。
 
 ```bash
 python3 -m tools.serve_audit.response_event_matrix --summary
 python3 -m tools.serve_audit.response_event_matrix
 ```
+
+## 工具事件与跨版本历史回放
+
+两条已验收的 Thor 记录分别保留了 35 帧本地工具调用和 38 帧 MCP 调用失败。工具的命令分片能按命令索引拼回终态，失败的 MCP 项也能按 ID 对回最终响应。四版 Python、两版 Node 各重放一次，合计 12 个本机 HTTP 请求。与已有回执合并后，14 条录制、666 帧覆盖 48/59 种标准事件。尚缺实机回包的 11 种涉及音频与转录（4）、图像生成（4）、MCP 列举失败（1）和托管 shell 输出内容（2）。[当前矩阵](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [来源与原回执摘要](evidence/serve-response-tool-event-readers-20261209/sources.json)
+
+在两版旧 Python SDK 上，本地命令的新增、分片和结束事件都可能被构造成音频事件。跨版本回放还有两个影响终态的字段。历史响应保留当时的 `in-memory` 或 `in_memory`，MCP 的错误可能是早期字符串或后来的结构化对象。项目的 `CompatibleStreamEvent` 保留原值与嵌套项类型。四版 Python 对两条原始记录的全部 73 帧均通过严格校验，又各用公开流式接口读取两次。读取器可识别冻结目录里的 59 个标签；托管 shell 的两个输出事件目前只有数据合同用例。[完整回执](evidence/serve-response-tool-event-readers-20261209/receipt.json) · [严格校验用例](../tools/serve_responses/test_compact_client.py)
+
+```python
+from openai import Stream
+from tools.serve_responses.compact_client import CompatibleStreamEvent
+
+raw = client.responses.with_raw_response.create(model=model, input=prompt, stream=True)
+with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
+    for event in stream:
+        if event.type == "response.shell_call_command.delta":
+            print(event.output_index, event.command_index, event.delta)
+```
+
+从两批原始回执重建当前逐事件矩阵可运行 `python3 -m tools.serve_audit.tool_event_evidence`，添加 `--summary` 可查看统计。

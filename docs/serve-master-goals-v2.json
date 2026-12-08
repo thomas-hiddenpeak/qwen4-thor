@@ -2717,7 +2717,8 @@
         "evidence/serve-object-store-initialization-20261204/package-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
-        "evidence/serve-responses-event-coverage-20261209/receipt.json"
+        "evidence/serve-responses-event-coverage-20261209/receipt.json",
+        "evidence/serve-response-tool-event-readers-20261209/receipt.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4556,6 +4557,15 @@
         "device_registration": "pending",
         "sealed_pair": "evidence/serve-responses-event-coverage-20261209/sealed-readers.json",
         "sealed_reader_requests": 8
+      },
+      "retained_tool_stream_reader_20261209": {
+        "receipt": "evidence/serve-response-tool-event-readers-20261209/receipt.json",
+        "recorded_event_types": 48,
+        "catalog_events": 59,
+        "additional_stock_requests": 12,
+        "compatible_reader_requests": 8,
+        "additional_model_starts": 0,
+        "device_registration": "pending"
       }
     },
     {
@@ -10479,7 +10489,8 @@
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
         "evidence/serve-chat-media-source-errors-20261207/business.json",
         "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
-        "evidence/serve-responses-event-coverage-20261209/receipt.json"
+        "evidence/serve-responses-event-coverage-20261209/receipt.json",
+        "evidence/serve-response-tool-event-readers-20261209/receipt.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -12857,6 +12868,15 @@
         "fresh_model_starts": 0,
         "sealed_pair": "evidence/serve-responses-event-coverage-20261209/sealed-readers.json",
         "sealed_reader_requests": 8
+      },
+      "retained_tool_stream_reader_20261209": {
+        "receipt": "evidence/serve-response-tool-event-readers-20261209/receipt.json",
+        "recorded_event_types": 48,
+        "catalog_events": 59,
+        "additional_stock_requests": 12,
+        "compatible_reader_requests": 8,
+        "additional_model_starts": 0,
+        "device_registration": "pending"
       }
     },
     {

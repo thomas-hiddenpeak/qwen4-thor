@@ -15,15 +15,16 @@ def model_type(model):
     return {'model': type(model).__name__, 'declared_tags': tags}
 
 
-def read(client, name, compact=False):
+def read(client, name, compact=False, event_type=None):
     observed = []
     failure = None
     try:
         if compact:
             from tools.serve_responses.compact_client import CompactStreamEvent
-
+            event_type = CompactStreamEvent
+        if event_type is not None:
             raw = client.responses.with_raw_response.create(model='thor-replay', input=name, stream=True)
-            stream = raw.parse(to=openai.Stream[CompactStreamEvent])
+            stream = raw.parse(to=openai.Stream[event_type])
         else:
             stream = client.responses.create(model='thor-replay', input=name, stream=True)
         with stream:
@@ -47,6 +48,15 @@ if __name__ == '__main__':
     version = 'python-' + importlib.metadata.version('openai')
     with openai.OpenAI(api_key='local-replay', base_url=plan['base'], max_retries=0) as client:
         results = {case: read(client, case) for case in plan['cases']}
-        compaction = read(client, 'compaction', compact=True)
-    print(json.dumps({'sdk': version, 'cases': results, 'compact_reader': compaction},
+        observations = {'sdk': version, 'cases': results}
+        if 'compaction' in plan['cases']:
+            observations['compact_reader'] = read(client, 'compaction', compact=True)
+        if plan.get('compatible_cases'):
+            from tools.serve_responses.compact_client import CompatibleStreamEvent
+            observations['compatible_reader'] = {
+                name: read(client, name, event_type=CompatibleStreamEvent) for name in plan['compatible_cases']}
+            members = get_args(get_args(CompatibleStreamEvent)[0])
+            observations['declared_events'] = sorted(tag for model in members
+                for tag in get_args(model.model_fields['type'].annotation))
+    print(json.dumps(observations,
                      ensure_ascii=False, separators=(',', ':')))

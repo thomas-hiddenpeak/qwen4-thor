@@ -13,7 +13,7 @@ from .sdk_error_evidence import digest
 from .speech_pressure_matrix import require
 
 
-def replay(cases, versions, plan):
+def replay(cases, versions, plan, *, compatible_cases=()):
     observations = {}
     counts = Counter()
 
@@ -45,7 +45,7 @@ def replay(cases, versions, plan):
             for version in versions:
                 location = plan['sdks'][version]
                 request = {'base': f'http://127.0.0.1:{server.server_port}/v1',
-                           'cases': list(cases)}
+                           'cases': list(cases), 'compatible_cases': list(compatible_cases)}
                 if version.startswith('python-'):
                     command = [location, '-m', 'tools.serve_audit.response_event_reader']
                 else:
@@ -57,7 +57,9 @@ def replay(cases, versions, plan):
                 observations[version] = json.loads(output.stdout)
                 expected = Counter({case: 1 for case in cases})
                 if version.startswith('python-'):
-                    expected['compaction'] += 1
+                    if 'compaction' in cases:
+                        expected['compaction'] += 1
+                    expected.update(compatible_cases)
                 require(counts - previous == expected, f'{version} HTTP request count differs')
         finally:
             server.shutdown()

@@ -77,7 +77,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按 Responses 事件查客户端行为
 
-逐事件表给出 59 个标准标签在六版 SDK 中的读取结果。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[逐事件 CSV](evidence/serve-responses-event-coverage-20261209/matrix.csv) · [读取示例与复核命令](SDK_STREAM_COMPATIBILITY.md#responses-压缩进度与逐事件验证)
+逐事件表给出 59 个标准标签在六版 SDK 中的读取结果。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[当前逐事件 CSV](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
 ## 按方法查真实业务回包
 

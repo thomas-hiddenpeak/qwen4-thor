@@ -81,6 +81,12 @@ def load_corpus(root, spec):
                 raw = archive.extractfile(capture['member']).read()
         elif path.suffix == '.gz':
             raw = gzip.decompress(raw)
+        if 'receipt' in capture:
+            receipt = root / 'docs/evidence' / capture['receipt']
+            signed = json.loads(checked_bytes(receipt, capture['receipt_sha256']))
+            for field in capture['receipt_field']:
+                signed = signed[field]
+            require(digest(raw) == signed, 'Event capture differs from the device receipt')
         if 'field' in capture:
             value = json.loads(raw)
             for step in capture['field']:

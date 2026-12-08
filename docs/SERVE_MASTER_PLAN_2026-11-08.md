@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A12 已复核真实本地工具命令分片与 MCP 调用失败，补齐旧版 SDK 误分型和历史字段兼容。标准事件的业务记录累计覆盖 48/59 种。[增量回执](evidence/serve-response-tool-event-readers-20261209/receipt.json)
+
 A07、A12 已逐项核对 59 类 Responses 流事件。六版 SDK 消费 12 条 Thor 历史回包，覆盖其中 44 类；两版旧 Python 的压缩进度类型已在项目读取器修复，主包与独立回退包各通过四版 SDK 消费。余下 15 类事件的业务回包、读取器设备登记及其他服务计划继续保留。[逐事件兼容矩阵](evidence/serve-responses-event-coverage-20261209/matrix.csv)
 
 Thor 已登记 rev726 的 ChatKit 动态组件与通知标题修复。主包和独立回退包均保留了管理记录原文，浏览器端按官方模板输出，真实 Chat 均回答 42。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chatkit-widget-serialization-20261209/issued.json)
