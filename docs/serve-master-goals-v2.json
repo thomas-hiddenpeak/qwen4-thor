@@ -1688,10 +1688,12 @@
       "eval_python_pagination_20261207": "evidence/serve-eval-python-cursors-20261207/checks.json",
       "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json",
       "realtime_credential_package_qualification_20261208": {
-        "state": "managed_business_validated_pending_registration",
+        "state": "issued",
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
-        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json",
+        "revision": 716,
+        "issued": "evidence/serve-realtime-credential-response-20261208/issued.json"
       },
       "chatkit_image_domains_20261208": {
         "state": "verified_both_programs_and_capacities_managed_entrypoints_pending_registration",
@@ -8991,10 +8993,12 @@
       },
       "realtime_credential_response_20261208": "evidence/serve-realtime-credential-response-20261208/candidate.json",
       "realtime_credential_package_qualification_20261208": {
-        "state": "managed_business_validated_pending_registration",
+        "state": "issued",
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
-        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json",
+        "revision": 716,
+        "issued": "evidence/serve-realtime-credential-response-20261208/issued.json"
       }
     },
     {
@@ -12656,10 +12660,12 @@
         "chat_requests": 4
       },
       "realtime_credential_package_qualification_20261208": {
-        "state": "managed_business_validated_pending_registration",
+        "state": "issued",
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
-        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json",
+        "revision": 716,
+        "issued": "evidence/serve-realtime-credential-response-20261208/issued.json"
       },
       "chatkit_image_domains_20261208": {
         "state": "verified_both_programs_and_capacities_managed_entrypoints_pending_registration",
@@ -14384,10 +14390,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 714,
-        "receipt": "evidence/serve-chat-sse-framing-20261208/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-sse-operator-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "301cca8f0b6658cb3b1da46e38da539e9992268f52faa393eb62f80060ddc796",
+        "revision": 716,
+        "receipt": "evidence/serve-realtime-credential-response-20261208/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/realtime-credential-operator-src/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "99c5ce73d5b6dfe20af521ea49404eb840af6d63f60c3082e96cff29fa526586",
         "model_starts": 0,
         "executed": false
       },
@@ -17162,10 +17168,12 @@
       "eval_label_issued_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
       "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
       "realtime_credential_package_qualification_20261208": {
-        "state": "managed_business_validated_pending_registration",
+        "state": "issued",
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
-        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json",
+        "revision": 716,
+        "issued": "evidence/serve-realtime-credential-response-20261208/issued.json"
       },
       "chatkit_image_domains_20261208": {
         "state": "verified_both_programs_and_capacities_managed_entrypoints_pending_registration",
@@ -17202,7 +17210,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev714_delivered_remaining_deliveries",
+      "state": "rev716_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -17333,13 +17341,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 714,
+        "revision": 716,
         "state": "STOPPED",
-        "primary_manifest_sha256": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
-        "fallback_manifest_sha256": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
-        "binary_sha256": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+        "primary_manifest_sha256": "d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99",
+        "fallback_manifest_sha256": "49bf14af64806672d3703575c51b6d9f75289f33e5c0ad7018e04c9e4ab2121a",
+        "binary_sha256": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chat-sse-framing-20261208/issued.json"
+        "evidence": "evidence/serve-realtime-credential-response-20261208/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -19644,10 +19652,12 @@
         "evidence": "evidence/serve-word-prompt-parity-20261208/issued.json"
       },
       "realtime_credential_package_qualification_20261208": {
-        "state": "managed_business_validated_pending_registration",
+        "state": "issued",
         "capacity_evidence": "evidence/serve-realtime-credential-response-20261208/profile-observations.json",
         "packages": "evidence/serve-realtime-credential-response-20261208/packages.json",
-        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json"
+        "managed": "evidence/serve-realtime-credential-response-20261208/managed-qualification.json",
+        "revision": 716,
+        "issued": "evidence/serve-realtime-credential-response-20261208/issued.json"
       },
       "chatkit_image_domains_20261208": {
         "state": "verified_both_programs_and_capacities_managed_entrypoints_pending_registration",
@@ -19655,6 +19665,15 @@
         "fallback": "evidence/serve-chatkit-image-domains-20261208/fallback.json",
         "profiles": "evidence/serve-chatkit-image-domains-20261208/packages.json",
         "managed": "evidence/serve-chatkit-image-domains-20261208/managed-qualification.json"
+      },
+      "release_revision_714": {
+        "revision": 714,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6",
+        "fallback_manifest_sha256": "4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d",
+        "binary_sha256": "e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chat-sse-framing-20261208/issued.json"
       },
       "chatkit_tool_outputs_20261208": {
         "state": "verified_both_native_capacities_and_managed_service_packages_pending_registration",
@@ -19857,22 +19876,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-sse-operator-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "1576b55445f200f21423568e81c02e3fcc5105c3d688bce7042193e54c0f99ea",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-sse-operator-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "50d723e8ca38cbb6858859c3c523a071a099abfee5391a2b2e3e87c438e71792",
-        "checked_at": "2026-12-07T20:00:55.385002+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/realtime-credential-operator-src/.q4t-work/day-01/plan.json",
+        "plan_sha256": "30011a8521d17e18337ba17b3d7226728621f18cfd8ffd76ec29784768d9860f",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/realtime-credential-operator-src/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "7bb9d6653c91f19bbe04887650e66161680ac103a26a5e8ab019c0f22a737e85",
+        "checked_at": "2026-12-07T22:01:09.504495+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 714,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-sse-operator-src",
+        "revision": 716,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/realtime-credential-operator-src",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chat-sse-line-framing-src/build/chat-sse-line-framing/service/primary/bundle",
-          "manifest_sha256": "d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/realtime-credential-response-src/build/realtime-credential-response/service/primary/bundle",
+          "manifest_sha256": "d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99"
         },
-        "source_commit": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
-        "handoff_sha256": "c1e2e3b762e912c4c0c18789c2a1eee16a02e63c3e098ca94fa60dd550e0520f",
-        "source_files": 745,
+        "source_commit": "acf63f21603f025a48029a63bc93451591cf7d71",
+        "handoff_sha256": "dcd1ccbcaccea376b755acd9d821755e06f3b70a873d2477be897366c589d992",
+        "source_files": 746,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -20281,9 +20300,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 714,
-        "receipt": "evidence/serve-chat-sse-framing-20261208/issued.json",
-        "plan_sha256": "1576b55445f200f21423568e81c02e3fcc5105c3d688bce7042193e54c0f99ea",
+        "revision": 716,
+        "receipt": "evidence/serve-realtime-credential-response-20261208/issued.json",
+        "plan_sha256": "30011a8521d17e18337ba17b3d7226728621f18cfd8ffd76ec29784768d9860f",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
