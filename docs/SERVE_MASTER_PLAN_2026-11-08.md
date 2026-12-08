@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev720 。主包与独立回退包的 ChatKit 默认入口均已验证工具回填、跨客户隔离及三次真实发行记录查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行记录](evidence/serve-chatkit-tool-output-20261208/issued.json)
+
 Thor 已登记 rev718 的 ChatKit 线程图片域名配置。主包与独立回退包均已从默认入口验证域名更新、清空、跨客户隔离及真实发行号查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行记录](evidence/serve-chatkit-image-domains-20261208/issued.json)
 
 ChatKit 工具回填已通过主程序和独立回退程序的真实查询。四组原生 TLS 短验共 86 次客户端请求，都从 rev716 读出缺失工单、布尔值和嵌套对象的版本号。两份封包经默认服务入口又用 42 次请求完成六次查询，均读出 rev716 的相应字段并正常停止。两份候选包等待设备登记。 [实机记录](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [默认入口与回退](evidence/serve-chatkit-tool-output-20261208/managed-qualification.json)
