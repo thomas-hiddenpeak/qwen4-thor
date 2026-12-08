@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+结构化表单的可选字段已与官方浏览器序列化对齐。主程序与独立回退程序将分别用同一次模型启动验证工作流查询和表单问答，并核对两套管理视图。 [历史数据与定向核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
+
 ChatKit 浏览器对未生成的工作流摘要和未命名任务的标题采用与官方序列化一致的表示。主程序已在标准和轻量容量完成项目发行查询、跨会话历史读取和用户隔离检查。独立回退封包和设备登记待完成。 [原生 TLS 短验](evidence/serve-chatkit-workflow-browser-20261208/business.json)
 
 ChatKit 工具回填已通过主程序和独立回退程序的真实查询。四组原生 TLS 短验共 86 次客户端请求，都从 rev716 读出缺失工单、布尔值和嵌套对象的版本号。两份封包经默认服务入口又用 42 次请求完成六次查询，均读出 rev716 的相应字段并正常停止。两份候选包等待设备登记。 [实机记录](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [默认入口与回退](evidence/serve-chatkit-tool-output-20261208/managed-qualification.json)

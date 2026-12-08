@@ -1813,6 +1813,12 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
   Q4T_CHECK(pending.GetString("type") == "structured_input" &&
             pending.GetString("status") == "pending" &&
             pending.GetString("id") == "fc_form" && !pending.Has("call_id"));
+  const auto& questions = pending.GetArray("inputs")->array;
+  Q4T_CHECK(!questions.at(0).Has("answer") &&
+            questions.at(0).Find("multiple")->IsBool() &&
+            !questions.at(0).GetBool("multiple") &&
+            !questions.at(1).Has("answer") &&
+            !questions.at(1).Has("description"));
   auto& form = Field(item, "browser_form");
   const auto before = OutputJson(form);
   Json invalid;
@@ -1835,14 +1841,20 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
             inputs.at(1).Find("answer")->GetArray("values")->array.size() == 2);
   Q4T_CHECK(chatkit_detail::SubmitStructuredInput(input, &form).http_status ==
             409);
-  Set(&item, "output", String(OutputJson(form)));
+  Q4T_CHECK(!inputs.at(1).Has("description") &&
+            inputs.at(1).Find("answer")->Find("skipped")->IsBool() &&
+            !inputs.at(1).Find("answer")->GetBool("skipped"));
+  const auto stored_output = OutputJson(form);
+  Set(&item, "output", String(stored_output));
   Set(&item, "status", String("completed"));
   chatkit_detail::ProjectManagementItem(&item);
   Q4T_CHECK(!item.Has("browser_form") &&
             item.GetString("type") == "chatkit.client_tool_call" &&
             item.GetString("id") == "fc_form" &&
             item.GetString("call_id") == "call_form" &&
-            item.GetString("status") == "completed");
+            item.GetString("status") == "completed" &&
+            item.GetString("arguments") == call.GetString("arguments") &&
+            item.GetString("output") == stored_output);
   Set(&call, "arguments", String(R"({"inputs":[]})"));
   const auto invalid_form = chatkit_detail::ProjectOutput(
       Object({{"status", String("completed")}, {"output", Array({call})}}),
@@ -1851,6 +1863,40 @@ Q4T_TEST(chatkit_structured_answers_keep_browser_and_management_identity) {
             !invalid_form.value.array.at(0).Has("browser_form"));
   return true;
 }
+Q4T_TEST(chatkit_stored_forms_preserve_present_descriptions_and_skips) {
+  Json item;
+  Q4T_CHECK(io::ParseJson(R"({
+    "id":"fc_form","thread_id":"cthr_project","created_at":17,
+    "type":"chatkit.client_tool_call","browser_form":{
+      "status":"skipped","inputs":[
+        {"id":"a","type":"freeform","question":"A","description":null,
+         "answer":{"values":[],"skipped":true}},
+        {"id":"b","type":"freeform","question":"B","description":"",
+         "answer":null},
+        {"id":"c","type":"freeform","question":"C","description":"Help"},
+        {"id":"d","type":"multiple_choice","question":"D","options":[],
+         "multiple":false,"answer":{"values":[""],"skipped":false}}
+      ]}})", &item, true));
+  const auto original = OutputJson(item);
+  const auto view = chatkit_detail::ClientItem(item);
+  const auto& questions = view.GetArray("inputs")->array;
+  Q4T_CHECK(view.GetString("status") == "skipped" && questions.size() == 4 &&
+            !questions[0].Has("description") &&
+            questions[0].Find("answer")->GetBool("skipped") &&
+            questions[0].Find("answer")->GetArray("values")->array.empty() &&
+            !questions[1].Has("answer") &&
+            questions[1].Find("description")->IsString() &&
+            questions[1].GetString("description").empty() &&
+            questions[2].GetString("description") == "Help" &&
+            questions[3].GetArray("options")->array.empty() &&
+            questions[3].Has("multiple") && !questions[3].GetBool("multiple") &&
+            questions[3].Find("answer")->GetArray("values")->array.size() == 1 &&
+            questions[3].Find("answer")->Has("skipped") &&
+            !questions[3].Find("answer")->GetBool("skipped") &&
+            OutputJson(item) == original);
+  return true;
+}
+
 Q4T_TEST(chatkit_registered_web_search_preserves_scope_and_access_mode) {
   auto declaration =
       Object({{"type", String("web_search")},

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+在 35 个历史测试线程中，两个已回答的结构化表单向浏览器多发了空的 `description`。待答表单还会多发空的 `answer`。修复只处理浏览器表示，保留显式空字符串和布尔值，管理接口仍可读回原始工具参数和结果。修复后，29 组业务记录中的 115 个条目全部与官方序列化一致，115 个管理条目也与修复前一致。旧库复现 4 项失败，新库通过 8 项针对性 CPU 检查。工作流与表单将共用同一轮主程序和独立回退实机短验。 [表单与历史线程核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
+
 ChatKit 浏览器现在省略未生成的工作流摘要和未命名任务的标题。旧线程读回、新建线程的 SSE 和管理接口均已核对。Thor 两档容量各完成 18 次请求，通过工具查询答出历史发行号 510，并答出算术对照 42。两档各捕获三次任务更新。官方浏览器序列化器复核了 74 个事件和 6 份页面，六版管理 SDK 另读回 24 次。候选待独立回退封包与设备登记。 [实机和客户端记录](evidence/serve-chatkit-workflow-browser-20261208/business.json)
 
 ChatKit 工具回填已通过主程序和独立回退程序的真实查询。四组原生 TLS 短验共 86 次客户端请求，都从 rev716 读出缺失工单、布尔值和嵌套对象的版本号。两份封包经默认服务入口又用 42 次请求完成六次查询，均读出 rev716 的相应字段并正常停止。两份候选包等待设备登记。 等待回填和已回填空值的浏览器条目都省略顶层 `output`，可由 `status` 区分。布尔值 `false` 和对象内部的 `null` 按原类型保留。项目管理接口对已完成的结果使用 JSON 字符串。 [主程序与客户端](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [独立回退](evidence/serve-chatkit-tool-output-20261208/fallback.json) · [两包默认入口](evidence/serve-chatkit-tool-output-20261208/managed-qualification.json)

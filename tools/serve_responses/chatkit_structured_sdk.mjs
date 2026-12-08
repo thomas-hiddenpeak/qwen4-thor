@@ -54,6 +54,8 @@ assert.equal(form.inputs.length, 1);
 assert.equal(form.inputs[0].id, 'record');
 assert.equal(form.inputs[0].type, 'freeform');
 assert.ok(form.inputs[0].question.length);
+assert.ok(!Object.hasOwn(form.inputs[0], 'description'));
+assert.ok(!Object.hasOwn(form.inputs[0], 'answer'));
 const rows = () => project.beta.chatkit.threads.listItems(thread, {order:'asc'});
 const pending = (await rows()).data.find(item => item.id === form.id);
 assert.equal(pending.type, 'chatkit.client_tool_call');
@@ -80,6 +82,7 @@ const events = await submit(reader,form.id,{answers:{record:{values:[expected]}}
 const replaced = events.find(event => event.type === 'thread.item.replaced').item;
 assert.equal(replaced.id, form.id);
 assert.equal(replaced.status, 'answered');
+assert.ok(!Object.hasOwn(replaced.inputs[0], 'description'));
 assert.deepEqual(replaced.inputs[0].answer, {values:[expected],skipped:false});
 const answer = events.find(e => e.type === 'thread.item.done' && e.item.type === 'assistant_message')
   .item.content.map(part => part.text).join('').trim();
@@ -88,7 +91,11 @@ await submit(reader,form.id,{status:'skipped'},409);
 const after = (await rows()).data.find(item => item.id === form.id);
 assert.equal(after.status,'completed');
 assert.equal(after.call_id,pending.call_id);
-assert.deepEqual(JSON.parse(after.output), {status:'answered',inputs:replaced.inputs});
+assert.equal(after.arguments, pending.arguments);
+const completed = JSON.parse(after.output);
+assert.equal(completed.status, replaced.status);
+assert.deepEqual(completed.inputs.map(({description, ...question}) =>
+  description == null ? question : {...question, description}), replaced.inputs);
 assert.deepEqual((await rpc(reader,'items.list',{order:'asc'})).data[1],replaced);
 const health = await peer.chat.completions.create({model,temperature:0,max_tokens:16,
   messages:[{role:'user',content:'Return only the integer 6 times 7.'}],

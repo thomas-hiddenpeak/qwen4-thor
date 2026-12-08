@@ -1712,10 +1712,11 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
       },
       "chatkit_workflow_browser_20261208": {
-        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "state": "workflow_only_primary_measured_combined_structured_form_fix_cpu_verified_new_device_qualification_pending",
         "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
         "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
-        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json"
       }
     },
     {
@@ -5759,10 +5760,11 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
       },
       "chatkit_workflow_browser_20261208": {
-        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "state": "workflow_only_primary_measured_combined_structured_form_fix_cpu_verified_new_device_qualification_pending",
         "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
         "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
-        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json"
       }
     },
     {
@@ -12696,10 +12698,11 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
       },
       "chatkit_workflow_browser_20261208": {
-        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "state": "workflow_only_primary_measured_combined_structured_form_fix_cpu_verified_new_device_qualification_pending",
         "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
         "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
-        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json"
       }
     },
     {
@@ -17210,10 +17213,11 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
       },
       "chatkit_workflow_browser_20261208": {
-        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "state": "workflow_only_primary_measured_combined_structured_form_fix_cpu_verified_new_device_qualification_pending",
         "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
         "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
-        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json"
       }
     },
     {
@@ -19709,10 +19713,11 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
       },
       "chatkit_workflow_browser_20261208": {
-        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "state": "workflow_only_primary_measured_combined_structured_form_fix_cpu_verified_new_device_qualification_pending",
         "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
         "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
-        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json"
       }
     },
     {

@@ -534,12 +534,14 @@ io::Json ClientItem(io::Json item) {
   Set(&item, "created_at", String(Date(item.GetInt("created_at"))));
   if (const auto* form = item.Find("browser_form");
       form && form->Find("status") && form->GetArray("inputs")) {
+    auto inputs = *form->GetArray("inputs");
+    for (auto& question : inputs.array) OmitNullFields(&question);
     return Object({{"type", String("structured_input")},
                    {"id", String(item.GetString("id"))},
                    {"thread_id", String(item.GetString("thread_id"))},
                    {"created_at", String(item.GetString("created_at"))},
                    {"status", *form->Find("status")},
-                   {"inputs", *form->Find("inputs")}});
+                   {"inputs", std::move(inputs)}});
   }
   if (type == "task_group" && item.Has("workflow")) {
     Set(&item, "type", String("workflow"));
