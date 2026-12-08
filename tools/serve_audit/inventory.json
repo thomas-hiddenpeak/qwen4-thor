@@ -5093,7 +5093,7 @@
     "src/service/device_control_main.cpp": "df56297c3469b0b60e5dcacd398ae747a31e3c66df8062641b02cf8f2b347fbc",
     "src/service/device_filter.cpp": "3c93ffea127653e58766cba4deb87680d50bb51f15d1e07a34303c77c2e09828",
     "src/service/guardian_journal.cpp": "88756a0a8f2bb91fb832ecc5ea4fce0ac0920c0014785add9b6cf93f805d13b6",
-    "src/service/guardian_main.cpp": "feaa7f852b09044cf8093ea435920003abf5d9534a8eadd571442c120364a889",
+    "src/service/guardian_main.cpp": "cdbe0411bbd31a0b776cd65f8a4bfb2e9ad975fd4559814a2108ea22e66fa1e9",
     "src/service/guardian_process.cpp": "2a7ed6213ccb91c450365fa25b7d9ba322b07cf7df653e80489c788e32a7925c",
     "src/service/guardian_version.cpp": "6fb3c51bc9399f02abaa3a5211d80a1bfb5c369e9dedcf1b4b2f982c20e0165a",
     "src/service/guardian_wire.cpp": "95ca742cc01649fcf5b3245a4d0b48ad1d14ee4b142f376d5a095c7f686df12d",

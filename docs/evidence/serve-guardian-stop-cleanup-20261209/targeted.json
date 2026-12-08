@@ -1,0 +1,164 @@
+{
+  "scope": "Native Guardian on Thor using private CPU actor trees and isolated journals; no device model load.",
+  "source_baseline": "6cdf7161dede3d367225cc4986e509a825da5e6a",
+  "github_failure": {
+    "job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48097029360/job/147585840022",
+    "event": "push",
+    "attempt": 1,
+    "observed": "cleanup_confirmed was false after recovering the primary. The runner did not publish the stop reply or actor timestamps.",
+    "same_head_passing_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48097206416/job/147586478414",
+    "same_cause_confirmed": false
+  },
+  "native": {
+    "before_sha256": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+    "before_matches_installed_rev720": true,
+    "after_sha256": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+    "source_sha256": "cdbe0411bbd31a0b776cd65f8a4bfb2e9ad975fd4559814a2108ea22e66fa1e9",
+    "target": "q4t_guardian",
+    "compiler": "g++-14",
+    "options": [
+      "Release",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "build_logs": {
+      "baseline-build.log": "021037312f8fc1a2cf5e725ae4d9e2abc29de9e48df5433f123fe801a50eab81",
+      "fixed-build.log": "827d245f9a3cb9135b3a46f133bdb09179b87b609f96f491302b0e3cf73aab96"
+    }
+  },
+  "local_uninjected_original_passes": 3,
+  "term_ms": 100,
+  "kill_ms": 200,
+  "controlled_stop": {
+    "procedure": "After real controller loss, memory recovery and return to primary generation 2, pause the private journal by pidfd. Wait for stop_requested, then resume it after the actor cleanup budget. Read the first control reply and the eventual native exit.",
+    "before": {
+      "initial": {
+        "state": "READY",
+        "reason": "",
+        "recovery_frozen": false,
+        "stop_requested": false,
+        "stop_durable": false,
+        "cleanup_confirmed": false,
+        "business_ready": true,
+        "controller_generation": 2,
+        "model_generation": 2,
+        "selected": "primary"
+      },
+      "waiting": {
+        "state": "DRAINING",
+        "reason": "",
+        "recovery_frozen": false,
+        "stop_requested": true,
+        "stop_durable": false,
+        "cleanup_confirmed": false,
+        "business_ready": false,
+        "controller_generation": 2,
+        "model_generation": 2,
+        "selected": "primary"
+      },
+      "delay_ns": 489604895,
+      "response": {
+        "state": "DRAINING",
+        "reason": "owned process cleanup unconfirmed",
+        "recovery_frozen": true,
+        "stop_requested": true,
+        "stop_durable": true,
+        "cleanup_confirmed": false,
+        "business_ready": false,
+        "controller_generation": 2,
+        "model_generation": 2,
+        "selected": "primary"
+      },
+      "eventual_exit": 0,
+      "elapsed_ns": 616901287
+    },
+    "after": {
+      "initial": {
+        "state": "READY",
+        "reason": "",
+        "recovery_frozen": false,
+        "stop_requested": false,
+        "stop_durable": false,
+        "cleanup_confirmed": false,
+        "business_ready": true,
+        "controller_generation": 2,
+        "model_generation": 2,
+        "selected": "primary"
+      },
+      "waiting": {
+        "state": "DRAINING",
+        "reason": "",
+        "recovery_frozen": false,
+        "stop_requested": true,
+        "stop_durable": false,
+        "cleanup_confirmed": false,
+        "business_ready": false,
+        "controller_generation": 2,
+        "model_generation": 2,
+        "selected": "primary"
+      },
+      "delay_ns": 500935636,
+      "response": {
+        "state": "STOPPED",
+        "reason": "",
+        "recovery_frozen": false,
+        "stop_requested": true,
+        "stop_durable": true,
+        "cleanup_confirmed": true,
+        "business_ready": false,
+        "controller_generation": 2,
+        "model_generation": 2,
+        "selected": "primary"
+      },
+      "eventual_exit": 0,
+      "elapsed_ns": 772067913
+    }
+  },
+  "armed_deadline_control": {
+    "armed_budget_ms": 300,
+    "wait_ns": 642741389,
+    "actor_still_owned_with_term_pending": true,
+    "durable": true,
+    "acknowledged": false,
+    "reason": "owned process cleanup unconfirmed",
+    "eventual_exit": 0,
+    "lease_released": true
+  },
+  "new_regression": {
+    "name": "test_durable_stop_wait_leaves_time_to_clean_owned_actors",
+    "before": "failed: owned process cleanup unconfirmed",
+    "before_log_sha256": "feab84a4fa431852d765242ad2e5dffdebf8e222fff70bcdf8e846a9b2a577af",
+    "after": "passed"
+  },
+  "native_suites": {
+    "after-1": {
+      "tests": [
+        "test_durable_stop_wait_leaves_time_to_clean_owned_actors",
+        "test_memory_returned_after_exit_cannot_replace_low_pre_fault_witness",
+        "test_new_allocations_resume_after_cold_collector_recovers",
+        "test_stalled_read_preserves_ready_control_and_discards_late_positive",
+        "test_unavailable_first_sample_allows_stop_without_a_model_grant",
+        "test_version_switch_waits_for_independent_post_fault_headroom"
+      ],
+      "log_sha256": "54e18e6672d6abded41d00ceeff88945a275be9e949a17cd2ad03885b49c3e6c"
+    },
+    "after-2": {
+      "tests": [
+        "test_foreground_control_stop_and_lease_release",
+        "test_planned_stop_allows_controller_handoff_before_signalling_model",
+        "test_stop_wins_during_controller_recovery",
+        "test_journal_death_keeps_healthy_controller_and_freezes_replacement",
+        "test_journal_failure_keeps_model_ready_but_cannot_restart_it",
+        "test_stop_during_device_probe_never_starts_fallback_and_reaps_helpers"
+      ],
+      "log_sha256": "d33404d793d3789eeff342dd7acd0df297b470c10d194dfb622452ddf52ed34a"
+    }
+  },
+  "inventory": {
+    "source_anchors": 1425,
+    "mutation_checks": 41
+  },
+  "physical_program": "rev720 at CPU verification; replacement pending",
+  "model_starts": 0
+}

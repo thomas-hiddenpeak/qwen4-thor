@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -14848,6 +14848,10 @@
           "device": 0,
           "async-retained": 0
         }
+      },
+      "guardian_stop_cleanup_20261209": {
+        "state": "native_cpu_verified_package_qualification_pending",
+        "evidence": "evidence/serve-guardian-stop-cleanup-20261209/targeted.json"
       }
     },
     {
@@ -15284,7 +15288,11 @@
         "real_tool_result_after_recovery": 672
       },
       "eval_label_preparation_and_managed_recovery_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
-      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+      "guardian_stop_cleanup_20261209": {
+        "state": "native_cpu_verified_package_qualification_pending",
+        "evidence": "evidence/serve-guardian-stop-cleanup-20261209/targeted.json"
+      }
     },
     {
       "id": "R10",
