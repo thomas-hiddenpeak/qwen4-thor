@@ -1,0 +1,132 @@
+{
+  "status": "PASS_MANAGED_GUARDIAN_STOP_CLEANUP",
+  "date": "2026-12-09",
+  "predecessor_during_test": 720,
+  "source_change": "a941db30c90f45d0077bdd69acd91cac645098b9",
+  "native_source": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+  "native_parent": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+  "native_source_files": 86,
+  "changed_native_sources": [
+    "src/service/guardian_main.cpp"
+  ],
+  "previous_guardian_sha256": "37ab64c82e4936e5fda8a1f03d113942307788222de91e48a30cb31085ba2297",
+  "guardian_sha256": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+  "changed_indexed_package_files": [
+    "bin/q4t-guardian",
+    "native-build.json"
+  ],
+  "launcher_regenerated": true,
+  "roles": {
+    "primary": {
+      "manifest_sha256": "5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666",
+      "previous_manifest_sha256": "de0636d2c746d4284cfa650c6bf980c92a52dca6706ec139919632e6ae4d025c",
+      "engine_sha256": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+      "unchanged_engine_manifest_sha256": "e94a43e057307ee2474dea289bbb954c9f4a3a3a34a38898e88dc660e12bc25f",
+      "unchanged_model_asset_count": 223,
+      "unchanged_client_files": 10,
+      "unchanged_packaged_scripts": 170,
+      "primary_profile_sha256": "a8cefcb6b0e7cfc6f30ee0effb7518b14354c8db752099a899944c19f9a3daa0",
+      "light_profile_sha256": "a3145da1ace9248de9bfdc3d9ab856267414d4c18864cc91f13d4122a0539278",
+      "previous_package_business": "PASS_PACKAGED_CHATKIT_BROWSER_FORMS_PRIMARY",
+      "previous_business_decision_sha256": "b640017d042b5089424625a6ae3acaedaccd18447435fb9f5fb7fc3080aae430",
+      "model_starts": 1,
+      "chat": {
+        "status": 200,
+        "trace": "req-8f72a240ebfef5c1d2d3661799b7d4f5",
+        "answer": "42",
+        "finish": "stop",
+        "wire_sha256": "e21ccf7fad956de5f132a837e514ddbb347fe6607a30a3ee04e0f09771a4c70b"
+      },
+      "stop_method": "Guardian control socket with a delayed private journal",
+      "journal_delay_ms": 525.748983,
+      "observed_pending_intent": true,
+      "first_stop_response": {
+        "state": "STOPPED",
+        "reason": "",
+        "stop_durable": true,
+        "cleanup_confirmed": true,
+        "recovery_frozen": false,
+        "model_generation": 1
+      },
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "receipt_sha256": {
+        "ready.json": "38935cc033d183c7105806575f7f87d1f8a07631dda21ea68f1b9ef778cc30eb",
+        "response.json": "94c10725c746663406c915b8755cac2852e496b2ca5a3329727c278947c9d46d",
+        "chat.json": "c4c9e80f916d50403cf36405325b5753196a1cf04e4db70ca68fef4c489bc04b",
+        "cleanup.json": "581300d4f36598e2b430c189b878750357f6e936d4b2a9706df9d2f8d3e3b887"
+      },
+      "acceptance_sha256": "e64242ec102325e7c783c60a4b8571c250a727b1ce0595e9fcbdf1f244ab1e46",
+      "origin_sha256": "01b225ddf45b53706c632423c57853419fe4cfd9e654d7d917e1cb82f208f5a4"
+    },
+    "fallback": {
+      "manifest_sha256": "b13b182411577cbfbc4e8d2249afb90f903831e27cd7471050431041744d3d51",
+      "previous_manifest_sha256": "36ed76e7397623dfc817fcc5c073fd0863d67a46410a6bfa78941df163ac4487",
+      "engine_sha256": "2d4bcdcddfb30987ee82410c6b65ea9141bc727acbe099b9085a6b843fa08e5b",
+      "unchanged_engine_manifest_sha256": "5a718e2e2121c99d4b72c7094a5bcf425c294537375c8579e233ba0564e09bab",
+      "unchanged_model_asset_count": 223,
+      "unchanged_client_files": 10,
+      "unchanged_packaged_scripts": 170,
+      "primary_profile_sha256": "ac0b1173ded0a4ea5526a844876abfc67ff4eaa3890a159bce9c8fa415afcac2",
+      "light_profile_sha256": "565537732498f53290289004768a44eadae307d8a71955fd9f80628d288112fd",
+      "previous_package_business": "PASS_PACKAGED_CHATKIT_BROWSER_FORMS_FALLBACK",
+      "previous_business_decision_sha256": "76de8f8932858ed29a0be0fe9464cac80ba259c68db361f48e070f9a6c4cb65b",
+      "model_starts": 1,
+      "chat": {
+        "status": 200,
+        "trace": "req-eef946da69a2cab03253d27d4eb8073c",
+        "answer": "42",
+        "finish": "stop",
+        "wire_sha256": "8b1513e2d17e9139a1eb5aa4b6b2c4dd6b4c51fe4de6c96c561cff2fa10616df"
+      },
+      "stop_method": "q4t service stop",
+      "journal_delay_ms": null,
+      "observed_pending_intent": false,
+      "first_stop_response": {
+        "state": "STOPPED",
+        "reason": "",
+        "stop_durable": true,
+        "cleanup_confirmed": true,
+        "recovery_frozen": false,
+        "model_generation": 1
+      },
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "receipt_sha256": {
+        "ready.json": "993aa27b8ea1200674bba32f48a0bf6a175716d75130383cbca1a383d5f7a6be",
+        "response.json": "8721d2142232e2a000ab3570a3ef2472fd6ba2876a2523726b5a8be794d667bd",
+        "chat.json": "583da04f54e031a78598aa6b0097d309300219a4b98bf6d3c3ae9d730d14db63",
+        "cleanup.json": "afde79790697c93b68a3bff525efa9d9b9cfb4db8b39898cbaef6052963123b4"
+      },
+      "acceptance_sha256": "243fa4626352a2bf619caf2ec3064fbd9b7a012d747bc4c7ade91ddc3b27dc20",
+      "origin_sha256": "f73bb4a4337d93379df65e2e835c59f6312f0c22b7d9a429c0eb5efb009eeff4"
+    }
+  },
+  "model_starts": 2,
+  "authenticated_chat_requests": 2,
+  "restarts": 0,
+  "frozen_device_files": 20,
+  "lease": {
+    "status": "COMPLETED",
+    "backend": "nvml",
+    "samples": 291,
+    "child_returncode": 0,
+    "worker_reaped": true,
+    "final_observed_compute_processes": 0,
+    "distinct_observed_models": 2,
+    "sampling_interval_seconds": 1.0
+  },
+  "receipt_sha256": {
+    "plan.json": "e878fe3e9dd406e4954e710d4854ab238acddc1a0429dece62fd1a1d3a711a4b",
+    "result.json": "81b03ead757ecfaa76fb25a7195da47fac6136b77d0f3e4e3a8667d8882d698a",
+    "lease/exit.json": "13b36eeeb475cd6053fe62d721dbede3c4fd11d5e4d1c6596a5a289967bbff1a",
+    "lease/nvml-queries.jsonl": "d5bc59a9acaae26bd9e5f12d98c70f970a41e56f6b035a6029cdbfb17b9435ca",
+    "primary-complete.json": "cd569e32abf6e154920f4f4c5e287fed84bfb5331f7fbcb558c33b11290c0400",
+    "fallback-complete.json": "4e8f4e2f145b41a043aeb797fae0c72eac7839631dfcfcea096211ab25f20f79"
+  },
+  "source_inventory": {
+    "anchors": 1425,
+    "mutation_checks": 41
+  },
+  "decision": "Both engines served the authenticated user through their managed gateway and confirmed their first stop. The isolated CPU experiment exercised the shorter cleanup deadline and a surviving actor. Device registration follows the preceding ChatKit registration and source review."
+}
