@@ -1737,10 +1737,13 @@
       },
       "chat_stream_optional_usage_20261209": {
         "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
-        "state": "two_native_client_installations_replayed",
+        "state": "both_sealed_services_replayed",
         "http_replays": 112,
         "expected_rejections": 56,
-        "generated_in_this_replay": false
+        "generated_in_this_replay": false,
+        "sealed": "evidence/serve-chat-optional-usage-20261209/sealed.json",
+        "installed_and_sealed_replays": 224,
+        "installed_and_sealed_expected_rejections": 112
       }
     },
     {
@@ -12788,10 +12791,13 @@
       },
       "chat_stream_optional_usage_20261209": {
         "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
-        "state": "two_native_client_installations_replayed",
+        "state": "both_sealed_services_replayed",
         "http_replays": 112,
         "expected_rejections": 56,
-        "generated_in_this_replay": false
+        "generated_in_this_replay": false,
+        "sealed": "evidence/serve-chat-optional-usage-20261209/sealed.json",
+        "installed_and_sealed_replays": 224,
+        "installed_and_sealed_expected_rejections": 112
       }
     },
     {
@@ -17359,10 +17365,13 @@
       },
       "chat_stream_optional_usage_20261209": {
         "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
-        "state": "two_native_client_installations_replayed",
+        "state": "both_sealed_services_replayed",
         "http_replays": 112,
         "expected_rejections": 56,
-        "generated_in_this_replay": false
+        "generated_in_this_replay": false,
+        "sealed": "evidence/serve-chat-optional-usage-20261209/sealed.json",
+        "installed_and_sealed_replays": 224,
+        "installed_and_sealed_expected_rejections": 112
       }
     },
     {

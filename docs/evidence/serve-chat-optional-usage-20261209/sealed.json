@@ -1,0 +1,72 @@
+{
+  "status": "PASS_SEALED_PACKAGES_AND_HTTP_REPLAY",
+  "client_source": "9cfe9c32d6d8c7504cbc5b960be923e8505d06de",
+  "services": {
+    "primary": {
+      "manifest_sha256": "8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7",
+      "engine_manifest_sha256": "de45fd2899b6bd6fcd8543a8c83d4633e4b70112519284c3a23820c34fc420ca",
+      "parent": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
+      "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "native_source": "772d504bde5417437bb6e50db3cb616a7a4fe22e",
+      "client_source": "9cfe9c32d6d8c7504cbc5b960be923e8505d06de",
+      "reader_count": 10,
+      "model_assets": 223,
+      "native_source_count": 86,
+      "service_sources": 170,
+      "unchanged_profiles": {
+        "primary": "9a710baa6bd5707a2063ce2c78954b6d115c2c337a65c631219bf1b9992e20f8",
+        "light": "c950df0dbd3e945fca01f5156b319bbfb0149131a6ef89e2df15827d6f427bad"
+      },
+      "changed_readers": {
+        "tools/examples/chat_client.py": "b4401f21464da3529c996f83108d40974d0208b2ee349c1e48b44774c34c06c4",
+        "tools/examples/js/chat_client.mjs": "82f73d5ca3384bff6bc83ae023b82c9d7ff613eef27ffcba58b89fe27ac6c221"
+      },
+      "sdk_clients": [
+        "node-6.34.0",
+        "node-7.47.0",
+        "python-2.33.0",
+        "python-2.8.1",
+        "python-3.42.1",
+        "python-3.55.1",
+        "stdlib"
+      ]
+    },
+    "fallback": {
+      "manifest_sha256": "1715741b94eee6ebc65ccf4f226fec486a7ef11fce669a7e1536d968e5b00f29",
+      "engine_manifest_sha256": "432b23c97de62ccccb7851b3dc655676c51515a78668236c561fd62d4337e5a0",
+      "parent": "8c5d42ff70804f324f8cb5e2d5195bc9b195a5ee7de52f2d1b4b84b648fd69fa",
+      "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "native_source": "9bb819bbc482a92b0498275579ba51339e04ee9c",
+      "client_source": "9cfe9c32d6d8c7504cbc5b960be923e8505d06de",
+      "reader_count": 10,
+      "model_assets": 223,
+      "native_source_count": 86,
+      "service_sources": 170,
+      "unchanged_profiles": {
+        "primary": "ba90770a0d70139c1f5a8c285daa4dfb06d47832cc9c4f2dc8e541aacc2a3016",
+        "light": "ef8dcfb0fc9265ba15ce90a515136e3e5144309010d2139e44972ffb8f97ec8b"
+      },
+      "changed_readers": {
+        "tools/examples/chat_client.py": "b4401f21464da3529c996f83108d40974d0208b2ee349c1e48b44774c34c06c4",
+        "tools/examples/js/chat_client.mjs": "82f73d5ca3384bff6bc83ae023b82c9d7ff613eef27ffcba58b89fe27ac6c221"
+      },
+      "sdk_clients": [
+        "node-6.34.0",
+        "node-7.47.0",
+        "python-2.33.0",
+        "python-2.8.1",
+        "python-3.42.1",
+        "python-3.55.1",
+        "stdlib"
+      ]
+    }
+  },
+  "installed_http_receipt_sha256": "2c99796b778689fa7b397495acecf77d5941a3307e04e35b3fd6edc24d39b9be",
+  "sealed_http_receipt_sha256": "9484e17e79e0b5db9338e741dd728d5b18c7b3429ea36b291eebd38626784ad7",
+  "http_per_round": 112,
+  "expected_rejections_per_round": 56,
+  "total_replay_http": 224,
+  "credentialed_loopback_only": true,
+  "model_starts": 0,
+  "results_identical_between_installations": true
+}

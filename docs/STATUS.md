@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+随包 Chat 读取器已进入主包和独立回退包。两份封包各用七种客户端入口重放 56 次 HTTP，与此前的两份客户端安装逐项得到相同结果。两轮共 224 次，其中 112 次按预期拒绝损坏或不完整的响应。 设备上的模型业务短验待完成。 [两份封包与读取器](evidence/serve-chat-optional-usage-20261209/sealed.json)
+
 标准 Chat 流可以省略用量。随包 Python 和 Node 客户端按请求中的 `include_usage` 验证终态，未返回用量时给调用方保留空值。两份独立安装各校验 10 个客户端文件，使用真实的两项工具调用、文本及语音回包构造了 112 次 HTTP 回放，含 56 次预期拒绝。项目端实际默认流的设备短验与登记待完成。 [客户端安装与 HTTP 回放](evidence/serve-chat-optional-usage-20261209/installed.json)
 
 动态组件与可选通知通过两份真实服务验收。两份程序在主容量与轻量容量共完成 48 次客户端请求，两份封包从默认入口另完成 24 次。6 次真实 Chat 均回答 42，签名动作按实际发行记录 720 填充组件。6 组管理接口保留原始 JSON，其他客户读取均返回 404。官方 ChatKit 序列化器逐字段核对了 138 个浏览器对象。自定义动作覆盖省略、空值、空字符串与非空字符串四种通知标题。 [原始响应与回执](evidence/serve-chatkit-widget-serialization-20261209/business.json) · [两份封包](evidence/serve-chatkit-widget-serialization-20261209/packages.json)
