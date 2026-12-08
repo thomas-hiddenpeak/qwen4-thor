@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+Thor 已登记 rev722 。主包与独立回退包的 ChatKit 默认入口均查到发行号 510，回填实际提交的表单值，并通过跨客户隔离检查。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-workflow-browser-20261208/issued.json)
+
 监护器从可以清理子进程时开始计算停止宽限期。Thor 的 CPU 用例复现了旧版误报，也验证了子进程收到 TERM 后超期仍存活时会拒绝确认。修复后的主包和独立回退包各启动一次，各通过原生网关完成一条 Chat。主包私有日志延迟 526 毫秒，回退包使用普通停止命令，两者第一次停止回执均确认清理完成。两包均已封存，等待源码检查及前一项发行登记。 [CPU 复现和反例](evidence/serve-guardian-stop-cleanup-20261209/targeted.json) · [双包设备短验](evidence/serve-guardian-stop-cleanup-20261209/managed.json)
 
 本次工作流与表单的两份封包均在通知标题修复前构建。合并两项源码后，10 项针对性 CPU 检查通过，已核对实际使用的合并测试文件和运行时源码树。自定义动作通知省略空标题的行为仍待在发行包中验证。 [源码与封包身份](evidence/serve-chatkit-workflow-browser-20261208/forms-notice-source-integration.json)
@@ -2629,13 +2631,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev720**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev720 发行回执](evidence/serve-chatkit-tool-output-20261208/issued.json)
+本机登记的发行版本为 **rev722**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev722 发行回执](evidence/serve-chatkit-workflow-browser-20261208/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `5304b9d370de69dc2a3fba060b58a527e2d41a5bb81fe749dcec877b077beded` |
-| 回退服务包清单 | `9d2c7fb148e16ee2d9b2cdb87961a08f0571bb7167d05cb99a8d36c9b7f538bd` |
-| 默认引擎 | `2cfd5a7d678bf116641c76498f53e8e6d873792dc502753e509c2c5855731459` |
+| 主服务包清单 | `de0636d2c746d4284cfa650c6bf980c92a52dca6706ec139919632e6ae4d025c` |
+| 回退服务包清单 | `36ed76e7397623dfc817fcc5c073fd0863d67a46410a6bfa78941df163ac4487` |
+| 默认引擎 | `31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
