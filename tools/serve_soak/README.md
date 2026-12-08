@@ -19,6 +19,8 @@ python3 -B tools/serve_soak/native_stage.py check \
 
 如果发行包复用先前构建的原生程序，在 `prepare` 时可传入 `--native-source-commit <完整提交哈希>`。该提交须为当前源码的祖先。准备和后续检查会逐一核对该提交中的原生文件，控制代码与当前服务包仍逐文件核对。同一参数也适用于 `tools/serve_recovery/cold_acceptance.py prepare`。
 
+冷启动准备会先核对本次工具要读取的项目文档、源码和封包。输入缺失时，补齐后可重用同一输出路径。初始化或写入计划发生异常时，程序会尝试把本次现场保存在同级 `<输出目录>.failed-*` 目录，并在异常信息中记录结果。已成功的计划使用原路径继续检查。
+
 选择新的目录保留每次计划；来源/包/默认变化会拒绝旧plan，不删掉旧
 execution重试。已接受short且你准备好长时间占用GPU后，显式执行：
 
