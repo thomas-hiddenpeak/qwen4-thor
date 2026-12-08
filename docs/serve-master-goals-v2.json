@@ -1737,13 +1737,18 @@
       },
       "chat_stream_optional_usage_20261209": {
         "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
-        "state": "both_sealed_services_replayed",
+        "state": "two_native_services_passed_awaiting_registration",
         "http_replays": 112,
         "expected_rejections": 56,
         "generated_in_this_replay": false,
         "sealed": "evidence/serve-chat-optional-usage-20261209/sealed.json",
         "installed_and_sealed_replays": 224,
-        "installed_and_sealed_expected_rejections": 112
+        "installed_and_sealed_expected_rejections": 112,
+        "business": "evidence/serve-chat-optional-usage-20261209/business.json",
+        "real_model_starts": 2,
+        "real_chat_requests": 8,
+        "real_document_reads": 2,
+        "customer_accounting_verified": true
       }
     },
     {
@@ -12791,13 +12796,18 @@
       },
       "chat_stream_optional_usage_20261209": {
         "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
-        "state": "both_sealed_services_replayed",
+        "state": "two_native_services_passed_awaiting_registration",
         "http_replays": 112,
         "expected_rejections": 56,
         "generated_in_this_replay": false,
         "sealed": "evidence/serve-chat-optional-usage-20261209/sealed.json",
         "installed_and_sealed_replays": 224,
-        "installed_and_sealed_expected_rejections": 112
+        "installed_and_sealed_expected_rejections": 112,
+        "business": "evidence/serve-chat-optional-usage-20261209/business.json",
+        "real_model_starts": 2,
+        "real_chat_requests": 8,
+        "real_document_reads": 2,
+        "customer_accounting_verified": true
       }
     },
     {
@@ -17375,13 +17385,18 @@
       },
       "chat_stream_optional_usage_20261209": {
         "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
-        "state": "both_sealed_services_replayed",
+        "state": "two_native_services_passed_awaiting_registration",
         "http_replays": 112,
         "expected_rejections": 56,
         "generated_in_this_replay": false,
         "sealed": "evidence/serve-chat-optional-usage-20261209/sealed.json",
         "installed_and_sealed_replays": 224,
-        "installed_and_sealed_expected_rejections": 112
+        "installed_and_sealed_expected_rejections": 112,
+        "business": "evidence/serve-chat-optional-usage-20261209/business.json",
+        "real_model_starts": 2,
+        "real_chat_requests": 8,
+        "real_document_reads": 2,
+        "customer_accounting_verified": true
       }
     },
     {
