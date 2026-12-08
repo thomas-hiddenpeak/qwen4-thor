@@ -209,8 +209,12 @@ function usage(value, choiceCount = 1) {
   return clone(value);
 }
 
+function argumentText(raw) {
+  return text(raw, 'arguments must be JSON text');
+}
+
 function argumentsObject(raw) {
-  const result = parseJson(text(raw, 'arguments must be JSON text'), { exactNumbers: true });
+  const result = parseJson(argumentText(raw), { exactNumbers: true });
   requireValue(object(result), 'arguments must encode an object');
   return result;
 }
@@ -263,7 +267,7 @@ function appendAudioDelta(state, delta) {
   if (Object.hasOwn(delta, 'transcript')) audio.transcript.push(text(delta.transcript, 'invalid audio transcript'));
 }
 
-function message(value) {
+function message(value, checkArguments = argumentsObject) {
   fields(value, ['role', 'content', 'refusal', 'reasoning', 'reasoning_content', 'tool_calls', 'function_call', 'annotations', 'audio']);
   requireValue(value.role === 'assistant' && Object.hasOwn(value, 'content'), 'expected assistant message');
   if (value.content !== null) text(value.content, 'invalid content');
@@ -280,7 +284,7 @@ function message(value) {
     requireValue(!calls.length, 'mixed call dialects');
     fields(value.function_call, ['name', 'arguments']);
     text(value.function_call.name, 'missing function name', true);
-    argumentsObject(value.function_call.arguments);
+    checkArguments(value.function_call.arguments);
   }
   for (const call of calls) {
     requireValue(['function', 'custom'].includes(call?.type), 'invalid tool type');
@@ -291,7 +295,7 @@ function message(value) {
     fields(call[kind], ['name', key]);
     text(call[kind].name, 'missing tool name', true);
     if (kind === 'custom') text(call.custom.input, 'custom input must be text');
-    else argumentsObject(call.function.arguments);
+    else checkArguments(call.function.arguments);
   }
   return clone(value);
 }
@@ -379,12 +383,15 @@ function choiceResults(id, model, values, counts, metadata = {}, requireUsage = 
 
 function completion(id, model, msg, finish, checkedUsage) {
   text(id, 'missing completion ID', true); text(model, 'missing model', true);
-  const result = message(msg), calls = result.tool_calls ?? [];
+  requireValue(['stop', 'length', 'tool_calls', 'function_call', 'content_filter'].includes(finish), 'unsupported finish reason');
+  const result = message(msg, finish === 'length' ? argumentText : argumentsObject);
+  const calls = result.tool_calls ?? [];
   requireValue(result.refusal == null || (!calls.length && result.function_call == null),
     'refusal cannot authorize tool execution');
-  requireValue(['stop', 'length', 'tool_calls', 'function_call', 'content_filter'].includes(finish), 'unsupported finish reason');
-  requireValue((finish === 'tool_calls') === (calls.length > 0), 'finish/tool batch mismatch');
-  requireValue((finish === 'function_call') === (result.function_call != null), 'finish/function mismatch');
+  if (finish !== 'length') {
+    requireValue((finish === 'tool_calls') === (calls.length > 0), 'finish/tool batch mismatch');
+    requireValue((finish === 'function_call') === (result.function_call != null), 'finish/function mismatch');
+  }
   return { id, model, message: result, finish_reason: finish, usage: checkedUsage };
 }
 
