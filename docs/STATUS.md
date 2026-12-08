@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+rev720 停服期间，浏览器工作流候选在同一租约内完成主、轻配置两次启动和 72 条请求。两个表单分别读回 21498、67992，算术均答 42。查询历史发行号时，两档都收到了工具返回的 510，主配置按要求只答数字，轻配置额外给出说明。原结果保留为 INCORRECT_MODEL_ANSWER。原生库重建提示后，两组替换对照都只改变工具值；163 个浏览器对象及 48 次管理 SDK 读回通过。工作流验收客户端现可显式要求整数 JSON 字段，继续实机核对。 主配置用时 53.258 秒就绪，268 次 NVML 查询全部完成，最慢 2.838 秒。5 次同时采到模型在驱动分配页时做内存规整、NVML 进程等待 NVIDIA 资源管理器读锁。锁持有者和前两次超时的直接成因仍待确认。 [实际回答与提示复核](evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json) · [启动等待栈](evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json)
+
 为定位主配置启动时的 NVML 超时，核对了本机 595.78 驱动。NVIDIA 驱动在系统页池借出和归还内存时都会更新 Linux 的非 slab 可回收页计数。上一次包含轻、主两次启动的记录中，该全机计数从 76.1 GiB 降到 0.5 GiB。另在停服登记期间实测，223 份模型资产合计驻留文件缓存 296.9 MiB。两个读数采于不同时点。本次等待位置与锁持有者仍待设备现场验证。 [本机内核模块与采样记录](evidence/serve-chatkit-workflow-browser-20261208/mtp-page-accounting.json)
 
 主程序和独立回退程序在轻配置上各完成了 36 次 ChatKit 请求。工具查询均返回真实发行号 510，两个新表单分别回填 27853 和 84478，独立 Chat 均回答 42。官方浏览器序列化器分别复核 62 和 57 个对象，六版管理 SDK 各完成 24 次读回。独立回退的轻配置租约完整通过。主程序同租约内随后启动主配置，在 MTP 就绪前遇到 NVML 查询超时，整组结果为 ENV_ABORT。完整封包与切换等待主配置验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)

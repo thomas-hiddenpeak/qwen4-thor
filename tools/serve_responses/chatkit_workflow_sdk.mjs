@@ -15,12 +15,21 @@ const document = readFileSync(new URL(
   '../../docs/evidence/serve-chatkit-browser-output-20261125/delivery.json', import.meta.url));
 const publication = JSON.parse(document).publication;
 const name = 'read_project_publication';
+const structured = p.structuredPublication === true;
+const revisionFormat = {type: 'json_schema', schema: {
+  type: 'object', properties: {publication_revision: {type: 'integer'}},
+  required: ['publication_revision'], additionalProperties: false,
+}};
 const agent = await owner.beta.agents.create({
   model: p.model, reasoning: {effort: 'low', summary: 'concise'},
-  instructions: 'Use the registered tool for project publication questions. Once the tool returns, reply with just its publication_revision number.',
+  instructions: structured
+    ? 'Use the registered tool for project publication questions. Once the tool returns, put its publication_revision integer in the requested JSON object.'
+    : 'Use the registered tool for project publication questions. Once the tool returns, reply with just its publication_revision number.',
+  ...(structured ? {text: {format: revisionFormat}} : {}),
   tools: [{type: 'function', name, description: 'Read the verified project publication record.',
     parameters: {type: 'object', properties: {}, additionalProperties: false, required: []}}],
 });
+if (structured) assert.deepEqual(agent.text.format, revisionFormat);
 const session = user => owner.beta.chatkit.sessions.create({user, workflow: {id: agent.id}});
 async function rpc(grant, type, params, status = 200) {
   const r = await fetch(p.base + '/chatkit', {method: 'POST', signal: AbortSignal.timeout(140000),
@@ -48,13 +57,25 @@ const result = {publication_revision: publication.publication_revision, desired:
 const second = await rpc(await session('release-reviewer'), 'threads.add_client_tool_output',
   {thread_id: thread, result});
 assert.equal(second.find(e => e.type === 'thread.item.replaced')?.item.id, call.id);
-const answer = second.filter(e => e.type === 'thread.item.done' && e.item.type === 'assistant_message')
-  .at(-1)?.item.content.map(part => part.text).join('').trim();
-assert.equal(typeof answer, 'string');
+const reply = second.filter(e => e.type === 'thread.item.done' && e.item.type === 'assistant_message')
+  .at(-1)?.item;
+assert.ok(reply);
+const answerText = reply.content.map(part => part.text).join('');
+let answer = answerText.trim();
+if (structured) {
+  const value = JSON.parse(answerText);
+  assert.ok(Number.isSafeInteger(value?.publication_revision));
+  assert.deepEqual(Object.keys(value), ['publication_revision']);
+  answer = String(value.publication_revision);
+}
 const final = await rpc(await session('release-reviewer'), 'items.list', {thread_id: thread, order: 'asc'});
 const managementPage = await (await owner.beta.chatkit.threads.listItems(thread, {order: 'asc', limit: 100}).asResponse()).json();
 const management = managementPage.data;
 assert.deepEqual(final.data.map(x => x.id), management.map(x => x.id));
+for (const page of [final.data, management]) {
+  const persisted = page.find(item => item.id === reply.id);
+  assert.equal(persisted?.content.map(part => part.text).join(''), answerText);
+}
 const groups = final.data.filter(x => x.type === 'workflow');
 assert.ok(groups.length > 0);
 for (const group of groups) {
@@ -87,6 +108,7 @@ const mathManagement = await (await owner.beta.chatkit.threads.listItems(mathThr
   {order: 'asc', limit: 100}).asResponse()).json();
 assert.deepEqual(mathPage.data.map(i => i.id), mathManagement.data.map(i => i.id));
 process.stdout.write(JSON.stringify({sdk: version, thread, mathThread, math, mathPage,
-  mathManagement, answer, mathAnswer, call: call.call_id, item: call.id,
+  mathManagement, answer, ...(structured ? {answerText, revisionFormat: agent.text.format} : {}),
+  mathAnswer, call: call.call_id, item: call.id,
   source_sha256: createHash('sha256').update(document).digest('hex'), revision: result.publication_revision,
   first, pending, second, final, managementPage, other: 404, peer: 404, independent_chat: '42'}));

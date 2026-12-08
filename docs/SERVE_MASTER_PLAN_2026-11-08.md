@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主、轻配置已在 rev720 的严格租约下完成工作流和表单短验。轻配置有一次自然语言格式未遵循指令。接续验收使用严格对象字段核对工具事实、浏览器回放和持久化回答。 [实际回答与提示复核](evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json) · [启动等待栈](evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json)
+
 ChatKit 工作流及结构化表单已在主程序、独立回退程序的轻配置上完成真实业务读回。主配置的两次严格监控均在模型就绪前超时，当前版本等待两档容量及默认服务入口验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)
 
 结构化表单的可选字段已与官方浏览器序列化对齐。主程序与独立回退程序将分别用同一次模型启动验证工作流查询和表单问答，并核对两套管理视图。 [历史数据与定向核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
