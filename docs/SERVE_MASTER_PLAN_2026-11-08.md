@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A12 已逐项核对 59 类 Responses 流事件。六版 SDK 消费 12 条 Thor 历史回包，覆盖其中 44 类；两版旧 Python 的压缩进度类型已在项目读取器修复。余下 15 类事件的业务回包、读取器设备登记及其他服务计划继续保留。[逐事件兼容矩阵](evidence/serve-responses-event-coverage-20261209/matrix.csv)
+
 主包和独立回退包各从标准 Chat 流读到 42 和一次真实工具调用。客户端执行项目资料查询后，两包均从工具回填答出发行号 722。每包四个请求都按实际 token 结算，显式请求用量的响应与账本逐 token 相符，另一客户用量为零。 [双包实测](evidence/serve-chat-optional-usage-20261209/business.json)
 
 Thor 已登记 rev724 的监护器停止修复。主包和独立回退包均通过真实 Chat 和首次停止确认；登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-guardian-stop-cleanup-20261209/issued.json)

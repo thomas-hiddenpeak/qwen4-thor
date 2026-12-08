@@ -153,3 +153,27 @@ rev530 已发行 Responses 失败分类、取消流序号和旧 Beta 工具输�
 | Node 7.47.0，responses.stream().finalResponse() | 返回 status 为 failed 的响应，保留未完成的工具参数。 |
 
 两端的高级恢复方法均拉取完整事件流，再按 starting_after 向调用方分发。游标已在终态时，Python 客户端可用 GET 读取已存结果。[六种 Python 配置](evidence/serve-responses-errors-20261126/python-aggregate.json) · [Node 回放](evidence/serve-responses-errors-20261126/node-aggregate.json)
+
+## Responses 压缩进度与逐事件验证
+
+Python 2.8.1 和 2.33.0 会把 `response.compaction.compacting` 构造成 `ResponseAudioDeltaEvent`，但实例里的 `type` 仍是原始标签。2.8.1 还缺少嵌套压缩输出项类型。需要按类分派时，项目读取器为这两个版本补齐进度和输出项类型。3.42.1 和 3.55.1 直接使用各自 SDK 的事件联合类型。四版都从同一条 111 帧的 Thor 流读到了相同的进度索引、项 ID 和最终加密内容。[原始流](evidence/serve-compaction-business-20261109/automatic.wire) · [源代码](../tools/serve_responses/compact_client.py)
+
+```python
+from openai import Stream
+from tools.serve_responses.compact_client import CompactStreamEvent
+
+raw = client.responses.with_raw_response.create(model=model, input=prompt, stream=True)
+with raw.parse(to=Stream[CompactStreamEvent]) as stream:
+    for event in stream:
+        if event.type == "response.compaction.compacting":
+            print(event.item_id, event.output_index, event.sequence_number)
+```
+
+逐事件表使用 12 条既有 Thor 记录。10 条保留原始 SSE，另外两条分别从已保存的解释器 SDK 事件和失败响应的持久化日志重新装帧。四版 Python 和两版 Node 通过公开的 `responses.create(stream=True)` 各读取全部记录，共 72 个本机 HTTP 请求。另有四个请求验证项目压缩读取器。每个结果都与源事件核对类型、序号和传输字段。对于记录中的 `error`，Node 7.47.0 抛出保留原始错误码和消息的 API 异常，其余五版返回事件。JavaScript 记录的是运行时对象。[源记录和摘要](evidence/serve-responses-event-coverage-20261209/sources.json) · [兼容矩阵](evidence/serve-responses-event-coverage-20261209/matrix.csv) · [验证回执](evidence/serve-responses-event-coverage-20261209/receipt.json)
+
+当前记录覆盖 44/59 种事件。剩余 15 种涉及 Responses 音频与转录（4）、图像生成（4）、MCP 失败（2）、shell 命令与输出（5）。这些行显示 `no_capture`。在仓库根目录运行以下命令可用已经发布的回执重建矩阵。
+
+```bash
+python3 -m tools.serve_audit.response_event_matrix --summary
+python3 -m tools.serve_audit.response_event_matrix
+```

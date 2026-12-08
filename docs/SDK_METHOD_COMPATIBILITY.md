@@ -75,9 +75,13 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 `legacy_cancel` 仅涉及 `evals.runs.cancel`。旧客户端将 POST 发往 `/evals/{eval_id}/runs/{run_id}`，新客户端在路径末尾加上 `/cancel`。q4t 已在真实 Eval Run 上验证旧路径、当前路径及另一客户的 404。 [取消业务回执](evidence/serve-sdk-routes-20261126/business.json)
 
+## 按 Responses 事件查客户端行为
+
+逐事件表给出 59 个标准标签在六版 SDK 中的读取结果。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[逐事件 CSV](evidence/serve-responses-event-coverage-20261209/matrix.csv) · [读取示例与复核命令](SDK_STREAM_COMPATIBILITY.md#responses-压缩进度与逐事件验证)
+
 ## 按方法查真实业务回包
 
-逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-session-speech-streams-20261205/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
+逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 
 在仓库根目录运行以下命令可从原始回执重建当前 CSV 和统计，也可指定历史目录，重建对应日期的矩阵与统计。
 

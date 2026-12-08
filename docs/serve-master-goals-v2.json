@@ -2716,7 +2716,8 @@
         "evidence/serve-object-store-initialization-20261204/managed-recovery.json",
         "evidence/serve-object-store-initialization-20261204/package-source.json",
         "evidence/serve-object-store-initialization-20261204/delivery.json",
-        "evidence/serve-version-preparation-20261204/delivery.json"
+        "evidence/serve-version-preparation-20261204/delivery.json",
+        "evidence/serve-responses-event-coverage-20261209/receipt.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4541,6 +4542,18 @@
         "physical_revision": 698,
         "issued": "evidence/serve-mediawiki-fulltext-20261205/issued.json",
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
+      },
+      "compaction_stream_reader_20261209": {
+        "source": "tools/serve_responses/compact_client.py",
+        "client_type": "CompactStreamEvent",
+        "verified_python": [
+          "2.8.1",
+          "2.33.0",
+          "3.42.1",
+          "3.55.1"
+        ],
+        "capture": "evidence/serve-compaction-business-20261109/automatic.wire",
+        "device_registration": "pending"
       }
     },
     {
@@ -10459,7 +10472,8 @@
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
         "evidence/serve-chat-media-source-errors-20261207/business.json",
-        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json"
+        "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
+        "evidence/serve-responses-event-coverage-20261209/receipt.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -12820,6 +12834,17 @@
         "successful_document_reads": 1,
         "installed_http_replays": 20,
         "default_issued": false
+      },
+      "response_event_matrix_20261209": {
+        "matrix": "evidence/serve-responses-event-coverage-20261209/matrix.csv",
+        "receipt": "evidence/serve-responses-event-coverage-20261209/receipt.json",
+        "stock_event_types_observed": 44,
+        "catalog_events": 59,
+        "official_sdk_versions": 6,
+        "stock_replay_requests": 72,
+        "compact_reader_requests": 4,
+        "source": "12 retained Thor captures, including two reframed event lists",
+        "fresh_model_starts": 0
       }
     },
     {

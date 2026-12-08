@@ -1,0 +1,110 @@
+{
+  "catalog": "docs/serve-responses-execution-audit-v1.json",
+  "catalog_sha256": "2d883ca611dd2db24c229362ac48cbec3586f194bc1bdc4b7e950c8c023c05b0",
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "captures": [
+    {
+      "name": "function_reasoning",
+      "path": "serve-responses-summary-business-20261109/business-02/tool.wire",
+      "sha256": "b4e3e07a9251d87e09d2d22d47ebcb897d1ff83eab00410ec441a2159dc403ba",
+      "format": "wire",
+      "sse_sha256": "b4e3e07a9251d87e09d2d22d47ebcb897d1ff83eab00410ec441a2159dc403ba"
+    },
+    {
+      "name": "custom_tool",
+      "path": "serve-tool-identity-business-20261112/business-03/namespace-custom.wire.gz",
+      "sha256": "bcf2fad6e41328c609750e2a43b4e681715b14fdbc8345bb12f8538c269d5b06",
+      "format": "wire",
+      "sse_sha256": "62f17e45823f652a75ca4ab2cc9e11d549bb5c7deaa07168e57efd27d2133439"
+    },
+    {
+      "name": "compaction",
+      "path": "serve-compaction-business-20261109/automatic.wire",
+      "sha256": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+      "format": "wire",
+      "sse_sha256": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288"
+    },
+    {
+      "name": "file_search",
+      "path": "serve-file-search-business-20261112/hidden.wire",
+      "sha256": "595d2afbec55d1556c7dd2475ea6a85ed773911ee784415a422efd934af809aa",
+      "format": "wire",
+      "sse_sha256": "595d2afbec55d1556c7dd2475ea6a85ed773911ee784415a422efd934af809aa"
+    },
+    {
+      "name": "background",
+      "path": "serve-reasoning-pro-business-20261110/background-replay.wire",
+      "sha256": "706a575e096a3e3b8b93c062e39968f6c239aefcaa6ab2558d725f4cf89e92f6",
+      "format": "wire",
+      "sse_sha256": "706a575e096a3e3b8b93c062e39968f6c239aefcaa6ab2558d725f4cf89e92f6"
+    },
+    {
+      "name": "incomplete",
+      "path": "serve-responses-summary-business-20261109/business-02/incomplete.wire",
+      "sha256": "eaffc235a5d1fd778387be3054e62a8dacf1602b1d66b00af3913bf2616c96ec",
+      "format": "wire",
+      "sse_sha256": "eaffc235a5d1fd778387be3054e62a8dacf1602b1d66b00af3913bf2616c96ec"
+    },
+    {
+      "name": "refusal",
+      "path": "serve-refusal-business-20261112/refusal-replay.wire",
+      "sha256": "819339358992d3f8b962bc6308ee24a9f3ea65ae8d42220acbea502e455d788d",
+      "format": "wire",
+      "sse_sha256": "819339358992d3f8b962bc6308ee24a9f3ea65ae8d42220acbea502e455d788d"
+    },
+    {
+      "name": "stream_error",
+      "path": "serve-reconciliation-business-20261109/reconciliation-business-01/fault.wire",
+      "sha256": "1f72b7c5d191989ec5f5d5505807e4fc2837e02d686c99816c131eb1e5faab9e",
+      "format": "wire",
+      "sse_sha256": "1f72b7c5d191989ec5f5d5505807e4fc2837e02d686c99816c131eb1e5faab9e"
+    },
+    {
+      "name": "mcp",
+      "path": "serve-mcp-business-20261116/business.tar.gz",
+      "sha256": "62bd724e02e159a5123b85341b32447030767d7dc40f5aefea63e830f2d7a68e",
+      "format": "wire",
+      "member": "business-02/native-tunnel.wire",
+      "sse_sha256": "c38c494346a373a92e408c3fc6ddc67ec238f0537de920ee13a3c15bc951f8aa"
+    },
+    {
+      "name": "web_citation",
+      "path": "serve-mediawiki-fulltext-20261205/sdk-citation-wires.json.gz",
+      "sha256": "4e335fcfb2a593c94ff838730074bf63444f173349b0cd2f5ac35635b45fac12",
+      "format": "wire",
+      "field": [
+        "69afffb1e968d1daf2bc9060422a56a2f31ebb0f56a7a3e991556c77678c9257"
+      ],
+      "sse_sha256": "69afffb1e968d1daf2bc9060422a56a2f31ebb0f56a7a3e991556c77678c9257"
+    },
+    {
+      "name": "interpreter",
+      "path": "serve-interpreter-output-discovery-20261128/sdk-wire/node-7.47.0.json",
+      "sha256": "7e5a1993a94f8b6a15e27128e0483fc0be48f36c3a2f5b9e11181853386290c9",
+      "format": "sdk_events",
+      "field": [
+        "events"
+      ],
+      "sse_sha256": "f4664280948cc73d268d6c996404c3dc2d1ca50288677667df16784f775cb96e"
+    },
+    {
+      "name": "failed_journal",
+      "path": "serve-responses-background-business-20261109/background-finish-01/objects/67639046ccca80820e0a4a422561323025c7a82a6a09caded24f3718812641c8.response.resp_42c17e3fe3e49630343cb1d59406becb.json",
+      "sha256": "c70bb559bf85d87f8031e9e09052aadd8a7f209f624dfba82897679dc588fb9f",
+      "format": "journal_events",
+      "field": [
+        "record",
+        "data",
+        "events"
+      ],
+      "sse_sha256": "892c7af176741057996c48620abcd0e79392a46002dbc340e2a663f6ff9274e2"
+    }
+  ]
+}
