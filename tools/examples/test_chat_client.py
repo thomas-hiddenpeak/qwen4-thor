@@ -160,11 +160,61 @@ class ClientContracts(unittest.TestCase):
                 self.assertEqual(post.call_args.args[1]["stream_options"],
                                  body["stream_options"])
         for options in ({"include_usage": True, "include_obfuscation": None},
-                        {"include_usage": False}, {"include_usage": True, "typo": True}):
+                        {"include_usage": 0}, {"include_usage": True, "typo": True}):
             body["stream_options"] = options
             with patch.object(api, "_post") as post, self.assertRaises(client.ProtocolError):
                 api.complete(body)
             post.assert_not_called()
+
+    def test_chat_with_default_stream_options_preserves_tools_without_usage(self):
+        chunks = [chunk(dict(role="assistant")), *(chunk(d) for d in tool_deltas()),
+                  chunk({}, "tool_calls")]
+        wire = b"".join(map(frame, chunks)) + b"data: [DONE]\n\n"
+        api = client.ChatClient("http://127.0.0.1:8080")
+        base = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
+                    stream=True)
+        built = client.make_request(base["messages"], [], include_usage=False)
+        self.assertEqual(built["stream_options"], {"include_usage": False})
+        for fields in ({}, {"stream_options": None}, {"stream_options": {}},
+                       {"stream_options": {"include_usage": False}},
+                       {"stream_options": {"include_obfuscation": False}}):
+            request = {**base, **fields}
+            with self.subTest(fields=fields), patch.object(
+                    api, "_post", return_value=Response(wire)) as post:
+                result = api.complete(request)
+                self.assertEqual(post.call_args.args[1], request)
+                self.assertIsNone(result.usage)
+                self.assertEqual(result.id, "request-1")
+                self.assertEqual(result.message["tool_calls"], [CALL])
+        for fields in ({"stream_options": {"include_usage": True}},
+                       {"request_id": "different"}):
+            with patch.object(api, "_post", return_value=Response(wire)), \
+                    self.assertRaises(client.ProtocolError):
+                api.complete({**base, **fields})
+        for partial in (wire.removesuffix(b"data: [DONE]\n\n"),
+                        b"".join(map(frame, chunks[:-1])) + b"data: [DONE]\n\n"):
+            with self.assertRaises(client.ProtocolError):
+                client.read_sse_chunks([partial], require_usage=False)
+
+    def test_optional_stream_usage_validates_supplied_counts_and_all_choices(self):
+        frames = [chunk({"role": "assistant"}), chunk({"content": "A"}),
+                  chunk({}, "stop")]
+        for event in frames:
+            first = event["choices"][0]
+            event["choices"].append(dict(first, index=1))
+        done = b"data: [DONE]\n\n"
+        raw = b"".join(map(frame, frames))
+        def read(wire):
+            return client.read_sse_chunks([wire[:3], wire[3:]], require_usage=False)
+        self.assertIsNone(read(raw + done).select(1).usage)
+        usage = {**frames[-1], "choices": [], "usage": USAGE}
+        self.assertEqual(read(raw + frame(usage) + done).select(0).usage, USAGE)
+        with self.assertRaises(client.ProtocolError):
+            read(raw + frame({**usage, "usage": {"total_tokens": 0}}) + done)
+        with self.assertRaises(client.ProtocolError):
+            client.read_sse(io.BytesIO(raw + done))
+        with self.assertRaises(client.ProtocolError):
+            client.read_json(io.BytesIO(json.dumps({**whole(), "usage": None}).encode()))
 
     def test_refusal_json_stream_history_and_incomplete_are_preserved(self):
         message = dict(role='assistant', content=None, refusal='不能提供✅')

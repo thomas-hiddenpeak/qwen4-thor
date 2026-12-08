@@ -1,0 +1,382 @@
+{
+  "state": "PASS_INSTALLED_HTTP_REPLAY",
+  "base": "1a00626a5c943daa5da0b67c81ddc460ce8f2a57",
+  "scope": "Distributed Python and Node Chat readers; no server, CUDA, native service or model change.",
+  "before": {
+    "python_plain_request": "this client requires parsed messages",
+    "python_request_without_usage": "this client requires stream usage",
+    "node_plain_request": "client requires parsed messages, served model and streamed usage",
+    "node_decoding": "DONE without finish/usage",
+    "legacy_default": "A bare wire reader still requires streamed usage unless its caller passes the request policy."
+  },
+  "request_contract": {
+    "schema": "docs/serve-chat-request-v1.schema.json#/properties/stream_options",
+    "parser": "src/server/chat_contract.cpp",
+    "producer": "src/server/chat_generation.cpp",
+    "missing_or_null_options": true,
+    "include_usage_default": false,
+    "examples_request_factory_default": true,
+    "usage_absent_value": null
+  },
+  "cpu": {
+    "python_unique": 69,
+    "node_unique": 70,
+    "initial_node_failure": "Missing tracked capabilities fixture in the sparse checkout. The affected test passed after restoring its exact Git blob.",
+    "source_anchors": 1425,
+    "mutation_checks": 41
+  },
+  "replay": {
+    "http_requests": 112,
+    "expected_errors": 56,
+    "model_starts": 0,
+    "production_no_usage_generated_in_replay": false,
+    "accounting_control": "The counted mixed-tool response uses the original service bytes. The no-usage projections remove only accounting; terminal/EOF/error mutations are tested separately.",
+    "source_archives": [
+      "docs/evidence/serve-chat-reader-delivery-20261207/managed-wire.json.gz",
+      "docs/evidence/serve-chat-sse-framing-20261208/managed-wires.json.gz"
+    ],
+    "interpreter": "The standard Python client uses its HTTP entry, four versions of official openai-python use their public streaming byte iterator, two versions of openai-node use the distributed ChatClient with their public SDK.",
+    "roles": {
+      "primary": {
+        "parent_manifest": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
+        "engine_manifest": "73a3f7cf9aa90a09f7a779367e4fc46d256d2b904e641ed1f8925d0b63544b52",
+        "q4t": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+        "verified_client_files": 10,
+        "changed_client_files": {
+          "tools/examples/chat_client.py": "b4401f21464da3529c996f83108d40974d0208b2ee349c1e48b44774c34c06c4",
+          "tools/examples/js/chat_client.mjs": "82f73d5ca3384bff6bc83ae023b82c9d7ff613eef27ffcba58b89fe27ac6c221"
+        },
+        "captures": {
+          "mixed": {
+            "raw_sha256": "6aa7626b190db75501aa2ef655c46c2c07e01af490a241ea29396480cbd5fbed",
+            "archive_sha256": "028dba37c938c4ae52bc2a6fb9744611527ad2204290e3901c279ba24da92d5a",
+            "member": "primary/mixed"
+          },
+          "receipts": {
+            "raw_sha256": "59ce5788325c21b5866920f4d8723e8df3952ea6a228c85973b38e1ec71fdf05",
+            "archive_sha256": "028dba37c938c4ae52bc2a6fb9744611527ad2204290e3901c279ba24da92d5a",
+            "member": "primary/receipts"
+          },
+          "audio": {
+            "raw_sha256": "0937ea42fe62b96642e62199e500f2ac33be9106698c5f012393adfa52e037ff",
+            "archive_sha256": "d1b15a330495dc92f39155fbaec8b621addd17b7092d88838d72715b467801e7",
+            "member": "primary/audio"
+          }
+        },
+        "clients": {
+          "stdlib": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          },
+          "python-2.8.1": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          },
+          "python-2.33.0": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          },
+          "python-3.42.1": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          },
+          "python-3.55.1": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          },
+          "node-6.34.0": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "incomplete SSE terminal",
+              "bad-count": "usage total mismatch"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          },
+          "node-7.47.0": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "incomplete SSE terminal",
+              "bad-count": "usage total mismatch"
+            },
+            "messages": {
+              "counted": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "default-tools": "1cc67bfe0cad193c2f713880ec7989c74ac2d20aae60c25824a49126556009ad",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "0c828bfed7159f0dfd516111f90bfbaaa54dc6044a2b071b9c51f2100a59015e"
+            }
+          }
+        }
+      },
+      "fallback": {
+        "parent_manifest": "8c5d42ff70804f324f8cb5e2d5195bc9b195a5ee7de52f2d1b4b84b648fd69fa",
+        "engine_manifest": "5d25a15dac2656dc7024330aff41e2b68c310ca74d92651e4ea9adbc6a1be1d0",
+        "q4t": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+        "verified_client_files": 10,
+        "changed_client_files": {
+          "tools/examples/chat_client.py": "b4401f21464da3529c996f83108d40974d0208b2ee349c1e48b44774c34c06c4",
+          "tools/examples/js/chat_client.mjs": "82f73d5ca3384bff6bc83ae023b82c9d7ff613eef27ffcba58b89fe27ac6c221"
+        },
+        "captures": {
+          "mixed": {
+            "raw_sha256": "dc800c1cf48699e5bf09c1ac895691f23cbfceeebfd42871882ace71cd3f795f",
+            "archive_sha256": "028dba37c938c4ae52bc2a6fb9744611527ad2204290e3901c279ba24da92d5a",
+            "member": "fallback/mixed"
+          },
+          "receipts": {
+            "raw_sha256": "628f6a7d5bb57634dd7a2a7679d1b261fca15969ae5b350a5ffbd4b274548ef4",
+            "archive_sha256": "028dba37c938c4ae52bc2a6fb9744611527ad2204290e3901c279ba24da92d5a",
+            "member": "fallback/receipts"
+          },
+          "audio": {
+            "raw_sha256": "e30f7e2a3385ab2d91a2fbae1571f02404b7d9c3404132538d4a6828bdce3ed0",
+            "archive_sha256": "d1b15a330495dc92f39155fbaec8b621addd17b7092d88838d72715b467801e7",
+            "member": "fallback/audio"
+          }
+        },
+        "clients": {
+          "stdlib": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          },
+          "python-2.8.1": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          },
+          "python-2.33.0": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          },
+          "python-3.42.1": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          },
+          "python-3.55.1": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "missing DONE or incomplete SSE event at EOF",
+              "bad-count": "inconsistent usage total"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          },
+          "node-6.34.0": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "incomplete SSE terminal",
+              "bad-count": "usage total mismatch"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          },
+          "node-7.47.0": {
+            "accepted": [
+              "counted",
+              "default-tools",
+              "false-text",
+              "null-audio"
+            ],
+            "rejected": {
+              "missing-requested": "DONE before requested usage",
+              "missing-finish": "DONE before finish",
+              "missing-done": "incomplete SSE terminal",
+              "bad-count": "usage total mismatch"
+            },
+            "messages": {
+              "counted": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "default-tools": "798277417560863a29cbd44fcd01c72bc294970570ecebb80b2643ebb87c51f9",
+              "false-text": "b8c13e794d5e498272d52391662fe219f90ad8c574abe659dde5047a0447b08a",
+              "null-audio": "1cf025ecade9887bff6bcdb1a142df9dc691e2e5d86f7a4d705eedd0b160bd5a"
+            }
+          }
+        }
+      }
+    }
+  },
+  "new_device_business": "pending",
+  "physical_registration": "pending"
+}

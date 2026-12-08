@@ -1,5 +1,11 @@
 # 官方 SDK 的流式兼容记录
 
+### Chat 流的可选用量
+
+随包 Python 的 `ChatClient.complete` 与 Node 的 `ChatClient.chat` 接收标准的 `model`、`messages`、`stream: true`。省略 `stream_options`、提供空值或设置 `include_usage: false` 时，完整回答的 `usage` 可以为 `None`／`null`。指定 `include_usage: true` 时，缺少用量块会引发协议错误。两种模式均要求每个 choice 完成、收到 `[DONE]` 并到达传输末尾。
+
+便捷请求构造器默认请求用量。直接解析底层字节时，Python 使用 `read_sse_chunks(chunks, require_usage=False)`，Node 使用 `parseSseWire(raw, { requireUsage: false })`，与原请求的选项对应。 [客户端安装与 HTTP 回放](evidence/serve-chat-optional-usage-20261209/installed.json)
+
 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 均通过了两条实机流式路径。rev602 的转写流含两个说话人的分段，末事件的文本、分段、时长和用量与同一录音的普通响应一致。rev604 的标准 Responses 流含完整的代码解释器调用，以 `response.completed` 结束，随后读回的输出与流终态一致。逐客户端保留了原始请求 ID、发行版本与回执摘要。 [逐请求记录](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
 
 隔离网关故障、监护进程切换到已登记的 rev690 后，四版 Python 与两版 Node 均以 `assistant.audio.id` 引用切换前生成的真实语音。`chat.completions.create(stream=true)` 在六版中各返回 9 个文本增量，拼接结果与原转写完全一致，均有一次 `stop`、相同的 109 个输入 token 和一个 `[DONE]`。该记录验证新建的续聊流。 [回执与原始流](evidence/serve-stored-audio-sdk-20261205/observations.json) · [逐方法矩阵](evidence/serve-stored-audio-sdk-20261205/matrix.csv)

@@ -118,6 +118,51 @@ function toolMessage() {
     type: 'function', function: { name: 'read', arguments: JSON.stringify({ path: 'docs/MODEL.md', start_line: 1, line_count: 8 }) } })) };
 }
 
+test('default Chat streams return complete calls with no fabricated usage', async () => {
+  const call = toolMessage().tool_calls[0];
+  const events = [event({ role: 'assistant' }), event({ tool_calls: [{ index: 0, ...call }] }),
+    event({}, 'tool_calls')];
+  const wire = encode(events);
+  const base = { model: MODEL, messages: [{ role: 'user', content: 'q' }], stream: true };
+  for (const fields of [{}, { stream_options: null }, { stream_options: {} },
+    { stream_options: { include_usage: false } }, { stream_options: { include_obfuscation: false } }]) {
+    const body = { ...base, ...fields };
+    const run = client(wire, { stream: true });
+    const result = await run.api.chat(body);
+    assert.deepEqual(JSON.parse(run.requests[0].body), body);
+    assert.equal(result.usage, null);
+    assert.deepEqual(result.message.tool_calls, [call]);
+    assert.equal(result.id, ID);
+  }
+  for (const fields of [{ stream_options: { include_usage: true } }, { request_id: 'different' }]) {
+    await assert.rejects(client(wire, { stream: true }).api.chat({ ...base, ...fields }), ProtocolError);
+  }
+  const counted = { ...base, stream_options: { include_usage: true } };
+  const pending = client(wire, { stream: true }).api.chat(counted);
+  counted.stream_options.include_usage = false;
+  await assert.rejects(pending, ProtocolError);
+  for (const options of [{ include_usage: 0 }, { include_obfuscation: null }, { unknown: true }]) {
+    const run = client(wire, { stream: true });
+    await assert.rejects(run.api.chat({ ...base, stream_options: options }), ProtocolError);
+    assert.equal(run.requests.length, 0);
+  }
+  assert.throws(() => parseSseWire(wire), ProtocolError);
+  for (const partial of [encode(events, false), encode(events.slice(0, -1))])
+    assert.throws(() => parseSseWire(partial, { requireUsage: false }), ProtocolError);
+});
+
+test('optional stream usage still checks counts and non-stream completions', () => {
+  const frames = streamEvents().slice(0, -1);
+  for (const frame of frames) frame.choices.push({ ...frame.choices[0], index: 1 });
+  const read = events => parseSseWire(encode(events), { requireUsage: false }).result;
+  assert.equal(read(frames).choices.length, 2);
+  assert.equal(read(frames).usage, null);
+  const terminal = streamEvents().at(-1);
+  assert.deepEqual(read([...frames, terminal]).usage, COUNTS);
+  assert.throws(() => read([...frames, { ...terminal, usage: { total_tokens: 0 } }]), ProtocolError);
+  assert.throws(() => parseJsonWire(Buffer.from(JSON.stringify({ ...jsonResponse(), usage: null }))), ProtocolError);
+});
+
 test('SSE framing accepts CR, LF, CRLF and one initial BOM', () => {
   const original = encode(streamEvents());
   const expected = parseSseWire(original);

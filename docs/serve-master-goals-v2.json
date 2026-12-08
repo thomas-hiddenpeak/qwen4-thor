@@ -1734,6 +1734,13 @@
         "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json",
         "revision": 722,
         "issued": "evidence/serve-chatkit-workflow-browser-20261208/issued.json"
+      },
+      "chat_stream_optional_usage_20261209": {
+        "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
+        "state": "two_native_client_installations_replayed",
+        "http_replays": 112,
+        "expected_rejections": 56,
+        "generated_in_this_replay": false
       }
     },
     {
@@ -12778,6 +12785,13 @@
         "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json",
         "business": "evidence/serve-chatkit-widget-serialization-20261209/business.json",
         "packages": "evidence/serve-chatkit-widget-serialization-20261209/packages.json"
+      },
+      "chat_stream_optional_usage_20261209": {
+        "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
+        "state": "two_native_client_installations_replayed",
+        "http_replays": 112,
+        "expected_rejections": 56,
+        "generated_in_this_replay": false
       }
     },
     {
@@ -17342,6 +17356,13 @@
         "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json",
         "business": "evidence/serve-chatkit-widget-serialization-20261209/business.json",
         "packages": "evidence/serve-chatkit-widget-serialization-20261209/packages.json"
+      },
+      "chat_stream_optional_usage_20261209": {
+        "evidence": "evidence/serve-chat-optional-usage-20261209/installed.json",
+        "state": "two_native_client_installations_replayed",
+        "http_replays": 112,
+        "expected_rejections": 56,
+        "generated_in_this_replay": false
       }
     },
     {
