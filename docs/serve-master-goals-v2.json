@@ -14921,6 +14921,11 @@
         "first_request_program_comparison": "evidence/serve-chatkit-workflow-browser-20261208/forms-first-request-program-comparison.json",
         "backend_intervals": "evidence/serve-chatkit-workflow-browser-20261208/fallback-allocator-observation.json",
         "failed_query_lock_owner_identified": false
+      },
+      "guardian_stop_cleanup_20261209": {
+        "state": "two_qualified_packages_registration_pending",
+        "evidence": "evidence/serve-guardian-stop-cleanup-20261209/targeted.json",
+        "managed_evidence": "evidence/serve-guardian-stop-cleanup-20261209/managed.json"
       }
     },
     {
@@ -15357,7 +15362,12 @@
         "real_tool_result_after_recovery": 672
       },
       "eval_label_preparation_and_managed_recovery_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
-      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json"
+      "chatkit_thread_status_release_20261207": "evidence/serve-chatkit-thread-status-20261207/issued.json",
+      "guardian_stop_cleanup_20261209": {
+        "state": "two_qualified_packages_registration_pending",
+        "evidence": "evidence/serve-guardian-stop-cleanup-20261209/targeted.json",
+        "managed_evidence": "evidence/serve-guardian-stop-cleanup-20261209/managed.json"
+      }
     },
     {
       "id": "R10",
@@ -17297,6 +17307,10 @@
         "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
         "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
         "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
+      },
+      "guardian_stop_cleanup_20261209": {
+        "state": "two_qualified_packages_registration_pending",
+        "managed_evidence": "evidence/serve-guardian-stop-cleanup-20261209/managed.json"
       }
     },
     {
@@ -19830,6 +19844,10 @@
         "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
         "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
         "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
+      },
+      "guardian_stop_cleanup_20261209": {
+        "state": "two_qualified_packages_registration_pending",
+        "managed_evidence": "evidence/serve-guardian-stop-cleanup-20261209/managed.json"
       }
     },
     {

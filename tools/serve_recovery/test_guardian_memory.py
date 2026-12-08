@@ -1,4 +1,5 @@
 """Native Guardian memory isolation with a real journal and CPU actor tree."""
+from concurrent.futures import ThreadPoolExecutor
 import signal
 import time
 
@@ -82,7 +83,30 @@ class GuardianMemoryTests(test_runtime.GuardianFixture):
         (service.directory/'memory.low').unlink()
         restored = service.wait(lambda s: s['business_ready'], timeout=20)
         self.assertEqual(restored['version_recovery']['selected'], 'primary')
-        self.assertTrue(service.stop()['cleanup_confirmed'])
+        stopped = service.stop()
+        self.assertTrue(stopped['cleanup_confirmed'],
+                        (stopped['state'], stopped['reason'], stopped['stop_durable']))
+
+    def test_durable_stop_wait_leaves_time_to_clean_owned_actors(self):
+        service = self.launch_observed()
+        ready = service.wait(lambda s: s['business_ready'])
+        journal = ready['journal_pid'], ready['journal_start_ticks']
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            test_runtime.signal_identity(*journal, signal.SIGSTOP)
+            try:
+                result = pool.submit(service.stop)
+                pending = service.wait(lambda s: s['stop_requested'])
+                self.assertFalse(pending['stop_durable'])
+                grace_ms = service.config['term_ms'] + service.config['kill_ms']
+                time.sleep(grace_ms / 1000 + .1)
+                self.assertFalse(result.done())
+            finally:
+                test_runtime.signal_identity(*journal, signal.SIGCONT)
+            stopped = result.result(timeout=6)
+        self.assertTrue(stopped['stop_durable'])
+        self.assertTrue(stopped['cleanup_confirmed'], stopped['reason'])
+        self.assertFalse(stopped['recovery_frozen'])
+        service.assert_lease_free()
 
     def test_memory_returned_after_exit_cannot_replace_low_pre_fault_witness(self):
         service = self.launch_observed()
