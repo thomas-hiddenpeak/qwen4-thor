@@ -1,5 +1,9 @@
 # 当前状态（2026-12-08）
 
+Thor 已登记 rev716 的 Realtime 凭据修复。主、回退服务均从默认入口签发凭据，模型应用更新后的会话预算并答出 `42`。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-realtime-credential-response-20261208/issued.json)
+
+停用 jtop 和 Argus 后，rev714 的 WebRTC 媒体程序在独立回环网络中完成了双向 Opus 通话。接收 28,768 个采样，发出方向的对端解码得到 28,288 个采样，数据通道也完成双向收发。短验前后两项服务均为停用状态，风扇控制正常。此次实测使用 12 个软件插件，当前 Realtime 主包和回退包的媒体程序均与实测文件逐字节一致。 [媒体实测](evidence/serve-realtime-credential-response-20261208/issued.json)
+
 ChatKit 图片域名配置已在主程序和独立回退程序的两档容量上验证。四组原生 TLS 短验共完成 96 个客户端请求，两份受管包再从各自默认入口完成 48 个请求。每个线程在更新和清空策略后都能继续查到发行号 714，两个封包各自正常停止。设备登记待完成。 [正常启动与回退](evidence/serve-chatkit-image-domains-20261208/managed-qualification.json) · [主程序与回退包](evidence/serve-chatkit-image-domains-20261208/packages.json)
 
 主程序与独立回退程序均已完成两档容量的 Realtime 凭据验证。三项补测在原生 TLS 上把会话预算从 64 调为 48，使用继承后的预算答出 `42`。回退轻配置复用原先六版 SDK 的 9 次签发记录。两份完整受管包还从各自默认回环入口签发凭据、更新会话并完成模型回答，随后正常停止。 设备登记待完成。 [封包身份](evidence/serve-realtime-credential-response-20261208/packages.json) · [受管业务](evidence/serve-realtime-credential-response-20261208/managed-qualification.json)
@@ -2595,13 +2599,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev714**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev714 发行回执](evidence/serve-chat-sse-framing-20261208/issued.json)
+本机登记的发行版本为 **rev716**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev716 发行回执](evidence/serve-realtime-credential-response-20261208/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `d701bd6cedc9587cd33043140cd0cfc2824bf1d2b79e3f30fac1eb78c08b55b6` |
-| 回退服务包清单 | `4742bf7a520d609b57d8ac021dce5c7afe5e1455fb853cedcd0646cc4fbda53d` |
-| 默认引擎 | `e040f111a23b1213cdb139c237eb8fc42ce790ccfee6b6891ae1cceb9ed6abf1` |
+| 主服务包清单 | `d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99` |
+| 回退服务包清单 | `49bf14af64806672d3703575c51b6d9f75289f33e5c0ad7018e04c9e4ab2121a` |
+| 默认引擎 | `7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
