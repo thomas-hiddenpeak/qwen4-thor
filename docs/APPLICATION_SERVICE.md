@@ -267,7 +267,7 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 默认 rev512 的普通生成流公布 `stream_options.allow_cancel`。同一请求断开后，原作业结算为 `cancelled`，线程保存服务端停止时已生成的非空助手文本。续聊时模型收到一条隐藏中断说明。显式后台 Responses 的观察连接仍可断开重连以继续读取同一作业。[断开验收回执](evidence/serve-chatkit-generation-stream-20261125/cancellation.json)
 
-默认 rev512 将来源编号按消息和内容段分别计数，同时保留 Unicode 字符位置。注册工作流的网页搜索沿用 Agent 的域名、位置、上下文大小和联网模式；浏览器可指定已注册的 web_search。已验证引用在 SSE、历史页和管理 SDK 中的各自格式。普通生成流断开后的部分消息恢复仍待交付。[引用与错误终态](evidence/serve-chatkit-generation-stream-20261125/business.json)
+默认 rev512 将来源编号按消息和内容段分别计数，同时保留 Unicode 字符位置。注册工作流的网页搜索沿用 Agent 的域名、位置、上下文大小和联网模式；浏览器可指定已注册的 web_search。已验证引用在 SSE、历史页和管理 SDK 中的各自格式。[引用与错误终态](evidence/serve-chatkit-generation-stream-20261125/business.json)
 
 下表计入发行 OpenAPI 中的 q4t 扩展和运维接口。部署时应以实际启用的入口和模型配置为准。 [Chat schema](serve-chat-request-v1.schema.json) · [原生输入语义](serve-input-semantics-v1.json) · [发行 OpenAPI](serve-openapi-bundle-v1.json)
 

@@ -8,6 +8,14 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 均通过了两
 
 托管故障后可按原 ID 读取带引用的 Responses，并按 sequence_number 续流。Python 2.8.1 与 Node 6.34.0 收到 in-memory，其他四版收到 in_memory。离线把新版原始响应直接交给 Python 2.8.1 严格解析时保留了两条失败记录。 [实机记录](evidence/serve-mediawiki-search-20261202/managed.json)
 
+### Chat 流的可选用量
+
+随包 Python 的 `ChatClient.complete` 与 Node 的 `ChatClient.chat` 接收标准的 `model`、`messages`、`stream: true`。省略 `stream_options`、提供空值或设置 `include_usage: false` 时，完整回答的 `usage` 可以为 `None`／`null`。指定 `include_usage: true` 时，缺少用量块会引发协议错误。两种模式均要求每个 choice 完成、收到 `[DONE]` 并到达传输末尾。
+
+便捷请求构造器默认请求用量。直接解析底层字节时，Python 使用 `read_sse_chunks(chunks, require_usage=False)`，Node 使用 `parseSseWire(raw, { requireUsage: false })`，与原请求的选项对应。 [客户端安装与 HTTP 回放](evidence/serve-chat-optional-usage-20261209/installed.json)
+
+主包和独立回退包均已用官方 Node SDK 7.47 读取服务端默认生成的工具流，再由随包 Python 客户端回填同一调用 ID；两包均据实返回项目记录中的发行号 722。 [业务回包及结算](evidence/serve-chat-optional-usage-20261209/business.json)
+
 ### 推理请求的重试与结果核对
 
 原生入口与可选 nginx 入口在以下三种场景返回相同的客户端合同。四版 Python SDK（2.8.1、2.33.0、3.42.1、3.55.1）和两版 Node SDK（6.34.0、7.47.0）均已通过真实 HTTP 核对。来自两种入口的 12 次转交后中断均只到达上游一次。 [六版重试回执](evidence/serve-inference-http-errors-20261127/sdk-retries-six-20261201.json)

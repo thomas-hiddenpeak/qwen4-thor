@@ -1,5 +1,11 @@
 # 当前状态（2026-12-09）
 
+主包和独立回退包各从标准 Chat 流读到 42 和一次真实工具调用。客户端执行项目资料查询后，两包均从工具回填答出发行号 722。每包四个请求都按实际 token 结算，显式请求用量的响应与账本逐 token 相符，另一客户用量为零。 两次模型启动、八次 Chat，设备登记待完成。 [原始请求、回答与结算](evidence/serve-chat-optional-usage-20261209/business.json)
+
+随包 Chat 读取器已进入主包和独立回退包。两份封包各用七种客户端入口重放 56 次 HTTP，与此前的两份客户端安装逐项得到相同结果。两轮共 224 次，其中 112 次按预期拒绝损坏或不完整的响应。 设备上的模型业务短验待完成。 [两份封包与读取器](evidence/serve-chat-optional-usage-20261209/sealed.json)
+
+标准 Chat 流可以省略用量。随包 Python 和 Node 客户端按请求中的 `include_usage` 验证终态，未返回用量时给调用方保留空值。两份独立安装各校验 10 个客户端文件，使用真实的两项工具调用、文本及语音回包构造了 112 次 HTTP 回放，含 56 次预期拒绝。项目端实际默认流的设备短验与登记待完成。 [客户端安装与 HTTP 回放](evidence/serve-chat-optional-usage-20261209/installed.json)
+
 Thor 已登记 rev724 的监护器停止修复。主包和独立回退包均通过真实 Chat 和首次停止确认；登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-guardian-stop-cleanup-20261209/issued.json)
 
 冷启动与长稳准备已在 Thor 的同一封存包通过。输入缺失时会在创建私有服务前返回，补齐后可重试原路径。长稳先保存状态查询及停止命令，再发布计划。用户入口核对 751 份输入，保留 24 小时计划与 25 组语音任务。管理员也核对了冷启动的 746 份输入。42 项普通 CPU 检查与 2 项管理员检查通过。本轮预检启动模型 0 次，真实冷启动和 24 小时运行均待实跑。 [两种操作入口](evidence/serve-cold-plan-inputs-20261209/day-and-cold.json) · [原始工具请求与旧版失败](evidence/serve-cold-plan-inputs-20261209/preflight.json)

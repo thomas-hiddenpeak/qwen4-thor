@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+主包和独立回退包各从标准 Chat 流读到 42 和一次真实工具调用。客户端执行项目资料查询后，两包均从工具回填答出发行号 722。每包四个请求都按实际 token 结算，显式请求用量的响应与账本逐 token 相符，另一客户用量为零。 [双包实测](evidence/serve-chat-optional-usage-20261209/business.json)
+
 Thor 已登记 rev724 的监护器停止修复。主包和独立回退包均通过真实 Chat 和首次停止确认；登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-guardian-stop-cleanup-20261209/issued.json)
 
 Thor 已登记 rev722 。主包与独立回退包的 ChatKit 默认入口均查到发行号 510，回填实际提交的表单值，并通过跨客户隔离检查。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行记录](evidence/serve-chatkit-workflow-browser-20261208/issued.json)
@@ -991,6 +993,8 @@ Agent 会话候选已通过官方 SDK 的延迟函数发现与回填。模型实
 
 2026-11-08，按用户对上一版目标的纠正重新配置。本文件是当前总计划；
 原R1—R10成为其中的可靠性任务，不能再作为整个服务目标的范围上限。
+
+A01、A12 和 Q01 的随包客户端已接入标准 Chat 流式用量选项。两份独立安装通过包含真实工具和语音记录的回放，服务实跑和登记另行验收。 [客户端安装与 HTTP 回放](evidence/serve-chat-optional-usage-20261209/installed.json)
 
 ## 必须纠正的目标原则
 

@@ -358,14 +358,14 @@ function moderationMetadata(value = {}) {
   return result;
 }
 
-function choiceResults(id, model, values, counts, metadata = {}) {
+function choiceResults(id, model, values, counts, metadata = {}, requireUsage = true) {
   const extra = moderationMetadata(metadata);
   requireValue(values.length >= 1 && values.length <= 128, 'invalid choice count');
   values.sort((a, b) => a.index - b.index);
   for (const [index, value] of values.entries()) requireValue(value.index === index, 'missing or duplicate choice index');
-  const checked = usage(counts, values.length);
+  const checked = counts === null && !requireUsage ? null : usage(counts, values.length);
   const choices = values.map(value => {
-    const result = completion(id, model, value.message, value.finish_reason, checked, values.length);
+    const result = completion(id, model, value.message, value.finish_reason, checked);
     return { index: value.index, message: result.message, finish_reason: result.finish_reason,
       logprobs: logprobs(value.logprobs) };
   });
@@ -377,7 +377,7 @@ function choiceResults(id, model, values, counts, metadata = {}) {
   return { id, model, choices, usage: checked, ...extra };
 }
 
-function completion(id, model, msg, finish, counts, choiceCount = 1) {
+function completion(id, model, msg, finish, checkedUsage) {
   text(id, 'missing completion ID', true); text(model, 'missing model', true);
   const result = message(msg), calls = result.tool_calls ?? [];
   requireValue(result.refusal == null || (!calls.length && result.function_call == null),
@@ -385,7 +385,7 @@ function completion(id, model, msg, finish, counts, choiceCount = 1) {
   requireValue(['stop', 'length', 'tool_calls', 'function_call', 'content_filter'].includes(finish), 'unsupported finish reason');
   requireValue((finish === 'tool_calls') === (calls.length > 0), 'finish/tool batch mismatch');
   requireValue((finish === 'function_call') === (result.function_call != null), 'finish/function mismatch');
-  return { id, model, message: result, finish_reason: finish, usage: usage(counts, choiceCount) };
+  return { id, model, message: result, finish_reason: finish, usage: checkedUsage };
 }
 
 function envelope(value, kind) {
@@ -409,7 +409,8 @@ export function parseJsonWire(raw) {
   return { result: choiceResults(event.id, event.model, clone(event.choices), event.usage, event), events: [event] };
 }
 
-export function parseSseWire(raw) {
+export function parseSseWire(raw, { requireUsage = true } = {}) {
+  requireValue(typeof requireUsage === 'boolean', 'requireUsage must be boolean');
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   // Keep the leading BOM until its original bytes have been counted.
   const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
@@ -515,7 +516,9 @@ export function parseSseWire(raw) {
         requireValue(!done, 'SSE data after DONE');
         const payload = data.join('\n');
         if (payload === '[DONE]') {
-          requireValue(finished() && counts !== null, 'DONE without finish/usage'); done = true;
+          requireValue(finished(), 'DONE before finish');
+          requireValue(!requireUsage || counts !== null, 'DONE before requested usage');
+          done = true;
         } else feed(parseJson(payload));
       }
       data = []; eventBytes = 0;
@@ -541,7 +544,7 @@ export function parseSseWire(raw) {
     if (state.functionCall) msg.function_call = state.functionCall;
     return { index, message: msg, finish_reason: state.finish, logprobs: state.logprobs };
   });
-  return { result: choiceResults(identity[0], identity[1], choices, counts, metadata), events };
+  return { result: choiceResults(identity[0], identity[1], choices, counts, metadata, requireUsage), events };
 }
 
 export function prepareToolCalls(result, validators, customValidators = {}) {
@@ -754,19 +757,26 @@ export class ChatClient {
     return validateCapabilities(raw, this.model, this.protocolSha256);
   }
 
-  async chat(request, options = {}) {
+  async chat(input, options = {}) {
+    const request = clone(input);
     requireValue(request.messages?.length && request.parse_response !== false &&
-      request.model === this.model && (!request.stream || request.stream_options?.include_usage === true),
-    'client requires parsed messages, served model and streamed usage');
+      request.model === this.model, 'client requires parsed messages and the served model');
+    const streamOptions = request.stream_options;
+    if (request.stream && streamOptions != null) {
+      fields(streamOptions, ['include_usage', 'include_obfuscation']);
+      requireValue(Object.values(streamOptions).every(v => typeof v === 'boolean'), 'invalid stream options');
+    }
     const response = await this.transaction(async (sdk, signal) => {
-      const result = await sdk.chat.completions.create(clone(request), { signal, maxRetries: 0 });
+      const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0 });
       if (!request.stream) return result;
       const events = [];
       for await (const event of result) events.push(event);
       return events;
     }, options);
     try {
-      const parsed = request.stream ? parseSseWire(response.raw) : parseJsonWire(response.raw);
+      const parsed = request.stream
+        ? parseSseWire(response.raw, { requireUsage: streamOptions?.include_usage === true })
+        : parseJsonWire(response.raw);
       if (request.stream) {
         requireValue(parsed.events.length === response.value.length &&
           parsed.events.every((event, i) => sdkStreamEventMatches(event, response.value[i])),

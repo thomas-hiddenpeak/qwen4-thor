@@ -416,7 +416,7 @@ class Completion:
     model: str
     message: dict
     finish_reason: str
-    usage: dict
+    usage: dict | None
     logprobs: dict | None = None
     moderation: dict | None = None
     q4t_moderation_usage: dict | None = None
@@ -437,7 +437,8 @@ def _completion(identifier, model, message, finish, usage, logprobs=None,
     require(finish != "function_call" or legacy, "function finish without call")
     require(not legacy or finish in ("function_call", "length"), "legacy call finish mismatch")
     require(finish != "stop" or not (has_tools or legacy), "tool calls with stop finish")
-    return Completion(identifier, model, message, finish, _usage(usage, choice_count),
+    counts = None if usage is None else _usage(usage, choice_count)
+    return Completion(identifier, model, message, finish, counts,
                       _logprobs(logprobs), _moderation(moderation),
                       _moderation_usage(moderation_usage))
 
@@ -447,7 +448,7 @@ class MultiCompletion:
     id: str
     model: str
     choices: list
-    usage: dict
+    usage: dict | None
     moderation: dict | None = None
     q4t_moderation_usage: dict | None = None
 
@@ -462,7 +463,8 @@ class MultiCompletion:
 
 
 def _choices_completion(identifier, model, choices, usage, moderation=None,
-                        moderation_usage=None):
+                        moderation_usage=None, *, require_usage=True):
+    require(usage is not None or not require_usage, "missing usage")
     require(isinstance(choices, list) and 1 <= len(choices) <= 128,
             "invalid choice count")
     require(all(isinstance(choice, dict) and type(choice.get("index")) is int
@@ -479,7 +481,7 @@ def _choices_completion(identifier, model, choices, usage, moderation=None,
                            finish_reason=item.finish_reason, logprobs=item.logprobs))
     if len(choices) == 1:
         return item
-    return MultiCompletion(identifier, model, result, _usage(usage, len(choices)),
+    return MultiCompletion(identifier, model, result, item.usage,
                            _moderation(moderation), _moderation_usage(moderation_usage))
 
 
@@ -621,7 +623,7 @@ class _ChoiceStream:
                 call[target].append(_text(definition[source], "invalid tool " + source))
 
     def result(self):
-        require(self.role and self.finish is not None and self.usage is not None,
+        require(self.role and self.finish is not None,
                 "incomplete SSE terminal")
         content, reasoning = "".join(self.content), "".join(self.reasoning)
         message = dict(role="assistant", content=content)
@@ -695,9 +697,8 @@ class _Stream:
             state = self.choices.setdefault(index, _ChoiceStream())
             state.feed(dict(event, choices=[dict(choice, index=0)]))
 
-    def result(self):
-        require(self.finish is not None and self.usage is not None,
-                "incomplete SSE terminal")
+    def result(self, require_usage):
+        require(self.finish is not None, "incomplete SSE terminal")
         values = []
         for index, state in self.choices.items():
             state.usage = self.usage
@@ -706,7 +707,8 @@ class _Stream:
             values.append(dict(index=index, message=item.message,
                                finish_reason=item.finish_reason, logprobs=item.logprobs))
         return _choices_completion(*self.identity[:2], values, self.usage,
-                                   self.moderation, self.moderation_usage)
+                                   self.moderation, self.moderation_usage,
+                                   require_usage=require_usage)
 
 
 def _sse_lines(response, max_bytes, max_event_bytes):
@@ -743,8 +745,9 @@ def _sse_lines(response, max_bytes, max_event_bytes):
 
 
 def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
-             max_event_bytes=MAX_EVENT_BYTES):
+             max_event_bytes=MAX_EVENT_BYTES, require_usage=True):
     """Return only after successful terminal AND EOF; no partial tool callback."""
+    require(type(require_usage) is bool, "require_usage must be boolean")
     require(type(max_bytes) is int and max_bytes > 0 and
             type(max_event_bytes) is int and max_event_bytes > 0,
             "byte limits must be positive integers")
@@ -766,8 +769,9 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
                 require(not done, "SSE event after DONE")
                 payload = b"\n".join(data)
                 if payload == b"[DONE]":
-                    require(state.finish is not None and state.usage is not None,
-                            "DONE before finish and usage")
+                    require(state.finish is not None, "DONE before finish")
+                    require(not require_usage or state.usage is not None,
+                            "DONE before requested usage")
                     done = True
                 else:
                     state.feed(load_json(payload))
@@ -780,7 +784,7 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
         else:
             raise ProtocolError("unsupported SSE field")
     require(done and not data, "missing DONE or incomplete SSE event at EOF")
-    return state.result()
+    return state.result(require_usage)
 
 
 class _ChunkInput(io.RawIOBase):
@@ -812,11 +816,11 @@ class _ChunkInput(io.RawIOBase):
 
 
 def read_sse_chunks(chunks, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
-                    max_event_bytes=MAX_EVENT_BYTES):
+                    max_event_bytes=MAX_EVENT_BYTES, require_usage=True):
     """Read an SDK byte iterator through the same Chat SSE and terminal checks."""
     with io.BufferedReader(_ChunkInput(chunks)) as response:
         return read_sse(response, sink=sink, max_bytes=max_bytes,
-                        max_event_bytes=max_event_bytes)
+                        max_event_bytes=max_event_bytes, require_usage=require_usage)
 
 
 def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES):
@@ -899,10 +903,11 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
                  thinking=False, max_tokens=512, timeout_ms=120000,
                  session_id=None, reasoning_field=None, include_reasoning=None,
                  thinking_token_budget=None, stop=None, json_schema=None,
-                 schema_name="answer", moderation=None):
+                 schema_name="answer", moderation=None, include_usage=True):
     require(isinstance(messages, list) and messages, "messages are required")
     require(isinstance(tools, list), "tools must be a list")
-    require(type(stream) is bool and type(thinking) is bool, "invalid mode")
+    require(type(stream) is bool and type(thinking) is bool and
+            type(include_usage) is bool, "invalid mode")
     require(type(max_tokens) is int and 1 <= max_tokens <= 2147483647,
             "invalid output budget")
     require(type(timeout_ms) is int and 1 <= timeout_ms <= 1200000,
@@ -919,7 +924,7 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
         require(isinstance(moderation, dict), "moderation must be an object")
         body["moderation"] = deepcopy(moderation)
     if stream:
-        body["stream_options"] = dict(include_usage=True)
+        body["stream_options"] = dict(include_usage=include_usage)
     if reasoning_field is not None:
         require(reasoning_field in ("reasoning_content", "reasoning"),
                 "invalid reasoning field")
@@ -1134,31 +1139,35 @@ class ChatClient:
         return result
 
     def complete(self, body, *, sink=None):
-        require(body.get("parse_response") is True and "messages" in body,
+        require(body.get("parse_response", True) is True and
+                isinstance(body.get("messages"), list) and body["messages"],
                 "this client requires parsed messages")
         stream = body.get("stream", False)
         require(type(stream) is bool, "invalid stream flag")
         if stream:
             options = body.get("stream_options")
-            require(isinstance(options, dict) and
-                    options.get("include_usage") is True and
+            require(options is None or isinstance(options, dict) and
                     set(options) <= {"include_usage", "include_obfuscation"} and
-                    ("include_obfuscation" not in options or
-                     type(options["include_obfuscation"]) is bool),
-                    "this client requires stream usage")
-        timeout = body.get("request_timeout_ms")
+                    all(type(value) is bool for value in options.values()),
+                    "invalid stream options")
+            require_usage = (options or {}).get("include_usage", False)
+        timeout = body.get("request_timeout_ms", 120000)
         require(type(timeout) is int and 1 <= timeout <= 1200000,
-                "explicit bounded request deadline required")
+                "invalid request deadline")
         with self._post("/chat/completions", body, timeout / 1000 + 10) as response:
             require(response.status == 200, "unexpected HTTP success status")
             expected = "text/event-stream" if stream else "application/json"
             require(response.headers.get_content_type() == expected,
                     "unexpected response content type")
-            result = (read_sse if stream else read_json)(response, sink=sink)
+            if stream:
+                result = read_sse(response, sink=sink, require_usage=require_usage)
+            else:
+                result = read_json(response, sink=sink)
         require((len(result.choices) if isinstance(result, MultiCompletion) else 1) ==
                 (body.get("n") or 1), "response choice count mismatch")
-        require(result.id == body.get("request_id") and
-                result.model == body.get("model"), "response identity mismatch")
+        require(result.model == body.get("model") and
+                ("request_id" not in body or result.id == body["request_id"]),
+                "response identity mismatch")
         return result
 
     def cancel(self, body):
