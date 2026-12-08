@@ -6,6 +6,8 @@
 
 标准 Chat 流可以省略用量。随包 Python 和 Node 客户端按请求中的 `include_usage` 验证终态，未返回用量时给调用方保留空值。两份独立安装各校验 10 个客户端文件，使用真实的两项工具调用、文本及语音回包构造了 112 次 HTTP 回放，含 56 次预期拒绝。项目端实际默认流的设备短验与登记待完成。 [客户端安装与 HTTP 回放](evidence/serve-chat-optional-usage-20261209/installed.json)
 
+Thor 已登记 rev724 的监护器停止修复。主包和独立回退包均通过真实 Chat 和首次停止确认；登记保持 STOPPED，模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-guardian-stop-cleanup-20261209/issued.json)
+
 冷启动与长稳准备已在 Thor 的同一封存包通过。输入缺失时会在创建私有服务前返回，补齐后可重试原路径。长稳先保存状态查询及停止命令，再发布计划。用户入口核对 751 份输入，保留 24 小时计划与 25 组语音任务。管理员也核对了冷启动的 746 份输入。42 项普通 CPU 检查与 2 项管理员检查通过。本轮预检启动模型 0 次，真实冷启动和 24 小时运行均待实跑。 [两种操作入口](evidence/serve-cold-plan-inputs-20261209/day-and-cold.json) · [原始工具请求与旧版失败](evidence/serve-cold-plan-inputs-20261209/preflight.json)
 
 动态组件与可选通知通过两份真实服务验收。两份程序在主容量与轻量容量共完成 48 次客户端请求，两份封包从默认入口另完成 24 次。6 次真实 Chat 均回答 42，签名动作按实际发行记录 720 填充组件。6 组管理接口保留原始 JSON，其他客户读取均返回 404。官方 ChatKit 序列化器逐字段核对了 138 个浏览器对象。自定义动作覆盖省略、空值、空字符串与非空字符串四种通知标题。 [原始响应与回执](evidence/serve-chatkit-widget-serialization-20261209/business.json) · [两份封包](evidence/serve-chatkit-widget-serialization-20261209/packages.json)
@@ -2643,12 +2645,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev722**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev722 发行回执](evidence/serve-chatkit-workflow-browser-20261208/issued.json)
+本机登记的发行版本为 **rev724**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev724 发行回执](evidence/serve-guardian-stop-cleanup-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `de0636d2c746d4284cfa650c6bf980c92a52dca6706ec139919632e6ae4d025c` |
-| 回退服务包清单 | `36ed76e7397623dfc817fcc5c073fd0863d67a46410a6bfa78941df163ac4487` |
+| 主服务包清单 | `5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666` |
+| 回退服务包清单 | `b13b182411577cbfbc4e8d2249afb90f903831e27cd7471050431041744d3d51` |
 | 默认引擎 | `31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。

@@ -1,0 +1,175 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 724,
+    "version_revision": 291,
+    "profile_revision": 171,
+    "previous_profile_revision": 171,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666",
+    "fallback": "b13b182411577cbfbc4e8d2249afb90f903831e27cd7471050431041744d3d51",
+    "engine": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 722,
+    "version_revision": 290,
+    "profile_revision": 171,
+    "previous_profile_revision": 170,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "de0636d2c746d4284cfa650c6bf980c92a52dca6706ec139919632e6ae4d025c",
+    "fallback": "36ed76e7397623dfc817fcc5c073fd0863d67a46410a6bfa78941df163ac4487",
+    "engine": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "source_review": {
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/392",
+    "state": "MERGED",
+    "head": "31fcc5b7ba53af0d1b5ca51cdcc735df743a1e9c",
+    "merge": "18d554cedbb848677050cb35cab6045d1bcae008",
+    "checks": [
+      {
+        "name": "host-contracts",
+        "event": "pull_request",
+        "run_id": "48115444668",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48115444668/job/147651482819"
+      },
+      {
+        "name": "host-contracts",
+        "event": "push",
+        "run_id": "48115429146",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48115429146/job/147651427943"
+      }
+    ]
+  },
+  "qualified_sources": {
+    "qualified": "31fcc5b7ba53af0d1b5ca51cdcc735df743a1e9c",
+    "reviewed": "31fcc5b7ba53af0d1b5ca51cdcc735df743a1e9c",
+    "merge": "18d554cedbb848677050cb35cab6045d1bcae008",
+    "docs_since_qualification": [],
+    "native": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+    "verified_source_files": 86,
+    "packaged_scripts_per_role": 170,
+    "verified_clients_per_role": 10
+  },
+  "guardian_sha256": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+  "managed_device_evidence_sha256": "7f2d9d5d0ef0f840d4b3d2fb660031361c0b8a43b69fb20c98c83a802bb15dbd",
+  "baseline_and_regression_sha256": "42cfa413fad24885b3af3befbb10d1b5ce515e35fd4038ab9f2c813da40461f6",
+  "monitored_registration": {
+    "samples": 4162,
+    "lease_sha256": "50722ca6eae12808478ba4834c9518b045426dd0ef0a9fc5ec5c494e3b3efc51",
+    "model_starts": 0
+  },
+  "primary_start_stop_receipt_sha256": "94c10725c746663406c915b8755cac2852e496b2ca5a3329727c278947c9d46d",
+  "fallback_start_stop_receipt_sha256": "8721d2142232e2a000ab3570a3ef2472fd6ba2876a2523726b5a8be794d667bd",
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "596960c2d9bca2069e0a4e599e80ce8a6df788f2742c18ee961d70192591624e"
+        ],
+        "sha256": "ce85a68ea43e827e625e25ddf9b67108d6af3cac3c24974130bb2e8fbb5ad27e",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "98d1337a-d8af-47ea-9a41-f0f8d345baef"
+        ],
+        "sha256": "87ea70a06d0b7d54a6d3abdbb70f342d31d493cfccbabc5a443b5fdb3d37f74d",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "90d7b511-0799-49f1-a43b-483e8950e50e"
+        ],
+        "sha256": "7d437b6f981c27914dd81e744376d2643d033c8fd658ab4cc71c6f24771b444f",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "source": "31fcc5b7ba53af0d1b5ca51cdcc735df743a1e9c",
+    "source_commit": "31fcc5b7ba53af0d1b5ca51cdcc735df743a1e9c",
+    "native_source_commit": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-action-notice-src",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-action-notice-src/build/guardian-stop-after-memory/service/primary/bundle",
+      "manifest_sha256": "5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-action-notice-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "c30c93acb20ba5dfc53fe17a440fe626af61505dfdd5bc3d388f437447e179f4",
+    "handoff_sha256": "fa07707879e2c743ad6b7e8a5bc034fe04770463042a364a243d4387aa9835f9",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-action-notice-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "313ec8ad7c9ad41983f93c8e1b30d7f925e2f3660670487011c5cebd94c8b088",
+    "source_files": 749,
+    "checked": true,
+    "checked_at": "2026-12-08T17:18:32.978284+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-action-notice-src/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "2fc3c4d8c8215379830001bee318139c6508b6fa52b3a6c13cb0e3c4befa0dfe",
+    "checked": true,
+    "source": "31fcc5b7ba53af0d1b5ca51cdcc735df743a1e9c",
+    "service_id": "c4074166-9ac0-4991-86d0-3ec41430312f",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "status": "PASS"
+}
