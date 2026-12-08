@@ -1,0 +1,391 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 718,
+    "version_revision": 288,
+    "profile_revision": 169,
+    "previous_profile_revision": 168,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "5526252d25c7b2a2c5957659dbb61f88f54073e3fb804f5bbb8f4ef2edf92a6e",
+    "fallback": "e180bd71c40d82ce76e6b045051e2d269e7e1d68248b182e87b0506a24a6faa9",
+    "engine": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 716,
+    "version_revision": 287,
+    "profile_revision": 168,
+    "previous_profile_revision": 167,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99",
+    "fallback": "49bf14af64806672d3703575c51b6d9f75289f33e5c0ad7018e04c9e4ab2121a",
+    "engine": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "packages": {
+    "primary": {
+      "role": "primary",
+      "manifest_sha256": "5526252d25c7b2a2c5957659dbb61f88f54073e3fb804f5bbb8f4ef2edf92a6e",
+      "engine_manifest_sha256": "09fde3a61a590fa1eb1181d664fe0b9ea92d3baca7db5074b0dccb18a479f5ce",
+      "parent": "d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99",
+      "binary": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
+      "protocol": "9bedce94e9f9e83917ae6c7160afd0c74469e03bf32d2394550b2014e1ad746f",
+      "native_source": "054d07b49056e9369aca747262ca19af9aed6606",
+      "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "reader_count": 10,
+      "source_files": 170,
+      "native_source_count": 86,
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "40143386b2fd7e28e61d4d69b5665242676c1d14151d6fcffe2a596a89e958d2"
+      },
+      "profile_sha256": {
+        "primary": "b618dc00149c4ab63cee48c31343de0472632a5eabdd0d839242d46f668b032c",
+        "light": "3409691890b76e43033c8bcfe3c396be96d48732d14b75c1540d9fb708b09d8f"
+      },
+      "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+      "capacity_qualification": "ca19381a72b1059a3e45e7299a53cf41116bce099595775b9efa1d998948d772",
+      "model_assets": 223,
+      "source_http": "591c314852eeedb7063d190232d6965cd331548c49be69f7f02208731fb205b6",
+      "model_starts": 0,
+      "acceptance_sha256": "1b076b3748745b8a95f9ddfc52a7eceddc92db17fe7ed15481566219788db9ae",
+      "reader_sha256": "40143386b2fd7e28e61d4d69b5665242676c1d14151d6fcffe2a596a89e958d2",
+      "prior_profiles": {
+        "primary": "6cfe685883ba3be83f61fc8c9c89ec374fbc6cae28d2595c019b860b826c4b87",
+        "light": "6f52aa1ad51c830954202d5ce650528eaea32d526033b6ab8a675f2f0fe173b8"
+      },
+      "reconstructed_both_prior_profiles": true,
+      "negative_controls": {
+        "primary/lost-chatkit-domains": "ChatKit image domains differs from this capacity",
+        "primary/wrong-retained-program": "ChatKit image domains differs from this capacity",
+        "primary/missing-role-observation": "ChatKit image domains differs from this capacity",
+        "primary/missing-physical-start": "ChatKit image domains differs from this capacity",
+        "primary/wrong-command": "ChatKit image domains differs from this capacity",
+        "primary/wrong-capability": "ChatKit image domains differs from this capacity",
+        "primary/changed-default": "ChatKit image domains differs from this capacity",
+        "primary/absent-prior-read": "ChatKit image domains differs from this capacity",
+        "primary/other-lease": "ChatKit image domains differs from this capacity",
+        "primary/failed-cleanup": "ChatKit image domains differs from this capacity",
+        "primary/wrong-initial-domains": "ChatKit image domains differs from this capacity",
+        "primary/missing-upstream-replay": "ChatKit image domains differs from this capacity",
+        "primary/absent-receipt": "ChatKit image domains differs from this capacity",
+        "primary/other-scope": "profile evidence identity differs",
+        "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+        "light/lost-chatkit-domains": "ChatKit image domains differs from this capacity",
+        "light/wrong-retained-program": "ChatKit image domains differs from this capacity",
+        "light/missing-role-observation": "ChatKit image domains differs from this capacity",
+        "light/missing-physical-start": "ChatKit image domains differs from this capacity",
+        "light/wrong-command": "ChatKit image domains differs from this capacity",
+        "light/wrong-capability": "ChatKit image domains differs from this capacity",
+        "light/changed-default": "ChatKit image domains differs from this capacity",
+        "light/absent-prior-read": "ChatKit image domains differs from this capacity",
+        "light/other-lease": "ChatKit image domains differs from this capacity",
+        "light/failed-cleanup": "ChatKit image domains differs from this capacity",
+        "light/wrong-initial-domains": "ChatKit image domains differs from this capacity",
+        "light/missing-upstream-replay": "ChatKit image domains differs from this capacity",
+        "light/absent-receipt": "ChatKit image domains differs from this capacity",
+        "light/other-scope": "profile evidence identity differs",
+        "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+      },
+      "physical_revision_at_capture": 714
+    },
+    "fallback": {
+      "role": "fallback",
+      "manifest_sha256": "e180bd71c40d82ce76e6b045051e2d269e7e1d68248b182e87b0506a24a6faa9",
+      "engine_manifest_sha256": "294074b76fd927be9db76720d0b52208069ea7e29b38a3da51b54b97993a8c54",
+      "parent": "49bf14af64806672d3703575c51b6d9f75289f33e5c0ad7018e04c9e4ab2121a",
+      "binary": "402b1e4de87067fed01616a9e695ea0867a519de10929aa2895b2ea24174164e",
+      "protocol": "4d1b894bc25a9d3eab2567bacfd73ed576e4aedee92381ed477d642804a53bfa",
+      "native_source": "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+      "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "67896abd2957b936e6d6015a8423ffc67bc01941ad79cc2818bd5c7321ec98e5",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/examples/chat_client.py": "a6a6df2c5cf1284069f22288d702981cd30d8e3211c129044a7fc479ee79e0bc",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "b085935c8c0ead42559ceb1b8fd52df90d32399cae71220a973f324a85a02bab",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "reader_count": 10,
+      "source_files": 170,
+      "native_source_count": 86,
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "40143386b2fd7e28e61d4d69b5665242676c1d14151d6fcffe2a596a89e958d2"
+      },
+      "profile_sha256": {
+        "primary": "832dca44a4dc27d10605ad1ee8be3d0d42fb0c52851e4a85f553858e85f00f97",
+        "light": "b28589481a425be99e1bdbd1dc34e70b3cca8787d9a038cccd05c0e1a203f965"
+      },
+      "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+      "capacity_qualification": "276e904106ef96bff1a47b95c706ade43e71ebf1f28c78154bac79fa3cce15d0",
+      "model_assets": 223,
+      "source_http": "56783fdff230cc5685704c593640a9eeb4b4347aa53bd7f84d1e5ebf15cd286e",
+      "model_starts": 0,
+      "acceptance_sha256": "2dfe4618b539656d42cc93142440d23ca52394380baa15a09cb2589e4b4a3589",
+      "reader_sha256": "40143386b2fd7e28e61d4d69b5665242676c1d14151d6fcffe2a596a89e958d2",
+      "prior_profiles": {
+        "primary": "7273d4aaffab593aa1beec88bba42e3e3a300b872443d4287521bcd87d3c4650",
+        "light": "0a18b1af447a55b04d2ed254bbe9242fbfa97580f3e97d395c1cf959d52e50e6"
+      },
+      "reconstructed_both_prior_profiles": true,
+      "negative_controls": {
+        "primary/lost-chatkit-domains": "ChatKit image domains differs from this capacity",
+        "primary/wrong-retained-program": "ChatKit image domains differs from this capacity",
+        "primary/missing-role-observation": "ChatKit image domains differs from this capacity",
+        "primary/missing-physical-start": "ChatKit image domains differs from this capacity",
+        "primary/wrong-command": "ChatKit image domains differs from this capacity",
+        "primary/wrong-capability": "ChatKit image domains differs from this capacity",
+        "primary/changed-default": "ChatKit image domains differs from this capacity",
+        "primary/absent-prior-read": "ChatKit image domains differs from this capacity",
+        "primary/other-lease": "ChatKit image domains differs from this capacity",
+        "primary/failed-cleanup": "ChatKit image domains differs from this capacity",
+        "primary/wrong-initial-domains": "ChatKit image domains differs from this capacity",
+        "primary/missing-upstream-replay": "ChatKit image domains differs from this capacity",
+        "primary/absent-receipt": "ChatKit image domains differs from this capacity",
+        "primary/other-scope": "profile evidence identity differs",
+        "primary/wrong-ingress": "installed ingress differs from the qualified Live business route",
+        "light/lost-chatkit-domains": "ChatKit image domains differs from this capacity",
+        "light/wrong-retained-program": "ChatKit image domains differs from this capacity",
+        "light/missing-role-observation": "ChatKit image domains differs from this capacity",
+        "light/missing-physical-start": "ChatKit image domains differs from this capacity",
+        "light/wrong-command": "ChatKit image domains differs from this capacity",
+        "light/wrong-capability": "ChatKit image domains differs from this capacity",
+        "light/changed-default": "ChatKit image domains differs from this capacity",
+        "light/absent-prior-read": "ChatKit image domains differs from this capacity",
+        "light/other-lease": "ChatKit image domains differs from this capacity",
+        "light/failed-cleanup": "ChatKit image domains differs from this capacity",
+        "light/wrong-initial-domains": "ChatKit image domains differs from this capacity",
+        "light/missing-upstream-replay": "ChatKit image domains differs from this capacity",
+        "light/absent-receipt": "ChatKit image domains differs from this capacity",
+        "light/other-scope": "profile evidence identity differs",
+        "light/wrong-ingress": "installed ingress differs from the qualified Live business route"
+      },
+      "physical_revision_at_capture": 714
+    }
+  },
+  "source_review": {
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/385",
+    "state": "MERGED",
+    "head": "2f61a15c0a268d9c9268a73edf8cfe14ec22c1b0",
+    "merge": "5fdb4ac4b74c8970ea049bcdc33c6b63d924143f",
+    "checks": [
+      {
+        "name": "host-contracts",
+        "event": "pull_request",
+        "run_id": "47939348163",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47939348163/job/147048391579"
+      },
+      {
+        "name": "host-contracts",
+        "event": "push",
+        "run_id": "47939329506",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47939329506/job/147048326707"
+      }
+    ]
+  },
+  "native_sources": {
+    "roles": {
+      "primary": {
+        "source": "054d07b49056e9369aca747262ca19af9aed6606",
+        "engine": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
+        "protocol": "9bedce94e9f9e83917ae6c7160afd0c74469e03bf32d2394550b2014e1ad746f",
+        "parent_engine": "7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780"
+      },
+      "fallback": {
+        "source": "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+        "engine": "402b1e4de87067fed01616a9e695ea0867a519de10929aa2895b2ea24174164e",
+        "protocol": "4d1b894bc25a9d3eab2567bacfd73ed576e4aedee92381ed477d642804a53bfa",
+        "parent_engine": "8263f7f1e622e7e707b1f1195c4519cfc89c069ea6415c93ecca26b7bae0aa68"
+      }
+    },
+    "model_starts": 4,
+    "client_requests": 96,
+    "capabilities": 4
+  },
+  "qualification_review": {
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/385",
+    "state": "MERGED",
+    "head": "2f61a15c0a268d9c9268a73edf8cfe14ec22c1b0",
+    "merge": "5fdb4ac4b74c8970ea049bcdc33c6b63d924143f",
+    "checks": [
+      {
+        "name": "host-contracts",
+        "event": "pull_request",
+        "run_id": "47939348163",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47939348163/job/147048391579"
+      },
+      {
+        "name": "host-contracts",
+        "event": "push",
+        "run_id": "47939329506",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/47939329506/job/147048326707"
+      }
+    ]
+  },
+  "scope": "ChatKit image domains persisted through browser reads, trusted actions, and cleaning the thread policy on each sealed service.",
+  "strictly_monitored_registration": {
+    "samples": 4236,
+    "digest": "53ff616ff227acbae13727c6bda2e46382b99274f6413dc7830a7cacc93815ce",
+    "model_starts": 0
+  },
+  "default_business": {
+    "sdk_requests": 14,
+    "project_answers": 4,
+    "browser_requests": 34,
+    "model_starts": 2,
+    "evidence_sha256": "1045215000c2c907bebb49d387c77483ffde67ba500808ce20f619e2af04aabf"
+  },
+  "rollback_source": {
+    "bundle_sha256": "03e688fa81060d4760bfc30590d34958978e2c29099219a1765a88885d1666c7",
+    "bytes": 271004,
+    "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+    "restored": "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+    "restored_commits": [
+      "60c8b4c795cb6f7675370d54ec460a981a3975d2",
+      "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+      "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+      "17bb99626cec1dbf411fdc8402a83813f5908aad",
+      "5229660011513680cc202fe2390cfc1ea5d048cd",
+      "8abf3e7e9e163df8bc73ec1f9664c6ef433947e4",
+      "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928"
+    ],
+    "native_source_files": {
+      "src/server/chatkit_actions.cpp": "3a6c983ce254d33254df371bd4bd2e80388b0799049feafd7fa4b62834e919af",
+      "src/server/chatkit_client.cpp": "52ec7c5794d257836d285913882e028daf82ab68cbb75b327af7e85bb21592da",
+      "src/server/chatkit_thread_state.cpp": "fa7f87ee9a13da4be1f9d28fbbf2a59a66c3c24e59e683bb1a63a93a5156f58d",
+      "src/server/chatkit_thread_state.h": "06d070c778985dbb52d24affe9194764d3a29e9a8a99372c52b182e0ef440c77",
+      "src/server/chatkit_threads.cpp": "78ae93931c3164f73898c2a458b520fba37fd0adff030c5a4f1c7908c14a05af",
+      "src/server/object_worker.cpp": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251"
+    },
+    "baseline_files": 16,
+    "existing_fallback_objects": false,
+    "configured_remotes_during_restore": 0
+  },
+  "day": {
+    "source": "2f61a15c0a268d9c9268a73edf8cfe14ec22c1b0",
+    "source_commit": "2f61a15c0a268d9c9268a73edf8cfe14ec22c1b0",
+    "native_source_commit": "8bc7f1076e8605786340565a2a6f605cea93c70b",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-image-domains-operator-src",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-image-domains-src/build/chatkit-image-domains/service/primary/bundle",
+      "manifest_sha256": "5526252d25c7b2a2c5957659dbb61f88f54073e3fb804f5bbb8f4ef2edf92a6e"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-image-domains-operator-src/.q4t-work/day-01/plan.json",
+    "plan_sha256": "087ef02c2c87599c132d007e8814df459d84aefaacb28a63f9d4a9a9c4f4ffe0",
+    "handoff_sha256": "41b4fbcd2f02aa3728e9cfaefc05ca64888ed5f9e4534efbfe50839407b9ee94",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-image-domains-operator-src/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "3201c912ebd0a84f2d7d9b993081cfcf347b23e87ad17f9a06010e69ffff7cda",
+    "source_files": 747,
+    "checked": true,
+    "checked_at": "2026-12-07T23:00:17.036739+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/chatkit-image-domains-operator-src/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "9fa3164c6be8df27de0bb761a48c4ca7c3e3ea607bee21227602e26624609365",
+    "checked": true,
+    "source": "2f61a15c0a268d9c9268a73edf8cfe14ec22c1b0",
+    "service_id": "67e8ec94-3ab2-4f4f-81af-17033acbd420",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "a6ad4fccebe583efba82d2f1013f4bc14bca28320d0cd3bf172988e113bad9ca"
+        ],
+        "sha256": "4b6aba28ebfd919c218c35f8f07a36418a239d2783704ee83860ab12d7e0d057",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "299fcca0-0d76-491c-832f-7b8755622140"
+        ],
+        "sha256": "bd0ce890bc740e65737c84ba1c4ef2ad002ac094e3a56023b03c0211db3da601",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "f43fc145-660f-4cbf-849c-773bbb99746c"
+        ],
+        "sha256": "d11a3a5a464064fa5ac123c3d8630edd888ad47b8c0d7a49c536afbc10788dbb",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "status": "PASS"
+}

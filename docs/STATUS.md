@@ -6,6 +6,8 @@
 
 ChatKit 浏览器现在省略未生成的工作流摘要和未命名任务的标题。旧线程读回、新建线程的 SSE 和管理接口均已核对。Thor 两档容量各完成 18 次请求，通过工具查询答出历史发行号 510，并答出算术对照 42。两档各捕获三次任务更新。官方浏览器序列化器复核了 74 个事件和 6 份页面，六版管理 SDK 另读回 24 次。候选待独立回退封包与设备登记。 [实机和客户端记录](evidence/serve-chatkit-workflow-browser-20261208/business.json)
 
+Thor 已登记 rev718 的 ChatKit 线程图片域名配置。主包与独立回退包均已从默认入口验证域名更新、清空、跨客户隔离及真实发行号查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-image-domains-20261208/issued.json)
+
 ChatKit 工具回填已通过主程序和独立回退程序的真实查询。四组原生 TLS 短验共 86 次客户端请求，都从 rev716 读出缺失工单、布尔值和嵌套对象的版本号。两份封包经默认服务入口又用 42 次请求完成六次查询，均读出 rev716 的相应字段并正常停止。两份候选包等待设备登记。 等待回填和已回填空值的浏览器条目都省略顶层 `output`，可由 `status` 区分。布尔值 `false` 和对象内部的 `null` 按原类型保留。项目管理接口对已完成的结果使用 JSON 字符串。 [主程序与客户端](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [独立回退](evidence/serve-chatkit-tool-output-20261208/fallback.json) · [两包默认入口](evidence/serve-chatkit-tool-output-20261208/managed-qualification.json)
 
 Thor 已登记 rev716 的 Realtime 凭据修复。主、回退服务均从默认入口签发凭据，模型应用更新后的会话预算并答出 `42`。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-realtime-credential-response-20261208/issued.json)
@@ -2607,13 +2609,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev716**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev716 发行回执](evidence/serve-realtime-credential-response-20261208/issued.json)
+本机登记的发行版本为 **rev718**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev718 发行回执](evidence/serve-chatkit-image-domains-20261208/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `d333993a149904d0dfa2cc6be881ff4fc9b80664a96a2e6f88a67cae91a6fc99` |
-| 回退服务包清单 | `49bf14af64806672d3703575c51b6d9f75289f33e5c0ad7018e04c9e4ab2121a` |
-| 默认引擎 | `7f9b2b3fe1c0f387dd322dd055610dd4f612ee22eaf1e49d82df8a655ef5c780` |
+| 主服务包清单 | `5526252d25c7b2a2c5957659dbb61f88f54073e3fb804f5bbb8f4ef2edf92a6e` |
+| 回退服务包清单 | `e180bd71c40d82ce76e6b045051e2d269e7e1d68248b182e87b0506a24a6faa9` |
+| 默认引擎 | `7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
