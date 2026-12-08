@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+ChatKit 的浏览器工作流在两档容量各收到三次实时任务更新，已用固定版官方序列化器逐字段核对。管理 API 的可空标题在四版严格 Python SDK 和两版 Node SDK 读回一致，共 24 次。 [已捕获的响应与 SDK 版本](evidence/serve-chatkit-workflow-browser-20261208/business.json)
+
 ChatKit 的原生 TLS 实测使用 Node 7.47.0 的管理方法和浏览器协议。主、回退程序各用四版 Python SDK 的严格校验及两版 Node SDK读回四份实测管理页面，共 48 次回放。官方 ChatKit 序列化器还对两种程序两档容量的 222 个实际浏览器对象逐字段复核。 [主程序](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [回退程序](evidence/serve-chatkit-tool-output-20261208/fallback.json) · [附加历史回放与反例](evidence/serve-chatkit-tool-output-20261208/browser-serialization.json)
 
 rev716 的 `POST /v1/realtime/sessions` 可直接使用官方 SDK 的具名方法。两份受管服务的文本会话都返回了旧版与新版的模态和输出预算字段。Python 2.8.1、2.33.0、3.42.1、3.55.1 在默认与严格模式下均能读回原有字段，包括值为空的转写配置。用两份脱敏实机响应做 CPU 回放时，严格模式还拒绝了全部 8 份字段类型损坏的票据。Node 6.34.0 和 7.47.0 已在原生 TLS 入口实测签发。用凭据更新 WebSocket 预算的实测客户端为 Node 7.47.0。[四版 Python 的回放结果](evidence/serve-realtime-credential-response-20261208/strict-sdk-replay.json) · [实机签发](evidence/serve-realtime-credential-response-20261208/candidate.json) · [回放脚本](evidence/serve-realtime-credential-response-20261208/replay_sdk.py)

@@ -1,0 +1,333 @@
+{
+  "scope": "Historical public SDK values, three actual stored workflow items and their management views. Event payloads are compared after projecting their workflow or task using the candidate native library.",
+  "upstream": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "server_sha256": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+  "client_transcript_sha256": "803154103eb1b2c7437a6b092deb9fb3f29a8d06329e7fc79660692bafae13d7",
+  "stored_record_sha256": [
+    "866e4d0ff91d918eeb9faa95340c65b7fba884c45ee9ee99104457738a4592cd",
+    "f537a9cb0c245760398a333b65d5baa94d009197ffdaefb4a7884bc3074c7f2e"
+  ],
+  "program": "8e98e1a6b4b22999cb6f464e0455511233ecc95f1ac57650a188bb08e08fe98f",
+  "library_probe": "6b7cafb54f27ae7d1151e320d7d03e0c15108dc872c59e846ada9f5dc17e3197",
+  "source_sha256": "65d0f3b30ebe7d3d6385d3f2289d00a97a041d92067dc7a3ffd765ead64c1461",
+  "matched": 35,
+  "previous_differences": 31,
+  "model_starts": 0,
+  "values": [
+    {
+      "source": "stored item from 866e4d0ff91d918eeb9faa95340c65b7fba884c45ee9ee99104457738a4592cd",
+      "shape": "item",
+      "observed_sha256": "5b2392a7f51863bec6a531e94f33019ac61d5d1a3ee5527c06839776af18afc9",
+      "canonical_sha256": "5b2392a7f51863bec6a531e94f33019ac61d5d1a3ee5527c06839776af18afc9",
+      "previous_difference": null,
+      "direct_saved_row": true,
+      "projected_sha256": "5b2392a7f51863bec6a531e94f33019ac61d5d1a3ee5527c06839776af18afc9"
+    },
+    {
+      "source": "stored item from f537a9cb0c245760398a333b65d5baa94d009197ffdaefb4a7884bc3074c7f2e",
+      "shape": "item",
+      "observed_sha256": "8363850d8dac6b65e6a04675090217f1d7f0486b9c34fa6403376d8b2c248ca9",
+      "canonical_sha256": "8363850d8dac6b65e6a04675090217f1d7f0486b9c34fa6403376d8b2c248ca9",
+      "previous_difference": null,
+      "direct_saved_row": true,
+      "projected_sha256": "8363850d8dac6b65e6a04675090217f1d7f0486b9c34fa6403376d8b2c248ca9"
+    },
+    {
+      "source": "stored item from f537a9cb0c245760398a333b65d5baa94d009197ffdaefb4a7884bc3074c7f2e",
+      "shape": "item",
+      "observed_sha256": "90b04ace3115aa20d8b22c2329bceb92ce3b3c1a20d0bd4fb52c0c08c42c9f77",
+      "canonical_sha256": "a2024bbe2cb3b4be612361cb9f8b88939865723bcdb524a28a0391dd98b4d86e",
+      "previous_difference": "/workflow/tasks/0/title extra field",
+      "direct_saved_row": true,
+      "projected_sha256": "a2024bbe2cb3b4be612361cb9f8b88939865723bcdb524a28a0391dd98b4d86e"
+    },
+    {
+      "source": "first/3",
+      "shape": "events",
+      "observed_sha256": "63240fdff990e778459722bb802ca4fb1a389f4e5a15532b4191398f46d0617f",
+      "canonical_sha256": "fc236374c708e605603cf4c6d591480d0f6cdd797b9430aefb1e5c57ed8f4201",
+      "previous_difference": "/item/workflow/summary extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "fc236374c708e605603cf4c6d591480d0f6cdd797b9430aefb1e5c57ed8f4201"
+    },
+    {
+      "source": "first/4",
+      "shape": "events",
+      "observed_sha256": "371cbb45c15d97e0bedf3d62d3a475c04e8f3d043d48e593f9eed7ea9fd99d6e",
+      "canonical_sha256": "371cbb45c15d97e0bedf3d62d3a475c04e8f3d043d48e593f9eed7ea9fd99d6e",
+      "previous_difference": null,
+      "direct_saved_row": false,
+      "projected_sha256": "371cbb45c15d97e0bedf3d62d3a475c04e8f3d043d48e593f9eed7ea9fd99d6e"
+    },
+    {
+      "source": "first/8",
+      "shape": "events",
+      "observed_sha256": "a5acf305ef37c5ad6326de2b87fd5b35e2bab34bab1cd969cf5d6f65c2f85f48",
+      "canonical_sha256": "5c15202ed60f76cd443db783e5a00d1654b0ce5d9c308f27ae8dd03f23ba1786",
+      "previous_difference": "/item/workflow/summary extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "5c15202ed60f76cd443db783e5a00d1654b0ce5d9c308f27ae8dd03f23ba1786"
+    },
+    {
+      "source": "first/9",
+      "shape": "events",
+      "observed_sha256": "d703f1cc2e1faa1030e17d5e97e564ce666bbc84152caffa656a7e5b43ea0b88",
+      "canonical_sha256": "797d7146cf84bbc5a0ff66d932feba16ed67cb53c1385dd5cffd9727c88b5760",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "797d7146cf84bbc5a0ff66d932feba16ed67cb53c1385dd5cffd9727c88b5760"
+    },
+    {
+      "source": "first/10",
+      "shape": "events",
+      "observed_sha256": "519bafc6518b87621b0a214bb7110f3d7df0f57631750c6f3450b30453cae6a5",
+      "canonical_sha256": "50b60acd7e7bd0fd747b8d6c6772573082aea9f6f75bf74787e2f3a73685f60b",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "50b60acd7e7bd0fd747b8d6c6772573082aea9f6f75bf74787e2f3a73685f60b"
+    },
+    {
+      "source": "first/11",
+      "shape": "events",
+      "observed_sha256": "9779fcec5837e8e96eb34bb829d59052236cef1b040ad6ee90b51a9bd680f3a9",
+      "canonical_sha256": "53df97441c7fb5bd2a000fafcede61de36c5eb329912414aeb71811f04ebbb92",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "53df97441c7fb5bd2a000fafcede61de36c5eb329912414aeb71811f04ebbb92"
+    },
+    {
+      "source": "first/12",
+      "shape": "events",
+      "observed_sha256": "e4b90b4c73129f83528b93276bc49a1919c24397318c9217cf85a6dec9ed0b2a",
+      "canonical_sha256": "f06a38c4478649c656032501cbc7d28ecb87db033cb8d24968a97cd50a942834",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "f06a38c4478649c656032501cbc7d28ecb87db033cb8d24968a97cd50a942834"
+    },
+    {
+      "source": "first/13",
+      "shape": "events",
+      "observed_sha256": "3fd8a50a4937b2c0eb168661fdb1451e32231247032e229c50361580d9ea8f92",
+      "canonical_sha256": "17e4218cbf7c8d15a408767930c0f0480323620c5c56ce947adff327cbac138a",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "17e4218cbf7c8d15a408767930c0f0480323620c5c56ce947adff327cbac138a"
+    },
+    {
+      "source": "first/14",
+      "shape": "events",
+      "observed_sha256": "daf3c1a266df9b2f445fda2924c2b3f0a7a0b56a3010a546df41050e87dfc6ed",
+      "canonical_sha256": "3a57ec9e1c7e8b4919b8eaa53a83c48905453e2f7b63b4b02efd7b479cb1d557",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "3a57ec9e1c7e8b4919b8eaa53a83c48905453e2f7b63b4b02efd7b479cb1d557"
+    },
+    {
+      "source": "first/15",
+      "shape": "events",
+      "observed_sha256": "6f4bc4943bcefaa36d7376815af103986b83c52e08ab36a2b69aaf3febc89f4a",
+      "canonical_sha256": "656fdc67baaf662fa3414bf506565f09b63772eaf1111242c7e00d57eebedfdb",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "656fdc67baaf662fa3414bf506565f09b63772eaf1111242c7e00d57eebedfdb"
+    },
+    {
+      "source": "first/16",
+      "shape": "events",
+      "observed_sha256": "dfcac1053d2a33818e77fcd8a1c826c08f105936d9623a86463f0c0b8081e398",
+      "canonical_sha256": "9cfeefc7f053d5c1dabf575e2cce7a12a83461bf7bfed18aec3d10d311b8ade0",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "9cfeefc7f053d5c1dabf575e2cce7a12a83461bf7bfed18aec3d10d311b8ade0"
+    },
+    {
+      "source": "first/17",
+      "shape": "events",
+      "observed_sha256": "24059ec73186f2d257c9622c591d4225af310ba3e5c4ffff803d64020b457c7d",
+      "canonical_sha256": "be3f931fe24f8f982d8ecfff20477c6b0e97ccab341d03a789d544987ce5400c",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "be3f931fe24f8f982d8ecfff20477c6b0e97ccab341d03a789d544987ce5400c"
+    },
+    {
+      "source": "first/18",
+      "shape": "events",
+      "observed_sha256": "a8dd6fc6c7cd3bbe833f28791feb699e8c5152e4023c738a11cfc7b5dc41f32c",
+      "canonical_sha256": "a27216ea184b77c6ea3038b771129fa9e7791e58faed15d9e86a23597dcbc821",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "a27216ea184b77c6ea3038b771129fa9e7791e58faed15d9e86a23597dcbc821"
+    },
+    {
+      "source": "first/19",
+      "shape": "events",
+      "observed_sha256": "6b26094c7f816d74412bdea1070522ad7a2d6ebe977dc4d9825d8b4586d933a4",
+      "canonical_sha256": "3154a82c7b88d9440b444f90f0b2d071949f164a0a95092161d319417b135716",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "3154a82c7b88d9440b444f90f0b2d071949f164a0a95092161d319417b135716"
+    },
+    {
+      "source": "first/20",
+      "shape": "events",
+      "observed_sha256": "fbc9c8b528094d9380614d0ca071401e800fa98f966c9ccb6ceb33d203c7976e",
+      "canonical_sha256": "25349711ef271da43b97587fe79d0b93c5e6e84a3c855eed136e20a8d3d5b890",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "25349711ef271da43b97587fe79d0b93c5e6e84a3c855eed136e20a8d3d5b890"
+    },
+    {
+      "source": "first/21",
+      "shape": "events",
+      "observed_sha256": "7772ee0a91fef5d806530dedbb585125ccf5c73fab49b75a31ab032403300277",
+      "canonical_sha256": "91ef90881b700a2d749afbf7ef34631cff9f4121d74a55f4ff8404d0617e454b",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "91ef90881b700a2d749afbf7ef34631cff9f4121d74a55f4ff8404d0617e454b"
+    },
+    {
+      "source": "first/22",
+      "shape": "events",
+      "observed_sha256": "5d81a1cec36fa364714bde9108bd09d2e046676cf683cbafec127e5adbe29044",
+      "canonical_sha256": "f67cb128fafc62bd0750aa65602ecc7712a6a57f96e819df36cdbdb2fbc16e3f",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "f67cb128fafc62bd0750aa65602ecc7712a6a57f96e819df36cdbdb2fbc16e3f"
+    },
+    {
+      "source": "first/23",
+      "shape": "events",
+      "observed_sha256": "acdc15ec714bb18772fed4a591f3039f1138769b555997cb7509784b050a26e2",
+      "canonical_sha256": "4d8a0c3117f5d6f00426dd76652be5715bd64bfa90d138627cdc5f8b18983f99",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "4d8a0c3117f5d6f00426dd76652be5715bd64bfa90d138627cdc5f8b18983f99"
+    },
+    {
+      "source": "first/24",
+      "shape": "events",
+      "observed_sha256": "3ae3980fc7e41327c03173f94e7d8f183ef105dd4162b557c470c7d20ccb5699",
+      "canonical_sha256": "549435cee2791fe49819ffeb0595d4e2ca8c3799a6125da3b7e825df6491e3ff",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "549435cee2791fe49819ffeb0595d4e2ca8c3799a6125da3b7e825df6491e3ff"
+    },
+    {
+      "source": "first/25",
+      "shape": "events",
+      "observed_sha256": "d9781ecb31cb0da68e6f91d66226c834bf641f24db57b6e3e418d72dce16e3b5",
+      "canonical_sha256": "accf8b0d100cc15fcd42a7dbd375e26db1ad49210a38bc3423c6f5a75b94756c",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "accf8b0d100cc15fcd42a7dbd375e26db1ad49210a38bc3423c6f5a75b94756c"
+    },
+    {
+      "source": "first/26",
+      "shape": "events",
+      "observed_sha256": "5e7ff81f0c51839f7608cd8f665629be5c16d8edd04b20d73252d9d55e5a70dc",
+      "canonical_sha256": "23f60468181b12df31377394e9df609b3188d77fa6510939e50dbd333a015c12",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "23f60468181b12df31377394e9df609b3188d77fa6510939e50dbd333a015c12"
+    },
+    {
+      "source": "first/27",
+      "shape": "events",
+      "observed_sha256": "b6e27ce5caf349f413f61c3944cbda24104eb82cd61c7e35304775b289ddb8aa",
+      "canonical_sha256": "d043d9224f9321f873b375faedb8dda9f23b832634226c5a2942c677335d992c",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "d043d9224f9321f873b375faedb8dda9f23b832634226c5a2942c677335d992c"
+    },
+    {
+      "source": "first/28",
+      "shape": "events",
+      "observed_sha256": "062b27aa17ba8fda12a08a4ca44634bca981b8baaa90d34f63c48320c564c9de",
+      "canonical_sha256": "0e1d0e6ea5bccc34a6d490a2b8fcf4504515d8a9a32e574fce05c5ff577835f3",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "0e1d0e6ea5bccc34a6d490a2b8fcf4504515d8a9a32e574fce05c5ff577835f3"
+    },
+    {
+      "source": "first/29",
+      "shape": "events",
+      "observed_sha256": "02c5216134cc05e8aaa628b40bbc7984d9d8dc64152fc77d6535b7d1bd723fe7",
+      "canonical_sha256": "023fff0329d79541c5b9e4bbb81581f14467874b5bbef5e2abb6327c13164d79",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "023fff0329d79541c5b9e4bbb81581f14467874b5bbef5e2abb6327c13164d79"
+    },
+    {
+      "source": "first/30",
+      "shape": "events",
+      "observed_sha256": "39b7080f81d695e09845a3d3e37a3547e359e58eb293cbb0a9a61af0bea975a5",
+      "canonical_sha256": "860b7da72ba58ad99a51e65fd27a5f670bf7d2b7ddff25413cc93693ff7d49cd",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "860b7da72ba58ad99a51e65fd27a5f670bf7d2b7ddff25413cc93693ff7d49cd"
+    },
+    {
+      "source": "first/31",
+      "shape": "events",
+      "observed_sha256": "7fcc4f67068672ce08698802f82498cc59665d3631f0aaba7c575a3e3fda4d58",
+      "canonical_sha256": "678c0104b8190b371776a29339855ded2af2c968e6bd7e6748cff2bad4bd6606",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "678c0104b8190b371776a29339855ded2af2c968e6bd7e6748cff2bad4bd6606"
+    },
+    {
+      "source": "first/32",
+      "shape": "events",
+      "observed_sha256": "ac5e2fcb5c5081df1e582ddb81952d53448ef12e4ced6bfe003b111550b42bc4",
+      "canonical_sha256": "0c673ec550393c9cca06cb4856e6ecc19dd7d238885619b542a57a7e7c7f39dc",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "0c673ec550393c9cca06cb4856e6ecc19dd7d238885619b542a57a7e7c7f39dc"
+    },
+    {
+      "source": "first/33",
+      "shape": "events",
+      "observed_sha256": "6f8aeb48a65a897c78605cba2de8528c356f3d33d4f2eb55ccab72c2cc55b025",
+      "canonical_sha256": "3a10861b9f89c4d184b34a75212c9839e6e8dd2507fb0d958cc3200af11a9474",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "3a10861b9f89c4d184b34a75212c9839e6e8dd2507fb0d958cc3200af11a9474"
+    },
+    {
+      "source": "first/36",
+      "shape": "events",
+      "observed_sha256": "6f8aeb48a65a897c78605cba2de8528c356f3d33d4f2eb55ccab72c2cc55b025",
+      "canonical_sha256": "3a10861b9f89c4d184b34a75212c9839e6e8dd2507fb0d958cc3200af11a9474",
+      "previous_difference": "/update/task/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "3a10861b9f89c4d184b34a75212c9839e6e8dd2507fb0d958cc3200af11a9474"
+    },
+    {
+      "source": "second/2",
+      "shape": "events",
+      "observed_sha256": "b8782fd6a4eaa06a55cfd5c9d91fd0662c375ed15e723da6b96f7f455cc9bc77",
+      "canonical_sha256": "0cc23b4aad0d8f7eff0b3e2ef8231827fc4fcd132bc2db3a53b4f1ad36c98b53",
+      "previous_difference": "/item/workflow/tasks/0/title extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "0cc23b4aad0d8f7eff0b3e2ef8231827fc4fcd132bc2db3a53b4f1ad36c98b53"
+    },
+    {
+      "source": "math/3",
+      "shape": "events",
+      "observed_sha256": "85d9891be47cc69adb6e69968714fa4f3f4126141671335b6535c10d91dbbfd7",
+      "canonical_sha256": "20710a1a4ef26212782176d7169d35d5fb9ba03804d8ee4b91a66d2bb9958ff3",
+      "previous_difference": "/item/workflow/summary extra field",
+      "direct_saved_row": false,
+      "projected_sha256": "20710a1a4ef26212782176d7169d35d5fb9ba03804d8ee4b91a66d2bb9958ff3"
+    },
+    {
+      "source": "math/4",
+      "shape": "events",
+      "observed_sha256": "fe4ac2437c5e31fb7014ecbcb272a8d9e42f7a8645926b87ba1d5ece6c8aa984",
+      "canonical_sha256": "fe4ac2437c5e31fb7014ecbcb272a8d9e42f7a8645926b87ba1d5ece6c8aa984",
+      "previous_difference": null,
+      "direct_saved_row": false,
+      "projected_sha256": "fe4ac2437c5e31fb7014ecbcb272a8d9e42f7a8645926b87ba1d5ece6c8aa984"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "scope": "Omit unset workflow summary and thought title in ChatKit browser responses and SSE, preserve explicit titles and the management representation.",
+  "base_commit": "ef272e373033a697dd23adb2402b57daa7f66f38",
+  "base_engine": "2cfd5a7d678bf116641c76498f53e8e6d873792dc502753e509c2c5855731459",
+  "engine": "8e98e1a6b4b22999cb6f464e0455511233ecc95f1ac57650a188bb08e08fe98f",
+  "protocol": "f4b011b61fc68f29c8a6ba33a6e200c851f1619ba8a9df36f708cac77da61bc4",
+  "source_sha256": {
+    "src/server/chatkit_client.cpp": "85404076508e19676a7680572f533742b0cd152c72a620b24979fcc8491461e1",
+    "src/server/chatkit_thread_state.cpp": "4c1f94a5eea3c1ad43b1480d68004e0bb670c6df84ca55e96c99150666c3dd07",
+    "src/server/chatkit_workflow.cpp": "25e9df2706489e3fe545a42d4abf526f1f753fc5b703e82c81b566b5bce6daa6",
+    "src/server/chatkit_workflow.h": "ca88554857061d1de49edb182a4ccf656011e3c83c7255bbcfdf1e4457d82238"
+  },
+  "test_sha256": "df3f066743a98497407e6f0b209d9f0541c58c7627491093c161c8e09b52f307",
+  "prior_archive": "d34d4941e2357235f098f7a4e032c348da963e03daffb3232bfbb694257db00a",
+  "before": [
+    {
+      "name": "chatkit_browser_workflow_projects_optional_fields_in_older_items",
+      "outcome": "EXPECTED_REGRESSION",
+      "log_sha256": "be2b87298d559ec019c3af3fa3e435430b59282a4b7ac6a9748a714815592e2f"
+    },
+    {
+      "name": "chatkit_reasoning_workflow_updates_only_public_summaries",
+      "outcome": "EXPECTED_REGRESSION",
+      "log_sha256": "87a160e57ac52b89cb9e5897809e39d8974bb772694ddacb1cd0ef182ec91772"
+    }
+  ],
+  "after": [
+    {
+      "name": "chatkit_browser_workflow_projects_optional_fields_in_older_items",
+      "outcome": "PASS",
+      "log_sha256": "daaf932492ed3823d7e850fd66970911605e47632487e980736ac47c37772787"
+    },
+    {
+      "name": "chatkit_reasoning_workflow_updates_only_public_summaries",
+      "outcome": "PASS",
+      "log_sha256": "b29cc71ac4be4a8179e033bf14c5d192577ea7f6bdb16caa00b20dd5c0dd9332"
+    },
+    {
+      "name": "chatkit_open_workflow_resumes_before_original_tool_and_drops_pending_cancel",
+      "outcome": "PASS",
+      "log_sha256": "bcb9dab4f1437122762f0540edc3d1d55f28e092c507a15ce9136b15207b922f"
+    },
+    {
+      "name": "chatkit_generation_numbers_only_visible_citations_per_item_and_part",
+      "outcome": "PASS",
+      "log_sha256": "7ad1cbcaf2a9cee7ef10addec0d88f438d3893c5df9ecba6a4e02187c24fb1a6"
+    },
+    {
+      "name": "chatkit_browser_tool_outputs_preserve_json_values",
+      "outcome": "PASS",
+      "log_sha256": "19b748bbb2a04a0b4a5e8d38c932af8de43b1abad68504aa3bc77af532aec1cc"
+    },
+    {
+      "name": "chatkit_browser_message_omits_unset_options_and_preserves_tag_data",
+      "outcome": "PASS",
+      "log_sha256": "56338113b3935fcec70ca7ef9002e3933be76604912d384838e81d59c4356032"
+    }
+  ],
+  "compiler_warnings": 0,
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "model_starts": 0
+}

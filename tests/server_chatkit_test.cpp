@@ -1968,6 +1968,42 @@ Q4T_TEST(chatkit_generation_preserves_browser_and_management_citation_sources) {
   return true;
 }
 
+Q4T_TEST(chatkit_browser_workflow_projects_optional_fields_in_older_items) {
+  auto group = chatkit_detail::NewWorkflow(
+      Object({{"id", String("rs_legacy")}}), "cthr_legacy", 10);
+  auto& tasks = chatkit_detail::WorkflowTasks(group).array;
+  auto thought = chatkit_detail::PublicThought("Published step");
+  Set(&thought, "title", {});
+  tasks.push_back(thought);
+  Set(&thought, "title", String(""));
+  tasks.push_back(thought);
+  Set(&thought, "title", String("Read the receipt"));
+  tasks.push_back(thought);
+
+  const auto browser = chatkit_detail::ClientItem(group);
+  const auto* workflow = browser.Find("workflow");
+  Q4T_CHECK(workflow && !workflow->Has("summary"));
+  const auto& visible = workflow->GetArray("tasks")->array;
+  Q4T_CHECK(visible.size() == 3 && !visible[0].Has("title") &&
+            visible[0].GetString("content") == "Published step" &&
+            visible[0].GetString("status_indicator") == "none");
+  Q4T_CHECK(visible[1].Has("title") && visible[1].Find("title")->IsString() &&
+            visible[1].GetString("title").empty());
+  Q4T_CHECK(visible[2].GetString("title") == "Read the receipt");
+  Q4T_CHECK(tasks.front().Find("title")->IsNull() &&
+            group.Find("workflow")->Find("summary")->IsNull());
+
+  chatkit_detail::CloseWorkflow(group, 10);
+  const auto closed = chatkit_detail::ClientItem(group);
+  Q4T_CHECK(closed.Find("workflow")->Find("summary")->GetInt("duration", -1) ==
+            0);
+  chatkit_detail::ProjectManagementItem(&group);
+  const auto& managed = group.GetArray("tasks")->array;
+  Q4T_CHECK(managed.size() == 3 && managed[0].Find("heading")->IsNull() &&
+            managed[0].GetString("summary") == "Published step");
+  return true;
+}
+
 Q4T_TEST(chatkit_reasoning_workflow_updates_only_public_summaries) {
   using chatkit_detail::GenerationStream;
   Json response;
@@ -2041,6 +2077,11 @@ Q4T_TEST(chatkit_reasoning_workflow_updates_only_public_summaries) {
   Q4T_CHECK(observed.array[2].Find("update")->GetString("type") ==
             "workflow.task.updated");
   Q4T_CHECK(observed.array[3].Find("update")->GetInt("task_index") == 1);
+  Q4T_CHECK(!observed.array[0].Find("item")->Find("workflow")->Has("summary"));
+  for (size_t index : {1u, 2u, 3u}) {
+    const auto* task = observed.array[index].Find("update")->Find("task");
+    Q4T_CHECK(task && !task->Has("title") && task->Has("content"));
+  }
   Q4T_CHECK(observed.array[4].GetString("type") == "thread.item.done" &&
             OutputJson(*observed.array[4].Find("item")) == OutputJson(browser));
   Q4T_CHECK(observed.array[5].GetString("type") == "thread.item.added" &&

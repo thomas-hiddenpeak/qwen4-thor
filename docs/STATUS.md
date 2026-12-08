@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+ChatKit 浏览器现在省略未生成的工作流摘要和未命名任务的标题。旧线程读回、新建线程的 SSE 和管理接口均已核对。Thor 两档容量各完成 18 次请求，通过工具查询答出历史发行号 510，并答出算术对照 42。两档各捕获三次任务更新。官方浏览器序列化器复核了 74 个事件和 6 份页面，六版管理 SDK 另读回 24 次。候选待独立回退封包与设备登记。 [实机和客户端记录](evidence/serve-chatkit-workflow-browser-20261208/business.json)
+
 ChatKit 工具回填已通过主程序和独立回退程序的真实查询。四组原生 TLS 短验共 86 次客户端请求，都从 rev716 读出缺失工单、布尔值和嵌套对象的版本号。两份封包经默认服务入口又用 42 次请求完成六次查询，均读出 rev716 的相应字段并正常停止。两份候选包等待设备登记。 等待回填和已回填空值的浏览器条目都省略顶层 `output`，可由 `status` 区分。布尔值 `false` 和对象内部的 `null` 按原类型保留。项目管理接口对已完成的结果使用 JSON 字符串。 [主程序与客户端](evidence/serve-chatkit-tool-output-20261208/compatibility.json) · [独立回退](evidence/serve-chatkit-tool-output-20261208/fallback.json) · [两包默认入口](evidence/serve-chatkit-tool-output-20261208/managed-qualification.json)
 
 Thor 已登记 rev716 的 Realtime 凭据修复。主、回退服务均从默认入口签发凭据，模型应用更新后的会话预算并答出 `42`。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-realtime-credential-response-20261208/issued.json)

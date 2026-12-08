@@ -61,7 +61,7 @@ for (const group of groups) {
   const m = management.find(row => row.id === group.id);
   assert.equal(m.type, 'chatkit.task_group');
   assert.deepEqual(m.tasks.map(t => [t.type,t.heading,t.summary]),
-    group.workflow.tasks.map(t => [t.type,t.title,t.content]));
+    group.workflow.tasks.map(t => [t.type,t.title ?? null,t.content]));
 }
 const ids = final.data.map(row => row.id);
 assert.equal(new Set(ids).size, ids.length);

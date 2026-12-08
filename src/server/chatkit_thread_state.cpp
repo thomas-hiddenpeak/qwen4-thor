@@ -543,6 +543,12 @@ io::Json ClientItem(io::Json item) {
   }
   if (type == "task_group" && item.Has("workflow")) {
     Set(&item, "type", String("workflow"));
+    auto& workflow = Field(item, "workflow");
+    if (workflow.GetArray("tasks")) {
+      for (auto& task : Field(workflow, "tasks").array)
+        task = BrowserWorkflowTask(std::move(task));
+    }
+    OmitNullFields(&workflow);
     std::erase_if(item.object, [](const auto& field) {
       return field.first == "workflow_closed";
     });

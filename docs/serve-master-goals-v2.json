@@ -1710,6 +1710,12 @@
         "managed": "evidence/serve-chatkit-tool-output-20261208/managed-qualification.json",
         "qualification": "evidence/serve-chatkit-tool-output-20261208/packages.json",
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
       }
     },
     {
@@ -5751,6 +5757,12 @@
         "managed": "evidence/serve-chatkit-tool-output-20261208/managed-qualification.json",
         "qualification": "evidence/serve-chatkit-tool-output-20261208/packages.json",
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
       }
     },
     {
@@ -12682,6 +12694,12 @@
         "managed": "evidence/serve-chatkit-tool-output-20261208/managed-qualification.json",
         "qualification": "evidence/serve-chatkit-tool-output-20261208/packages.json",
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
       }
     },
     {
@@ -17190,6 +17208,12 @@
         "managed": "evidence/serve-chatkit-tool-output-20261208/managed-qualification.json",
         "qualification": "evidence/serve-chatkit-tool-output-20261208/packages.json",
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
       }
     },
     {
@@ -19683,6 +19707,12 @@
         "managed": "evidence/serve-chatkit-tool-output-20261208/managed-qualification.json",
         "qualification": "evidence/serve-chatkit-tool-output-20261208/packages.json",
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_two_native_profiles_pending_independent_package_and_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json"
       }
     },
     {
