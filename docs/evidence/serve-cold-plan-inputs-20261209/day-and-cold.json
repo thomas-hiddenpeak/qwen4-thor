@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "source": "9a74612eacfb59eb784c205f00dae13f82cab8b5",
+  "package_manifest_sha256": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
+  "native_source": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+  "before": {
+    "source": "432e94d32450597b662a3de421e0bbd0a6db6087",
+    "missing_document_after_state_initialization": true,
+    "same_path_retry_refused": true,
+    "first_failure_sha256": "ff680a0497d39e14b0ff64af9c8a314c779de7d95573aaf13c2472aeec722af2",
+    "retry_failure_sha256": "cf00645b5276019e76807e96eadc2decaa5f665faaf438fde97cff74b2801388"
+  },
+  "after": {
+    "missing_required_document_created_output": false,
+    "retry_at_original_path_passed": true,
+    "past_version_report_present": false
+  },
+  "day": {
+    "plan_sha256": "025d5822b49e5ccc519aacce12cebe4b2b8537032ae3f8791f295fd0a0196245",
+    "operator_sha256": "5cd4320848e19af3a84adfd93b492eea00593240ddcfae4a184a7441e883f7bd",
+    "handoff_sha256": "98501bebcfb7ba1c8afc371bfedd702db9500b7e63d106bee40802c3a2163974",
+    "profile": "day",
+    "version": 3,
+    "source_files": 751,
+    "prepared_files_unchanged": 29,
+    "previous_source": "bba1f3f1edbcc81000a8dcb4cde75d5ff2239ab5",
+    "preserved_fields": [
+      "requests",
+      "limits",
+      "seconds",
+      "interval",
+      "audio_cycles",
+      "audio_roundtrip",
+      "day_run_owner"
+    ],
+    "duration_seconds_planned": 86400,
+    "audio_pairs_planned": 25,
+    "check": {
+      "source_verified": true,
+      "model_actions": 0
+    },
+    "hours_executed": 0,
+    "owned_by": "user"
+  },
+  "cold": {
+    "plan_sha256": "5600a9648b1dc6dc3c838f688853b5ff9edba0a3de1fc2977611e30f435cd7b1",
+    "source_files": 746,
+    "prepared_files_unchanged": 23,
+    "privileged_check": true,
+    "model_actions": 0,
+    "actual_fault_executed": false,
+    "request_sha256": "ab46bd073472da6642ed7a4d5a069ebfa0fac37f27804b8a6f2caf9d185d4112"
+  },
+  "cpu": {
+    "ordinary_unique_tests": 42,
+    "admin_unique_tests": 2,
+    "initial_missing_test_fixture": "docs/evidence/serve-pressure-20261103/execution/business/final/final-resources.json",
+    "only_affected_test_rerun": "test_metrics_use_operations_listener_and_reject_unusable_snapshot",
+    "source_hashes": 1426,
+    "inventory_mutations": 41
+  },
+  "model_starts": 0,
+  "production_files_unchanged": 6,
+  "separate_host_observation": {
+    "at": "2026-12-09T03:19:43+08:00",
+    "profile": "thor-openrm-595.78-linux-6.8.12-1021-v1",
+    "character_nodes_checked": 12,
+    "holder_process_count": 0,
+    "driver_user_references": 0,
+    "launch_authorized": false
+  },
+  "sealed_service_scope": {
+    "primary": {
+      "manifest_sha256": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
+      "manifest_entries": 178,
+      "native_inputs": 86,
+      "affected_shipped_source": []
+    },
+    "fallback": {
+      "manifest_sha256": "8c5d42ff70804f324f8cb5e2d5195bc9b195a5ee7de52f2d1b4b84b648fd69fa",
+      "manifest_entries": 178,
+      "native_inputs": 86,
+      "affected_shipped_source": []
+    }
+  }
+}
