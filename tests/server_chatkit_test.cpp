@@ -1508,6 +1508,47 @@ Q4T_TEST(chatkit_image_domains_bind_from_an_owner_deployment_file) {
   return true;
 }
 
+Q4T_TEST(chatkit_action_notice_preserves_present_titles) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const std::string thread = "cthr_notice";
+  const auto handlers = Object(
+      {{"notify", String("text({notices:actionContext.action.payload})")}});
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(SeedActionThread(objects, access, thread, handlers, &grant));
+  const auto dispatch = [&](Json notices) {
+    auto params = Object(
+        {{"thread_id", String(thread)},
+         {"action", Object({{"type", String("notify")},
+                            {"payload", std::move(notices)}})}});
+    return chatkit_detail::DispatchAction(objects, access, grant, params, true,
+                                          {});
+  };
+  const auto notice = Object({{"level", String("info")},
+                              {"message", String("Record available")}});
+  Json missing = notice, cleared = notice, empty = notice, titled = notice;
+  Set(&cleared, "title", {});
+  Set(&empty, "title", String(""));
+  Set(&titled, "title", String("Project record"));
+  const auto result = dispatch(Array({missing, cleared, empty, titled}));
+  Q4T_CHECK(result.ok() && result.value.IsArray() &&
+            result.value.array.size() == 4);
+  const auto& items = result.value.array;
+  for (const auto& item : items)
+    Q4T_CHECK(item.GetString("type") == "notice" &&
+              item.GetString("level") == "info" &&
+              item.GetString("message") == "Record available");
+  Q4T_CHECK(!items[0].Has("title") && !items[1].Has("title"));
+  Q4T_CHECK(items[2].Find("title") && items[2].Find("title")->IsString() &&
+            items[2].GetString("title").empty());
+  Q4T_CHECK(items[3].GetString("title") == "Project record");
+  Json invalid = notice;
+  Set(&invalid, "title", Number(7));
+  Q4T_CHECK(dispatch(Array({missing, invalid})).http_status == 502);
+  return true;
+}
+
 Q4T_TEST(chatkit_actions_bind_owner_and_commit_state_with_widget) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

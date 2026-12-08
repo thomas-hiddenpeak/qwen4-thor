@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+本次工作流与表单的两份封包均在通知标题修复前构建。合并两项源码后，10 项针对性 CPU 检查通过，已核对实际使用的合并测试文件和运行时源码树。自定义动作通知省略空标题的行为仍待在发行包中验证。 [源码与封包身份](evidence/serve-chatkit-workflow-browser-20261208/forms-notice-source-integration.json)
+
 ChatKit 工作流与表单在主程序、独立回退程序的两档容量共执行 144 条业务请求，两份托管包通过各自的默认入口再执行 72 条。每组都用严格 JSON 对象返回工具实际读到的发行号 510，保留了用户提交的表单值和原始管理记录，独立 Chat 均答 42。 物理登记待发布。 [容量业务](evidence/serve-chatkit-workflow-browser-20261208/forms-native.json) · [默认服务](evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json) · [主包和回退包](evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json)
 
 独立诊断程序在主容量下完成一次真实工具发起请求。加载 MTP 时，一次 1,600 MiB 的 cudaMalloc 耗时 1.838 秒。按模型张量头与源码中两次相邻分配的尺寸和顺序，该调用对应 512 个专家的 BF16 下投影权重。7 次采样在该调用期间观察到 NVML 等待 NVIDIA 资源管理器读锁，其中一次同时采到模型线程直接规整内存。首请求期间一次 6,524,928 字节的异步分配也与一次读锁等待重合。46 次 NVML 查询全部成功，最慢 1.762 秒。前两次超时的持锁方仍待定位，设备继续使用 rev720。 [调用区间、内核栈与真实响应](evidence/serve-chatkit-workflow-browser-20261208/fallback-allocator-observation.json)
@@ -17,6 +19,8 @@ rev720 停服期间，浏览器工作流候选在同一租约内完成主、轻�
 在 35 个历史测试线程中，两个已回答的结构化表单向浏览器多发了空的 `description`。待答表单还会多发空的 `answer`。修复只处理浏览器表示，保留显式空字符串和布尔值，管理接口仍可读回原始工具参数和结果。修复后，29 组业务记录中的 115 个条目全部与官方序列化一致，115 个管理条目也与修复前一致。旧库复现 4 项失败，新库通过 8 项针对性 CPU 检查。工作流与表单将共用同一轮主程序和独立回退实机短验。 [表单与历史线程核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
 
 ChatKit 浏览器现在省略未生成的工作流摘要和未命名任务的标题。旧线程读回、新建线程的 SSE 和管理接口均已核对。Thor 两档容量各完成 18 次请求，通过工具查询答出历史发行号 510，并答出算术对照 42。两档各捕获三次任务更新。官方浏览器序列化器复核了 74 个事件和 6 份页面，六版管理 SDK 另读回 24 次。候选待独立回退封包与设备登记。 [实机和客户端记录](evidence/serve-chatkit-workflow-browser-20261208/business.json)
+
+ChatKit 浏览器通知现在会省略缺失或显式为 null 的标题，同时保留空字符串和实际标题。在本机用签发的会话运行自定义动作，旧库在第 3 个 SSE 对象多发了 title，修复后的全部 5 个对象与官方序列化一致。传入数字标题时，两版都返回 502。该动作无需启动模型，设备发行仍为 rev720。 [原始 SSE 与官方回放](evidence/serve-chatkit-action-notice-20261208/receipt.json)
 
 Thor 已登记 rev720 。主包与独立回退包的 ChatKit 默认入口均已验证工具回填、跨客户隔离及三次真实发行记录查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-tool-output-20261208/issued.json)
 

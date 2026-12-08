@@ -1,0 +1,31 @@
+{
+  "native_checks": 10,
+  "native_runtime_source": "8a5a39ff31ec9348a1635dc713bde183368250db",
+  "packages": {
+    "primary": "8a5a39ff31ec9348a1635dc713bde183368250db",
+    "fallback": "9b29786c344390879eb56670a62be1f8ae0342df"
+  },
+  "integration": {
+    "native_commit": "8a5a39ff31ec9348a1635dc713bde183368250db",
+    "notice_commit": "3854c42413af96e033108585c58919289af8b6fe",
+    "integrated_runtime_source": "b9ee62dd725fdbdd4280ed4fbacc415d251be297",
+    "suite": "ddb5ba863092468ee3779914da755283561897091ca67e20da87826a846b9075",
+    "notice_object": "85107ed4caa44da42a713a5c55c1599130b6111d49d4837cc05434f45706cdb7",
+    "native_library": "257a0f1a11eac6e7cfc199e33b48c6914c36f1ca7480acfe2d83465500ce09c9",
+    "private_executable": "e5c34e1a5085a17c7e8867cdf045e63e7d34e47f8183fbc4fb37bb42b4493a02",
+    "results": {
+      "chatkit_browser_workflow_projects_optional_fields_in_older_items": "daaf932492ed3823d7e850fd66970911605e47632487e980736ac47c37772787",
+      "chatkit_reasoning_workflow_updates_only_public_summaries": "b29cc71ac4be4a8179e033bf14c5d192577ea7f6bdb16caa00b20dd5c0dd9332",
+      "chatkit_structured_answers_keep_browser_and_management_identity": "ad1ee8000718956b7b7cb2ddcef52879fbddd389fb77976e1dfff846ce7c42bf",
+      "chatkit_stored_forms_preserve_present_descriptions_and_skips": "7e772b954773dba4f3ba7396b785827b39463b9f1495aaa6d0e8effa030b56a0",
+      "chatkit_open_workflow_resumes_before_original_tool_and_drops_pending_cancel": "bcb9dab4f1437122762f0540edc3d1d55f28e092c507a15ce9136b15207b922f",
+      "chatkit_generation_numbers_only_visible_citations_per_item_and_part": "7ad1cbcaf2a9cee7ef10addec0d88f438d3893c5df9ecba6a4e02187c24fb1a6",
+      "chatkit_browser_tool_outputs_preserve_json_values": "19b748bbb2a04a0b4a5e8d38c932af8de43b1abad68504aa3bc77af532aec1cc",
+      "chatkit_browser_message_omits_unset_options_and_preserves_tag_data": "56338113b3935fcec70ca7ef9002e3933be76604912d384838e81d59c4356032",
+      "chatkit_action_notice_preserves_present_titles": "7c8587b9b8349bbd1b0bdf2e00ac68c7bf6127ebfcc763a884850ae5cac074b3",
+      "chatkit_actions_bind_owner_and_commit_state_with_widget": "05df6babb71ff0eaf6a1e0c74a477d2217be5e5c4fdde8aa635db8a8b2bf0904"
+    },
+    "model_starts": 0
+  },
+  "package_notice_qualification": "pending"
+}
