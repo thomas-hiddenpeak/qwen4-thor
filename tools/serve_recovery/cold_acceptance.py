@@ -15,7 +15,6 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
-import tempfile
 import time
 
 sys.dont_write_bytecode = True
@@ -83,26 +82,13 @@ def reviewed_package(origin, bundle, engine, native_source_commit=None):
 
 
 def initialize_plan(out, plan, service, engine):
-    # Service identity includes the absolute state path and inode. Initialize
-    # in its final directory only after all read-only inputs have been checked.
     receipt = plan['package']
-    out.mkdir(mode=0o700, parents=True)
-    created = out.lstat()
-    try:
+    with LEGACY['preparation_directory'](out) as created:
         initialized = service.initialize(receipt['package'], receipt['manifest_sha256'], out/'state')
         prepared = dict(plan, service_id=initialized['service_id'],
                         runtime_uid=created.st_uid, runtime_gid=created.st_gid)
         engine.save(out/'receipt.json', receipt)
         engine.save(out/'plan.json', prepared)
-    except BaseException as error:
-        try:
-            if os.path.samestat(created, out.lstat()):
-                failed = tempfile.mkdtemp(prefix=out.name+'.failed-', dir=out.parent)
-                out.rename(failed)
-                error.add_note('Incomplete cold preparation retained at '+failed)
-        except OSError as cleanup:
-            error.add_note(f'Could not preserve the incomplete preparation separately: {cleanup}')
-        raise
     return prepared
 
 

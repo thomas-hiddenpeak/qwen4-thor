@@ -19,6 +19,73 @@ from tools.serve_soak import native_report as report
 from tools.serve_soak import native_stage as stage
 
 
+class PreparationTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.out = self.root/'.q4t-work/day'
+        self.package = self.root/'package'
+        self.receipt = dict(package=str(self.package), manifest_sha256='a'*64)
+
+    def test_project_document_is_checked_before_allocating_service_state(self):
+        from tools.serve_service import package
+        self.package.mkdir()
+        (self.package/'engine').mkdir()
+        package.save(self.package/'gateway-policy.json', dict(listen_host='127.0.0.1'))
+        package.save(self.package/'engine/client-policy.json', dict(clients=[
+            dict(id='alpha', requests_per_minute=30, tokens_per_minute=6000)]))
+        service = mock.Mock()
+        modules = (SimpleNamespace(NATIVE_SOURCES=set()), None, None, None, service, package)
+        def git(argv, **options):
+            if 'status' in argv: return b''
+            if 'ls-files' in argv: return ''
+            self.fail(argv)
+        reviewed = lambda *_: (dict(ingress_mode='native', tls=False), self.receipt)
+        with mock.patch.object(stage, 'ROOT', self.root), \
+             mock.patch.dict(stage.LEGACY, load_modules=lambda: modules), \
+             mock.patch.object(stage.subprocess, 'check_output', side_effect=git), \
+             mock.patch.object(stage.runpy, 'run_path', return_value=dict(reviewed_package=reviewed)):
+            with self.assertRaises(FileNotFoundError) as failure:
+                stage.prepare(SimpleNamespace(package=self.package, output=self.out, model='test',
+                                              profile='day', audio=False))
+        self.assertEqual(Path(failure.exception.filename), self.root/contract.DOCUMENT)
+        self.assertFalse(self.out.exists())
+        service.initialize.assert_not_called()
+
+    def test_failed_handoff_preserves_state_and_retry_publishes_plan_last(self):
+        from tools.serve_recovery import outer_manager
+        from tools.serve_service import package
+        plan = dict(package=self.receipt, output=str(self.out), day_run_owner='user')
+        def initialize(_package, _digest, state):
+            state.mkdir()
+            return dict(service_id='service')
+        service = SimpleNamespace(initialize=initialize)
+        self.enterContext(mock.patch.object(outer_manager, 'initialize'))
+        configure = self.enterContext(mock.patch.object(outer_manager, 'configure'))
+        with self.assertRaisesRegex(OSError, 'handoff store failed'):
+            stage.initialize_plan(self.out, plan, service, SimpleNamespace(
+                save=mock.Mock(side_effect=OSError('handoff store failed'))))
+        failed, = self.out.parent.glob('day.failed-*')
+        self.assertTrue((failed/'state').is_dir())
+        self.assertFalse((failed/'plan.json').exists())
+        self.assertFalse(self.out.exists())
+        writes = []
+        def write(path, value):
+            writes.append(path.name)
+            package.save(path, value)
+        stage.initialize_plan(self.out, plan, service, SimpleNamespace(save=write))
+        self.assertEqual(writes, ['handoff.json', 'plan.json'])
+        self.assertEqual(package.read(self.out/'plan.json'), dict(plan, service_id='service'))
+        handoff = package.read(self.out/'handoff.json')
+        self.assertEqual(handoff['plan'], str(self.out/'plan.json'))
+        for operation in ('status', 'stop'):
+            self.assertEqual(handoff[operation], [str(self.package/'bin/q4t'), 'service',
+                             operation, '--state', str(self.out/'state')])
+        self.assertTrue(handoff['user_runs_day'])
+        self.assertFalse(handoff['automatically_started'])
+        self.assertFalse(handoff['persistent_service_installed'])
+        configure.assert_called_with(self.out/'state', self.package, 'a'*64, enabled=True)
+
+
 class ContractTests(unittest.TestCase):
     def plan(self, profile='short'):
         return dict(version=1, scenario='native_soak_'+profile,

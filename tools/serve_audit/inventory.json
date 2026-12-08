@@ -5145,7 +5145,7 @@
     "tools/serve_gateway/gateway.py": "41cf46a51f0939df2fe50ad1dfd5205b6f4c41e4dcef41fa3c62c61625ae89a0",
     "tools/serve_host/native.py": "e79c3523879c90adba893c69ced359c2eef8dd3c7b6f53615610f3f4c00ca8c3",
     "tools/serve_recovery/__init__.py": "33c953cdec79c42cfed4cc996815e673ad3084470aa0dfbcb6077077617463d7",
-    "tools/serve_recovery/acceptance.py": "bd787667507611e1e823a89f62395690d97aa67644d8bf8b4a97e2029ff25db9",
+    "tools/serve_recovery/acceptance.py": "405d4d1f8ff78061738aa973bbad8ffc858f4ffc4feeae601e8715e302f3f4f5",
     "tools/serve_recovery/acceptance_owner.py": "2da6981b72904f80638a6f81d38e56c9301d42a143db36b264d3d4bc8205f3fb",
     "tools/serve_recovery/access_control.py": "3f65d1257735880343990cca6e5c16409ab18b60a707bd901ff0a0dd4c957b1a",
     "tools/serve_recovery/access_io.py": "f41f73140426ecbc9968874e123cb7159bdefeb1b89c207cf9ba2bc3fe3102f0",
@@ -5156,7 +5156,7 @@
     "tools/serve_recovery/build_tools.py": "01719007624aadaa2837f71854e6dc1f9de912a80a8036d79629f5e9ed1c22cc",
     "tools/serve_recovery/bundle.py": "5c81343e292005e439400f87ead7161931cdd396e9281491bd7b6b163d6d38da",
     "tools/serve_recovery/child.py": "2e2f579ec0df2497892532e71a9d585eefb5a92323ac3d7697bd4ff9919e3fda",
-    "tools/serve_recovery/cold_acceptance.py": "dd1815813bae1e04fd04ffa84796832ed61032c176a4c2f31f825db586d9930f",
+    "tools/serve_recovery/cold_acceptance.py": "4759c802695d1b4ba10cedc4e4a36301d3afabfb6981bd1f9b23904d886941ab",
     "tools/serve_recovery/cold_admission.py": "f5d449ee8b45963906de91a3cdee8c7c168243dbac8b8393185feb5d86b8ee72",
     "tools/serve_recovery/cold_authority.py": "2243d2e0d2828e70d7e0431869ce270673bd2f75cde4712675214db9f6542807",
     "tools/serve_recovery/cold_channel.py": "e27649148f17f667aa105046c5d84f7817a78f213f584c7c39488239f1fe130f",
@@ -5360,7 +5360,7 @@
     "tools/serve_soak/native_contract.py": "94bf0c199143f642301adedcb91f8df611fbe6f571e9b6a98613f08b479d5cd7",
     "tools/serve_soak/native_observations.py": "227997f9dac2b021ae173fef18f052f8248d1d1f17c9dc7a6f479c7793686ea1",
     "tools/serve_soak/native_report.py": "d1e4eba7cc707df1b9628dbdc88e2e5fe805a0b998fcabe630c5ba5ebaa658d9",
-    "tools/serve_soak/native_stage.py": "25d47fb68785dc9862e0fac649b3de998634b4f1fbf19b9a870d34528da96dd2"
+    "tools/serve_soak/native_stage.py": "722667daba1fe15f4035f0064f868d7eefbbb58f0e32b488a7570d233dc3b434"
   },
   "input_contract_review": "docs/SERVE_INPUT_CONTRACT_2026-11-02.md",
   "resource_review": "docs/SERVE_RESOURCE_BOUNDARIES_2026-11-02.md",

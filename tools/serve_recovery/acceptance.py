@@ -6,6 +6,7 @@ they are never dependencies of the deployable service bundle.
 """
 import argparse
 import copy
+from contextlib import contextmanager
 from dataclasses import asdict
 import errno
 import fcntl
@@ -22,6 +23,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 import types
@@ -50,6 +52,24 @@ def save(path, value):
         json.dump(value, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
     temporary.replace(path)
+
+
+@contextmanager
+def preparation_directory(out):
+    '''Claim a new output at the final path required by the service identity.'''
+    out.mkdir(mode=0o700, parents=True)
+    created = out.lstat()
+    try:
+        yield created
+    except BaseException as error:
+        try:
+            if os.path.samestat(created, out.lstat()):
+                failed = tempfile.mkdtemp(prefix=out.name+'.failed-', dir=out.parent)
+                out.rename(failed)
+                error.add_note('Incomplete preparation retained at '+failed)
+        except OSError as cleanup:
+            error.add_note(f'Could not preserve the incomplete preparation separately: {cleanup}')
+        raise
 
 
 class Budget:
