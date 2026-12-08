@@ -28,7 +28,15 @@ async function sdkFetch(resource, options) {
   const reply = await fetch(resource, options);
   const trace = reply.headers.get('x-request-id');
   assert.match(trace ?? '', /^req-[a-f0-9]{32}$/);
-  sdkCalls.push({path:url.pathname, status:reply.status, trace});
+  const call = {path:url.pathname, status:reply.status, trace};
+  if (url.pathname.endsWith('/items') && reply.ok) {
+    const raw = Buffer.from(await reply.clone().arrayBuffer());
+    assert.ok(raw.length > 0 && raw.length <= 1048576);
+    call.capture = 'management.json';
+    call.sha256 = createHash('sha256').update(raw).digest('hex');
+    writeFileSync(join(p.output, call.capture), raw, {flag:'wx', mode:0o600});
+  }
+  sdkCalls.push(call);
   return reply;
 }
 const client = apiKey => new OpenAI({
@@ -114,6 +122,7 @@ await assert.rejects(peer.beta.chatkit.threads.retrieve(thread),e=>e.status===40
 await owner.files.delete(file.id);
 assert.equal(captures.length,6);
 assert.equal(sdkCalls.length,6);
+assert.equal(sdkCalls.filter(call=>call.capture==='management.json').length,1);
 assert.equal(new Set([...captures,...sdkCalls].map(c=>c.trace)).size,12);
 console.log(JSON.stringify({status:'PASS',version,revision,answer,widget_id:widget.id,thread,
   sdk_calls:sdkCalls,browser_calls:captures,notice_shapes:4,raw_management_retained:true,cross_client_status:404}));
