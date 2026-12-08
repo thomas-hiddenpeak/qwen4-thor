@@ -87,6 +87,26 @@ class ResponseEventCoverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Terminal compaction'):
             matrix.verify_compact_reader(self.cases['compaction'][2], capture)
 
+    def test_sealed_readers_reproduce_the_source_observations(self):
+        issued = json.loads((self.directory / 'sealed-readers.json').read_bytes())
+        receipt = matrix.checked_bytes(self.directory / 'receipt.json', issued['source_receipt_sha256'])
+        expected_reader = json.loads(receipt)['readers_sha256']['tools/serve_responses/compact_client.py']
+        self.assertEqual(issued['original_sse_sha256'], matrix.digest(self.cases['compaction'][1]))
+        primary, rollback = issued['roles']['primary'], issued['roles']['fallback']
+        self.assertNotEqual(primary['binary'], rollback['binary'])
+        self.assertNotEqual(primary['manifest'], rollback['manifest'])
+        python_sdks = {v for v in self.spec['sdk_versions'] if v.startswith('python-')}
+        for role in (primary, rollback):
+            self.assertEqual(role['client_sha256'], expected_reader)
+            self.assertEqual(set(role['receipts']), python_sdks)
+            for sdk, observed in role['receipts'].items():
+                data = self.sdk[sdk]['compact_reader']
+                encoded = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+                self.assertEqual(observed['observed_sha256'], matrix.digest(encoded.encode()))
+                self.assertEqual(observed['frames'], len(self.cases['compaction'][2]))
+        self.assertEqual(issued['requests'], 2 * len(python_sdks))
+        self.assertEqual(issued['model_starts'], 0)
+
     def test_current_method_csv_matches_default_generator(self):
         guide = (self.root / 'docs/SDK_METHOD_COMPATIBILITY.md').read_text()
         self.assertIn(f'[下载当前 CSV](evidence/{LATEST_CAMPAIGN}/matrix.csv)', guide)

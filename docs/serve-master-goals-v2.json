@@ -4553,7 +4553,9 @@
           "3.55.1"
         ],
         "capture": "evidence/serve-compaction-business-20261109/automatic.wire",
-        "device_registration": "pending"
+        "device_registration": "pending",
+        "sealed_pair": "evidence/serve-responses-event-coverage-20261209/sealed-readers.json",
+        "sealed_reader_requests": 8
       }
     },
     {
@@ -12844,7 +12846,9 @@
         "stock_replay_requests": 72,
         "compact_reader_requests": 4,
         "source": "12 retained Thor captures, including two reframed event lists",
-        "fresh_model_starts": 0
+        "fresh_model_starts": 0,
+        "sealed_pair": "evidence/serve-responses-event-coverage-20261209/sealed-readers.json",
+        "sealed_reader_requests": 8
       }
     },
     {

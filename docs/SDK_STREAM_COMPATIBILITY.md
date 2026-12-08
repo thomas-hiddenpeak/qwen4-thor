@@ -171,6 +171,8 @@ with raw.parse(to=Stream[CompactStreamEvent]) as stream:
 
 逐事件表使用 12 条既有 Thor 记录。10 条保留原始 SSE，另外两条分别从已保存的解释器 SDK 事件和失败响应的持久化日志重新装帧。四版 Python 和两版 Node 通过公开的 `responses.create(stream=True)` 各读取全部记录，共 72 个本机 HTTP 请求。另有四个请求验证项目压缩读取器。每个结果都与源事件核对类型、序号和传输字段。对于记录中的 `error`，Node 7.47.0 抛出保留原始错误码和消息的 API 异常，其余五版返回事件。JavaScript 记录的是运行时对象。[源记录和摘要](evidence/serve-responses-event-coverage-20261209/sources.json) · [兼容矩阵](evidence/serve-responses-event-coverage-20261209/matrix.csv) · [验证回执](evidence/serve-responses-event-coverage-20261209/receipt.json)
 
+主包和独立回退包各自封存了相同的读取器。隔离的 Python 进程从每包实际的 `engine/clients` 路径导入模块，四版 SDK 分别重放原始 111 帧，共 8 个额外的本地 HTTP 请求。每次观察到的类型和载荷都与源码回执逐项相同。[封包与读取回执](evidence/serve-responses-event-coverage-20261209/sealed-readers.json)
+
 当前记录覆盖 44/59 种事件。剩余 15 种涉及 Responses 音频与转录（4）、图像生成（4）、MCP 失败（2）、shell 命令与输出（5）。这些行显示 `no_capture`。在仓库根目录运行以下命令可用已经发布的回执重建矩阵。
 
 ```bash

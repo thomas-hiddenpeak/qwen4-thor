@@ -1,6 +1,6 @@
 # 当前状态（2026-12-09）
 
-Responses 已有 59 种事件与六版官方 SDK 的逐项对照。12 条实机记录经 72 个本机 SDK 请求读到 44 种事件。两版旧 Python SDK 将压缩进度构造成音频事件，修复后的项目读取器在四版 Python 中均保留正确类型及终态压缩项。读取器已完成源码短验，设备发行登记另行记录。[逐事件兼容说明](SDK_STREAM_COMPATIBILITY.md#responses-压缩进度与逐事件验证)
+Responses 已有 59 种事件与六版官方 SDK 的逐项对照。12 条实机记录经 72 个本机 SDK 请求读到 44 种事件。两版旧 Python SDK 将压缩进度构造成音频事件，修复后的项目读取器在四版 Python 中均保留正确类型及终态压缩项。主包和独立回退包中的读取器各通过四版 Python 的原始 SSE 复核，设备发行登记仍待交接。[逐事件兼容说明](SDK_STREAM_COMPATIBILITY.md#responses-压缩进度与逐事件验证)
 
 rev724 实机在 67 个输出 token 时返回正常工具调用，预算降至 66 时仍返回完整参数和 `length`。Python 读取 JSON、Node 读取 SSE，均保留该调用且执行次数为零。正常调用读出项目发行号 722，模型按工具结果续答。主包与独立回退包的客户端安装各通过 10 次原始响应回放。 当前验证覆盖源码与两份客户端安装，设备默认版本另行登记。 [五条实机请求与回放](evidence/serve-chat-tool-budget-20261209/business.json)
 
