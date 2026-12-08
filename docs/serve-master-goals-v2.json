@@ -5801,13 +5801,16 @@
         "issued": "evidence/serve-chatkit-workflow-browser-20261208/issued.json"
       },
       "chatkit_action_notice_20261208": {
-        "state": "native_http_verified_device_issue_pending",
-        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
+        "state": "both_managed_packages_verified_device_issue_pending",
+        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json",
+        "qualified_notice_captures": "evidence/serve-chatkit-widget-serialization-20261209/business.json"
       },
       "chatkit_widget_serialization_20261209": {
-        "state": "native_and_rollback_builds_verified_device_business_pending",
+        "state": "two_measured_engines_and_managed_packages_registration_pending",
         "evidence": "evidence/serve-chatkit-widget-serialization-20261209/targeted.json",
-        "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json"
+        "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json",
+        "business": "evidence/serve-chatkit-widget-serialization-20261209/business.json",
+        "packages": "evidence/serve-chatkit-widget-serialization-20261209/packages.json"
       }
     },
     {
@@ -12765,13 +12768,16 @@
         "issued": "evidence/serve-chatkit-workflow-browser-20261208/issued.json"
       },
       "chatkit_action_notice_20261208": {
-        "state": "native_http_verified_device_issue_pending",
-        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
+        "state": "both_managed_packages_verified_device_issue_pending",
+        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json",
+        "qualified_notice_captures": "evidence/serve-chatkit-widget-serialization-20261209/business.json"
       },
       "chatkit_widget_serialization_20261209": {
-        "state": "native_and_rollback_builds_verified_device_business_pending",
+        "state": "two_measured_engines_and_managed_packages_registration_pending",
         "evidence": "evidence/serve-chatkit-widget-serialization-20261209/targeted.json",
-        "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json"
+        "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json",
+        "business": "evidence/serve-chatkit-widget-serialization-20261209/business.json",
+        "packages": "evidence/serve-chatkit-widget-serialization-20261209/packages.json"
       }
     },
     {
@@ -17331,9 +17337,11 @@
         "managed_evidence": "evidence/serve-guardian-stop-cleanup-20261209/managed.json"
       },
       "chatkit_widget_serialization_20261209": {
-        "state": "native_and_rollback_builds_verified_device_business_pending",
+        "state": "two_measured_engines_and_managed_packages_registration_pending",
         "evidence": "evidence/serve-chatkit-widget-serialization-20261209/targeted.json",
-        "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json"
+        "native_builds": "evidence/serve-chatkit-widget-serialization-20261209/native-pair.json",
+        "business": "evidence/serve-chatkit-widget-serialization-20261209/business.json",
+        "packages": "evidence/serve-chatkit-widget-serialization-20261209/packages.json"
       }
     },
     {
