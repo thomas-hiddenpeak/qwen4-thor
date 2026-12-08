@@ -1,0 +1,256 @@
+{
+  "retained": {
+    "acceptance_sha256": "ed742ed484a3694d316c805c808b81ae2002b035cf5c758fa1fbed92311d4937",
+    "witnesses": {
+      "primary": "a2ab90e0fe2671c44ce01fe1cc6c5950bce3e39d002dbafdfe6073fef26ab472",
+      "light": "4bb755276eab57d549914fdf7bd84c4b35853a8b036ee228cdc6531b20226028"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "80c8b2c15e7b2e40a1b91958fed0633d21c5df7dce7aef5accd8486c828ed863",
+        "protocol": "b401ef4bf15cf3c14ba494c2b9fea24689ba4522e18e87021fd422be9f827c62",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "402b1e4de87067fed01616a9e695ea0867a519de10929aa2895b2ea24174164e",
+        "retained_profile_sha256": "832dca44a4dc27d10605ad1ee8be3d0d42fb0c52851e4a85f553858e85f00f97",
+        "lease_sha256": "9070113055d3448bd855e29f5b708c2a8f9add0b5ee80d075deaca591e547253",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123601874944
+        },
+        "configuration_sha256": "ba8ac5fcef851eca8c1fb986fd883cebffabb57f25a98d3ee2e2ae67b9ca796c",
+        "capabilities_sha256": "6b2c3c8d84959425cda0ee417fec6d0a8e7adc0afa7fbf743b3198d5405fb648",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2526616,
+        "lease_cleanup": true,
+        "sdk_sha256": "079fd5230d11f28bb94a8a7db75263d3547c3025945b73973a6078e5a925c440",
+        "retained_sdk_sha256": "95e0e023419ff50c225e9a9b95314d0a7cea4a424eaaf0922a6f01b2d680e4ef",
+        "customer": {
+          "requests": 23,
+          "sdk": "7.47.0",
+          "executions": 5,
+          "missing_omitted": true,
+          "false_output": false,
+          "record": {
+            "revision": 716,
+            "ticket": null
+          },
+          "answers": {
+            "missing": "MISSING",
+            "started": "false",
+            "record": "716"
+          },
+          "cross_owner": 404,
+          "duplicate": 409,
+          "wire_digest": "aa776d285b76538da57b4dc73bad75921ef223d0cd5a906f78d5b19c4292fdf1"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "80c8b2c15e7b2e40a1b91958fed0633d21c5df7dce7aef5accd8486c828ed863",
+        "protocol": "b401ef4bf15cf3c14ba494c2b9fea24689ba4522e18e87021fd422be9f827c62",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "402b1e4de87067fed01616a9e695ea0867a519de10929aa2895b2ea24174164e",
+        "retained_profile_sha256": "b28589481a425be99e1bdbd1dc34e70b3cca8787d9a038cccd05c0e1a203f965",
+        "lease_sha256": "9070113055d3448bd855e29f5b708c2a8f9add0b5ee80d075deaca591e547253",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 122596052992
+        },
+        "configuration_sha256": "07ea30e71ec2d18217eca2b6108a32484e1a2a5ef595e6b589ad1f314e6bb906",
+        "capabilities_sha256": "b9edc5afd714eea6ef84077ce3f11f38efc3cd4f21bb0a6230914a58d86df907",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2527581,
+        "lease_cleanup": true,
+        "sdk_sha256": "c25c0ffdb10360549060627ec32e5c38f2a99cab4a61565bd45c85a15b4b9877",
+        "retained_sdk_sha256": "f5552c5849f16738953189325c5e85e8a3bf53e15eb00cc1bcf24bdec1b023ae",
+        "customer": {
+          "requests": 21,
+          "sdk": "7.47.0",
+          "executions": 3,
+          "missing_omitted": true,
+          "false_output": false,
+          "record": {
+            "revision": 716,
+            "ticket": null
+          },
+          "answers": {
+            "missing": "MISSING",
+            "started": "false",
+            "record": "716"
+          },
+          "cross_owner": 404,
+          "duplicate": 409,
+          "wire_digest": "ec60723a36919957676b9bc1c85c056ef4f24e383d705507111f9506bb3d60c8"
+        }
+      }
+    }
+  },
+  "candidate": {
+    "acceptance_sha256": "ed0f0011e59c5cf6ff334b1a85ef8a64ecd927668290179cc1a92778bae837dd",
+    "witnesses": {
+      "primary": "a84a1d7a41d3cee1bdc90f55bcd53a17bfbf19aaf653acdb0d6395283f19ab97",
+      "light": "c0224e248e8d1e7b4a691971f9d98819c9d0c06b0d72941999af5ed70d2b46d2"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "2cfd5a7d678bf116641c76498f53e8e6d873792dc502753e509c2c5855731459",
+        "protocol": "a8b576eef96ef1e4f48f316734ee34395ae8611b79ff50b4e0563b77b9bd75a0",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
+        "retained_profile_sha256": "b618dc00149c4ab63cee48c31343de0472632a5eabdd0d839242d46f668b032c",
+        "lease_sha256": "ff317bdc31a894b19f7f943dc9ffc0983a0050f401ae92322eea0a11e5841e08",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123617185792
+        },
+        "configuration_sha256": "e596e9af48eba2009e3ba7dba915eb81d19c442fdcdaf084d522fb48f6c7af2a",
+        "capabilities_sha256": "59aac887eea6bae66f4ba3ddd4eb02180b41c558994e537fea3a639a62fa33c1",
+        "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+        "model_pid": 2524723,
+        "lease_cleanup": true,
+        "sdk_sha256": "351e0e32a290e2cd6feb5cd1bffd0af186208bfdae3ed7e78eef8d7e87f4a583",
+        "retained_sdk_sha256": "d6f43506d83b50ec6ff6065c002527b74255ffac43d05b550cdc244738c253a9",
+        "customer": {
+          "requests": 21,
+          "sdk": "7.47.0",
+          "executions": 3,
+          "missing_omitted": true,
+          "false_output": false,
+          "record": {
+            "revision": 716,
+            "ticket": null
+          },
+          "answers": {
+            "missing": "MISSING",
+            "started": "false",
+            "record": "716"
+          },
+          "cross_owner": 404,
+          "duplicate": 409,
+          "wire_digest": "b905a4adc126a2290307701f9b86fea014b2ac8e01db7ba4f5949b7bacf0b520"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "2cfd5a7d678bf116641c76498f53e8e6d873792dc502753e509c2c5855731459",
+        "protocol": "a8b576eef96ef1e4f48f316734ee34395ae8611b79ff50b4e0563b77b9bd75a0",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
+        "retained_profile_sha256": "3409691890b76e43033c8bcfe3c396be96d48732d14b75c1540d9fb708b09d8f",
+        "lease_sha256": "ff317bdc31a894b19f7f943dc9ffc0983a0050f401ae92322eea0a11e5841e08",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 121177079808
+        },
+        "configuration_sha256": "136c571654fc7bf23727e24695be80e25fe86a0d73f643afed4b331cc5df18b9",
+        "capabilities_sha256": "3a823c6ec768777303e5f1caab00fe5b1fd669f6ae8a12cef96c028b62890f38",
+        "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+        "model_pid": 2525558,
+        "lease_cleanup": true,
+        "sdk_sha256": "ca71b50b7be629518eba44c99d67388c721db86a5b67478c5de7366d2e6d3ef4",
+        "retained_sdk_sha256": "df69c1b7be17a544dcbe2bf97b32dab1cb37a21b40c4955f4c62103913445be1",
+        "customer": {
+          "requests": 21,
+          "sdk": "7.47.0",
+          "executions": 3,
+          "missing_omitted": true,
+          "false_output": false,
+          "record": {
+            "revision": 716,
+            "ticket": null
+          },
+          "answers": {
+            "missing": "MISSING",
+            "started": "false",
+            "record": "716"
+          },
+          "cross_owner": 404,
+          "duplicate": 409,
+          "wire_digest": "6ac1b85d1ec7b3d2cdd24beec7e1d4f04aedd1658bf0734ae5acab4fabcbf6dd"
+        }
+      }
+    }
+  }
+}

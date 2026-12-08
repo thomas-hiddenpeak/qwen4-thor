@@ -1,0 +1,16 @@
+{
+  "source_sha256": "601691d7d0c4c8fcd583b15e5f7d2b5b8a848f4b2b9015abb73b35ee82a82c1c",
+  "wire": {
+    "short-02/01-missing-create.wire": "4e39f90e9f201a50b58fcbc60dc27359669d150cbab640289bffce623bb6b2a8",
+    "short-02/04-missing-fill.wire": "df5a34388bee0c56d981bf5c5bbd9ff7ebedcf2d0accb6c6c7074c0a920c35a5",
+    "short-01/04-missing-fill.wire": "58a369778cf3283eef57e3d7c86e45f88e13b791ffc05ce77ae54ff8bfe12b77",
+    "short-01/10-started-fill.wire": "b3c6d3ed0637758930139a634bd51a59e173d8f6d841bf76927490e6359b8c1d"
+  },
+  "model_starts": 0,
+  "closed_second_serial_call": true,
+  "stopped_at_bound": true,
+  "duplicate_id_rejected_before_execution": true,
+  "unexpected_field_rejected_before_execution": true,
+  "original_wrong_boolean_preserved": true,
+  "scope": "Physical first and second client-call events, plus controlled completions and invalid variations for the client loop."
+}
