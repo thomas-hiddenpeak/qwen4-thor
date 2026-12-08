@@ -1,0 +1,38 @@
+{
+  "primary": {
+    "manifest_sha256": "5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980",
+    "engine_manifest_sha256": "d380d6c63abe180ae41f5fe6d0e0c41a3d5c028921b4598480269aff001dac19",
+    "parent": "5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666",
+    "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+    "protocol": "2f61b36c0b064d8cf166dd2681312a540ed476d233b1dd4e4ad5e082b23e5520",
+    "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+    "reader_count": 10,
+    "source_files": 170,
+    "model_assets": 223,
+    "profile_sha256": {
+      "primary": "9a710baa6bd5707a2063ce2c78954b6d115c2c337a65c631219bf1b9992e20f8",
+      "light": "c950df0dbd3e945fca01f5156b319bbfb0149131a6ef89e2df15827d6f427bad"
+    },
+    "capacity_qualification": "d7642e1cbb58a12357258553abfc1a2258412e88274d06766c79228e4a162e62",
+    "guardian_sha256": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+    "negative_controls": 40
+  },
+  "fallback": {
+    "manifest_sha256": "8c5d42ff70804f324f8cb5e2d5195bc9b195a5ee7de52f2d1b4b84b648fd69fa",
+    "engine_manifest_sha256": "2f78aa7f14689f1a61ed5480da16a5b2777ebfc3d45210d9ee5fd0d10212c3bd",
+    "parent": "b13b182411577cbfbc4e8d2249afb90f903831e27cd7471050431041744d3d51",
+    "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+    "protocol": "db4d52d78cce0519fadc98348a09a732fbf91bae660a50d8ac72894cc2cf4d24",
+    "client_source": "ed5de50a33f5ddb70c691c40eaf90ec3b275bae7",
+    "reader_count": 10,
+    "source_files": 170,
+    "model_assets": 223,
+    "profile_sha256": {
+      "primary": "ba90770a0d70139c1f5a8c285daa4dfb06d47832cc9c4f2dc8e541aacc2a3016",
+      "light": "ef8dcfb0fc9265ba15ce90a515136e3e5144309010d2139e44972ffb8f97ec8b"
+    },
+    "capacity_qualification": "dc8d7e9f431017ec7ccd94cf62fbd0814bdf5498b597230fc7d4653f1d5693da",
+    "guardian_sha256": "8ba76d2f076d88dc2b5c06ff6b82b98677ebb1cbe3149edcf3e8f5d6b1f9c045",
+    "negative_controls": 40
+  }
+}

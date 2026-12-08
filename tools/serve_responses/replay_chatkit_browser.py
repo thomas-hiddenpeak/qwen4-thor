@@ -77,6 +77,32 @@ def load_reference(source):
     return contract['revision'], adapters, project
 
 
+def use_template_widgets(model, raw):
+    """Use the official dynamic type at widget fields of an already validated response."""
+    from chatkit.types import WidgetComponentUpdated, WidgetItem, WidgetRootUpdated
+    from chatkit.widgets import DynamicWidgetComponent, DynamicWidgetRoot
+    from pydantic import BaseModel
+
+    if isinstance(model, (WidgetItem, WidgetRootUpdated)):
+        model.widget = DynamicWidgetRoot.model_validate(raw['widget'])
+        return True
+    if isinstance(model, WidgetComponentUpdated):
+        model.component = DynamicWidgetComponent.model_validate(raw['component'])
+        return True
+    found = False
+    if isinstance(model, BaseModel) and isinstance(raw, dict):
+        # Traverse typed envelopes and pages. User data stays opaque.
+        for name in ('thread', 'items', 'data', 'item', 'updated_item', 'update'):
+            if (name in raw and name in type(model).model_fields and
+                    use_template_widgets(getattr(model, name), raw[name])):
+                found = True
+    elif isinstance(model, list) and isinstance(raw, list) and len(model) == len(raw):
+        for item, wire in zip(model, raw, strict=True):
+            if use_template_widgets(item, wire):
+                found = True
+    return found
+
+
 def check(raw, shape, adapter, project):
     from openai._streaming import SSEDecoder
     from pydantic import ValidationError
@@ -96,6 +122,17 @@ def check(raw, shape, adapter, project):
             raise ValueError(f"object {count} {pointer(problem['loc'])}: {problem['type']}") from None
         expected = project(shape, typed)
         difference = first_difference(actual, expected)
+        if difference:
+            # A strict component and a template component can both validate the
+            # same JSON. Only the template preserves custom non-null fields.
+            # Compare the actual official serialization in either case.
+            alternative = adapter.validate_python(actual)
+            try:
+                template = use_template_widgets(alternative, actual)
+            except ValidationError:
+                template = False
+            if template:
+                difference = first_difference(actual, project(shape, alternative))
         if difference:
             path, reason = difference
             raise ValueError(f'object {count} {pointer(path)}: {reason}')

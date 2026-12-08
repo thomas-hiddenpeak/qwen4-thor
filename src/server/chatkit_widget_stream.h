@@ -4,6 +4,8 @@
 
 namespace q4t::server::chatkit_detail {
 bool ValidWidget(const io::Json& root, bool require_unique_ids);
+// Serialize the JSON widget supplied by the action template for a browser.
+io::Json BrowserWidget(io::Json widget);
 // Targets a unique descendant in the current widget.
 bool ReplaceWidgetComponent(io::Json* root, const std::string& target,
                             const io::Json& replacement);

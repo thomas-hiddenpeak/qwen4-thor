@@ -1,0 +1,144 @@
+{
+  "status": "PASS_NATIVE_BUILDS_AND_OFFLINE_ROLLBACK",
+  "builds": {
+    "primary": {
+      "source": "772d504bde5417437bb6e50db3cb616a7a4fe22e",
+      "parent": "8a5a39ff31ec9348a1635dc713bde183368250db",
+      "engine": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "parent_engine": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+      "protocol": "2f61b36c0b064d8cf166dd2681312a540ed476d233b1dd4e4ad5e082b23e5520",
+      "prior_protocol": "5ac280a4da08fb6ca0c3fdbb86333b431e7e5587aaf66ca04e57b65760dae9c7",
+      "protocol_sha256": "5dd131427261ff6cb1f08b8cd1ba2ef5dc32e130f5303636816e6f06daab056c",
+      "protocol_sources": 1124,
+      "warnings": 0,
+      "production_options": 33,
+      "production_options_sha256": "20730bb5a0f330af337777517dbd12058a44321e339974b5a0ea196311a6d4ee"
+    },
+    "fallback": {
+      "source": "9bb819bbc482a92b0498275579ba51339e04ee9c",
+      "parent": "9b29786c344390879eb56670a62be1f8ae0342df",
+      "engine": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "parent_engine": "2d4bcdcddfb30987ee82410c6b65ea9141bc727acbe099b9085a6b843fa08e5b",
+      "protocol": "db4d52d78cce0519fadc98348a09a732fbf91bae660a50d8ac72894cc2cf4d24",
+      "prior_protocol": "1c2edc5ba19cc25f4375cdda11c5eb93a75a244f3572de8ab6766aeec80895b8",
+      "protocol_sha256": "d20459cc59939a50c39bf794e3afb6e3685281da174c6cfc6a0018e302f39b9c",
+      "protocol_sources": 1124,
+      "warnings": 0,
+      "production_options": 33,
+      "production_options_sha256": "20730bb5a0f330af337777517dbd12058a44321e339974b5a0ea196311a6d4ee"
+    }
+  },
+  "changed_source_files": {
+    "src/server/chatkit_actions.cpp": "de70e2e09e3df0bd92b49667c8675daf2747c9ff24875dd7959a484a953a43c1",
+    "src/server/chatkit_thread_state.cpp": "88d5af47ff942c493fe70c071b60000242f63ee6322d2e108d0cdce7de6c6ab1",
+    "src/server/chatkit_thread_state.h": "aba7f097ae020a99b3a72de35c94794dc146abe6f817e9a1ae5a4a494f4b5fed",
+    "src/server/chatkit_widget_stream.cpp": "3a610b932cd067cbcf0a6bf2c13e6b17848d54b11d289b1e09f8958a43f24fd6",
+    "src/server/chatkit_widget_stream.h": "f88895a690d41332c3e87f76bd511530457daa14160518abba04600f57e808fd"
+  },
+  "integrated_primary_source": "a7d1eb8e3a7e4cdf540940473b445ec5ccbb3bb9",
+  "primary_protocol_inputs_unchanged_after_guardian_merge": true,
+  "predecessor_compiler_inputs_per_engine": 1124,
+  "rollback_restore": {
+    "bundle_sha256": "13391daa91f7e3721a89b723d1965c37b042fa63f88ba1a3ee76cf8030db8fbb",
+    "bytes": 15077,
+    "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+    "restored": "9bb819bbc482a92b0498275579ba51339e04ee9c",
+    "restored_commits": [
+      "60c8b4c795cb6f7675370d54ec460a981a3975d2",
+      "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+      "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+      "17bb99626cec1dbf411fdc8402a83813f5908aad",
+      "5229660011513680cc202fe2390cfc1ea5d048cd",
+      "8abf3e7e9e163df8bc73ec1f9664c6ef433947e4",
+      "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+      "278d2bccea41daa9ddb4ddf7b29291660329757a",
+      "9b29786c344390879eb56670a62be1f8ae0342df",
+      "9bb819bbc482a92b0498275579ba51339e04ee9c"
+    ],
+    "native_source_files": {
+      "src/server/chatkit_actions.cpp": "de70e2e09e3df0bd92b49667c8675daf2747c9ff24875dd7959a484a953a43c1",
+      "src/server/chatkit_thread_state.cpp": "88d5af47ff942c493fe70c071b60000242f63ee6322d2e108d0cdce7de6c6ab1",
+      "src/server/chatkit_thread_state.h": "aba7f097ae020a99b3a72de35c94794dc146abe6f817e9a1ae5a4a494f4b5fed",
+      "src/server/chatkit_widget_stream.cpp": "3a610b932cd067cbcf0a6bf2c13e6b17848d54b11d289b1e09f8958a43f24fd6",
+      "src/server/chatkit_widget_stream.h": "f88895a690d41332c3e87f76bd511530457daa14160518abba04600f57e808fd"
+    },
+    "inventory_file": {
+      "tools/serve_audit/inventory.json": "b2664cd25cf2d2bf09ab7bdef971e2d2f6b406895485ab3980e23d841019487c"
+    },
+    "baseline_files": 21,
+    "existing_fallback_objects": false,
+    "configured_remotes_during_restore": 0
+  },
+  "previous_rollback_inventory": {
+    "source": "9b29786c344390879eb56670a62be1f8ae0342df",
+    "compiled_manifest_sha256": "02b382858e5f1b7d86e06fc95c9234564cb957bc95ab53efc7970727d28913fb",
+    "verified_compiled_files": 1124,
+    "original_stale_anchors": {
+      "include/q4t/server/realtime_legacy_credentials.h": {
+        "inventory": "e5dc37f904fa0bcb0f64e79ab2686066a684c226811a00d989febed99332782f",
+        "compiled": "55a6d3e13bec30748cd70096ae684e45b88698c8811dda44b88eaee56d8d7218"
+      },
+      "src/server/chat_realtime_secrets.cpp": {
+        "inventory": "805a6807759d7e29e39f21544a59cedd47f60874932a5d1ffb16073b699a25a8",
+        "compiled": "1bd67dbdfeb12bae2bc43fe151eb10b1648ee1eccf41cf73d88e1867c8e1ab21"
+      },
+      "src/server/chatkit_actions.cpp": {
+        "inventory": "28797a5a7af38694213ee379a994d999da5485eb2f7091b87a4a61db4f5ca124",
+        "compiled": "3a6c983ce254d33254df371bd4bd2e80388b0799049feafd7fa4b62834e919af"
+      },
+      "src/server/chatkit_thread_state.h": {
+        "inventory": "0b2630b0b416791d578247548c697fca51bef6df33883db35bc98d6b68f6d718",
+        "compiled": "06d070c778985dbb52d24affe9194764d3a29e9a8a99372c52b182e0ef440c77"
+      },
+      "src/server/chatkit_threads.cpp": {
+        "inventory": "9782ac233fae55121f0ea6572df1fb120c677bafc1272d66c270bba39c107e00",
+        "compiled": "78ae93931c3164f73898c2a458b520fba37fd0adff030c5a4f1c7908c14a05af"
+      },
+      "src/server/eval_model_grading.cpp": {
+        "inventory": "06dbbc36732cf7f424507aaa3240442024321953f5e11697350b0c4e67bdd987",
+        "compiled": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd"
+      },
+      "src/server/eval_model_grading.h": {
+        "inventory": "4bca3774cc4cf99a443a6a128d6540ef1f584e3aa53a753f05b0898ed7248365",
+        "compiled": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1"
+      },
+      "src/server/eval_runs.cpp": {
+        "inventory": "7fa652835013dab25c98a31bcb00f502a929fd386593d41f12c6a64c2cf61d40",
+        "compiled": "81fe602dbdda23afe19e89a65224d730c2fff79329cd7a15ae18a011ee722e68"
+      },
+      "src/server/evals.cpp": {
+        "inventory": "3b6063e1bcfcca0dea42b296f202eb41e3bbe6d6659fb0d09b1e39caeb74498e",
+        "compiled": "f12da2e1c1ae2070a81dacd8533bfff5e8700753e4266ffd46d21a69a9214839"
+      },
+      "src/server/file_expansion.cpp": {
+        "inventory": "caa29857a5d46bb3c1065a9e5a61c35eb15ee71b1a7748b11de0e30e5ae3035a",
+        "compiled": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7"
+      },
+      "src/server/file_legacy.cpp": {
+        "inventory": "703a27b9ec77721d4fe1ac90637cb611390a185278773bf13131e45f13e9271c",
+        "compiled": "f4c184e96fe81c8931d3404530361ef6eaf2d22753c65559f5300889d9d90fb6"
+      },
+      "src/server/object_worker.cpp": {
+        "inventory": "d293c85418c7e6ba3509fb6b0c65b910545bed49a1ea40f29b0191cf1749b14d",
+        "compiled": "5c1d6f01800d601bb32d0b63c0bcc8fd77d926058efa161505ecdb161d0ff251"
+      },
+      "src/server/realtime_legacy_credentials.cpp": {
+        "inventory": "14ddc97485f49f69511a19c959b910b94ad0a302d6745d20e77b7084bfa13cd0",
+        "compiled": "ccb90167bd61d26c171f269780c9cb458ca4e3b6528777e1823bf14d2301cf56"
+      }
+    }
+  },
+  "repaired_rollback_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "model_starts": 0,
+  "client_requests": 0
+}

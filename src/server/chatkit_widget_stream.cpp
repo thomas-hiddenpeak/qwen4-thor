@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <unordered_set>
+#include <utility>
 
 #include "object_protocol.h"
 #include "q4t/server/schema_graph.h"
@@ -9,6 +10,21 @@
 namespace q4t::server::chatkit_detail {
 namespace {
 using namespace object_detail;
+
+// A widget's children are components. A children key inside arbitrary
+// application data is ordinary JSON, where the SDK keeps an explicit null.
+void ProjectWidgetValues(Json* value, bool component) {
+  if (value->IsArray()) {
+    std::erase_if(value->array, [](const Json& item) { return item.IsNull(); });
+    for (auto& item : value->array) ProjectWidgetValues(&item, component);
+  } else if (value->IsObject()) {
+    std::erase_if(value->object, [&](const auto& field) {
+      return field.second.IsNull() && (component || field.first != "children");
+    });
+    for (auto& [name, field] : value->object)
+      ProjectWidgetValues(&field, component && name == "children");
+  }
+}
 
 bool Component(const Json& node, std::unordered_set<std::string>* ids) {
   if (!node.IsObject() || node.GetString("type").empty()) return false;
@@ -86,6 +102,11 @@ bool AppendDeltas(const Json& before, const Json& after, Json* updates) {
 }
 }  // namespace
 
+io::Json BrowserWidget(io::Json widget) {
+  ProjectWidgetValues(&widget, true);
+  return widget;
+}
+
 bool ValidWidget(const io::Json& root, bool require_unique_ids) {
   const auto type = root.GetString("type");
   std::unordered_set<std::string> ids;
@@ -105,9 +126,10 @@ bool ReplaceWidgetComponent(io::Json* root, const std::string& target,
 
 io::Json WidgetUpdates(const io::Json& before, const io::Json& after) {
   auto updates = object_detail::Array();
-  if (AppendDeltas(before, after, &updates)) return updates;
+  auto next = BrowserWidget(after);
+  if (AppendDeltas(BrowserWidget(before), next, &updates)) return updates;
   return object_detail::Array({object_detail::Object(
       {{"type", object_detail::String("widget.root.updated")},
-       {"widget", after}})});
+       {"widget", std::move(next)}})});
 }
 }  // namespace q4t::server::chatkit_detail

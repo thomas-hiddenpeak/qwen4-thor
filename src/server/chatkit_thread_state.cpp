@@ -2,6 +2,7 @@
 
 #include "agent_subagent_internal.h"
 #include "chatkit_structured.h"
+#include "chatkit_widget_stream.h"
 #include "chatkit_workflow.h"
 
 #include <algorithm>
@@ -525,7 +526,8 @@ ObjectReply ReadThread(ObjectStore& objects, const StateAccess& access,
   return Error(409, "chatkit_thread_busy", "Thread changed during retrieval");
 }
 
-io::Json ClientItem(io::Json item) {
+namespace {
+io::Json ProjectItem(io::Json item, bool browser_widget) {
   std::erase_if(item.object,
                 [](const auto& field) { return field.first == "object"; });
   auto type = item.GetString("type");
@@ -560,7 +562,9 @@ io::Json ClientItem(io::Json item) {
     Json widget;
     if (io::ParseJson(item.GetString("widget"), &widget, true,
                       kApplicationJsonLimits))
-      Set(&item, "widget", std::move(widget));
+      Set(&item, "widget",
+          browser_widget ? BrowserWidget(std::move(widget))
+                         : std::move(widget));
   }
   if (type == "client_tool_call") {
     Json arguments, output;
@@ -605,6 +609,16 @@ io::Json ClientItem(io::Json item) {
     OmitNullFields(&options);
   }
   return item;
+}
+
+}  // namespace
+
+io::Json ClientItem(io::Json item) {
+  return ProjectItem(std::move(item), true);
+}
+
+io::Json ActionSender(io::Json item) {
+  return ProjectItem(std::move(item), false);
 }
 
 io::Json BrowserPage(io::Json rows, bool has_more) {

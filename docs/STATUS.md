@@ -1,6 +1,10 @@
 # 当前状态（2026-12-09）
 
+动态组件与可选通知通过两份真实服务验收。两份程序在主容量与轻量容量共完成 48 次客户端请求，两份封包从默认入口另完成 24 次。6 次真实 Chat 均回答 42，签名动作按实际发行记录 720 填充组件。6 组管理接口保留原始 JSON，其他客户读取均返回 404。官方 ChatKit 序列化器逐字段核对了 138 个浏览器对象。自定义动作覆盖省略、空值、空字符串与非空字符串四种通知标题。 [原始响应与回执](evidence/serve-chatkit-widget-serialization-20261209/business.json) · [两份封包](evidence/serve-chatkit-widget-serialization-20261209/packages.json)
+
 Thor 已登记 rev722 。主包与独立回退包的 ChatKit 默认入口均查到发行号 510，回填实际提交的表单值，并通过跨客户隔离检查。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行与回退](evidence/serve-chatkit-workflow-browser-20261208/issued.json)
+
+ChatKit 浏览器的动态组件已按官方模板序列化规则处理空值。新建组件、流式局部更新、同步结果和历史读取均保留非空扩展字段。管理接口和后续动作仍能读到原始 JSON。Thor 的 CPU 会话入口产生 5 份 HTTP 响应，官方 SDK 核对了其中 9 个对象。主程序与独立回退程序均已按生产配置构建，两个程序各有 1,124 个协议输入，均只有 5 个文件相对其前代改变。离线恢复了回退来源的 10 个提交。两包已完成模型业务，等待设备登记。 [构建与回退来源](evidence/serve-chatkit-widget-serialization-20261209/native-pair.json) [参考输入、回执和反例](evidence/serve-chatkit-widget-serialization-20261209/targeted.json)
 
 监护器从可以清理子进程时开始计算停止宽限期。Thor 的 CPU 用例复现了旧版误报，也验证了子进程收到 TERM 后超期仍存活时会拒绝确认。修复后的主包和独立回退包各启动一次，各通过原生网关完成一条 Chat。主包私有日志延迟 526 毫秒，回退包使用普通停止命令，两者第一次停止回执均确认清理完成。两包均已封存，等待源码检查及前一项发行登记。 [CPU 复现和反例](evidence/serve-guardian-stop-cleanup-20261209/targeted.json) · [双包设备短验](evidence/serve-guardian-stop-cleanup-20261209/managed.json)
 

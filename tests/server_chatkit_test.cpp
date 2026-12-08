@@ -1508,6 +1508,85 @@ Q4T_TEST(chatkit_image_domains_bind_from_an_owner_deployment_file) {
   return true;
 }
 
+Q4T_TEST(chatkit_dynamic_widgets_preserve_application_data_across_updates) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const std::string thread = "cthr_widget_data";
+  const auto handlers = Object(
+      {{"wire", String(R"(const child = {type:'Text',id:'label',value:'A'};
+        const data = {unused:null,children:null,payload:[null,false,0,{},[]]};
+        const card = {type:'Card',children:[child],custom:data};
+        streamWidget({...card,key:null});
+        streamWidget(card);
+        const changed = {...child,value:'B',key:null,extra:{children:null,x:null}};
+        streamWidgetComponent('label',changed);
+        streamWidget({...card,theme:'light',children:[changed]});)")},
+       {"inspect", String(R"(const w=actionContext.sender.widget;
+        text({title:w.custom.unused===null && w.children[0].key===null
+                    ? 'stored widget preserved' : 'lost stored field'}) )")}});
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(SeedActionThread(objects, access, thread, handlers, &grant));
+  std::vector<Json> emitted;
+  auto collect = [&](const Json& event) {
+    emitted.push_back(event);
+    return true;
+  };
+  const auto first = Object({{"thread_id", String(thread)},
+                             {"action", Object({{"type", String("wire")}})}});
+  const auto done = chatkit_detail::DispatchAction(objects, access, grant,
+                                                   first, true, collect);
+  Q4T_CHECK(done.ok() && done.value.IsArray() && done.value.array.size() == 1);
+  Q4T_CHECK(emitted.size() == 3);
+  const auto& added = emitted[0];
+  Q4T_CHECK(added.GetString("type") == "thread.item.added");
+  const auto& item = *added.Find("item");
+  const auto& widget = *item.Find("widget");
+  const auto& custom = *widget.Find("custom");
+  Q4T_CHECK(!widget.Has("key") && !custom.Has("unused") &&
+            custom.Find("children") && custom.Find("children")->IsNull());
+  Q4T_CHECK(OutputJson(*custom.Find("payload")) == "[false,0,{},[]]");
+  const auto& update = *emitted[1].Find("update");
+  const auto& component = *update.Find("component");
+  Q4T_CHECK(update.GetString("type") == "widget.component.updated" &&
+            update.GetString("component_id") == "label" &&
+            component.GetString("value") == "B" && !component.Has("key") &&
+            OutputJson(*component.Find("extra")) == R"({"children":null})");
+  const auto& root = *emitted[2].Find("update");
+  const auto& final = *done.value.array[0].Find("item")->Find("widget");
+  Q4T_CHECK(root.GetString("type") == "widget.root.updated" &&
+            final.GetString("theme") == "light" && final.Has("custom") &&
+            OutputJson(*root.Find("widget")) == OutputJson(final));
+  const auto history = chatkit_detail::BrowserOperation(
+      objects, access, grant, "threads.get_by_id",
+      Object({{"thread_id", String(thread)}}));
+  Q4T_CHECK(history.ok());
+  const auto& saved = history.value.Find("items")->Find("data")->array;
+  Q4T_CHECK(saved.size() == 1 &&
+            OutputJson(*saved[0].Find("widget")) == OutputJson(final));
+  const auto management = HandleChatKit(
+      objects, access, "GET", "/v1/chatkit/threads/" + thread + "/items", "");
+  const auto* rows = management.value.GetArray("data");
+  Q4T_CHECK(management.ok() && rows && rows->array.size() == 1);
+  Json raw;
+  Q4T_CHECK(io::ParseJson(rows->array[0].GetString("widget"), &raw, true));
+  const auto* raw_data = raw.Find("custom");
+  const auto* raw_values = raw_data ? raw_data->GetArray("payload") : nullptr;
+  Q4T_CHECK(raw_data && raw_data->Find("unused") &&
+            raw_data->Find("unused")->IsNull() && raw_values &&
+            !raw_values->array.empty() && raw_values->array.front().IsNull());
+  const auto inspect =
+      Object({{"thread_id", String(thread)},
+              {"item_id", *item.Find("id")},
+              {"action", Object({{"type", String("inspect")}})}});
+  const auto action =
+      chatkit_detail::DispatchAction(objects, access, grant, inspect, true, {});
+  Q4T_CHECK(action.ok() && action.value.array.size() == 1 &&
+            action.value.array[0].Find("thread")->GetString("title") ==
+                "stored widget preserved");
+  return true;
+}
+
 Q4T_TEST(chatkit_action_notice_preserves_present_titles) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
