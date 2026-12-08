@@ -12808,6 +12808,18 @@
         "real_chat_requests": 8,
         "real_document_reads": 2,
         "customer_accounting_verified": true
+      },
+      "truncated_chat_tools_20261209": {
+        "evidence": "docs/evidence/serve-chat-tool-budget-20261209/business.json",
+        "source_commit": "27175eff35efe2a3b52616c19d7e7aba8428fdbd",
+        "live_service_revision": 724,
+        "live_role": "primary",
+        "model_starts": 1,
+        "chat_requests": 5,
+        "truncated_tool_executions": 0,
+        "successful_document_reads": 1,
+        "installed_http_replays": 20,
+        "default_issued": false
       }
     },
     {
@@ -17403,6 +17415,18 @@
         "real_chat_requests": 8,
         "real_document_reads": 2,
         "customer_accounting_verified": true
+      },
+      "truncated_chat_tools_20261209": {
+        "evidence": "docs/evidence/serve-chat-tool-budget-20261209/business.json",
+        "source_commit": "27175eff35efe2a3b52616c19d7e7aba8428fdbd",
+        "live_service_revision": 724,
+        "live_role": "primary",
+        "model_starts": 1,
+        "chat_requests": 5,
+        "truncated_tool_executions": 0,
+        "successful_document_reads": 1,
+        "installed_http_replays": 20,
+        "default_issued": false
       }
     },
     {

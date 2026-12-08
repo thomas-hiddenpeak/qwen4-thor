@@ -1,0 +1,137 @@
+{
+  "completed_at": "2026-12-09T05:20:57.931895+08:00",
+  "status": "PASS_REGISTERED_ENGINE_AND_CLIENT_INSTALLS",
+  "source_commit": "27175eff35efe2a3b52616c19d7e7aba8428fdbd",
+  "client_files": {
+    "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+    "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02"
+  },
+  "targeted_tests": {
+    "python": 60,
+    "node": 65,
+    "node_sdk": "7.47.0",
+    "previous_node_rejected_both_original_length_responses": true,
+    "partial_json_argument_text": "covered by CPU JSON and SSE tests; native GPU returned complete arguments at its token boundary"
+  },
+  "live": {
+    "registered_revision": 724,
+    "role": "primary",
+    "service_manifest": "5d7bc885f44126d44c5bf7dc5f7ae2aa0bc939a544a8f919139dfa7302367666",
+    "engine_sha256": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+    "client_source": "candidate worktree",
+    "model_starts": 1,
+    "chat_requests": 5,
+    "tool_executions": 1,
+    "truncated_executions": 0,
+    "release_record": "docs/evidence/serve-chatkit-workflow-browser-20261208/issued.json",
+    "release_record_sha256": "1efba0c9bb2d490c695f52550006f0c8efc1fb66f94b31856e7e024b411d56a6",
+    "release_answer": 722,
+    "elapsed_lease_seconds": 167.9,
+    "strict_samples": 165,
+    "model_observed_in_samples": 67,
+    "saved_responses": {
+      "complete": {
+        "model": "qwen3.8-flash-next",
+        "completion_tokens": 67,
+        "output_limit": 192,
+        "stream": false,
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "response_sha256": "ecc8134c5f6dd861481c0c60479d09106f50ed4ffe3e714785ac1d8c09ed6b7c"
+      },
+      "limit-0": {
+        "model": "qwen3.8-flash-next",
+        "completion_tokens": 67,
+        "output_limit": 67,
+        "stream": false,
+        "finish_reason": "tool_calls",
+        "tool_calls": 1,
+        "response_sha256": "fd7057f08339d5fbc7e237f33da547676c577361564eb26215123c34a329517a"
+      },
+      "limit-1": {
+        "model": "qwen3.8-flash-next",
+        "completion_tokens": 66,
+        "output_limit": 66,
+        "stream": false,
+        "finish_reason": "length",
+        "tool_calls": 1,
+        "response_sha256": "f09b348e72cd70a2337bb4ebcf56280decb6226a8b42792465df1de35d6329a8"
+      },
+      "node-length": {
+        "model": "qwen3.8-flash-next",
+        "completion_tokens": 66,
+        "output_limit": 66,
+        "stream": true,
+        "finish_reason": "length",
+        "tool_calls": 1,
+        "response_sha256": "2d4fd3e19141752f0c8d68931ddfc9dc3392278e57c53a404768e8fdf47acf43"
+      },
+      "answer": {
+        "model": "qwen3.8-flash-next",
+        "completion_tokens": 10,
+        "output_limit": 384,
+        "stream": false,
+        "finish_reason": "stop",
+        "tool_calls": 0,
+        "response_sha256": "2eef709d6e332688d024d7b9d1a60cd80ee180ea34943caf8080faec47ebb417"
+      }
+    },
+    "lease_complete": true,
+    "monitor_reaped": true,
+    "ports_free": true,
+    "protected_files_verified": 20,
+    "persistent_default_changed": false
+  },
+  "installed": {
+    "peer": "loopback HTTP serving the unmodified five rev724 GPU response bodies",
+    "roles": {
+      "primary": {
+        "engine_manifest": "b8ca2a97079ba50befd9dd07c710267340db72a72e7ef1c221c437801d1f08f9",
+        "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+        "verified_client_assets": 10,
+        "http_requests": 10,
+        "terminals": {
+          "complete": "tool_calls",
+          "limit-0": "tool_calls",
+          "limit-1": "length",
+          "node-length": "length",
+          "answer": "stop"
+        },
+        "changed": {
+          "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+          "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02"
+        }
+      },
+      "fallback": {
+        "engine_manifest": "ab0eeedce047e8c1a6eb100cabaca13b0cf380952e1db09f116ba2fe8bc10922",
+        "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+        "verified_client_assets": 10,
+        "http_requests": 10,
+        "terminals": {
+          "complete": "tool_calls",
+          "limit-0": "tool_calls",
+          "limit-1": "length",
+          "node-length": "length",
+          "answer": "stop"
+        },
+        "changed": {
+          "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+          "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02"
+        }
+      }
+    },
+    "http_requests": 20
+  },
+  "wires": {
+    "file": "wires.json.gz",
+    "sha256": "b2ff062c90da0190d267d986825d6f3da094cef0f0f167281c68f9c8335b3b14",
+    "original_response_bytes": true,
+    "requests": "parsed HTTP request bodies"
+  },
+  "private_receipts": {
+    "plan_sha256": "c80f12197857bde3a7198ac7002b1c0d23cda8ed31ce517b4d2f0898ecf87c79",
+    "lease_sha256": "a965983c3e38402eb30e7dd8f4b6aa93d0f82f996f2d8001892ca363ed22fb8f",
+    "cleanup_sha256": "f8208484505fdcee9eb950c2826f01c4916deb530abde0ee9148a209774edd7c",
+    "result_sha256": "4d4b061c489bfa9579d347bdbf3df77df5414f2acd2834ca341b15a258de99e2"
+  }
+}
