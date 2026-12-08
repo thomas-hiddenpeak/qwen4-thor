@@ -1,5 +1,7 @@
 # 当前状态（2026-12-08）
 
+为定位主配置启动时的 NVML 超时，核对了本机 595.78 驱动。NVIDIA 驱动在系统页池借出和归还内存时都会更新 Linux 的非 slab 可回收页计数。上一次包含轻、主两次启动的记录中，该全机计数从 76.1 GiB 降到 0.5 GiB。另在停服登记期间实测，223 份模型资产合计驻留文件缓存 296.9 MiB。两个读数采于不同时点。本次等待位置与锁持有者仍待设备现场验证。 [本机内核模块与采样记录](evidence/serve-chatkit-workflow-browser-20261208/mtp-page-accounting.json)
+
 主程序和独立回退程序在轻配置上各完成了 36 次 ChatKit 请求。工具查询均返回真实发行号 510，两个新表单分别回填 27853 和 84478，独立 Chat 均回答 42。官方浏览器序列化器分别复核 62 和 57 个对象，六版管理 SDK 各完成 24 次读回。独立回退的轻配置租约完整通过。主程序同租约内随后启动主配置，在 MTP 就绪前遇到 NVML 查询超时，整组结果为 ENV_ABORT。完整封包与切换等待主配置验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)
 
 在 35 个历史测试线程中，两个已回答的结构化表单向浏览器多发了空的 `description`。待答表单还会多发空的 `answer`。修复只处理浏览器表示，保留显式空字符串和布尔值，管理接口仍可读回原始工具参数和结果。修复后，29 组业务记录中的 115 个条目全部与官方序列化一致，115 个管理条目也与修复前一致。旧库复现 4 项失败，新库通过 8 项针对性 CPU 检查。工作流与表单将共用同一轮主程序和独立回退实机短验。 [表单与历史线程核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
