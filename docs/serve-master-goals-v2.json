@@ -4565,7 +4565,9 @@
         "additional_stock_requests": 12,
         "compatible_reader_requests": 8,
         "additional_model_starts": 0,
-        "device_registration": "pending"
+        "device_registration": "pending",
+        "sealed_pair": "evidence/serve-response-tool-event-readers-20261209/sealed-readers.json",
+        "sealed_http_requests": 24
       }
     },
     {
@@ -12876,7 +12878,9 @@
         "additional_stock_requests": 12,
         "compatible_reader_requests": 8,
         "additional_model_starts": 0,
-        "device_registration": "pending"
+        "device_registration": "pending",
+        "sealed_pair": "evidence/serve-response-tool-event-readers-20261209/sealed-readers.json",
+        "sealed_http_requests": 24
       }
     },
     {

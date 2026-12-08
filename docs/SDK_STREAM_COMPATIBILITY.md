@@ -197,4 +197,6 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
             print(event.output_index, event.command_index, event.delta)
 ```
 
+两份独立原生封包中的实际读取器分别通过四版 Python 验证。每版从每包实际导入模块，各读取压缩、命令和 MCP 失败三条录制，24 个 HTTP 请求的内容与类型均逐帧相同。[封包回执](evidence/serve-response-tool-event-readers-20261209/sealed-readers.json)
+
 从两批原始回执重建当前逐事件矩阵可运行 `python3 -m tools.serve_audit.tool_event_evidence`，添加 `--summary` 可查看统计。

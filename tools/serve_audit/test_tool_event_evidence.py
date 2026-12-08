@@ -36,6 +36,29 @@ class RetainedToolEvents(unittest.TestCase):
                                  ('fallback_model', 'local_command'))
         self.assertEqual(len(rows), 59 * 6)
 
+    def test_independent_packages_consumed_each_complete_stream(self):
+        base = self.root / 'docs/evidence' / evidence.baseline.DIRECTORY
+        receipt = json.loads((self.folder / 'sealed-readers.json').read_bytes())
+        cpu = json.loads(evidence.checked_bytes(self.folder / 'receipt.json', receipt['source_receipt_sha256']))
+        prior = json.loads(evidence.checked_bytes(base / 'receipt.json', receipt['original_compaction_receipt_sha256']))
+        original = json.loads(gzip.decompress(evidence.checked_bytes(base / 'sdk-observations.json.gz',
+                                                                     prior['observations_sha256'])))
+        self.assertEqual((receipt['requests'], receipt['model_starts']), (24, 0))
+        self.assertEqual(receipt['requests_by_case'], dict(compaction=8, local_command=8, mcp_failure=8))
+        primary, rollback = receipt['roles']['primary'], receipt['roles']['fallback']
+        self.assertNotEqual(primary['manifest'], rollback['manifest'])
+        self.assertNotEqual(primary['binary'], rollback['binary'])
+        for role in (primary, rollback):
+            self.assertEqual(role['client_sha256'], cpu['reader_sha256'])
+            self.assertEqual(set(role['receipts']), {sdk for sdk in self.data if sdk.startswith('python-')})
+            for sdk, recorded in role['receipts'].items():
+                expected = {'compaction': original[sdk]['compact_reader'], **self.data[sdk]['compatible_reader']}
+                self.assertEqual(set(recorded), set(expected))
+                for name, observation in expected.items():
+                    encoded = json.dumps(observation, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+                    self.assertEqual(recorded[name]['observed_sha256'], evidence.digest(encoded.encode()))
+                    self.assertEqual(recorded[name]['frames'], len(observation['events']))
+
     def test_truncated_command_cannot_reuse_terminal_evidence(self):
         cases = copy.deepcopy(self.cases)
         changed = next(e for e in cases['local_command'][2] if e['type'] == 'response.shell_call_command.delta')
