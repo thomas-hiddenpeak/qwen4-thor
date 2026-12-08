@@ -119,7 +119,7 @@ ObjectReply PrepareEvents(const Json& result, bool streaming, Json* events) {
       auto event = Object({{"type", String("notice")},
                            {"level", String(level)},
                            {"message", *message}});
-      if (title) Set(&event, "title", *title);
+      if (title && !title->IsNull()) Set(&event, "title", *title);
       events->array.push_back(std::move(event));
     }
   }

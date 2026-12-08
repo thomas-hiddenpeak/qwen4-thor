@@ -523,7 +523,7 @@ bool chatkit_detail::GenerationStream::EmitEvent(const Json& event,
         {"update", Object({{"type", String(streaming ? "workflow.task.updated"
                                                      : "workflow.task.added")},
                            {"task_index", Number(task_index)},
-                           {"task", tasks[task_index]}})},
+                           {"task", BrowserWorkflowTask(tasks[task_index])}})},
     }));
   }
   auto message = MessageEvent(event, thread, created);

@@ -1,0 +1,215 @@
+{
+  "status": "COMPLETED",
+  "end_of_monitoring": "OK",
+  "api": [
+    "device_count",
+    "handle[0]",
+    "compute_v3[0]"
+  ],
+  "query_seconds": 0.0004136832430958748,
+  "estimated_final_query_utc": {
+    "start": "2026-12-08T14:52:36.556638+00:00",
+    "last_log_write": "2026-12-08T14:52:36.557051+00:00",
+    "basis": "Filesystem write time minus measured query duration; subject to scheduling and filesystem timestamp granularity."
+  },
+  "completed_queries": 268,
+  "total_queries": 268,
+  "slowest_query_seconds": 2.838391227647662,
+  "registered_revision": 720,
+  "physical_lock_owner_identified": false,
+  "compute_api": [
+    "compute_v3[0]"
+  ],
+  "sampled_rows": 205,
+  "observer_errors": [],
+  "observed_pids": {
+    "model": 2708650,
+    "monitor": 2708644
+  },
+  "observations": {
+    "paired": 203,
+    "model_driver_compaction": 18,
+    "monitor_rm_read": 18,
+    "same_sample": 5,
+    "both_with_frames": 203,
+    "after_last_monitor": 0,
+    "inside_estimated_failed_query": 0
+  },
+  "same_iteration_utc": [
+    "2026-12-08T14:48:26.994886+00:00",
+    "2026-12-08T14:48:28.255375+00:00",
+    "2026-12-08T14:48:29.515926+00:00",
+    "2026-12-08T14:48:39.566429+00:00",
+    "2026-12-08T14:48:41.829886+00:00"
+  ],
+  "earliest_paired_examples": [
+    {
+      "utc": "2026-12-08T14:48:26.994886+00:00",
+      "after_last_successful_monitor_event": false,
+      "model_frames": [
+        "mem_cgroup_iter",
+        "compact_zone_order",
+        "try_to_compact_pages",
+        "__alloc_pages_direct_compact",
+        "__alloc_pages",
+        "alloc_pages_mpol",
+        "alloc_pages",
+        "__get_free_pages",
+        "nv_alloc_system_pages [nvidia]",
+        "nv_alloc_pages [nvidia]",
+        "osAllocPagesInternal [nvidia]",
+        "memdescAlloc [nvidia]",
+        "sysmemConstruct_IMPL [nvidia]",
+        "__nvoc_objCreate_SystemMemory [nvidia]",
+        "__nvoc_objCreateDynamic [nvidia]",
+        "resservResourceFactory [nvidia]",
+        "indexRemove [nvidia]",
+        "serverAllocResourceUnderLock [nvidia]",
+        "serverAllocResource [nvidia]",
+        "rmapiAllocWithSecInfo [nvidia]",
+        "rmapiAllocWithSecInfoTls [nvidia]",
+        "Nv04AllocWithAccessSecInfo [nvidia]",
+        "RmIoctl [nvidia]",
+        "rm_ioctl [nvidia]"
+      ],
+      "monitor_frames": [
+        "os_acquire_rwlock_read [nvidia]",
+        "portSyncRwLockAcquireRead [nvidia]",
+        "rmapiLockAcquire [nvidia]",
+        "rmapiPrologue [nvidia]",
+        "serverControlApiCopyOut [nvidia]",
+        "rmapiControlWithSecInfo [nvidia]",
+        "rmapiControlWithSecInfoTls [nvidia]",
+        "embeddedParamCopyOut [nvidia]",
+        "Nv04ControlWithSecInfo [nvidia]",
+        "RmIoctl [nvidia]",
+        "rm_ioctl [nvidia]",
+        "nvidia_dev_put [nvidia]",
+        "__arm64_sys_ioctl",
+        "invoke_syscall",
+        "el0_svc_common.constprop.0",
+        "do_el0_svc",
+        "el0_svc",
+        "el0t_64_sync_handler",
+        "el0t_64_sync"
+      ]
+    },
+    {
+      "utc": "2026-12-08T14:48:28.255375+00:00",
+      "after_last_successful_monitor_event": false,
+      "model_frames": [
+        "arm_smmu_tlb_inv_range_asid",
+        "arm_smmu_mm_arch_invalidate_secondary_tlbs",
+        "__mmu_notifier_arch_invalidate_secondary_tlbs",
+        "ptep_clear_flush",
+        "try_to_migrate_one",
+        "rmap_walk_file",
+        "try_to_migrate",
+        "migrate_pages_batch",
+        "migrate_pages",
+        "compact_zone",
+        "compact_zone_order",
+        "try_to_compact_pages",
+        "__alloc_pages_direct_compact",
+        "__alloc_pages",
+        "alloc_pages_mpol",
+        "alloc_pages",
+        "__get_free_pages",
+        "nv_alloc_system_pages [nvidia]",
+        "nv_alloc_pages [nvidia]",
+        "osAllocPagesInternal [nvidia]",
+        "memdescAlloc [nvidia]",
+        "sysmemConstruct_IMPL [nvidia]",
+        "__nvoc_objCreate_SystemMemory [nvidia]",
+        "__nvoc_objCreateDynamic [nvidia]"
+      ],
+      "monitor_frames": [
+        "os_acquire_rwlock_read [nvidia]",
+        "portSyncRwLockAcquireRead [nvidia]",
+        "rmapiLockAcquire [nvidia]",
+        "rmapiPrologue [nvidia]",
+        "serverControlApiCopyOut [nvidia]",
+        "rmapiControlWithSecInfo [nvidia]",
+        "rmapiControlWithSecInfoTls [nvidia]",
+        "embeddedParamCopyOut [nvidia]",
+        "Nv04ControlWithSecInfo [nvidia]",
+        "RmIoctl [nvidia]",
+        "rm_ioctl [nvidia]",
+        "nvidia_dev_put [nvidia]",
+        "__arm64_sys_ioctl",
+        "invoke_syscall",
+        "el0_svc_common.constprop.0",
+        "do_el0_svc",
+        "el0_svc",
+        "el0t_64_sync_handler",
+        "el0t_64_sync"
+      ]
+    }
+  ],
+  "primary_discovery": true,
+  "startup_phases_ms": {
+    "tokenizer": 311,
+    "budget": 478,
+    "model_load": 27871,
+    "mtp_load": 8078,
+    "vision_load": 16514,
+    "startup_total": 53258
+  },
+  "lease_released_utc": "2026-12-08T14:52:36.651101+00:00",
+  "last_successful_monitor_event_utc": "2026-12-08T14:52:36.579125+00:00",
+  "source_sha256": {
+    "lease/exit.json": "a328822d71b1bca321253f15e92e37b4b274f416b8bd637d9de6c30b0c7119a9",
+    "lease/events.jsonl": "2d7f6a98479f29346afd67bd22035ad409a52c311cd64c4e3aabde3629d052d8",
+    "lease/nvml-queries.jsonl": "cabbbbaea3c0f6bf44463612c0e4e3102944d35aca960a255c4d793a07e6422e",
+    "driver.log": "a2cc71041bce9ff67cb4f19a54193ce887e9c445ce1c4260c50193ab92aebbc0",
+    "host-memory.jsonl": "b273aeb107a1451fbd81ae52f505e563bde627297a47220c0b47d046eb87ed4f",
+    "primary/engine.log": "c640b73e300f56f6ad7c69962002bcf6fe1ce16e26b7259b746f6f701e407854"
+  },
+  "interpretation": "Five samples captured driver page allocation and memory compaction in the model while the NVML worker waited for the NVIDIA resource-manager read lock. This successful lease does not identify the lock holder or measure stacks inside either earlier failed query.",
+  "acceptance_unchanged": true,
+  "cross_checks": {
+    "independently_captured_pairs": 3,
+    "missing_or_unrelated_stack_cases": 5,
+    "source": "docs/evidence/nvml-load-20261020/wait-witnesses.json",
+    "scope": "Comparison logic only; separate October workload."
+  },
+  "cache_before_run": {
+    "at": "2026-12-08T14:42:43.917218+00:00",
+    "manifest": "5304b9d370de69dc2a3fba060b58a527e2d41a5bb81fe749dcec877b077beded",
+    "files": 223,
+    "categories": {
+      "metadata": {
+        "files": 22,
+        "file_bytes": 81252174,
+        "resident_bytes": 55025664
+      },
+      "trunk_weights": {
+        "files": 197,
+        "file_bytes": 83995036096,
+        "resident_bytes": 48017408
+      },
+      "mtp_weights": {
+        "files": 3,
+        "file_bytes": 14734642001,
+        "resident_bytes": 147099648
+      },
+      "ple": {
+        "files": 1,
+        "file_bytes": 51200245760,
+        "resident_bytes": 61190144
+      }
+    },
+    "host_memory": {
+      "MemTotal": 131920637952,
+      "MemFree": 14317817856,
+      "MemAvailable": 123645640704,
+      "Cached": 23721689088,
+      "KReclaimable": 85372043264,
+      "SReclaimable": 1501659136,
+      "CmaFree": 70795264
+    },
+    "source": "fincore/mincore on sealed stat identities; no content read or cache advice"
+  },
+  "reader_sha256": "b16d71312f1b6bc37918aba735b50356bccbb182cb5e3015a4962f2b83b01737",
+  "monitor_probe_sha256": "052aa5fa01d92d1f306c88bc8c0f769137342df1b209bbe58d0bc7d8ea3b4a85"
+}

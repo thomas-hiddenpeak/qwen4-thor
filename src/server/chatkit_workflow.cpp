@@ -44,6 +44,13 @@ io::Json PublicThought(const std::string& text) {
                  {"content", String(text)}});
 }
 
+io::Json BrowserWorkflowTask(io::Json task) {
+  std::erase_if(task.object, [](const auto& field) {
+    return field.first == "title" && field.second.IsNull();
+  });
+  return task;
+}
+
 io::Json& WorkflowTasks(io::Json& item) {
   return Field(Field(item, "workflow"), "tasks");
 }

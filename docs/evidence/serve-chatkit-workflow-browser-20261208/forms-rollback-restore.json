@@ -1,0 +1,29 @@
+{
+  "bundle_sha256": "c29db4eba09c9b4b899fc00510ae2a967df47a845ef695db87d147e3fc5bcd3a",
+  "bytes": 12177,
+  "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+  "restored": "9b29786c344390879eb56670a62be1f8ae0342df",
+  "restored_commits": [
+    "60c8b4c795cb6f7675370d54ec460a981a3975d2",
+    "458f8a3f67c7cb89d10720679c16a8d3053a8f3a",
+    "de43cae9ffdea6a936f9b264a7dc6750157e58e9",
+    "17bb99626cec1dbf411fdc8402a83813f5908aad",
+    "5229660011513680cc202fe2390cfc1ea5d048cd",
+    "8abf3e7e9e163df8bc73ec1f9664c6ef433947e4",
+    "9d4d90bf86e6a6f593ddeefc698190ebc7d3f928",
+    "278d2bccea41daa9ddb4ddf7b29291660329757a",
+    "9b29786c344390879eb56670a62be1f8ae0342df"
+  ],
+  "native_source_files": {
+    "src/server/chatkit_client.cpp": "85404076508e19676a7680572f533742b0cd152c72a620b24979fcc8491461e1",
+    "src/server/chatkit_thread_state.cpp": "124c1df3e62370a561a4d4f0a2bae1435438e4089157919711ebbb7c22aeb1c4",
+    "src/server/chatkit_workflow.cpp": "25e9df2706489e3fe545a42d4abf526f1f753fc5b703e82c81b566b5bce6daa6",
+    "src/server/chatkit_workflow.h": "ca88554857061d1de49edb182a4ccf656011e3c83c7255bbcfdf1e4457d82238"
+  },
+  "inventory_file": {
+    "tools/serve_audit/inventory.json": "9659d4cebc0fc3d019d94e1a34287fb7336319202bb0f96527feabd43cbafe19"
+  },
+  "baseline_files": 19,
+  "existing_fallback_objects": false,
+  "configured_remotes_during_restore": 0
+}

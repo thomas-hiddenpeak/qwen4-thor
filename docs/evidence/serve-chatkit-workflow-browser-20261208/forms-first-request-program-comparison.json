@@ -1,0 +1,89 @@
+{
+  "scope": "Offline re-rendering of the captured first request by each linked program and section-level comparison of the binaries used in the three private runs.",
+  "programs": {
+    "primary": {
+      "commit": "8a5a39ff31ec9348a1635dc713bde183368250db",
+      "executable_sha256": "31d75561e0f4dd883920df110b7a2fefba6196000d176f737ee4bce63b2aa5fa",
+      "whole_fatbin": {
+        "bytes": 3475576,
+        "sha256": "ff81d1a28d2861a0ac1b24e6863b0d96a200dc81307b9b3a96976083aee82bc8"
+      },
+      "prompt_probe_sha256": "06c6515cb078c08cbfe94bf23032f0c7d249eb6059242570be4b9bd9fb9635c8"
+    },
+    "fallback": {
+      "commit": "9b29786c344390879eb56670a62be1f8ae0342df",
+      "executable_sha256": "2d4bcdcddfb30987ee82410c6b65ea9141bc727acbe099b9085a6b843fa08e5b",
+      "whole_fatbin": {
+        "bytes": 3476096,
+        "sha256": "b897687e739871ff3ac709104d9e7384b66f11b103da828c6c0bc181462e7a1e"
+      },
+      "prompt_probe_sha256": "e16aca01ac4ae23b3ca52bbf7d89ffebcabe69661f3459c834c19bc5de5949ab"
+    }
+  },
+  "first_requests": {
+    "short-06": {
+      "actual_status": "completed",
+      "record_sha256": "ee3dbf185f0216649cce83d17a8947d27a9c40357c705587e1651e43204fd127",
+      "normalized_command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "rendered_prompt_sha256": "e84e4564e4bb42575d1aca9d6aeac1ff3e97c307437ce457637b8741fba7112e",
+      "rendered_bytes": 2525,
+      "both_programs_same_prompt": true
+    },
+    "fallback-01": {
+      "actual_status": "cancelled",
+      "record_sha256": "cfccc46c35c7a63100de80f9528b11bbbb39b30733153868d78f20a6e24fa970",
+      "normalized_command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "rendered_prompt_sha256": "e84e4564e4bb42575d1aca9d6aeac1ff3e97c307437ce457637b8741fba7112e",
+      "rendered_bytes": 2525,
+      "both_programs_same_prompt": true
+    },
+    "fallback-02": {
+      "actual_status": "cancelled",
+      "record_sha256": "aced7c2ff246d08d655f3002c29fa0ac3971fe968bf649b7115a67bb7bc09915",
+      "normalized_command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "rendered_prompt_sha256": "e84e4564e4bb42575d1aca9d6aeac1ff3e97c307437ce457637b8741fba7112e",
+      "rendered_bytes": 2525,
+      "both_programs_same_prompt": true
+    }
+  },
+  "normalized_command_arguments": 114,
+  "runner_source_differences": [
+    "src/server/eval_model_grading.cpp",
+    "src/server/eval_model_grading.h",
+    "src/server/eval_runs.cpp"
+  ],
+  "sm110a": {
+    "scope": "Read-only comparison of SM110a CUDA ELF executable and constant section payloads within corresponding CUDA images. Other executable sections, external libraries and runtime behavior are outside this measurement.",
+    "images": 35,
+    "sections": {
+      ".text": 231,
+      ".nv.constant": 238
+    },
+    "matched_by_bytes_in_same_image": {
+      ".text": {
+        "identical_bytes": 231,
+        "identical_bytes_and_section_name": 6
+      },
+      ".nv.constant": {
+        "identical_bytes": 238,
+        "identical_bytes_and_section_name": 13
+      }
+    },
+    "differing_groups": [],
+    "section_inventory_sha256": {
+      "primary": "2f3e42d028bd5a38083f39e57edffaed12c4f7ad19bebeee26cab748b5274250",
+      "fallback": "6e7c866e347a9e9df58729531cf05cf38033cfefef7d66c2d7790457ea6435ad"
+    },
+    "matching_selected_cmake_settings": 112,
+    "cuobjdump_sha256": "e7bf5ec3db90c3c2fabdb45874ca55ab5f3d45d393e6bfbb546743b8f99cc1ce",
+    "raw_probe_sha256": "626da09ef241d3098a8a245f7f39dd4667f97fe1cfe1f65a431bdd2bf912049e",
+    "model_starts": 0
+  },
+  "prompt_comparison_source_sha256": "b39a3a77b9ef253b63464bc6e1259dc168580bddc1da6c512f787f7246b65a0d",
+  "private_receipts_sha256": {
+    "proof.json": "f80bca64d9c79c9cd43b28a17ab46852c0773942efb5892182af55d188fe5d8b",
+    "gpu-sections.json": "67f59a54f47559bb787d26ad7d53b62524ae879554d43e75a7cec19c1de448d6"
+  },
+  "attribution": "The same prompt and the same multisets of instruction and constant payloads occurred with both outcomes. Other host code, symbol metadata, dynamic state, lock ownership and runtime behavior were not established by this comparison.",
+  "model_starts": 0
+}

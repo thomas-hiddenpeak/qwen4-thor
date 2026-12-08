@@ -1,5 +1,17 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+ChatKit 工作流与表单在主程序、独立回退程序的两档容量共执行 144 条业务请求，两份托管包通过各自的默认入口再执行 72 条。每组都用严格 JSON 对象返回工具实际读到的发行号 510，保留了用户提交的表单值和原始管理记录，独立 Chat 均答 42。 物理登记待发布。 [容量业务](evidence/serve-chatkit-workflow-browser-20261208/forms-native.json) · [默认服务](evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json) · [主包和回退包](evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json)
+
+主程序已在主、轻两档通过结构化工作流实测。两档从同一个真实工具结果生成整数对象 {"publication_revision":510}，浏览器 SSE、管理页面、持久化 Responses 终态逐字节一致。两个表单分别读回 65255、49464。72 条客户请求、110 个浏览器对象、48 次管理 SDK 读回和 251 次 NVML 查询通过。 独立回退程序的两次首请求在严格 NVML 监控超时后中止，保留原记录。 [主程序两档与原始响应](evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json) · [回退监控现场](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json)
+
+主、轻配置已在 rev720 的严格租约下完成工作流和表单短验。轻配置有一次自然语言格式未遵循指令。接续验收使用严格对象字段核对工具事实、浏览器回放和持久化回答。 [实际回答与提示复核](evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json) · [启动等待栈](evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json)
+
+ChatKit 工作流及结构化表单已在主程序、独立回退程序的轻配置上完成真实业务读回。主配置的两次严格监控均在模型就绪前超时，当前版本等待两档容量及默认服务入口验收。 [主程序观测](evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json) · [独立回退轻配置](evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json) · [前两次尝试](evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json)
+
+结构化表单的可选字段已与官方浏览器序列化对齐。主程序与独立回退程序将分别用同一次模型启动验证工作流查询和表单问答，并核对两套管理视图。 [历史数据与定向核验](evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json)
+
+ChatKit 浏览器对未生成的工作流摘要和未命名任务的标题采用与官方序列化一致的表示。主程序已在标准和轻量容量完成项目发行查询、跨会话历史读取和用户隔离检查。独立回退封包和设备登记待完成。 [原生 TLS 短验](evidence/serve-chatkit-workflow-browser-20261208/business.json)
+
 Thor 已登记 rev720 。主包与独立回退包的 ChatKit 默认入口均已验证工具回填、跨客户隔离及三次真实发行记录查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行记录](evidence/serve-chatkit-tool-output-20261208/issued.json)
 
 Thor 已登记 rev718 的 ChatKit 线程图片域名配置。主包与独立回退包均已从默认入口验证域名更新、清空、跨客户隔离及真实发行号查询。登记时服务意图为 `STOPPED`，本次登记启动模型 0 次。 [实际发行记录](evidence/serve-chatkit-image-domains-20261208/issued.json)

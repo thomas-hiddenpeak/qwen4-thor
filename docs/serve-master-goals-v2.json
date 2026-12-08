@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -1714,6 +1714,24 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json",
         "revision": 720,
         "issued": "evidence/serve-chatkit-tool-output-20261208/issued.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_both_native_capacities_and_default_packages_pending_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json",
+        "initial_attempts": "evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json",
+        "light_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json",
+        "fallback_light": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json",
+        "text_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json",
+        "primary_structured": "evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json",
+        "fallback_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
+        "combined_native": "evidence/serve-chatkit-workflow-browser-20261208/forms-native.json",
+        "managed": "evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json",
+        "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
+        "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
+        "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
       }
     },
     {
@@ -5759,6 +5777,28 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json",
         "revision": 720,
         "issued": "evidence/serve-chatkit-tool-output-20261208/issued.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_both_native_capacities_and_default_packages_pending_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json",
+        "initial_attempts": "evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json",
+        "light_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json",
+        "fallback_light": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json",
+        "text_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json",
+        "primary_structured": "evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json",
+        "fallback_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
+        "combined_native": "evidence/serve-chatkit-workflow-browser-20261208/forms-native.json",
+        "managed": "evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json",
+        "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
+        "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
+        "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
+      },
+      "chatkit_action_notice_20261208": {
+        "state": "native_http_verified_device_issue_pending",
+        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
       }
     },
     {
@@ -12694,6 +12734,28 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json",
         "revision": 720,
         "issued": "evidence/serve-chatkit-tool-output-20261208/issued.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_both_native_capacities_and_default_packages_pending_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json",
+        "initial_attempts": "evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json",
+        "light_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json",
+        "fallback_light": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json",
+        "text_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json",
+        "primary_structured": "evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json",
+        "fallback_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
+        "combined_native": "evidence/serve-chatkit-workflow-browser-20261208/forms-native.json",
+        "managed": "evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json",
+        "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
+        "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
+        "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
+      },
+      "chatkit_action_notice_20261208": {
+        "state": "native_http_verified_device_issue_pending",
+        "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
       }
     },
     {
@@ -14848,6 +14910,17 @@
           "device": 0,
           "async-retained": 0
         }
+      },
+      "mtp_startup_memory_observation_20261208": {
+        "state": "nvml_worker_rm_read_wait_observed_during_strict_first_request_timeout_lock_holder_unidentified",
+        "evidence": "evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json",
+        "physical_limit_qualified": false,
+        "host_page_accounting": "evidence/serve-chatkit-workflow-browser-20261208/mtp-page-accounting.json",
+        "simultaneous_observation": "evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json",
+        "failed_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
+        "first_request_program_comparison": "evidence/serve-chatkit-workflow-browser-20261208/forms-first-request-program-comparison.json",
+        "backend_intervals": "evidence/serve-chatkit-workflow-browser-20261208/fallback-allocator-observation.json",
+        "failed_query_lock_owner_identified": false
       }
     },
     {
@@ -17206,6 +17279,24 @@
         "initial_model_error": "evidence/serve-chatkit-tool-output-20261208/initial-prompt-control.json",
         "revision": 720,
         "issued": "evidence/serve-chatkit-tool-output-20261208/issued.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_both_native_capacities_and_default_packages_pending_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json",
+        "initial_attempts": "evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json",
+        "light_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json",
+        "fallback_light": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json",
+        "text_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json",
+        "primary_structured": "evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json",
+        "fallback_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
+        "combined_native": "evidence/serve-chatkit-workflow-browser-20261208/forms-native.json",
+        "managed": "evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json",
+        "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
+        "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
+        "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
       }
     },
     {
@@ -19721,6 +19812,24 @@
         "binary_sha256": "7b88bd3fb4dd4207908e15a4061d3f302ae28c94973da0061dcb06f292e6058c",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-image-domains-20261208/issued.json"
+      },
+      "chatkit_workflow_browser_20261208": {
+        "state": "verified_both_native_capacities_and_default_packages_pending_registration",
+        "native": "evidence/serve-chatkit-workflow-browser-20261208/business.json",
+        "historical": "evidence/serve-chatkit-workflow-browser-20261208/historical.json",
+        "cpu": "evidence/serve-chatkit-workflow-browser-20261208/cpu.json",
+        "structured_forms": "evidence/serve-chatkit-workflow-browser-20261208/structured-forms.json",
+        "initial_attempts": "evidence/serve-chatkit-workflow-browser-20261208/forms-initial-attempts.json",
+        "light_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-light-observation.json",
+        "fallback_light": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-light.json",
+        "text_observation": "evidence/serve-chatkit-workflow-browser-20261208/forms-text-output-observation.json",
+        "primary_structured": "evidence/serve-chatkit-workflow-browser-20261208/forms-primary-structured.json",
+        "fallback_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
+        "combined_native": "evidence/serve-chatkit-workflow-browser-20261208/forms-native.json",
+        "managed": "evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json",
+        "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
+        "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
+        "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
       }
     },
     {
