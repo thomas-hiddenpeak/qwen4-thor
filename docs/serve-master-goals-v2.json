@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -14895,7 +14895,9 @@
         "host_page_accounting": "evidence/serve-chatkit-workflow-browser-20261208/mtp-page-accounting.json",
         "simultaneous_observation": "evidence/serve-chatkit-workflow-browser-20261208/mtp-startup-waits.json",
         "failed_first_request": "evidence/serve-chatkit-workflow-browser-20261208/forms-fallback-request-monitor.json",
-        "first_request_program_comparison": "evidence/serve-chatkit-workflow-browser-20261208/forms-first-request-program-comparison.json"
+        "first_request_program_comparison": "evidence/serve-chatkit-workflow-browser-20261208/forms-first-request-program-comparison.json",
+        "backend_intervals": "evidence/serve-chatkit-workflow-browser-20261208/fallback-allocator-observation.json",
+        "failed_query_lock_owner_identified": false
       }
     },
     {
