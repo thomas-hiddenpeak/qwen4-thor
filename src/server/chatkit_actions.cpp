@@ -278,7 +278,7 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
       Object({{"action", Object({{"type", *action->Find("type")},
                                  {"payload", payload ? *payload : Json{}}})},
               {"thread", std::move(thread_context)},
-              {"sender", sender ? ClientItem(*sender) : Json{}},
+              {"sender", sender ? ActionSender(*sender) : Json{}},
               {"state", state ? *state : Json{}},
               {"state_variables", variables ? *variables : Object()},
               {"streaming", Boolean(streaming)}});
@@ -287,8 +287,8 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
     if (item.IsObject()) return true;
     if (sender) {
       item = *sender;
-      auto visible = ClientItem(item);
-      if (const auto* widget = visible.Find("widget")) current = *widget;
+      auto stored = ActionSender(item);
+      if (const auto* widget = stored.Find("widget")) current = *widget;
     } else {
       item = Object({{"id", String(NewObjectId(ObjectKind::kConversationItem))},
                      {"thread_id", String(id)},
@@ -322,7 +322,7 @@ ObjectReply DispatchAction(ObjectStore& objects, const StateAccess& access,
       const auto updates =
           target ? Array({Object({{"type", String("widget.component.updated")},
                                   {"component_id", *target},
-                                  {"component", node}})})
+                                  {"component", BrowserWidget(node)}})})
                  : WidgetUpdates(current, widget);
       for (const auto& update : updates.array)
         if (!emit(Object({{"type", String("thread.item.updated")},

@@ -5799,6 +5799,10 @@
       "chatkit_action_notice_20261208": {
         "state": "native_http_verified_device_issue_pending",
         "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
+      },
+      "chatkit_widget_serialization_20261209": {
+        "state": "native_cpu_and_reference_verified_package_pending",
+        "evidence": "evidence/serve-chatkit-widget-serialization-20261209/targeted.json"
       }
     },
     {
@@ -12756,6 +12760,10 @@
       "chatkit_action_notice_20261208": {
         "state": "native_http_verified_device_issue_pending",
         "evidence": "evidence/serve-chatkit-action-notice-20261208/receipt.json"
+      },
+      "chatkit_widget_serialization_20261209": {
+        "state": "native_cpu_and_reference_verified_package_pending",
+        "evidence": "evidence/serve-chatkit-widget-serialization-20261209/targeted.json"
       }
     },
     {
@@ -17297,6 +17305,10 @@
         "packages": "evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json",
         "profile_observations": "evidence/serve-chatkit-workflow-browser-20261208/forms-profile-observations.json",
         "restored_rollback": "evidence/serve-chatkit-workflow-browser-20261208/forms-rollback-restore.json"
+      },
+      "chatkit_widget_serialization_20261209": {
+        "state": "native_cpu_and_reference_verified_package_pending",
+        "evidence": "evidence/serve-chatkit-widget-serialization-20261209/targeted.json"
       }
     },
     {

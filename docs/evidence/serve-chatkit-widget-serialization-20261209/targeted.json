@@ -1,0 +1,227 @@
+{
+  "status": "PASS_TARGETED_BROWSER_WIDGET_WIRE",
+  "official_revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "source_digests": {
+    "types.py": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+    "widgets.py": "1c7b309d00cd6b307d2cdbf6bc71cb8af7f6e49ce91355914cb62f3bb12fed23",
+    "server.py": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d"
+  },
+  "native_cpu_cases": 4,
+  "model_starts": 0,
+  "captures": {
+    "stream": {
+      "shape": "events",
+      "objects": 5,
+      "wire_sha256": "d02a80f106675f4d2db9621a83433b503467a8f0d865be32e16614c4db4f125e"
+    },
+    "sync": {
+      "shape": "action",
+      "objects": 1,
+      "wire_sha256": "c9853748f9760f01dd0ba5c2c3c24e765840ed8c697edb425b92c8452c7e6eb8"
+    },
+    "items": {
+      "shape": "items",
+      "objects": 1,
+      "wire_sha256": "674de31425804fb46d641cd7c0b03f9e46a8ba71503ff29e40d34fcbb1cae9b1"
+    },
+    "thread": {
+      "shape": "thread",
+      "objects": 1,
+      "wire_sha256": "fcf8f0ce3e2c0128af0b74884db8f75945bf6aeb6480237e4c57c43401bba466"
+    },
+    "threads": {
+      "shape": "threads",
+      "objects": 1,
+      "wire_sha256": "a39c291258337ff33d8286817d37d6b16c09b8fcc4ee03acf9df86eac193c075"
+    }
+  },
+  "template_cases": [
+    {
+      "case": "empty",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": true,
+      "original_native_matched_template": true
+    },
+    {
+      "case": "root_optionals",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": true,
+      "original_native_matched_template": false
+    },
+    {
+      "case": "dynamic_metadata",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": true,
+      "original_native_matched_template": false
+    },
+    {
+      "case": "widget_in_dynamic_children",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": true,
+      "original_native_matched_template": false
+    },
+    {
+      "case": "strict_root_with_extra",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": false,
+      "original_native_matched_template": true
+    },
+    {
+      "case": "dynamic_root_with_extra",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": true,
+      "original_native_matched_template": true
+    },
+    {
+      "case": "strict_nested_with_extra",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": false,
+      "original_native_matched_template": true
+    },
+    {
+      "case": "falsy",
+      "native_matches_template": true,
+      "raw_validation_and_template_agree": true,
+      "original_native_matched_template": true
+    }
+  ],
+  "reader_rejections": {
+    "explicit_optional_null": "object 1 /updated_item/widget/key: extra field",
+    "null_array_member": "object 1 /updated_item/widget/tag/values: different array length",
+    "extra_envelope_field": "object 1 /unknown: extra field",
+    "invalid_root": "object 1 /updated_item/widget/widget/tagged-union[Card,ListView,BasicRoot]: union_tag_invalid",
+    "invalid_component_key": "object 1 /updated_item/widget/widget/tagged-union[Card,ListView,BasicRoot]/Card/key: string_type"
+  },
+  "rejected_invalid_native_widget_inputs": 4,
+  "strict_and_template_positive_wires": 16,
+  "previous_native_check": "The previous native action emitted a redundant root update for a null-only field change.",
+  "application_contract": "The stored management widget and the sender supplied to a follow-up action retain the original JSON.",
+  "examples": [
+    {
+      "case": "dynamic_metadata",
+      "input": {
+        "type": "Card",
+        "children": [
+          {
+            "type": "Text",
+            "id": null,
+            "key": null,
+            "value": "x",
+            "children": null
+          }
+        ],
+        "custom": {
+          "some": null,
+          "children": null,
+          "arr": [
+            null,
+            false,
+            0,
+            {},
+            []
+          ],
+          "child_data": {
+            "type": "Text",
+            "children": null
+          }
+        }
+      },
+      "reference_template": {
+        "type": "Card",
+        "children": [
+          {
+            "type": "Text",
+            "value": "x"
+          }
+        ],
+        "custom": {
+          "children": null,
+          "arr": [
+            false,
+            0,
+            {},
+            []
+          ],
+          "child_data": {
+            "type": "Text",
+            "children": null
+          }
+        }
+      },
+      "reference_replay": {
+        "type": "Card",
+        "children": [
+          {
+            "type": "Text",
+            "value": "x"
+          }
+        ],
+        "custom": {
+          "children": null,
+          "arr": [
+            false,
+            0,
+            {},
+            []
+          ],
+          "child_data": {
+            "type": "Text",
+            "children": null
+          }
+        }
+      }
+    },
+    {
+      "case": "strict_root_with_extra",
+      "input": {
+        "type": "Card",
+        "theme": "light",
+        "children": [],
+        "extra": {
+          "owned": true
+        }
+      },
+      "reference_template": {
+        "type": "Card",
+        "children": [],
+        "theme": "light",
+        "extra": {
+          "owned": true
+        }
+      },
+      "reference_replay": {
+        "type": "Card",
+        "children": [],
+        "theme": "light"
+      }
+    }
+  ],
+  "previous_serving_sources": "231f6a064c81b3b6cd1ff60976470740db639729",
+  "source_sha256": {
+    "src/server/chatkit_actions.cpp": "de70e2e09e3df0bd92b49667c8675daf2747c9ff24875dd7959a484a953a43c1",
+    "src/server/chatkit_thread_state.cpp": "88d5af47ff942c493fe70c071b60000242f63ee6322d2e108d0cdce7de6c6ab1",
+    "src/server/chatkit_thread_state.h": "aba7f097ae020a99b3a72de35c94794dc146abe6f817e9a1ae5a4a494f4b5fed",
+    "src/server/chatkit_widget_stream.cpp": "3a610b932cd067cbcf0a6bf2c13e6b17848d54b11d289b1e09f8958a43f24fd6",
+    "src/server/chatkit_widget_stream.h": "f88895a690d41332c3e87f76bd511530457daa14160518abba04600f57e808fd",
+    "tests/server_chatkit_test.cpp": "193362a0bc100f6a6cbbf82e33ca65e485191a935e7bc94b1645f33c918da218",
+    "tools/serve_responses/replay_chatkit_browser.py": "acd366fa80de29583cab2dd808b8284997f5779cea2065d3d3334edca8437674"
+  },
+  "earlier_http_failures": {
+    "stream": "object 2 /item/widget/custom/payload: different array length",
+    "sync": "object 1 /updated_item/widget/key: extra field",
+    "items": "object 1 /data/0/widget/key: extra field",
+    "thread": "object 1 /items/data/0/widget/children/0/extra/x: extra field"
+  },
+  "native_outputs_qualified": "CPU session HTTP handlers using scoped application storage and the action worker. Managed model-package issuance is pending.",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1425,
+    "mutation_checks": 41,
+    "errors": []
+  }
+}

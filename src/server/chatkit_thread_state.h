@@ -34,4 +34,6 @@ io::Json ClientThread(const io::Json& thread,
                       const io::Json* stored_items = nullptr,
                       const io::Json* image_domains = nullptr);
 io::Json ClientItem(io::Json item);
+// Custom actions can read every field of the stored widget they are updating.
+io::Json ActionSender(io::Json item);
 }  // namespace q4t::server::chatkit_detail
