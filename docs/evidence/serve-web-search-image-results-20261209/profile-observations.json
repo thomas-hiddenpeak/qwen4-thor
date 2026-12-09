@@ -1,0 +1,264 @@
+{
+  "retained": {
+    "acceptance_sha256": "5f96ac45a95c46281a79ad6a3ace08a47f89f6d6be120e4731cc18062ff04c93",
+    "witnesses": {
+      "light": "b7f153771288de113dc38dc2fc82190342f5241128286a853b6203155b630da7",
+      "primary": "adf06f6d2043e529a6af3a858988fcec0b7b3b5b9c8a16d9acea641ae6f0e257"
+    },
+    "roles": {
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "f2d38697a5d7c6b0711d240bb804d6dbd63e9e5b6dc16b8bfb7ddc5ec17ce731",
+        "protocol": "4c4bd607d0c026ce343ec5474e73abe052f5fd4f6ac018dc882cd4eca0930eae",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+        "retained_profile_sha256": "9fc79384d77965d5ad5b3a00eabd1034adbea3d5ec835077b2c4eb3affa93f36",
+        "lease_sha256": "f15a22455fc66f672f9de71b1a2dc963d61304e49c1639378b2d93846d1c931b",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123323772928
+        },
+        "configuration_sha256": "c0a4b3cc3fe90cb7270ab202abf9b67d132944ea63d1dc774d7c42e39fc25a21",
+        "capabilities_sha256": "7a161ffefc3074d71c6ae60536e1c0b6ee0425a8efa5e8e8ca4ac029b0199ac9",
+        "normalized_arguments": "d9553619ac461ad661da413de45820311defb1f0ae338288441ce71eb76422c9",
+        "model_pid": 3016126,
+        "lease_cleanup": true,
+        "sdk_sha256": "7a129eafee282f73e8550f361f5d7cc1578cbb6a27c1088d992559f7a06afb10",
+        "retained_sdk_sha256": "a63a21a396ad828af4d22a24011ffba10dc2f5ce0ef25673dec6f90fc5ea047c",
+        "customer": {
+          "requests": 11,
+          "response_creations": 1,
+          "revision": 732,
+          "foreign_status": 404,
+          "selected_image": {
+            "type": "image_result",
+            "image_url": "http://127.0.0.1:33449/project/original.png",
+            "source_website_url": "http://127.0.0.1:33449/project/release",
+            "caption": "q4t Thor release verification image for revision 732"
+          },
+          "default_image_hidden": true,
+          "source_visits": [
+            "/project/release"
+          ],
+          "test_policy_sha256": "0ce53e917ae17d42425d4f031311c0b6e93573f3cba8084e2ccbe8ec442c3b5f",
+          "release_document_sha256": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+          "wire_sha256": "578dbf91910c4c9d097250d60de4f83901c4c5bdbd2839b8e6ce42a7f8242662",
+          "physical_lease_status": "COMPLETED",
+          "lease_review": "complete_strict_lease"
+        }
+      },
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "f2d38697a5d7c6b0711d240bb804d6dbd63e9e5b6dc16b8bfb7ddc5ec17ce731",
+        "protocol": "4c4bd607d0c026ce343ec5474e73abe052f5fd4f6ac018dc882cd4eca0930eae",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+        "retained_profile_sha256": "e04d3bf9b1d883c245502e6b21c02c07017c5ad6036860a0a5d2e8a543448c4f",
+        "lease_sha256": "521c986003ec83c5a7156eaa53d29bd627a10cccde9dde98bf16cc9e96331cf3",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123261542400
+        },
+        "configuration_sha256": "c268a18cc50cde7740d1b550cc8308c7a13d64ebf323c0a1e4237af2a7abb832",
+        "capabilities_sha256": "ddb5512a33c17e555bd79779a21a0e9e5052a8a8c9edda17b16fb13de2126f6f",
+        "normalized_arguments": "64a7baae0804bea0054e79120fd96ffb207889555f7f31b18557665aa6616034",
+        "model_pid": 3017197,
+        "lease_cleanup": true,
+        "sdk_sha256": "45b3e245d3025a0eb5b198b6830171c5cce2fa67025d2a9b0ffe7da1d9eaa15f",
+        "retained_sdk_sha256": "16999ee581d445542157cdee5f44bb2c2d09a8b3f3a6a0d97c65125aaf53e3af",
+        "customer": {
+          "requests": 3,
+          "response_creations": 1,
+          "revision": 732,
+          "foreign_status": 404,
+          "selected_image": {
+            "type": "image_result",
+            "image_url": "http://127.0.0.1:37445/project/original.png",
+            "source_website_url": "http://127.0.0.1:37445/project/release",
+            "caption": "q4t Thor release verification image for revision 732"
+          },
+          "default_image_hidden": true,
+          "source_visits": [
+            "/project/release"
+          ],
+          "test_policy_sha256": "16b8ab0be56a8747842d2f72ac24e7a992d9ff36ecc32deb5a781f8fe04eefb7",
+          "release_document_sha256": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+          "wire_sha256": "9a789e67e34b8ffdb84cb6d50eff8f5952f88b7d9c5daed6a373973c6bc90318",
+          "physical_lease_status": "COMPLETED",
+          "lease_review": "complete_strict_lease"
+        }
+      }
+    }
+  },
+  "candidate": {
+    "acceptance_sha256": "462612cdd62ae10a8a0a45462aba1fb3ea6f802938833ce3665195b2bbc3fcc4",
+    "witnesses": {
+      "primary": "c3387be2f0b30d5b80076a6bddeb594cc00a4378e1f22b1a2c59f040f8635b39",
+      "light": "7501318dead538cff4a5c9b2a875d2655d9b24b58d68b47a96bbeea9d16c06a0"
+    },
+    "roles": {
+      "primary": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": true,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
+        "protocol": "a6c2a5836b18e0b32d58201dce5ced715b8d1f60f43f73048a593606b96743b4",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+        "retained_profile_sha256": "25c3c111be364b913c80a7fca1c16febeedddc367d5c35bd98281a32d48ff357",
+        "lease_sha256": "f15a22455fc66f672f9de71b1a2dc963d61304e49c1639378b2d93846d1c931b",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 118635525036,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 120783008684,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 122425245696
+        },
+        "configuration_sha256": "a1d10dbb88c9edd224bf81bc97ca801e5c4b3e67f07be0fd92ec9514a8dbbf77",
+        "capabilities_sha256": "74987adca29d4e360ad5e625e3462122f5e8d71c4cff482c1d9f7f870e498d64",
+        "normalized_arguments": "d40450d875c8811be81959c8e5f3448728dd2faa6f972775fe62429bfb173d0d",
+        "model_pid": 3015280,
+        "lease_cleanup": true,
+        "sdk_sha256": "efc55873627cee7c3e87d8f4fda02f461bcc4a677540d2f1c9c153a7f8985a37",
+        "retained_sdk_sha256": "7bc391fc1ac9c3e1f3a012b4b0714a8ebabf0cea723154f6352092ec585a1144",
+        "customer": {
+          "requests": 11,
+          "response_creations": 1,
+          "revision": 732,
+          "foreign_status": 404,
+          "selected_image": {
+            "type": "image_result",
+            "image_url": "http://127.0.0.1:45203/project/original.png",
+            "source_website_url": "http://127.0.0.1:45203/project/release",
+            "caption": "q4t Thor release verification image for revision 732"
+          },
+          "default_image_hidden": true,
+          "source_visits": [
+            "/project/release"
+          ],
+          "test_policy_sha256": "799c252172501fa6e49fcde45981dce0b15c525f29bbac813fecebda5467ec53",
+          "release_document_sha256": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+          "wire_sha256": "584c5bcf51cc7ff997901bef548fe2c2d68caae122dcad3b3c62bd597a49206b",
+          "physical_lease_status": "COMPLETED",
+          "lease_review": "complete_strict_lease"
+        }
+      },
+      "light": {
+        "capacity": {
+          "name": "native-managed-capacity-v2",
+          "host": "127.0.0.1",
+          "max_seq": 1,
+          "max_len": 8192,
+          "max_prefill": 2048,
+          "max_tokens": 256,
+          "mtp_k": 3,
+          "max_inflight_requests": 8,
+          "max_queued_requests": 3,
+          "min_available_memory_mib": 2048,
+          "memory_recovery_margin_mib": 512,
+          "startup_memory_headroom_mib": 2048,
+          "mtp_enabled": false,
+          "request_deadline_ms": 1200000,
+          "allow_media": true
+        },
+        "engine": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
+        "protocol": "a6c2a5836b18e0b32d58201dce5ced715b8d1f60f43f73048a593606b96743b4",
+        "ingress_sha256": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+        "retained_engine": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+        "retained_profile_sha256": "3695456b1004c9f80c115c4caf289ce9348611fda2970e40f4777646bb730a45",
+        "lease_sha256": "521c986003ec83c5a7156eaa53d29bd627a10cccde9dde98bf16cc9e96331cf3",
+        "before_allocations": {
+          "state": "admitted",
+          "estimate_bytes": 112086532404,
+          "headroom_bytes": 2147483648,
+          "required_bytes": 114234016052,
+          "observed_total_bytes": 131920637952,
+          "observed_available_bytes": 123286810624
+        },
+        "configuration_sha256": "fab99ea0d1a10a84cbadd9f73b630c5df7b194e2a1082ac8b1919302940e710f",
+        "capabilities_sha256": "84177f0bfa07c6c6550e32d1bb16b36ed25c04077e7c2b54be2b1de1b7145254",
+        "normalized_arguments": "3e156e11fd64d6657a41094a28ea155944c5fc187b3ba814bab4ba7f4750d096",
+        "model_pid": 3018030,
+        "lease_cleanup": true,
+        "sdk_sha256": "ea8af3fa5d0bfba7e7bb15ede66f0135242eec14f6c50ded19da89fba40a81a2",
+        "retained_sdk_sha256": "4907ff6b3e693ea8d415177e67671fe9da9a57ea06cd9681fee5a8384ddbd512",
+        "customer": {
+          "requests": 3,
+          "response_creations": 1,
+          "revision": 732,
+          "foreign_status": 404,
+          "selected_image": {
+            "type": "image_result",
+            "image_url": "http://127.0.0.1:33837/project/original.png",
+            "source_website_url": "http://127.0.0.1:33837/project/release",
+            "caption": "q4t Thor release verification image for revision 732"
+          },
+          "default_image_hidden": true,
+          "source_visits": [
+            "/project/release"
+          ],
+          "test_policy_sha256": "dd48cecbd7196b46f8122b125f98c55f7eedbea0a73b28b6fffe0d313b0df684",
+          "release_document_sha256": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+          "wire_sha256": "b69892fd516aa952a3538e2625dc187eac4705af21f7de24275f3a2144265a11",
+          "physical_lease_status": "COMPLETED",
+          "lease_review": "complete_strict_lease"
+        }
+      }
+    }
+  }
+}

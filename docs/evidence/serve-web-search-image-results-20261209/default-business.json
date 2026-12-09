@@ -1,0 +1,107 @@
+{
+  "scope": "Native default configuration before sealing",
+  "models": 2,
+  "healthy_model_requests": 2,
+  "optional_errors": 2,
+  "http": 4,
+  "revision": 732,
+  "samples": 80,
+  "lease": "f425c2122b90942b0adbf68c05dbee14f6b301f953a811fb3b6cc061dfc7136c",
+  "roles": {
+    "primary": {
+      "sdk": "6.34.0",
+      "answer": "42",
+      "exchanges": [
+        {
+          "label": "optional-search",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 503,
+          "request_id": "req-adfb27d6debca9518c50ba05b398796d",
+          "content_type": "application/json",
+          "bytes": 142,
+          "sha256": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+        },
+        {
+          "label": "healthy-chat",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_id": "req-a5dc0d79a73d1cfa8ad5bddf49719e91",
+          "content_type": "application/json",
+          "bytes": 335,
+          "sha256": "62f80624a81078b358ad3cd4f02369386a2877fc890ef48bbd814e9fc80d092c"
+        }
+      ],
+      "web_deployment": {
+        "profile": "q4t-web-deployment-policy-v1",
+        "configured": false,
+        "sha256": null,
+        "backend": "native_configured_sites",
+        "seed_count": 0,
+        "scope_count": 0,
+        "max_pages": 0,
+        "max_download_bytes": 0,
+        "request_override": false,
+        "core_readiness_dependency": false,
+        "model_restart_on_error": false
+      },
+      "configuration_sha256": "38a720a1b2bc5fe4c60b066a15e611efdaf16d719ce602f95e11f4925b07ed2e",
+      "capabilities_sha256": "74987adca29d4e360ad5e625e3462122f5e8d71c4cff482c1d9f7f870e498d64"
+    },
+    "fallback": {
+      "sdk": "7.47.0",
+      "answer": "42",
+      "exchanges": [
+        {
+          "label": "optional-search",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 503,
+          "request_id": "req-b7d9ca3dc3680b72ef31c78f25724112",
+          "content_type": "application/json",
+          "bytes": 142,
+          "sha256": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+        },
+        {
+          "label": "healthy-chat",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_id": "req-32116cba72dd3a42cd553e216b5e0c49",
+          "content_type": "application/json",
+          "bytes": 335,
+          "sha256": "1d28d3a129b3f90402a1ebb563efd0e33eaa24aee53f8636941f8b8ec5a1eee5"
+        }
+      ],
+      "web_deployment": {
+        "profile": "q4t-web-deployment-policy-v1",
+        "configured": false,
+        "sha256": null,
+        "backend": "native_configured_sites",
+        "seed_count": 0,
+        "scope_count": 0,
+        "max_pages": 0,
+        "max_download_bytes": 0,
+        "request_override": false,
+        "core_readiness_dependency": false,
+        "model_restart_on_error": false
+      },
+      "configuration_sha256": "df69969373a0c7f2252e6e4b19eb73959016fb05ea86619cc8478a52dcfb6299",
+      "capabilities_sha256": "ddb5512a33c17e555bd79779a21a0e9e5052a8a8c9edda17b16fb13de2126f6f"
+    }
+  },
+  "archive": {
+    "sha256": "fd23d88e16414e51d59b9cba49ecd3e8a78df5a3255af1ceb7cecf47180ab5ed",
+    "members": {
+      "fallback/healthy-chat.request.json": "2482e3e3c2a8e5f91b4e7b7ae0e3fb87ebab94553e79f03a8684156e54af0e25",
+      "fallback/healthy-chat.wire": "1d28d3a129b3f90402a1ebb563efd0e33eaa24aee53f8636941f8b8ec5a1eee5",
+      "fallback/optional-search.request.json": "8181ed68418b2edd69de3442d244e43673ec790c3bf549fd9541a890c432226d",
+      "fallback/optional-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+      "primary/healthy-chat.request.json": "2482e3e3c2a8e5f91b4e7b7ae0e3fb87ebab94553e79f03a8684156e54af0e25",
+      "primary/healthy-chat.wire": "62f80624a81078b358ad3cd4f02369386a2877fc890ef48bbd814e9fc80d092c",
+      "primary/optional-search.request.json": "8181ed68418b2edd69de3442d244e43673ec790c3bf549fd9541a890c432226d",
+      "primary/optional-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+    }
+  }
+}

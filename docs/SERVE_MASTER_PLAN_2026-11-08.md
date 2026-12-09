@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A11、A12 的网页图片结果已验至封包入口。主包与独立回退包的两档容量分别通过 44 项篡改或缺证反例。默认配置和带来源策略的实测各自保留，封包声明取自默认命令。 [默认入口与服务回包](evidence/serve-web-search-image-results-20261209/managed.json) · [两份封包的来源与校验](evidence/serve-web-search-image-results-20261209/packages.json)
+
 A07、A08、A11、A12 的网页图片选择已通过主程序和独立回退程序的两档容量实测。四次生成均答出实际发行号 732。原始图片、会话和权限归属已在 28 个 HTTPS 请求内复核。发行登记单独跟进。 [原始 HTTPS 回包与六版 SDK](evidence/serve-web-search-image-results-20261209/business.json) · [两档容量记录](evidence/serve-web-search-image-results-20261209/additional-capacities.json)
 
 A07、A08、A11、A12 已补齐 `web_search_call.results` 的选择与历史回读。源页列表与图片结果可以独立请求。已保存旧版缺失结果的失败记录、20 项 CPU 用例和六版 SDK 的回包。原生模型业务与设备登记继续跟进。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json)
