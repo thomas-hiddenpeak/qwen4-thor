@@ -1,0 +1,300 @@
+{
+  "scope": "Loopback of three retained device responses and one native CPU public failure through the installed official SDKs.",
+  "model_starts": 0,
+  "requests": 16,
+  "requests_by_case": {
+    "function_reasoning": 4,
+    "custom_tool": 4,
+    "mcp_failure": 4,
+    "public_failure": 4
+  },
+  "reader_sha256": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+  "captures": {
+    "function_reasoning": {
+      "frames": 127,
+      "wire_sha256": "b4e3e07a9251d87e09d2d22d47ebcb897d1ff83eab00410ec441a2159dc403ba"
+    },
+    "custom_tool": {
+      "frames": 12,
+      "wire_sha256": "62f17e45823f652a75ca4ab2cc9e11d549bb5c7deaa07168e57efd27d2133439"
+    },
+    "mcp_failure": {
+      "frames": 38,
+      "wire_sha256": "27be3d714e8b96bafc19364b57c55cbe99a899755a27f7b213dd3d138ea517c8"
+    },
+    "public_failure": {
+      "frames": 5,
+      "wire_sha256": "a4901c20d308896408b623bf070db56ae991e694a2bbe773a6771bf877a5d214"
+    }
+  },
+  "sdks": {
+    "python-2.8.1": {
+      "function_reasoning": {
+        "frames": 127,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseFunctionCallArgumentsDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseReasoningSummaryPartAddedEvent",
+          "ResponseReasoningSummaryPartDoneEvent",
+          "ResponseReasoningSummaryTextDeltaEvent",
+          "ResponseReasoningSummaryTextDoneEvent",
+          "ResponseReasoningTextDeltaEvent",
+          "ResponseReasoningTextDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "81b34f9ed1d2fd351837e0347ef562e81199936817239edb74ecc88add39d683"
+      },
+      "custom_tool": {
+        "frames": 12,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseCreatedEvent",
+          "ResponseCustomToolCallInputDeltaEvent",
+          "ResponseCustomToolCallInputDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent"
+        ],
+        "observed_sha256": "678d917b9d6dae5a92d8383007003923676d548293a1a1d5eedf61e0ed3e2344"
+      },
+      "mcp_failure": {
+        "frames": 38,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseInProgressEvent",
+          "ResponseMcpCallArgumentsDoneEvent",
+          "ResponseMcpCallFailedEvent",
+          "ResponseMcpCallInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "6a2b7115e9ea75371464979c5c92ff6286b6eca53ca0a7c11292dc60825c0515"
+      },
+      "public_failure": {
+        "frames": 5,
+        "runtime_models": [
+          "ResponseCreatedEvent",
+          "ResponseFailedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent"
+        ],
+        "observed_sha256": "ae066130ae15f57de42605f9abc6bfa02862df123be0a8c26d5ad8b3d2ea7fa8"
+      }
+    },
+    "python-2.33.0": {
+      "function_reasoning": {
+        "frames": 127,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseFunctionCallArgumentsDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseReasoningSummaryPartAddedEvent",
+          "ResponseReasoningSummaryPartDoneEvent",
+          "ResponseReasoningSummaryTextDeltaEvent",
+          "ResponseReasoningSummaryTextDoneEvent",
+          "ResponseReasoningTextDeltaEvent",
+          "ResponseReasoningTextDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "1fa41050015d8ab4776186251589eef425820f2742256a3445304140a99e15cc"
+      },
+      "custom_tool": {
+        "frames": 12,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseCreatedEvent",
+          "ResponseCustomToolCallInputDeltaEvent",
+          "ResponseCustomToolCallInputDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent"
+        ],
+        "observed_sha256": "295d6cd7eafed1d3e731182e91ee4aa8425f1bb4dd3cf12952c79e722fd374e5"
+      },
+      "mcp_failure": {
+        "frames": 38,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseInProgressEvent",
+          "ResponseMcpCallArgumentsDoneEvent",
+          "ResponseMcpCallFailedEvent",
+          "ResponseMcpCallInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+      },
+      "public_failure": {
+        "frames": 5,
+        "runtime_models": [
+          "ResponseCreatedEvent",
+          "ResponseFailedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent"
+        ],
+        "observed_sha256": "ae066130ae15f57de42605f9abc6bfa02862df123be0a8c26d5ad8b3d2ea7fa8"
+      }
+    },
+    "python-3.42.1": {
+      "function_reasoning": {
+        "frames": 127,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseFunctionCallArgumentsDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseReasoningSummaryPartAddedEvent",
+          "ResponseReasoningSummaryPartDoneEvent",
+          "ResponseReasoningSummaryTextDeltaEvent",
+          "ResponseReasoningSummaryTextDoneEvent",
+          "ResponseReasoningTextDeltaEvent",
+          "ResponseReasoningTextDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "1fa41050015d8ab4776186251589eef425820f2742256a3445304140a99e15cc"
+      },
+      "custom_tool": {
+        "frames": 12,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseCreatedEvent",
+          "ResponseCustomToolCallInputDeltaEvent",
+          "ResponseCustomToolCallInputDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent"
+        ],
+        "observed_sha256": "295d6cd7eafed1d3e731182e91ee4aa8425f1bb4dd3cf12952c79e722fd374e5"
+      },
+      "mcp_failure": {
+        "frames": 38,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseInProgressEvent",
+          "ResponseMcpCallArgumentsDoneEvent",
+          "ResponseMcpCallFailedEvent",
+          "ResponseMcpCallInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+      },
+      "public_failure": {
+        "frames": 5,
+        "runtime_models": [
+          "ResponseCreatedEvent",
+          "ResponseFailedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent"
+        ],
+        "observed_sha256": "ae066130ae15f57de42605f9abc6bfa02862df123be0a8c26d5ad8b3d2ea7fa8"
+      }
+    },
+    "python-3.55.1": {
+      "function_reasoning": {
+        "frames": 127,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseFunctionCallArgumentsDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseReasoningSummaryPartAddedEvent",
+          "ResponseReasoningSummaryPartDoneEvent",
+          "ResponseReasoningSummaryTextDeltaEvent",
+          "ResponseReasoningSummaryTextDoneEvent",
+          "ResponseReasoningTextDeltaEvent",
+          "ResponseReasoningTextDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "1fa41050015d8ab4776186251589eef425820f2742256a3445304140a99e15cc"
+      },
+      "custom_tool": {
+        "frames": 12,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseCreatedEvent",
+          "ResponseCustomToolCallInputDeltaEvent",
+          "ResponseCustomToolCallInputDoneEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent"
+        ],
+        "observed_sha256": "295d6cd7eafed1d3e731182e91ee4aa8425f1bb4dd3cf12952c79e722fd374e5"
+      },
+      "mcp_failure": {
+        "frames": 38,
+        "runtime_models": [
+          "ResponseCompletedEvent",
+          "ResponseContentPartAddedEvent",
+          "ResponseContentPartDoneEvent",
+          "ResponseCreatedEvent",
+          "ResponseInProgressEvent",
+          "ResponseMcpCallArgumentsDoneEvent",
+          "ResponseMcpCallFailedEvent",
+          "ResponseMcpCallInProgressEvent",
+          "ResponseOutputItemAddedEvent",
+          "ResponseOutputItemDoneEvent",
+          "ResponseTextDeltaEvent",
+          "ResponseTextDoneEvent"
+        ],
+        "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+      },
+      "public_failure": {
+        "frames": 5,
+        "runtime_models": [
+          "ResponseCreatedEvent",
+          "ResponseFailedEvent",
+          "ResponseFunctionCallArgumentsDeltaEvent",
+          "ResponseInProgressEvent",
+          "ResponseOutputItemAddedEvent"
+        ],
+        "observed_sha256": "ae066130ae15f57de42605f9abc6bfa02862df123be0a8c26d5ad8b3d2ea7fa8"
+      }
+    }
+  }
+}
