@@ -1,0 +1,36 @@
+{
+  "summary": {
+    "sdk_requests": 12,
+    "sdk_frames": 216,
+    "model_starts": 0,
+    "source_frames": 36,
+    "previous_measured_types": 48,
+    "measured_event_types": 48,
+    "declared_types": 59,
+    "previous_wire_types": 38,
+    "wire_types": 43,
+    "new_direct_wire_types": [
+      "response.code_interpreter_call.completed",
+      "response.code_interpreter_call.in_progress",
+      "response.code_interpreter_call.interpreting",
+      "response.code_interpreter_call_code.delta",
+      "response.code_interpreter_call_code.done"
+    ],
+    "remaining_types": [
+      "response.audio.delta",
+      "response.audio.done",
+      "response.audio.transcript.delta",
+      "response.audio.transcript.done",
+      "response.image_generation_call.completed",
+      "response.image_generation_call.generating",
+      "response.image_generation_call.in_progress",
+      "response.image_generation_call.partial_image",
+      "response.mcp_list_tools.failed",
+      "response.shell_call_output_content.delta",
+      "response.shell_call_output_content.done"
+    ],
+    "previous_matrix_sha256": "600149b880fb1796ed108515852f7b4df50559d48f82dc01421f14caae2f3589"
+  },
+  "matrix_sha256": "594834d746d4bd6ef3aed444e4c1ac7b3c4f2c42e2dd3b7591b9ae99f450f88b",
+  "observations_sha256": "0c02e6af4a7bb454533635a6c5eba13ad56611a1bfa4d4a3e8823ae4f643394b"
+}

@@ -4645,7 +4645,13 @@
         "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
         "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
         "package_negative_controls": 80,
-        "package_captured_http_regression_tests": 2
+        "package_captured_http_regression_tests": 2,
+        "stock_sdk_event_receipt": "evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json",
+        "event_http_replays": 12,
+        "stock_sdk_frames": 216,
+        "original_wire_event_types": 43,
+        "event_types_with_any_physical_capture": 48,
+        "official_event_types": 59
       }
     },
     {
@@ -13048,7 +13054,13 @@
         "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
         "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
         "package_negative_controls": 80,
-        "package_captured_http_regression_tests": 2
+        "package_captured_http_regression_tests": 2,
+        "stock_sdk_event_receipt": "evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json",
+        "event_http_replays": 12,
+        "stock_sdk_frames": 216,
+        "original_wire_event_types": 43,
+        "event_types_with_any_physical_capture": 48,
+        "official_event_types": 59
       }
     },
     {

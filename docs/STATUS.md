@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+两份原生服务的代码解释器流已由四版 Python 和两版 Node SDK 逐字段复读。12 次本机 HTTP 回放共读 216 帧，验证了代码分片、执行状态、终态日志选择和调用 ID。59 种标准事件中，有原始 SSE 字节的从 38 种增至 43 种。连同既有 SDK 捕获和服务日志，已有任一实测证据的仍为 48 种。 [事件矩阵与实测范围](evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json)
+
 主包和独立回退包已封装解释器日志修复。每包的发行校验器核对两档实机容量记录、13 个客户端文件和 38 份第三方许可文件，并拒绝 40 组篡改或缺证输入。回退主配置首次因内存不足而退出的原记录可随成功重验一并核查。 [封包与容量凭据](evidence/serve-responses-interpreter-visibility-20261209/packages.json)
 
 解释器日志的选择已在 Thor 实机通过。主程序和独立回退程序各从上传的发行记录查到 730。4 次生成、30 个客户端 HTTP 请求覆盖即时 JSON、SSE、按 ID 查询和重放，默认日志为 `null`，显式读取取得 `730\n`，跨客户读取两次均为 404。另外两组容量配置各通过一次查询，四组累计 6 次生成、50 个客户端请求。回退主配置首次启动时可用内存低于准入要求，随后仅重验该配置并通过。设备默认版本待登记。 [追加容量与原始准入结果](evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json) [实机响应与回读](evidence/serve-responses-interpreter-visibility-20261209/business.json) · [两份程序与回退源码](evidence/serve-responses-interpreter-visibility-20261209/native.json)
