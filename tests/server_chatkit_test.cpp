@@ -2351,6 +2351,61 @@ Q4T_TEST(chatkit_generation_numbers_only_visible_citations_per_item_and_part) {
   return true;
 }
 
+Q4T_TEST(chatkit_text_done_finishes_each_part_once_and_keeps_item_citations) {
+  chatkit_detail::GenerationStream stream;
+  auto emitted = Array();
+  const auto send = [&](const Json& e) {
+    return stream.EmitEvent(e, "cthr_1", 1, nullptr, [&](const Json& row) {
+      emitted.array.push_back(row);
+      return true;
+    });
+  };
+  auto text = Object({{"type", String("response.output_text.done")},
+                      {"item_id", String("msg_a")},
+                      {"content_index", Number(0)},
+                      {"text", String("发行记录")}});
+  const auto citation = Object({{"type", String("file_citation")},
+                                {"filename", String("release.md")},
+                                {"index", Number(4)}});
+  const auto part = Object({{"type", String("output_text")},
+                            {"text", *text.Find("text")},
+                            {"annotations", Array({citation})}});
+  auto wrapper = Object({{"type", String("response.content_part.done")},
+                         {"item_id", String("msg_a")},
+                         {"content_index", Number(0)},
+                         {"part", part}});
+  Q4T_CHECK(send(text) && emitted.array.size() == 1);
+  const auto& update = *emitted.array.front().Find("update");
+  Q4T_CHECK(update.GetString("type") == "assistant_message.content_part.done");
+  Q4T_CHECK(update.Find("content")->GetString("text") == "发行记录" &&
+            update.Find("content")->GetArray("annotations")->array.empty());
+  Q4T_CHECK(send(wrapper) && send(text) && emitted.array.size() == 1);
+
+  Set(&wrapper, "content_index", Number(1));
+  Q4T_CHECK(send(wrapper) && emitted.array.size() == 2);
+  const auto& legacy = *emitted.array.back().Find("update");
+  Q4T_CHECK(legacy.GetInt("content_index") == 1 &&
+            legacy.Find("content")->GetArray("annotations")->array.size() == 1);
+  Set(&text, "content_index", Number(1));
+  Q4T_CHECK(send(text) && emitted.array.size() == 2);
+  Set(&text, "item_id", String("msg_b"));
+  Q4T_CHECK(send(text) && emitted.array.size() == 3);
+
+  const auto item = Object({{"type", String("message")},
+                            {"role", String("assistant")},
+                            {"id", String("msg_a")},
+                            {"content", Array({part})}});
+  Q4T_CHECK(send(Object({{"type", String("response.output_item.done")},
+                         {"item", item}})) &&
+            emitted.array.size() == 4);
+  const auto& message = *emitted.array.back().Find("item");
+  const auto& refs = message.GetArray("content")->array[0]
+                         .GetArray("annotations")->array;
+  Q4T_CHECK(refs.size() == 1 &&
+            refs[0].Find("source")->GetString("filename") == "release.md");
+  return true;
+}
+
 Q4T_TEST(chatkit_browser_exceptions_emit_one_valid_terminal_even_without_heap) {
   for (int variant : {0, 1, 2}) {
     int fd[2];

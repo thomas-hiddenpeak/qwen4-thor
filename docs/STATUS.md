@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+ChatKit 浏览器现在收到 Responses 的文本结束事件就交付该段文字，一段只结束一次。网页、文件与容器文件的引用仍在各自的增量事件、最终消息中可读。仅有段落结束事件的旧日志沿用原有投影。 Thor 上 7 项定向 CPU 检查通过，6 条真实记录的完整回放和文本结束位置均与官方转换器吻合。尚待候选程序的实时业务和发行登记。 [回放与原失败](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
+
 网页检索图片结果的类型校验已与当前 Responses 数据结构同步。Thor 上用 OpenAI Node SDK 7.47.0 和 TypeScript 5.9.3 两次生成相同夹具，原有 659 个用例逐项保留。新增 6 个反例覆盖输入、输出和会话历史中的缺失来源页与非整数宽度。原生校验与 665 项客户端或 HTTP 合同全部吻合。 [原失败与修复复核](evidence/serve-web-search-image-results-20261209/shape-oracle.json)
 
 网页图片检索的主包与独立回退包已通过实际服务入口短验。两包都能导入先前真实检索的结果，按客户选择隐藏或返回图片，跨客户读取返回 404。默认未配置网页来源时，两包都只在该搜索请求返回 503，同一模型随后回答 42。托管入口共 14 次 HTTP 请求、2 次模型启动，设备登记待交接。 [默认入口与服务回包](evidence/serve-web-search-image-results-20261209/managed.json) · [两份封包的来源与校验](evidence/serve-web-search-image-results-20261209/packages.json)

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <ctime>
 #include <thread>
+#include <utility>
 
 #include "chatkit_credentials.h"
 #include "q4t/server/lifetime.h"
@@ -411,27 +412,43 @@ Json chatkit_detail::GenerationStream::MessageEvent(const Json& event,
       type == "response.refusal.delta") {
     Set(&update, "type", String("assistant_message.content_part.text_delta"));
     Set(&update, "delta", String(event.GetString("delta")));
-  } else if (type == "response.content_part.added" ||
+  } else if (type == "response.output_text.done" ||
+             type == "response.content_part.added" ||
              type == "response.content_part.done") {
+    Json finished_text;
     const auto* part = event.Find("part");
+    if (type == "response.output_text.done") {
+      const auto* text = event.Find("text");
+      if (!text || !text->IsString()) return {};
+      finished_text =
+          Object({{"type", String("output_text")}, {"text", *text}});
+      part = &finished_text;
+    }
     if (!part) return {};
     auto content = AssistantContent(*part);
     if (content.IsNull()) return {};
+    const bool added = type == "response.content_part.added";
+    if (!added) {
+      // Older journals can carry just content_part.done. Either source may
+      // finish the part, while the final message retains all its citations.
+      auto& state = content_parts_[{event.GetString("item_id"),
+                                    event.GetInt("content_index")}];
+      if (std::exchange(state.done, true)) return {};
+    }
     Set(&update, "type",
-        String(type.ends_with("added")
-                   ? "assistant_message.content_part.added"
-                   : "assistant_message.content_part.done"));
+        String(added ? "assistant_message.content_part.added"
+                     : "assistant_message.content_part.done"));
     Set(&update, "content", std::move(content));
   } else if (type == "response.output_text.annotation.added") {
     const auto* raw = event.Find("annotation");
     if (!raw) return {};
     auto ref = BrowserAnnotation(*raw);
     if (ref.IsNull()) return {};
-    auto& next = annotation_counts_[{event.GetString("item_id"),
-                                     event.GetInt("content_index")}];
+    auto& state = content_parts_[{event.GetString("item_id"),
+                                  event.GetInt("content_index")}];
     Set(&update, "type",
         String("assistant_message.content_part.annotation_added"));
-    Set(&update, "annotation_index", Number(next++));
+    Set(&update, "annotation_index", Number(state.visible_annotations++));
     Set(&update, "annotation", std::move(ref));
   } else
     return {};

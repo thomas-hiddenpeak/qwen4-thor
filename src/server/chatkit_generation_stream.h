@@ -9,8 +9,7 @@
 #include "q4t/server/chatkit.h"
 
 namespace q4t::server::chatkit_detail {
-// A browser stream numbers only the citations it can display, independently
-// for each assistant item and content part in the Responses journal.
+// Browser text completion and citation indices belong to individual parts.
 class GenerationStream {
  public:
   using Emitter = std::function<bool(const io::Json&)>;
@@ -32,7 +31,11 @@ class GenerationStream {
   std::set<std::string> finished_messages_;
   std::string streaming_item_;
   int64_t streaming_index_ = -1;
-  std::map<std::pair<std::string, int64_t>, int64_t> annotation_counts_;
+  struct ContentPartState {
+    int64_t visible_annotations = 0;
+    bool done = false;
+  };
+  std::map<std::pair<std::string, int64_t>, ContentPartState> content_parts_;
 };
 
 // Finish an already-started browser stream with one typed error event.
