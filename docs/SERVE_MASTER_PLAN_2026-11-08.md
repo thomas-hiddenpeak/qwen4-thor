@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A12 和 Q01 的 ChatKit 工具回填在主程序两个容量档及独立回退主容量档均读到实际发行号 736。真实会话中的工具调用、回填、最终回答和跨客户历史读取有完整 HTTP 记录。两份封包的四条容量记录已经核对，设备发布与运行中恢复各有独立验收。 [工具闭环与原始响应](evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json)
+
 A07、A08、A12 已实测 ChatKit 文本结束事件。主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json)
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)

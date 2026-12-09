@@ -28225,5 +28225,23 @@
     "installed_revision": 712,
     "physical_handoff": "evidence/serve-word-prompt-parity-20261208/issued.json",
     "six_official_sdk_replay": "evidence/serve-word-prompt-parity-20261208/sdk-readback.json"
+  },
+  "chatkit_content_terminal_tool_qualification_20261209": {
+    "tasks": [
+      "A07",
+      "A08",
+      "A12",
+      "Q01"
+    ],
+    "evidence": "evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json",
+    "packages": "evidence/serve-chatkit-content-terminal-20261209/packages.json",
+    "business_revision": 736,
+    "client_https": 21,
+    "capabilities_https": 3,
+    "model_starts": 3,
+    "generations": 6,
+    "strict_samples": 122,
+    "official_assistant_frames": 21,
+    "physical_registration": false
   }
 }
