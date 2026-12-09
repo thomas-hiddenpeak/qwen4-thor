@@ -83,12 +83,13 @@ struct Fixture {
     config.web_policy = policy;
     return config;
   }
-  bool Seed(ObjectStore& store) const {
+  bool Seed(ObjectStore& store, std::vector<WebImage> images = {}) const {
     WebPageReceipt receipt;
     receipt.source.urls = {kUrl};
     receipt.source.content.bytes = kPassage;
     receipt.source.content.sha256 = Digest(kPassage);
-    receipt.page = {kUrl, "Actual source", kPassage, Digest(kPassage), {}, {}};
+    receipt.page = {kUrl, "Actual source",  kPassage, Digest(kPassage),
+                    {},   std::move(images)};
     WebIndexSnapshot snapshot;
     return Ok(WebIndexStore(store).Publish(
         Binary(), WebIndexIdentity(*policy, {}),
@@ -492,6 +493,190 @@ Q4T_TEST(responses_web_include_projects_json_sse_and_stored_replay) {
                   include &&
               replay.wire.find(kPassage) == replay.wire.npos);
   }
+  return true;
+}
+
+namespace {
+Json ImageRequest(bool captions = true) {
+  auto request = Request();
+  auto& tool = Field(request, "tools").array.front();
+  Set(&tool, "search_content_types", Array({String("image"), String("text")}));
+  Set(&tool, "image_settings",
+      Object({{"max_results", Number(1)}, {"caption", Boolean(captions)}}));
+  return request;
+}
+}  // namespace
+
+Q4T_TEST(responses_web_image_results_follow_each_reader_include) {
+  constexpr auto image = "https://example.com/alpha.jpg";
+  const std::string selector = "web_search_call.results";
+  for (const bool include : {false, true}) {
+    Fixture fixture;
+    ObjectStore store(fixture.objects);
+    Q4T_CHECK(fixture.Seed(store, {{image, "alpha camera"},
+                                   {"https://example.com/second.jpg", "two"}}));
+    auto request = ImageRequest();
+    if (include) Set(&request, "include", Array({String(selector)}));
+    ResponsesExecution run(store);
+    std::string wire;
+    Q4T_CHECK(Search(run, fixture, request, &wire) &&
+              Finish(run, fixture, &wire));
+    const auto expected =
+        Array({Object({{"type", String("image_result")},
+                       {"image_url", String(image)},
+                       {"source_website_url", String(kUrl)},
+                       {"caption", String("alpha camera")}})});
+    const auto check = [&](const Json& response, bool visible) {
+      const auto& item = response.GetArray("output")->array.front();
+      const auto* found = item.Find("results");
+      return !item.Find("action")->Has("sources") &&
+             (visible ? found && OutputJson(*found) == OutputJson(expected)
+                      : !found || found->IsNull());
+    };
+    Q4T_CHECK(check(run.PublicResponse(), include));
+    Q4T_CHECK(run.ResultJson() == OutputJson(run.PublicResponse()));
+    Q4T_CHECK((wire.find(image) != wire.npos) == include &&
+              wire.find(kPassage) == wire.npos);
+    Q4T_CHECK(Save(include ? "images-included" : "images-default",
+                   run.PublicResponse(), wire));
+    for (const bool visible : {false, true}) {
+      ResponsesReadPlan read;
+      read.id = run.Id();
+      read.stream = true;
+      if (visible) read.view.include = {selector};
+      ResponsesReplay replay;
+      const auto fetched = ReadResponsesState(store, read, Access(), &replay);
+      Q4T_CHECK(Ok(fetched) && check(fetched.value, visible) &&
+                replay.terminal);
+      Q4T_CHECK((replay.wire.find(image) != replay.wire.npos) == visible &&
+                replay.wire.find(kPassage) == replay.wire.npos);
+      Q4T_CHECK(ReadResponsesState(store, read, Access("peer"), &replay)
+                    .http_status == 404);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(
+    responses_web_image_results_round_trip_without_granting_source_access) {
+  constexpr auto image = "https://example.com/alpha.jpg";
+  Fixture fixture;
+  std::string response_id;
+  {
+    ObjectStore store(fixture.objects);
+    Q4T_CHECK(fixture.Seed(store, {{image, "private caption"}}));
+    auto request = ImageRequest(false);
+    Set(&request, "include",
+        Array({String("web_search_call.results"),
+               String("web_search_call.action.sources")}));
+    ResponsesExecution run(store);
+    std::string wire;
+    Q4T_CHECK(Search(run, fixture, request, &wire) &&
+              Finish(run, fixture, &wire));
+    Q4T_CHECK(wire.find(image) != wire.npos &&
+              wire.find("\"sources\"") != wire.npos &&
+              wire.find("private caption") == wire.npos);
+    response_id = run.Id();
+  }
+  ObjectStore store(fixture.objects);
+  ResponsesReadPlan read;
+  read.id = response_id;
+  read.view.include = {"web_search_call.results"};
+  ResponsesReplay replay;
+  auto fetched = ReadResponsesState(store, read, Access(), &replay);
+  Q4T_CHECK(Ok(fetched));
+  auto item = fetched.value.GetArray("output")->array.front();
+  const auto* images = item.GetArray("results");
+  Q4T_CHECK(images && images->array.size() == 1 &&
+            images->array.front().GetString("image_url") == image &&
+            !images->array.front().Has("caption"));
+  ResponsesExecution continued(store);
+  Q4T_CHECK(Ok(continued.Prepare(Object({{"input", Array({item})}}),
+                                 fixture.Config(), Access(), 44)));
+  Q4T_CHECK(
+      OutputJson(continued.Generation().generation_request).find(kPassage) !=
+      std::string::npos);
+  std::string wire;
+  Q4T_CHECK(Ok(continued.Begin(&wire)) &&
+            continued.Append(Text("ok"), "null", &wire));
+  Q4T_CHECK(Ok(continued.Finish(false, 0, {10, 0, 1, 0}, 45, &wire)));
+  read.operation = ResponsesReadPlan::Operation::kInputItems;
+  read.id = continued.Id();
+  auto history = ReadResponsesState(store, read, Access(), &replay);
+  Q4T_CHECK(Ok(history) &&
+            OutputJson(history.value).find(image) != std::string::npos);
+
+  ConversationState conversations(store);
+  auto created = conversations.Create(Object(), Array(), Access());
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  auto appended = conversations.Append(id, Array({item}), read.view, Access());
+  Q4T_CHECK(Ok(appended) &&
+            OutputJson(appended.value).find(image) != std::string::npos);
+  auto listed = conversations.ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(listed) &&
+            OutputJson(listed.value).find(image) == std::string::npos);
+  auto retrieved =
+      conversations.RetrieveItem(id, item.GetString("id"), read.view, Access());
+  Q4T_CHECK(Ok(retrieved) &&
+            OutputJson(retrieved.value).find(image) != std::string::npos);
+  Q4T_CHECK(
+      conversations.ListItems(id, read.view, Access("peer")).http_status ==
+      404);
+  Set(&Field(item, "results").array.front(), "image_url",
+      String("https://example.com/changed"));
+  ResponsesExecution changed(store);
+  Q4T_CHECK(changed
+                .Prepare(Object({{"input", Array({item})}}), fixture.Config(),
+                         Access(), 46)
+                .http_status == 409);
+  Set(&Field(item, "results").array.front(), "source_sha256",
+      String("injected"));
+  ResponsesExecution unknown(store);
+  Q4T_CHECK(unknown
+                .Prepare(Object({{"input", Array({item})}}), fixture.Config(),
+                         Access(), 46)
+                .http_status == 400);
+  return true;
+}
+
+Q4T_TEST(responses_web_empty_image_selection_preserves_unbound_history) {
+  Fixture fixture;
+  ObjectStore store(fixture.objects);
+  Q4T_CHECK(fixture.Seed(store));
+  auto request = ImageRequest();
+  Set(&request, "include", Array({String("web_search_call.results")}));
+  ResponsesExecution run(store);
+  Q4T_CHECK(Search(run, fixture, request) && Finish(run, fixture));
+  const auto item = run.Output().Snapshot().GetArray("output")->array.front();
+  const auto shown = run.PublicResponse();
+  const auto* images =
+      shown.GetArray("output")->array.front().GetArray("results");
+  Q4T_CHECK(images && images->array.empty());
+  ItemViewOptions view;
+  view.include = {"web_search_call.results"};
+  Q4T_CHECK(!ProjectStoredItem(item, view).Has("results"));
+  return true;
+}
+
+Q4T_TEST(responses_web_image_observation_accepts_independent_dimensions) {
+  auto source = Read(R"({"type":"web_search_call","id":"ws_observed",
+    "status":"completed","results":[{"type":"image_result",
+    "image_url":"https://example.com/image","source_website_url":"https://example.com/",
+    "thumbnail_width":64,"image_height":720,"thumbnail_url":null}]})");
+  for (auto shape : {ResponsesItemShape::kInput, ResponsesItemShape::kOutput,
+                     ResponsesItemShape::kConversation}) {
+    ChatPlanError error;
+    Q4T_CHECK(ValidateResponsesItemShape(source, shape, &error, "item"));
+    auto broken = source;
+    Set(&Field(broken, "results").array.front(), "thumbnail_width",
+        String("64"));
+    Q4T_CHECK(!ValidateResponsesItemShape(broken, shape, &error, "item"));
+  }
+  ItemViewOptions view;
+  view.include = {"web_search_call.results"};
+  Q4T_CHECK(OutputJson(ProjectStoredItem(source, view)) == OutputJson(source));
+  Q4T_CHECK(ProjectStoredItem(source, {}).Find("results")->IsNull());
   return true;
 }
 

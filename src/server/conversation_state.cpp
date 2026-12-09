@@ -163,6 +163,11 @@ Status ParseItemViewOptions(const Json& query, ItemViewOptions* options,
 
 Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
                        StoredItemView view) {
+  return ProjectStoredItem(item, options, view, nullptr);
+}
+
+Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
+                       StoredItemView view, const Json* web_content) {
   if (view == StoredItemView::kAgentSession) return item;
   auto result = item;
   const auto included = [&](std::string_view key) {
@@ -189,7 +194,10 @@ Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
   if (type == "file_search_call" && !included("file_search_call.results"))
     Hide(&result, "results");
   if (type == "web_search_call") {
-    if (!included("web_search_call.results")) Hide(&result, "results");
+    if (included("web_search_call.results"))
+      ProjectWebImageResults(web_content, &result);
+    else
+      Hide(&result, "results");
     if (result.Has("action") && !included("web_search_call.action.sources"))
       Hide(&Field(result, "action"), "sources", false);
   }
@@ -216,6 +224,11 @@ Json ProjectStoredItem(const Json& item, const ItemViewOptions& options,
 
 ObjectReply PageStoredItems(const Json& items, const ItemViewOptions& options,
                             StoredItemView view) {
+  return PageStoredItems(items, options, view, nullptr);
+}
+
+ObjectReply PageStoredItems(const Json& items, const ItemViewOptions& options,
+                            StoredItemView view, const Json* web_content) {
   if (!items.IsArray()) return StateError();
   if (options.limit < 1 || options.limit > 100)
     return Invalid("limit requires an integer between 1 and 100", "limit");
@@ -234,8 +247,9 @@ ObjectReply PageStoredItems(const Json& items, const ItemViewOptions& options,
   auto page = Array();
   const auto end = std::min(size, start + options.limit);
   for (size_t i = start; i < end; ++i)
-    page.array.push_back(ProjectStoredItem(
-        items.array[options.descending ? size - 1 - i : i], options, view));
+    page.array.push_back(
+        ProjectStoredItem(items.array[options.descending ? size - 1 - i : i],
+                          options, view, web_content));
   return Result(Page(std::move(page), end < size));
 }
 
@@ -264,7 +278,8 @@ ObjectReply ConversationState::Read(const std::string& id,
 
 ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
                                        Json data, const Json& new_items,
-                                       const StateAccess& access) {
+                                       const StateAccess& access,
+                                       const ItemViewOptions* view) {
   std::vector<ObjectRequest> mutations;
   auto bindings =
       data.Find("input_snapshots") ? *data.Find("input_snapshots") : Json();
@@ -291,7 +306,8 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
       const auto* old_data = previous.value.Find("data");
       const auto* old_item = old_data ? old_data->Find("item") : nullptr;
       if (!old_item) return StateError();
-      auto identical = CompareStoredItem(*old_item, item);
+      auto identical =
+          CompareStoredItem(*old_item, item, old_data->Find("web_content"));
       if (!identical.ok()) return identical;
       if (const auto* bound = old_data->Find("input_snapshots")) {
         checked = MergeInputSnapshots(*bound, *all_items, &bindings);
@@ -340,12 +356,20 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
                                       {"web_content", own_web}}),
                               access));
   }
+  auto visible = Array();
+  if (view)
+    for (const auto& item : new_items.array)
+      visible.array.push_back(
+          ProjectStoredItem(item, *view, StoredItemView::kConversation, &web));
   Set(&data, "input_snapshots", std::move(bindings));
   Set(&data, "tool_contracts", std::move(contracts));
   Set(&data, "web_content", std::move(web));
   mutations.insert(mutations.begin(), Write(ObjectKind::kConversation, id,
                                             revision, std::move(data), access));
-  return objects_.ExecuteBatch(mutations, access.deadline, access.cancelled);
+  auto written =
+      objects_.ExecuteBatch(mutations, access.deadline, access.cancelled);
+  if (!written.ok() || !view) return written;
+  return Result(Page(std::move(visible), false));
 }
 
 ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
@@ -521,14 +545,8 @@ ObjectReply ConversationState::AppendAtRevision(
                    "Item already belongs to this conversation");
     current.push_back(item);
   }
-  auto written = Publish(id, existing.value.GetInt("revision"), std::move(data),
-                         items, access);
-  if (!written.ok()) return written;
-  auto result = Array();
-  for (const auto& item : items.array)
-    result.array.push_back(
-        ProjectStoredItem(item, options, StoredItemView::kConversation));
-  return Result(Page(std::move(result), false));
+  return Publish(id, existing.value.GetInt("revision"), std::move(data), items,
+                 access, &options);
 }
 
 ObjectReply ConversationState::ListItems(const std::string& id,
@@ -536,8 +554,10 @@ ObjectReply ConversationState::ListItems(const std::string& id,
                                          const StateAccess& access) {
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
-  return PageStoredItems(*existing.value.Find("data")->Find("items"), options,
-                         StoredItemView::kConversation);
+  const auto& data = *existing.value.Find("data");
+  return PageStoredItems(*data.Find("items"), options,
+                         StoredItemView::kConversation,
+                         data.Find("web_content"));
 }
 
 ObjectReply ConversationState::RetrieveItem(const std::string& id,
@@ -550,7 +570,8 @@ ObjectReply ConversationState::RetrieveItem(const std::string& id,
   for (const auto& item : items->array)
     if (item.GetString("id") == item_id)
       return Result(
-          ProjectStoredItem(item, options, StoredItemView::kConversation));
+          ProjectStoredItem(item, options, StoredItemView::kConversation,
+                            existing.value.Find("data")->Find("web_content")));
   return Error(404, "object_not_found",
                "Item does not belong to this conversation");
 }

@@ -584,6 +584,25 @@ if (mode === undefined) {
   if (webCalls.length !== 1 || !action)
     throw new Error('Expected the pinned web search call action');
   action.optional = true;
+  // The public web-search guide defines image results on the call. The
+  // pinned SDK declares the include selector before it declares this field.
+  const add = node => nodes.push(node) - 1;
+  const string = nodes.findIndex(node => node.kind === 'string');
+  const nil = nodes.findIndex(node => node.kind === 'null');
+  if (string < 0 || nil < 0 || webCalls[0].fields.some(f => f.name === 'results'))
+    throw new Error('Review the pinned web search results shape');
+  const integer = add({kind: 'integer'});
+  const nullable = type => add({kind: 'union', variants: [type, nil]});
+  const optionalText = nullable(string), optionalInteger = nullable(integer);
+  const field = (name, type, optional = false) => ({name, optional, type});
+  const image = add({kind: 'object', additional: null, fields: [
+    field('type', add({kind: 'literal', value: 'image_result'})),
+    field('image_url', string), field('source_website_url', string),
+    field('thumbnail_url', optionalText, true), field('caption', optionalText, true),
+    ...['image_width', 'image_height', 'thumbnail_width', 'thumbnail_height']
+      .map(name => field(name, optionalInteger, true)),
+  ]});
+  webCalls[0].fields.push(field('results', nullable(add({kind: 'array', element: image})), true));
 }
 const result = {
   profile: mode === '--environments' ? 'q4t-openai-environment-types-v1' :

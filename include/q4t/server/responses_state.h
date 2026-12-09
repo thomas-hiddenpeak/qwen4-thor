@@ -90,6 +90,8 @@ ObjectReply AppendCancelledAgentHistory(const CancelledAgentHistory& prior,
 
 // JSON object order is not identity; exact numbers and array order remain so.
 ObjectReply CompareStoredItem(const io::Json& stored, const io::Json& incoming);
+ObjectReply CompareStoredItem(const io::Json& stored, const io::Json& incoming,
+                              const io::Json* web_content);
 
 // State operations do no model work and retain no request callbacks. Generation
 // still must run the full Responses planner after resolving history/media.

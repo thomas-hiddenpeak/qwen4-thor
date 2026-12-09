@@ -1,5 +1,9 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+四版 Python 和两版 Node SDK 已回放两份原生程序实际返回的图片检索流。24 次本机 HTTP 回放共 384 帧，逐字段比对了包含图片和默认隐藏两种结果。直接业务还覆盖两版 Node SDK 对 Responses 和 Conversations 的读取。 [原始 HTTPS 回包与六版 SDK](evidence/serve-web-search-image-results-20261209/business.json) · [两档容量记录](evidence/serve-web-search-image-results-20261209/additional-capacities.json)
+
+Responses 网页图片检索使用 `include=["web_search_call.results"]`。显式读取可取得 `image_result` 的图片 URL、来源页和已有说明。默认读取隐藏图片，`web_search_call.action.sources` 单独控制源页列表。四版 Python 和两版 Node SDK 均保留了服务发送的字段，原始 JSON 和 SSE 可按 SHA-256 复核。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json) · [OpenAI 网页检索说明](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses)
+
 官方浏览器序列化器逐字段核对了两档容量的 220 个对象和托管入口的 110 个对象。六版管理 SDK 分别复读 96 和 48 次。 [容量业务](evidence/serve-chatkit-workflow-browser-20261208/forms-native.json) · [默认服务](evidence/serve-chatkit-workflow-browser-20261208/forms-managed.json) · [主包和回退包](evidence/serve-chatkit-workflow-browser-20261208/forms-packages.json)
 
 ChatKit 的浏览器工作流在两档容量各收到三次实时任务更新，已用固定版官方序列化器逐字段核对。管理 API 的可空标题在四版严格 Python SDK 和两版 Node SDK 读回一致，共 24 次。 [已捕获的响应与 SDK 版本](evidence/serve-chatkit-workflow-browser-20261208/business.json)

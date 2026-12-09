@@ -6,6 +6,7 @@
 #include "object_protocol.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/http_response.h"
+#include "q4t/server/responses_web_search.h"
 
 namespace q4t::server {
 using namespace object_detail;
@@ -22,10 +23,16 @@ void HideResult(Json* item, const ResponsesEnvelope& envelope) {
   if (type == "file_search_call" && item->Has("results") &&
       !Includes(envelope, "file_search_call.results"))
     Set(item, "results", Json());
-  if (type == "web_search_call" && item->Has("action") &&
-      !Includes(envelope, "web_search_call.action.sources"))
-    std::erase_if(Field(*item, "action").object,
-                  [](const auto& field) { return field.first == "sources"; });
+  if (type == "web_search_call") {
+    if (Includes(envelope, "web_search_call.results"))
+      ProjectWebImageResults(&envelope.web_content, item);
+    else if (item->Has("results"))
+      Set(item, "results", Json());
+    if (item->Has("action") &&
+        !Includes(envelope, "web_search_call.action.sources"))
+      std::erase_if(Field(*item, "action").object,
+                    [](const auto& field) { return field.first == "sources"; });
+  }
   if (type == "code_interpreter_call" && item->Has("outputs") &&
       !Includes(envelope, "code_interpreter_call.outputs"))
     Set(item, "outputs", Json());
@@ -51,6 +58,7 @@ std::string ResponsesExecution::PublicWire(std::string_view wire) const {
   const bool hide_files = !Includes(envelope_, "file_search_call.results");
   const bool hide_sources =
       !Includes(envelope_, "web_search_call.action.sources");
+  const bool show_web_results = Includes(envelope_, "web_search_call.results");
   const bool hide_interpreter =
       !Includes(envelope_, "code_interpreter_call.outputs");
   const auto project = [&](std::string_view frames) {
@@ -64,7 +72,8 @@ std::string ResponsesExecution::PublicWire(std::string_view wire) const {
                             has("event: response.incomplete\r\n") ||
                             has("event: response.failed\r\n"))) ||
            (hide_files && has("\"file_search_call\"")) ||
-           (hide_sources && has("\"web_search_call\"")) ||
+           (has("\"web_search_call\"") &&
+            (hide_sources || show_web_results || has("\"results\""))) ||
            (hide_interpreter && has("\"code_interpreter_call\""));
   };
   if (!project(wire)) return std::string(wire);

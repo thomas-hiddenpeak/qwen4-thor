@@ -105,17 +105,19 @@ bool Terminal(std::string_view status) {
   return status == "completed" || status == "incomplete" ||
          status == "failed" || status == "cancelled";
 }
-Json ViewResponse(Json response, const ItemViewOptions& view) {
+Json ViewResponse(Json response, const ItemViewOptions& view, const Json* web) {
   for (auto& item : Field(response, "output").array)
-    item = ProjectStoredItem(item, view);
+    item = ProjectStoredItem(item, view, StoredItemView::kInputList, web);
   return ResponsesWireValue(std::move(response));
 }
-Json ViewEvent(Json event, const ResponsesReadPlan& plan) {
+Json ViewEvent(Json event, const ResponsesReadPlan& plan, const Json* web) {
   if (event.Has("response"))
-    Set(&event, "response", ViewResponse(Field(event, "response"), plan.view));
+    Set(&event, "response",
+        ViewResponse(Field(event, "response"), plan.view, web));
   if (event.Has("item"))
     Set(&event, "item",
-        ResponsesWireValue(ProjectStoredItem(Field(event, "item"), plan.view)));
+        ResponsesWireValue(ProjectStoredItem(Field(event, "item"), plan.view,
+                                             StoredItemView::kInputList, web)));
   if (std::find(plan.view.include.begin(), plan.view.include.end(),
                 "message.output_text.logprobs") == plan.view.include.end()) {
     // The text delta/done event shape requires this array even when the
@@ -254,9 +256,11 @@ ObjectReply ReadResponsesState(ObjectStore& objects,
   }
   auto stored = state.ReadRecord(plan.id, access);
   if (!stored.ok()) return stored;
+  const auto* web = stored.value.Find("web_content");
   if (plan.operation == ResponsesReadPlan::Operation::kInputItems)
-    return PageStoredItems(Field(stored.value, "history"), plan.view);
-  auto response = ViewResponse(Field(stored.value, "response"), plan.view);
+    return PageStoredItems(Field(stored.value, "history"), plan.view,
+                           StoredItemView::kInputList, web);
+  auto response = ViewResponse(Field(stored.value, "response"), plan.view, web);
   if (plan.stream) {
     if (response.GetBool("background") &&
         !Field(stored.value, "request").GetBool("stream"))
@@ -288,7 +292,7 @@ ObjectReply ReadResponsesState(ObjectStore& objects,
           sequence->AsInt() != static_cast<int64_t>(i))
         return Error(503, "response_state_invalid", "Invalid retained event");
       if (static_cast<int64_t>(i) <= plan.starting_after) continue;
-      auto view = ViewEvent(event, plan);
+      auto view = ViewEvent(event, plan, web);
       if (!ProjectFunctionArgumentName(&view, response))
         return Error(503, "response_state_invalid",
                      "Function argument event has no matching output item");

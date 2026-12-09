@@ -374,6 +374,7 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("return_token_budget":true,"max_tool_calls":true,)"
          R"("shared_output_budget":true,"shared_acquisition_budget":true,)"
          R"("source_include":"web_search_call.action.sources",)"
+         R"("image_results_include":"web_search_call.results",)"
          R"("citation":"actual_source_marker_in_generated_text",)"
          R"("citation_offsets":"unicode_scalar","private_history":true,)"
          R"("background":true,"batch":true,"history_replays_search":false,)"
