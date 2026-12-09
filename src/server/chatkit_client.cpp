@@ -693,67 +693,86 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
     }
     return;
   }
-  // Submit transferred this admission to a durable Responses job. A closed
-  // browser socket cancels only that job; an ordinary background Responses
-  // request or a later turn on the same thread has a different owner/id.
-  ScopeExit cancel_on_disconnect([&]() noexcept {
-    if (!detail::ClientConnectionFailed(fd)) return;
+  // The browser owns this admission. A lost observer must not leave its job
+  // holding the worker or cancel another turn on the same thread.
+  bool interrupted = false;
+  ScopeExit cancel_interrupted([&]() noexcept {
     try {
-      jobs->RequestCancel(access.scope, response_id);
+      if (!interrupted && *http->State() == detail::ResponseState::kComplete)
+        return;
+      if (interrupted || detail::ClientConnectionFailed(fd) ||
+          http->WriteFailure().reason != HttpWriteFailure::kNone)
+        jobs->RequestCancel(access.scope, response_id);
     } catch (...) {
-      std::fputs("[q4t][chatkit] failed to signal disconnected generation\n",
+      std::fputs("[q4t][chatkit] failed to signal interrupted generation\n",
                  stderr);
     }
   });
+  const auto finish_if_interrupted = [&] {
+    const auto now = Clock::now();
+    const bool expired = now >= access.deadline;
+    if (!expired && (!access.cancelled || !access.cancelled())) return false;
+    interrupted = true;
+    if (detail::ClientConnectionFailed(fd)) {
+      http->ObserveError(499, "The client disconnected.",
+                         "client_disconnected");
+    } else {
+      // Only the terminal notification gets a write budget past the work
+      // deadline. The accepted turn may already have committed tool effects.
+      detail::SendError(fd, expired ? 408 : 503,
+                        expired ? "The response timed out. Check the thread "
+                                  "before retrying."
+                                : "The service is stopping. Check the thread "
+                                  "before retrying.",
+                        {now + std::chrono::milliseconds(250)},
+                        "chatkit_turn_outcome_unknown");
+    }
+    return true;
+  };
   auto row = chatkit_detail::ReadThread(objects, access, id, &grant);
+  if (finish_if_interrupted()) return;
   if (!row.ok()) {
     Fail(fd, access, row);
     return;
   }
   if (!detail::BeginStreamingResponse(fd, http->State(), {access.deadline}))
     return;
+  const auto send = [&](const Json& event) {
+    return !finish_if_interrupted() && Emit(fd, event, access);
+  };
   if (create) {
     const auto& data = Field(row.value, "data");
     auto thread = chatkit_detail::ClientThread(
         *data.Find("thread"), nullptr, data.Find("allowed_image_domains"));
-    if (!Emit(fd,
-              Object({{"type", String("thread.created")},
-                      {"thread", std::move(thread)}}),
-              access))
+    if (!send(Object({{"type", String("thread.created")},
+                      {"thread", std::move(thread)}})))
       return;
   }
   const auto done = [&](const Json& item) {
-    return Emit(fd,
-                Object({{"type", String("thread.item.done")},
-                        {"item", chatkit_detail::ClientItem(item)}}),
-                access);
+    return send(Object({{"type", String("thread.item.done")},
+                        {"item", chatkit_detail::ClientItem(item)}}));
   };
   if (type == "threads.add_client_tool_output" ||
       type == "threads.add_structured_input") {
-    if (!Emit(fd,
-              Object({{"type", String("thread.item.replaced")},
-                      {"item", chatkit_detail::ClientItem(user)}}),
-              access))
+    if (!send(Object({{"type", String("thread.item.replaced")},
+                      {"item", chatkit_detail::ClientItem(user)}})))
       return;
   } else if (!retry && !done(user))
     return;
-  if (!Emit(fd,
-            Object({{"type", String("stream_options")},
-                    {"stream_options",
-                     Object({{"allow_cancel", Boolean(true)}})}}),
-            access))
+  if (!send(Object(
+          {{"type", String("stream_options")},
+           {"stream_options", Object({{"allow_cancel", Boolean(true)}})}})))
     return;
   chatkit_detail::GenerationStream stream(previous_workflow);
-  const auto send = [&](const Json& event) { return Emit(fd, event, access); };
   size_t next = 0;
   ResponsesState state(objects);
   auto heartbeat = Clock::now() + std::chrono::seconds(5);
-  while (Clock::now() < access.deadline &&
-         (!access.cancelled || !access.cancelled())) {
+  while (!finish_if_interrupted()) {
     // A newer user turn may already be running. Follow only this admission's
     // original Response journal, including its terminal outcome.
     auto record = state.ReadRecord(response_id, access);
     if (!record.ok()) {
+      if (finish_if_interrupted()) return;
       chatkit_detail::FinishStreamError(fd, access, record, true);
       return;
     }
@@ -767,6 +786,7 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
     const auto status = response.GetString("status");
     if (status != "queued" && status != "in_progress") {
       row = chatkit_detail::ReadThread(objects, access, id, &grant);
+      if (finish_if_interrupted()) return;
       if (!row.ok()) {
         chatkit_detail::FinishStreamError(fd, access, row, true);
         return;
@@ -774,6 +794,7 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
       auto projected = chatkit_detail::ProjectOutput(
           response, id, form_tool, record.value.Find("chatkit_item_times"),
           previous_workflow.IsNull() ? nullptr : &previous_workflow);
+      if (finish_if_interrupted()) return;
       if (!projected.ok()) {
         chatkit_detail::FinishStreamError(fd, access, projected, true);
         return;
@@ -798,7 +819,8 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
         return;
       heartbeat = Clock::now() + std::chrono::seconds(5);
     }
-    std::this_thread::sleep_for(std::chrono::milliseconds(75));
+    std::this_thread::sleep_until(std::min(
+        access.deadline, Clock::now() + std::chrono::milliseconds(75)));
   }
 }
 }  // namespace q4t::server

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+ChatKit 浏览器请求在作业已接收后超时或遇到服务停止时，会在仍可写的连接上返回一次终态，并提示先查看线程。已发送响应头时使用 ChatKit SSE 错误，尚未发送响应头时使用禁止自动重试的 HTTP 错误。Thor 的 9 项 CPU 检查全部通过。回环 TCP 对照保留了旧版两次截断，修复版两次都在原连接完成了下一条请求。同一客户的排队作业正常完成，原作业取消并归还配额。此项为接入层源码验收，设备发行状态另行登记。 [原始 HTTP 帧、作业状态与复核程序](evidence/serve-chatkit-browser-deadline-20261209/observations.json)
+
 主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
