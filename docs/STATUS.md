@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 Python，读出实测时的设备发行号 732。20 个客户端请求验证了即时输出、按 ID 查询、SSE 重放和跨客户隔离。两个服务均正常停止。 [随包服务原始回包](evidence/serve-responses-interpreter-visibility-20261209/managed.json) · [设备发行与回退](evidence/serve-responses-interpreter-visibility-20261209/issued.json)
+
 音频测试夹具的 GStreamer 版本查询和编码现在都使用夹具自己的插件目录和注册表。Thor 上用一个普通 CPU 插件复现了旧版版本查询扫描调用方目录和写入其注册表的行为。修复后，七种压缩格式及 Chat 音频夹具均成功生成，调用方注册表未被创建。相机和 jtop 在验证前后均已停用，风扇控制持续运行。 [定向回归](../tools/native_asr/test_codec_fixtures.py)
 
 主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
@@ -2689,13 +2691,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev734**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev734 发行回执](evidence/serve-responses-terminal-readers-20261209/issued.json)
+本机登记的发行版本为 **rev736**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev736 发行回执](evidence/serve-responses-interpreter-visibility-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a` |
-| 回退服务包清单 | `d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664` |
-| 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
+| 主服务包清单 | `c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a` |
+| 回退服务包清单 | `8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969` |
+| 默认引擎 | `7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

@@ -214,6 +214,8 @@ sha256sum q4t-responses-terminal-client.tar.gz
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [原生服务验收](evidence/serve-responses-terminal-readers-20261209/business.json)
 
+Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 Python，读出实测时的设备发行号 732。20 个客户端请求验证了即时输出、按 ID 查询、SSE 重放和跨客户隔离。两个服务均正常停止。 六版官方 SDK 逐字段复读两条解释器 SSE 的 216 帧。计入可选 MCP 目录故障后，59 种事件中有 44 种保留了直接回包、49 种有实测记录。 [随包客户端](evidence/serve-responses-interpreter-visibility-20261209/managed.json) · [累计事件与原始回包](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)
+
 ## Live 录音下载及标准响应头
 
 临时 503 给出至少一秒的等待时间。Python 3.42.1、3.55.1 和 Node 7.47.0 可通过 Live 资源方法下载；矩阵中的三个较早版本使用公开的通用 GET。六版均通过原生报文回放取得同一 WAV。[客户端记录](evidence/serve-sdk-method-matrix-20261127/recording-download-retries.json)
