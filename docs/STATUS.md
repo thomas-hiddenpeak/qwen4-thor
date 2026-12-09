@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+受管监控的 CPU 测试现由子进程等待公开快照中的恢复计数。旧夹具在监控交付延迟 350 毫秒时可复现提前退出。修复后监控能在同一子进程运行期间记录故障和恢复，持续故障仍会在时限内令测试失败。 [针对性测试](../tools/serve_service/test_telemetry.py)
+
 两份 ChatKit 封包均通过随包服务的结构化工具查询。主包和独立回退包各调用一次 `read_release`，均回答 `{"revision":738}`，与工具实际读取的设备登记一致。Agent 的 JSON Schema 仅规定一个必填整数字段，答案由工具提供。浏览器与官方 SDK 均读回相同的客户历史，跨客户读取返回 404。 在单独的自由文本验收中，四个默认容量组合仅 1 个严格回答单个整数。受管回退包的自由文本还夹带字面量 `</q4t_reasoning>`，随后按原条件停止，未启动该次主包。原生 Responses 增量、浏览器终态与保存的历史均可复现这些输出。 [结构化查询](evidence/serve-chatkit-browser-deadline-20261209/managed.json) · [四组自由文本](evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json) · [受管自由文本原始失败](evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json)
 
 ChatKit 主程序和独立回退程序各在 Thor 上启动一次。浏览器请求在作业运行后超时，两份程序均于 5.004 秒收到终态。在另一条作业运行时向该进程发送 SIGTERM，两边也都收到完整终态。四次终态都禁止自动重试，四个持久作业均已取消。每个进程在超时后仍能服务原客户，独立 Chat 分别返回提示所引的设备登记号 736、738，另一客户读取作业均为 404。合计 16 个公开 HTTPS 请求、6 次推理，87 个浏览器事件全部通过官方 ChatKit 类型检查。5 秒是本次注入的请求期限。 [浏览器实机回执](evidence/serve-chatkit-browser-deadline-20261209/device.json) [原始 HTTP 响应](evidence/serve-chatkit-browser-deadline-20261209/device-http.tar.gz)
