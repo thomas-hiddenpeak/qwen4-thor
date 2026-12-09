@@ -4568,6 +4568,18 @@
         "device_registration": "pending",
         "sealed_pair": "evidence/serve-response-tool-event-readers-20261209/sealed-readers.json",
         "sealed_http_requests": 24
+      },
+      "stored_namespace_function_events_20261209": {
+        "status": "source_and_official_http_verified",
+        "evidence": "evidence/serve-historical-event-types-20261209/receipt.json",
+        "python_sdk_versions": 4,
+        "retained_frames": 666,
+        "strict_frames_per_sdk": 665,
+        "internal_failure_frames_outside_public_error_schema": 1,
+        "public_failure_code": "server_error",
+        "http_requests": 16,
+        "model_starts": 0,
+        "device_registration": "pending"
       }
     },
     {
@@ -12881,6 +12893,18 @@
         "device_registration": "pending",
         "sealed_pair": "evidence/serve-response-tool-event-readers-20261209/sealed-readers.json",
         "sealed_http_requests": 24
+      },
+      "stored_namespace_function_events_20261209": {
+        "status": "source_and_official_http_verified",
+        "evidence": "evidence/serve-historical-event-types-20261209/receipt.json",
+        "python_sdk_versions": 4,
+        "retained_frames": 666,
+        "strict_frames_per_sdk": 665,
+        "internal_failure_frames_outside_public_error_schema": 1,
+        "public_failure_code": "server_error",
+        "http_requests": 16,
+        "model_starts": 0,
+        "device_registration": "pending"
       }
     },
     {

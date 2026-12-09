@@ -172,3 +172,66 @@ class CompactReader(unittest.TestCase):
                 failed["error"] = {"type": "unknown", "message": "test"}
                 with self.assertRaises(ValidationError):
                     adapter.validate_python(invalid, strict=True)
+
+    def test_saved_namespace_tools_and_function_argument_names(self):
+        import copy
+        import json
+        from pathlib import Path
+        from pydantic import TypeAdapter, ValidationError
+        from openai.types.responses import ResponseFunctionCallArgumentsDoneEvent
+        from tools.serve_audit.response_event_matrix import DIRECTORY, changed_field, load_corpus
+        from tools.serve_responses.compact_client import CompatibleStreamEvent
+
+        root = Path(__file__).resolve().parents[2]
+        spec = json.loads((root / "docs/evidence" / DIRECTORY / "sources.json").read_bytes())
+        spec["captures"] = [c for c in spec["captures"] if c["name"] in {"custom_tool", "function_reasoning"}]
+        _, cases = load_corpus(root, spec)
+        adapter = TypeAdapter(CompatibleStreamEvent)
+        namespace = cases["custom_tool"][2][0]
+        parsed = adapter.validate_python(namespace, strict=True)
+        self.assertEqual(parsed.response.tools[0].name, "project")
+        self.assertEqual(parsed.response.tools[0].tools[0].name, "raw")
+        self.assertIsNone(changed_field(namespace, parsed.model_dump(mode="json", by_alias=True, exclude_unset=True)))
+        for field, value in (("type", "invalid"), ("name", 7)):
+            invalid = copy.deepcopy(namespace)
+            invalid["response"]["tools"][0]["tools"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValidationError):
+                adapter.validate_python(invalid, strict=True)
+
+        done, = [e for e in cases["function_reasoning"][2] if e["type"] == "response.function_call_arguments.done"]
+        owner = cases["function_reasoning"][2][-1]["response"]["output"][done["output_index"]]
+        self.assertEqual(owner["id"], done["item_id"])
+        self.assertNotIn("name", done)
+        for event in (done, {**done, "name": owner["name"]}):
+            parsed = adapter.validate_python(event, strict=True)
+            self.assertIsInstance(parsed, ResponseFunctionCallArgumentsDoneEvent)
+            self.assertEqual(type(parsed).__name__, ResponseFunctionCallArgumentsDoneEvent.__name__)
+            self.assertEqual(getattr(parsed, "name", None), event.get("name"))
+            self.assertEqual(parsed.model_dump(mode="json", by_alias=True, exclude_unset=True), event)
+        if "name" in ResponseFunctionCallArgumentsDoneEvent.model_fields:
+            for name in (None, 3):
+                with self.subTest(name=name), self.assertRaises(ValidationError):
+                    adapter.validate_python({**done, "name": name}, strict=True)
+        else:
+            self.assertIs(type(parsed), ResponseFunctionCallArgumentsDoneEvent)
+
+    def test_public_failure_keeps_its_wire_error_code(self):
+        import copy
+        import json
+        from pathlib import Path
+        from pydantic import TypeAdapter, ValidationError
+        from tools.serve_audit.response_event_matrix import changed_field, frames
+        from tools.serve_responses.compact_client import CompatibleStreamEvent
+
+        root = Path(__file__).resolve().parents[2]
+        record = root / "docs/evidence/serve-responses-errors-20261126/cpu-captures.json"
+        event = frames(json.loads(record.read_bytes())["sse"].encode())[-1]
+        self.assertEqual(event["type"], "response.failed")
+        adapter = TypeAdapter(CompatibleStreamEvent)
+        parsed = adapter.validate_python(event, strict=True)
+        self.assertEqual(parsed.response.error.code, "server_error")
+        self.assertIsNone(changed_field(event, parsed.model_dump(mode="json", by_alias=True, exclude_unset=True)))
+        internal = copy.deepcopy(event)
+        internal["response"]["error"]["code"] = "background_execution_interrupted"
+        with self.assertRaises(ValidationError):
+            adapter.validate_python(internal, strict=True)

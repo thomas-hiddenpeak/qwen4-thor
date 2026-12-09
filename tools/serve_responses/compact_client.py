@@ -5,7 +5,7 @@ from openai import BaseModel
 from openai.types import responses
 from openai.types.responses import ResponseInputMessageItem, ResponseOutputItem, ResponseUsage
 from openai.types.responses.response_output_item import McpCall
-from pydantic import Field, create_model
+from pydantic import Field, create_model, field_validator
 
 
 # Saved windows can predate the reader SDK. Preserve both wire forms of the
@@ -165,9 +165,42 @@ _item_event = next(model for model in _members
 _items = get_args(_item_event.model_fields["item"].annotation)
 _retained_items = tuple(StoredMcpCall if model is McpCall else model for model in _items)
 _RetainedOutput = Annotated[Union[_retained_items], Field(discriminator="type")]
+
+
+_arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent
+if "name" in _arguments_done.model_fields and _arguments_done.model_fields["name"].is_required():
+    class ResponseFunctionCallArgumentsDoneEvent(_arguments_done):
+        """Newer records carry the name on the function call item."""
+
+        name: str | None = None
+
+        @field_validator("name")
+        @classmethod
+        def _transmitted_name(cls, value):
+            if value is None:
+                raise ValueError("A transmitted function name must be a string")
+            return value
+else:
+    ResponseFunctionCallArgumentsDoneEvent = _arguments_done
+
+
+if not hasattr(responses, "NamespaceTool"):
+    class _NamespaceFunction(responses.FunctionTool):
+        parameters: object | None = None
+
+    class RetainedNamespaceTool(BaseModel):
+        type: Literal["namespace"]
+        name: str
+        description: str
+        tools: list[Annotated[_NamespaceFunction | responses.CustomTool, Field(discriminator="type")]]
+
+
 _retained_responses = {}
 _compatible_members = []
 for _event in _members:
+    if _event is _arguments_done:
+        _compatible_members.append(ResponseFunctionCallArgumentsDoneEvent)
+        continue
     _fields = {}
     if "item" in _event.model_fields:
         _fields["item"] = (_RetainedOutput, ...)
@@ -175,10 +208,14 @@ for _event in _members:
         _response = _event.model_fields["response"].annotation
         if _response not in _retained_responses:
             _field = _response.model_fields["prompt_cache_retention"]
-            _retained_responses[_response] = create_model(
-                _response.__name__, __base__=_response, output=(list[_RetainedOutput], ...),
-                prompt_cache_retention=(_field.annotation | Literal["in_memory", "in-memory"],
-                                       ... if _field.is_required() else _field.default))
+            _overrides = dict(output=(list[_RetainedOutput], ...),
+                              prompt_cache_retention=(_field.annotation | Literal["in_memory", "in-memory"],
+                                                      ... if _field.is_required() else _field.default))
+            if not hasattr(responses, "NamespaceTool"):
+                _tool = get_args(_response.model_fields["tools"].annotation)[0]
+                _retained_tool = Annotated[RetainedNamespaceTool | _tool, Field(discriminator="type")]
+                _overrides["tools"] = (list[_retained_tool], ...)
+            _retained_responses[_response] = create_model(_response.__name__, __base__=_response, **_overrides)
         _fields["response"] = (_retained_responses[_response], ...)
     _compatible_members.append(create_model(_event.__name__, __base__=_event, **_fields)
                                if _fields else _event)
