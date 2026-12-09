@@ -1,6 +1,10 @@
 # 当前状态（2026-12-09）
 
+合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计事件矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [来源与缺项](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)
+
 Thor 已登记 rev732。主包与独立回退包各遇到一次可选 MCP 工具目录读取失败。两个 Responses 请求都结束并保留失败详情，随后同一模型进程均通过 Chat 回答 42。六版 SDK 已读到 49/59 种标准事件。 [实机回包和 SDK 对照](evidence/serve-optional-mcp-isolation-20261209/business.json) · [发行记录](evidence/serve-optional-mcp-isolation-20261209/issued.json)
+
+两份原生服务的代码解释器流已由四版 Python 和两版 Node SDK 逐字段复读。12 次本机 HTTP 回放共读 216 帧，验证了代码分片、执行状态、终态日志选择和调用 ID。59 种标准事件中，有原始 SSE 字节的从 38 种增至 43 种。连同既有 SDK 捕获和服务日志，已有任一实测证据的仍为 48 种。 [事件矩阵与实测范围](evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json)
 
 主包和独立回退包已封装解释器日志修复。每包的发行校验器核对两档实机容量记录、13 个客户端文件和 38 份第三方许可文件，并拒绝 40 组篡改或缺证输入。回退主配置首次因内存不足而退出的原记录可随成功重验一并核查。 [封包与容量凭据](evidence/serve-responses-interpreter-visibility-20261209/packages.json)
 

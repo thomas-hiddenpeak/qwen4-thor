@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+两份原生服务的代码解释器流已由四版 Python 和两版 Node SDK 逐字段复读。12 次本机 HTTP 回放共读 216 帧，验证了代码分片、执行状态、终态日志选择和调用 ID。59 种标准事件中，有原始 SSE 字节的从 38 种增至 43 种。连同既有 SDK 捕获和服务日志，已有任一实测证据的仍为 48 种。 可运行 `python3 -m tools.serve_audit.interpreter_event_evidence` 从两份原始流复核矩阵。 [逐事件与 SDK 明细](evidence/serve-responses-interpreter-visibility-20261209/events/matrix.csv) · [校验摘要](evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json)
+
 Chat 客户端遇到 `finish_reason=length` 时保留已收到的工具标识、名称和参数文本，包括未写完的 JSON。Python 和 Node 均可展示这次截断。只有 `tool_calls` 或 `function_call` 终态才接受工具执行和回填，普通最终消息要求 `stop`。 实机对照中 66 个 token 返回截断，67 个 token 返回正常工具调用。 [原始 JSON 与 SSE](evidence/serve-chat-tool-budget-20261209/business.json)
 
 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 均通过了两条实机流式路径。rev602 的转写流含两个说话人的分段，末事件的文本、分段、时长和用量与同一录音的普通响应一致。rev604 的标准 Responses 流含完整的代码解释器调用，以 `response.completed` 结束，随后读回的输出与流终态一致。逐客户端保留了原始请求 ID、发行版本与回执摘要。 [逐请求记录](evidence/serve-issued-stream-matrix-20261205/issued-streams.json)
@@ -210,3 +212,5 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 ### 可选 MCP 工具目录失败
 
 主包和独立回退包分别由 Python 2.8.1 与 3.55.1 发出 Responses 流式请求。两次都收到了 `response.mcp_list_tools.failed`，按响应 ID 读回原失败项，工具执行次数为零。各自随后在同一代模型上通过 Chat 回答 42。两个原始流又经六版 SDK 的 12 个 HTTP 请求读取，四版 Python 的项目读取器另经 8 个请求校验原始字段。累计观测 49/59 种事件，10 种仍缺实机回包。[逐项对照](evidence/serve-optional-mcp-isolation-20261209/matrix.csv) · [实机记录](evidence/serve-optional-mcp-isolation-20261209/business.json)
+
+合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计逐项对照](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [两组回包的来源](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)

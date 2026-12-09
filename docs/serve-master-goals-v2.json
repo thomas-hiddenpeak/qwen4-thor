@@ -4653,7 +4653,13 @@
         "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
         "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
         "package_negative_controls": 80,
-        "package_captured_http_regression_tests": 2
+        "package_captured_http_regression_tests": 2,
+        "stock_sdk_event_receipt": "evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json",
+        "event_http_replays": 12,
+        "stock_sdk_frames": 216,
+        "original_wire_event_types": 43,
+        "event_types_with_any_physical_capture": 48,
+        "official_event_types": 59
       },
       "optional_mcp_catalog_failure_20261209": {
         "issued_revision": 732,
@@ -4678,6 +4684,15 @@
         "evidence": "evidence/serve-optional-mcp-isolation-20261209/business.json",
         "matrix": "evidence/serve-optional-mcp-isolation-20261209/matrix.csv",
         "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
+      },
+      "combined_stream_evidence_20261209": {
+        "catalog_events": 59,
+        "original_wire_types": 44,
+        "measured_types": 49,
+        "sdks": 6,
+        "remaining_types": 10,
+        "checked_matrix": "evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv",
+        "evidence": "evidence/serve-responses-interpreter-visibility-20261209/events/combined.json"
       }
     },
     {
@@ -13086,7 +13101,13 @@
         "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
         "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
         "package_negative_controls": 80,
-        "package_captured_http_regression_tests": 2
+        "package_captured_http_regression_tests": 2,
+        "stock_sdk_event_receipt": "evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json",
+        "event_http_replays": 12,
+        "stock_sdk_frames": 216,
+        "original_wire_event_types": 43,
+        "event_types_with_any_physical_capture": 48,
+        "official_event_types": 59
       },
       "optional_mcp_catalog_failure_20261209": {
         "issued_revision": 732,
@@ -13111,6 +13132,15 @@
         "evidence": "evidence/serve-optional-mcp-isolation-20261209/business.json",
         "matrix": "evidence/serve-optional-mcp-isolation-20261209/matrix.csv",
         "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
+      },
+      "combined_stream_evidence_20261209": {
+        "catalog_events": 59,
+        "original_wire_types": 44,
+        "measured_types": 49,
+        "sdks": 6,
+        "remaining_types": 10,
+        "checked_matrix": "evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv",
+        "evidence": "evidence/serve-responses-interpreter-visibility-20261209/events/combined.json"
       }
     },
     {

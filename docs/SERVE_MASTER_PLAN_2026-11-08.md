@@ -1,6 +1,10 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计事件矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [来源与缺项](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)
+
 Thor 已登记 rev732。主包与独立回退包各遇到一次可选 MCP 工具目录读取失败。两个 Responses 请求都结束并保留失败详情，随后同一模型进程均通过 Chat 回答 42。六版 SDK 已读到 49/59 种标准事件。 [实机回包和 SDK 对照](evidence/serve-optional-mcp-isolation-20261209/business.json) · [发行记录](evidence/serve-optional-mcp-isolation-20261209/issued.json)
+
+A07、A12 已为代码解释器补齐五种事件的原始服务回包。两个既有实机调用覆盖默认与显式读取日志，六版官方 SDK 的回放共 216 帧。 [逐事件兼容矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/matrix.csv)
 
 A01、A07、A11、A12 的两份发行包已绑定四组原始 HTTP 记录及各自的前版容量配置，并分别通过 40 项拒绝用例。随包服务入口与默认包登记的进展另记。 [两包凭据](evidence/serve-responses-interpreter-visibility-20261209/packages.json)
 

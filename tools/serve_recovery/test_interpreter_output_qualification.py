@@ -1,5 +1,7 @@
 """Verify the typed interpreter outputs recorded by each qualified engine."""
 import copy
+import csv
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -90,6 +92,78 @@ class InterpreterOutputQualification(unittest.TestCase):
                         changed['business']['live']['observation']['customer'][field] = value
                         with self.assertRaises(ValueError):
                             live.interpreter_output_witness(changed)
+
+
+    def test_six_sdks_read_the_direct_interpreter_streams(self):
+        from tools.serve_audit import interpreter_event_evidence as events
+
+        root = EVIDENCE.parents[2]
+        folder = EVIDENCE / 'events'
+        receipt = read('events/receipt.json')
+        packed = events.checked_bytes(folder / 'observations.json.gz', receipt['observations_sha256'])
+        observed = json.loads(gzip.decompress(packed))
+        matrix, summary = events.render(root, observed)
+        self.assertEqual(events.checked_bytes(folder / 'matrix.csv', receipt['matrix_sha256']), matrix)
+        self.assertEqual(summary, receipt['summary'])
+        self.assertEqual((summary['previous_wire_types'], summary['wire_types']), (38, 43))
+        self.assertEqual((summary['measured_event_types'], summary['declared_types']), (48, 59))
+        self.assertEqual((summary['sdk_requests'], summary['sdk_frames']), (12, 216))
+        rows = csv.DictReader(matrix.decode().splitlines())
+        self.assertEqual(len({r['event'] for r in rows if r['wire_cases']}), summary['wire_types'])
+        changed = copy.deepcopy(observed)
+        frames = changed['python-2.8.1']['cases']['primary']['events']
+        step = next(frame for frame in frames if frame['value']['type'] == events.LIFECYCLE[1])
+        step['value']['delta'] = ''
+        with self.assertRaisesRegex(ValueError, 'changed fields'):
+            events.render(root, changed)
+
+    def test_interpreter_events_must_match_the_completed_code_and_log_selection(self):
+        from tools.serve_audit import interpreter_event_evidence as events
+
+        cases = events.captures(EVIDENCE.parents[2])
+        revision = read('business.json')['before_revision']
+        source = cases['fallback'][2]
+        with self.assertRaisesRegex(ValueError, 'visibility'):
+            events.check_call(source, False, revision)
+        for key, kind in (('delta', events.LIFECYCLE[1]), ('code', events.LIFECYCLE[2]),
+                          ('item_id', events.LIFECYCLE[3])):
+            with self.subTest(field=key):
+                changed = copy.deepcopy(source)
+                next(e for e in changed if e['type'] == kind)[key] = 'different'
+                with self.assertRaises(ValueError):
+                    events.check_call(changed, True, revision)
+
+    def test_combined_matrix_preserves_the_evidence_for_each_sdk(self):
+        from tools.serve_audit import interpreter_event_evidence as events
+
+        root = EVIDENCE.parents[2]
+        folder = EVIDENCE / 'events'
+        receipt = read('events/combined.json')
+        encoded = events.checked_bytes(folder / 'observations.json.gz',
+                                       receipt['observations_sha256'])
+        matrix, summary = events.render(root, json.loads(gzip.decompress(encoded)), with_mcp=True)
+        self.assertEqual(matrix, events.checked_bytes(folder / 'combined.csv', receipt['matrix_sha256']))
+        self.assertEqual(summary, receipt['summary'])
+        self.assertEqual((summary['wire_types'], summary['measured_event_types'],
+                          summary['declared_types']), (44, 49, 59))
+
+        def rows(text):
+            return {(r['event'], r['sdk']): r for r in csv.DictReader(text.splitlines())}
+
+        interpreter = rows((folder / 'matrix.csv').read_text())
+        mcp = rows((EVIDENCE.parent / 'serve-optional-mcp-isolation-20261209/matrix.csv').read_text())
+        combined = rows(matrix.decode())
+        self.assertEqual(interpreter.keys(), mcp.keys())
+        self.assertEqual(combined.keys(), mcp.keys())
+        self.assertEqual(len(combined), 59 * 6)
+        for key, row in combined.items():
+            for field in ('wire_cases', 'sdk_capture_cases', 'journal_cases',
+                          'reader_outcomes', 'compatible_reader_cases'):
+                with self.subTest(event=key[0], sdk=key[1], field=field):
+                    expected = set(interpreter[key][field].split()) | set(mcp[key][field].split())
+                    if field == 'reader_outcomes' and len(expected) > 1:
+                        expected.discard('no_capture')
+                    self.assertEqual(set(row[field].split()), expected)
 
 
 if __name__ == '__main__':
