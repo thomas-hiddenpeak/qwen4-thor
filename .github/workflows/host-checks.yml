@@ -379,6 +379,12 @@ jobs:
           test_gpu_exclusive.ExclusiveTests.test_invalid_log_limit_does_not_consume_the_output_directory
       - name: Check JavaScript schema input contracts
         run: node --test tools/examples/js/test_schema_client.mjs
+      - name: Check Responses stream terminals and package compatibility
+        run: |
+          python3 -B -m unittest tools.serve_responses.test_stream_client \
+            tools.serve_service.test_service.PackageTests.test_responses_terminal_reader_versions_and_repack \
+            tools.serve_service.test_service.PackageTests.test_stream_only_parent_repackages_its_original_client_inventory
+          node --test tools/serve_responses/test_stream_client.mjs
       - name: Check Agent tool callbacks on an open stream
         run: >-
           node --test tools/serve_responses/test_agent_program_stream.mjs
