@@ -20,6 +20,8 @@ std::string Identity(const Json& item) {
       item.GetString("status") != "completed" || !ValidId(item.GetString("id")))
     return {};
   auto value = item;
+  std::erase_if(value.object,
+                [](const auto& field) { return field.first == "results"; });
   if (value.Has("action"))
     std::erase_if(Field(value, "action").object,
                   [](const auto& field) { return field.first == "sources"; });
@@ -135,5 +137,30 @@ const Json* FindWebContext(const Json& bindings, const Json& item) {
         binding.GetString("item_sha256") == digest)
       return binding.Find("context");
   return nullptr;
+}
+
+void ProjectWebImageResults(const Json* bindings, Json* item) {
+  if (!bindings || !bindings->IsArray()) return;
+  const auto* context = FindWebContext(*bindings, *item);
+  const auto* pages = context ? context->GetArray("results") : nullptr;
+  if (!pages) return;
+  auto results = Array();
+  for (const auto& page : pages->array) {
+    const auto* images = page.GetArray("images");
+    const auto* source = page.Find("url");
+    if (!images || !source || !source->IsString()) continue;
+    for (const auto& image : images->array) {
+      file_detail::Url url;
+      if (!file_detail::ParseUrl(image.GetString("url"), &url)) continue;
+      auto result = Object({{"type", String("image_result")},
+                            {"image_url", String(url.Text())},
+                            {"source_website_url", *source}});
+      if (const auto* caption = image.Find("caption");
+          caption && caption->IsString() && !caption->str.empty())
+        Set(&result, "caption", *caption);
+      results.array.push_back(std::move(result));
+    }
+  }
+  Set(item, "results", std::move(results));
 }
 }  // namespace q4t::server

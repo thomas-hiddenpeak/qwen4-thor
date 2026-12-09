@@ -42,9 +42,14 @@ Status ParseItemViewOptions(const io::Json& query, ItemViewOptions* options,
                             ChatPlanError* error, bool pagination = true);
 io::Json ProjectStoredItem(const io::Json& item, const ItemViewOptions& options,
                            StoredItemView view = StoredItemView::kInputList);
+io::Json ProjectStoredItem(const io::Json& item, const ItemViewOptions& options,
+                           StoredItemView view, const io::Json* web_content);
 ObjectReply PageStoredItems(const io::Json& items,
                             const ItemViewOptions& options,
                             StoredItemView view = StoredItemView::kInputList);
+ObjectReply PageStoredItems(const io::Json& items,
+                            const ItemViewOptions& options, StoredItemView view,
+                            const io::Json* web_content);
 
 // Stores canonical, resolved items, not generation requests. The input adapter
 // resolves references and supplies IDs/status before these methods are called.
@@ -86,7 +91,8 @@ class ConversationState {
                                const ItemViewOptions& options,
                                const StateAccess& access, int64_t revision);
   ObjectReply Publish(const std::string& id, int64_t revision, io::Json data,
-                      const io::Json& new_items, const StateAccess& access);
+                      const io::Json& new_items, const StateAccess& access,
+                      const ItemViewOptions* view = nullptr);
   ObjectStore& objects_;
 };
 

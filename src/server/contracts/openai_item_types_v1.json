@@ -1632,6 +1632,11 @@
           "name": "type",
           "optional": false,
           "type": 155
+        },
+        {
+          "name": "results",
+          "optional": true,
+          "type": 662
         }
       ],
       "additional": null
@@ -8535,6 +8540,89 @@
         }
       ],
       "additional": null
+    },
+    {
+      "kind": "integer"
+    },
+    {
+      "kind": "union",
+      "variants": [
+        3,
+        21
+      ]
+    },
+    {
+      "kind": "union",
+      "variants": [
+        656,
+        21
+      ]
+    },
+    {
+      "kind": "literal",
+      "value": "image_result"
+    },
+    {
+      "kind": "object",
+      "additional": null,
+      "fields": [
+        {
+          "name": "type",
+          "optional": false,
+          "type": 659
+        },
+        {
+          "name": "image_url",
+          "optional": false,
+          "type": 3
+        },
+        {
+          "name": "source_website_url",
+          "optional": false,
+          "type": 3
+        },
+        {
+          "name": "thumbnail_url",
+          "optional": true,
+          "type": 657
+        },
+        {
+          "name": "caption",
+          "optional": true,
+          "type": 657
+        },
+        {
+          "name": "image_width",
+          "optional": true,
+          "type": 658
+        },
+        {
+          "name": "image_height",
+          "optional": true,
+          "type": 658
+        },
+        {
+          "name": "thumbnail_width",
+          "optional": true,
+          "type": 658
+        },
+        {
+          "name": "thumbnail_height",
+          "optional": true,
+          "type": 658
+        }
+      ]
+    },
+    {
+      "kind": "array",
+      "element": 660
+    },
+    {
+      "kind": "union",
+      "variants": [
+        661,
+        21
+      ]
     }
   ],
   "sources_sha256": {

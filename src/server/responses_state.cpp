@@ -272,6 +272,11 @@ bool HasFileParts(const Json& value, size_t depth = 0) {
 }  // namespace
 
 ObjectReply CompareStoredItem(const Json& stored, const Json& incoming) {
+  return CompareStoredItem(stored, incoming, nullptr);
+}
+
+ObjectReply CompareStoredItem(const Json& stored, const Json& incoming,
+                              const Json* web_content) {
   std::string left, right;
   auto comparable = stored;
   // Public reads spell out the approval target under both wire names.
@@ -309,11 +314,20 @@ ObjectReply CompareStoredItem(const Json& stored, const Json& incoming) {
   // list may recover the original owned context; supplied conflicting fields
   // still fail the ordinary exact identity check.
   if (stored.GetString("type") == "web_search_call" &&
-      incoming.GetString("type") == "web_search_call" &&
-      incoming.Find("action") && !incoming.Find("action")->Has("sources") &&
-      comparable.Has("action"))
-    std::erase_if(Field(comparable, "action").object,
-                  [](const auto& field) { return field.first == "sources"; });
+      incoming.GetString("type") == "web_search_call") {
+    const auto* results = incoming.Find("results");
+    if (!results)
+      std::erase_if(comparable.object,
+                    [](const auto& field) { return field.first == "results"; });
+    else if (results->IsNull())
+      Set(&comparable, "results", Json());
+    else
+      ProjectWebImageResults(web_content, &comparable);
+    if (incoming.Find("action") && !incoming.Find("action")->Has("sources") &&
+        comparable.Has("action"))
+      std::erase_if(Field(comparable, "action").object,
+                    [](const auto& field) { return field.first == "sources"; });
+  }
   auto status = InputValueIdentity(comparable, &left);
   if (status) status = InputValueIdentity(incoming, &right);
   if (!status) return Error(503, "object_identity_capacity", status.message());
@@ -470,9 +484,14 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
       if (existing.ok()) {
         auto original = Data(existing, "item");
         if (!original.ok()) return original;
-        auto same = CompareStoredItem(original.value, item);
+        const auto* bound = existing.value.Find("data")->Find("web_content");
+        auto same = CompareStoredItem(original.value, item, bound);
         if (!same.ok()) return same;
-        if (const auto* bound = existing.value.Find("data")->Find("web_content")) {
+        if (bound) {
+          if (!original.value.Has("results"))
+            std::erase_if(item.object, [](const auto& field) {
+              return field.first == "results";
+            });
           Json own;
           auto reply = MergeWebContexts(*bound, Array({item}), &own);
           if (!reply.ok()) return reply;
@@ -1216,7 +1235,9 @@ ObjectReply ResponsesState::Finish(const Json& snapshot, const Json& events,
     if (existing.ok()) {
       auto original = Data(existing, "item");
       if (!original.ok()) return original;
-      auto identical = CompareStoredItem(original.value, item);
+      auto identical =
+          CompareStoredItem(original.value, item,
+                            existing.value.Find("data")->Find("web_content"));
       if (!identical.ok()) return identical;
       if (const auto* bound =
               existing.value.Find("data")->Find("input_snapshots")) {

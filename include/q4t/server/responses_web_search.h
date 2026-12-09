@@ -31,4 +31,6 @@ ObjectReply BindWebContext(const io::Json& item,
                            const WebExecutionResult& result,
                            io::Json* bindings);
 const io::Json* FindWebContext(const io::Json& bindings, const io::Json& item);
+// Add the selected image metadata from this completed call's stored search.
+void ProjectWebImageResults(const io::Json* bindings, io::Json* item);
 }  // namespace q4t::server

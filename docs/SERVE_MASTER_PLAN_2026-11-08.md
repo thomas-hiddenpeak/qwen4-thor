@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A11、A12 已补齐 `web_search_call.results` 的选择与历史回读。源页列表与图片结果可以独立请求。已保存旧版缺失结果的失败记录、20 项 CPU 用例和六版 SDK 的回包。原生模型业务与设备登记继续跟进。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json)
+
 合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计事件矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [来源与缺项](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)
 
 Thor 已登记 rev732。主包与独立回退包各遇到一次可选 MCP 工具目录读取失败。两个 Responses 请求都结束并保留失败详情，随后同一模型进程均通过 Chat 回答 42。六版 SDK 已读到 49/59 种标准事件。 [实机回包和 SDK 对照](evidence/serve-optional-mcp-isolation-20261209/business.json) · [发行记录](evidence/serve-optional-mcp-isolation-20261209/issued.json)

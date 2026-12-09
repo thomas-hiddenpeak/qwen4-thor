@@ -1,0 +1,59 @@
+{
+  "scope": "Thor CPU, web search execution, item history and six official SDK stream readers",
+  "baseline_source": "20f8b5386a523f4a54e598d632d9ec8bdf8a437d",
+  "previous_failure": "Same regression case on the previous response view lost results on explicit GET after creation without include",
+  "targeted_counts": {
+    "run": 20,
+    "passed": 20,
+    "failed": 0
+  },
+  "targeted_log_sha256": "ae88a51ce9bafee0d0cf5241000842b91fd627603dba8ac60f57b0de4e9759a3",
+  "baseline_log_sha256": "f83bbf8cfe1da2a74edfd9d1d3f677c7687c03f3f8042fd1704955c28671d0d4",
+  "archive": {
+    "file": "cpu-responses.tar.gz",
+    "sha256": "c969aac8c4b23b1ad93d851ff12bf054a63fa88aa311ffbc3ee50d839d6b73d2",
+    "members": {
+      "images-default.json": "d74e133ac74fd09e6fea63cd6d965af7974fcfbcf670ef9f70441a3b73b02367",
+      "images-default.wire": "20f86c8b9056a6d8fcf00e6e30ea9140f501ce8acead128a92fe1fce23756d3c",
+      "images-included.json": "2fd18c82bc69aadb4ba17ec2ba0226feffd799e558562ad1465d936a4e3c2dfc",
+      "images-included.wire": "ab845f0f7fe2724def03ca9114b22d5d51988912f8f0694d79f1aad22e2d8789"
+    }
+  },
+  "sdk": {
+    "scope": "Six stock SDKs consumed Thor CPU contract streams on loopback",
+    "model_starts": 0,
+    "requests": 12,
+    "sdk_frames": 180,
+    "sdks": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "source_wire_sha256": {
+      "images-default": "20f86c8b9056a6d8fcf00e6e30ea9140f501ce8acead128a92fe1fce23756d3c",
+      "images-included": "ab845f0f7fe2724def03ca9114b22d5d51988912f8f0694d79f1aad22e2d8789"
+    },
+    "observations_sha256": "482fcc6ecd0b19cf5be131b2173399de6d9b105ab78751cde2ab4d445a329320"
+  },
+  "type_graph": {
+    "nodes": 663,
+    "independent_regeneration_matched": true,
+    "sha256": "a5948626a294bd059866d5dc12a3f3e0c8be2d791d36c4284a6493c605405f4a"
+  },
+  "source_audit": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1426,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "model_starts": 0,
+  "device_release_at_this_stage": "pending native HTTP and delivery"
+}

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+Responses 网页检索的图片现在由每次读取的 `include` 决定。授权客户可在创建、按 ID 查询、SSE 重放及会话历史中取得实际检索到的图片 URL、来源页与已有说明。Thor 上 20 项定向 CPU 检查通过，六版官方 SDK 用 12 次本机 HTTP 回放逐字段核对了 180 帧。本阶段模型启动为零，设备发行待验。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json)
+
 合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计事件矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [来源与缺项](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)
 
 Thor 已登记 rev732。主包与独立回退包各遇到一次可选 MCP 工具目录读取失败。两个 Responses 请求都结束并保留失败详情，随后同一模型进程均通过 Chat 回答 42。六版 SDK 已读到 49/59 种标准事件。 [实机回包和 SDK 对照](evidence/serve-optional-mcp-isolation-20261209/business.json) · [发行记录](evidence/serve-optional-mcp-isolation-20261209/issued.json)
