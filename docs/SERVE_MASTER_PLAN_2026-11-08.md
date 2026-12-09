@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A12 和 Q01 已取得同一问题在两份独立程序上的真实记录。ChatKit 主程序和独立回退程序各在 Thor 上启动一次。浏览器请求在作业运行后超时，两份程序均于 5.004 秒收到终态。在另一条作业运行时向该进程发送 SIGTERM，两边也都收到完整终态。四次终态都禁止自动重试，四个持久作业均已取消。每个进程在超时后仍能服务原客户，独立 Chat 分别返回提示所引的设备登记号 736、738，另一客户读取作业均为 404。 [浏览器实机回执](evidence/serve-chatkit-browser-deadline-20261209/device.json)
+
 A07、A08、A12 和 Q01 的 ChatKit 工具回填在主程序两个容量档及独立回退主容量档均读到实际发行号 736。真实会话中的工具调用、回填、最终回答和跨客户历史读取有完整 HTTP 记录。两份封包的四条容量记录已经核对，设备发布与运行中恢复各有独立验收。 [工具闭环与原始响应](evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json)
 
 Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 Python，读出实测时的设备发行号 732。20 个客户端请求验证了即时输出、按 ID 查询、SSE 重放和跨客户隔离。两个服务均正常停止。 [随包服务原始回包](evidence/serve-responses-interpreter-visibility-20261209/managed.json) · [设备发行与回退](evidence/serve-responses-interpreter-visibility-20261209/issued.json)

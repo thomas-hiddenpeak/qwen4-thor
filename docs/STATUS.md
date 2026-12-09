@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+ChatKit 主程序和独立回退程序各在 Thor 上启动一次。浏览器请求在作业运行后超时，两份程序均于 5.004 秒收到终态。在另一条作业运行时向该进程发送 SIGTERM，两边也都收到完整终态。四次终态都禁止自动重试，四个持久作业均已取消。每个进程在超时后仍能服务原客户，独立 Chat 分别返回提示所引的设备登记号 736、738，另一客户读取作业均为 404。合计 16 个公开 HTTPS 请求、6 次推理，87 个浏览器事件全部通过官方 ChatKit 类型检查。5 秒是本次注入的请求期限。 [浏览器实机回执](evidence/serve-chatkit-browser-deadline-20261209/device.json) [原始 HTTP 响应](evidence/serve-chatkit-browser-deadline-20261209/device-http.tar.gz)
+
 ChatKit 浏览器请求在作业已接收后超时或遇到服务停止时，会在仍可写的连接上返回一次终态，并提示先查看线程。已发送响应头时使用 ChatKit SSE 错误，尚未发送响应头时使用禁止自动重试的 HTTP 错误。Thor 的 9 项 CPU 检查全部通过。回环 TCP 对照保留了旧版两次截断，修复版两次都在原连接完成了下一条请求。同一客户的排队作业正常完成，原作业取消并归还配额。此项为接入层源码验收，设备发行状态另行登记。 [原始 HTTP 帧、作业状态与复核程序](evidence/serve-chatkit-browser-deadline-20261209/observations.json)
 
 ChatKit 浏览器超时修复已同步到服务审计清单。1,426 份源码记录和 41 项反例检查通过，9 项定向测试对应的服务与测试源码摘要保持一致。 [审计检查器](../tools/serve_audit/check_inventory.py)

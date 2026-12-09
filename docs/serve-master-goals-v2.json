@@ -4743,6 +4743,19 @@
         "real_replayed_responses": 6,
         "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
       }
     },
     {
@@ -6067,6 +6080,19 @@
         "real_replayed_responses": 6,
         "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
       }
     },
     {
@@ -13304,6 +13330,19 @@
         "real_replayed_responses": 6,
         "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
       }
     },
     {
@@ -17967,6 +18006,19 @@
         "http_requests": 20,
         "tool_calls": 2,
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/managed.json"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
       }
     },
     {
