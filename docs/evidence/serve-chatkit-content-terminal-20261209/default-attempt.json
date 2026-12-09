@@ -1,0 +1,91 @@
+{
+  "result": "incomplete",
+  "revision": 734,
+  "registration_sha256": "88b0b5ec579fd36691467facbbb13bdcdfd522dd7092a39f9fc4d9c0c06609b9",
+  "reference": {
+    "name": "OpenAI ChatKit Python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "converter_sha256": "5d83facb3089135d52d6469e459c1986f0cd76061b725e2fe53178ad49bf0df0",
+    "openai": "2.34.0",
+    "agents": "0.15.3",
+    "pydantic": "2.13.4"
+  },
+  "model_starts": 2,
+  "generations": 2,
+  "unstarted": "primary-primary",
+  "lease_status": "COMMAND_FAILED",
+  "lease_sha256": "b0205a72e30358bebc680d6922cf19db1f01db4c628803bc8fc651351c54d2cc",
+  "roles": {
+    "primary-light": {
+      "response": "resp_cdee8f5dc85cd65e227429575d92c208",
+      "item": "msg_4cbbb03cb93c4b7539f81b268dd92337",
+      "part": "output_text",
+      "journal_sha256": "e8b4045b8a6406958157b89c6196223a5673f071876e1f8a38b970879302db3a",
+      "browser_sha256": "225feb59291438f21c17af94b5e63c2341541e1bcc83f418249c466885983206",
+      "stored_request_sha256": "c0b2961b1aa88b3a707c5112f8b854e761844aa77ee6c9d4d88c7317b4a87367",
+      "answer_sha256": "c2a181d8178a9f753b013fc4bb892ceeb5dc5bcb763352610844b93341ea52a4",
+      "event_counts": {
+        "response.output_item.added": 1,
+        "response.content_part.added": 1,
+        "response.output_text.delta": 3,
+        "response.output_text.done": 1,
+        "response.content_part.done": 1,
+        "response.output_item.done": 1
+      },
+      "native_browser_frames": 7,
+      "official_browser_frames": 7,
+      "official_ordered_equal": true,
+      "final_answer_equal": true,
+      "prechange_ordered_equal": true,
+      "program_sha256": "797be3ea5d6f7063491356f27a43ed0a92850dd5e6dcdae7c41d30a9083657c5",
+      "mtp_enabled": false,
+      "temperature": 1,
+      "explicit_seed": null,
+      "model_output_tokens": 4,
+      "answer_contained_revision": true,
+      "application_requests": 6,
+      "clean_exit": 0
+    },
+    "fallback-primary": {
+      "response": "resp_f2b23710c89f3206016001bf3d18f28f",
+      "item": "msg_e3d813cf0de0cb43022450acba060d00",
+      "part": "refusal",
+      "journal_sha256": "701238a546a7202e754192f70197b846085b14cf9d4b82ee8ea99a904a09752e",
+      "browser_sha256": "648b2cbe924d8cf7050fc98a6bb329f9a185d9528d290ec751e3c80fc00f44e9",
+      "stored_request_sha256": "c0b2961b1aa88b3a707c5112f8b854e761844aa77ee6c9d4d88c7317b4a87367",
+      "answer_sha256": "fd8d9417844dddf4efca4f0019dc71325a3351c646197f8677451ce8d3a959e4",
+      "event_counts": {
+        "response.output_item.added": 1,
+        "response.content_part.added": 1,
+        "response.refusal.delta": 181,
+        "response.refusal.done": 1,
+        "response.content_part.done": 1,
+        "response.output_item.done": 1
+      },
+      "native_browser_frames": 185,
+      "official_browser_frames": 3,
+      "official_ordered_equal": false,
+      "final_answer_equal": true,
+      "prechange_ordered_equal": true,
+      "program_sha256": "3bd0f25e26a607cb3e968b8ed019b7ba3e1435ffb979b0d948171bcd9094826a",
+      "mtp_enabled": true,
+      "temperature": 1,
+      "explicit_seed": null,
+      "model_output_tokens": 196,
+      "answer_contained_revision": false,
+      "application_requests": 3,
+      "clean_exit": 0
+    }
+  },
+  "archive": {
+    "file": "default-messages.tar.gz",
+    "sha256": "f9a6251db801c9dc6c261c3d6ebe1e4db644b197a2dc31325bc452f5a5a87050",
+    "members": {
+      "fallback-primary/browser-stream.wire": "648b2cbe924d8cf7050fc98a6bb329f9a185d9528d290ec751e3c80fc00f44e9",
+      "fallback-primary/message-events.json": "a45d606cbd36b6d08d97d7c13c26f456bb88ff0a6fa6209cd75e3337bc4fa4d4",
+      "primary-light/browser-stream.wire": "225feb59291438f21c17af94b5e63c2341541e1bcc83f418249c466885983206",
+      "primary-light/message-events.json": "aa97aa7e91692d8e00520313dfe53770e3544630d418cc06859f7015ef7e3268"
+    }
+  },
+  "scope": "The raw browser SSE and the public assistant events from the corresponding stored Responses journals are preserved. Both stored requests had the same digest. The binaries and MTP modes differed, temperature was one and neither request selected a seed. The cause of the answer difference is undetermined."
+}

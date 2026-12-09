@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+ChatKit 默认配置的同一条项目记录查询出现了两种结果。主程序轻量档回答 734，独立回退程序主容量档返回拒答，两个程序都正常退出。回放原始浏览器流和已保存的 Responses 事件，确认最终文本逐字相同。普通回答的 7 帧与官方 ChatKit 转换器完全一致。拒答时 q4t 还发送了 181 个文本增量和一次内容段结束事件，两端的最终消息相同。两次请求均为温度 1，未指定种子，程序和 MTP 配置也不同。本次默认容量验收仍记失败，发行前待核对真实工具回填。 [原始回包与复核结果](evidence/serve-chatkit-content-terminal-20261209/default-attempt.json)
+
 主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
