@@ -1,0 +1,85 @@
+{
+  "scope": "Strict Python reading of 14 retained streams, including an explicitly identified internal journal. Three device streams and one native CPU public failure were also read through the official HTTP clients.",
+  "source_parent": "5c8e7e66e4d4c9c5466d5070f111ce19270765ed",
+  "parent_reader_sha256": "171cca881eede813f11f02df06d49dc66ef3e3bf006d2914ec591284d2fbd5e3",
+  "reader_sha256": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+  "test_sha256": "9115bc393292ac932e9894a024f222d8cf2cc42512805f4983769a2e47d16466",
+  "corpus_sources": {
+    "serve-responses-event-coverage-20261209": "59e45cd7a3a91e298a6ec822914c10dddcaff182ce9ec8dd95523e21f901ff5b",
+    "serve-response-tool-event-readers-20261209": "6bbbc0cd19e1250ec2df320de3f3d797962c0c205072bc9047f65ffc3c40215c"
+  },
+  "public_failure_capture_sha256": "c10901b01722d4afae00843104aa3075d319eb5a5d86312189de178071343baf",
+  "source_streams": 14,
+  "source_frames": 666,
+  "sdk_count": 4,
+  "checks_by_sdk": {
+    "python-2.33.0": {
+      "before": {
+        "strict_unchanged": 664,
+        "strict_schema_rejections": 2
+      },
+      "after": {
+        "strict_unchanged": 665,
+        "strict_schema_rejections": 1
+      },
+      "earlier_failed_cases": {
+        "failed_journal": 1,
+        "function_reasoning": 1
+      },
+      "unittest_cases": 9
+    },
+    "python-2.8.1": {
+      "before": {
+        "strict_unchanged": 661,
+        "strict_schema_rejections": 5
+      },
+      "after": {
+        "strict_unchanged": 665,
+        "strict_schema_rejections": 1
+      },
+      "earlier_failed_cases": {
+        "custom_tool": 3,
+        "failed_journal": 1,
+        "function_reasoning": 1
+      },
+      "unittest_cases": 9
+    },
+    "python-3.42.1": {
+      "before": {
+        "strict_unchanged": 665,
+        "strict_schema_rejections": 1
+      },
+      "after": {
+        "strict_unchanged": 665,
+        "strict_schema_rejections": 1
+      },
+      "earlier_failed_cases": {
+        "failed_journal": 1
+      },
+      "unittest_cases": 9
+    },
+    "python-3.55.1": {
+      "before": {
+        "strict_unchanged": 665,
+        "strict_schema_rejections": 1
+      },
+      "after": {
+        "strict_unchanged": 665,
+        "strict_schema_rejections": 1
+      },
+      "earlier_failed_cases": {
+        "failed_journal": 1
+      },
+      "unittest_cases": 9
+    }
+  },
+  "public_failure_code": "server_error",
+  "retained_internal_failure_code": "background_execution_interrupted",
+  "retained_internal_failure": "The original private error code is rejected as a public response error in all four versions. Its original journal remains available.",
+  "http_requests": 16,
+  "http_frames_per_sdk": 182,
+  "model_starts": 0,
+  "frame_validation_sha256": "1036424e2f0692b5edc7f84160a205751bcd316f83d28915505f3de326891f6b",
+  "http_sha256": "4fa2640f9e8c58600b359389ac5f7583779bc20a6d9d1ea48fe6475b2f7778bf",
+  "device_registration": "pending"
+}

@@ -200,3 +200,9 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 两份独立原生封包中的实际读取器分别通过四版 Python 验证。每版从每包实际导入模块，各读取压缩、命令和 MCP 失败三条录制，24 个 HTTP 请求的内容与类型均逐帧相同。[封包回执](evidence/serve-response-tool-event-readers-20261209/sealed-readers.json)
 
 从两批原始回执重建当前逐事件矩阵可运行 `python3 -m tools.serve_audit.tool_event_evidence`，添加 `--summary` 可查看统计。
+
+## 保存的命名空间和函数参数事件
+
+使用 `CompatibleStreamEvent` 读取已保存的跨版本事件时，函数名可能只在相应的 `function_call` 输出项上。参数结束帧带有 `output_index` 和 `item_id`，可据此匹配输出项。发送方提供的函数名会原样保留。Python 2.8.1 也能读取 `namespace` 中的自定义工具、语法和名称。3.42.1 和 3.55.1 继续返回各自 SDK 原有的函数参数结束事件类。
+
+四版 Python 各校验了 14 份记录中的 666 帧。665 帧可以严格解析并保留传输字段。一份后台作业的内部日志含有原始错误码 `background_execution_interrupted`，四版公共类型都拒绝这一帧。已有原生公开失败响应返回 `server_error`，四版都能严格读取。另用三个已保存的设备响应和这份公开失败响应做了 16 次本机 HTTP 回放，每版收到 182 帧。[严格校验与回放](evidence/serve-historical-event-types-20261209/receipt.json)

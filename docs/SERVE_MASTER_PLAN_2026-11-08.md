@@ -2,6 +2,8 @@
 
 Thor 已登记 rev728 的随包 Chat 客户端。主包和独立回退包各通过默认流完成真实工具调用并答出资料中的发行号。两包均核对了四个请求的用量结算。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chat-optional-usage-20261209/issued.json)
 
+历史 Responses 读取器已补齐两种情况。Python 2.8.1 可以严格解析命名空间工具，2.8.1 和 2.33.0 可以读取省略函数名的参数结束事件。四版 SDK 已通过 16 次 HTTP 回放。发行包登记仍待完成。 [A07 与 A12 验证](evidence/serve-historical-event-types-20261209/receipt.json)
+
 A07、A12 已复核真实本地工具命令分片与 MCP 调用失败，补齐旧版 SDK 误分型和历史字段兼容。标准事件的业务记录累计覆盖 48/59 种。[增量回执](evidence/serve-response-tool-event-readers-20261209/receipt.json)
 
 A07、A12 已逐项核对 59 类 Responses 流事件。六版 SDK 消费 12 条 Thor 历史回包，覆盖其中 44 类；两版旧 Python 的压缩进度类型已在项目读取器修复，主包与独立回退包各通过四版 SDK 消费。余下 15 类事件的业务回包、读取器设备登记及其他服务计划继续保留。[逐事件兼容矩阵](evidence/serve-responses-event-coverage-20261209/matrix.csv)
