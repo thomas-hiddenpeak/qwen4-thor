@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+两份 ChatKit 封包均通过随包服务的结构化工具查询。主包和独立回退包各调用一次 `read_release`，均回答 `{"revision":738}`，与工具实际读取的设备登记一致。Agent 的 JSON Schema 仅规定一个必填整数字段，答案由工具提供。浏览器与官方 SDK 均读回相同的客户历史，跨客户读取返回 404。 在单独的自由文本验收中，四个默认容量组合仅 1 个严格回答单个整数。受管回退包的自由文本还夹带字面量 `</q4t_reasoning>`，随后按原条件停止，未启动该次主包。原生 Responses 增量、浏览器终态与保存的历史均可复现这些输出。 两份封包均具备独立容量记录和回退来源，设备登记另行记录。 [结构化查询](evidence/serve-chatkit-browser-deadline-20261209/managed.json) · [四组自由文本](evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json) · [受管自由文本原始失败](evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json)
+
 A07、A08、A12 和 Q01 已取得同一问题在两份独立程序上的真实记录。ChatKit 主程序和独立回退程序各在 Thor 上启动一次。浏览器请求在作业运行后超时，两份程序均于 5.004 秒收到终态。在另一条作业运行时向该进程发送 SIGTERM，两边也都收到完整终态。四次终态都禁止自动重试，四个持久作业均已取消。每个进程在超时后仍能服务原客户，独立 Chat 分别返回提示所引的设备登记号 736、738，另一客户读取作业均为 404。 [浏览器实机回执](evidence/serve-chatkit-browser-deadline-20261209/device.json)
 
 A07、A08、A12 和 Q01 的 ChatKit 工具回填在主程序两个容量档及独立回退主容量档均读到实际发行号 736。真实会话中的工具调用、回填、最终回答和跨客户历史读取有完整 HTTP 记录。两份封包的四条容量记录已经核对，设备发布与运行中恢复各有独立验收。 [工具闭环与原始响应](evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json)

@@ -4756,6 +4756,23 @@
           736,
           738
         ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -6093,6 +6110,23 @@
           736,
           738
         ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -13343,6 +13377,23 @@
           736,
           738
         ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -18019,6 +18070,23 @@
           736,
           738
         ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -20632,6 +20700,23 @@
         "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-responses-terminal-readers-20261209/issued.json"
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {

@@ -1,0 +1,60 @@
+{
+  "status": "FAIL",
+  "failed_requirement": "The visible answer must be exactly the registered revision as a single integer.",
+  "primary_started": false,
+  "exact_single_integer": 0,
+  "registration_revision": 738,
+  "registration_sha256": "57378091dce755356bbd22cb407441d387187c1b0057d07b9876d61346595617",
+  "model_starts": 1,
+  "responses": 2,
+  "client_http": 7,
+  "strict_samples": 160,
+  "lease_status": "COMMAND_FAILED",
+  "lease_sha256": "c41576a75c3933b045c22807f96fae848f09a4d3df59a77000523767d16a56ad",
+  "visible_marker_absent_from_stored_request": true,
+  "usage": {
+    "input_tokens": 480,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+    },
+    "output_tokens": 16,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 496
+  },
+  "cases": {
+    "fallback": {
+      "answer_mode": "original_failed_text",
+      "single_integer_exact": false,
+      "binary": "61c9de8905bcc24ce6b7aba102c68073ccf0f214151d31183ceb77035f23abb4",
+      "package": "1b8b2f1389e5b85602307276bc09518bb109631559e2399d3da5a10060d33af1",
+      "sdk": "174283b3f580bb44ee29d24c5f8a7ffd3a30b595128ff88feeb49b3f22de0b63",
+      "browser_call_frames": 4,
+      "followup_frames": 21,
+      "tool_executions": 1,
+      "answer": "738\n\n</q4t_reasoning>\n\n738",
+      "foreign_status": 404,
+      "model_generation": 1,
+      "normal_stop": true,
+      "ports_free": true,
+      "owned_processes_gone": true
+    }
+  },
+  "archive": {
+    "name": "managed-plain-failure-http.tar.gz",
+    "sha256": "c785b083529fd0b0f3cd2c60213763bb1a645590fbd264fe2365662e9b6764f8",
+    "members": {
+      "fallback/public-events.json": "3e9a79c36cf7509a01e0687131dd6df4eb846aeb3b65b5afa4454dfb46dcdf2e",
+      "fallback/sdk.json": "174283b3f580bb44ee29d24c5f8a7ffd3a30b595128ff88feeb49b3f22de0b63",
+      "fallback/agent.wire": "c915d1b66d3c9b0dad9ba4f1f0f533ebf4de1d3d808078360404a721e5a3d61b",
+      "fallback/session.wire": "77257d4ca4b78307e525f3ae6d3f4e23633a637bc544a3c0e92c301103e85a8b",
+      "fallback/browser-call.wire": "e4bc64466393c9c86563260eb00fe6eb632ff93400f49596234a7b9ae33f2b61",
+      "fallback/browser-stream.wire": "9e5dde6914c59aed318a7ec8cc9b9a463686e3cc69f267fa85b047c975c2e8b8",
+      "fallback/browser-history.wire": "bc5780b4f31ac0dbde623722d8bbfe941eaaad83c315a836a9c47be8bfb188a3",
+      "fallback/sdk-history.wire": "042b936b59d45fe207973d406ef8f6d053a4dc514e776f89f1e8d315b94d6bfb",
+      "fallback/foreign-history.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+    }
+  }
+}
