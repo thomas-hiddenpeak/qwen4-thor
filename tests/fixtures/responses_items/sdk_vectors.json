@@ -9,8 +9,8 @@
     "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
     "component": "WebSearchToolCall"
   },
-  "graph_sha256": "7c85ee72cd5ea2dd94fc18c96a91ca9b4bd6d9fcc06d4310facf5e83f3734fec",
-  "fixture_sha256": "4037bdf91defd0301638744b0e0cce59a6170b181a2ab70a8dd48b90cfe2b4c7",
+  "graph_sha256": "a5948626a294bd059866d5dc12a3f3e0c8be2d791d36c4284a6493c605405f4a",
+  "fixture_sha256": "eed0636ef87c2ab480c0fa862a56aed2c9f9390efa666d2c9a95de4f3e3b4539",
   "concrete_fixture_sha256": "592a2c0a7995a1a56a9081adc9a3c6530e92ccc38d30377302873cf1f616d506",
   "member_names": {
     "input_item": [
@@ -16363,6 +16363,62 @@
       "http_accepted": false
     },
     {
+      "name": "input_item_web_image_without_source_page",
+      "shape": "input_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed",
+        "action": {
+          "type": "search"
+        },
+        "results": [
+          {
+            "type": "image_result",
+            "image_url": "https://example.com/image"
+          }
+        ]
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"results\"' does not exist in type 'ResponseFunctionWebSearch'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "input_item_web_image_fractional_width",
+      "shape": "input_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed",
+        "action": {
+          "type": "search"
+        },
+        "results": [
+          {
+            "type": "image_result",
+            "image_url": "https://example.com/image",
+            "source_website_url": "https://example.com/",
+            "image_width": 1.5
+          }
+        ]
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"results\"' does not exist in type 'ResponseFunctionWebSearch'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
       "name": "output_item_web_null_action",
       "shape": "output_item",
       "input": {
@@ -16440,6 +16496,62 @@
       "http_accepted": false
     },
     {
+      "name": "output_item_web_image_without_source_page",
+      "shape": "output_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed",
+        "action": {
+          "type": "search"
+        },
+        "results": [
+          {
+            "type": "image_result",
+            "image_url": "https://example.com/image"
+          }
+        ]
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"results\"' does not exist in type 'ResponseFunctionWebSearch'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "output_item_web_image_fractional_width",
+      "shape": "output_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed",
+        "action": {
+          "type": "search"
+        },
+        "results": [
+          {
+            "type": "image_result",
+            "image_url": "https://example.com/image",
+            "source_website_url": "https://example.com/",
+            "image_width": 1.5
+          }
+        ]
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"results\"' does not exist in type 'ResponseFunctionWebSearch'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
       "name": "conversation_item_web_null_action",
       "shape": "conversation_item",
       "input": {
@@ -16515,6 +16627,62 @@
       "concrete_members": [],
       "accepted": false,
       "http_accepted": false
+    },
+    {
+      "name": "conversation_item_web_image_without_source_page",
+      "shape": "conversation_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed",
+        "action": {
+          "type": "search"
+        },
+        "results": [
+          {
+            "type": "image_result",
+            "image_url": "https://example.com/image"
+          }
+        ]
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"results\"' does not exist in type 'ResponseFunctionWebSearch'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
+    },
+    {
+      "name": "conversation_item_web_image_fractional_width",
+      "shape": "conversation_item",
+      "input": {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed",
+        "action": {
+          "type": "search"
+        },
+        "results": [
+          {
+            "type": "image_result",
+            "image_url": "https://example.com/image",
+            "source_website_url": "https://example.com/",
+            "image_width": 1.5
+          }
+        ]
+      },
+      "union_accepted": false,
+      "diagnostics": [
+        {
+          "code": 2353,
+          "message": "Object literal may only specify known properties, and '\"results\"' does not exist in type 'ResponseFunctionWebSearch'."
+        }
+      ],
+      "concrete_members": [],
+      "accepted": false
     }
   ]
 }

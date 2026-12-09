@@ -105,11 +105,16 @@ if (!realtime && !live) vectors.push(
 if (items) {
   for (const shape of Object.keys(graph.roots)) {
     const base = {type: 'web_search_call', id: 'ws_1', status: 'failed'};
+    const search = {...base, status: 'completed', action: {type: 'search'}};
+    const image = {type: 'image_result', image_url: 'https://example.com/image'};
     for (const [suffix, input] of [
       ['null_action', {...base, action: null}],
       ['unknown_action', {...base, action: {type: 'unknown_action'}}],
       ['unknown_status', {...base, status: 'unknown_status'}],
       ['missing_id', {type: base.type, status: base.status}],
+      ['image_without_source_page', {...search, results: [image]}],
+      ['image_fractional_width', {...search, results: [{...image,
+        source_website_url: 'https://example.com/', image_width: 1.5}]}],
     ]) vectors.push({name: shape + '_web_' + suffix, shape, input});
   }
 }

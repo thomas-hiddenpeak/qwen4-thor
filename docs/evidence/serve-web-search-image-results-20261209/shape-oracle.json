@@ -1,0 +1,54 @@
+{
+  "profile": "q4t-web-search-image-shape-regression-1",
+  "failed_review_head": "0b418fc5ad5930e5ef83fb6451ce5a435a0b1f11",
+  "original_ci_jobs": [
+    "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48241978598/job/148091002422",
+    "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48241970593/job/148090976521"
+  ],
+  "original_cpu_failure": [
+    "CHECK failed: document.GetString(\"graph_sha256\") == hash (line 36)",
+    "[FAIL] responses_item_shape_matches_actual_sdk_type_oracle",
+    "1 tests, 0 passed, 1 failed, 0 skipped"
+  ],
+  "previous_graph_sha256": "7c85ee72cd5ea2dd94fc18c96a91ca9b4bd6d9fcc06d4310facf5e83f3734fec",
+  "current_graph_sha256": "a5948626a294bd059866d5dc12a3f3e0c8be2d791d36c4284a6493c605405f4a",
+  "sdk": {
+    "package": "openai",
+    "version": "7.47.0",
+    "compiler": "TypeScript",
+    "compiler_version": "5.9.3",
+    "http_source": {
+      "repository": "openai/openai-openapi",
+      "revision": "926a7b8133226630bac025350e84b0ca5c31d45a",
+      "sha256": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+      "component": "WebSearchToolCall"
+    }
+  },
+  "independent_generations": 2,
+  "vectors_sha256": "5a02df4d694276ed26e5206f660d07acf4753c8e4f5665c06c93efc6e570c779",
+  "compiler_input_sha256": "eed0636ef87c2ab480c0fa862a56aed2c9f9390efa666d2c9a95de4f3e3b4539",
+  "concrete_input_sha256": "592a2c0a7995a1a56a9081adc9a3c6530e92ccc38d30377302873cf1f616d506",
+  "unchanged_original_vectors": 659,
+  "new_negative_cases": [
+    "conversation_item_web_image_fractional_width",
+    "conversation_item_web_image_without_source_page",
+    "input_item_web_image_fractional_width",
+    "input_item_web_image_without_source_page",
+    "output_item_web_image_fractional_width",
+    "output_item_web_image_without_source_page"
+  ],
+  "queries": 665,
+  "compiler_concrete_checks": 3271,
+  "sdk_accepted": 94,
+  "sdk_rejected": 571,
+  "http_only_without_action": 3,
+  "local_result": [
+    "Item vectors: 665 matched, 0 differed, 3 HTTP-only",
+    "[PASS] responses_item_shape_matches_actual_sdk_type_oracle",
+    "1 tests, 1 passed, 0 failed, 0 skipped",
+    "[PASS] responses_web_image_observation_accepts_independent_dimensions",
+    "1 tests, 1 passed, 0 failed, 0 skipped"
+  ],
+  "cpu_differential_sha256": "9dee0b38b57dc385298bed0da788e12905c97a14fe45bd73f07beb80a1ad5e94",
+  "model_starts": 0
+}
