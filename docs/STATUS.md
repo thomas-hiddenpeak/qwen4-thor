@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+音频测试夹具的 GStreamer 版本查询和编码现在都使用夹具自己的插件目录和注册表。Thor 上用一个普通 CPU 插件复现了旧版版本查询扫描调用方目录和写入其注册表的行为。修复后，七种压缩格式及 Chat 音频夹具均成功生成，调用方注册表未被创建。相机和 jtop 在验证前后均已停用，风扇控制持续运行。 [定向回归](../tools/native_asr/test_codec_fixtures.py)
+
 主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
