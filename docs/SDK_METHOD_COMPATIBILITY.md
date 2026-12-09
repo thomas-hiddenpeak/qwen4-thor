@@ -167,27 +167,35 @@ Agent 回合发布的产物可按会话列出、读取元数据、下载和删�
 
 应用需要区分成功、失败和输出预算耗尽时，直接读取终态事件的 `response`。六个登记版本均能从这里取得 `status`、`error` 和 `incomplete_details`。在真实历史事件的 TLS 回放中，四个 Python 版本的 `get_final_response()` 对失败和截断都抛出缺少 `response.completed` 的异常。Node 6.34 的 `finalResponse()` 在这两种情况下返回 `in_progress`，Node 7.47 返回正确终态。[六版客户端回放](evidence/serve-responses-search-stream-sdk-20261128/terminal-clients.json)
 
-以下示例按已存 ID 重放，创建时的事件流也可采用相同的判断。
+项目提供 Python 同步、异步和 Node 读取器。从源码根目录或安装包的 `engine/clients` 目录导入。三个终态都会返回 SDK 原生 Response，调用方可据 `status` 检查工具输出、失败原因或截断原因。六版 SDK 在创建流和高层事件迭代器上均已逐字段核对。[80 次 HTTP 回放](evidence/serve-responses-terminal-readers-20261209/receipt.json)
 
 ```python
-terminal = None
-with client.responses.stream(response_id=response_id) as stream:
-    for event in stream:
-        if event.type in ("response.completed", "response.failed", "response.incomplete"):
-            terminal = event.response
-if terminal is None:
-    raise RuntimeError("Response stream ended before a terminal event")
+from tools.serve_responses.stream_client import read_response_terminal
+
+with client.responses.stream(model=model, input=prompt) as events:
+    response = read_response_terminal(events)
 ```
 
 ```javascript
-const stream = client.responses.stream({ response_id: responseId });
-let terminal;
-for await (const event of stream) {
-  if (["response.completed", "response.failed", "response.incomplete"].includes(event.type)) {
-    terminal = event.response;
-  }
-}
-if (!terminal) throw new Error("Response stream ended before a terminal event");
+import { readResponseTerminal } from './tools/serve_responses/stream_client.mjs';
+
+const events = client.responses.stream({ model, input: prompt });
+const response = await readResponseTerminal(events);
+```
+
+Python 异步入口为 `await read_response_terminal_async(events)`。续读已知响应时可传入 Python 的 `response_id` 或 Node 的 `{ responseId }`。游标之后只有流结束标记或传输提前结束时，读取器会抛出协议异常或原传输异常。调用方可用已保存的 ID 查询资源。
+
+服务在无法确认写入结果时会发送带 `object_commit_unknown` 的错误。读取器在 `ResponseStreamError` 上提供服务消息、错误码、参数、事件序号和已观察到的响应 ID。Node 7.47 自行抛出的 `APIError` 会原样传给应用，其消息包含应当查询的响应 ID。应用应先查询该响应，再决定是否重试写入。[实际错误回包](evidence/serve-responses-terminal-readers-20261209/http.json)
+
+在 Thor 上，Python 2.8.1 与 Node 6.34、Python 3.55.1 与 Node 7.47 分别在主包和回退包上完成了一次工具往返。回填复用工具的 `call_id`，并把初始响应的 `id` 传作 `previous_response_id`。随后 `GET /v1/responses/{id}` 返回与 Node 流终态相同的完整输出。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
+
+可以单独分发这三个客户端文件。下列命令在项目仓库中生成包含 MIT 许可证的独立包。解包并从其根目录使用上面的导入路径即可。此次主包、独立回退包和独立客户端各通过 80 次实际 SDK 回放，压缩包摘要和对应源码见[分发回执](evidence/serve-responses-terminal-readers-20261209/distribution.json)。
+
+```bash
+git archive --format=tar 496476d466202d9db780850e71806067a81db1c1 -- LICENSE \
+  tools/serve_responses/stream_client.py tools/serve_responses/stream_client.mjs \
+  tools/serve_responses/stream_client.d.mts | gzip -n > q4t-responses-terminal-client.tar.gz
+sha256sum q4t-responses-terminal-client.tar.gz
 ```
 
 ## Live 录音下载及标准响应头

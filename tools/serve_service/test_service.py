@@ -686,6 +686,50 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'lacks the declared'):
             pkg.verify_response_readers(target, digest)
 
+    def test_responses_terminal_reader_versions_and_repack(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['responses'] = {'stream': True, 'compaction': {'enabled': True}}
+        pkg.save(release, metadata)
+        receipt = pkg.prepare(binary, release, model, self.root/'package')
+        target = Path(receipt['package'])
+        manifest = pkg.read(target/'manifest.json')
+        pins = pkg.verify_response_readers(target, receipt['manifest_sha256'])
+        self.assertEqual(set(pins), {pkg.RESPONSE_READERS['compaction'], *pkg.RESPONSE_TERMINAL_READERS})
+        self.assertEqual(set(manifest['response_sdk_readers']), {pkg.RESPONSE_READERS['compaction']})
+        self.assertEqual(set(manifest['response_terminal_sdk_readers']), set(pkg.RESPONSE_TERMINAL_READERS))
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            copy = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        self.assertEqual(pkg.verify_response_readers(copy['package'], copy['manifest_sha256']), pins)
+        first = pkg.RESPONSE_TERMINAL_READERS[0]
+        del manifest['response_terminal_sdk_readers'][first]
+        pkg.save(target/'manifest.json', manifest)
+        with self.assertRaisesRegex(RuntimeError, 'Responses terminal readers'):
+            pkg.verify_response_readers(target, pkg.sha(target/'manifest.json'))
+        # Historical parent inventories are preserved even when the release served SSE.
+        del manifest['response_terminal_sdk_readers']
+        pkg.save(target/'manifest.json', manifest)
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            legacy = pkg.prepare(binary, release, model, self.root/'legacy', repository=ROOT)
+        self.assertEqual(pkg.verify_response_readers(legacy['package'], legacy['manifest_sha256']),
+                         manifest['response_sdk_readers'])
+        self.assertFalse((Path(legacy['package'])/'clients'/first).exists())
+
+    def test_stream_only_parent_repackages_its_original_client_inventory(self):
+        binary, release, model = self.fixture()
+        metadata = pkg.read(release)
+        metadata['chat_protocol']['responses'] = {'stream': True}
+        pkg.save(release, metadata)
+        with mock.patch.object(pkg, 'RESPONSE_TERMINAL_READERS', ()):
+            parent = pkg.prepare(binary, release, model, self.root/'stream-only', repository=ROOT)
+        target = Path(parent['package'])
+        self.assertFalse((target/'clients').exists())
+        with mock.patch.object(pkg, 'ROOT', target/'source'):
+            child = pkg.prepare(binary, release, model, self.root/'copy', repository=ROOT)
+        child_manifest = pkg.verify(child['package'], child['manifest_sha256'])
+        self.assertNotIn('response_terminal_sdk_readers', child_manifest)
+        self.assertFalse((Path(child['package'])/'clients').exists())
+
     def chat_stream_fixture(self, include_usage=True):
         binary, release, model = self.fixture()
         metadata = pkg.read(release)

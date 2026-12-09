@@ -1,0 +1,787 @@
+{
+  "requests": 80,
+  "requests_by_case": {
+    "function_reasoning": 20,
+    "incomplete": 20,
+    "stream_error": 20,
+    "public_failure": 20
+  },
+  "readers": {
+    "stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+    "stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+    "stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac"
+  },
+  "model_starts": 0,
+  "captures": {
+    "function_reasoning": {
+      "frames": 127,
+      "sha256": "b4e3e07a9251d87e09d2d22d47ebcb897d1ff83eab00410ec441a2159dc403ba"
+    },
+    "incomplete": {
+      "frames": 9,
+      "sha256": "eaffc235a5d1fd778387be3054e62a8dacf1602b1d66b00af3913bf2616c96ec"
+    },
+    "stream_error": {
+      "frames": 17,
+      "sha256": "1f72b7c5d191989ec5f5d5505807e4fc2837e02d686c99816c131eb1e5faab9e"
+    },
+    "public_failure": {
+      "frames": 5,
+      "sha256": "a4901c20d308896408b623bf070db56ae991e694a2bbe773a6771bf877a5d214"
+    }
+  },
+  "sdks": {
+    "python-2.8.1": {
+      "sync_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "sync_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      }
+    },
+    "python-2.33.0": {
+      "sync_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "sync_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      }
+    },
+    "python-3.42.1": {
+      "sync_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "sync_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      }
+    },
+    "python-3.55.1": {
+      "sync_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "sync_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "async_stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      }
+    },
+    "node-6.34.0": {
+      "create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      }
+    },
+    "node-7.47.0": {
+      "create": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "sdk_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": null,
+          "sequence_number": null
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      },
+      "stream": {
+        "function_reasoning": {
+          "kind": "resource",
+          "id": "resp_e037e4f1142292aed7aadcae1be3a085",
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null
+        },
+        "incomplete": {
+          "kind": "resource",
+          "id": "resp_4bbd20a9378cfcb24eceab22936664bb",
+          "status": "incomplete",
+          "error": null,
+          "incomplete_details": {
+            "reason": "max_output_tokens"
+          }
+        },
+        "stream_error": {
+          "kind": "sdk_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": null,
+          "sequence_number": null
+        },
+        "public_failure": {
+          "kind": "resource",
+          "id": "resp_failure",
+          "status": "failed",
+          "error": {
+            "code": "server_error",
+            "message": "request cancelled",
+            "type": "explicit_cancel"
+          },
+          "incomplete_details": null
+        }
+      }
+    }
+  }
+}

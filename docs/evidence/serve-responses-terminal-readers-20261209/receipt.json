@@ -1,0 +1,59 @@
+{
+  "scope": "Responses streaming client terminal and API error handling",
+  "http": "http.json",
+  "http_sha256": "b210aa83ebc523179a89d2290e4592326ac2fe6dc6fff39edc2d4169bb7577ad",
+  "http_requests": 80,
+  "cases": {
+    "function_reasoning": 20,
+    "incomplete": 20,
+    "stream_error": 20,
+    "public_failure": 20
+  },
+  "source_frames": {
+    "function_reasoning": 127,
+    "incomplete": 9,
+    "stream_error": 17,
+    "public_failure": 5
+  },
+  "model_starts": 0,
+  "reader_sha256": {
+    "stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+    "stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+    "stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac"
+  },
+  "outcomes": {
+    "resource": 60,
+    "event_error": 18,
+    "sdk_error": 2
+  },
+  "sdks": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "typescript": {
+    "checks": [
+      [
+        "node-6.34.0",
+        0
+      ],
+      [
+        "node-7.47.0",
+        0
+      ]
+    ],
+    "compiler": "Version 5.9.3"
+  },
+  "python_tests": 24,
+  "node_tests": 3,
+  "protocol_checks": [
+    "original terminal resource including output, usage, status, error and incomplete_details",
+    "API error code, message, param and observed event sequence/response ID when exposed by the stock SDK",
+    "EOF without a terminal, inconsistent IDs/statuses, duplicated terminal and post-terminal errors",
+    "new, incomplete and historical stream-capable package inventories"
+  ],
+  "native_runtime_changed": false
+}

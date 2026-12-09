@@ -1,0 +1,122 @@
+{
+  "operation": "cross-SDK project publication lookup on two independent native services",
+  "source_commit": "496476d466202d9db780850e71806067a81db1c1",
+  "physical_revision_at_test": 728,
+  "original_business_sha256": "bc9b4083661cd81f005f8c12c747d718dc2871bac11f8bf109caa5eb53d7fc24",
+  "protected_files": 20,
+  "model_starts": 2,
+  "http_requests": 6,
+  "model_requests": 4,
+  "gpu_lease_sha256": "406be65a4527219519e13da0642c38c34d9a956e2d96eb18379814641600470a",
+  "strict_monitor_samples": 316,
+  "monitor_reaped": true,
+  "final_sample_had_no_processes": true,
+  "roles": {
+    "primary": {
+      "sdk": [
+        "python-2.8.1",
+        "node-6.34.0"
+      ],
+      "manifest": "6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a",
+      "parent": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
+      "native_program": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "acceptance_sha256": "1afc6da1ae63c4f3fb99bae6d1723e595bc237a49f91dccd2ffebccea60f356d",
+      "http_requests": 3,
+      "model_requests": 2,
+      "function": "read_publication_revision",
+      "executions": 1,
+      "project_publication": 728,
+      "project_record_sha256": "98a7ef9e38e595684e148b08bc12c4a965a1ec148b74d92622b33a81b40500e9",
+      "response_ids": [
+        "resp_2fe2ca96849f72532998a5704859daea",
+        "resp_8734601af21c451d08d214365cf8d4c1"
+      ],
+      "call_id": "call_resp_2fe2ca96849f72532998a5704859daea_0",
+      "request_ids": [
+        "req-90d716c8f8dc98203b9be52d64376f67",
+        "req-7b5c50b3df45f8a7ba8ca357a5a4927f",
+        "req-7772ecf0367317303764c457192343a9"
+      ],
+      "sse_frames": [
+        8,
+        16
+      ],
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            2922338,
+            497172835
+          ]
+        ],
+        "service_id": "9b564263-c2d1-420f-8018-dfe200761ef4"
+      },
+      "body_sha256": {
+        "python-request.json": "8b02ca66bd01ea17ef61e7b5db32d3a4bb2b3b2d8daffa7308929c205e1f4065",
+        "node-request.json": "b124daa204057625a65ff7bc6b0d82655fce1414da9f24abae78f3d63ef368f8",
+        "python-1.body": "80edf69991631e0521ab0f94a69b6fb29b5b264b1a276ee4747f7ae75758fe3a",
+        "node.body": "127ea2bc03b6cbaecc7dba6c1ad570c17b939965bff6e219f9380897a65e6603",
+        "python-2.body": "b28ca3064a39c017de011951a0d5892a5d9e7ccd513be7e11b22fb10caa84661",
+        "python-terminal.json": "9998243e253711358bf868be519ba6a747864703038bbbd850f4b65969a37bf4",
+        "node-terminal.json": "402858862f93e6169cf446d71ec2b0eb5a07cefe115d7ed418b7812071f38a2d",
+        "exchanges.json": "37ffeccf2192b6decdb197dc799d618949cec1385bd2476502674a928296fb22"
+      }
+    },
+    "fallback": {
+      "sdk": [
+        "python-3.55.1",
+        "node-7.47.0"
+      ],
+      "manifest": "d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664",
+      "parent": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
+      "native_program": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "acceptance_sha256": "7a027e93dc042773e61e2e7dde239c7fde94e9ee6e6c51ae3d09530f007f2e94",
+      "http_requests": 3,
+      "model_requests": 2,
+      "function": "read_publication_revision",
+      "executions": 1,
+      "project_publication": 728,
+      "project_record_sha256": "98a7ef9e38e595684e148b08bc12c4a965a1ec148b74d92622b33a81b40500e9",
+      "response_ids": [
+        "resp_dcf297c720cc98ef3f96df9cca1055e5",
+        "resp_871a08bf0f30cee5e93180b20917695c"
+      ],
+      "call_id": "call_resp_dcf297c720cc98ef3f96df9cca1055e5_0",
+      "request_ids": [
+        "req-3b344c54d366402778e45f4ff3ddab11",
+        "req-5705a67ef713976cec4bf8f8ff663b51",
+        "req-3aedd49c5818e5b626b4c0bdcabe0405"
+      ],
+      "sse_frames": [
+        8,
+        16
+      ],
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            2925402,
+            497189465
+          ]
+        ],
+        "service_id": "2069e6bb-bfb4-4241-a64f-c8e24e29e700"
+      },
+      "body_sha256": {
+        "python-request.json": "8b02ca66bd01ea17ef61e7b5db32d3a4bb2b3b2d8daffa7308929c205e1f4065",
+        "node-request.json": "27a6487d69f65765800ec00db4c65523dc6cb7829c9dc8d70b3881a83f3be282",
+        "python-1.body": "e7399e146a03700fb24fed168fced449cf34486b626a6f62684ea46e1c7a3288",
+        "node.body": "cfdd68d7126257f29edb4776c703d45cfa9aa9020cfa056410c85f151ccd89cf",
+        "python-2.body": "ed12adf3f649f5d184a121fba2ad8cfc32ce570c14fb51379d63554a1910e7d6",
+        "python-terminal.json": "69f13fd1bd46f9d2b48ee410fdfa66c8e6e85d2bf98cb58c6ea5bc179730df18",
+        "node-terminal.json": "630e73aee6569e9e1bf39cfc5fba21a5b300a78e0227a1e22b37557b449f1cb5",
+        "exchanges.json": "994197f7dc99be332f59e0c5a28e6518e62e1b50e2dcd695f035605c7ef7a730"
+      }
+    }
+  },
+  "exchanges": "terminal-exchanges.json.gz",
+  "exchanges_sha256": "b5e416ae24c24ac5ec5f21c292b8302e7e6941db39078574b1ed5ed0cefb3c9b"
+}

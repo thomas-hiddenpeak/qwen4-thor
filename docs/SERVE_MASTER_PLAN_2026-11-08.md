@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A12、Q01 的 Responses 工具闭环已在两份原生服务上通过。Python 与 Node 各自读取实际流终态，工具回填关联原调用 ID，后续查询返回相同输出。两包的请求和结果已纳入 CPU 回归。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
+
+A07、A12 已验证 Responses 读取器对成功、失败、截断和写入结果未知的处理。源码、主包、回退包和独立客户端通过六版 SDK 合计 320 次 HTTP 回放。客户端可独立交付，设备默认服务登记待交接。 [终态与发行验证](evidence/serve-responses-terminal-readers-20261209/distribution.json)
+
 Thor 已登记 rev728 的随包 Chat 客户端。主包和独立回退包各通过默认流完成真实工具调用并答出资料中的发行号。两包均核对了四个请求的用量结算。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chat-optional-usage-20261209/issued.json)
 
 历史 Responses 读取器已补齐两种情况。Python 2.8.1 可以严格解析命名空间工具，2.8.1 和 2.33.0 可以读取省略函数名的参数结束事件。四版 SDK 已通过 16 次 HTTP 回放。发行包登记仍待完成。 [A07 与 A12 验证](evidence/serve-historical-event-types-20261209/receipt.json)
