@@ -4582,9 +4582,11 @@
           "3.55.1"
         ],
         "capture": "evidence/serve-compaction-business-20261109/automatic.wire",
-        "device_registration": "pending",
+        "device_registration": "issued",
         "sealed_pair": "evidence/serve-responses-event-coverage-20261209/sealed-readers.json",
-        "sealed_reader_requests": 8
+        "sealed_reader_requests": 8,
+        "observed_revision": 732,
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       },
       "retained_tool_stream_reader_20261209": {
         "receipt": "evidence/serve-response-tool-event-readers-20261209/receipt.json",
@@ -4593,9 +4595,11 @@
         "additional_stock_requests": 12,
         "compatible_reader_requests": 8,
         "additional_model_starts": 0,
-        "device_registration": "pending",
+        "device_registration": "issued",
         "sealed_pair": "evidence/serve-response-tool-event-readers-20261209/sealed-readers.json",
-        "sealed_http_requests": 24
+        "sealed_http_requests": 24,
+        "observed_revision": 732,
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       },
       "stored_namespace_function_events_20261209": {
         "status": "source_and_official_http_verified",
@@ -4607,7 +4611,11 @@
         "public_failure_code": "server_error",
         "http_requests": 16,
         "model_starts": 0,
-        "device_registration": "pending"
+        "device_registration": "issued",
+        "observed_revision": 732,
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json",
+        "sealed_replay": "evidence/serve-optional-mcp-isolation-20261209/sealed-history-readers.json",
+        "sealed_http_requests": 32
       },
       "responses_stream_terminals_20261209": {
         "state": "source_both_service_packages_and_standalone_client_verified",
@@ -4646,6 +4654,30 @@
         "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
         "package_negative_controls": 80,
         "package_captured_http_regression_tests": 2
+      },
+      "optional_mcp_catalog_failure_20261209": {
+        "issued_revision": 732,
+        "real_model_starts": 2,
+        "http_requests": 6,
+        "lookup_failures": 2,
+        "tool_executions": 0,
+        "observed_event_types": 49,
+        "catalog_events": 59,
+        "remaining_events": [
+          "response.audio.delta",
+          "response.audio.done",
+          "response.audio.transcript.delta",
+          "response.audio.transcript.done",
+          "response.image_generation_call.completed",
+          "response.image_generation_call.generating",
+          "response.image_generation_call.in_progress",
+          "response.image_generation_call.partial_image",
+          "response.shell_call_output_content.delta",
+          "response.shell_call_output_content.done"
+        ],
+        "evidence": "evidence/serve-optional-mcp-isolation-20261209/business.json",
+        "matrix": "evidence/serve-optional-mcp-isolation-20261209/matrix.csv",
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       }
     },
     {
@@ -12996,9 +13028,11 @@
         "additional_stock_requests": 12,
         "compatible_reader_requests": 8,
         "additional_model_starts": 0,
-        "device_registration": "pending",
+        "device_registration": "issued",
         "sealed_pair": "evidence/serve-response-tool-event-readers-20261209/sealed-readers.json",
-        "sealed_http_requests": 24
+        "sealed_http_requests": 24,
+        "observed_revision": 732,
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       },
       "stored_namespace_function_events_20261209": {
         "status": "source_and_official_http_verified",
@@ -13010,7 +13044,11 @@
         "public_failure_code": "server_error",
         "http_requests": 16,
         "model_starts": 0,
-        "device_registration": "pending"
+        "device_registration": "issued",
+        "observed_revision": 732,
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json",
+        "sealed_replay": "evidence/serve-optional-mcp-isolation-20261209/sealed-history-readers.json",
+        "sealed_http_requests": 32
       },
       "responses_stream_terminals_20261209": {
         "state": "source_both_service_packages_and_standalone_client_verified",
@@ -13049,6 +13087,30 @@
         "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
         "package_negative_controls": 80,
         "package_captured_http_regression_tests": 2
+      },
+      "optional_mcp_catalog_failure_20261209": {
+        "issued_revision": 732,
+        "real_model_starts": 2,
+        "http_requests": 6,
+        "lookup_failures": 2,
+        "tool_executions": 0,
+        "observed_event_types": 49,
+        "catalog_events": 59,
+        "remaining_events": [
+          "response.audio.delta",
+          "response.audio.done",
+          "response.audio.transcript.delta",
+          "response.audio.transcript.done",
+          "response.image_generation_call.completed",
+          "response.image_generation_call.generating",
+          "response.image_generation_call.in_progress",
+          "response.image_generation_call.partial_image",
+          "response.shell_call_output_content.delta",
+          "response.shell_call_output_content.done"
+        ],
+        "evidence": "evidence/serve-optional-mcp-isolation-20261209/business.json",
+        "matrix": "evidence/serve-optional-mcp-isolation-20261209/matrix.csv",
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       }
     },
     {
@@ -14757,10 +14819,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 730,
-        "receipt": "evidence/serve-chat-tool-budget-20261209/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/qualified-lifecycle-ci-src/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "b338a842fce5bcdf27bed36d83c3a5fb4306c532aa4b14fe3e007465fcc2aac1",
+        "revision": 732,
+        "receipt": "evidence/serve-optional-mcp-isolation-20261209/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "13bb3f1f4ba920dc06f480f9c3b847c4d7ceb8ac388c2e71246166212696bc73",
         "model_starts": 0,
         "executed": false
       },
@@ -17680,6 +17742,30 @@
         "http_requests": 6,
         "tool_calls": 2,
         "evidence": "evidence/serve-responses-terminal-readers-20261209/business.json"
+      },
+      "optional_mcp_catalog_failure_20261209": {
+        "issued_revision": 732,
+        "real_model_starts": 2,
+        "http_requests": 6,
+        "lookup_failures": 2,
+        "tool_executions": 0,
+        "observed_event_types": 49,
+        "catalog_events": 59,
+        "remaining_events": [
+          "response.audio.delta",
+          "response.audio.done",
+          "response.audio.transcript.delta",
+          "response.audio.transcript.done",
+          "response.image_generation_call.completed",
+          "response.image_generation_call.generating",
+          "response.image_generation_call.in_progress",
+          "response.image_generation_call.partial_image",
+          "response.shell_call_output_content.delta",
+          "response.shell_call_output_content.done"
+        ],
+        "evidence": "evidence/serve-optional-mcp-isolation-20261209/business.json",
+        "matrix": "evidence/serve-optional-mcp-isolation-20261209/matrix.csv",
+        "issuance": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       }
     },
     {
@@ -17700,7 +17786,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev730_delivered_remaining_deliveries",
+      "state": "rev732_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -17831,13 +17917,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 730,
+        "revision": 732,
         "state": "STOPPED",
-        "primary_manifest_sha256": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
-        "fallback_manifest_sha256": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+        "primary_manifest_sha256": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
+        "fallback_manifest_sha256": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
         "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chat-tool-budget-20261209/issued.json"
+        "evidence": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -20266,6 +20352,15 @@
         "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chat-optional-usage-20261209/issued.json"
+      },
+      "release_revision_730": {
+        "revision": 730,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+        "fallback_manifest_sha256": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+        "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chat-tool-budget-20261209/issued.json"
       }
     },
     {
@@ -20459,21 +20554,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/qualified-lifecycle-ci-src/.q4t-work/day-01/plan.json",
-        "plan_sha256": "3707fb2493d9e75ea34daff2b0474de86f045453ff692f9518258f4c33fb81ff",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/qualified-lifecycle-ci-src/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "45b0e6c7c334c3c7828a5ad82356d23235c14fcdfdfa464c8105c60c4dbeaa62",
-        "checked_at": "2026-12-08T22:53:05.235858+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "e57cecab2d2e18b1e4fa42d518be8af490af53edcea861f72b5f67d4921e1cde",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "3e6c3649a9feaefa148696ba878c54612a9f5810d72bf9a89fdff8e5ee4b63f6",
+        "checked_at": "2026-12-09T01:09:13.021506+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 730,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/qualified-lifecycle-ci-src",
+        "revision": 732,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/qualified-lifecycle-ci-src/build/chat-truncated-tools/service/primary/bundle",
-          "manifest_sha256": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/qualified-tool-packages/primary/bundle",
+          "manifest_sha256": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87"
         },
-        "source_commit": "975e84fb906e8e1739bc2bbca5c702e2a3d6307c",
-        "handoff_sha256": "11f31ca0ea6583d44ed082fc0b4c6b8a862cbcedc37a1b1ca47bdbc99a77c0a4",
+        "source_commit": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+        "handoff_sha256": "d623e580ea62fcbe3c7fe2f99bab89f5b4fba4fd389aa14d2f65e7c4b8714512",
         "source_files": 751,
         "checked": true
       },
@@ -20883,9 +20978,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 730,
-        "receipt": "evidence/serve-chat-tool-budget-20261209/issued.json",
-        "plan_sha256": "3707fb2493d9e75ea34daff2b0474de86f045453ff692f9518258f4c33fb81ff",
+        "revision": 732,
+        "receipt": "evidence/serve-optional-mcp-isolation-20261209/issued.json",
+        "plan_sha256": "e57cecab2d2e18b1e4fa42d518be8af490af53edcea861f72b5f67d4921e1cde",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,

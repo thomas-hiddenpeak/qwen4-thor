@@ -1,0 +1,202 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 732,
+    "version_revision": 295,
+    "profile_revision": 172,
+    "previous_profile_revision": 172,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
+    "fallback": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
+    "engine": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 730,
+    "version_revision": 294,
+    "profile_revision": 172,
+    "previous_profile_revision": 172,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+    "fallback": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+    "engine": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "source_review": {
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/401",
+    "state": "MERGED",
+    "head": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "merge": "85e02810ed8cd77b2922b66ebb0dddcb4e9cdcdf",
+    "checks": [
+      {
+        "name": "host-contracts",
+        "event": "pull_request",
+        "run_id": "48196317657",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48196317657/job/147936935286"
+      },
+      {
+        "name": "host-contracts",
+        "event": "push",
+        "run_id": "48196235080",
+        "conclusion": "SUCCESS",
+        "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48196235080/job/147936653532"
+      }
+    ]
+  },
+  "qualified_sources": {
+    "source": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "reviewed": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "merged": "85e02810ed8cd77b2922b66ebb0dddcb4e9cdcdf",
+    "roles": {
+      "primary": {
+        "packaged_readers": 10,
+        "changed": [
+          "tools/serve_responses/compact_client.py"
+        ],
+        "engine": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+        "parent": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+        "manifest": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
+        "model_assets": 223
+      },
+      "fallback": {
+        "packaged_readers": 10,
+        "changed": [
+          "tools/serve_responses/compact_client.py"
+        ],
+        "engine": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+        "parent": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+        "manifest": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
+        "model_assets": 223
+      }
+    },
+    "managed_business_sha256": "c17026f81aed5e2acca29c125865b3bdbe232f86566f9b1fc4d2f0f057b009ee",
+    "sealed_replays_sha256": "e71e4ddd90f550a09d2cff38fa37b1e37a8aa475c2093d3b520c20a506f8eeb8",
+    "equivalence_receipt_sha256": "b04490d691eecc7baa4dc2be69922185c0f53c03260f559b3e6bbca5654a6bdc"
+  },
+  "managed_device_evidence_sha256": "de1c77fef2daf3ea1eca35a3b6516d4dd99bc5af3255bd8a12fb46fd6af2e2db",
+  "public_verifier_sha256": "bc5fecac3702f8398e9990c19e48a4f050f71136de4b0a7808fdccec83f72dbc",
+  "sealed_reader_http_requests": 56,
+  "sealed_reader_receipts": {
+    "sealed-history-readers.json": "aedfbe30d43742015914e02dbd7f088174d93e958121826c491d4244070a00c2",
+    "sealed-tool-readers.json": "234014d084fbaa91919305339cd343bd8e99a277987fd9ca08ec6b5b29ee1de9"
+  },
+  "monitored_registration": {
+    "samples": 4298,
+    "lease_sha256": "c707eb62c39ce5c6eb6dc8abd9c7edc955c07cd188c4a3c4d8a2f6d08c5f3bc0",
+    "model_starts": 0
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "b337d59453b698aeced3467cd1a2a1f96fc482d37d7bf211d08bba3f89c8cfbf"
+        ],
+        "sha256": "4ab97fddde133fbdec7e6f0f08648b0ab877f94d41ad8855c6ca8c35694265d5",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/release-retirement/archive-generations",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "b8363663-964a-47b4-a6cd-924d4e3c1355"
+        ],
+        "sha256": "9f89ed84ad5db41715f1b4475717d375d117c7a480660e385e0351eea96d8b50",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/release-retirement/archive-versions",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "aeface09-6efd-4a5e-a35b-89fe827bd2da"
+        ],
+        "sha256": "d351dd2c1a7765d84d19918a6cc235bd9fa31fabef5bc413511161361f6632ca",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/release-retirement/archive-intents",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "source": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "source_commit": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "product_source_commit": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "native_source_commit": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/qualified-tool-packages/primary/bundle",
+      "manifest_sha256": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/day-01/plan.json",
+    "plan_sha256": "e57cecab2d2e18b1e4fa42d518be8af490af53edcea861f72b5f67d4921e1cde",
+    "handoff_sha256": "d623e580ea62fcbe3c7fe2f99bab89f5b4fba4fd389aa14d2f65e7c4b8714512",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "3e6c3649a9feaefa148696ba878c54612a9f5810d72bf9a89fdff8e5ee4b63f6",
+    "source_files": 751,
+    "checked": true,
+    "checked_at": "2026-12-09T01:09:13.021506+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "13bb3f1f4ba920dc06f480f9c3b847c4d7ceb8ac388c2e71246166212696bc73",
+    "checked": true,
+    "source": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "product_source_commit": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
+    "service_id": "f21492eb-d93b-4a6a-9f73-e74d413ca6a2",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "status": "PASS"
+}

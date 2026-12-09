@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev732。主包与独立回退包各遇到一次可选 MCP 工具目录读取失败。两个 Responses 请求都结束并保留失败详情，随后同一模型进程均通过 Chat 回答 42。六版 SDK 已读到 49/59 种标准事件。 [实机回包和 SDK 对照](evidence/serve-optional-mcp-isolation-20261209/business.json) · [发行记录](evidence/serve-optional-mcp-isolation-20261209/issued.json)
+
 A01、A07、A11、A12 的两份发行包已绑定四组原始 HTTP 记录及各自的前版容量配置，并分别通过 40 项拒绝用例。随包服务入口与默认包登记的进展另记。 [两包凭据](evidence/serve-responses-interpreter-visibility-20261209/packages.json)
 
 A01、A07、A11、A12 的解释器输出选择已在两份程序的原生 TLS 入口验证。四种创建组合均执行真实 Python 并答出发行号 730，已保存首轮 26 份 HTTP 请求与回包。另两组容量通过 20 个客户端请求，四个程序与容量组合现有 40 份捕获可离线复核。 [追加容量与内存准入](evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json) 设备默认版本登记待交接。 [实机响应与回读](evidence/serve-responses-interpreter-visibility-20261209/business.json) · [两份程序与回退源码](evidence/serve-responses-interpreter-visibility-20261209/native.json)

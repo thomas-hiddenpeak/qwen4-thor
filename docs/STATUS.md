@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+Thor 已登记 rev732。主包与独立回退包各遇到一次可选 MCP 工具目录读取失败。两个 Responses 请求都结束并保留失败详情，随后同一模型进程均通过 Chat 回答 42。六版 SDK 已读到 49/59 种标准事件。 [实机回包和 SDK 对照](evidence/serve-optional-mcp-isolation-20261209/business.json) · [发行记录](evidence/serve-optional-mcp-isolation-20261209/issued.json)
+
 主包和独立回退包已封装解释器日志修复。每包的发行校验器核对两档实机容量记录、13 个客户端文件和 38 份第三方许可文件，并拒绝 40 组篡改或缺证输入。回退主配置首次因内存不足而退出的原记录可随成功重验一并核查。 [封包与容量凭据](evidence/serve-responses-interpreter-visibility-20261209/packages.json)
 
 解释器日志的选择已在 Thor 实机通过。主程序和独立回退程序各从上传的发行记录查到 730。4 次生成、30 个客户端 HTTP 请求覆盖即时 JSON、SSE、按 ID 查询和重放，默认日志为 `null`，显式读取取得 `730\n`，跨客户读取两次均为 404。另外两组容量配置各通过一次查询，四组累计 6 次生成、50 个客户端请求。回退主配置首次启动时可用内存低于准入要求，随后仅重验该配置并通过。设备默认版本待登记。 [追加容量与原始准入结果](evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json) [实机响应与回读](evidence/serve-responses-interpreter-visibility-20261209/business.json) · [两份程序与回退源码](evidence/serve-responses-interpreter-visibility-20261209/native.json)
@@ -2669,12 +2671,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev730**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev730 发行回执](evidence/serve-chat-tool-budget-20261209/issued.json)
+本机登记的发行版本为 **rev732**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev732 发行回执](evidence/serve-optional-mcp-isolation-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9` |
-| 回退服务包清单 | `97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322` |
+| 主服务包清单 | `b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87` |
+| 回退服务包清单 | `3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e` |
 | 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。

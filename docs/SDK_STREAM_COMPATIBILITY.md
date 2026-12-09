@@ -206,3 +206,7 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 使用 `CompatibleStreamEvent` 读取已保存的跨版本事件时，函数名可能只在相应的 `function_call` 输出项上。参数结束帧带有 `output_index` 和 `item_id`，可据此匹配输出项。发送方提供的函数名会原样保留。Python 2.8.1 也能读取 `namespace` 中的自定义工具、语法和名称。3.42.1 和 3.55.1 继续返回各自 SDK 原有的函数参数结束事件类。
 
 四版 Python 各校验了 14 份记录中的 666 帧。665 帧可以严格解析并保留传输字段。一份后台作业的内部日志含有原始错误码 `background_execution_interrupted`，四版公共类型都拒绝这一帧。已有原生公开失败响应返回 `server_error`，四版都能严格读取。另用三个已保存的设备响应和这份公开失败响应做了 16 次本机 HTTP 回放，每版收到 182 帧。[严格校验与回放](evidence/serve-historical-event-types-20261209/receipt.json)
+
+### 可选 MCP 工具目录失败
+
+主包和独立回退包分别由 Python 2.8.1 与 3.55.1 发出 Responses 流式请求。两次都收到了 `response.mcp_list_tools.failed`，按响应 ID 读回原失败项，工具执行次数为零。各自随后在同一代模型上通过 Chat 回答 42。两个原始流又经六版 SDK 的 12 个 HTTP 请求读取，四版 Python 的项目读取器另经 8 个请求校验原始字段。累计观测 49/59 种事件，10 种仍缺实机回包。[逐项对照](evidence/serve-optional-mcp-isolation-20261209/matrix.csv) · [实机记录](evidence/serve-optional-mcp-isolation-20261209/business.json)
