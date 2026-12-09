@@ -11,6 +11,14 @@ import subprocess
 import wave
 
 
+def fixture_environment(directory):
+    """Use only the fixture's CPU plugins and its own writable registry."""
+    return dict(os.environ, CUDA_VISIBLE_DEVICES='',
+                GST_PLUGIN_SYSTEM_PATH_1_0='', GST_PLUGIN_PATH_1_0=str(directory / 'plugins'),
+                GST_REGISTRY_1_0=str(directory / 'registry.bin'), GST_REGISTRY_UPDATE='yes',
+                GST_REGISTRY_FORK='no', XDG_CACHE_HOME=str(directory / 'cache'))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
@@ -66,11 +74,9 @@ def main():
         plans = {name: value for name, value in plans.items()
                  if name in ('tone.m4a', 'tone.aac')}
     report = {'status': 'INCOMPLETE', 'commands': [],
-              'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-              'gstreamer': subprocess.check_output(
-                  ['gst-launch-1.0', '--version'], text=True)}
+              'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     # A normal registry scan probes unrelated NVIDIA plugins even for CPU
-    # encoding. Give the development CLI only these explicit CPU plugins.
+    # encoding. This also applies to the CLI's version query.
     plugins = out / 'plugins'
     plugins.mkdir()
     system_plugins = Path('/usr/lib/aarch64-linux-gnu/gstreamer-1.0')
@@ -84,12 +90,10 @@ def main():
     report['cpu_plugin_sha256'] = {
         name: hashlib.sha256((system_plugins / ('libgst' + name + '.so')).read_bytes()).hexdigest()
         for name in plugin_names}
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES='',
-               GST_REGISTRY=str(out / 'registry.bin'),
-               GST_PLUGIN_SYSTEM_PATH_1_0='', GST_PLUGIN_PATH_1_0=str(plugins),
-               GST_REGISTRY_FORK='no',
-               XDG_CACHE_HOME=str(out / 'cache'))
+    env = fixture_environment(out)
     try:
+        report['gstreamer'] = subprocess.check_output(
+            ['gst-launch-1.0', '--version'], env=env, text=True, timeout=20)
         for name, encoding in plans.items():
             source = 'aac-input-padded.wav' if name in ('tone.m4a', 'tone.aac') else 'mono16.wav'
             command = ['gst-launch-1.0', '-q', '-e', 'filesrc',

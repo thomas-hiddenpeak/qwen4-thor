@@ -20,6 +20,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.native_asr import transcription_acceptance as asr
+from tools.native_asr.codec_fixtures import fixture_environment
 from tools.examples.chat_client import (read_json, read_sse, prepare_tool_calls,
     append_tool_results)
 from tools.examples.project_records import ProjectRecords, VALIDATORS
@@ -48,9 +49,7 @@ def fixtures():
     command = ['gst-launch-1.0', '-q', '-e', 'filesrc', 'location=' + str(source),
         '!', 'wavparse', '!', 'audioconvert', '!', 'lamemp3enc', '!',
         'mpegaudioparse', '!', 'filesink', 'location=' + str(FIXTURES/'en.mp3')]
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES='', GST_PLUGIN_SYSTEM_PATH_1_0='',
-        GST_PLUGIN_PATH_1_0=str(plugins), GST_REGISTRY_FORK='no',
-        GST_REGISTRY=str(FIXTURES/'registry.bin'), XDG_CACHE_HOME=str(FIXTURES/'cache'))
+    env = fixture_environment(FIXTURES)
     result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30)
     save(FIXTURES/'encoding.json', dict(command=command, returncode=result.returncode,
         stdout=result.stdout, stderr=result.stderr, source_sha256=sha(source),
