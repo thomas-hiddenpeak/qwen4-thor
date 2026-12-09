@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
+
 A07、A08、A11、A12 的网页图片结果已验至封包入口。主包与独立回退包的两档容量分别通过 44 项篡改或缺证反例。默认配置和带来源策略的实测各自保留，封包声明取自默认命令。 [默认入口与服务回包](evidence/serve-web-search-image-results-20261209/managed.json) · [两份封包的来源与校验](evidence/serve-web-search-image-results-20261209/packages.json)
 
 A07、A08、A11、A12 的网页图片选择已通过主程序和独立回退程序的两档容量实测。四次生成均答出实际发行号 732。原始图片、会话和权限归属已在 28 个 HTTPS 请求内复核。发行登记单独跟进。 [原始 HTTPS 回包与六版 SDK](evidence/serve-web-search-image-results-20261209/business.json) · [两档容量记录](evidence/serve-web-search-image-results-20261209/additional-capacities.json)

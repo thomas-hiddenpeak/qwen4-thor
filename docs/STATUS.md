@@ -2,6 +2,8 @@
 
 ChatKit 浏览器现在收到 Responses 的文本结束事件就交付该段文字，一段只结束一次。网页、文件与容器文件的引用仍在各自的增量事件、最终消息中可读。仅有段落结束事件的旧日志沿用原有投影。 Thor 上 7 项定向 CPU 检查通过，6 条真实记录的完整回放和文本结束位置均与官方转换器吻合。尚待候选程序的实时业务和发行登记。 [回放与原失败](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
 
+Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
+
 网页检索图片结果的类型校验已与当前 Responses 数据结构同步。Thor 上用 OpenAI Node SDK 7.47.0 和 TypeScript 5.9.3 两次生成相同夹具，原有 659 个用例逐项保留。新增 6 个反例覆盖输入、输出和会话历史中的缺失来源页与非整数宽度。原生校验与 665 项客户端或 HTTP 合同全部吻合。 [原失败与修复复核](evidence/serve-web-search-image-results-20261209/shape-oracle.json)
 
 网页图片检索的主包与独立回退包已通过实际服务入口短验。两包都能导入先前真实检索的结果，按客户选择隐藏或返回图片，跨客户读取返回 404。默认未配置网页来源时，两包都只在该搜索请求返回 503，同一模型随后回答 42。托管入口共 14 次 HTTP 请求、2 次模型启动，设备登记待交接。 [默认入口与服务回包](evidence/serve-web-search-image-results-20261209/managed.json) · [两份封包的来源与校验](evidence/serve-web-search-image-results-20261209/packages.json)
@@ -2685,12 +2687,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev732**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev732 发行回执](evidence/serve-optional-mcp-isolation-20261209/issued.json)
+本机登记的发行版本为 **rev734**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev734 发行回执](evidence/serve-responses-terminal-readers-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87` |
-| 回退服务包清单 | `3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e` |
+| 主服务包清单 | `6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a` |
+| 回退服务包清单 | `d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664` |
 | 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
