@@ -153,3 +153,50 @@ rev530 已发行 Responses 失败分类、取消流序号和旧 Beta 工具输�
 | Node 7.47.0，responses.stream().finalResponse() | 返回 status 为 failed 的响应，保留未完成的工具参数。 |
 
 两端的高级恢复方法均拉取完整事件流，再按 starting_after 向调用方分发。游标已在终态时，Python 客户端可用 GET 读取已存结果。[六种 Python 配置](evidence/serve-responses-errors-20261126/python-aggregate.json) · [Node 回放](evidence/serve-responses-errors-20261126/node-aggregate.json)
+
+## Responses 压缩进度与逐事件验证
+
+Python 2.8.1 和 2.33.0 会把 `response.compaction.compacting` 构造成 `ResponseAudioDeltaEvent`，但实例里的 `type` 仍是原始标签。2.8.1 还缺少嵌套压缩输出项类型。需要按类分派时，项目读取器为这两个版本补齐进度和输出项类型。3.42.1 和 3.55.1 直接使用各自 SDK 的事件联合类型。四版都从同一条 111 帧的 Thor 流读到了相同的进度索引、项 ID 和最终加密内容。[原始流](evidence/serve-compaction-business-20261109/automatic.wire) · [源代码](../tools/serve_responses/compact_client.py)
+
+```python
+from openai import Stream
+from tools.serve_responses.compact_client import CompactStreamEvent
+
+raw = client.responses.with_raw_response.create(model=model, input=prompt, stream=True)
+with raw.parse(to=Stream[CompactStreamEvent]) as stream:
+    for event in stream:
+        if event.type == "response.compaction.compacting":
+            print(event.item_id, event.output_index, event.sequence_number)
+```
+
+逐事件表使用 12 条既有 Thor 记录。10 条保留原始 SSE，另外两条分别从已保存的解释器 SDK 事件和失败响应的持久化日志重新装帧。四版 Python 和两版 Node 通过公开的 `responses.create(stream=True)` 各读取全部记录，共 72 个本机 HTTP 请求。另有四个请求验证项目压缩读取器。每个结果都与源事件核对类型、序号和传输字段。对于记录中的 `error`，Node 7.47.0 抛出保留原始错误码和消息的 API 异常，其余五版返回事件。JavaScript 记录的是运行时对象。[源记录和摘要](evidence/serve-responses-event-coverage-20261209/sources.json) · [兼容矩阵](evidence/serve-responses-event-coverage-20261209/matrix.csv) · [验证回执](evidence/serve-responses-event-coverage-20261209/receipt.json)
+
+主包和独立回退包各自封存了相同的读取器。隔离的 Python 进程从每包实际的 `engine/clients` 路径导入模块，四版 SDK 分别重放原始 111 帧，共 8 个额外的本地 HTTP 请求。每次观察到的类型和载荷都与源码回执逐项相同。[封包与读取回执](evidence/serve-responses-event-coverage-20261209/sealed-readers.json)
+
+这批 12 条记录覆盖 44/59 种事件。其余 15 种涉及 Responses 音频与转录（4）、图像生成（4）、MCP 失败（2）、shell 命令与输出（5）。这些行显示 `no_capture`。在仓库根目录运行以下命令可用已经发布的回执重建矩阵。
+
+```bash
+python3 -m tools.serve_audit.response_event_matrix --summary
+python3 -m tools.serve_audit.response_event_matrix
+```
+
+## 工具事件与跨版本历史回放
+
+两条已验收的 Thor 记录分别保留了 35 帧本地工具调用和 38 帧 MCP 调用失败。工具的命令分片能按命令索引拼回终态，失败的 MCP 项也能按 ID 对回最终响应。四版 Python、两版 Node 各重放一次，合计 12 个本机 HTTP 请求。与已有回执合并后，14 条录制、666 帧覆盖 48/59 种标准事件。尚缺实机回包的 11 种涉及音频与转录（4）、图像生成（4）、MCP 列举失败（1）和托管 shell 输出内容（2）。[当前矩阵](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [来源与原回执摘要](evidence/serve-response-tool-event-readers-20261209/sources.json)
+
+在两版旧 Python SDK 上，本地命令的新增、分片和结束事件都可能被构造成音频事件。跨版本回放还有两个影响终态的字段。历史响应保留当时的 `in-memory` 或 `in_memory`，MCP 的错误可能是早期字符串或后来的结构化对象。项目的 `CompatibleStreamEvent` 保留原值与嵌套项类型。四版 Python 对两条原始记录的全部 73 帧均通过严格校验，又各用公开流式接口读取两次。读取器可识别冻结目录里的 59 个标签；托管 shell 的两个输出事件目前只有数据合同用例。[完整回执](evidence/serve-response-tool-event-readers-20261209/receipt.json) · [严格校验用例](../tools/serve_responses/test_compact_client.py)
+
+```python
+from openai import Stream
+from tools.serve_responses.compact_client import CompatibleStreamEvent
+
+raw = client.responses.with_raw_response.create(model=model, input=prompt, stream=True)
+with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
+    for event in stream:
+        if event.type == "response.shell_call_command.delta":
+            print(event.output_index, event.command_index, event.delta)
+```
+
+两份独立原生封包中的实际读取器分别通过四版 Python 验证。每版从每包实际导入模块，各读取压缩、命令和 MCP 失败三条录制，24 个 HTTP 请求的内容与类型均逐帧相同。[封包回执](evidence/serve-response-tool-event-readers-20261209/sealed-readers.json)
+
+从两批原始回执重建当前逐事件矩阵可运行 `python3 -m tools.serve_audit.tool_event_evidence`，添加 `--summary` 可查看统计。

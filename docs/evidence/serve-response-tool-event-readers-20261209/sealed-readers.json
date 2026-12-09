@@ -1,0 +1,162 @@
+{
+  "scope": "Isolated readers in each sealed native program consuming recorded Thor responses",
+  "model_starts": 0,
+  "requests": 24,
+  "requests_by_case": {
+    "compaction": 8,
+    "local_command": 8,
+    "mcp_failure": 8
+  },
+  "source_receipt_sha256": "b04490d691eecc7baa4dc2be69922185c0f53c03260f559b3e6bbca5654a6bdc",
+  "original_compaction_receipt_sha256": "7129b96e4926e02bf61f8d96f3ecd41a00ede0d3c5faca68611f92a4e17dae71",
+  "sources": {
+    "compaction": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+    "local_command": "294173e609194dad6f295c4f62063bceeebce51177d9843ea60a6c8249ded88e",
+    "mcp_failure": "27be3d714e8b96bafc19364b57c55cbe99a899755a27f7b213dd3d138ea517c8"
+  },
+  "roles": {
+    "primary": {
+      "manifest": "bc197ed148d9f9f73fa7172935cefbf6983911b21005ac6cbd0441ea62508ea2",
+      "engine": "e788625c0711e282d81d3a181bf36658e6f99ad80f971ec637da24bd33588099",
+      "parent": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+      "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "native_source": "772d504bde5417437bb6e50db3cb616a7a4fe22e",
+      "client_source": "de8dd2786977a51f9f280731133d584cbc9bd63a",
+      "client_sha256": "171cca881eede813f11f02df06d49dc66ef3e3bf006d2914ec591284d2fbd5e3",
+      "clients": 10,
+      "model_assets": 223,
+      "native_sources": 86,
+      "qualified_profiles_sha256": "1cb033a265dd33b94f565f960703868a143204be1328139106710a121ec04e55",
+      "receipts": {
+        "python-2.8.1": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "a83b2f172b2886f7abe9a8e9e8687c381940b6d3c02107aad421f01ad385acc5"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "499a14d3c9b74d6e0d8fe3a7b4214c779516f1f50cebb5081c1154dc7d741d66"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "6a2b7115e9ea75371464979c5c92ff6286b6eca53ca0a7c11292dc60825c0515"
+          }
+        },
+        "python-2.33.0": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "2708b58bd93ebfdbc67fc08bcd2cbc1a4c2c8595c3993273ec8d6f2acc55fa85"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "499a14d3c9b74d6e0d8fe3a7b4214c779516f1f50cebb5081c1154dc7d741d66"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+          }
+        },
+        "python-3.42.1": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "82a64a68417172af2f9268528d0486bfe66114868349eb0be22b710a7679d784"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+          }
+        },
+        "python-3.55.1": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "82a64a68417172af2f9268528d0486bfe66114868349eb0be22b710a7679d784"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+          }
+        }
+      }
+    },
+    "fallback": {
+      "manifest": "1fc575b48e6e432a088b5835ccb8abfba811abaf76e495f81bd7754481bb96c4",
+      "engine": "a6d39b9e50c83809618aa0b44e7fcea1b2d1d7b0c01b15bc80b3aa3b5e8851ff",
+      "parent": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+      "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "native_source": "9bb819bbc482a92b0498275579ba51339e04ee9c",
+      "client_source": "de8dd2786977a51f9f280731133d584cbc9bd63a",
+      "client_sha256": "171cca881eede813f11f02df06d49dc66ef3e3bf006d2914ec591284d2fbd5e3",
+      "clients": 10,
+      "model_assets": 223,
+      "native_sources": 86,
+      "qualified_profiles_sha256": "1996572094e18494ae206097e5b279fcfa3282561805767ef29295b7a620378e",
+      "receipts": {
+        "python-2.8.1": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "a83b2f172b2886f7abe9a8e9e8687c381940b6d3c02107aad421f01ad385acc5"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "499a14d3c9b74d6e0d8fe3a7b4214c779516f1f50cebb5081c1154dc7d741d66"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "6a2b7115e9ea75371464979c5c92ff6286b6eca53ca0a7c11292dc60825c0515"
+          }
+        },
+        "python-2.33.0": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "2708b58bd93ebfdbc67fc08bcd2cbc1a4c2c8595c3993273ec8d6f2acc55fa85"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "499a14d3c9b74d6e0d8fe3a7b4214c779516f1f50cebb5081c1154dc7d741d66"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+          }
+        },
+        "python-3.42.1": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "82a64a68417172af2f9268528d0486bfe66114868349eb0be22b710a7679d784"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+          }
+        },
+        "python-3.55.1": {
+          "compaction": {
+            "frames": 111,
+            "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+          },
+          "local_command": {
+            "frames": 35,
+            "observed_sha256": "82a64a68417172af2f9268528d0486bfe66114868349eb0be22b710a7679d784"
+          },
+          "mcp_failure": {
+            "frames": 38,
+            "observed_sha256": "49b739c1356e7935a39cc276dc818587f5e8c92165a6431c27943bf062e345eb"
+          }
+        }
+      }
+    }
+  },
+  "device_registration": "pending"
+}

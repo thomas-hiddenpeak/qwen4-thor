@@ -1,0 +1,42 @@
+{
+  "catalog": "docs/serve-responses-execution-audit-v1.json",
+  "catalog_sha256": "2d883ca611dd2db24c229362ac48cbec3586f194bc1bdc4b7e950c8c023c05b0",
+  "sdk_versions": [
+    "python-2.8.1",
+    "python-2.33.0",
+    "python-3.42.1",
+    "python-3.55.1",
+    "node-6.34.0",
+    "node-7.47.0"
+  ],
+  "captures": [
+    {
+      "name": "local_command",
+      "path": "serve-response-tool-event-readers-20261209/local_command.json.gz",
+      "format": "sdk_events",
+      "field": [],
+      "sha256": "181eb1f128142afdeb530a5a5f0cac2187c922eb52551d5046297c94a568f5fb",
+      "sse_sha256": "294173e609194dad6f295c4f62063bceeebce51177d9843ea60a6c8249ded88e",
+      "receipt": "serve-shell-history-20261126/business.json",
+      "receipt_sha256": "4cccad1bd055f6bbe5289698cb8583e86bbc56959b5e543d2ccbf603e8cd1342",
+      "receipt_field": [
+        "client",
+        "captures",
+        "events.json"
+      ]
+    },
+    {
+      "name": "mcp_failure",
+      "path": "serve-response-tool-event-readers-20261209/mcp_failure.json.gz",
+      "format": "sdk_events",
+      "field": [],
+      "sha256": "2dad4506f51f2943847fe5fc39fc50db94e3141a1a3f6e06639793372b99dba0",
+      "sse_sha256": "27be3d714e8b96bafc19364b57c55cbe99a899755a27f7b213dd3d138ea517c8",
+      "receipt": "serve-mcp-error-sdk-20261127/business.json",
+      "receipt_sha256": "da3ea0771688ef54024799086f059b11363f9684265baa2476e14d7e44560b73",
+      "receipt_field": [
+        "raw_live_sha256"
+      ]
+    }
+  ]
+}

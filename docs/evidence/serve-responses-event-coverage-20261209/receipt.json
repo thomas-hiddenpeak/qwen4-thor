@@ -1,0 +1,22 @@
+{
+  "readers_sha256": {
+    "tools/serve_responses/compact_client.py": "8067a08549c3a65cd7f53657384c7f23056f183cdfa8fdd85a5f87ef34a6c5c4",
+    "tools/serve_audit/response_event_reader.py": "5b10ee731f454a472831b47bfc5c195474432979376b95e82f10d7c728c0e56b",
+    "tools/serve_audit/response_event_reader.mjs": "b48f6e3121fb5359ed390e27df335f9d36843a89bede78b784592dc2641eae5d"
+  },
+  "scope": "loopback replay of retained Thor responses",
+  "model_starts": 0,
+  "sources_sha256": "59e45cd7a3a91e298a6ec822914c10dddcaff182ce9ec8dd95523e21f901ff5b",
+  "observations_sha256": "91a9108885d93aec9647e60be97f2f65b15700fa4987901deaa8bc8290e803c6",
+  "matrix_sha256": "530ec4765a63fcf84a6c74152c84105193b32182ee16f4e1e992dc44f98f38d1",
+  "summary": {
+    "sdk_frames": 3557,
+    "compact_reader_requests": 4,
+    "sdk_exceptions": 1,
+    "captured_event_types": 44,
+    "event_types": 59,
+    "case_requests": 72,
+    "source_events": 593,
+    "cells_with_capture": 264
+  }
+}

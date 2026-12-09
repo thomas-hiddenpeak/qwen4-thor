@@ -1,0 +1,72 @@
+{
+  "scope": "Sealed primary and independent rollback, loopback HTTP replay of original Thor compaction SSE",
+  "model_starts": 0,
+  "requests": 8,
+  "source_receipt_sha256": "7129b96e4926e02bf61f8d96f3ecd41a00ede0d3c5faca68611f92a4e17dae71",
+  "original_sse_sha256": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+  "roles": {
+    "primary": {
+      "manifest": "98f045126b624ff013c74b53a913b160f28f465bc273d62cf6e70331c060cf13",
+      "engine": "1c21f08d545523799a164d9f38f8c403b748403334972f1fc544e6b1e185f1ca",
+      "parent": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+      "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "native_source": "772d504bde5417437bb6e50db3cb616a7a4fe22e",
+      "client_source": "40c4c254c616f27f578f176c26745147be760564",
+      "client_sha256": "8067a08549c3a65cd7f53657384c7f23056f183cdfa8fdd85a5f87ef34a6c5c4",
+      "clients": 10,
+      "model_assets": 223,
+      "native_sources": 86,
+      "qualified_profiles_sha256": "1cb033a265dd33b94f565f960703868a143204be1328139106710a121ec04e55",
+      "receipts": {
+        "python-2.8.1": {
+          "frames": 111,
+          "observed_sha256": "a83b2f172b2886f7abe9a8e9e8687c381940b6d3c02107aad421f01ad385acc5"
+        },
+        "python-2.33.0": {
+          "frames": 111,
+          "observed_sha256": "2708b58bd93ebfdbc67fc08bcd2cbc1a4c2c8595c3993273ec8d6f2acc55fa85"
+        },
+        "python-3.42.1": {
+          "frames": 111,
+          "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+        },
+        "python-3.55.1": {
+          "frames": 111,
+          "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+        }
+      }
+    },
+    "fallback": {
+      "manifest": "e1e7389951ad780d2da3cd8f81a96db083cd6ffd1a5d5132e1a8d15857b88227",
+      "engine": "ad3199e75c9c2a4ac203444b94ceb362c3d312b724e3d5e4c07e793e37f83950",
+      "parent": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+      "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "native_source": "9bb819bbc482a92b0498275579ba51339e04ee9c",
+      "client_source": "40c4c254c616f27f578f176c26745147be760564",
+      "client_sha256": "8067a08549c3a65cd7f53657384c7f23056f183cdfa8fdd85a5f87ef34a6c5c4",
+      "clients": 10,
+      "model_assets": 223,
+      "native_sources": 86,
+      "qualified_profiles_sha256": "1996572094e18494ae206097e5b279fcfa3282561805767ef29295b7a620378e",
+      "receipts": {
+        "python-2.8.1": {
+          "frames": 111,
+          "observed_sha256": "a83b2f172b2886f7abe9a8e9e8687c381940b6d3c02107aad421f01ad385acc5"
+        },
+        "python-2.33.0": {
+          "frames": 111,
+          "observed_sha256": "2708b58bd93ebfdbc67fc08bcd2cbc1a4c2c8595c3993273ec8d6f2acc55fa85"
+        },
+        "python-3.42.1": {
+          "frames": 111,
+          "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+        },
+        "python-3.55.1": {
+          "frames": 111,
+          "observed_sha256": "baeb311f0b7cfae35301d6ae1162865eee41b2961d7eb68a88d6ecce1e52f820"
+        }
+      }
+    }
+  },
+  "device_registration": "pending"
+}

@@ -16,6 +16,8 @@ from tools.serve_audit import session_speech_evidence, stored_audio_recovery
 from tools.serve_audit import eval_client_evidence, media_message_recovery
 
 
+LATEST_CAMPAIGN = eval_client_evidence.DIRECTORY
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -444,7 +446,7 @@ if __name__ == '__main__':
     parser.add_argument('--evidence', type=Path, default=Path(__file__).resolve().parents[2]/'docs/evidence')
     parser.add_argument('--summary', action='store_true')
     args = parser.parse_args()
-    directory = args.directory or args.evidence / eval_client_evidence.DIRECTORY
+    directory = args.directory or args.evidence / LATEST_CAMPAIGN
     table, summary = published_matrix(args.evidence, directory, verify)
     if args.summary:
         print(json.dumps(summary, indent=2))

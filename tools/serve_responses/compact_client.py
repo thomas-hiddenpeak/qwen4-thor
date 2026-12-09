@@ -1,10 +1,11 @@
-"""Typed standalone compaction windows for clients using the OpenAI Python SDK."""
-from typing import Literal
+"""Typed compaction windows and compatible Responses stream events for the OpenAI Python SDK."""
+from typing import Annotated, Literal, Union, get_args
 
 from openai import BaseModel
 from openai.types import responses
 from openai.types.responses import ResponseInputMessageItem, ResponseOutputItem, ResponseUsage
 from openai.types.responses.response_output_item import McpCall
+from pydantic import Field, create_model
 
 
 # Saved windows can predate the reader SDK. Preserve both wire forms of the
@@ -34,20 +35,22 @@ class RetainedMessage(ResponseInputMessageItem):
     status: Literal["in_progress", "completed", "incomplete"] = ...
 
 
-if hasattr(responses, "CompactedResponse"):
-    class CompactWindow(responses.CompactedResponse):
-        """The compact resource can contain both retained inputs and outputs."""
-
-        output: list[RetainedMessage | StoredMcpCall | ResponseOutputItem]
+if hasattr(responses, "ResponseCompactionItem"):
+    CompactionItem = responses.ResponseCompactionItem
 else:
-    # Before the SDK added /responses/compact, it also had no output types
-    # for the sealed summary or the retained approval decision.
     class CompactionItem(BaseModel):
         id: str
         type: Literal["compaction"]
         encrypted_content: str
         created_by: str | None = None
 
+
+if hasattr(responses, "CompactedResponse"):
+    class CompactWindow(responses.CompactedResponse):
+        """The compact resource can contain both retained inputs and outputs."""
+
+        output: list[RetainedMessage | StoredMcpCall | ResponseOutputItem]
+else:
     class ApprovalDecision(BaseModel):
         id: str
         type: Literal["mcp_approval_response"]
@@ -62,3 +65,121 @@ else:
         output: list[RetainedMessage | StoredMcpCall | CompactionItem |
                      ApprovalDecision | ResponseOutputItem]
         usage: ResponseUsage
+
+
+if hasattr(responses, "ResponseCompactionCompactingEvent"):
+    CompactStreamEvent = responses.ResponseStreamEvent
+else:
+    class CompactionProgress(BaseModel):
+        type: Literal["response.compaction.compacting"]
+        item_id: str
+        output_index: int
+        sequence_number: int
+
+    # Older generated unions omit progress. The earliest SDK also omits the
+    # compaction item in both item events and the terminal Response.output.
+    variants = list(get_args(get_args(responses.ResponseStreamEvent)[0]))
+    if not hasattr(responses, "ResponseCompactionItem"):
+        items = get_args(get_args(ResponseOutputItem)[0])
+        CompactOutputItem = Annotated[Union[items + (CompactionItem,)], Field(discriminator="type")]
+
+        class ResponseWithCompaction(responses.Response):
+            output: list[CompactOutputItem]
+
+        for index, event in enumerate(variants):
+            fields = {}
+            if "response" in event.model_fields:
+                fields["response"] = (ResponseWithCompaction, ...)
+            if "item" in event.model_fields:
+                fields["item"] = (CompactOutputItem, ...)
+            if fields:
+                variants[index] = create_model(event.__name__, __base__=event, **fields)
+
+    CompactStreamEvent = Annotated[Union[tuple(variants) + (CompactionProgress,)],
+                                   Field(discriminator="type")]
+
+
+# Older SDKs also omit all five public shell stream events. These are data
+# models for observing commands, results and their indices.
+_members = get_args(get_args(CompactStreamEvent)[0])
+_known = {tag for model in _members for tag in get_args(model.model_fields["type"].annotation)}
+_shell_tags = {"response.shell_call_command.added", "response.shell_call_command.delta",
+              "response.shell_call_command.done", "response.shell_call_output_content.delta",
+              "response.shell_call_output_content.done"}
+if _shell_tags <= _known:
+    _extra = ()
+else:
+    class _ShellEvent(BaseModel):
+        command_index: int
+        output_index: int
+        sequence_number: int
+
+    class ShellCommandAdded(_ShellEvent):
+        type: Literal["response.shell_call_command.added"]
+        command: str
+
+    class ShellCommandDelta(_ShellEvent):
+        type: Literal["response.shell_call_command.delta"]
+        delta: str
+        obfuscation: str | None = None
+
+    class ShellCommandDone(_ShellEvent):
+        type: Literal["response.shell_call_command.done"]
+        command: str
+
+    class _OutputDelta(BaseModel):
+        stdout: str | None = None
+        stderr: str | None = None
+
+    class ShellOutputDelta(_ShellEvent):
+        type: Literal["response.shell_call_output_content.delta"]
+        item_id: str
+        delta: _OutputDelta
+
+    class _Timeout(BaseModel):
+        type: Literal["timeout"]
+
+    class _Exit(BaseModel):
+        type: Literal["exit"]
+        exit_code: int
+
+    class _CommandOutput(BaseModel):
+        stdout: str
+        stderr: str
+        outcome: Annotated[_Timeout | _Exit, Field(discriminator="type")]
+        created_by: str | None = None
+
+    class ShellOutputDone(_ShellEvent):
+        type: Literal["response.shell_call_output_content.done"]
+        item_id: str
+        output: list[_CommandOutput]
+
+    _extra = tuple(model for model in (ShellCommandAdded, ShellCommandDelta, ShellCommandDone,
+                                       ShellOutputDelta, ShellOutputDone)
+                   if get_args(model.model_fields["type"].annotation)[0] not in _known)
+
+# Stored Responses retain their original cache spelling and MCP error shape.
+# Extend the SDK's existing item variants at both streaming locations.
+_item_event = next(model for model in _members
+                   if "response.output_item.added" in get_args(model.model_fields["type"].annotation))
+_items = get_args(_item_event.model_fields["item"].annotation)
+_retained_items = tuple(StoredMcpCall if model is McpCall else model for model in _items)
+_RetainedOutput = Annotated[Union[_retained_items], Field(discriminator="type")]
+_retained_responses = {}
+_compatible_members = []
+for _event in _members:
+    _fields = {}
+    if "item" in _event.model_fields:
+        _fields["item"] = (_RetainedOutput, ...)
+    if "response" in _event.model_fields:
+        _response = _event.model_fields["response"].annotation
+        if _response not in _retained_responses:
+            _field = _response.model_fields["prompt_cache_retention"]
+            _retained_responses[_response] = create_model(
+                _response.__name__, __base__=_response, output=(list[_RetainedOutput], ...),
+                prompt_cache_retention=(_field.annotation | Literal["in_memory", "in-memory"],
+                                       ... if _field.is_required() else _field.default))
+        _fields["response"] = (_retained_responses[_response], ...)
+    _compatible_members.append(create_model(_event.__name__, __base__=_event, **_fields)
+                               if _fields else _event)
+CompatibleStreamEvent = Annotated[Union[tuple(_compatible_members) + _extra], Field(discriminator="type")]
