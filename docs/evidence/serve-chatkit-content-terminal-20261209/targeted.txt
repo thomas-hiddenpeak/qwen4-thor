@@ -1,0 +1,8 @@
+[PASS] chatkit_cancelled_generation_keeps_only_nonempty_assistant_output
+[PASS] chatkit_generation_preserves_browser_and_management_citation_sources
+[PASS] chatkit_browser_workflow_projects_optional_fields_in_older_items
+[PASS] chatkit_reasoning_workflow_updates_only_public_summaries
+[PASS] chatkit_generation_numbers_only_visible_citations_per_item_and_part
+[PASS] chatkit_text_done_finishes_each_part_once_and_keeps_item_citations
+[PASS] chatkit_generation_errors_finish_only_a_delivered_browser_stream
+7 tests, 7 passed, 0 failed, 0 skipped

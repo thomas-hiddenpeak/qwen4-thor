@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+ChatKit 在 `response.output_text.done` 时发送一个 `assistant_message.content_part.done`。该事件携带完整文本及空引用数组。引用单独发送，`thread.item.done` 含完整引用。旧日志若只含 `response.content_part.done`，仍可从该事件读取文本和当时保存的引用。六条实测消息的完整投影共有 243 个浏览器事件，另对截至文本结束的前缀核对了 237 个。 [固定上游与逐消息回执](evidence/serve-chatkit-content-terminal-20261209/terminal.json) 两条原生 TLS 流另有 84 个助手消息事件与同一转换器逐项吻合，Node 6.34.0 和 7.47.0 均读回了持久化引用。 [实机回包](evidence/serve-chatkit-content-terminal-20261209/business.json)
+
 两份原生服务的代码解释器流已由四版 Python 和两版 Node SDK 逐字段复读。12 次本机 HTTP 回放共读 216 帧，验证了代码分片、执行状态、终态日志选择和调用 ID。59 种标准事件中，有原始 SSE 字节的从 38 种增至 43 种。连同既有 SDK 捕获和服务日志，已有任一实测证据的仍为 48 种。 可运行 `python3 -m tools.serve_audit.interpreter_event_evidence` 从两份原始流复核矩阵。 [逐事件与 SDK 明细](evidence/serve-responses-interpreter-visibility-20261209/events/matrix.csv) · [校验摘要](evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json)
 
 Chat 客户端遇到 `finish_reason=length` 时保留已收到的工具标识、名称和参数文本，包括未写完的 JSON。Python 和 Node 均可展示这次截断。只有 `tool_calls` 或 `function_call` 终态才接受工具执行和回填，普通最终消息要求 `stop`。 实机对照中 66 个 token 返回截断，67 个 token 返回正常工具调用。 [原始 JSON 与 SSE](evidence/serve-chat-tool-budget-20261209/business.json)

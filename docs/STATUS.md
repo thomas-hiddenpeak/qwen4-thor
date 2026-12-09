@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
+
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
 
 网页检索图片结果的类型校验已与当前 Responses 数据结构同步。Thor 上用 OpenAI Node SDK 7.47.0 和 TypeScript 5.9.3 两次生成相同夹具，原有 659 个用例逐项保留。新增 6 个反例覆盖输入、输出和会话历史中的缺失来源页与非整数宽度。原生校验与 665 项客户端或 HTTP 合同全部吻合。 [原失败与修复复核](evidence/serve-web-search-image-results-20261209/shape-oracle.json)
