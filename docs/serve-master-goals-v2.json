@@ -2720,7 +2720,8 @@
         "evidence/serve-object-store-initialization-20261204/delivery.json",
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-responses-event-coverage-20261209/receipt.json",
-        "evidence/serve-response-tool-event-readers-20261209/receipt.json"
+        "evidence/serve-response-tool-event-readers-20261209/receipt.json",
+        "evidence/serve-responses-terminal-readers-20261209/receipt.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4581,6 +4582,20 @@
         "public_failure_code": "server_error",
         "http_requests": 16,
         "model_starts": 0,
+        "device_registration": "pending"
+      },
+      "responses_stream_terminals_20261209": {
+        "state": "source_and_six_sdk_http_verified",
+        "evidence": "evidence/serve-responses-terminal-readers-20261209/receipt.json",
+        "http_requests": 80,
+        "official_sdk_versions": 6,
+        "statuses": [
+          "completed",
+          "failed",
+          "incomplete"
+        ],
+        "in_band_error": "object_commit_unknown",
+        "native_node_error_preserved": true,
         "device_registration": "pending"
       }
     },
@@ -10506,7 +10521,8 @@
         "evidence/serve-chat-media-source-errors-20261207/business.json",
         "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
         "evidence/serve-responses-event-coverage-20261209/receipt.json",
-        "evidence/serve-response-tool-event-readers-20261209/receipt.json"
+        "evidence/serve-response-tool-event-readers-20261209/receipt.json",
+        "evidence/serve-responses-terminal-readers-20261209/receipt.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -12908,6 +12924,20 @@
         "public_failure_code": "server_error",
         "http_requests": 16,
         "model_starts": 0,
+        "device_registration": "pending"
+      },
+      "responses_stream_terminals_20261209": {
+        "state": "source_and_six_sdk_http_verified",
+        "evidence": "evidence/serve-responses-terminal-readers-20261209/receipt.json",
+        "http_requests": 80,
+        "official_sdk_versions": 6,
+        "statuses": [
+          "completed",
+          "failed",
+          "incomplete"
+        ],
+        "in_band_error": "object_commit_unknown",
+        "native_node_error_preserved": true,
         "device_registration": "pending"
       }
     },

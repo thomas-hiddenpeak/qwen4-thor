@@ -5,6 +5,7 @@ import json
 import subprocess
 import threading
 from collections import Counter
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -13,8 +14,8 @@ from .sdk_error_evidence import digest
 from .speech_pressure_matrix import require
 
 
-def replay(cases, versions, plan, *, compatible_cases=()):
-    observations = {}
+@contextmanager
+def replay_endpoint(cases):
     counts = Counter()
 
     class Handler(BaseHTTPRequestHandler):
@@ -36,34 +37,39 @@ def replay(cases, versions, plan, *, compatible_cases=()):
         def log_message(self, *args):
             pass
 
-    directory = Path(__file__).resolve().parent
-    require(set(versions) == set(plan['sdks']), 'SDK plan and pinned versions differ')
     with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            for version in versions:
-                location = plan['sdks'][version]
-                request = {'base': f'http://127.0.0.1:{server.server_port}/v1',
-                           'cases': list(cases), 'compatible_cases': list(compatible_cases)}
-                if version.startswith('python-'):
-                    command = [location, '-m', 'tools.serve_audit.response_event_reader']
-                else:
-                    command = [plan['node'], directory / 'response_event_reader.mjs']
-                    request['package'] = location
-                previous = counts.copy()
-                output = subprocess.run(command, text=True, input=json.dumps(request),
-                                        stdout=subprocess.PIPE, cwd=directory.parents[1], timeout=120, check=True)
-                observations[version] = json.loads(output.stdout)
-                expected = Counter({case: 1 for case in cases})
-                if version.startswith('python-'):
-                    if 'compaction' in cases:
-                        expected['compaction'] += 1
-                    expected.update(compatible_cases)
-                require(counts - previous == expected, f'{version} HTTP request count differs')
+            yield f'http://127.0.0.1:{server.server_port}/v1', counts
         finally:
             server.shutdown()
             thread.join()
+
+
+def replay(cases, versions, plan, *, compatible_cases=()):
+    observations = {}
+    directory = Path(__file__).resolve().parent
+    require(set(versions) == set(plan['sdks']), 'SDK plan and pinned versions differ')
+    with replay_endpoint(cases) as (base, counts):
+        for version in versions:
+            location = plan['sdks'][version]
+            request = {'base': base, 'cases': list(cases), 'compatible_cases': list(compatible_cases)}
+            if version.startswith('python-'):
+                command = [location, '-m', 'tools.serve_audit.response_event_reader']
+            else:
+                command = [plan['node'], directory / 'response_event_reader.mjs']
+                request['package'] = location
+            previous = counts.copy()
+            output = subprocess.run(command, text=True, input=json.dumps(request),
+                                    stdout=subprocess.PIPE, cwd=directory.parents[1], timeout=120, check=True)
+            observations[version] = json.loads(output.stdout)
+            expected = Counter({case: 1 for case in cases})
+            if version.startswith('python-'):
+                if 'compaction' in cases:
+                    expected['compaction'] += 1
+                expected.update(compatible_cases)
+            require(counts - previous == expected, f'{version} HTTP request count differs')
     return observations
 
 
