@@ -4725,10 +4725,10 @@
         "negative_controls_per_package": 44
       },
       "chatkit_content_terminal_20261209": {
-        "state": "source_cpu_verified",
+        "state": "native_browser_http_verified",
         "evidence": "evidence/serve-chatkit-content-terminal-20261209/terminal.json",
         "real_replayed_responses": 6,
-        "device_business": "pending",
+        "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
       }
     },
@@ -6049,10 +6049,10 @@
         "negative_controls_per_package": 44
       },
       "chatkit_content_terminal_20261209": {
-        "state": "source_cpu_verified",
+        "state": "native_browser_http_verified",
         "evidence": "evidence/serve-chatkit-content-terminal-20261209/terminal.json",
         "real_replayed_responses": 6,
-        "device_business": "pending",
+        "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
       }
     },
@@ -13273,10 +13273,10 @@
         "negative_controls_per_package": 44
       },
       "chatkit_content_terminal_20261209": {
-        "state": "source_cpu_verified",
+        "state": "native_browser_http_verified",
         "evidence": "evidence/serve-chatkit-content-terminal-20261209/terminal.json",
         "real_replayed_responses": 6,
-        "device_business": "pending",
+        "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
       }
     },

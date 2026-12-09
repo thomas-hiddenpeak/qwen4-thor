@@ -1,6 +1,6 @@
 # 当前状态（2026-12-09）
 
-ChatKit 浏览器现在收到 Responses 的文本结束事件就交付该段文字，一段只结束一次。网页、文件与容器文件的引用仍在各自的增量事件、最终消息中可读。仅有段落结束事件的旧日志沿用原有投影。 Thor 上 7 项定向 CPU 检查通过，6 条真实记录的完整回放和文本结束位置均与官方转换器吻合。尚待候选程序的实时业务和发行登记。 [回放与原失败](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
+主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
 
