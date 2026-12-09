@@ -4635,14 +4635,16 @@
         ],
         "in_band_error": "object_commit_unknown",
         "native_node_error_preserved": true,
-        "device_registration": "pending",
+        "device_registration": "issued",
         "distribution": "evidence/serve-responses-terminal-readers-20261209/distribution.json",
         "packaged_http_requests": 160,
         "standalone_http_requests": 80,
         "original_business": "evidence/serve-responses-terminal-readers-20261209/business.json",
         "model_starts": 2,
         "model_requests": 4,
-        "native_http_requests": 6
+        "native_http_requests": 6,
+        "device_revision": 734,
+        "issuance": "evidence/serve-responses-terminal-readers-20261209/issued.json"
       },
       "native_interpreter_output_visibility": {
         "state": "independent_packages_sealed_native_business_validated_device_registration_pending",
@@ -13167,14 +13169,16 @@
         ],
         "in_band_error": "object_commit_unknown",
         "native_node_error_preserved": true,
-        "device_registration": "pending",
+        "device_registration": "issued",
         "distribution": "evidence/serve-responses-terminal-readers-20261209/distribution.json",
         "packaged_http_requests": 160,
         "standalone_http_requests": 80,
         "original_business": "evidence/serve-responses-terminal-readers-20261209/business.json",
         "model_starts": 2,
         "model_requests": 4,
-        "native_http_requests": 6
+        "native_http_requests": 6,
+        "device_revision": 734,
+        "issuance": "evidence/serve-responses-terminal-readers-20261209/issued.json"
       },
       "native_interpreter_output_visibility": {
         "state": "independent_packages_sealed_native_business_validated_device_registration_pending",
@@ -14961,10 +14965,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 732,
-        "receipt": "evidence/serve-optional-mcp-isolation-20261209/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "13bb3f1f4ba920dc06f480f9c3b847c4d7ceb8ac388c2e71246166212696bc73",
+        "revision": 734,
+        "receipt": "evidence/serve-responses-terminal-readers-20261209/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/terminal-operator-qualification/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "551aa43e0bcc883a3a625438d1d8a1c3609421bd691d67bcd86b53ac94c5bd8f",
         "model_starts": 0,
         "executed": false
       },
@@ -17878,7 +17882,7 @@
         }
       },
       "responses_cross_sdk_project_record_20261209": {
-        "device_registration": "pending",
+        "issued_revision": 734,
         "project_revision_at_test": 728,
         "model_requests": 4,
         "http_requests": 6,
@@ -17928,7 +17932,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev732_delivered_remaining_deliveries",
+      "state": "rev734_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18059,13 +18063,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 732,
+        "revision": 734,
         "state": "STOPPED",
-        "primary_manifest_sha256": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
-        "fallback_manifest_sha256": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
+        "primary_manifest_sha256": "6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a",
+        "fallback_manifest_sha256": "d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664",
         "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
+        "evidence": "evidence/serve-responses-terminal-readers-20261209/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -20503,6 +20507,15 @@
         "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chat-tool-budget-20261209/issued.json"
+      },
+      "release_revision_732": {
+        "revision": 732,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
+        "fallback_manifest_sha256": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
+        "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-optional-mcp-isolation-20261209/issued.json"
       }
     },
     {
@@ -20696,21 +20709,21 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "e57cecab2d2e18b1e4fa42d518be8af490af53edcea861f72b5f67d4921e1cde",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "3e6c3649a9feaefa148696ba878c54612a9f5810d72bf9a89fdff8e5ee4b63f6",
-        "checked_at": "2026-12-09T01:09:13.021506+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/terminal-operator-qualification/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "837416aa149a85f005a225d7501267cb28646d4cd23571d35fda9a2771a10c54",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/terminal-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "f705aaf4b57dab6496e132d5966596f60b4af657d684909fb47b7f1cd5ceeffc",
+        "checked_at": "2026-12-09T02:08:22.728353+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 732,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/operator-qualification/source",
+        "revision": 734,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/terminal-operator-qualification/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/qualified-tool-packages/primary/bundle",
-          "manifest_sha256": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/response-terminal-packages/primary/bundle",
+          "manifest_sha256": "6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a"
         },
-        "source_commit": "42b4e82a29c94b8b73ab47ce325842cbb9f581a6",
-        "handoff_sha256": "d623e580ea62fcbe3c7fe2f99bab89f5b4fba4fd389aa14d2f65e7c4b8714512",
+        "source_commit": "d1ddf8b2687e2a15f501bb7865b7fcbed83c2d30",
+        "handoff_sha256": "fc98a7f97455e5640548b8ea6df43afcbf2b40a97c2e92abafd51ea10fc56f6b",
         "source_files": 751,
         "checked": true
       },
@@ -21120,9 +21133,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 732,
-        "receipt": "evidence/serve-optional-mcp-isolation-20261209/issued.json",
-        "plan_sha256": "e57cecab2d2e18b1e4fa42d518be8af490af53edcea861f72b5f67d4921e1cde",
+        "revision": 734,
+        "receipt": "evidence/serve-responses-terminal-readers-20261209/issued.json",
+        "plan_sha256": "837416aa149a85f005a225d7501267cb28646d4cd23571d35fda9a2771a10c54",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
