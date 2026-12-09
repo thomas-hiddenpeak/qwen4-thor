@@ -83,10 +83,11 @@ def verify_case(case, row, receipt, members):
     return first, second, public
 
 
-async def main(directory, official):
-    receipt = json.loads((directory / 'qualified-tools.json').read_bytes())
-    require(set(receipt['cases']) == {'primary-primary', 'primary-light', 'fallback-primary'},
-            'unexpected capacity cases')
+async def main(directory, official, managed=False):
+    filename = 'managed.json' if managed else 'qualified-tools.json'
+    receipt = json.loads((directory / filename).read_bytes())
+    expected = {'primary', 'fallback'} if managed else {'primary-primary', 'primary-light', 'fallback-primary'}
+    require(set(receipt['cases']) == expected, 'unexpected program or capacity cases')
     members = archive_members(directory, receipt['archive'])
     if official:
         sys.path.insert(0, str(official.resolve(strict=True)))
@@ -119,5 +120,6 @@ async def main(directory, official):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('official_chatkit_source', nargs='?', type=Path)
+    parser.add_argument('--managed', action='store_true')
     args = parser.parse_args()
-    asyncio.run(main(Path(__file__).resolve().parent, args.official_chatkit_source))
+    asyncio.run(main(Path(__file__).resolve().parent, args.official_chatkit_source, args.managed))

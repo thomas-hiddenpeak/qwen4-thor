@@ -41,6 +41,23 @@ class ChatKitContentQualification(unittest.TestCase):
                                  (404, 0, True))
                 self.assertEqual(row['agent_sdk'], '7.47.0')
 
+    def test_default_entry_runs_the_sealed_program_and_releases_its_resources(self):
+        replay = replay_module()
+        receipt = read('managed.json')
+        packages = read('packages.json')['roles']
+        members = replay.archive_members(EVIDENCE, receipt['archive'])
+        self.assertEqual(set(receipt['cases']), {'primary', 'fallback'})
+        self.assertEqual((receipt['models'], receipt['responses'], receipt['client_http']), (2, 4, 14))
+        self.assertTrue(receipt['monitor_reaped'])
+        for role, case in receipt['cases'].items():
+            with self.subTest(role=role):
+                replay.verify_case(role, case, receipt, members)
+                self.assertEqual((case['package'], case['binary'], case['protocol']),
+                                 (packages[role]['manifest_sha256'], packages[role]['binary'],
+                                  packages[role]['protocol']))
+                self.assertEqual(case['model_generation'], 1)
+                self.assertTrue(case['normal_stop'] and case['owned_processes_gone'] and case['ports_free'])
+
     def test_changed_binding_fails_even_with_new_transport_checksums(self):
         replay = replay_module()
         proof = read('qualified-tools.json')

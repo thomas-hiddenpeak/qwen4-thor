@@ -28278,6 +28278,15 @@
     ],
     "evidence": "evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json",
     "packages": "evidence/serve-chatkit-content-terminal-20261209/packages.json",
+    "managed": {
+      "evidence": "evidence/serve-chatkit-content-terminal-20261209/managed.json",
+      "model_starts": 2,
+      "generations": 4,
+      "client_http": 14,
+      "strict_samples": 321,
+      "official_assistant_frames": 14,
+      "business_revision": 736
+    },
     "business_revision": 736,
     "client_https": 21,
     "capabilities_https": 3,
