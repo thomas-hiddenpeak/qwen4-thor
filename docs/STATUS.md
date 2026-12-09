@@ -4,6 +4,8 @@
 
 ChatKit 主程序和独立回退程序各在 Thor 上启动一次。浏览器请求在作业运行后超时，两份程序均于 5.004 秒收到终态。在另一条作业运行时向该进程发送 SIGTERM，两边也都收到完整终态。四次终态都禁止自动重试，四个持久作业均已取消。每个进程在超时后仍能服务原客户，独立 Chat 分别返回提示所引的设备登记号 736、738，另一客户读取作业均为 404。合计 16 个公开 HTTPS 请求、6 次推理，87 个浏览器事件全部通过官方 ChatKit 类型检查。5 秒是本次注入的请求期限。 [浏览器实机回执](evidence/serve-chatkit-browser-deadline-20261209/device.json) [原始 HTTP 响应](evidence/serve-chatkit-browser-deadline-20261209/device-http.tar.gz)
 
+Thor 已登记 rev738，主包和独立回退包均支持按请求读取网页检索图片。四次实际检索读出的发行号均为当时的 732。随包网关对可选网页来源缺失返回 503，随后两份程序都在同一模型进程回答 42。设备保留停止意图。 [设备发行回执](evidence/serve-web-search-image-results-20261209/issued.json) · [真实请求](evidence/serve-web-search-image-results-20261209/managed.json)
+
 ChatKit 浏览器请求在作业已接收后超时或遇到服务停止时，会在仍可写的连接上返回一次终态，并提示先查看线程。已发送响应头时使用 ChatKit SSE 错误，尚未发送响应头时使用禁止自动重试的 HTTP 错误。Thor 的 9 项 CPU 检查全部通过。回环 TCP 对照保留了旧版两次截断，修复版两次都在原连接完成了下一条请求。同一客户的排队作业正常完成，原作业取消并归还配额。此项为接入层源码验收，设备发行状态另行登记。 [原始 HTTP 帧、作业状态与复核程序](evidence/serve-chatkit-browser-deadline-20261209/observations.json)
 
 ChatKit 浏览器超时修复已同步到服务审计清单。1,426 份源码记录和 41 项反例检查通过，9 项定向测试对应的服务与测试源码摘要保持一致。 [审计检查器](../tools/serve_audit/check_inventory.py)
@@ -2707,13 +2709,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev736**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev736 发行回执](evidence/serve-responses-interpreter-visibility-20261209/issued.json)
+本机登记的发行版本为 **rev738**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev738 发行回执](evidence/serve-web-search-image-results-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a` |
-| 回退服务包清单 | `8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969` |
-| 默认引擎 | `7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6` |
+| 主服务包清单 | `0851cc32782f5c0aae2a60bf9440537cc934232e5553fc143001615496830eec` |
+| 回退服务包清单 | `5a654db1fc9e250db817a6406012e4ef88880413e800da96ac29409013fb05a2` |
+| 默认引擎 | `4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
