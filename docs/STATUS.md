@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+Thor 已登记 rev728 的随包 Chat 客户端。主包和独立回退包各通过默认流完成真实工具调用并答出资料中的发行号。两包均核对了四个请求的用量结算。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chat-optional-usage-20261209/issued.json)
+
 历史 Responses 读取器已补齐两种情况。Python 2.8.1 可以严格解析命名空间工具，2.8.1 和 2.33.0 可以读取省略函数名的参数结束事件。四版 SDK 已通过 16 次 HTTP 回放。发行包登记仍待完成。 [SDK 与原始记录](evidence/serve-historical-event-types-20261209/receipt.json)
 
 Responses 客户端已补齐命令分片、跨版本缓存保留值及历史 MCP 错误的类型读取。增量复用了两条已验收的完整 Thor 记录，覆盖率累计为 48/59 种标准事件。四版 Python 对全部 73 帧通过严格校验。两份封包中的读取器也分别复读三条原始记录，共 24 个本机 HTTP 请求。设备登记待交接，11 种事件仍缺实际回包。[读取说明](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
@@ -2655,12 +2657,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev726**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev726 发行回执](evidence/serve-chatkit-widget-serialization-20261209/issued.json)
+本机登记的发行版本为 **rev728**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev728 发行回执](evidence/serve-chat-optional-usage-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `5890ed4a48c5c46df900ac49909aafab01d7378f838cc1bd44501443c1c61980` |
-| 回退服务包清单 | `8c5d42ff70804f324f8cb5e2d5195bc9b195a5ee7de52f2d1b4b84b648fd69fa` |
+| 主服务包清单 | `8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7` |
+| 回退服务包清单 | `1715741b94eee6ebc65ccf4f226fec486a7ef11fce669a7e1536d968e5b00f29` |
 | 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
