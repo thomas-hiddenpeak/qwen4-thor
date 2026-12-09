@@ -4,6 +4,8 @@
 
 Responses 代码解释器现在按每次请求的 `include` 返回运行日志。已在旧版复现默认 SSE 返回 Python 打印结果，修复后正常执行与 Python 异常在即时 JSON、SSE 及按 ID 重读中都遵循调用方选择。有权读取响应的客户端可稍后显式取回完整日志。Thor 上 7 项定向 CPU 检查通过，原生 HTTP 业务与设备登记待验。 [复现与定向验证](evidence/serve-responses-interpreter-visibility-20261209/source.json)
 
+Thor 已登记 rev730。主包和独立回退包均用随包客户端读取了预算耗尽时的 JSON 和 SSE，四个截断响应均未执行工具。两次正常工具调用均查到发行记录 722，模型随后按记录作答。登记启动模型 0 次，13 份客户与恢复状态通过复核。 [实际发行与回退](evidence/serve-chat-tool-budget-20261209/issued.json)
+
 主包与独立回退包均完成了跨 SDK 的项目发行记录查询。每包由 Python 接收工具调用，Node 回填真实记录并读回发行号 728，随后按响应 ID 取回相同的完整输出。两包共启动 2 次模型、执行 6 个 HTTP 请求，读取器随设备默认包的登记仍待完成。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
 
 Responses 客户端可从成功、失败和截断流取回原始终态，也能在写入结果未知时保留错误码和取回提示。四版 Python 和两版 Node 通过 80 次本机 HTTP 回放，模型启动 0 次。另从主包、独立回退包、可单独分发的客户端各执行 80 次同样的回放。四组结果逐字节一致。独立包已可使用，设备默认包登记另行记录。 [终态与错误](evidence/serve-responses-terminal-readers-20261209/receipt.json) · [分发与校验](evidence/serve-responses-terminal-readers-20261209/distribution.json)
@@ -2665,12 +2667,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev728**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev728 发行回执](evidence/serve-chat-optional-usage-20261209/issued.json)
+本机登记的发行版本为 **rev730**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev730 发行回执](evidence/serve-chat-tool-budget-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7` |
-| 回退服务包清单 | `1715741b94eee6ebc65ccf4f226fec486a7ef11fce669a7e1536d968e5b00f29` |
+| 主服务包清单 | `6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9` |
+| 回退服务包清单 | `97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322` |
 | 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
