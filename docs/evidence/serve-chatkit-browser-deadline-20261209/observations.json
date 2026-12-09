@@ -1,0 +1,203 @@
+{
+  "base": "c71674b909608951ceb9171ccbcc10a9d9e27794",
+  "scope": "Thor CPU, native HTTP parser, keep-alive/chunked response context, signed session, ChatKit handler, file-backed ResponsesJobs with controlled CPU executor",
+  "reference": {
+    "source": "openai/chatkit-python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "schema": "chatkit.types.ThreadStreamEvent",
+    "pydantic": "2.13.4"
+  },
+  "targeted_checks": {
+    "before": {
+      "chatkit_source_sha256": "6dbefec94bbace1ff804263062f677e314538db986215dc99143040f10188568",
+      "test_source_sha256": "a2a0710b40f8f6114d88cfa2a537e6a1484753fa136268c35afb2c913449ae15",
+      "checks_binary_sha256": "6b254c7c2e26417196aeb3e3d627932f7c02738c798f8c6833fc9091773f3afe",
+      "tcp_fixture_sha256": "d24c16ca846846326f6489444a0230439f48e3676303d89582fdf833b314bf2f",
+      "cases": [
+        "[FAIL] chatkit_interrupted_browser_turn_closes_sse_and_only_its_job",
+        "[FAIL] chatkit_interruption_after_admission_before_headers_suppresses_retry",
+        "[PASS] chatkit_disconnected_browser_releases_its_running_turn"
+      ],
+      "summary": "3 tests, 1 passed, 2 failed, 0 skipped"
+    },
+    "after": {
+      "chatkit_source_sha256": "b12b1bd463212746958b7560460a7669cea8d844329c57f0a8888032c34a8ede",
+      "test_source_sha256": "a2a0710b40f8f6114d88cfa2a537e6a1484753fa136268c35afb2c913449ae15",
+      "checks_binary_sha256": "d26d4edd7cf12ae1c846545bf0d3780ffb5be603dacd14c2e9c9329439b2de34",
+      "tcp_fixture_sha256": "907e9903c73f5750ca47326fce576fd6c9d333659136e282a28c179d094b5b81",
+      "cases": [
+        "[PASS] chatkit_failed_generation_reports_actionable_limits_on_the_stream",
+        "[PASS] chatkit_interrupted_browser_turn_closes_sse_and_only_its_job",
+        "[PASS] chatkit_interruption_after_admission_before_headers_suppresses_retry",
+        "[PASS] chatkit_disconnected_browser_releases_its_running_turn",
+        "[PASS] chatkit_browser_preserves_the_reason_and_text_of_an_unfinished_turn",
+        "[PASS] chatkit_unconfirmed_function_arguments_leave_the_thread_usable",
+        "[PASS] chatkit_http_preserves_quoted_and_empty_browser_messages",
+        "[PASS] responses_jobs_http_creation_transfers_owner_and_cancel_is_idempotent",
+        "[PASS] responses_jobs_http_stream_disconnect_retains_job_and_original_replay"
+      ],
+      "summary": "9 tests, 9 passed, 0 failed, 0 skipped"
+    }
+  },
+  "http": [
+    {
+      "build": "before",
+      "scenario": "deadline",
+      "requests": [
+        {
+          "http_status": 200,
+          "chunked_body_complete": false,
+          "frames": 3,
+          "terminal": "stream_options",
+          "errors": [],
+          "body_sha256": "8ff0b6fa2eb90f1daafdccac903becc50431fa64b114375808bd57d90e330806",
+          "sse": "data: {\"type\":\"thread.created\",\"thread\":{\"id\":\"cthr_a06b94a78f7754994eab9165838e9594\",\"created_at\":\"2026-12-09T10:06:04Z\",\"status\":{\"type\":\"active\"},\"metadata\":{},\"items\":{\"data\":[],\"has_more\":false},\"title\":\"Read the project record.\"}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"item_cdea06ae53ab28857d8b7a28c98ad55c\",\"thread_id\":\"cthr_a06b94a78f7754994eab9165838e9594\",\"type\":\"user_message\",\"created_at\":\"2026-12-09T10:06:04Z\",\"content\":[{\"type\":\"input_text\",\"text\":\"Read the project record.\"}],\"attachments\":[],\"inference_options\":{}}}\r\n\r\ndata: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\n"
+        }
+      ],
+      "server": [
+        {
+          "request": 1,
+          "error_status": 0,
+          "terminal_hooks": 0,
+          "reusable": false
+        }
+      ],
+      "validated_types_sha256": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "tcp_connections": 1,
+      "scope": "native HTTP parser, session grant, ChatKit handler, durable worker; CPU executor"
+    },
+    {
+      "build": "before",
+      "scenario": "stop",
+      "requests": [
+        {
+          "http_status": 200,
+          "chunked_body_complete": false,
+          "frames": 3,
+          "terminal": "stream_options",
+          "errors": [],
+          "body_sha256": "c4565ac137cd81122ebdbc6feda0c2525b2aa6bb086fb592694c251f6e87939d",
+          "sse": "data: {\"type\":\"thread.created\",\"thread\":{\"id\":\"cthr_0c3ba1d28727167c23b0e8c0a64d4513\",\"created_at\":\"2026-12-09T10:06:04Z\",\"status\":{\"type\":\"active\"},\"metadata\":{},\"items\":{\"data\":[],\"has_more\":false},\"title\":\"Read the project record.\"}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"item_41354a7a6b37ab5bcf52721c36d3afc2\",\"thread_id\":\"cthr_0c3ba1d28727167c23b0e8c0a64d4513\",\"type\":\"user_message\",\"created_at\":\"2026-12-09T10:06:04Z\",\"content\":[{\"type\":\"input_text\",\"text\":\"Read the project record.\"}],\"attachments\":[],\"inference_options\":{}}}\r\n\r\ndata: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\n"
+        }
+      ],
+      "server": [
+        {
+          "request": 1,
+          "error_status": 0,
+          "terminal_hooks": 0,
+          "reusable": false
+        }
+      ],
+      "validated_types_sha256": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "tcp_connections": 1,
+      "scope": "native HTTP parser, session grant, ChatKit handler, durable worker; CPU executor"
+    },
+    {
+      "build": "after",
+      "scenario": "deadline",
+      "requests": [
+        {
+          "http_status": 200,
+          "chunked_body_complete": true,
+          "frames": 4,
+          "terminal": "error",
+          "errors": [
+            {
+              "type": "error",
+              "code": "custom",
+              "message": "The response timed out. Check the thread before retrying.",
+              "allow_retry": false
+            }
+          ],
+          "body_sha256": "fc9f5b02ef0f2d5e8e36d61aa10c279da15cf070921e0bd940c671d82a1cd533",
+          "sse": "data: {\"type\":\"thread.created\",\"thread\":{\"id\":\"cthr_4db56d17678337e7e7991f87be5d06ee\",\"created_at\":\"2026-12-09T10:07:17Z\",\"status\":{\"type\":\"active\"},\"metadata\":{},\"items\":{\"data\":[],\"has_more\":false},\"title\":\"Read the project record.\"}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"item_72b8388b3e75b7be14c5fb24260541ea\",\"thread_id\":\"cthr_4db56d17678337e7e7991f87be5d06ee\",\"type\":\"user_message\",\"created_at\":\"2026-12-09T10:07:17Z\",\"content\":[{\"type\":\"input_text\",\"text\":\"Read the project record.\"}],\"attachments\":[],\"inference_options\":{}}}\r\n\r\ndata: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\ndata: {\"type\":\"error\",\"code\":\"custom\",\"message\":\"The response timed out. Check the thread before retrying.\",\"allow_retry\":false}\r\n\r\n"
+        },
+        {
+          "http_status": 200,
+          "chunked_body_complete": true,
+          "frames": 8,
+          "terminal": "thread.item.done",
+          "errors": [],
+          "body_sha256": "0554a90892759f3eca4bc4911811a110f3f1bb26b2ae43f100ce908af7b1534a",
+          "sse": "data: {\"type\":\"thread.created\",\"thread\":{\"id\":\"cthr_5642f49dfa0a4fe65edcb4184f55d31e\",\"created_at\":\"2026-12-09T10:07:18Z\",\"status\":{\"type\":\"active\"},\"metadata\":{},\"items\":{\"data\":[],\"has_more\":false},\"title\":\"Read the project record.\"}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"item_01de336140aa13e5bd9565f667724b10\",\"thread_id\":\"cthr_5642f49dfa0a4fe65edcb4184f55d31e\",\"type\":\"user_message\",\"created_at\":\"2026-12-09T10:07:18Z\",\"content\":[{\"type\":\"input_text\",\"text\":\"Read the project record.\"}],\"attachments\":[],\"inference_options\":{}}}\r\n\r\ndata: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\ndata: {\"type\":\"thread.item.added\",\"item\":{\"id\":\"msg_7347905b41cc0569fe890a739ffee32c\",\"thread_id\":\"cthr_5642f49dfa0a4fe65edcb4184f55d31e\",\"type\":\"assistant_message\",\"created_at\":\"2026-12-09T10:07:18Z\",\"content\":[]}}\r\n\r\ndata: {\"type\":\"thread.item.updated\",\"item_id\":\"msg_7347905b41cc0569fe890a739ffee32c\",\"update\":{\"content_index\":0,\"type\":\"assistant_message.content_part.added\",\"content\":{\"type\":\"output_text\",\"text\":\"\",\"annotations\":[]}}}\r\n\r\ndata: {\"type\":\"thread.item.updated\",\"item_id\":\"msg_7347905b41cc0569fe890a739ffee32c\",\"update\":{\"content_index\":0,\"type\":\"assistant_message.content_part.text_delta\",\"delta\":\"actual worker output\"}}\r\n\r\ndata: {\"type\":\"thread.item.updated\",\"item_id\":\"msg_7347905b41cc0569fe890a739ffee32c\",\"update\":{\"content_index\":0,\"type\":\"assistant_message.content_part.done\",\"content\":{\"type\":\"output_text\",\"text\":\"actual worker output\",\"annotations\":[]}}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"msg_7347905b41cc0569fe890a739ffee32c\",\"thread_id\":\"cthr_5642f49dfa0a4fe65edcb4184f55d31e\",\"type\":\"assistant_message\",\"created_at\":\"2026-12-09T10:07:18Z\",\"content\":[{\"type\":\"output_text\",\"text\":\"actual worker output\",\"annotations\":[]}]}}\r\n\r\n"
+        }
+      ],
+      "server": [
+        {
+          "request": 1,
+          "error_status": 408,
+          "terminal_hooks": 1,
+          "reusable": true
+        },
+        {
+          "request": 2,
+          "error_status": 0,
+          "terminal_hooks": 1,
+          "reusable": true
+        },
+        {
+          "first_status": "cancelled",
+          "active_permits": 0,
+          "worker_calls": 2
+        }
+      ],
+      "validated_types_sha256": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "tcp_connections": 1,
+      "scope": "native HTTP parser, session grant, ChatKit handler, durable worker; CPU executor"
+    },
+    {
+      "build": "after",
+      "scenario": "stop",
+      "requests": [
+        {
+          "http_status": 200,
+          "chunked_body_complete": true,
+          "frames": 4,
+          "terminal": "error",
+          "errors": [
+            {
+              "type": "error",
+              "code": "custom",
+              "message": "The service is stopping. Check the thread before retrying.",
+              "allow_retry": false
+            }
+          ],
+          "body_sha256": "6317627205e511e9251e3ce598cca223428127f0044d38e81a3644d7ba6ce556",
+          "sse": "data: {\"type\":\"thread.created\",\"thread\":{\"id\":\"cthr_434ea0f7602091b601564fdbe4cd000f\",\"created_at\":\"2026-12-09T10:07:17Z\",\"status\":{\"type\":\"active\"},\"metadata\":{},\"items\":{\"data\":[],\"has_more\":false},\"title\":\"Read the project record.\"}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"item_a45389ddae8e865ed213d4815dc7be7b\",\"thread_id\":\"cthr_434ea0f7602091b601564fdbe4cd000f\",\"type\":\"user_message\",\"created_at\":\"2026-12-09T10:07:17Z\",\"content\":[{\"type\":\"input_text\",\"text\":\"Read the project record.\"}],\"attachments\":[],\"inference_options\":{}}}\r\n\r\ndata: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\ndata: {\"type\":\"error\",\"code\":\"custom\",\"message\":\"The service is stopping. Check the thread before retrying.\",\"allow_retry\":false}\r\n\r\n"
+        },
+        {
+          "http_status": 200,
+          "chunked_body_complete": true,
+          "frames": 8,
+          "terminal": "thread.item.done",
+          "errors": [],
+          "body_sha256": "4dfc600236e08937adc93a426b8aef2f6b9eab88856662857b21ea362f26d99e",
+          "sse": "data: {\"type\":\"thread.created\",\"thread\":{\"id\":\"cthr_b50a60a1e66ad6ff53b0711cd499153f\",\"created_at\":\"2026-12-09T10:07:17Z\",\"status\":{\"type\":\"active\"},\"metadata\":{},\"items\":{\"data\":[],\"has_more\":false},\"title\":\"Read the project record.\"}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"item_3d50b4a53f347b9c7a4210af6ad63344\",\"thread_id\":\"cthr_b50a60a1e66ad6ff53b0711cd499153f\",\"type\":\"user_message\",\"created_at\":\"2026-12-09T10:07:17Z\",\"content\":[{\"type\":\"input_text\",\"text\":\"Read the project record.\"}],\"attachments\":[],\"inference_options\":{}}}\r\n\r\ndata: {\"type\":\"stream_options\",\"stream_options\":{\"allow_cancel\":true}}\r\n\r\ndata: {\"type\":\"thread.item.added\",\"item\":{\"id\":\"msg_1be120d86f6d7479d5626bb905f6e2ca\",\"thread_id\":\"cthr_b50a60a1e66ad6ff53b0711cd499153f\",\"type\":\"assistant_message\",\"created_at\":\"2026-12-09T10:07:17Z\",\"content\":[]}}\r\n\r\ndata: {\"type\":\"thread.item.updated\",\"item_id\":\"msg_1be120d86f6d7479d5626bb905f6e2ca\",\"update\":{\"content_index\":0,\"type\":\"assistant_message.content_part.added\",\"content\":{\"type\":\"output_text\",\"text\":\"\",\"annotations\":[]}}}\r\n\r\ndata: {\"type\":\"thread.item.updated\",\"item_id\":\"msg_1be120d86f6d7479d5626bb905f6e2ca\",\"update\":{\"content_index\":0,\"type\":\"assistant_message.content_part.text_delta\",\"delta\":\"actual worker output\"}}\r\n\r\ndata: {\"type\":\"thread.item.updated\",\"item_id\":\"msg_1be120d86f6d7479d5626bb905f6e2ca\",\"update\":{\"content_index\":0,\"type\":\"assistant_message.content_part.done\",\"content\":{\"type\":\"output_text\",\"text\":\"actual worker output\",\"annotations\":[]}}}\r\n\r\ndata: {\"type\":\"thread.item.done\",\"item\":{\"id\":\"msg_1be120d86f6d7479d5626bb905f6e2ca\",\"thread_id\":\"cthr_b50a60a1e66ad6ff53b0711cd499153f\",\"type\":\"assistant_message\",\"created_at\":\"2026-12-09T10:07:17Z\",\"content\":[{\"type\":\"output_text\",\"text\":\"actual worker output\",\"annotations\":[]}]}}\r\n\r\n"
+        }
+      ],
+      "server": [
+        {
+          "request": 1,
+          "error_status": 503,
+          "terminal_hooks": 1,
+          "reusable": true
+        },
+        {
+          "request": 2,
+          "error_status": 0,
+          "terminal_hooks": 1,
+          "reusable": true
+        },
+        {
+          "first_status": "cancelled",
+          "active_permits": 0,
+          "worker_calls": 2
+        }
+      ],
+      "validated_types_sha256": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56",
+      "tcp_connections": 1,
+      "scope": "native HTTP parser, session grant, ChatKit handler, durable worker; CPU executor"
+    }
+  ],
+  "model_starts": 0
+}

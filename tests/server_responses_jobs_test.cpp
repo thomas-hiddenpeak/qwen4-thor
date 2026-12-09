@@ -332,16 +332,21 @@ struct BrowserFixture {
     return grant.value.GetString("client_secret");
   }
 
+  void Serve(int fd, const Json& request, std::string_view token,
+             const StateAccess& access) {
+    const auto client = fixture.Identity();
+    ClientLease permit;
+    if (!permit.Acquire(fixture.clients, client, ClientLane::kData))
+      throw std::runtime_error("ChatKit fixture admission");
+    auto* http = detail::HttpResponseContext::Current(fd);
+    http->SetClient(client, &permit);
+    ScopeExit reset([&] { http->SetClient(client, nullptr); });
+    ServeChatKitClient(fd, objects, &jobs, config, access, token,
+                       OutputJson(request), {binding, issuer}, {}, {});
+  }
+
   std::string Send(const Json& request, std::string_view token) {
-    return Exchange([&](int fd) {
-      const auto client = fixture.Identity();
-      ClientLease permit;
-      if (!permit.Acquire(fixture.clients, client, ClientLane::kData))
-        throw std::runtime_error("ChatKit fixture admission");
-      detail::HttpResponseContext::Current(fd)->SetClient(client, &permit);
-      ServeChatKitClient(fd, objects, &jobs, config, Access(), token,
-                         OutputJson(request), {binding, issuer}, {}, {});
-    });
+    return Exchange([&](int fd) { Serve(fd, request, token, Access()); });
   }
 };
 }  // namespace
@@ -533,6 +538,141 @@ Q4T_TEST(chatkit_failed_generation_reports_actionable_limits_on_the_stream) {
               event.GetString("message") == failure.public_message &&
               event.GetBool("allow_retry") == failure.retry);
   }
+  return true;
+}
+
+Q4T_TEST(chatkit_interrupted_browser_turn_closes_sse_and_only_its_job) {
+  const auto request = Parse(R"({"type":"threads.create","params":{"input":{
+    "content":[{"type":"input_text","text":"Read the project record."}],
+    "attachments":[],"inference_options":{}}}})");
+  for (bool shutdown : {false, true}) {
+    std::atomic<int> runs{0};
+    std::atomic<bool> queued{false}, opened{false};
+    std::string browser_id, sibling_id;
+    BrowserFixture browser(R"({"model":"cpu"})", [&](ResponsesJobs::Job& job) {
+      if (++runs > 1) return Complete(job);
+      browser_id = job.run->Id();
+      auto sibling = browser.fixture.Submit(browser.jobs, browser.objects);
+      if (!sibling.ok()) throw std::runtime_error("sibling job admission");
+      sibling_id = sibling.value.GetString("id");
+      queued = true;
+      while (!job.control->Cancelled()) std::this_thread::sleep_for(1ms);
+    });
+    int observed = 0, terminals = 0;
+    bool finished = false;
+    const auto wire = Exchange(
+        [&](int fd) {
+          auto* http = detail::HttpResponseContext::Current(fd);
+          http->SetKeepAlive(true);
+          http->SetErrorObserver(
+              [](void* p, int status, std::string_view,
+                 std::string_view) noexcept { *static_cast<int*>(p) = status; },
+              &observed);
+          http->SetBeforeTerminal(
+              [](void* p) noexcept { ++*static_cast<int*>(p); }, &terminals);
+          auto access = Access();
+          if (shutdown)
+            access.cancelled = [&] { return queued.load() && opened.load(); };
+          else
+            access.deadline = Clock::now() + 800ms;
+          browser.Serve(fd, request, browser.secret, access);
+          finished = http->FinishResponse();
+        },
+        [&](std::string_view received) {
+          if (received.contains("stream_options")) opened = true;
+          return false;
+        });
+    Q4T_CHECK(queued && wire.starts_with("HTTP/1.1 200") &&
+              wire.contains("thread.created"));
+    const auto last = wire.rfind("data: ");
+    Q4T_CHECK(last != wire.npos);
+    const auto end = wire.find("\r\n", last);
+    auto event = Parse(wire.substr(last + 6, end - last - 6));
+    Q4T_CHECK(event.GetString("type") == "error" &&
+              event.GetString("code") == "custom" &&
+              event.GetString("message") ==
+                  (shutdown ? "The service is stopping. Check the thread "
+                              "before retrying."
+                            : "The response timed out. Check the thread "
+                              "before retrying.") &&
+              event.Has("allow_retry") && !event.GetBool("allow_retry"));
+    Q4T_CHECK(observed == (shutdown ? 503 : 408) && terminals == 1 &&
+              finished && wire.ends_with("0\r\n\r\n") &&
+              wire.find("\"type\":\"error\"") ==
+                  wire.rfind("\"type\":\"error\""));
+    Q4T_CHECK(Wait([&] { return browser.jobs.Health().owned == 0; }));
+    ResponsesState state(browser.objects);
+    const auto cancelled = state.Retrieve(browser_id, Access());
+    const auto completed = state.Retrieve(sibling_id, Access());
+    Q4T_CHECK(Ok(cancelled) && Ok(completed) &&
+              cancelled.value.GetString("status") == "cancelled" &&
+              completed.value.GetString("status") == "completed" &&
+              browser.fixture.clients.Usage(0).data_active == 0);
+  }
+  return true;
+}
+
+Q4T_TEST(chatkit_interruption_after_admission_before_headers_suppresses_retry) {
+  BrowserFixture browser(R"({"model":"cpu"})", [&](ResponsesJobs::Job& job) {
+    while (!job.control->Cancelled()) std::this_thread::sleep_for(1ms);
+  });
+  const auto wire = Exchange([&](int fd) {
+    const auto client = browser.fixture.Identity();
+    ClientLease permit;
+    if (!permit.Acquire(browser.fixture.clients, client, ClientLane::kData))
+      throw std::runtime_error("ChatKit fixture admission");
+    auto* http = detail::HttpResponseContext::Current(fd);
+    http->SetClient(client, &permit);
+    ScopeExit reset([&] { http->SetClient(client, nullptr); });
+    auto access = Access();
+    access.cancelled = [&] { return !permit.Holds(client, ClientLane::kData); };
+    ServeChatKitClient(fd, browser.objects, &browser.jobs, browser.config,
+                       access, browser.secret,
+                       R"({"type":"threads.create","params":{"input":{
+          "content":[{"type":"input_text","text":"Read the project record."}],
+          "attachments":[],"inference_options":{}}}})",
+                       {browser.binding, browser.issuer}, {}, {});
+  });
+  Q4T_CHECK(wire.starts_with("HTTP/1.1 503") &&
+            wire.contains("X-Should-Retry: false\r\n") &&
+            wire.contains("chatkit_turn_outcome_unknown") &&
+            !wire.contains("text/event-stream"));
+  Q4T_CHECK(Wait([&] { return browser.jobs.Health().owned == 0; }) &&
+            browser.fixture.clients.Usage(0).data_active == 0);
+  return true;
+}
+
+Q4T_TEST(chatkit_disconnected_browser_releases_its_running_turn) {
+  std::atomic<bool> entered{false};
+  std::string id;
+  BrowserFixture browser(R"({"model":"cpu"})", [&](ResponsesJobs::Job& job) {
+    id = job.run->Id();
+    entered = true;
+    while (!job.control->Cancelled()) std::this_thread::sleep_for(1ms);
+  });
+  const auto request = Parse(R"({"type":"threads.create","params":{"input":{
+    "content":[{"type":"input_text","text":"Read the project record."}],
+    "attachments":[],"inference_options":{}}}})");
+  bool finished = false;
+  const auto wire = Exchange(
+      [&](int fd) {
+        auto* http = detail::HttpResponseContext::Current(fd);
+        http->SetKeepAlive(true);
+        auto access = Access();
+        access.cancelled = [fd] { return detail::ClientConnectionFailed(fd); };
+        browser.Serve(fd, request, browser.secret, access);
+        finished = http->FinishResponse();
+      },
+      [&](std::string_view received) {
+        return received.contains("stream_options") &&
+               Wait([&] { return entered.load(); });
+      });
+  Q4T_CHECK(entered && wire.contains("thread.created") && !finished &&
+            !wire.contains("\"type\":\"error\""));
+  Q4T_CHECK(Wait([&] { return browser.jobs.Health().owned == 0; }));
+  const auto saved = ResponsesState(browser.objects).Retrieve(id, Access());
+  Q4T_CHECK(Ok(saved) && saved.value.GetString("status") == "cancelled" &&
+            browser.fixture.clients.Usage(0).data_active == 0);
   return true;
 }
 

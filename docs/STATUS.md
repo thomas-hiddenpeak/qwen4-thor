@@ -1,5 +1,9 @@
 # 当前状态（2026-12-09）
 
+ChatKit 浏览器请求在作业已接收后超时或遇到服务停止时，会在仍可写的连接上返回一次终态，并提示先查看线程。已发送响应头时使用 ChatKit SSE 错误，尚未发送响应头时使用禁止自动重试的 HTTP 错误。Thor 的 9 项 CPU 检查全部通过。回环 TCP 对照保留了旧版两次截断，修复版两次都在原连接完成了下一条请求。同一客户的排队作业正常完成，原作业取消并归还配额。此项为接入层源码验收，设备发行状态另行登记。 [原始 HTTP 帧、作业状态与复核程序](evidence/serve-chatkit-browser-deadline-20261209/observations.json)
+
+ChatKit 浏览器超时修复已同步到服务审计清单。1,426 份源码记录和 41 项反例检查通过，9 项定向测试对应的服务与测试源码摘要保持一致。 [审计检查器](../tools/serve_audit/check_inventory.py)
+
 两份 ChatKit 封包从各自的 `q4t service run` 入口完成了实际工具回填。主包和回退包各启动一次模型，各用原调用 ID 回填设备登记号 736；本客户历史与最终答案一致，异客户读取均返回 404。14 条 HTTP 请求和 4 次生成完成后，两个服务正常停止，端口与 GPU 均已释放。 [封包业务与清理证据](evidence/serve-chatkit-content-terminal-20261209/managed.json)
 
 服务审计清单现已绑定 ChatKit 主包和回退包实际使用的容量验收读取器。Thor 上对 1,426 份源码和 41 项清单反例的检查均已通过。 [服务审计清单](../tools/serve_audit/inventory.json)
