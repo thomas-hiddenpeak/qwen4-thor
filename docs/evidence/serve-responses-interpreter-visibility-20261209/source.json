@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "base": "e0bc445eeb0526d0e89602dc6b741c7a9231cfbb",
+  "result": "targeted_host_passed",
+  "protocol_sources": [
+    {
+      "path": "src/server/responses_file_search_view.cpp",
+      "previous_sha256": "3bd215f7a10b6dd32440702190803dbacd8df1c98610320187fa9b61328620c0",
+      "candidate_sha256": "18c8f68ceb9f648f2b3367e10e21171a36174d47f38076cce9006fd2e0905149"
+    },
+    {
+      "path": "src/server/responses_execution_compaction.cpp",
+      "previous_sha256": "abc07109c2fa41fbea081090f83602b83d484a2f0a475bc536ce9fd336a5be34",
+      "candidate_sha256": "69b511da3cca4fdacb910be7b48a8966611c2b9eb80b8edd6244293283395ad9"
+    }
+  ],
+  "regression": {
+    "test": "responses_interpreter_outputs_follow_each_readers_include",
+    "path": "tests/server_responses_api_test.cpp",
+    "file_sha256": "a650d983106cddd8bc0e19881a5d9ee2bd2bf5fc4696e0b9ce476bf06b283ef4",
+    "old_failure": "Default live output-item event exposed the typed logs from print(6 * 7).",
+    "baseline": "baseline.txt",
+    "execution": "Four isolated CPU Python calls, with generated tool deltas passed to the native Responses execution path.",
+    "inputs": [
+      "print(6 * 7)",
+      "1 / 0"
+    ],
+    "include_on_create": [
+      false,
+      true
+    ],
+    "include_on_read": [
+      false,
+      true
+    ],
+    "observed_logs": [
+      "42\n",
+      "ZeroDivisionError"
+    ],
+    "surfaces": [
+      "direct JSON serialization",
+      "live item and terminal SSE",
+      "stored JSON",
+      "stored SSE replay"
+    ],
+    "durable_outputs": "Original item logs and call status retained for both request selections."
+  },
+  "host_tests": [
+    "responses_interpreter_outputs_follow_each_readers_include",
+    "responses_web_include_projects_json_sse_and_stored_replay",
+    "responses_native_search_projection_keeps_full_durable_evidence",
+    "responses_read_repeated_include_projects_once_on_stored_routes",
+    "hosted_python_worker_reads_skill_and_writes_scoped_result",
+    "responses_parallel_function_names_match_live_and_retained_events",
+    "responses_legacy_stream_text_is_rendered_for_each_reader"
+  ],
+  "host_log": "targeted.txt",
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1426,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "model_starts": 0,
+  "native_http": "pending",
+  "device_publication": "pending"
+}

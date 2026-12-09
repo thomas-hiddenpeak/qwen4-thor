@@ -1,0 +1,4 @@
+  CHECK failed: (item_events.find(log_field) != item_events.npos) == include (line 158)
+  CHECK failed: check_call(include, false) (line 189)
+[FAIL] responses_interpreter_outputs_follow_each_readers_include
+1 tests, 0 passed, 1 failed, 0 skipped

@@ -18,13 +18,17 @@ bool Includes(const ResponsesEnvelope& envelope, std::string_view field) {
   return false;
 }
 void HideResult(Json* item, const ResponsesEnvelope& envelope) {
-  if (!Includes(envelope, "file_search_call.results") &&
-      item->GetString("type") == "file_search_call" && item->Has("results"))
+  const auto type = item->GetString("type");
+  if (type == "file_search_call" && item->Has("results") &&
+      !Includes(envelope, "file_search_call.results"))
     Set(item, "results", Json());
-  if (!Includes(envelope, "web_search_call.action.sources") &&
-      item->GetString("type") == "web_search_call" && item->Has("action"))
+  if (type == "web_search_call" && item->Has("action") &&
+      !Includes(envelope, "web_search_call.action.sources"))
     std::erase_if(Field(*item, "action").object,
                   [](const auto& field) { return field.first == "sources"; });
+  if (type == "code_interpreter_call" && item->Has("outputs") &&
+      !Includes(envelope, "code_interpreter_call.outputs"))
+    Set(item, "outputs", Json());
 }
 void HideResponse(Json* response, const ResponsesEnvelope& envelope) {
   if (response->GetArray("output"))
@@ -47,6 +51,8 @@ std::string ResponsesExecution::PublicWire(std::string_view wire) const {
   const bool hide_files = !Includes(envelope_, "file_search_call.results");
   const bool hide_sources =
       !Includes(envelope_, "web_search_call.action.sources");
+  const bool hide_interpreter =
+      !Includes(envelope_, "code_interpreter_call.outputs");
   const auto project = [&](std::string_view frames) {
     const auto has = [&](std::string_view key) {
       return frames.find(key) != frames.npos;
@@ -58,7 +64,8 @@ std::string ResponsesExecution::PublicWire(std::string_view wire) const {
                             has("event: response.incomplete\r\n") ||
                             has("event: response.failed\r\n"))) ||
            (hide_files && has("\"file_search_call\"")) ||
-           (hide_sources && has("\"web_search_call\""));
+           (hide_sources && has("\"web_search_call\"")) ||
+           (hide_interpreter && has("\"code_interpreter_call\""));
   };
   if (!project(wire)) return std::string(wire);
   std::string result;

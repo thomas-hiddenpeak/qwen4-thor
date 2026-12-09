@@ -167,9 +167,7 @@ ObjectReply ResponsesExecution::CommitConversationCompaction(
 }
 
 std::string ResponsesExecution::ResultJson() const {
-  if (!standalone_compaction_)
-    return HasFileSearch() || HasWebSearch() ? OutputJson(PublicResponse())
-                                            : output_.Json();
+  if (!standalone_compaction_) return OutputJson(PublicResponse());
   const auto& snapshot = output_.Snapshot();
   // Only publish this projection after the same terminal/usage checks as
   // ordinary generation. The original full input is never returned as memory.
