@@ -212,6 +212,8 @@ git archive --format=tar 496476d466202d9db780850e71806067a81db1c1 -- LICENSE \
 sha256sum q4t-responses-terminal-client.tar.gz
 ```
 
+Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [原生服务验收](evidence/serve-responses-terminal-readers-20261209/business.json)
+
 ## Live 录音下载及标准响应头
 
 临时 503 给出至少一秒的等待时间。Python 3.42.1、3.55.1 和 Node 7.47.0 可通过 Live 资源方法下载；矩阵中的三个较早版本使用公开的通用 GET。六版均通过原生报文回放取得同一 WAV。[客户端记录](evidence/serve-sdk-method-matrix-20261127/recording-download-retries.json)
