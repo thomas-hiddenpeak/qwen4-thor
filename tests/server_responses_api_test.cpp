@@ -15,6 +15,7 @@
 #include "q4t/server/lifetime.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_execution.h"
+#include "q4t/server/responses_python.h"
 #include "q4t/test.h"
 
 namespace {
@@ -108,6 +109,89 @@ ObjectReply Read(ObjectStore& objects, std::string method, std::string target,
   ResponsesReplay local;
   return ReadResponsesState(objects, plan, access, replay ? replay : &local);
 }
+
+Q4T_TEST(responses_interpreter_outputs_follow_each_readers_include) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.structured = true;
+  const auto check_call = [&](bool include, bool failed) {
+    ResponsesExecution run(objects);
+    auto request = Parse(R"({"input":"calculate","stream":true,"store":true,
+      "tools":[{"type":"code_interpreter","container":{"type":"auto"}}],
+      "tool_choice":{"type":"code_interpreter"}})");
+    if (include)
+      request.object.emplace_back(
+          "include", Parse(R"(["code_interpreter_call.outputs"])"));
+    Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+    std::string wire;
+    Q4T_CHECK(Ok(run.Begin(&wire)));
+    ResponseDelta call;
+    call.kind = ResponseDelta::Kind::kTool;
+    call.call = {0, "call_calc", kPythonToolName,
+                 failed ? R"({"code":"1 / 0"})"
+                        : R"json({"code":"print(6 * 7)"})json"};
+    Q4T_CHECK(run.Append(call, "null", &wire));
+    std::string item_events;
+    Q4T_CHECK(Ok(run.RunPython(1, [&](const std::string& part) {
+      item_events += run.PublicWire(part);
+      return true;
+    })));
+    ResponsesGenerationPlan next;
+    Q4T_CHECK(Ok(run.ContinueFileSearch(20, config, {}, &next)));
+    ResponseDelta text;
+    text.kind = ResponseDelta::Kind::kContent;
+    text.text = "calculated";
+    Q4T_CHECK(run.Append(text, "null", &wire));
+    Q4T_CHECK(Ok(run.Finish(false, 0, {12, 0, 4, 0}, 43, &wire)));
+    const auto& canonical =
+        run.Output().Snapshot().GetArray("output")->array[0];
+    const auto* logs = canonical.GetArray("outputs");
+    Q4T_CHECK(logs && logs->array.size() == 1);
+    Q4T_CHECK(canonical.GetString("status") ==
+              (failed ? "failed" : "completed"));
+    const auto content = logs->array[0].GetString("logs");
+    Q4T_CHECK(failed ? content.find("ZeroDivisionError") != content.npos
+                     : content == "42\n");
+    const auto log_field = failed ? "ZeroDivisionError" : R"("logs":"42\n")";
+    Q4T_CHECK((item_events.find(log_field) != item_events.npos) == include);
+    Q4T_CHECK((run.PublicWire(wire).find(log_field) != wire.npos) == include);
+    const auto live = Parse(run.ResultJson());
+    Q4T_CHECK(OutputJson(live) == OutputJson(run.PublicResponse()));
+    const auto path = "/v1/responses/" + run.Id();
+    for (bool read_logs : {false, true}) {
+      const std::string query =
+          read_logs ? "?include[]=code_interpreter_call.outputs" : "";
+      auto get = Read(objects, "GET", path + query);
+      Q4T_CHECK(Ok(get));
+      const auto& stored = get.value.GetArray("output")->array[0];
+      const auto* values = stored.Find("outputs");
+      Q4T_CHECK(stored.GetString("id") == canonical.GetString("id") &&
+                stored.GetString("code") == canonical.GetString("code") &&
+                stored.GetString("status") == canonical.GetString("status") &&
+                values &&
+                (read_logs ? OutputJson(*values) == OutputJson(*logs)
+                           : values->IsNull()));
+      if (read_logs == include)
+        Q4T_CHECK(OutputJson(live.GetArray("output")->array[0]) ==
+                  OutputJson(stored));
+      ResponsesReplay replay;
+      const auto stream =
+          path + query + (read_logs ? "&" : "?") + "stream=true";
+      Q4T_CHECK(Ok(Read(objects, "GET", stream, &replay)));
+      Q4T_CHECK(replay.terminal &&
+                (replay.wire.find(log_field) != replay.wire.npos) == read_logs);
+    }
+    return true;
+  };
+  for (bool include : {false, true}) {
+    Q4T_CHECK(check_call(include, false));
+    Q4T_CHECK(check_call(include, true));
+  }
+  return true;
+}
+
 std::string Receive(int fd) {
   std::string wire;
   char bytes[4096];

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+Responses 代码解释器现在按每次请求的 `include` 返回运行日志。已在旧版复现默认 SSE 返回 Python 打印结果，修复后正常执行与 Python 异常在即时 JSON、SSE 及按 ID 重读中都遵循调用方选择。有权读取响应的客户端可稍后显式取回完整日志。Thor 上 7 项定向 CPU 检查通过，原生 HTTP 业务与设备登记待验。 [复现与定向验证](evidence/serve-responses-interpreter-visibility-20261209/source.json)
+
 主包与独立回退包均完成了跨 SDK 的项目发行记录查询。每包由 Python 接收工具调用，Node 回填真实记录并读回发行号 728，随后按响应 ID 取回相同的完整输出。两包共启动 2 次模型、执行 6 个 HTTP 请求，读取器随设备默认包的登记仍待完成。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
 
 Responses 客户端可从成功、失败和截断流取回原始终态，也能在写入结果未知时保留错误码和取回提示。四版 Python 和两版 Node 通过 80 次本机 HTTP 回放，模型启动 0 次。另从主包、独立回退包、可单独分发的客户端各执行 80 次同样的回放。四组结果逐字节一致。独立包已可使用，设备默认包登记另行记录。 [终态与错误](evidence/serve-responses-terminal-readers-20261209/receipt.json) · [分发与校验](evidence/serve-responses-terminal-readers-20261209/distribution.json)
