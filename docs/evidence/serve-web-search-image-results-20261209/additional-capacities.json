@@ -1,0 +1,144 @@
+{
+  "scope": "Complementary primary and light capacity runs at the native TLS ingress",
+  "models": 2,
+  "responses": 2,
+  "https": 6,
+  "source_revision": 732,
+  "strict_gpu_samples": 94,
+  "lease": "521c986003ec83c5a7156eaa53d29bd627a10cccde9dde98bf16cc9e96331cf3",
+  "protected_files": 20,
+  "rows": {
+    "primary": {
+      "capacity": "light",
+      "binary": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
+      "protocol": "a6c2a5836b18e0b32d58201dce5ced715b8d1f60f43f73048a593606b96743b4",
+      "generated": "732",
+      "selected": {
+        "type": "image_result",
+        "image_url": "http://127.0.0.1:33837/project/original.png",
+        "source_website_url": "http://127.0.0.1:33837/project/release",
+        "caption": "q4t Thor release verification image for revision 732"
+      },
+      "peer": 404,
+      "origin": {
+        "registration": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+        "revision": 732,
+        "html_sha256": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522",
+        "image_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+        "image_repo_path": "tests/fixtures/file_images/original.png",
+        "visits": [
+          "/project/release"
+        ]
+      },
+      "exchanges": [
+        {
+          "label": "create",
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "request_id": "req-1ddf8c8e5489c087588348b1bad46256",
+          "content_type": "text/event-stream",
+          "bytes": 7969,
+          "sha256": "396bce2f105de904333e0f73dfb80ee4638a407c0158d87cce6dc237692fe703"
+        },
+        {
+          "label": "get-default",
+          "method": "GET",
+          "path": "/v1/responses/resp_8133cee0b521e6c7d64fd33f5f4cb4d1",
+          "status": 200,
+          "request_id": "req-e26dffe3798d417d554dbe71ffe703f4",
+          "content_type": "application/json",
+          "bytes": 1644,
+          "sha256": "f828cec76df986e9ada42baae196271f11aaed932bf34af9bf758623990d6a42"
+        },
+        {
+          "label": "peer-get",
+          "method": "GET",
+          "path": "/v1/responses/resp_8133cee0b521e6c7d64fd33f5f4cb4d1?include%5B%5D=web_search_call.results",
+          "status": 404,
+          "request_id": "req-d4559e4eab87a44571b0a9e2feac7804",
+          "content_type": "application/json",
+          "bytes": 110,
+          "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+        }
+      ]
+    },
+    "fallback": {
+      "capacity": "primary",
+      "binary": "f2d38697a5d7c6b0711d240bb804d6dbd63e9e5b6dc16b8bfb7ddc5ec17ce731",
+      "protocol": "4c4bd607d0c026ce343ec5474e73abe052f5fd4f6ac018dc882cd4eca0930eae",
+      "generated": "732",
+      "selected": {
+        "type": "image_result",
+        "image_url": "http://127.0.0.1:37445/project/original.png",
+        "source_website_url": "http://127.0.0.1:37445/project/release",
+        "caption": "q4t Thor release verification image for revision 732"
+      },
+      "peer": 404,
+      "origin": {
+        "registration": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+        "revision": 732,
+        "html_sha256": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522",
+        "image_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+        "image_repo_path": "tests/fixtures/file_images/original.png",
+        "visits": [
+          "/project/release"
+        ]
+      },
+      "exchanges": [
+        {
+          "label": "create",
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "request_id": "req-fd938781df3481a79e4e737e0d2650e0",
+          "content_type": "application/json",
+          "bytes": 1865,
+          "sha256": "02863dafc9593326012aac84ed45106ca5c036b8eadee408d1a9de31ba7d0946"
+        },
+        {
+          "label": "get-default",
+          "method": "GET",
+          "path": "/v1/responses/resp_9840fe5c1f0d89429864d9e6b4dbd024",
+          "status": 200,
+          "request_id": "req-ce55cfef2eebe5d6551f68f78841b2fa",
+          "content_type": "application/json",
+          "bytes": 1644,
+          "sha256": "c4197bb9ab130578c41336ab2f02349a6800e764812b62b578e20bf3876b4eb0"
+        },
+        {
+          "label": "peer-get",
+          "method": "GET",
+          "path": "/v1/responses/resp_9840fe5c1f0d89429864d9e6b4dbd024?include%5B%5D=web_search_call.results",
+          "status": 404,
+          "request_id": "req-75af572bf7ba6cbd43d7ac2e26832236",
+          "content_type": "application/json",
+          "bytes": 110,
+          "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+        }
+      ]
+    }
+  },
+  "archive": {
+    "sha256": "ed7e6f32d06db1a8f7053bfe888561187243bb56f0802cb44233c2450b151847",
+    "members": {
+      "fallback/create.request.json": "6ff43851985063b04f863f52dad62e31e43655c033f552a94ebf91aac9f39956",
+      "fallback/create.wire": "02863dafc9593326012aac84ed45106ca5c036b8eadee408d1a9de31ba7d0946",
+      "fallback/get-default.wire": "c4197bb9ab130578c41336ab2f02349a6800e764812b62b578e20bf3876b4eb0",
+      "fallback/peer-get.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "fallback/project-page.html": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522",
+      "primary/create.request.json": "81be19796445304d6fd779ca27f7c46b331d81f8741c8fdc97aa84878355301b",
+      "primary/create.wire": "396bce2f105de904333e0f73dfb80ee4638a407c0158d87cce6dc237692fe703",
+      "primary/get-default.wire": "f828cec76df986e9ada42baae196271f11aaed932bf34af9bf758623990d6a42",
+      "primary/peer-get.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "primary/project-page.html": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522"
+    }
+  },
+  "total_native": {
+    "model_starts": 4,
+    "model_requests": 4,
+    "https": 28,
+    "strict_gpu_samples": 193,
+    "capacity_pairs": 4
+  }
+}

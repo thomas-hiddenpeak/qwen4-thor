@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A08、A11、A12 的网页图片选择已通过主程序和独立回退程序的两档容量实测。四次生成均答出实际发行号 732。原始图片、会话和权限归属已在 28 个 HTTPS 请求内复核。发行登记单独跟进。 [原始 HTTPS 回包与六版 SDK](evidence/serve-web-search-image-results-20261209/business.json) · [两档容量记录](evidence/serve-web-search-image-results-20261209/additional-capacities.json)
+
 A07、A08、A11、A12 已补齐 `web_search_call.results` 的选择与历史回读。源页列表与图片结果可以独立请求。已保存旧版缺失结果的失败记录、20 项 CPU 用例和六版 SDK 的回包。原生模型业务与设备登记继续跟进。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json)
 
 合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计事件矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [来源与缺项](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)

@@ -1,0 +1,55 @@
+{
+  "engines": {
+    "primary": {
+      "source": "39ff3a09f48f78707654cf7b1ce890a6d5d12aa3",
+      "previous_source": "afdf415d4cc021eee96e6cec12618231143ac953",
+      "binary": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
+      "previous_binary": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+      "protocol": "a6c2a5836b18e0b32d58201dce5ced715b8d1f60f43f73048a593606b96743b4",
+      "protocol_inputs": 1124,
+      "inputs_sha256": "e4f02f4e460d79d711f23d08242a9a8511270590ced12f561eac210dfd033310",
+      "options_source_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "changed": {
+        "include/q4t/server/conversation_state.h": "aab1438aab79422aebf2f7707775f2dd08b6a5c0652f35b72d719386a6312cc7",
+        "include/q4t/server/responses_state.h": "64b2f670f07ef41513fdb6b96dd498a619a114269b0edc16039058700f86681d",
+        "include/q4t/server/responses_web_search.h": "8d496383b392130eb763a5a5c7d3eace34f8167f182a904b8bc10c80bf3d03e8",
+        "src/server/chat_capabilities.cpp": "a0311b6ba20fac3154789ca425a9419b1ba71980851f87351beb956e14b66ed2",
+        "src/server/contracts/openai_item_types_v1.json": "a5948626a294bd059866d5dc12a3f3e0c8be2d791d36c4284a6493c605405f4a",
+        "src/server/conversation_state.cpp": "ce7d7f0f9bdd16cf2e74a3be2f44888de0aec6aee0aec1082bdb7ed7d2451a4d",
+        "src/server/responses_api.cpp": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9",
+        "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
+        "src/server/responses_state.cpp": "3eaeed00e9b494ab1a711bae4adbc388419343fe1d59e3488a2ab5608b131907",
+        "src/server/responses_web_context.cpp": "b74ebb191d60ef4a95a2b5af8c963e703c58fc848e13c79c262b298f7f8ed04d"
+      },
+      "models_started": 0
+    },
+    "fallback": {
+      "source": "8ab18a9da4b7aaa007e9939499f3bfa6a5550efc",
+      "previous_source": "5419fae1a72ceef99a98f2ab8eaa9df5ead4b95b",
+      "binary": "f2d38697a5d7c6b0711d240bb804d6dbd63e9e5b6dc16b8bfb7ddc5ec17ce731",
+      "previous_binary": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+      "protocol": "4c4bd607d0c026ce343ec5474e73abe052f5fd4f6ac018dc882cd4eca0930eae",
+      "protocol_inputs": 1124,
+      "inputs_sha256": "ffc87c347e30dbf6326b257a26a17ec67edf6819d4328ee46ff748fbf1ab0e7a",
+      "options_source_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "changed": {
+        "include/q4t/server/conversation_state.h": "aab1438aab79422aebf2f7707775f2dd08b6a5c0652f35b72d719386a6312cc7",
+        "include/q4t/server/responses_state.h": "64b2f670f07ef41513fdb6b96dd498a619a114269b0edc16039058700f86681d",
+        "include/q4t/server/responses_web_search.h": "8d496383b392130eb763a5a5c7d3eace34f8167f182a904b8bc10c80bf3d03e8",
+        "src/server/chat_capabilities.cpp": "a0311b6ba20fac3154789ca425a9419b1ba71980851f87351beb956e14b66ed2",
+        "src/server/contracts/openai_item_types_v1.json": "a5948626a294bd059866d5dc12a3f3e0c8be2d791d36c4284a6493c605405f4a",
+        "src/server/conversation_state.cpp": "ce7d7f0f9bdd16cf2e74a3be2f44888de0aec6aee0aec1082bdb7ed7d2451a4d",
+        "src/server/responses_api.cpp": "176ae3eb8d72a93791a8e7c9e2eb50084de0fa11f0ce234a32a65058020e3bf9",
+        "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
+        "src/server/responses_state.cpp": "3eaeed00e9b494ab1a711bae4adbc388419343fe1d59e3488a2ab5608b131907",
+        "src/server/responses_web_context.cpp": "b74ebb191d60ef4a95a2b5af8c963e703c58fc848e13c79c262b298f7f8ed04d"
+      },
+      "models_started": 0
+    }
+  },
+  "base_source": "afdf415d4cc021eee96e6cec12618231143ac953",
+  "provided_fallback_prerequisite": "5419fae1a72ceef99a98f2ab8eaa9df5ead4b95b",
+  "fallback_source": "8ab18a9da4b7aaa007e9939499f3bfa6a5550efc",
+  "fallback_bundle_sha256": "87d1a1088e2ea14525d6478f822b9674d3d8e89d6d4af9ad3f0afee5f61abd5b",
+  "model_starts_during_build": 0
+}

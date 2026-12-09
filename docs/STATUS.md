@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+主程序和独立回退程序都通过原生 TLS 检索了按 Thor 实际登记生成的项目页面，取回真实测试图片的 URL、页址与说明，并回答发行号 732。四个程序与容量组合共启动 4 次模型、完成 28 个 HTTPS 请求，每次跨客户读取均返回 404。默认读取隐藏图片，后续显式读取、会话历史和 SSE 重放均可取回。读取历史期间来源站未收到重复访问。六版官方 SDK 另对原始 SSE 完成 24 次回放、逐字段核对 384 帧。设备默认包待登记。 [原始 HTTPS 回包与六版 SDK](evidence/serve-web-search-image-results-20261209/business.json) · [两档容量记录](evidence/serve-web-search-image-results-20261209/additional-capacities.json)
+
 Responses 网页检索的图片现在由每次读取的 `include` 决定。授权客户可在创建、按 ID 查询、SSE 重放及会话历史中取得实际检索到的图片 URL、来源页与已有说明。Thor 上 20 项定向 CPU 检查通过，六版官方 SDK 用 12 次本机 HTTP 回放逐字段核对了 180 帧。本阶段模型启动为零，设备发行待验。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json)
 
 合并可选 MCP 目录故障和代码解释器的原始事件后，六版 SDK 的 354 个对照项中，59 种事件有 44 种保留直接 SSE、49 种有实测记录。10 种仍缺实测回包。 [累计事件矩阵](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [来源与缺项](evidence/serve-responses-interpreter-visibility-20261209/events/combined.json)

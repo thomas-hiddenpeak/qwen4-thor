@@ -1,0 +1,392 @@
+{
+  "scope": "Bounded native Responses project image search through two native TLS services",
+  "model_starts": 2,
+  "generations": 2,
+  "https": 22,
+  "actual_registry": 732,
+  "publication_sha256": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+  "rows": {
+    "primary": {
+      "capacity": "primary",
+      "engine": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
+      "config_protocol": "a6c2a5836b18e0b32d58201dce5ced715b8d1f60f43f73048a593606b96743b4",
+      "sdk": "6.34.0",
+      "revision": 732,
+      "answer": "732",
+      "origin": {
+        "registration": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+        "revision": 732,
+        "html_sha256": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522",
+        "image_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+        "image_repo_path": "tests/fixtures/file_images/original.png",
+        "visits": [
+          "/project/release"
+        ]
+      },
+      "observed": {
+        "status": "PASS",
+        "role": "primary",
+        "version": "6.34.0",
+        "revision": "732",
+        "answer": "732",
+        "verbatim_answer": "732",
+        "id": "resp_2ad0c02f364b294cb50fc3e767842bfc",
+        "call": "ws_8949a254c24fe2b97b62850e239a7770",
+        "conversation": "conv_b9974fae3d27c09a474cd5badf128753",
+        "image": {
+          "type": "image_result",
+          "image_url": "http://127.0.0.1:45203/project/original.png",
+          "source_website_url": "http://127.0.0.1:45203/project/release",
+          "caption": "q4t Thor release verification image for revision 732"
+        },
+        "sourceHash": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+        "sourceVisits": [
+          "/project/release"
+        ],
+        "live": {
+          "stream": false,
+          "visible": false,
+          "events": 0
+        },
+        "reads": [
+          {
+            "selected": false,
+            "count": 16
+          },
+          {
+            "selected": true,
+            "count": 16
+          }
+        ],
+        "exchanges": [
+          {
+            "label": "conversation-create",
+            "method": "POST",
+            "path": "/v1/conversations",
+            "status": 200,
+            "request_id": "req-153e22d96cbc726bc2d1cd376c6e1101",
+            "content_type": "application/json",
+            "bytes": 108,
+            "sha256": "eb7e4db352800a72b7a07f0f68ccaa1709744cdc2534c022f3bfc3f623c007ce"
+          },
+          {
+            "label": "create",
+            "method": "POST",
+            "path": "/v1/responses",
+            "status": 200,
+            "request_id": "req-a43ff0ba620d50a3cf355050000b18ad",
+            "content_type": "application/json",
+            "bytes": 1706,
+            "sha256": "a039dc3329f4efb66c069036e9df22052007f274adf5e3a1fbcca9b472a91ce4"
+          },
+          {
+            "label": "get-default",
+            "method": "GET",
+            "path": "/v1/responses/resp_2ad0c02f364b294cb50fc3e767842bfc",
+            "status": 200,
+            "request_id": "req-9edf9f82b2a8bda510b95509a7f7855c",
+            "content_type": "application/json",
+            "bytes": 1706,
+            "sha256": "a039dc3329f4efb66c069036e9df22052007f274adf5e3a1fbcca9b472a91ce4"
+          },
+          {
+            "label": "replay-default",
+            "method": "GET",
+            "path": "/v1/responses/resp_2ad0c02f364b294cb50fc3e767842bfc?stream=true",
+            "status": 200,
+            "request_id": "req-2ae618a264d1a550a30fa089859fba80",
+            "content_type": "text/event-stream",
+            "bytes": 7969,
+            "sha256": "abc6b847fd0d1d914841fa3a95fc9d7849ae3e1fd2fcc22c536e32835edf66f6"
+          },
+          {
+            "label": "get-included",
+            "method": "GET",
+            "path": "/v1/responses/resp_2ad0c02f364b294cb50fc3e767842bfc?include%5B%5D=web_search_call.results",
+            "status": 200,
+            "request_id": "req-4ac9686b8688970931f643bc38dc1122",
+            "content_type": "application/json",
+            "bytes": 1927,
+            "sha256": "4638d981b7262b7eb1f3c07c60ec2275e0cc0cda8abc944fb5eba1a4a9ceba5a"
+          },
+          {
+            "label": "replay-included",
+            "method": "GET",
+            "path": "/v1/responses/resp_2ad0c02f364b294cb50fc3e767842bfc?include%5B%5D=web_search_call.results&stream=true",
+            "status": 200,
+            "request_id": "req-4bae63230878fc9e31b64b520b62fefa",
+            "content_type": "text/event-stream",
+            "bytes": 8411,
+            "sha256": "30429e4b5656e0870496eba540577e80107eea89fba3ff0d5be5cfb430baa900"
+          },
+          {
+            "label": "sources-only",
+            "method": "GET",
+            "path": "/v1/responses/resp_2ad0c02f364b294cb50fc3e767842bfc?include%5B%5D=web_search_call.action.sources",
+            "status": 200,
+            "request_id": "req-d542a21145498c018a275e659504f635",
+            "content_type": "application/json",
+            "bytes": 1780,
+            "sha256": "39cea3d328877ae13cb763c0636f43f5fc52eca2055d2553138525cf4babf2a8"
+          },
+          {
+            "label": "conversation-list-included",
+            "method": "GET",
+            "path": "/v1/conversations/conv_b9974fae3d27c09a474cd5badf128753/items?limit=100&order=asc&include%5B%5D=web_search_call.results",
+            "status": 200,
+            "request_id": "req-ab366f7812f6aa6379ea4b9fdf1ec40e",
+            "content_type": "application/json",
+            "bytes": 983,
+            "sha256": "968ff5a25cdec441c8bcca29b0b04f52a7173b1fb8d2cf49074852b6cfc20e24"
+          },
+          {
+            "label": "conversation-list-default",
+            "method": "GET",
+            "path": "/v1/conversations/conv_b9974fae3d27c09a474cd5badf128753/items?limit=100&order=asc",
+            "status": 200,
+            "request_id": "req-2e850794b08e8704f8d4ada3d7974f69",
+            "content_type": "application/json",
+            "bytes": 762,
+            "sha256": "fb84da7162964469fd250f534e8a73d2bf57b46c1e72834bc62dffcd9819fa1e"
+          },
+          {
+            "label": "conversation-get",
+            "method": "GET",
+            "path": "/v1/conversations/conv_b9974fae3d27c09a474cd5badf128753/items/ws_8949a254c24fe2b97b62850e239a7770?include%5B%5D=web_search_call.results",
+            "status": 200,
+            "request_id": "req-e1164fb26d8722aea3604a9f40f4fe42",
+            "content_type": "application/json",
+            "bytes": 414,
+            "sha256": "de26534df5617c3298f02bed89c48e6f7740db732b8e2003b81cd4df94d1cb34"
+          },
+          {
+            "label": "peer-get",
+            "method": "GET",
+            "path": "/v1/responses/resp_2ad0c02f364b294cb50fc3e767842bfc?include%5B%5D=web_search_call.results",
+            "status": 404,
+            "request_id": "req-013a23205c34eebe70cfdcde02d49afd",
+            "content_type": "application/json",
+            "bytes": 110,
+            "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+          }
+        ]
+      }
+    },
+    "fallback": {
+      "capacity": "light",
+      "engine": "f2d38697a5d7c6b0711d240bb804d6dbd63e9e5b6dc16b8bfb7ddc5ec17ce731",
+      "config_protocol": "4c4bd607d0c026ce343ec5474e73abe052f5fd4f6ac018dc882cd4eca0930eae",
+      "sdk": "7.47.0",
+      "revision": 732,
+      "answer": "732",
+      "origin": {
+        "registration": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+        "revision": 732,
+        "html_sha256": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522",
+        "image_sha256": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
+        "image_repo_path": "tests/fixtures/file_images/original.png",
+        "visits": [
+          "/project/release"
+        ]
+      },
+      "observed": {
+        "status": "PASS",
+        "role": "fallback",
+        "version": "7.47.0",
+        "revision": "732",
+        "answer": "732",
+        "verbatim_answer": "732",
+        "id": "resp_5db2cf9fbabadf8d8720872b28095b5c",
+        "call": "ws_a3652f32b80b907aca057ac09c2a40e4",
+        "conversation": "conv_2da6ef9ddbfc8a28623c7b0e5ea2cd7c",
+        "image": {
+          "type": "image_result",
+          "image_url": "http://127.0.0.1:33449/project/original.png",
+          "source_website_url": "http://127.0.0.1:33449/project/release",
+          "caption": "q4t Thor release verification image for revision 732"
+        },
+        "sourceHash": "90342ae6f22afa1c99ba1c3d255ba9579bc7b7e65376b13d4fc6448a51db5baf",
+        "sourceVisits": [
+          "/project/release"
+        ],
+        "live": {
+          "stream": true,
+          "visible": true,
+          "events": 16
+        },
+        "reads": [
+          {
+            "selected": false,
+            "count": 16
+          },
+          {
+            "selected": true,
+            "count": 16
+          }
+        ],
+        "exchanges": [
+          {
+            "label": "conversation-create",
+            "method": "POST",
+            "path": "/v1/conversations",
+            "status": 200,
+            "request_id": "req-adf19057df23f4314cb0ea5ab1901f3e",
+            "content_type": "application/json",
+            "bytes": 108,
+            "sha256": "b789a4211b7abddf3883233bc4dc7983d82eff4364092108d754292138a381e1"
+          },
+          {
+            "label": "create",
+            "method": "POST",
+            "path": "/v1/responses",
+            "status": 200,
+            "request_id": "req-29f8167c189cbe2ee264863801e04dd1",
+            "content_type": "text/event-stream",
+            "bytes": 8135,
+            "sha256": "feee86e740a30336c06c0e12f15a2d9edf9451f2e5385aaa2157b00b57c585cd"
+          },
+          {
+            "label": "get-default",
+            "method": "GET",
+            "path": "/v1/responses/resp_5db2cf9fbabadf8d8720872b28095b5c",
+            "status": 200,
+            "request_id": "req-a464756f3991b411be1d2ab928623d3f",
+            "content_type": "application/json",
+            "bytes": 1706,
+            "sha256": "d39d5d7262a95707642e11e9a55f4e6a4ba047d6cc299173d1a1c1529a69c51a"
+          },
+          {
+            "label": "replay-default",
+            "method": "GET",
+            "path": "/v1/responses/resp_5db2cf9fbabadf8d8720872b28095b5c?stream=true",
+            "status": 200,
+            "request_id": "req-079e16e5f420174661764424c6f67d84",
+            "content_type": "text/event-stream",
+            "bytes": 7821,
+            "sha256": "31c6a1791b3f7ab266f5efd536a3516b1f3bd98cb5789aa8e417d313337869a9"
+          },
+          {
+            "label": "get-included",
+            "method": "GET",
+            "path": "/v1/responses/resp_5db2cf9fbabadf8d8720872b28095b5c?include%5B%5D=web_search_call.results",
+            "status": 200,
+            "request_id": "req-2567bf905f0f442428076a2a94d000b8",
+            "content_type": "application/json",
+            "bytes": 1927,
+            "sha256": "b2725bcdbfed53d5cb035b5bba2787580cb1c4988e0f6610f859ecdc913f1b90"
+          },
+          {
+            "label": "replay-included",
+            "method": "GET",
+            "path": "/v1/responses/resp_5db2cf9fbabadf8d8720872b28095b5c?include%5B%5D=web_search_call.results&stream=true",
+            "status": 200,
+            "request_id": "req-311b574f820fd9b9d588027917f3dd2d",
+            "content_type": "text/event-stream",
+            "bytes": 8391,
+            "sha256": "d2ff41430bc3131a882085ee4e41cdd32e80c00295ecfe91c23bd1bf7da1c194"
+          },
+          {
+            "label": "sources-only",
+            "method": "GET",
+            "path": "/v1/responses/resp_5db2cf9fbabadf8d8720872b28095b5c?include%5B%5D=web_search_call.action.sources",
+            "status": 200,
+            "request_id": "req-9fd0fe6dd4d0cf09dd0137f39853e06e",
+            "content_type": "application/json",
+            "bytes": 1780,
+            "sha256": "d35cbf7ac80fedb8a7062bc3a955ddb983acdda49168f67fabd877743cf250cc"
+          },
+          {
+            "label": "conversation-list-included",
+            "method": "GET",
+            "path": "/v1/conversations/conv_2da6ef9ddbfc8a28623c7b0e5ea2cd7c/items?limit=100&order=asc&include%5B%5D=web_search_call.results",
+            "status": 200,
+            "request_id": "req-281c8cc06dee7b638310fe84347eb5f0",
+            "content_type": "application/json",
+            "bytes": 983,
+            "sha256": "e788080a60f7cd26c01afcc39635befc6ee14f447f02ddae237106fe0b4b26a8"
+          },
+          {
+            "label": "conversation-list-default",
+            "method": "GET",
+            "path": "/v1/conversations/conv_2da6ef9ddbfc8a28623c7b0e5ea2cd7c/items?limit=100&order=asc",
+            "status": 200,
+            "request_id": "req-8ac8e55cf5ecb18850a3481c35065f09",
+            "content_type": "application/json",
+            "bytes": 762,
+            "sha256": "7afcba5334980c24296ddb90903e31b6f5e8b3e39d2fc41054629b18d6128b9b"
+          },
+          {
+            "label": "conversation-get",
+            "method": "GET",
+            "path": "/v1/conversations/conv_2da6ef9ddbfc8a28623c7b0e5ea2cd7c/items/ws_a3652f32b80b907aca057ac09c2a40e4?include%5B%5D=web_search_call.results",
+            "status": 200,
+            "request_id": "req-921650532bc886ff1c71b5bb3f0176c9",
+            "content_type": "application/json",
+            "bytes": 414,
+            "sha256": "66dd950b385dd5418f706c17ab41adff7420a48122d9407b62e198c32ef75d99"
+          },
+          {
+            "label": "peer-get",
+            "method": "GET",
+            "path": "/v1/responses/resp_5db2cf9fbabadf8d8720872b28095b5c?include%5B%5D=web_search_call.results",
+            "status": 404,
+            "request_id": "req-7d4cf464a4e7f72d0880cdeb6c3be0f3",
+            "content_type": "application/json",
+            "bytes": 110,
+            "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+          }
+        ]
+      }
+    }
+  },
+  "strict_gpu_samples": 99,
+  "lease_exit_sha256": "f15a22455fc66f672f9de71b1a2dc963d61304e49c1639378b2d93846d1c931b",
+  "protected": 20,
+  "released_ports": true,
+  "original_http": {
+    "sha256": "bd5035542a81e4c65e8c30e77636d3c68762e99ee0fcfc3d483d8e91f5ea691d",
+    "members": {
+      "primary/conversation-create.wire": "eb7e4db352800a72b7a07f0f68ccaa1709744cdc2534c022f3bfc3f623c007ce",
+      "primary/create.wire": "a039dc3329f4efb66c069036e9df22052007f274adf5e3a1fbcca9b472a91ce4",
+      "primary/get-default.wire": "a039dc3329f4efb66c069036e9df22052007f274adf5e3a1fbcca9b472a91ce4",
+      "primary/replay-default.wire": "abc6b847fd0d1d914841fa3a95fc9d7849ae3e1fd2fcc22c536e32835edf66f6",
+      "primary/get-included.wire": "4638d981b7262b7eb1f3c07c60ec2275e0cc0cda8abc944fb5eba1a4a9ceba5a",
+      "primary/replay-included.wire": "30429e4b5656e0870496eba540577e80107eea89fba3ff0d5be5cfb430baa900",
+      "primary/sources-only.wire": "39cea3d328877ae13cb763c0636f43f5fc52eca2055d2553138525cf4babf2a8",
+      "primary/conversation-list-included.wire": "968ff5a25cdec441c8bcca29b0b04f52a7173b1fb8d2cf49074852b6cfc20e24",
+      "primary/conversation-list-default.wire": "fb84da7162964469fd250f534e8a73d2bf57b46c1e72834bc62dffcd9819fa1e",
+      "primary/conversation-get.wire": "de26534df5617c3298f02bed89c48e6f7740db732b8e2003b81cd4df94d1cb34",
+      "primary/peer-get.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "primary/create.request.json": "100ac57a96054349724ad73d37893a84f6c6253816cd3d21f50f4f4c3e25288d",
+      "primary/project-page.html": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522",
+      "fallback/conversation-create.wire": "b789a4211b7abddf3883233bc4dc7983d82eff4364092108d754292138a381e1",
+      "fallback/create.wire": "feee86e740a30336c06c0e12f15a2d9edf9451f2e5385aaa2157b00b57c585cd",
+      "fallback/get-default.wire": "d39d5d7262a95707642e11e9a55f4e6a4ba047d6cc299173d1a1c1529a69c51a",
+      "fallback/replay-default.wire": "31c6a1791b3f7ab266f5efd536a3516b1f3bd98cb5789aa8e417d313337869a9",
+      "fallback/get-included.wire": "b2725bcdbfed53d5cb035b5bba2787580cb1c4988e0f6610f859ecdc913f1b90",
+      "fallback/replay-included.wire": "d2ff41430bc3131a882085ee4e41cdd32e80c00295ecfe91c23bd1bf7da1c194",
+      "fallback/sources-only.wire": "d35cbf7ac80fedb8a7062bc3a955ddb983acdda49168f67fabd877743cf250cc",
+      "fallback/conversation-list-included.wire": "e788080a60f7cd26c01afcc39635befc6ee14f447f02ddae237106fe0b4b26a8",
+      "fallback/conversation-list-default.wire": "7afcba5334980c24296ddb90903e31b6f5e8b3e39d2fc41054629b18d6128b9b",
+      "fallback/conversation-get.wire": "66dd950b385dd5418f706c17ab41adff7420a48122d9407b62e198c32ef75d99",
+      "fallback/peer-get.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "fallback/create.request.json": "d9a5d4962840dabe0504f02d8a3829118837f8aaa980977a798ba1c02c2ba78b",
+      "fallback/project-page.html": "d3aefccd535dc2c3014dd3f18214dcec7cf648e38c760e2b490a837cfaf4f522"
+    }
+  },
+  "sdk_replay": {
+    "versions": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "http": 24,
+    "frames": 384,
+    "models_started": 0,
+    "sha256": "178f34149d5e7d13def91bca3857426624b51ee058720dc710dea16b457a3582"
+  },
+  "release": "Candidate native business passed; sealed default and independent fallback registration remains to be performed"
+}
