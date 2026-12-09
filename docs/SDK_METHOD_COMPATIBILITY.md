@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+通过实际服务网关，Node 6.34.0 和 7.47.0 分别把真实网页图片搜索项写入会话，随后按 ID 取回图片。默认列表隐藏结果，另一客户凭自己的 Key 读取返回 404。两份客户端记录都保留原始响应。 [默认入口与服务回包](evidence/serve-web-search-image-results-20261209/managed.json) · [两份封包的来源与校验](evidence/serve-web-search-image-results-20261209/packages.json)
+
 四版 Python 和两版 Node SDK 已回放两份原生程序实际返回的图片检索流。24 次本机 HTTP 回放共 384 帧，逐字段比对了包含图片和默认隐藏两种结果。直接业务还覆盖两版 Node SDK 对 Responses 和 Conversations 的读取。 [原始 HTTPS 回包与六版 SDK](evidence/serve-web-search-image-results-20261209/business.json) · [两档容量记录](evidence/serve-web-search-image-results-20261209/additional-capacities.json)
 
 Responses 网页图片检索使用 `include=["web_search_call.results"]`。显式读取可取得 `image_result` 的图片 URL、来源页和已有说明。默认读取隐藏图片，`web_search_call.action.sources` 单独控制源页列表。四版 Python 和两版 Node SDK 均保留了服务发送的字段，原始 JSON 和 SSE 可按 SHA-256 复核。 [旧版复现、原始回包与 SDK 实测](evidence/serve-web-search-image-results-20261209/source.json) · [OpenAI 网页检索说明](https://developers.openai.com/api/docs/guides/tools-web-search?api-mode=responses)

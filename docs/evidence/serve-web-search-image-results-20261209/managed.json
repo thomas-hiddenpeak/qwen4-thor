@@ -1,0 +1,253 @@
+{
+  "scope": "Sealed q4t service run entrypoint with native gateway and default optional web policy",
+  "models": 2,
+  "http": 14,
+  "healthy_model_requests": 2,
+  "absent_source_errors": 2,
+  "foreign_get_404": 2,
+  "actual_registry": 732,
+  "strict_samples": 310,
+  "lease_sha256": "2241c07d978dad72cdb19bf8256b0e17d1c9d7835d54fe871db4c35dae98a1f0",
+  "protected_files": 20,
+  "roles": {
+    "primary": {
+      "sdk": "6.34.0",
+      "actual_image": [
+        {
+          "type": "image_result",
+          "image_url": "http://127.0.0.1:45203/project/original.png",
+          "source_website_url": "http://127.0.0.1:45203/project/release",
+          "caption": "q4t Thor release verification image for revision 732"
+        }
+      ],
+      "source_wire_sha256": "4638d981b7262b7eb1f3c07c60ec2275e0cc0cda8abc944fb5eba1a4a9ceba5a",
+      "exchanges": [
+        {
+          "label": "open-history",
+          "method": "POST",
+          "path": "/v1/conversations",
+          "status": 200,
+          "request_id": "req-9a25a0c559f10c41dcdb536e07371d4b",
+          "content_type": "application/json",
+          "bytes": 108,
+          "sha256": "59039d29994d1351e517f2babd9e40354358cad5d220dbcbaae4332c44659cbf"
+        },
+        {
+          "label": "import-search",
+          "method": "POST",
+          "path": "/v1/conversations/conv_de312f9a32f29681610da1927f84a0d8/items?include%5B%5D=web_search_call.results",
+          "status": 200,
+          "request_id": "req-8648eee680aefe85e03d46a208b6c2fd",
+          "content_type": "application/json",
+          "bytes": 555,
+          "sha256": "bc86911d3c6fdd25866a66fa7191cf8d45443d7bfafbca0fc8a040e6384fe384"
+        },
+        {
+          "label": "history-default",
+          "method": "GET",
+          "path": "/v1/conversations/conv_de312f9a32f29681610da1927f84a0d8/items?order=asc&limit=20",
+          "status": 200,
+          "request_id": "req-b01e16aaf22e1517b605fa6077d8d21c",
+          "content_type": "application/json",
+          "bytes": 349,
+          "sha256": "de8523bbb9786b2c699bc2c7b303faf8c585c14fe7f53985f8ea771b804cc6f3"
+        },
+        {
+          "label": "history-included",
+          "method": "GET",
+          "path": "/v1/conversations/conv_de312f9a32f29681610da1927f84a0d8/items/ws_8949a254c24fe2b97b62850e239a7770?include%5B%5D=web_search_call.results",
+          "status": 200,
+          "request_id": "req-3fc7e3770b93589332aab8a053f9a1c4",
+          "content_type": "application/json",
+          "bytes": 414,
+          "sha256": "de26534df5617c3298f02bed89c48e6f7740db732b8e2003b81cd4df94d1cb34"
+        },
+        {
+          "label": "history-peer",
+          "method": "GET",
+          "path": "/v1/conversations/conv_de312f9a32f29681610da1927f84a0d8/items/ws_8949a254c24fe2b97b62850e239a7770?include%5B%5D=web_search_call.results",
+          "status": 404,
+          "request_id": "req-497166f42d0609b060d89a8f4ad87283",
+          "content_type": "application/json",
+          "bytes": 110,
+          "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+        },
+        {
+          "label": "optional-search",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 503,
+          "request_id": "req-2f8e31c781be0d2a8c8d76e75df31403",
+          "content_type": "application/json",
+          "bytes": 142,
+          "sha256": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+        },
+        {
+          "label": "healthy-chat",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_id": "req-853ece6a634b287e29a103150c8c3744",
+          "content_type": "application/json",
+          "bytes": 335,
+          "sha256": "88374c0ff5e2261c7b61aabd15b1d2e886c5e617f21d459cbcfd5ea214283b46"
+        }
+      ],
+      "healthy_chat": "42",
+      "model_generation": 1,
+      "observed": {
+        "guardian_pid": 3027544,
+        "controller_pid": 3027550,
+        "gateway_pid": 3027547,
+        "model_pid": 3027561,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
+        "model_start_ticks": 498845071
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3027561,
+            498845071
+          ]
+        ],
+        "service_id": "f71f31e2-abec-4071-9a03-8b0b269464cf"
+      }
+    },
+    "fallback": {
+      "sdk": "7.47.0",
+      "actual_image": [
+        {
+          "type": "image_result",
+          "image_url": "http://127.0.0.1:33449/project/original.png",
+          "source_website_url": "http://127.0.0.1:33449/project/release",
+          "caption": "q4t Thor release verification image for revision 732"
+        }
+      ],
+      "source_wire_sha256": "b2725bcdbfed53d5cb035b5bba2787580cb1c4988e0f6610f859ecdc913f1b90",
+      "exchanges": [
+        {
+          "label": "open-history",
+          "method": "POST",
+          "path": "/v1/conversations",
+          "status": 200,
+          "request_id": "req-983293641b58911b7185a8249f4c51a1",
+          "content_type": "application/json",
+          "bytes": 108,
+          "sha256": "a5b87f21c9a14b2fe6cb5cc2672f7657e5e7730a8e3b84b3cbb8219ba69703ed"
+        },
+        {
+          "label": "import-search",
+          "method": "POST",
+          "path": "/v1/conversations/conv_cd320326d7f26af12eab90e309db3e1e/items?include%5B%5D=web_search_call.results",
+          "status": 200,
+          "request_id": "req-3c2ac5dd7e55700d3107cd9c74cc6466",
+          "content_type": "application/json",
+          "bytes": 555,
+          "sha256": "72bf57bc4f22b4c16397cce21650fbd84bbf374ebea059133b67d3f64661c0a3"
+        },
+        {
+          "label": "history-default",
+          "method": "GET",
+          "path": "/v1/conversations/conv_cd320326d7f26af12eab90e309db3e1e/items?order=asc&limit=20",
+          "status": 200,
+          "request_id": "req-cdbc0b9401a048a4fb6010fcf2e923dc",
+          "content_type": "application/json",
+          "bytes": 349,
+          "sha256": "42f42f85e789543a1c3e6f64fc9107c8ea0be7965008b9fb76c5ddc84a88d792"
+        },
+        {
+          "label": "history-included",
+          "method": "GET",
+          "path": "/v1/conversations/conv_cd320326d7f26af12eab90e309db3e1e/items/ws_a3652f32b80b907aca057ac09c2a40e4?include%5B%5D=web_search_call.results",
+          "status": 200,
+          "request_id": "req-cf7d2b581f9b95bcf731938aa75c6743",
+          "content_type": "application/json",
+          "bytes": 414,
+          "sha256": "66dd950b385dd5418f706c17ab41adff7420a48122d9407b62e198c32ef75d99"
+        },
+        {
+          "label": "history-peer",
+          "method": "GET",
+          "path": "/v1/conversations/conv_cd320326d7f26af12eab90e309db3e1e/items/ws_a3652f32b80b907aca057ac09c2a40e4?include%5B%5D=web_search_call.results",
+          "status": 404,
+          "request_id": "req-a9fd86e5cf95029d965ae061e9cec795",
+          "content_type": "application/json",
+          "bytes": 110,
+          "sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+        },
+        {
+          "label": "optional-search",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 503,
+          "request_id": "req-5f9662aa1f67f6e66b8d2b84407bf894",
+          "content_type": "application/json",
+          "bytes": 142,
+          "sha256": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+        },
+        {
+          "label": "healthy-chat",
+          "method": "POST",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "request_id": "req-0070bb0da1f1930736e4f7419db6a9a6",
+          "content_type": "application/json",
+          "bytes": 335,
+          "sha256": "6f69b032c9f92b261c533589ec6765e3785dc841498a293040643b7d2ced859f"
+        }
+      ],
+      "healthy_chat": "42",
+      "model_generation": 1,
+      "observed": {
+        "guardian_pid": 3026008,
+        "controller_pid": 3026024,
+        "gateway_pid": 3026021,
+        "model_pid": 3026347,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "f2d38697a5d7c6b0711d240bb804d6dbd63e9e5b6dc16b8bfb7ddc5ec17ce731",
+        "model_start_ticks": 498829220
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3026347,
+            498829220
+          ]
+        ],
+        "service_id": "cd32ff45-54c7-4188-9ef8-d2a1e2a69c0d"
+      }
+    }
+  },
+  "archive": {
+    "sha256": "30b5d863e9a69412ab75a1b90bf94bba3626fe48ec91cbc1bbf4b45299fb1b4b",
+    "members": {
+      "fallback/healthy-chat.request.json": "2482e3e3c2a8e5f91b4e7b7ae0e3fb87ebab94553e79f03a8684156e54af0e25",
+      "fallback/healthy-chat.wire": "6f69b032c9f92b261c533589ec6765e3785dc841498a293040643b7d2ced859f",
+      "fallback/history-default.wire": "42f42f85e789543a1c3e6f64fc9107c8ea0be7965008b9fb76c5ddc84a88d792",
+      "fallback/history-included.wire": "66dd950b385dd5418f706c17ab41adff7420a48122d9407b62e198c32ef75d99",
+      "fallback/history-peer.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "fallback/import-search.wire": "72bf57bc4f22b4c16397cce21650fbd84bbf374ebea059133b67d3f64661c0a3",
+      "fallback/open-history.wire": "a5b87f21c9a14b2fe6cb5cc2672f7657e5e7730a8e3b84b3cbb8219ba69703ed",
+      "fallback/optional-search.request.json": "8181ed68418b2edd69de3442d244e43673ec790c3bf549fd9541a890c432226d",
+      "fallback/optional-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7",
+      "primary/healthy-chat.request.json": "2482e3e3c2a8e5f91b4e7b7ae0e3fb87ebab94553e79f03a8684156e54af0e25",
+      "primary/healthy-chat.wire": "88374c0ff5e2261c7b61aabd15b1d2e886c5e617f21d459cbcfd5ea214283b46",
+      "primary/history-default.wire": "de8523bbb9786b2c699bc2c7b303faf8c585c14fe7f53985f8ea771b804cc6f3",
+      "primary/history-included.wire": "de26534df5617c3298f02bed89c48e6f7740db732b8e2003b81cd4df94d1cb34",
+      "primary/history-peer.wire": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+      "primary/import-search.wire": "bc86911d3c6fdd25866a66fa7191cf8d45443d7bfafbca0fc8a040e6384fe384",
+      "primary/open-history.wire": "59039d29994d1351e517f2babd9e40354358cad5d220dbcbaae4332c44659cbf",
+      "primary/optional-search.request.json": "8181ed68418b2edd69de3442d244e43673ec790c3bf549fd9541a890c432226d",
+      "primary/optional-search.wire": "6134ddbeca0976b8609bbea236395fc17765b632d48551ab4e9acd599a065ec7"
+    }
+  }
+}

@@ -212,6 +212,7 @@ jobs:
           tools.serve_recovery.test_chatkit_tool_output_qualification
           tools.serve_recovery.test_chatkit_workflow_form_qualification
           tools.serve_recovery.test_interpreter_output_qualification
+          tools.serve_recovery.test_web_image_results_qualification
           tools.serve_responses.test_chatkit_form_wire
           tools.serve_audit.test_issued_realtime_credentials
           tools.serve_responses.test_realtime_credential_profiles
