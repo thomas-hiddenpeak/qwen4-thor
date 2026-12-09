@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+解释器日志的选择已在 Thor 实机通过。主程序和独立回退程序各从上传的发行记录查到 730。4 次生成、30 个客户端 HTTP 请求覆盖即时 JSON、SSE、按 ID 查询和重放，默认日志为 `null`，显式读取取得 `730\n`，跨客户读取两次均为 404。另外两组容量配置各通过一次查询，四组累计 6 次生成、50 个客户端请求。回退主配置首次启动时可用内存低于准入要求，随后仅重验该配置并通过。设备默认版本待登记。 [追加容量与原始准入结果](evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json) [实机响应与回读](evidence/serve-responses-interpreter-visibility-20261209/business.json) · [两份程序与回退源码](evidence/serve-responses-interpreter-visibility-20261209/native.json)
+
 Responses 代码解释器现在按每次请求的 `include` 返回运行日志。已在旧版复现默认 SSE 返回 Python 打印结果，修复后正常执行与 Python 异常在即时 JSON、SSE 及按 ID 重读中都遵循调用方选择。有权读取响应的客户端可稍后显式取回完整日志。Thor 上 7 项定向 CPU 检查通过，原生 HTTP 业务与设备登记待验。 [复现与定向验证](evidence/serve-responses-interpreter-visibility-20261209/source.json)
 
 主包与独立回退包均完成了跨 SDK 的项目发行记录查询。每包由 Python 接收工具调用，Node 回填真实记录并读回发行号 728，随后按响应 ID 取回相同的完整输出。两包共启动 2 次模型、执行 6 个 HTTP 请求，读取器随设备默认包的登记仍待完成。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)

@@ -177,7 +177,10 @@
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
         "evidence/serve-chat-media-source-errors-20261207/business.json",
         "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json",
-        "evidence/serve-responses-interpreter-visibility-20261209/source.json"
+        "evidence/serve-responses-interpreter-visibility-20261209/source.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1754,10 +1757,18 @@
         "issued": "evidence/serve-chat-optional-usage-20261209/issued.json"
       },
       "native_interpreter_output_visibility": {
-        "state": "cpu_validated_native_business_pending",
+        "state": "native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
-        "model_starts": 0
+        "model_starts": 4,
+        "business": "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "native_builds": "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "model_requests": 6,
+        "client_http_requests": 50,
+        "model_process_launches": 5,
+        "memory_admission_refusals": 1,
+        "capacity_combinations": 4,
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       }
     },
     {
@@ -2729,7 +2740,10 @@
         "evidence/serve-responses-event-coverage-20261209/receipt.json",
         "evidence/serve-response-tool-event-readers-20261209/receipt.json",
         "evidence/serve-responses-terminal-readers-20261209/receipt.json",
-        "evidence/serve-responses-interpreter-visibility-20261209/source.json"
+        "evidence/serve-responses-interpreter-visibility-20261209/source.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -4614,10 +4628,18 @@
         "native_http_requests": 6
       },
       "native_interpreter_output_visibility": {
-        "state": "cpu_validated_native_business_pending",
+        "state": "native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
-        "model_starts": 0
+        "model_starts": 4,
+        "business": "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "native_builds": "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "model_requests": 6,
+        "client_http_requests": 50,
+        "model_process_launches": 5,
+        "memory_admission_refusals": 1,
+        "capacity_combinations": 4,
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       }
     },
     {
@@ -9222,7 +9244,10 @@
         "evidence/serve-mediawiki-search-20261202/managed.json",
         "evidence/serve-mediawiki-search-20261202/configured-outage.json",
         "evidence/serve-hosted-tool-history-20261203/business.json",
-        "evidence/serve-responses-interpreter-visibility-20261209/source.json"
+        "evidence/serve-responses-interpreter-visibility-20261209/source.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       ],
       "release": null,
       "security_requirements": [
@@ -10355,10 +10380,18 @@
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       },
       "native_interpreter_output_visibility": {
-        "state": "cpu_validated_native_business_pending",
+        "state": "native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
-        "model_starts": 0
+        "model_starts": 4,
+        "business": "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "native_builds": "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "model_requests": 6,
+        "client_http_requests": 50,
+        "model_process_launches": 5,
+        "memory_admission_refusals": 1,
+        "capacity_combinations": 4,
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       }
     },
     {
@@ -10551,7 +10584,10 @@
         "evidence/serve-responses-event-coverage-20261209/receipt.json",
         "evidence/serve-response-tool-event-readers-20261209/receipt.json",
         "evidence/serve-responses-terminal-readers-20261209/receipt.json",
-        "evidence/serve-responses-interpreter-visibility-20261209/source.json"
+        "evidence/serve-responses-interpreter-visibility-20261209/source.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -12977,10 +13013,18 @@
         "native_http_requests": 6
       },
       "native_interpreter_output_visibility": {
-        "state": "cpu_validated_native_business_pending",
+        "state": "native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
-        "model_starts": 0
+        "model_starts": 4,
+        "business": "evidence/serve-responses-interpreter-visibility-20261209/business.json",
+        "native_builds": "evidence/serve-responses-interpreter-visibility-20261209/native.json",
+        "model_requests": 6,
+        "client_http_requests": 50,
+        "model_process_launches": 5,
+        "memory_admission_refusals": 1,
+        "capacity_combinations": 4,
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
       }
     },
     {

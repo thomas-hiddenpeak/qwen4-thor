@@ -1,0 +1,279 @@
+{
+  "status": "PASS",
+  "scope": "Foreground native Responses and per-reader replay over the native TLS listener",
+  "models": 2,
+  "model_requests": 4,
+  "http_requests": 30,
+  "native_capability_reads": 2,
+  "strict_nvml_samples": 95,
+  "lease_sha256": "98347333461e5bfced5996afe1596cf279c188d467a6702c5d8b33924a2efefc",
+  "protected_files_unchanged": 20,
+  "release_document_sha256": "a29ba0fecb2286a24ccfda2681643e6859c769b647f289cda503f2943984d69e",
+  "before_revision": 730,
+  "roles": {
+    "primary": {
+      "engine": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+      "protocol": "f34ce0232eb09c77ddfcc6bb401c784d61c68f8620a7c6d8c1f88daa5a03bfc6",
+      "source": "afdf415d4cc021eee96e6cec12618231143ac953",
+      "capacity": "primary",
+      "sdk": "openai-node 6.34.0",
+      "revision": "730",
+      "foreign_read": 404,
+      "exchanges": {
+        "default-create": {
+          "stream": true,
+          "selected": false,
+          "response": "resp_a34b010960e36a9bc68f3329385c0313",
+          "call": "ci_206eb44b9a8efe4d8c0640be42c86171",
+          "events": 18,
+          "typed_outputs": null,
+          "wire_sha256": "3e16c9d96482d9caba48fc9b4ef2333f8ede3325eef3386915fc8bce54a2145a"
+        },
+        "default-get-default": {
+          "stream": false,
+          "selected": false,
+          "response": "resp_a34b010960e36a9bc68f3329385c0313",
+          "call": "ci_206eb44b9a8efe4d8c0640be42c86171",
+          "events": 0,
+          "typed_outputs": null,
+          "wire_sha256": "b539ba5d920d6666b6f5869647caff765cc7b67c1a03e71f5afae52f42f0689b"
+        },
+        "default-get-included": {
+          "stream": false,
+          "selected": true,
+          "response": "resp_a34b010960e36a9bc68f3329385c0313",
+          "call": "ci_206eb44b9a8efe4d8c0640be42c86171",
+          "events": 0,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "a5bedb57d64946e1db1e82b0d102818becd6bd446fd4caa5003c79776115d557"
+        },
+        "default-replay-default": {
+          "stream": true,
+          "selected": false,
+          "response": "resp_a34b010960e36a9bc68f3329385c0313",
+          "call": "ci_206eb44b9a8efe4d8c0640be42c86171",
+          "events": 18,
+          "typed_outputs": null,
+          "wire_sha256": "ca140443ae171342d0bf7d9b6c27b5cd12adf1a5be6d99462b637b86a7d37779"
+        },
+        "default-replay-included": {
+          "stream": true,
+          "selected": true,
+          "response": "resp_a34b010960e36a9bc68f3329385c0313",
+          "call": "ci_206eb44b9a8efe4d8c0640be42c86171",
+          "events": 18,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "d12fbb14a4acd51c825e3e0976ccf19bd9c656b8a7c482c9add7cf649ad6c0e0"
+        },
+        "included-create": {
+          "stream": false,
+          "selected": true,
+          "response": "resp_de41abf536d79a2a6446208ddc26bd2c",
+          "call": "ci_9bcb7bbbd7b4843597a6f5308f61ced4",
+          "events": 0,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "865bbfb01879021e052c725b726f17df90b4200c17363ed364eb8beef36f6466"
+        },
+        "included-get-default": {
+          "stream": false,
+          "selected": false,
+          "response": "resp_de41abf536d79a2a6446208ddc26bd2c",
+          "call": "ci_9bcb7bbbd7b4843597a6f5308f61ced4",
+          "events": 0,
+          "typed_outputs": null,
+          "wire_sha256": "93ee83d2091196bb8de0958480026047b5790098891b96a3d9ecb5bb236b23c6"
+        },
+        "included-get-included": {
+          "stream": false,
+          "selected": true,
+          "response": "resp_de41abf536d79a2a6446208ddc26bd2c",
+          "call": "ci_9bcb7bbbd7b4843597a6f5308f61ced4",
+          "events": 0,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "865bbfb01879021e052c725b726f17df90b4200c17363ed364eb8beef36f6466"
+        },
+        "included-replay-default": {
+          "stream": true,
+          "selected": false,
+          "response": "resp_de41abf536d79a2a6446208ddc26bd2c",
+          "call": "ci_9bcb7bbbd7b4843597a6f5308f61ced4",
+          "events": 18,
+          "typed_outputs": null,
+          "wire_sha256": "17c374e8beadf9030ea7d6c0ef4c5372f9b6d54d6a0ff34ffc0060a5118d850a"
+        },
+        "included-replay-included": {
+          "stream": true,
+          "selected": true,
+          "response": "resp_de41abf536d79a2a6446208ddc26bd2c",
+          "call": "ci_9bcb7bbbd7b4843597a6f5308f61ced4",
+          "events": 18,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "1d697ae5b0eb5cf092acd94fe4855ec86f861335402083d2c558ff37e7073088"
+        }
+      },
+      "engine_exit": 0,
+      "ports_released": true
+    },
+    "fallback": {
+      "engine": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+      "protocol": "794c086dfc85c43151d4a4abba793b9f17ab7381270e6f470278b0ac98a9ca5e",
+      "source": "5419fae1a72ceef99a98f2ab8eaa9df5ead4b95b",
+      "capacity": "light",
+      "sdk": "openai-node 7.47.0",
+      "revision": "730",
+      "foreign_read": 404,
+      "exchanges": {
+        "default-create": {
+          "stream": false,
+          "selected": false,
+          "response": "resp_5a75e6884804d542da49ba52061b6e22",
+          "call": "ci_26fca3f89459def441814f84e159468a",
+          "events": 0,
+          "typed_outputs": null,
+          "wire_sha256": "93889ef70995a51b6e1dd27ad7ad08c06b113658a9bfea64e6b834dbaa284e42"
+        },
+        "default-get-default": {
+          "stream": false,
+          "selected": false,
+          "response": "resp_5a75e6884804d542da49ba52061b6e22",
+          "call": "ci_26fca3f89459def441814f84e159468a",
+          "events": 0,
+          "typed_outputs": null,
+          "wire_sha256": "93889ef70995a51b6e1dd27ad7ad08c06b113658a9bfea64e6b834dbaa284e42"
+        },
+        "default-get-included": {
+          "stream": false,
+          "selected": true,
+          "response": "resp_5a75e6884804d542da49ba52061b6e22",
+          "call": "ci_26fca3f89459def441814f84e159468a",
+          "events": 0,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "07318f35c1fdbbab0f1338d552410cecfdfea6a6f7438b7b4887131f178f668e"
+        },
+        "default-replay-default": {
+          "stream": true,
+          "selected": false,
+          "response": "resp_5a75e6884804d542da49ba52061b6e22",
+          "call": "ci_26fca3f89459def441814f84e159468a",
+          "events": 18,
+          "typed_outputs": null,
+          "wire_sha256": "7ba4f807cff5ba9d616b4f01fb1a1a2b207424571f6280a71f7495d456db3523"
+        },
+        "default-replay-included": {
+          "stream": true,
+          "selected": true,
+          "response": "resp_5a75e6884804d542da49ba52061b6e22",
+          "call": "ci_26fca3f89459def441814f84e159468a",
+          "events": 18,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "164df4425c20257c655cb618d9c69c2d2177c3a3fe20c1b4a7e65f8bf740cbdd"
+        },
+        "included-create": {
+          "stream": true,
+          "selected": true,
+          "response": "resp_13b1230fd6122414877b79232ff6da20",
+          "call": "ci_c2bdbf4dd12b45c4737da7a285d55edf",
+          "events": 18,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "a36ab1c07a6a7b4a7840276536f45d4f5b415d7e9a13bd54f39c3a0a17fac770"
+        },
+        "included-get-default": {
+          "stream": false,
+          "selected": false,
+          "response": "resp_13b1230fd6122414877b79232ff6da20",
+          "call": "ci_c2bdbf4dd12b45c4737da7a285d55edf",
+          "events": 0,
+          "typed_outputs": null,
+          "wire_sha256": "c39222ecd7c436cc990e240265e0f707afe2443c271f6580cae243afcf07877f"
+        },
+        "included-get-included": {
+          "stream": false,
+          "selected": true,
+          "response": "resp_13b1230fd6122414877b79232ff6da20",
+          "call": "ci_c2bdbf4dd12b45c4737da7a285d55edf",
+          "events": 0,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "7196da179201a8e75cc94d30114424df7d47250d843e2cf815272a9fa601fc5d"
+        },
+        "included-replay-default": {
+          "stream": true,
+          "selected": false,
+          "response": "resp_13b1230fd6122414877b79232ff6da20",
+          "call": "ci_c2bdbf4dd12b45c4737da7a285d55edf",
+          "events": 18,
+          "typed_outputs": null,
+          "wire_sha256": "5d1c9b3529007f14b00259afeaf36e84477b73eb1d6ba78b9b9309e30161d17a"
+        },
+        "included-replay-included": {
+          "stream": true,
+          "selected": true,
+          "response": "resp_13b1230fd6122414877b79232ff6da20",
+          "call": "ci_c2bdbf4dd12b45c4737da7a285d55edf",
+          "events": 18,
+          "typed_outputs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "wire_sha256": "8a2d315e536b9388ab64103f6ff1c25e1e97691630e2ad77ce535f01eb6532c8"
+        }
+      },
+      "engine_exit": 0,
+      "ports_released": true
+    }
+  },
+  "captures": {
+    "archive": "responses.tar.gz",
+    "members": 26,
+    "bytes": 7195,
+    "sha256": "c20fe8b26e65384e5300509bf707a054d8c3c592e690e4e633957927471fc196"
+  },
+  "default_device_registration": "pending",
+  "long_run_hours": 0
+}

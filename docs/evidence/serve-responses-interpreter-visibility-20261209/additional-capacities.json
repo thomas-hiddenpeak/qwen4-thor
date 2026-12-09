@@ -1,0 +1,181 @@
+{
+  "status": "FOUR_ENGINE_CAPACITY_COMBINATIONS_OBSERVED",
+  "additional_client_http": 20,
+  "additional_responses": 2,
+  "roles": {
+    "primary": {
+      "program": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+      "capacity": "light",
+      "sdk": "6.34.0",
+      "checks": {
+        "included-create": {
+          "visible": true,
+          "stream": false,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "events": 0,
+          "wire_sha256": "9e5ccf7a46a9669df18470690c678bc28177f42725d700a7efd7d7fc2562b696"
+        },
+        "included-get-default": {
+          "visible": false,
+          "stream": false,
+          "logs": null,
+          "events": 0,
+          "wire_sha256": "575b571a94a34f9570f771dfff425ab3e0587114a1a24f5e0c50d47dc0e28b2f"
+        },
+        "included-get-included": {
+          "visible": true,
+          "stream": false,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "events": 0,
+          "wire_sha256": "9e5ccf7a46a9669df18470690c678bc28177f42725d700a7efd7d7fc2562b696"
+        },
+        "included-replay-default": {
+          "visible": false,
+          "stream": true,
+          "logs": null,
+          "events": 18,
+          "wire_sha256": "f5b34415a99e528862144237e8d21ba8aded9e8665bb5253c0bd6dfd13cc1f6c"
+        },
+        "included-replay-included": {
+          "visible": true,
+          "stream": true,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "events": 18,
+          "wire_sha256": "6598103119720ac23777076522ba90a016642c7b97f89f7bcaae62688df1960c"
+        }
+      },
+      "revision": "730",
+      "source": "afdf415d4cc021eee96e6cec12618231143ac953",
+      "peer_status": 404,
+      "result_sha256": "5e41b0a9e7dbc788711a7ba00e4e14fd4d4e20417793a08932edb494562ae13b",
+      "sdk_sha256": "4907ff6b3e693ea8d415177e67671fe9da9a57ea06cd9681fee5a8384ddbd512",
+      "lease_sha256": "af89a9c31604d09937c75babd50ff488eccf763c9cee9b716cc92a9ceb422fc8",
+      "lease_outcome": "COMMAND_FAILED"
+    },
+    "fallback": {
+      "program": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+      "capacity": "primary",
+      "sdk": "7.47.0",
+      "checks": {
+        "default-create": {
+          "visible": false,
+          "stream": false,
+          "logs": null,
+          "events": 0,
+          "wire_sha256": "0d8f2142a64298ca9d56c38b9dbc3c97de0cac99176a017b17bf204473aa5349"
+        },
+        "default-get-default": {
+          "visible": false,
+          "stream": false,
+          "logs": null,
+          "events": 0,
+          "wire_sha256": "0d8f2142a64298ca9d56c38b9dbc3c97de0cac99176a017b17bf204473aa5349"
+        },
+        "default-get-included": {
+          "visible": true,
+          "stream": false,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "events": 0,
+          "wire_sha256": "b6af3526e20e406c6fb6d121b114b33f6596518689b37667f6d3d1d1be3d719c"
+        },
+        "default-replay-default": {
+          "visible": false,
+          "stream": true,
+          "logs": null,
+          "events": 18,
+          "wire_sha256": "6fe9fb159c06166547b5afcda02c29cfc24ccb6d609c78edea4fa3273e9acdb3"
+        },
+        "default-replay-included": {
+          "visible": true,
+          "stream": true,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "730\n"
+            }
+          ],
+          "events": 18,
+          "wire_sha256": "ef95ac5acc56f1cb4ff01e1a76d783513228095ceb5274354b21c3e78e339cc3"
+        }
+      },
+      "revision": "730",
+      "source": "5419fae1a72ceef99a98f2ab8eaa9df5ead4b95b",
+      "peer_status": 404,
+      "result_sha256": "b670e7f9b2408c07171a8ff4166629ca31b28486bc20c803ddebd5b85c639bf3",
+      "sdk_sha256": "16999ee581d445542157cdee5f44bb2c2d09a8b3f3a6a0d97c65125aaf53e3af",
+      "lease_sha256": "ccc2e36c46491c77d2f6214c0a7e46246b0679664fa18d1fd04fc2970d0bfc89",
+      "lease_outcome": "COMPLETED"
+    }
+  },
+  "original_attempt": {
+    "admission": {
+      "state": "startup_memory_insufficient",
+      "estimate_bytes": 118635525036,
+      "headroom_bytes": 2147483648,
+      "required_bytes": 120783008684,
+      "observed_total_bytes": 131920637952,
+      "observed_available_bytes": 119735906304
+    },
+    "lease_original_status": "COMMAND_FAILED",
+    "command_returncode": 1,
+    "failed_role": "fallback",
+    "failed_capacity": "primary",
+    "queries": 38,
+    "worker_reaped": true,
+    "missing_business_requests": 1,
+    "failed_role_requests_sent": 0,
+    "unrelated_gpu_owners_observed": 0,
+    "finished_role": "primary",
+    "finished_capacity": "light",
+    "finished_role_exit": 0,
+    "inputs": {
+      "plan.json": "28329ff5b469dbcd452ae27fb7f3a290297d8ebaf330aaefe91130a10e5349dc",
+      "lease/exit.json": "af89a9c31604d09937c75babd50ff488eccf763c9cee9b716cc92a9ceb422fc8",
+      "lease/nvml-queries.jsonl": "0a38afcaafcc1b354b84983a5c04867c44cdf7ac62506dfb03a0b2d36e57be3d",
+      "lease/events.jsonl": "166ca565b1f1b92a616fa588b847cf27b27ef733e09f92b5acb99e499fd74ff7",
+      "primary/result.json": "5e41b0a9e7dbc788711a7ba00e4e14fd4d4e20417793a08932edb494562ae13b",
+      "primary/sdk.json": "4907ff6b3e693ea8d415177e67671fe9da9a57ea06cd9681fee5a8384ddbd512",
+      "fallback/engine.log": "c28812f11042d7a5f464e608fe9ebcab905e0b8c97706615596cd5eeee4f675d",
+      "fallback/result.json": "751d4b48b910bc910254fe336ca1f2d6d20ad183d9a49dab03f12170b64ae305"
+    },
+    "resumed_available_bytes": 123684683776,
+    "resumed_status": "PASS",
+    "resumed_queries": 46
+  },
+  "totals": {
+    "model_process_launches": 5,
+    "ready_sessions": 4,
+    "admission_refusals": 1,
+    "response_creations": 6,
+    "client_http": 50,
+    "isolated_peer_denials": 4,
+    "strict_nvml_samples": 179
+  },
+  "archive": {
+    "name": "additional-responses.tar.gz",
+    "sha256": "1b35d9ec09f98dcaf6c8b08bdc4a36650ad6620a038a2de24686c42525714aa7",
+    "bytes": 3928,
+    "members": 14
+  },
+  "device_registration": "pending"
+}
