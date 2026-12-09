@@ -4585,7 +4585,7 @@
         "device_registration": "pending"
       },
       "responses_stream_terminals_20261209": {
-        "state": "source_and_six_sdk_http_verified",
+        "state": "source_both_service_packages_and_standalone_client_verified",
         "evidence": "evidence/serve-responses-terminal-readers-20261209/receipt.json",
         "http_requests": 80,
         "official_sdk_versions": 6,
@@ -4596,7 +4596,10 @@
         ],
         "in_band_error": "object_commit_unknown",
         "native_node_error_preserved": true,
-        "device_registration": "pending"
+        "device_registration": "pending",
+        "distribution": "evidence/serve-responses-terminal-readers-20261209/distribution.json",
+        "packaged_http_requests": 160,
+        "standalone_http_requests": 80
       }
     },
     {
@@ -12927,7 +12930,7 @@
         "device_registration": "pending"
       },
       "responses_stream_terminals_20261209": {
-        "state": "source_and_six_sdk_http_verified",
+        "state": "source_both_service_packages_and_standalone_client_verified",
         "evidence": "evidence/serve-responses-terminal-readers-20261209/receipt.json",
         "http_requests": 80,
         "official_sdk_versions": 6,
@@ -12938,7 +12941,10 @@
         ],
         "in_band_error": "object_commit_unknown",
         "native_node_error_preserved": true,
-        "device_registration": "pending"
+        "device_registration": "pending",
+        "distribution": "evidence/serve-responses-terminal-readers-20261209/distribution.json",
+        "packaged_http_requests": 160,
+        "standalone_http_requests": 80
       }
     },
     {

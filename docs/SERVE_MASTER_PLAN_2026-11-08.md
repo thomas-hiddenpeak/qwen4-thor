@@ -1,6 +1,6 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-A07、A12 已验证 Responses 读取器对成功、失败、截断和写入结果未知的处理。六版 SDK 的 80 次本机 HTTP 回放保留原始响应或错误；发行登记待交接。 [客户端验证](evidence/serve-responses-terminal-readers-20261209/receipt.json)
+A07、A12 已验证 Responses 读取器对成功、失败、截断和写入结果未知的处理。源码、主包、回退包和独立客户端通过六版 SDK 合计 320 次 HTTP 回放。客户端可独立交付，设备默认服务登记待交接。 [终态与发行验证](evidence/serve-responses-terminal-readers-20261209/distribution.json)
 
 Thor 已登记 rev728 的随包 Chat 客户端。主包和独立回退包各通过默认流完成真实工具调用并答出资料中的发行号。两包均核对了四个请求的用量结算。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chat-optional-usage-20261209/issued.json)
 

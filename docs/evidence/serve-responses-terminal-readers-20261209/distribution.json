@@ -1,0 +1,75 @@
+{
+  "source": "496476d466202d9db780850e71806067a81db1c1",
+  "receipt": "receipt.json",
+  "http_sha256": "b210aa83ebc523179a89d2290e4592326ac2fe6dc6fff39edc2d4169bb7577ad",
+  "replayed": {
+    "source_tree": 80,
+    "primary_package": 80,
+    "independent_fallback_package": 80,
+    "standalone_client": 80
+  },
+  "model_starts": 0,
+  "roles": {
+    "primary": {
+      "manifest": "6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a",
+      "engine": "f1d08e55cab79d73c4548d944be64c006067295c04ad50eaea6c9abdde412abf",
+      "parent": "b146788faac285b2c9a05f330515180e595b22c169031a60ed8e70a1b1e18f87",
+      "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "native_source": "772d504bde5417437bb6e50db3cb616a7a4fe22e",
+      "client_source": "496476d466202d9db780850e71806067a81db1c1",
+      "model_assets": 223,
+      "native_sources": 86,
+      "qualified_profiles_sha256": "1cb033a265dd33b94f565f960703868a143204be1328139106710a121ec04e55",
+      "clients": 13,
+      "terminal_readers": {
+        "tools/serve_responses/stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+        "tools/serve_responses/stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+        "tools/serve_responses/stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac"
+      },
+      "http_replay_sha256": "b210aa83ebc523179a89d2290e4592326ac2fe6dc6fff39edc2d4169bb7577ad",
+      "http_requests": 80,
+      "previous_packager_validated_clients": 10,
+      "included_packager_validated_clients": 13
+    },
+    "fallback": {
+      "manifest": "d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664",
+      "engine": "67d82789fcb811438d0d9d5f1eca2d4225740b65a62d0281c1d53a2ee1552d8d",
+      "parent": "3909cd6541465babb76ba5023c39f22e3dabba87084b6cd19e07a02ca2783c5e",
+      "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "native_source": "9bb819bbc482a92b0498275579ba51339e04ee9c",
+      "client_source": "496476d466202d9db780850e71806067a81db1c1",
+      "model_assets": 223,
+      "native_sources": 86,
+      "qualified_profiles_sha256": "1996572094e18494ae206097e5b279fcfa3282561805767ef29295b7a620378e",
+      "clients": 13,
+      "terminal_readers": {
+        "tools/serve_responses/stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+        "tools/serve_responses/stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+        "tools/serve_responses/stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac"
+      },
+      "http_replay_sha256": "b210aa83ebc523179a89d2290e4592326ac2fe6dc6fff39edc2d4169bb7577ad",
+      "http_requests": 80,
+      "previous_packager_validated_clients": 10,
+      "included_packager_validated_clients": 13
+    }
+  },
+  "unchanged_native_inputs": [
+    "different primary and fallback executables, each identical to its own parent",
+    "86 native sources, all gate configuration and capacity registrations for each role",
+    "223 model assets per role"
+  ],
+  "standalone": {
+    "file": "q4t-responses-terminal-client.tar.gz",
+    "sha256": "324480b3a9e50fce898a185232b8ddc1aedcdd938f1e11cb1afd6e44c8f3fe3c",
+    "bytes": 2637,
+    "members": [
+      "LICENSE",
+      "tools/serve_responses/stream_client.d.mts",
+      "tools/serve_responses/stream_client.mjs",
+      "tools/serve_responses/stream_client.py"
+    ],
+    "http_requests": 80,
+    "observations_sha256": "b210aa83ebc523179a89d2290e4592326ac2fe6dc6fff39edc2d4169bb7577ad"
+  },
+  "registered_device_changed": false
+}
