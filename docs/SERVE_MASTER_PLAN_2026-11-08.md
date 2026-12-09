@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev738，主包和独立回退包均支持按请求读取网页检索图片。四次实际检索读出的发行号均为当时的 732。随包网关对可选网页来源缺失返回 503，随后两份程序都在同一模型进程回答 42。设备保留停止意图。 [设备发行回执](evidence/serve-web-search-image-results-20261209/issued.json) · [真实请求](evidence/serve-web-search-image-results-20261209/managed.json)
+
 A07、A08、A12 和 Q01 的 ChatKit 工具回填在主程序两个容量档及独立回退主容量档均读到实际发行号 736。真实会话中的工具调用、回填、最终回答和跨客户历史读取有完整 HTTP 记录。两份封包的四条容量记录已经核对，设备发布与运行中恢复各有独立验收。 [工具闭环与原始响应](evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json)
 
 Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 Python，读出实测时的设备发行号 732。20 个客户端请求验证了即时输出、按 ID 查询、SSE 重放和跨客户隔离。两个服务均正常停止。 [随包服务原始回包](evidence/serve-responses-interpreter-visibility-20261209/managed.json) · [设备发行与回退](evidence/serve-responses-interpreter-visibility-20261209/issued.json)
