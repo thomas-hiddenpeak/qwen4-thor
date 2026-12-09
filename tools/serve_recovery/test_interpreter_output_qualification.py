@@ -133,6 +133,38 @@ class InterpreterOutputQualification(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     events.check_call(changed, True, revision)
 
+    def test_combined_matrix_preserves_the_evidence_for_each_sdk(self):
+        from tools.serve_audit import interpreter_event_evidence as events
+
+        root = EVIDENCE.parents[2]
+        folder = EVIDENCE / 'events'
+        receipt = read('events/combined.json')
+        encoded = events.checked_bytes(folder / 'observations.json.gz',
+                                       receipt['observations_sha256'])
+        matrix, summary = events.render(root, json.loads(gzip.decompress(encoded)), with_mcp=True)
+        self.assertEqual(matrix, events.checked_bytes(folder / 'combined.csv', receipt['matrix_sha256']))
+        self.assertEqual(summary, receipt['summary'])
+        self.assertEqual((summary['wire_types'], summary['measured_event_types'],
+                          summary['declared_types']), (44, 49, 59))
+
+        def rows(text):
+            return {(r['event'], r['sdk']): r for r in csv.DictReader(text.splitlines())}
+
+        interpreter = rows((folder / 'matrix.csv').read_text())
+        mcp = rows((EVIDENCE.parent / 'serve-optional-mcp-isolation-20261209/matrix.csv').read_text())
+        combined = rows(matrix.decode())
+        self.assertEqual(interpreter.keys(), mcp.keys())
+        self.assertEqual(combined.keys(), mcp.keys())
+        self.assertEqual(len(combined), 59 * 6)
+        for key, row in combined.items():
+            for field in ('wire_cases', 'sdk_capture_cases', 'journal_cases',
+                          'reader_outcomes', 'compatible_reader_cases'):
+                with self.subTest(event=key[0], sdk=key[1], field=field):
+                    expected = set(interpreter[key][field].split()) | set(mcp[key][field].split())
+                    if field == 'reader_outcomes' and len(expected) > 1:
+                        expected.discard('no_capture')
+                    self.assertEqual(set(row[field].split()), expected)
+
 
 if __name__ == '__main__':
     unittest.main()

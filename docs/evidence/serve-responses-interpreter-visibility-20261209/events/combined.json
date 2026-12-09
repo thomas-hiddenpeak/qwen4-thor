@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "sdk_requests": 12,
+    "sdk_frames": 216,
+    "model_starts": 0,
+    "source_frames": 36,
+    "previous_measured_types": 49,
+    "measured_event_types": 49,
+    "declared_types": 59,
+    "previous_wire_types": 39,
+    "wire_types": 44,
+    "new_direct_wire_types": [
+      "response.code_interpreter_call.completed",
+      "response.code_interpreter_call.in_progress",
+      "response.code_interpreter_call.interpreting",
+      "response.code_interpreter_call_code.delta",
+      "response.code_interpreter_call_code.done"
+    ],
+    "remaining_types": [
+      "response.audio.delta",
+      "response.audio.done",
+      "response.audio.transcript.delta",
+      "response.audio.transcript.done",
+      "response.image_generation_call.completed",
+      "response.image_generation_call.generating",
+      "response.image_generation_call.in_progress",
+      "response.image_generation_call.partial_image",
+      "response.shell_call_output_content.delta",
+      "response.shell_call_output_content.done"
+    ],
+    "previous_matrix_sha256": "80f7a57520c1b88076ffb357aa093094e2f3273f1e7413ac45122af2369093a8"
+  },
+  "matrix_sha256": "d116efc43ab637805ad85cc541a04fb6676da849ab6eb6df29614f809a051181",
+  "observations_sha256": "0c02e6af4a7bb454533635a6c5eba13ad56611a1bfa4d4a3e8823ae4f643394b"
+}

@@ -68,9 +68,18 @@ def captures(root):
     return cases
 
 
-def render(root, observations):
+def render(root, observations, *, with_mcp=False):
     base = root / 'docs/evidence' / PREVIOUS
     prior = json.loads((base / 'receipt.json').read_bytes())
+    if with_mcp:
+        from .verify_optional_mcp import verify
+
+        base = root / 'docs/evidence/serve-optional-mcp-isolation-20261209'
+        mcp = json.loads((base / 'business.json').read_bytes())
+        require(mcp['earlier_retained_matrix_sha256'] == prior['matrix_sha256'],
+                'The two qualifications use different baseline matrices')
+        require(verify(root, base) == mcp['cumulative'], 'MCP business evidence differs')
+        prior = mcp
     previous = checked_bytes(base / 'matrix.csv', prior['matrix_sha256'])
     grid = csv.DictReader(io.StringIO(previous.decode()))
     rows = list(grid)
@@ -129,16 +138,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--sdk-plan', type=Path, help='Repeat both loopback requests with each pinned SDK')
+    parser.add_argument('--with-mcp', action='store_true',
+                        help='Include both qualified streams of a failed optional MCP listing')
     args = parser.parse_args()
     folder = args.root / 'docs/evidence' / DIRECTORY / 'events'
-    receipt = json.loads((folder/'receipt.json').read_bytes())
+    receipt_name = 'combined.json' if args.with_mcp else 'receipt.json'
+    matrix_name = 'combined.csv' if args.with_mcp else 'matrix.csv'
+    receipt = json.loads((folder/receipt_name).read_bytes())
     packed = checked_bytes(folder/'observations.json.gz', receipt['observations_sha256'])
     observations = json.loads(gzip.decompress(packed))
     if args.sdk_plan:
         actual = replay(captures(args.root), tuple(observations), json.loads(args.sdk_plan.read_bytes()))
         require(actual == observations, 'Repeated SDK decoding differs from the recorded observations')
-    matrix, summary = render(args.root, observations)
-    require(checked_bytes(folder/'matrix.csv', receipt['matrix_sha256']) == matrix and
+    matrix, summary = render(args.root, observations, with_mcp=args.with_mcp)
+    require(checked_bytes(folder/matrix_name, receipt['matrix_sha256']) == matrix and
             receipt['summary'] == summary, 'Interpreter SDK matrix differs from its sources')
     print(json.dumps(summary))
 
