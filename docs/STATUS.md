@@ -2,6 +2,8 @@
 
 两份 ChatKit 封包从各自的 `q4t service run` 入口完成了实际工具回填。主包和回退包各启动一次模型，各用原调用 ID 回填设备登记号 736；本客户历史与最终答案一致，异客户读取均返回 404。14 条 HTTP 请求和 4 次生成完成后，两个服务正常停止，端口与 GPU 均已释放。 [封包业务与清理证据](evidence/serve-chatkit-content-terminal-20261209/managed.json)
 
+服务审计清单现已绑定 ChatKit 主包和回退包实际使用的容量验收读取器。Thor 上对 1,426 份源码和 41 项清单反例的检查均已通过。 [服务审计清单](../tools/serve_audit/inventory.json)
+
 ChatKit 已在 Thor 完成三组真实工具回填。主程序的主容量和轻量档、独立回退程序的主容量档均由模型请求 `read_release`，客户端查询设备登记后按原调用 ID 回填，最终回答均为 736。21 次客户 HTTPS 请求和 3 次能力读取通过，两个 Node SDK 读到一致的历史，异客户读取均返回 404。39 帧通过官方 ChatKit 类型检查，其中 21 个助手消息帧与官方转换器逐项一致。主包与独立回退包均已封装，四份容量记录可复核；回退轻量档沿用已验收的 734 引用查询。设备切换单独登记。 [工具往返](evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json) · [封包身份](evidence/serve-chatkit-content-terminal-20261209/packages.json)
 
 ChatKit 默认配置的同一条项目记录查询出现了两种结果。主程序轻量档回答 734，独立回退程序主容量档返回拒答，两个程序都正常退出。回放原始浏览器流和已保存的 Responses 事件，确认最终文本逐字相同。普通回答的 7 帧与官方 ChatKit 转换器完全一致。拒答时 q4t 还发送了 181 个文本增量和一次内容段结束事件，两端的最终消息相同。两次请求均为温度 1，未指定种子，程序和 MTP 配置也不同。本次默认容量验收仍记失败，发行前待核对真实工具回填。 [原始回包与复核结果](evidence/serve-chatkit-content-terminal-20261209/default-attempt.json)
