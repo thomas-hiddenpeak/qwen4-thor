@@ -1,0 +1,168 @@
+{
+  "status": "PASS_TWO_SEALED_SERVICES",
+  "source": "27175eff35efe2a3b52616c19d7e7aba8428fdbd",
+  "review_head": "975e84fb906e8e1739bc2bbca5c702e2a3d6307c",
+  "completed_at": "2026-12-08T22:49:50.802327+00:00",
+  "model_starts": 2,
+  "chat_requests": 8,
+  "project_tool_executions": 2,
+  "truncated_tool_executions": 0,
+  "device_revision_before_and_after": 726,
+  "model_role_order": [
+    "fallback",
+    "primary"
+  ],
+  "protected_files": 20,
+  "lease": {
+    "verified": true,
+    "sha256": "475872a6afd38b5db7b5653716f9d20b3c73e7df83d91381de77dec1fa5cc882",
+    "samples": 332,
+    "monitor_reaped": true,
+    "elapsed_seconds": 339.451
+  },
+  "roles": {
+    "fallback": {
+      "manifest": "97c5dbb227339cfec21781f70380d3a014954fa8a098e386b17cc97e551fd322",
+      "binary": "e8010d11a7fc73bd15e6f43601ad8f25bd75ff6a1759512c71fdd34745a9f4a7",
+      "engine_manifest": "a7fe857e194f5a7d54ce1e5a83a08badcfdb21698eb7dbf4a2ed7e0c5a9dac28",
+      "parent": "1715741b94eee6ebc65ccf4f226fec486a7ef11fce669a7e1536d968e5b00f29",
+      "readers": 10,
+      "loaded_model_generation": 1,
+      "acceptance_sha256": "3f265145bb85db4672d53683cabf577fda8abe3bffde0bf40e5f869b11658340",
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true
+      },
+      "exchanges": {
+        "complete": {
+          "response_sha256": "c0bf3af8e3179dc531e6f9ba45dbc2887063924044d58c09e4ea13f7800c05c0",
+          "bytes": 616,
+          "finish": "tool_calls",
+          "output_budget": 192,
+          "usage": {
+            "prompt_tokens": 478,
+            "completion_tokens": 67,
+            "total_tokens": 545
+          }
+        },
+        "length": {
+          "response_sha256": "1d76a9a03cc0e2c09f393c831f0a96a8b21e5463a31474f94cb635b802ed932c",
+          "bytes": 612,
+          "finish": "length",
+          "output_budget": 66,
+          "usage": {
+            "prompt_tokens": 478,
+            "completion_tokens": 66,
+            "total_tokens": 544
+          }
+        },
+        "node-length": {
+          "response_sha256": "b9c957aacef9b614b58900dec891dd400cdee8eaa0de765ddf827a77635d2be9",
+          "bytes": 21194,
+          "finish": "length",
+          "output_budget": 66,
+          "usage": {
+            "prompt_tokens": 478,
+            "completion_tokens": 66,
+            "total_tokens": 544
+          }
+        },
+        "answer": {
+          "response_sha256": "794b37766342a6f93176dc03ae3cbf2e348f33006e0ebbd19fb99b3f29883554",
+          "bytes": 367,
+          "finish": "stop",
+          "output_budget": 384,
+          "usage": {
+            "prompt_tokens": 443,
+            "completion_tokens": 10,
+            "total_tokens": 453
+          }
+        }
+      },
+      "record": "docs/evidence/serve-chatkit-workflow-browser-20261208/issued.json",
+      "record_sha256": "1efba0c9bb2d490c695f52550006f0c8efc1fb66f94b31856e7e024b411d56a6",
+      "answer": 722,
+      "project_tool_executions": 1,
+      "truncated_tool_executions": 0,
+      "python_client": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+      "node_client": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02",
+      "node_sdk": "7.47.0"
+    },
+    "primary": {
+      "manifest": "6d740405fb33595f6a59ceaebac16107b9f180adc292e39bcf8f9d517e5492d9",
+      "binary": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
+      "engine_manifest": "3e3c908b93254b5329cd4cdb985ef2fc29b9720ad73fc52ba07c0de831231c6a",
+      "parent": "8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7",
+      "readers": 10,
+      "loaded_model_generation": 1,
+      "acceptance_sha256": "1db353917ed03b7ec9d929145dc1e91ffcbecabf66cad5e36c8d406084fbb3ae",
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true
+      },
+      "exchanges": {
+        "complete": {
+          "response_sha256": "553758652e6879deb2da7a1e6171e0b6683d0669f109a2cfe6d5dd701c156e74",
+          "bytes": 616,
+          "finish": "tool_calls",
+          "output_budget": 192,
+          "usage": {
+            "prompt_tokens": 478,
+            "completion_tokens": 67,
+            "total_tokens": 545
+          }
+        },
+        "length": {
+          "response_sha256": "364e9affe0fd0842950769df385a9ab3f3ac8601c778ec3f8831dd09f4b9f18b",
+          "bytes": 612,
+          "finish": "length",
+          "output_budget": 66,
+          "usage": {
+            "prompt_tokens": 478,
+            "completion_tokens": 66,
+            "total_tokens": 544
+          }
+        },
+        "node-length": {
+          "response_sha256": "d30d724a9a4b26922d328d80dc72d063e55bfb00f513addd08960427a8b61009",
+          "bytes": 19786,
+          "finish": "length",
+          "output_budget": 66,
+          "usage": {
+            "prompt_tokens": 478,
+            "completion_tokens": 66,
+            "total_tokens": 544
+          }
+        },
+        "answer": {
+          "response_sha256": "1202a41b95c140c4c09ccb8392069578e7170751a8f35cdc797aa93b67d2656c",
+          "bytes": 367,
+          "finish": "stop",
+          "output_budget": 384,
+          "usage": {
+            "prompt_tokens": 443,
+            "completion_tokens": 10,
+            "total_tokens": 453
+          }
+        }
+      },
+      "record": "docs/evidence/serve-chatkit-workflow-browser-20261208/issued.json",
+      "record_sha256": "1efba0c9bb2d490c695f52550006f0c8efc1fb66f94b31856e7e024b411d56a6",
+      "answer": 722,
+      "project_tool_executions": 1,
+      "truncated_tool_executions": 0,
+      "python_client": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+      "node_client": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02",
+      "node_sdk": "7.47.0"
+    }
+  },
+  "request_encoding": "parsed JSON",
+  "response_encoding": "original response bytes in UTF-8",
+  "wire_archive": "sealed-wires.json.gz",
+  "wire_archive_sha256": "55979f6e94a8fc1d76494f5f198c4256e750eb7dc2c263404f511f4402be56e1",
+  "original_response_bytes": 44170,
+  "shipped_http_replay": 20,
+  "installed_by_this_private_check": false
+}

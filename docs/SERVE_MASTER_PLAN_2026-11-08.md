@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev730。主包和独立回退包均用随包客户端读取了预算耗尽时的 JSON 和 SSE，四个截断响应均未执行工具。两次正常工具调用均查到发行记录 722，模型随后按记录作答。登记启动模型 0 次，13 份客户与恢复状态通过复核。 [实际发行与回退](evidence/serve-chat-tool-budget-20261209/issued.json)
+
 A07、A12、Q01 的 Responses 工具闭环已在两份原生服务上通过。Python 与 Node 各自读取实际流终态，工具回填关联原调用 ID，后续查询返回相同输出。两包的请求和结果已纳入 CPU 回归。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
 
 A07、A12 已验证 Responses 读取器对成功、失败、截断和写入结果未知的处理。源码、主包、回退包和独立客户端通过六版 SDK 合计 320 次 HTTP 回放。客户端可独立交付，设备默认服务登记待交接。 [终态与发行验证](evidence/serve-responses-terminal-readers-20261209/distribution.json)
