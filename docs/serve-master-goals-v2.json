@@ -1757,7 +1757,7 @@
         "issued": "evidence/serve-chat-optional-usage-20261209/issued.json"
       },
       "native_interpreter_output_visibility": {
-        "state": "native_business_validated_device_registration_pending",
+        "state": "independent_packages_sealed_native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
         "model_starts": 4,
@@ -1768,7 +1768,10 @@
         "model_process_launches": 5,
         "memory_admission_refusals": 1,
         "capacity_combinations": 4,
-        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
+        "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
+        "package_negative_controls": 80,
+        "package_captured_http_regression_tests": 2
       }
     },
     {
@@ -4628,7 +4631,7 @@
         "native_http_requests": 6
       },
       "native_interpreter_output_visibility": {
-        "state": "native_business_validated_device_registration_pending",
+        "state": "independent_packages_sealed_native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
         "model_starts": 4,
@@ -4639,7 +4642,10 @@
         "model_process_launches": 5,
         "memory_admission_refusals": 1,
         "capacity_combinations": 4,
-        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
+        "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
+        "package_negative_controls": 80,
+        "package_captured_http_regression_tests": 2
       }
     },
     {
@@ -10380,7 +10386,7 @@
         "negotiated_clients": "evidence/serve-mediawiki-fulltext-20261205/sdk-citations.json"
       },
       "native_interpreter_output_visibility": {
-        "state": "native_business_validated_device_registration_pending",
+        "state": "independent_packages_sealed_native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
         "model_starts": 4,
@@ -10391,7 +10397,10 @@
         "model_process_launches": 5,
         "memory_admission_refusals": 1,
         "capacity_combinations": 4,
-        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
+        "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
+        "package_negative_controls": 80,
+        "package_captured_http_regression_tests": 2
       }
     },
     {
@@ -13025,7 +13034,7 @@
         "native_http_requests": 6
       },
       "native_interpreter_output_visibility": {
-        "state": "native_business_validated_device_registration_pending",
+        "state": "independent_packages_sealed_native_business_validated_device_registration_pending",
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "targeted_host_tests": 7,
         "model_starts": 4,
@@ -13036,7 +13045,10 @@
         "model_process_launches": 5,
         "memory_admission_refusals": 1,
         "capacity_combinations": 4,
-        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
+        "additional_capacities": "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
+        "sealed_packages": "evidence/serve-responses-interpreter-visibility-20261209/packages.json",
+        "package_negative_controls": 80,
+        "package_captured_http_regression_tests": 2
       }
     },
     {

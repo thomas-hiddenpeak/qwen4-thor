@@ -1,0 +1,85 @@
+{
+  "scope": "Sealed main and independent fallback packages. Four native HTTP capacity runs are bound to their original outcomes.",
+  "roles": {
+    "primary": {
+      "manifest": "c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a",
+      "parent_manifest": "6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a",
+      "engine_manifest": "34cef057071df301d7a68d8816432bcadf17c42f4ed1c12377cd514483573147",
+      "engine": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+      "protocol": "f34ce0232eb09c77ddfcc6bb401c784d61c68f8620a7c6d8c1f88daa5a03bfc6",
+      "native_source": "afdf415d4cc021eee96e6cec12618231143ac953",
+      "reader_verifier": "aba25df0a68f8bb366f6bcc2fb97e4a9f450225663dbcaa296a47185e07c2b27",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+        "tools/serve_responses/stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+        "tools/serve_responses/stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac",
+        "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "model_assets": 223,
+      "third_party_notice_files": 38,
+      "native_source_files": 86,
+      "service_source_files": 170,
+      "capacity_inputs": "c536faa3b757664db9a0e8a52177aa5dab3b1b60980ea5bd37b08123c87a5b60",
+      "capacity_profiles": {
+        "primary": "25c3c111be364b913c80a7fca1c16febeedddc367d5c35bd98281a32d48ff357",
+        "light": "3695456b1004c9f80c115c4caf289ce9348611fda2970e40f4777646bb730a45"
+      },
+      "prior_capacity_bytes_reconstructed": true,
+      "negative_controls": 40,
+      "negative_control_results_sha256": "71152ac3c5cc46fddc025fe9b0473d97df80829bee23c120db225085e1680f34",
+      "original_http_sha256": "5794a81401bafd254d0730218bb1fb6fd3ff524ce93bc64101bc52bee0a5aa29",
+      "qualification_sha256": "b553789803e3e9f0785d4845d1402a5ff148919cf3ece9ff5c3143a3a3111cce"
+    },
+    "fallback": {
+      "manifest": "8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969",
+      "parent_manifest": "d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664",
+      "engine_manifest": "28ee562d73b974c8f1ed134b311009a10e6c63ef3e7d7e0f1922bcb0a275646a",
+      "engine": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+      "protocol": "794c086dfc85c43151d4a4abba793b9f17ab7381270e6f470278b0ac98a9ca5e",
+      "native_source": "5419fae1a72ceef99a98f2ab8eaa9df5ead4b95b",
+      "reader_verifier": "aba25df0a68f8bb366f6bcc2fb97e4a9f450225663dbcaa296a47185e07c2b27",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+        "tools/serve_responses/stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+        "tools/serve_responses/stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac",
+        "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "model_assets": 223,
+      "third_party_notice_files": 38,
+      "native_source_files": 86,
+      "service_source_files": 170,
+      "capacity_inputs": "8e07f869cf0c23f4cf73428e1998d1b6c3fd05e594a69aeb6f3d3c3c2496ec90",
+      "capacity_profiles": {
+        "primary": "e04d3bf9b1d883c245502e6b21c02c07017c5ad6036860a0a5d2e8a543448c4f",
+        "light": "9fc79384d77965d5ad5b3a00eabd1034adbea3d5ec835077b2c4eb3affa93f36"
+      },
+      "prior_capacity_bytes_reconstructed": true,
+      "negative_controls": 40,
+      "negative_control_results_sha256": "71152ac3c5cc46fddc025fe9b0473d97df80829bee23c120db225085e1680f34",
+      "original_http_sha256": "16d6f123ba463d9903107a1392966512af1a158a09b0075d497a8569cc2df9f0",
+      "qualification_sha256": "290446b285539aaad7495adeacdf28536bb3f0f3d17a87a014fdac286759a957"
+    }
+  },
+  "original_http": "business.json",
+  "additional_capacity_http": "additional-capacities.json",
+  "profile_observations": "profile-observations.json",
+  "model_starts_during_sealing": 0
+}

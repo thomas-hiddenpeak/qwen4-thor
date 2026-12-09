@@ -1,6 +1,8 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-A01、A07、A11、A12 的解释器输出选择已在两份程序的原生 TLS 入口验证。四种创建组合均执行真实 Python 并答出发行号 730，已保存首轮 26 份 HTTP 请求与回包。另两组容量通过 20 个客户端请求，四个程序与容量组合现有 40 份捕获可离线复核。 [追加容量与内存准入](evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json)设备默认版本登记待交接。 [实机响应与回读](evidence/serve-responses-interpreter-visibility-20261209/business.json) · [两份程序与回退源码](evidence/serve-responses-interpreter-visibility-20261209/native.json)
+A01、A07、A11、A12 的两份发行包已绑定四组原始 HTTP 记录及各自的前版容量配置，并分别通过 40 项拒绝用例。随包服务入口与默认包登记的进展另记。 [两包凭据](evidence/serve-responses-interpreter-visibility-20261209/packages.json)
+
+A01、A07、A11、A12 的解释器输出选择已在两份程序的原生 TLS 入口验证。四种创建组合均执行真实 Python 并答出发行号 730，已保存首轮 26 份 HTTP 请求与回包。另两组容量通过 20 个客户端请求，四个程序与容量组合现有 40 份捕获可离线复核。 [追加容量与内存准入](evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json) 设备默认版本登记待交接。 [实机响应与回读](evidence/serve-responses-interpreter-visibility-20261209/business.json) · [两份程序与回退源码](evidence/serve-responses-interpreter-visibility-20261209/native.json)
 
 A01、A07、A11、A12 已修复代码解释器即时输出的 `include` 处理。四次真实 Python 子进程覆盖打印与异常，分别检查当前请求和后来读取者的日志选择。原生模型 HTTP 短验与发行登记仍待完成。 [复现与定向验证](evidence/serve-responses-interpreter-visibility-20261209/source.json)
 
