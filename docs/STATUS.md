@@ -2,6 +2,16 @@
 
 ChatKit 浏览器请求在作业已接收后超时或遇到服务停止时，会在仍可写的连接上返回一次终态，并提示先查看线程。已发送响应头时使用 ChatKit SSE 错误，尚未发送响应头时使用禁止自动重试的 HTTP 错误。Thor 的 9 项 CPU 检查全部通过。回环 TCP 对照保留了旧版两次截断，修复版两次都在原连接完成了下一条请求。同一客户的排队作业正常完成，原作业取消并归还配额。此项为接入层源码验收，设备发行状态另行登记。 [原始 HTTP 帧、作业状态与复核程序](evidence/serve-chatkit-browser-deadline-20261209/observations.json)
 
+两份 ChatKit 封包从各自的 `q4t service run` 入口完成了实际工具回填。主包和回退包各启动一次模型，各用原调用 ID 回填设备登记号 736；本客户历史与最终答案一致，异客户读取均返回 404。14 条 HTTP 请求和 4 次生成完成后，两个服务正常停止，端口与 GPU 均已释放。 [封包业务与清理证据](evidence/serve-chatkit-content-terminal-20261209/managed.json)
+
+ChatKit 已在 Thor 完成三组真实工具回填。主程序的主容量和轻量档、独立回退程序的主容量档均由模型请求 `read_release`，客户端查询设备登记后按原调用 ID 回填，最终回答均为 736。21 次客户 HTTPS 请求和 3 次能力读取通过，两个 Node SDK 读到一致的历史，异客户读取均返回 404。39 帧通过官方 ChatKit 类型检查，其中 21 个助手消息帧与官方转换器逐项一致。主包与独立回退包均已封装，四份容量记录可复核；回退轻量档沿用已验收的 734 引用查询。设备切换单独登记。 [工具往返](evidence/serve-chatkit-content-terminal-20261209/qualified-tools.json) · [封包身份](evidence/serve-chatkit-content-terminal-20261209/packages.json)
+
+ChatKit 默认配置的同一条项目记录查询出现了两种结果。主程序轻量档回答 734，独立回退程序主容量档返回拒答，两个程序都正常退出。回放原始浏览器流和已保存的 Responses 事件，确认最终文本逐字相同。普通回答的 7 帧与官方 ChatKit 转换器完全一致。拒答时 q4t 还发送了 181 个文本增量和一次内容段结束事件，两端的最终消息相同。两次请求均为温度 1，未指定种子，程序和 MTP 配置也不同。本次默认容量验收仍记失败，发行前待核对真实工具回填。 [原始回包与复核结果](evidence/serve-chatkit-content-terminal-20261209/default-attempt.json)
+
+Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 Python，读出实测时的设备发行号 732。20 个客户端请求验证了即时输出、按 ID 查询、SSE 重放和跨客户隔离。两个服务均正常停止。 [随包服务原始回包](evidence/serve-responses-interpreter-visibility-20261209/managed.json) · [设备发行与回退](evidence/serve-responses-interpreter-visibility-20261209/issued.json)
+
+音频测试夹具的 GStreamer 版本查询和编码现在都使用夹具自己的插件目录和注册表。Thor 上用一个普通 CPU 插件复现了旧版版本查询扫描调用方目录和写入其注册表的行为。修复后，七种压缩格式及 Chat 音频夹具均成功生成，调用方注册表未被创建。相机和 jtop 在验证前后均已停用，风扇控制持续运行。 [定向回归](../tools/native_asr/test_codec_fixtures.py)
+
 主程序和独立回退程序各通过原生 TLS 检索了设备的项目记录，均答出实际发行号 734。两条浏览器 SSE 各含 42 个助手消息事件，逐项匹配官方转换器。两版 Node SDK 都从历史消息读回同一条引用，跨客户读取返回 404。 [原始 HTTP 与逐事件对照](evidence/serve-chatkit-content-terminal-20261209/business.json) 两次模型启动，12 条应用请求。设备默认包仍待登记。 [此前六条实际记录](evidence/serve-chatkit-content-terminal-20261209/terminal.json)
 
 Thor 已登记 rev734 的 Responses 终态读取器。主包和独立回退包各完成一次项目记录工具调用，Python 取得调用参数，Node 从工具回填读回实测时的发行号 728，随后按响应 ID 读回相同输出。 [跨语言实机记录](evidence/serve-responses-terminal-readers-20261209/business.json) · [发行与回退](evidence/serve-responses-terminal-readers-20261209/issued.json)
@@ -2689,13 +2699,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev734**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev734 发行回执](evidence/serve-responses-terminal-readers-20261209/issued.json)
+本机登记的发行版本为 **rev736**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev736 发行回执](evidence/serve-responses-interpreter-visibility-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a` |
-| 回退服务包清单 | `d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664` |
-| 默认引擎 | `f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081` |
+| 主服务包清单 | `c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a` |
+| 回退服务包清单 | `8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969` |
+| 默认引擎 | `7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

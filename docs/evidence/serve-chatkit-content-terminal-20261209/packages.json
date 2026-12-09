@@ -1,0 +1,86 @@
+{
+  "status": "sealed",
+  "physical_registration": false,
+  "roles": {
+    "primary": {
+      "manifest_sha256": "fc432a4e5efdafdd9e04a1041384203c2e68612324462ed093d90a11f2169e16",
+      "engine_manifest_sha256": "3e70e939573a4f6394f87f31665ae5c9d3901943aa4673c6c95d2883fd161158",
+      "binary": "797be3ea5d6f7063491356f27a43ed0a92850dd5e6dcdae7c41d30a9083657c5",
+      "parent": "0851cc32782f5c0aae2a60bf9440537cc934232e5553fc143001615496830eec",
+      "native_source": "22ef21f384f69cd98459bb8855970ccd375eeaef",
+      "protocol": "cfa7234f554afd166c3b3cb10f7026583980b1dc72445666766971503412d549",
+      "profile_sha256": {
+        "primary": "41091f095a9b83e446466325b12ac2caf365dc368c1c52740dbf33272c6286e1",
+        "light": "d3f4fbdd2aae4cdd2371dee52879fee3d317c71e85a36f70fe83902efa2dbe0e"
+      },
+      "client_source": "496476d466202d9db780850e71806067a81db1c1",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+        "tools/serve_responses/stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+        "tools/serve_responses/stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac",
+        "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+      "model_assets": 223,
+      "source_http": "e32d020ae1169654dc74ed40989302a04a1fe2355510a1ffb69aef75552128a2",
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "404429e3cc9d7a31a2aba453b74a06b8a598308dd1ec5e9900f4a148b820bd04"
+      },
+      "capacity_qualification": "e25fe364b8f39027784daf7e2a7a002f8ce8f916ad2dfa94a9e62553b8521d4e",
+      "accepted_inputs": "04899d833e68641a7754da0bb305c3ef9564513510a39ee0bf4abb7a3912d9c8",
+      "registry": "e9bfd40c683bc9a6ea8d4776f91a0aa9704f4058c5fb345b5176df636ac39806",
+      "negative_controls": 44,
+      "reviewed_reader": "404429e3cc9d7a31a2aba453b74a06b8a598308dd1ec5e9900f4a148b820bd04",
+      "prior_capacity_bytes_reconstructed": true
+    },
+    "fallback": {
+      "manifest_sha256": "bd73809992e475c01a6e080c4ab07d8c135d349400b90674897547e4dde8a9b4",
+      "engine_manifest_sha256": "ac1af83076169e94c59b7372512a6d2f583924e7b54ddd32bfd3783de15f1f7c",
+      "binary": "3bd0f25e26a607cb3e968b8ed019b7ba3e1435ffb979b0d948171bcd9094826a",
+      "parent": "5a654db1fc9e250db817a6406012e4ef88880413e800da96ac29409013fb05a2",
+      "native_source": "efc1217f8dec55f7d91550e8dfb68077f9d3dd30",
+      "protocol": "e2d50fcecabebe4a953ac1c325b11552f6680b84b4dab7cd029f3dc085ecb07e",
+      "profile_sha256": {
+        "primary": "6fedd2454454de517bb4aca7a704a6e3787362e714df71e15a0df5b39562950c",
+        "light": "7c8ff7884e4a9b14f23de2fe249c206e81f1096a14f1b25e3d77188c82d48415"
+      },
+      "client_source": "496476d466202d9db780850e71806067a81db1c1",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/stream_client.py": "131d6c0512fec98fa42b86b35faebc14460cd807ed845931dcca4afdff446ad7",
+        "tools/serve_responses/stream_client.mjs": "d1cfdd7ed210d70331b084439139e6a35a6937121abf058321b010027055a7aa",
+        "tools/serve_responses/stream_client.d.mts": "04c7667a3f5b58d6beb10de641fe129788a8b8ff0d1ca524b9b9f4ab09f1b6ac",
+        "tools/examples/chat_client.py": "2183d816320dd52decc1373af8267b2d78877c9d6b0e727a37dfd514f4657c49",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "35a227260cd84fc68c4b79797a439cbb1b4efd3307f0a01e38cdbbc41a19ce02",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "openapi_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+      "model_assets": 223,
+      "source_http": "8d3709277892ec44dcb58c9079eb9f38bcba1dc0181439e32d691c0f0ff6ab8b",
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "404429e3cc9d7a31a2aba453b74a06b8a598308dd1ec5e9900f4a148b820bd04"
+      },
+      "capacity_qualification": "f533ef828ac07406490562e76d76f8667c0f7c65f1d58243f32c3465bd940a9c",
+      "accepted_inputs": "ca6da8855879de719e60fb61e11f7ba2c59438dc29a8b82462664c55360208a5",
+      "registry": "e2926b92233b77286558b7263ad95614917457a6ea7341ffe4e61bd060f6df0f",
+      "negative_controls": 44,
+      "reviewed_reader": "404429e3cc9d7a31a2aba453b74a06b8a598308dd1ec5e9900f4a148b820bd04",
+      "prior_capacity_bytes_reconstructed": true
+    }
+  }
+}

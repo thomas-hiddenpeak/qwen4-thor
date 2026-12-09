@@ -183,8 +183,11 @@ jobs:
           tools.serve_recovery.test_native_bundle.BundleTests.test_relocated_current_contains_complete_outer_resume_and_root_transfer_sources
       - name: Check serve surface inventory freshness
         run: python3 -B tools/serve_audit/check_inventory.py --self-check
-      - name: Check plugin discovery settings across pinned media worker launches
-        run: python3 -B -m unittest -v tools.serve_live.test_media_worker_environment
+      - name: Check plugin discovery for media workers and audio fixtures
+        run: >-
+          python3 -B -m unittest -v
+          tools.serve_live.test_media_worker_environment
+          tools.native_asr.test_codec_fixtures
       - name: Verify recorded SDK business exchanges and published coverage
         run: >-
           python3 -B -m unittest
@@ -213,6 +216,7 @@ jobs:
           tools.serve_recovery.test_chatkit_workflow_form_qualification
           tools.serve_recovery.test_interpreter_output_qualification
           tools.serve_recovery.test_web_image_results_qualification
+          tools.serve_recovery.test_chatkit_content_terminal_qualification
           tools.serve_responses.test_chatkit_form_wire
           tools.serve_audit.test_issued_realtime_credentials
           tools.serve_responses.test_realtime_credential_profiles

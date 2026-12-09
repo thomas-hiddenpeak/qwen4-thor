@@ -1,0 +1,167 @@
+{
+  "status": "PASS",
+  "entry": "q4t service start with packaged native loopback gateway",
+  "physical_revision_at_test": 732,
+  "models": 2,
+  "model_requests": 2,
+  "client_requests": 20,
+  "roles": {
+    "primary": {
+      "manifest": "c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a",
+      "parent": "6b9c590aa536b3aed8b5e9a821ae949d8af2308f375c0e95bb714c930ee9f51a",
+      "engine": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+      "engine_source": "afdf415d4cc021eee96e6cec12618231143ac953",
+      "sdk": "6.34.0",
+      "sdk_report_sha256": "06a74068ca4219470307bdeff90f061b87c8488a7f5c4d68b0f09d71bedbe5f9",
+      "returned_publication": 732,
+      "response_id": "resp_37f4c6e8065de9e731c72149a7d1b639",
+      "created_with_logs": true,
+      "logs_at_creation": [
+        {
+          "type": "logs",
+          "logs": "732\n"
+        }
+      ],
+      "stored_log_choices": [
+        {
+          "visible": false,
+          "events": 18,
+          "logs": null
+        },
+        {
+          "visible": true,
+          "events": 18,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "732\n"
+            }
+          ]
+        }
+      ],
+      "peer_status": 404,
+      "model_starts": 1,
+      "model_requests": 1,
+      "client_requests": 10,
+      "same_model_generation": true,
+      "normal_stop": true,
+      "processes_gone": true,
+      "ports_released": true,
+      "acceptance_sha256": "03dbe2507aa1557c94dbd87d7712a7db8a3ce3eeb26ba5eb25ca3ad4a1ff4559",
+      "service_release_sha256": "f19dfe8a294aa1421e982527ad1c7185e365a1510fd7842695633195e9e48d43",
+      "responses": {
+        "included-create": {
+          "status": 200,
+          "wire_sha256": "441172cf4c1ae3ba39efd3543e24a2958995cfee8ad17267061b14b68e3b14fe",
+          "method": "POST"
+        },
+        "included-get-default": {
+          "status": 200,
+          "wire_sha256": "c8a6bfd909a70ea75d4deed64b27ac9eeebedf3eb572cb73a418431fc6d238ae",
+          "method": "GET"
+        },
+        "included-replay-default": {
+          "status": 200,
+          "wire_sha256": "23844d1bfec7d6bac102e3b74054c1d9bca079a85d3dd9b94711a02b129fc3f9",
+          "method": "GET"
+        },
+        "included-get-included": {
+          "status": 200,
+          "wire_sha256": "441172cf4c1ae3ba39efd3543e24a2958995cfee8ad17267061b14b68e3b14fe",
+          "method": "GET"
+        },
+        "included-replay-included": {
+          "status": 200,
+          "wire_sha256": "ac08cc12dca0c6f4a1e4d8aa2db1d4ba0c609e42a128d267bcf927b85c11d7cb",
+          "method": "GET"
+        },
+        "peer-get": {
+          "status": 404,
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "method": "GET"
+        }
+      }
+    },
+    "fallback": {
+      "manifest": "8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969",
+      "parent": "d89964be39da9c40285ffaec94f07dd8bc69b0f57f14ec439417e2d0d916d664",
+      "engine": "3065b7c9bf9b2a56b984128de338e62b5d51e835cbca64419146200d18ffd941",
+      "engine_source": "5419fae1a72ceef99a98f2ab8eaa9df5ead4b95b",
+      "sdk": "7.47.0",
+      "sdk_report_sha256": "74a5e4d80364c55d57e4fd85da40c47a1f80029e2a6af22bcab2315d750efc06",
+      "returned_publication": 732,
+      "response_id": "resp_f68e71da0829f6d109929c74d196b27d",
+      "created_with_logs": false,
+      "logs_at_creation": null,
+      "stored_log_choices": [
+        {
+          "visible": false,
+          "events": 18,
+          "logs": null
+        },
+        {
+          "visible": true,
+          "events": 18,
+          "logs": [
+            {
+              "type": "logs",
+              "logs": "732\n"
+            }
+          ]
+        }
+      ],
+      "peer_status": 404,
+      "model_starts": 1,
+      "model_requests": 1,
+      "client_requests": 10,
+      "same_model_generation": true,
+      "normal_stop": true,
+      "processes_gone": true,
+      "ports_released": true,
+      "acceptance_sha256": "a9b6f26974fdf93d644d73d895688855d5c248f5324dbe661a22c411b76787c2",
+      "service_release_sha256": "ad6a2569e90c0156d7987d524108198b104ba78e273da4deb18f5733b178c42b",
+      "responses": {
+        "default-create": {
+          "status": 200,
+          "wire_sha256": "11513b5c9e01c3cc01cbd5513c8c3ea6002e9b7d128534aeb2be8a88d4511e6e",
+          "method": "POST"
+        },
+        "default-get-default": {
+          "status": 200,
+          "wire_sha256": "11513b5c9e01c3cc01cbd5513c8c3ea6002e9b7d128534aeb2be8a88d4511e6e",
+          "method": "GET"
+        },
+        "default-replay-default": {
+          "status": 200,
+          "wire_sha256": "4873c84bc0ec6a7da4a29a6e1ce8306790afddbab9f0127b0389ee94e0b2dfa0",
+          "method": "GET"
+        },
+        "default-get-included": {
+          "status": 200,
+          "wire_sha256": "90b4f485a48f700ca5439c8920f2d642f16324d1986deed06ba078ee9c3d9209",
+          "method": "GET"
+        },
+        "default-replay-included": {
+          "status": 200,
+          "wire_sha256": "5b720b11433029d89a886e54088b0338b2df12a18d9197166bc79aeccb8d66f1",
+          "method": "GET"
+        },
+        "peer-get": {
+          "status": 404,
+          "wire_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+          "method": "GET"
+        }
+      }
+    }
+  },
+  "original_business_sha256": "264e331bbb2e2f20011ff6c315d563610b2b54ffc2968e3de4354ffd4cca4c2f",
+  "strict_samples": 322,
+  "lease_sha256": "34aa127009e42c750ecd5e5c0612345ad1987849017eefdbfa43ba691e2b4240",
+  "monitor_reaped": true,
+  "protected_files": 20,
+  "archive": {
+    "path": "managed-responses.tar.gz",
+    "members": 14,
+    "sha256": "94304110a8850998cfa083cc30f922b970a76271b6ee406b5625b5cbb58a3a4e"
+  }
+}
