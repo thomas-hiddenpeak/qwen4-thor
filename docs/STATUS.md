@@ -1,5 +1,7 @@
 # 当前状态（2026-12-09）
 
+主包与独立回退包均完成了跨 SDK 的项目发行记录查询。每包由 Python 接收工具调用，Node 回填真实记录并读回发行号 728，随后按响应 ID 取回相同的完整输出。两包共启动 2 次模型、执行 6 个 HTTP 请求，读取器随设备默认包的登记仍待完成。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
+
 Responses 客户端可从成功、失败和截断流取回原始终态，也能在写入结果未知时保留错误码和取回提示。四版 Python 和两版 Node 通过 80 次本机 HTTP 回放，模型启动 0 次。另从主包、独立回退包、可单独分发的客户端各执行 80 次同样的回放。四组结果逐字节一致。独立包已可使用，设备默认包登记另行记录。 [终态与错误](evidence/serve-responses-terminal-readers-20261209/receipt.json) · [分发与校验](evidence/serve-responses-terminal-readers-20261209/distribution.json)
 
 Thor 已登记 rev728 的随包 Chat 客户端。主包和独立回退包各通过默认流完成真实工具调用并答出资料中的发行号。两包均核对了四个请求的用量结算。登记时模型启动 0 次，13 份客户与恢复状态核对一致。 [实际发行与回退](evidence/serve-chat-optional-usage-20261209/issued.json)

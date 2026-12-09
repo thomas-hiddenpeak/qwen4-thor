@@ -187,6 +187,8 @@ Python 异步入口为 `await read_response_terminal_async(events)`。续读已�
 
 服务在无法确认写入结果时会发送带 `object_commit_unknown` 的错误。读取器在 `ResponseStreamError` 上提供服务消息、错误码、参数、事件序号和已观察到的响应 ID。Node 7.47 自行抛出的 `APIError` 会原样传给应用，其消息包含应当查询的响应 ID。应用应先查询该响应，再决定是否重试写入。[实际错误回包](evidence/serve-responses-terminal-readers-20261209/http.json)
 
+在 Thor 上，Python 2.8.1 与 Node 6.34、Python 3.55.1 与 Node 7.47 分别在主包和回退包上完成了一次工具往返。回填复用工具的 `call_id`，并把初始响应的 `id` 传作 `previous_response_id`。随后 `GET /v1/responses/{id}` 返回与 Node 流终态相同的完整输出。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
+
 可以单独分发这三个客户端文件。下列命令在项目仓库中生成包含 MIT 许可证的独立包。解包并从其根目录使用上面的导入路径即可。此次主包、独立回退包和独立客户端各通过 80 次实际 SDK 回放，压缩包摘要和对应源码见[分发回执](evidence/serve-responses-terminal-readers-20261209/distribution.json)。
 
 ```bash

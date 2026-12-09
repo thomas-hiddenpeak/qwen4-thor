@@ -385,6 +385,7 @@ jobs:
             tools.serve_service.test_service.PackageTests.test_responses_terminal_reader_versions_and_repack \
             tools.serve_service.test_service.PackageTests.test_stream_only_parent_repackages_its_original_client_inventory
           node --test tools/serve_responses/test_stream_client.mjs
+          python3 -B -m tools.serve_audit.verify_terminal_business
       - name: Check Agent tool callbacks on an open stream
         run: >-
           node --test tools/serve_responses/test_agent_program_stream.mjs

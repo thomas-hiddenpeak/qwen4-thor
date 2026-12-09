@@ -4599,7 +4599,11 @@
         "device_registration": "pending",
         "distribution": "evidence/serve-responses-terminal-readers-20261209/distribution.json",
         "packaged_http_requests": 160,
-        "standalone_http_requests": 80
+        "standalone_http_requests": 80,
+        "original_business": "evidence/serve-responses-terminal-readers-20261209/business.json",
+        "model_starts": 2,
+        "model_requests": 4,
+        "native_http_requests": 6
       }
     },
     {
@@ -12944,7 +12948,11 @@
         "device_registration": "pending",
         "distribution": "evidence/serve-responses-terminal-readers-20261209/distribution.json",
         "packaged_http_requests": 160,
-        "standalone_http_requests": 80
+        "standalone_http_requests": 80,
+        "original_business": "evidence/serve-responses-terminal-readers-20261209/business.json",
+        "model_starts": 2,
+        "model_requests": 4,
+        "native_http_requests": 6
       }
     },
     {
@@ -17556,6 +17564,14 @@
         "successful_document_reads": 1,
         "installed_http_replays": 20,
         "default_issued": false
+      },
+      "responses_cross_sdk_project_record_20261209": {
+        "device_registration": "pending",
+        "project_revision_at_test": 728,
+        "model_requests": 4,
+        "http_requests": 6,
+        "tool_calls": 2,
+        "evidence": "evidence/serve-responses-terminal-readers-20261209/business.json"
       }
     },
     {
