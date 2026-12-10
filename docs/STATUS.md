@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+已按主线源码重新计算公开输入合同中的五个 SHA-256，涉及会话状态、Responses 处理与 Python、Node 聊天示例。重新生成后核对了每个文件的 Git 内容，规则与字段未改动。 [输入语义来源](serve-input-semantics-v1.json)
+
 已生成可独立安装的 Responses 客户端归档。解出的读取器在六版 SDK 下完成 126 次原生 HTTP 查询，结果逐条与源码相同。前一版独立包可按摘要回退。 [分发记录](evidence/serve-responses-stored-terminal-20261211/standalone.json)
 
 Responses 的 Python 同步、异步与 Node 读取器可以在取消或空续读后，按原 ID 查询一次持久终态。六个官方 SDK 的 18 种调用组合通过原生 CPU 读取接口完成 126 次 GET，均保留完整结果、用量及最后收到的序号。跨客户查询均返回原 SDK 的 404。rev744 已发行的客户端可手动查询，源码新增了可选回调。 [兼容矩阵与请求回执](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
