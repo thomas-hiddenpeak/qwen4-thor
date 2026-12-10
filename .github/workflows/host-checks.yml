@@ -414,6 +414,9 @@ jobs:
         run: |
           python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify.py
           python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_device.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_light.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_packages.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_managed.py
       - name: Check Chat citations, tool responses and stream readers
         run: >-
           build/public-host/schema-venv/bin/python -B -m unittest

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+主包和独立回退包已用各自的 `q4t service run` 实际启动。两个模型都发起 `read_release`，在工具按原 ID 回填后返回严格 JSON `{"revision":746}`。浏览器以 101 为页长读到用户、工具和助手三项，Node 6.34 与 7.47 的管理接口读到相同 ID，另一客户均收到 404。共启动 2 次、生成 4 次、发出 14 个公开请求；关停后模型、网关和租约已释放。四份容量记录各自能还原前驱。首轮封包暴露的独立 application schema 不一致已修正，两份包均已重新核对。设备仍登记 rev746。[托管业务回执](evidence/serve-chatkit-history-pages-20261211/managed.json) [双包声明与容量证据](evidence/serve-chatkit-history-pages-20261211/packages.json)
+
 ChatKit 关闭 MTP 的轻量档已在主程序和独立回退程序上用原生 TLS 核对历史大页、游标、管理端 100 条上限及跨客户读取。两份程序的确定性 Responses 都从真实项目记录答出 746。默认采样的同一签发请求曾在主程序及回退程序各返回一次明确拒答，主程序复验答对。回退程序还实际发起一次 `read_release`，回填后答出 746，并按原 ID 读回用户、工具和助手三项。时钟提示的五组同种子对照均答对，沿用现有提示。已登记的默认为 rev746，本阶段尚待封包登记。[原始拒答、分页和工具回执](evidence/serve-chatkit-history-pages-20261211/light.json)
 
 双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
