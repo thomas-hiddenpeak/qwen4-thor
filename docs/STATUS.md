@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+PR #425 的丢回执用例已改用事务日志精确触发取消。原检查的普通检索也受 250 毫秒超时影响。Thor 上 4 项针对性用例通过，确认原响应已提交、回执仍记为未知，回收旧子进程后可读回原终态。发行运行代码沿用已验收的双包。[失败现场与复验](evidence/serve-client-rate-headers-20261211/lost-receipt-ci.json)
+
 主包与独立回退包都通过了随包配额与工具调用验收。每份程序经正常服务入口实际执行一次 `read_release`，回填后给出当时的发行号 746。限流客户的流式请求完成后按实际 207 token 结算，再次生成返回 429，另一客户仍可查询模型。两包共 22 个 HTTP 请求、6 次生成，结束时子进程、端口及 GPU 均已释放。设备登记待主线检查。 [托管请求与回包](evidence/serve-client-rate-headers-20261211/managed.json) · [首轮探针错误及清理](evidence/serve-client-rate-headers-20261211/managed-harness.json)
 
 配额候选的主包与独立回退包均已封装。两份程序各实测默认和轻量容量，四份记录都能还原前驱。两份随包网关从保留的 86 个宿主源码文件重建，只更新了响应转发文件，二进制与实际 TLS 验证一致。两种轻量配置各完成一次真实生成。设备发行登记仍待完成。 [容量与回退](evidence/serve-client-rate-headers-20261211/packages.json) · [四组实测](evidence/serve-client-rate-headers-20261211/native-capacity.json)
