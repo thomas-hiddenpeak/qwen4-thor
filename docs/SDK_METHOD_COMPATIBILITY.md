@@ -252,6 +252,14 @@ const response = await readResponseTerminal(events, {
 
 传输中断、流内错误、游标断档和查询产生的 HTTP 异常会继续交给调用方。查到尚在运行的任务会抛出 `ResponseStreamProtocolError`，调用方可按业务策略继续订阅。rev744 默认包中的旧读取器仍可按上文手动查询。 [原取消日志与版本反例](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
 
+可独立安装带终态回调的客户端。下面生成含许可证和三份客户端文件的 4,047 字节归档，SHA-256 为 `e8459299a2499849c61b8eafb8de9f54d4b84bac6b13ad7a1bb425bf7ae0c1e5`。解出的文件在 18 种 SDK 模式下各自得到与源码一致的 HTTP 回执。 [归档及回退版本](evidence/serve-responses-stored-terminal-20261211/standalone.json)
+
+```bash
+git archive --format=tar 2c1f0f407bad9119271055a3f774d59cd75e0a5d -- LICENSE \
+  tools/serve_responses/stream_client.py tools/serve_responses/stream_client.mjs \
+  tools/serve_responses/stream_client.d.mts | gzip -n > build/q4t-responses-stored-client.tar.gz
+```
+
 断流恢复客户端可从提交 `f6eefb68edf04dd782dd4be961c91274c0f3b3a8` 独立分发。以下命令在仓库根目录生成实测的 3,672 字节归档，SHA-256 为 `6309c5246c5c7efe2b9ff53fa463954f58c708bc63f5b89eab54aa625157832b`。源码、独立归档、主服务包和回退包各验证了 60 次断流与错误回放及 80 次原终态回放。 [分发与回退摘要](evidence/serve-responses-stream-recovery-20261210/distribution.json)
 
 ```bash

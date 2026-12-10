@@ -20844,6 +20844,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/standalone.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-chat-sse-framing-20261208/issued.json",
         "evidence/serve-sdk-client-errors-20261205/matrix.csv",
