@@ -531,7 +531,8 @@ ObjectReply ResponsesMcpState::Write(const std::string& id,
 ObjectReply ResponsesMcpState::Catalog(
     const ResponsesMcpDefinition& definition, const Json& tools,
     const StateAccess& access, int64_t lifetime, std::string reserved_id,
-    std::string listing_error, const Json* session) {
+    std::string listing_error, const Json* session,
+    const ObjectReply* listing_failure) {
   if (lifetime < 1 || lifetime > kLifetime)
     return Invalid("Invalid MCP retention");
   Json projected, authority;
@@ -545,6 +546,10 @@ ObjectReply ResponsesMcpState::Catalog(
   if ((!reserved_id.empty() &&
        (!reserved_id.starts_with("mcpl_") || !ValidId(reserved_id))) ||
       listing_error.size() > 65536 ||
+      (listing_failure &&
+       (listing_error.empty() || listing_failure->ok() ||
+        listing_failure->commit_unknown || listing_failure->http_status < 400 ||
+        listing_failure->http_status > 599)) ||
       (!listing_error.empty() && !authority.array.empty()))
     return Invalid("Invalid MCP catalog identity or failure");
   const auto id = reserved_id.empty() ? detail::NewRequestId("mcpl_")
@@ -562,6 +567,10 @@ ObjectReply ResponsesMcpState::Catalog(
                          {"credentials_required",
                           Boolean(ResponsesMcpHasCredentials(definition))},
                          {"declaration", clean.declaration}});
+  if (listing_failure)
+    Set(&payload, "listing_failure",
+        Object({{"status", Number(listing_failure->http_status)},
+                {"code", String(listing_failure->code)}}));
   if (definition.target_kind != "server_url") {
     if (definition.target_binding.size() != 64)
       return Error(503, "mcp_target_mapping_required",

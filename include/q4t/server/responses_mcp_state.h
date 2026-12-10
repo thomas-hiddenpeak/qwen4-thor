@@ -20,7 +20,8 @@ class ResponsesMcpState {
                       int64_t lifetime_seconds = 30 * 24 * 3600,
                       std::string reserved_id = "",
                       std::string listing_error = "",
-                      const io::Json* session = nullptr);
+                      const io::Json* session = nullptr,
+                      const ObjectReply* listing_failure = nullptr);
   // Private session metadata belongs to the authenticated catalog, never to
   // caller-supplied public items. CAS prevents overwriting a newer session.
   ObjectReply Session(const std::string& catalog_id,

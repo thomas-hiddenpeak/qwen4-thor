@@ -3688,6 +3688,98 @@ Q4T_TEST(responses_mcp_policy_refresh_does_not_approve_original_call) {
   return true;
 }
 
+Q4T_TEST(responses_mcp_selected_catalog_reports_dependency_and_invalid_name) {
+  Server server;
+  std::atomic<bool> failed{true};
+  server.handler = [&](const Request& request, int fd, std::stop_token) {
+    if (!failed || request.rpc.GetString("method") != "tools/list")
+      return false;
+    auto rpc =
+        Object({{"jsonrpc", String("2.0")},
+                {"id", *request.rpc.Find("id")},
+                {"error", Object({{"code", Number(-32603)},
+                                  {"message", String("private detail")}})}});
+    Send(fd, Http(200, OutputJson(rpc)));
+    return true;
+  };
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  auto request = *McpPrompt(server).Find("request");
+  ResponsesExecution direct(objects);
+  const auto remote = direct.Prepare(request, config, ExecutionAccess(), 42);
+  Q4T_CHECK(remote.http_status == 502 &&
+            remote.code == "mcp_catalog_unavailable" &&
+            remote.value.GetString("param") == "tool_choice" &&
+            remote.message.find("private detail") == std::string::npos);
+  const auto selector = *request.Find("tool_choice");
+  Set(&request, "tool_choice",
+      Object({{"type", String("allowed_tools")},
+              {"mode", String("required")},
+              {"tools", Array({selector})}}));
+  ResponsesExecution nested(objects);
+  const auto member = nested.Prepare(request, config, ExecutionAccess(), 43);
+  Q4T_CHECK(member.http_status == 502 && member.code == remote.code &&
+            member.value.GetString("param") == "tool_choice.tools[0]");
+  Set(&Field(request, "tools").array.front(), "allowed_tools",
+      Array({String("another_tool")}));
+  ResponsesExecution filtered(objects);
+  const auto policy = filtered.Prepare(request, config, ExecutionAccess(), 44);
+  Q4T_CHECK(policy.http_status == 400 && policy.code == "invalid_mcp_binding");
+  failed = false;
+  request = *McpPrompt(server, "missing").Find("request");
+  ResponsesExecution unknown(objects);
+  const auto absent = unknown.Prepare(request, config, ExecutionAccess(), 45);
+  Q4T_CHECK(absent.http_status == 400 && absent.code == "invalid_mcp_binding");
+  request = *McpPrompt(server).Find("request");
+  ResponsesExecution healthy(objects);
+  Q4T_CHECK(
+      ExecutionOk(healthy.Prepare(request, config, ExecutionAccess(), 46)));
+  Q4T_CHECK(healthy.HasMcp() && server.calls == 0);
+  return true;
+}
+
+Q4T_TEST(responses_mcp_selected_catalog_preserves_local_worker_capacity) {
+  Server server;
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  const auto request = *McpPrompt(server).Find("request");
+  CloseMcpSessions();
+  GrammarControl control;
+  control.domain = IsolatedWorkerDomain::kMcp;
+  std::unique_ptr<detail::GrammarProcess> worker;
+  Q4T_CHECK(detail::GrammarProcess::Start("--cache-fixture-descriptors",
+                                          control, &worker));
+  ResponsesExecution selected(objects);
+  const auto failure = selected.Prepare(request, config, ExecutionAccess(), 42);
+  Q4T_CHECK(failure.http_status == 503 &&
+            failure.code == "mcp_worker_capacity" &&
+            failure.value.GetString("param") == "tool_choice");
+  ResponsesExecution optional(objects);
+  auto unrestricted = ExecutionRequest(server, "never", false);
+  Q4T_CHECK(ExecutionOk(
+      optional.Prepare(unrestricted, config, ExecutionAccess(), 43)));
+  Json frozen;
+  Q4T_CHECK(ExecutionOk(optional.FreezeInputs(&frozen)));
+  const auto* catalogs = frozen.GetArray("mcp_catalogs");
+  Q4T_CHECK(catalogs && catalogs->array.size() == 1);
+  Q4T_CHECK(!catalogs->array.front().Has("listing_failure"));
+  ResponsesMcpDefinition definition;
+  ChatPlanError error;
+  Q4T_CHECK(PlanResponsesMcpDefinition(
+      unrestricted.GetArray("tools")->array.front(), &definition, &error));
+  auto opened =
+      ResponsesMcpState(objects, config)
+          .OpenCatalog(catalogs->array.front(), definition, ExecutionAccess());
+  Q4T_CHECK(ExecutionOk(opened));
+  const auto* cause = opened.value.Find("listing_failure");
+  Q4T_CHECK(cause && cause->GetInt("status") == 503 &&
+            cause->GetString("code") == "mcp_worker_capacity");
+  Q4T_CHECK(server.Requests().empty() && server.calls == 0);
+  return true;
+}
+
 Q4T_TEST(
     responses_mcp_failed_catalog_recovers_on_new_request_not_frozen_replay) {
   Server server;
