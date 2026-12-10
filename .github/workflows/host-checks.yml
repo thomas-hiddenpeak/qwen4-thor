@@ -199,6 +199,7 @@ jobs:
           tools.serve_audit.test_stored_audio_recovery
           tools.serve_audit.test_issued_typed_streams
           tools.serve_audit.test_response_event_matrix
+          tools.serve_audit.test_replay_stored_terminals
           tools.serve_audit.test_tool_event_evidence
           tools.serve_audit.test_assistant_stream_evidence
           tools.serve_audit.test_session_speech_evidence
