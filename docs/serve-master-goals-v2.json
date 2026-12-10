@@ -4716,7 +4716,7 @@
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/events/combined.json"
       },
       "web_image_result_projection_20261209": {
-        "state": "sealed_services_validated_registration_pending",
+        "state": "registered_primary_and_fallback",
         "source": "evidence/serve-web-search-image-results-20261209/source.json",
         "cpu": 20,
         "sdk_versions": 6,
@@ -4728,14 +4728,17 @@
         "native_model_starts": 4,
         "https": 28,
         "actual_revision_queried": 732,
-        "device_registration": false,
+        "device_registration": "issued",
         "six_sdk_replay_frames": 384,
         "sealed": "evidence/serve-web-search-image-results-20261209/packages.json",
         "default_business": "evidence/serve-web-search-image-results-20261209/default-business.json",
         "managed": "evidence/serve-web-search-image-results-20261209/managed.json",
         "managed_http": 14,
         "managed_model_starts": 2,
-        "negative_controls_per_package": 44
+        "negative_controls_per_package": 44,
+        "publication_revision": 738,
+        "issuance": "evidence/serve-web-search-image-results-20261209/issued.json",
+        "shape_oracle": "evidence/serve-web-search-image-results-20261209/shape-oracle.json"
       },
       "chatkit_content_terminal_20261209": {
         "state": "native_browser_http_verified",
@@ -4743,6 +4746,36 @@
         "real_replayed_responses": 6,
         "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -6040,7 +6073,7 @@
         "issued": "evidence/serve-chatkit-widget-serialization-20261209/issued.json"
       },
       "web_image_result_projection_20261209": {
-        "state": "sealed_services_validated_registration_pending",
+        "state": "registered_primary_and_fallback",
         "source": "evidence/serve-web-search-image-results-20261209/source.json",
         "cpu": 20,
         "sdk_versions": 6,
@@ -6052,14 +6085,17 @@
         "native_model_starts": 4,
         "https": 28,
         "actual_revision_queried": 732,
-        "device_registration": false,
+        "device_registration": "issued",
         "six_sdk_replay_frames": 384,
         "sealed": "evidence/serve-web-search-image-results-20261209/packages.json",
         "default_business": "evidence/serve-web-search-image-results-20261209/default-business.json",
         "managed": "evidence/serve-web-search-image-results-20261209/managed.json",
         "managed_http": 14,
         "managed_model_starts": 2,
-        "negative_controls_per_package": 44
+        "negative_controls_per_package": 44,
+        "publication_revision": 738,
+        "issuance": "evidence/serve-web-search-image-results-20261209/issued.json",
+        "shape_oracle": "evidence/serve-web-search-image-results-20261209/shape-oracle.json"
       },
       "chatkit_content_terminal_20261209": {
         "state": "native_browser_http_verified",
@@ -6067,6 +6103,36 @@
         "real_replayed_responses": 6,
         "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -10548,7 +10614,7 @@
         "stock_sdk_event_receipt": "evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json"
       },
       "web_image_result_projection_20261209": {
-        "state": "sealed_services_validated_registration_pending",
+        "state": "registered_primary_and_fallback",
         "source": "evidence/serve-web-search-image-results-20261209/source.json",
         "cpu": 20,
         "sdk_versions": 6,
@@ -10560,14 +10626,17 @@
         "native_model_starts": 4,
         "https": 28,
         "actual_revision_queried": 732,
-        "device_registration": false,
+        "device_registration": "issued",
         "six_sdk_replay_frames": 384,
         "sealed": "evidence/serve-web-search-image-results-20261209/packages.json",
         "default_business": "evidence/serve-web-search-image-results-20261209/default-business.json",
         "managed": "evidence/serve-web-search-image-results-20261209/managed.json",
         "managed_http": 14,
         "managed_model_starts": 2,
-        "negative_controls_per_package": 44
+        "negative_controls_per_package": 44,
+        "publication_revision": 738,
+        "issuance": "evidence/serve-web-search-image-results-20261209/issued.json",
+        "shape_oracle": "evidence/serve-web-search-image-results-20261209/shape-oracle.json"
       }
     },
     {
@@ -13277,7 +13346,7 @@
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/events/combined.json"
       },
       "web_image_result_projection_20261209": {
-        "state": "sealed_services_validated_registration_pending",
+        "state": "registered_primary_and_fallback",
         "source": "evidence/serve-web-search-image-results-20261209/source.json",
         "cpu": 20,
         "sdk_versions": 6,
@@ -13289,14 +13358,17 @@
         "native_model_starts": 4,
         "https": 28,
         "actual_revision_queried": 732,
-        "device_registration": false,
+        "device_registration": "issued",
         "six_sdk_replay_frames": 384,
         "sealed": "evidence/serve-web-search-image-results-20261209/packages.json",
         "default_business": "evidence/serve-web-search-image-results-20261209/default-business.json",
         "managed": "evidence/serve-web-search-image-results-20261209/managed.json",
         "managed_http": 14,
         "managed_model_starts": 2,
-        "negative_controls_per_package": 44
+        "negative_controls_per_package": 44,
+        "publication_revision": 738,
+        "issuance": "evidence/serve-web-search-image-results-20261209/issued.json",
+        "shape_oracle": "evidence/serve-web-search-image-results-20261209/shape-oracle.json"
       },
       "chatkit_content_terminal_20261209": {
         "state": "native_browser_http_verified",
@@ -13304,6 +13376,36 @@
         "real_replayed_responses": 6,
         "device_business": "evidence/serve-chatkit-content-terminal-20261209/business.json",
         "device_registration": "pending"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -15012,10 +15114,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 736,
-        "receipt": "evidence/serve-responses-interpreter-visibility-20261209/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/interpreter-operator-qualification/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "4394eb8bda353c9b8c6aba46264b6f01d1b649723af44e603890d8935527e515",
+        "revision": 738,
+        "receipt": "evidence/serve-web-search-image-results-20261209/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/web-image-operator-qualification/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "ad596e7a3de16eb94995ad80e2725d0d1ab6af019ab5122d5acf759f213f7d9f",
         "model_starts": 0,
         "executed": false
       },
@@ -17967,6 +18069,36 @@
         "http_requests": 20,
         "tool_calls": 2,
         "evidence": "evidence/serve-responses-interpreter-visibility-20261209/managed.json"
+      },
+      "chatkit_browser_interruption_20261209": {
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/device.json",
+        "native_programs": 2,
+        "durable_jobs_cancelled": 4,
+        "browser_events": 87,
+        "fault_request_deadline_ms": 5000,
+        "model_starts": 2,
+        "https_requests": 16,
+        "physical_revisions": [
+          736,
+          738
+        ]
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
       }
     },
     {
@@ -17987,7 +18119,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev736_delivered_remaining_deliveries",
+      "state": "rev738_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18118,13 +18250,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 736,
+        "revision": 738,
         "state": "STOPPED",
-        "primary_manifest_sha256": "c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a",
-        "fallback_manifest_sha256": "8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969",
-        "binary_sha256": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+        "primary_manifest_sha256": "0851cc32782f5c0aae2a60bf9440537cc934232e5553fc143001615496830eec",
+        "fallback_manifest_sha256": "5a654db1fc9e250db817a6406012e4ef88880413e800da96ac29409013fb05a2",
+        "binary_sha256": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-responses-interpreter-visibility-20261209/issued.json"
+        "evidence": "evidence/serve-web-search-image-results-20261209/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -20580,6 +20712,32 @@
         "binary_sha256": "f982ed3a0f3d1d5370c64988dd19dce2400531557309810d86d0751ac30e1081",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-responses-terminal-readers-20261209/issued.json"
+      },
+      "chatkit_browser_interruption_packages_20261209": {
+        "packages": "evidence/serve-chatkit-browser-deadline-20261209/packages.json",
+        "capacity_tool_calls": "evidence/serve-chatkit-browser-deadline-20261209/qualified-tools.json",
+        "managed_entries": "evidence/serve-chatkit-browser-deadline-20261209/managed.json",
+        "direct_revision": 738,
+        "managed_revision": 738,
+        "capacities": 4,
+        "service_entries": 2,
+        "exact_single_integer_direct": 1,
+        "exact_single_integer_original_managed": 0,
+        "original_managed_attempts": 1,
+        "original_managed_primary_started": false,
+        "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
+        "structured_managed": 2,
+        "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
+        "package_device_registration": false
+      },
+      "release_revision_736": {
+        "revision": 736,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a",
+        "fallback_manifest_sha256": "8e9aab9898c365c189157b04a7ad02bc24ee12123a12354a427a80796b309969",
+        "binary_sha256": "7cf8a7c5666384864ef3f9f4e457fc580c7f5b2991eb3858f5630f0aa50552f6",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-responses-interpreter-visibility-20261209/issued.json"
       }
     },
     {
@@ -20773,22 +20931,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/interpreter-operator-qualification/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "7c0332a7613913634cd16790f860d4e9b0f90e642ca648a0d77ac0634b25df10",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/interpreter-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "63c743ebb87b4b1a0adbd95806abff23e2d279be4a86fb3f80b0f902b5e64eaf",
-        "checked_at": "2026-12-09T05:24:03.944305+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/web-image-operator-qualification/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "0bc4cb11f65f8340aa6702d3a601b2975a4520201d4a12555f6854a5b94042a8",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/web-image-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "8362369021d2121f3186b39b38f495161180b9298462169d56a5bdff4a5932f5",
+        "checked_at": "2026-12-09T07:29:19.693431+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 736,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/interpreter-operator-qualification/source",
+        "revision": 738,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/web-image-operator-qualification/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/native-interpreter-visibility/primary/bundle",
-          "manifest_sha256": "c5fa9246d2ac4145893a7bc42105d4629fd840031fd41b7f826b0640cb45613a"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/native-web-image-results/primary/bundle",
+          "manifest_sha256": "0851cc32782f5c0aae2a60bf9440537cc934232e5553fc143001615496830eec"
         },
-        "source_commit": "41de2b8e6a320d82007432ddd80167dfe3476dee",
-        "handoff_sha256": "611da79acc77338789b514a04730adc7855457c1ce67ae9a172501828d19b8a4",
-        "source_files": 752,
+        "source_commit": "fa9b05f06f4fb6a9d88aaf15037aa69ac020fd84",
+        "handoff_sha256": "faa821bf457d5a6fc5d4e8e3cdd0fe6512b954a6fe155e88c2ab119eb49deb19",
+        "source_files": 753,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -21197,9 +21355,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 736,
-        "receipt": "evidence/serve-responses-interpreter-visibility-20261209/issued.json",
-        "plan_sha256": "7c0332a7613913634cd16790f860d4e9b0f90e642ca648a0d77ac0634b25df10",
+        "revision": 738,
+        "receipt": "evidence/serve-web-search-image-results-20261209/issued.json",
+        "plan_sha256": "0bc4cb11f65f8340aa6702d3a601b2975a4520201d4a12555f6854a5b94042a8",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,

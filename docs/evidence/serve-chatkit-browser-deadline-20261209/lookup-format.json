@@ -1,0 +1,66 @@
+{
+  "status": "PARTIAL",
+  "scenario": "The recorded client tool asks for the registered revision as a single integer.",
+  "expected_revision": 738,
+  "tool_executions": 4,
+  "exact_single_integer": 1,
+  "cases": {
+    "primary-primary": {
+      "expected": "738",
+      "answer": "738\n\n738",
+      "exact": false,
+      "tokens_repeating_revision": 2,
+      "native_text_deltas": 7,
+      "same_text_in_journal_stream_and_both_histories": true,
+      "response": "resp_8154740b12cbc947cf8bd325bdb4fbf8",
+      "assistant_item": "msg_ab5b36199f1431b87c00ceb899170c91",
+      "call_id": "call_resp_a8c3e1e69d3d964b30866ac47a888a7c_0",
+      "journal_sha256": "d1b30f8cb787992dcd4e31d9457ac54a03595abd1aed968f12b2499c566a5551",
+      "trace_sha256": "03a943110c57f967bf1f2ccd7bd2c29070c38f4950847e011e9f1eab36ea3349",
+      "browser_stream_sha256": "5d538e890ac913caabcfb85eaa6b73ac91cb724cf2a980897233ba75b5738763"
+    },
+    "primary-light": {
+      "expected": "738",
+      "answer": "738",
+      "exact": true,
+      "tokens_repeating_revision": 1,
+      "native_text_deltas": 3,
+      "same_text_in_journal_stream_and_both_histories": true,
+      "response": "resp_e4fc4f9208e2bbdd977b15fa00e5333c",
+      "assistant_item": "msg_ba7ab9dc2b93d66dded723023574c03f",
+      "call_id": "call_resp_639f28e56897b8123c0e8af9e1901d74_0",
+      "journal_sha256": "77ed2ea6c7f1c7f35dee83a51b4a20009f788f63b72c498b9d78f870e79648eb",
+      "trace_sha256": "cd4a67f14cd92ce1dd7e18dee57ca46239673453d26eb53af413c57b6f1cf188",
+      "browser_stream_sha256": "429a27cf39c0ba934acd6dd353fad53fd8d189ff4c0e6fdaf149ce8adc9f7455"
+    },
+    "fallback-primary": {
+      "expected": "738",
+      "answer": "738\n\n738\n\n738\n\n738\n\n738\n\n",
+      "exact": false,
+      "tokens_repeating_revision": 5,
+      "native_text_deltas": 20,
+      "same_text_in_journal_stream_and_both_histories": true,
+      "response": "resp_80ff9c537ae86e6f0a95e0c44e94c40b",
+      "assistant_item": "msg_6a43b83c2a118e37af1f0d476b16d3c3",
+      "call_id": "call_resp_b60543d5aed1e8ec6a73d0177c9268be_0",
+      "journal_sha256": "c7ffd6db2310e8cd8c4dfd51e5bef52c3351dcdcb159a19517fee6b1860efee6",
+      "trace_sha256": "ba05318c98bf17a53534c84653cf0f6a47e1a09497e087f33cc21515f7b466cd",
+      "browser_stream_sha256": "3f3d6eb71e113512660228580b6958d8971a34fd3c3cd700bdd27cba66219401"
+    },
+    "fallback-light": {
+      "expected": "738",
+      "answer": "738\n\n738",
+      "exact": false,
+      "tokens_repeating_revision": 2,
+      "native_text_deltas": 7,
+      "same_text_in_journal_stream_and_both_histories": true,
+      "response": "resp_05d36320171c302053422195292d2ed6",
+      "assistant_item": "msg_9d88f704694129fad75dfb8fc9df2767",
+      "call_id": "call_resp_9bc97ea1ed83511dded99ab853e50c43_0",
+      "journal_sha256": "ad38128137cca93a949a89380cde5d30fdc5ed62d9b6c702fa9e0447ca25c262",
+      "trace_sha256": "51890c533e82bea081f65764a1afe19560122d3d3c380c18c7d28338c4353448",
+      "browser_stream_sha256": "50cb93432d29e3fc33c19f2a3aa2a8b6054342694bcfe70cae303787484b8b7a"
+    }
+  },
+  "provenance": "The earliest text inspected here is the native Responses output_text.delta stream."
+}

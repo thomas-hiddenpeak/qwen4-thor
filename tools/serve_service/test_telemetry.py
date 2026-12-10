@@ -133,9 +133,26 @@ class MonitorTests(unittest.TestCase):
             return self.ok()
         monitor = telemetry.Monitor(out, query=query)
         monitor.RETRY_SECONDS = (.01,)
-        code = 'import time; time.sleep(.15)'
+        # Keep the real payload alive until it observes a published recovery.
+        # A slow process scan can take longer than an otherwise healthy child.
+        code = """\
+import json
+from pathlib import Path
+import sys
+import time
+
+snapshot = Path(sys.argv[1])
+deadline = time.monotonic() + 10
+while time.monotonic() < deadline:
+    if json.loads(snapshot.read_bytes())['recovered_gaps'] == 1:
+        sys.exit(0)
+    time.sleep(.01)
+sys.exit('monitor recovery was not observed')
+"""
+        command = [sys.executable, '-B', '-c', code,
+                   str(out/'compute-monitor.json')]
         with mock.patch.object(guard, 'gpu_command', return_value=False):
-            rc = guard.run_guard([sys.executable, '-B', '-c', code], out, lock,
+            rc = guard.run_guard(command, out, lock,
                 interval=.01, grace=.2, inherit_lease=True, managed_monitor=monitor)
         result = pkg.read(out/'exit.json')
         self.assertEqual((rc, result['child_returncode']), (0, 0))

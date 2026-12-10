@@ -1,0 +1,332 @@
+{
+  "status": "PASS",
+  "scope": "Each independent engine served requests over native TLS in one model process. The request deadline and SIGTERM both occurred after durable admission.",
+  "request_deadline_ms": 5000,
+  "reference": {
+    "source": "openai/chatkit-python",
+    "revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "schema": "chatkit.types.ThreadStreamEvent",
+    "pydantic": "2.13.4",
+    "types_sha256": "9d604cb52a506525b5bda50b92b26c72ac0866f5ad35f28619da652a915adf56"
+  },
+  "cases": {
+    "primary": {
+      "binary": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+      "source": "ced048f9d87ffcbda2454c6ee49e50b9a183777d",
+      "protocol": "d066829fee4cd13661aa1f7d768e09988c839cf5b0438e4e8aeb7727540b7b32",
+      "parent_manifest": "fc432a4e5efdafdd9e04a1041384203c2e68612324462ed093d90a11f2169e16",
+      "physical_revision": 736,
+      "publication_sha256": "8197506688a69cf48103deca6a5270afaffe65c8f489ffd3b550b36b51cb92a2",
+      "model_generation": 1,
+      "model_starts": 1,
+      "generations": 3,
+      "public_requests": 8,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/agents",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chatkit/sessions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chatkit",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/responses/resp_c73d398a05f621a56eed0a1a3dfffff1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/responses/resp_c73d398a05f621a56eed0a1a3dfffff1",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/chat/completions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chatkit",
+          "status": 200
+        }
+      ],
+      "capabilities_http": 1,
+      "deadline": {
+        "status": 200,
+        "chunked": true,
+        "complete": true,
+        "transport": null,
+        "media": "text/event-stream",
+        "thread": "cthr_3e2e8ccfcbde885b017a90ee21386d1a",
+        "signal_at": null,
+        "raw_sha256": "95e733e4418882b925bcfb0e9ba47b403590fa0fa67502a11ac7b96c335c7f54",
+        "interrupted_job": null,
+        "elapsed": 5.004,
+        "events": 35
+      },
+      "stopping": {
+        "status": 200,
+        "chunked": true,
+        "complete": true,
+        "transport": null,
+        "media": "text/event-stream",
+        "thread": "cthr_829b5c5d98b07d07892e5d43c5df1913",
+        "signal_at": 0.05899253860116005,
+        "raw_sha256": "1ab0df48595510f56a584b63488e9fbd9a761712dbde64f1a6cac8353c8c08c5",
+        "interrupted_job": "resp_729520ca37a7ef3fe701e7e8ecb0c68b",
+        "elapsed": 0.091,
+        "events": 4
+      },
+      "deadline_job": {
+        "id": "resp_c73d398a05f621a56eed0a1a3dfffff1",
+        "status": "cancelled",
+        "error": null,
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress",
+          "response.output_item.added",
+          "response.content_part.added",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta"
+        ]
+      },
+      "stop_job": {
+        "id": "resp_729520ca37a7ef3fe701e7e8ecb0c68b",
+        "status": "cancelled",
+        "error": null,
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress"
+        ]
+      },
+      "exit": 0,
+      "ports_free": true,
+      "protected_files": 20,
+      "monitor_reaped": true,
+      "strict_samples": 47,
+      "lease_sha256": "a863dad56bceaac380587b948a1de04d3deb2abfee2cdb8f40f6b88f53666c8a",
+      "private_receipt_sha256": "f4822f0d80f21e0c371a64e4dadc8e09bba44d598a077902a0ad0a860b035b82",
+      "files": {
+        "deadline.sse": "95e733e4418882b925bcfb0e9ba47b403590fa0fa67502a11ac7b96c335c7f54",
+        "stopping.sse": "1ab0df48595510f56a584b63488e9fbd9a761712dbde64f1a6cac8353c8c08c5",
+        "owner.json": "1dbc4d6690463b4172b35b313ce02fce694ce087d21e013bff35f18a1da0ad16",
+        "peer.json": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "healthy.json": "50c3c743f55fce8a625bb0a1f6a96568115c95680a74dfff0b8cecc6148b11f6",
+        "session-public.json": "d137b4b79853c43081799b45651aaefed9c1b24bdcf5998a96e21b397306f8f8"
+      }
+    },
+    "fallback": {
+      "binary": "61c9de8905bcc24ce6b7aba102c68073ccf0f214151d31183ceb77035f23abb4",
+      "source": "b8adff8e92e87a57a70c05eeb17447cab57a5652",
+      "protocol": "eb2e305bd86dd9820bb14d365ba206e80afeebbafc2bfc7c81ac13d869cab21c",
+      "parent_manifest": "bd73809992e475c01a6e080c4ab07d8c135d349400b90674897547e4dde8a9b4",
+      "physical_revision": 738,
+      "publication_sha256": "57378091dce755356bbd22cb407441d387187c1b0057d07b9876d61346595617",
+      "model_generation": 1,
+      "model_starts": 1,
+      "generations": 3,
+      "public_requests": 8,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/agents",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chatkit/sessions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chatkit",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/responses/resp_6eb843cc001ee6f554c0cb0b32ddac93",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/responses/resp_6eb843cc001ee6f554c0cb0b32ddac93",
+          "status": 404
+        },
+        {
+          "method": "POST",
+          "path": "/chat/completions",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chatkit",
+          "status": 200
+        }
+      ],
+      "capabilities_http": 1,
+      "deadline": {
+        "status": 200,
+        "chunked": true,
+        "complete": true,
+        "transport": null,
+        "media": "text/event-stream",
+        "thread": "cthr_58c491a29d852b48fb7ca61d772015f8",
+        "signal_at": null,
+        "raw_sha256": "7d77eefda7daff8bf15798f6952972ab4c87830b939be766be18a74bece3f50d",
+        "interrupted_job": null,
+        "elapsed": 5.004,
+        "events": 44
+      },
+      "stopping": {
+        "status": 200,
+        "chunked": true,
+        "complete": true,
+        "transport": null,
+        "media": "text/event-stream",
+        "thread": "cthr_f3a02f15fde824d1d3b447b9b2d9d77f",
+        "signal_at": 0.06031333655118942,
+        "raw_sha256": "59ebd2d65b5cf994b07b99f6aab8050323558b9d1f0fcdbe4fa1a62bf80afa37",
+        "interrupted_job": "resp_7a8c618b698405d2c17e2f08d6fe61ad",
+        "elapsed": 0.09,
+        "events": 4
+      },
+      "deadline_job": {
+        "id": "resp_6eb843cc001ee6f554c0cb0b32ddac93",
+        "status": "cancelled",
+        "error": null,
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress",
+          "response.output_item.added",
+          "response.content_part.added",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta",
+          "response.output_text.delta"
+        ]
+      },
+      "stop_job": {
+        "id": "resp_7a8c618b698405d2c17e2f08d6fe61ad",
+        "status": "cancelled",
+        "error": null,
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress"
+        ]
+      },
+      "exit": 0,
+      "ports_free": true,
+      "protected_files": 20,
+      "monitor_reaped": true,
+      "strict_samples": 45,
+      "lease_sha256": "9e6786168ef0762e5ff9ae503a3e105b627bd6ad99f1336537c06dbc1acb4014",
+      "private_receipt_sha256": "11a5bcf86493d177da2369ed4b38dad1c5eb878de337a489ba6d0b58f998aa3f",
+      "files": {
+        "deadline.sse": "7d77eefda7daff8bf15798f6952972ab4c87830b939be766be18a74bece3f50d",
+        "stopping.sse": "59ebd2d65b5cf994b07b99f6aab8050323558b9d1f0fcdbe4fa1a62bf80afa37",
+        "owner.json": "bfa5c5b01766c6778f3b78b5bace18656bfbc76c8471baa9d766b78df863c256",
+        "peer.json": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1",
+        "healthy.json": "190432a4006ca651bd7251fd1f8c47274b38f8592800f4fe25424580b12a4e2f",
+        "session-public.json": "6c30c7b899fd647a3c2956cb9874025039156811d06ce8e6bf794ce4345e8025"
+      }
+    }
+  },
+  "public_requests": 16,
+  "model_requests": 6,
+  "model_starts": 2,
+  "browser_events": 87,
+  "negative_controls_per_role": [
+    "retryable terminal after durable admission",
+    "different signalled job",
+    "stop left a running job",
+    "truncated deadline",
+    "unverified model generation",
+    "wrong publication answer"
+  ],
+  "archive": {
+    "name": "device-http.tar.gz",
+    "sha256": "47817a2c9249946abbd7ca967a41b82015f843fb8dd2733b9e9da946f806b3ff",
+    "files": 12
+  }
+}
