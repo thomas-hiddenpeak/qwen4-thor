@@ -1,5 +1,19 @@
 # 当前状态（2026-12-11）
 
+已修复 PR #424 的向量检索测试故障。上一个对象子进程尚待回收时，下一组夹具会在首次写入前有界等待。Thor 上 44 项 CPU 用例均通过，涵盖原 CI 的 40 个失败用例和真实子进程延迟回收。主包与独立回退包各自的 1,124 个构建输入均未变。 [测试记录](evidence/serve-chatkit-history-pages-20261211/vector-fixture.json)
+
+独立回退程序的源码已从只含公开主线祖先的 Git 仓库还原。还原出的 1,124 个源码输入与回退程序的构建记录逐项匹配。主包与回退包所用容量校验器的摘要已同步到服务审计清单，1,426 个源码锚点和 41 项反例检查通过。 [还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json) [容量资格](evidence/serve-chatkit-history-pages-20261211/packages.json)
+
+主包和独立回退包已用各自的 `q4t service run` 实际启动。两个模型都发起 `read_release`，在工具按原 ID 回填后返回严格 JSON `{"revision":746}`。浏览器以 101 为页长读到用户、工具和助手三项，Node 6.34 与 7.47 的管理接口读到相同 ID，另一客户均收到 404。共启动 2 次、生成 4 次、发出 14 个公开请求；关停后模型、网关和租约已释放。四份容量记录各自能还原前驱。首轮封包暴露的独立 application schema 不一致已修正，两份包均已重新核对。设备仍登记 rev746。[托管业务回执](evidence/serve-chatkit-history-pages-20261211/managed.json) [双包声明与容量证据](evidence/serve-chatkit-history-pages-20261211/packages.json)
+
+ChatKit 关闭 MTP 的轻量档已在主程序和独立回退程序上用原生 TLS 核对历史大页、游标、管理端 100 条上限及跨客户读取。两份程序的确定性 Responses 都从真实项目记录答出 746。默认采样的同一签发请求曾在主程序及回退程序各返回一次明确拒答，主程序复验答对。回退程序还实际发起一次 `read_release`，回填后答出 746，并按原 ID 读回用户、工具和助手三项。时钟提示的五组同种子对照均答对，沿用现有提示。已登记的默认为 rev746，本阶段尚待封包登记。[原始拒答、分页和工具回执](evidence/serve-chatkit-history-pages-20261211/light.json)
+
+双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
+
+ChatKit 浏览器历史查询已按官方服务的实际回包修复。请求 101 条可到达存储层，两类内部记录在分页后过滤，整页过滤为空时仍返回可续读的游标。管理 API 保留 100 条上限，并以可见记录的 ID 续页。5 项原生 CPU 检查、8 项公开声明检查及 9 组官方服务对照已通过。默认设备发行仍待验证和登记。 [原生 HTTP 对照](evidence/serve-chatkit-history-pages-20261211/receipt.json)
+
+已按主线源码重新计算公开输入合同中的五个 SHA-256，涉及会话状态、Responses 处理与 Python、Node 聊天示例。重新生成后核对了每个文件的 Git 内容，规则与字段未改动。 [输入语义来源](serve-input-semantics-v1.json)
+
 Thor 已登记 rev746。主服务包与独立回退包各用随包读取器取回两份真实的持久结果。已完成的工具响应在最后一帧之后返回空流，随后一次 GET 读回相同调用和用量。另一项正在运行的作业由实际取消接口终止，一次 GET 读回原取消资源。两个服务共 14 条 HTTP 请求，设备登记期间模型启动 0 次。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
 
 候选主包与独立回退包均已通过客户端终态回读短验。每包执行一次真实工具调用和一次后台取消，随包客户端按原 ID 读回持久结果，保留工具参数、用量和事件序号。两包共启动模型 2 次，发出 14 条 HTTP 请求，严格设备租约记录 407 次采样。[实机请求与租约](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json)

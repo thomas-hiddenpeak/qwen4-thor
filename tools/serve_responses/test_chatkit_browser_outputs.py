@@ -60,6 +60,33 @@ class BrowserOutputTest(unittest.TestCase):
             self.assertFalse(self.valid(schema, dict(image, preview_url='https://elsewhere.test/')))
             self.assertFalse(self.valid(schema, dict(image, upload_descriptor={})))
 
+    def test_history_limits_and_internal_item_projection(self):
+        request = self.operation['requestBody']['content']['application/json']['schema']
+        for operation, params in [('items.list', {'thread_id': 'thread_a'}), ('threads.list', {})]:
+            for limit, valid in [(0, True), (101, True), (2**53 - 1, True),
+                                 (None, True), (-1, False), (1.5, False)]:
+                with self.subTest(operation=operation, limit=limit):
+                    body = dict(type=operation, params=dict(params, limit=limit))
+                    self.assertEqual(self.valid(request, body), valid)
+        for route in ('/v1/chatkit/threads', '/v1/chatkit/threads/{thread_id}/items'):
+            params = self.spec['paths'][route]['get']['parameters']
+            limit = next(param['schema'] for param in params if param['name'] == 'limit')
+            self.assertTrue(self.valid(limit, 100))
+            self.assertFalse(self.valid(limit, 101))
+
+        identity = dict(id='row', thread_id='thread_a', created_at='2026-12-01T00:00:00Z')
+        ordinary = dict(identity, type='assistant_message', content=[])
+        for item, visible in [(ordinary, True),
+                              (dict(identity, type='hidden_context_item', content={}), False),
+                              (dict(identity, type='sdk_hidden_context', content='fixture'), False)]:
+            with self.subTest(item=item['type']):
+                page = dict(data=[item], has_more=True, after='row')
+                thread = dict(id='thread_a', created_at=identity['created_at'], items=page)
+                event = dict(type='thread.item.done', item=item)
+                self.assertEqual(self.valid(self.results['items.list'], page), visible)
+                self.assertEqual(self.valid(self.results['threads.get_by_id'], thread), visible)
+                self.assertEqual(self.valid(self.events['threads.create'], event), visible)
+
     def test_reservation_and_png_download_have_distinct_contracts(self):
         reservation = self.results['attachments.create']
         upload = dict(url='https://example.test/put', method='PUT',

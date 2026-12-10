@@ -74,7 +74,7 @@ def compile_requests(schema):
     # The native action dispatcher selects a registered action by its wire name.
     # Upstream's generic Python type has a TypeVar default that cannot go on wire.
     definitions['Action_str_Any_']['required'] = ['type']
-    page = dict(limit=dict(minimum=0, maximum=100, default=20,
+    page = dict(limit=dict(minimum=0, default=20,
                            description='Zero or null selects the default of 20.'),
                 order=dict(default='desc'))
     policy = {

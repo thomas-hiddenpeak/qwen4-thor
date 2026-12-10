@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
+
 Thor 已登记 rev742 的 ChatKit 中断修复及其独立回退程序。两个受管服务各调用一次 read_release，在只规定整数字段的 Agent JSON Schema 下，均答出工具读取的设备发行号 738。四组默认容量的自由文本仅一组符合单整数要求，受管回退程序原自由文本检查也失败，原始结果已保留。两个程序各自通过运行中超时、主动停止与跨客户隔离实测。设备登记期间模型启动数为零。 [设备发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json) · [真实请求](evidence/serve-chatkit-browser-deadline-20261209/managed.json)
 
 Thor 已登记 rev740。主程序的两个容量档和独立回退程序的主容量档均通过真实 ChatKit 工具回填。主包和回退包也各从随包服务入口执行一次 read_release，五次回答均为查询时的设备登记号 736。两个随包服务均隔离了其他客户的历史，并在同一代模型内完成回填。登记时设备保持停止意图。 [设备发行回执](evidence/serve-chatkit-content-terminal-20261209/issued.json) · [真实请求](evidence/serve-chatkit-content-terminal-20261209/managed.json)
@@ -89,7 +91,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按 Responses 事件查客户端行为
 
-逐事件表给出 59 个标准标签在六版 SDK 中的读取结果。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[当前逐事件 CSV](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
+逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。49 个标签已有可追溯记录，其中 44 个有原始 SSE 回包。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[当前逐事件 CSV](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
 ## 按方法查真实业务回包
 
