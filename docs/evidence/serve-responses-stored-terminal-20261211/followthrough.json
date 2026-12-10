@@ -1,0 +1,335 @@
+{
+  "stage": "two issued package lifecycles, each in its own strict GPU lease",
+  "revision": 744,
+  "roles": {
+    "fallback": {
+      "sdk": "node-6.34.0",
+      "reader": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+      "manifest": "dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db",
+      "binary": "61c9de8905bcc24ce6b7aba102c68073ccf0f214151d31183ceb77035f23abb4",
+      "checkpoint": {
+        "response_id": "resp_61db99f4cd3dcde4ac9e6b8675ee875c",
+        "sequence_number": 2
+      },
+      "final_sequence": 8,
+      "tool": {
+        "id": "fc_7cd80c062c365db1b4e7fb1c33134acd",
+        "type": "function_call",
+        "call_id": "call_resp_61db99f4cd3dcde4ac9e6b8675ee875c_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "usage": {
+        "input_tokens": 345,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 364
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-6924caf9d2f20402d4ca20bc49dcf111"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_61db99f4cd3dcde4ac9e6b8675ee875c?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-1274b9470e022e0608451558a54e65eb"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_61db99f4cd3dcde4ac9e6b8675ee875c",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-fbcf4aa8ab7238d8513796388f38c150"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "trace": "req-adf92a591ccdd39597ed7a3a79066b9f"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_6b6e73471594bb56ea3a66034d8c6694",
+          "status": 200,
+          "trace": "req-77e63a6f424f5dc0b23fc8cb810967c5"
+        }
+      ],
+      "followthrough": {
+        "id": "resp_6b6e73471594bb56ea3a66034d8c6694",
+        "previous_response_id": "resp_61db99f4cd3dcde4ac9e6b8675ee875c",
+        "call_id": "call_resp_61db99f4cd3dcde4ac9e6b8675ee875c_0",
+        "answer": {
+          "revision": 744
+        },
+        "actual_tool_runs": 1,
+        "usage": {
+          "input_tokens": 250,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 8,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 258
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/responses",
+            "status": 200,
+            "trace": "req-adf92a591ccdd39597ed7a3a79066b9f"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/responses/resp_6b6e73471594bb56ea3a66034d8c6694",
+            "status": 200,
+            "trace": "req-77e63a6f424f5dc0b23fc8cb810967c5"
+          }
+        ]
+      },
+      "model_generation": 1,
+      "model_starts": 1,
+      "model_pid": 3410817,
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3410817,
+            511021646
+          ]
+        ],
+        "desired": "STOPPED"
+      },
+      "opening_requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-6924caf9d2f20402d4ca20bc49dcf111"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_61db99f4cd3dcde4ac9e6b8675ee875c?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-1274b9470e022e0608451558a54e65eb"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_61db99f4cd3dcde4ac9e6b8675ee875c",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-fbcf4aa8ab7238d8513796388f38c150"
+        }
+      ],
+      "files": {
+        "create.json": "3083cf07d7148105a3a2a3d38eb5101df1f09a9e00e1016b51b0a14848d2ad9d",
+        "client.json": "a927dc148f30ebee70d0bfeb9133b11de447f32bf69b85e7aef163de4780a676",
+        "prefix.sse": "752f340814535061560b219971a60b5ed7a479203d7083e50a51f1a6fb4435d2",
+        "http-1.body": "304ff452d80c37609097434f37b005f738ca2056e5040c9145f2545755769748",
+        "http-2.body": "96ac5f714f99afc180248805694ab93ca60959ad948a4939940ba0484e13a63d",
+        "exchanges.json": "191da714fc61670c625e46bafaa1150324d84f04d784337b1b22b118afd39fea",
+        "tool-execution.json": "6bfdaff7513660bd8f298318803c17c96f3e7162a88b208588d169b607c1494e",
+        "followthrough-http.json": "b40ba8548044439a849bca684ae21ff5e7c6dc9ac58b4400badb52bac4361086",
+        "followthrough.json": "63f4763971463041a9ccff930b421f431750c0d757081f488edfabdbe78e04d7"
+      },
+      "lease_sha256": "27d6c38bc508fd8ad742980bc294b9ee37a417728055037a1238cc4d2a1d097e",
+      "strict_samples": 162
+    },
+    "primary": {
+      "sdk": "node-7.47.0",
+      "reader": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+      "manifest": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889",
+      "binary": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+      "checkpoint": {
+        "response_id": "resp_520381e95196f09a85d72357717a28a2",
+        "sequence_number": 2
+      },
+      "final_sequence": 8,
+      "tool": {
+        "id": "fc_384174389e6895b1cf2a25e93052664e",
+        "type": "function_call",
+        "call_id": "call_resp_520381e95196f09a85d72357717a28a2_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "usage": {
+        "input_tokens": 345,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 364
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-2e2ad91d735651385ae2fa0ecc92a22c"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_520381e95196f09a85d72357717a28a2?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-e1bee7f444f875c8ef2bf0fdfec0f686"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_520381e95196f09a85d72357717a28a2",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-656bfd9f7f356de4025352aa8ba05c0b"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "trace": "req-96010fd06f17fcab28fc69c70872acb8"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_b1620c30b2cd675ad8c6180589df6568",
+          "status": 200,
+          "trace": "req-c1c731a834fdd902601a27258afff454"
+        }
+      ],
+      "followthrough": {
+        "id": "resp_b1620c30b2cd675ad8c6180589df6568",
+        "previous_response_id": "resp_520381e95196f09a85d72357717a28a2",
+        "call_id": "call_resp_520381e95196f09a85d72357717a28a2_0",
+        "answer": {
+          "revision": 744
+        },
+        "actual_tool_runs": 1,
+        "usage": {
+          "input_tokens": 250,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "output_tokens": 8,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 258
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/v1/responses",
+            "status": 200,
+            "trace": "req-96010fd06f17fcab28fc69c70872acb8"
+          },
+          {
+            "method": "GET",
+            "path": "/v1/responses/resp_b1620c30b2cd675ad8c6180589df6568",
+            "status": 200,
+            "trace": "req-c1c731a834fdd902601a27258afff454"
+          }
+        ]
+      },
+      "model_generation": 1,
+      "model_starts": 1,
+      "model_pid": 3411881,
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3411881,
+            511043830
+          ]
+        ],
+        "desired": "STOPPED"
+      },
+      "opening_requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-2e2ad91d735651385ae2fa0ecc92a22c"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_520381e95196f09a85d72357717a28a2?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-e1bee7f444f875c8ef2bf0fdfec0f686"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_520381e95196f09a85d72357717a28a2",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-656bfd9f7f356de4025352aa8ba05c0b"
+        }
+      ],
+      "files": {
+        "create.json": "3083cf07d7148105a3a2a3d38eb5101df1f09a9e00e1016b51b0a14848d2ad9d",
+        "client.json": "838b154d16ca5bcde876c9e3a491d42a7c81e70f0de47f360e4c0e2424787621",
+        "prefix.sse": "26e01ba87fa13fae43b0c6073bc6be4e809bc6875aea8213f62f5f4c39d77fc1",
+        "http-1.body": "984ef88a607f23e3f261cb1f8a6cb45bb0e25752c529f8d2c77609ba0e85a574",
+        "http-2.body": "6eb6b5db1eaf96d78fbe088030bd36c00ca904ebc31058acd51232494e94209b",
+        "exchanges.json": "e6fe702a3d8aeb1bb555a586f0fddf51a699e304b29e334db05927ab544941f6",
+        "tool-execution.json": "b87d45320159489f0fb87d999c36d6e7c77db680171e0e6e1a8abb5874300cc4",
+        "followthrough-http.json": "9c63e44aeb457aa8d6400e60fbf4dc3d9effd4d1097efaf707961248be8e93ba",
+        "followthrough.json": "312be6bb6d55ad8ad37d7964d24a44370e70b7aaa7c42f9faeb600ff6a44cea6"
+      },
+      "lease_sha256": "1d5c0c2ff3b7591bc8bfb9b2aa648e56e5178b42bb347a067b30a62a113e8efd",
+      "strict_samples": 162
+    }
+  },
+  "wire": "followthrough-exchanges.json.gz",
+  "wire_sha256": "4ae43bdee22bd1b2743b9218aed3d9ac45519b879fc3d59ecf168564f7f6d324",
+  "leases": "leases.json.gz",
+  "leases_sha256": "3fb5f4553923a02f654e32186f7c2f71d499cacc27df863c5a9c5660e9b12e43",
+  "opening_http_requests": 6,
+  "http_requests": 10,
+  "model_starts": 2,
+  "background_creates": 2,
+  "continuations": 2,
+  "tool_executions": 2,
+  "physical_desired": "STOPPED",
+  "source_issued_sha256": "6d6e0536909ed5c12a7cd44ef4dba2c8b537793122d92e67d909e3e51606e386",
+  "initial_attempts_sha256": "3a883892534face335c3adeba0d2afd63b9b33e2122f266d829e28d5a781a7a2",
+  "prior_attempts": {
+    "model_starts": 2,
+    "http_requests": 0,
+    "status": "ENV_ABORT"
+  },
+  "total_model_starts_including_prior_attempts": 4
+}

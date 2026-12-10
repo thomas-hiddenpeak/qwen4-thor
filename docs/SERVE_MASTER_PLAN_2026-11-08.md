@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+rev744 的主包与独立回退包已分别完成真实工具回填。两个后台响应都在序号 2 后断流，从序号 3 取回原调用，然后实际读取设备发行号，使用原调用 ID 和响应 ID 提交结果。两个最终回答都是 744，独立 GET 取回相同的输出和用量。共 2 次模型启动、10 条 HTTP 请求、324 次严格 NVML 采样。此前两次主包中断仍保留。 [原始请求及验收回执](evidence/serve-responses-stored-terminal-20261211/followthrough.json)
+
 rev744 登记后的两轮实机工具回填均在首条 HTTP 请求前遇到严格租约的 NVML 进程采样超时。每轮启动一个主包模型，测试进程、端口和锁均已清理。两份程序的登记后最终回答仍待实测。 [两次租约及客户端回包](evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json)
 
 Thor 已登记 rev744。主包和独立回退包随附的 Responses 客户端均从实际 HTTP 断流中续读了原工具调用。每包一次后台创建、一次按原 ID 续读、一次持久结果核对，共六条请求。设备登记期间模型启动 0 次，13 份客户与恢复状态复核通过。长稳入口的磁盘复检已通过。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)

@@ -2667,6 +2667,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/packaged.json",
@@ -4799,6 +4800,7 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/packaged.json",
         "evidence/serve-responses-stream-recovery-20261210/native.json",
@@ -10678,6 +10680,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/packaged.json",
@@ -16120,6 +16123,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/packaged.json",
@@ -18137,6 +18141,21 @@
         "package_device_registration": true,
         "publication_revision": 742,
         "issuance": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
+      },
+      "issued_background_tool_continuation": {
+        "revision": 744,
+        "packages": [
+          "primary",
+          "fallback"
+        ],
+        "http_requests": 10,
+        "actual_tool_executions": 2,
+        "final_revision_answers": [
+          744,
+          744
+        ],
+        "distinct_strict_leases": 2,
+        "evidence": "evidence/serve-responses-stored-terminal-20261211/followthrough.json"
       }
     },
     {
@@ -18164,6 +18183,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/packaged.json",
