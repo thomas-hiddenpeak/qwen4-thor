@@ -20,6 +20,7 @@
 #include "q4t/server/responses_reasoning.h"
 #include "q4t/server/batch_preparation.h"
 #include "q4t/test.h"
+#include "support/object_worker.h"
 
 namespace {
 using namespace q4t::server;
@@ -71,7 +72,7 @@ struct Fixture {
     if (!mkdtemp(path.data())) throw std::runtime_error("Search fixture path");
     options.directory = path + "/objects";
     options.restart_backoff_ms = 0;
-    objects = std::make_unique<ObjectStore>(options);
+    objects = q4t::test::OpenFixtureObjectStore(options);
     const auto root = VectorStores(*objects).Create(Access(), Object());
     Require(root);
     id = root.value.GetString("id");
@@ -1615,7 +1616,7 @@ Q4T_TEST(
     id = queued.Id();
   }
   fixture.objects.reset();
-  fixture.objects = std::make_unique<ObjectStore>(fixture.options);
+  fixture.objects = q4t::test::OpenFixtureObjectStore(fixture.options);
   ResponsesExecution restored(*fixture.objects);
   Q4T_CHECK(Ok(restored.RestoreQueued(id, NativeConfig(), NativeAccess())) &&
             restored.HasFileSearch() && !restored.PendingFileSearch());

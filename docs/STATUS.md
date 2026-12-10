@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+已修复 PR #424 的向量检索测试故障。上一个对象子进程尚待回收时，下一组夹具会在首次写入前有界等待。Thor 上 44 项 CPU 用例均通过，涵盖原 CI 的 40 个失败用例和真实子进程延迟回收。主包与独立回退包各自的 1,124 个构建输入均未变。 [测试记录](evidence/serve-chatkit-history-pages-20261211/vector-fixture.json)
+
 独立回退程序的源码已从只含公开主线祖先的 Git 仓库还原。还原出的 1,124 个源码输入与回退程序的构建记录逐项匹配。主包与回退包所用容量校验器的摘要已同步到服务审计清单，1,426 个源码锚点和 41 项反例检查通过。 [还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json) [容量资格](evidence/serve-chatkit-history-pages-20261211/packages.json)
 
 主包和独立回退包已用各自的 `q4t service run` 实际启动。两个模型都发起 `read_release`，在工具按原 ID 回填后返回严格 JSON `{"revision":746}`。浏览器以 101 为页长读到用户、工具和助手三项，Node 6.34 与 7.47 的管理接口读到相同 ID，另一客户均收到 404。共启动 2 次、生成 4 次、发出 14 个公开请求；关停后模型、网关和租约已释放。四份容量记录各自能还原前驱。首轮封包暴露的独立 application schema 不一致已修正，两份包均已重新核对。设备仍登记 rev746。[托管业务回执](evidence/serve-chatkit-history-pages-20261211/managed.json) [双包声明与容量证据](evidence/serve-chatkit-history-pages-20261211/packages.json)
