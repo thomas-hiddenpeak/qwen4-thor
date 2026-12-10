@@ -18211,6 +18211,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-history-pages-20261211/fallback-source.json",
         "evidence/serve-responses-stored-terminal-20261211/issued.json",
         "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
@@ -20868,6 +20869,14 @@
         "binary_sha256": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-responses-stream-recovery-20261210/issued.json"
+      },
+      "chatkit_history_pages_rollback_source_20261211": {
+        "state": "restored_in_isolated_repository",
+        "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+        "restored": "5787ce3a46aab0a2a7c8bd6d2be2d1c00253a393",
+        "source_files": 1124,
+        "bundle_bytes": 33362,
+        "evidence": "evidence/serve-chatkit-history-pages-20261211/fallback-source.json"
       }
     },
     {
