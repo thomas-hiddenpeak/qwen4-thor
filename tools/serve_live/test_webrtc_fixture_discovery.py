@@ -75,6 +75,24 @@ class WebRtcFixtureDiscovery(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'requires libgstnice.so'):
             software_plugins(self.work / 'missing-nice', blocked, user_defaults=True)
 
+    def test_unreadable_search_entries_fall_back_to_readable_plugins(self):
+        private, partial, system = (self.work / name for name in ('private', 'partial', 'system'))
+        for root in (private, partial, system):
+            root.mkdir()
+        for name in COMMON:
+            (system / f'libgst{name}.so').touch()
+        denied = partial / 'libgstopus.so'
+        denied.touch(mode=0)
+        private.chmod(0)
+        self.addCleanup(private.chmod, 0o700)
+        if os.access(private, os.X_OK) or os.access(denied, os.R_OK):
+            self.skipTest('requires an unprivileged identity')
+        env = {'GST_PLUGIN_PATH_1_0': os.pathsep.join((str(private), str(partial))),
+               'GST_PLUGIN_SYSTEM_PATH_1_0': str(system)}
+        staged = self.work / 'plugins'
+        software_plugins(staged, env)
+        self.assertEqual({p.resolve() for p in staged.iterdir()}, set(system.iterdir()))
+
     def test_cold_cli_only_probes_selected_audio_plugins(self):
         python = Path('/usr/bin/python3')
         if not python.is_file() or subprocess.run([

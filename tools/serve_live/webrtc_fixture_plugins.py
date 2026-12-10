@@ -28,7 +28,8 @@ def software_plugins(directory, env, retained=None, codecs=('OPUS',), *, user_de
             candidates = [root / name for root in roots]
             if module == 'nice' and retained is not None:
                 candidates.append(retained / name)
-            source = next((path for path in candidates if path.is_file()), None)
+            source = next((path for path in candidates
+                           if os.path.isfile(path) and os.access(path, os.R_OK)), None)
             if source is None:
                 raise RuntimeError(f'WebRTC audio fixture requires {name}')
             (staged / name).symlink_to(source.resolve(strict=True))
