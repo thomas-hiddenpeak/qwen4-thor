@@ -6,8 +6,6 @@ from pathlib import Path
 import re
 import shutil
 import sys
-import sysconfig
-import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,32 +13,8 @@ sys.path.insert(0, str(ROOT))
 from tools.serve_live import media_create_acceptance as media
 from tools.serve_live import webrtc_media_acceptance as rtc
 from tools.serve_live.client_acceptance import phone_query_matches, retained_query
+from tools.serve_live.webrtc_fixture_plugins import software_plugins
 from tools.serve_service.package import require, save, sha
-
-
-def software_plugins(directory, env, retained):
-    """Give the cold Opus fixture a registry containing only its media plugins."""
-    location = Path('/usr/lib') / sysconfig.get_config_var('MULTIARCH') / 'gstreamer-1.0'
-    system = env.get('GST_PLUGIN_SYSTEM_PATH_1_0', env.get('GST_PLUGIN_SYSTEM_PATH', str(location)))
-    extra = env.get('GST_PLUGIN_PATH_1_0', env.get('GST_PLUGIN_PATH', ''))
-    roots = [Path(path) for group in (extra, system) for path in group.split(os.pathsep) if path]
-    selected = {}
-    for module in ('coreelements', 'app', 'audioconvert', 'audioresample', 'opus', 'rtp',
-                   'rtpmanager', 'nice', 'dtls', 'srtp', 'sctp', 'webrtc'):
-        name = f'libgst{module}.so'
-        candidates = [path / name for path in roots]
-        if module == 'nice':
-            candidates.append(retained / name)
-        source = next((path for path in candidates if path.is_file()), None)
-        require(source is not None, f'WebRTC audio fixture requires {name}')
-        selected[name] = source.resolve(strict=True)
-    with tempfile.TemporaryDirectory(dir=directory.parent) as temporary:
-        staged = Path(temporary) / 'plugins'
-        staged.mkdir(mode=0o700)
-        for name, source in selected.items():
-            (staged / name).symlink_to(source)
-        staged.rename(directory)
-    env.update(GST_PLUGIN_PATH_1_0='', GST_PLUGIN_SYSTEM_PATH_1_0=str(directory))
 
 
 class Stage(media.Stage):

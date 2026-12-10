@@ -187,6 +187,7 @@ jobs:
         run: >-
           python3 -B -m unittest -v
           tools.serve_live.test_media_worker_environment
+          tools.serve_live.test_webrtc_fixture_discovery
           tools.native_asr.test_codec_fixtures
       - name: Verify recorded SDK business exchanges and published coverage
         run: >-

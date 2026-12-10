@@ -1,5 +1,9 @@
 # 当前状态（2026-12-10）
 
+Thor 的 rev742 随包 WebRTC 进程已通过三种软件编码的双向音频和数据通道验收。在相机服务和 jtop 已停用的设备上，独立验收入口在仅有回环网卡的网络空间中完成 Opus、PCMU 和 PCMA 传输。每种编码的两个方向均至少收到 28,288 个解码采样，数据通道关闭后音频继续传送。 [随包媒体回执](evidence/serve-webrtc-fixture-discovery-20261210/acceptance.json)
+
+Thor 上的独立 WebRTC 音频验收现使用私有 GStreamer 注册表。选择 PCMA 时，夹具只加入 A-law 和错误握手用到的 Opus。用普通视频测试插件复现了旧入口扫描无关模块的行为。五项定向 CPU 回归通过，涵盖用户目录优先级、跳过无权限的插件、显式空路径，以及调用方注册表为空或冻结的情形。 [回归用例](../tools/serve_live/test_webrtc_fixture_discovery.py)
+
 Thor 已登记 rev742 的 ChatKit 中断修复及其独立回退程序。两个受管服务各调用一次 read_release，在只规定整数字段的 Agent JSON Schema 下，均答出工具读取的设备发行号 738。四组默认容量的自由文本仅一组符合单整数要求，受管回退程序原自由文本检查也失败，原始结果已保留。两个程序各自通过运行中超时、主动停止与跨客户隔离实测。设备登记期间模型启动数为零。 [设备发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json) · [真实请求](evidence/serve-chatkit-browser-deadline-20261209/managed.json)
 
 Thor 已登记 rev740。主程序的两个容量档和独立回退程序的主容量档均通过真实 ChatKit 工具回填。主包和回退包也各从随包服务入口执行一次 read_release，五次回答均为查询时的设备登记号 736。两个随包服务均隔离了其他客户的历史，并在同一代模型内完成回填。登记时设备保持停止意图。 [设备发行回执](evidence/serve-chatkit-content-terminal-20261209/issued.json) · [真实请求](evidence/serve-chatkit-content-terminal-20261209/managed.json)

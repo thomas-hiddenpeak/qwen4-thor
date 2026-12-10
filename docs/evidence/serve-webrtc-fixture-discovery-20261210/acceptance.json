@@ -1,0 +1,182 @@
+{
+  "qualification_commit": "0f763131f10b914d2ab7a6ac902539b6f6bc3a6c",
+  "previous_entry_point": "dfa037ee859e7c7c0f90ed3a06addeb1fddd0210",
+  "observed": "2026-12-10T19:43:25.823838+08:00",
+  "installed": {
+    "revision": 742,
+    "worker_sha256": "01f60daf1a196577c73d94d74dfa3132c3d720ab56a3c4527e9feb6dc9af0c71",
+    "primary_manifest_sha256": "4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3",
+    "engine_manifest_sha256": "26a63ddd2acdc70ad6881c8dd287ce5951041fb35bb33b384488163fd6767d0e"
+  },
+  "command": [
+    "python3",
+    "tools/serve_live/webrtc_media_acceptance.py",
+    "--worker",
+    "build/service/engine/q4t-live-webrtc",
+    "--output",
+    "<private-output>/wire.json"
+  ],
+  "scope": "Standalone software media validation in a loopback-only network namespace on Thor.",
+  "fixture": {
+    "old_pcma_registry_probe": [
+      "opus",
+      "alaw",
+      "mulaw",
+      "videotestsrc"
+    ],
+    "fixed_pcma_registry_probe": [
+      "opus",
+      "alaw"
+    ],
+    "empty_and_frozen_caller_caches_preserved": true,
+    "thor_tests": 5,
+    "targeted_log_sha256": "7bc7a5b73fdb38d0ab656eca87bd878e76d8aa7bc57f9a4a9deaf72110c5c94e",
+    "old_probe_log_sha256": "e8eb027151cd30a28489d2952765d104150a92449975850d42b9384518c9940c",
+    "xdg_user_plugins": {
+      "before_source": "system plug-in",
+      "after_source": "operator XDG plug-in",
+      "additional_plugins_discovered": false
+    },
+    "dropped_uid_discovery": {
+      "uid": 2002,
+      "inaccessible_home": true,
+      "software_module_count": 14,
+      "actual_elements": [
+        "nicesrc",
+        "opusdec",
+        "mulawdec",
+        "alawdec"
+      ]
+    },
+    "unreadable_search_roots": {
+      "old_commit": "12bf8ba8b9dca183f9bd625f654a97bc57f06879",
+      "unprivileged_uid": 2002,
+      "old_errno": 13,
+      "native_loaded_later_opus": true,
+      "selected_later_readable_plugins": 12,
+      "skipped_unreadable_shared_library": true
+    },
+    "credential_probe": {
+      "time": "2026-12-10T19:16:01.301513+08:00",
+      "fresh_plugin_count": 12,
+      "fresh_excluded_test_video": true,
+      "uncreated_caller_registry": true,
+      "seeded_private_copy_digest_matches": true,
+      "nice_sha256": "a8b993f1273568281e66479f42a247a862b9e05fe2179b895dd60279efa91d42"
+    },
+    "source_sha256": {
+      "tools/serve_live/client_secret_rtc_acceptance.py": "e0aaeebf3f60a7cf193bd8abac371cb0ce2aa45054b9631c7cae58b47acc515c",
+      "tools/serve_live/webrtc_media_acceptance.py": "b308aab7d1621e42182888549bf25db86aa193f2e5cffbeab2ea74c705533e75",
+      "tools/serve_live/webrtc_fixture_plugins.py": "b26d09ef27b5ef1f481fb1d6c92b697c93bae8a9b49f54875f53e15a95acd910",
+      "tools/serve_live/test_webrtc_fixture_discovery.py": "c4cb9020b3de8eafc99b1fe78518fc6d45ad141857597954398c9873d6392a71"
+    }
+  },
+  "installed_media": {
+    "media": [
+      {
+        "codec": "OPUS",
+        "payload": 111,
+        "inbound_samples": 28768,
+        "outbound_samples": 28288,
+        "amplitudes": [
+          9001,
+          9018
+        ],
+        "loopback_ice_candidates": 1,
+        "data_messages": 2,
+        "audio_after_data_channel_close": true
+      },
+      {
+        "codec": "PCMU",
+        "payload": 0,
+        "inbound_samples": 29047,
+        "outbound_samples": 28606,
+        "amplitudes": [
+          8969,
+          8972
+        ],
+        "loopback_ice_candidates": 1,
+        "data_messages": 2,
+        "audio_after_data_channel_close": true
+      },
+      {
+        "codec": "PCMA",
+        "payload": 8,
+        "inbound_samples": 29038,
+        "outbound_samples": 28606,
+        "amplitudes": [
+          8378,
+          9021
+        ],
+        "loopback_ice_candidates": 1,
+        "data_messages": 2,
+        "audio_after_data_channel_close": true
+      }
+    ],
+    "rejected": 4,
+    "rejected_wrong_pin": true,
+    "isolated_missing_plugins": true,
+    "invalid_bindings": 4,
+    "owner_eof_cleanup": true,
+    "startup_timeout_seconds": 15.007,
+    "new_model_starts": 0
+  },
+  "caller_registry_unchanged": true,
+  "units_before": {
+    "nvargus-daemon": {
+      "MainPID": "0",
+      "NRestarts": "0",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "jtop": {
+      "MainPID": "0",
+      "NRestarts": "0",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "nvfancontrol": {
+      "MainPID": "1849",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running",
+      "UnitFileState": "enabled"
+    }
+  },
+  "units_after": {
+    "nvargus-daemon": {
+      "MainPID": "0",
+      "NRestarts": "0",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "jtop": {
+      "MainPID": "0",
+      "NRestarts": "0",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "nvfancontrol": {
+      "MainPID": "1849",
+      "NRestarts": "0",
+      "ActiveState": "active",
+      "SubState": "running",
+      "UnitFileState": "enabled"
+    }
+  },
+  "network_interfaces": [
+    "lo"
+  ],
+  "model_starts": 0,
+  "lease": {
+    "status": "COMPLETED",
+    "sample_count": 26,
+    "compute_pids_observed": [],
+    "monitor_reaped": true,
+    "raw_exit_sha256": "5ebf67005ebbd178d0840d3e89e271f0fe5339d30295c1b54d0169f48cc30745"
+  }
+}
