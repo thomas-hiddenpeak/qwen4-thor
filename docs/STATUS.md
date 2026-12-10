@@ -1,5 +1,9 @@
 # 当前状态（2026-12-10）
 
+Thor 已登记 rev742 的 ChatKit 中断修复及其独立回退程序。两个受管服务各调用一次 read_release，在只规定整数字段的 Agent JSON Schema 下，均答出工具读取的设备发行号 738。四组默认容量的自由文本仅一组符合单整数要求，受管回退程序原自由文本检查也失败，原始结果已保留。两个程序各自通过运行中超时、主动停止与跨客户隔离实测。设备登记期间模型启动数为零。 [设备发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json) · [真实请求](evidence/serve-chatkit-browser-deadline-20261209/managed.json)
+
+Thor 已登记 rev740。主程序的两个容量档和独立回退程序的主容量档均通过真实 ChatKit 工具回填。主包和回退包也各从随包服务入口执行一次 read_release，五次回答均为查询时的设备登记号 736。两个随包服务均隔离了其他客户的历史，并在同一代模型内完成回填。登记时设备保持停止意图。 [设备发行回执](evidence/serve-chatkit-content-terminal-20261209/issued.json) · [真实请求](evidence/serve-chatkit-content-terminal-20261209/managed.json)
+
 Responses 文件快照的回执丢失用例已在 Thor 上复现并修正。旧用例给每次写盘只留 250 毫秒，健康写入延迟 450 毫秒就会提前进入故障路径。修复后，11 项相关 CPU 用例通过，两处慢写入均保留两个数据块、一个快照及指向该快照的持有记录。注入真实写盘错误仍会使验收失败。[复现与验证记录](log/2026-12-10.md)
 
 受管监控的 CPU 测试现由子进程等待公开快照中的恢复计数。旧夹具在监控交付延迟 350 毫秒时可复现提前退出。修复后监控能在同一子进程运行期间记录故障和恢复，持续故障仍会在时限内令测试失败。 [针对性测试](../tools/serve_service/test_telemetry.py)
@@ -2713,13 +2717,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev738**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev738 发行回执](evidence/serve-web-search-image-results-20261209/issued.json)
+本机登记的发行版本为 **rev742**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev742 发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `0851cc32782f5c0aae2a60bf9440537cc934232e5553fc143001615496830eec` |
-| 回退服务包清单 | `5a654db1fc9e250db817a6406012e4ef88880413e800da96ac29409013fb05a2` |
-| 默认引擎 | `4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a` |
+| 主服务包清单 | `4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3` |
+| 回退服务包清单 | `1b8b2f1389e5b85602307276bc09518bb109631559e2399d3da5a10060d33af1` |
+| 默认引擎 | `ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
