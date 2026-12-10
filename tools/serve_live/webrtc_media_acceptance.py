@@ -10,6 +10,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 import gi
@@ -17,6 +18,9 @@ gi.require_version('Gst', '1.0')
 gi.require_version('GstWebRTC', '1.0')
 gi.require_version('GstSdp', '1.0')
 from gi.repository import Gst, GstSdp, GstWebRTC
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.serve_live.webrtc_fixture_plugins import CODEC_MODULES, software_plugins
 
 
 def require(value, message):
@@ -262,14 +266,8 @@ def reject(binary, packet):
             proc.wait()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--worker',type=Path,required=True)
-    parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--codec',choices=['OPUS','PCMU','PCMA'],action='append')
-    args = parser.parse_args()
+def check_worker(binary, codecs):
     Gst.init(None)
-    binary = str(args.worker.resolve(strict=True))
     require(sys.byteorder == 'little', 'S16LE acceptance fixture')
     rejects = [b'Dbefore-offer',b'Ov=0\r\nm=audio 9 RTP/AVP 0\r\n',
                b'Ov=0\x00invalid',b'O'+b'a'*65536]
@@ -297,10 +295,26 @@ def main():
             proc.wait()
     exchange(binary,'OPUS',wrong_pin=True)
     exchange(binary,'OPUS',missing_plugins=True)
-    result = dict(media=[exchange(binary,c) for c in args.codec or ['OPUS','PCMU','PCMA']],
-                  rejected=len(rejects),rejected_wrong_pin=True,isolated_missing_plugins=True,
-                  invalid_bindings=4,owner_eof_cleanup=True,startup_timeout_seconds=idle,
-                  new_model_starts=0)
+    return dict(media=[exchange(binary, codec) for codec in codecs],
+                rejected=len(rejects), rejected_wrong_pin=True, isolated_missing_plugins=True,
+                invalid_bindings=4, owner_eof_cleanup=True, startup_timeout_seconds=idle,
+                new_model_starts=0)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--worker', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--codec', choices=CODEC_MODULES, action='append')
+    args = parser.parse_args()
+    binary = str(args.worker.resolve(strict=True))
+    codecs = args.codec or list(CODEC_MODULES)
+    with tempfile.TemporaryDirectory(dir=args.output.resolve().parent) as temporary:
+        work = Path(temporary)
+        # The wrong-fingerprint and unavailable-plugin controls negotiate Opus.
+        software_plugins(work / 'plugins', os.environ, codecs=('OPUS', *codecs))
+        os.environ.update(GST_REGISTRY_1_0=str(work / 'registry.bin'), GST_REGISTRY_UPDATE='yes')
+        result = check_worker(binary, codecs)
     args.output.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result))
 
