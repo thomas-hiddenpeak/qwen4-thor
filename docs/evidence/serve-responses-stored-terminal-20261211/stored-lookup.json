@@ -1,0 +1,108 @@
+{
+  "scope": "Opt-in terminal lookup in the Python sync/async and Node Responses readers. Native CPU fixture with two recorded Thor responses.",
+  "sdk_modes": 18,
+  "sdk_requests": 126,
+  "sdk_matrix": {
+    "python-2.8.1": {
+      "sync": 7,
+      "async": 7,
+      "sync_strict": 7,
+      "async_strict": 7
+    },
+    "python-2.33.0": {
+      "sync": 7,
+      "async": 7,
+      "sync_strict": 7,
+      "async_strict": 7
+    },
+    "python-3.42.1": {
+      "sync": 7,
+      "async": 7,
+      "sync_strict": 7,
+      "async_strict": 7
+    },
+    "python-3.55.1": {
+      "sync": 7,
+      "async": 7,
+      "sync_strict": 7,
+      "async_strict": 7
+    },
+    "node-6.34.0": {
+      "async": 7
+    },
+    "node-7.47.0": {
+      "async": 7
+    }
+  },
+  "requests_by_scenario": {
+    "cancelled": 36,
+    "complete_empty": 36,
+    "complete_stream": 18,
+    "lookup_404": 36
+  },
+  "results": {
+    "cancelled": "22 real retained events end at delta 21; each lookup returns the original cancelled response and usage",
+    "complete_empty": "Starting at terminal sequence 8 returns a zero-byte SSE body; the following ordinary GET returns the stored completed tool call",
+    "complete_stream": "A suffix starting after 2 includes the completed event. No second request",
+    "lookup_404": "Read a zero-byte suffix as the owner, then issue the ordinary GET as another fixture client. Original SDK NotFoundError returned"
+  },
+  "source_files": {
+    "stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+    "stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f",
+    "stream_client.d.mts": "4996252ec0a5c47f1a738352ba2ab3ff9f2308da022332d1445c30a970b0be9c"
+  },
+  "source_negative": {
+    "source": "54c9401419362d35c91a4295d1516a2bcb8724c6",
+    "stored_status": "cancelled",
+    "python": {
+      "error": "Stream ended before a terminal response",
+      "id": "resp_b2a3181bacd1051d4f8515cba302d882",
+      "sequence": 21
+    },
+    "node": {
+      "error": "ResponseStreamProtocolError",
+      "message": "Stream ended before a terminal response",
+      "id": "resp_b2a3181bacd1051d4f8515cba302d882",
+      "seq": 21,
+      "calls": 0
+    }
+  },
+  "legacy_cross_view_negative": {
+    "sdk": "2.8.1",
+    "field": [
+      [
+        "prompt_cache_retention"
+      ]
+    ],
+    "type": [
+      "literal_error"
+    ],
+    "input": [
+      "in_memory"
+    ]
+  },
+  "fixture": {
+    "binary_sha256": "451c43d845e156cb9382bd32dfba26b7cdabc247a2bc59f49831dd3790c95c61",
+    "entry": "q4t_host_tests --responses-api-fixture",
+    "mode": "GET handler over loopback with copied public response and event data and fresh owner/expiry metadata",
+    "model_starts": 0,
+    "read_handler_reference": "41de2b8e6a320d82007432ddd80167dfe3476dee"
+  },
+  "inputs": {
+    "cancelled_sse": "be3f3dca988a52d23e74054d1cc88a00f1488f622aa39dd615f5cdb92e51729e",
+    "cancelled_poll": "fc97cae433a06fcf30c3521edd501798a08c21173e81767c15b74bb08bd7bb60",
+    "completed_exchange_archive": "a557a30e83915b73f19d8eab208989a02e607a11959d9d545e84e227a992dd28"
+  },
+  "canonical_http": {
+    "file": "stored-lookup-http.json.gz",
+    "sha256": "05d5a10b88eae8ee514c272c744e6c7175b8ac309d0a2d2cebdfb2d220b03434"
+  },
+  "regression": {
+    "python_unit_tests": 13,
+    "node_unit_tests": 11,
+    "typescript": "5.9.3 strict TypeScript declarations checked against Node SDK 6.34.0 and 7.47.0",
+    "prior_terminal_replay_requests": 80,
+    "prior_cursor_replay_requests": 60
+  },
+  "issuance": "Client source tested independently of the previously issued rev744 service binaries."
+}

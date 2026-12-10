@@ -100,3 +100,43 @@ test('a fresh checkpoint can replay a terminal-only resource after transport los
     assert.equal(cursor.sequence_number, 0);
   }
 });
+
+test('a clean tail can resolve its final stored resource exactly once', async () => {
+  for (const status of ['cancelled', 'failed', 'incomplete', 'completed']) {
+    const resource = { object: 'response', id: 'resp_a', status };
+    const cursor = new ResponseStreamCursor('resp_a', 0);
+    const ids = [];
+    const retrieveStored = async id => { ids.push(id); return resource; };
+    assert.equal(await readResponseTerminal([delta], { cursor, retrieveStored }), resource);
+    assert.deepEqual(ids, ['resp_a']);
+    assert.equal(cursor.sequence_number, 1);
+  }
+});
+
+test('only a matching stored Response with a terminal status can finish the stream', async () => {
+  for (const fields of [{ id: 'other' }, { object: 'conversation' }, { status: 'queued' },
+    { status: 'in_progress' }, { status: null }, { status: [] }]) {
+    const resource = { object: 'response', id: 'resp_a', status: 'completed', ...fields };
+    await assert.rejects(readResponseTerminal([], { responseId: 'resp_a', retrieveStored: () => resource }),
+      e => e instanceof ResponseStreamProtocolError && e.response_id === 'resp_a');
+  }
+});
+
+test('lookup preserves transport, protocol, in-band and HTTP errors', async () => {
+  const unexpected = () => assert.fail('unexpected lookup');
+  assert.equal(await readResponseTerminal([final], { retrieveStored: unexpected }), final.response);
+  await assert.rejects(readResponseTerminal([], { retrieveStored: unexpected }), ResponseStreamProtocolError);
+  for (const event of [null, {}, { type: [] }]) {
+    await assert.rejects(readResponseTerminal([event], { responseId: 'resp_a', retrieveStored: unexpected }),
+      ResponseStreamProtocolError);
+  }
+  const cursor = new ResponseStreamCursor('resp_a', 0);
+  const options = { cursor, retrieveStored: unexpected };
+  await assert.rejects(readResponseTerminal([{ ...delta, sequence_number: 2 }], options), ResponseStreamProtocolError);
+  await assert.rejects(readResponseTerminal([{ type: 'error' }], options), ResponseStreamError);
+  const fault = new Error('connection closed');
+  async function* broken() { yield delta; throw fault; }
+  await assert.rejects(readResponseTerminal(broken(), options), e => e === fault);
+  await assert.rejects(readResponseTerminal([], { cursor, retrieveStored() { throw fault; } }), e => e === fault);
+  assert.equal(cursor.sequence_number, 1);
+});

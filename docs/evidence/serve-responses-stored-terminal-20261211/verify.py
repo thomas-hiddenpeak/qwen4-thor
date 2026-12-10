@@ -58,7 +58,38 @@ def verify_live(directory=HERE):
     print(f'Verified both independent strict leases with {len(sample_ids)} samples.')
 
 
+def verify_lookup(directory=HERE):
+    report = read(directory / 'stored-lookup.json')
+    archive = (directory / report['canonical_http']['file']).read_bytes()
+    assert digest(archive) == report['canonical_http']['sha256']
+    http = json.loads(gzip.decompress(archive))
+    assert http['source_sha256'] == report['inputs']
+    assert http['native_fixture_sha256'] == report['fixture']['binary_sha256']
+    assert all(report['source_files'][name] == pin for name, pin in http['readers'].items())
+    assert len(http['sdks']) == 6 and http['modes'] == 18 and http['model_starts'] == 0
+    requests = 0
+    for sdk, modes in http['sdks'].items():
+        assert set(modes) == ({'async', 'sync', 'async_strict', 'sync_strict'} if sdk.startswith('python-') else {'async'})
+        for mode, cases in modes.items():
+            assert set(cases) == {'cancelled', 'complete_stream', 'complete_empty', 'lookup_404'}
+            for name, case in cases.items():
+                exchanges = case['exchanges']
+                codes = [200] if name == 'complete_stream' else [200, 404 if name == 'lookup_404' else 200]
+                assert [item['status'] for item in exchanges] == codes
+                assert [item['stream'] for item in exchanges] == [True, False][:len(codes)]
+                assert all(item['mode'] == mode and item['case'] == name for item in exchanges)
+                assert case['last_sequence'] == (21 if name == 'cancelled' else 8)
+                assert case['lookup_ids'] == ([] if name == 'complete_stream' else [case['response_id']])
+                assert case['sdk_error'] == ('NotFoundError' if name == 'lookup_404' else None)
+                if name in ('complete_empty', 'lookup_404'):
+                    assert exchanges[0]['body_sha256'] == digest(b'')
+                requests += len(codes)
+    assert requests == http['requests'] == report['sdk_requests'] == 126
+    print(f'Verified {requests} native Responses GETs across 18 SDK modes.')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run with Python assertions enabled.')
     verify_live()
+    verify_lookup()

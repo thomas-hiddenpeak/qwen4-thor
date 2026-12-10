@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -2667,6 +2667,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
@@ -10680,6 +10681,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
@@ -16123,6 +16125,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",

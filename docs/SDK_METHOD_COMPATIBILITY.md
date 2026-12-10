@@ -232,7 +232,25 @@ Thor 的主包和独立回退包均接受了上述后台创建。第三个事件
 
 以上读取器随 rev744 的主包和回退包发行。随包 Node 7.47 和 6.34 均取回了原来的工具调用和用量。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)
 
-后台作业被取消时，SSE 可能在最后一个增量处结束。此时可用游标中的 ID 发普通 GET 确认 `status=cancelled`，停止续读。随包 Python 和 Node 读取器回放同一份历史响应时，均保留了原 ID 和最后的序号 21。 [取消后的 SSE](evidence/serve-responses-background-business-20261109/background-remainder-01/cancelled-replay.sdk.json) · [取消后的资源](evidence/serve-responses-background-business-20261109/background-business-01/running-cancelled.poll.json)
+后台作业被取消时，SSE 可能在最后一个增量处结束。rev744 随包读取器会留下原 ID 和最后的序号，调用方可用普通 GET 确认 `status=cancelled`。Python 和 Node 均在同一份历史响应中保留了序号 21。 [取消后的 SSE](evidence/serve-responses-background-business-20261109/background-remainder-01/cancelled-replay.sdk.json) · [取消后的资源](evidence/serve-responses-background-business-20261109/background-business-01/running-cancelled.poll.json)
+
+源码读取器支持可选的 `retrieve_stored`（Node 为 `retrieveStored`）。当迭代器正常结束、已知响应 ID 且还缺终态时，读取器调用它一次。若续读游标已指向最后一个事件，同样可以取回已保存的结果。回调返回的对象须为同一 ID 的 `response`，状态须为 `completed`、`incomplete`、`failed` 或 `cancelled`。应用得到原 SDK 资源，包括工具调用 ID、错误详情和用量。游标只记录收到的连续事件。 [六版 SDK 与原生读取接口的 126 次请求](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
+
+```python
+with client.responses.retrieve(cursor.response_id, stream=True, **params) as events:
+    response = read_response_terminal(events, cursor=cursor, retrieve_stored=client.responses.retrieve)
+```
+
+异步 Python 入口可传 `retrieve_stored=async_client.responses.retrieve`。Node 可传下列回调。应用侧如需精确控制底层 HTTP 次数，可在官方 SDK 中将 `max_retries`（Node 为 `maxRetries`）设为 0。
+
+```javascript
+const response = await readResponseTerminal(events, {
+  cursor,
+  retrieveStored: id => client.responses.retrieve(id),
+});
+```
+
+传输中断、流内错误、游标断档和查询产生的 HTTP 异常会继续交给调用方。查到尚在运行的任务会抛出 `ResponseStreamProtocolError`，调用方可按业务策略继续订阅。rev744 默认包中的旧读取器仍可按上文手动查询。 [原取消日志与版本反例](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
 
 断流恢复客户端可从提交 `f6eefb68edf04dd782dd4be961c91274c0f3b3a8` 独立分发。以下命令在仓库根目录生成实测的 3,672 字节归档，SHA-256 为 `6309c5246c5c7efe2b9ff53fa463954f58c708bc63f5b89eab54aa625157832b`。源码、独立归档、主服务包和回退包各验证了 60 次断流与错误回放及 80 次原终态回放。 [分发与回退摘要](evidence/serve-responses-stream-recovery-20261210/distribution.json)
 

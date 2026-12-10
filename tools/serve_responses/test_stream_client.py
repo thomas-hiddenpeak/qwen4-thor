@@ -134,3 +134,83 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(raised.exception.event, event)
         self.assertEqual((raised.exception.sequence_number, cursor.sequence_number), (3, 1))
         self.assertEqual(cursor.response_id, 'resp_a')
+
+
+class StoredTerminalTests(unittest.IsolatedAsyncioTestCase):
+    def test_known_id_is_queried_once_and_only_events_advance_the_cursor(self):
+        for status in ('cancelled', 'failed', 'completed', 'incomplete'):
+            resource = SimpleNamespace(object='response', id='resp_a', status=status)
+            calls = []
+
+            def retrieve(identifier):
+                calls.append(identifier)
+                return resource
+
+            cursor = ResponseStreamCursor('resp_a', 7)
+            delta = {'type': 'response.output_text.delta', 'sequence_number': 8}
+            with self.subTest(status=status):
+                self.assertIs(read_response_terminal([delta], cursor=cursor, retrieve_stored=retrieve), resource)
+                self.assertEqual(calls, ['resp_a'])
+                self.assertEqual(cursor.sequence_number, 8)
+
+    def test_mismatched_or_unfinished_stored_result_cannot_finish_the_response(self):
+        for overrides in ({'object': 'conversation'}, {'id': 'other'}, {'status': 'queued'},
+                          {'status': 'in_progress'}, {'status': None}, {'status': []}):
+            with self.subTest(fields=overrides):
+                item = dict({'object': 'response', 'id': 'resp_a', 'status': 'completed'}, **overrides)
+                with self.assertRaises(ResponseStreamProtocolError) as raised:
+                    read_response_terminal([], response_id='resp_a', retrieve_stored=lambda _: item)
+                self.assertEqual(raised.exception.response_id, 'resp_a')
+
+    def test_lookup_never_hides_a_terminal_an_unknown_id_or_an_invalid_stream(self):
+        def unexpected(_):
+            self.fail('unexpected lookup')
+
+        final = {'type': 'response.completed', 'response': {'id': 'resp_a', 'status': 'completed'}}
+        self.assertIs(read_response_terminal([final], retrieve_stored=unexpected), final['response'])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([], retrieve_stored=unexpected)
+        for event in ({}, None, {'type': []}):
+            with self.subTest(event=event), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([event], response_id='resp_a', retrieve_stored=unexpected)
+        cursor = ResponseStreamCursor('resp_a', 0)
+        gap = {'type': 'response.output_text.delta', 'sequence_number': 2}
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([gap], cursor=cursor, retrieve_stored=unexpected)
+        with self.assertRaises(ResponseStreamError):
+            read_response_terminal([{'type': 'error'}], cursor=cursor, retrieve_stored=unexpected)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    async def test_async_lookup_and_transport_errors_keep_the_original_exception(self):
+        resource = {'object': 'response', 'id': 'resp_a', 'status': 'cancelled'}
+        calls = []
+
+        async def retrieve(identifier):
+            calls.append(identifier)
+            return resource
+
+        async def empty():
+            for item in ():
+                yield item
+
+        cursor = ResponseStreamCursor('resp_a', 21)
+        self.assertIs(await read_response_terminal_async(empty(), cursor=cursor, retrieve_stored=retrieve), resource)
+        self.assertEqual(cursor.sequence_number, 21)
+        fault = OSError('connection closed')
+
+        async def broken():
+            yield {'type': 'response.output_text.delta', 'sequence_number': 22}
+            raise fault
+
+        with self.assertRaises(OSError) as error:
+            await read_response_terminal_async(broken(), cursor=cursor, retrieve_stored=retrieve)
+        self.assertIs(error.exception, fault)
+        self.assertEqual(calls, ['resp_a'])
+        self.assertEqual(cursor.sequence_number, 22)
+
+        async def denied(_):
+            raise fault
+
+        with self.assertRaises(OSError) as error:
+            await read_response_terminal_async(empty(), cursor=cursor, retrieve_stored=denied)
+        self.assertIs(error.exception, fault)

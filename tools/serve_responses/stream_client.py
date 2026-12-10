@@ -33,6 +33,16 @@ _TERMINALS = {
     'response.failed': 'failed',
     'response.incomplete': 'incomplete',
 }
+_STORED_TERMINALS = frozenset((*_TERMINALS.values(), 'cancelled'))
+
+
+def _stored_terminal(resource, response_id):
+    if _field(resource, 'object') != 'response' or _field(resource, 'id') != response_id:
+        raise ResponseStreamProtocolError('Stored response differs from the streamed resource', response_id)
+    status = _field(resource, 'status')
+    if not isinstance(status, str) or status not in _STORED_TERMINALS:
+        raise ResponseStreamProtocolError('Stored response has no terminal status', response_id)
+    return resource
 
 
 def _valid_sequence(value):
@@ -76,8 +86,9 @@ class ResponseStreamCursor:
 
 
 class _Terminal:
-    def __init__(self, response_id, cursor):
+    def __init__(self, response_id, cursor, can_retrieve):
         self.cursor = cursor
+        self.can_retrieve = can_retrieve
         if cursor is not None and response_id is not None:
             cursor._bind(response_id)
         self.response_id = cursor.response_id if cursor is not None else response_id
@@ -91,7 +102,7 @@ class _Terminal:
         if self.response is not None:
             raise ResponseStreamProtocolError(
                 'Event after terminal response', self.response_id)
-        if self.cursor is not None and (not isinstance(kind, str) or not kind):
+        if (self.cursor is not None or self.can_retrieve) and (not isinstance(kind, str) or not kind):
             raise ResponseStreamProtocolError('Missing response event type', self.response_id)
         if kind in _TERMINALS or kind in (
                 'response.created', 'response.queued', 'response.in_progress'):
@@ -117,6 +128,8 @@ class _Terminal:
 
     def finish(self):
         if self.response is None:
+            if self.can_retrieve and isinstance(self.response_id, str) and self.response_id:
+                return None
             raise ResponseStreamProtocolError(
                 'Stream ended before a terminal response', self.response_id)
         if self.cursor is not None:
@@ -125,17 +138,23 @@ class _Terminal:
         return self.response
 
 
-def read_response_terminal(events, *, response_id=None, cursor=None):
-    """Consume a sync SDK stream and return its original final Response object."""
-    terminal = _Terminal(response_id, cursor)
+def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_stored=None):
+    """Read the terminal event, optionally looking up a known ID after clean exhaustion."""
+    terminal = _Terminal(response_id, cursor, retrieve_stored is not None)
     for event in events:
         terminal.accept(event)
-    return terminal.finish()
+    resource = terminal.finish()
+    if resource is None:
+        return _stored_terminal(retrieve_stored(terminal.response_id), terminal.response_id)
+    return resource
 
 
-async def read_response_terminal_async(events, *, response_id=None, cursor=None):
-    """Consume an async SDK stream with the same terminal and error contract."""
-    terminal = _Terminal(response_id, cursor)
+async def read_response_terminal_async(events, *, response_id=None, cursor=None, retrieve_stored=None):
+    """Read an async SDK stream, awaiting the optional lookup once on clean exhaustion."""
+    terminal = _Terminal(response_id, cursor, retrieve_stored is not None)
     async for event in events:
         terminal.accept(event)
-    return terminal.finish()
+    resource = terminal.finish()
+    if resource is None:
+        return _stored_terminal(await retrieve_stored(terminal.response_id), terminal.response_id)
+    return resource
