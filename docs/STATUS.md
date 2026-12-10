@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+候选主包与独立回退包均已通过客户端终态回读短验。每包执行一次真实工具调用和一次后台取消，随包客户端按原 ID 读回持久结果，保留工具参数、用量和事件序号。两包共启动模型 2 次，发出 14 条 HTTP 请求，严格设备租约记录 407 次采样。[实机请求与租约](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json)
+
 已修复 Responses 客户端验收工具的一处误报。此前 Python 开启优化时，空 SDK 清单也能生成成功回执。现在优化模式和缺少指定 SDK 的清单都会在启动夹具前报错。复核了原始失败和两条新反例，已有六版 SDK 的 126 条 HTTP 回执可按摘要查阅。[误报复现与修复验证](evidence/serve-responses-stored-terminal-20261211/audit-guard.json)
 
 已生成可独立安装的 Responses 客户端归档。解出的读取器在六版 SDK 下完成 126 次原生 HTTP 查询，结果逐条与源码相同。前一版独立包可按摘要回退。 [分发记录](evidence/serve-responses-stored-terminal-20261211/standalone.json)
