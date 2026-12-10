@@ -228,6 +228,16 @@ const events = await client.responses.retrieve(cursor.response_id, params);
 const response = await readResponseTerminal(events, { cursor });
 ```
 
+Thor 的主包和独立回退包均接受了上述后台创建。第三个事件传到客户端后，两端的 HTTP 连接均被切断。Node 7.47 和 6.34 各以 `starting_after=2` 续读，再用普通 GET 逐项核对已保存的工具调用与用量。客户端配置了 `maxRetries: 0`，每组共一次 POST 和两次 GET。首次回退启动遇到 NVML 验收监控超时，当时业务请求数为零；复验使用独立租约。 [原始请求与响应](evidence/serve-responses-stream-recovery-20261210/exchanges.json.gz) · [设备与清理回执](evidence/serve-responses-stream-recovery-20261210/native.json)
+
+断流恢复客户端可从提交 `f6eefb68edf04dd782dd4be961c91274c0f3b3a8` 独立分发。以下命令在仓库根目录生成实测的 3,672 字节归档，SHA-256 为 `6309c5246c5c7efe2b9ff53fa463954f58c708bc63f5b89eab54aa625157832b`。源码、独立归档、主服务包和回退包各验证了 60 次断流与错误回放及 80 次原终态回放。 [分发与回退摘要](evidence/serve-responses-stream-recovery-20261210/distribution.json)
+
+```bash
+git archive --format=tar f6eefb68edf04dd782dd4be961c91274c0f3b3a8 -- LICENSE \
+  tools/serve_responses/stream_client.py tools/serve_responses/stream_client.mjs \
+  tools/serve_responses/stream_client.d.mts | gzip -n > build/q4t-responses-stream-client.tar.gz
+```
+
 在 Thor 上，Python 2.8.1 与 Node 6.34、Python 3.55.1 与 Node 7.47 分别在主包和回退包上完成了一次工具往返。回填复用工具的 `call_id`，并把初始响应的 `id` 传作 `previous_response_id`。随后 `GET /v1/responses/{id}` 返回与 Node 流终态相同的完整输出。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
 
 可以单独分发这三个客户端文件。下列命令在项目仓库中生成包含 MIT 许可证的独立包。解包并从其根目录使用上面的导入路径即可。此次主包、独立回退包和独立客户端各通过 80 次实际 SDK 回放，压缩包摘要和对应源码见[分发回执](evidence/serve-responses-terminal-readers-20261209/distribution.json)。
