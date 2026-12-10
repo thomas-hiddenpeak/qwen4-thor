@@ -1,0 +1,114 @@
+{
+  "scope": "Candidate bundles use their own client with a newly created native tool call and a separately cancelled running background response. Exactly one GET for each clean stream without a terminal, zero follow-up for the completed stream.",
+  "installed_predecessor": 744,
+  "desired": "STOPPED",
+  "source": "2c1f0f407bad9119271055a3f774d59cd75e0a5d",
+  "roles": {
+    "fallback": {
+      "package": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
+      "engine": "61c9de8905bcc24ce6b7aba102c68073ccf0f214151d31183ceb77035f23abb4",
+      "parent": "dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db",
+      "reader": {
+        "tools/serve_responses/stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+        "tools/serve_responses/stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f",
+        "tools/serve_responses/stream_client.d.mts": "4996252ec0a5c47f1a738352ba2ab3ff9f2308da022332d1445c30a970b0be9c"
+      },
+      "bundled_files": 13,
+      "native_sources": 86,
+      "model_assets": 223,
+      "native_service_check": "PASS",
+      "sdk": "node-6.34.0",
+      "model_pid": 3421061,
+      "model_starts": 1,
+      "requests": 7,
+      "fetches": 2,
+      "tool_call": {
+        "id": "fc_3149d539dec5528ed507bc43da53002e",
+        "type": "function_call",
+        "call_id": "call_resp_fe6a7476738ae912e6796b336899853e_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "completed_id": "resp_fe6a7476738ae912e6796b336899853e",
+      "completed_sequence": 8,
+      "cancelled_id": "resp_a1d8a56611e72ba18f70e9165e414ace",
+      "cancelled_sequence": 2,
+      "cancelled_event_types": [
+        "response.created",
+        "response.queued",
+        "response.in_progress"
+      ],
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "desired": "STOPPED"
+      },
+      "private_receipt_sha256": "0f3ffa529ce51a4a1d475a8304bfff008435410ecca45a856afbabd666e8ff7b"
+    },
+    "primary": {
+      "package": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918",
+      "engine": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+      "parent": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889",
+      "reader": {
+        "tools/serve_responses/stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+        "tools/serve_responses/stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f",
+        "tools/serve_responses/stream_client.d.mts": "4996252ec0a5c47f1a738352ba2ab3ff9f2308da022332d1445c30a970b0be9c"
+      },
+      "bundled_files": 13,
+      "native_sources": 86,
+      "model_assets": 223,
+      "native_service_check": "PASS",
+      "sdk": "node-7.47.0",
+      "model_pid": 3422810,
+      "model_starts": 1,
+      "requests": 7,
+      "fetches": 2,
+      "tool_call": {
+        "id": "fc_9b4b1a1ae784a133ac286530d47c35a7",
+        "type": "function_call",
+        "call_id": "call_resp_f8e92e214d5242a239b3848901f45810_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "completed_id": "resp_f8e92e214d5242a239b3848901f45810",
+      "completed_sequence": 8,
+      "cancelled_id": "resp_34d3d5b13e3f30f582a277243ee9565c",
+      "cancelled_sequence": 2,
+      "cancelled_event_types": [
+        "response.created",
+        "response.queued",
+        "response.in_progress"
+      ],
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "desired": "STOPPED"
+      },
+      "private_receipt_sha256": "82840b90100703689f37c4a4f2095b17a1a6781c51c89c4340ada88e9bdb0f70"
+    }
+  },
+  "model_starts": 2,
+  "http": 14,
+  "strict_samples": 407,
+  "max_seconds": 900,
+  "monitor_ended": true,
+  "final_pids": [],
+  "exchanges": {
+    "file": "packaged-lookup-http.json.gz",
+    "sha256": "6320cf6f22d9094467814c994b290aaad15884227d2109eab8bf1c80e26aa569"
+  },
+  "lease": {
+    "file": "packaged-lookup-lease.json.gz",
+    "sha256": "d3a3886a8846a42a1d3ea815d7dab68cb665f5086e46ecd7e420fb3482b44f55"
+  }
+}

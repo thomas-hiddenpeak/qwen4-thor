@@ -1,0 +1,40 @@
+{
+  "input": {
+    "sdks": {}
+  },
+  "model_starts": 0,
+  "previous": {
+    "commit": "d067c4b74ac3f7f3d81b52db57ad37c84129bc06",
+    "audit_sha256": "fc9a96e6a7d814341f4ec4bef3a70931ebdef1b8a95e26a75f80192387f41824",
+    "optimized": true,
+    "exit": 0,
+    "receipt_written": true,
+    "sdk_versions": 0,
+    "modes": 0,
+    "requests": 0
+  },
+  "fixed": {
+    "audit_sha256": "0cb54d813acd4e6ce5f57602ed93d97085532a6abccde37a8681a59ce0fea69d",
+    "runs": [
+      {
+        "optimized": false,
+        "exit": 1,
+        "error": "ValueError: Stored-terminal audit requires all six pinned SDK versions",
+        "receipt_written": false
+      },
+      {
+        "optimized": true,
+        "exit": 1,
+        "error": "RuntimeError: Run the stored-terminal audit with Python assertions enabled",
+        "receipt_written": false
+      }
+    ]
+  },
+  "positive_control": {
+    "receipt": "stored-lookup.json",
+    "sha256": "bc19f764d881d8a97d57e7395e83539091f41013fdf8bff2ac4e0f950685357f",
+    "sdk_versions": 6,
+    "modes": 18,
+    "requests": 126
+  }
+}

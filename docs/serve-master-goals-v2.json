@@ -2667,6 +2667,8 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
@@ -10681,6 +10683,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
@@ -15150,10 +15154,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 744,
-        "receipt": "evidence/serve-responses-stream-recovery-20261210/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stream-cursor-20261210/cursor-operator-qualification/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "c319044f1c4a08352a9dd206fc07db58f417f8b78fbc76259585222a5f6d51ef",
+        "revision": 746,
+        "receipt": "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stored-lookup-20261211/lookup-operator-qualification/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "25409f4f3c7b899fcc8f5a3a787518d3ba3dc66ee839cbd18415db240a037e1f",
         "model_starts": 0,
         "executed": false
       },
@@ -16125,6 +16129,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
@@ -18179,13 +18185,15 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev744_delivered_remaining_deliveries",
+      "state": "rev746_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
         "evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
@@ -18315,13 +18323,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 744,
+        "revision": 746,
         "state": "STOPPED",
-        "primary_manifest_sha256": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889",
-        "fallback_manifest_sha256": "dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db",
+        "primary_manifest_sha256": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918",
+        "fallback_manifest_sha256": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
         "binary_sha256": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-responses-stream-recovery-20261210/issued.json"
+        "evidence": "evidence/serve-responses-stored-terminal-20261211/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -20832,6 +20840,15 @@
         "binary_sha256": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
+      },
+      "release_revision_744": {
+        "revision": 744,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889",
+        "fallback_manifest_sha256": "dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db",
+        "binary_sha256": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-responses-stream-recovery-20261210/issued.json"
       }
     },
     {
@@ -20844,6 +20861,8 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/standalone.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-chat-sse-framing-20261208/issued.json",
@@ -21027,27 +21046,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stream-cursor-20261210/cursor-operator-qualification/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "3a028f18539f6021953d61cc5c5057b4e25f610b2578f0661a83f1d71de48864",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stream-cursor-20261210/cursor-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "877223f5ea95d775c08e243ac60b0562f9110a8875393cce2f4d51ab2a5df6a6",
-        "checked_at": "2026-12-10T15:26:55.056835+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stored-lookup-20261211/lookup-operator-qualification/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "24fbaef3ddd31e49ed1e2423c69e53f631f7fc6909b04def4be7a4ba0a343108",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stored-lookup-20261211/lookup-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "b3134c97b6fde545132914621ff490a30c81ee6378d7fd5a6c1ac2cc67b5e893",
+        "checked_at": "2026-12-10T17:14:42.288819+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 744,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stream-cursor-20261210/cursor-operator-qualification/source",
+        "revision": 746,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stored-lookup-20261211/lookup-operator-qualification/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stream-cursor-20261210/paired/primary/bundle",
-          "manifest_sha256": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-stored-lookup-20261211/paired/primary/bundle",
+          "manifest_sha256": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918"
         },
-        "source_commit": "9fb4032df5d903a25cb0a8d393dbca4866a23637",
-        "handoff_sha256": "0e20fafcc60ce5aee137188e8f040ba2a0ba5d99b7b28dc1e1a4f58027d8ef66",
+        "source_commit": "d067c4b74ac3f7f3d81b52db57ad37c84129bc06",
+        "handoff_sha256": "b2117994777f4e1e1b758e59472c82de411d401892247f961e08422fe3941f79",
         "source_files": 755,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 17319038976
+          "observed_free_bytes": 57094815744
         }
       },
       "video_affine_detail_20261117": {
@@ -21456,9 +21475,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 744,
-        "receipt": "evidence/serve-responses-stream-recovery-20261210/issued.json",
-        "plan_sha256": "3a028f18539f6021953d61cc5c5057b4e25f610b2578f0661a83f1d71de48864",
+        "revision": 746,
+        "receipt": "evidence/serve-responses-stored-terminal-20261211/issued.json",
+        "plan_sha256": "24fbaef3ddd31e49ed1e2423c69e53f631f7fc6909b04def4be7a4ba0a343108",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -21466,7 +21485,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 17319038976
+          "observed_free_bytes": 57094815744
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {

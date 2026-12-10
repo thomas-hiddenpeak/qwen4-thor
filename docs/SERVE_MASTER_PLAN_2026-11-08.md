@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev746。主服务包与独立回退包各用随包读取器取回两份真实的持久结果。已完成的工具响应在最后一帧之后返回空流，随后一次 GET 读回相同调用和用量。另一项正在运行的作业由实际取消接口终止，一次 GET 读回原取消资源。两个服务共 14 条 HTTP 请求，设备登记期间模型启动 0 次。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
+
 Responses 的 Python 同步、异步与 Node 读取器可以在取消或空续读后，按原 ID 查询一次持久终态。六个官方 SDK 的 18 种调用组合通过原生 CPU 读取接口完成 126 次 GET，均保留完整结果、用量及最后收到的序号。跨客户查询均返回原 SDK 的 404。rev744 已发行的客户端可手动查询，源码新增了可选回调。 [兼容矩阵与请求回执](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
 
 rev744 的主包与独立回退包已分别完成真实工具回填。两个后台响应都在序号 2 后断流，从序号 3 取回原调用，然后实际读取设备发行号，使用原调用 ID 和响应 ID 提交结果。两个最终回答都是 744，独立 GET 取回相同的输出和用量。共 2 次模型启动、10 条 HTTP 请求、324 次严格 NVML 采样。此前两次主包中断仍保留。 [原始请求及验收回执](evidence/serve-responses-stored-terminal-20261211/followthrough.json)
