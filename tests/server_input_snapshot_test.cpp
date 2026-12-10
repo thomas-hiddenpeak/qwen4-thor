@@ -317,7 +317,6 @@ Q4T_TEST(input_snapshot_unknown_stage_commit_is_not_replayed_or_erased) {
 
 Q4T_TEST(input_snapshot_unknown_publish_recovers_original_root_and_hold) {
   Fixture fixture;
-  fixture.options.io_timeout_ms = 250;
   Injection injection("--q4t-object-worker-snapshot-lost-ack");
   ObjectStore objects(fixture.options);
   InputSnapshotStore snapshots(objects);

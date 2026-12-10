@@ -517,9 +517,6 @@ Q4T_TEST(batch_preparation_atomic_page_rejects_changed_snapshot_identity) {
 
 Q4T_TEST(batch_preparation_unknown_snapshot_receipt_keeps_private_identity) {
   Fixture fixture;
-  // The injected receipt loss blocks indefinitely. Normal worker startup and
-  // prerequisite reads must not race the fault's observation deadline.
-  fixture.options.io_timeout_ms = 1000;
   Work work;
   {
     ObjectStore objects(fixture.options);
