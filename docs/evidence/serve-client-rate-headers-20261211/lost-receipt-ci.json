@@ -1,0 +1,25 @@
+{
+  "original_head": "b54d2752cab46ed06d9593be491d3fef567874e1",
+  "failed_check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48662114184/job/149565479501",
+  "original_failure": "Fresh retrieval timed out after the lost receipt. The fixture imposed the same 250 ms deadline on ordinary worker reads.",
+  "failed_check_log_sha256": "829f05cf203296e6574f490fcb20a213f7208ccc05220891c84b23612ef3bf98",
+  "fault": "Cancel upon observing the durable .q4t-transaction before the paused worker sends a receipt.",
+  "observed": [
+    "object_cancelled with commit_unknown",
+    "previous worker reaped",
+    "normal subsequent retrieval returns completed",
+    "no repeat Finish"
+  ],
+  "changed_source": "tests/server_responses_execution_test.cpp",
+  "source_sha256": "51573b7890190676c271382f67cb591487967e44a33f4f7861552dbfc20ff6fd",
+  "host_binary_sha256": "8e3a3c6cdef358273cf3a16dea597fee5a411cccf83637c064e05e31cdd62bf4",
+  "selected": [
+    "responses_execution_lost_commit_receipt_never_overwrites_or_replays",
+    "responses_execution_http_errors_close_after_cancelled_caller_cleanup",
+    "responses_checkpoint_failure_delivers_original_prefix_before_error",
+    "conversation_state_unknown_create_exposes_retrievable_identity"
+  ],
+  "result": "4 tests, 4 passed, 0 failed, 0 skipped",
+  "stdout_sha256": "9fb4b0dea06ec83507a266c183223923ddb5e0685d5f5469e3dc14b485d8d1c7",
+  "model_starts": 0
+}

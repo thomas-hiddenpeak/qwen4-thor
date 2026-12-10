@@ -1,0 +1,48 @@
+{
+  "state": "cpu_verified",
+  "baseline_commit": "ea4302e6b13ab125e8ad3d4d8657053cd85199ea",
+  "model_loads": 0,
+  "sdk_http_sha256": "7f245a54824ead1dc118245f11c8edb54a1c3f84248154a40c9fa3669144d8b6",
+  "host_tests": [
+    "client_rate_headers_json_stream_and_rejection_use_own_budget",
+    "client_rate_headers_handle_reload_rollover_and_batch_domain",
+    "client_rate_refund_cancel_failure_and_preterminal_idempotence",
+    "client_rate_pending_survives_window_and_settles_in_current_window",
+    "chat_capabilities_declares_rate_headers_and_policy_versions",
+    "server_preparation_usage_headers_preserve_body_and_parent_ownership",
+    "server_terminal_handoff_precedes_wire_and_preserves_cleanup",
+    "server_http_error_classification"
+  ],
+  "gateway_tests": [
+    "http_early_error_sent_before_half_close",
+    "http_exception_after_forward_does_not_invite_another_write",
+    "ingress_relays_client_quota_on_success_and_rejection",
+    "ingress_relays_upstream_no_retry_only_for_errors",
+    "ingress_ambiguous_write_rejects_hop_by_hop_retry_directive",
+    "http_started_stream_preserves_its_only_response",
+    "http_failed_tls_setup_sends_no_plaintext_response",
+    "duplex_preserves_upgrade_tails_and_bidirectional_bytes",
+    "duplex_final_upstream_bytes_drain_before_eof",
+    "duplex_idle_and_absolute_session_deadlines_are_distinct",
+    "duplex_stuck_consumer_does_not_block_other_direction",
+    "duplex_stuck_backend_does_not_block_downstream_delivery",
+    "duplex_byte_limit_never_forwards_over_budget_tail",
+    "duplex_client_eof_and_shutdown_do_not_replay_or_own_fds",
+    "duplex_invalid_limits_do_not_consume_input"
+  ],
+  "source_sha256": {
+    "src/server/client_policy.cpp": "e7b011b78526e978105254dac416d06ee32af334ce827277abd3710b31752ac2",
+    "include/q4t/server/client_policy.h": "630a5ebd296c50c8fa9bd34aca9235caae4304e323b7ea53946c7b52958d12ae",
+    "src/server/http_response.cpp": "9293477a889384bad271844fd846b20c0872b384e3c1b6b39617b3df718d6b30",
+    "src/server/chat_capabilities.cpp": "2bf4bd428abd9668cd246b6b7452951495f7b74c29ba26c5effd0cfaf41cafb4",
+    "src/server/chat_plan.cpp": "6f3e87c1bbfcecb29eb22e21230cc255f4bd8fd5a1e90492cd94c1b169e65da5",
+    "src/service/ingress_transport.cpp": "d10f4d4ad1d7ec08fd5db7c65584f80101cd06ccc485e2dc9cd0f70cc377b4d8"
+  },
+  "source_inventory": {
+    "reviewed_source_anchors": 1426,
+    "mutation_checks": 41,
+    "routes": 247
+  },
+  "official_reference": "https://developers.openai.com/api/docs/guides/rate-limits#rate-limits-in-headers",
+  "device_publication": "pending"
+}

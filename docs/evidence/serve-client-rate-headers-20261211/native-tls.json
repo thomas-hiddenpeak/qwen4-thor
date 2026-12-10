@@ -1,0 +1,233 @@
+{
+  "status": "two_native_tls_programs_verified",
+  "programs": {
+    "primary": {
+      "source_commit": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+      "engine": "1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "protocol": "ccaf2d906f9ed6c3fa91799d5d09b073cb8804adfbb8c68380abb2a121625294",
+      "source_manifest": "cdf60a549a505194aee6c1548758f13d1f576c325bfee4f400e15652c8877412",
+      "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "parent_service_manifest_sha256": "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+      "registered_service_manifest_sha256": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918",
+      "cases": [
+        {
+          "client": "alpha",
+          "path": "/v1/models",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-reset-requests": "0ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "4096",
+            "x-ratelimit-reset-tokens": "0ms"
+          }
+        },
+        {
+          "client": "alpha",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "60000ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "3799"
+          }
+        },
+        {
+          "client": "alpha",
+          "path": "/v1/models",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "57809ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "3887",
+            "x-ratelimit-reset-tokens": "57809ms"
+          }
+        },
+        {
+          "client": "alpha",
+          "path": "/v1/chat/completions",
+          "status": 429,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "57765ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "3887",
+            "x-ratelimit-reset-tokens": "57765ms"
+          }
+        },
+        {
+          "client": "beta",
+          "path": "/v1/models",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-reset-requests": "0ms",
+            "x-ratelimit-limit-tokens": "6000",
+            "x-ratelimit-remaining-tokens": "6000",
+            "x-ratelimit-reset-tokens": "0ms"
+          }
+        },
+        {
+          "client": "beta",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "58442ms",
+            "x-ratelimit-limit-tokens": "6000",
+            "x-ratelimit-remaining-tokens": "5791",
+            "x-ratelimit-reset-tokens": "58442ms"
+          }
+        }
+      ],
+      "stream_usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 8,
+        "total_tokens": 209
+      },
+      "fixed_usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 8,
+        "total_tokens": 209
+      },
+      "stream_answer": {
+        "revision": 746
+      },
+      "fixed_answer": {
+        "revision": 746
+      },
+      "protected_files_unchanged": 20,
+      "model_exit": 0,
+      "ports_released": true,
+      "wire_sha256": "0c54976f2665f037bb7724ca817fee22a9ac4489a095166070554602727e3416",
+      "compressed_wire_sha256": "68eef1468b2d6c337b94e5ba6e6a4d5bc06456572fbea3b11820325f72562a9d"
+    },
+    "fallback": {
+      "source_commit": "c627047b9e8ae2ea10544dc8347462f94c8f9232",
+      "engine": "4ea7e42bb854e6081fd05d256f2bbeef2e331a1423fab0947df810202c447955",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "protocol": "5a61d75c306463086bad18aff094c9b663783519ab366b63d8f0ba7cf41689d6",
+      "source_manifest": "e821f1acd87e6572728e2d2e7241ed04df0e921eb558fba402229647ae96c7b1",
+      "compiler_settings_sha256": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "parent_service_manifest_sha256": "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713",
+      "registered_service_manifest_sha256": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
+      "cases": [
+        {
+          "client": "alpha",
+          "path": "/v1/models",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-reset-requests": "0ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "4096",
+            "x-ratelimit-reset-tokens": "0ms"
+          }
+        },
+        {
+          "client": "alpha",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "60000ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "3799"
+          }
+        },
+        {
+          "client": "alpha",
+          "path": "/v1/models",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "56633ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "3887",
+            "x-ratelimit-reset-tokens": "56633ms"
+          }
+        },
+        {
+          "client": "alpha",
+          "path": "/v1/chat/completions",
+          "status": 429,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "56585ms",
+            "x-ratelimit-limit-tokens": "4096",
+            "x-ratelimit-remaining-tokens": "3887",
+            "x-ratelimit-reset-tokens": "56585ms"
+          }
+        },
+        {
+          "client": "beta",
+          "path": "/v1/models",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "1",
+            "x-ratelimit-reset-requests": "0ms",
+            "x-ratelimit-limit-tokens": "6000",
+            "x-ratelimit-remaining-tokens": "6000",
+            "x-ratelimit-reset-tokens": "0ms"
+          }
+        },
+        {
+          "client": "beta",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "quota": {
+            "x-ratelimit-limit-requests": "1",
+            "x-ratelimit-remaining-requests": "0",
+            "x-ratelimit-reset-requests": "59038ms",
+            "x-ratelimit-limit-tokens": "6000",
+            "x-ratelimit-remaining-tokens": "5791",
+            "x-ratelimit-reset-tokens": "59038ms"
+          }
+        }
+      ],
+      "stream_usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 8,
+        "total_tokens": 209
+      },
+      "fixed_usage": {
+        "prompt_tokens": 201,
+        "completion_tokens": 8,
+        "total_tokens": 209
+      },
+      "stream_answer": {
+        "revision": 746
+      },
+      "fixed_answer": {
+        "revision": 746
+      },
+      "protected_files_unchanged": 20,
+      "model_exit": 0,
+      "ports_released": true,
+      "wire_sha256": "083c035d74283338c81e54aaf9108394dd3104f4bc3dcee771dc8209a9a8b499",
+      "compressed_wire_sha256": "262d72f52ca1a477c88db553a32b6ccbf7d03debf41610b158c3c7996cc0093d"
+    }
+  },
+  "revision_at_test": 746,
+  "model_starts": 2,
+  "generations": 4,
+  "public_requests": 12,
+  "nvml_samples": 87,
+  "lease_sha256": "8a00f298285a1403249fad0004a099f0ccd390086fafbb1961c7fceb2740f793",
+  "twenty_protected_files_unchanged": true,
+  "final_gpu_pids": []
+}

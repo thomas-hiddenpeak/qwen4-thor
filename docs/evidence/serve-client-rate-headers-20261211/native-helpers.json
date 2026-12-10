@@ -1,0 +1,12 @@
+{
+  "native_source": "5bd05a45e39308dc1f3d0496d5bdac5c96840b53",
+  "tree": "72ab629ce4799b0033e421d78e9fbf6bfb596f45",
+  "parent": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+  "engine": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+  "changed": [
+    "src/service/ingress_transport.cpp"
+  ],
+  "source_files": 86,
+  "build_receipt_sha256": "e793aba7293aa063319d939bded5331d60dfc6922fc4bb9bf25d82b9361fdfc2",
+  "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d"
+}

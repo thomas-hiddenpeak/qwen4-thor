@@ -325,11 +325,42 @@ ClientRateUsage ClientAdmission::RateUsage(size_t index,
     value.requests = value.tokens = 0;
   } else {
     value.window_remaining_ms = static_cast<uint64_t>(
-        std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::ceil<std::chrono::milliseconds>(
             counter.window + std::chrono::seconds(60) - now)
             .count());
   }
   return value;
+}
+
+std::string ClientIdentity::RateLimitHeaders(ClientRateDomain domain,
+                                            ClientClock::time_point now) const {
+  if (!Scoped()) return {};
+  // Admission uses the latest policy, including for already-open connections.
+  // Publish preserves the identity of every existing counter slot.
+  const auto policy = owner_->Snapshot();
+  const auto& limits = policy->clients[index_];
+  if (!limits.requests_per_minute && !limits.tokens_per_minute) return {};
+  const auto usage = owner_->RateUsage(index_, now, domain);
+  std::string headers;
+  const auto append = [&](const std::string& name, uint32_t limit,
+                          uint64_t used, bool reset_known) {
+    if (!limit) return;
+    const auto remaining = limit - std::min<uint64_t>(used, limit);
+    headers += "x-ratelimit-limit-" + name + ": " + std::to_string(limit) +
+               "\r\nx-ratelimit-remaining-" + name + ": " +
+               std::to_string(remaining) + "\r\n";
+    if (reset_known) {
+      const auto reset = used ? usage.window_remaining_ms : 0;
+      headers += "x-ratelimit-reset-" + name + ": " + std::to_string(reset) +
+                 "ms\r\n";
+    }
+  };
+  append("requests", limits.requests_per_minute, usage.requests, true);
+  // Active reservations can survive the window boundary. Only settlement
+  // makes the time to full token capacity knowable.
+  append("tokens", limits.tokens_per_minute, Add(usage.tokens, usage.reserved),
+         usage.reserved == 0);
+  return headers;
 }
 
 Status ClientAdmission::EnableRateRecovery() {
