@@ -93,7 +93,7 @@ ObjectReply MeasureResponse(ResponsesExecution& response,
   if (!response.Prepared() || response.Finished()) return Invalid();
   auto planning = config;
   planning.prewarm_only = response.Envelope().cache.prewarm;
-  if (response.PendingFileSheets()) {
+  if (response.PendingModelPreparation()) {
     meter->input.tokens =
         config.client_limits
             ? std::min<uint64_t>(config.max_len,
@@ -127,7 +127,7 @@ ObjectReply MeasureResponse(ResponsesExecution& response,
   const auto requested = envelope.options.GetInt("max_output_tokens");
   if (requested < 1) return Invalid();
   budget.output = envelope.cache.prewarm ? 0
-                  : response.PendingFileSheets()
+                  : response.PendingModelPreparation()
                       ? requested
                       : std::min<int64_t>(config.max_len, requested);
   budget.preparation_output = response.FileOutputBudget();

@@ -599,7 +599,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
       config.file_inputs ? *config.file_inputs : FileExpansionOptions{};
   auto media = PrepareMcpMedia(config, files_ ? file_history_ : generation_history_);
   if (!media.ok()) return media;
-  if (!PendingFileSheets()) {
+  if (!PendingModelPreparation()) {
     auto built = BuildPreparedGeneration(config);
     if (!built.ok()) return built;
   }

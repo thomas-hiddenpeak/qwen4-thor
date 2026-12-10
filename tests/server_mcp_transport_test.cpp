@@ -1402,6 +1402,79 @@ Q4T_TEST(responses_mcp_execution_media_reaches_model_and_frozen_continuation) {
   return true;
 }
 
+Q4T_TEST(responses_mcp_audio_reuses_transcript_in_continuation_and_count) {
+  Server server;
+  // A real one-sample PCM16 container. This CPU case injects only ASR output.
+  const std::string wave =
+      "UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAADSBA==";
+  server.handler = [&](const Request& r, int fd, std::stop_token) {
+    if (r.rpc.GetString("method") != "tools/call") return false;
+    ++server.calls;
+    const auto part = Object({{"type", String("audio")},
+                              {"mimeType", String("audio/wav")},
+                              {"data", String(wave)}});
+    Send(fd,
+         Http(200, OutputJson(Rpc(r, Object({{"content", Array({part})}})))));
+    return true;
+  };
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  ResponsesExecution run(objects);
+  Q4T_CHECK(ExecutionOk(
+      run.Prepare(ExecutionRequest(server), config, ExecutionAccess(), 42)));
+  std::string wire;
+  bool waiting = true;
+  Q4T_CHECK(ExecutionOk(run.Begin(&wire)) && ModelCall(&run, false, &wire));
+  Q4T_CHECK(ExecutionOk(run.RunMcp(1, &waiting, {})) && !waiting);
+  Q4T_CHECK(ExecutionOk(run.PrepareToolMedia(config)) && run.PendingMcpAudio());
+  Q4T_CHECK(run.PrepareMcpAudio(config, {}).code ==
+            "mcp_media_backend_unavailable");
+  int clips = 0;
+  bool correct = false;
+  Q4T_CHECK(ExecutionOk(run.PrepareMcpAudio(
+      config, [&](const ChatAudioInput& input, const McpAudioBudget& budget,
+                  McpAudioTranscript* output) {
+        ++clips;
+        correct = input.format == "wav" && input.source.bytes.size() == 46 &&
+                  input.source.bytes.substr(0, 4) == "RIFF" &&
+                  !budget.used_samples && !budget.used_output &&
+                  budget.remaining_output == 8192;
+        *output = {"Fixture transcript for native tool input", 1, 24, 8};
+        return ObjectReply{};
+      })));
+  Q4T_CHECK(clips == 1 && correct && !run.PendingModelPreparation() &&
+            run.FileUsage()->model_input_tokens == 24 &&
+            run.FileUsage()->model_output_tokens == 8);
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(ExecutionOk(run.ContinueFileSearch(8, config, {}, &next)));
+  const auto prompt = OutputJson(next.input.messages);
+  Q4T_CHECK(prompt.find("Fixture transcript") != prompt.npos &&
+            prompt.find(wave) == prompt.npos);
+  Q4T_CHECK(OutputJson(run.PublicResponse()).find(wave) != std::string::npos &&
+            FinishExecution(&run));
+  const auto before = server.Requests().size();
+  const auto request = Object({{"previous_response_id", String(run.Id())},
+                               {"input", String("Use the recording again")}});
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(
+      ExecutionOk(resumed.Prepare(request, config, ExecutionAccess(), 43)));
+  Q4T_CHECK(!resumed.PendingModelPreparation() &&
+            !resumed.FileUsage()->model_steps);
+  auto count = config;
+  count.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan counted;
+  Q4T_CHECK(ExecutionOk(PrepareResponsesTokenCount(
+      request, count, objects, ExecutionAccess(), &envelope, &counted)));
+  Q4T_CHECK(OutputJson(counted.input.messages) ==
+                OutputJson(resumed.Generation().input.messages) &&
+            OutputJson(counted.input.messages).find("Fixture transcript") !=
+                std::string::npos &&
+            server.calls == 1 && server.Requests().size() == before);
+  return true;
+}
+
 Q4T_TEST(responses_mcp_execution_csv_uses_owned_steps_and_frozen_receipts) {
   Server server;
   server.handler = [&](const Request& r, int fd, std::stop_token) {

@@ -1,6 +1,7 @@
 // Request-owned accounting for actual model work used to prepare inputs.
 #pragma once
 
+#include "q4t/server/actual_usage.h"
 #include "q4t/server/client_policy.h"
 #include "q4t/server/object_store.h"
 
@@ -29,6 +30,12 @@ class ModelPreparation {
   bool ContinuePublicGeneration(uint64_t admitted_input,
                                 uint64_t completed_output) noexcept;
   bool StartStep() noexcept;
+  // Native ASR observes encoder chunks and decoder tokens incrementally.
+  // A cancelled clip may consume only a fraction of its reserved prompt.
+  ActualUsage RateBase() const {
+    return {prior_input_ + input_, prior_output_ + output_};
+  }
+  bool FinishMeasuredStep(const ActualUsage& actual) noexcept;
   // Cumulative tokens from the current step, including a failed/cancelled one.
   void ObserveOutput(uint64_t tokens) noexcept;
   void CloseStep() noexcept;

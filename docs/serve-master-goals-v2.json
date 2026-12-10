@@ -21843,6 +21843,27 @@
   ],
   "next_task": "Complete remaining ChatKit browser behavior, media, provenance and resource recovery.",
   "next": "继续 ChatKit 浏览器、媒体生成、来源验证和资源恢复验收。",
+  "mcp_audio_result_20261211": {
+    "tasks": [
+      "A07",
+      "A10",
+      "A11",
+      "A12",
+      "Q01"
+    ],
+    "state": "native_candidate_business_verified",
+    "evidence": "evidence/serve-mcp-audio-results-20261211/acceptance.json",
+    "cpu_passed": 26,
+    "formats": [
+      "audio/wav",
+      "audio/mpeg"
+    ],
+    "replay_redispatches": 0,
+    "pending": [
+      "catalog listing failure classification",
+      "independent package and registration"
+    ]
+  },
   "media_state_business_review_20261117": {
     "status": "PARTIAL_ACCEPTANCE_ORIGINAL_DRIVER_FAILED",
     "evidence": "evidence/serve-media-state-cache-business-review-20261117/README.md",

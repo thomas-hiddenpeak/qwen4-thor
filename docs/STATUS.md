@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Responses 已用原生 ASR 转写 MCP 返回的 WAV 和 MP3。Thor 上两种格式与续聊均返回录音原句，续聊和输入计数共新增 0 次远端调用。损坏音频返回 502，同一进程随后回答 42。26 项 CPU 检查通过。候选等待发行。实机还发现工作进程故障被显示为工具选择错误，已留存原始失败。[实机与 CPU 记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
+
 已修复 PR #424 的向量检索测试故障。上一个对象子进程尚待回收时，下一组夹具会在首次写入前有界等待。Thor 上 44 项 CPU 用例均通过，涵盖原 CI 的 40 个失败用例和真实子进程延迟回收。主包与独立回退包各自的 1,124 个构建输入均未变。 [测试记录](evidence/serve-chatkit-history-pages-20261211/vector-fixture.json)
 
 独立回退程序的源码已从只含公开主线祖先的 Git 仓库还原。还原出的 1,124 个源码输入与回退程序的构建记录逐项匹配。主包与回退包所用容量校验器的摘要已同步到服务审计清单，1,426 个源码锚点和 41 项反例检查通过。 [还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json) [容量资格](evidence/serve-chatkit-history-pages-20261211/packages.json)

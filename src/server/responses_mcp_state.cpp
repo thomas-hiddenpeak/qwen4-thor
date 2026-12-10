@@ -7,6 +7,8 @@
 #include <set>
 
 #include "object_protocol.h"
+#include "q4t/server/audio_transcript.h"
+#include "q4t/server/chat_audio_inputs.h"
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/http_response.h"
@@ -313,6 +315,38 @@ ObjectReply ModelProjection(const Json& payload,
                  {"text", String("MCP invocation failed (untrusted):\n" +
                                  OutputJson(*terminal->Find("error")))}})});
   }
+  return {};
+}
+
+ObjectReply RenderTranscripts(const Json& payload, std::string_view digest,
+                              Json* content) {
+  const auto* transcripts = payload.Find("audio_transcripts");
+  if (!transcripts) return {};
+  const ChatAudioLimits limits;
+  if (!transcripts->IsArray() || transcripts->array.empty() ||
+      transcripts->array.size() > limits.max_parts ||
+      payload.GetString("audio_projection_sha256") != digest)
+    return Invalid("MCP audio transcripts differ from their native source");
+  size_t next = 0, bytes = 0;
+  for (size_t i = 0; i < content->array.size(); ++i) {
+    auto& part = content->array[i];
+    if (part.GetString("type") != "input_audio") continue;
+    if (next == transcripts->array.size())
+      return Invalid("Missing transcript for an MCP audio source");
+    const auto& item = transcripts->array[next++];
+    if (!item.IsString() ||
+        item.str.size() > limits.max_transcript_bytes - bytes ||
+        item.str.find('\0') != item.str.npos ||
+        detail::NormalizeUtf8(item.str) != item.str)
+      return Invalid("Invalid MCP audio transcript");
+    bytes += item.str.size();
+    const auto source =
+        "mcp:" + payload.GetString("id") + "/content/" + std::to_string(i);
+    part = Object({{"type", String("input_text")},
+                   {"text", String(RenderAudioTranscript(source, item.str))}});
+  }
+  if (next != transcripts->array.size())
+    return Invalid("Unexpected transcript without an MCP audio source");
   return {};
 }
 }  // namespace
@@ -944,17 +978,62 @@ ObjectReply ResponsesMcpState::ModelContent(const std::string& id,
   if (payload.Has("media_bindings") &&
       payload.GetString("media_projection_sha256") != digest)
     return Invalid("MCP model source changed after snapshot publication");
+  reply = RenderTranscripts(payload, digest, &projection.content);
+  if (!reply.ok()) return reply;
   auto unresolved = Array();
   for (const auto& uri : projection.unresolved_resources)
     unresolved.array.push_back(String(uri));
   reply.value =
       Object({{"content", std::move(projection.content)},
+              {"projection_sha256", String(std::move(digest))},
               {"unresolved_resources", std::move(unresolved)},
               {"revision", *record.Find("revision")},
               {"input_snapshots", payload.Has("media_bindings")
                                       ? *payload.Find("media_bindings")
                                       : Array()},
               {"complete", Boolean(payload.GetBool("media_complete"))}});
+  return reply;
+}
+ObjectReply ResponsesMcpState::BindAudioTranscripts(
+    const std::string& id, int64_t expected_revision,
+    std::string_view projection_sha256, const Json& transcripts,
+    const StateAccess& access) {
+  Json record, payload;
+  auto reply = Read(id, "call", access, &record, &payload);
+  if (!reply.ok()) return reply;
+  if (record.GetInt("revision") != expected_revision)
+    return Error(409, "mcp_media_revision_conflict", "MCP preparation changed");
+  McpContentProjection projection;
+  reply = ModelProjection(payload, &projection);
+  if (!reply.ok()) return reply;
+  if (!projection.unresolved_resources.empty())
+    return Error(409, "mcp_resource_pending", "MCP resources are pending");
+  std::string digest;
+  if (!InputValueIdentity(projection.content, &digest) ||
+      digest != projection_sha256)
+    return Invalid("MCP transcript source identity changed");
+  if (const auto* saved = payload.Find("audio_transcripts")) {
+    if (!Same(*saved, transcripts))
+      return Error(409, "mcp_media_already_final",
+                   "Frozen MCP transcripts are immutable");
+    reply = RenderTranscripts(payload, digest, &projection.content);
+    if (reply.ok())
+      reply.value = Object({{"revision", Number(expected_revision)}});
+    return reply;
+  }
+  if (payload.GetBool("media_complete"))
+    return Error(409, "mcp_media_already_final", "MCP media is already frozen");
+  Set(&payload, "audio_transcripts", transcripts);
+  Set(&payload, "audio_projection_sha256", String(digest));
+  reply = RenderTranscripts(payload, digest, &projection.content);
+  if (!reply.ok()) return reply;
+  if (OutputJson(payload).size() + ResourceReserve(payload) > kPayloadBytes)
+    return Error(413, "mcp_media_capacity",
+                 "MCP transcripts exceed shared capacity");
+  reply = Write(record.GetString("id"), "call", std::move(payload),
+                expected_revision, record.GetInt("expires_at"), access);
+  if (reply.ok() && !reply.commit_unknown)
+    reply.value = Object({{"revision", Number(expected_revision + 1)}});
   return reply;
 }
 ObjectReply ResponsesMcpState::BindModelSnapshots(const std::string& id,
@@ -978,11 +1057,16 @@ ObjectReply ResponsesMcpState::BindModelSnapshots(const std::string& id,
     return Error(413, "mcp_content_capacity",
                  "MCP content identity exceeds capacity");
   std::set<std::string> expected;
+  reply = RenderTranscripts(payload, digest, &projection.content);
+  if (!reply.ok()) return reply;
   for (size_t i = 0; i < projection.content.array.size(); ++i) {
     const auto type = projection.content.array[i].GetString("type");
     if (type == "input_file" || type == "input_image")
       expected.insert("/content/" + std::to_string(i));
-    else if (type != "input_text")
+    else if (type == "input_audio" && complete)
+      return Error(409, "mcp_audio_preparation_required",
+                   "MCP audio has no frozen native transcript");
+    else if (type != "input_text" && type != "input_audio")
       return Error(503, "mcp_media_backend_unavailable",
                    "This native media requires its typed preparation backend");
   }

@@ -33,7 +33,7 @@ ObjectReply PrepareResponsesTokenCount(
     ResponsesGenerationPlan* generation,
     const ResponsesFilePreparation& prepare, FileExpansionUsage* file_usage,
     IResponsesCleanup* cleanup, bool require_cleanup,
-    uint64_t* preparation_output_budget) {
+    uint64_t* preparation_output_budget, const McpTranscribe& transcribe) {
   *envelope = {};
   *generation = {};
   if (file_usage) *file_usage = {};
@@ -80,6 +80,10 @@ ObjectReply PrepareResponsesTokenCount(
   if (!result.ok() || result.commit_unknown) return result;
   if (preparation_output_budget)
     *preparation_output_budget = execution.FileOutputBudget();
+  if (execution.PendingMcpAudio()) {
+    result = execution.PrepareMcpAudio(config, transcribe);
+    if (!result.ok() || result.commit_unknown) return result;
+  }
   result = execution.PrepareInputSheets(config, prepare);
   if (!result.ok() || result.commit_unknown) return result;
   if (file_usage) *file_usage = *execution.FileUsage();

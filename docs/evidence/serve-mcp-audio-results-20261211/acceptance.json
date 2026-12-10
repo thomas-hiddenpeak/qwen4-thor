@@ -1,0 +1,218 @@
+{
+  "scope": "A07/A10/A11/A12/Q01. Assistant-visible MCP WAV/MP3 input, native ASR, sealed reuse, quota, faults.",
+  "source_base": "481e96dee59b2ce75e4437d27f62bebad35501cd",
+  "compiled": {
+    "engine": "0586697b82bc352340a2a963b57093b28751afd113baf9266cb053177e7858e4",
+    "source_manifest": "ed929d69d9c663c7a61c5a76083cd668132ef16f72c39e9a34df3eb919d0871a",
+    "options": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+    "sources": 1124,
+    "logs": [
+      "audio-configure-1796943772478838772.log",
+      "audio-build-1796943774956667476.log"
+    ],
+    "model_starts": 0
+  },
+  "asr_model": "Qwen3-ASR-0.6B",
+  "weights_sha256": "79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea",
+  "cpu": {
+    "selected": [
+      "responses_mcp_media_real_files_freeze_and_replay_without_codec",
+      "responses_mcp_media_requires_all_sources_and_revision_ownership",
+      "responses_mcp_media_reads_frozen_resources_and_retains_failures",
+      "responses_mcp_media_audience_and_audio_do_not_become_fake_text",
+      "responses_mcp_audio_receipt_binds_scope_source_and_order",
+      "responses_mcp_media_dependency_metadata_must_match_sealed_sources",
+      "responses_mcp_shared_media_model_and_review_use_actual_image",
+      "responses_mcp_shared_media_budget_cannot_refill_between_calls",
+      "responses_mcp_shared_media_resource_unknown_is_frozen_not_replayed",
+      "responses_mcp_shared_media_needs_owner_and_authentic_original",
+      "responses_mcp_shared_media_sheet_steps_freeze_and_resume_exactly",
+      "responses_mcp_shared_media_sheet_reservation_cannot_refill",
+      "responses_mcp_execution_media_reaches_model_and_frozen_continuation",
+      "responses_mcp_audio_reuses_transcript_in_continuation_and_count",
+      "responses_mcp_execution_csv_uses_owned_steps_and_frozen_receipts",
+      "responses_mcp_execution_resources_read_once_and_unknown_stays_frozen",
+      "model_preparation_shares_one_rpm_with_primary_and_actual_usage",
+      "model_preparation_late_tool_reuses_original_rpm_and_cumulative_usage",
+      "model_preparation_measured_audio_charges_partial_work_once",
+      "model_preparation_late_cancel_retains_prior_work_and_prompt_limit",
+      "chat_audio_complete_projection_preserves_neighbors_and_silence",
+      "chat_audio_binding_and_result_failures_cannot_publish_partial_text",
+      "chat_audio_usage_is_shared_once_across_choices_and_transports",
+      "chat_audio_usage_rejects_unknown_double_or_overflow_accounting",
+      "chat_audio_budget_is_shared_upper_bound_without_model_execution",
+      "model_preparation_anonymous_tool_audio_extends_the_primary_lease"
+    ],
+    "summary": "26 tests, 26 passed, 0 failed, 0 skipped",
+    "sha256": "86b8971713d6457a1ddf9a2f28814e6ed5f4a449dfd69805235fd659656e3b09",
+    "binary": "516f86ed9d7b8049a920ddf6e513d37ed9714e4aba88b4ad0c0b81eadac3a4ac"
+  },
+  "actual": {
+    "wav": {
+      "http": 200,
+      "answer": "甚至出现交易几乎停滞的情况。",
+      "source_format": "audio/wav",
+      "public_source_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "source_bytes": 134570,
+      "call_id": "mcp_acd29449d044a00b1878d34f84ae94db",
+      "response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "usage": {
+        "input_tokens": 861,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 90,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 951
+      },
+      "response_sha256": "4addeccd7f8ec820d27d5018a448b132a76b58db0f2ddeec8d5f23cdc0b18068"
+    },
+    "mp3": {
+      "http": 200,
+      "answer": "甚至出现交易几乎停滞的情况。",
+      "source_format": "audio/mpeg",
+      "public_source_sha256": "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83",
+      "source_bytes": 24696,
+      "call_id": "mcp_65adde84f03104e49e4e4f2bf728eab3",
+      "response_id": "resp_96bb76065257288dc85f48ca2eb735da",
+      "usage": {
+        "input_tokens": 862,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 90,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 952
+      },
+      "response_sha256": "c9075898df6dbe3e2c4eca2052e3b90324056a600192c2643a603e127576c6ff"
+    },
+    "replay": {
+      "http": 200,
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "answer": "甚至出现交易几乎停滞的情况。",
+      "new_remote_calls": 0,
+      "usage": {
+        "input_tokens": 383,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 8,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 391
+      },
+      "response_sha256": "6fc42e74d7e8bdf0f1b0800b272ddbf8b7fc9f7144af618ffdff53a30798b1bb"
+    },
+    "count": {
+      "http": 200,
+      "observed": 381,
+      "new_remote_calls": 0,
+      "compare_with_generation": false,
+      "reason": "The live count request used its default reasoning option. The CPU count and generation comparison sets identical inputs.",
+      "response_sha256": "3d6abaf9f486a3e045b425660d3ec3dd084cab40d535cffca6d3dd6dc8a8cc45"
+    },
+    "malformed": {
+      "http": 502,
+      "code": "mcp_audio_invalid",
+      "response_sha256": "39559d32f67ef0e4c55f8a7877bee6e4f17913961a3bfc7c45d06d7ffd2ea7b3"
+    },
+    "independent_chat": {
+      "http": 200,
+      "answer": "42",
+      "same_process": true,
+      "readiness_http": 200,
+      "response_sha256": "56dd8f93e3496319856ca1d20aae3f03e5b96f30b47da830ff1af1fc944ffa9f"
+    }
+  },
+  "attempts": {
+    "01": {
+      "lease": "COMMAND_FAILED",
+      "business": "INCOMPLETE",
+      "pid": 3572700,
+      "seconds": 2.006,
+      "gpu_samples": 5,
+      "starts": 1,
+      "peer_calls": [],
+      "ports_closed": true,
+      "lease_sha256": "a1279b214e17122c716f6f0fa892f3fd4126810622f3ef4e2e9b55513d139e92",
+      "business_sha256": "f81d8f161b1e7a29684d3539f477499be275e044d4a482675610473290858f5a",
+      "finding": "Harness HTTP module shadowed; zero HTTP calls and clean process shutdown."
+    },
+    "02": {
+      "lease": "COMMAND_FAILED",
+      "business": "INCOMPLETE",
+      "pid": 3572965,
+      "seconds": 41.448,
+      "gpu_samples": 43,
+      "starts": 1,
+      "peer_calls": [
+        "wav"
+      ],
+      "ports_closed": true,
+      "lease_sha256": "21ef88b78dc3ccb18528ee38805710e61d215a3d8737d1bc6908337a449f4275",
+      "business_sha256": "a8d4ef9fad7de5505390664291244f091bd0f973707f17fcc0095ca3870645c5",
+      "finding": "Actual WAV tool call reached preparation; anonymous rate extension returned 500 client_rate_invalid."
+    },
+    "03": {
+      "lease": "COMMAND_FAILED",
+      "business": "INCOMPLETE",
+      "pid": 3576618,
+      "seconds": 49.126,
+      "gpu_samples": 51,
+      "starts": 1,
+      "peer_calls": [
+        "wav"
+      ],
+      "ports_closed": true,
+      "lease_sha256": "abb5e85ba555ab658952570e723a45e940ddd82fc5bb3566c06a7b6c456af85e",
+      "business_sha256": "5408ed8b6100064774f219af88b5566d51a8d959824a98757370b905a4849bd1",
+      "finding": "The WAV response was committed with the expected sentence; a null error field broke the initial result recorder."
+    },
+    "04": {
+      "lease": "COMMAND_FAILED",
+      "business": "INCOMPLETE",
+      "pid": 3577852,
+      "seconds": 57.247,
+      "gpu_samples": 59,
+      "starts": 1,
+      "peer_calls": [
+        "wav",
+        "mp3"
+      ],
+      "ports_closed": true,
+      "lease_sha256": "789ea7ccfe2d0bd3314856c0c9519b38c4c06682067a2672a18673d9bac33c6a",
+      "business_sha256": "3808d63a3d9a59275cdcee352a0908731605caace3f19ad0439af45dcca728be",
+      "finding": "WAV, count, replay and MP3 succeeded. A later catalog listing failed before the intended negative tool call; the selector masked that dependency failure as HTTP 400."
+    },
+    "05": {
+      "lease": "COMPLETED",
+      "business": "PASS_ISOLATION",
+      "pid": 3578864,
+      "seconds": 41.201,
+      "gpu_samples": 43,
+      "starts": 1,
+      "peer_calls": [
+        "invalid"
+      ],
+      "ports_closed": true,
+      "lease_sha256": "a00a750fa02f84fafde8b4db803da7c35c09c7c1407e89a578c83ce36d50635d",
+      "business_sha256": "4926ba6b9d090145c6d2aaca7b61411672af50af8815333dd87cb20747ea55ba",
+      "finding": "Isolated invalid-audio and independent core-chat acceptance completed."
+    }
+  },
+  "catalog_failure": {
+    "public_http": 400,
+    "public_code": "invalid_mcp_binding",
+    "sealed_cause": "mcp_worker_failed: MCP worker unavailable",
+    "negative_tool_dispatches": 0
+  },
+  "release_state": "candidate; physical default and independent fallback not issued by these checks"
+}

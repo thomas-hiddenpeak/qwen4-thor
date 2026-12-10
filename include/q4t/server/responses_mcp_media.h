@@ -3,6 +3,7 @@
 #include <functional>
 #include <map>
 
+#include "q4t/server/chat_audio_inputs.h"
 #include "q4t/server/file_expansion.h"
 #include "q4t/server/responses_mcp_state.h"
 
@@ -13,6 +14,15 @@ struct ResponsesMediaBudget {
   FileExpansionUsage usage;
   uint64_t retained = 0, rendered = 0, pending_output = 0;
 };
+struct McpAudioTranscript {
+  std::string text;
+  uint64_t samples = 0, input_tokens = 0, output_tokens = 0;
+};
+struct McpAudioBudget {
+  uint64_t used_samples, used_output, remaining_output;
+};
+using McpTranscribe = std::function<ObjectReply(
+    const ChatAudioInput&, const McpAudioBudget&, McpAudioTranscript*)>;
 void AddResponsesMediaBudget(const ResponsesMediaBudget& source,
                              ResponsesMediaBudget* destination);
 FileExpansionOptions RemainingResponsesMediaOptions(
@@ -34,6 +44,9 @@ class ResponsesMcpMedia {
                       const StateAccess& access, bool require_frozen,
                       const Resolve& resolve = {});
   ObjectReply Persist(ResponsesMcpState& state, const StateAccess& access);
+  bool PendingAudio() const;
+  ObjectReply PrepareAudio(ResponsesMcpState& state, const StateAccess& access,
+                           const McpTranscribe& transcribe);
   ObjectReply PrepareSheets(
       const std::function<ObjectReply(FileExpansion&)>& prepare);
   ObjectReply Render(io::Json* content) const;
@@ -51,6 +64,7 @@ class ResponsesMcpMedia {
     io::Json source;
     io::Json rendered;
     std::unique_ptr<FileExpansion> files;
+    std::string audio_projection;
     int64_t revision = 0;
     bool dirty = false;
   };
@@ -59,5 +73,7 @@ class ResponsesMcpMedia {
   ResponsesMediaBudget other_;
   std::map<std::string, Entry> entries_;
   std::string issued_;
+  FileExpansionUsage audio_usage_;
+  uint64_t audio_samples_ = 0;
 };
 }  // namespace q4t::server

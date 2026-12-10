@@ -399,7 +399,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       return;
     }
     planning_config.prewarm_only = responses->Envelope().cache.prewarm;
-    if (responses->PendingFileSheets()) {
+    if (responses->PendingModelPreparation()) {
       const auto& envelope = responses->Envelope();
       const auto& original = envelope.request;
       const auto deadline =
@@ -431,6 +431,20 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                               ? 0
                               : envelope.options.GetInt("max_output_tokens"),
                           auxiliary, responses->FileOutputBudget());
+      if (responses->PendingMcpAudio()) {
+        auto reply = responses->PrepareMcpAudio(
+            planning_config,
+            [&](const auto& input, const McpAudioBudget& budget,
+                McpAudioTranscript* out) {
+              return TranscribeMcpClip(fd, input, preparation_control,
+                                       diagnostic, *preparation, budget, out);
+            });
+        if (!reply.ok()) {
+          SendError(fd, reply.http_status, reply.ClientMessage(), {},
+                    reply.ClientCode(), reply.value.GetString("param"));
+          return;
+        }
+      }
       while (responses->PendingFileSheets()) {
         FileSheetStep sheet;
         auto reply = responses->NextFileSheet(planning_config, &sheet);
@@ -1190,6 +1204,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       return;
     }
   } else if (planning_config.client_limits || native_preparation ||
+             preparation || (responses && responses->HasMcp()) ||
              chat_moderation.Enabled() || has_audio || audio_output.enabled) {
     if (planning_config.client_limits &&
         prepared_input + prompt_u32.size() >
@@ -1691,7 +1706,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     auto result = responses->PrepareToolMedia(
         planning_config,
         [&](const std::string& part) { return !stream || write_stream(part); });
-    if (!result.ok() || !responses->PendingFileSheets()) return result;
+    if (!result.ok() || !responses->PendingModelPreparation()) return result;
     ModelPreparation late(clients_, http->Client(), rate_lease,
                            request_output_limit,
                            (input_review + moderate_output) *
@@ -1712,6 +1727,15 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                              moderation_usage.input_tokens);
       rate_lease.Completion(prepared_output + completed_tokens());
     });
+    if (responses->PendingMcpAudio()) {
+      result = responses->PrepareMcpAudio(
+          planning_config, [&](const auto& input, const McpAudioBudget& budget,
+                               McpAudioTranscript* out) {
+            return TranscribeMcpClip(fd, input, control, diagnostic, late,
+                                     budget, out);
+          });
+      if (!result.ok()) return result;
+    }
     while (responses->PendingFileSheets()) {
       FileSheetStep sheet;
       result = responses->NextFileSheet(planning_config, &sheet);

@@ -89,9 +89,17 @@ class ResponsesExecution {
     return (files_ && files_->PendingSheets()) ||
            (mcp_media_ && mcp_media_->PendingSheets());
   }
+  bool PendingMcpAudio() const {
+    return mcp_media_ && mcp_media_->PendingAudio();
+  }
+  bool PendingModelPreparation() const {
+    return PendingFileSheets() || PendingMcpAudio();
+  }
+  ObjectReply PrepareMcpAudio(const ChatPlanConfig& config,
+                              const McpTranscribe& transcribe);
   bool VariableInputSteps() const {
     const auto* context = envelope_.request.GetArray("context_management");
-    return PendingFileSheets() ||
+    return PendingModelPreparation() ||
            (!envelope_.cache.prewarm && HasNativeTools()) ||
            (!envelope_.cache.prewarm && HasAsyncTools()) ||
            envelope_.moderation.enabled ||

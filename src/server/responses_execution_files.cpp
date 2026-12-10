@@ -21,7 +21,7 @@ ObjectReply Active(const StateAccess& access) {
 
 ObjectReply ResponsesExecution::BuildPreparedGeneration(
     const ChatPlanConfig& config) {
-  if (PendingFileSheets() || generation_ready_) return FileState();
+  if (PendingModelPreparation() || generation_ready_) return FileState();
   auto reply = Active(access_);
   if (!reply.ok()) return reply;
   if (files_) {
@@ -165,12 +165,12 @@ ObjectReply ResponsesExecution::CompleteFileSheet(
     reply = mcp_media_->Persist(*mcp_state_, access_);
     if (!reply.ok() || reply.commit_unknown)
       return BindMutationResult(std::move(reply));
-    if (!mcp_media_->PendingSheets()) {
+    if (!mcp_media_->PendingSheets() && !mcp_media_->PendingAudio()) {
       reply = mcp_media_->Render(&envelope_.mcp_content);
       if (!reply.ok()) return reply;
     }
   }
-  if (!PendingFileSheets() && !generation_ready_) {
+  if (!PendingModelPreparation() && !generation_ready_) {
     reply = BuildPreparedGeneration(config);
     if (!reply.ok()) return reply;
   }

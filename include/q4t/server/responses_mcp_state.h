@@ -86,6 +86,13 @@ class ResponsesMcpState {
   // operation, performs no codec work, and is not yet a ready model request.
   ObjectReply ModelContent(const std::string& authority_id,
                            const StateAccess& access);
+  // The private native ASR owner supplies one result per assistant-visible
+  // audio part, in source order. The sealed remote result remains public.
+  ObjectReply BindAudioTranscripts(const std::string& authority_id,
+                                   int64_t expected_revision,
+                                   std::string_view projection_sha256,
+                                   const io::Json& transcripts,
+                                   const StateAccess& access);
   // Publish FileExpansion bindings before releasing its preparation holds.
   // expected_revision comes from ModelContent; a concurrent winner is never
   // overwritten. Unknown publication requires retaining preparation holds.

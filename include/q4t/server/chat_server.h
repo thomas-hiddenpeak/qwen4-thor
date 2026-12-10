@@ -103,6 +103,10 @@ class OutboundSipCall;
 enum class LiveTransport;
 struct EmbeddingStepResult;
 class RequestDiagnostics;
+class ModelPreparation;
+struct ChatAudioInput;
+struct McpAudioTranscript;
+struct McpAudioBudget;
 class AsrStreamPass;
 struct NativeChatSpeech;
 struct ConversationCompaction;
@@ -429,7 +433,21 @@ class ChatServer {
       ActualUsageCounter& usage, AsrTranscript* transcript,
       std::string_view leading_text = {},
       const std::function<bool(const AsrTextDelta&)>& emit_delta = {},
-      AsrStreamPass* captured_pass = nullptr);
+      AsrStreamPass* captured_pass = nullptr,
+      const ActualUsage* rate_base = nullptr);
+  ObjectReply PrepareAsrClip(const ChatAudioInput& input,
+                             const BinaryAccess& access,
+                             const std::shared_ptr<RequestControl>& control,
+                             RequestDiagnostics& diagnostic,
+                             uint64_t used_samples, uint64_t output_limit,
+                             audio::AsrFeatures* features, AsrPrompt* prompt,
+                             uint64_t* samples);
+  ObjectReply TranscribeMcpClip(int fd, const ChatAudioInput& input,
+                                const std::shared_ptr<RequestControl>& control,
+                                RequestDiagnostics& diagnostic,
+                                ModelPreparation& preparation,
+                                const McpAudioBudget& budget,
+                                McpAudioTranscript* output);
   ObjectReply PrepareNativeChatAudio(
       int fd, const io::Json& source_request, const io::Json& request,
       const std::shared_ptr<RequestControl>& control,

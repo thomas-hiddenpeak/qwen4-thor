@@ -14,6 +14,9 @@ ObjectReply Capacity() {
 ObjectReply Invalid(std::string message) {
   return Error(503, "mcp_media_preparation_invalid", std::move(message));
 }
+ObjectReply InvalidAudio() {
+  return Error(502, "mcp_audio_invalid", "MCP returned an invalid audio source");
+}
 }  // namespace
 
 void AddResponsesMediaBudget(const ResponsesMediaBudget& source,
@@ -114,6 +117,7 @@ ObjectReply CheckResponsesMediaBudget(const FileExpansionOptions& limits,
 
 ResponsesMediaBudget ResponsesMcpMedia::Budget() const {
   ResponsesMediaBudget result;
+  result.usage = audio_usage_;
   for (const auto& [_, entry] : entries_) {
     ResponsesMediaBudget next;
     next.retained =
@@ -173,8 +177,8 @@ ObjectReply ResponsesMcpMedia::Prepare(
         {{"id", String(id)}, {"content", *projection.value.Find("content")}})});
     for (const auto& part : projection.value.GetArray("content")->array)
       if (part.GetString("type") == "input_audio")
-        return Error(503, "mcp_media_backend_unavailable",
-                     "Typed MCP audio requires the audio preparation backend");
+        entry.audio_projection =
+            projection.value.GetString("projection_sha256");
     auto used = other;
     AddResponsesMediaBudget(Budget(), &used);
     used.retained += OutputJson(entry.source).size();
@@ -197,7 +201,8 @@ ObjectReply ResponsesMcpMedia::Prepare(
       result = CheckResponsesMediaBudget(limits, used);
       if (!result.ok()) return result;
     }
-    if (!entry.files || !entry.files->PendingSheets()) {
+    if (entry.audio_projection.empty() &&
+        (!entry.files || !entry.files->PendingSheets())) {
       entry.rendered = entry.source;
       if (entry.files) {
         result = entry.files->Render(entry.source, &entry.rendered);
@@ -217,32 +222,136 @@ ObjectReply ResponsesMcpMedia::Prepare(
 ObjectReply ResponsesMcpMedia::Persist(ResponsesMcpState& state,
                                        const StateAccess& access) {
   for (auto& [id, entry] : entries_) {
-    if (!entry.files || !entry.dirty) continue;
-    auto result =
-        entry.files->Persist({access.scope, access.deadline, access.cancelled});
+    if (!entry.dirty) continue;
+    ObjectReply result;
+    if (entry.files)
+      result = entry.files->Persist(
+          {access.scope, access.deadline, access.cancelled});
     if (result.ok() && !result.commit_unknown)
-      result =
-          state.BindModelSnapshots(id, entry.revision, entry.files->Bindings(),
-                                   !entry.files->PendingSheets(), access);
+      result = state.BindModelSnapshots(
+          id, entry.revision, entry.files ? entry.files->Bindings() : Array(),
+          entry.audio_projection.empty() &&
+              (!entry.files || !entry.files->PendingSheets()),
+          access);
     if (!result.ok() || result.commit_unknown) {
-      if (result.commit_unknown) entry.files->RetainUncertainHolds();
+      if (result.commit_unknown && entry.files)
+        entry.files->RetainUncertainHolds();
       return result;
     }
     entry.revision = result.value.GetInt("revision", entry.revision);
     entry.dirty = false;
     // The MCP record owns the dependencies. Failed auxiliary hold release is
     // bounded by expiry and cannot turn a committed result into an error.
-    entry.files->Release(
-        {access.scope,
-         std::chrono::steady_clock::now() + std::chrono::milliseconds(250),
-         {}});
+    if (entry.files)
+      entry.files->Release(
+          {access.scope,
+           std::chrono::steady_clock::now() + std::chrono::milliseconds(250),
+           {}});
+  }
+  return {};
+}
+
+bool ResponsesMcpMedia::PendingAudio() const {
+  return std::any_of(entries_.begin(), entries_.end(), [](const auto& entry) {
+    return !entry.second.audio_projection.empty();
+  });
+}
+
+ObjectReply ResponsesMcpMedia::PrepareAudio(ResponsesMcpState& state,
+                                            const StateAccess& access,
+                                            const McpTranscribe& transcribe) {
+  for (auto& [id, entry] : entries_) {
+    if (entry.audio_projection.empty()) continue;
+    if (!transcribe)
+      return Error(503, "mcp_media_backend_unavailable",
+                   "MCP audio requires native transcription");
+    auto used = other_;
+    AddResponsesMediaBudget(Budget(), &used);
+    ChatAudioLimits limits;
+    if (audio_usage_.files >= limits.max_parts ||
+        used.usage.files >= limits_.max_files ||
+        audio_usage_.source_bytes >= limits.max_source_bytes ||
+        used.usage.source_bytes >= limits_.max_source_bytes)
+      return Capacity();
+    limits.max_parts = std::min(limits.max_parts - audio_usage_.files,
+                                limits_.max_files - used.usage.files);
+    limits.max_source_bytes =
+        std::min(limits.max_source_bytes - audio_usage_.source_bytes,
+                 limits_.max_source_bytes - used.usage.source_bytes);
+    const auto& content = *entry.source.array.front().Find("content");
+    // This private adapter only validates audio bytes and container types.
+    // The model still receives an authenticated tool result in its own role.
+    const auto request = Object(
+        {{"messages",
+          Array({Object({{"role", String("user")}, {"content", content}})})}});
+    ChatAudioInputs inputs;
+    auto result = inputs.Prepare(
+        request, {access.scope, access.deadline, access.cancelled}, limits);
+    if (result.http_status == 400) return InvalidAudio();
+    if (!result.ok()) return result;
+    auto transcripts = Array();
+    for (const auto& input : inputs.Inputs()) {
+      const auto limit =
+          static_cast<uint64_t>(limits_.total_summary_output_tokens);
+      const auto reserved =
+          used.usage.model_output_tokens + used.pending_output;
+      if (reserved >= limit) return Capacity();
+      McpAudioTranscript transcript;
+      result = transcribe(
+          input,
+          {audio_samples_, audio_usage_.model_output_tokens, limit - reserved},
+          &transcript);
+      if (result.code == "invalid_file_audio" ||
+          result.code == "audio_features_invalid")
+        return InvalidAudio();
+      if (!result.ok()) return result;
+      if (!transcript.samples || !transcript.input_tokens ||
+          !transcript.output_tokens ||
+          transcript.output_tokens > limit - reserved)
+        return Invalid("Incomplete native MCP audio transcription");
+      result = inputs.Complete(transcripts.array.size(), transcript.text);
+      if (!result.ok()) return result;
+      audio_samples_ += transcript.samples;
+      ++audio_usage_.files;
+      audio_usage_.source_bytes += input.source.bytes.size();
+      audio_usage_.text_bytes += transcript.text.size();
+      audio_usage_.model_input_tokens += transcript.input_tokens;
+      audio_usage_.model_output_tokens += transcript.output_tokens;
+      ++audio_usage_.model_steps;
+      used = other_;
+      AddResponsesMediaBudget(Budget(), &used);
+      result = CheckResponsesMediaBudget(limits_, used);
+      if (!result.ok()) return result;
+      transcripts.array.push_back(String(std::move(transcript.text)));
+    }
+    result = state.BindAudioTranscripts(
+        id, entry.revision, entry.audio_projection, transcripts, access);
+    if (!result.ok() || result.commit_unknown) return result;
+    result = state.ModelContent(id, access);
+    if (!result.ok()) return result;
+    entry.revision = result.value.GetInt("revision");
+    Set(&entry.source.array.front(), "content", *result.value.Find("content"));
+    entry.audio_projection.clear();
+    entry.dirty = true;
+    if (!entry.files || !entry.files->PendingSheets()) {
+      entry.rendered = entry.source;
+      if (entry.files) {
+        result = entry.files->Render(entry.source, &entry.rendered);
+        if (!result.ok()) return result;
+      }
+    }
+    used = other_;
+    AddResponsesMediaBudget(Budget(), &used);
+    result = CheckResponsesMediaBudget(limits_, used);
+    if (!result.ok()) return result;
   }
   return {};
 }
 
 ObjectReply ResponsesMcpMedia::Render(Json* content) const {
   *content = Object();
-  if (PendingSheets()) return Invalid("MCP sheet model preparation is pending");
+  if (PendingSheets() || PendingAudio())
+    return Invalid("MCP model preparation is pending");
   for (const auto& [id, entry] : entries_) {
     if (!entry.rendered.IsArray() || entry.rendered.array.size() != 1)
       return Invalid("MCP media was not rendered");

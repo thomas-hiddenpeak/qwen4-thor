@@ -206,7 +206,7 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
   if (!prepared_mcp.ok()) return prepared_mcp;
   prepared_mcp = PrepareMcpMedia(config, history);
   if (!prepared_mcp.ok()) return prepared_mcp;
-  if (PendingFileSheets())
+  if (PendingModelPreparation())
     return Error(503, "file_preparation_incomplete",
                  "Complete tool document model steps before continuation");
   envelope.mcp_content = envelope_.mcp_content;
@@ -313,7 +313,7 @@ ObjectReply ResponsesExecution::ContinueAsyncTools(
       {{"role", String("developer")}, {"content", String(instructions)}}));
   auto media = PrepareMcpMedia(config, history);
   if (!media.ok()) return media;
-  if (PendingFileSheets())
+  if (PendingModelPreparation())
     return Error(503, "file_preparation_incomplete",
                  "Complete tool document model steps before continuation");
   envelope.mcp_content = envelope_.mcp_content;

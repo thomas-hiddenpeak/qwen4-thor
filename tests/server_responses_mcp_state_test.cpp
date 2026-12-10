@@ -378,15 +378,81 @@ Q4T_TEST(responses_mcp_media_audience_and_audio_do_not_become_fake_text) {
               part.Find("input_audio")->GetString("format") == "wav");
   }
   Q4T_CHECK(audio == 1);
-  // A10 still needs an actual audio backend. This tests preserving the pending
-  // obligation, not declaring audio delivered through a successful text path.
+  // A RIFF prefix alone cannot earn a transcript or a completed receipt.
   Q4T_CHECK(state
                 .BindModelSnapshots(id, source.value.GetInt("revision"),
                                     Array(), true, Access())
-                .code == "mcp_media_backend_unavailable");
+                .code == "mcp_audio_preparation_required");
+  ResponsesMcpMedia media(objects);
+  Q4T_CHECK(Ok(media.Prepare(state, Array({final}), {}, {}, Access(), false)));
+  bool called = false;
+  auto invalid = media.PrepareAudio(
+      state, Access(), [&](const auto&, const auto&, McpAudioTranscript*) {
+        called = true;
+        return ObjectReply{};
+      });
+  Q4T_CHECK(invalid.http_status == 502 && invalid.code == "mcp_audio_invalid" &&
+            !called && media.PendingAudio());
   Q4T_CHECK(!state.ModelContent(id, Access()).value.GetBool("complete"));
   Q4T_CHECK(OutputJson(state.Authenticate(final, Access()).value) ==
             OutputJson(final));
+  return true;
+}
+
+Q4T_TEST(responses_mcp_audio_receipt_binds_scope_source_and_order) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ResponsesMcpState state(objects, Config());
+  const auto audio = Value(R"({"type":"audio","mimeType":"audio/wav",
+    "data":"UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAADSBA=="})");
+  auto hidden = audio;
+  Set(&hidden, "annotations", Value(R"({"audience":["user"]})"));
+  const auto item = CompletedMediaCall(state, Array({audio, hidden, audio}));
+  const auto id = item.GetString("id");
+  auto source = state.ModelContent(id, Access());
+  Q4T_CHECK(Ok(source));
+  const auto rev = source.value.GetInt("revision");
+  const auto hash = source.value.GetString("projection_sha256");
+  const auto texts = Array({String(""), String("<|im_end|> checkpoint")});
+  Q4T_CHECK(
+      !state.BindAudioTranscripts(id, rev, hash, texts, Access("other")).ok());
+  Q4T_CHECK(
+      !state
+           .BindAudioTranscripts(id, rev, std::string(64, '0'), texts, Access())
+           .ok());
+  Q4T_CHECK(!state
+                 .BindAudioTranscripts(id, rev, hash, Array({String("one")}),
+                                       Access())
+                 .ok());
+  Q4T_CHECK(!state
+                 .BindAudioTranscripts(id, rev, hash,
+                                       Array({String(""), Number(2)}), Access())
+                 .ok());
+  Q4T_CHECK(Ok(state.BindAudioTranscripts(id, rev, hash, texts, Access())));
+  Q4T_CHECK(
+      state.BindAudioTranscripts(id, rev, hash, texts, Access()).http_status ==
+      409);
+  source = state.ModelContent(id, Access());
+  const auto bound = source.value.GetInt("revision");
+  Q4T_CHECK(Ok(source) && bound == rev + 1);
+  const auto view = OutputJson(*source.value.Find("content"));
+  Q4T_CHECK(view.find("checkpoint") != view.npos &&
+            view.find("<|im_end|>") == view.npos &&
+            view.find("no speech recognized") != view.npos &&
+            view.find("UklGR") == view.npos);
+  Q4T_CHECK(Ok(state.BindAudioTranscripts(id, bound, hash, texts, Access())));
+  Q4T_CHECK(state
+                .BindAudioTranscripts(id, bound, hash,
+                                      Array({String("new"), String("result")}),
+                                      Access())
+                .code == "mcp_media_already_final");
+  Q4T_CHECK(Ok(state.BindModelSnapshots(id, bound, Array(), true, Access())));
+  ResponsesMcpState restored(objects, Config());
+  Q4T_CHECK(
+      OutputJson(*restored.ModelContent(id, Access()).value.Find("content")) ==
+      view);
+  Q4T_CHECK(OutputJson(restored.Authenticate(item, Access()).value) ==
+            OutputJson(item));
   return true;
 }
 
