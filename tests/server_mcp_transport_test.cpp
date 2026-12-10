@@ -4282,6 +4282,29 @@ struct LegacyStatefulMcp {
 };
 }  // namespace
 
+Q4T_TEST(mcp_session_legacy_survives_request_thread_exit_without_replay) {
+  LegacyStatefulMcp remote;
+  McpSession session;
+  ObjectReply listed, called, resource;
+  std::thread first([&] {
+    McpTransportReceipt receipt;
+    listed = remote.Invoke(session, receipt);
+    if (listed.ok()) called = remote.Invoke(session, receipt, "tools/call");
+  });
+  first.join();
+  Q4T_CHECK(ExecutionOk(listed) && ExecutionOk(called) &&
+            remote.initialized == 1 && remote.dispatched == 1);
+  session.allow_new = false;
+  McpTransportReceipt read;
+  std::thread second([&] {
+    resource = remote.Invoke(session, read, "resources/read");
+  });
+  second.join();
+  Q4T_CHECK(ExecutionOk(resource) && read.legacy_sse && remote.read == 1);
+  Q4T_CHECK(remote.initialized == 1 && remote.dispatched == 1);
+  return true;
+}
+
 Q4T_TEST(mcp_session_legacy_reuses_stream_with_each_operation_deadline) {
   LegacyStatefulMcp remote;
   McpSession session;
