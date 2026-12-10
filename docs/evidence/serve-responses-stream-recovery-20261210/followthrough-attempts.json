@@ -1,0 +1,98 @@
+{
+  "revision": 744,
+  "status": "ENV_ABORT",
+  "installed_desired": "STOPPED",
+  "gpu_attempts": [
+    {
+      "attempt": "01",
+      "status": "ENV_ABORT",
+      "role": "primary",
+      "model_starts": 1,
+      "http_requests": 0,
+      "last_query": "compute_v3[0]",
+      "completed_queries": 130,
+      "queries": 131,
+      "timeout_seconds": 5.0041214954108,
+      "monitor_reaped": true,
+      "normal_stop": true,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "lease_released": true,
+      "finished_utc": "2026-12-10T15:29:05.766489+00:00",
+      "lease_sha256": "e893e117ed9bdddea787c718b5966e364d4bf42609976044beab183784057985",
+      "cleanup_sha256": "f6a0f1761020862c3000e449a2b0408724a9f96a14415d8f6b5b202b95afe0ac"
+    },
+    {
+      "attempt": "02",
+      "status": "ENV_ABORT",
+      "role": "primary",
+      "model_starts": 1,
+      "http_requests": 0,
+      "last_query": "compute_v3[0]",
+      "completed_queries": 128,
+      "queries": 129,
+      "timeout_seconds": 5.005283651873469,
+      "monitor_reaped": true,
+      "normal_stop": true,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "lease_released": true,
+      "finished_utc": "2026-12-10T15:34:09.961232+00:00",
+      "lease_sha256": "4fa5d37b24c7e355d66e4fbe8f595bb9de533c4650c32bef9c308ee99840a566",
+      "cleanup_sha256": "66f7de8d95e9d2aed1a2c12fcc8cc733de4dc7652ddf6aa1a3f887d5fb4b5ac4"
+    }
+  ],
+  "live_model_starts": 2,
+  "live_http_requests": 0,
+  "live_tool_executions": 0,
+  "live_final_answers": 0,
+  "fallback_started": false,
+  "cpu_fixture": {
+    "gpu_actions": 0,
+    "recovered_call_source": "preceding real packaged.json exchanges",
+    "actual_value_source": "installed publication policy",
+    "transport": "loopback HTTP error fixture",
+    "sdk_retries": 0,
+    "cases": {
+      "primary": {
+        "sdk": "node-7.47.0",
+        "source_checkpoint": {
+          "response_id": "resp_29cdb49efa6d5c68632ca5151b61e5a6",
+          "sequence_number": 2
+        },
+        "call_id": "call_resp_29cdb49efa6d5c68632ca5151b61e5a6_0",
+        "file_read": "installed service-publication/policy.json",
+        "submitted_revision": 744,
+        "requests": 1,
+        "get_requests": 0,
+        "http_status": 503,
+        "automatic_retries": 0,
+        "answer": null,
+        "captured_request_sha256": "c9a1fcb3a87cb8662a5252c4093f976f7e6dee1eca29b879b9a8b64adb6c6b97",
+        "execution_sha256": "215d890e7f3d6ce5a9b3278fa6b1510cf7955b8c200131c68d9f1aa6a00d8e9b",
+        "exchange_raw": "[{\"method\":\"POST\",\"path\":\"/v1/responses\",\"status\":503,\"trace\":\"cpu-fixture-primary\",\"request\":{\"model\":\"qwen3.8-flash-next\",\"previous_response_id\":\"resp_29cdb49efa6d5c68632ca5151b61e5a6\",\"store\":true,\"input\":[{\"type\":\"function_call_output\",\"call_id\":\"call_resp_29cdb49efa6d5c68632ca5151b61e5a6_0\",\"output\":\"{\\\"revision\\\":744}\"}],\"instructions\":\"Report the revision read by the release tool as an integer in the revision field.\",\"tools\":[{\"type\":\"function\",\"name\":\"read_publication_revision\",\"description\":\"Read the current project release revision.\",\"strict\":true,\"parameters\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false}}],\"tool_choice\":\"none\",\"parallel_tool_calls\":false,\"temperature\":0,\"max_output_tokens\":128,\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"release_revision\",\"strict\":true,\"schema\":{\"type\":\"object\",\"properties\":{\"revision\":{\"type\":\"integer\"}},\"required\":[\"revision\"],\"additionalProperties\":false}}}},\"response\":{\"error\":{\"code\":\"service_unavailable\",\"message\":\"Acceptance fixture unavailable\",\"type\":\"server_error\"}}}]",
+        "execution_raw": "{\"name\":\"read_publication_revision\",\"call_id\":\"call_resp_29cdb49efa6d5c68632ca5151b61e5a6_0\",\"source\":\"installed service-publication/policy.json\",\"policy_manifest\":\"5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889\",\"value\":{\"revision\":744}}"
+      },
+      "fallback": {
+        "sdk": "node-6.34.0",
+        "source_checkpoint": {
+          "response_id": "resp_ca467e67ab191cb6cef1815a0d461021",
+          "sequence_number": 2
+        },
+        "call_id": "call_resp_ca467e67ab191cb6cef1815a0d461021_0",
+        "file_read": "installed service-publication/policy.json",
+        "submitted_revision": 744,
+        "requests": 1,
+        "get_requests": 0,
+        "http_status": 503,
+        "automatic_retries": 0,
+        "answer": null,
+        "captured_request_sha256": "286bb7a8b55e125440a1f10dcf9af48258310adf7d08522cebac5821c1adf542",
+        "execution_sha256": "08292252458d9206610619bd844a9831d120267b5d3bd14e4800c4cbceb1110f",
+        "exchange_raw": "[{\"method\":\"POST\",\"path\":\"/v1/responses\",\"status\":503,\"trace\":\"cpu-fixture-fallback\",\"request\":{\"model\":\"qwen3.8-flash-next\",\"previous_response_id\":\"resp_ca467e67ab191cb6cef1815a0d461021\",\"store\":true,\"input\":[{\"type\":\"function_call_output\",\"call_id\":\"call_resp_ca467e67ab191cb6cef1815a0d461021_0\",\"output\":\"{\\\"revision\\\":744}\"}],\"instructions\":\"Report the revision read by the release tool as an integer in the revision field.\",\"tools\":[{\"type\":\"function\",\"name\":\"read_publication_revision\",\"description\":\"Read the current project release revision.\",\"strict\":true,\"parameters\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false}}],\"tool_choice\":\"none\",\"parallel_tool_calls\":false,\"temperature\":0,\"max_output_tokens\":128,\"reasoning\":{\"effort\":\"none\"},\"text\":{\"format\":{\"type\":\"json_schema\",\"name\":\"release_revision\",\"strict\":true,\"schema\":{\"type\":\"object\",\"properties\":{\"revision\":{\"type\":\"integer\"}},\"required\":[\"revision\"],\"additionalProperties\":false}}}},\"response\":{\"error\":{\"code\":\"service_unavailable\",\"message\":\"Acceptance fixture unavailable\",\"type\":\"server_error\"}}}]",
+        "execution_raw": "{\"name\":\"read_publication_revision\",\"call_id\":\"call_resp_ca467e67ab191cb6cef1815a0d461021_0\",\"source\":\"installed service-publication/policy.json\",\"policy_manifest\":\"5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889\",\"value\":{\"revision\":744}}"
+      }
+    }
+  },
+  "pending": "Both issued-package end-to-end continuations require a completed strict GPU lease."
+}

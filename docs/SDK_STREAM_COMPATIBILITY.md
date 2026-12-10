@@ -133,6 +133,19 @@ Python 的 `get_final_run_steps()` 只收集本次订阅收到创建事件的步
 python -I -B tools/serve_audit/assistant_run_sdk.py --workspace /path/to/acceptance-workspace
 ```
 
+### 后台 Responses 断流后从原 ID 续读
+
+使用随包读取器时，将 `ResponseStreamCursor` 保存在调用方。下表记录六版官方 SDK 在同一份原生 HTTP 回包上的异常。Python 同步与异步、`create(stream=True)` 与 `responses.stream` 的结果相同。 [20 组逐入口记录](evidence/serve-responses-stream-recovery-20261210/http.json)
+
+| SDK | TCP 断流后抛出的异常 | 收到 `object_commit_unknown` 后的错误对象 |
+|---|---|---|
+| Python 2.8.1、2.33.0 | `RemoteProtocolError` | 读取器的 `ResponseStreamError` 含响应 ID 和错误事件序号 |
+| Python 3.42.1、3.55.1 | `APIConnectionError` | 同上 |
+| Node 6.34.0 | `create` 抛出 `TypeError`，`stream` 抛出 `OpenAIError` | 读取器的 `ResponseStreamError` 含响应 ID 和错误事件序号 |
+| Node 7.47.0 | `create` 抛出 `TypeError`，`stream` 抛出 `OpenAIError` | SDK 抛出 `APIError`，响应 ID 和最后确认序号可从游标读取 |
+
+这份写入结果未知的回包在第 16 号事件报错，所有游标都保留了第 15 号事件。显式查询原 ID 可核对写入结果。主包和独立回退包也各从真实后台工具请求的第 2 号事件续读成功。 [Python 与 Node 调用示例](SDK_METHOD_COMPATIBILITY.md#按原响应-id-恢复中断的流) · [双包 HTTP 记录](evidence/serve-responses-stream-recovery-20261210/packaged.json)
+
 ### Responses 失败回包
 
 失败资源和终态事件使用官方枚举表达错误类别。例如，前台生成中途被显式取消，客户收到 `response.failed`、`error.code = server_error` 和 `error.type = explicit_cancel`。原消息保留。正常取消后台作业继续返回 `status = cancelled` 和空错误。内部恢复逻辑按原始故障名分流。

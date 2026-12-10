@@ -1,5 +1,9 @@
 # 当前状态（2026-12-10）
 
+rev744 登记后的两轮实机工具回填均在首条 HTTP 请求前遇到严格租约的 NVML 进程采样超时。每轮启动一个主包模型，测试进程、端口和锁均已清理。两份程序的登记后最终回答仍待实测。 [两次租约及客户端回包](evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json)
+
+Thor 已登记 rev744。主包和独立回退包随附的 Responses 客户端均从实际 HTTP 断流中续读了原工具调用。每包一次后台创建、一次按原 ID 续读、一次持久结果核对，共六条请求。设备登记期间模型启动 0 次，13 份客户与恢复状态复核通过。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)
+
 Responses 续读客户端已通过四种来源的相同回放。源码、独立归档、候选主包和独立回退包各完成 140 次 HTTP 交换。两份新服务包的原生程序分别与 rev742 的对应程序逐字节相同，均通过本包的停止态检查。 [分发与回退摘要](evidence/serve-responses-stream-recovery-20261210/distribution.json)
 
 Thor 的 rev742 主程序和独立回退程序已验证真实后台工具调用的断流恢复。两次创建各自返回了原来的工具调用 ID 和参数，独立 GET 读回相同的持久输出和用量。首次回退启动的严格 NVML 采样超时，未发业务请求；清理后在新租约通过回退短验。两项服务均已正常停止。 [六条 HTTP 请求与三次启动记录](evidence/serve-responses-stream-recovery-20261210/native.json)
@@ -2727,12 +2731,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev742**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev742 发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json)
+本机登记的发行版本为 **rev744**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev744 发行回执](evidence/serve-responses-stream-recovery-20261210/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3` |
-| 回退服务包清单 | `1b8b2f1389e5b85602307276bc09518bb109631559e2399d3da5a10060d33af1` |
+| 主服务包清单 | `5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889` |
+| 回退服务包清单 | `dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db` |
 | 默认引擎 | `ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。

@@ -1,0 +1,187 @@
+{
+  "stage": "packaged clients and native HTTP across a real cut",
+  "source": "f6eefb68edf04dd782dd4be961c91274c0f3b3a8",
+  "registration_at_test": 742,
+  "roles": {
+    "primary": {
+      "sdk": "node-7.47.0",
+      "reader": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+      "manifest": "5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889",
+      "binary": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+      "model_pid": 3378511,
+      "model_generation": 1,
+      "model_starts": 1,
+      "creates": 1,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-382c7a2ca43ad6e281c922c103578b62"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_29cdb49efa6d5c68632ca5151b61e5a6?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-5b62db5c64127b0a1b648abaa659d6a9"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_29cdb49efa6d5c68632ca5151b61e5a6",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-d9c4ed961008dc702ce224dcff1370e4"
+        }
+      ],
+      "disconnect": "OpenAIError",
+      "checkpoint": {
+        "response_id": "resp_29cdb49efa6d5c68632ca5151b61e5a6",
+        "sequence_number": 2
+      },
+      "final_sequence": 8,
+      "first_resumed_sequence": 3,
+      "events": 9,
+      "tool": {
+        "id": "fc_c1452043fbff07332a98561058e7e5b3",
+        "type": "function_call",
+        "call_id": "call_resp_29cdb49efa6d5c68632ca5151b61e5a6_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "usage": {
+        "input_tokens": 345,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 364
+      },
+      "read_publication_revision": 742,
+      "status": "completed",
+      "files": {
+        "prefix.sse": "be149815a1aa5dd286add7cf5620adaec67644dfeb9f32ef1bfcbda54ddd61cc",
+        "http-1.body": "e070fc10088193374a1944fd20c5a559c1e29ac23f497f8983176659f92add58",
+        "http-2.body": "e2f8ddefced60ee8fbda752ad5b1a4b40b9772500b071dec893e804872c302fc",
+        "create.json": "3083cf07d7148105a3a2a3d38eb5101df1f09a9e00e1016b51b0a14848d2ad9d",
+        "client.json": "cb1d6dc4b59c47c07df504cade4ee27efc4392adeff2699618d9fbe7459aeb54"
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3378511,
+            509927464
+          ]
+        ],
+        "desired": "STOPPED"
+      }
+    },
+    "fallback": {
+      "sdk": "node-6.34.0",
+      "reader": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+      "manifest": "dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db",
+      "binary": "61c9de8905bcc24ce6b7aba102c68073ccf0f214151d31183ceb77035f23abb4",
+      "model_pid": 3380333,
+      "model_generation": 1,
+      "model_starts": 1,
+      "creates": 1,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-37297973d49d21f184922400263e3c80"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_ca467e67ab191cb6cef1815a0d461021?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-13f945ff1a7329ad4e276fae74297220"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_ca467e67ab191cb6cef1815a0d461021",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-5f8bcb9af944bd417ab71e90fbb908fa"
+        }
+      ],
+      "disconnect": "TypeError",
+      "checkpoint": {
+        "response_id": "resp_ca467e67ab191cb6cef1815a0d461021",
+        "sequence_number": 2
+      },
+      "final_sequence": 8,
+      "first_resumed_sequence": 3,
+      "events": 9,
+      "tool": {
+        "id": "fc_83da97ef66a076fb7000cd5f260db43a",
+        "type": "function_call",
+        "call_id": "call_resp_ca467e67ab191cb6cef1815a0d461021_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "usage": {
+        "input_tokens": 345,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 364
+      },
+      "read_publication_revision": 742,
+      "status": "completed",
+      "files": {
+        "prefix.sse": "63c5c23943be517372417bb7265b1144ecbc94fe26276008668d16f2f326aa3c",
+        "http-1.body": "524b240dd5da2e6f4d689489646da818f165924c552daaaa7e6654ec7b004b23",
+        "http-2.body": "96d9843b46cee12f91f9268657a85dceddf2e409b68f394afe090019e4dd1b2f",
+        "create.json": "3083cf07d7148105a3a2a3d38eb5101df1f09a9e00e1016b51b0a14848d2ad9d",
+        "client.json": "3865d48598219985825b6ac83aca812b17586c07c6ac8286f8099682c567b67f"
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3380333,
+            509943497
+          ]
+        ],
+        "desired": "STOPPED"
+      }
+    }
+  },
+  "http_requests": 6,
+  "background_creates": 2,
+  "model_starts": 2,
+  "strict_lease": "COMPLETED",
+  "strict_samples": 319,
+  "final_compute_pids": [],
+  "monitor_reaped": true,
+  "exit_sha256": "6334f2ed3af936b959426a0428059b3e8760bef14a270cf74b75328558cdfabf",
+  "wire": "packaged-exchanges.json.gz",
+  "wire_sha256": "a557a30e83915b73f19d8eab208989a02e607a11959d9d545e84e227a992dd28"
+}

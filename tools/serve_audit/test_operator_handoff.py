@@ -120,5 +120,39 @@ class OperatorHandoffTest(unittest.TestCase):
         self.assertEqual(final["executed_operator_handoffs"][0]["hours_run"], 24)
 
 
+    def test_failed_disk_preflight_keeps_the_prepared_day_entry_unchecked(self):
+        space = dict(ready=False, required_free_bytes=10, observed_free_bytes=9)
+        self.data["day"].update(checked=False, disk_preflight=space)
+        rows = self.update()
+        self.assertEqual(rows["Q02"]["latest_release"]["revision"], 4)
+        self.assertTrue(rows["Q03"]["current_day_handoff"]["prepared"])
+        for field in ("current_day_handoff", "current_native_day_handoff"):
+            self.assertIs(rows["Q03"][field]["checked"], False)
+            self.assertEqual(rows["Q03"][field]["disk_preflight"], space)
+        self.assertIn("可用 9 字节，低于要求的 10 字节", self.status.read_text())
+        self.assertEqual(rows["R07"]["current_cold_preflight"]["revision"], 4)
+
+    def test_disk_space_alone_cannot_certify_the_whole_day_preflight(self):
+        space = dict(ready=True, required_free_bytes=10, observed_free_bytes=10)
+        day = self.data["day"]
+        day.pop("checked", None)
+        day["disk_preflight"] = space
+        self.assertFalse(self.update()["Q03"]["current_day_handoff"]["checked"])
+        day["checked"] = True
+        self.assertTrue(self.update()["Q03"]["current_day_handoff"]["checked"])
+        self.assertNotIn("预检待通过", self.status.read_text())
+
+    def test_inconsistent_space_receipt_cannot_publish_readiness(self):
+        for ready, free, checked in [(False, 9, True), (True, 9, True), (False, 10, False)]:
+            with self.subTest(ready=ready, free=free, checked=checked):
+                self.data["day"].update(checked=checked, disk_preflight=dict(
+                    ready=ready, required_free_bytes=10, observed_free_bytes=free))
+                with self.assertRaises(ValueError):
+                    self.update()
+        self.data["day"].update(checked=True, disk_preflight=None)
+        with self.assertRaises(ValueError):
+            self.update()
+
+
 if __name__ == "__main__":
     unittest.main()
