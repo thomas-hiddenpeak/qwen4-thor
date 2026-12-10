@@ -1,0 +1,141 @@
+{
+  "scope": "Both sealed packages served the project tool, real RPM rejection and independent capacity through their packaged guardian, controller and ingress.",
+  "packages_sha256": "a98f23b7648699f52a2b3c09350f9a3fa5b3fb99a992eb0bcb6067fff85d97aa",
+  "captured_sha256": "af55c77b5acb14fe282bb8f00fdc07abc605dbf36fa59f8dae2e7632cf0a82c9",
+  "revision": 746,
+  "registered_predecessor_sha256": "322854185c1ee556d25cbde94f4f44f6dce9b171ed4be3ecdd5d53ae58cd1a9f",
+  "protected_files": 20,
+  "model_starts": 2,
+  "model_requests": 6,
+  "http_requests": 22,
+  "strict_samples": 341,
+  "cases": {
+    "fallback": {
+      "package": "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51",
+      "binary": "4ea7e42bb854e6081fd05d256f2bbeef2e331a1423fab0947df810202c447955",
+      "sdk": "7.47.0",
+      "workflow_sdk": "7.47.0",
+      "gateway": {
+        "gateway_pid": 3548027,
+        "gateway_start_ticks": 513096728,
+        "ingress_pid": 3548028,
+        "ingress_start_ticks": 513096742,
+        "listener_inode": 105118892,
+        "ingress_sha256": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d"
+      },
+      "model_pid": 3548049,
+      "model_generation": 1,
+      "reached_business_ready": true,
+      "earned_release_sha256": "322854185c1ee556d25cbde94f4f44f6dce9b171ed4be3ecdd5d53ae58cd1a9f",
+      "thread": "cthr_aab2d60a3004f37f579efef76e59cc7a",
+      "call": "call_resp_fdb075e702fa3a07656515fae869320f_0",
+      "call_item": "fc_d9708522c89f7414ec726b4a4993f594",
+      "assistant": "msg_19ed1d6c7b9f565211893a6977a66c75",
+      "tool_runs": 1,
+      "answer": "{\"revision\":746}",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "quota_usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 8,
+        "total_tokens": 207
+      },
+      "quota_answer": {
+        "revision": 746
+      },
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "http_statuses": [
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        404,
+        200,
+        200,
+        429,
+        200
+      ],
+      "ports_free": true,
+      "normal_stop": true,
+      "owned_pids_gone": true,
+      "normal_service_entry": "q4t service run",
+      "cleanup_sha256": "175bc1c3a5668a0460749ef045026fd656dd53475526eaf9de6a806ef2460ec8"
+    },
+    "primary": {
+      "package": "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+      "binary": "1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f",
+      "sdk": "6.34.0",
+      "workflow_sdk": "7.47.0",
+      "gateway": {
+        "gateway_pid": 3549581,
+        "gateway_start_ticks": 513114719,
+        "ingress_pid": 3549582,
+        "ingress_start_ticks": 513114732,
+        "listener_inode": 105128492,
+        "ingress_sha256": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d"
+      },
+      "model_pid": 3549715,
+      "model_generation": 1,
+      "reached_business_ready": true,
+      "earned_release_sha256": "322854185c1ee556d25cbde94f4f44f6dce9b171ed4be3ecdd5d53ae58cd1a9f",
+      "thread": "cthr_4c3681d7449ffaa35659d3d3a523f851",
+      "call": "call_resp_73abf0e5a91b91d813c1bf3725896b33_0",
+      "call_item": "fc_545c71f473097dafdbcf27835aaadf7a",
+      "assistant": "msg_af1d6b4622be2293fded316e0be8bc77",
+      "tool_runs": 1,
+      "answer": "{\"revision\":746}",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "quota_usage": {
+        "prompt_tokens": 199,
+        "completion_tokens": 8,
+        "total_tokens": 207
+      },
+      "quota_answer": {
+        "revision": 746
+      },
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "http_statuses": [
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        404,
+        200,
+        200,
+        429,
+        200
+      ],
+      "ports_free": true,
+      "normal_stop": true,
+      "owned_pids_gone": true,
+      "normal_service_entry": "q4t service run",
+      "cleanup_sha256": "4a4594fad17d01e13c6e7b60056fa71d1dc611a8bf8386da2194f780777434f9"
+    }
+  },
+  "issued": false
+}

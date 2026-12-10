@@ -506,6 +506,7 @@ std::string EffectiveServeConfigJson(const ServerOptions& requested,
          R"(,"window_seconds":60,"window":"fixed_monotonic",)"
          R"("zero_disables":true,"scope":"single_process",)"
          R"("restart":"reset","preflight_charged":false,)"
+         R"("managed_handoff":"v3_plus_sealed_same_boot_restore",)"
          R"("reservation":"prompt_plus_available_output",)"
          R"("settlement":"logical_tokens_in_completion_window",)"
          R"("pending_survives_window":true,)"

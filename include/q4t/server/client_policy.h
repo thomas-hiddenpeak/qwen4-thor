@@ -66,6 +66,10 @@ class ClientAdmission;
 class ClientLease;
 class ClientRateLease;
 
+using ClientClock = std::chrono::steady_clock;
+// Selected by the trusted execution origin. Each pool enforces its own limits.
+enum class ClientRateDomain { kOnline, kBatch };
+
 // Valid only while its ClientAdmission lives. Default identities deny access;
 // only Authenticate can create a legacy or authenticated identity.
 class ClientIdentity {
@@ -82,6 +86,9 @@ class ClientIdentity {
     const auto* limits = Limits();
     return limits ? std::string_view(limits->id) : std::string_view();
   }
+  std::string RateLimitHeaders(
+      ClientRateDomain domain, ClientClock::time_point now = ClientClock::now())
+      const;
 
  private:
   friend class ClientAdmission;
@@ -101,10 +108,6 @@ enum class ClientLane {
   kRealtime,
   kSideband
 };
-// Trusted execution origin, never selected by a public JSON/header field.
-// Each pool enforces the configured per-client minute limits independently.
-enum class ClientRateDomain { kOnline, kBatch };
-
 struct ClientUsage {
   uint32_t data_active = 0;
   uint32_t control_active = 0;
@@ -120,7 +123,6 @@ struct ClientUsage {
   uint64_t sideband_rejected = 0;
 };
 
-using ClientClock = std::chrono::steady_clock;
 struct ClientRateUsage {
   uint64_t requests = 0;
   uint64_t tokens = 0;

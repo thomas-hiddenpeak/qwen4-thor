@@ -176,7 +176,114 @@ std::string Wire(const std::string& headers,
   return method + ' ' + path + " HTTP/1.1\r\nHost: local\r\n" + headers +
          "Content-Length: 2\r\n\r\n{}";
 }
+
+enum class QuotaReply { kJson, kStream, kRateError };
+
+std::string QuotaWire(const ClientIdentity& client, QuotaReply mode,
+                      ClientRateLease* settle = nullptr) {
+  int sockets[2];
+  if (::socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) != 0)
+    throw std::runtime_error("socketpair");
+  ScopeExit close([&] {
+    ::close(sockets[0]);
+    ::close(sockets[1]);
+  });
+  detail::HttpResponseContext context(sockets[0]);
+  context.SetClient(client, nullptr);
+  if (settle)
+    context.SetBeforeTerminal([](void* owner) noexcept {
+      static_cast<ClientRateLease*>(owner)->Settle();
+    }, settle);
+  if (mode == QuotaReply::kRateError) {
+    detail::SendError(sockets[0], 429, "rate limit", {},
+                      "client_rpm_exhausted");
+  } else if (mode == QuotaReply::kStream) {
+    if (!detail::BeginStreamingResponse(sockets[0], context.State()))
+      throw std::runtime_error("stream headers");
+  } else if (!detail::SendSimple(sockets[0], 200, "OK", "{}",
+                                 "application/json")) {
+    throw std::runtime_error("JSON response");
+  }
+  ::shutdown(sockets[0], SHUT_WR);
+  std::string wire;
+  char bytes[1024];
+  ssize_t size;
+  while ((size = ::read(sockets[1], bytes, sizeof(bytes))) > 0)
+    wire.append(bytes, static_cast<size_t>(size));
+  if (size < 0) throw std::runtime_error("read response");
+  return wire;
+}
 }  // namespace
+
+Q4T_TEST(client_rate_headers_json_stream_and_rejection_use_own_budget) {
+  ClientAdmission admission;
+  Q4T_CHECK(admission.Configure(DynamicPolicy(1, 100)));
+  const auto alpha = admission.Authenticate("alpha", kSecret);
+  const auto beta = admission.Authenticate("beta", kSecret);
+  ClientRateLease rate, rejected;
+  Q4T_CHECK(rate.Reserve(admission, alpha, 20, 12) ==
+            ClientRateResult::kAllowed);
+  Q4T_CHECK(rejected.Reserve(admission, alpha, 1, 1) == ClientRateResult::kRpm);
+  const auto stream = QuotaWire(alpha, QuotaReply::kStream);
+  Q4T_CHECK(stream.contains("text/event-stream") &&
+            stream.contains("x-ratelimit-limit-requests: 1\r\n") &&
+            stream.contains("x-ratelimit-remaining-requests: 0\r\n") &&
+            stream.contains("x-ratelimit-reset-requests: ") &&
+            stream.contains("x-ratelimit-limit-tokens: 100\r\n") &&
+            stream.contains("x-ratelimit-remaining-tokens: 68\r\n") &&
+            !stream.contains("x-ratelimit-reset-tokens:"));
+  const auto blocked = QuotaWire(alpha, QuotaReply::kRateError);
+  Q4T_CHECK(blocked.starts_with("HTTP/1.1 429 ") &&
+            blocked.contains("x-ratelimit-remaining-requests: 0\r\n"));
+  rate.Start();
+  rate.Completion(3);
+  const auto done = QuotaWire(alpha, QuotaReply::kJson, &rate);
+  Q4T_CHECK(done.ends_with("\r\n\r\n{}") &&
+            done.contains("x-ratelimit-remaining-tokens: 77\r\n") &&
+            done.contains("x-ratelimit-reset-tokens: "));
+  const auto other = QuotaWire(beta, QuotaReply::kJson);
+  Q4T_CHECK(other.contains("x-ratelimit-remaining-requests: 1\r\n") &&
+            other.contains("x-ratelimit-remaining-tokens: 100\r\n") &&
+            other.contains("x-ratelimit-reset-tokens: 0ms\r\n"));
+  ClientAdmission legacy;
+  for (const auto& identity :
+       {ClientIdentity{}, legacy.Authenticate("", ""),
+        admission.Authenticate("alpha", "invalid")}) {
+    Q4T_CHECK(!QuotaWire(identity, QuotaReply::kJson).contains("x-ratelimit-"));
+  }
+  return true;
+}
+
+Q4T_TEST(client_rate_headers_handle_reload_rollover_and_batch_domain) {
+  using namespace std::chrono_literals;
+  ClientAdmission admission;
+  Q4T_CHECK(admission.Configure(DynamicPolicy(2, 100)));
+  const auto client = admission.Authenticate("alpha", kSecret);
+  const auto online = ClientRateDomain::kOnline;
+  const auto batch = ClientRateDomain::kBatch;
+  const auto now = ClientClock::now();
+  ClientRateLease rate;
+  Q4T_CHECK(rate.Reserve(admission, client, 20, 12, now) ==
+            ClientRateResult::kAllowed);
+  Q4T_CHECK(client.RateLimitHeaders(batch, now).contains(
+      "x-ratelimit-remaining-tokens: 100\r\n"));
+  Q4T_CHECK(client.RateLimitHeaders(online, now + 60s - 1us).contains(
+      "x-ratelimit-reset-requests: 1ms\r\n"));
+  const auto next = client.RateLimitHeaders(online, now + 60s);
+  Q4T_CHECK(next.contains("x-ratelimit-remaining-requests: 2\r\n") &&
+            next.contains("x-ratelimit-remaining-tokens: 68\r\n") &&
+            !next.contains("x-ratelimit-reset-tokens:"));
+  Q4T_CHECK(admission.Publish(DynamicPolicy(0, 10, 1), 0, 4, 4));
+  const auto reduced = client.RateLimitHeaders(online, now + 60s);
+  Q4T_CHECK(!reduced.contains("-requests:") &&
+            reduced.contains("x-ratelimit-limit-tokens: 10\r\n") &&
+            reduced.contains("x-ratelimit-remaining-tokens: 0\r\n"));
+  Q4T_CHECK(admission.Publish(DynamicPolicy(1, 0, 2), 1, 4, 4));
+  Q4T_CHECK(!client.RateLimitHeaders(online, now).contains("-tokens:"));
+  Q4T_CHECK(admission.Publish(DynamicPolicy(0, 0, 3), 2, 4, 4));
+  Q4T_CHECK(client.RateLimitHeaders(online, now).empty());
+  return true;
+}
 
 Q4T_TEST(client_application_body_bounds_preserve_explicit_lower_policy) {
   const auto raw = Replace(Policy(), "\"max_body_bytes\":1024",

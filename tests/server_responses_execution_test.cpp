@@ -16,6 +16,7 @@
 #include "q4t/server/responses_api.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/test.h"
+#include "support/object_worker.h"
 
 namespace {
 using namespace q4t::server;
@@ -1019,15 +1020,23 @@ Q4T_TEST(responses_execution_lost_commit_receipt_never_overwrites_or_replays) {
   } reset;
   ObjectWorkerEntryForTesting("--q4t-object-worker-commit-pause");
   Fixture f;
-  f.options.io_timeout_ms = 250;
-  ObjectStore store(f.options);
+  auto owner = q4t::test::OpenFixtureObjectStore(f.options);
+  auto& store = *owner;
   ResponsesExecution run(store);
   Q4T_CHECK(Prepare(&run));
   std::string wire;
   Q4T_CHECK(Ok(run.Begin(&wire)));
   Q4T_CHECK(run.Append(Text("committed answer"), "null", &wire));
+  const auto journal =
+      std::filesystem::path(f.options.directory) / ".q4t-transaction";
+  bool journal_seen = false;
+  run.BindCancellation(Clock::now() + 5s, [&] {
+    journal_seen |= std::filesystem::exists(journal);
+    return journal_seen;
+  });
   auto result = run.Finish(false, 0, {7, 0, 2, 0}, 43, &wire);
-  Q4T_CHECK(!result.ok() && result.commit_unknown && run.CommitUnknown());
+  Q4T_CHECK(journal_seen && result.code == "object_cancelled" &&
+            result.commit_unknown && run.CommitUnknown());
   Q4T_CHECK(result.ClientCode() == "object_commit_unknown" &&
             result.ClientMessage().find(run.Id()) != std::string::npos);
   Q4T_CHECK(wire.empty() &&
@@ -1037,9 +1046,8 @@ Q4T_TEST(responses_execution_lost_commit_receipt_never_overwrites_or_replays) {
                                                      result.code, "");
   Q4T_CHECK(error.find("event: error") != error.npos &&
             error.find("response.failed") == error.npos);
-  const auto end = Clock::now() + 500ms;
-  while (store.Health().pending && Clock::now() < end)
-    std::this_thread::sleep_for(1ms);
+  q4t::test::WaitForRetiredObjectWorker(store);
+  ObjectWorkerEntryForTesting({});
   auto actual = ResponsesState(store).Retrieve(run.Id(), Access());
   Q4T_CHECK(Ok(actual) && actual.value.GetString("status") == "completed");
   return true;

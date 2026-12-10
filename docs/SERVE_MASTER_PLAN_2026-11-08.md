@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A12 的客户端分钟配额已通过两份真实发行包的托管业务短验。两个独立进程各执行一次项目资料工具，验明流式预算预留、结算退回和 429 后的客户隔离。下一步核对主线检查与设备登记。 [托管回包](evidence/serve-client-rate-headers-20261211/managed.json) · [随包原生网关的可复现源码](evidence/serve-client-rate-headers-20261211/native-helpers.json)
+
+A01、A12 的客户端配额响应头已完成 CPU 验证。六版 SDK 可从 200、429 读取当前身份的 RPM 与 TPM 余量。原生网关保留这组响应头，跨窗口在途预留、策略热更新、同机不同客户和在线／批处理配额分别有针对性用例。主程序和独立回退程序已各用真实 TLS 验证流式预留、固定响应结算和另一客户在 429 后继续服务。下一步核定随包交付。 [设备回包](evidence/serve-client-rate-headers-20261211/native-tls.json) [验证记录](evidence/serve-client-rate-headers-20261211/cpu.json)
+
 双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
 
 A01、A08、A12 的 ChatKit 浏览器历史读取已通过原生 TCP 短验。103 条记录覆盖大页、全隐藏页、隐藏页末游标、逆序和末页。管理 SDK 使用的列表在过滤后按可见 ID 续页。相应源码和公开声明已验证，双包设备交付仍待执行。 [官方与原生记录](evidence/serve-chatkit-history-pages-20261211/receipt.json)

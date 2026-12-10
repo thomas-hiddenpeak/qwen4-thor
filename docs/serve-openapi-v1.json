@@ -23135,6 +23135,19 @@
         "window_seconds": 60,
         "window": "fixed_monotonic",
         "restart": "reset",
+        "managed_handoff": "v3_plus_sealed_same_boot_restore",
+        "rate_limit_headers": {
+          "dimensions": [
+            "requests",
+            "tokens"
+          ],
+          "fields": [
+            "limit",
+            "remaining",
+            "reset"
+          ],
+          "unsettled_token_reset": "omitted"
+        },
         "reservation": "full prompt plus available output, retained across windows",
         "settlement": "slot-admitted full prompt plus logical output, including failure/cancellation",
         "fair_queue": "prepared-slot client round robin, per-client bounded queue share",

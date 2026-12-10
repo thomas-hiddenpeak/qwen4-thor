@@ -77,6 +77,11 @@ unsigned PreparationHeader(std::string_view name) {
   return 0;
 }
 
+constexpr std::array<std::string_view, 6> kRateLimitFields = {
+    "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
+    "x-ratelimit-reset-requests", "x-ratelimit-limit-tokens",
+    "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"};
+
 bool ResponseHeaders(std::string_view raw, Connection& client,
                      std::string_view request_id, std::string* output,
                      std::optional<size_t>* length, bool* chunked,
@@ -103,6 +108,7 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
   bool suppress_retry = false;
   std::string retry_delays;
   unsigned preparation_headers = 0;
+  std::array<std::optional<std::string_view>, kRateLimitFields.size()> quotas{};
   std::vector<std::string> connection;
   while (pos < raw.size()) {
     const size_t end = raw.find("\r\n", pos);
@@ -164,6 +170,12 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
       retry_delays.append(field);
       retry_delays.append("\r\n");
     }
+    const auto quota = std::ranges::find(kRateLimitFields, name);
+    if (quota != kRateLimitFields.end()) {
+      auto& saved = quotas[quota - kRateLimitFields.begin()];
+      // Ambiguous optional feedback is omitted from the public response.
+      saved = saved || value.empty() ? std::string_view{} : field;
+    }
     if (name == "content-length" || name == "content-type" || sdk_vary ||
         (name == "location" && call_location) || name == "www-authenticate" ||
         name == "allow" || preparation) {
@@ -188,6 +200,14 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
     output->append("X-Should-Retry: false\r\n");
   else
     output->append(retry_delays);
+  for (size_t i = 0; i < quotas.size(); ++i) {
+    if (quotas[i] && !quotas[i]->empty() &&
+        std::ranges::find(connection, kRateLimitFields[i]) ==
+            connection.end()) {
+      output->append(*quotas[i]);
+      output->append("\r\n");
+    }
+  }
   // A close-delimited legacy response has no trustworthy reusable boundary.
   // In particular EOF on an old SSE stream must not fabricate a complete frame.
   client.keep_alive = client.keep_alive &&

@@ -60,6 +60,13 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-client-rate-headers-20261211/managed.json",
+        "evidence/serve-client-rate-headers-20261211/managed-harness.json",
+        "evidence/serve-client-rate-headers-20261211/native-helpers.json",
+        "evidence/serve-client-rate-headers-20261211/native-tls.json",
+        "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json",
+        "evidence/serve-client-rate-headers-20261211/cpu.json",
+        "evidence/serve-client-rate-headers-20261211/sdk-http.json",
         "evidence/serve-chat-sse-framing-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
@@ -10693,6 +10700,13 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-client-rate-headers-20261211/managed.json",
+        "evidence/serve-client-rate-headers-20261211/managed-harness.json",
+        "evidence/serve-client-rate-headers-20261211/native-helpers.json",
+        "evidence/serve-client-rate-headers-20261211/native-tls.json",
+        "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json",
+        "evidence/serve-client-rate-headers-20261211/cpu.json",
+        "evidence/serve-client-rate-headers-20261211/sdk-http.json",
         "evidence/serve-responses-stored-terminal-20261211/issued.json",
         "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/stored-lookup.json",
@@ -28638,5 +28652,39 @@
     "managed_model_requests": 4,
     "managed_public_requests": 14,
     "registered": false
+  },
+  "client_minute_quota_headers_20261211": {
+    "tasks": [
+      "A01",
+      "A12"
+    ],
+    "state": "both_packaged_services_exercised_pending_source_review_and_registration",
+    "baseline_commit": "ea4302e6b13ab125e8ad3d4d8657053cd85199ea",
+    "host_cases": 8,
+    "native_gateway_cases": 15,
+    "sdk_versions": 6,
+    "baseline_http_requests": 18,
+    "candidate_http_requests": 18,
+    "evidence": [
+      "evidence/serve-client-rate-headers-20261211/cpu.json",
+      "evidence/serve-client-rate-headers-20261211/sdk-http.json",
+      "evidence/serve-client-rate-headers-20261211/native-tls.json",
+      "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json",
+      "evidence/serve-client-rate-headers-20261211/packages.json",
+      "evidence/serve-client-rate-headers-20261211/native-capacity.json",
+      "evidence/serve-client-rate-headers-20261211/managed.json",
+      "evidence/serve-client-rate-headers-20261211/managed-harness.json",
+      "evidence/serve-client-rate-headers-20261211/native-helpers.json"
+    ],
+    "native_model_starts": 2,
+    "native_generations": 4,
+    "native_http_requests": 12,
+    "registered_revision_at_test": 746,
+    "capacity_runs": 4,
+    "qualification_counterexamples": 92,
+    "managed_model_starts": 2,
+    "managed_generations": 6,
+    "managed_http_requests": 22,
+    "retained_harness_failures": 1
   }
 }
