@@ -250,7 +250,9 @@ const response = await readResponseTerminal(events, {
 });
 ```
 
-传输中断、流内错误、游标断档和查询产生的 HTTP 异常会继续交给调用方。查到尚在运行的任务会抛出 `ResponseStreamProtocolError`，调用方可按业务策略继续订阅。rev744 默认包中的旧读取器仍可按上文手动查询。 [原取消日志与版本反例](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
+传输中断、流内错误、游标断档和查询产生的 HTTP 异常会继续交给调用方。查到尚在运行的任务会抛出 `ResponseStreamProtocolError`，调用方可按业务策略继续订阅。rev746 的主包和回退包都带有此回调。rev744 的旧读取器可按上文手动查询。 [原取消日志与版本反例](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
+
+两份 rev746 服务包各执行了一次真实取消和一次工具响应空续读。两次读取都沿用原 ID 和事件序号。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
 
 可独立安装带终态回调的客户端。下面生成含许可证和三份客户端文件的 4,047 字节归档，SHA-256 为 `e8459299a2499849c61b8eafb8de9f54d4b84bac6b13ad7a1bb425bf7ae0c1e5`。解出的文件在 18 种 SDK 模式下各自得到与源码一致的 HTTP 回执。 [归档及回退版本](evidence/serve-responses-stored-terminal-20261211/standalone.json)
 

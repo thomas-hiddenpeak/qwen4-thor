@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Thor 已登记 rev746。主服务包与独立回退包各用随包读取器取回两份真实的持久结果。已完成的工具响应在最后一帧之后返回空流，随后一次 GET 读回相同调用和用量。另一项正在运行的作业由实际取消接口终止，一次 GET 读回原取消资源。两个服务共 14 条 HTTP 请求，设备登记期间模型启动 0 次。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
+
 候选主包与独立回退包均已通过客户端终态回读短验。每包执行一次真实工具调用和一次后台取消，随包客户端按原 ID 读回持久结果，保留工具参数、用量和事件序号。两包共启动模型 2 次，发出 14 条 HTTP 请求，严格设备租约记录 407 次采样。[实机请求与租约](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json)
 
 已修复 Responses 客户端验收工具的一处误报。此前 Python 开启优化时，空 SDK 清单也能生成成功回执。现在优化模式和缺少指定 SDK 的清单都会在启动夹具前报错。复核了原始失败和两条新反例，已有六版 SDK 的 126 条 HTTP 回执可按摘要查阅。[误报复现与修复验证](evidence/serve-responses-stored-terminal-20261211/audit-guard.json)
@@ -2741,12 +2743,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev744**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev744 发行回执](evidence/serve-responses-stream-recovery-20261210/issued.json)
+本机登记的发行版本为 **rev746**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev746 发行回执](evidence/serve-responses-stored-terminal-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `5f724eb89ec7b5ba1909572ad9f86e3c4611442b70fd7f8708b6114d0de6f889` |
-| 回退服务包清单 | `dff797414890a08afcda8275143d277014da5c0806661dafbedf9c8eb94ab9db` |
+| 主服务包清单 | `a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918` |
+| 回退服务包清单 | `c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe` |
 | 默认引擎 | `ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
