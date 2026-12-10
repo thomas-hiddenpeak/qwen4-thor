@@ -159,11 +159,14 @@ def recorder(port, cases, calls, views):
 
 
 def exercise(plan, client_root, fixture, temporary):
+    if not __debug__:
+        raise RuntimeError('Run the stored-terminal audit with Python assertions enabled')
+    if set(plan['sdks']) != SDKS:
+        raise ValueError('Stored-terminal audit requires all six pinned SDK versions')
     records, cases, pins = sources()
     case_plan = {name: dict(id=row['id'], after=after) for name, (row, after, _) in cases.items()}
     rows, readers = {}, {}
     total = 0
-    assert set(plan['sdks']) == SDKS
     for sdk, location in plan['sdks'].items():
         calls, views = [], {}
         python = sdk.startswith('python-')
