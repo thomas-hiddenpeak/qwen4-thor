@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+启用 RPM 或 TPM 后，候选程序在 HTTP 响应头给出相应的 `x-ratelimit-limit-*`、`x-ratelimit-remaining-*` 和以毫秒表示的 `x-ratelimit-reset-*`。维度为 `requests` 或 `tokens`。token 余量已扣除在途预留；这时恢复完整容量的时刻取决于请求何时结算，因此省略 token reset。Python 可从 `with_raw_response`、Node 可从 `asResponse()` 读头，429 可从 SDK 异常读头。原生网关独立产生的入口限流使用自己的重试提示。 [六版 SDK 的 CPU 回包](evidence/serve-client-rate-headers-20261211/sdk-http.json) · [官方字段说明](https://developers.openai.com/api/docs/guides/rate-limits#rate-limits-in-headers)
+
 Thor 已登记 rev742 的 ChatKit 中断修复及其独立回退程序。两个受管服务各调用一次 read_release，在只规定整数字段的 Agent JSON Schema 下，均答出工具读取的设备发行号 738。四组默认容量的自由文本仅一组符合单整数要求，受管回退程序原自由文本检查也失败，原始结果已保留。两个程序各自通过运行中超时、主动停止与跨客户隔离实测。设备登记期间模型启动数为零。 [设备发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json) · [真实请求](evidence/serve-chatkit-browser-deadline-20261209/managed.json)
 
 Thor 已登记 rev740。主程序的两个容量档和独立回退程序的主容量档均通过真实 ChatKit 工具回填。主包和回退包也各从随包服务入口执行一次 read_release，五次回答均为查询时的设备登记号 736。两个随包服务均隔离了其他客户的历史，并在同一代模型内完成回填。登记时设备保持停止意图。 [设备发行回执](evidence/serve-chatkit-content-terminal-20261209/issued.json) · [真实请求](evidence/serve-chatkit-content-terminal-20261209/managed.json)

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+已在 Thor 的 CPU 上验证客户端分钟配额响应头。固定长度响应返回结算后的余量，SSE 响应头计入在途预留。四版 Python SDK、两版 Node SDK 在旧版和候选上各发 18 次 HTTP 请求，均读到预期的模型列表和 429；只有候选给出了该客户的额度。8 项服务检查与 15 项原生网关检查通过。候选待设备业务验证与登记。 [HTTP 对照](evidence/serve-client-rate-headers-20261211/sdk-http.json) · [CPU 验证](evidence/serve-client-rate-headers-20261211/cpu.json)
+
 Thor 已登记 rev746。主服务包与独立回退包各用随包读取器取回两份真实的持久结果。已完成的工具响应在最后一帧之后返回空流，随后一次 GET 读回相同调用和用量。另一项正在运行的作业由实际取消接口终止，一次 GET 读回原取消资源。两个服务共 14 条 HTTP 请求，设备登记期间模型启动 0 次。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
 
 候选主包与独立回退包均已通过客户端终态回读短验。每包执行一次真实工具调用和一次后台取消，随包客户端按原 ID 读回持久结果，保留工具参数、用量和事件序号。两包共启动模型 2 次，发出 14 条 HTTP 请求，严格设备租约记录 407 次采样。[实机请求与租约](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json)

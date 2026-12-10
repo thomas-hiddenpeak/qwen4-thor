@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A01、A12 的客户端配额响应头已完成 CPU 验证。六版 SDK 可从 200、429 读取当前身份的 RPM 与 TPM 余量。原生网关保留这组响应头，跨窗口在途预留、策略热更新、同机不同客户和在线／批处理配额分别有针对性用例。设备验收与发行登记待完成。 [验证记录](evidence/serve-client-rate-headers-20261211/cpu.json)
+
 Thor 已登记 rev746。主服务包与独立回退包各用随包读取器取回两份真实的持久结果。已完成的工具响应在最后一帧之后返回空流，随后一次 GET 读回相同调用和用量。另一项正在运行的作业由实际取消接口终止，一次 GET 读回原取消资源。两个服务共 14 条 HTTP 请求，设备登记期间模型启动 0 次。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
 
 Responses 的 Python 同步、异步与 Node 读取器可以在取消或空续读后，按原 ID 查询一次持久终态。六个官方 SDK 的 18 种调用组合通过原生 CPU 读取接口完成 126 次 GET，均保留完整结果、用量及最后收到的序号。跨客户查询均返回原 SDK 的 404。rev744 已发行的客户端可手动查询，源码新增了可选回调。 [兼容矩阵与请求回执](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)

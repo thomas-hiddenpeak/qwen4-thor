@@ -1,0 +1,372 @@
+{
+  "scope": "Loopback HTTP through the native model catalog, client admission and response writer; one real CPU reservation held while the test clients read their quota. No model was loaded.",
+  "base": "ea4302e6b13ab125e8ad3d4d8657053cd85199ea",
+  "sdks": {
+    "before": {
+      "calls": {
+        "python-2.8.1": {
+          "version": "2.8.1",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {},
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "python-2.33.0": {
+          "version": "2.33.0",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {},
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "python-3.42.1": {
+          "version": "3.42.1",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {},
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "python-3.55.1": {
+          "version": "3.55.1",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {},
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "node-6.34.0": {
+          "version": "6.34.0",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {},
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "node-7.47.0": {
+          "version": "7.47.0",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {},
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {},
+              "model": "quota-fixture"
+            }
+          }
+        }
+      },
+      "http_requests": 18,
+      "probe_sha256": "fc2692b6fcacff9c49dc8cc59cd0e8293f43271cdfac9c3415a0b92b6382107c"
+    },
+    "after": {
+      "calls": {
+        "python-2.8.1": {
+          "version": "2.8.1",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59554ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59550ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "1",
+                "x-ratelimit-reset-requests": "0ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "100",
+                "x-ratelimit-reset-tokens": "0ms"
+              },
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "python-2.33.0": {
+          "version": "2.33.0",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59519ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59515ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "1",
+                "x-ratelimit-reset-requests": "0ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "100",
+                "x-ratelimit-reset-tokens": "0ms"
+              },
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "python-3.42.1": {
+          "version": "3.42.1",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59566ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59550ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "1",
+                "x-ratelimit-reset-requests": "0ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "100",
+                "x-ratelimit-reset-tokens": "0ms"
+              },
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "python-3.55.1": {
+          "version": "3.55.1",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59580ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-reset-requests": "59566ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "68"
+              },
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-remaining-requests": "1",
+                "x-ratelimit-reset-requests": "0ms",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-tokens": "100",
+                "x-ratelimit-reset-tokens": "0ms"
+              },
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "node-6.34.0": {
+          "version": "6.34.0",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-remaining-tokens": "68",
+                "x-ratelimit-reset-requests": "59914ms"
+              },
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-remaining-tokens": "68",
+                "x-ratelimit-reset-requests": "59900ms"
+              },
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-requests": "1",
+                "x-ratelimit-remaining-tokens": "100",
+                "x-ratelimit-reset-requests": "0ms",
+                "x-ratelimit-reset-tokens": "0ms"
+              },
+              "model": "quota-fixture"
+            }
+          }
+        },
+        "node-7.47.0": {
+          "version": "7.47.0",
+          "calls": {
+            "alpha": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-remaining-tokens": "68",
+                "x-ratelimit-reset-requests": "59877ms"
+              },
+              "model": "quota-fixture"
+            },
+            "limited": {
+              "status": 429,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-requests": "0",
+                "x-ratelimit-remaining-tokens": "68",
+                "x-ratelimit-reset-requests": "59860ms"
+              },
+              "code": "client_rpm_exhausted"
+            },
+            "beta": {
+              "status": 200,
+              "headers": {
+                "x-ratelimit-limit-requests": "1",
+                "x-ratelimit-limit-tokens": "100",
+                "x-ratelimit-remaining-requests": "1",
+                "x-ratelimit-remaining-tokens": "100",
+                "x-ratelimit-reset-requests": "0ms",
+                "x-ratelimit-reset-tokens": "0ms"
+              },
+              "model": "quota-fixture"
+            }
+          }
+        }
+      },
+      "http_requests": 18,
+      "probe_sha256": "6f7b8c98f0f25b7ae947c0da1b63bb73d28e09f50e3370009b01a7eaab173e5a"
+    }
+  }
+}

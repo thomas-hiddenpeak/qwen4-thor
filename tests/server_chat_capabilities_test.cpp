@@ -24,6 +24,32 @@ bool Hash(const std::string& text) {
 }
 }  // namespace
 
+Q4T_TEST(chat_capabilities_declares_rate_headers_and_policy_versions) {
+  q4t::io::Json value;
+  Q4T_CHECK(q4t::io::ParseJson(
+      q4t::server::ChatCapabilitiesJson("cpu", false, false), &value));
+  const auto* governance = value.Find("client_governance");
+  Q4T_CHECK(governance && governance->GetString("managed_handoff") ==
+                              "v3_plus_sealed_same_boot_restore");
+  const auto* versions = governance->GetArray("policy_versions");
+  Q4T_CHECK(versions && versions->array.size() == 4);
+  for (size_t i = 0; i < versions->array.size(); ++i)
+    Q4T_CHECK(versions->array[i].IsNumber() &&
+              versions->array[i].number == i + 1);
+  const auto* feedback = governance->Find("rate_limit_headers");
+  Q4T_CHECK(feedback &&
+            feedback->GetString("unsettled_token_reset") == "omitted");
+  const auto* dims = feedback->GetArray("dimensions");
+  const auto* fields = feedback->GetArray("fields");
+  Q4T_CHECK(dims && dims->array.size() == 2 &&
+            dims->array[0].str == "requests" && dims->array[1].str == "tokens");
+  Q4T_CHECK(fields && fields->array.size() == 3 &&
+            fields->array[0].str == "limit" &&
+            fields->array[1].str == "remaining" &&
+            fields->array[2].str == "reset");
+  return true;
+}
+
 Q4T_TEST(chat_capabilities_reports_live_calls_and_credential_scope) {
   using namespace q4t::server;
   q4t::io::Json value;

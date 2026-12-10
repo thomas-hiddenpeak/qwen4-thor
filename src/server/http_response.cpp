@@ -20,10 +20,11 @@ namespace {
 constexpr std::string_view kReplacement = "\xef\xbf\xbd";
 thread_local HttpResponseContext* current_response = nullptr;
 
-std::string RequestIdHeader(int fd) {
+std::string RequestHeaders(int fd) {
   const auto* context = HttpResponseContext::Current(fd);
   if (!context) return {};
   auto headers = "X-Request-Id: " + context->TraceId() + "\r\n";
+  headers += context->Client().RateLimitHeaders(context->RateDomain());
   const auto& usage = context->InputPreparationUsage();
   if (usage.model_steps) {
     headers += "X-Q4T-Preparation-Input-Tokens: " +
@@ -715,7 +716,7 @@ bool BeginStreamingResponse(int fd, ResponseState* state,
   const std::string header = status_line +
       "Content-Type: text/event-stream\r\n"
       "Cache-Control: no-cache\r\nX-Accel-Buffering: no\r\n" +
-      RequestIdHeader(fd) +
+      RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
       (persistent ? "Connection: keep-alive\r\nTransfer-Encoding: chunked\r\n\r\n"
                   : "Connection: close\r\n\r\n");
@@ -749,7 +750,7 @@ bool BeginBinaryStreamResponse(int fd, std::string_view content_type,
   const std::string header =
       "HTTP/1.1 200 OK\r\nContent-Type: " + std::string(content_type) +
       "\r\nTransfer-Encoding: chunked\r\nCache-Control: no-store\r\n" +
-      RequestIdHeader(fd) +
+      RequestHeaders(fd) +
       (context->KeepAlive() ? "Connection: keep-alive\r\n\r\n"
                             : "Connection: close\r\n\r\n");
   ServeFaultPoint("handler.before_header");
@@ -793,11 +794,15 @@ bool SendFixedResponse(int fd, int code, const char* status,
     retry_header =
         "Retry-After: " + std::to_string(options.retry_after.count()) + "\r\n";
   }
+  if (context) {
+    context->LengthResponse();
+    context->BeforeTerminal();
+  }
   std::string resp =
       "HTTP/1.1 " + std::to_string(code) + " " + status +
       "\r\nContent-Type: " + content_type +
       "\r\nContent-Length: " + std::to_string(body.size()) + "\r\n" +
-      RequestIdHeader(fd) +
+      RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
       (no_store ? "Cache-Control: no-store\r\n" : "") +
       (code == 401 ? "WWW-Authenticate: Bearer realm=\"q4t\"\r\n" : "") +
@@ -806,11 +811,7 @@ bool SendFixedResponse(int fd, int code, const char* status,
       (location.empty() ? "" : "Location: " + std::string(location) + "\r\n") +
       (persistent ? "Connection: keep-alive\r\n\r\n"
                   : "Connection: close\r\n\r\n") + body;
-  if (context) {
-    context->LengthResponse();
-    context->BeforeTerminal();
-    *context->State() = ResponseState::kTerminal;
-  }
+  if (context) *context->State() = ResponseState::kTerminal;
   const bool written = WriteAll(fd, resp, options);
   if (context && written) *context->State() = ResponseState::kComplete;
   return written;
@@ -844,7 +845,7 @@ bool SendBinaryResponse(int fd, uint64_t length,
       "HTTP/1.1 200 OK\r\nContent-Type: " + std::string(content_type) +
       "\r\nContent-Length: " + std::to_string(length) + "\r\n" +
       (content_type == "audio/wav" ? "Cache-Control: no-store\r\n" : "") +
-      RequestIdHeader(fd) +
+      RequestHeaders(fd) +
       (persistent ? "Connection: keep-alive\r\n\r\n"
                   : "Connection: close\r\n\r\n");
   if (context) {

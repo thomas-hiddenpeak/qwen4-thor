@@ -84,6 +84,55 @@ Q4T_TEST(http_exception_after_forward_does_not_invite_another_write) {
   return true;
 }
 
+Q4T_TEST(ingress_relays_client_quota_on_success_and_rejection) {
+  const std::string fields =
+      "x-ratelimit-limit-requests: 60\r\nx-ratelimit-limit-tokens: 500\r\n"
+      "x-ratelimit-remaining-requests: 0\r\n"
+      "x-ratelimit-remaining-tokens: 483\r\n"
+      "x-ratelimit-reset-requests: 38000ms\r\n"
+      "x-ratelimit-reset-tokens: 38000ms\r\n";
+  for (const auto status : {200, 429}) {
+    Pair backend, downstream;
+    Connection client(downstream.b.Get());
+    client.http11 = true;
+    client.keep_alive = true;
+    bool started = false;
+    const auto raw = "HTTP/1.1 " + std::to_string(status) + " Response\r\n" +
+                     fields + "Content-Length: 2\r\n\r\n{}";
+    Q4T_CHECK(Relay(backend.a.Get(), client, 1, "quota", &started, false, raw));
+    shutdown(downstream.b.Get(), SHUT_WR);
+    const auto reply = Take(downstream.a.Get(), 2048);
+    Q4T_CHECK(started && reply.starts_with(raw.substr(0, 12)) &&
+              reply.ends_with("\r\n\r\n{}"));
+    size_t start = 0;
+    while (start < fields.size()) {
+      const auto end = fields.find("\r\n", start) + 2;
+      const auto field = fields.substr(start, end - start);
+      Q4T_CHECK(reply.contains(field) &&
+                reply.find(field) == reply.rfind(field));
+      start = end;
+    }
+  }
+  Pair backend, downstream;
+  Connection client(downstream.b.Get());
+  client.http11 = true;
+  client.keep_alive = true;
+  bool started = false;
+  const std::string raw =
+      "HTTP/1.1 200 OK\r\n" + fields +
+      "X-RateLimit-Remaining-Tokens: 482\r\n"
+      "Connection: x-ratelimit-reset-requests\r\n"
+      "Content-Length: 2\r\n\r\n{}";
+  Q4T_CHECK(Relay(backend.a.Get(), client, 1, "quota", &started, false, raw));
+  shutdown(downstream.b.Get(), SHUT_WR);
+  const auto reply = Take(downstream.a.Get(), 2048);
+  Q4T_CHECK(started && reply.ends_with("\r\n\r\n{}") &&
+            reply.contains("x-ratelimit-limit-requests: 60\r\n") &&
+            !reply.contains("483") && !reply.contains("482") &&
+            !reply.contains("x-ratelimit-reset-requests"));
+  return true;
+}
+
 Q4T_TEST(ingress_relays_upstream_no_retry_only_for_errors) {
   struct Case {
     int status;
