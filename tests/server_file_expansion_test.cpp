@@ -574,7 +574,6 @@ Q4T_TEST(file_expansion_combined_pdf_pages_and_history_budgets_are_enforced) {
 Q4T_TEST(
     file_expansion_unknown_persistence_never_replays_or_erases_owned_state) {
   Fixture fixture;
-  fixture.objects.io_timeout_ms = 250;
   ObjectWorkerEntryForTesting("--q4t-object-worker-snapshot-lost-ack");
   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
   ObjectStore objects(fixture.objects);

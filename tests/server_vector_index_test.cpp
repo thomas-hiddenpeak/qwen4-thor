@@ -280,7 +280,6 @@ Q4T_TEST(vector_index_snapshot_bytes_and_scope_survive_worker_restart) {
 
 Q4T_TEST(vector_index_snapshot_unknown_commit_keeps_original_identity) {
   Fixture fixture;
-  fixture.options.io_timeout_ms = 250;
   Injection injection("--q4t-object-worker-snapshot-lost-ack");
   ObjectStore objects(fixture.options);
   InputSnapshotStore snapshots(objects);

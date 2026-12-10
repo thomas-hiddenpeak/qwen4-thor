@@ -812,7 +812,8 @@ Q4T_TEST(responses_files_conversation_retains_snapshots_with_store_false) {
 
 Q4T_TEST(responses_files_unknown_snapshot_commit_is_not_retried_or_released) {
   Fixture fixture;
-  fixture.objects.io_timeout_ms = 250;
+  // The worker withholds its reply after publishing the snapshot. Give the
+  // preceding healthy writes their normal object-store deadline.
   ObjectWorkerEntryForTesting("--q4t-object-worker-snapshot-lost-ack");
   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
   ObjectStore objects(fixture.objects);
@@ -824,9 +825,29 @@ Q4T_TEST(responses_files_unknown_snapshot_commit_is_not_retried_or_released) {
     Q4T_CHECK(failed.commit_unknown && run.CommitUnknown() && !run.Begun());
     Q4T_CHECK(!run.Begin(&wire).ok() && wire.empty());
   }
-  size_t records = 0;
-  for (const auto& entry : fs::directory_iterator(fixture.objects.directory))
-    records += entry.path().extension() == ".json";
-  Q4T_CHECK(records == 4 && objects.Health().workers_started == 1);
+  Q4T_CHECK(objects.Health().workers_started == 1);
+  size_t records = 0, chunks = 0;
+  std::string snapshot_id, held_id;
+  for (const auto& entry : fs::directory_iterator(fixture.objects.directory)) {
+    if (entry.path().extension() != ".json") continue;
+    ++records;
+    std::ifstream file(entry.path(), std::ios::binary);
+    Q4T_CHECK(file);
+    const std::string text(std::istreambuf_iterator<char>(file), {});
+    Json envelope;
+    Q4T_CHECK(Parse(text, &envelope).ok());
+    const auto* record = envelope.Find("record");
+    Q4T_CHECK(record);
+    const auto* data = record->Find("data");
+    Q4T_CHECK(data);
+    const auto format = data->GetString("format");
+    if (format == "q4t.binary_chunk.v1") ++chunks;
+    if (format == "q4t.input_snapshot.v1")
+      snapshot_id = record->GetString("id");
+    if (format == "q4t.input_snapshot_hold.v1")
+      held_id = data->GetString("snapshot_id");
+  }
+  Q4T_CHECK(records == 4 && chunks == 2);
+  Q4T_CHECK(!snapshot_id.empty() && held_id == snapshot_id);
   return true;
 }
