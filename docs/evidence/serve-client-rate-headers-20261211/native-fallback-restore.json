@@ -1,0 +1,10 @@
+{
+  "public_prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+  "restored": "c627047b9e8ae2ea10544dc8347462f94c8f9232",
+  "engine_input_count": 1124,
+  "additional_ingress_input": "src/service/ingress_transport.cpp",
+  "ingress_input_sha256": "d10f4d4ad1d7ec08fd5db7c65584f80101cd06ccc485e2dc9cd0f70cc377b4d8",
+  "bundle_bytes": 37001,
+  "bundle_sha256": "cb6db19631227138fb4c84a9ebb38bf38e198c0211486884aad121d8a548f7ee",
+  "isolated_database": true
+}

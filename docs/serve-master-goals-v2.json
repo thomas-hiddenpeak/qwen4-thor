@@ -60,6 +60,8 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-client-rate-headers-20261211/native-tls.json",
+        "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json",
         "evidence/serve-client-rate-headers-20261211/cpu.json",
         "evidence/serve-client-rate-headers-20261211/sdk-http.json",
         "evidence/serve-chat-sse-framing-20261208/issued.json",
@@ -10695,6 +10697,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-client-rate-headers-20261211/native-tls.json",
+        "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json",
         "evidence/serve-client-rate-headers-20261211/cpu.json",
         "evidence/serve-client-rate-headers-20261211/sdk-http.json",
         "evidence/serve-responses-stored-terminal-20261211/issued.json",
@@ -28648,7 +28652,7 @@
       "A01",
       "A12"
     ],
-    "state": "cpu_verified_device_acceptance_pending",
+    "state": "native_tls_tested_on_both_programs_packaged_delivery_pending",
     "baseline_commit": "ea4302e6b13ab125e8ad3d4d8657053cd85199ea",
     "host_cases": 8,
     "native_gateway_cases": 15,
@@ -28657,7 +28661,13 @@
     "candidate_http_requests": 18,
     "evidence": [
       "evidence/serve-client-rate-headers-20261211/cpu.json",
-      "evidence/serve-client-rate-headers-20261211/sdk-http.json"
-    ]
+      "evidence/serve-client-rate-headers-20261211/sdk-http.json",
+      "evidence/serve-client-rate-headers-20261211/native-tls.json",
+      "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json"
+    ],
+    "native_model_starts": 2,
+    "native_generations": 4,
+    "native_http_requests": 12,
+    "registered_revision_at_test": 746
   }
 }
