@@ -4778,7 +4778,9 @@
         "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
         "structured_managed": 2,
         "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
-        "package_device_registration": false
+        "package_device_registration": true,
+        "publication_revision": 742,
+        "issuance": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
       }
     },
     {
@@ -6138,7 +6140,9 @@
         "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
         "structured_managed": 2,
         "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
-        "package_device_registration": false
+        "package_device_registration": true,
+        "publication_revision": 742,
+        "issuance": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
       }
     },
     {
@@ -13414,7 +13418,9 @@
         "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
         "structured_managed": 2,
         "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
-        "package_device_registration": false
+        "package_device_registration": true,
+        "publication_revision": 742,
+        "issuance": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
       }
     },
     {
@@ -15123,10 +15129,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 740,
-        "receipt": "evidence/serve-chatkit-content-terminal-20261209/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-content-operator-qualification/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "c4383351db82d8e5c1e8b43f08a003a9ec5f16a41f9ff5b562f3c9c8dc3c1204",
+        "revision": 742,
+        "receipt": "evidence/serve-chatkit-browser-deadline-20261209/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-browser-deadline-operator-qualification/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "b38fdd07f4e971da45b46ccf459fe793bc8659ad03576dad25fc15d8cf749e76",
         "model_starts": 0,
         "executed": false
       },
@@ -18107,7 +18113,9 @@
         "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
         "structured_managed": 2,
         "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
-        "package_device_registration": false
+        "package_device_registration": true,
+        "publication_revision": 742,
+        "issuance": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
       }
     },
     {
@@ -18128,7 +18136,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev740_delivered_remaining_deliveries",
+      "state": "rev742_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -18259,13 +18267,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 740,
+        "revision": 742,
         "state": "STOPPED",
-        "primary_manifest_sha256": "fc432a4e5efdafdd9e04a1041384203c2e68612324462ed093d90a11f2169e16",
-        "fallback_manifest_sha256": "bd73809992e475c01a6e080c4ab07d8c135d349400b90674897547e4dde8a9b4",
-        "binary_sha256": "797be3ea5d6f7063491356f27a43ed0a92850dd5e6dcdae7c41d30a9083657c5",
+        "primary_manifest_sha256": "4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3",
+        "fallback_manifest_sha256": "1b8b2f1389e5b85602307276bc09518bb109631559e2399d3da5a10060d33af1",
+        "binary_sha256": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chatkit-content-terminal-20261209/issued.json"
+        "evidence": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -20737,7 +20745,9 @@
         "original_managed_failure": "evidence/serve-chatkit-browser-deadline-20261209/managed-plain-failure.json",
         "structured_managed": 2,
         "original_text_quality": "evidence/serve-chatkit-browser-deadline-20261209/lookup-format.json",
-        "package_device_registration": false
+        "package_device_registration": true,
+        "publication_revision": 742,
+        "issuance": "evidence/serve-chatkit-browser-deadline-20261209/issued.json"
       },
       "release_revision_736": {
         "revision": 736,
@@ -20756,6 +20766,15 @@
         "binary_sha256": "4f86ae0741f12bc13cf5244007cdb5c6f8a7dd9243181a9e211d4b0620a6801a",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-web-search-image-results-20261209/issued.json"
+      },
+      "release_revision_740": {
+        "revision": 740,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "fc432a4e5efdafdd9e04a1041384203c2e68612324462ed093d90a11f2169e16",
+        "fallback_manifest_sha256": "bd73809992e475c01a6e080c4ab07d8c135d349400b90674897547e4dde8a9b4",
+        "binary_sha256": "797be3ea5d6f7063491356f27a43ed0a92850dd5e6dcdae7c41d30a9083657c5",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chatkit-content-terminal-20261209/issued.json"
       }
     },
     {
@@ -20949,22 +20968,22 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-content-operator-qualification/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "35c62a35badc352c617f240180ca1defe38ea4f905016e06ce874f474f4f1be7",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-content-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "010d1c7a9a9104ddf6f160c47796c90294511f0e2237fb7e2cb05cabea91418e",
-        "checked_at": "2026-12-09T10:52:13.557241+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-browser-deadline-operator-qualification/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "4476425f43165805d35082c4b1719527a40ab73db91bdab0eb8cad7a201213fa",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-browser-deadline-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "e48b8cbf10c2a4eb5f0d82a07847c8c40daed67fefa4f54dcc2662bd8b342ae1",
+        "checked_at": "2026-12-09T13:22:08.822930+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 740,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-content-operator-qualification/source",
+        "revision": 742,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/chatkit-browser-deadline-operator-qualification/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/native-chatkit-content-terminal/primary/bundle",
-          "manifest_sha256": "fc432a4e5efdafdd9e04a1041384203c2e68612324462ed093d90a11f2169e16"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-responses-agents-20261123/response-event-trace-20261209/combined-history-and-tool-events/native-chatkit-browser-deadline/primary/bundle",
+          "manifest_sha256": "4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3"
         },
-        "source_commit": "a111310beaa224d8c830c954880a90f3ab04d161",
-        "handoff_sha256": "a9688b9e20fd792aafb86eba3f80e34f550cdc19087975ab8ac749601cba5fb3",
-        "source_files": 754,
+        "source_commit": "73406c047ebec06b5fe33a62c1904f78f71584e0",
+        "handoff_sha256": "19d2b26ecfe4cbbc82d711fd5279e59c3eb757593b23cadee69236d55781d2eb",
+        "source_files": 755,
         "checked": true
       },
       "video_affine_detail_20261117": {
@@ -21373,9 +21392,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 740,
-        "receipt": "evidence/serve-chatkit-content-terminal-20261209/issued.json",
-        "plan_sha256": "35c62a35badc352c617f240180ca1defe38ea4f905016e06ce874f474f4f1be7",
+        "revision": 742,
+        "receipt": "evidence/serve-chatkit-browser-deadline-20261209/issued.json",
+        "plan_sha256": "4476425f43165805d35082c4b1719527a40ab73db91bdab0eb8cad7a201213fa",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
