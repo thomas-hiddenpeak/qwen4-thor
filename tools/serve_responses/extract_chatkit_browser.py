@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 REVISION = 'dacc133c280b39b9334d06ea73f0f1c199e59927'
+SERVER_SHA256 = '198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d'
 PREFIX = 'chatkit_browser_output_'
 DEST = (Path(__file__).resolve().parents[2] /
         'src/server/contracts/openai_chatkit_browser_output_v1.json')
@@ -37,12 +38,22 @@ def wire(node):
     return result
 
 
+def project_visible_items(declaration):
+    hidden = [ref(name) for name in ('HiddenContextItem', 'SDKHiddenContextItem')]
+    variants = declaration['oneOf']
+    if any(variants.count(branch) != 1 for branch in hidden):
+        raise ValueError('unexpected ChatKit history item union')
+    declaration['oneOf'] = [branch for branch in variants if branch not in hidden]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='reviewed upstream source directory')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
+    if hashlib.sha256((source / 'chatkit/server.py').read_bytes()).hexdigest() != SERVER_SHA256:
+        parser.error('upstream ChatKit server differs from the reviewed projection')
     inputs = ['LICENSE', *('chatkit/' + name + '.py' for name in
                            ('types', 'widgets', 'actions', 'icons', 'errors'))]
     hashes = {name: hashlib.sha256((source / name).read_bytes()).hexdigest()
@@ -68,8 +79,17 @@ def main():
             # ChatKitServer omits a null cursor when serializing the final page.
             root['required'] = ['data', 'has_more']
         definitions[PREFIX + name] = root
+    # The server selects a raw store page and emits only its visible items.
+    # Thread responses embed the same page. The store keeps the full union.
+    page = definitions[PREFIX + 'items_page']
+    project_visible_items(page['properties']['data']['items'])
+    nested_page = definitions[PREFIX + 'thread']['properties']['items']['$ref']
+    definitions[nested_page.removeprefix('#/$defs/')] = page
+    # ChatKitServer also swallows completed events for both internal variants.
+    done_item = definitions[PREFIX + 'ThreadItemDoneEvent']['properties']['item']
+    project_visible_items(done_item)
     graph = dict(repository='openai/chatkit-python', revision=REVISION, sources_sha256=hashes,
-                 pydantic=pydantic.__version__, definitions=definitions)
+                 server_sha256=SERVER_SHA256, pydantic=pydantic.__version__, definitions=definitions)
     output = json.dumps(graph, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n'
     if args.check:
         if DEST.read_text() != output:

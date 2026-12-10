@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+ChatKit 浏览器历史查询已按官方服务的实际回包修复。请求 101 条可到达存储层，两类内部记录在分页后过滤，整页过滤为空时仍返回可续读的游标。管理 API 保留 100 条上限，并以可见记录的 ID 续页。5 项原生 CPU 检查、8 项公开声明检查及 9 组官方服务对照已通过。默认设备发行仍待验证和登记。 [原生 HTTP 对照](evidence/serve-chatkit-history-pages-20261211/receipt.json)
+
 已按主线源码重新计算公开输入合同中的五个 SHA-256，涉及会话状态、Responses 处理与 Python、Node 聊天示例。重新生成后核对了每个文件的 Git 内容，规则与字段未改动。 [输入语义来源](serve-input-semantics-v1.json)
 
 已生成可独立安装的 Responses 客户端归档。解出的读取器在六版 SDK 下完成 126 次原生 HTTP 查询，结果逐条与源码相同。前一版独立包可按摘要回退。 [分发记录](evidence/serve-responses-stored-terminal-20261211/standalone.json)

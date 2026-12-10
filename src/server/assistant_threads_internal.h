@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 #include "q4t/server/assistant_registry.h"
@@ -28,5 +29,7 @@ ObjectReply CreateMessage(ObjectStore& objects, const BinaryAccess& access,
 ObjectReply AssistantListResult(ObjectReply page);
 ObjectReply PageAssistantRows(const io::Json& rows, const io::Json& page,
                               bool allow_empty_page = false);
+ObjectReply PageRowsByCursor(const io::Json& rows, const io::Json& page,
+                             std::size_t limit);
 ObjectReply ListMessages(const io::Json& messages, std::string_view query);
 }  // namespace q4t::server::assistant_detail

@@ -1,0 +1,52 @@
+{
+  "method": "Native authenticated browser handler and read-only project history handler over loopback TCP. Synthetic store with 103 threads and 103 items, including four controlled internal records.",
+  "reference_commit": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "baseline": "e565c97012babe5670a184e59f8794cec4364eb0",
+  "sha256": {
+    "reference.json": "f2aa5a1362fccea633487ae35bebc3a14476a29d8de2b0fcf90cb81261952506",
+    "before.http.json.gz": "c8ded1473fe989b14a30dfc7e9fec9348139a75c7d40921996f08ad691778126",
+    "after.http.json.gz": "80fdf005544e8a7c69d99c3864ed121570f588ce2b57509694b28b6913da008b",
+    "fresh.http.json.gz": "10698c18aacbb0dba2d208ff3adf247d83bd0549f54299f1292aa1ae956374f1"
+  },
+  "targeted_cpu": [
+    "chatkit_history_pages_match_browser_store_cursors",
+    "chatkit_browser_page_defaults_and_management_zero_are_distinct",
+    "chatkit_browser_request_shapes_cover_every_operation",
+    "chatkit_history_record_errors_follow_user_and_thread_visibility",
+    "chatkit_structured_answers_keep_browser_and_management_identity"
+  ],
+  "targeted_schema_checks": 8,
+  "official_reads": 9,
+  "changes_in_default_device": false,
+  "original_rate_limit": {
+    "status": 429,
+    "request": "noninteger_limit",
+    "fresh_session_status": 400
+  },
+  "compilation": {
+    "archived_members_verified": 776,
+    "production_library": "CPU-only retained host objects, independently recompiled changed translation units"
+  },
+  "before": {
+    "binary_sha256": "67ac489b7b8af36d601380f3e0799274621b39665d17138ba870d35c6a9b8723",
+    "stored_items": 103,
+    "model_calls": 0,
+    "outstanding_permits": 0,
+    "requests": 15,
+    "passed": 4,
+    "fresh_fractional_limit": 1
+  },
+  "after": {
+    "binary_sha256": "2594d8be88360a53617465811b1da166ed09326f92dba145bb4cde9380b49b5b",
+    "stored_items": 103,
+    "model_calls": 0,
+    "outstanding_permits": 0,
+    "requests": 15,
+    "passed": 14,
+    "fresh_fractional_limit": 1
+  },
+  "native_programs": {
+    "before": "b3b7a6529c3de9a53a5c3442cec5ed63d9cf125a82b786db15258b4d40e7aa03",
+    "after": "3f95f83af45f0cb481a47333c9e67ba9992124617bc517d904d5c3f140d30607"
+  }
+}

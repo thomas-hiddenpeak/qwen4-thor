@@ -117,10 +117,11 @@ ObjectReply HandleChatKit(ObjectStore& objects, const StateAccess& access,
     return result;
   }
   if (route.kind == Kind::kThread) return thread;
-  const auto* items = Field(prior.value, "data").GetArray("items");
-  if (!items)
+  auto& items = Field(Field(prior.value, "data"), "items");
+  if (!items.IsArray())
     return Error(503, "chatkit_thread_invalid", "Missing stored thread items");
-  auto page = assistant_detail::PageAssistantRows(*items, query.value, true);
+  std::erase_if(items.array, chatkit_detail::IsHiddenItem);
+  auto page = assistant_detail::PageAssistantRows(items, query.value, true);
   if (!page.ok()) return page;
   ChatPlanError error;
   for (auto& item : Field(page.value, "data").array)
@@ -136,11 +137,13 @@ ObjectReply ClientPage(ObjectStore& objects, const StateAccess& access,
   auto query = Object();
   // The ChatKit browser server selects its default for a zero or null
   // page size. The project management GET endpoints support an empty page.
-  if (const auto* limit = params.Find("limit"); limit && !limit->IsNull()) {
-    if (!IsInputInteger(*limit) || limit->number < 0 || limit->number > 100)
-      return Invalid("limit", "Expected an integer page size from 0 to 100");
-    if (limit->number != 0) Set(&query, "limit", *limit);
-  }
+  const auto* limit = params.Find("limit");
+  if (limit && !limit->IsNull() &&
+      (!IsInputInteger(*limit) || limit->number < 0))
+    return Invalid("limit", "Expected a nonnegative integer page size");
+  const auto requested = limit && limit->IsNumber() && limit->number > 0
+                             ? limit->number
+                             : 20.0;
   if (const auto* order = params.Find("order")) {
     if (!order->IsString()) return Invalid("order", "Expected asc or desc");
     Set(&query, "order", *order);
@@ -159,13 +162,16 @@ ObjectReply ClientPage(ObjectStore& objects, const StateAccess& access,
   if (!source.ok()) return source;
   const auto& rows =
       threads ? source.value : Field(Field(source.value, "data"), "items");
-  auto page = assistant_detail::PageAssistantRows(rows, query);
+  // Bound conversion by actual retained rows, including for very large limits.
+  const auto count = requested < static_cast<double>(rows.array.size())
+                         ? static_cast<std::size_t>(requested)
+                         : rows.array.size();
+  auto page = assistant_detail::PageRowsByCursor(rows, query, count);
   if (!page.ok()) return page;
   auto data = std::move(Field(page.value, "data"));
-  if (!threads) {
-    for (auto& item : data.array) item = ClientItem(std::move(item));
-  }
-  page.value = BrowserPage(std::move(data), page.value.GetBool("has_more"));
+  const bool more = page.value.GetBool("has_more");
+  page.value = threads ? BrowserPage(std::move(data), more)
+                       : BrowserItemPage(std::move(data), more);
   return page;
 }
 // Feedback belongs to the user/workflow-scoped thread. Keep it outside the

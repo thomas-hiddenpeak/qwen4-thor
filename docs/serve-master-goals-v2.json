@@ -180,7 +180,8 @@
         "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "evidence/serve-responses-interpreter-visibility-20261209/business.json",
         "evidence/serve-responses-interpreter-visibility-20261209/native.json",
-        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
+        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
+        "evidence/serve-chatkit-history-pages-20261211/receipt.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -4910,7 +4911,8 @@
         "evidence/serve-web-search-image-results-20261209/additional-capacities.json",
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
-        "evidence/serve-web-search-image-results-20261209/packages.json"
+        "evidence/serve-web-search-image-results-20261209/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/receipt.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10868,7 +10870,8 @@
         "evidence/serve-web-search-image-results-20261209/additional-capacities.json",
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
-        "evidence/serve-web-search-image-results-20261209/packages.json"
+        "evidence/serve-web-search-image-results-20261209/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/receipt.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -28561,5 +28564,19 @@
     "physical_registration": true,
     "publication_revision": 740,
     "issuance": "evidence/serve-chatkit-content-terminal-20261209/issued.json"
+  },
+  "chatkit_history_pages_20261211": {
+    "tasks": [
+      "A01",
+      "A08",
+      "A12"
+    ],
+    "state": "native_cpu_and_published_wire_verified_device_pair_pending",
+    "official_reference": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "official_browser_reads": 9,
+    "native_history_checks": 5,
+    "public_schema_checks": 8,
+    "cpu_http_capture": "evidence/serve-chatkit-history-pages-20261211/receipt.json",
+    "model_starts": 0
   }
 }

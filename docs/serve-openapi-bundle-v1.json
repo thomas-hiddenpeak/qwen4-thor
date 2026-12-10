@@ -63227,7 +63227,6 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_22",
                 "default": 20,
                 "description": "Zero or null selects the default of 20.",
-                "maximum": 100,
                 "minimum": 0
               },
               "order": {
@@ -63762,7 +63761,6 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_input_22",
                 "default": 20,
                 "description": "Zero or null selects the default of 20.",
-                "maximum": 100,
                 "minimum": 0
               },
               "order": {
@@ -69644,12 +69642,6 @@
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_TaskItem"
                     },
                     {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_HiddenContextItem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_SDKHiddenContextItem"
-                    },
-                    {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_EndOfTurnItem"
                     }
                   ],
@@ -69663,6 +69655,10 @@
                 "type": "boolean"
               }
             },
+            "required": [
+              "data",
+              "has_more"
+            ],
             "type": "object"
           },
           "chatkit_browser_output_ProgressUpdateEvent": {
@@ -71488,12 +71484,6 @@
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_TaskItem"
                   },
                   {
-                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_HiddenContextItem"
-                  },
-                  {
-                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_SDKHiddenContextItem"
-                  },
-                  {
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_EndOfTurnItem"
                   }
                 ],
@@ -72705,12 +72695,6 @@
                     },
                     {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_TaskItem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_HiddenContextItem"
-                    },
-                    {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_SDKHiddenContextItem"
                     },
                     {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chatkit_browser_output_EndOfTurnItem"
