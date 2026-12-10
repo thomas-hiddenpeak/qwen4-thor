@@ -1,0 +1,239 @@
+{
+  "scope": "Two independent native binaries, released primary capacities and native TLS. Controlled hidden records were exercised on the CPU handler.",
+  "models_started": 2,
+  "model_requests": 2,
+  "sdk_business_requests": 24,
+  "public_http_requests": 26,
+  "stable_registered_predecessor": 746,
+  "strict_samples": 76,
+  "model_monitor_reaped": true,
+  "final_gpu_processes": [],
+  "both_ports_free": true,
+  "registered_state_preserved": true,
+  "storage_evidence_sha256": "5e26b2a858339b0c2e56f79775ab09523e171cfdc958d6959e7ae832ca517d94",
+  "browser_capture_sha256": "746344669f9efa850ee203ac2f2592ab5cc0c95741dd7eb31fb57189d52a5a2b",
+  "monitor_capture_sha256": "27bbc4170e55e76ba1cac7b8c45f93b53151c38ab7bf21f0a4efa0a794a4b319",
+  "lease_exit_sha256": "040ab75309108381c36571c90dd4939ccf0a47b7ed79929e0367db7972c08e60",
+  "published_declarations": {
+    "candidate": {
+      "schema_sha256": "7da8494b4552740147e1502f06500e35dde7c1158f856e12e1f2e6f32637aa9d",
+      "browser_101": true,
+      "visible": true,
+      "internal_row": false,
+      "project_100": true,
+      "project_101": false
+    },
+    "parents": {
+      "primary": {
+        "package": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918",
+        "schema_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+        "browser_101": false,
+        "visible": true,
+        "internal_row": true,
+        "project_100": true,
+        "project_101": false
+      },
+      "fallback": {
+        "package": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
+        "schema_sha256": "630c1f91062b1db3e0c549762de0514d9a59eaebb3343349816a241fa34923e7",
+        "browser_101": false,
+        "visible": true,
+        "internal_row": true,
+        "project_100": true,
+        "project_101": false
+      }
+    }
+  },
+  "programs": {
+    "primary": {
+      "source": "a2825123529588056c42d3c63fc4cc300aa4ddc7",
+      "binary": "01f8de8f895965a7532485f0f1ab1456c6ade0cd4ad8ff617aad904cf2d1deab",
+      "protocol": "476881435b381f4520fdde3c465c0bed6fc9e80722518e8fbf864150b610f981",
+      "predecessor": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918",
+      "compiler_options": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "changed_inputs": {
+        "src/server/assistant_messages.cpp": "acfd40bf07fffb23ac7f3be0294b9cee8abf4df15b66899901aedae368a519c0",
+        "src/server/assistant_threads_internal.h": "c79d901f9d9d72e780ce4dc4c6737a053f6eaf4caf74ebc5bbd22d66987a668f",
+        "src/server/chatkit_thread_state.cpp": "23c96240d5da307c78e79f24bc40b726ecf1e64e164e9b3ab9ea5e1391b97ce4",
+        "src/server/chatkit_thread_state.h": "b55461eca90f1d902d3a9ccc831be01506e6f69430fa98af2f953bf82f6b0a5b",
+        "src/server/chatkit_threads.cpp": "399851b8c609246d4026774582e7d8b88e20a9f8109aeb6d3577c1f7c3fddcd2",
+        "src/server/contracts/openai_chatkit_browser_input_v1.json": "b5c8c101c2592015a35c8172351c9533644a284a648e13c15a64cacc7bab7c4e",
+        "src/server/contracts/openai_chatkit_browser_output_v1.json": "646b9fcf0fb9497211cb6ad28aad3bc3264d595c1f8b1cfe99ff7123c22a9c12"
+      },
+      "protocol_input_count": 1124,
+      "model_pid": 3466901,
+      "sdk": "7.47.0",
+      "revision": 746,
+      "assistant_answer": {
+        "revision": 746
+      },
+      "thread": "cthr_af6a9c5581693143ccf6a593e81fd7ae",
+      "ids": [
+        "item_adabd7bd37657944321e0417b3b42058",
+        "msg_ae849b8984e1b417789ef910e3f64c99"
+      ],
+      "calls": [
+        {
+          "path": "/v1/agents",
+          "status": 201,
+          "trace": "req-f4233628f73468fec1e64578a1017933"
+        },
+        {
+          "path": "/v1/chatkit/sessions",
+          "status": 200,
+          "trace": "req-9e41dc610b903f036f4c5d6fb170274d"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-a4cf5d5e9fafed37125d84571ce17486"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-9be776506758c63ed2e689965358032f"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-bbd0416c5a5019b75bd6cb280db61517"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-f56bf12023080090c37fda71d510e95f"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-e3fef069d4a8a2c636652a97c829f0be"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-4db1772bcb7fccaaa1bec0f2502c68e7"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-07916a0691f8e61f4f923961d087e1fd"
+        },
+        {
+          "path": "/v1/chatkit/threads/cthr_af6a9c5581693143ccf6a593e81fd7ae/items",
+          "status": 200,
+          "trace": "req-ff1f1797941afb51073c876cc95215ed"
+        },
+        {
+          "path": "/v1/chatkit/threads/cthr_af6a9c5581693143ccf6a593e81fd7ae/items",
+          "status": 400,
+          "trace": "req-e0e06e4536ae896d6cf7b4036d1b50db"
+        },
+        {
+          "path": "/v1/chatkit/threads/cthr_af6a9c5581693143ccf6a593e81fd7ae",
+          "status": 404,
+          "trace": "req-82828998aa426a215df7bb172acf071b"
+        }
+      ],
+      "model_starts": 1,
+      "model_requests": 1,
+      "public_http_requests": 13,
+      "retained_settings": "f15b1c4789e2fbdd9f3c5b1e1ce39878766827f3fa9b7d4c3f0e493bbfa65e0a",
+      "capabilities": "b0caa97a9c67074c60d4231052f897e0e5d11ef20c90bb494a17d45cb21bb9d4"
+    },
+    "fallback": {
+      "source": "5787ce3a46aab0a2a7c8bd6d2be2d1c00253a393",
+      "binary": "66b07c85bddd8e28f399f44def8b978865576c2ab51a7b48b4d9399cea98e8e5",
+      "protocol": "d66c4f28f648d9f081c1535583e8eb72375821e1d47b04769754dbef5c7312e2",
+      "predecessor": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
+      "compiler_options": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "changed_inputs": {
+        "src/server/assistant_messages.cpp": "acfd40bf07fffb23ac7f3be0294b9cee8abf4df15b66899901aedae368a519c0",
+        "src/server/assistant_threads_internal.h": "c79d901f9d9d72e780ce4dc4c6737a053f6eaf4caf74ebc5bbd22d66987a668f",
+        "src/server/chatkit_thread_state.cpp": "23c96240d5da307c78e79f24bc40b726ecf1e64e164e9b3ab9ea5e1391b97ce4",
+        "src/server/chatkit_thread_state.h": "b55461eca90f1d902d3a9ccc831be01506e6f69430fa98af2f953bf82f6b0a5b",
+        "src/server/chatkit_threads.cpp": "399851b8c609246d4026774582e7d8b88e20a9f8109aeb6d3577c1f7c3fddcd2",
+        "src/server/contracts/openai_chatkit_browser_input_v1.json": "b5c8c101c2592015a35c8172351c9533644a284a648e13c15a64cacc7bab7c4e",
+        "src/server/contracts/openai_chatkit_browser_output_v1.json": "646b9fcf0fb9497211cb6ad28aad3bc3264d595c1f8b1cfe99ff7123c22a9c12"
+      },
+      "protocol_input_count": 1124,
+      "model_pid": 3468113,
+      "sdk": "7.47.0",
+      "revision": 746,
+      "assistant_answer": {
+        "revision": 746
+      },
+      "thread": "cthr_14f0f182f42f8c96c285ee1d96ddcd22",
+      "ids": [
+        "item_904df26465d0415c3bcc8499da60dc1e",
+        "msg_d0f38913a929871e8bfdd1376de49c94"
+      ],
+      "calls": [
+        {
+          "path": "/v1/agents",
+          "status": 201,
+          "trace": "req-84301e379adc5fd1aaebe93cd33285c7"
+        },
+        {
+          "path": "/v1/chatkit/sessions",
+          "status": 200,
+          "trace": "req-de6bf50f4767cb16bb8828504e4ae865"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-e8f328c096555d78da6549bdc10adbd6"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-bff48ff47d5747720e97d7e396e4dfb2"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-711964640c5d2a35c27ba37c7cb6cc24"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-bf953f6d993c8677d47c2a66815ad391"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-e85d53bff24ea651d3b30e9def2e125c"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-ee5b53062e849ca1186973434d9cb450"
+        },
+        {
+          "path": "/v1/chatkit",
+          "status": 200,
+          "trace": "req-6e532b37d13476c95694c61a3c40902d"
+        },
+        {
+          "path": "/v1/chatkit/threads/cthr_14f0f182f42f8c96c285ee1d96ddcd22/items",
+          "status": 200,
+          "trace": "req-eee24d7852ef21e5025592af9c3ed8ca"
+        },
+        {
+          "path": "/v1/chatkit/threads/cthr_14f0f182f42f8c96c285ee1d96ddcd22/items",
+          "status": 400,
+          "trace": "req-effb80dd30fa87304bd07a681525e284"
+        },
+        {
+          "path": "/v1/chatkit/threads/cthr_14f0f182f42f8c96c285ee1d96ddcd22",
+          "status": 404,
+          "trace": "req-79f42171240a763e0c1a24619e54316d"
+        }
+      ],
+      "model_starts": 1,
+      "model_requests": 1,
+      "public_http_requests": 13,
+      "retained_settings": "d39fc6d2935dc0a95e3b60eaa6d9f223f2664becdba5033122a1e76137eb1e6d",
+      "capabilities": "a49962667f51c3f6a8d62105311707c63c0bddd00b2efc32950e59d2286b1a27"
+    }
+  }
+}
