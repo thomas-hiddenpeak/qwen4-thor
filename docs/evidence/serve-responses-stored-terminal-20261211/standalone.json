@@ -1,0 +1,36 @@
+{
+  "distribution": "standalone, relocatable licensed application client",
+  "sdk_requests_per_origin": 126,
+  "modes_per_origin": 18,
+  "fixture_hash": "451c43d845e156cb9382bd32dfba26b7cdabc247a2bc59f49831dd3790c95c61",
+  "source_and_extracted_http_identical": true,
+  "stored_http_transcript": {
+    "file": "stored-lookup-http.json.gz",
+    "sha256": "05d5a10b88eae8ee514c272c744e6c7175b8ac309d0a2d2cebdfb2d220b03434"
+  },
+  "physical_at_test": 744,
+  "packages": {
+    "current": {
+      "source_commit": "2c1f0f407bad9119271055a3f774d59cd75e0a5d",
+      "archive_bytes": 4047,
+      "sha256": "e8459299a2499849c61b8eafb8de9f54d4b84bac6b13ad7a1bb425bf7ae0c1e5",
+      "files": {
+        "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+        "tools/serve_responses/stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+        "tools/serve_responses/stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f",
+        "tools/serve_responses/stream_client.d.mts": "4996252ec0a5c47f1a738352ba2ab3ff9f2308da022332d1445c30a970b0be9c"
+      }
+    },
+    "rollback": {
+      "source_commit": "f6eefb68edf04dd782dd4be961c91274c0f3b3a8",
+      "archive_bytes": 3672,
+      "sha256": "6309c5246c5c7efe2b9ff53fa463954f58c708bc63f5b89eab54aa625157832b",
+      "files": {
+        "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+        "tools/serve_responses/stream_client.py": "2833c1324d9c617b8d485d33820612862d37a1136b0a581dba3f7fcb25103f2d",
+        "tools/serve_responses/stream_client.mjs": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+        "tools/serve_responses/stream_client.d.mts": "e4b02031292387b8134f687a4ca771699ddc764069fa8c26611aba803e1dd16e"
+      }
+    }
+  }
+}

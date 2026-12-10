@@ -1,6 +1,12 @@
-# 当前状态（2026-12-10）
+# 当前状态（2026-12-11）
 
-rev744 登记后的两轮实机工具回填均在首条 HTTP 请求前遇到严格租约的 NVML 进程采样超时。每轮启动一个主包模型，测试进程、端口和锁均已清理。两份程序的登记后最终回答仍待实测。 [两次租约及客户端回包](evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json)
+已生成可独立安装的 Responses 客户端归档。解出的读取器在六版 SDK 下完成 126 次原生 HTTP 查询，结果逐条与源码相同。前一版独立包可按摘要回退。 [分发记录](evidence/serve-responses-stored-terminal-20261211/standalone.json)
+
+Responses 的 Python 同步、异步与 Node 读取器可以在取消或空续读后，按原 ID 查询一次持久终态。六个官方 SDK 的 18 种调用组合通过原生 CPU 读取接口完成 126 次 GET，均保留完整结果、用量及最后收到的序号。跨客户查询均返回原 SDK 的 404。rev744 已发行的客户端可手动查询，源码新增了可选回调。 [兼容矩阵与请求回执](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
+
+rev744 的主包与独立回退包已分别完成真实工具回填。两个后台响应都在序号 2 后断流，从序号 3 取回原调用，然后实际读取设备发行号，使用原调用 ID 和响应 ID 提交结果。两个最终回答都是 744，独立 GET 取回相同的输出和用量。共 2 次模型启动、10 条 HTTP 请求、324 次严格 NVML 采样。此前两次主包中断仍保留。 [原始请求及验收回执](evidence/serve-responses-stored-terminal-20261211/followthrough.json)
+
+rev744 登记后的两轮实机工具回填均在首条 HTTP 请求前遇到严格租约的 NVML 进程采样超时。每轮启动一个主包模型，测试进程、端口和锁均已清理。随后两份程序在独立严格租约中完成了真实回填。 [两次租约及客户端回包](evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json)
 
 Thor 已登记 rev744。主包和独立回退包随附的 Responses 客户端均从实际 HTTP 断流中续读了原工具调用。每包一次后台创建、一次按原 ID 续读、一次持久结果核对，共六条请求。设备登记期间模型启动 0 次，13 份客户与恢复状态复核通过。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)
 

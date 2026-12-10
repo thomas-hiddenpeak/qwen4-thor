@@ -1,5 +1,7 @@
 # 官方 SDK 的流式兼容记录
 
+Responses 的 Python 同步、异步与 Node 读取器可以在取消或空续读后，按原 ID 查询一次持久终态。六个官方 SDK 的 18 种调用组合通过原生 CPU 读取接口完成 126 次 GET，均保留完整结果、用量及最后收到的序号。跨客户查询均返回原 SDK 的 404。rev744 已发行的客户端可手动查询，源码新增了可选回调。 [兼容矩阵与请求回执](evidence/serve-responses-stored-terminal-20261211/stored-lookup.json)
+
 ChatKit 在 `response.output_text.done` 时发送一个 `assistant_message.content_part.done`。该事件携带完整文本及空引用数组。引用单独发送，`thread.item.done` 含完整引用。旧日志若只含 `response.content_part.done`，仍可从该事件读取文本和当时保存的引用。六条实测消息的完整投影共有 243 个浏览器事件，另对截至文本结束的前缀核对了 237 个。 [固定上游与逐消息回执](evidence/serve-chatkit-content-terminal-20261209/terminal.json) 两条原生 TLS 流另有 84 个助手消息事件与同一转换器逐项吻合，Node 6.34.0 和 7.47.0 均读回了持久化引用。 [实机回包](evidence/serve-chatkit-content-terminal-20261209/business.json)
 
 两份原生服务的代码解释器流已由四版 Python 和两版 Node SDK 逐字段复读。12 次本机 HTTP 回放共读 216 帧，验证了代码分片、执行状态、终态日志选择和调用 ID。59 种标准事件中，有原始 SSE 字节的从 38 种增至 43 种。连同既有 SDK 捕获和服务日志，已有任一实测证据的仍为 48 种。 可运行 `python3 -m tools.serve_audit.interpreter_event_evidence` 从两份原始流复核矩阵。 [逐事件与 SDK 明细](evidence/serve-responses-interpreter-visibility-20261209/events/matrix.csv) · [校验摘要](evidence/serve-responses-interpreter-visibility-20261209/events/receipt.json)

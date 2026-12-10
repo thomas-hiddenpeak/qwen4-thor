@@ -25,6 +25,7 @@ const terminals = new Map([
   ['response.incomplete', 'incomplete'],
 ]);
 const snapshots = new Set(['response.created', 'response.queued', 'response.in_progress']);
+const storedTerminals = new Set([...terminals.values(), 'cancelled']);
 
 function validSequence(value) {
   return Number.isSafeInteger(value) && value >= 0;
@@ -70,16 +71,17 @@ export class ResponseStreamCursor {
 }
 
 /** Consume the SDK iterator to EOF, preserving its terminal resource and errors. */
-export async function readResponseTerminal(events, { responseId, cursor } = {}) {
+export async function readResponseTerminal(events, { responseId, cursor, retrieveStored } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
+  const checkType = cursor != null || retrieveStored != null;
   let terminal;
   let terminalSequence;
   for await (const event of events) {
-    const kind = cursor ? event?.type : event.type;
+    const kind = checkType ? event?.type : event.type;
     if (kind === 'error') throw new ResponseStreamError(event, responseId);
     if (terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
-    if (cursor && (typeof kind !== 'string' || !kind)) {
+    if (checkType && (typeof kind !== 'string' || !kind)) {
       throw new ResponseStreamProtocolError('Missing response event type', responseId);
     }
     if (terminals.has(kind) || snapshots.has(kind)) {
@@ -101,7 +103,19 @@ export async function readResponseTerminal(events, { responseId, cursor } = {}) 
     }
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal);
   }
-  if (!terminal) throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
+  if (!terminal) {
+    if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
+      throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
+    }
+    const resource = await retrieveStored(responseId);
+    if (resource?.object !== 'response' || resource.id !== responseId) {
+      throw new ResponseStreamProtocolError('Stored response differs from the streamed resource', responseId);
+    }
+    if (!storedTerminals.has(resource.status)) {
+      throw new ResponseStreamProtocolError('Stored response has no terminal status', responseId);
+    }
+    return resource;
+  }
   // A terminal followed by a broken connection must still be replayable.
   if (cursor) cursor._record(responseId, terminalSequence, true);
   return terminal;

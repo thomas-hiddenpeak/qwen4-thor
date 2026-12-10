@@ -39,5 +39,9 @@ export class ResponseStreamCursor {
 
 export function readResponseTerminal<R extends Resource>(
   events: AsyncIterable<Event<R>> | Iterable<Event<R>>,
-  options?: { responseId?: string; cursor?: ResponseStreamCursor },
+  options?: {
+    responseId?: string;
+    cursor?: ResponseStreamCursor;
+    retrieveStored?: (responseId: string) => R | PromiseLike<R>;
+  },
 ): Promise<R>;
