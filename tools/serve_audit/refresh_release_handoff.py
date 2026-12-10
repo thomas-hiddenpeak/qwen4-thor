@@ -51,7 +51,29 @@ def refresh_delivery_task(task, publication, ref):
         task["state"] = f"rev{revision}_delivered_remaining_deliveries"
 
 
-def refresh_operator_tasks(matrix, record, ref, installed):
+def day_readiness(day):
+    """Older day receipts were issued only after a successful full preflight."""
+    checked = day.get("checked", "disk_preflight" not in day)
+    if type(checked) is not bool:
+        raise ValueError("Invalid day preflight result")
+    if "disk_preflight" not in day:
+        return {"checked": checked}
+    space = day["disk_preflight"]
+    if not isinstance(space, dict) or type(space.get("ready")) is not bool:
+        raise ValueError("Invalid day disk preflight")
+    required = space.get("required_free_bytes")
+    if (type(required) is not int or required <= 0
+            or required != day["minimum_evidence_free_bytes"]
+            or (checked and not space["ready"])):
+        raise ValueError("Day readiness conflicts with its disk requirement")
+    if "observed_free_bytes" in space:
+        free = space["observed_free_bytes"]
+        if type(free) is not int or free < 0 or (free >= required) != space["ready"]:
+            raise ValueError("Day disk preflight conflicts with observed free space")
+    return {"checked": checked, "disk_preflight": space}
+
+
+def refresh_operator_tasks(matrix, record, ref, installed, readiness):
     rows = {task["id"]: task for task in matrix["tasks"]}
     pub = record["publication"]
     revision = pub["publication_revision"]
@@ -89,7 +111,7 @@ def refresh_operator_tasks(matrix, record, ref, installed):
     native.update(revision=revision, workspace=str(manifests[0].parents[2]),
                   package=soak["package"], source_commit=soak["source_commit"],
                   handoff_sha256=hashlib.sha256(handoff_bytes).hexdigest(),
-                  source_files=len(soak["sources"]), checked=True)
+                  source_files=len(soak["sources"]), **readiness)
     # A preparation receipt can refresh entry points, never erase recorded runs.
     def publish(task, field, current, observed):
         previous = rows[task].get(field, {})
@@ -106,7 +128,7 @@ def refresh_operator_tasks(matrix, record, ref, installed):
     publish("Q03", "current_native_day_handoff", native, "hours_executed")
     publish("Q03", "current_day_handoff", dict(
         revision=revision, receipt=ref, plan_sha256=day["plan_sha256"],
-        hours_run=day["hours_executed"], owner="user", prepared=True, checked=True), "hours_run")
+        hours_run=day["hours_executed"], owner="user", prepared=True, **readiness), "hours_run")
     publish("R07", "current_cold_preflight", dict(
         revision=revision, receipt=ref, plan=str(cold_path), plan_sha256=cold["plan_sha256"],
         model_starts=0, executed=False), "executed")
@@ -141,6 +163,17 @@ def refresh(root, deployment, receipt_path):
         raise ValueError("Invalid method coverage")
     revision = pub["publication_revision"]
     ref = receipt_path.relative_to(root / "docs").as_posix()
+    day = record.get("day", {})
+    operator = record["stage"] == "stopped_default_and_operator_handoff" or "operator" in day
+    readiness = day_readiness(day) if operator else None
+    soak = "真实 24 小时运行由用户安排。"
+    if readiness and not readiness["checked"]:
+        space = readiness.get("disk_preflight")
+        if space and not space["ready"] and "observed_free_bytes" in space:
+            soak = (f"长稳磁盘预检可用 {space['observed_free_bytes']:,} 字节，"
+                    f"低于要求的 {space['required_free_bytes']:,} 字节。" + soak)
+        else:
+            soak = "长稳预检待通过。" + soak
     text = status.read_text()
     start = text.index("## 当前实际默认\n")
     end = text.index("## 全部任务进展与剩余缺口\n", start)
@@ -154,7 +187,7 @@ def refresh(root, deployment, receipt_path):
 | 回退服务包清单 | `{pub['fallback']}` |
 | 默认引擎 | `{pub['engine']}` |
 
-发行包为范围内 {required} 个方法中的 {declared} 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
+发行包为范围内 {required} 个方法中的 {declared} 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。{soak}
 
 """
     text = text[:start] + summary + text[end:]
@@ -167,10 +200,8 @@ def refresh(root, deployment, receipt_path):
     if matrix_path.exists():
         matrix = json.loads(matrix_path.read_bytes())
         delivery = next((task for task in matrix["tasks"] if task["id"] == "Q02"), None)
-        operator = (record["stage"] == "stopped_default_and_operator_handoff" or
-                    "operator" in record.get("day", {}))
         if operator:
-            refresh_operator_tasks(matrix, record, ref, state / "service")
+            refresh_operator_tasks(matrix, record, ref, state / "service", readiness)
         if delivery is not None:
             refresh_delivery_task(delivery, pub, ref)
         if operator or delivery is not None:

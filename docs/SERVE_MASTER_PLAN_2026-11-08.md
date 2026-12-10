@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev744。主包和独立回退包随附的 Responses 客户端均从实际 HTTP 断流中续读了原工具调用。每包一次后台创建、一次按原 ID 续读、一次持久结果核对，共六条请求。设备登记期间模型启动 0 次，13 份客户与恢复状态复核通过。长稳入口的磁盘复检已通过。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)
+
 A07、A08、A12 与 Q01 新增后台工具响应的断连续读证据。主程序和独立回退程序各只创建一个作业，原连接中断后都从第 3 号事件继续，终态与持久对象中的工具 ID、参数和用量一致。源码与独立包也通过六版 SDK 的历史回包对照。首次回退启动遇到验收监控超时，清理后只补验回退程序。 [实机业务](evidence/serve-responses-stream-recovery-20261210/native.json) · [客户端用法](SDK_METHOD_COMPATIBILITY.md#按原响应-id-恢复中断的流)
 
 Thor 已登记 rev742 的 ChatKit 中断修复及其独立回退程序。两个受管服务各调用一次 read_release，在只规定整数字段的 Agent JSON Schema 下，均答出工具读取的设备发行号 738。四组默认容量的自由文本仅一组符合单整数要求，受管回退程序原自由文本检查也失败，原始结果已保留。两个程序各自通过运行中超时、主动停止与跨客户隔离实测。设备登记期间模型启动数为零。 [设备发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json) · [真实请求](evidence/serve-chatkit-browser-deadline-20261209/managed.json)
