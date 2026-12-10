@@ -1,0 +1,558 @@
+{
+  "requests": 60,
+  "requests_by_case": {
+    "interrupted": 20,
+    "retrieve": 20,
+    "stream_error": 20
+  },
+  "readers": {
+    "stream_client.py": "2833c1324d9c617b8d485d33820612862d37a1136b0a581dba3f7fcb25103f2d",
+    "stream_client.mjs": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+    "stream_client.d.mts": "e4b02031292387b8134f687a4ca771699ddc764069fa8c26611aba803e1dd16e"
+  },
+  "model_starts": 0,
+  "captures": {
+    "interrupted": {
+      "frames": 127,
+      "sha256": "b4e3e07a9251d87e09d2d22d47ebcb897d1ff83eab00410ec441a2159dc403ba"
+    },
+    "stream_error": {
+      "frames": 17,
+      "sha256": "1f72b7c5d191989ec5f5d5505807e4fc2837e02d686c99816c131eb1e5faab9e"
+    }
+  },
+  "sdks": {
+    "python-2.8.1": {
+      "sync_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "sync_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      }
+    },
+    "python-2.33.0": {
+      "sync_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "sync_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "RemoteProtocolError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      }
+    },
+    "python-3.42.1": {
+      "sync_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "sync_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      }
+    },
+    "python-3.55.1": {
+      "sync_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "sync_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "async_stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "APIConnectionError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      }
+    },
+    "node-6.34.0": {
+      "create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "TypeError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "OpenAIError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "event_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+          "sequence_number": 16,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      }
+    },
+    "node-7.47.0": {
+      "create": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "TypeError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "sdk_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": null,
+          "sequence_number": null,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      },
+      "stream": {
+        "interrupted": {
+          "kind": "resumed",
+          "error": "OpenAIError",
+          "checkpoint": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 7
+          },
+          "final": {
+            "response_id": "resp_e037e4f1142292aed7aadcae1be3a085",
+            "sequence_number": 126
+          }
+        },
+        "stream_error": {
+          "kind": "sdk_error",
+          "message": "Object operation has no confirmed receipt; retrieve response resp_59e30a0d68c303a104f87a339a222c4c before retrying this request",
+          "code": "object_commit_unknown",
+          "param": null,
+          "response_id": null,
+          "sequence_number": null,
+          "checkpoint": {
+            "response_id": "resp_59e30a0d68c303a104f87a339a222c4c",
+            "sequence_number": 15
+          }
+        }
+      }
+    }
+  }
+}

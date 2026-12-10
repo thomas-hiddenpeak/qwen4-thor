@@ -1,0 +1,214 @@
+{
+  "registered_revision": 742,
+  "client_source": "f6eefb68edf04dd782dd4be961c91274c0f3b3a8",
+  "topology": "official SDK / loopback disconnect fixture / registered package gateway / native engine",
+  "client_credentials": "private to the test gateway",
+  "http_requests": 6,
+  "background_creates": 2,
+  "model_starts_including_aborted": 3,
+  "roles": {
+    "primary": {
+      "sdk": "node-7.47.0",
+      "reader": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+      "manifest": "4ba05b47a905d16b2f6dddc5abd67884764ca1a870f4a49ad8255c8eee2e6ca3",
+      "binary": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+      "model_pid": 3373722,
+      "model_generation": 1,
+      "model_starts": 1,
+      "creates": 1,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-ab9b8b36407684a4c5d42624cbb644ad"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_62f267919599a1550db39d30ebc847cd?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-d707fda474e34eb271c5c61e64e0d9ad"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_62f267919599a1550db39d30ebc847cd",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-1da6d53224e968f1284b5dc7ce8ec816"
+        }
+      ],
+      "disconnect": "OpenAIError",
+      "checkpoint": {
+        "response_id": "resp_62f267919599a1550db39d30ebc847cd",
+        "sequence_number": 2
+      },
+      "final_sequence": 8,
+      "first_resumed_sequence": 3,
+      "events": 9,
+      "tool": {
+        "id": "fc_406695ccec101a78cc209cd0bd186c2f",
+        "type": "function_call",
+        "call_id": "call_resp_62f267919599a1550db39d30ebc847cd_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "usage": {
+        "input_tokens": 345,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 364
+      },
+      "read_publication_revision": 742,
+      "status": "completed",
+      "files": {
+        "prefix.sse": "a151a9f305581a1e63b58c62805214acbd7a3f13b17c14424040482837705d66",
+        "http-1.body": "049b6e513f7d09b373b93388564bcfde59f5428e6fca95a80bbb8adc22129dc5",
+        "http-2.body": "2fb52eb2fb881277170bff708e42340d04e69e13f3b8c1f94e29f8bdaf4c158c",
+        "create.json": "3083cf07d7148105a3a2a3d38eb5101df1f09a9e00e1016b51b0a14848d2ad9d",
+        "client.json": "4371c1b3a1cf82b6d76f80fb9a32eba9eb806d2a721f9d17551914dc56b5394f"
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3373722,
+            509816026
+          ]
+        ],
+        "desired": "STOPPED"
+      }
+    },
+    "fallback": {
+      "sdk": "node-6.34.0",
+      "reader": "6617038d75f09754990f23ee4b8fb6c91133ac96c955b85ae3d94272cb1645ec",
+      "manifest": "1b8b2f1389e5b85602307276bc09518bb109631559e2399d3da5a10060d33af1",
+      "binary": "61c9de8905bcc24ce6b7aba102c68073ccf0f214151d31183ceb77035f23abb4",
+      "model_pid": 3375950,
+      "model_generation": 1,
+      "model_starts": 1,
+      "creates": 1,
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/responses",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-c7e0aec413b67b45c61443f0c449d9ff"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_1c3ccf48f1430ee1c76bff85d55e2741?stream=true&starting_after=2",
+          "status": 200,
+          "content_type": "text/event-stream",
+          "trace": "req-19a2f88468b3195af32dc6b9b1772023"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/responses/resp_1c3ccf48f1430ee1c76bff85d55e2741",
+          "status": 200,
+          "content_type": "application/json",
+          "trace": "req-0f99cffc466ad345a2ce32cd881cd36d"
+        }
+      ],
+      "disconnect": "TypeError",
+      "checkpoint": {
+        "response_id": "resp_1c3ccf48f1430ee1c76bff85d55e2741",
+        "sequence_number": 2
+      },
+      "final_sequence": 8,
+      "first_resumed_sequence": 3,
+      "events": 9,
+      "tool": {
+        "id": "fc_f43c7e0e04553e7d8d2edb6544871174",
+        "type": "function_call",
+        "call_id": "call_resp_1c3ccf48f1430ee1c76bff85d55e2741_0",
+        "name": "read_publication_revision",
+        "arguments": "{}",
+        "caller": {
+          "type": "direct"
+        },
+        "status": "completed"
+      },
+      "usage": {
+        "input_tokens": 345,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0
+        },
+        "output_tokens": 19,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 364
+      },
+      "read_publication_revision": 742,
+      "status": "completed",
+      "files": {
+        "prefix.sse": "d36665f5ed85afd1f05b657919c11457ad1f37659ed49f0f2f22d125b8c2b0f3",
+        "http-1.body": "ea6ac59dc373529e2be7f223f73f9ef0d30743f1ca6ada85409c5678c1319357",
+        "http-2.body": "49b8b33eee16cf4ee91f202dcfc05050baf29de5dec99b0212f87bc308b53e1c",
+        "create.json": "3083cf07d7148105a3a2a3d38eb5101df1f09a9e00e1016b51b0a14848d2ad9d",
+        "client.json": "fa25e24cc4efd5df21e5fbe1c0317d994a52d61d0131cef4a888567bb596669c"
+      },
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3375950,
+            509857091
+          ]
+        ],
+        "desired": "STOPPED"
+      }
+    }
+  },
+  "wire": "exchanges.json.gz",
+  "wire_sha256": "57315ae555d968e61916f60e2d74bffe6ee45338ed3ce21668928a60652422a0",
+  "physical_desired_before_and_after": "STOPPED",
+  "first_lease": {
+    "status": "ENV_ABORT",
+    "checked_queries": 287,
+    "last_query": "TIMEOUT",
+    "timeout_seconds": 5.005,
+    "role_at_abort": "fallback",
+    "fallback_http_requests": 0,
+    "primary_completed_before_abort": true,
+    "monitor_reaped": true,
+    "cleanup": {
+      "normal_stop": true,
+      "owned_processes_gone": true,
+      "ports_free": true,
+      "models": [
+        [
+          3374906,
+          509832597
+        ]
+      ],
+      "desired": "STOPPED"
+    },
+    "exit_sha256": "12bebdf6f6ea2271f75272498ab9e83502e42536b40bee4cff9837cf6a4438f3"
+  },
+  "fallback_retry": {
+    "status": "COMPLETED",
+    "queries": 165,
+    "monitor_reaped": true,
+    "final_compute_pids": [],
+    "exit_sha256": "715f1e660a62c962b896d353894492cd793e41e40ec11e508b77f23db9ba92b4"
+  }
+}

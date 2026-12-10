@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -2667,6 +2667,8 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-responses-stream-recovery-20261210/native.json",
+        "evidence/serve-responses-stream-recovery-20261210/http.json",
         "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-issued-stream-matrix-20261205/issued-streams.json",
@@ -4794,6 +4796,8 @@
         "N04"
       ],
       "evidence": [
+        "evidence/serve-responses-stream-recovery-20261210/native.json",
+        "evidence/serve-responses-stream-recovery-20261210/http.json",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
         "evidence/serve-chatkit-attachment-projection-20261205/business.json",
         "evidence/serve-chatkit-thread-metadata-20261205/issued.json",
@@ -10669,6 +10673,9 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-stream-recovery-20261210/distribution.json",
+        "evidence/serve-responses-stream-recovery-20261210/native.json",
+        "evidence/serve-responses-stream-recovery-20261210/http.json",
         "evidence/serve-chat-sse-framing-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
@@ -16104,6 +16111,8 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-responses-stream-recovery-20261210/native.json",
+        "evidence/serve-responses-stream-recovery-20261210/http.json",
         "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/managed.json",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
@@ -18143,6 +18152,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-responses-stream-recovery-20261210/distribution.json",
         "evidence/serve-chat-sse-framing-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/issued.json",
         "evidence/serve-word-prompt-parity-20261208/packages.json",
