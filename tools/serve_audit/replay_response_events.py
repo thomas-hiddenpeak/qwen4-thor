@@ -8,6 +8,7 @@ from collections import Counter
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from .response_event_matrix import DIRECTORY, load_corpus, render
 from .sdk_error_evidence import digest
@@ -15,7 +16,7 @@ from .speech_pressure_matrix import require
 
 
 @contextmanager
-def replay_endpoint(cases):
+def replay_endpoint(cases, *, interruption=None):
     counts = Counter()
 
     class Handler(BaseHTTPRequestHandler):
@@ -28,6 +29,26 @@ def replay_endpoint(cases):
                 return
             body = cases[name][1]
             counts[name] += 1
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            if interruption is not None and name == 'interrupted':
+                # Deliberately close below the declared length, after complete SSE frames.
+                self.wfile.write(interruption['prefix'])
+                self.close_connection = True
+            else:
+                self.wfile.write(body)
+
+        def do_GET(self):
+            target = urlsplit(self.path)
+            if (interruption is None or target.path != '/v1/responses/' + interruption['id']
+                    or parse_qs(target.query) != {'stream': ['true'],
+                                                  'starting_after': [str(interruption['after'])]}):
+                self.send_error(400)
+                return
+            body = interruption['suffix']
+            counts['retrieve'] += 1
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
             self.send_header('Content-Length', str(len(body)))

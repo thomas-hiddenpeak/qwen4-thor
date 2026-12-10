@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from .stream_client import (ResponseStreamError, ResponseStreamProtocolError,
+from .stream_client import (ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
                             read_response_terminal, read_response_terminal_async)
 
 
@@ -53,3 +53,84 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(OSError) as raised:
             await read_response_terminal_async(events(True))
         self.assertIs(raised.exception, failure)
+
+
+class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
+    created = {'type': 'response.created', 'response': {'id': 'resp_a'}, 'sequence_number': 0}
+    delta = {'type': 'response.output_text.delta', 'delta': 'x', 'sequence_number': 1}
+    final = {'type': 'response.completed', 'sequence_number': 2,
+             'response': {'id': 'resp_a', 'status': 'completed'}}
+
+    def test_late_transport_error_can_replay_terminal_alone(self):
+        failure = OSError('transport closed')
+        cursor = ResponseStreamCursor()
+
+        def interrupted():
+            yield from (self.created, self.delta, self.final)
+            raise failure
+
+        with self.assertRaises(OSError) as raised:
+            read_response_terminal(interrupted(), cursor=cursor)
+        self.assertIs(raised.exception, failure)
+        self.assertEqual((cursor.response_id, cursor.sequence_number), ('resp_a', 1))
+        saved = ResponseStreamCursor(cursor.response_id, cursor.sequence_number)
+        self.assertIs(read_response_terminal([self.final], cursor=saved), self.final['response'])
+        self.assertEqual(saved.sequence_number, 2)
+
+    def test_only_contiguous_valid_events_advance(self):
+        bad = [dict(self.delta, sequence_number=x) for x in (0, 2, True, -1, 2**53, None, '1')]
+        bad.extend((dict(self.delta, type=[]), dict(self.delta, type=''),
+                    dict(self.created, sequence_number=1, response={'id': 'other'}),
+                    dict(self.final, sequence_number=1, type='response.failed')))
+        for event in bad:
+            cursor = ResponseStreamCursor('resp_a', 0)
+            with self.subTest(event=event), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([event], cursor=cursor)
+            self.assertEqual((cursor.response_id, cursor.sequence_number), ('resp_a', 0))
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([dict(self.delta, sequence_number=0)], cursor=cursor)
+        self.assertEqual((cursor.response_id, cursor.sequence_number), (None, None))
+
+    def test_invalid_saved_positions_and_known_id_conflict(self):
+        for args in ((None, 0), ('', None), (1, None), ('resp_a', False), ('resp_a', -1),
+                     ('resp_a', 2**53), ('resp_a', 1.5)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                ResponseStreamCursor(*args)
+        cursor = ResponseStreamCursor('resp_a')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal([], response_id='other', cursor=cursor)
+        self.assertEqual((cursor.response_id, cursor.sequence_number), ('resp_a', None))
+
+    def test_interruption_before_a_checkpoint_and_terminal_only_retrieval(self):
+        failure = OSError('connection lost')
+
+        def interrupted(events):
+            yield from events
+            raise failure
+
+        for status in ('completed', 'failed', 'incomplete'):
+            final = {'type': 'response.' + status, 'response': {'id': 'resp_a', 'status': status},
+                     'sequence_number': 0}
+            cursor = ResponseStreamCursor()
+            for prefix, identifier in (([], None), ([final], 'resp_a')):
+                with self.assertRaises(OSError) as raised:
+                    read_response_terminal(interrupted(prefix), cursor=cursor)
+                self.assertIs(raised.exception, failure)
+                self.assertEqual((cursor.response_id, cursor.sequence_number), (identifier, None))
+            self.assertIs(read_response_terminal([final], cursor=cursor), final['response'])
+            self.assertEqual(cursor.sequence_number, 0)
+
+    async def test_async_error_keeps_only_preceding_delivered_sequence(self):
+        event = {'type': 'error', 'message': 'transaction outcome unknown', 'sequence_number': 3}
+        cursor = ResponseStreamCursor()
+
+        async def interrupted():
+            for item in (self.created, self.delta, self.final, event):
+                yield item
+
+        with self.assertRaises(ResponseStreamError) as raised:
+            await read_response_terminal_async(interrupted(), cursor=cursor)
+        self.assertIs(raised.exception.event, event)
+        self.assertEqual((raised.exception.sequence_number, cursor.sequence_number), (3, 1))
+        self.assertEqual(cursor.response_id, 'resp_a')

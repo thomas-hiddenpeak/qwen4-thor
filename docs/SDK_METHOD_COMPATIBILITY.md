@@ -207,6 +207,27 @@ Python 异步入口为 `await read_response_terminal_async(events)`。续读已�
 
 服务在无法确认写入结果时会发送带 `object_commit_unknown` 的错误。读取器在 `ResponseStreamError` 上提供服务消息、错误码、参数、事件序号和已观察到的响应 ID。Node 7.47 自行抛出的 `APIError` 会原样传给应用，其消息包含应当查询的响应 ID。应用应先查询该响应，再决定是否重试写入。[实际错误回包](evidence/serve-responses-terminal-readers-20261209/http.json)
 
+### 按原响应 ID 恢复中断的流
+
+要在连接中断后继续消费同一份结果，用 `store=true, background=true, stream=true` 创建响应，并在第一次读取前构造 `ResponseStreamCursor`。将它传给 Python 的 `read_response_terminal(events, cursor=cursor)`、异步同名入口 `read_response_terminal_async` 或 Node 的 `readResponseTerminal(events, { cursor })`。SDK 抛出原始异常时，调用方仍可从游标读取 `response_id` 与最后连续确认的 `sequence_number`。收到终态后，读取器会等连接干净结束才提交它的序号。进程间可用这两个值重新构造游标，每个响应分别保存。
+
+Python 在处理已确认的断连时，可通过以下代码只取剩余事件。取得 ID 前就中断时，调用方缺少查询这个请求的标识。只有 ID 时，省略 `starting_after` 即可从头读取。
+
+```python
+params = {} if cursor.sequence_number is None else {"starting_after": cursor.sequence_number}
+with client.responses.retrieve(cursor.response_id, stream=True, **params) as events:
+    response = read_response_terminal(events, cursor=cursor)
+```
+
+Node 的续读同样只发一次 GET。应用可在工具调用取得完整终态后，按原始 `call_id` 执行和回填。若错误码为 `object_commit_unknown`，先用保存的 ID 查询写入结果。六版 SDK 的 20 种入口组合均从第 7 号事件恢复到第 126 号终态，和完整工具响应逐字段一致。写入状态未知的样本在错误前均保留第 15 号事件。 [回环断连和服务原始错误的 60 次 HTTP 记录](evidence/serve-responses-stream-recovery-20261210/http.json)
+
+```javascript
+const params = { stream: true };
+if (cursor.sequence_number !== null) params.starting_after = cursor.sequence_number;
+const events = await client.responses.retrieve(cursor.response_id, params);
+const response = await readResponseTerminal(events, { cursor });
+```
+
 在 Thor 上，Python 2.8.1 与 Node 6.34、Python 3.55.1 与 Node 7.47 分别在主包和回退包上完成了一次工具往返。回填复用工具的 `call_id`，并把初始响应的 `id` 传作 `previous_response_id`。随后 `GET /v1/responses/{id}` 返回与 Node 流终态相同的完整输出。 [实机请求与结果](evidence/serve-responses-terminal-readers-20261209/business.json)
 
 可以单独分发这三个客户端文件。下列命令在项目仓库中生成包含 MIT 许可证的独立包。解包并从其根目录使用上面的导入路径即可。此次主包、独立回退包和独立客户端各通过 80 次实际 SDK 回放，压缩包摘要和对应源码见[分发回执](evidence/serve-responses-terminal-readers-20261209/distribution.json)。

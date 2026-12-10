@@ -1,5 +1,7 @@
 # 当前状态（2026-12-10）
 
+Responses 的 Python 和 Node 客户端现能在断连或写入结果未知时保留原响应 ID 与连续事件序号。六个官方 SDK 版本的 20 种调用组合各创建一次工具响应，在 TCP 断流后各发一次 GET，均取回了原工具调用、参数和用量。另有 20 次原始错误回包保留了错误前的序号。样本来自 Thor 留存的原生响应，验证使用本机 HTTP 回放。 [SDK 用法](SDK_METHOD_COMPATIBILITY.md#按原响应-id-恢复中断的流) · [逐版本回执](evidence/serve-responses-stream-recovery-20261210/http.json)
+
 Thor 的 rev742 随包 WebRTC 进程已通过三种软件编码的双向音频和数据通道验收。在相机服务和 jtop 已停用的设备上，独立验收入口在仅有回环网卡的网络空间中完成 Opus、PCMU 和 PCMA 传输。每种编码的两个方向均至少收到 28,288 个解码采样，数据通道关闭后音频继续传送。 [随包媒体回执](evidence/serve-webrtc-fixture-discovery-20261210/acceptance.json)
 
 Thor 上的独立 WebRTC 音频验收现使用私有 GStreamer 注册表。选择 PCMA 时，夹具只加入 A-law 和错误握手用到的 Opus。用普通视频测试插件复现了旧入口扫描无关模块的行为。五项定向 CPU 回归通过，涵盖用户目录优先级、跳过无权限的插件、显式空路径，以及调用方注册表为空或冻结的情形。 [回归用例](../tools/serve_live/test_webrtc_fixture_discovery.py)

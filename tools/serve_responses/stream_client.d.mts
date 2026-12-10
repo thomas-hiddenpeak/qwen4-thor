@@ -6,6 +6,7 @@ interface Resource {
 interface Event<R extends Resource> {
   type: string;
   response?: R;
+  sequence_number?: number;
 }
 
 interface ErrorEvent {
@@ -30,7 +31,13 @@ export class ResponseStreamProtocolError extends Error {
   readonly response_id?: string;
 }
 
+export class ResponseStreamCursor {
+  constructor(responseId?: string | null, sequenceNumber?: number | null);
+  readonly response_id: string | null;
+  readonly sequence_number: number | null;
+}
+
 export function readResponseTerminal<R extends Resource>(
   events: AsyncIterable<Event<R>> | Iterable<Event<R>>,
-  options?: { responseId?: string },
+  options?: { responseId?: string; cursor?: ResponseStreamCursor },
 ): Promise<R>;

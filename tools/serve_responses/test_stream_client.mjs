@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readResponseTerminal, ResponseStreamError, ResponseStreamProtocolError } from './stream_client.mjs';
+import { readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
+  ResponseStreamProtocolError } from './stream_client.mjs';
 
 test('completed, failed and incomplete keep the original resource', async () => {
   for (const status of ['completed', 'failed', 'incomplete']) {
@@ -34,5 +35,68 @@ test('a missing, duplicated or contradictory terminal cannot be committed', asyn
     [{ type: 'response.completed', response: { id: 'other', status: 'completed' } }]]) {
     await assert.rejects(readResponseTerminal(events, { responseId: 'resp_1' }), error =>
       error instanceof ResponseStreamProtocolError && error.response_id === 'resp_1');
+  }
+});
+
+const created = { type: 'response.created', response: { id: 'resp_a' }, sequence_number: 0 };
+const delta = { type: 'response.output_text.delta', delta: 'x', sequence_number: 1 };
+const final = { type: 'response.completed', response: { id: 'resp_a', status: 'completed' }, sequence_number: 2 };
+
+test('a late socket failure leaves the terminal eligible for explicit retrieval', async () => {
+  const failure = Object.freeze(new Error('transport closed'));
+  const cursor = new ResponseStreamCursor();
+  async function* interrupted() {
+    yield* [created, delta, final];
+    throw failure;
+  }
+  await assert.rejects(readResponseTerminal(interrupted(), { cursor }), error => error === failure);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number], ['resp_a', 1]);
+  const saved = new ResponseStreamCursor(cursor.response_id, cursor.sequence_number);
+  assert.equal(await readResponseTerminal([final], { cursor: saved }), final.response);
+  assert.equal(saved.sequence_number, 2);
+});
+
+test('gaps, duplicate events, invalid fields and foreign resources cannot advance a cursor', async () => {
+  const bad = [0, 2, true, -1, 2 ** 53, undefined, '1'].map(n => ({ ...delta, sequence_number: n }));
+  bad.push({ ...delta, type: [] }, { ...delta, type: '' }, { ...created, sequence_number: 1, response: { id: 'other' } },
+    { ...final, sequence_number: 1, type: 'response.failed' });
+  for (const event of bad) {
+    const cursor = new ResponseStreamCursor('resp_a', 0);
+    await assert.rejects(readResponseTerminal([event], { cursor }), ResponseStreamProtocolError);
+    assert.deepEqual([cursor.response_id, cursor.sequence_number], ['resp_a', 0]);
+  }
+  const fresh = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal([{ ...delta, sequence_number: 0 }], { cursor: fresh }), ResponseStreamProtocolError);
+  assert.deepEqual([fresh.response_id, fresh.sequence_number], [null, null]);
+});
+
+test('invalid persisted positions and an explicit conflicting ID are rejected', async () => {
+  for (const args of [[null, 0], ['', null], [1, null], ['resp_a', false], ['resp_a', -1],
+    ['resp_a', 2 ** 53], ['resp_a', 1.5]]) assert.throws(() => new ResponseStreamCursor(...args), TypeError);
+  const cursor = new ResponseStreamCursor('resp_a');
+  await assert.rejects(readResponseTerminal([], { responseId: 'other', cursor }), ResponseStreamProtocolError);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number], ['resp_a', null]);
+});
+
+test('an in-band error after the terminal retains the event and the preceding checkpoint', async () => {
+  const cursor = new ResponseStreamCursor();
+  const event = { type: 'error', message: 'transaction outcome unknown', sequence_number: 3 };
+  await assert.rejects(readResponseTerminal([created, delta, final, event], { cursor }), error =>
+    error instanceof ResponseStreamError && error.event === event && error.sequence_number === 3);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number], ['resp_a', 1]);
+});
+
+test('a fresh checkpoint can replay a terminal-only resource after transport loss', async () => {
+  const failure = new Error('connection lost');
+  async function* interrupted(prefix) { yield* prefix; throw failure; }
+  for (const status of ['completed', 'failed', 'incomplete']) {
+    const event = { type: 'response.' + status, response: { id: 'resp_a', status }, sequence_number: 0 };
+    const cursor = new ResponseStreamCursor();
+    for (const [prefix, id] of [[[], null], [[event], 'resp_a']]) {
+      await assert.rejects(readResponseTerminal(interrupted(prefix), { cursor }), error => error === failure);
+      assert.deepEqual([cursor.response_id, cursor.sequence_number], [id, null]);
+    }
+    assert.equal(await readResponseTerminal([event], { cursor }), event.response);
+    assert.equal(cursor.sequence_number, 0);
   }
 });
