@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+rev744 登记后的两轮实机工具回填均在首条 HTTP 请求前遇到严格租约的 NVML 进程采样超时。每轮启动一个主包模型，测试进程、端口和锁均已清理。两份程序的登记后最终回答仍待实测。 [两次租约及客户端回包](evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json)
+
 Thor 已登记 rev744。主包和独立回退包随附的 Responses 客户端均从实际 HTTP 断流中续读了原工具调用。每包一次后台创建、一次按原 ID 续读、一次持久结果核对，共六条请求。设备登记期间模型启动 0 次，13 份客户与恢复状态复核通过。长稳入口的磁盘复检已通过。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)
 
 A07、A08、A12 与 Q01 新增后台工具响应的断连续读证据。主程序和独立回退程序各只创建一个作业，原连接中断后都从第 3 号事件继续，终态与持久对象中的工具 ID、参数和用量一致。源码与独立包也通过六版 SDK 的历史回包对照。首次回退启动遇到验收监控超时，清理后只补验回退程序。 [实机业务](evidence/serve-responses-stream-recovery-20261210/native.json) · [客户端用法](SDK_METHOD_COMPATIBILITY.md#按原响应-id-恢复中断的流)

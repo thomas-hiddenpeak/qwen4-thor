@@ -109,6 +109,45 @@ def verify_continuations(folder, installed, prior_requests, prior_responses):
     print(f"Verified two tool continuations returning installed revision {receipt['revision']}.")
 
 
+def verify_pending(folder, issued, packaged):
+    entry = issued['post_registration_tool_attempts']
+    body = (folder / entry['evidence']).read_bytes()
+    assert hashlib.sha256(body).hexdigest() == entry['sha256']
+    receipt = json.loads(body)
+    assert receipt['revision'] == issued['publication']['publication_revision']
+    assert receipt['status'] == entry['status'] == 'ENV_ABORT'
+    assert receipt['live_model_starts'] == entry['model_starts'] == 2
+    assert receipt['live_http_requests'] == receipt['live_tool_executions'] == receipt['live_final_answers'] == 0
+    assert receipt['fallback_started'] is False and receipt['installed_desired'] == 'STOPPED'
+    attempts = receipt['gpu_attempts']
+    assert [row['attempt'] for row in attempts] == ['01', '02']
+    for row in attempts:
+        assert row['status'] == 'ENV_ABORT' and row['model_starts'] == 1 and row['http_requests'] == 0
+        assert row['completed_queries'] + 1 == row['queries'] and row['timeout_seconds'] >= 5
+        assert all(row[k] is True for k in ('monitor_reaped', 'normal_stop', 'owned_processes_gone', 'ports_free', 'lease_released'))
+    cases = receipt['cpu_fixture']['cases']
+    assert cases.keys() == packaged['roles'].keys() and receipt['cpu_fixture']['gpu_actions'] == 0
+    for role, case in cases.items():
+        previous = packaged['roles'][role]
+        assert case['source_checkpoint'] == previous['checkpoint'] and case['call_id'] == previous['tool']['call_id']
+        assert case['requests'] == 1 and case['get_requests'] == case['automatic_retries'] == 0 and case['answer'] is None
+        assert hashlib.sha256(case['exchange_raw'].encode()).hexdigest() == case['captured_request_sha256']
+        assert hashlib.sha256(case['execution_raw'].encode()).hexdigest() == case['execution_sha256']
+        execution = json.loads(case['execution_raw'])
+        assert execution['source'] == 'installed service-publication/policy.json'
+        assert execution['policy_manifest'] == issued['publication']['primary']
+        assert execution['name'] == previous['tool']['name'] == 'read_publication_revision'
+        row, = json.loads(case['exchange_raw'])
+        assert row['method'] == 'POST' and row['path'] == '/v1/responses' and row['status'] == case['http_status'] == 503
+        assert row['response']['error']['code'] == 'service_unavailable'
+        req = row['request']
+        assert req['previous_response_id'] == previous['checkpoint']['response_id']
+        item, = req['input']
+        assert item['type'] == 'function_call_output' and item['call_id'] == execution['call_id'] == case['call_id']
+        assert json.loads(item['output']) == execution['value'] == {'revision': receipt['revision']}
+    print('Verified two GPU environment aborts and two client-only HTTP 503 exchanges.')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run this verifier with Python assertions enabled.')
@@ -130,6 +169,11 @@ if __name__ == '__main__':
         assert original['binary'] == candidate['binary'] == row['binary']
         assert original['reader'] == candidate['reader'] == pair['files']['stream_client.mjs']
     print('Verified four interrupted background tool streams and twelve native HTTP requests.')
+    issue_file = args.evidence / 'issued.json'
+    if issue_file.is_file():
+        issue = json.loads(issue_file.read_bytes())
+        if 'post_registration_tool_attempts' in issue:
+            verify_pending(args.evidence, issue, after)
     if (args.evidence / 'followthrough.json').is_file():
         installed = json.loads((args.evidence / 'issued.json').read_bytes())['publication']
         verify_continuations(args.evidence, installed, first | second, original_ids | packaged_ids)

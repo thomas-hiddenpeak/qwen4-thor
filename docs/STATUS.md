@@ -1,5 +1,7 @@
 # 当前状态（2026-12-10）
 
+rev744 登记后的两轮实机工具回填均在首条 HTTP 请求前遇到严格租约的 NVML 进程采样超时。每轮启动一个主包模型，测试进程、端口和锁均已清理。两份程序的登记后最终回答仍待实测。 [两次租约及客户端回包](evidence/serve-responses-stream-recovery-20261210/followthrough-attempts.json)
+
 Thor 已登记 rev744。主包和独立回退包随附的 Responses 客户端均从实际 HTTP 断流中续读了原工具调用。每包一次后台创建、一次按原 ID 续读、一次持久结果核对，共六条请求。设备登记期间模型启动 0 次，13 份客户与恢复状态复核通过。 [随包实测](evidence/serve-responses-stream-recovery-20261210/packaged.json) · [发行与长稳交接](evidence/serve-responses-stream-recovery-20261210/issued.json)
 
 Responses 续读客户端已通过四种来源的相同回放。源码、独立归档、候选主包和独立回退包各完成 140 次 HTTP 交换。两份新服务包的原生程序分别与 rev742 的对应程序逐字节相同，均通过本包的停止态检查。 [分发与回退摘要](evidence/serve-responses-stream-recovery-20261210/distribution.json)

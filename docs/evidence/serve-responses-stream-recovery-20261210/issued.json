@@ -178,5 +178,14 @@
     "host_units_modified": false,
     "host_filter_installed": false,
     "actually_executed": false
+  },
+  "post_registration_tool_attempts": {
+    "evidence": "followthrough-attempts.json",
+    "sha256": "3a883892534face335c3adeba0d2afd63b9b33e2122f266d829e28d5a781a7a2",
+    "status": "ENV_ABORT",
+    "model_starts": 2,
+    "http_requests": 0,
+    "final_answers": 0,
+    "cpu_fixture_http_503_cases": 2
   }
 }
