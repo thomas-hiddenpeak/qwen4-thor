@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+配额候选的主包与独立回退包均已封装。两份程序各实测默认和轻量容量，四份记录都能还原前驱。两份随包网关从保留的 86 个宿主源码文件重建，只更新了响应转发文件，二进制与实际 TLS 验证一致。两种轻量配置各完成一次真实生成。设备发行登记仍待完成。 [容量与回退](evidence/serve-client-rate-headers-20261211/packages.json) · [四组实测](evidence/serve-client-rate-headers-20261211/native-capacity.json)
+
 客户端 RPM、TPM 反馈已通过 Thor 上两份原生程序的 TLS 实测。客户 alpha 开始流式生成时余量为 3,799 token，结算后升至 3,887。其下一次推理收到 429，客户 beta 仍有自己的 6,000 token，并成功生成。两次模型启动共 12 次公开请求、4 次生成，设备保持 rev746。候选尚待随包发行。 [逐请求记录](evidence/serve-client-rate-headers-20261211/native-tls.json)
 
 已在 Thor 的 CPU 上验证客户端分钟配额响应头。固定长度响应返回结算后的余量，SSE 响应头计入在途预留。四版 Python SDK、两版 Node SDK 在旧版和候选上各发 18 次 HTTP 请求，均读到预期的模型列表和 429；只有候选给出了该客户的额度。8 项服务检查与 15 项原生网关检查通过。 [HTTP 对照](evidence/serve-client-rate-headers-20261211/sdk-http.json) · [CPU 验证](evidence/serve-client-rate-headers-20261211/cpu.json)

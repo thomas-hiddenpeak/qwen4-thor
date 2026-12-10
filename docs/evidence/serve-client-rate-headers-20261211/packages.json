@@ -1,0 +1,170 @@
+{
+  "programs": {
+    "primary": {
+      "manifest": "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+      "engine_manifest": "97710f26b98d06d8095fcb6a53262b018ded7d1fbd0e66dc411cbd31b8ed1dba",
+      "executable": "1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "source": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+      "protocol": "ccaf2d906f9ed6c3fa91799d5d09b073cb8804adfbb8c68380abb2a121625294",
+      "parent": "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+      "qualification_inputs": "34535afa93ab4e76c93b4e234a9939c96eec67c70e3c57bf34a0684ed11c7418",
+      "qualification_sha256": "86025048b99432204f8931d1751bbf921a7e620ac0fe6ad3f3aa4c2623a4e5d6",
+      "profile_digests": {
+        "primary": "425d46de58e43e13568da07b1287bb3baf8d15a20d65b0012a60dac338b07f05",
+        "light": "dc3696b53e31b000f1f64741a9d6649f8bec4b0edf56b19c2c8f585a8954d5e5"
+      },
+      "source_reader_sha256": "36f4e0e20900b364f722c259ae4d25149487645dda94fc5aba7e1a3ed33e3795",
+      "observed_capacities": 2,
+      "negative_controls": [
+        "primary/model_pid",
+        "primary/engine",
+        "primary/protocol",
+        "primary/lease_sha256",
+        "primary/retained_profile_sha256",
+        "primary/capabilities_sha256",
+        "primary/configuration_sha256",
+        "primary/sdk_sha256",
+        "primary/normalized_arguments",
+        "primary/lease_cleanup",
+        "primary/customer/revision",
+        "primary/customer/requests",
+        "primary/customer/generations",
+        "primary/customer/remaining",
+        "primary/customer/usage",
+        "primary/customer/source_receipt_sha256",
+        "primary/other-profile",
+        "primary/other-ingress",
+        "primary/absent-evidence",
+        "light/model_pid",
+        "light/engine",
+        "light/protocol",
+        "light/lease_sha256",
+        "light/retained_profile_sha256",
+        "light/capabilities_sha256",
+        "light/configuration_sha256",
+        "light/sdk_sha256",
+        "light/normalized_arguments",
+        "light/lease_cleanup",
+        "light/customer/revision",
+        "light/customer/requests",
+        "light/customer/generations",
+        "light/customer/remaining",
+        "light/customer/usage",
+        "light/customer/source_receipt_sha256",
+        "light/other-profile",
+        "light/other-ingress",
+        "light/absent-evidence"
+      ],
+      "governance_negative_controls": {
+        "primary": [
+          "unsettled_reset",
+          "policy_version",
+          "handoff",
+          "unrelated_quota"
+        ],
+        "light": [
+          "unsettled_reset",
+          "policy_version",
+          "handoff",
+          "unrelated_quota"
+        ]
+      },
+      "public_openapi_sha256": "e4c4ea964979e36e4c7ef64a1ec06d629c2b6b8a74b2bd055abb2cfa26130514",
+      "host_helpers": 86,
+      "model_assets": 223,
+      "retained_client_files": 13
+    },
+    "fallback": {
+      "manifest": "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51",
+      "engine_manifest": "6d1a3e9a78358ea1f89bd727c57540525e11a9e93ad1282d2c3777a07f5554ff",
+      "executable": "4ea7e42bb854e6081fd05d256f2bbeef2e331a1423fab0947df810202c447955",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "source": "c627047b9e8ae2ea10544dc8347462f94c8f9232",
+      "protocol": "5a61d75c306463086bad18aff094c9b663783519ab366b63d8f0ba7cf41689d6",
+      "parent": "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713",
+      "qualification_inputs": "dd17ed93056f0471d8e2cbc5ebd54bbd9f0118ffe358f7b3e9c2fa361da43724",
+      "qualification_sha256": "759e69f10212a3d3ed63495103295d815450272b0e0793578ee67609d30da621",
+      "profile_digests": {
+        "primary": "c904881e7f0da04b897fdf11e169617db9d59016057234afb790e7affbdc1d04",
+        "light": "8a56bb71e4b4cd82045ce31ee028cd32b34a39327d369aa8b10c97dd8b9650ca"
+      },
+      "source_reader_sha256": "36f4e0e20900b364f722c259ae4d25149487645dda94fc5aba7e1a3ed33e3795",
+      "observed_capacities": 2,
+      "negative_controls": [
+        "primary/model_pid",
+        "primary/engine",
+        "primary/protocol",
+        "primary/lease_sha256",
+        "primary/retained_profile_sha256",
+        "primary/capabilities_sha256",
+        "primary/configuration_sha256",
+        "primary/sdk_sha256",
+        "primary/normalized_arguments",
+        "primary/lease_cleanup",
+        "primary/customer/revision",
+        "primary/customer/requests",
+        "primary/customer/generations",
+        "primary/customer/remaining",
+        "primary/customer/usage",
+        "primary/customer/source_receipt_sha256",
+        "primary/other-profile",
+        "primary/other-ingress",
+        "primary/absent-evidence",
+        "light/model_pid",
+        "light/engine",
+        "light/protocol",
+        "light/lease_sha256",
+        "light/retained_profile_sha256",
+        "light/capabilities_sha256",
+        "light/configuration_sha256",
+        "light/sdk_sha256",
+        "light/normalized_arguments",
+        "light/lease_cleanup",
+        "light/customer/revision",
+        "light/customer/requests",
+        "light/customer/generations",
+        "light/customer/remaining",
+        "light/customer/usage",
+        "light/customer/source_receipt_sha256",
+        "light/other-profile",
+        "light/other-ingress",
+        "light/absent-evidence"
+      ],
+      "governance_negative_controls": {
+        "primary": [
+          "unsettled_reset",
+          "policy_version",
+          "handoff",
+          "unrelated_quota"
+        ],
+        "light": [
+          "unsettled_reset",
+          "policy_version",
+          "handoff",
+          "unrelated_quota"
+        ]
+      },
+      "public_openapi_sha256": "e4c4ea964979e36e4c7ef64a1ec06d629c2b6b8a74b2bd055abb2cfa26130514",
+      "host_helpers": 86,
+      "model_assets": 223,
+      "retained_client_files": 13
+    }
+  },
+  "native_sources": {
+    "source": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+    "previous_native": "3b1d4238b8272fbbbf9d569d56357c907ae3b1a0421e0c484542b5e48c8f33ed",
+    "new_native": "e793aba7293aa063319d939bded5331d60dfc6922fc4bb9bf25d82b9361fdfc2",
+    "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+    "previous_ingress": "0765a76cd105607ce019d6c8b335705d8e5ab33473f2bfb6f8233c1c0df72f91",
+    "sources": 86,
+    "changed": {
+      "src/service/ingress_transport.cpp": {
+        "previous": "5b8c935137df7251fa6a030c2471fd40a26cf5aca8770782d64d5d1bba88b7ff",
+        "new": "d10f4d4ad1d7ec08fd5db7c65584f80101cd06ccc485e2dc9cd0f70cc377b4d8"
+      }
+    },
+    "byte_identical_to_both_tested": true
+  },
+  "scope": "Two sealed candidate packages. The capabilities, quotas, gates, and rollback profile records were validated on Thor."
+}

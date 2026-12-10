@@ -28652,7 +28652,7 @@
       "A01",
       "A12"
     ],
-    "state": "native_tls_tested_on_both_programs_packaged_delivery_pending",
+    "state": "both_service_packages_sealed_managed_acceptance_pending",
     "baseline_commit": "ea4302e6b13ab125e8ad3d4d8657053cd85199ea",
     "host_cases": 8,
     "native_gateway_cases": 15,
@@ -28663,11 +28663,15 @@
       "evidence/serve-client-rate-headers-20261211/cpu.json",
       "evidence/serve-client-rate-headers-20261211/sdk-http.json",
       "evidence/serve-client-rate-headers-20261211/native-tls.json",
-      "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json"
+      "evidence/serve-client-rate-headers-20261211/native-fallback-restore.json",
+      "evidence/serve-client-rate-headers-20261211/packages.json",
+      "evidence/serve-client-rate-headers-20261211/native-capacity.json"
     ],
     "native_model_starts": 2,
     "native_generations": 4,
     "native_http_requests": 12,
-    "registered_revision_at_test": 746
+    "registered_revision_at_test": 746,
+    "capacity_runs": 4,
+    "qualification_counterexamples": 92
   }
 }
