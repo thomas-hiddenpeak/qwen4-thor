@@ -32,6 +32,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iterator>
 #include <optional>
@@ -647,6 +648,120 @@ Q4T_TEST(chatkit_browser_thread_headers_follow_public_status_and_title) {
   Q4T_CHECK(closed.Find("status")->GetString("type") == "closed" &&
             closed.Find("status")->GetString("reason") == "Finished review");
   return true;
+}
+
+Q4T_TEST(chatkit_history_pages_match_browser_store_cursors) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto access = Access();
+  const auto session = Create(objects, access, 100);
+  chatkit_detail::Grant grant;
+  Q4T_CHECK(session.ok() &&
+            chatkit_detail::Redeem(objects, access,
+                                   session.value.GetString("client_secret"),
+                                   std::time(nullptr), &grant).ok());
+  const auto workflow =
+      grant.data.Find("session")->Find("workflow")->GetString("id");
+  const std::string thread_id = "cthr_page_102";
+  auto items = Array();
+  std::vector<ObjectRequest> writes;
+  const auto start = std::time(nullptr) - 103;
+  for (int i = 0; i < 103; ++i) {
+    auto item = Object({{"id", String(std::format("ci_page_{:03}", i))},
+                        {"thread_id", String(thread_id)},
+                        {"object", String("chatkit.thread_item")},
+                        {"created_at", Number(start + i)},
+                        {"type", String("chatkit.assistant_message")},
+                        {"content", Array()}});
+    if (i == 0 || i == 19) {
+      Set(&item, "type", String(i == 0 ? "hidden_context_item"
+                                       : "chatkit.hidden_context_item"));
+      Set(&item, "content", Object({{"phase", String("paging fixture")}}));
+    } else if (i == 1 || i == 100) {
+      Set(&item, "type", String(i == 1 ? "chatkit.sdk_hidden_context"
+                                       : "sdk_hidden_context"));
+      Set(&item, "content", String("paging fixture"));
+    }
+    items.array.push_back(std::move(item));
+    ObjectRequest write;
+    write.kind = ObjectKind::kChatKitThread;
+    write.operation = ObjectOperation::kPut;
+    write.scope = access.scope;
+    write.id = std::format("cthr_page_{:03}", i);
+    write.created_at = start + i;
+    auto thread = Object({{"id", String(write.id)}, {"user", String("reader")},
+                          {"object", String("chatkit.thread")},
+                          {"created_at", Number(write.created_at)},
+                          {"status", Object({{"type", String("active")}})},
+                          {"title", {}}});
+    write.data = Object({{"thread", std::move(thread)}, {"items", Array()},
+                         {"workflow", String(workflow)},
+                         {"created_by", String(grant.session)}});
+    writes.push_back(std::move(write));
+  }
+  Set(&writes.back().data, "items", std::move(items));
+  Q4T_CHECK(objects.ExecuteBatch(writes, access.deadline).ok());
+
+  const auto file = std::filesystem::path(__FILE__).parent_path() /
+                    "fixtures/chatkit_browser_history_pages.json";
+  std::ifstream input(file);
+  const std::string bytes{std::istreambuf_iterator<char>(input), {}};
+  Json cases;
+  Q4T_CHECK(io::ParseJson(bytes, &cases, true) && cases.object.size() == 9);
+  bool matched = true;
+  for (const auto& [name, expected] : cases.object) {
+    const auto operation = expected.GetString("operation");
+    const auto& params = *expected.Find("params");
+    const auto request =
+        Object({{"type", String(operation)}, {"params", params}});
+    ChatPlanError error;
+    if (!ValidateChatKitBrowserRequest(request, &error)) {
+      std::fprintf(stderr, "%s: browser request rejected at %s\n",
+                   name.c_str(), error.param.c_str());
+      matched = false;
+      continue;
+    }
+    const auto result = chatkit_detail::BrowserOperation(
+        objects, Access(), grant, operation, params);
+    if (!result.ok()) {
+      std::fprintf(stderr, "%s: browser returned %d\n", name.c_str(),
+                   result.http_status);
+      matched = false;
+      continue;
+    }
+    const auto& page = operation == "threads.get_by_id"
+                           ? *result.value.Find("items")
+                           : result.value;
+    const auto* rows = page.GetArray("data");
+    Q4T_CHECK(rows);
+    auto ids = Array();
+    for (const auto& row : rows->array) ids.array.push_back(*row.Find("id"));
+    if (OutputJson(ids) != OutputJson(*expected.Find("ids")) ||
+        page.GetBool("has_more") != expected.GetBool("has_more") ||
+        page.Has("after") != !expected.Find("after")->IsNull() ||
+        page.GetString("after") != expected.GetString("after")) {
+      std::fprintf(stderr, "%s: received %zu visible rows, cursor %s\n",
+                   name.c_str(), ids.array.size(),
+                   page.GetString("after").c_str());
+      matched = false;
+    }
+  }
+  const auto route = "/v1/chatkit/threads/" + thread_id + "/items";
+  const auto first =
+      HandleChatKit(objects, Access(), "GET", route + "?order=asc&limit=3", "");
+  Q4T_CHECK(first.ok() && first.value.GetBool("has_more") &&
+            first.value.GetString("first_id") == "ci_page_002" &&
+            first.value.GetString("last_id") == "ci_page_004");
+  Q4T_CHECK(HandleChatKit(objects, Access(), "GET", route + "?limit=101", "")
+                .http_status == 400);
+  ObjectRequest read;
+  read.kind = ObjectKind::kChatKitThread;
+  read.scope = access.scope;
+  read.id = thread_id;
+  const auto stored = objects.Execute(read, Access().deadline);
+  Q4T_CHECK(stored.ok() && stored.value.Find("data")->GetArray("items")
+                               ->array.size() == 103);
+  return matched;
 }
 
 Q4T_TEST(chatkit_browser_page_defaults_and_management_zero_are_distinct) {

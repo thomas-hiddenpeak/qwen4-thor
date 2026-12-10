@@ -106,6 +106,11 @@ ObjectReply PageAssistantRows(const Json& messages, const Json& page,
   const auto limit = page.GetInt("limit", 20);
   if (limit < (allow_empty_page ? 0 : 1) || limit > 100)
     return Invalid(allow_empty_page ? "Expected 0 to 100" : "Expected 1 to 100", "limit");
+  return PageRowsByCursor(messages, page, static_cast<std::size_t>(limit));
+}
+
+ObjectReply PageRowsByCursor(const Json& messages, const Json& page,
+                             std::size_t limit) {
   if (page.Has("after") && page.Has("before"))
     return Invalid("Choose one cursor", "before");
   std::vector<const Json*> rows;
@@ -128,7 +133,7 @@ ObjectReply PageAssistantRows(const Json& messages, const Json& page,
     else
       end = it;
   }
-  const bool more = end - begin > limit;
+  const bool more = static_cast<std::size_t>(end - begin) > limit;
   if (more) {
     if (page.Has("before"))
       begin = end - limit;

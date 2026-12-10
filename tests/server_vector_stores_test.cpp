@@ -3,13 +3,16 @@
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
+#include <future>
 #include <numeric>
 #include <thread>
 
 #include "../src/server/object_protocol.h"
 #include "q4t/server/files.h"
+#include "q4t/server/lifetime.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/test.h"
+#include "support/object_worker.h"
 
 namespace {
 using namespace q4t::server;
@@ -124,9 +127,59 @@ struct Injection {
 };
 }  // namespace
 
+Q4T_TEST(vector_fixtures_wait_for_previous_child_before_first_write) {
+  Fixture prior, next;
+  ScopeExit restore([] { detail::DeferGrammarReapingForTesting(false); });
+  {
+    auto objects = q4t::test::OpenFixtureObjectStore(prior.options);
+    Q4T_CHECK(Ok(Health(*objects)));
+    detail::DeferGrammarReapingForTesting(true);
+  }
+  const auto deadline = Clock::now() + 3s;
+  std::unique_ptr<ObjectStore> immediate;
+  do {
+    immediate = std::make_unique<ObjectStore>(next.options);
+    if (immediate->Health().state != "controller_owned") break;
+    immediate.reset();
+    std::this_thread::sleep_for(1ms);
+  } while (Clock::now() < deadline);
+  Q4T_CHECK(immediate &&
+            detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects));
+  const auto refused = VectorStores(*immediate).Create(Access(), Object());
+  Q4T_CHECK(refused.http_status == 503 &&
+            refused.code == "object_cleanup_pending" && !refused.commit_unknown);
+  immediate.reset();
+
+  bool timed_out = false;
+  try {
+    q4t::test::OpenFixtureObjectStore(next.options, Clock::now() + 20ms);
+  } catch (const std::runtime_error& error) {
+    timed_out = std::string_view(error.what()) ==
+                "previous object fixture still owns its worker";
+  }
+  Q4T_CHECK(timed_out);
+  auto opening = std::async(std::launch::async, [&] {
+    return q4t::test::OpenFixtureObjectStore(next.options);
+  });
+  const auto waiting = opening.wait_for(30ms);
+  detail::DeferGrammarReapingForTesting(false);
+  auto objects = opening.get();
+  Q4T_CHECK(waiting == std::future_status::timeout);
+  VectorStores stores(*objects);
+  const auto created = stores.Create(Access(), Object());
+  Q4T_CHECK(Ok(created));
+  const auto listed = stores.List(Access(), {});
+  const auto* rows = listed.value.GetArray("data");
+  Q4T_CHECK(Ok(listed) && rows && rows->array.size() == 1 &&
+            rows->array.front().GetString("id") ==
+                created.value.GetString("id"));
+  return true;
+}
+
 Q4T_TEST(vector_stores_create_contract_scope_and_atomic_source_validation) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto file = Upload(objects), other = Upload(objects, "client:other");
   auto body = Object(
@@ -169,12 +222,14 @@ Q4T_TEST(vector_stores_quota_rejection_never_publishes_partial_members) {
   std::string file;
   int64_t count;
   {
-    ObjectStore objects(fixture.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+    auto& objects = *store_owner;
     file = Upload(objects);
     count = Health(objects).value.GetInt("objects");
   }
   fixture.options.max_client_objects = count + 1;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   auto reply =
       stores.Create(Access(), Object({{"file_ids", Array({String(file)})}}));
@@ -189,7 +244,8 @@ Q4T_TEST(vector_stores_quota_rejection_never_publishes_partial_members) {
 Q4T_TEST(
     vector_stores_concurrent_attach_preserves_counts_and_independent_jobs) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores), a = Upload(objects), b = Upload(objects);
   ObjectReply first, second;
@@ -209,7 +265,8 @@ Q4T_TEST(
 
 Q4T_TEST(vector_stores_file_pagination_attributes_and_terminal_counts) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores), a = Upload(objects), b = Upload(objects);
   Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(a))) &&
@@ -257,7 +314,8 @@ Q4T_TEST(
   InputSnapshotRef reference;
   VectorIndexIdentity identity;
   {
-    ObjectStore objects(fixture.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+    auto& objects = *store_owner;
     VectorStores stores(objects);
     file = Upload(objects);
     id = Create(stores);
@@ -277,7 +335,8 @@ Q4T_TEST(
               root.value.GetInt("usage_bytes") > 251 &&
               Scan(objects).array.empty());
   }
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   InputSnapshotStore snapshots(objects);
   VectorIndex index;
@@ -298,7 +357,8 @@ Q4T_TEST(
 
 Q4T_TEST(vector_stores_detach_and_reattach_rejects_stale_executor) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores), file = Upload(objects);
   Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(file))));
@@ -316,7 +376,8 @@ Q4T_TEST(vector_stores_detach_and_reattach_rejects_stale_executor) {
 
 Q4T_TEST(vector_stores_deleted_source_cannot_be_loaded_or_published) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores), file = Upload(objects);
   Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(file))));
@@ -338,14 +399,16 @@ Q4T_TEST(
   std::string id, file;
   VectorIngestionClaim claim;
   {
-    ObjectStore objects(fixture.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+    auto& objects = *store_owner;
     VectorStores stores(objects);
     id = Create(stores);
     file = Upload(objects);
     Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(file))));
     Q4T_CHECK(Ok(stores.Claim(Access(), id, file, "worker:one", 1, &claim)));
   }
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto end = Clock::now() + 2s;
   while (std::time(nullptr) < claim.deadline_at && Clock::now() < end)
@@ -374,7 +437,8 @@ Q4T_TEST(
   Fixture first;
   {
     Injection injection("--q4t-object-worker-application-lost-ack");
-    ObjectStore objects(first.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(first.options);
+    auto& objects = *store_owner;
     VectorStores stores(objects);
     // The worker suppresses the receipt only after committing. Reads and
     // cold starts within these operations use the normal storage deadline.
@@ -388,14 +452,16 @@ Q4T_TEST(
   Fixture second;
   std::string id, file;
   {
-    ObjectStore objects(second.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(second.options);
+    auto& objects = *store_owner;
     VectorStores stores(objects);
     id = Create(stores);
     file = Upload(objects);
     Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(file))));
   }
   Injection injection("--q4t-object-worker-application-lost-ack");
-  ObjectStore objects(second.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(second.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   VectorIngestionClaim claim;
   const auto reply = stores.Claim(Access(), id, file, "executor", 60, &claim);
@@ -415,7 +481,8 @@ Q4T_TEST(vector_stores_expiration_policy_public_projection) {
   const auto policy =
       Object({{"anchor", String("last_active_at")}, {"days", Number(3)}});
   {
-    ObjectStore objects(fixture.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+    auto& objects = *store_owner;
     VectorStores stores(objects);
     const auto invalid =
         stores.Create(Access(), Object({{"expires_after", Json()}}));
@@ -433,7 +500,8 @@ Q4T_TEST(vector_stores_expiration_policy_public_projection) {
                   updated.value.GetInt("last_active_at") + 3 * 86400);
   }
   {
-    ObjectStore objects(fixture.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+    auto& objects = *store_owner;
     VectorStores stores(objects);
     const auto fetched = stores.Retrieve(Access(), id);
     Q4T_CHECK(Ok(fetched) &&
@@ -448,7 +516,8 @@ Q4T_TEST(vector_stores_expiration_policy_public_projection) {
               Field(Field(persisted.value, "data"), "vector_store")
                   .Find("expires_after")->IsNull());
   }
-  ObjectStore reopened(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& reopened = *store_owner;
   VectorStores stores(reopened);
   const auto fetched = stores.Retrieve(Access(), id);
   Q4T_CHECK(Ok(fetched) && !fetched.value.Has("expires_after"));
@@ -462,7 +531,8 @@ Q4T_TEST(vector_stores_expiration_policy_public_projection) {
 
 Q4T_TEST(vector_stores_expiry_releases_dependencies_without_resurrection) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores);
   auto original = Raw(objects, ObjectKind::kVectorStore, id);
@@ -514,7 +584,8 @@ Q4T_TEST(vector_stores_expiry_releases_dependencies_without_resurrection) {
 
 Q4T_TEST(vector_stores_foreign_or_wrong_index_never_marks_file_ready) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores), file = Upload(objects);
   Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(file))));
@@ -549,20 +620,23 @@ Q4T_TEST(vector_stores_foreign_or_wrong_index_never_marks_file_ready) {
 
 Q4T_TEST(vector_stores_cancellation_and_corruption_remain_local) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   auto cancelled = Access();
   cancelled.cancelled = [] { return true; };
   Q4T_CHECK(stores.Create(cancelled, Object()).http_status == 499);
-  Q4T_CHECK(stores.List(Access(), {}).value.GetArray("data")->array.empty());
+  const auto listed = stores.List(Access(), {});
+  const auto* items = listed.value.GetArray("data");
+  Q4T_CHECK(Ok(listed) && items && items->array.empty());
   const auto id = Create(stores), file = Upload(objects);
   Q4T_CHECK(Ok(stores.Attach(Access(), id, AttachInput(file))));
   VectorIngestionClaim claim;
   Q4T_CHECK(Ok(stores.Claim(Access(), id, file, "executor", 60, &claim)));
   Q4T_CHECK(Ok(stores.Cancel(Access(), claim)));
-  Q4T_CHECK(stores.Retrieve(Access(), id)
-                .value.Find("file_counts")
-                ->GetInt("cancelled") == 1);
+  const auto retrieved = stores.Retrieve(Access(), id);
+  const auto* counts = retrieved.value.Find("file_counts");
+  Q4T_CHECK(Ok(retrieved) && counts && counts->GetInt("cancelled") == 1);
   auto raw = Raw(objects, ObjectKind::kVectorStore, id);
   ObjectRequest write;
   write.operation = ObjectOperation::kPut;
@@ -581,7 +655,8 @@ Q4T_TEST(vector_stores_cancellation_and_corruption_remain_local) {
 
 Q4T_TEST(vector_stores_expired_queued_job_finishes_without_model_execution) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   VectorStores stores(objects);
   const auto id = Create(stores);
   for (int mode = 0; mode < 2; ++mode) {

@@ -621,12 +621,28 @@ io::Json ActionSender(io::Json item) {
   return ProjectItem(std::move(item), false);
 }
 
+bool IsHiddenItem(const io::Json& item) {
+  const auto type = item.GetString("type");
+  std::string_view name = type;
+  if (name.starts_with("chatkit.")) name.remove_prefix(8);
+  return name == "hidden_context_item" || name == "sdk_hidden_context";
+}
+
 io::Json BrowserPage(io::Json rows, bool has_more) {
   auto page =
       Object({{"data", std::move(rows)}, {"has_more", Boolean(has_more)}});
   if (has_more)
     Set(&page, "after",
         String(page.GetArray("data")->array.back().GetString("id")));
+  return page;
+}
+
+io::Json BrowserItemPage(io::Json items, bool has_more) {
+  // The cursor names the last stored item, even on an entirely hidden page.
+  auto page = BrowserPage(std::move(items), has_more);
+  auto& rows = Field(page, "data").array;
+  std::erase_if(rows, IsHiddenItem);
+  for (auto& item : rows) item = ClientItem(std::move(item));
   return page;
 }
 
@@ -644,7 +660,7 @@ io::Json ClientThread(const io::Json& thread, const io::Json* stored_items,
   if (stored_items) {
     for (const auto& item : stored_items->array) {
       if (items.array.size() == 20) break;
-      items.array.push_back(ClientItem(item));
+      items.array.push_back(item);
     }
   }
   const bool more =
@@ -658,7 +674,7 @@ io::Json ClientThread(const io::Json& thread, const io::Json* stored_items,
               {"created_at", String(Date(thread.GetInt("created_at")))},
               {"status", std::move(status)},
               {"metadata", Object()},
-              {"items", BrowserPage(std::move(items), more)}});
+              {"items", BrowserItemPage(std::move(items), more)}});
   if (Nonnull(thread, "title")) Set(&result, "title", *thread.Find("title"));
   if (image_domains && image_domains->IsArray())
     Set(&result, "allowed_image_domains", *image_domains);

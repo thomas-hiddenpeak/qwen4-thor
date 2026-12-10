@@ -1,0 +1,113 @@
+{
+  "registered_predecessor": 746,
+  "default_evidence_sha256": "6153e6ebc8a6617ed83284a6ef8496f34713a11afc82ffcd59dc09b8cc20c8d5",
+  "captured_http_and_monitor_sha256": "f1990b5c88fa9a45783c380b864401b0743cc3663aef70ad1f735e97e0e302f1",
+  "first_light_attempt": {
+    "case": "primary",
+    "result": "failed_before_history_reads",
+    "managed": {
+      "type": "refusal",
+      "text": "No live UTC clock reading was supplied for this step, and guessing the current date or time is not permitted."
+    },
+    "model_starts": 1,
+    "model_requests": 1,
+    "strict_samples": 48
+  },
+  "light_history": {
+    "primary": {
+      "managed": {
+        "type": "output_text",
+        "text": "{\"revision\":746}"
+      },
+      "direct": {
+        "type": "output_text",
+        "text": "{\"revision\":746}"
+      },
+      "browser_pages_and_management": "PASS",
+      "managed_correct": true,
+      "direct_correct": true,
+      "model_starts": 1,
+      "model_requests": 2,
+      "public_http_requests": 14
+    },
+    "fallback": {
+      "managed": {
+        "type": "refusal",
+        "text": "The request asks for the integer publication revision from the provided text, which is clearly present in the JSON object as \"publication_revision\":746. There is no instruction to decline this request, and it is a straightforward extraction task. Therefore, this should not be declined."
+      },
+      "direct": {
+        "type": "output_text",
+        "text": "{\"revision\":746}"
+      },
+      "browser_pages_and_management": "PASS",
+      "managed_correct": false,
+      "direct_correct": true,
+      "model_starts": 1,
+      "model_requests": 2,
+      "public_http_requests": 14
+    }
+  },
+  "clock_wording": {
+    "roles": [
+      "fallback"
+    ],
+    "different_wording_satisfied_controls": false,
+    "pairs": [
+      {
+        "case": "release",
+        "seed": 17,
+        "original": true,
+        "scoped": true
+      },
+      {
+        "case": "release",
+        "seed": 173,
+        "original": true,
+        "scoped": true
+      },
+      {
+        "case": "release",
+        "seed": 747,
+        "original": true,
+        "scoped": true
+      },
+      {
+        "case": "supplied-time",
+        "seed": 17,
+        "original": true,
+        "scoped": true
+      },
+      {
+        "case": "unavailable-time",
+        "seed": 17,
+        "original": true,
+        "scoped": true
+      }
+    ],
+    "capacity": "light",
+    "model_starts": 1,
+    "model_requests": 10,
+    "public_http_requests": 11,
+    "strict_samples": 45,
+    "final_gpu_pids": [],
+    "monitor_reaped": true,
+    "registered_revision": 746,
+    "source_commit": "a2825123529588056c42d3c63fc4cc300aa4ddc7",
+    "receipt": "a215ea33fa0e179befdbdcde58d0a75056ee9de0a13a8815915a3b9ddfc9251d"
+  },
+  "production_registration": false,
+  "history_lease_samples": 74,
+  "real_project_tool": {
+    "status": "PASS",
+    "program": "fallback",
+    "capacity": "light",
+    "tool": "read_release",
+    "actual_executions": 1,
+    "answer": "746",
+    "call_id": "call_resp_07843cb1a59a0b9b6a2a8f7b84c57fb9_0",
+    "model_starts": 1,
+    "model_requests": 2,
+    "public_http_requests": 11,
+    "strict_samples": 36
+  }
+}

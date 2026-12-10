@@ -182,7 +182,12 @@
         "evidence/serve-responses-interpreter-visibility-20261209/source.json",
         "evidence/serve-responses-interpreter-visibility-20261209/business.json",
         "evidence/serve-responses-interpreter-visibility-20261209/native.json",
-        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json"
+        "evidence/serve-responses-interpreter-visibility-20261209/additional-capacities.json",
+        "evidence/serve-chatkit-history-pages-20261211/receipt.json",
+        "evidence/serve-chatkit-history-pages-20261211/device.json",
+        "evidence/serve-chatkit-history-pages-20261211/light.json",
+        "evidence/serve-chatkit-history-pages-20261211/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/managed.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -4914,7 +4919,12 @@
         "evidence/serve-web-search-image-results-20261209/additional-capacities.json",
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
-        "evidence/serve-web-search-image-results-20261209/packages.json"
+        "evidence/serve-web-search-image-results-20261209/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/receipt.json",
+        "evidence/serve-chatkit-history-pages-20261211/device.json",
+        "evidence/serve-chatkit-history-pages-20261211/light.json",
+        "evidence/serve-chatkit-history-pages-20261211/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/managed.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10876,7 +10886,12 @@
         "evidence/serve-web-search-image-results-20261209/additional-capacities.json",
         "evidence/serve-web-search-image-results-20261209/default-business.json",
         "evidence/serve-web-search-image-results-20261209/managed.json",
-        "evidence/serve-web-search-image-results-20261209/packages.json"
+        "evidence/serve-web-search-image-results-20261209/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/receipt.json",
+        "evidence/serve-chatkit-history-pages-20261211/device.json",
+        "evidence/serve-chatkit-history-pages-20261211/light.json",
+        "evidence/serve-chatkit-history-pages-20261211/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/managed.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16277,7 +16292,11 @@
         "evidence/serve-chat-audio-history-parts-20261205/business.json",
         "evidence/serve-chat-media-source-errors-20261207/business.json",
         "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
-        "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json"
+        "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json",
+        "evidence/serve-chatkit-history-pages-20261211/device.json",
+        "evidence/serve-chatkit-history-pages-20261211/light.json",
+        "evidence/serve-chatkit-history-pages-20261211/packages.json",
+        "evidence/serve-chatkit-history-pages-20261211/managed.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -18196,6 +18215,7 @@
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chatkit-history-pages-20261211/fallback-source.json",
         "evidence/serve-responses-stored-terminal-20261211/issued.json",
         "evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json",
         "evidence/serve-responses-stored-terminal-20261211/followthrough.json",
@@ -20853,6 +20873,14 @@
         "binary_sha256": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-responses-stream-recovery-20261210/issued.json"
+      },
+      "chatkit_history_pages_rollback_source_20261211": {
+        "state": "restored_in_isolated_repository",
+        "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+        "restored": "5787ce3a46aab0a2a7c8bd6d2be2d1c00253a393",
+        "source_files": 1124,
+        "bundle_bytes": 33362,
+        "evidence": "evidence/serve-chatkit-history-pages-20261211/fallback-source.json"
       }
     },
     {
@@ -28584,6 +28612,36 @@
     "physical_registration": true,
     "publication_revision": 740,
     "issuance": "evidence/serve-chatkit-content-terminal-20261209/issued.json"
+  },
+  "chatkit_history_pages_20261211": {
+    "tasks": [
+      "A01",
+      "A08",
+      "A12"
+    ],
+    "state": "both_sealed_services_verified_real_project_tools_and_history_model_refusals_retained_unissued",
+    "official_reference": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+    "official_browser_reads": 9,
+    "native_history_checks": 5,
+    "public_schema_checks": 8,
+    "cpu_http_capture": "evidence/serve-chatkit-history-pages-20261211/receipt.json",
+    "model_starts": 0,
+    "device": "evidence/serve-chatkit-history-pages-20261211/device.json",
+    "real_model_starts": 2,
+    "sdk_business_requests": 24,
+    "public_http_requests": 26,
+    "measured_predecessor": 746,
+    "light_capacity": "evidence/serve-chatkit-history-pages-20261211/light.json",
+    "light_managed_structured_refusals": 2,
+    "light_fallback_real_release_tool_executions": 1,
+    "clock_wording_fixed_seed_pairs": 5,
+    "clock_wording_changed": false,
+    "capacity_and_rollback_records": "evidence/serve-chatkit-history-pages-20261211/packages.json",
+    "managed_service_evidence": "evidence/serve-chatkit-history-pages-20261211/managed.json",
+    "managed_model_starts": 2,
+    "managed_model_requests": 4,
+    "managed_public_requests": 14,
+    "registered": false
   },
   "client_minute_quota_headers_20261211": {
     "tasks": [

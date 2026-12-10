@@ -243,13 +243,15 @@ Q4T_TEST(vector_index_snapshot_bytes_and_scope_survive_worker_restart) {
   InputSnapshotRef reference;
   InputSnapshotHold hold;
   {
-    ObjectStore objects(fixture.options);
+    auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+    auto& objects = *store_owner;
     InputSnapshotStore snapshots(objects);
     Q4T_CHECK(
         SaveVectorIndex(snapshots, Access(), original, 60, &reference, &hold)
             .ok());
   }
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   InputSnapshotStore snapshots(objects);
   VectorIndex restored;
   Q4T_CHECK(ReadVectorIndex(snapshots, Access(), reference, original.identity,
@@ -281,7 +283,8 @@ Q4T_TEST(vector_index_snapshot_bytes_and_scope_survive_worker_restart) {
 Q4T_TEST(vector_index_snapshot_unknown_commit_keeps_original_identity) {
   Fixture fixture;
   Injection injection("--q4t-object-worker-snapshot-lost-ack");
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   InputSnapshotStore snapshots(objects);
   const auto original = Index();
   InputSnapshotRef reference;
@@ -326,7 +329,8 @@ Q4T_TEST(vector_index_snapshot_unknown_commit_keeps_original_identity) {
 
 Q4T_TEST(vector_index_invalid_or_cancelled_write_publishes_nothing) {
   Fixture fixture;
-  ObjectStore objects(fixture.options);
+  auto store_owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *store_owner;
   InputSnapshotStore snapshots(objects);
   auto index = Index();
   InputSnapshotRef reference;

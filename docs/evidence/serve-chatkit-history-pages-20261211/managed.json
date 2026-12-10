@@ -1,0 +1,99 @@
+{
+  "scope": "Both sealed packages served the real project tool through their native packaged guardian, controller and ingress.",
+  "packages_sha256": "8d8953328dbe56810218cc76e61fa9eddcefe87bd0e34ad691f8856c012cff15",
+  "captured_sha256": "4a1e4141bb0b308bff6f9ce4f44f46f75055a3c4e92921c6d459661dc7aea21d",
+  "revision": 746,
+  "registered_predecessor_sha256": "322854185c1ee556d25cbde94f4f44f6dce9b171ed4be3ecdd5d53ae58cd1a9f",
+  "protected_files": 20,
+  "model_starts": 2,
+  "model_requests": 4,
+  "http_requests": 14,
+  "strict_samples": 322,
+  "cases": {
+    "fallback": {
+      "package": "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713",
+      "binary": "66b07c85bddd8e28f399f44def8b978865576c2ab51a7b48b4d9399cea98e8e5",
+      "sdk": "7.47.0",
+      "workflow_sdk": "7.47.0",
+      "model_pid": 3479939,
+      "model_generation": 1,
+      "reached_business_ready": true,
+      "earned_release_sha256": "322854185c1ee556d25cbde94f4f44f6dce9b171ed4be3ecdd5d53ae58cd1a9f",
+      "thread": "cthr_c542b3be16d575e39fa142edbe48fc9d",
+      "call": "call_resp_0907b306c661b722c15ee53c26d36272_0",
+      "call_item": "fc_88873b3dffbb790a46294098a29925f3",
+      "assistant": "msg_a7ab3c8d0838c693d3f6204a79999131",
+      "tool_runs": 1,
+      "answer": "{\"revision\":746}",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "http_statuses": [
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        404
+      ],
+      "ports_free": true,
+      "normal_stop": true,
+      "owned_pids_gone": true,
+      "normal_service_entry": "q4t service run",
+      "cleanup_sha256": "7ff2733d959aa226d3e43d3ee9a49cd0a06bf8d80f8f139271027a73c0b0e79b"
+    },
+    "primary": {
+      "package": "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+      "binary": "01f8de8f895965a7532485f0f1ab1456c6ade0cd4ad8ff617aad904cf2d1deab",
+      "sdk": "6.34.0",
+      "workflow_sdk": "7.47.0",
+      "model_pid": 3481091,
+      "model_generation": 1,
+      "reached_business_ready": true,
+      "earned_release_sha256": "322854185c1ee556d25cbde94f4f44f6dce9b171ed4be3ecdd5d53ae58cd1a9f",
+      "thread": "cthr_7fb121e3c22623c6b1f12032d80f81ff",
+      "call": "call_resp_eebb5fbf24f96493c6fe60988705f932_0",
+      "call_item": "fc_526575aad9545b15473067c01ac5ac76",
+      "assistant": "msg_aace8fe97cc0207c571608c405a5450c",
+      "tool_runs": 1,
+      "answer": "{\"revision\":746}",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "http_statuses": [
+        201,
+        200,
+        200,
+        200,
+        200,
+        200,
+        404
+      ],
+      "ports_free": true,
+      "normal_stop": true,
+      "owned_pids_gone": true,
+      "normal_service_entry": "q4t service run",
+      "cleanup_sha256": "caad0d83e9637db9d8396a7c66b3482f91a4845bbfa2c8d10fd4a5b1444e3f1e"
+    }
+  },
+  "issued": false
+}

@@ -411,6 +411,13 @@ jobs:
           tools.serve_protocol.test_http_errors
           tools.serve_responses.test_chatkit_browser_outputs
           tools.serve_responses.test_stream_media_contract
+      - name: Replay ChatKit browser and project history pages
+        run: |
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_device.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_light.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_packages.py
+          python3 -IB docs/evidence/serve-chatkit-history-pages-20261211/verify_managed.py
       - name: Check Chat citations, tool responses and stream readers
         run: >-
           build/public-host/schema-venv/bin/python -B -m unittest

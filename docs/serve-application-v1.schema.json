@@ -30669,7 +30669,6 @@
           "$ref": "#/$defs/chatkit_browser_input_22",
           "default": 20,
           "description": "Zero or null selects the default of 20.",
-          "maximum": 100,
           "minimum": 0
         },
         "order": {
@@ -31204,7 +31203,6 @@
           "$ref": "#/$defs/chatkit_browser_input_22",
           "default": 20,
           "description": "Zero or null selects the default of 20.",
-          "maximum": 100,
           "minimum": 0
         },
         "order": {
@@ -37086,12 +37084,6 @@
                 "$ref": "#/$defs/chatkit_browser_output_TaskItem"
               },
               {
-                "$ref": "#/$defs/chatkit_browser_output_HiddenContextItem"
-              },
-              {
-                "$ref": "#/$defs/chatkit_browser_output_SDKHiddenContextItem"
-              },
-              {
                 "$ref": "#/$defs/chatkit_browser_output_EndOfTurnItem"
               }
             ],
@@ -37105,6 +37097,10 @@
           "type": "boolean"
         }
       },
+      "required": [
+        "data",
+        "has_more"
+      ],
       "type": "object"
     },
     "chatkit_browser_output_ProgressUpdateEvent": {
@@ -38930,12 +38926,6 @@
               "$ref": "#/$defs/chatkit_browser_output_TaskItem"
             },
             {
-              "$ref": "#/$defs/chatkit_browser_output_HiddenContextItem"
-            },
-            {
-              "$ref": "#/$defs/chatkit_browser_output_SDKHiddenContextItem"
-            },
-            {
               "$ref": "#/$defs/chatkit_browser_output_EndOfTurnItem"
             }
           ],
@@ -40147,12 +40137,6 @@
               },
               {
                 "$ref": "#/$defs/chatkit_browser_output_TaskItem"
-              },
-              {
-                "$ref": "#/$defs/chatkit_browser_output_HiddenContextItem"
-              },
-              {
-                "$ref": "#/$defs/chatkit_browser_output_SDKHiddenContextItem"
               },
               {
                 "$ref": "#/$defs/chatkit_browser_output_EndOfTurnItem"

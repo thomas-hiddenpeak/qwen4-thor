@@ -27,7 +27,9 @@ ObjectReply ProjectOutput(const io::Json& response,
 ObjectReply AppendUserContent(const io::Json& parts, io::Json* content,
                               io::Json* model);
 void ProjectManagementItem(io::Json* item);
+bool IsHiddenItem(const io::Json& item);
 io::Json BrowserPage(io::Json rows, bool has_more);
+io::Json BrowserItemPage(io::Json items, bool has_more);
 bool ValidImageDomains(const io::Json* domains);
 // Pass stored items only when the browser requests the thread history.
 io::Json ClientThread(const io::Json& thread,
