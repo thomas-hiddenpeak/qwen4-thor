@@ -55,6 +55,26 @@ class WebRtcFixtureDiscovery(unittest.TestCase):
         self.assertEqual(env, initial)
         self.assertEqual(list(self.work.iterdir()), [system])
 
+    def test_user_defaults_and_explicit_empty_system_path(self):
+        data_home = self.work / 'data'
+        user = data_home / 'gstreamer-1.0/plugins'
+        user.mkdir(parents=True)
+        for name in COMMON:
+            (user / f'libgst{name}.so').touch()
+        env = {'XDG_DATA_HOME': str(data_home)}
+        staged = self.work / 'plugins'
+        software_plugins(staged, env, user_defaults=True)
+        self.assertTrue(all(p.resolve().parent == user for p in staged.iterdir()))
+        # A versioned empty system path overrides the user and legacy roots.
+        blocked = {'XDG_DATA_HOME': str(data_home), 'GST_PLUGIN_SYSTEM_PATH': str(user),
+                   'GST_PLUGIN_SYSTEM_PATH_1_0': ''}
+        with self.assertRaisesRegex(RuntimeError, 'requires libgstcoreelements.so'):
+            software_plugins(self.work / 'disabled', blocked, user_defaults=True)
+        (user / 'libgstnice.so').unlink()
+        blocked['GST_PLUGIN_PATH_1_0'] = str(user)
+        with self.assertRaisesRegex(RuntimeError, 'requires libgstnice.so'):
+            software_plugins(self.work / 'missing-nice', blocked, user_defaults=True)
+
     def test_cold_cli_only_probes_selected_audio_plugins(self):
         python = Path('/usr/bin/python3')
         if not python.is_file() or subprocess.run([

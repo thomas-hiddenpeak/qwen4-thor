@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from tools.serve_live import media_create_acceptance as media
 from tools.serve_live import webrtc_media_acceptance as rtc
 from tools.serve_live.client_acceptance import phone_query_matches, retained_query
-from tools.serve_live.webrtc_fixture_plugins import RETAINED_NICE, software_plugins
+from tools.serve_live.webrtc_fixture_plugins import software_plugins
 from tools.serve_service.package import require, save, sha
 
 
@@ -25,7 +25,7 @@ class Stage(media.Stage):
     def prepare_fixture(out, plan):
         # This host's qualified NICE plugin was unpacked for WebRTC validation.
         # Verify the actual packaged/system plugin before allocating the GPU.
-        retained = RETAINED_NICE
+        retained = ROOT/'.q4t-work/serve-live-20261123/webrtc-media/deps/root/usr/lib/aarch64-linux-gnu/gstreamer-1.0'
         cache = out/'fixture-registry.bin'
         env = dict(os.environ, GST_REGISTRY_1_0=str(cache))
         seed = os.environ.get('GST_REGISTRY_1_0')

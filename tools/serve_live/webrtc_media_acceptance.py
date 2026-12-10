@@ -312,7 +312,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent) as temporary:
         work = Path(temporary)
         # The wrong-fingerprint and unavailable-plugin controls negotiate Opus.
-        software_plugins(work / 'plugins', os.environ, codecs=('OPUS', *codecs))
+        software_plugins(work / 'plugins', os.environ, codecs=('OPUS', *codecs), user_defaults=True)
         os.environ.update(GST_REGISTRY_1_0=str(work / 'registry.bin'), GST_REGISTRY_UPDATE='yes')
         result = check_worker(binary, codecs)
     args.output.write_text(json.dumps(result,indent=2)+'\n')

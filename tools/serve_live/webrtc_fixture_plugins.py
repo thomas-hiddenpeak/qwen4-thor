@@ -5,15 +5,16 @@ import sysconfig
 import tempfile
 
 
-RETAINED_NICE = (Path(__file__).resolve().parents[2] /
-                 '.q4t-work/serve-live-20261123/webrtc-media/deps/root/'
-                 'usr/lib/aarch64-linux-gnu/gstreamer-1.0')
 CODEC_MODULES = {'OPUS': 'opus', 'PCMU': 'mulaw', 'PCMA': 'alaw'}
 
 
-def software_plugins(directory, env, retained=RETAINED_NICE, codecs=('OPUS',)):
+def software_plugins(directory, env, retained=None, codecs=('OPUS',), *, user_defaults=False):
     location = Path('/usr/lib') / sysconfig.get_config_var('MULTIARCH') / 'gstreamer-1.0'
-    system = env.get('GST_PLUGIN_SYSTEM_PATH_1_0', env.get('GST_PLUGIN_SYSTEM_PATH', str(location)))
+    defaults = str(location)
+    if user_defaults:
+        data_home = Path(env.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+        defaults = os.pathsep.join((str(data_home / 'gstreamer-1.0/plugins'), defaults))
+    system = env.get('GST_PLUGIN_SYSTEM_PATH_1_0', env.get('GST_PLUGIN_SYSTEM_PATH', defaults))
     extra = env.get('GST_PLUGIN_PATH_1_0', env.get('GST_PLUGIN_PATH', ''))
     roots = [Path(path) for group in (extra, system) for path in group.split(os.pathsep) if path]
     common = ('coreelements', 'app', 'audioconvert', 'audioresample', 'rtp',
@@ -25,7 +26,7 @@ def software_plugins(directory, env, retained=RETAINED_NICE, codecs=('OPUS',)):
         for module in (*common, *codec_modules):
             name = f'libgst{module}.so'
             candidates = [root / name for root in roots]
-            if module == 'nice':
+            if module == 'nice' and retained is not None:
                 candidates.append(retained / name)
             source = next((path for path in candidates if path.is_file()), None)
             if source is None:
