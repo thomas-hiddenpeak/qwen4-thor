@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+主程序和回退程序的标准、轻量配置已用两版官方 Node SDK 读出 HEVC 首红末蓝、AV1 首蓝末红。四次预计数均与生成用量 975 个输入 token 一致。保存的 28 次公开 HTTPS 请求覆盖上传、计数、JSON、SSE、删除和截断视频。两份原始视频现可独立软件解码，24 帧的最大通道误差均为 5/255。 下一步验证封装服务的正式启动入口。 [输入和逐请求复核](evidence/serve-video-software-codecs-20261211/README.md)
+
 Thor 已登记支持 ChatKit 可见条目反馈的主包和独立回退包 rev760。两份受管服务在验收时都读到了原登记 758，可见消息的投票各提交一次。重复请求和被拒绝的混合批次均保留了原记录的字节。登记时服务保持停止，已核对 13 份受保护状态。 官方 ChatKit 逐项复核了 6 次实机会话的 102 个流事件、6 页历史和 12 份反馈回执。 [登记与操作入口](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) · [原生工具回填](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [官方协议复核](evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json)
 
 视频输入候选已接通 HEVC Main（MP4 `hvc1`、MOV `hev1`）及 AV1（WebM、MP4）。旧程序对四个文件均返回 503。Thor 上 19 项 CPU 用例核对了帧颜色、时间戳、快照回放和容量边界；单独移除任一插件时，另一种编码与 H.264 均可继续解码。本机 Main Intra 会返回对应请求的 503。三个运行时源码的审计摘要已更新，41 个防遗漏反例通过。主程序和独立回退程序均已构建，各自的 Git 包可独立还原并核验 1,131 个运行时输入。候选待真实 Responses 验收。[双包构建](evidence/serve-video-software-codecs-20261211/build.json) [CPU 记录](evidence/serve-video-software-codecs-20261211/cpu.json)

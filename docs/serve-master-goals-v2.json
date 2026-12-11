@@ -6587,6 +6587,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-video-software-codecs-20261211/device.json",
         "evidence/serve-video-software-codecs-20261211/cpu.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
         "evidence/serve-mcp-audio-results-20261211/managed.json",
@@ -6712,7 +6713,10 @@
         "service_release_sha256": "03227770d91578ba4cba85f4232380d04f1e401c0d09e63b0bdbf4f4d01dc89d"
       },
       "hevc_av1_software_input": {
-        "state": "cpu_verified_device_business_pending",
+        "state": "native_four_configurations_verified_managed_pending",
+        "observed_predecessor": 760,
+        "native_model_requests": 8,
+        "public_native_requests": 28,
         "formats": ["HEVC Main / hvc1 MP4", "HEVC Main / hev1 MOV", "AV1 / WebM", "AV1 / MP4"],
         "evidence": "evidence/serve-video-software-codecs-20261211/cpu.json"
       },
