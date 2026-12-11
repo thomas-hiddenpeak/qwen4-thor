@@ -275,7 +275,9 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 | Chat 顶层字段 | OpenAPI 路径 | HTTP 方法 |
 |---:|---:|---:|
-| 53 | 167 | 246 |
+| 53 | 167 | 247 |
+
+`/v1/responses` 上的 `POST` 创建和 `GET` WebSocket 升级各计一项方法。
 
 总计划范围含 231 个 OpenAI 方法。rev668 的主包和回退包均为其中 219 个声明了与官方一致的 HTTP 成功状态码。按 116 组历史业务记录汇总，这 219 个方法各有六版官方 SDK 的 HTTP 回执，共 1,314 个方法与客户端版本组合。旧版 SDK 缺少类型化入口时使用其通用 HTTP 方法。可选字段、流式终态与故障恢复分别查对应业务记录。其余 12 个图像／视频生成、视频资产管理和内容来源检测方法仍待配备实际后端。 [发行声明核对](evidence/serve-model-asset-headroom-20261203/delivery.json) · [六版 SDK 业务索引](evidence/serve-prompt-voice-20261201/sdk-coverage.json)
 
