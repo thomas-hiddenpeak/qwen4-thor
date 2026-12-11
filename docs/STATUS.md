@@ -1,5 +1,9 @@
 # 当前状态（2026-12-12）
 
+已冻结单 Thor 常规部署基线 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，从 rev760 重做这次升级须使用随本次交接保留的独立管理入口。下一次运行时综合发行可独立排期。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
+
+Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持通过 Responses 提交 HEVC Main 和 AV1。实机共 6 次模型启动，12 次生成均读对了首尾颜色。登记时服务意图为停止，13 份客户与恢复状态核对一致。 [登记与操作入口](evidence/serve-video-software-codecs-20261211/issued.json) · [实测输入与复核](evidence/serve-video-software-codecs-20261211/README.md) · [随包业务](evidence/serve-video-software-codecs-20261211/managed.json)
+
 rev762 已在 Thor 停止态完成主包和独立回退包登记。阶段 CI 的构建和公开主机合同通过，随后发现服务源码清单保留了迁移器修复前的摘要。已按合入的迁移器源码和实机证据更新这一项。今后受影响的普通 PR 会直接执行清单检查，同时保留原有业务合同与实机要求。接下来核验完整阶段 CI 并交接。 [阶段首次运行](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48844996600) · [迁移验收](evidence/serve-video-profile-upgrade-20261212/measured.json)
 
 两套实测封包的旧管理器均拒绝 rev760 到 MOV、HEVC、AV1 的显式升级。已修复原生视频容量配置迁移，并用可发行的独立管理工具读取两包的主、轻配置；正向显式升级通过，自动、隐式和反向均拒绝。57 项相关 CPU 合同通过。设备仍登记 rev760，接下来用原事务与原双包完成停服登记。 [原始观测及反例](evidence/serve-video-profile-upgrade-20261212/measured.json)
@@ -12,7 +16,7 @@ Chat 输出解析器的 19 个既有合同已可独立编译、运行。实测�
 
 四版官方 Python SDK 已用主包和回退包的 36 份实机视频回包完成 144 次本机 HTTP 回放，共读取 408 个 SSE 事件。四版均读到 HEVC 与 AV1 相反的首尾颜色、匹配的输入计数，以及截断视频的结构化 400 错误。原生 TLS 和受管入口的模型业务由两版 Node SDK 实测。 [Python 客户端回执](evidence/serve-video-software-codecs-20261211/python-sdk.json)
 
-HEVC Main 与 AV1 候选已通过四组原生 TLS 配置及两份封装服务的真实 Responses 验收。共启动模型 6 次，40 次公开 HTTP 请求包含 12 次生成。每组都读对了先红后蓝的 HEVC 和先蓝后红的 AV1，输入预计数和实际用量均为 975 个 token。截断视频均返回 400，两份受管服务正常停止，20 份受保护文件核对一致。主包和回退包已封装，设备当前登记 rev760。 [实测视频与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [双包身份](evidence/serve-video-software-codecs-20261211/packages.json)
+HEVC Main 与 AV1 候选已通过四组原生 TLS 配置及两份封装服务的真实 Responses 验收。共启动模型 6 次，40 次公开 HTTP 请求包含 12 次生成。每组都读对了先红后蓝的 HEVC 和先蓝后红的 AV1，输入预计数和实际用量均为 975 个 token。截断视频均返回 400，两份受管服务正常停止，20 份受保护文件核对一致。两份包现随 rev762 发行。 [实测视频与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [双包身份](evidence/serve-video-software-codecs-20261211/packages.json)
 
 Thor 已登记支持 ChatKit 可见条目反馈的主包和独立回退包 rev760。两份受管服务在验收时都读到了原登记 758，可见消息的投票各提交一次。重复请求和被拒绝的混合批次均保留了原记录的字节。登记时服务保持停止，已核对 13 份受保护状态。 官方 ChatKit 逐项复核了 6 次实机会话的 102 个流事件、6 页历史和 12 份反馈回执。 [登记与操作入口](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) · [原生工具回填](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [官方协议复核](evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json)
 
@@ -2839,13 +2843,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev760**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev760 发行回执](evidence/serve-chatkit-feedback-visibility-20261211/issued.json)
+本机登记的发行版本为 **rev762**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev762 发行回执](evidence/serve-video-software-codecs-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8` |
-| 回退服务包清单 | `004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d` |
-| 默认引擎 | `95483a97ead7b6a97b63816c6b0b7a72da29cec7a428d359ff06d5bb35edc4a6` |
+| 主服务包清单 | `9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3` |
+| 回退服务包清单 | `621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a` |
+| 默认引擎 | `9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

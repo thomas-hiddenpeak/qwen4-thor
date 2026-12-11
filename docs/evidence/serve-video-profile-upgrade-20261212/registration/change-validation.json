@@ -1,0 +1,14 @@
+{
+  "level": 1,
+  "inputs": {
+    "docs/evidence/serve-video-software-codecs-20261211/issued.json": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+    "docs/evidence/serve-video-software-codecs-20261211/packages.json": "897e791e2f5a99f0ec1f33786cb343fc851cfe570efe0148dcba890f24b86dd8",
+    "docs/evidence/serve-video-profile-upgrade-20261212/measured.json": "69ea61cb1ca5a4ea3003c31b3f529ae3f714b4fe6f1c921d19103c275a7cde36",
+    "docs/evidence/serve-chatkit-feedback-visibility-20261211/issued.json": "38fe24197efbd1d9a05ad1ded8acc3fda297b1b308b06c4f22b74621fb32787c"
+  },
+  "artifacts": {
+    "docs/evidence/serve-video-profile-upgrade-20261212/registration/transfer.json": "12e61d6a78ea70bf3ce6890eec2862b2ba18c6ac8835e7d628f6eb051cf47836",
+    "docs/evidence/serve-video-profile-upgrade-20261212/registration/verify.py": "cd46ea8fbbe8e236b1455d4a37383e2b8cb00589a38ae2a75cdb3402dc163f1b"
+  },
+  "verify": "docs/evidence/serve-video-profile-upgrade-20261212/registration/verify.py"
+}
