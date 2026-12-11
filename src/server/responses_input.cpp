@@ -659,6 +659,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       Object({{"role", String("assistant")}, {"content", String("")}});
   Json calls = Array();
   std::vector<std::pair<Json, std::string>> results;
+  std::vector<std::pair<Json, std::string>> intervening_users;
   std::unordered_map<std::string, bool> expected;
   std::unordered_map<std::string, std::pair<std::string, std::string>> names;
   std::unordered_set<std::string> returned, call_ids, item_ids, async_ids;
@@ -683,11 +684,15 @@ Status NormalizeResponsesInput(const io::Json& request,
   std::unordered_set<std::string> program_child_results;
   std::string reasoning, assistant_path;
   size_t automatic_returns = 0;
+  const auto needs_result = [&] {
+    return std::ranges::any_of(calls.array, [&](const Json& call) {
+      const auto id = call.GetString("id");
+      return !returned.contains(id) && !async_ids.contains(id);
+    });
+  };
   const auto flush = [&]() -> Status {
-    for (const auto& call : calls.array)
-      if (!returned.contains(call.GetString("id")) &&
-          !async_ids.contains(call.GetString("id")))
-        return Invalid(error, assistant_path, "missing output for a tool call");
+    if (needs_result())
+      return Invalid(error, assistant_path, "missing output for a tool call");
     if (!reasoning.empty() || !calls.array.empty() ||
         !assistant.GetString("content").empty()) {
       if (!reasoning.empty()) Set(&assistant, "reasoning", String(reasoning));
@@ -696,10 +701,15 @@ Status NormalizeResponsesInput(const io::Json& request,
     }
     for (auto& [message, path] : results)
       append(std::move(message), std::move(path));
+    // Responses steering precedes saved results in the public input. The Chat
+    // template requires those tool messages next to their assistant call.
+    for (auto& [message, path] : intervening_users)
+      append(std::move(message), std::move(path));
     assistant =
         Object({{"role", String("assistant")}, {"content", String("")}});
     calls = Array();
     results.clear();
+    intervening_users.clear();
     automatic_returns = 0;
     reasoning.clear();
     assistant_path.clear();
@@ -714,6 +724,19 @@ Status NormalizeResponsesInput(const io::Json& request,
     if (!item.IsObject())
       return Invalid(error, path, "input item must be object");
     const auto type = item.GetString("type", "message");
+    const bool user_message = type == "message" &&
+                              item.GetString("role") == "user" &&
+                              !item.Has("agent");
+    if (!intervening_users.empty()) {
+      if (!needs_result()) {
+        auto ready = flush();
+        if (!ready) return ready;
+      } else if (!user_message && !type.ends_with("_call_output") &&
+                 type != "tool_search_output" &&
+                 type != "mcp_approval_response") {
+        return Invalid(error, assistant_path, "missing output for a tool call");
+      }
+    }
     const bool agent_call = type == "multi_agent_call";
     const bool agent_item =
         multi_agent && (agent_call || type == "multi_agent_call_output");
@@ -937,8 +960,11 @@ Status NormalizeResponsesInput(const io::Json& request,
       return Invalid(error, path + ".caller",
                      "Program child requires its caller");
     } else if (type == "message") {
-      status = flush();
-      if (!status) return status;
+      const bool defer_user = user_message && needs_result();
+      if (!defer_user) {
+        status = flush();
+        if (!status) return status;
+      }
       const auto* source = multi_agent ? item.Find("agent") : nullptr;
       status = source
           ? ValidateMultiAgentShape(item, MultiAgentShape::kOutputMessage,
@@ -990,9 +1016,12 @@ Status NormalizeResponsesInput(const io::Json& request,
                          {"content", Array({std::move(part)})}}),
                  path);
       } else {
-        append(
-            Object({{"role", String(role)}, {"content", std::move(content)}}),
-            path);
+        auto message =
+            Object({{"role", String(role)}, {"content", std::move(content)}});
+        if (defer_user)
+          intervening_users.emplace_back(std::move(message), path);
+        else
+          append(std::move(message), path);
       }
     } else if (type == "reasoning") {
       if (!results.empty()) {

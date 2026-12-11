@@ -1,5 +1,6 @@
 #include "q4t/server/responses_input.h"
 
+#include "../src/server/responses_json.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_template.h"
 #include "q4t/server/chat_tool_history.h"
@@ -621,6 +622,36 @@ Q4T_TEST(responses_namespace_history_maps_without_current_declarations) {
   result.object.emplace_back("namespace", Read(R"("support")"));
   Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
   Q4T_CHECK(error.param == "input[3].namespace");
+  return true;
+}
+
+Q4T_TEST(responses_steered_user_input_preserves_saved_call_and_canonical_order) {
+  using q4t::server::responses_detail::Field;
+  auto request = Read(R"({"input":[
+    {"role":"user","content":"read the release"},
+    {"type":"function_call","name":"read_release_record","call_id":"call_read","arguments":"{}"},
+    {"role":"user","content":"first steering instruction"},
+    {"type":"message","role":"user","content":"second steering instruction"},
+    {"type":"function_call_output","call_id":"call_read","name":"read_release_record","output":"754"},
+    {"role":"user","content":"final question"}]})");
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(OutputJson(plan.items) == OutputJson(*request.Find("input")));
+  Q4T_CHECK(plan.message_paths == std::vector<std::string>(
+      {"input[0]", "input[1]", "input[4]", "input[2]", "input[3]", "input[5]"}));
+  Q4T_CHECK(plan.messages.array[2].GetString("role") == "tool" &&
+            plan.messages.array[2].GetString("tool_call_id") == "call_read");
+  for (const auto* role : {"assistant", "system", "developer"}) {
+    auto invalid = request;
+    Field(Field(invalid, "input").array[2], "role").str = role;
+    Q4T_CHECK(!NormalizeResponsesInput(invalid, &plan, &error));
+  }
+  auto& items = Field(request, "input").array;
+  Field(items[4], "call_id").str = "call_other";
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  items.erase(items.begin() + 4);
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
   return true;
 }
 

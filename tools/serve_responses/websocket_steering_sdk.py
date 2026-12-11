@@ -84,7 +84,7 @@ def run(connection, journal, config, *, with_tool):
                 **CREATE, stream_id=lane, previous_response_id=parent,
                 instructions='Return only the publication_revision from the saved tool result.',
                 tools=[TOOL], tool_choice='none', input=[{
-                    'type': 'function_call_output', 'call_id': call_id,
+                    **event['required_input'][0],
                     'output': json.dumps({'publication_revision': revision})}])
         elif kind == 'response.created':
             assert accepted_id and parent_completed and child is None

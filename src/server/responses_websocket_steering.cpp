@@ -1,6 +1,7 @@
 #include "q4t/server/responses_websocket_steering.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include "object_protocol.h"
@@ -38,7 +39,7 @@ bool UserMessage(const Json& item) {
       .ok();
 }
 
-std::string OwnerField(std::string_view result_type) {
+const char* OwnerField(std::string_view result_type) {
   return result_type == "mcp_approval_response" ? "approval_request_id"
                                                 : "call_id";
 }
@@ -125,14 +126,20 @@ std::optional<Json> ResponsesSteerRequired(const Json& response) {
 }
 bool HasResponsesSteerResults(const Json& required, const Json& input) {
   if (!input.IsArray()) return false;
-  return std::ranges::all_of(required.array, [&](const Json& stub) {
+  std::map<std::pair<std::string, std::string>, bool> matches;
+  for (const auto& stub : required.array) {
     const auto type = stub.GetString("type");
-    const auto field = OwnerField(type);
-    const auto owner = stub.GetString(field);
-    return std::ranges::count_if(input.array, [&](const Json& item) {
-             return item.GetString("type") == type &&
-                    item.GetString(field) == owner;
-           }) == 1;
-  });
+    matches.emplace(std::pair(type, stub.GetString(OwnerField(type))), false);
+  }
+  size_t found = 0;
+  for (const auto& item : input.array) {
+    const auto type = item.GetString("type");
+    const auto match = matches.find({type, item.GetString(OwnerField(type))});
+    if (match == matches.end()) continue;
+    if (match->second) return false;
+    match->second = true;
+    ++found;
+  }
+  return found == matches.size();
 }
 }  // namespace q4t::server
