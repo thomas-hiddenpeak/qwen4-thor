@@ -1,16 +1,18 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记 rev752。主包和独立回退包都能转写 MCP 工具返回的真实录音，并保留历史关联。实际终止测试服务的 MCP 子进程后，SDK 收到 503，同一模型随后继续服务。两份包各通过一次真实客户端工具回填，从录音答出“交易”。六版 SDK 实发 8 次请求，WAV 和 MP3 均复原原句。损坏录音返回 response.failed 并可回读，同进程随后答出 42。此组累计启动 3 次，原估计为 2 次。六版 SDK 分别回放了 4 条设备原始流。59 种标准事件中已有 45 种保留原始 SSE。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
+
 Thor 已登记 rev750。主包和独立回退包均原生返回当前客户的 RPM、TPM 限额与余量。两份程序各自完成真实项目工具回填，核对当时的发行号 746。每份程序都在流结束时退回 88 token；一名客户触发 429 后，另一名客户仍能使用自己的额度。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。 设备原先拒绝了这次策略版本扩展。已用原申请和独立管理入口提交，旧包到新包的自动跨版仍被拒绝。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json) [回退源码还原记录](evidence/serve-client-rate-headers-20261211/native-fallback-restore.json)
 
 R05、R06 与 Q03 已复核配额扩展的显式升级和自动回退边界。受管主包和独立回退包分别验证了旧策略保留及同等级回退，设备上的 STOPPED 发布事务另行登记。[迁移与回退记录](evidence/serve-quota-profile-migration-20261211/migration.json)
 
 A01、A12 已补齐 Chat 转写用量和思考预算的声明与客户端校验。JSON、SSE 和已存储 Chat 共用相同字段约束，两个客户端还会拒绝分项与总数矛盾的回包。已用原始录音回包、历史思考预算流和 17 个反例验证。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
 
-A07、A10、A11、A12 与 Q01 已完成受管服务的项目录音工具短验。主包和回退包的客户端都执行了真实文件读取，回填调用 ID 并从录音答出“交易”。两次第二客户查询均成功，两个服务均正常停止。登记及公开交接继续推进。[两份受管包的业务回包](evidence/serve-mcp-audio-results-20261211/managed.json)
+A07、A10、A11、A12 与 Q01 已完成受管服务的项目录音工具短验。主包和回退包的客户端都执行了真实文件读取，回填调用 ID 并从录音答出“交易”。两次第二客户查询均成功，两个服务均正常停止。[两份受管包的业务回包](evidence/serve-mcp-audio-results-20261211/managed.json)
 
-A07、A11、A12、R01 和 Q01 已完成显式选择 MCP 工具时的故障分类实测。两份原生候选均在工作进程失效后对外返回 503，随后同一模型进程继续处理音频与 Chat。主程序还验明远端故障 502、未知工具 400 和跨 HTTP 连接复用同一健康工作进程。下一步核定两档发行容量及真实随包业务。[实机回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
+A07、A11、A12、R01 和 Q01 已完成显式选择 MCP 工具时的故障分类实测。两份原生候选均在工作进程失效后对外返回 503，随后同一模型进程继续处理音频与 Chat。主程序还验明远端故障 502、未知工具 400 和跨 HTTP 连接复用同一健康工作进程。[实机回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
 
-A07、A10、A11、A12 与 Q01 已获得 MCP 返回真实语音的候选程序证据。两种音频格式均还原项目录音原句，已保存的转写可供续聊和输入计数复用。目录读取失败时的客户端错误分类及登记发行另行推进。[原始失败与验收记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
+A07、A10、A11、A12 与 Q01 已获得 MCP 返回真实语音的候选程序证据。两种音频格式均还原项目录音原句，已保存的转写可供续聊和输入计数复用。[原始失败与验收记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
 
 Thor 已登记 rev748。主包和独立回退包都支持 ChatKit 浏览器历史大页。两份包都通过受管服务发起 read_release，回填后准确回答当时的登记号 746。浏览器用 101 条页长读回原来的三条记录，管理 SDK 得到相同 ID，跨客户查询返回 404。登记保持停止意图，复核了 13 份客户与恢复状态，模型启动 0 次。从公开主线祖先还原的独立回退源码，其 1,124 个输入与已验收二进制记录逐项一致。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json) [回退源码还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json)
 

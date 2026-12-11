@@ -1,0 +1,55 @@
+{
+  "matrix_sha256": "c531d4e6c088e8a5485a83494156982349437c9b6c89883baeb5200e40b03f94",
+  "observations_json_sha256": "4593af282ae8a4512d4900cc481ec0d29c236cd3ca2d128152bde173a66f7cec",
+  "observations_sha256": "86c0cb408bfd744d3243462216574d5ffdf92fe2c90c02ffb2e91dd5f1b5ee3f",
+  "previous_receipt_sha256": "62d52ee08d350ca8c246bd145aeb08c5bcbcd37b3c36c0b1f05b1d66a576f6cf",
+  "readers_sha256": {
+    "tools/serve_audit/response_event_reader.mjs": "b48f6e3121fb5359ed390e27df335f9d36843a89bede78b784592dc2641eae5d",
+    "tools/serve_audit/response_event_reader.py": "e28a4a72432c3ea172973003b22d739e01d1ea68688cd4e484759ab52e8985d9"
+  },
+  "scope": "Official SDK loopback replay of four original Thor HTTP entities",
+  "status": "PASS",
+  "streaming_sha256": "bf7d912f577b121f25bbe77d572815e7955cbecdfe347fa911d55cc9aa7b35ff",
+  "summary": {
+    "captured_types": 49,
+    "declared_types": 59,
+    "new_direct_wire_types": [
+      "response.failed"
+    ],
+    "official_sdk_versions": [
+      "node-6.34.0",
+      "node-7.47.0",
+      "python-2.33.0",
+      "python-2.8.1",
+      "python-3.42.1",
+      "python-3.55.1"
+    ],
+    "original_device_streams": 4,
+    "previous_matrix_sha256": "d116efc43ab637805ad85cc541a04fb6676da849ab6eb6df29614f809a051181",
+    "previous_wire_types": 44,
+    "remaining_types": [
+      "response.audio.delta",
+      "response.audio.done",
+      "response.audio.transcript.delta",
+      "response.audio.transcript.done",
+      "response.image_generation_call.completed",
+      "response.image_generation_call.generating",
+      "response.image_generation_call.in_progress",
+      "response.image_generation_call.partial_image",
+      "response.shell_call_output_content.delta",
+      "response.shell_call_output_content.done"
+    ],
+    "replay_model_starts": 0,
+    "retained_only_types": [
+      "response.mcp_call.failed",
+      "response.shell_call_command.added",
+      "response.shell_call_command.delta",
+      "response.shell_call_command.done"
+    ],
+    "sdk_event_rows": 354,
+    "sdk_frames": 486,
+    "sdk_replay_requests": 24,
+    "source_frames": 81,
+    "wire_types": 45
+  }
+}
