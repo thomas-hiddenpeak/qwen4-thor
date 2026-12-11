@@ -1,8 +1,10 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+rev748 主包和回退包已实测 ChatKit 浏览器大页和 Node 6.34、7.47 管理读取。浏览器以原始游标续页。管理接口接收的页长上限为 100。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json)
+
 启用 RPM 或 TPM 后，候选程序在 HTTP 响应头给出相应的 `x-ratelimit-limit-*`、`x-ratelimit-remaining-*` 和以毫秒表示的 `x-ratelimit-reset-*`。维度为 `requests` 或 `tokens`。token 余量已扣除在途预留。这时恢复完整容量的时刻取决于请求何时结算，因此省略 token reset。Python 可从 `with_raw_response`、Node 可从 `asResponse()` 读头，429 可从 SDK 异常读头。原生网关独立产生的入口限流使用自己的重试提示。 [原生 TLS 的两个客户](evidence/serve-client-rate-headers-20261211/native-tls.json) · [六版 SDK 的 CPU 回包](evidence/serve-client-rate-headers-20261211/sdk-http.json) · [官方字段说明](https://developers.openai.com/api/docs/guides/rate-limits#rate-limits-in-headers)
 
-双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
+双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
 
 Thor 已登记 rev742 的 ChatKit 中断修复及其独立回退程序。两个受管服务各调用一次 read_release，在只规定整数字段的 Agent JSON Schema 下，均答出工具读取的设备发行号 738。四组默认容量的自由文本仅一组符合单整数要求，受管回退程序原自由文本检查也失败，原始结果已保留。两个程序各自通过运行中超时、主动停止与跨客户隔离实测。设备登记期间模型启动数为零。 [设备发行回执](evidence/serve-chatkit-browser-deadline-20261209/issued.json) · [真实请求](evidence/serve-chatkit-browser-deadline-20261209/managed.json)
 

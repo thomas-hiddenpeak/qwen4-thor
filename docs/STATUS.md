@@ -16,6 +16,8 @@ Responses 显式选择 MCP 工具时，候选会保留目录读取的故障类�
 
 Responses 已用原生 ASR 转写 MCP 返回的 WAV 和 MP3。Thor 上两种格式与续聊均返回录音原句，续聊和输入计数共新增 0 次远端调用。损坏音频返回 502，同一进程随后回答 42。26 项 CPU 检查通过。候选等待发行。实机还发现工作进程故障被显示为工具选择错误，已留存原始失败。[实机与 CPU 记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
 
+Thor 已登记 rev748。主包和独立回退包都支持 ChatKit 浏览器历史大页。两份包都通过受管服务发起 read_release，回填后准确回答当时的登记号 746。浏览器用 101 条页长读回原来的三条记录，管理 SDK 得到相同 ID，跨客户查询返回 404。登记保持停止意图，复核了 13 份客户与恢复状态，模型启动 0 次。从公开主线祖先还原的独立回退源码，其 1,124 个输入与已验收二进制记录逐项一致。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json) [回退源码还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json)
+
 PR #425 的丢回执用例已改用事务日志精确触发取消。原检查的普通检索也受 250 毫秒超时影响。Thor 上 4 项针对性用例通过，确认原响应已提交、回执仍记为未知，回收旧子进程后可读回原终态。发行运行代码沿用已验收的双包。[失败现场与复验](evidence/serve-client-rate-headers-20261211/lost-receipt-ci.json)
 
 主包与独立回退包都通过了随包配额与工具调用验收。每份程序经正常服务入口实际执行一次 `read_release`，回填后给出当时的发行号 746。限流客户的流式请求完成后按实际 207 token 结算，再次生成返回 429，另一客户仍可查询模型。两包共 22 个 HTTP 请求、6 次生成，结束时子进程、端口及 GPU 均已释放。设备登记待主线检查。 [托管请求与回包](evidence/serve-client-rate-headers-20261211/managed.json) · [首轮探针错误及清理](evidence/serve-client-rate-headers-20261211/managed-harness.json)
@@ -30,13 +32,13 @@ PR #425 的丢回执用例已改用事务日志精确触发取消。原检查的
 
 独立回退程序的源码已从只含公开主线祖先的 Git 仓库还原。还原出的 1,124 个源码输入与回退程序的构建记录逐项匹配。主包与回退包所用容量校验器的摘要已同步到服务审计清单，1,426 个源码锚点和 41 项反例检查通过。 [还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json) [容量资格](evidence/serve-chatkit-history-pages-20261211/packages.json)
 
-主包和独立回退包已用各自的 `q4t service run` 实际启动。两个模型都发起 `read_release`，在工具按原 ID 回填后返回严格 JSON `{"revision":746}`。浏览器以 101 为页长读到用户、工具和助手三项，Node 6.34 与 7.47 的管理接口读到相同 ID，另一客户均收到 404。共启动 2 次、生成 4 次、发出 14 个公开请求；关停后模型、网关和租约已释放。四份容量记录各自能还原前驱。首轮封包暴露的独立 application schema 不一致已修正，两份包均已重新核对。设备仍登记 rev746。[托管业务回执](evidence/serve-chatkit-history-pages-20261211/managed.json) [双包声明与容量证据](evidence/serve-chatkit-history-pages-20261211/packages.json)
+主包和独立回退包已用各自的 `q4t service run` 实际启动。两个模型都发起 `read_release`，在工具按原 ID 回填后返回严格 JSON `{"revision":746}`。浏览器以 101 为页长读到用户、工具和助手三项，Node 6.34 与 7.47 的管理接口读到相同 ID，另一客户均收到 404。共启动 2 次、生成 4 次、发出 14 个公开请求；关停后模型、网关和租约已释放。四份容量记录各自能还原前驱。首轮封包暴露的独立 application schema 不一致已修正，两份包均已重新核对。[托管业务回执](evidence/serve-chatkit-history-pages-20261211/managed.json) [双包声明与容量证据](evidence/serve-chatkit-history-pages-20261211/packages.json)
 
-ChatKit 关闭 MTP 的轻量档已在主程序和独立回退程序上用原生 TLS 核对历史大页、游标、管理端 100 条上限及跨客户读取。两份程序的确定性 Responses 都从真实项目记录答出 746。默认采样的同一签发请求曾在主程序及回退程序各返回一次明确拒答，主程序复验答对。回退程序还实际发起一次 `read_release`，回填后答出 746，并按原 ID 读回用户、工具和助手三项。时钟提示的五组同种子对照均答对，沿用现有提示。已登记的默认为 rev746，本阶段尚待封包登记。[原始拒答、分页和工具回执](evidence/serve-chatkit-history-pages-20261211/light.json)
+ChatKit 关闭 MTP 的轻量档已在主程序和独立回退程序上用原生 TLS 核对历史大页、游标、管理端 100 条上限及跨客户读取。两份程序的确定性 Responses 都从真实项目记录答出 746。默认采样的同一签发请求曾在主程序及回退程序各返回一次明确拒答，主程序复验答对。回退程序还实际发起一次 `read_release`，回填后答出 746，并按原 ID 读回用户、工具和助手三项。时钟提示的五组同种子对照均答对，沿用现有提示。两份轻量程序均以当时的设备登记 rev746 为查询基准。[原始拒答、分页和工具回执](evidence/serve-chatkit-history-pages-20261211/light.json)
 
-双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
+双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
 
-ChatKit 浏览器历史查询已按官方服务的实际回包修复。请求 101 条可到达存储层，两类内部记录在分页后过滤，整页过滤为空时仍返回可续读的游标。管理 API 保留 100 条上限，并以可见记录的 ID 续页。5 项原生 CPU 检查、8 项公开声明检查及 9 组官方服务对照已通过。默认设备发行仍待验证和登记。 [原生 HTTP 对照](evidence/serve-chatkit-history-pages-20261211/receipt.json)
+ChatKit 浏览器历史查询已按官方服务的实际回包修复。请求 101 条可到达存储层，两类内部记录在分页后过滤，整页过滤为空时仍返回可续读的游标。管理 API 保留 100 条上限，并以可见记录的 ID 续页。5 项原生 CPU 检查、8 项公开声明检查及 9 组官方服务对照已通过。 [原生 HTTP 对照](evidence/serve-chatkit-history-pages-20261211/receipt.json)
 
 已按主线源码重新计算公开输入合同中的五个 SHA-256，涉及会话状态、Responses 处理与 Python、Node 聊天示例。重新生成后核对了每个文件的 Git 内容，规则与字段未改动。 [输入语义来源](serve-input-semantics-v1.json)
 
@@ -2783,13 +2785,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev746**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev746 发行回执](evidence/serve-responses-stored-terminal-20261211/issued.json)
+本机登记的发行版本为 **rev748**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev748 发行回执](evidence/serve-chatkit-history-pages-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918` |
-| 回退服务包清单 | `c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe` |
-| 默认引擎 | `ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91` |
+| 主服务包清单 | `cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08` |
+| 回退服务包清单 | `c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713` |
+| 默认引擎 | `01f8de8f895965a7532485f0f1ab1456c6ade0cd4ad8ff617aad904cf2d1deab` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

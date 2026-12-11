@@ -1,0 +1,185 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 748,
+    "version_revision": 303,
+    "profile_revision": 177,
+    "previous_profile_revision": 176,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+    "fallback": "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713",
+    "engine": "01f8de8f895965a7532485f0f1ab1456c6ade0cd4ad8ff617aad904cf2d1deab",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 746,
+    "version_revision": 302,
+    "profile_revision": 176,
+    "previous_profile_revision": 176,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "a537394a00e4676855b7b843d32dcf113825fe8cd1033cf85ff1935527ee1918",
+    "fallback": "c622269072c8c5b729d369efa1dab25574fd65ef2c60c7bb5e0efe139da3d0fe",
+    "engine": "ebdebca37cce3f0353e87fe4eb97b73e4ea69c5c55f55d327dcc7f546cf2db91",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "source_reviews": [
+    {
+      "head": "751c57875c51ef254a12ff290da63a5cee9c6c8c",
+      "merge": "481e96dee59b2ce75e4437d27f62bebad35501cd",
+      "state": "MERGED",
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/424",
+      "checks": {
+        "pull_request": "success",
+        "push": "success"
+      },
+      "runs": {
+        "pull_request": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48652439325",
+        "push": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48652423202"
+      }
+    }
+  ],
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "method_sources_sha256": {
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a",
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057"
+  },
+  "qualified_packages": {
+    "evidence": {
+      "managed.json": "6b50b44eb6821a2481597f45c44ef35f7060dae9c5050c1dcf07e8e557e73535",
+      "managed.http.json.gz": "4a1e4141bb0b308bff6f9ce4f44f46f75055a3c4e92921c6d459661dc7aea21d",
+      "packages.json": "8d8953328dbe56810218cc76e61fa9eddcefe87bd0e34ad691f8856c012cff15",
+      "device.json": "6153e6ebc8a6617ed83284a6ef8496f34713a11afc82ffcd59dc09b8cc20c8d5",
+      "light.json": "4c39078a9d1abaf5cbbf9351360fe1daa1fee67ea003c7c7690e32a43ec56908",
+      "fallback-source.json": "21eb2b39fb113f6d73ef1adda0d2f405ba4e91a2554d4b0f909ae74e12c74e61"
+    },
+    "model_starts": 2,
+    "tool_executions": 2,
+    "http_requests": 14,
+    "model_requests": 4,
+    "answered_revision": 746,
+    "retained_quality_failures": "light.json"
+  },
+  "monitored_registration": {
+    "samples": 4600,
+    "lease_sha256": "e869a414e37bfef3f92604f386a2f4e903d8065cd0d284f2a10090180c7ccbd9",
+    "model_starts": 0
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "versions": {
+        "before": 18,
+        "archived": [
+          "0e56e3d3-e524-4745-943a-e3a65f9a8e35"
+        ],
+        "sha256": "ebd8156c0a8a3319448c65ef42d82ede23a81ecf7e0f7150957d1a21d2f8c74b",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/publication-retirement/archive-versions",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "06c4f15e-004e-40f3-844e-286d3b5e4beb"
+        ],
+        "sha256": "719765788ac19d0f5bb8a0bf14ef4d69e88435e33593c3d129baed3a5e6837b7",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/publication-retirement/archive-intents",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "on_device_evidence_sha256": {
+    "issued.json": "854058950a76988dab8cd8487b8e117beb8f0efb9d78c7a57191186332d8448e",
+    "registered-and-checked.json": "d8a06bc730670ba0451be2fadea975223b92eca425028a8a2af276f914fcb929",
+    "operator-checked.json": "e584bf083efc4586774ea0df8a9eb619182edf9d56d2d1a1f0322e5598634f36",
+    "source-review.json": "e5c579608692bf388e05e5b68c47f8623ed4802b2c16194eb6cce049a13ee9ef",
+    "method-surface.json": "526675e6818a147b2e2733f3c30688764c8180a4319dac2e275dcb30dfe744c4",
+    "publication-inputs.json": "f88c5dcb321c113bfdf4bb4e14299c4c6e4bb81fb776f244df62a343a63798a9",
+    "qualification-candidate/pair.json": "303a8fb64eaf209dc3ee9761141acac3d137cf05e933f39958ff82f6637d2010"
+  },
+  "day": {
+    "source": "4a44f9ff6a56983ab4cc6c2b20eeb3f9853cf622",
+    "source_commit": "4a44f9ff6a56983ab4cc6c2b20eeb3f9853cf622",
+    "product_source_commit": "4a44f9ff6a56983ab4cc6c2b20eeb3f9853cf622",
+    "native_source_commit": "17e115f231c352d69a8a75ea5ccfa247c0c9e3bd",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/history-pages-operator-qualification/source",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/paired/primary/bundle",
+      "manifest_sha256": "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/history-pages-operator-qualification/source/.q4t-work/day-01/plan.json",
+    "plan_sha256": "c76fa87093239518eca26eb9218b827896066153473e819d70edfaea070123bb",
+    "handoff_sha256": "733bf6279867e03a4723069457343b18d81f5cf60b88407aad578597abfe0a11",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/history-pages-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "226040c18d8d6debc578aa98e468d6daf3365838a54326782c16e3e0d4be864f",
+    "source_files": 755,
+    "checked": true,
+    "source_verified": true,
+    "checked_at": "2026-12-10T19:59:13.162751+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888,
+    "disk_preflight": {
+      "ready": true,
+      "required_free_bytes": 12884901888,
+      "observed_free_bytes": 55706603520
+    }
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chatkit-history-pages-release-20261211/history-pages-operator-qualification/source/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "4f2aa3dafc448076d931c4dd199c0454de96fc0ff233f80bbbb674bf66fa5c13",
+    "checked": true,
+    "source": "4a44f9ff6a56983ab4cc6c2b20eeb3f9853cf622",
+    "product_source_commit": "4a44f9ff6a56983ab4cc6c2b20eeb3f9853cf622",
+    "service_id": "56c01442-98f3-45eb-b65c-53b2d3b5bb2d",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  }
+}

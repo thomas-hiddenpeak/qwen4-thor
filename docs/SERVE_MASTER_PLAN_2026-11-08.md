@@ -4,13 +4,15 @@ A07、A11、A12、R01 和 Q01 已完成显式选择 MCP 工具时的故障分类
 
 A07、A10、A11、A12 与 Q01 已获得 MCP 返回真实语音的候选程序证据。两种音频格式均还原项目录音原句，已保存的转写可供续聊和输入计数复用。目录读取失败时的客户端错误分类及登记发行另行推进。[原始失败与验收记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
 
+Thor 已登记 rev748。主包和独立回退包都支持 ChatKit 浏览器历史大页。两份包都通过受管服务发起 read_release，回填后准确回答当时的登记号 746。浏览器用 101 条页长读回原来的三条记录，管理 SDK 得到相同 ID，跨客户查询返回 404。登记保持停止意图，复核了 13 份客户与恢复状态，模型启动 0 次。从公开主线祖先还原的独立回退源码，其 1,124 个输入与已验收二进制记录逐项一致。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json) [回退源码还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json)
+
 A01、A12 的客户端分钟配额已通过两份真实发行包的托管业务短验。两个独立进程各执行一次项目资料工具，验明流式预算预留、结算退回和 429 后的客户隔离。下一步核对主线检查与设备登记。 [托管回包](evidence/serve-client-rate-headers-20261211/managed.json) · [随包原生网关的可复现源码](evidence/serve-client-rate-headers-20261211/native-helpers.json)
 
 A01、A12 的客户端配额响应头已完成 CPU 验证。六版 SDK 可从 200、429 读取当前身份的 RPM 与 TPM 余量。原生网关保留这组响应头，跨窗口在途预留、策略热更新、同机不同客户和在线／批处理配额分别有针对性用例。主程序和独立回退程序已各用真实 TLS 验证流式预留、固定响应结算和另一客户在 429 后继续服务。下一步核定随包交付。 [设备回包](evidence/serve-client-rate-headers-20261211/native-tls.json) [验证记录](evidence/serve-client-rate-headers-20261211/cpu.json)
 
-双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。候选包的发行登记仍待完成。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
+双包的 ChatKit 真实历史短验已通过。主程序和独立回退程序各通过原生 TLS 建立一个线程，从项目发行记录返回 746，再通过浏览器 101 条大页、最大安全整数页长和管理 SDK 读回原来的消息 ID。两次模型启动共 24 个业务请求、2 次能力查询；76 次 NVML 查询覆盖整个租约。结束时两个测试进程退出，GPU 空闲。 [设备回包](evidence/serve-chatkit-history-pages-20261211/device.json)
 
-A01、A08、A12 的 ChatKit 浏览器历史读取已通过原生 TCP 短验。103 条记录覆盖大页、全隐藏页、隐藏页末游标、逆序和末页。管理 SDK 使用的列表在过滤后按可见 ID 续页。相应源码和公开声明已验证，双包设备交付仍待执行。 [官方与原生记录](evidence/serve-chatkit-history-pages-20261211/receipt.json)
+A01、A08、A12 的 ChatKit 浏览器历史读取已通过原生 TCP 短验。103 条记录覆盖大页、全隐藏页、隐藏页末游标、逆序和末页。管理 SDK 使用的列表在过滤后按可见 ID 续页。相应源码和公开声明已验证。 [官方与原生记录](evidence/serve-chatkit-history-pages-20261211/receipt.json)
 
 Thor 已登记 rev746。主服务包与独立回退包各用随包读取器取回两份真实的持久结果。已完成的工具响应在最后一帧之后返回空流，随后一次 GET 读回相同调用和用量。另一项正在运行的作业由实际取消接口终止，一次 GET 读回原取消资源。两个服务共 14 条 HTTP 请求，设备登记期间模型启动 0 次。 [实机请求](evidence/serve-responses-stored-terminal-20261211/packaged-lookup.json) · [发行与长稳入口](evidence/serve-responses-stored-terminal-20261211/issued.json)
 
