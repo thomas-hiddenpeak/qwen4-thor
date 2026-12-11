@@ -6,6 +6,18 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 冻结版本与验收结论
 
+### rev764 当前部署
+
+Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手混合正文与拒答、存储读回及工具回填。受管服务的 JSON 和 SSE 均答出验收时的发行号 762。消息声明修正后复核了 14 个原请求及 28 个畸形输入；登记保留停止意图和 13 份客户与恢复状态。 [设备回执](evidence/serve-chat-uploads-release-20261212/issued.json) · [业务实测与封包修正](evidence/serve-chat-uploads-release-20261212/README.md) · [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439)
+
+设备登记前的业务验收共 6 次正常启动、14 次生成和 64 个公开请求。另有一次因 NVML 查询超时退出，原记录独立保留。随包管理器可处理 rev760 到 rev762 的视频声明迁移。源码主线另有 Node 压缩进度类型声明，下一次有运行时部署需求时再随包交付。
+
+受管服务实测与阶段 CI 实际重叠 5 分 52 秒。设备的 32 个发行副本槽、18 个版本登记槽和 128 个事务槽均已占满，原生命令各归档一份非活动记录，保留内容及 inode。停止态租约共 59 分 18 秒。 [计时与归档回执](evidence/serve-chat-uploads-release-20261212/issued.json)
+
+对一条已归档登记做独立 CPU 调用分析，47.30 秒中有 42.11 秒位于容量资格历史校验。18 条旧登记的 36 份主、回退清单共引用 72 个容量文件，其中有 44 份不同内容。 [只读调用记录](evidence/serve-chat-uploads-release-20261212/registration/retention-profile.json)
+
+### rev762 的历史交接
+
 2026-12-12，Thor 已登记 rev762。主包清单 SHA-256 为 `9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3`，独立回退包为 `621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a`。登记期间服务意图为 `STOPPED`，模型启动 0 次，13 份受保护状态一致。 [设备回执](evidence/serve-video-software-codecs-20261211/issued.json)
 
 两包的原生源码分别从对应 rev760 源码还原，分别核对 1,131 个源码输入。相对各自父包，三个运行时文件的改动涉及视频声明和解码。候选的四组原生 TLS 和两份正式服务共实测 6 次启动、12 次生成、40 个 HTTP 请求。两包均正常停服、回收进程并释放端口。恢复出的前版容量配置和两条独立回退来源已核对。 [原生 HTTP](evidence/serve-video-software-codecs-20261211/device.json) · [服务生命周期](evidence/serve-video-software-codecs-20261211/managed.json) · [包与回退来源](evidence/serve-video-software-codecs-20261211/packages.json)
@@ -14,42 +26,36 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 原管理器在 rev760 显式升级时拒绝了这次已验的视频声明。修复后，同一原生 `q4t service` 管理入口使用源码已合入的独立工具快照完成原事务，SHA-256 为 `6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101`。阶段 CI 与设备登记并行。首次运行通过构建和公开主机合同，随后查出源码清单仍引用旧迁移器。修正清单和 PR 检查后，综合 CI 已完整通过。修订只涉及 6 个审计、合并检查和文档文件，已逐项核对安装的 294 个管理器文件。 [首次失败](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48844996600) · [完成的阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48851955645) · [清单修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/443)
 
-两份已签封包内的旧管理器仍会拒绝从 rev760 发起这次升级。需要重做该升级时使用保留的 `.q4t-work/serve-video-profile-upgrade-20261212/entry/q4t service publish`，按原命令传入状态目录、期望版本、发行及包身份。两份包各自的启动、业务就绪及正常停止已在登记前实测。登记后用默认包自身的入口检查了停止状态、服务配置以及主包和独立回退包的登记。本次登记新增模型启动和接管均为 0 次。下一次运行时综合发行将核对随新双包交付的管理器已包含此修复。已交接的独立管理程序与相邻的 `service-tools/current` 必须一起保留，`--package` 只选择操作目标。 [入口选择](../README.md#核对实际执行的服务管理代码) · [管理器修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/442) · [真实登记及原拒绝](evidence/serve-video-profile-upgrade-20261212/registration/transfer.json)
+两份已签封包内的旧管理器仍会拒绝从 rev760 发起这次升级。需要重做该升级时使用保留的 `.q4t-work/serve-video-profile-upgrade-20261212/entry/q4t service publish`，按原命令传入状态目录、期望版本、发行及包身份。两份包各自的启动、业务就绪及正常停止已在登记前实测。登记后用默认包自身的入口检查了停止状态、服务配置以及主包和独立回退包的登记。本次登记新增模型启动和接管均为 0 次。rev764 的两份随包管理器均已验证这条显式迁移。已交接的独立管理程序与相邻的 `service-tools/current` 必须一起保留，`--package` 只选择操作目标。 [入口选择](../README.md#核对实际执行的服务管理代码) · [管理器修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/442) · [真实登记及原拒绝](evidence/serve-video-profile-upgrade-20261212/registration/transfer.json)
 
 ## 有限队列
 
-| 交付物与本轮结果 | 验收级别 | 必要依赖 | 工作时间估算 |
+| 项目 | 验收级别及边界 | 真正的依赖 | 收敛时间 |
 |---|---|---|---|
-| 0 · 在途发行已完成，rev762 成为冻结基线 | L3，沿用已测双包、停止态登记和独立回退 | 主、回退包的实际资格，设备登记独占 | 本轮已完成 |
-| 1 · 局部合同可以独立合入，主线要求 PR 和 `host-contracts` | L1，合并结果的实际差异、受影响单元、依赖和证据失配反例 | 源码和直接合同。检查通过即可合入 | 已映射的局部改动预留 1–2 小时。本轮 PR 检查用时 23 秒或 41 秒 |
-| 2 · 已修复 1 个实际部署阻塞，冻结范围内未留已知阻塞 | L1 核对回包、源码谱系及独立回退。L2 验证两组真实配置和停服升级 | 实机需冻结的受影响包或配置。源码、已有回包及测试准备可并行 | 证据核对预算 1–2 小时，已完成。若发现可复现核心错误，预计 0.5–1 个工作日定向修复与实测 |
-| 3 · 复用 rev762。下一次运行时综合发行核对双包已含迁移器修复 | 有需部署的运行时差异时进入 L3，集中完整 CI、双包资格、相关业务与回退、设备登记各一次 | 冻结候选、适用的 L2 结果、可回退包和设备窗口 | 本轮阶段 CI 首次失败、修正后通过，成功登记 1 次，审计修正新增封包和登记 0 次。下一个有运行时改动的候选预留 0.5–1 个工作日 |
+| Chat 混合历史、Uploads、容量恢复资格和独立回退 | L2 四组容量、两份受管服务；L3 共用一次成功的阶段 CI 和停止态登记 | 固定程序、两条包谱系、已验业务和独占的设备登记 | rev764 已交付，成功的阶段 CI 用时 40 分钟 |
+| Node 压缩进度类型 | L1 两个 SDK 严格编译，复用同一份实机 SSE | 所用 Node 版本及类型声明 | 源码已合入，可立即使用。有运行时交付需求时随同一批封包 |
+| 下一项冻结为相同容量证据的重复校验 | L1 先做一次只读 CPU 原型，对相同原始内容计算一次历史结果，并用更换证据、程序或配置的反例核对。改动正式恢复路径进入 L2 | 18 条旧登记的 72 个容量文件引用实际对应 44 份不同内容。使用保留包和管理源码，可与业务开发并行 | 原型与反例预算半个工作日。若改正式管理器，另预留 0.5–1 个工作日核对真实停止态事务与恢复 |
+| 常规部署出现可复现错误 | 字段或客户端行为走 L1；推理、持久化、调度、恢复走 L2 | 失败的请求、实际受影响的程序或状态。源码核对和用例准备可并行 | L1 预计 1–2 小时；一次有界 L2 修复与短验预计 0.5–1 个工作日 |
+| 下次有实际运行时差异的发行 | L3 统一做完整主机 CI、双包资格、适用的业务和回退、设备登记 | 冻结候选与前一版回退包。阶段 CI 与正式包业务可并行；切换依赖两者通过 | 候选就绪后预计 0.5–1 个工作日；普通 L1 改动可先合入 |
 
-后续开发可直接基于已登记版本。独立的源码、合同和验证准备与 CI 或发行并行。共享 GPU 的实测和同一套设备状态的写入需要互斥。新问题按实际部署影响入队。若同时出现多个部署阻塞，先记录全部缺陷并重排优先级。模型适配依用户决定暂缓。
-
-队列 1 已按 L1 修复 Node Chat 客户端的回包写入、取消与上限。两版官方 SDK 共 16 次回放复用原生服务的工具 JSON 和 SSE。当前可以从源码使用修复，下一次综合发行统一纳入双包。 [用法与复验](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)
-
-Responses 的 Node 命令事件声明也已按 L1 通过两版严格编译。补齐真实流证据使用一次就绪的 rev762 实例和 10 个只读 GET。六版客户端所需的后续交换均复用同批回包，源码声明可独立交付。 [工具流覆盖](evidence/serve-stored-tool-wire-20261212/summary.json)
-
-接受交错助手正文与拒答涉及提示、音频历史及持久化读回，已按 L2 完成 12 项原生合同和一次候选实机业务。普通 Chat 的冻结部署仍可使用 rev762。依赖混合历史的应用可基于已验源码开发，设备交付依赖队列 3 的下一次综合发行，预计 0.5–1 个工作日的发行窗口。 [请求与读回合同](SDK_METHOD_COMPATIBILITY.md#chat-助手历史中的正文与拒答) · [原生 TLS 工具闭环](evidence/serve-chat-mixed-history-20261212/device.json)
-
-Uploads 的媒体类型参数在源码中已修复。L1 对照原请求及公开 schema，L2 在 Thor 的真实文件存储上验证两个 SDK、重开存储后的完成重试和跨租户读取，GPU 使用次数为零。依赖带参数上传的设备部署与上述 Chat 修复共用队列 3 的综合发行窗口。 [适用版本与验收](SDK_METHOD_COMPATIBILITY.md#分块上传的媒体类型)
-
-队列 3 已对照两份已登记包冻结源码范围。主包的 1,131 个原生协议构建输入中有 8 个变化，分别属于 Chat 历史（5）和 Uploads（3）。独立回退包与主线另有 3 个原有 Evals 评分源码差异，发行时应在各自来源应用相同的 8 项修复。每包另有 13 个 SDK 文件中的 2 个变化（Node Chat 客户端、Responses 流事件类型）和 170 个服务管理文件中的 1 个变化（显式配置迁移器）。引擎随附的 20 个工具文件均一致。打包前按此清单复核，综合 CI、双包资格、业务及回退后再登记。 [逐文件摘要](evidence/serve-upload-media-parameters-20261212/release-scope.json) · [从封包复核](evidence/serve-upload-media-parameters-20261212/scope.py)
+rev764 的两份包均已交付 Node Chat 回包写入、取消与上限，以及 Responses 的命令事件声明。此次 Chat 合同复核了交错正文、拒答与持久化读回；带参数的分块上传经过真实文件存储、重试及租户隔离。两个包各自的原生源码核对了 1,131 个构建输入。 [Chat 实机回包](evidence/serve-chat-mixed-history-20261212/device.json) · [Uploads 合同](SDK_METHOD_COMPATIBILITY.md#分块上传的媒体类型) · [源码与双包交付](evidence/serve-chat-uploads-release-20261212/README.md)
 
 上一个纯客户端交接在旧工作流中分别占用 49 分 30 秒和 38 分 45 秒的 runner。在新的普通 PR 上，生产 Chat 输出解析及分级规则的检查已在 41 秒内完成。两个读数来自不同提交，用于说明实际执行范围与排队成本。 [旧客户端检查](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/440/checks) · [新定向检查](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48834395820/job/150157087355)
 
-队列 3 的源码冻结点为 `b68b54ad01c626ee84781cd6f04e54091603edc5`。后续 L1 已补齐 Node 的压缩进度类型，源码客户端可独立使用。两版 SDK 复用了同一份 111 帧的实机 SSE。 [冻结提交](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/448) · [L1 结果](evidence/serve-node-compaction-type-20261212/node.json)
+rev764 业务改动的源码冻结点为 `b68b54ad01c626ee84781cd6f04e54091603edc5`。后续 L1 已补齐 Node 的压缩进度类型，源码客户端可独立使用。两版 SDK 复用了同一份 111 帧的实机 SSE。 [冻结提交](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/448) · [L1 结果](evidence/serve-node-compaction-type-20261212/node.json)
 
 ## 部署阻塞与后续工作
 
-| 场景 | 处置 |
-|---|---|
-| 单 Thor 常规 LLM 服务 | 已有原生 TLS、工具回填、SSE 和可回退发行证据。阻塞条件是这些真实入口发生可复现的错误、状态丢失、停止意图被破坏、错误重启或无法回退。优先修复确证的阻塞。 [业务与回退](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) |
-| 要求 NVML 从冷启动起就不可用，或要求系统级 GPU 物理硬配额 | R07/R08/R09 的实机冷启、物理记账、资源压力与宿主入口组合仍开放。这些承诺只在相关部署启用时构成阻塞；真实故障冷启动待用户安排维护窗口。 [资源验证](evidence/serve-managed-weight-charge-20261204/delivery.json) |
-| 媒体生成、内容来源检测、云账号和客户端长尾 | 保留 12 个缺少真实后端的方法、第三方真实账号授权/分页、ChatKit 与 SDK 的剩余字段和故障组合。219/231 个方法已有预期成功状态的声明，实际业务证据逐项记录。保留语音质量失败、听感待验和用户执行的 24 小时长稳。 [逐项台账](serve-master-goals-v2.json) |
+常规单 Thor 原生 TLS、Chat、Responses、JSON/SSE、工具回填和独立回退已有实证。当前冻结范围内没有已知的实用部署阻塞。若复现核心入口失效、状态丢失、违背停止意图、错误重启或无法回退，进入上表的修复项。主线已合入的 Node 压缩进度类型独立于设备版本。 [rev764 登记](evidence/serve-chat-uploads-release-20261212/issued.json) · [Node 源码交付](evidence/serve-node-compaction-type-20261212/node.json)
 
-本次综合候选冻结在 b68b54ad 的 Chat 历史、分块上传、两个客户端文件和升级管理器。封包预检补出容量恢复记录这一实际依赖。双包各自完成两组容量实测后即可并行执行完整阶段 CI 和正式封包业务。设备登记依赖两项成功及上一版仍可回退。另行合入的 Node 压缩事件声明沿用源码交付，不进入本次封包。 [候选业务与保留的失败](evidence/serve-chat-uploads-release-20261212/README.md)
+| 保留事项 | 验收级别 | 依赖与排期 |
+|---|---|---|
+| 客户端与 Responses 事件长尾 | 声明、解析走 L1；新增实际输出走 L2 | 59 种标准事件中已有 49 种真实事件。缺 4 种 Responses 音频、2 种 shell 工具输出、4 种图像生成。当前 shell 由客户端执行并回填，应有真正的服务端输出后再验证对应发送事件。一组已有真实数据的 L1 预计 1–2 小时，单个新增生产路径待冻结实现范围后估时。 [六版 SDK 事件](evidence/serve-stored-tool-wire-20261212/summary.json) |
+| NVML 失能冷启动、物理 GPU 计量及资源压力、宿主接管组合 | L2，仅相关设备及故障组合 | 冷启计划已针对所登记包做只读预检，真实故障需要维护窗口；完整物理硬配额还需要可核验的设备归属和压力证据。维护窗口就绪后，冷启动本身预留半个工作日；其余按实际平台能力另估。 [目标及边界](serve-master-goals-v2.json) |
+| 12 个图像、视频、内容来源方法；真实云账号、语音听感 | 适用后端、授权或试听就绪后做对应 L2 业务或人工复核 | 219/231 个方法具有预期成功状态声明。缺少真实后端的 12 项逐一保留。资源、真实账号及听感反馈到位后才能估交付日期。 [逐项清单](evidence/serve-chat-uploads-release-20261212/issued.json) |
+| 24 小时长稳 | 用户执行，已有预检、第一小时检查点及阶段证据入口 | 需要独占设备窗口；实跑至少 24 小时，预检记录 0 小时。 [运行交接](evidence/serve-chat-uploads-release-20261212/issued.json) |
+
+上述时间为相应条件满足后的工程预算。新模型适配按用户决定暂缓。
 
 ## 执行规则
 

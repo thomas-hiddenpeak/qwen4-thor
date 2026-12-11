@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "/usr/bin/python3",
+    "-IBu",
+    "/home/rm01/.codex/worktrees/video-input-sdk-20261212/qwen4-thor/build/serve-chat-uploads-release-20261212/registration/issue.py",
+    "worker"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3995279,
+      "request_id": "0e58a4e55518b4f8ab8232364f4a3c61",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.002680826000869274
+    },
+    "worker_pid": 3995279,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 3499,
+    "completed_queries": 3499
+  },
+  "finished": {
+    "utc": "2026-12-11T23:54:24.103605+00:00",
+    "monotonic": 5223346.620481937,
+    "pid": 3995277
+  }
+}

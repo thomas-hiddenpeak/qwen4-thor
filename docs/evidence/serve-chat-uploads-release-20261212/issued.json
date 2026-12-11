@@ -1,0 +1,219 @@
+{
+  "stage": "stopped_default_and_operator_handoff",
+  "status": "PASS",
+  "publication": {
+    "status": "PASS",
+    "publication_revision": 764,
+    "version_revision": 311,
+    "profile_revision": 183,
+    "previous_profile_revision": 182,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+    "fallback": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+    "engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "previous": {
+    "status": "PASS",
+    "publication_revision": 762,
+    "version_revision": 310,
+    "profile_revision": 182,
+    "previous_profile_revision": 181,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+    "fallback": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+    "engine": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "source_reviews": [
+    {
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/450",
+      "merge": "33f2c60b37c08e1b514d89f5908f45dd6cc8b267",
+      "head": "f97d66342ca3a27c20c32d993d355c5c36eae804"
+    },
+    {
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/451",
+      "head": "b0b370b04f2370e7f021d1876abdd98e4a9ec92e",
+      "merge": "98fa0210f01d2576c36298156e5edbf918b47f67"
+    }
+  ],
+  "source_phase": {
+    "commit": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439",
+    "attempt": 1,
+    "checked": true
+  },
+  "required_methods": 231,
+  "declared_methods": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "method_sources_sha256": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a"
+  },
+  "qualification": {
+    "configured_capacity_starts": 4,
+    "configured_capacity_generations": 8,
+    "configured_public_requests": 40,
+    "managed_starts": 2,
+    "managed_generations": 6,
+    "managed_public_requests": 24,
+    "aborted_monitoring_starts": 1,
+    "final_declaration_correction_starts": 0,
+    "checked_old_rejections": 14,
+    "checked_schema_positives": 14,
+    "checked_schema_negatives": 28,
+    "package_equivalence_sha256": "6501839c95dc75530ad24f0e1e25a1782adf497ab27ad61d846f130324a6b24f",
+    "managed_sha256": "2e931de67367016c25dd6c63ceb39da08cfb1dfca909db0dc78bbe1f1a48f1e7",
+    "capacity_sha256": "92b8ae9af02849a1db42b748b27230f6a96fe4289e7ae5042997d1501270d564"
+  },
+  "monitored_registration": {
+    "samples": 3499,
+    "lease_sha256": "6495509088326c7bfaddd0c11f88355dd9816bf862fa386640e38d34564ec543",
+    "model_starts": 0
+  },
+  "maintenance": {
+    "status": "PASS",
+    "pools": {
+      "generations": {
+        "before": 32,
+        "archived": [
+          "0085c77d622881db567bcdc7f2fe529380ef4d3eb66b8e4c7a2fb1710e4462b8"
+        ],
+        "sha256": "4d5428c02c119225f2212e489f2b1b5c46bdc49da4f75e56fa05f3c516ee9773",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/archives/archive-generations",
+        "unchanged_bytes_and_inodes": true
+      },
+      "versions": {
+        "before": 18,
+        "archived": [
+          "3c2a6a05-fc7d-49ca-bd56-cdc502e0b614"
+        ],
+        "sha256": "e97708743758703c2b055e7bf616ed9c6020adcafde459144793a692f5ec383e",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/archives/archive-versions",
+        "unchanged_bytes_and_inodes": true
+      },
+      "intents": {
+        "before": 128,
+        "archived": [
+          "0f670224-9428-4dcb-9ba3-62f67d51057f"
+        ],
+        "sha256": "2aeb38cdd0c1d221f243f52d576ce95ecf7f00be2a359d5644ef675330d510ad",
+        "archive_directory": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/archives/archive-intents",
+        "unchanged_bytes_and_inodes": true
+      }
+    },
+    "protected_files": 8,
+    "unchanged": true,
+    "model_starts": 0
+  },
+  "day": {
+    "source": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+    "source_commit": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+    "product_source_commit": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+    "native_source_commit": "4be8776351f612bf1b8193b89d64df8eb54bd91d",
+    "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source",
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/primary/bundle",
+      "manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c"
+    },
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/day-01/plan.json",
+    "plan_sha256": "5f2414317ada64f51ae74e31407862617c542302a83db2f108d5af75df8d7ab0",
+    "handoff_sha256": "5acd587b53a3418efa2d495c68ca85927f42fea1c62b524fe0ee6814ead48427",
+    "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/day-01/audio-day.sh",
+    "operator_sha256": "dbd9949aaadebb023056565d800696591f62e5af75c6bccf700e8bad2372034f",
+    "source_files": 756,
+    "checked": true,
+    "source_verified": true,
+    "checked_at": "2026-12-11T22:33:35.855182+00:00",
+    "day_owned_by": "user",
+    "hours_executed": 0,
+    "model_starts": 0,
+    "audio_pairs": 25,
+    "first_hour_business": 304,
+    "business_requests": 7250,
+    "styles": [
+      "fast",
+      "slow"
+    ],
+    "audio_bytes": [
+      107564,
+      253484
+    ],
+    "software_registry": "08905bbd7da23b109202f6e60db01859c64234fabf2d768fe90134d20fcefd9c",
+    "software_modules": 12,
+    "minimum_evidence_free_bytes": 12884901888,
+    "disk_preflight": {
+      "ready": true,
+      "required_free_bytes": 12884901888,
+      "observed_free_bytes": 35158671360
+    }
+  },
+  "cold": {
+    "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/cold-01/plan.json",
+    "plan_sha256": "cf6a19b0ae393dfdc0d3d358dbbb7a46cb4db9ae3652a9654ca73b2447b452a2",
+    "checked": true,
+    "source": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+    "product_source_commit": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+    "service_id": "2966a849-9d3b-47bd-8031-1ff6d3386fd0",
+    "limits": {
+      "starts": 1,
+      "chats": 3,
+      "probes": 1,
+      "controls": 2000,
+      "seconds": 600
+    },
+    "model_actions": 0,
+    "host_units_modified": false,
+    "host_filter_installed": false,
+    "actually_executed": false
+  },
+  "delivery_timing": {
+    "phase_host_contracts": {
+      "started": "2026-12-11T22:06:27Z",
+      "finished": "2026-12-11T22:46:24Z",
+      "seconds": 2397.0
+    },
+    "packaged_service_lease": {
+      "started": "2026-12-11T22:06:43.660925+00:00",
+      "finished": "2026-12-11T22:12:35.586684+00:00",
+      "seconds": 351.926
+    },
+    "overlap_seconds": 351.926,
+    "stopped_registration_lease": {
+      "started": "2026-12-11T22:55:06.081297+00:00",
+      "finished": "2026-12-11T23:54:24.103605+00:00",
+      "seconds": 3558.022
+    }
+  },
+  "historical_version_inventory": {
+    "retention_status_sha256": "41ae1986b5f962fdf8ac531b55374905db715a6128700dfff57fc7b7dd946cb9",
+    "versions": 18,
+    "root_is_primary": 18,
+    "distinct_primary_fallback_manifests": 36,
+    "plan_window_seconds": 572,
+    "apply_window_seconds": 592,
+    "capacity_members": 72,
+    "distinct_capacity_files": 44,
+    "per_inventory_bytes": 425961835,
+    "unique_bytes": 260739803,
+    "digest_list_sha256": "59cd24c780c688b5628edd6528cac6574596a1d61a08512eb641f0f6c2bb8956"
+  },
+  "retention_profile_sha256": "b82bee7f6bc5bb0d78bc9c4deb36589889659b40b4d6df56a9ae441f052b00c2"
+}
