@@ -579,6 +579,25 @@ bool IsChatInstructionRole(std::string_view role) {
   return role == "system" || role == "developer";
 }
 
+bool ChatContentMatches(const io::Json& content, std::string_view expected,
+                        std::string_view part_type) {
+  if (content.IsString())
+    return part_type != "refusal" && content.str == expected;
+  if (!content.IsArray()) return false;
+  bool matched = false;
+  for (const auto& part : content.array) {
+    const bool refusal = part.GetString("type") == "refusal";
+    const auto* value = part.Find(refusal ? "refusal" : "text");
+    if (!value || !value->IsString()) return false;
+    if (!part_type.empty() && part_type != (refusal ? "refusal" : "text"))
+      continue;
+    if (!expected.starts_with(value->str)) return false;
+    expected.remove_prefix(value->str.size());
+    matched = true;
+  }
+  return matched && expected.empty();
+}
+
 Status ValidateChatMessageProfile(const io::Json& messages,
                                   std::string* error_param, bool allow_empty) {
   io::Json request;
@@ -653,9 +672,8 @@ Status ValidateChatMessageProfile(const io::Json& messages,
         if (part.GetString("type") != "refusal" && !part.Has("refusal"))
           continue;
         const auto part_path = path + ".content[" + std::to_string(j) + "]";
-        if (role != "assistant" || content->array.size() != 1)
-          return invalid(part_path,
-                         "refusal must be one assistant refusal content part");
+        if (role != "assistant")
+          return invalid(part_path, "refusal content requires assistant role");
         auto fields = InputFields(part, {"type", "refusal"}, error_param,
                                   part_path);
         if (!fields) return fields;
@@ -881,8 +899,11 @@ Status RenderChatPrompt(const io::Json& request,
                         spans ? &(*spans)[i].source_size : nullptr));
     const std::string role = ms[i].GetString("role");
     if (role == "assistant") {
-      const auto refusal = Trim(ms[i].GetString("refusal"));
-      if (!refusal.empty() && text.back() != refusal) {
+      const auto* field = ms[i].Find("refusal");
+      const auto refusal = field && field->IsString() ? Trim(field->str) : "";
+      const auto* parts = ms[i].GetArray("content");
+      if (!refusal.empty() && text.back() != refusal &&
+          !(parts && ChatContentMatches(*parts, field->str, "refusal"))) {
         if (!text.back().empty()) text.back() += "\n\n";
         text.back() += refusal;
       }

@@ -1,0 +1,26 @@
+{
+  "base_commit": "619c3304ff199d5ce02699d5df2a2e0770f7d443",
+  "engine_sha256": "cad758db4c6ea05043244d9a3e7a700e5f3392190b0da9fed6b80d9ecf91d5e2",
+  "host_tests_sha256": "89b39830783a115d9eee8d525867a44018d73b08bc2f2c9a3badc577d408c96f",
+  "baseline_tests_sha256": "f957948aafd74d7ad58ed4e1b93d2ff3d4e082f0dfbf438649bdd6b63cf97f89",
+  "baseline_relinked_source": {
+    "src/server/chat_audio_history.cpp": "edd2f5b22daa71378bb4de664a21e123f00fa33b27d814d1b9eb51751acb24f5",
+    "src/server/chat_storage.cpp": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e",
+    "src/server/chat_template.cpp": "fc8eddbd0d150839ba8a96ae7c66328d96aec0db9030b04d7a94c3956d3afb90"
+  },
+  "changed_runtime_source": {
+    "include/q4t/server/chat_template.h": "8a7a252f308cea7382451718b141f1e5136e6c628d6a064176a292f62a159bf7",
+    "src/server/chat_audio_history.cpp": "c15587499dcca709eb07638bdb9357512954355a66ea22a3898eafd9e7ebd33b",
+    "src/server/chat_contract.cpp": "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175",
+    "src/server/chat_storage.cpp": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+  },
+  "embedded_protocol": "3799b2b6d3d281e36f9f5807c2ec2478e1f27404029fcd99747ce1f3f57c2d2f",
+  "embedded_renderer": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+  "protocol_source_count": 1131,
+  "compiler_warnings": 0,
+  "official_assistant_content_declarations": {
+    "node-6.34.0": "5835c6949faff266a8e3723bbeaf00380200e73c4dd859afc471770d2c079d79",
+    "node-7.47.0": "e6c7dd6a3f60a7726a342181f54cf4191142d958867ed71a61421a7918fb5f39"
+  }
+}

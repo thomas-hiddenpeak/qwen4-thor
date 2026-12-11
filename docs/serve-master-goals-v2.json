@@ -197,7 +197,8 @@
         "evidence/serve-chatkit-history-pages-20261211/device.json",
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
-        "evidence/serve-chatkit-history-pages-20261211/managed.json"
+        "evidence/serve-chatkit-history-pages-20261211/managed.json",
+        "evidence/serve-chat-mixed-history-20261212/device.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -4974,7 +4975,8 @@
         "evidence/serve-chatkit-history-pages-20261211/device.json",
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
-        "evidence/serve-chatkit-history-pages-20261211/managed.json"
+        "evidence/serve-chatkit-history-pages-20261211/managed.json",
+        "evidence/serve-chat-mixed-history-20261212/device.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -6635,7 +6637,8 @@
         "evidence/serve-live-outbound-sip-20261201/native-http.json",
         "evidence/serve-live-outbound-sip-20261201/profiles.json",
         "evidence/serve-chat-audio-history-parts-20261205/cpu.json",
-        "evidence/serve-chat-audio-history-parts-20261205/business.json"
+        "evidence/serve-chat-audio-history-parts-20261205/business.json",
+        "evidence/serve-chat-mixed-history-20261212/device.json"
       ],
       "release": null,
       "findings": [
@@ -11002,7 +11005,8 @@
         "evidence/serve-chatkit-history-pages-20261211/device.json",
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
-        "evidence/serve-chatkit-history-pages-20261211/managed.json"
+        "evidence/serve-chatkit-history-pages-20261211/managed.json",
+        "evidence/serve-chat-mixed-history-20261212/device.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16465,7 +16469,8 @@
         "evidence/serve-chatkit-history-pages-20261211/device.json",
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
-        "evidence/serve-chatkit-history-pages-20261211/managed.json"
+        "evidence/serve-chatkit-history-pages-20261211/managed.json",
+        "evidence/serve-chat-mixed-history-20261212/device.json"
       ],
       "release": null,
       "mcp_business_progress": {

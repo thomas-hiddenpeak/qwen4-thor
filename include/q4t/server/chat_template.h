@@ -19,6 +19,11 @@ inline constexpr std::string_view kChatMessageProfile = "qwen3.8-openai-v4";
 // message order. Parsed generation adds the native refusal adapter instruction.
 bool IsChatInstructionRole(std::string_view role);
 
+// Compare a scalar or ordered assistant content parts without joining copies.
+// An empty part_type selects the full utterance, otherwise "text" or "refusal".
+bool ChatContentMatches(const io::Json& content, std::string_view expected,
+                        std::string_view part_type = {});
+
 // Render the same model-native definitions at an ordered discovery point.
 // No role framing is included; callers retain the actual item's position.
 Status RenderChatToolDefinitions(const io::Json& tools, std::string* text);

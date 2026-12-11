@@ -71030,31 +71030,6 @@
         {
           "if": {
             "required": [
-              "content"
-            ],
-            "properties": {
-              "content": {
-                "type": "array",
-                "contains": {
-                  "$ref": "#/$defs/chat_input_refusalPart"
-                }
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "content": {
-                "maxItems": 1,
-                "items": {
-                  "$ref": "#/$defs/chat_input_refusalPart"
-                }
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
               "role"
             ],
             "properties": {
@@ -71822,39 +71797,30 @@
           ]
         },
         "original_content_parts": {
-          "oneOf": [
-            {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 1,
-              "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/chat_input_textPart"
+              },
+              {
+                "$ref": "#/$defs/chat_input_imagePart"
+              },
+              {
+                "$ref": "#/$defs/chat_input_filePart"
+              },
+              {
+                "$ref": "#/$defs/chat_input_audioPart"
+              },
+              {
+                "$ref": "#/$defs/chat_input_videoPart"
+              },
+              {
                 "$ref": "#/$defs/chat_input_refusalPart"
               }
-            },
-            {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "oneOf": [
-                  {
-                    "$ref": "#/$defs/chat_input_textPart"
-                  },
-                  {
-                    "$ref": "#/$defs/chat_input_imagePart"
-                  },
-                  {
-                    "$ref": "#/$defs/chat_input_filePart"
-                  },
-                  {
-                    "$ref": "#/$defs/chat_input_audioPart"
-                  },
-                  {
-                    "$ref": "#/$defs/chat_input_videoPart"
-                  }
-                ]
-              }
-            }
-          ]
+            ]
+          }
         }
       },
       "required": [
@@ -71863,7 +71829,38 @@
         "content",
         "content_parts"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "original_content_parts"
+        ],
+        "properties": {
+          "original_content_parts": {
+            "contains": {
+              "$ref": "#/$defs/chat_input_refusalPart"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "assistant"
+          },
+          "original_content_parts": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/chat_input_textPart"
+                },
+                {
+                  "$ref": "#/$defs/chat_input_refusalPart"
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     "stored_chat_list": {
       "type": "object",

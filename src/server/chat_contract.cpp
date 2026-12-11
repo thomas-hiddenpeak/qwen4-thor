@@ -364,8 +364,7 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
         continue;
       }
       if (type == "refusal") {
-        // Role, single-part shape and payload were checked by the shared
-        // message profile, including direct/preflight renderer callers.
+        // The shared message profile checks the role and each refusal payload.
         continue;
       }
       if ((part.Has("text") || type == "text") && !part.Has("image_url") &&

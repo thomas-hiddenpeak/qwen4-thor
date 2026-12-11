@@ -1,5 +1,13 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## Chat 助手历史中的正文与拒答
+
+Node 6.34.0 和 7.47.0 的请求类型允许在 `assistant.content` 中交错传入 `text` 和 `refusal`。源码版按输入顺序渲染，保留标注偏移。历史音频的转录与现有整段话、正文或拒答相同时只送入模型一次。已登记的 rev762 仍只接受单独的拒答片段，使用交错历史需要包含此修复的服务。 [构建与官方类型身份](evidence/serve-chat-mixed-history-20261212/build.json) · [原生对照](evidence/serve-chat-mixed-history-20261212/cpu.json)
+
+使用 `store: true` 后，`GET /v1/chat/completions/{id}/messages` 的 `content` 返回按序拼接的正文，`refusal` 返回原显式字段，未传该字段时返回按序拼接的拒答。标准 `content_parts` 提供受支持的正文片段，仅含拒答时为 `null`。需要恢复原始交错次序的客户端可读取扩展字段 `original_content_parts`。Node 7.47.0 在 Thor 原生 TLS 上验证了工具回填、JSON、SSE 和两页历史。 [原始 HTTP 回包](evidence/serve-chat-mixed-history-20261212/http.json.gz) · [逐字段校验](evidence/serve-chat-mixed-history-20261212/verify.py)
+
+## 其他近期 SDK 验证
+
 **Responses 本地命令与 MCP 失败。** 两版 Node 均能读取原始工具事件。用 6.34.0 编写 TypeScript 应用时，可从源码客户端导入 `ResponseStreamEventWithShellCommands` 取得命令字段及索引。7.47.0 可直接使用官方类型。两版编译后的消费者都通过了相同 HTTP 回包的验证。 [调用示例和原始证据](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
 **Node Chat 原始回包与取消。** 7.47.0 和 6.34.0 均已用真实工具 JSON 和 SSE 做 HTTP 回放。选择保存回包时，应用可持有自己的字节副本。写入等待、取消、迟到的响应和超限在源码客户端中已有定向合同。已登记 rev762 随包客户端的版本可在下一次综合发行更新。 [使用方法及证据](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)

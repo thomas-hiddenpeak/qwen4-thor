@@ -71,11 +71,15 @@ def definitions():
                  content=dict(type=['string', 'null']),
                  content_parts=dict(anyOf=[dict(type='null'),
                      dict(type='array', items=dict(oneOf=wire_parts))]))
-    props['original_content_parts'] = dict(oneOf=[
-        dict(type='array', minItems=1, maxItems=1, items=ref('chat_input_refusalPart')),
-        dict(type='array', minItems=1, items=dict(oneOf=[
-            ref('chat_input_'+name) for name in (*parts, 'videoPart')]))])
-    result['stored_chat_message'] = obj(props, ('id', 'role', 'content', 'content_parts'))
+    props['original_content_parts'] = dict(type='array', minItems=1, items=dict(
+        oneOf=[ref('chat_input_'+name) for name in (*parts, 'videoPart', 'refusalPart')]))
+    stored = obj(props, ('id', 'role', 'content', 'content_parts'))
+    refusal = ref('chat_input_refusalPart')
+    stored['if'] = dict(required=['original_content_parts'], properties=dict(
+        original_content_parts=dict(contains=refusal)))
+    stored['then'] = dict(properties=dict(role=dict(const='assistant'),
+        original_content_parts=dict(items=dict(oneOf=[ref('chat_input_textPart'), refusal]))))
+    result['stored_chat_message'] = stored
     for name, item in [('stored_chat_list', 'stored_chat'),
                        ('stored_chat_messages', 'stored_chat_message')]:
         result[name] = obj(dict(object=dict(const='list'), data=dict(type='array',

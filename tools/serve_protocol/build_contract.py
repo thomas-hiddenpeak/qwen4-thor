@@ -173,8 +173,6 @@ def chat_schema():
         when(present("role", {"not": dict(const="assistant")}),
             dict(properties=dict(content=dict(anyOf=[dict(type=["string", "null"]),
                 dict(type="array", items={"not": present("type", dict(const="refusal"))})])))),
-        when(present("content", dict(type="array", contains=ref("refusalPart"))),
-            dict(properties=dict(content=dict(maxItems=1, items=ref("refusalPart"))))),
         when(present("role", {"not": dict(const="assistant")}),
             dict(properties=dict(annotations=dict(type="null")))),
         when(present("annotations", dict(type="array", minItems=1)),

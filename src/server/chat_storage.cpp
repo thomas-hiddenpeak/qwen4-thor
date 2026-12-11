@@ -94,23 +94,26 @@ Json StoredText(const Json& parts) {
 Json PublicStoredMessage(Json message) {
   const auto* parts = message.GetArray("content_parts");
   if (!parts) return message;
-  if (message.GetString("role") == "assistant" && parts->array.size() == 1 &&
-      parts->array.front().GetString("type") == "refusal") {
-    const auto* text = parts->array.front().Find("refusal");
-    if (!text || !text->IsString()) return message;
-    auto original = *parts;
-    const auto* refusal = message.Find("refusal");
-    if (!refusal || refusal->IsNull()) Set(&message, "refusal", *text);
-    Set(&message, "content_parts", Json());
-    Set(&message, "original_content_parts", std::move(original));
-    return message;
-  }
+  const bool assistant = message.GetString("role") == "assistant";
+  const auto refusal_part = [assistant](const Json& part) -> const Json* {
+    if (!assistant || part.GetString("type") != "refusal") return nullptr;
+    const auto* value = part.Find("refusal");
+    return value && value->IsString() ? value : nullptr;
+  };
   if (std::none_of(parts->array.begin(), parts->array.end(),
-                   NeedsPartProjection))
+                   [&](const Json& part) {
+                     return refusal_part(part) || NeedsPartProjection(part);
+                   }))
     return message;
   auto original = std::move(Field(message, "content_parts"));
   auto projected = Array();
+  Json refusals;
   for (const auto& part : original.array) {
+    if (const auto* value = refusal_part(part)) {
+      refusals.type = Json::Type::kString;
+      refusals.str += value->str;
+      continue;
+    }
     if (const auto* frames = part.GetArray("video_frames")) {
       for (const auto& frame : frames->array)
         projected.array.push_back(
@@ -128,6 +131,12 @@ Json PublicStoredMessage(Json message) {
     } else if (!part.Has("type") && part.Has("text")) {
       Set(&item, "type", String("text"));
     }
+  }
+  if (refusals.IsString()) {
+    const auto* field = message.Find("refusal");
+    if (!field || field->IsNull())
+      Set(&message, "refusal", std::move(refusals));
+    if (projected.array.empty()) projected = {};
   }
   Set(&message, "content", StoredText(original));
   Set(&message, "content_parts", std::move(projected));
