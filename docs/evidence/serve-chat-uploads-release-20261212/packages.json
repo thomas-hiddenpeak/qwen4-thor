@@ -1,0 +1,144 @@
+{
+  "source": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+  "runtime_client_freeze": "b68b54ad01c626ee84781cd6f04e54091603edc5",
+  "packages": {
+    "fallback": {
+      "parent": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+      "manifest": "9da56d789c956d0670c9077e59e2f6d60ac127e850200ff0314f4cb97c35425a",
+      "binary": "da35a9a763f0cab26d1a23a670400c9cb964a17510ab1db0bd342bbe55928a78",
+      "engine_manifest": "fedad01e805e9e5eea827af25d70957e52c6661983d72dc81f43dafeba66fa86",
+      "protocol": "92a1257bb303371813d894cd06fe8b0be13329ecc2b350f72c5a6c8d692d5372",
+      "native_source": "1e8f65073716d9edf0545af29eb10e164988f43b",
+      "client_source": "b68b54ad01c626ee84781cd6f04e54091603edc5",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+        "tools/serve_responses/stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f",
+        "tools/serve_responses/stream_client.d.mts": "2c7684baf0c8d724d6ab328b3bac0b1ae27b6aa27712283778a92cc361100081",
+        "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "reader_count": 13,
+      "service_files": 170,
+      "service_changes": {
+        "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
+        "tools/serve_recovery/profile_migration.py": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef"
+      },
+      "engine_source_files": 20,
+      "native_helper_files": 86,
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "models": 223,
+      "capacity_records": {
+        "primary": "e7952a59184b7fb11f42f53066a552e2c3fb6caeec5c43350c7ee47705d307a6",
+        "light": "6af746fa7c26d14030ef793b94118d1755309e1943be1f28d7ce62ed37837158"
+      },
+      "declaration_changes": {
+        "capabilities.json": [
+          "9e0ec6928b0679faf7365471ec7dcc332dbfab979c87971ae387827492f25ab3",
+          "3c63f9aa23e89b252749f5a194cd5aca2b4315e0cadee71bb49767a6627141b5"
+        ],
+        "configuration.json": [
+          "42154ab32ec2b13fb1d8ba8418081f8418bcd63ccbe6c86c1a05d74022a3113e",
+          "a57571fdb2d2ed416c52d7b882ea1ac05eebdf4ec2f11a681e4f12ca90593e0f"
+        ],
+        "schemas/application.json": [
+          "ba8f46cdafcbd1fb63fd460d663fdbf973fefb128ce88de37736d3c025b314e6",
+          "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55"
+        ],
+        "schemas/openapi.json": [
+          "6e575cf76ccbd60c1ef8740805ed1f348d4afd68893db077996cb61232604ae5",
+          "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9"
+        ]
+      },
+      "accepted_inputs": "2d2426390aa95dfadddab4f93170e3c4fac8e4ddf82a6583ca3414c41cb3584a"
+    },
+    "primary": {
+      "parent": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+      "manifest": "6f057d7a84484e06091ab8eda09d19be3d8cd1301b7513a7dc86c69f7c449cd7",
+      "binary": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "engine_manifest": "a83e65d7b19d39e0bd77fbdbe8b220cf0e2209f40ba12989098f924144c9ce68",
+      "protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+      "native_source": "b124e03d941c65a518d437af9b06d40525eef425",
+      "client_source": "b68b54ad01c626ee84781cd6f04e54091603edc5",
+      "client_files": {
+        "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+        "tools/serve_responses/program_client.py": "3da145fb4f713870e2a8017d8424fd11398125680d50887f24d90102f380004f",
+        "tools/serve_responses/stream_client.py": "bccdcc0bfba8eb79642767b18b8550de42587a0cdf94475b4e2dc57057d2a2b1",
+        "tools/serve_responses/stream_client.mjs": "27edfc26dbc12f8ba1fef11e56a71a123b97d03980d34dbb810eb575afa9d86f",
+        "tools/serve_responses/stream_client.d.mts": "2c7684baf0c8d724d6ab328b3bac0b1ae27b6aa27712283778a92cc361100081",
+        "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+        "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+        "tools/examples/js/chat_client.mjs": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b",
+        "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+        "tools/serve_responses/eval_client.py": "b235d73b2e88ae2f76973b7e297ea910d49dde473750942ef40457bbe3946ddf",
+        "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+        "tools/serve_responses/eval_client.mjs": "73b9b187bf0d60ad28ec12b271e67eae9c3dc7e3181135453d2b928c407e4ad9",
+        "tools/serve_responses/eval_client.d.mts": "4f1410b24aa23b84ded868997a34e8b62bfc76630dbcfa01590bca2b694b5f34"
+      },
+      "reader_count": 13,
+      "service_files": 170,
+      "service_changes": {
+        "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
+        "tools/serve_recovery/profile_migration.py": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef"
+      },
+      "engine_source_files": 20,
+      "native_helper_files": 86,
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "models": 223,
+      "capacity_records": {
+        "primary": "bd4855679c2de6eab82cf10e56c96899fde63defd0daa3d7ba522284755be95d",
+        "light": "ca7028b5c37c946356a8224206fe18d814fbd0655a36c3983f85f1e7e9a3e5f2"
+      },
+      "declaration_changes": {
+        "capabilities.json": [
+          "66b308f25cf423fa8b12928775e590ef25aab69c71c3d58887a7378baaf5ea43",
+          "593a31905d15de0750c1781299d928727700f48e03de6e57dbdedc5673a50acb"
+        ],
+        "configuration.json": [
+          "d4c9028fe06eff81a7b3a242fd04625fa371ab06c0f3924a4ccd5093deb4ec59",
+          "517d9e7042349d68d57fa0d9bbdcdd520039530493fdca1eaadf161f0b56e660"
+        ],
+        "schemas/application.json": [
+          "ba8f46cdafcbd1fb63fd460d663fdbf973fefb128ce88de37736d3c025b314e6",
+          "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55"
+        ],
+        "schemas/openapi.json": [
+          "6e575cf76ccbd60c1ef8740805ed1f348d4afd68893db077996cb61232604ae5",
+          "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9"
+        ]
+      },
+      "accepted_inputs": "5d21ce3ce24a3379f16190059b5b6ce1cb1b62f9ee625b6756b9e1d638aef7f2"
+    }
+  },
+  "previous_revision": 762,
+  "source_restore_sha256": "a55e9e84e1dafed1a09cc13bb2087258234b01435171aaab0a7261eb4bdb4ac5",
+  "required_methods": 231,
+  "declared_success": 219,
+  "pending_methods": [
+    "DELETE /videos/{video_id}",
+    "GET /videos",
+    "GET /videos/{video_id}",
+    "GET /videos/{video_id}/content",
+    "POST /content_provenance_checks",
+    "POST /images/edits",
+    "POST /images/generations",
+    "POST /images/variations",
+    "POST /videos",
+    "POST /videos/edits",
+    "POST /videos/extensions",
+    "POST /videos/{video_id}/remix"
+  ],
+  "method_sources": {
+    "official": "718389d43b97973b8687134f17e5d4c502660538cb8207bf0617288f20819057",
+    "scope": "b3a0c7ca462ccf20316f691a775aed4caf1d278253982ff340c650b39b22e13a"
+  },
+  "declared_paths": 167,
+  "declared_operations": 247
+}

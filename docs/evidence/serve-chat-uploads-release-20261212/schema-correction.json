@@ -1,0 +1,192 @@
+{
+  "programs": {
+    "primary": {
+      "role": "primary",
+      "measured_manifest": "6f057d7a84484e06091ab8eda09d19be3d8cd1301b7513a7dc86c69f7c449cd7",
+      "final_manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+      "measured_inner_manifest": "a83e65d7b19d39e0bd77fbdbe8b220cf0e2209f40ba12989098f924144c9ce68",
+      "final_inner_manifest": "3b7a367a18f24b48a98e4f63ae8c4a7009c7a555e71d9d99cacc3497925c0606",
+      "binary": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+      "same_service_members": 178,
+      "same_engine_members": 74,
+      "changed_engine_members": [
+        "declarations/schemas/message.json",
+        "q4t.release.json"
+      ],
+      "verified_public_schemas": {
+        "config": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+        "preflight": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+        "response": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+        "completion_request": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+        "completion_response": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+        "application": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+        "message": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+        "openapi": "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9",
+        "reasoning": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+        "stop": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+        "thinking": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+      },
+      "previous_message_schema": "7aef844a465489aed7648dfbb97a64f867757d3df633a3d6cb01e3fe23e10866",
+      "final_message_schema": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+      "observed_cases": [
+        [
+          "capacity",
+          "primary",
+          5
+        ],
+        [
+          "capacity",
+          "primary",
+          7
+        ],
+        [
+          "capacity",
+          "primary",
+          8
+        ],
+        [
+          "capacity",
+          "light",
+          4
+        ],
+        [
+          "managed",
+          "managed",
+          5
+        ],
+        [
+          "managed",
+          "managed",
+          7
+        ],
+        [
+          "managed",
+          "managed",
+          8
+        ]
+      ],
+      "old_schema_rejected": 7,
+      "new_schema_accepted": 7,
+      "new_negative_cases": 14,
+      "checked_entry": [
+        "init",
+        "check",
+        "status"
+      ],
+      "desired": "STOPPED",
+      "additional_model_starts": 0,
+      "normal_model_evidence": "bec56eac8d9acad4faa257e53f1aec2e939fc93c716b2e45314ceae8c655f438",
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
+        "tools/serve_recovery/profile_migration.py": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef"
+      },
+      "registered_predecessor": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+      "check": {
+        "package_verified": true,
+        "state_checked": true,
+        "desired": "STOPPED",
+        "automatic_start": false,
+        "model_actions": false,
+        "gpu_queries": false
+      }
+    },
+    "fallback": {
+      "role": "fallback",
+      "measured_manifest": "9da56d789c956d0670c9077e59e2f6d60ac127e850200ff0314f4cb97c35425a",
+      "final_manifest": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+      "measured_inner_manifest": "fedad01e805e9e5eea827af25d70957e52c6661983d72dc81f43dafeba66fa86",
+      "final_inner_manifest": "d1952c1922b4cb8086e70768bc76510cd830f3c430525e022a6ec43935ff1527",
+      "binary": "da35a9a763f0cab26d1a23a670400c9cb964a17510ab1db0bd342bbe55928a78",
+      "protocol": "92a1257bb303371813d894cd06fe8b0be13329ecc2b350f72c5a6c8d692d5372",
+      "same_service_members": 178,
+      "same_engine_members": 74,
+      "changed_engine_members": [
+        "declarations/schemas/message.json",
+        "q4t.release.json"
+      ],
+      "verified_public_schemas": {
+        "config": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+        "preflight": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+        "response": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+        "completion_request": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+        "completion_response": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+        "application": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+        "message": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+        "openapi": "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9",
+        "reasoning": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+        "stop": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+        "thinking": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+      },
+      "previous_message_schema": "7aef844a465489aed7648dfbb97a64f867757d3df633a3d6cb01e3fe23e10866",
+      "final_message_schema": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+      "observed_cases": [
+        [
+          "capacity",
+          "primary",
+          5
+        ],
+        [
+          "capacity",
+          "primary",
+          7
+        ],
+        [
+          "capacity",
+          "primary",
+          8
+        ],
+        [
+          "capacity",
+          "light",
+          4
+        ],
+        [
+          "managed",
+          "managed",
+          5
+        ],
+        [
+          "managed",
+          "managed",
+          7
+        ],
+        [
+          "managed",
+          "managed",
+          8
+        ]
+      ],
+      "old_schema_rejected": 7,
+      "new_schema_accepted": 7,
+      "new_negative_cases": 14,
+      "checked_entry": [
+        "init",
+        "check",
+        "status"
+      ],
+      "desired": "STOPPED",
+      "additional_model_starts": 0,
+      "normal_model_evidence": "77f5e6fcee81f5fc15bd40155375cfc81afb2bdf3f4e346942ad86d1514f57ef",
+      "service_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
+        "tools/serve_recovery/profile_migration.py": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef"
+      },
+      "registered_predecessor": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+      "check": {
+        "package_verified": true,
+        "state_checked": true,
+        "desired": "STOPPED",
+        "automatic_start": false,
+        "model_actions": false,
+        "gpu_queries": false
+      }
+    }
+  },
+  "schema_archive": "46b9c80cff0cd45e2fb7d251e533871c03ec21219aa87b91b162a12135a9c51b",
+  "old_rejections": 14,
+  "new_accepted": 14,
+  "malformed_rejected": 28,
+  "model_starts": 0,
+  "phase_source": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79"
+}

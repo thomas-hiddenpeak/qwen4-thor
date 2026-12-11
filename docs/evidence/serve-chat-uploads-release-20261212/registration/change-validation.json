@@ -1,0 +1,40 @@
+{
+  "level": 2,
+  "scope": "Sealed native operator, exact program reuse across a standalone message schema repair, stopped init/check/status, and registration preflight.",
+  "verify": "docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py",
+  "inputs": {
+    "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
+    "tools/serve_recovery/profile_acceptance.py": "2565c55060bd6107fd3604224c78ab60f05dc8ee04552d76425a2c55a7eea2ac",
+    "tools/serve_recovery/profile_evidence.py": "f7761c28931be7b50abeb379a357201b744a2a8369aec9894abab6ead5349a16",
+    "tools/serve_recovery/profile_contract.py": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
+    "tools/serve_recovery/profile_record.py": "9ddeab350ec4805b0f26f4768dc98aa7dfdfdd3ad62cdd1e187d2e8fc5f3e9b5",
+    "tools/serve_recovery/profile_migration.py": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+    "tools/serve_recovery/bundle.py": "5c81343e292005e439400f87ead7161931cdd396e9281491bd7b6b163d6d38da",
+    "tools/serve_service/package.py": "54dada263aa76777e2993418a4fee276005d73b7c36f7c28700fc1e233cee835",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "docs/evidence/serve-video-software-codecs-20261211/issued.json": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+    "docs/evidence/serve-upload-media-parameters-20261212/release-scope.json": "e1cbeebc07e1698a5966f4c56885587f031436f5f5215dfb410efe1125e6ef22",
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "tools/ci/test_release_preflight.py": "4cf70f9fbfff32cdb0a247d8f01cd3db90a89109dbb67a24c4050630ded42c8d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py": "74c5a8212cd0378039a444e561bfbccf677cf8dc6a09ddc5cbb6af16a2644e5c",
+    "docs/evidence/serve-chat-uploads-release-20261212/verify.py": "c915b8c6995638f1ad0b3dc3ed6421f13f5d60799e88f90db4ebb2b0dbd4a1fd",
+    "docs/evidence/serve-chat-uploads-release-20261212/device.json": "92b8ae9af02849a1db42b748b27230f6a96fe4289e7ae5042997d1501270d564",
+    "docs/evidence/serve-chat-uploads-release-20261212/managed.json": "2e931de67367016c25dd6c63ceb39da08cfb1dfca909db0dc78bbe1f1a48f1e7",
+    "docs/evidence/serve-chat-uploads-release-20261212/managed-lease.json": "35b0379ad5b3871f543ba1d534585718d676ab95f6c0dab0f99d4040cf3f8b5c",
+    "docs/evidence/serve-chat-uploads-release-20261212/managed.http.json.gz": "4314a6046284ccb9f70c7a9fc935e65a87ac53ef23a844765a86af134b986b82",
+    "docs/evidence/serve-chat-uploads-release-20261212/packages.json": "e79f8fb48d1a8f1d4cc3bdf77dfa8a4adcc69b965b260186c820e1f65e70b8b9",
+    "docs/evidence/serve-chat-uploads-release-20261212/schema-correction.json": "6501839c95dc75530ad24f0e1e25a1782adf497ab27ad61d846f130324a6b24f",
+    "docs/evidence/serve-chat-uploads-release-20261212/message-schemas.json.gz": "46b9c80cff0cd45e2fb7d251e533871c03ec21219aa87b91b162a12135a9c51b",
+    "docs/evidence/serve-chat-uploads-release-20261212/migrations.json": "c4bd6b641721b29b9dd1f247010fa696f604e7b31977471aa5ff4eae419e3b68",
+    "docs/evidence/serve-chat-uploads-release-20261212/preflight.json": "91f8370ef3234d7f559f9edc2fc74032180f25fdaba72744714175911e97f08a",
+    "docs/evidence/serve-chat-uploads-release-20261212/capacity.http.json.gz": "85c5372f5e56e5ff90591f38b8eacee4a488481fe3b2817e88507c5532a8ccc7",
+    "docs/evidence/serve-chat-uploads-release-20261212/lease.json": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a",
+    "docs/evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json": "5ccc76b83b76379657e523ac5b5d54b855fb01d8865abe440e8976d27d80631b"
+  },
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-chat-uploads-release-20261212/managed-lease.json"
+  }
+}

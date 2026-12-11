@@ -1,5 +1,9 @@
 # 当前状态（2026-12-12）
 
+签封后的只读检查现可核对冻结源码与两份实际封包。原实测包各报告同一份过期消息声明，最终两包各通过 11 份声明的比对。 [设备包对照](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
+
+两份受管服务已通过 24 个请求与 6 次生成。阶段预检发现旧的独立消息声明仍误拒合法的助手混合历史，现已修正两份候选包。14 个真实请求与 28 个畸形反例验证了声明，最终包均通过停止态管理检查。设备登记仍为 rev762。 [实测清单与最终清单的对应](evidence/serve-chat-uploads-release-20261212/schema-correction.json)
+
 Chat 历史与分块上传综合候选已通过双包的四组 Thor 容量业务，8 次生成、40 个公开请求。各自的恢复记录绑定实测程序、模板和原有前驱；设备登记仍为 rev762。下一步核对正式服务入口、阶段 CI 和停止态登记。 [业务范围与原始回包](evidence/serve-chat-uploads-release-20261212/README.md)
 
 已冻结单 Thor 常规部署基线 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，从 rev760 重做这次升级须使用随本次交接保留的独立管理入口。下一次运行时综合发行可独立排期。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)

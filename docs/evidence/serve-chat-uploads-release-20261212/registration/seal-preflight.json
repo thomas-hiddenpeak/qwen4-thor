@@ -1,0 +1,54 @@
+{
+  "source": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+  "roles": {
+    "primary": {
+      "measured": {
+        "manifest": "6f057d7a84484e06091ab8eda09d19be3d8cd1301b7513a7dc86c69f7c449cd7",
+        "returncode": 1,
+        "difference": "schemas/message.json"
+      },
+      "final": {
+        "manifest": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        }
+      }
+    },
+    "fallback": {
+      "measured": {
+        "manifest": "9da56d789c956d0670c9077e59e2f6d60ac127e850200ff0314f4cb97c35425a",
+        "returncode": 1,
+        "difference": "schemas/message.json"
+      },
+      "final": {
+        "manifest": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+        "profile": "q4t-release-declarations-v3",
+        "schemas": {
+          "schemas/application.json": "011da75db42eb0d95aa2f6e3ce502941851eabdaa16c62f11e223947486acb55",
+          "schemas/completion_request.json": "3e1064973b78bf51b60621b8751f60e9d2fa6a1f65cc146e2f960dd2a067187f",
+          "schemas/completion_response.json": "31822bddf33f4d4dac3c9816b9dfa88bc5d6451e496bedb8bf74735e5b7f5916",
+          "schemas/config.json": "a995c161e8c105e5424f82c4169c32d5362f08e884e60576e2b24a89a36d0c21",
+          "schemas/message.json": "b0b4ecd6d29119719ee18f70703e162f2afa2ba49f58b2b425350de940c1641e",
+          "schemas/openapi.json": "546a179a9665a1f6b7e3389adc18bc66b7b373d799c9479487c80b567cfe0db9",
+          "schemas/preflight.json": "a9f39deeb3c987f361c8c127eea3611590231c63ef794425624435a6e0f01b62",
+          "schemas/reasoning.json": "e0e24e50afc2146757deac6fd8028377613e1305ff4dad4a1756c74961b938a4",
+          "schemas/response.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+          "schemas/stop.json": "25989a444b4dc6a8ad7a0b8f723dbe96a26f9b97feb1e75016452e30536d4067",
+          "schemas/thinking.json": "1353743d9290215253fab2d8d0952ff99d833444e24323a01efacc6b10cf1bd7"
+        }
+      }
+    }
+  },
+  "model_starts": 0
+}
