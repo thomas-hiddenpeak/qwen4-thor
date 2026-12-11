@@ -28779,6 +28779,8 @@
     "device_issuance": "evidence/serve-client-rate-headers-20261211/issued.json",
     "registered_revision": 750,
     "management_source": "b066c0e66ec2b3d11e4b0c810bacd92b998accec",
-    "management_manifest": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca"
+    "management_manifest": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca",
+    "packaged_manager_reproduction": "evidence/serve-quota-profile-migration-20261211/parent-managers.json",
+    "packaged_manager_delivery": "Historic explicit refusal reproduced in both Chat usage service packages. Corrected package qualification pending."
   }
 }

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+两份 Chat 用量服务包的随包管理入口复现了 rev748 到 rev750 配额升级被拒绝的问题。逐文件对照已处理过原申请的独立管理入口，每包 170 份管理源码中有 2 份仍是旧版。现在可以指定服务包和清单摘要，复核它对原申请的判定。下一步在隔离的停止态服务上，通过随包程序完成升级并检查回退包。 [包身份与复现](evidence/serve-quota-profile-migration-20261211/parent-managers.json)
+
 Thor 已登记 rev750。主包和独立回退包均原生返回当前客户的 RPM、TPM 限额与余量。两份程序各自完成真实项目工具回填，核对当时的发行号 746。每份程序都在流结束时退回 88 token；一名客户触发 429 后，另一名客户仍能使用自己的额度。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。 设备原先拒绝了这次策略版本扩展。已用原申请和独立管理入口提交，旧包到新包的自动跨版仍被拒绝。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json) [回退源码还原记录](evidence/serve-client-rate-headers-20261211/native-fallback-restore.json)
 
 Thor 在 rev748 登记配额包时，显式迁移因策略版本列表增长而被拒绝，原事务未写入意图。容量验收与发行现在共用同一份配额扩展校验。主包和回退包的真实记录均允许显式升级，均拒绝隐式升级、自动跨版及回退到缺少这组能力的旧包。两份新包之间的自动回退许可摘要与原件一致。已通过 87 项 CPU 检查，设备登记在独立回执中核对。[迁移回放](evidence/serve-quota-profile-migration-20261211/migration.json)
