@@ -1,6 +1,6 @@
 # 当前状态（2026-12-11）
 
-视频输入候选已接通 HEVC Main（MP4 `hvc1`、MOV `hev1`）及 AV1（WebM、MP4）。旧程序对四个文件均返回 503。Thor 上 19 项 CPU 用例核对了帧颜色、时间戳、快照回放和容量边界；单独移除任一插件时，另一种编码与 H.264 均可继续解码。本机 Main Intra 会返回对应请求的 503。三个运行时源码的审计摘要已更新，41 个防遗漏反例通过。候选待真实 Responses 与双包验收。[CPU 记录](evidence/serve-video-software-codecs-20261211/cpu.json)
+视频输入候选已接通 HEVC Main（MP4 `hvc1`、MOV `hev1`）及 AV1（WebM、MP4）。旧程序对四个文件均返回 503。Thor 上 19 项 CPU 用例核对了帧颜色、时间戳、快照回放和容量边界；单独移除任一插件时，另一种编码与 H.264 均可继续解码。本机 Main Intra 会返回对应请求的 503。三个运行时源码的审计摘要已更新，41 个防遗漏反例通过。主程序和独立回退程序均已构建，各自的 Git 包可独立还原并核验 1,131 个运行时输入。候选待真实 Responses 验收。[双包构建](evidence/serve-video-software-codecs-20261211/build.json) [CPU 记录](evidence/serve-video-software-codecs-20261211/cpu.json)
 
 ChatKit 在主程序和回退程序的标准、轻量配置上均完成真实工具回填。四次读取的设备登记都是 758，其中 4/4 个模型回答给出了原值。两份封装服务使用各自的正式入口运行，另有 2/2 个回答给出原值。每次测试均在浏览器可见的助手消息上投票，重复投票和包含不存在条目的批次都保留了已提交的记录。内部游标的 404 行为由原生 HTTP 和持久化 CPU 夹具验证。 当前等待设备发行登记。 [原生双包](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [回退包](evidence/serve-chatkit-feedback-visibility-20261211/packages.json)
 

@@ -1,0 +1,51 @@
+{
+  "model_starts": 0,
+  "model_business": "pending",
+  "product": "4be8776351f612bf1b8193b89d64df8eb54bd91d",
+  "programs": {
+    "primary": {
+      "cpp_source_commit": "246ff7844cead90996afeb35e570cd21aba24e65",
+      "parent_source_commit": "ffc87bd11599758e64c40aeabde64e66a0cb0a8d",
+      "public_prerequisite": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+      "tree": "7ccbc0d9d0ab7aee67a3bde9d0d81ed199b54350",
+      "public_head_checked": "2adb2c17276e8cd778271e34e7d704d5f1fb2f77",
+      "bundle_file": "primary-source.bundle",
+      "bundle_sha256": "5327224324af6aede0c6627a9fdc87d8a110f0f49b4ceff981915880a21a88f3",
+      "native_inputs": 1131,
+      "native_input_manifest_sha256": "58889d9c06b42d327b4348330094a487fac42e967a2a4ee68185226be887ce8d",
+      "changed_inputs": [
+        "src/server/chat_capabilities.cpp",
+        "src/server/file_video_worker.cpp",
+        "src/server/media_codec_runtime.h"
+      ],
+      "binary_sha256": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+      "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "protocol_sha256": "c9e15712905d548eb9feaff113f240e47cc3de4de73822a0d8dbdf783a8f0d74",
+      "previous_package_manifest": "29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8",
+      "previous_binary": "95483a97ead7b6a97b63816c6b0b7a72da29cec7a428d359ff06d5bb35edc4a6",
+      "restored_without_alternate_objects": true
+    },
+    "fallback": {
+      "cpp_source_commit": "ec83f5a995401dbd9188fa3fa8cc31ce0c2d0cd5",
+      "parent_source_commit": "42707b6e8d86b1663174ff847d5346388c68ab5b",
+      "public_prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+      "tree": "dc0e2d1f53c58067e7b953114797a4e58528da2b",
+      "public_head_checked": "2adb2c17276e8cd778271e34e7d704d5f1fb2f77",
+      "bundle_file": "fallback-source.bundle",
+      "bundle_sha256": "a7b3a7bc98e2658aa17eb72008924bca4cb4457dc6501c868d0adae854194d37",
+      "native_inputs": 1131,
+      "native_input_manifest_sha256": "8e70b7f5320eaade0de14f60ae92bbdfd4ee6878ee065710a13604ea6e4eba0f",
+      "changed_inputs": [
+        "src/server/chat_capabilities.cpp",
+        "src/server/file_video_worker.cpp",
+        "src/server/media_codec_runtime.h"
+      ],
+      "binary_sha256": "038a3cec7f69dc90f4c3f899bd195f7c93276af345ae8c06965e1591d8a5dcee",
+      "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "protocol_sha256": "2f0cdfc65fe7ebc04caafa7f9267d91185f14cbcb119c341c58911333726a5e8",
+      "previous_package_manifest": "004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d",
+      "previous_binary": "c0ab70f0e60edb1c55961fcd0ef081f5c2e20fcb64ca9ba99771098744345a55",
+      "restored_without_alternate_objects": true
+    }
+  }
+}
