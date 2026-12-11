@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+ChatKit 在主程序和回退程序的标准、轻量配置上均完成真实工具回填。四次读取的设备登记都是 758，其中 4/4 个模型回答给出了原值。两份封装服务使用各自的正式入口运行，另有 2/2 个回答给出原值。每次测试均在浏览器可见的助手消息上投票，重复投票和包含不存在条目的批次都保留了已提交的记录。内部游标的 404 行为由原生 HTTP 和持久化 CPU 夹具验证。 当前等待设备发行登记。 [原生双包](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [回退包](evidence/serve-chatkit-feedback-visibility-20261211/packages.json)
+
 Thor 已登记 Responses WebSocket 主包及独立回退包 rev758。两份受管服务在验收时通过原工具 ID 读回版本 756。登记期间服务意图为停止，13 份受保护状态通过核对。长稳和故障冷启动均已准备对应本版的操作入口。[实际登记与操作入口](evidence/serve-responses-websocket-20261211/issued.json) · [受管服务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [官方 SDK](evidence/serve-responses-websocket-20261211/sdk-matrix.json)
 
 Serve 源码审计清单现登记两份已经封装的 WebSocket 包实际使用的容量读取器。每包的主、轻配置均绑定独立实机观察，各通过 42 个拒绝用例。[随包记录](evidence/serve-responses-websocket-20261211/native-pair.json)

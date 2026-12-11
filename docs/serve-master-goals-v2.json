@@ -28992,9 +28992,34 @@
       "A08",
       "A12"
     ],
-    "state": "source_and_native_host_http_verified",
+    "state": "native_profiles_and_managed_packages_verified",
     "evidence": "evidence/serve-chatkit-feedback-visibility-20261211/cpu.json",
-    "model_starts": 0,
-    "registered": false
+    "model_starts": 6,
+    "registered": false,
+    "native_model_turns": 8,
+    "managed_model_turns": 4,
+    "native_http": 44,
+    "managed_http": 20,
+    "checked_tool_revision": 758,
+    "native_answer_matches": {
+      "primary": {
+        "primary": true,
+        "light": true
+      },
+      "fallback": {
+        "primary": true,
+        "light": true
+      }
+    },
+    "managed_answer_matches": {
+      "fallback": true,
+      "primary": true
+    },
+    "packages": {
+      "fallback": "004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d",
+      "primary": "29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8"
+    },
+    "native": "evidence/serve-chatkit-feedback-visibility-20261211/device.json",
+    "managed": "evidence/serve-chatkit-feedback-visibility-20261211/managed.json"
   }
 }
