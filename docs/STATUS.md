@@ -10,6 +10,10 @@ Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持�
 
 ## 阶段记录（时间倒序）
 
+下一次综合发行的源码范围已按 rev762 实际封包核对。两包需纳入 8 个共同的原生文件、2 个客户端文件及 1 个管理器文件。独立回退包有 3 个评分源码与主包不同，须从各自登记的源码构建。已冻结逐文件摘要，双包资格、相关业务与设备登记留给同一发行窗口。 [双包源码对照](evidence/serve-upload-media-parameters-20261212/release-scope.json)
+
+分块上传现在接受带参数的媒体类型，例如 `text/plain; charset=utf-8`。此前相同的助手资料只在省略参数时能够创建。Thor 上的官方 Node 和 Python SDK 共发出 12 个原生 HTTPS 请求，从两块还原 9,103 字节的真实发行记录，重新打开存储副本后可按原 ID 完成重试并下载，另一客户读取返回 404。11 项原生合同通过。此次文件服务验证启动模型 0 次，设备登记仍为 rev762。 [SDK 接入说明](SDK_METHOD_COMPATIBILITY.md#分块上传的媒体类型) · [实测回执](evidence/serve-upload-media-parameters-20261212/thor.json)
+
 Chat 输入和存储读回现支持同一条助手历史中的多段正文与拒答。工具回填后，JSON 和 SSE 都答出设备登记的发行号 762。实测使用官方 Node 7.47.0、一个隔离的轻量候选和 8 个请求，包含跨租户 404 和两个带片段位置的 400。旧实现的三项回归均失败，候选的 12 项原生合同全部通过。已登记的 rev762 仍使用旧实现，使用混合历史的部署随下次综合发行取得修复。 [SDK 合同](SDK_METHOD_COMPATIBILITY.md#chat-助手历史中的正文与拒答) · [实机回执](evidence/serve-chat-mixed-history-20261212/device.json)
 
 Responses 的 59 种流事件中，49 种已有直接 HTTP 回包，较上一版增加 4 种。rev762 在隔离实例中完成 10 次原生 TLS GET，两条已存工具流都按原 ID 续读，跨租户读取均返回 404。源码已补齐 Node 6.34 的三个命令事件声明，两版 Node 通过严格编译和实际回放。六版 SDK、兼容读取器及编译后的消费者共回放 32 次。设备登记为 rev762，服务意图为停止。 [使用与边界](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放) · [逐项计数](evidence/serve-stored-tool-wire-20261212/summary.json)

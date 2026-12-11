@@ -25,6 +25,10 @@ struct MultipartCallbacks {
   std::function<Status()> end;
 };
 
+// Lowercase the concrete type/subtype and preserve parameter values and quoting.
+// Return an empty string for malformed or ambiguous file metadata.
+std::string NormalizeFileMediaType(std::string_view value);
+
 // Parse a quoted/unquoted boundary without accepting duplicate parameters,
 // CR/LF, invalid boundary characters, or a trailing boundary space.
 Status MultipartBoundary(std::string_view content_type, std::string* boundary);

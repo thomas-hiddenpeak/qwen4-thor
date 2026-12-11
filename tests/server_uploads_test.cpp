@@ -88,10 +88,11 @@ ObjectReply Part(ObjectStore& objects, const std::string& upload_id,
   if (!result.ok()) part.Abort(Access(scope));
   return result;
 }
-std::string Content(ObjectStore& objects, const std::string& file_id) {
+std::string Content(ObjectStore& objects, const std::string& file_id,
+                    std::string* mime_type = nullptr) {
   BinaryRead read;
   Files files(objects);
-  if (!Ok(files.Open(Access(), file_id, &read)))
+  if (!Ok(files.Open(Access(), file_id, &read, mime_type)))
     throw std::runtime_error("open completed file");
   BinaryStore binary(objects);
   std::string output;
@@ -262,6 +263,54 @@ Q4T_TEST(uploads_fields_capacity_mime_defaults_and_scope) {
     if (mutation == 13) Set(&body, "filename", String(std::string(1025, 'x')));
     Q4T_CHECK(!uploads.Create(Access(), body).ok());
   }
+  return true;
+}
+
+Q4T_TEST(uploads_media_type_parameters_survive_completion_and_reopen) {
+  Fixture fixture;
+  const std::string suffix = R"(; Charset="UTF-8"; profile="Q4T;A\"B")";
+  std::string upload, part;
+  {
+    ObjectStore objects(fixture.options);
+    Uploads uploads(objects);
+    auto body = Body(3, "assistants");
+    Set(&body, "mime_type", String("Text/Plain " + suffix));
+    upload = Create(uploads, body);
+    part = Add(objects, upload, "abc");
+  }
+  ObjectStore objects(fixture.options);
+  Uploads uploads(objects);
+  auto completed = uploads.Complete(Access(), upload, CompleteBody({part}));
+  Q4T_CHECK(Ok(completed));
+  const auto id = completed.value.Find("file")->GetString("id");
+  std::string mime;
+  Q4T_CHECK(Content(objects, id, &mime) == "abc");
+  Q4T_CHECK(mime == "text/plain" + suffix);
+  auto image = Body(0, "vision");
+  Set(&image, "mime_type", String("IMAGE/PNG; profile=RGB"));
+  Q4T_CHECK(Ok(uploads.Create(Access(), image)));
+  return true;
+}
+
+Q4T_TEST(uploads_invalid_media_parameters_never_create_an_upload) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  Uploads uploads(objects);
+  const auto before = Count(objects);
+  Q4T_CHECK(before >= 0);
+  auto body = Body(0, "assistants");
+  for (const auto* mime : {"text/plain; charset", "text/plain; charset=",
+                           "text/plain; q=\"open", "text/plain; q=\"x\"tail",
+                           "text/plain; q=1; Q=2", "text/plain; q=x\r\ny",
+                           "text/plain; charset =utf-8",
+                           "text/plain; charset= utf-8", "text/*; q=1",
+                           "image/png; profile=text/plain"}) {
+    Set(&body, "mime_type", String(mime));
+    const auto rejected = uploads.Create(Access(), body);
+    Q4T_CHECK(rejected.http_status == 400 &&
+              rejected.value.GetString("param") == "mime_type");
+  }
+  Q4T_CHECK(Count(objects) == before);
   return true;
 }
 

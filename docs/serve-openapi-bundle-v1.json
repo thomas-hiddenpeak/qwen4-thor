@@ -98089,7 +98089,10 @@
               "mime_type": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 255
+                "maxLength": 255,
+                "pattern": "^[ \\t]*[A-Za-z0-9!#$%&'+.^_\\x60|~-]+/[A-Za-z0-9!#$%&'+.^_\\x60|~-]+[ \\t]*(?:;[ \\t]*(?:[A-Za-z0-9!#$%&'*+.^_\\x60|~-]+=(?:[A-Za-z0-9!#$%&'*+.^_\\x60|~-]+|\"(?:[^\"\\\\\\x00-\\x08\\x0a-\\x1f\\x7f]|\\\\[^\\x00-\\x08\\x0a-\\x1f\\x7f])*\")[ \\t]*)?)*(?![\\s\\S])",
+                "description": "Concrete media type with optional parameters. Parameter names must be unique ignoring case. The type/subtype must be supported for the file purpose. Parameter values and quoting are preserved.",
+                "x-q4t-max-utf8-bytes": 255
               },
               "purpose": {
                 "enum": [

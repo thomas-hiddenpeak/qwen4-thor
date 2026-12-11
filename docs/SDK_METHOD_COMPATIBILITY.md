@@ -1,5 +1,11 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+## 分块上传的媒体类型
+
+`uploads.create` 的 `mime_type` 可传 `text/plain; charset=utf-8` 或 `Application/JSON; profile="Q4T;Release"`。文件用途按基础类型校验，参数值、大小写及引号保存在文件元数据中。重复参数、格式错误或用途不允许的基础类型会在创建前返回 400。已登记的 rev762 使用旧实现，在该版上传这两类项目资料时请传 `text/plain` 或 `application/json`。 [HTTP 媒体类型](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.3.1) · [旧版对照](evidence/serve-upload-media-parameters-20261212/baseline.json)
+
+Node 7.47.0 和 Python 2.33.0 已在 Thor 原生 TLS 上交叉创建 Upload、追加分块和完成上传。以关闭后的存储副本启动另一个原生文件进程，按相同分块及 MD5 再次完成会返回原文件 ID。通过 Files 下载的发行记录，字节数和 SHA-256 均与原件相同，跨租户访问返回 404。 [实机请求与文件摘要](evidence/serve-upload-media-parameters-20261212/thor.json)
+
 ## Chat 助手历史中的正文与拒答
 
 Node 6.34.0 和 7.47.0 的请求类型允许在 `assistant.content` 中交错传入 `text` 和 `refusal`。源码版按输入顺序渲染，保留标注偏移。历史音频的转录与现有整段话、正文或拒答相同时只送入模型一次。已登记的 rev762 仍只接受单独的拒答片段，使用交错历史需要包含此修复的服务。 [构建与官方类型身份](evidence/serve-chat-mixed-history-20261212/build.json) · [原生对照](evidence/serve-chat-mixed-history-20261212/cpu.json)

@@ -1,0 +1,12 @@
+[PASS] uploads_fields_capacity_mime_defaults_and_scope
+[PASS] uploads_media_type_parameters_survive_completion_and_reopen
+[PASS] uploads_invalid_media_parameters_never_create_an_upload
+[PASS] uploads_ordered_parts_md5_atomic_file_and_receipt_reconciliation
+[PASS] uploads_durable_restart_then_complete_retains_file_independently
+[PASS] uploads_http_actual_json_multipart_completion_and_schema_output
+[PASS] multipart_boundary_quotes_case_and_ambiguity
+[PASS] multipart_binary_content_all_fragment_sizes_and_utf8_filename
+[PASS] multipart_order_repeated_fields_empty_parts_and_mime_padding
+[PASS] multipart_rejects_ambiguous_or_malformed_part_headers
+[PASS] multipart_wire_parts_headers_and_ignored_text_are_bounded
+11 tests, 11 passed, 0 failed, 0 skipped

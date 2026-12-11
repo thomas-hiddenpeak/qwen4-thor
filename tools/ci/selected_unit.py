@@ -13,17 +13,27 @@ CHAT_JS_TEST = 'tools/examples/js/test_chat_client.mjs'
 
 
 @contextmanager
-def node_environment(path):
-    if path.as_posix() != CHAT_JS_TEST or os.environ.get('Q4T_NODE_SDK_DIR'):
-        yield None  # Inherit the caller's explicit SDK, when supplied.
+def pinned_node_sdk(existing=None):
+    configured = os.environ.get('Q4T_NODE_SDK_DIR')
+    if configured or (existing and existing.is_dir()):
+        yield Path(configured) if configured else existing
         return
     build = Path.cwd() / 'build'
     build.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=build, prefix='chat-sdk-') as sdk:
+    with tempfile.TemporaryDirectory(dir=build, prefix='contract-sdk-') as sdk:
         for name in ('package.json', 'package-lock.json'):
             shutil.copyfile(Path('tools/serve_protocol') / name, Path(sdk) / name)
         subprocess.run(['npm', 'ci', '--prefix', sdk, '--ignore-scripts', '--no-audit', '--no-fund'], check=True)
-        yield dict(os.environ, Q4T_NODE_SDK_DIR=sdk)
+        yield Path(sdk)
+
+
+@contextmanager
+def node_environment(path):
+    if path.as_posix() != CHAT_JS_TEST or os.environ.get('Q4T_NODE_SDK_DIR'):
+        yield None
+        return
+    with pinned_node_sdk() as sdk:
+        yield dict(os.environ, Q4T_NODE_SDK_DIR=str(sdk))
 
 
 if __name__ == '__main__':

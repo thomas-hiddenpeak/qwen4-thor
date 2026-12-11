@@ -9,6 +9,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/lifetime.h"
+#include "q4t/server/multipart.h"
 #include "q4t/server/native_crypto.h"
 
 namespace q4t::server {
@@ -48,18 +49,6 @@ bool Purpose(std::string_view purpose) {
        {"assistants", "batch", "fine-tune", "vision", "user_data", "evals"})
     if (purpose == name) return true;
   return false;
-}
-bool Mime(std::string_view mime) {
-  const auto slash = mime.find('/');
-  if (slash == mime.npos || slash == 0 || slash + 1 == mime.size())
-    return false;
-  for (const char c : mime)
-    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-          (c >= '0' && c <= '9') || c == '/' || c == '!' || c == '#' ||
-          c == '$' || c == '&' || c == '^' || c == '_' || c == '.' ||
-          c == '+' || c == '-'))
-      return false;
-  return mime.find('/', slash + 1) == mime.npos;
 }
 bool PurposeMime(std::string_view purpose, std::string_view mime) {
   if (purpose == "vision")
@@ -205,11 +194,9 @@ ObjectReply Uploads::Create(const BinaryAccess& access, const Json& body) {
       return Invalid("Expected a bounded nonempty UTF-8 string", name);
   const auto purpose = body.GetString("purpose");
   if (!Purpose(purpose)) return Invalid("Invalid file purpose", "purpose");
-  auto mime = body.GetString("mime_type");
-  std::transform(mime.begin(), mime.end(), mime.begin(), [](char c) {
-    return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c;
-  });
-  if (!Mime(mime) || !PurposeMime(purpose, mime))
+  const auto mime = NormalizeFileMediaType(body.GetString("mime_type"));
+  const auto type = std::string_view(mime).substr(0, mime.find(';'));
+  if (mime.empty() || !PurposeMime(purpose, type))
     return Invalid("Invalid MIME type for this file purpose", "mime_type");
   const auto filename = body.GetString("filename");
   if ((purpose == "batch" || purpose == "fine-tune") &&
