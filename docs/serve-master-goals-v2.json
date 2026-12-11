@@ -21867,6 +21867,8 @@
     ],
     "state": "native_candidate_business_verified",
     "evidence": "evidence/serve-mcp-audio-results-20261211/acceptance.json",
+    "decoded_replies": "evidence/serve-mcp-audio-results-20261211/audio-replies.json.gz",
+    "offline_verifier": "evidence/serve-mcp-audio-results-20261211/verify_replies.py",
     "cpu_passed": 26,
     "formats": [
       "audio/wav",
