@@ -9,13 +9,16 @@ from tools.serve_responses import uploads_contract as uploads
 from tools.serve_responses.test_contract import errors, SCHEMA
 from tools.serve_protocol import build_contract as api
 from tools.serve_gateway import gateway
+from tools.ci.selected_unit import pinned_node_sdk
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class UploadsContractTests(unittest.TestCase):
     def test_actual_native_resources_match_published_schema(self):
-        values = json.loads((Path(os.environ['Q4T_TEST_OUTPUT_DIR'])/'uploads-contract.json').read_text())
+        archived = ROOT/'docs/evidence/serve-uploads-driver-close-cpu-20261110'
+        directory = Path(os.environ.get('Q4T_TEST_OUTPUT_DIR', archived))
+        values = json.loads((directory/'uploads-contract.json').read_bytes())
         for name, shape in [('created', 'upload_resource'), ('part', 'upload_part_resource'),
                             ('completed', 'upload_resource'), ('cancelled', 'upload_resource')]:
             self.assertFalse(errors(values[name], shape), name)
@@ -32,7 +35,8 @@ class UploadsContractTests(unittest.TestCase):
         self.assertFalse(caps['core_readiness_dependency'])
 
     def test_pinned_sdk_and_actual_json_multipart_routes(self):
-        source = uploads.source(ROOT/'.q4t-work/serve-protocol-20261103/sdk')
+        with pinned_node_sdk(ROOT/'.q4t-work/serve-protocol-20261103/sdk') as sdk:
+            source = uploads.source(sdk)
         for name, digest in source['sources_sha256'].items():
             self.assertEqual(SCHEMA['x-q4t']['sources_sha256'][name], digest)
         paths = api.openapi()['paths']
@@ -50,6 +54,12 @@ class UploadsContractTests(unittest.TestCase):
     def test_closed_control_fields_nulls_capacities_and_optional_checksum(self):
         valid = dict(bytes=0, filename='x.txt', mime_type='text/plain', purpose='user_data')
         self.assertFalse(errors(valid, 'upload_create'))
+        for mime in ('Text/Plain; charset=UTF-8', 'application/json; profile="Q4T;v1"',
+                     r'text/plain; q="A\"B"', 'image/png; ; profile=RGB;'):
+            self.assertFalse(errors(dict(valid, mime_type=mime), 'upload_create'), mime)
+        for mime in ('text/*', 'text/plain; charset =utf-8', 'text/plain; q="broken',
+                     'text/plain; q=a,b', 'text/plain\r\n', 'text/plain; q="x"tail'):
+            self.assertTrue(errors(dict(valid, mime_type=mime), 'upload_create'), mime)
         for change in (dict(bytes=True), dict(bytes=-1), dict(bytes=uploads.UPLOAD_BYTES+1),
                        dict(purpose='batch_output'), dict(expires_after=None), dict(extra=1)):
             self.assertTrue(errors(dict(valid, **change), 'upload_create'))

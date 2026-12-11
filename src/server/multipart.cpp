@@ -4,6 +4,8 @@
 #include <map>
 #include <vector>
 
+#include "q4t/server/http_framing.h"
+
 namespace q4t::server {
 namespace {
 constexpr size_t kFragmentBytes = 8192;
@@ -42,23 +44,31 @@ bool Boundary(std::string_view value) {
       return false;
   return true;
 }
+enum class ParameterSyntax { kFormData, kMediaType };
 bool Parameters(std::string_view text, std::string_view base,
-                std::map<std::string, std::string>* fields) {
+                std::map<std::string, std::string>* fields,
+                ParameterSyntax syntax = ParameterSyntax::kFormData) {
   if (text.size() > kHeaderBytes || !Printable(text)) return false;
   const auto split = text.find(';');
   if (Lower(Trim(text.substr(0, split))) != base) return false;
   if (split == text.npos) return true;
   text.remove_prefix(split);
+  const bool form = syntax == ParameterSyntax::kFormData;
   while (!text.empty()) {
-    if (text.front() != ';' || fields->size() >= 32) return false;
+    if (text.front() != ';') return false;
     text = Trim(text.substr(1));
+    if (form && fields->size() >= 32) return false;
+    // RFC 9110 §5.6.6 permits empty list entries but no whitespace at '='.
+    if (!form && (text.empty() || text.front() == ';')) continue;
     size_t end = 0;
     while (end < text.size() && Token(text[end])) ++end;
     if (!end) return false;
     const auto key = Lower(text.substr(0, end));
-    text = Trim(text.substr(end));
+    text = text.substr(end);
+    if (form) text = Trim(text);
     if (text.empty() || text.front() != '=') return false;
-    text = Trim(text.substr(1));
+    text.remove_prefix(1);
+    if (form) text = Trim(text);
     if (text.empty()) return false;
     std::string value;
     if (text.front() == '"') {
@@ -104,6 +114,29 @@ bool DelimiterLine(std::string_view line, std::string_view boundary,
          std::all_of(line.begin(), line.end(), Space);
 }
 }  // namespace
+
+std::string NormalizeFileMediaType(std::string_view value) {
+  if (value.size() > kHeaderBytes) return {};
+  const auto semi = value.find(';');
+  const auto base = Trim(value.substr(0, semi));
+  const auto slash = base.find('/');
+  if (slash == base.npos || slash == 0 || slash + 1 == base.size())
+    return {};
+  const auto concrete = [](unsigned char c) {
+    return http::IsToken(c) && c != '*';
+  };
+  if (!std::all_of(base.begin(), base.begin() + slash, concrete) ||
+      !std::all_of(base.begin() + slash + 1, base.end(), concrete))
+    return {};
+  auto normalized = Lower(base);
+  if (semi != value.npos) {
+    std::map<std::string, std::string> fields;
+    if (!Parameters(value, normalized, &fields, ParameterSyntax::kMediaType))
+      return {};
+    normalized.append(Trim(value.substr(semi)));
+  }
+  return normalized;
+}
 
 Status MultipartBoundary(std::string_view content_type, std::string* boundary) {
   boundary->clear();

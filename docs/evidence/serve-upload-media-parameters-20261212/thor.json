@@ -1,0 +1,331 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "host_sha256": "05d647f794093216cef00b5c18a32726639d44f0734d811079eb2867b8579d8b",
+  "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+  "source": "docs/evidence/serve-video-software-codecs-20261211/issued.json",
+  "source_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+  "bytes": 9103,
+  "declared_mime": "Application/JSON; charset=UTF-8; profile=\"Q4T;Release\"",
+  "durable": {
+    "upload": {
+      "id": "upload_194cf6fe63e25e177d42bf5a7db6c413",
+      "mime_type": "application/json; charset=UTF-8; profile=\"Q4T;Release\"",
+      "sha256": "d22b1a87b56dfe1b1b8492650c09faeaf992e80312b97b456f2c049f5323f80b"
+    },
+    "file": {
+      "id": "file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+      "mime_type": "application/json; charset=UTF-8; profile=\"Q4T;Release\"",
+      "sha256": "1ccf970f5b5e8cf2111c9a1154fa2645385265a4008ae6132516cb362f9184f2"
+    }
+  },
+  "restored": {
+    "upload": {
+      "id": "upload_194cf6fe63e25e177d42bf5a7db6c413",
+      "mime_type": "application/json; charset=UTF-8; profile=\"Q4T;Release\"",
+      "sha256": "d22b1a87b56dfe1b1b8492650c09faeaf992e80312b97b456f2c049f5323f80b"
+    },
+    "file": {
+      "id": "file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+      "mime_type": "application/json; charset=UTF-8; profile=\"Q4T;Release\"",
+      "sha256": "1ccf970f5b5e8cf2111c9a1154fa2645385265a4008ae6132516cb362f9184f2"
+    }
+  },
+  "requests": [
+    {
+      "action": "upload",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads",
+        "query": "",
+        "status": 200,
+        "trace": "req-05bc86ae793d0487111bb7ba3a599c09",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "fd3c9c3a438bd16b9db6013166c21186b8e019a20c15cfd309f532b8eae10bdf",
+        "reply_sha256": "a55346fef196085e03b2ee9916b20e38790309bc91960c4f4f0c6a7c4a3353f3"
+      },
+      "data": {
+        "id": "upload_194cf6fe63e25e177d42bf5a7db6c413",
+        "object": "upload",
+        "bytes": 9103,
+        "created_at": 1797023852,
+        "expires_at": 1797027452,
+        "filename": "issued.json",
+        "purpose": "assistants",
+        "status": "pending"
+      }
+    },
+    {
+      "action": "part",
+      "owner": "alpha",
+      "sdk": "python-2.33.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads/upload_194cf6fe63e25e177d42bf5a7db6c413/parts",
+        "query": "",
+        "status": 200,
+        "trace": "req-8e3202d6d19fa43ee683221856c26001",
+        "lang": "python",
+        "version": "2.33.0",
+        "request_sha256": "bf2358513c414aa0f0e2a92ec2ad7a91911e978384ef7ca2b1f29f1364cb8d07",
+        "reply_sha256": "2715af43fbdc098a759277704f48c0aeb251db52aba027f89f5f9d6e52e75a13"
+      },
+      "data": {
+        "id": "part_cba7f117af37e8794fb8de81e75ad796",
+        "created_at": 1797023853,
+        "object": "upload.part",
+        "upload_id": "upload_194cf6fe63e25e177d42bf5a7db6c413"
+      }
+    },
+    {
+      "action": "part",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads/upload_194cf6fe63e25e177d42bf5a7db6c413/parts",
+        "query": "",
+        "status": 200,
+        "trace": "req-b073e229b4bc2f727b373dfebc9b5ed5",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "1638a7ef8618600ddebddd2a5c5f4c39b269342baa407f9e23192d9a8d5dbedc",
+        "reply_sha256": "a1863bdc2e8285f04e7e707f1462a31b7d76ce4efdaee17e0873de67d2065988"
+      },
+      "data": {
+        "id": "part_590ea51d70339e08fa489a21a02e94c8",
+        "object": "upload.part",
+        "created_at": 1797023853,
+        "upload_id": "upload_194cf6fe63e25e177d42bf5a7db6c413"
+      }
+    },
+    {
+      "action": "complete",
+      "owner": "alpha",
+      "sdk": "python-2.33.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads/upload_194cf6fe63e25e177d42bf5a7db6c413/complete",
+        "query": "",
+        "status": 200,
+        "trace": "req-5c462dd49d4398c205d9d69d557ebf2b",
+        "lang": "python",
+        "version": "2.33.0",
+        "request_sha256": "ba0c9b2a260018b8d496366a7f768f04ca02d8c8e6f4b814afe00b90d7236c35",
+        "reply_sha256": "405480c9dbb32ff318b1d0b4bd5c7b5a21bdda7fd41705e14dabe962d732a53e"
+      },
+      "data": {
+        "id": "upload_194cf6fe63e25e177d42bf5a7db6c413",
+        "bytes": 9103,
+        "created_at": 1797023852,
+        "expires_at": 1797027452,
+        "filename": "issued.json",
+        "object": "upload",
+        "purpose": "assistants",
+        "status": "completed",
+        "file": {
+          "id": "file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+          "bytes": 9103,
+          "created_at": 1797023854,
+          "filename": "issued.json",
+          "object": "file",
+          "purpose": "assistants",
+          "status": "processed"
+        }
+      }
+    },
+    {
+      "action": "upload",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads",
+        "query": "",
+        "status": 400,
+        "trace": "req-31533069c7fe6f8a7eee603fb7cd4827",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "cd1a8392038b888d82ec6ca431b935fbb56402b9362d03ea3c62d9c51fbd70db",
+        "reply_sha256": "da3231207f1039e2a592ca917d0a78465e4f8e2acfad2c0e090a404571a4246b"
+      },
+      "data": {
+        "error": "invalid_request",
+        "status": 400
+      }
+    },
+    {
+      "action": "upload",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads",
+        "query": "",
+        "status": 400,
+        "trace": "req-1915b8d73739c9afd7664eaf3d535942",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "da1d48cf7d3282c6aeec0ad4cdcfb7751b4a46015c4a7b3e5a27542486bfa478",
+        "reply_sha256": "da3231207f1039e2a592ca917d0a78465e4f8e2acfad2c0e090a404571a4246b"
+      },
+      "data": {
+        "error": "invalid_request",
+        "status": 400
+      }
+    },
+    {
+      "action": "complete",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "POST",
+        "path": "/v1/uploads/upload_194cf6fe63e25e177d42bf5a7db6c413/complete",
+        "query": "",
+        "status": 200,
+        "trace": "req-564d1548168dc05473672ea43e02eb4f",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "ba0c9b2a260018b8d496366a7f768f04ca02d8c8e6f4b814afe00b90d7236c35",
+        "reply_sha256": "405480c9dbb32ff318b1d0b4bd5c7b5a21bdda7fd41705e14dabe962d732a53e"
+      },
+      "data": {
+        "id": "upload_194cf6fe63e25e177d42bf5a7db6c413",
+        "object": "upload",
+        "bytes": 9103,
+        "created_at": 1797023852,
+        "expires_at": 1797027452,
+        "filename": "issued.json",
+        "purpose": "assistants",
+        "status": "completed",
+        "file": {
+          "id": "file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+          "object": "file",
+          "bytes": 9103,
+          "created_at": 1797023854,
+          "filename": "issued.json",
+          "purpose": "assistants",
+          "status": "processed"
+        }
+      }
+    },
+    {
+      "action": "retrieve",
+      "owner": "alpha",
+      "sdk": "python-2.33.0",
+      "wire": {
+        "method": "GET",
+        "path": "/v1/files/file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+        "query": "",
+        "status": 200,
+        "trace": "req-b4eb69993af40904421e5cb50fb5769e",
+        "lang": "python",
+        "version": "2.33.0",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply_sha256": "06ab60232fdefa130e931d6a028203ad67d4dc336e417b943892ec24756f7b30"
+      },
+      "data": {
+        "id": "file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+        "bytes": 9103,
+        "created_at": 1797023854,
+        "filename": "issued.json",
+        "object": "file",
+        "purpose": "assistants",
+        "status": "processed"
+      }
+    },
+    {
+      "action": "download",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "GET",
+        "path": "/v1/files/file_8ef7d0509a5bb2ba1a3caba2e12585e9/content",
+        "query": "",
+        "status": 200,
+        "trace": "req-6bd56f0cbf46c4ef8a87262242315b6b",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b"
+      },
+      "data": {
+        "bytes": 9103,
+        "sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b"
+      }
+    },
+    {
+      "action": "download",
+      "owner": "beta",
+      "sdk": "python-2.33.0",
+      "wire": {
+        "method": "GET",
+        "path": "/v1/files/file_8ef7d0509a5bb2ba1a3caba2e12585e9/content",
+        "query": "",
+        "status": 404,
+        "trace": "req-d0aa9dbc1d34f5808982d15d587ef9bc",
+        "lang": "python",
+        "version": "2.33.0",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "data": {
+        "error": "object_not_found",
+        "status": 404
+      }
+    },
+    {
+      "action": "delete",
+      "owner": "alpha",
+      "sdk": "node-7.47.0",
+      "wire": {
+        "method": "DELETE",
+        "path": "/v1/files/file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+        "query": "",
+        "status": 200,
+        "trace": "req-f5b51b15f1763e1b9268d7594a4b8916",
+        "lang": "js",
+        "version": "7.47.0",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply_sha256": "fc4c86e3546c3e65635d46a90c30eaa499518016b3131afbd13efd8cf1e76374"
+      },
+      "data": {
+        "id": "file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+        "object": "file",
+        "deleted": true
+      }
+    },
+    {
+      "action": "retrieve",
+      "owner": "alpha",
+      "sdk": "python-2.33.0",
+      "wire": {
+        "method": "GET",
+        "path": "/v1/files/file_8ef7d0509a5bb2ba1a3caba2e12585e9",
+        "query": "",
+        "status": 404,
+        "trace": "req-62cdc703664f3f922af59ec8ffc1841f",
+        "lang": "python",
+        "version": "2.33.0",
+        "request_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reply_sha256": "880bc20d8ee2fb33edda1776541632739bbe5a770a8ee51547791fa146d190b1"
+      },
+      "data": {
+        "error": "object_not_found",
+        "status": 404
+      }
+    }
+  ],
+  "protected": {
+    "service.json": "2dce63b6846de0359bd448c790124eb96a429fd295c29e2430c6d51c5ddec898",
+    "ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "service-publication/policy.json": "cb014b8fb26769ad8edf1c27f3606c6e0324666cffe849eab46caebe938946d9"
+  },
+  "registered_revision": 762,
+  "registered_intent": "STOPPED",
+  "model_starts": 0,
+  "native_files_processes_closed": 2
+}

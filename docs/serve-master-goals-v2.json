@@ -198,7 +198,8 @@
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
-        "evidence/serve-chat-mixed-history-20261212/device.json"
+        "evidence/serve-chat-mixed-history-20261212/device.json",
+        "evidence/serve-upload-media-parameters-20261212/thor.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -6252,7 +6253,8 @@
         "evidence/serve-vector-batch-presentation-20261130/capacity.json",
         "evidence/serve-file-expiration-form-20261204/cpu.json",
         "evidence/serve-file-expiration-form-20261204/business.json",
-        "evidence/serve-version-prepare-history-20261205/business.json"
+        "evidence/serve-version-prepare-history-20261205/business.json",
+        "evidence/serve-upload-media-parameters-20261212/thor.json"
       ],
       "release": null,
       "plan": "SERVE_FILES_UPLOADS_BATCH_2026-11-10.md",
@@ -11006,7 +11008,8 @@
         "evidence/serve-chatkit-history-pages-20261211/light.json",
         "evidence/serve-chatkit-history-pages-20261211/packages.json",
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
-        "evidence/serve-chat-mixed-history-20261212/device.json"
+        "evidence/serve-chat-mixed-history-20261212/device.json",
+        "evidence/serve-upload-media-parameters-20261212/thor.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",

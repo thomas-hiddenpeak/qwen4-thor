@@ -1,0 +1,40 @@
+[
+  {
+    "mime": "text/plain",
+    "status": 200,
+    "response": {
+      "id": "upload_7c8dea7ce9e321f5ea41e13aff56755b",
+      "object": "upload",
+      "bytes": 4,
+      "created_at": 1797023367,
+      "expires_at": 1797026967,
+      "filename": "release.txt",
+      "purpose": "assistants",
+      "status": "pending"
+    }
+  },
+  {
+    "mime": "text/plain; charset=utf-8",
+    "status": 400,
+    "response": {
+      "error": {
+        "message": "Invalid MIME type for this file purpose",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "mime_type"
+      }
+    }
+  },
+  {
+    "mime": "application/json; profile=\"Q4T;Release\"",
+    "status": 400,
+    "response": {
+      "error": {
+        "message": "Invalid MIME type for this file purpose",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "mime_type"
+      }
+    }
+  }
+]

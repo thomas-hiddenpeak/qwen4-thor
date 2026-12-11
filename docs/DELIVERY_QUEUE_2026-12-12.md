@@ -33,6 +33,8 @@ Responses 的 Node 命令事件声明也已按 L1 通过两版严格编译。补
 
 接受交错助手正文与拒答涉及提示、音频历史及持久化读回，已按 L2 完成 12 项原生合同和一次候选实机业务。普通 Chat 的冻结部署仍可使用 rev762。依赖混合历史的应用可基于已验源码开发，设备交付依赖队列 3 的下一次综合发行，预计 0.5–1 个工作日的发行窗口。 [请求与读回合同](SDK_METHOD_COMPATIBILITY.md#chat-助手历史中的正文与拒答) · [原生 TLS 工具闭环](evidence/serve-chat-mixed-history-20261212/device.json)
 
+Uploads 的媒体类型参数在源码中已修复。L1 对照原请求及公开 schema，L2 在 Thor 的真实文件存储上验证两个 SDK、重开存储后的完成重试和跨租户读取，GPU 使用次数为零。依赖带参数上传的设备部署与上述 Chat 修复共用队列 3 的综合发行窗口。 [适用版本与验收](SDK_METHOD_COMPATIBILITY.md#分块上传的媒体类型)
+
 上一个纯客户端交接在旧工作流中分别占用 49 分 30 秒和 38 分 45 秒的 runner。在新的普通 PR 上，生产 Chat 输出解析及分级规则的检查已在 41 秒内完成。两个读数来自不同提交，用于说明实际执行范围与排队成本。 [旧客户端检查](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/440/checks) · [新定向检查](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48834395820/job/150157087355)
 
 ## 部署阻塞与后续工作

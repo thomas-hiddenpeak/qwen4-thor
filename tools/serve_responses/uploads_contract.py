@@ -1,5 +1,6 @@
 """Uploads' actual JSON/multipart shapes, pinned to official SDK 7.47.0."""
 import hashlib
+import json
 from pathlib import Path
 
 SOURCES = {
@@ -16,6 +17,16 @@ def definitions():
     from tools.serve_responses.files_contract import PURPOSES
     identity = dict(type='string', minLength=1, maxLength=128, pattern='^[A-Za-z0-9_-]+$')
     time = dict(type='integer', minimum=0)
+    concrete = r"[A-Za-z0-9!#$%&'+.^_\x60|~-]+"
+    token = r"[A-Za-z0-9!#$%&'*+.^_\x60|~-]+"
+    quoted = r'"(?:[^"\\\x00-\x08\x0a-\x1f\x7f]|\\[^\x00-\x08\x0a-\x1f\x7f])*"'
+    parameter = rf'{token}=(?:{token}|{quoted})'
+    mime = dict(type='string', minLength=1, maxLength=255,
+        pattern=rf'^[ \t]*{concrete}/{concrete}[ \t]*(?:;[ \t]*(?:{parameter}[ \t]*)?)*(?![\s\S])',
+        description='Concrete media type with optional parameters. Parameter names must be unique '
+                    'ignoring case. The type/subtype must be supported for the file purpose. '
+                    'Parameter values and quoting are preserved.',
+        **{'x-q4t-max-utf8-bytes': 255})
     resource = obj(dict(id=identity, object=dict(const='upload'), bytes=dict(type='integer', minimum=0, maximum=UPLOAD_BYTES),
         created_at=time, expires_at=time, filename=dict(type='string', minLength=1), purpose=dict(type='string'),
         status=dict(enum=['pending', 'completed', 'cancelled', 'expired']), file=nullable(ref('file_resource'))),
@@ -24,7 +35,7 @@ def definitions():
                ['id', 'object', 'created_at', 'upload_id'])
     create = obj(dict(bytes=dict(type='integer', minimum=0, maximum=UPLOAD_BYTES),
         filename=dict(type='string', minLength=1, maxLength=1024),
-        mime_type=dict(type='string', minLength=1, maxLength=255), purpose=dict(enum=PURPOSES),
+        mime_type=mime, purpose=dict(enum=PURPOSES),
         expires_after=obj(dict(anchor=dict(const='created_at'),
             seconds=dict(type='integer', minimum=3600, maximum=2592000)), ['anchor', 'seconds'])),
         ['bytes', 'filename', 'mime_type', 'purpose'])
@@ -36,8 +47,15 @@ def definitions():
 
 
 def source(sdk):
+    package = Path(sdk)
+    manifest = package / 'package.json'
+    if not manifest.is_file() or json.loads(manifest.read_bytes()).get('name') != 'openai':
+        package = package / 'node_modules/openai'
+    identity = json.loads((package / 'package.json').read_bytes())
+    if (identity.get('name'), identity.get('version')) != ('openai', '7.47.0'):
+        raise ValueError('expected openai 7.47.0 for the Uploads contract')
     for name, expected in SOURCES.items():
-        actual = hashlib.sha256((Path(sdk)/'node_modules/openai'/name).read_bytes()).hexdigest()
+        actual = hashlib.sha256((package/name).read_bytes()).hexdigest()
         if actual != expected:raise ValueError('pinned Uploads SDK source changed: '+name)
     return dict(sdk_version='7.47.0', sources_sha256=SOURCES)
 
