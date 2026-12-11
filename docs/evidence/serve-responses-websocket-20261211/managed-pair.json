@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "scope": "Run both sealed service packages, transport an actual tool call over the shipped loopback gateway, stop and reap each service.",
+  "revision": 756,
+  "sealed_packages": {
+    "primary": {
+      "package": "eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2",
+      "parent": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c",
+      "engine": "d8355e7ced95b4fe08250c0e1f4a6282d0ed236beefba01c012812e3b1aab21e",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "protocol": "87fa7159905f69fc26e19672ba16669fd2d410ad3256b8d2341e878f66890824",
+      "client_readers": 13,
+      "model_assets": 223,
+      "updated_manager_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "5bac56313137869d514ca3365e126cea52c13c944ea5f4543dcbb7651bd56ab0",
+        "tools/serve_gateway/gateway.py": "8bc325987c1019bd4434d4d38317a987eed6ab640a398996a34c1b821c4f8888"
+      },
+      "openapi_sha256": "6e575cf76ccbd60c1ef8740805ed1f348d4afd68893db077996cb61232604ae5",
+      "start_command": "bundle/engine/q4t service run",
+      "model_starts": 1,
+      "initial_generation": 1,
+      "actual_tool_reads": 1,
+      "release_answer": "756",
+      "release_record_sha256": "520aa3f0d2cdaee00a1cd6924bf65af7c92b9ab003e7095b36ce4f1e5af8a1dc",
+      "python": "3.55.1",
+      "node": "7.47.0",
+      "node_warm_output_tokens": 0,
+      "original_call_id_used": true,
+      "python_wire_sha256": "13e5920a6f1ae6abe0daf6bdf8ecd24ae4a7ef27ae92d97182db808769fd2c36",
+      "node_wire_sha256": "0858c6b4a5825bc4d0ec0f913bc2bf3b753ebd57a7da5d9739f06ac98b283fc5",
+      "cleanup": "ea671c737ca6c8ebf49f0f3fe194582179b1a31c153c6b4f2ac779636bfd8d3e"
+    },
+    "fallback": {
+      "package": "58e979843a749bbbb35d2c2713cc7964515d58e5655f34321909080a6649c1fe",
+      "parent": "ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf",
+      "engine": "777f3a1d3ec269c9cd44fa58d98b02505571fc6921355d00f76f0c7f89ef8140",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "protocol": "e33b96512671a9bdb0d643f9e2980f2ace5a02883a155c99bc8516bacec650f9",
+      "client_readers": 13,
+      "model_assets": 223,
+      "updated_manager_sources": {
+        "tools/serve_recovery/profile_live_reuse.py": "5bac56313137869d514ca3365e126cea52c13c944ea5f4543dcbb7651bd56ab0",
+        "tools/serve_gateway/gateway.py": "8bc325987c1019bd4434d4d38317a987eed6ab640a398996a34c1b821c4f8888"
+      },
+      "openapi_sha256": "6e575cf76ccbd60c1ef8740805ed1f348d4afd68893db077996cb61232604ae5",
+      "start_command": "bundle/engine/q4t service run",
+      "model_starts": 1,
+      "initial_generation": 1,
+      "actual_tool_reads": 1,
+      "release_answer": "756",
+      "release_record_sha256": "520aa3f0d2cdaee00a1cd6924bf65af7c92b9ab003e7095b36ce4f1e5af8a1dc",
+      "python": "3.55.1",
+      "node": "7.47.0",
+      "node_warm_output_tokens": 0,
+      "original_call_id_used": true,
+      "python_wire_sha256": "db7d32b0f5bdbcaa3ca9eae6183840194cd20ad08790573a670e3a3210a410d7",
+      "node_wire_sha256": "2a67f3542a9a6aa635e39f4a052bb1cd9a61ce6f9546d562a93b2c95dc9a4ea3",
+      "cleanup": "7357eb7cc3e8ea8ff05b127f98f8a40a713967d416a2abe324ba128f442844b8"
+    }
+  },
+  "independent_model_starts": 2,
+  "official_websocket_commands": 8,
+  "actual_tool_reads": 2,
+  "strict_samples": 321,
+  "issued_registration_changed": false,
+  "protected_files": 13,
+  "lease_sha256": "d48f3c569783329f40ab17ae16d7dda536f87fe95df7a70a0be35ff3a9996e02",
+  "final_gpu_processes": [],
+  "native_tls_and_capacity": "b5c171f44be85553d37cb2f71e17c209164b1f3f262856695b00b62670acc838"
+}

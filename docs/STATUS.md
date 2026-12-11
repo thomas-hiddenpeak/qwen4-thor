@@ -1,12 +1,16 @@
 # 当前状态（2026-12-11）
 
+Serve 源码审计清单现登记两份已经封装的 WebSocket 包实际使用的容量读取器。每包的主、轻配置均绑定独立实机观察，各通过 42 个拒绝用例。[随包记录](evidence/serve-responses-websocket-20261211/native-pair.json)
+
+Responses WebSocket 的主包与独立回退包均已通过 Thor 实际服务入口。两包分别基于自己的原生源码构建，各验证了主配置和轻量配置。官方 Python SDK 按原始调用 ID 回填真实项目登记，两包均答出当时的版本号 756；Node SDK 的预热均产生 0 个输出 token。设备当前登记为 rev756，WebSocket 双包还待正式登记。可从两个公开 Git 祖先还原构建源码，离线核对八份原始 SDK 事件。[双包业务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [配置与原生 TLS](evidence/serve-responses-websocket-20261211/native-pair.json) · [复核方法](evidence/serve-responses-websocket-20261211/README.md)
+
 Chat 存储的丢回执用例现先确认工作进程已就绪，故障后等待控制器完成回收，再按原 ID 取回已提交的对象。三组定向 CPU 验证均通过，记录修订数始终为 1。WebSocket 源码检查原先同时观察到超时和清理尚未完成。[原 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48752166094)
 
 Thor 已登记 rev756。主包和回退包各自携带通过原配额迁移验收的管理代码。两份随包程序分别在独立停止态服务上完成旧版本到新版本的显式升级；其中一次先用旧管理程序复现拒绝，再沿用同一申请完成切换。每包更新两个管理文件，内层引擎、13 份客户端文件和 223 项模型资产身份均已核对。真实 Chat 录音工具验收沿用对应的原引擎记录。设备登记和本轮管理验收启动模型均为 0 次。 [随包升级与回退](evidence/serve-quota-profile-migration-20261211/installed-managers.json) · [设备与预检](evidence/serve-quota-profile-migration-20261211/issued.json)
 
 Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
 
-Responses WebSocket 的 `response.steer` 已通过 Thor 原生 TLS 实机短验。应用服务矩阵已计入同一路径上的 `GET` 升级，当前公开合同共有 167 条路径、247 个方法。官方 Python SDK 收到 `response.steer.pending` 后，按服务返回的工具模板填入真实项目登记，后继答出 `754`。另一条输入自动产生后继并答出 `42`，重连提交则取回原始未提交输入。25 项 CPU 用例涵盖模型提示顺序、工具结果归属和慢连接。此候选尚待主包、独立回退包及设备登记。[实机记录](evidence/serve-responses-websocket-20261211/steering-native-tls.json)
+Responses WebSocket 的 `response.steer` 已通过 Thor 原生 TLS 实机短验。应用服务矩阵已计入同一路径上的 `GET` 升级，当前公开合同共有 167 条路径、247 个方法。官方 Python SDK 收到 `response.steer.pending` 后，按服务返回的工具模板填入真实项目登记，后继答出 `754`。另一条输入自动产生后继并答出 `42`，重连提交则取回原始未提交输入。25 项 CPU 用例涵盖模型提示顺序、工具结果归属和慢连接。两包的后续验收见本页顶部。[实机记录](evidence/serve-responses-websocket-20261211/steering-native-tls.json)
 
 Responses WebSocket 候选已在 Thor 原生 TLS 入口通过官方 Python 3.55.1 同步、异步客户端及 Node 7.47.0 短验。一次模型加载完成 6 次提交。Python 预热后请求工具，工具读取真实设备登记，跨流回填后模型答出 `754`。重新连接无法读取上一连接的 `store:false` 历史。原生入口和可选 nginx 均实测了同一路径上 WebSocket 与 HTTP POST 的并用。创建与预热记录覆盖 Python 同步、异步客户端及 Node 客户端。[实机记录](evidence/serve-responses-websocket-20261211/native-tls-sdk.json) · [CPU 记录](evidence/serve-responses-websocket-20261211/cpu.json)
 
