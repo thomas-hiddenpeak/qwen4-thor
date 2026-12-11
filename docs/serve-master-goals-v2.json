@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "plan": "SERVE_MASTER_PLAN_2026-11-08.md",
   "goal_state": "active",
   "app_migration": {
@@ -29062,5 +29062,17 @@
     "registered_revision": 760,
     "registration": "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
     "official_browser": "evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json"
+  },
+  "execution_queue": {
+    "policy": "DELIVERY_QUEUE_2026-12-12.md",
+    "levels": [
+      "affected_contracts",
+      "targeted_device_combinations",
+      "integrated_release"
+    ],
+    "scope": "normal single-Thor native LLM deployment",
+    "deferred_by_user": [
+      "Qwen4-35B-A3B adaptation"
+    ]
   }
 }

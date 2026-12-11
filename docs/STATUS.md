@@ -1,4 +1,6 @@
-# 当前状态（2026-12-11）
+# 当前状态（2026-12-12）
+
+研发已切换为[风险分级与有限交付队列](DELIVERY_QUEUE_2026-12-12.md)。常规协议按影响选测，关键运行时按组合实测，完整主机 CI 与双包登记集中在综合发行。
 
 HEVC Main 与 AV1 候选已通过四组原生 TLS 配置及两份封装服务的真实 Responses 验收。共启动模型 6 次，40 次公开 HTTP 请求包含 12 次生成。每组都读对了先红后蓝的 HEVC 和先蓝后红的 AV1，输入预计数和实际用量均为 975 个 token。截断视频均返回 400，两份受管服务正常停止，20 份受保护文件核对一致。主包和回退包已封装，设备当前登记 rev760。 [实测视频与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [双包身份](evidence/serve-video-software-codecs-20261211/packages.json)
 
