@@ -1,0 +1,143 @@
+{
+  "captures_sha256": {
+    "device": "0aa44792a7f00b4f825481612b42c5a1b2da539bd56e1aca19159f867dede96b",
+    "managed": "63a0275b5a1edd2441b869fb9ccdd25be3a7235a4ebaeab581dacddde416635e"
+  },
+  "clients": {
+    "2.33.0": {
+      "fallback/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      }
+    },
+    "2.8.1": {
+      "fallback/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      }
+    },
+    "3.42.1": {
+      "fallback/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      }
+    },
+    "3.55.1": {
+      "fallback/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "fallback/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/light": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/managed": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      },
+      "primary/primary": {
+        "events": 17,
+        "exchanges": 6,
+        "input_tokens": 975
+      }
+    }
+  },
+  "live_model_starts": 0,
+  "recorded_exchanges": 36,
+  "totals": {
+    "events": 408,
+    "exchanges": 144
+  },
+  "transport": "CPU loopback replay of recorded Thor responses"
+}
