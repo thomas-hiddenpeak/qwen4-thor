@@ -1,5 +1,7 @@
 # 当前状态（2026-12-12）
 
+Chat 历史与分块上传综合候选已通过双包的四组 Thor 容量业务，8 次生成、40 个公开请求。各自的恢复记录绑定实测程序、模板和原有前驱；设备登记仍为 rev762。下一步核对正式服务入口、阶段 CI 和停止态登记。 [业务范围与原始回包](evidence/serve-chat-uploads-release-20261212/README.md)
+
 已冻结单 Thor 常规部署基线 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，从 rev760 重做这次升级须使用随本次交接保留的独立管理入口。下一次运行时综合发行可独立排期。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
 
 Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持通过 Responses 提交 HEVC Main 和 AV1。实机共 6 次模型启动，12 次生成均读对了首尾颜色。登记时服务意图为停止，13 份客户与恢复状态核对一致。 [登记与操作入口](evidence/serve-video-software-codecs-20261211/issued.json) · [实测输入与复核](evidence/serve-video-software-codecs-20261211/README.md) · [随包业务](evidence/serve-video-software-codecs-20261211/managed.json)

@@ -1,0 +1,138 @@
+{
+  "role": "primary",
+  "frozen": "b68b54ad01c626ee84781cd6f04e54091603edc5",
+  "previous_manifest": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+  "source": "b124e03d941c65a518d437af9b06d40525eef425",
+  "engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+  "protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+  "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+  "renderer": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+  "actor": "7d45adf377df8b3b4eb38f57ed6ec42864de2facf2102bd6e3afc98121d66deb",
+  "source_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+  "environment": {
+    "status": "PASS",
+    "env_abort": false,
+    "all_queries_ok": true,
+    "nvml_queries": 159,
+    "cleanup_complete": true,
+    "lease_result_sha256": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a"
+  },
+  "witnesses": {
+    "primary": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": true,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+      "retained_engine": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+      "retained_profile_sha256": "68b166bf8e5bbe6a3906e6082caa01d61fc72cc6f7bf72781993d1d5fac7859e",
+      "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "lease_sha256": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 118635525036,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 120783008684,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123056689152
+      },
+      "configuration_sha256": "517d9e7042349d68d57fa0d9bbdcdd520039530493fdca1eaadf161f0b56e660",
+      "capabilities_sha256": "593a31905d15de0750c1781299d928727700f48e03de6e57dbdedc5673a50acb",
+      "normalized_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+      "model_pid": 3977569,
+      "lease_cleanup": true,
+      "sdk_sha256": "ae55f6380bf18e08563303ae6cb156608b21b53559252e331851ec95803ba81a",
+      "retained_sdk_sha256": "1d190dc2f9626babe6a68b77f3eab5b51d27f9ea13b43f94b0eebe3ff5ecd83f",
+      "customer": {
+        "version": "7.47.0",
+        "mode": "full",
+        "model_requests": 3,
+        "requests": 12,
+        "revision": 762,
+        "bytes": 9103,
+        "uploaded_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+        "file_id": "file_b42eb8a4967f195c7394f8f09d1edcb0",
+        "call_id": "call_chatcmpl-auto-0dd91153aa0a94892f39b82e49a59315_0",
+        "json_answer": {
+          "revision": 762
+        },
+        "stream_answer": {
+          "revision": 762
+        },
+        "terminal": "stop"
+      },
+      "wire_sha256": "1975f2fe80d1a09e841ff91c7e96952b1c6869bc8ba22c059618d4cb60280dbe"
+    },
+    "light": {
+      "capacity": {
+        "name": "native-managed-capacity-v2",
+        "host": "127.0.0.1",
+        "max_seq": 1,
+        "max_len": 8192,
+        "max_prefill": 2048,
+        "max_tokens": 256,
+        "mtp_k": 3,
+        "max_inflight_requests": 8,
+        "max_queued_requests": 3,
+        "min_available_memory_mib": 2048,
+        "memory_recovery_margin_mib": 512,
+        "startup_memory_headroom_mib": 2048,
+        "mtp_enabled": false,
+        "request_deadline_ms": 1200000,
+        "allow_media": true
+      },
+      "engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+      "retained_engine": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+      "retained_profile_sha256": "a3b15d6ccf1e533a01cffdc8eb22cdfb9e81b912ba48121a6966dd951b0b11af",
+      "ingress_sha256": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "lease_sha256": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a",
+      "before_allocations": {
+        "state": "admitted",
+        "estimate_bytes": 112086532404,
+        "headroom_bytes": 2147483648,
+        "required_bytes": 114234016052,
+        "observed_total_bytes": 131920637952,
+        "observed_available_bytes": 123257356288
+      },
+      "configuration_sha256": "317163612b7e3bbc19fb27b1fcedf32b49652396932926655e57d8205d2c6343",
+      "capabilities_sha256": "63a96d049b540be86236d753e8abf5a38bdedfe8caee5eb03a20e77e2a4d447e",
+      "normalized_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+      "model_pid": 3978785,
+      "lease_cleanup": true,
+      "sdk_sha256": "96f6a3b0c93ad0926349630fc9b8d282bd09c55ebe3b98d9619bf8030039a91c",
+      "retained_sdk_sha256": "004d24a98ee2fe2e545fc7a842628740f4b6ee9713e1b51cdbbdfdec51a1134f",
+      "customer": {
+        "version": "7.47.0",
+        "mode": "light",
+        "model_requests": 1,
+        "requests": 6,
+        "revision": 762,
+        "bytes": 9103,
+        "uploaded_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+        "file_id": "file_afba04449182a51a79471cc36c000239",
+        "call_id": "call_uploaded_release",
+        "json_answer": null,
+        "stream_answer": {
+          "revision": 762
+        },
+        "terminal": "stop"
+      },
+      "wire_sha256": "073696bd6557a37ab58396a63b470cd3b515c753c493b65a4d861af401af8c04"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "primary": {
+    "prior_format": "q4t-profile-business-v195",
+    "prior_protocol": "c9e15712905d548eb9feaff113f240e47cc3de4de73822a0d8dbdf783a8f0d74",
+    "candidate_protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+    "wrong_reuse": "Native TLS HEVC and AV1 video input on both service profiles differs from this capacity",
+    "reader_with_unrecognized_leaf": "q4t-profile-business-v195"
+  },
+  "fallback": {
+    "prior_format": "q4t-profile-business-v194",
+    "prior_protocol": "2f0cdfc65fe7ebc04caafa7f9267d91185f14cbcb119c341c58911333726a5e8",
+    "candidate_protocol": "92a1257bb303371813d894cd06fe8b0be13329ecc2b350f72c5a6c8d692d5372",
+    "wrong_reuse": "Native TLS HEVC and AV1 video input on both service profiles differs from this capacity",
+    "reader_with_unrecognized_leaf": "q4t-profile-business-v194"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "primary": {
+    "source": "b124e03d941c65a518d437af9b06d40525eef425",
+    "parent": "246ff7844cead90996afeb35e570cd21aba24e65",
+    "tree": "6809758c0a62e4e6c669e799ba0faaee06f6ae75",
+    "prerequisite": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+    "frozen": "b68b54ad01c626ee84781cd6f04e54091603edc5",
+    "changed": [
+      "include/q4t/server/chat_template.h",
+      "include/q4t/server/multipart.h",
+      "src/server/chat_audio_history.cpp",
+      "src/server/chat_contract.cpp",
+      "src/server/chat_storage.cpp",
+      "src/server/chat_template.cpp",
+      "src/server/multipart.cpp",
+      "src/server/uploads.cpp"
+    ],
+    "bundle_sha256": "080131afccdcd1342cda7c7370be09c03498a17b301ded75d22de0059138222a",
+    "verified_native_inputs": 1131,
+    "shared_objects": false
+  },
+  "fallback": {
+    "source": "1e8f65073716d9edf0545af29eb10e164988f43b",
+    "parent": "ec83f5a995401dbd9188fa3fa8cc31ce0c2d0cd5",
+    "tree": "39af2d33a74b4e4e2398795703ca965a66707ce0",
+    "prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+    "frozen": "b68b54ad01c626ee84781cd6f04e54091603edc5",
+    "changed": [
+      "include/q4t/server/chat_template.h",
+      "include/q4t/server/multipart.h",
+      "src/server/chat_audio_history.cpp",
+      "src/server/chat_contract.cpp",
+      "src/server/chat_storage.cpp",
+      "src/server/chat_template.cpp",
+      "src/server/multipart.cpp",
+      "src/server/uploads.cpp"
+    ],
+    "bundle_sha256": "e8b2808d51ca732b5b931678ac765c8cf0f0e8faad87cde86dc2e398a58c30b3",
+    "verified_native_inputs": 1131,
+    "shared_objects": false
+  }
+}
