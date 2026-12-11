@@ -17,6 +17,22 @@ interface ErrorEvent {
   sequence_number?: number;
 }
 
+interface ShellCommandPosition {
+  output_index: number;
+  command_index: number;
+  sequence_number: number;
+}
+
+type ShellCommandEvent = ShellCommandPosition & (
+  | { type: 'response.shell_call_command.added'; command: string }
+  | { type: 'response.shell_call_command.delta'; delta: string; obfuscation?: string }
+  | { type: 'response.shell_call_command.done'; command: string }
+);
+
+/** Add the native shell command variants missing from an older SDK's event union. */
+export type ResponseStreamEventWithShellCommands<E extends { type: string }> =
+  E | Exclude<ShellCommandEvent, { type: E['type'] }>;
+
 export class ResponseStreamError extends Error {
   constructor(event: ErrorEvent, responseId?: string);
   readonly event: ErrorEvent;

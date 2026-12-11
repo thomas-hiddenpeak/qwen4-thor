@@ -29,6 +29,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 队列 1 已按 L1 修复 Node Chat 客户端的回包写入、取消与上限。两版官方 SDK 共 16 次回放复用原生服务的工具 JSON 和 SSE。当前可以从源码使用修复，下一次综合发行统一纳入双包。 [用法与复验](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)
 
+Responses 的 Node 命令事件声明也已按 L1 通过两版严格编译。补齐真实流证据使用一次就绪的 rev762 实例和 10 个只读 GET。六版客户端所需的后续交换均复用同批回包，源码声明可独立交付。 [工具流覆盖](evidence/serve-stored-tool-wire-20261212/summary.json)
+
 上一个纯客户端交接在旧工作流中分别占用 49 分 30 秒和 38 分 45 秒的 runner。在新的普通 PR 上，生产 Chat 输出解析及分级规则的检查已在 41 秒内完成。两个读数来自不同提交，用于说明实际执行范围与排队成本。 [旧客户端检查](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/440/checks) · [新定向检查](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48834395820/job/150157087355)
 
 ## 部署阻塞与后续工作

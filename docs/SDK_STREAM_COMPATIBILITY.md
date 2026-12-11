@@ -201,7 +201,24 @@ python3 -m tools.serve_audit.response_event_matrix
 
 ## 工具事件与跨版本历史回放
 
-两条已验收的 Thor 记录分别保留了 35 帧本地工具调用和 38 帧 MCP 调用失败。工具的命令分片能按命令索引拼回终态，失败的 MCP 项也能按 ID 对回最终响应。四版 Python、两版 Node 各重放一次，合计 12 个本机 HTTP 请求。与已有回执合并后，14 条录制、666 帧覆盖 48/59 种标准事件。尚缺实机回包的 11 种涉及音频与转录（4）、图像生成（4）、MCP 列举失败（1）和托管 shell 输出内容（2）。[当前矩阵](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [来源与原回执摘要](evidence/serve-response-tool-event-readers-20261209/sources.json)
+rev762 的原生 TLS 入口已读回两条历史工具流。按原序号续读分别得到 9 帧和 33 帧，与完整流的后缀逐帧一致。MCP 拒绝记录保留原调用 ID 和 `mcp_approval_denied` 错误，另一租户读取两条记录均返回 404。原始 HTTP 回包现覆盖 49/59 种事件，剩余 10 种为音频与转录 4 种、图像生成 4 种和托管 shell 输出内容 2 种。 [当前逐事件矩阵](evidence/serve-stored-tool-wire-20261212/matrix.csv) · [设备回执](evidence/serve-stored-tool-wire-20261212/device.json)
+
+Node SDK 6.34.0 的类型联合缺少本地命令的新增、分片和完成事件。源码中的 `ResponseStreamEventWithShellCommands` 可用于接收官方迭代器并按标签分派。7.47.0 已声明的事件类型会原样保留。两版均通过 TypeScript 5.9.3 严格编译，并从同一份原生 HTTP 流读回命令字符串及其索引。声明随下一次综合发行进入服务包。 [可编译示例](evidence/serve-stored-tool-wire-20261212/commands.mts) · [两版编译与执行结果](evidence/serve-stored-tool-wire-20261212/typescript.json)
+
+```typescript
+import type { ResponseStreamEvent } from 'openai/resources/responses/responses.mjs';
+import type { ResponseStreamEventWithShellCommands } from './tools/serve_responses/stream_client.mjs';
+
+type Event = ResponseStreamEventWithShellCommands<ResponseStreamEvent>;
+const events: AsyncIterable<Event> = await client.responses.create({ model, input, stream: true });
+for await (const event of events) {
+  if (event.type === 'response.shell_call_command.delta') {
+    console.log(event.output_index, event.command_index, event.delta);
+  }
+}
+```
+
+原 SDK 记录分别保留了 35 帧本地工具调用和 38 帧 MCP 调用失败。工具的命令分片能按命令索引拼回终态，失败的 MCP 项能按 ID 对回最终响应。12 月 9 日的四版 Python、两版 Node 回放覆盖这两条记录。 [历史矩阵](evidence/serve-response-tool-event-readers-20261209/matrix.csv) · [来源与原回执摘要](evidence/serve-response-tool-event-readers-20261209/sources.json)
 
 在两版旧 Python SDK 上，本地命令的新增、分片和结束事件都可能被构造成音频事件。跨版本回放还有两个影响终态的字段。历史响应保留当时的 `in-memory` 或 `in_memory`，MCP 的错误可能是早期字符串或后来的结构化对象。项目的 `CompatibleStreamEvent` 保留原值与嵌套项类型。四版 Python 对两条原始记录的全部 73 帧均通过严格校验，又各用公开流式接口读取两次。读取器可识别冻结目录里的 59 个标签；托管 shell 的两个输出事件目前只有数据合同用例。[完整回执](evidence/serve-response-tool-event-readers-20261209/receipt.json) · [严格校验用例](../tools/serve_responses/test_compact_client.py)
 
@@ -218,7 +235,7 @@ with raw.parse(to=Stream[CompatibleStreamEvent]) as stream:
 
 两份独立原生封包中的实际读取器分别通过四版 Python 验证。每版从每包实际导入模块，各读取压缩、命令和 MCP 失败三条录制，24 个 HTTP 请求的内容与类型均逐帧相同。[封包回执](evidence/serve-response-tool-event-readers-20261209/sealed-readers.json)
 
-从两批原始回执重建当前逐事件矩阵可运行 `python3 -m tools.serve_audit.tool_event_evidence`，添加 `--summary` 可查看统计。
+从原始回包、SDK 观察和上一版矩阵复核当前结果可运行 `python3 -IB docs/evidence/serve-stored-tool-wire-20261212/verify.py`。12 月 9 日的历史统计可用 `python3 -m tools.serve_audit.tool_event_evidence --summary` 查看。
 
 ## 保存的命名空间和函数参数事件
 

@@ -1,0 +1,110 @@
+[
+  {
+    "failure": "Generic metadata reader rejected the 6710108-byte checked capacity record.",
+    "original_lease": {
+      "status": "COMMAND_FAILED",
+      "command": [
+        "python3",
+        "-IB",
+        "docs/evidence/serve-stored-tool-wire-20261212/capture.py",
+        "--installation",
+        "/home/rm01/models/dev/qwen4-thor",
+        "--output",
+        "build/stored-tool-wire/device-01"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 1,
+      "external_lease": false,
+      "nvml_worker_lifetime": "lease",
+      "lease_inherited_by_child": true,
+      "explicit_inherited_fd_count": 0,
+      "nvml_session": {
+        "status": "OK",
+        "shutdown": {
+          "status": "OK",
+          "pids": null,
+          "worker_lifetime": "lease",
+          "operation": "shutdown",
+          "worker_pid": 3929750,
+          "request_id": "6dc7853349cdb15b702c221da314184a",
+          "api_calls": [
+            "shutdown"
+          ],
+          "seconds": 0.0015081549063324928
+        },
+        "worker_pid": 3929750,
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 3,
+        "completed_queries": 3
+      },
+      "finished": {
+        "utc": "2026-12-11T20:20:29.021471+00:00",
+        "monotonic": 5210511.538347393,
+        "pid": 3929745
+      }
+    },
+    "launcher_log_created": false,
+    "launcher_log_bytes": null,
+    "ready": false,
+    "business_gets": 0
+  },
+  {
+    "failure": "The temporary capture process shadowed its HTTP module before readiness.",
+    "original_lease": {
+      "status": "COMMAND_FAILED",
+      "command": [
+        "python3",
+        "-IB",
+        "docs/evidence/serve-stored-tool-wire-20261212/capture.py",
+        "--installation",
+        "/home/rm01/models/dev/qwen4-thor",
+        "--output",
+        "build/stored-tool-wire/device-02"
+      ],
+      "compute_backend": "nvml",
+      "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+      "poll_interval_seconds": 1.0,
+      "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+      "performance_acceptance": false,
+      "child_returncode": 1,
+      "external_lease": false,
+      "nvml_worker_lifetime": "lease",
+      "lease_inherited_by_child": true,
+      "explicit_inherited_fd_count": 0,
+      "nvml_session": {
+        "status": "OK",
+        "shutdown": {
+          "status": "OK",
+          "pids": null,
+          "worker_lifetime": "lease",
+          "operation": "shutdown",
+          "worker_pid": 3929827,
+          "request_id": "d7fad24a1a039635b8c3d18f0297ea7d",
+          "api_calls": [
+            "shutdown"
+          ],
+          "seconds": 0.001555163413286209
+        },
+        "worker_pid": 3929827,
+        "worker_returncode": 0,
+        "worker_reaped": true,
+        "queries": 3,
+        "completed_queries": 3
+      },
+      "finished": {
+        "utc": "2026-12-11T20:21:06.600237+00:00",
+        "monotonic": 5210549.117113945,
+        "pid": 3929822
+      }
+    },
+    "launcher_log_created": true,
+    "launcher_log_bytes": 0,
+    "ready": false,
+    "business_gets": 0
+  }
+]

@@ -2684,6 +2684,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -9508,6 +9509,7 @@
         "A09"
       ],
       "evidence": [
+        "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -10787,6 +10789,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/python-sdk.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-responses-websocket-20261211/issued.json",
@@ -16304,6 +16307,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-responses-websocket-20261211/issued.json",

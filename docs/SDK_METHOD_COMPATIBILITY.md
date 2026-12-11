@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+**Responses 本地命令与 MCP 失败。** 两版 Node 均能读取原始工具事件。用 6.34.0 编写 TypeScript 应用时，可从源码客户端导入 `ResponseStreamEventWithShellCommands` 取得命令字段及索引。7.47.0 可直接使用官方类型。两版编译后的消费者都通过了相同 HTTP 回包的验证。 [调用示例和原始证据](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
+
 **Node Chat 原始回包与取消。** 7.47.0 和 6.34.0 均已用真实工具 JSON 和 SSE 做 HTTP 回放。选择保存回包时，应用可持有自己的字节副本。写入等待、取消、迟到的响应和超限在源码客户端中已有定向合同。已登记 rev762 随包客户端的版本可在下一次综合发行更新。 [使用方法及证据](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)
 
 **Responses 视频输入。** Python 2.8.1、2.33.0、3.42.1、3.55.1 均可用命名接口上传 HEVC 文件、按文件 ID 预计输入 token、创建 JSON 响应，并流式消费内联 AV1 的结果。四版从 36 份 Thor 回包读出的输入计数均为 975，截断文件均得到 `BadRequestError`、`invalid_file_video` 和参数位置 `/content/0`。两版 Node SDK 的原生实机调用覆盖主程序、回退程序及两份受管服务。 [客户端用法与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [Python 回放结果](evidence/serve-video-software-codecs-20261211/python-sdk.json)
