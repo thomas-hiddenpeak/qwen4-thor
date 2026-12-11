@@ -1,4 +1,6 @@
-# 当前状态（2026-12-11）
+# 当前状态（2026-12-12）
+
+四版官方 Python SDK 已用主包和回退包的 36 份实机视频回包完成 144 次本机 HTTP 回放，共读取 408 个 SSE 事件。四版均读到 HEVC 与 AV1 相反的首尾颜色、匹配的输入计数，以及截断视频的结构化 400 错误。原生 TLS 和受管入口的模型业务由两版 Node SDK 实测。 [Python 客户端回执](evidence/serve-video-software-codecs-20261211/python-sdk.json)
 
 HEVC Main 与 AV1 候选已通过四组原生 TLS 配置及两份封装服务的真实 Responses 验收。共启动模型 6 次，40 次公开 HTTP 请求包含 12 次生成。每组都读对了先红后蓝的 HEVC 和先蓝后红的 AV1，输入预计数和实际用量均为 975 个 token。截断视频均返回 400，两份受管服务正常停止，20 份受保护文件核对一致。主包和回退包已封装，设备当前登记 rev760。 [实测视频与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [双包身份](evidence/serve-video-software-codecs-20261211/packages.json)
 
