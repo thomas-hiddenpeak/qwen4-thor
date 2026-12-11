@@ -1,0 +1,44 @@
+{
+  "primary": {
+    "role": "primary",
+    "packaged_manager": "6f057d7a84484e06091ab8eda09d19be3d8cd1301b7513a7dc86c69f7c449cd7",
+    "reader": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+    "from_762": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+    "to_candidate": "6f057d7a84484e06091ab8eda09d19be3d8cd1301b7513a7dc86c69f7c449cd7",
+    "candidate_permit": "q4t-profile-migration-permit-v1",
+    "normalized_capability_sha256": "cda1a899db81c7ca49c45db9beae7050753ade095cd7a03d3d0239dfc61f0751",
+    "explicit_permit_sha256": "97f9b5e4c74f0b5d1bd76034b83d46f1742a949806654ca8128915181c18791b",
+    "accepted_rev760_to_762": {
+      "automatic_refused": true,
+      "candidate": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+      "explicit": "9b4bf36d6865e842af89943136633b7a3070a7a61f55a9803f9727753505b464",
+      "implicit_refused": true,
+      "migration_reader": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+      "permit_format": "q4t-profile-migration-permit-v7",
+      "previous": "29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8",
+      "reverse_refused": true
+    },
+    "model_starts": 0
+  },
+  "fallback": {
+    "role": "fallback",
+    "packaged_manager": "9da56d789c956d0670c9077e59e2f6d60ac127e850200ff0314f4cb97c35425a",
+    "reader": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+    "from_762": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+    "to_candidate": "9da56d789c956d0670c9077e59e2f6d60ac127e850200ff0314f4cb97c35425a",
+    "candidate_permit": "q4t-profile-migration-permit-v1",
+    "normalized_capability_sha256": "cda1a899db81c7ca49c45db9beae7050753ade095cd7a03d3d0239dfc61f0751",
+    "explicit_permit_sha256": "8c989fc0899369a4d28613322d43d175bec64e080bdf2de496c78901bd23564b",
+    "accepted_rev760_to_762": {
+      "automatic_refused": true,
+      "candidate": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+      "explicit": "7e52cf95b092c0ff4ea7d42ccf558b9c15527f23fcc7c1565ac1c64234367c96",
+      "implicit_refused": true,
+      "migration_reader": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+      "permit_format": "q4t-profile-migration-permit-v7",
+      "previous": "004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d",
+      "reverse_refused": true
+    },
+    "model_starts": 0
+  }
+}

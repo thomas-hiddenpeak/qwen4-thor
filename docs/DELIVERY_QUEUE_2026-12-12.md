@@ -64,6 +64,8 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD --plan
 python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 ```
 
+阶段冻结时，可在两个原生源码树各自完成 CMake 配置后，运行 [发行预检](../tools/ci/release_preflight.py)。传入原设备发行回执、包角色、对应封包、原生源码根和 CMake 生成的 `chat_protocol_sources.json`。若公开声明另行冻结，使用 `--docs` 指定该目录。输出列出每份随包 schema 的变化，以及这次程序和协议能否继续对应原容量记录。协议相同但尚未提供二进制时结果是 `awaiting_binary`；模型资产、配置与入口的复用分别核对。本次在构建前即可识别资格差异，并查到三份变化的 schema。 [实际对照](evidence/serve-chat-uploads-release-20261212/preflight.json)
+
 阶段发行时使用 `python3 -IB tools/ci/check_phase.py <完整候选提交>` 核验
 该提交的最新完整运行及实际执行的构建、合同步骤，并将输出绑定到本次封包记录。
 Chat 输出解析器会直接编译生产解析代码和已有的 19 个 JSON、SSE、工具与拒绝回包合同。其他局部字段可在同一 PR 登记 L1 及对应合同。服务包中的控制、状态和网关模块按实际随包源码清单识别。
