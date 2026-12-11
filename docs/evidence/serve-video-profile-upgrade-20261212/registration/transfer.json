@@ -1,0 +1,99 @@
+{
+  "observed": {
+    "status": "PASS",
+    "publication_revision": 762,
+    "version_revision": 310,
+    "profile_revision": 182,
+    "previous_profile_revision": 181,
+    "desired": "STOPPED",
+    "model_starts": 0,
+    "primary": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+    "fallback": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+    "engine": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+    "protected_files": 13,
+    "profile_budget_preserved": true
+  },
+  "integrated_phase": {
+    "commit": "c251a154b1900a93b724582fdfe1d0ed257a8c22",
+    "run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48851955645",
+    "attempt": 1,
+    "checked": true
+  },
+  "phase_binding": {
+    "review": {
+      "headRefOid": "c251a154b1900a93b724582fdfe1d0ed257a8c22",
+      "mergeCommit": {
+        "oid": "ad4bd474b0bf41324c883c57bf47d211e12c891c"
+      },
+      "mergedAt": "2026-12-11T18:53:05Z",
+      "state": "MERGED",
+      "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/443"
+    },
+    "manager_source": "a9ad67c996dbc3e20b719e92ba86573bb8d8c278",
+    "candidate": "c251a154b1900a93b724582fdfe1d0ed257a8c22",
+    "unchanged_manager_files": 294,
+    "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
+    "migration_reader_sha256": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+    "changed_paths": [
+      "docs/STATUS.md",
+      "docs/log/2026-12-12.md",
+      "tools/ci/check_change.py",
+      "tools/ci/test_check_change.py",
+      "tools/serve_audit/check_inventory.py",
+      "tools/serve_audit/inventory.json"
+    ],
+    "first_run": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48844996600",
+    "first_run_failed_step": "Check serve surface inventory freshness"
+  },
+  "entry": {
+    "previous": 760,
+    "request": "15d25f19-3f87-4cbe-a29b-367b3a84f618",
+    "snapshot": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
+    "source": "a9ad67c996dbc3e20b719e92ba86573bb8d8c278",
+    "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/442",
+    "executable": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+    "orig_plan": "feb951e86f6deb5752b95997fc810ff9c9f94c6efa7230d2a0da215173b4d396"
+  },
+  "source": {
+    "headRefOid": "a9ad67c996dbc3e20b719e92ba86573bb8d8c278",
+    "mergeCommit": {
+      "oid": "3b88e12e9d7afc7451dd451497af67c2c5997976"
+    },
+    "mergedAt": "2026-12-11T18:07:58Z",
+    "state": "MERGED",
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/442"
+  },
+  "original_request": "15d25f19-3f87-4cbe-a29b-367b3a84f618",
+  "issued_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+  "repair_sha256": "69ea61cb1ca5a4ea3003c31b3f529ae3f714b4fe6f1c921d19103c275a7cde36",
+  "transfer_lease": {
+    "status": "COMPLETED",
+    "child_returncode": 0,
+    "compute_backend": "nvml",
+    "lease_inherited_by_child": true,
+    "nvml_session": {
+      "status": "OK",
+      "shutdown": {
+        "status": "OK",
+        "pids": null,
+        "worker_lifetime": "lease",
+        "operation": "shutdown",
+        "worker_pid": 3908380,
+        "request_id": "be2002170782ace9db19ff1dbc6d3c75",
+        "api_calls": [
+          "shutdown"
+        ],
+        "seconds": 0.0015442296862602234
+      },
+      "worker_pid": 3908380,
+      "worker_returncode": 0,
+      "worker_reaped": true,
+      "queries": 1776,
+      "completed_queries": 1776
+    }
+  },
+  "lease_sha256": "4c96149b3fe2b104cf1764a9f8ffc3c89256634532bf143d2045d0b0cfeb44d2",
+  "strict_samples": 1776,
+  "nonempty_compute_samples": 0,
+  "physical_result_sha256": "b4164816a9fd5e86385b51b655003d6885a38300ba9b510973cdc9cb7543668d"
+}

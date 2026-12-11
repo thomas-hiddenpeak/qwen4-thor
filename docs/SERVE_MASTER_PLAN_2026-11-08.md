@@ -1,6 +1,12 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+已冻结单 Thor 常规部署基线 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，从 rev760 重做这次升级须使用随本次交接保留的独立管理入口。下一次运行时综合发行可独立排期。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
+
+Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持通过 Responses 提交 HEVC Main 和 AV1。实机共 6 次模型启动，12 次生成均读对了首尾颜色。登记时服务意图为停止，13 份客户与恢复状态核对一致。 [登记与操作入口](evidence/serve-video-software-codecs-20261211/issued.json) · [实测输入与复核](evidence/serve-video-software-codecs-20261211/README.md) · [随包业务](evidence/serve-video-software-codecs-20261211/managed.json)
+
 研发已切换为[风险分级与有限交付队列](DELIVERY_QUEUE_2026-12-12.md)。常规协议按影响选测，关键运行时按组合实测，完整主机 CI 与双包登记集中在综合发行。
+
+## 阶段记录（时间倒序）
 
 A10 已完成 HEVC Main 与 AV1 的 Responses 业务验收。主程序及独立回退程序的标准和轻量配置都从上传的 HEVC 视频答出先红后蓝，并通过 SSE 从 AV1 视频答出先蓝后红。四组输入计数均等于实际生成用量。两份封装服务各自重复了这两条业务，每次删掉上传文件后再提交截断视频，均得到请求级 400。原生 TLS 共 28 次公开 HTTP 请求，两份封装服务另有 12 次。 [逐请求记录](evidence/serve-video-software-codecs-20261211/device.json) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [两份发行包](evidence/serve-video-software-codecs-20261211/packages.json)
 
