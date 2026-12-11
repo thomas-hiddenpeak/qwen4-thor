@@ -78,5 +78,50 @@ def main():
     return actual
 
 
+def verify_catalog(actual):
+    examples = bundle(HERE/'catalog-replies.json.gz')
+    summary = read(HERE/'catalog-worker.json')
+    original = (HERE/'catalog-harness-error.json').read_bytes()
+    first = summary['prior_harness_failure']
+    check(sha(original) == first['public_response_sha256'] and first['no_worker_killed'], 'original fixture failure')
+    check(json.loads(original)['error']['code'] == 'mcp_fetch_framing_invalid', 'original HTTP diagnosis')
+    checked = 0
+    expected_errors = {'local_exit': (503, 'mcp_worker_failed', 'tool_choice'),
+                       'rpc_error': (502, 'mcp_catalog_unavailable', 'tool_choice.tools[0]'),
+                       'healthy_missing': (400, 'invalid_mcp_binding', 'tool_choice')}
+    check(set(examples) == set(summary['roles']) == {'primary', 'fallback'}, 'both programs')
+    for role, record in summary['roles'].items():
+        group = examples[role]
+        rows = record['responses']
+        required = {'local_exit', 'rpc_error', 'healthy_missing', 'wav', 'replay', 'independent-chat'} if role == 'primary' else {
+            'local_exit', 'mp3', 'independent-chat'}
+        check(set(rows) == set(group) == required, role + ' request set')
+        for name, detail in rows.items():
+            value = reply(group, name, detail['sha256'])
+            if name in expected_errors:
+                status, code, param = expected_errors[name]
+                check((detail['http'], detail['code'], detail['param']) == (status, code, param), 'SDK status')
+                check((value['error']['code'], value['error']['param']) == (code, param), 'public error')
+            else:
+                check(detail['http'] == 200, 'business status')
+                if name in ('wav', 'mp3'):
+                    validate_audio(value, actual[name])
+                elif name == 'replay':
+                    prior = json.loads(group['wav'])
+                    check(value['previous_response_id'] == prior['id'] and SENTENCE in responses_text(value), 'live replay')
+                else:
+                    check(value['choices'][0]['message']['content'].strip() == '42', 'healthy Chat')
+            checked += 1
+        check(record['model_same_pid'] and record['ports_closed'], role + ' cleanup')
+    check(checked == 9, 'nine business requests')
+    print('Verified nine more SDK and server replies across the two source-qualified programs.')
+
+
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--catalog', action='store_true', help='also check the subsequent catalog and worker run')
+    args = parser.parse_args()
+    measured = main()
+    if args.catalog:
+        verify_catalog(measured)

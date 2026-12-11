@@ -21865,7 +21865,7 @@
       "A12",
       "Q01"
     ],
-    "state": "native_candidate_business_verified",
+    "state": "paired_capacity_qualified_and_sealed",
     "evidence": "evidence/serve-mcp-audio-results-20261211/acceptance.json",
     "decoded_replies": "evidence/serve-mcp-audio-results-20261211/audio-replies.json.gz",
     "offline_verifier": "evidence/serve-mcp-audio-results-20261211/verify_replies.py",
@@ -21877,9 +21877,24 @@
     ],
     "replay_redispatches": 0,
     "pending": [
-      "catalog listing failure classification",
-      "independent package and registration"
-    ]
+      "managed project recording tool and audio Chat",
+      "registered release and fallback"
+    ],
+    "catalog_business": "evidence/serve-mcp-audio-results-20261211/catalog-worker.json",
+    "catalog_replies": "evidence/serve-mcp-audio-results-20261211/catalog-replies.json.gz",
+    "catalog_cpu_passed": 13,
+    "catalog_accepted": {
+      "model_starts": 2,
+      "requests": 9,
+      "strict_nvml_samples": 107
+    },
+    "catalog_initial_fixture": {
+      "model_starts": 1,
+      "requests": 1,
+      "status": "fault_not_injected"
+    },
+    "capacity": "evidence/serve-mcp-audio-results-20261211/native-capacity.json",
+    "packages": "evidence/serve-mcp-audio-results-20261211/packages.json"
   },
   "media_state_business_review_20261117": {
     "status": "PARTIAL_ACCEPTANCE_ORIGINAL_DRIVER_FAILED",

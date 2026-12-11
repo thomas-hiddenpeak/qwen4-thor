@@ -1,5 +1,9 @@
 # 当前状态（2026-12-11）
 
+主服务包及独立回退包已封装。四种程序与容量组合均核对了实际启动参数、内存准入与能力声明。两个轻量服务用同一段项目录音各返回两次“交易”，每个请求共计 227 token。两份回退配置均可还原前版。登记发行仍待随包短验。[设备容量](evidence/serve-mcp-audio-results-20261211/native-capacity.json) · [封包身份](evidence/serve-mcp-audio-results-20261211/packages.json)
+
+MCP 目录故障与工作进程的跨请求存活已通过双程序实测。真实终止测试服务自己的 MCP 子进程后，官方 SDK 收到 503。远端目录报错返回 502，健康目录缺少指定工具返回 400。两个模型进程都在故障后完成实际录音转写与普通 Chat。通过的租约有 2 次启动、9 个业务请求、107 次 NVML 采样。首次因夹具未定位到子进程而中止的 1 个请求另有记录。[设备记录](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
+
 四版 Python SDK 和两版 Node SDK 已通过 MCP 音频回放。六版均能从两次工具结果还原原始音频，保留续聊关联并读取输入计数 381。损坏音频返回 502，后续普通 Chat 仍返回 42。共 36 次本机 HTTP 请求。[逐版本记录](evidence/serve-mcp-audio-results-20261211/sdk-audio.json)
 
 MCP 音频的六份实机 JSON 回包已可离线复核。校验程序从公开工具结果解出 WAV 和 MP3，逐项核对音频摘要、续聊关联、输入计数、损坏音频错误及故障后的 Chat 回答。[回包校验](evidence/serve-mcp-audio-results-20261211/verify_replies.py)

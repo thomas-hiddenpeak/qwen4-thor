@@ -1,0 +1,44 @@
+{
+  "scope": "Two sealed packages and their independent compiled sources. Registration of the stopped default is recorded separately.",
+  "programs": {
+    "primary": {
+      "package_manifest": "6bc51a6fe803e0f7cf966404e276452b27fc58559f37c5230ae64f8e3d75efda",
+      "parent": "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+      "engine_manifest": "6b29de1983a5a6ef119035f3ae7b2d40890fb9ba0f88f484b0ef5f060dbc7f1a",
+      "program": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "source": "76a0f4b29eb525dd3af99f3d9d90ee0ce01883be",
+      "protocol": "14bd0943245b1ca735c16cf249489cbb1ca6344282849d2b96ccb86808fa84e1",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "native_build": "e793aba7293aa063319d939bded5331d60dfc6922fc4bb9bf25d82b9361fdfc2",
+      "service_sources": 170,
+      "native_sources": 86,
+      "client_files": 13,
+      "models": 223,
+      "profiles": {
+        "primary": "d9b33e0e6017e31a7b9419836715f1273d8be759072be878fbb73cd288b316cd",
+        "light": "02ab204c81ad5ccde2a3678bb9f024c586041fa8228e92e618d6a92d539cb8d7"
+      },
+      "reader": "6ea53e0d161556d6e2d62850294cd0b187b82dc109db12416c24e069855d42c6"
+    },
+    "fallback": {
+      "package_manifest": "602fe97973b54bfe771435c0430eb139286a24659a3f18f166634fe9bbcb5f7c",
+      "parent": "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51",
+      "engine_manifest": "048a023e1ae760acedbad3034d35424e4b49a474f9df7fc47aa1845a15efd126",
+      "program": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "source": "1ed7e77f81bdf123f7925238feca58df14dfa28f",
+      "protocol": "54a784f36b7651b93892e1dc36ef6b62a958ce00e1321035ad52bad712ddac72",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "native_build": "e793aba7293aa063319d939bded5331d60dfc6922fc4bb9bf25d82b9361fdfc2",
+      "service_sources": 170,
+      "native_sources": 86,
+      "client_files": 13,
+      "models": 223,
+      "profiles": {
+        "primary": "8d2e59d66ee4bfc734b69b186dcd52cf4017a80e1c328e6c012b3a9454479ca9",
+        "light": "b1b70c4bc8e71412e13b2420110f7edfcd032bbfbdee0c7fd28154635911ee1d"
+      },
+      "reader": "6ea53e0d161556d6e2d62850294cd0b187b82dc109db12416c24e069855d42c6"
+    }
+  },
+  "capacity": "25b9133afde151114cb15555b2c2b27b95a91410decb1bbfffd87dc2827b219d"
+}

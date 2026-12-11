@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+A07、A11、A12、R01 和 Q01 已完成显式选择 MCP 工具时的故障分类实测。两份原生候选均在工作进程失效后对外返回 503，随后同一模型进程继续处理音频与 Chat。主程序还验明远端故障 502、未知工具 400 和跨 HTTP 连接复用同一健康工作进程。下一步核定两档发行容量及真实随包业务。[实机回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
+
 A07、A10、A11、A12 与 Q01 已获得 MCP 返回真实语音的候选程序证据。两种音频格式均还原项目录音原句，已保存的转写可供续聊和输入计数复用。目录读取失败时的客户端错误分类及登记发行另行推进。[原始失败与验收记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
 
 A01、A12 的客户端分钟配额已通过两份真实发行包的托管业务短验。两个独立进程各执行一次项目资料工具，验明流式预算预留、结算退回和 429 后的客户隔离。下一步核对主线检查与设备登记。 [托管回包](evidence/serve-client-rate-headers-20261211/managed.json) · [随包原生网关的可复现源码](evidence/serve-client-rate-headers-20261211/native-helpers.json)

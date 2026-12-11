@@ -185,6 +185,8 @@ python3 -IB docs/evidence/serve-mcp-audio-results-20261211/verify_replies.py
 
 Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 分别通过 SDK 发起六条 HTTP 请求。它们都保留相同的音频字节、调用 ID、模型答案与用量。输入计数为 381，损坏音频的公开错误码为 `mcp_audio_invalid`。在已安装这些 SDK 的环境，可向 `verify_sdk.py --sdk-plan` 提供本机路径清单进行回放。[六版实测](evidence/serve-mcp-audio-results-20261211/sdk-audio.json) · [回放脚本](evidence/serve-mcp-audio-results-20261211/verify_sdk.py)
 
+当调用方显式选定 MCP 工具时，Python 3.55.1 在工作进程中断后收到 503 和 `mcp_worker_failed`。Node 7.47.0 从嵌套选择读到远端 JSON-RPC 故障的 502 和参数位置 `tool_choice.tools[0]`。Python 2.8.1 从正常列出的目录选择未知工具，收到 400 和 `invalid_mcp_binding`。可给上面的回包校验命令加 `--catalog`，核对这三个错误及故障后的录音与 Chat 回答。[SDK 与服务回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
+
 ## Responses 代码解释器运行日志
 
 创建响应时，`code_interpreter_call` 保留调用 ID、代码和状态，默认返回 `outputs: null`。需要读取标准输出或 Python 异常时，在创建请求传入 `"include": ["code_interpreter_call.outputs"]`。JSON 响应、流式输出项和流终态遵循相同选择。
