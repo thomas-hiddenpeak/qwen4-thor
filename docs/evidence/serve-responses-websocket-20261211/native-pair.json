@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "scope": "Independent Thor model builds, native TLS/SDK Responses and the matching primary and light service profiles.",
+  "reviewed_runtime": "5f41f1c12ead275f58d884444985d0005c3e7291",
+  "documentation_head": "521bfc37b0b3b56f64c6afda8b1ecd1936a0c82e",
+  "models_during_source_build": 0,
+  "actual_registration_read": 756,
+  "strict_lease": "0549645eea210c4c4b68a3bafedb71b0d73458524b95902b4a36200c60ca2a27",
+  "strict_samples": 155,
+  "model_starts": 4,
+  "public_rest_contacts": 6,
+  "websocket_client_commands": 14,
+  "external_tool_reads": 2,
+  "terminal_compute_processes": [],
+  "roles": {
+    "primary": {
+      "engine": "d8355e7ced95b4fe08250c0e1f4a6282d0ed236beefba01c012812e3b1aab21e",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "native_source": "2de4caa168756b10127cda6604224a7240a135b3",
+      "protocol": "87fa7159905f69fc26e19672ba16669fd2d410ad3256b8d2341e878f66890824",
+      "source_inputs": 1131,
+      "source_manifest": "9edd3e93bcba66215ed92bcd73353b9e3b8a2564d66004714222be9dc8ad74e8",
+      "parent": "76a0f4b29eb525dd3af99f3d9d90ee0ce01883be",
+      "public_prerequisite": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+      "portable_source_sha256": "f9bcf408f1e58d97fceb1b9855a0d03ec629e057c51a08b910dbaed354928549",
+      "changed_native_and_test_paths": 29,
+      "profile_round_trips": 2,
+      "negative_profile_cases": 42,
+      "capacities": {
+        "primary": {
+          "profile": "primary",
+          "configuration": "8ecd2d2643c6e83e5db26032712fc9b3611da90392173a24456d776f637733ec",
+          "capabilities": "52f8190aedb53d10337018f3711e67f5d967cf2c0c7b05742f4278d1ded719cb",
+          "native_process_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+          "clean_shutdown": true,
+          "customer": {
+            "python": "3.55.1",
+            "node": "7.47.0",
+            "client_creates": 3,
+            "client_steers": 3,
+            "automatic_successors": 1,
+            "actual_tool_reads": 1,
+            "tool_answer": "756",
+            "automatic_answer": "42",
+            "tool_input_sha256": "520aa3f0d2cdaee00a1cd6924bf65af7c92b9ab003e7095b36ce4f1e5af8a1dc",
+            "python_events": 104,
+            "node_events": 3,
+            "python_wire": "9a89c766a957283f0584b365fedbc53f67b3d56a7ddf5402bbda3fc682ff6b71",
+            "node_wire": "c359a5303dc91b4097bc24facfc56db84a16f5150f44aeee93852d3468bbca6b"
+          }
+        },
+        "light": {
+          "profile": "light",
+          "configuration": "a5d0c26d3bc1d5eafdf794b0d109454aff3b4bdeec87a4d96a63cf54e61624ff",
+          "capabilities": "635d13c69ab32aafd84fe151add56072767057a187f1eb620cc4094194096466",
+          "native_process_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+          "clean_shutdown": true,
+          "customer": {
+            "audio_choices": [
+              "交易",
+              "交易"
+            ],
+            "usage_settled": true,
+            "wire_sha256": "9a2a68827d63bb4141f6227e870c0b5738d5fff12621076ae49b372a78d7aafd"
+          }
+        }
+      }
+    },
+    "fallback": {
+      "engine": "777f3a1d3ec269c9cd44fa58d98b02505571fc6921355d00f76f0c7f89ef8140",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "native_source": "3b39b7857d9efce35e45c80ed22dfabe5b7c9fa8",
+      "protocol": "e33b96512671a9bdb0d643f9e2980f2ace5a02883a155c99bc8516bacec650f9",
+      "source_inputs": 1131,
+      "source_manifest": "ceaf337f28596b0b58fb9ac39e4944876bcf24c46baa09aa33c69f963a79d047",
+      "parent": "1ed7e77f81bdf123f7925238feca58df14dfa28f",
+      "public_prerequisite": "7dd9d484d358f75d251c769958a6dd642389551e",
+      "portable_source_sha256": "cde480a82c9724c74171d532193b3e5406cccc27a1b28cb25da51ee33659c6dd",
+      "changed_native_and_test_paths": 29,
+      "profile_round_trips": 2,
+      "negative_profile_cases": 42,
+      "capacities": {
+        "primary": {
+          "profile": "primary",
+          "configuration": "a88bf46274b64efc9716799004ece9299317472889d74a0f07428fd882bbb4c5",
+          "capabilities": "ce0f351173bdc1f9102cabcf9117dd7336ccd8a9abdc47f9e42ca4a2b69451f9",
+          "native_process_arguments": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+          "clean_shutdown": true,
+          "customer": {
+            "python": "3.55.1",
+            "node": "7.47.0",
+            "client_creates": 3,
+            "client_steers": 3,
+            "automatic_successors": 1,
+            "actual_tool_reads": 1,
+            "tool_answer": "756",
+            "automatic_answer": "42",
+            "tool_input_sha256": "520aa3f0d2cdaee00a1cd6924bf65af7c92b9ab003e7095b36ce4f1e5af8a1dc",
+            "python_events": 104,
+            "node_events": 3,
+            "python_wire": "c21bf4b187e73b154e7b42dd438dcc1a788c5da4123319162a9775470c949a7b",
+            "node_wire": "a7062709cd96f08bd8a06a96ce1eec2ab8169b6c4a52b40f6da9f9c20c694bb6"
+          }
+        },
+        "light": {
+          "profile": "light",
+          "configuration": "07c08a40d65f4ffaf21eed7124de0f40d3e9ae497d370e26f4f4f0cf4f3c64e6",
+          "capabilities": "6c1ee390fe90b1f582ecb29c778bc89f0ac269c16f04ef5805918769ecc7e56c",
+          "native_process_arguments": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+          "clean_shutdown": true,
+          "customer": {
+            "audio_choices": [
+              "交易",
+              "交易"
+            ],
+            "usage_settled": true,
+            "wire_sha256": "43f40c29f4ad343e3331bd4f550b698a71f101fff3dcc2149581e36d02bdc3a9"
+          }
+        }
+      }
+    }
+  }
+}
