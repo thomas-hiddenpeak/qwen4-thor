@@ -10746,6 +10746,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/sdk-matrix.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -28949,7 +28950,8 @@
       "native and optional nginx bidirectional frames with simultaneous HTTP POST",
       "CPU steering acceptance, automatic and explicit successor commit, pending tool results, uncommitted return, expiry and slow peer",
       "real Python SDK automatic successor, tool wait, filled required-input stub, lost target returning original input, preserved sequence and ownership",
-      "Independent native source restoration, both primary and light capacities on each engine, managed package tool continuation and Node prewarm on both services"
+      "Independent native source restoration, both primary and light capacities on each engine, managed package tool continuation and Node prewarm on both services",
+      "Six-client WebSocket transport inventory and both service traces replayed on all five SDK versions with this transport (10 connections, 40 commands, 240 frames); Node 6/7 prewarm waits for open."
     ],
     "remaining": [
       "reversible physical registration, operator handoff and mainline issuance record"
@@ -28961,7 +28963,8 @@
       "docs/evidence/serve-responses-websocket-20261211/steering-native-tls.json",
       "docs/evidence/serve-responses-websocket-20261211/native-pair.json",
       "docs/evidence/serve-responses-websocket-20261211/managed-pair.json",
-      "docs/evidence/serve-responses-websocket-20261211/README.md"
+      "docs/evidence/serve-responses-websocket-20261211/README.md",
+      "docs/evidence/serve-responses-websocket-20261211/sdk-matrix.json"
     ],
     "reference": "https://developers.openai.com/api/docs/guides/websocket-mode"
   }

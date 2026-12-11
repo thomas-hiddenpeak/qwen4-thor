@@ -1,0 +1,142 @@
+{
+  "scope": "Loopback replay of original managed SDK events.",
+  "model_starts": 0,
+  "source_archive_sha256": "928a02d9c93c51d16da8a8302b67a35e2c2b5faf78d8bacadade3eb6a4c6559f",
+  "results": {
+    "python-2.8.1": {
+      "primary": {
+        "transport": false,
+        "fixture_connections": 0,
+        "helper": "absent",
+        "events": 0
+      },
+      "fallback": {
+        "transport": false,
+        "fixture_connections": 0,
+        "helper": "absent",
+        "events": 0
+      }
+    },
+    "python-2.33.0": {
+      "primary": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "official generic send",
+        "observed_sha256": "b6ed76a8886bbd978f64b5ebdcc2f7422bd19013008a9d4d1ee79321a54a592a"
+      },
+      "fallback": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "official generic send",
+        "observed_sha256": "48e5bc80161e07ae26724c9eb4c658612348e3cf5c942c51410434e49b273d1b"
+      }
+    },
+    "python-3.42.1": {
+      "primary": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "typed steer",
+        "observed_sha256": "8db37cdc35227dda3471310c964940a14eb3de598205f95cefb310288f73ac13"
+      },
+      "fallback": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "typed steer",
+        "observed_sha256": "c7f9196036cf15d0ea98ad648cb4ee8edf9c7c3a99fe4a390d9046cd25143c31"
+      }
+    },
+    "python-3.55.1": {
+      "primary": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "typed steer",
+        "observed_sha256": "8db37cdc35227dda3471310c964940a14eb3de598205f95cefb310288f73ac13"
+      },
+      "fallback": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "typed steer",
+        "observed_sha256": "c7f9196036cf15d0ea98ad648cb4ee8edf9c7c3a99fe4a390d9046cd25143c31"
+      }
+    },
+    "node-6.34.0": {
+      "primary": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "official generic send",
+        "observed_sha256": "ef6cd09b173b46414bd2a8b156ac0c56855fae88f631dc2e51458dbaea82cd11"
+      },
+      "fallback": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "official generic send",
+        "observed_sha256": "c27f1ee0e48ac216a128adc39e37f9e09283e37c28b99779fb19a2145a9e40f9"
+      }
+    },
+    "node-7.47.0": {
+      "primary": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "official generic send",
+        "observed_sha256": "ef6cd09b173b46414bd2a8b156ac0c56855fae88f631dc2e51458dbaea82cd11"
+      },
+      "fallback": {
+        "transport": true,
+        "fixture_connections": 1,
+        "commands": 4,
+        "events": 24,
+        "required_call_id_preserved": true,
+        "release_answer": "756",
+        "warm_output_tokens": 0,
+        "send": "official generic send",
+        "observed_sha256": "c27f1ee0e48ac216a128adc39e37f9e09283e37c28b99779fb19a2145a9e40f9"
+      }
+    }
+  },
+  "failures": {}
+}
