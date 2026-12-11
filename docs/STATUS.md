@@ -2,6 +2,10 @@
 
 Responses WebSocket 的主包与独立回退包均已通过 Thor 实际服务入口。两包分别基于自己的原生源码构建，各验证了主配置和轻量配置。官方 Python SDK 按原始调用 ID 回填真实项目登记，两包均答出当时的版本号 756；Node SDK 的预热均产生 0 个输出 token。设备当前登记为 rev756，WebSocket 双包还待正式登记。可从两个公开 Git 祖先还原构建源码，离线核对八份原始 SDK 事件。[双包业务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [配置与原生 TLS](evidence/serve-responses-websocket-20261211/native-pair.json) · [复核方法](evidence/serve-responses-websocket-20261211/README.md)
 
+Chat 存储的丢回执用例现先确认工作进程已就绪，故障后等待控制器完成回收，再按原 ID 取回已提交的对象。三组定向 CPU 验证均通过，记录修订数始终为 1。WebSocket 源码检查原先同时观察到超时和清理尚未完成。[原 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48752166094)
+
+Thor 已登记 rev756。主包和回退包各自携带通过原配额迁移验收的管理代码。两份随包程序分别在独立停止态服务上完成旧版本到新版本的显式升级；其中一次先用旧管理程序复现拒绝，再沿用同一申请完成切换。每包更新两个管理文件，内层引擎、13 份客户端文件和 223 项模型资产身份均已核对。真实 Chat 录音工具验收沿用对应的原引擎记录。设备登记和本轮管理验收启动模型均为 0 次。 [随包升级与回退](evidence/serve-quota-profile-migration-20261211/installed-managers.json) · [设备与预检](evidence/serve-quota-profile-migration-20261211/issued.json)
+
 Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
 
 Responses WebSocket 的 `response.steer` 已通过 Thor 原生 TLS 实机短验。应用服务矩阵已计入同一路径上的 `GET` 升级，当前公开合同共有 167 条路径、247 个方法。官方 Python SDK 收到 `response.steer.pending` 后，按服务返回的工具模板填入真实项目登记，后继答出 `754`。另一条输入自动产生后继并答出 `42`，重连提交则取回原始未提交输入。25 项 CPU 用例涵盖模型提示顺序、工具结果归属和慢连接。两包的后续验收见本页顶部。[实机记录](evidence/serve-responses-websocket-20261211/steering-native-tls.json)
@@ -9,6 +13,10 @@ Responses WebSocket 的 `response.steer` 已通过 Thor 原生 TLS 实机短验�
 Responses WebSocket 候选已在 Thor 原生 TLS 入口通过官方 Python 3.55.1 同步、异步客户端及 Node 7.47.0 短验。一次模型加载完成 6 次提交。Python 预热后请求工具，工具读取真实设备登记，跨流回填后模型答出 `754`。重新连接无法读取上一连接的 `store:false` 历史。原生入口和可选 nginx 均实测了同一路径上 WebSocket 与 HTTP POST 的并用。创建与预热记录覆盖 Python 同步、异步客户端及 Node 客户端。[实机记录](evidence/serve-responses-websocket-20261211/native-tls-sdk.json) · [CPU 记录](evidence/serve-responses-websocket-20261211/cpu.json)
 
 Thor 已登记 rev752。主包和独立回退包都能转写 MCP 工具返回的真实录音，并保留历史关联。实际终止测试服务的 MCP 子进程后，SDK 收到 503，同一模型随后继续服务。两份包各通过一次真实客户端工具回填，从录音答出“交易”。六版 SDK 实发 8 次请求，WAV 和 MP3 均复原原句。损坏录音返回 response.failed 并可回读，同进程随后答出 42。此组累计启动 3 次，原估计为 2 次。六版 SDK 分别回放了 4 条设备原始流。59 种标准事件中已有 45 种保留原始 SSE。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
+
+Batch 恢复的回执丢失用例现用正常磁盘超时写入初始记录。此前一项 CI 在准备记录时失败。在 Thor 上连续三次让工作进程提交后扣留回执，均读回同一响应的四个有序事件。模型执行次数、已结算 token 和残留预留均为零；三个相邻恢复用例也通过。 [原 CI 和实机回执](evidence/serve-quota-profile-migration-20261211/batch-start-ci.json)
+
+两份 Chat 用量服务包的随包管理入口复现了 rev748 到 rev750 配额升级被拒绝的问题。逐文件对照已处理过原申请的独立管理入口，每包 170 份管理源码中有 2 份仍是旧版。现在可以指定服务包和清单摘要，复核它对原申请的判定。下一步在隔离的停止态服务上，通过随包程序完成升级并检查回退包。 [包身份与复现](evidence/serve-quota-profile-migration-20261211/parent-managers.json)
 
 Thor 已登记 rev750。主包和独立回退包均原生返回当前客户的 RPM、TPM 限额与余量。两份程序各自完成真实项目工具回填，核对当时的发行号 746。每份程序都在流结束时退回 88 token；一名客户触发 429 后，另一名客户仍能使用自己的额度。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。 设备原先拒绝了这次策略版本扩展。已用原申请和独立管理入口提交，旧包到新包的自动跨版仍被拒绝。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json) [回退源码还原记录](evidence/serve-client-rate-headers-20261211/native-fallback-restore.json)
 
@@ -2805,12 +2813,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev754**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev754 发行回执](evidence/serve-chat-usage-contract-20261211/issued.json)
+本机登记的发行版本为 **rev756**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev756 发行回执](evidence/serve-quota-profile-migration-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528` |
-| 回退服务包清单 | `d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a` |
+| 主服务包清单 | `3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c` |
+| 回退服务包清单 | `ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf` |
 | 默认引擎 | `e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。

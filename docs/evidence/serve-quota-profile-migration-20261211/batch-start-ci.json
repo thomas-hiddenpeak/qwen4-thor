@@ -1,0 +1,73 @@
+{
+  "actual": {
+    "additional_cases": 3,
+    "adjacent_log": "570f999e145b4bcde0daabe76572dca9484d7ae1b70b790bbf8420f1ba178421",
+    "binary": "c3470e0b6b4fc95ff2fb1fff18965e222810f89a9dd4a945b8219a9affb951d1",
+    "case": "responses_batch_recovery_unknown_start_refunds_and_never_replays",
+    "lease_sha256": "ce412769e4fdd51e1c184e84629122f1b6909e25734a177dfcae3e402c94103a",
+    "lost_receipt": [
+      {
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress",
+          "response.failed"
+        ],
+        "log": "f92a5462d459f2f0bfaddd9355a8c4a0e3553801f3f63f6c908a680e445c7908",
+        "ordered": true,
+        "record": "2005199c5e226cfd9c7f14e88eb32ca6da2d6a363dc4e9a38e24c0cf394a2aac"
+      },
+      {
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress",
+          "response.failed"
+        ],
+        "log": "f92a5462d459f2f0bfaddd9355a8c4a0e3553801f3f63f6c908a680e445c7908",
+        "ordered": true,
+        "record": "a5f38515bce3bdc6e17dd28be2d15c4d1778c1e14b4722b3831c5db2b6ad317c"
+      },
+      {
+        "events": [
+          "response.created",
+          "response.queued",
+          "response.in_progress",
+          "response.failed"
+        ],
+        "log": "f92a5462d459f2f0bfaddd9355a8c4a0e3553801f3f63f6c908a680e445c7908",
+        "ordered": true,
+        "record": "7957103167a9713cc50fb60fafe5c81fc96d2a3a1d54d5f742de59699d590cf1"
+      }
+    ],
+    "model_starts": 0,
+    "other_cases": [
+      "responses_jobs_unknown_start_is_reconciled_without_execution",
+      "responses_batch_recovery_wait_reacquires_data_without_spending_rpm",
+      "responses_batch_recovery_missing_admission_waits_and_shutdown_drains"
+    ],
+    "repetitions": 3,
+    "source": "4269db24ee5728a48e34776830c7f193d4df9e209b264ff84267bcc416fcfe39",
+    "strict_samples": 12
+  },
+  "changed": "The fixture uses the ordinary store deadline for setup, the withheld receipt and the replacement worker. The first successful recovery put still commits and never acknowledges.",
+  "checks": {
+    "active_data_slots_after": 0,
+    "batch_admissions": 1,
+    "executor_calls": 0,
+    "object_workers_reaped_at_least": 1,
+    "object_workers_started_at_least": 2,
+    "original_id_and_queued_record": true,
+    "reserved_tokens_after": 0,
+    "settled_tokens": 0
+  },
+  "failed_head": "7e1f52d65e0686fdc5657781c72aabfbeb7001ef",
+  "failed_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48720971146/job/149767029125",
+  "original_cause_boundary": "The fixture used a 250ms object I/O ceiling for the initial durable record edit, before the lost acknowledgement was enabled.",
+  "original_failure": "2026-12-11T05:58:59.4511698Z 3: [FAIL] responses_batch_recovery_unknown_start_refunds_and_never_replays: recovery record edit",
+  "original_suite": "2026-12-11T06:00:42.4614833Z 3: 4183 tests, 4182 passed, 1 failed, 0 skipped",
+  "same_head_pull_request_check": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48721099686",
+  "source_after": "4269db24ee5728a48e34776830c7f193d4df9e209b264ff84267bcc416fcfe39",
+  "source_before": "c4aed2ce4018a0f83309415a7bac65f4f1e2225713dee179f3df1fd4d6d5dd06",
+  "test_source": "tests/server_responses_jobs_test.cpp"
+}

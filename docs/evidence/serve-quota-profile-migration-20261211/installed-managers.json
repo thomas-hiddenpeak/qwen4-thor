@@ -1,0 +1,166 @@
+{
+  "historical_replay_sha256": "425b74f830f186b21d45f5b7c3489e61212674bff738376dcc9220203b414b79",
+  "historical_replay_strict_samples": 67,
+  "isolated_cli_sha256": "91f89973489591f328ef35cd33dfa186501fff94cc4f9644ebbaff6394bc4359",
+  "isolated_cli_strict_samples": 1250,
+  "isolated_stopped_services": 2,
+  "model_starts_during_manager_validation": 0,
+  "observed_revision": 754,
+  "protected_files": 13,
+  "roles": {
+    "fallback": {
+      "binary": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "changed_sources": {
+        "source/tools/serve_recovery/profile_live_reuse.py": "c4703cb350c8e75f61858cbe32e82d2840c4fdef0e797d6139304899fb04a6f6",
+        "source/tools/serve_recovery/profile_migration.py": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf"
+      },
+      "direct_profile_permit": {
+        "permit_sha256": "f2bc822b0372fcc7b287d491b0f5a2fa469aed3deb41019361eb747d8ace7edf",
+        "permitted": true
+      },
+      "engine_manifest": "43010bfb7a5efd9f496ca3d5f0b7295be0f97358a599058c8cc19a0fc45502ca",
+      "inherited_inference": {
+        "acceptance_decision_sha256": "6d3d9756c7bba99fd4d98ce0d46b8e19ffe9a4b8e6da47580f956d6f0fa3aa4e",
+        "audio_answer": "交易",
+        "budget_answer": "\n\n710003",
+        "model_starts": 1,
+        "real_tools": 1,
+        "sdk_calls": 3,
+        "source": "evidence/serve-chat-usage-contract-20261211/managed.json"
+      },
+      "installed_manifest": "ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf",
+      "manager_files": 170,
+      "parent_manifest": "d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a",
+      "preserved_client_files": 9,
+      "protected_models": 223,
+      "same_engine_manifest_entries": 76,
+      "same_inner_files_including_manifest": 93,
+      "selected_historical_manager_replay": {
+        "original_candidate_fallback": "c623c9f121fc7c42a206e2840ab289dbd9f3ed0b7102ded6dbf8a32aa3fb4f0a",
+        "roles": {
+          "fallback": {
+            "automatic_upgrade_rejected": true,
+            "capability_loss_rejected": true,
+            "explicit_upgrade": true,
+            "implicit_upgrade_rejected": true,
+            "permit_sha256": "ee72e61e0a149210d9d05a681af51cfcf20943c992c3cdb8d6dd2c3fb52df448"
+          },
+          "primary": {
+            "automatic_upgrade_rejected": true,
+            "capability_loss_rejected": true,
+            "explicit_upgrade": true,
+            "implicit_upgrade_rejected": true,
+            "permit_sha256": "6f31110058ad0bb4c1953f79d2ae4c9ca4b39176b57ecd3f95eda617111f3bf7"
+          }
+        }
+      },
+      "stopped_profile_budget_preserved": true,
+      "stopped_upgrade": {
+        "actual_terminal_health": "PASS",
+        "api_ports_released": [
+          18161,
+          18162,
+          18163
+        ],
+        "client_state_valid": true,
+        "core_journal_unchanged": "131860ceb2fe75f4ef2b2e4dfe45309373bb5df3243ceec5fe601fb4b6e6e8b3",
+        "desired": "STOPPED",
+        "former_manifests": [
+          "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713",
+          "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51"
+        ],
+        "historical_request_id": "d3ff211f-f631-4334-b551-53f32b464afe",
+        "next_request_id": "86caf932-7426-47a6-9cae-bf54ecd35a8b",
+        "raw_sha256": {
+          "check.stdout": "fc92354da26701c2b84d1cad06435a0fd50042b5181a3f3fbfb8080e90f2e557",
+          "corrected-explicit.stdout": "e85846b2692b116dd027287d68a8cf4c518c9bd92081eb9788a621b3511efead",
+          "initial-clients-and-budget.json": "d8d9b2521e87a19f0b5957d6ae6efd943f9a185ed9318efc540118eb0f17c449",
+          "initialize-historical.stdout": "9861a471a5911ba75228d224ce01eadeaca1120602879f2edf3e421eb1b1bcfe",
+          "install-manager-package.stdout": "ed09d5d208477adf8870448f6871160ba5f87ec37c7fe957fb3ef156b773e688"
+        },
+        "same_request_after_old_refusal": false
+      },
+      "unchanged_clients": 13,
+      "verified_files_including_generated": 273
+    },
+    "primary": {
+      "binary": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "changed_sources": {
+        "source/tools/serve_recovery/profile_live_reuse.py": "c4703cb350c8e75f61858cbe32e82d2840c4fdef0e797d6139304899fb04a6f6",
+        "source/tools/serve_recovery/profile_migration.py": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf"
+      },
+      "direct_profile_permit": {
+        "permit_sha256": "d4a80e8bd61626f270e0b92f115caec35ff15173afaaa0a27cb8a70f5d1d74ba",
+        "permitted": true
+      },
+      "engine_manifest": "798ec259c7e79cf5e02a9c04e3602a5b4bfe32c123e5f50743151c4b257e3695",
+      "inherited_inference": {
+        "acceptance_decision_sha256": "f033b129380f913fe638f17e0ec9bceb9b1b2a03f9973871dca7c20611b4bba4",
+        "audio_answer": "交易",
+        "budget_answer": "\n\n710003",
+        "model_starts": 1,
+        "real_tools": 1,
+        "sdk_calls": 3,
+        "source": "evidence/serve-chat-usage-contract-20261211/managed.json"
+      },
+      "installed_manifest": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c",
+      "manager_files": 170,
+      "parent_manifest": "4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528",
+      "preserved_client_files": 9,
+      "protected_models": 223,
+      "same_engine_manifest_entries": 76,
+      "same_inner_files_including_manifest": 93,
+      "selected_historical_manager_replay": {
+        "original_candidate_fallback": "c623c9f121fc7c42a206e2840ab289dbd9f3ed0b7102ded6dbf8a32aa3fb4f0a",
+        "roles": {
+          "fallback": {
+            "automatic_upgrade_rejected": true,
+            "capability_loss_rejected": true,
+            "explicit_upgrade": true,
+            "implicit_upgrade_rejected": true,
+            "permit_sha256": "ee72e61e0a149210d9d05a681af51cfcf20943c992c3cdb8d6dd2c3fb52df448"
+          },
+          "primary": {
+            "automatic_upgrade_rejected": true,
+            "capability_loss_rejected": true,
+            "explicit_upgrade": true,
+            "implicit_upgrade_rejected": true,
+            "permit_sha256": "6f31110058ad0bb4c1953f79d2ae4c9ca4b39176b57ecd3f95eda617111f3bf7"
+          }
+        }
+      },
+      "stopped_profile_budget_preserved": true,
+      "stopped_upgrade": {
+        "actual_terminal_health": "PASS",
+        "api_ports_released": [
+          18161,
+          18162,
+          18163
+        ],
+        "client_state_valid": true,
+        "core_journal_unchanged": "8ddbc27ea9a293f69509a2e93bad464cd815437d4ae7fc94516214cc20ba8569",
+        "desired": "STOPPED",
+        "former_manifests": [
+          "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+          "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da"
+        ],
+        "historical_request_id": "f87c3ef4-c0a7-4db8-88fb-4b22b63a8276",
+        "next_request_id": "4cbd916c-69ef-4f6c-bd7e-aa2ceaac1676",
+        "raw_sha256": {
+          "check.stdout": "af70e3086801ed281ba07c18dfa0782b4313a9a233aa4c82c7f86acc56c0dc90",
+          "corrected-explicit.stdout": "42a1c876295c3f74bbbc7931270e408a82b08fb4a733c45f0d6e32ae18efaca6",
+          "initial-clients-and-budget.json": "6abb015a3f012bacd5e0e972a55c26f3d8e11f1fc14a3ba99f6837457a7b2600",
+          "initialize-historical.stdout": "4556fe3e77629d023d058657d0b0beb71b654bc814d6b26bf778097bcdf9bb2e",
+          "install-manager-package.stdout": "59528eb30c23dd5a985b7b02b450ebc70153451b6d69cd68c6d833eed4b7b937",
+          "unfixed-explicit.stderr": "9410dae18827d530b7b8246fe772ccba5edbaa92c9f62e75a5fda540e998a7e9",
+          "unfixed-explicit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "same_request_after_old_refusal": true
+      },
+      "unchanged_clients": 13,
+      "verified_files_including_generated": 273
+    }
+  },
+  "source": "92957517cbf9b631a16263218499a73e02bb566d",
+  "source_review": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/429"
+}
