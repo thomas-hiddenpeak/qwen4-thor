@@ -14,11 +14,11 @@
     "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
     "docs/evidence/serve-video-software-codecs-20261211/issued.json": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
     "docs/evidence/serve-upload-media-parameters-20261212/release-scope.json": "e1cbeebc07e1698a5966f4c56885587f031436f5f5215dfb410efe1125e6ef22",
-    "tools/ci/release_preflight.py": "d62df6465e297ca4cdb22efb9fb58d8e58a3aa905fd8c1977f2515f1ebb7f9d9",
-    "tools/ci/test_release_preflight.py": "7cc72d53db89bdc35a75ed7d089a4e7e7859ad9684f55da9550e06ac9fb3bfd7"
+    "tools/ci/release_preflight.py": "e8c2ec8ad1713fca174f12e8ed6f1db8621e09c6fec9ee726c9f37a394f1c503",
+    "tools/ci/test_release_preflight.py": "4cf70f9fbfff32cdb0a247d8f01cd3db90a89109dbb67a24c4050630ded42c8d"
   },
   "artifacts": {
-    "docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py": "a964c88eb91ee7e0a509a9fa2f56942ae05c6f7728d526288355ae302e43a32f",
+    "docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py": "74c5a8212cd0378039a444e561bfbccf677cf8dc6a09ddc5cbb6af16a2644e5c",
     "docs/evidence/serve-chat-uploads-release-20261212/verify.py": "c915b8c6995638f1ad0b3dc3ed6421f13f5d60799e88f90db4ebb2b0dbd4a1fd",
     "docs/evidence/serve-chat-uploads-release-20261212/device.json": "92b8ae9af02849a1db42b748b27230f6a96fe4289e7ae5042997d1501270d564",
     "docs/evidence/serve-chat-uploads-release-20261212/managed.json": "2e931de67367016c25dd6c63ceb39da08cfb1dfca909db0dc78bbe1f1a48f1e7",
@@ -30,7 +30,8 @@
     "docs/evidence/serve-chat-uploads-release-20261212/migrations.json": "c4bd6b641721b29b9dd1f247010fa696f604e7b31977471aa5ff4eae419e3b68",
     "docs/evidence/serve-chat-uploads-release-20261212/preflight.json": "91f8370ef3234d7f559f9edc2fc74032180f25fdaba72744714175911e97f08a",
     "docs/evidence/serve-chat-uploads-release-20261212/capacity.http.json.gz": "85c5372f5e56e5ff90591f38b8eacee4a488481fe3b2817e88507c5532a8ccc7",
-    "docs/evidence/serve-chat-uploads-release-20261212/lease.json": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a"
+    "docs/evidence/serve-chat-uploads-release-20261212/lease.json": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a",
+    "docs/evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json": "5ccc76b83b76379657e523ac5b5d54b855fb01d8865abe440e8976d27d80631b"
   },
   "device": {
     "kind": "gpu-lease",

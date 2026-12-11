@@ -1,4 +1,4 @@
-"""Compare a configured native tree and public schemas to one registered package."""
+"""Compare a planned release or verify the public schemas inside a sealed package."""
 import argparse
 import hashlib
 import json
@@ -43,6 +43,43 @@ def protocol_identity(root, manifest):
     return result.hexdigest()
 
 
+def compare_schemas(engine, core, docs):
+    metadata = package.read(checked(engine / 'q4t.release.json', core['files']['q4t.release.json']))
+    declarations = metadata['release_declarations']
+    members = set(package.declaration_files(declarations['profile']))
+    prefix = 'declarations/'
+    if (members != set(declarations['files']) or members !=
+            {name[len(prefix):] for name in core['files'] if name.startswith(prefix)}):
+        raise ValueError('Declared and packaged file sets differ')
+    schemas = {}
+    for member in sorted(members):
+        old = declarations['files'][member]
+        if core['files'][prefix + member] != old:
+            raise ValueError(f'Declaration digest differs between the release and manifest: {member}')
+        checked(engine / prefix / member, old)
+        if member.startswith('schemas/'):
+            key = Path(member).stem
+            if key not in SCHEMAS:
+                raise ValueError(f'Missing source mapping for {member}')
+            candidate = package.sha(docs / SCHEMAS[key])
+            schemas[member] = {'registered': old, 'candidate': candidate, 'changed': old != candidate}
+    return declarations['profile'], schemas
+
+
+def verify_seal(bundle, digest, docs, expected_profile=package.APPLICATION_DECLARATION_PROFILE):
+    service = package.read(checked(bundle / 'manifest.json', digest))
+    engine = bundle / 'engine'
+    core = package.read(checked(engine / 'manifest.json', service['engine_manifest_sha256']))
+    profile, schemas = compare_schemas(engine, core, docs)
+    if profile != expected_profile:
+        raise ValueError(f'Expected declarations {expected_profile}, found {profile}')
+    changed = [name for name, row in schemas.items() if row['changed']]
+    if changed:
+        raise ValueError('Frozen schemas differ from sealed members: ' + ', '.join(changed))
+    return {'manifest': digest, 'profile': profile,
+            'schemas': {name: row['registered'] for name, row in schemas.items()}}
+
+
 def compare(registration, role, bundle, source_root, sources, docs, binary=None):
     if role not in ('primary', 'fallback'):
         raise ValueError('Expected a registered primary or fallback role')
@@ -78,25 +115,7 @@ def compare(registration, role, bundle, source_root, sources, docs, binary=None)
     else:
         match = 'matching'
 
-    metadata = package.read(checked(engine / 'q4t.release.json', core['files']['q4t.release.json']))
-    declarations = metadata['release_declarations']
-    members = set(package.declaration_files(declarations['profile']))
-    prefix = 'declarations/'
-    if (members != set(declarations['files']) or members !=
-            {name[len(prefix):] for name in core['files'] if name.startswith(prefix)}):
-        raise ValueError('Declared and packaged file sets differ')
-    schemas = {}
-    for member in sorted(members):
-        old = declarations['files'][member]
-        if core['files'][prefix + member] != old:
-            raise ValueError(f'Declaration digest differs between the release and manifest: {member}')
-        checked(engine / prefix / member, old)
-        if member.startswith('schemas/'):
-            key = Path(member).stem
-            if key not in SCHEMAS:
-                raise ValueError(f'Missing source mapping for {member}')
-            candidate = package.sha(docs / SCHEMAS[key])
-            schemas[member] = {'registered': old, 'candidate': candidate, 'changed': old != candidate}
+    _, schemas = compare_schemas(engine, core, docs)
     return {'role': role, 'revision': previous['publication_revision'], 'manifest': previous[role],
             'registered_engine': old_engine, 'candidate_engine': new_engine,
             'registered_protocol': old_protocol, 'candidate_protocol': new_protocol,
@@ -105,18 +124,33 @@ def compare(registration, role, bundle, source_root, sources, docs, binary=None)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--registration', required=True, type=Path)
-    parser.add_argument('--role', required=True, choices=('primary', 'fallback'))
-    parser.add_argument('--package', required=True, type=Path)
-    parser.add_argument('--source-root', required=True, type=Path)
-    parser.add_argument('--sources', required=True, type=Path,
-                        help='CMake-generated q4t/server/chat_protocol_sources.json')
-    parser.add_argument('--docs', type=Path, help='Candidate public schemas (default: <source-root>/docs)')
-    parser.add_argument('--binary', type=Path, help='Optional built candidate executable')
-    args = parser.parse_args()
-    docs = args.docs if args.docs is not None else args.source_root / 'docs'
-    result = compare(package.read(args.registration), args.role, args.package, args.source_root,
-                     args.sources, docs, args.binary)
+    commands = parser.add_subparsers(dest='command', required=True)
+    compare_cmd = commands.add_parser('compare', help='Compare a source tree to an issued package')
+    compare_cmd.add_argument('--registration', required=True, type=Path)
+    compare_cmd.add_argument('--role', required=True, choices=('primary', 'fallback'))
+    compare_cmd.add_argument('--package', required=True, type=Path)
+    compare_cmd.add_argument('--source-root', required=True, type=Path)
+    compare_cmd.add_argument('--sources', required=True, type=Path,
+                             help='CMake-generated q4t/server/chat_protocol_sources.json')
+    compare_cmd.add_argument('--docs', type=Path, help='Defaults to <source-root>/docs')
+    compare_cmd.add_argument('--binary', type=Path, help='Optional built candidate executable')
+    sealed = commands.add_parser('verify-seal', help='Check sealed schema bytes against the frozen source')
+    sealed.add_argument('--package', required=True, type=Path)
+    sealed.add_argument('--manifest-sha256', required=True, help='Expected outer service manifest digest')
+    sealed.add_argument('--docs', required=True, type=Path, help='Frozen public schema directory')
+    sealed.add_argument('--profile', default=package.APPLICATION_DECLARATION_PROFILE,
+                        help='Expected declaration profile (defaults to the current application profile)')
+    argv = sys.argv[1:]
+    # Keep the original invocation for callers comparing an issued package.
+    if argv and argv[0].startswith('-') and argv[0] not in ('-h', '--help'):
+        argv = ['compare', *argv]
+    args = parser.parse_args(argv)
+    if args.command == 'verify-seal':
+        result = verify_seal(args.package, args.manifest_sha256, args.docs, args.profile)
+    else:
+        docs = args.docs if args.docs is not None else args.source_root / 'docs'
+        result = compare(package.read(args.registration), args.role, args.package, args.source_root,
+                         args.sources, docs, args.binary)
     print(json.dumps(result, indent=2))
 
 

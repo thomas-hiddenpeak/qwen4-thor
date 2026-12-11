@@ -98,6 +98,25 @@ class ReleasePreflightTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'recorded digest'):
             self.compare()
 
+    def test_sealed_members_match_the_frozen_schema_directory(self):
+        result = preflight.verify_seal(self.bundle, self.registration['primary'], self.docs)
+        self.assertEqual(len(result['schemas']), 11)
+        self.assertEqual(result['schemas']['schemas/message.json'],
+                         preflight.package.sha(self.docs / preflight.SCHEMAS['message']))
+
+    def test_consistently_sealed_old_message_schema_is_rejected(self):
+        self.write(self.docs / preflight.SCHEMAS['message'], b'updated message schema')
+        with self.assertRaisesRegex(ValueError, r'Frozen schemas differ.*schemas/message.json'):
+            preflight.verify_seal(self.bundle, self.registration['primary'], self.docs)
+
+    def test_sealed_profile_and_outer_digest_are_independently_pinned(self):
+        with self.assertRaisesRegex(ValueError, 'Expected declarations'):
+            preflight.verify_seal(self.bundle, self.registration['primary'], self.docs,
+                                  preflight.package.DECLARATION_PROFILE)
+        with self.assertRaisesRegex(ValueError, 'recorded digest'):
+            preflight.verify_seal(self.bundle, '0' * 64, self.docs)
+
+
 
 if __name__ == '__main__':
     unittest.main()

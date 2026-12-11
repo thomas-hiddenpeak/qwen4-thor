@@ -17,3 +17,5 @@
 在设备登记前，只读预检比对了全部 11 份随包 schema。第一版封包遗漏了允许助手混合正文与拒答的独立消息声明；原声明误拒所有 14 个实际 Chat 请求。最终两包修正该声明并同步摘要。14 份原请求通过，28 个角色或拒答字段错误的反例被拒绝。除消息声明及记录其身份的发行元数据外，内层文件逐字节一致，外层只变更嵌套清单摘要。最终两包各自通过原生管理入口的初始化、检查和停止态查询，新增模型启动和 GPU 查询均为 0。 [预检结果](preflight.json) · [实测包与最终包逐项对应](schema-correction.json) · [声明原文](message-schemas.json.gz)
 
 随新包交付的管理器已在两条谱系上验证 rev760 到 rev762 的视频升级。当前登记前驱到候选的显式升级允许保留原容量状态，主包到独立回退包有单独的自动选择资格。执行 `python3 -IB docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py` 可复核公开回包、受管服务、两包身份和声明修正。 [管理器迁移对照](migrations.json)
+
+通用 `verify-seal` 入口在实际旧主、回退包均识别出遗漏的 `schemas/message.json`，再逐份核对修正包内的 11 份声明。 [实际命令结果](registration/seal-preflight.json)

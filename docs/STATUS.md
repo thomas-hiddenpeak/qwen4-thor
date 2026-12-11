@@ -1,5 +1,7 @@
 # 当前状态（2026-12-12）
 
+签封后的只读检查现可核对冻结源码与两份实际封包。原实测包各报告同一份过期消息声明，最终两包各通过 11 份声明的比对。 [设备包对照](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
+
 两份受管服务已通过 24 个请求与 6 次生成。阶段预检发现旧的独立消息声明仍误拒合法的助手混合历史，现已修正两份候选包。14 个真实请求与 28 个畸形反例验证了声明，最终包均通过停止态管理检查。设备登记仍为 rev762。 [实测清单与最终清单的对应](evidence/serve-chat-uploads-release-20261212/schema-correction.json)
 
 Chat 历史与分块上传综合候选已通过双包的四组 Thor 容量业务，8 次生成、40 个公开请求。各自的恢复记录绑定实测程序、模板和原有前驱；设备登记仍为 rev762。下一步核对正式服务入口、阶段 CI 和停止态登记。 [业务范围与原始回包](evidence/serve-chat-uploads-release-20261212/README.md)

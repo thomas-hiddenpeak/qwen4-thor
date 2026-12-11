@@ -33,6 +33,8 @@ def check_schema_correction(managed, packages):
     normalized['$defs']['message']['allOf'].remove(removed)
     assert normalized == new
     preflight = read(HERE / 'preflight.json')['results']
+    seals = read(HERE / 'registration/seal-preflight.json')
+    assert seals['source'] == correction['phase_source'] and seals['model_starts'] == 0
     for role, report in correction['programs'].items():
         actual = managed['packages'][role]
         assert report['measured_manifest'] == actual['package'] == packages['packages'][role]['manifest']
@@ -46,6 +48,11 @@ def check_schema_correction(managed, packages):
         assert report['new_negative_cases'] == 14 and report['additional_model_starts'] == 0
         assert len(report['verified_public_schemas']) == 11
         planned = preflight[role]
+        measured, final = (seals['roles'][role][k] for k in ('measured', 'final'))
+        assert measured == {'manifest': report['measured_manifest'], 'returncode': 1,
+                            'difference': 'schemas/message.json'}
+        assert final['manifest'] == report['final_manifest']
+        assert final['schemas'] == {name: row['candidate'] for name, row in planned['schemas'].items()}
         assert planned['program_identity'] == 'changed' and planned['candidate_protocol'] == report['protocol']
         assert planned['schemas']['schemas/message.json']['candidate'] == report['final_message_schema']
         assert {n for n,v in planned['schemas'].items() if v['changed']} == {
