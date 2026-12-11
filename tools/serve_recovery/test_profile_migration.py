@@ -48,6 +48,49 @@ class OutboundSipHistoryTests(unittest.TestCase):
 
 
 class MigrationTests(unittest.TestCase):
+    def test_client_rate_headers_require_complete_explicit_policy_extension(self):
+        from tools.serve_recovery import profile_live_reuse as live
+        old = dict(profile='q4t-client-governance-v1', policy_versions=[1, 2],
+                   window_seconds=60, preemption=False)
+        headers = dict(dimensions=['requests', 'tokens'], fields=['limit', 'remaining', 'reset'],
+                       unsettled_token_reset='omitted')
+        new = dict(old, policy_versions=[1, 2, 3, 4], rate_limit_headers=headers,
+                   managed_handoff='v3_plus_sealed_same_boot_restore')
+        def contract(policy):
+            return dict(client_governance=policy, tools=dict(validation=True))
+        self.assertTrue(migration.explicit_extension(contract(old), contract(new)))
+        self.assertFalse(migration.explicit_extension(contract(new), contract(old)))
+        self.assertFalse(migration.explicit_extension({}, contract(new)))
+        self.assertFalse(migration.explicit_extension(contract(old), dict(
+            contract(new), tools=dict(validation=False))))
+        for key, value in (
+                ('profile', 'unknown'), ('policy_versions', [1, 2]),
+                ('policy_versions', [True, 2, 3, 4]), ('policy_versions', [1, 3, 4]),
+                ('managed_handoff', 'always'), ('rate_limit_headers', dict(headers, fields=['limit'])),
+                ('window_seconds', 61), ('preemption', 0)):
+            with self.subTest(key=key, value=value):
+                bad = dict(new, **{key: value})
+                self.assertFalse(live.client_rate_header_extension(old, bad))
+                self.assertFalse(migration.explicit_extension(contract(old), contract(bad)))
+        for key in ('managed_handoff', 'rate_limit_headers', 'policy_versions'):
+            bad = new.copy()
+            del bad[key]
+            self.assertFalse(migration.explicit_extension(contract(old), contract(bad)))
+        self.assertFalse(live.client_rate_header_extension(dict(old, policy_versions=[True, 2]), new))
+        before = {k:copy.deepcopy(v['record']) for k,v in self.first.items()}
+        for record in before.values():
+            record['capabilities']['client_governance'] = old
+        after = copy.deepcopy(before)
+        for record in after.values():
+            record['capabilities']['client_governance'] = new
+        self.first = bind_records(self.old, before)
+        self.second = bind_records(self.new, after)
+        grant = self.extended_permit(self.new, self.second, allow_capability_extension=True)
+        self.assertEqual(grant['format'], migration.EXTENSION_FORMAT)
+        for options in ({}, dict(automatic=True, allow_capability_extension=True)):
+            with self.assertRaisesRegex(ledger.LedgerError, 'application capabilities'):
+                self.extended_permit(self.new, self.second, **options)
+
     def test_environment_templates_and_traces_require_a_complete_owned_handoff(self):
         from tools.serve_recovery import profile_live_reuse as live
         agents = dict(selector='responses_multi_agent=v1', default_max_concurrent_subagents=3,

@@ -2978,6 +2978,21 @@ def mcp_audio_results_witness(value):
                                'Scoped MCP catalog failures, session lifetime, and native audio')
 
 
+def client_rate_header_extension(previous, target):
+    """Check the measured quota extension against the original client policy."""
+    if (type(previous) is not dict or type(target) is not dict or
+            previous.get('profile') != 'q4t-client-governance-v1' or
+            ledger.canonical(previous.get('policy_versions')) != ledger.canonical([1, 2]) or
+            'managed_handoff' in previous or 'rate_limit_headers' in previous):
+        return False
+    expected = dict(previous, policy_versions=[1, 2, 3, 4],
+                    managed_handoff='v3_plus_sealed_same_boot_restore',
+                    rate_limit_headers=dict(dimensions=['requests', 'tokens'],
+                                            fields=['limit', 'remaining', 'reset'],
+                                            unsettled_token_reset='omitted'))
+    return ledger.canonical(target) == ledger.canonical(expected)
+
+
 def client_rate_headers_witness(value):
     receipt, witnesses, accepted, *_ = CLIENT_RATE_HEADERS_PREDECESSORS[value['format']]
     return scoped_live_witness(value, witnesses, receipt, accepted,
@@ -4162,17 +4177,8 @@ def _reuse_envelope(value, prior, prior_digest):
         changed = {'protocol_source_sha256'}
         if value['format'] in CLIENT_RATE_HEADERS_PREDECESSORS:
             changed.add('client_governance')
-            old_policy = before['client_governance']
-            headers = dict(dimensions=['requests', 'tokens'],
-                           fields=['limit', 'remaining', 'reset'],
-                           unsettled_token_reset='omitted')
-            expected = dict(old_policy, policy_versions=[1, 2, 3, 4],
-                            managed_handoff='v3_plus_sealed_same_boot_restore',
-                            rate_limit_headers=headers)
-            ledger.require(old_policy.get('policy_versions') == [1, 2] and
-                           'managed_handoff' not in old_policy and
-                           'rate_limit_headers' not in old_policy and
-                           ledger.canonical(after['client_governance']) == ledger.canonical(expected),
+            ledger.require(client_rate_header_extension(before.get('client_governance'),
+                                                       after.get('client_governance')),
                            'unexpected client quota declaration change')
         if value['format'] in WEB_IMAGE_RESULT_PREDECESSORS:
             changed.add('responses')

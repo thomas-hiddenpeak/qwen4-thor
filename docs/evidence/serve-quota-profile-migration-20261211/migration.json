@@ -1,0 +1,117 @@
+{
+  "before": {
+    "automatic_candidate_fallback_sha256": "c623c9f121fc7c42a206e2840ab289dbd9f3ed0b7102ded6dbf8a32aa3fb4f0a",
+    "model_starts": 0,
+    "packages": {
+      "new": [
+        "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+        "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51"
+      ],
+      "old": [
+        "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+        "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713"
+      ]
+    },
+    "reader": {
+      "profile_live_reuse.py": "36f4e0e20900b364f722c259ae4d25149487645dda94fc5aba7e1a3ed33e3795",
+      "profile_migration.py": "d86a95235d2227c9b8f8d4080ef1da4b5c43cab51a1b429e0238adce9cdc3ce7"
+    },
+    "roles": {
+      "fallback": {
+        "original_explicit_change_refused": true
+      },
+      "primary": {
+        "original_explicit_change_refused": true
+      }
+    }
+  },
+  "after": {
+    "automatic_candidate_fallback_sha256": "c623c9f121fc7c42a206e2840ab289dbd9f3ed0b7102ded6dbf8a32aa3fb4f0a",
+    "model_starts": 0,
+    "packages": {
+      "new": [
+        "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+        "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51"
+      ],
+      "old": [
+        "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+        "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713"
+      ]
+    },
+    "reader": {
+      "profile_live_reuse.py": "c4703cb350c8e75f61858cbe32e82d2840c4fdef0e797d6139304899fb04a6f6",
+      "profile_migration.py": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf"
+    },
+    "roles": {
+      "fallback": {
+        "automatic_upgrade_rejected": true,
+        "capability_loss_rejected": true,
+        "explicit_upgrade": true,
+        "implicit_upgrade_rejected": true,
+        "permit_sha256": "ee72e61e0a149210d9d05a681af51cfcf20943c992c3cdb8d6dd2c3fb52df448"
+      },
+      "primary": {
+        "automatic_upgrade_rejected": true,
+        "capability_loss_rejected": true,
+        "explicit_upgrade": true,
+        "implicit_upgrade_rejected": true,
+        "permit_sha256": "6f31110058ad0bb4c1953f79d2ae4c9ca4b39176b57ecd3f95eda617111f3bf7"
+      }
+    }
+  },
+  "original_device": {
+    "revision": 748,
+    "phase": "stable",
+    "intent_saved": false,
+    "service_desired": "STOPPED",
+    "command_category": "LedgerError",
+    "request": "646280ef-7f1f-4829-a515-c7f5bf2344cf",
+    "publication_lease_sha256": "38fbdffd98e14a396b89ba6061ecd7d2449f7df25e5dab0ac5a21ec967d03877",
+    "diagnostic_lease_sha256": "df224eb2db214680d765c00f9b290521e0f1c2c981b368382b88ee11e5604b15",
+    "guard": [
+      [
+        "profile_migration.py",
+        "permit",
+        806
+      ],
+      [
+        "profile_manager.py",
+        "compatible",
+        46
+      ],
+      [
+        "deployment.py",
+        "check_target",
+        111
+      ],
+      [
+        "publication.py",
+        "prepare_intent",
+        148
+      ]
+    ]
+  },
+  "cpu": {
+    "migration_cases": 56,
+    "publication_and_deployment_cases": 31,
+    "inventory": {
+      "inventory_current": true,
+      "semantics_certified": false,
+      "fields": 53,
+      "completion_fields": 21,
+      "routes": 247,
+      "native_routes": 409,
+      "reviewed_source_anchors": 1426,
+      "mutation_checks": 41,
+      "errors": []
+    }
+  },
+  "management_entry": {
+    "profile": "q4t-service-tools-v1",
+    "files": 294,
+    "manifest_sha256": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca",
+    "executable_sha256": "1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f"
+  },
+  "test_driver_note": "The original test harness expected the generic v3 grant. These packages also bind qualified voice assets, so their actual explicit grant must be v7 with all four voice and ASR bindings equal.",
+  "model_starts": 0
+}

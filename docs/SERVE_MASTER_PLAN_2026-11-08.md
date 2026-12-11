@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+R05、R06 与 Q03 已复核配额扩展的显式升级和自动回退边界。受管主包和独立回退包分别验证了旧策略保留及同等级回退，设备上的 STOPPED 发布事务另行登记。[迁移与回退记录](evidence/serve-quota-profile-migration-20261211/migration.json)
+
 A01、A12 已补齐 Chat 转写用量和思考预算的声明与客户端校验。JSON、SSE 和已存储 Chat 共用相同字段约束，两个客户端还会拒绝分项与总数矛盾的回包。已用原始录音回包、历史思考预算流和 17 个反例验证。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
 
 A07、A10、A11、A12 与 Q01 已完成受管服务的项目录音工具短验。主包和回退包的客户端都执行了真实文件读取，回填调用 ID 并从录音答出“交易”。两次第二客户查询均成功，两个服务均正常停止。登记及公开交接继续推进。[两份受管包的业务回包](evidence/serve-mcp-audio-results-20261211/managed.json)

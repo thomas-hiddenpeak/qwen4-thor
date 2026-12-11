@@ -14688,7 +14688,8 @@
         "publication": 642,
         "delivery": "evidence/serve-live-media-discovery-20261201/delivery.json",
         "managed_source_sha256": "d98a13da4613f9180454e3a47bb13704a5452593353c6f7a09414f0fce4addd6"
-      }
+      },
+      "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     },
     {
       "id": "R06",
@@ -15064,7 +15065,8 @@
       },
       "eval_score_handoff_20261207": "evidence/serve-eval-score-range-20261207/managed.json",
       "shared_profile_ancestor_20261207": "evidence/serve-eval-label-selection-20261207/preparation.json",
-      "eval_label_preparation_and_managed_recovery_20261207": "evidence/serve-eval-label-selection-20261207/issued.json"
+      "eval_label_preparation_and_managed_recovery_20261207": "evidence/serve-eval-label-selection-20261207/issued.json",
+      "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     },
     {
       "id": "R07",
@@ -21867,7 +21869,8 @@
         "day_source_files": 751,
         "day_planned_audio_pairs": 25,
         "same_path_day_retry": true
-      }
+      },
+      "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
   "next_task": "Complete remaining ChatKit browser behavior, media, provenance and resource recovery.",
@@ -28749,5 +28752,12 @@
     "stage": "repository_contract_and_readers_verified",
     "remaining": "Verify both installed packages and roll forward the native service register.",
     "evidence": "docs/evidence/serve-chat-usage-contract-20261211/verification.json"
+  },
+  "client_quota_migration_20261211": {
+    "evidence": "evidence/serve-quota-profile-migration-20261211/migration.json",
+    "explicit_stopped_upgrade": "accepted on both identified package pairs",
+    "automatic_cross_version": "refused",
+    "automatic_same_capability_fallback": "original permit digest reproduced",
+    "device_issuance": "separate receipt"
   }
 }

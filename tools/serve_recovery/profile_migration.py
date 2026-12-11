@@ -588,6 +588,14 @@ def explicit_extension(previous, target):
     old_history = old_tools.get('history', {})
     new_history = new_tools.get('history', {})
     from tools.serve_recovery import profile_live_reuse as live
+    old_policy = previous.get('client_governance')
+    new_policy = target.get('client_governance')
+    if type(new_policy) is dict and any(
+            key in new_policy and (type(old_policy) is not dict or key not in old_policy)
+            for key in ('managed_handoff', 'rate_limit_headers')):
+        if not live.client_rate_header_extension(old_policy, new_policy):
+            return False
+        previous = dict(previous, client_governance=new_policy)
     old_file = previous.get('file_inputs', {})
     new_file = target.get('file_inputs', {})
     old_browser, new_browser = previous.get('chatkit', {}), target.get('chatkit', {})
