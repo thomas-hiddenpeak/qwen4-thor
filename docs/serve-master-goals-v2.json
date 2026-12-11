@@ -22076,8 +22076,8 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Complete remaining ChatKit browser behavior, media, provenance and resource recovery.",
-  "next": "继续 ChatKit 浏览器、媒体生成、来源验证和资源恢复验收。",
+  "next_task": "Complete the stopped rev760 video profile upgrade after fixing its cross-version migration; retain the full Serve backlog.",
+  "next": "修复 rev760 到视频候选的显式容量配置迁移并完成停服登记，随后冻结常规部署范围。",
   "mcp_audio_result_20261211": {
     "tasks": [
       "A07",
