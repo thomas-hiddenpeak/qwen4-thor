@@ -1,0 +1,27 @@
+{
+  "level": 2,
+  "inputs": {
+    "tools/serve_recovery/build_tools.py": "01719007624aadaa2837f71854e6dc1f9de912a80a8036d79629f5e9ed1c22cc",
+    "tools/serve_recovery/profile_migration.py": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+    "tools/serve_recovery/profile_manager.py": "e25ff91dcfca63dcd1a8afaf211813a14e0684ebccbd9d9f65546480fefdff92",
+    "tools/serve_recovery/profile_contract.py": "75265c00f921a05a15748e3a64a8fe3bfac5c960268b338af552fe96e0f914d5",
+    "tools/serve_recovery/profile_evidence.py": "f7761c28931be7b50abeb379a357201b744a2a8369aec9894abab6ead5349a16",
+    "tools/serve_recovery/profile_record.py": "9ddeab350ec4805b0f26f4768dc98aa7dfdfdd3ad62cdd1e187d2e8fc5f3e9b5",
+    "tools/serve_recovery/profile_live_reuse.py": "2f3e2f39c00b905f6189f0a3f4b1892a71b42315a97cc49e94766623fcfc49f0",
+    "tools/serve_recovery/test_profile_migration.py": "965af8e316897e7ce42be3881dade1127363108b158e25f992c8cd820cbd56f2",
+    "docs/evidence/serve-chatkit-feedback-visibility-20261211/packages.json": "f2072f0a5d43ee96eb6249c36a9c27dfcdf2bcb17449bb03aeebc68f5f0141cb",
+    "docs/evidence/serve-video-software-codecs-20261211/packages.json": "897e791e2f5a99f0ec1f33786cb343fc851cfe570efe0148dcba890f24b86dd8"
+  },
+  "artifacts": {
+    "docs/evidence/serve-video-profile-upgrade-20261212/declarations.json.gz": "6a5d5432dbb4e49f46d4ce7fd1a06914cd564e6c46821cc67ecaf0777b4c65e1",
+    "docs/evidence/serve-video-profile-upgrade-20261212/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-video-profile-upgrade-20261212/measure.py": "05ed60d9590c043b02f708d00ff5ec81e9378a1343dc56d851c868a410b33734",
+    "docs/evidence/serve-video-profile-upgrade-20261212/measured.json": "69ea61cb1ca5a4ea3003c31b3f529ae3f714b4fe6f1c921d19103c275a7cde36",
+    "docs/evidence/serve-video-profile-upgrade-20261212/verify.py": "346352a44efabec06bce938d46e7c0b22e93824c45f4d25d79916fb914c21ed1"
+  },
+  "verify": "docs/evidence/serve-video-profile-upgrade-20261212/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-video-profile-upgrade-20261212/device.json"
+  }
+}

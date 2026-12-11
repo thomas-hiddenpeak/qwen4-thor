@@ -1,0 +1,52 @@
+{
+  "scope": "Native stopped-upgrade compatibility on both physically qualified package lineages, including their primary and light profile records.",
+  "revision": 760,
+  "state": "STOPPED",
+  "model_starts": 0,
+  "protected_files": 13,
+  "failed_publication": {
+    "status": "COMMAND_FAILED",
+    "lease_sha256": "e4633ff86296b22bfc628a73dd954cfceacfbdb9f203a060c5735b403e4ca078",
+    "new_intent_written": false,
+    "monitor": "OK"
+  },
+  "native_manager": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
+  "roles": {
+    "primary": {
+      "original": {
+        "candidate": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+        "migration_reader": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf",
+        "old_refusal": true,
+        "previous": "29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8"
+      },
+      "corrected": {
+        "automatic_refused": true,
+        "candidate": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+        "explicit": "9b4bf36d6865e842af89943136633b7a3070a7a61f55a9803f9727753505b464",
+        "implicit_refused": true,
+        "migration_reader": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+        "permit_format": "q4t-profile-migration-permit-v7",
+        "previous": "29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8",
+        "reverse_refused": true
+      }
+    },
+    "fallback": {
+      "original": {
+        "candidate": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+        "migration_reader": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf",
+        "old_refusal": true,
+        "previous": "004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d"
+      },
+      "corrected": {
+        "automatic_refused": true,
+        "candidate": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+        "explicit": "7e52cf95b092c0ff4ea7d42ccf558b9c15527f23fcc7c1565ac1c64234367c96",
+        "implicit_refused": true,
+        "migration_reader": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef",
+        "permit_format": "q4t-profile-migration-permit-v7",
+        "previous": "004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d",
+        "reverse_refused": true
+      }
+    }
+  }
+}
