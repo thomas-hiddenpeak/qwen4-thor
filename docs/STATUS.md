@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Serve 源码审计清单现登记两份已经封装的 WebSocket 包实际使用的容量读取器。每包的主、轻配置均绑定独立实机观察，各通过 42 个拒绝用例。[随包记录](evidence/serve-responses-websocket-20261211/native-pair.json)
+
 六版官方 SDK 的 Responses WebSocket 接入边界已核实。五版使用真实连接回放主包、独立回退包的 240 帧，工具调用 ID、续轮回答及预热计数均一致。Node 示例现等待连接打开，6.34.0 与 7.47.0 各复核两次。Python 2.8.1 使用常规 Responses HTTP。[兼容表](SDK_METHOD_COMPATIBILITY.md#responses-websocket)
 
 Responses WebSocket 的主包与独立回退包均已通过 Thor 实际服务入口。两包分别基于自己的原生源码构建，各验证了主配置和轻量配置。官方 Python SDK 按原始调用 ID 回填真实项目登记，两包均答出当时的版本号 756；Node SDK 的预热均产生 0 个输出 token。设备当前登记为 rev756，WebSocket 双包还待正式登记。可从两个公开 Git 祖先还原构建源码，离线核对八份原始 SDK 事件。[双包业务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [配置与原生 TLS](evidence/serve-responses-websocket-20261211/native-pair.json) · [复核方法](evidence/serve-responses-websocket-20261211/README.md)
