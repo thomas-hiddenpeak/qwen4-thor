@@ -23,29 +23,59 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('previous', type=Path, help='previous paired package directory')
     parser.add_argument('candidate', type=Path, help='candidate paired package directory')
-    parser.add_argument('--original-reader', action='store_true')
+    parser.add_argument('--original-reader', action='store_true',
+                        help='Reproduce the original explicit-upgrade refusal')
+    parser.add_argument('--manager-package', type=Path,
+                        help='Use the manager shipped in this service package')
+    parser.add_argument('--manager-sha256', help='Expected SHA-256 of its manifest.json')
     args = parser.parse_args()
     if not __debug__:
         raise ValueError('Run with assertions enabled')
+    if (args.manager_package is None) != (args.manager_sha256 is None):
+        parser.error('--manager-package and --manager-sha256 must be supplied together')
     packages = {}
     for i, role in enumerate(('primary', 'fallback')):
         for side, root in [('old', args.previous), ('new', args.candidate)]:
-            path = root / role / 'bundle'
+            path = (root / role / 'bundle').resolve(strict=True)
             assert sha(path / 'manifest.json') == EXPECTED[side][i]
             packages[side, role] = path, json.loads((path / 'manifest.json').read_bytes())
     candidate, manifest = packages['new', 'primary']
-    reader = candidate / 'source' if args.original_reader else ROOT
-    if args.original_reader:
+    if args.manager_package is not None:
+        candidate = args.manager_package.resolve(strict=True)
+        if sha(candidate / 'manifest.json') != args.manager_sha256:
+            raise ValueError('Manager manifest differs from the selected package')
+        manifest = json.loads((candidate / 'manifest.json').read_bytes())
+    reader = ROOT
+    if args.original_reader or args.manager_package is not None:
+        reader = candidate / 'source'
+        modules = ('ledger.py', 'profile_manager.py', 'profile_live_reuse.py', 'profile_migration.py')
+        assert all('source/tools/serve_recovery/' + name in manifest['files'] for name in modules)
         for name, expected in manifest['files'].items():
             if name.startswith('source/'):
-                assert (candidate/name).resolve() == candidate/name and sha(candidate/name) == expected
+                path = candidate / name
+                assert path.resolve() == path and path.is_relative_to(reader) and sha(path) == expected
     sys.path.insert(0, str(reader))
-    from tools.serve_recovery import ledger, profile_manager, profile_migration
-    assert Path(profile_migration.__file__).resolve().is_relative_to(reader)
+    from tools.serve_recovery import profile_evidence
+    with profile_evidence.qualification_scope():
+        result = replay(packages, args.original_reader, reader)
+    result['reader'] = {n: sha(reader/'tools/serve_recovery'/n) for n in
+                        ('profile_migration.py', 'profile_live_reuse.py')}
+    print(json.dumps(result, sort_keys=True, indent=2))
+
+
+def replay(packages, original_reader, reader):
+    from tools.serve_recovery import ledger, profile_evidence, profile_live_reuse
+    from tools.serve_recovery import profile_manager, profile_migration
+
+    for module in (ledger, profile_evidence, profile_live_reuse, profile_manager, profile_migration):
+        assert Path(module.__file__).resolve().is_relative_to(reader)
+    observations = {path: profile_manager.evidence(path, manifest)
+                    for path, manifest in packages.values()}
+
     def grant(first, second, **flags):
         old, new = first[1], second[1]
         return profile_migration.permit(old['recovery_profiles'], new['recovery_profiles'],
-            profile_manager.evidence(*first), profile_manager.evidence(*second),
+            observations[first[0]], observations[second[0]],
             old['recovery_profile_policy'], new['recovery_profile_policy'], **flags)
     def refused(first, second, **flags):
         try:
@@ -59,7 +89,7 @@ def main():
     for role in ('primary', 'fallback'):
         old, new = packages['old', role], packages['new', role]
         explicit = dict(allow_capability_extension=True, allow_capacity_change=True)
-        if args.original_reader:
+        if original_reader:
             assert refused(old, new, **explicit)
             evidence[role] = {'original_explicit_change_refused': True}
             continue
@@ -77,10 +107,8 @@ def main():
     auto = grant(packages['new', 'primary'], packages['new', 'fallback'], automatic=True)
     profile_migration.validate(auto)
     assert auto['automatic']
-    print(json.dumps(dict(packages=EXPECTED, roles=evidence, model_starts=0,
-        reader={n:sha(reader/'tools/serve_recovery'/n) for n in
-                ('profile_migration.py', 'profile_live_reuse.py')},
-        automatic_candidate_fallback_sha256=ledger.digest(auto)), sort_keys=True, indent=2))
+    return dict(packages=EXPECTED, roles=evidence, model_starts=0,
+                automatic_candidate_fallback_sha256=ledger.digest(auto))
 
 
 if __name__ == '__main__':

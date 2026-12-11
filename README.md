@@ -186,6 +186,17 @@ NVML/日志/指标失能不触发切档，原设备故障保护保持。
 消费、故障和预算。`service status/observe`显示当前恢复等待角色、原因
 和剩余时间。冷启动/资源与宿主组合仍按总计划继续。
 
+### 核对实际执行的服务管理代码
+
+发行包中的 `bundle/engine/q4t service` 从 `bundle/manifest.json` 验证并加载管理代码。默认程序先查找其实际可执行文件目录下的 `service/manifest.json`。独立管理程序使用相邻的 `service-tools/current/manifest.json`。`--package` 选择操作的目标包，管理代码的来源由调用的可执行文件位置决定。
+
+配额策略升级前，可用原主包和回退包的记录复核两份管理程序。将下列变量设为 rev748 与 rev750 的配对目录、待核验的服务包及其发行清单摘要。同一条命令可分别检查主包与回退包。[包身份与实机升级回执](docs/evidence/serve-quota-profile-migration-20261211/installed-managers.json)
+
+```bash
+python3 -IB docs/evidence/serve-quota-profile-migration-20261211/verify.py "$rev748_pair" "$rev750_pair" \
+  --manager-package "$service_package" --manager-sha256 "$manifest_sha256"
+```
+
 默认包已包含[原生保留管理](docs/SERVE_NATIVE_MAINTENANCE_2026-11-17.md)：
 `service maintenance-status --state build/service-native-state`查询发布意图、
 发布目录和版本登记的容量及受保护记录。维护须STOPPED，显式选择1—4项，

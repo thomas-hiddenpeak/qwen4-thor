@@ -13693,6 +13693,7 @@
         "A01"
       ],
       "evidence": [
+        "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-chatkit-admission-20261203/delivery.json",
         "evidence/serve-chatkit-admission-20261203/managed.json",
         "evidence/serve-access-primitive-20261109/decision.json",
@@ -14775,6 +14776,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-client-rate-headers-20261211/issued.json",
         "evidence/serve-distinct-version-fallback-20261204/business.json",
         "evidence/serve-distinct-version-fallback-20261204/guarded-package.json",
@@ -15262,10 +15264,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 754,
-        "receipt": "evidence/serve-chat-usage-contract-20261211/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chat-usage-contract-release-20261211/chat-usage-operator-qualification/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "5a45202f95449d79707b66477e65ba87bf065157fffec32531633788fe65cd8b",
+        "revision": 756,
+        "receipt": "evidence/serve-quota-profile-migration-20261211/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "960d184b5dff19afb4d81e7696201987715f06f2d8331a92af4145f4329a781d",
         "model_starts": 0,
         "executed": false
       },
@@ -18303,13 +18305,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev754_delivered_remaining_deliveries",
+      "state": "rev756_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -18448,13 +18451,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 754,
+        "revision": 756,
         "state": "STOPPED",
-        "primary_manifest_sha256": "4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528",
-        "fallback_manifest_sha256": "d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a",
+        "primary_manifest_sha256": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c",
+        "fallback_manifest_sha256": "ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf",
         "binary_sha256": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-chat-usage-contract-20261211/issued.json"
+        "evidence": "evidence/serve-quota-profile-migration-20261211/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21018,6 +21021,15 @@
         "binary_sha256": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-mcp-audio-results-20261211/issued.json"
+      },
+      "release_revision_754": {
+        "revision": 754,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528",
+        "fallback_manifest_sha256": "d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a",
+        "binary_sha256": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-chat-usage-contract-20261211/issued.json"
       }
     },
     {
@@ -21030,6 +21042,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -21221,27 +21234,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chat-usage-contract-release-20261211/chat-usage-operator-qualification/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "38edb8fda8c835b348e1d409e89e79fa9e17f052f7ef6f852aa03cb7dcfca7e0",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chat-usage-contract-release-20261211/chat-usage-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "fd762fbb8100aa496e4d2ea4e85ee18052dc1db890f44449f03266f02105fc98",
-        "checked_at": "2026-12-11T03:23:25.362826+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "c23457926610913367f7622477222a2195add8da5bafbc1e0ffc96bbc0fa3df5",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "961f5bacdc51cfa8f9a717909336beae6ccdc0abaef061cbf0437c189183064b",
+        "checked_at": "2026-12-11T07:42:45.097089+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 754,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chat-usage-contract-release-20261211/chat-usage-operator-qualification/source",
+        "revision": 756,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/chat-usage-contract-release-20261211/paired/primary/bundle",
-          "manifest_sha256": "4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/paired/primary/bundle",
+          "manifest_sha256": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c"
         },
-        "source_commit": "ed78af09b1ef584e9ede73a2e2fc06c10571c7eb",
-        "handoff_sha256": "75510f82c48837e8333c76c8b4d2fe0eb9c599e533b0b09c4e95f5e100c7f14a",
+        "source_commit": "92957517cbf9b631a16263218499a73e02bb566d",
+        "handoff_sha256": "cdaac516bf46c053870ecc952d43902b24f2bed593e35b73563b4ce1a4b98bba",
         "source_files": 755,
         "checked": true,
         "disk_preflight": {
+          "observed_free_bytes": 48512708608,
           "ready": true,
-          "required_free_bytes": 12884901888,
-          "observed_free_bytes": 50408759296
+          "required_free_bytes": 12884901888
         }
       },
       "video_affine_detail_20261117": {
@@ -21650,17 +21663,17 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 754,
-        "receipt": "evidence/serve-chat-usage-contract-20261211/issued.json",
-        "plan_sha256": "38edb8fda8c835b348e1d409e89e79fa9e17f052f7ef6f852aa03cb7dcfca7e0",
+        "revision": 756,
+        "receipt": "evidence/serve-quota-profile-migration-20261211/issued.json",
+        "plan_sha256": "c23457926610913367f7622477222a2195add8da5bafbc1e0ffc96bbc0fa3df5",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
         "checked": true,
         "disk_preflight": {
+          "observed_free_bytes": 48512708608,
           "ready": true,
-          "required_free_bytes": 12884901888,
-          "observed_free_bytes": 50408759296
+          "required_free_bytes": 12884901888
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -28891,6 +28904,11 @@
     "device_issuance": "evidence/serve-client-rate-headers-20261211/issued.json",
     "registered_revision": 750,
     "management_source": "b066c0e66ec2b3d11e4b0c810bacd92b998accec",
-    "management_manifest": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca"
+    "management_manifest": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca",
+    "packaged_manager_reproduction": "evidence/serve-quota-profile-migration-20261211/parent-managers.json",
+    "packaged_manager_delivery": "issued and registered as the default and as an independent fallback",
+    "packaged_manager_revision": 756,
+    "packaged_manager_receipt": "evidence/serve-quota-profile-migration-20261211/issued.json",
+    "verified_normal_service_commands": "evidence/serve-quota-profile-migration-20261211/installed-managers.json"
   }
 }
