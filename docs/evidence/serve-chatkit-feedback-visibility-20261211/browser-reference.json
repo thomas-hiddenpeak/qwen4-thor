@@ -1,0 +1,63 @@
+{
+  "reference_revision": "dacc133c280b39b9334d06ea73f0f1c199e59927",
+  "official_server_sha256": "198261a407ab8f0d8a2fc6c0e44d9f42888617d2f6ea7a18c5185a39eb6adc3d",
+  "pydantic": "2.13.4",
+  "openai": "2.34.0",
+  "sessions": {
+    "device/primary/primary": {
+      "tool_events": 4,
+      "answer_events": 13,
+      "history_pages": 1,
+      "history_items": 3,
+      "feedback_receipts": 2
+    },
+    "device/primary/light": {
+      "tool_events": 4,
+      "answer_events": 13,
+      "history_pages": 1,
+      "history_items": 3,
+      "feedback_receipts": 2
+    },
+    "device/fallback/primary": {
+      "tool_events": 4,
+      "answer_events": 13,
+      "history_pages": 1,
+      "history_items": 3,
+      "feedback_receipts": 2
+    },
+    "device/fallback/light": {
+      "tool_events": 4,
+      "answer_events": 13,
+      "history_pages": 1,
+      "history_items": 3,
+      "feedback_receipts": 2
+    },
+    "managed/fallback/service": {
+      "tool_events": 4,
+      "answer_events": 13,
+      "history_pages": 1,
+      "history_items": 3,
+      "feedback_receipts": 2
+    },
+    "managed/primary/service": {
+      "tool_events": 4,
+      "answer_events": 13,
+      "history_pages": 1,
+      "history_items": 3,
+      "feedback_receipts": 2
+    }
+  },
+  "inputs": {
+    "tools/serve_responses/replay_chatkit_browser.py": "acd366fa80de29583cab2dd808b8284997f5779cea2065d3d3334edca8437674",
+    "src/server/contracts/openai_chatkit_browser_output_v1.json": "646b9fcf0fb9497211cb6ad28aad3bc3264d595c1f8b1cfe99ff7123c22a9c12",
+    "docs/evidence/serve-chatkit-feedback-visibility-20261211/device.json": "41ca6e138e2823758008da5f29774f486f2a31b5435fcfccb8b70f1eb72939c7",
+    "docs/evidence/serve-chatkit-feedback-visibility-20261211/device.http.json.gz": "96ed9023d93b0cce26123bc216d0941412982c45898e3d267d5952e61a4e17b7",
+    "docs/evidence/serve-chatkit-feedback-visibility-20261211/managed.json": "f2406afd0a9689f8e49706cd025c27c74dab8cb23a65265a8f3aef6535e1d9b0",
+    "docs/evidence/serve-chatkit-feedback-visibility-20261211/managed.http.json.gz": "ded49a86ca409faf8ef81d1957b32e105ab69158da865c2f2f19f628482687eb"
+  },
+  "hidden_controls": [
+    "hidden_context_item",
+    "sdk_hidden_context"
+  ],
+  "additional_model_starts": 0
+}

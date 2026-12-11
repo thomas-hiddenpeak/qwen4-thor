@@ -1,6 +1,8 @@
 # 当前状态（2026-12-11）
 
-ChatKit 在主程序和回退程序的标准、轻量配置上均完成真实工具回填。四次读取的设备登记都是 758，其中 4/4 个模型回答给出了原值。两份封装服务使用各自的正式入口运行，另有 2/2 个回答给出原值。每次测试均在浏览器可见的助手消息上投票，重复投票和包含不存在条目的批次都保留了已提交的记录。内部游标的 404 行为由原生 HTTP 和持久化 CPU 夹具验证。 当前等待设备发行登记。 [原生双包](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [回退包](evidence/serve-chatkit-feedback-visibility-20261211/packages.json)
+Thor 已登记支持 ChatKit 可见条目反馈的主包和独立回退包 rev760。两份受管服务在验收时都读到了原登记 758，可见消息的投票各提交一次。重复请求和被拒绝的混合批次均保留了原记录的字节。登记时服务保持停止，已核对 13 份受保护状态。 官方 ChatKit 逐项复核了 6 次实机会话的 102 个流事件、6 页历史和 12 份反馈回执。 [登记与操作入口](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) · [原生工具回填](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [官方协议复核](evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json)
+
+ChatKit 在主程序和回退程序的标准、轻量配置上均完成真实工具回填。四次读取的设备登记都是 758，其中 4/4 个模型回答给出了原值。两份封装服务使用各自的正式入口运行，另有 2/2 个回答给出原值。每次测试均在浏览器可见的助手消息上投票，重复投票和包含不存在条目的批次都保留了已提交的记录。内部游标的 404 行为由原生 HTTP 和持久化 CPU 夹具验证。 这两份程序现随 rev760 发行。 [原生双包](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [回退包](evidence/serve-chatkit-feedback-visibility-20261211/packages.json)
 
 Thor 已登记 Responses WebSocket 主包及独立回退包 rev758。两份受管服务在验收时通过原工具 ID 读回版本 756。登记期间服务意图为停止，13 份受保护状态通过核对。长稳和故障冷启动均已准备对应本版的操作入口。[实际登记与操作入口](evidence/serve-responses-websocket-20261211/issued.json) · [受管服务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [官方 SDK](evidence/serve-responses-websocket-20261211/sdk-matrix.json)
 
@@ -52,7 +54,7 @@ Responses 显式选择 MCP 工具时，候选会保留目录读取的故障类�
 
 Responses 已用原生 ASR 转写 MCP 返回的 WAV 和 MP3。Thor 上两种格式与续聊均返回录音原句，续聊和输入计数共新增 0 次远端调用。损坏音频返回 502，同一进程随后回答 42。26 项 CPU 检查通过。候选等待发行。实机还发现工作进程故障被显示为工具选择错误，已留存原始失败。[实机与 CPU 记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
 
-ChatKit 反馈接口已在 Thor 的 CPU 构建中按浏览器历史的可见范围筛选条目。客户端可用内部条目的游标继续翻页，并给下一页的可见消息提交反馈。以该游标投票时返回 HTTP 404，包含不可见条目的批次整批撤销。设备发行待完成。 [针对性验证](evidence/serve-chatkit-feedback-visibility-20261211/cpu.json)
+ChatKit 反馈接口已在 Thor 的 CPU 构建中按浏览器历史的可见范围筛选条目。客户端可用内部条目的游标继续翻页，并给下一页的可见消息提交反馈。以该游标投票时返回 HTTP 404，包含不可见条目的批次整批撤销。设备登记见 rev760。 [针对性验证](evidence/serve-chatkit-feedback-visibility-20261211/cpu.json)
 
 Thor 已登记 rev748。主包和独立回退包都支持 ChatKit 浏览器历史大页。两份包都通过受管服务发起 read_release，回填后准确回答当时的登记号 746。浏览器用 101 条页长读回原来的三条记录，管理 SDK 得到相同 ID，跨客户查询返回 404。登记保持停止意图，复核了 13 份客户与恢复状态，模型启动 0 次。从公开主线祖先还原的独立回退源码，其 1,124 个输入与已验收二进制记录逐项一致。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json) [回退源码还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json)
 
@@ -2823,13 +2825,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev758**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev758 发行回执](evidence/serve-responses-websocket-20261211/issued.json)
+本机登记的发行版本为 **rev760**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev760 发行回执](evidence/serve-chatkit-feedback-visibility-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2` |
-| 回退服务包清单 | `58e979843a749bbbb35d2c2713cc7964515d58e5655f34321909080a6649c1fe` |
-| 默认引擎 | `d8355e7ced95b4fe08250c0e1f4a6282d0ed236beefba01c012812e3b1aab21e` |
+| 主服务包清单 | `29aa893fc4c54be6f504a9461fa58133f68cd7b62d89935ecafdc45d210947f8` |
+| 回退服务包清单 | `004cc18281da86b0e83bc9ad1e0e62776720ad38a2c0b25723aa656b0949156d` |
+| 默认引擎 | `95483a97ead7b6a97b63816c6b0b7a72da29cec7a428d359ff06d5bb35edc4a6` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
