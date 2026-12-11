@@ -11,10 +11,14 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
 
 VIDEO = 'docs/evidence/serve-video-software-codecs-20261211/'
 POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
+INVENTORY = 'tools/serve_audit/inventory.json'
+INVENTORY_CHECK = 'tools/serve_audit/check_inventory.py'
+INVENTORY_CONTRACT = ('python3', '-IB', INVENTORY_CHECK, '--self-check')
 PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
 PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
                 'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
@@ -54,10 +58,28 @@ def level_for(path):
     return 1
 
 
+def affects_inventory(paths, root):
+    if INVENTORY in paths or INVENTORY_CHECK in paths:
+        return True
+    inventory = json.loads((root / INVENTORY).read_bytes())
+    if inventory['sources_sha256'].keys() & paths:
+        return True
+    if any(str(p.relative_to(root)) in paths for p in reviewed_sources(root)):
+        return True
+    removed = {name for name in paths if not (root / name).is_file()}
+    return bool(removed) and any(removed.intersection(row['evidence'])
+                                for group in ('fields', 'completion_fields', 'routes', 'native_routes')
+                                for row in inventory[group].values())
+
+
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
+    if affects_inventory(set(paths), root):
+        jobs.add(INVENTORY_CONTRACT)
     for name in paths:
         p = Path(name)
+        if name in (INVENTORY, INVENTORY_CHECK):
+            continue
         if name.endswith('/change-validation.json') and name.startswith('docs/evidence/'):
             if (root / p).is_file():
                 receipts.add(name)

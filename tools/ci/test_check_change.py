@@ -11,6 +11,8 @@ from tools.ci import check_phase
 class ImpactTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.inventory = dict(sources_sha256={}, fields={}, completion_fields={}, routes={}, native_routes={})
+        self.write(gate.INVENTORY, json.dumps(self.inventory))
 
     def write(self, path, data):
         target = self.root / path
@@ -28,7 +30,7 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py')])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
         self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
-                         ([gate.PARSER_CONTRACT], set(), {}))
+                         (sorted([gate.PARSER_CONTRACT, gate.INVENTORY_CONTRACT]), set(), {}))
         self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
 
     def test_state_and_recovery_need_device_even_when_unit_exists(self):
@@ -48,6 +50,23 @@ class ImpactTests(unittest.TestCase):
         self.assertIn('implementation.new', gate.select(['docs/STATUS.md', 'implementation.new'])[2])
         self.assertIn('tools/serve_service/test_removed.py',
                       gate.select(['tools/serve_service/test_removed.py'], self.root)[2])
+
+    def test_inventory_tracks_reviewed_new_and_removed_inputs(self):
+        tracked = 'tools/serve_recovery/profile_migration.py'
+        new = 'src/server/new_contract.cpp'
+        removed = 'docs/evidence/old-receipt.json'
+        self.inventory['sources_sha256'][tracked] = 'recorded'
+        self.inventory['routes']['GET /test'] = {'evidence': [removed]}
+        self.write(gate.INVENTORY, json.dumps(self.inventory))
+        self.write(new, 'source')
+        for path in (tracked, new, removed, gate.INVENTORY, gate.INVENTORY_CHECK):
+            with self.subTest(path=path):
+                jobs, _, needs = gate.select([path], self.root)
+                self.assertIn(gate.INVENTORY_CONTRACT, jobs)
+                if path in (tracked, new):
+                    self.assertEqual(needs.get(path), 2)
+        self.write(removed, 'restored')
+        self.assertNotIn(gate.INVENTORY_CONTRACT, gate.select([removed], self.root)[0])
 
     def test_video_reader_runs_the_sdk_contract(self):
         jobs, _, needs = gate.select([gate.VIDEO + 'verify_python.py'])
