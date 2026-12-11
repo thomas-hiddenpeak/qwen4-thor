@@ -1,0 +1,140 @@
+{
+  "scope": "A01 and A12 Chat usage structures, arithmetic in both distribution readers, and retained traffic",
+  "original_wire_sha256": "4c34abc31251c2f52a89fa8600a7782cd82cb1b0571bda2f27ed653931ffa2c6",
+  "baseline_revision": "00fc4ec9d6599244bbb64a2f61e79b1b5e801089",
+  "source_sha256": {
+    "tools/examples/chat_client.py": "7eb3bdea418d1453472664fdf2e9c9492c0bb3ae7f544b8659e79b17eb6f5b2c",
+    "tools/examples/js/chat_client.mjs": "46d2a245654dab2639987cfc2a7b2c6a11d8cdffe32e42bc897764ef9a502195",
+    "docs/serve-transport-v1.schema.json": "a771e68f135d144300dc74949e1f0107dbb8f75487135130b500c6a4d4cc0ae1",
+    "docs/serve-application-v1.schema.json": "ba8f46cdafcbd1fb63fd460d663fdbf973fefb128ce88de37736d3c025b314e6",
+    "docs/serve-openapi-bundle-v1.json": "7f4fef638e81e33a107da84217451a878271385c238ef5bc1ca92d86119fde71"
+  },
+  "accepted_before": {
+    "valid": {
+      "transport": true,
+      "openapi": true,
+      "python": true,
+      "javascript": true
+    },
+    "prep_missing_counts": {
+      "transport": true,
+      "openapi": true,
+      "python": true,
+      "javascript": true
+    },
+    "prep_wrong_type": {
+      "transport": true,
+      "openapi": true,
+      "python": true,
+      "javascript": true
+    },
+    "prep_inconsistent": {
+      "transport": true,
+      "openapi": true,
+      "python": true,
+      "javascript": true
+    },
+    "budget_null": {
+      "transport": true,
+      "openapi": true,
+      "python": true,
+      "javascript": true
+    },
+    "budget_missing_counts": {
+      "transport": true,
+      "openapi": true,
+      "python": false,
+      "javascript": false
+    }
+  },
+  "accepted_after": {
+    "valid": {
+      "transport": true,
+      "openapi": true,
+      "python": true,
+      "javascript": true
+    },
+    "prep_missing_counts": {
+      "transport": false,
+      "openapi": false,
+      "python": false,
+      "javascript": false
+    },
+    "prep_wrong_type": {
+      "transport": false,
+      "openapi": false,
+      "python": false,
+      "javascript": false
+    },
+    "prep_inconsistent": {
+      "transport": true,
+      "openapi": true,
+      "python": false,
+      "javascript": false
+    },
+    "budget_null": {
+      "transport": false,
+      "openapi": false,
+      "python": false,
+      "javascript": false
+    },
+    "budget_missing_counts": {
+      "transport": false,
+      "openapi": false,
+      "python": false,
+      "javascript": false
+    }
+  },
+  "contracts": {
+    "standalone": "docs/serve-transport-v1.schema.json",
+    "stored": "docs/serve-application-v1.schema.json",
+    "bundled": "docs/serve-openapi-bundle-v1.json",
+    "generators_current": true
+  },
+  "controls": {
+    "invalid_shapes": 10,
+    "arithmetic_controls": 7,
+    "public_readers": [
+      "Python JSON",
+      "Python SSE",
+      "JavaScript JSON",
+      "JavaScript SSE"
+    ],
+    "schema_entry_points": [
+      "standalone JSON",
+      "OpenAPI POST JSON",
+      "OpenAPI stored GET",
+      "standalone chunk",
+      "OpenAPI POST stream"
+    ]
+  },
+  "retained_http": {
+    "total": 30,
+    "mcp_audio_work": 22,
+    "earlier_chat": 8,
+    "chat_replies_per_reader": 15,
+    "full_sse_per_reader": 2,
+    "results_sha256": "7730d3d3a93d2506a79e3fb160856179f05c79d0c69d94e1e66d248adf0d46ed"
+  },
+  "local_tests": {
+    "schema_and_audio": 14,
+    "python_clients": 61,
+    "node_clients": 66
+  },
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 247,
+    "native_routes": 409,
+    "reviewed_source_anchors": 1426,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "measurements": {
+    "new_model_starts": 0,
+    "new_gpu_requests": 0
+  },
+  "installation": "Repository readers and declarations verified; package and device registration are tracked separately."
+}

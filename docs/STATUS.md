@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Chat 的转写用量和思考预算已加入 JSON、SSE 与已存储 Chat 的公开声明。Python 和 JavaScript 客户端均校验音频明细、转写与合成的合计，以及多选项的思考预算。30 份历史 HTTP 回包通过对应路由校验，其中 15 份 Chat 由两套客户端逐份复读。141 项针对性测试通过。随包登记另行核验。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
+
 两份 MCP 音频发行包已通过受管服务短验。Node 6.34 和 7.47 各从原生网关请求一次项目工具，读取 134,570 字节的授权录音，并携原调用 ID 回填。两个模型均从录音答出“交易”，各计 355 token，其中 55 个为音频 token。第二个客户都能查询模型列表，停服后进程与端口已释放。设备登记仍为 rev748。[六份原始回包与包身份](evidence/serve-mcp-audio-results-20261211/managed.json)
 
 主服务包及独立回退包已封装。四种程序与容量组合均核对了实际启动参数、内存准入与能力声明。两个轻量服务用同一段项目录音各返回两次“交易”，每个请求共计 227 token。两份回退配置均可还原前版。登记发行仍待随包短验。[设备容量](evidence/serve-mcp-audio-results-20261211/native-capacity.json) · [封包身份](evidence/serve-mcp-audio-results-20261211/packages.json)

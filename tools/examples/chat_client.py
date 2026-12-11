@@ -183,8 +183,8 @@ def _usage(value, choice_count=1):
                         for key in prediction_keys) and
                     sum(details[key] for key in prediction_keys) <= value["completion_tokens"],
                     "invalid prediction token count")
-    budget = value.get("q4t_thinking_budget")
-    if budget is not None:
+    if "q4t_thinking_budget" in value:
+        budget = value["q4t_thinking_budget"]
         require(isinstance(budget, dict) and details is not None and
                 "reasoning_tokens" in details,
                 "invalid thinking budget accounting")
@@ -204,12 +204,26 @@ def _usage(value, choice_count=1):
                 require(type(details[key]) is int and
                         0 <= details[key] <= value["prompt_tokens"],
                         "invalid prompt token detail: " + key)
+    preparation = value.get("q4t_audio_preparation", {})
+    if "q4t_audio_preparation" in value:
+        require(isinstance(preparation, dict) and
+                all(type(preparation.get(key)) is int
+                    for key in ("input_tokens", "output_tokens", "audio_tokens")),
+                "invalid audio preparation usage")
+        require(0 < preparation["audio_tokens"] <= preparation["input_tokens"]
+                <= value["prompt_tokens"] and
+                0 <= preparation["output_tokens"] <= value["completion_tokens"] and
+                preparation["input_tokens"] + preparation["output_tokens"] < (1 << 53),
+                "invalid audio preparation token count")
+        require(value.get("prompt_tokens_details", {}).get("audio_tokens")
+                == preparation["audio_tokens"], "inconsistent prompt audio tokens")
     if "q4t_audio_synthesis" in value:
         audio = value["q4t_audio_synthesis"]
         require(isinstance(audio, dict) and set(audio) == {"input_tokens", "output_tokens"},
                 "invalid audio synthesis usage")
         for key, total in (("input_tokens", "prompt_tokens"), ("output_tokens", "completion_tokens")):
-            require(type(audio[key]) is int and 0 <= audio[key] <= value[total],
+            require(type(audio[key]) is int and
+                    0 <= audio[key] <= value[total] - preparation.get(key, 0),
                     "invalid audio synthesis token count")
         require((value.get("completion_tokens_details") or {}).get("audio_tokens", 0) <= audio["output_tokens"],
                 "audio tokens exceed synthesis output")

@@ -28740,5 +28740,14 @@
     "managed_generations": 6,
     "managed_http_requests": 22,
     "retained_harness_failures": 1
+  },
+  "chat_usage_contract_20261211": {
+    "tasks": [
+      "A01",
+      "A12"
+    ],
+    "stage": "repository_contract_and_readers_verified",
+    "remaining": "Verify both installed packages and roll forward the native service register.",
+    "evidence": "docs/evidence/serve-chat-usage-contract-20261211/verification.json"
   }
 }

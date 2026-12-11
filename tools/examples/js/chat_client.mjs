@@ -187,7 +187,7 @@ function usage(value, choiceCount = 1) {
       details.accepted_prediction_tokens + details.rejected_prediction_tokens <= value.completion_tokens,
     'prediction usage mismatch');
   }
-  if (budget != null) {
+  if (Object.hasOwn(value, 'q4t_thinking_budget')) {
     requireValue(object(budget) && details && ['limit', 'consumed', 'forced_closure_tokens'].every(k => integer(budget[k])), 'invalid thinking budget usage');
     requireValue(budget.consumed <= budget.limit * choiceCount && budget.limit <= 2147483647 &&
       budget.forced_closure_tokens <= 14 * choiceCount && budget.consumed + budget.forced_closure_tokens === details.reasoning_tokens,
@@ -199,11 +199,25 @@ function usage(value, choiceCount = 1) {
     for (const key of ['cached_tokens', 'audio_tokens']) if (Object.hasOwn(prompt, key))
       requireValue(integer(prompt[key]) && prompt[key] <= value.prompt_tokens, 'prompt token detail mismatch');
   }
+  const preparation = value.q4t_audio_preparation;
+  if (Object.hasOwn(value, 'q4t_audio_preparation')) {
+    requireValue(object(preparation) &&
+      ['input_tokens', 'output_tokens', 'audio_tokens'].every(key => integer(preparation[key])),
+    'invalid audio preparation usage');
+    requireValue(preparation.audio_tokens > 0 && preparation.audio_tokens <= preparation.input_tokens &&
+      preparation.input_tokens <= value.prompt_tokens && preparation.output_tokens <= value.completion_tokens &&
+      Number.isSafeInteger(preparation.input_tokens + preparation.output_tokens),
+    'invalid audio preparation token count');
+    requireValue(value.prompt_tokens_details?.audio_tokens === preparation.audio_tokens,
+      'inconsistent prompt audio tokens');
+  }
   if (Object.hasOwn(value, 'q4t_audio_synthesis')) {
     const audio = value.q4t_audio_synthesis;
     fields(audio, ['input_tokens', 'output_tokens']);
-    requireValue(integer(audio.input_tokens) && audio.input_tokens <= value.prompt_tokens &&
-      integer(audio.output_tokens) && audio.output_tokens <= value.completion_tokens &&
+    const remainingInput = value.prompt_tokens - (preparation?.input_tokens ?? 0);
+    const remainingOutput = value.completion_tokens - (preparation?.output_tokens ?? 0);
+    requireValue(integer(audio.input_tokens) && audio.input_tokens <= remainingInput &&
+      integer(audio.output_tokens) && audio.output_tokens <= remainingOutput &&
       (details?.audio_tokens ?? 0) <= audio.output_tokens, 'audio synthesis usage mismatch');
   }
   return clone(value);

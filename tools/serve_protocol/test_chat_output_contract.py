@@ -128,6 +128,15 @@ class ChatOutputContract(unittest.TestCase):
                         call[kind][argument] = []
                     self.check(bad, valid=False)
 
+    def test_audio_preparation_and_thinking_usage_shapes(self):
+        fixture = DOCS.parent / 'tests/fixtures/chat_usage_accounting.json'
+        cases = json.loads(fixture.read_bytes())
+        for envelope in (self.function, self.cached):
+            self.check(dict(envelope, usage=cases['usage']))
+            for name, patch in cases['invalid_shape'].items():
+                with self.subTest(case=name):
+                    self.check(dict(envelope, usage={**cases['usage'], **patch}), valid=False)
+
     def test_text_reasoning_citation_and_usage_types(self):
         delta = copy.deepcopy(self.function_chunks[0])
         fields = delta['choices'][0]['delta']
