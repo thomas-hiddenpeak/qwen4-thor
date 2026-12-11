@@ -10,16 +10,24 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
+
 VIDEO = 'docs/evidence/serve-video-software-codecs-20261211/'
 POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
-LOCAL_CPP = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
-             'src/server/input_contract.cpp', 'include/q4t/server/input_contract.h',
+PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
+PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
+                'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
+LOCAL_CPP = {'src/server/input_contract.cpp', 'include/q4t/server/input_contract.h',
              'include/q4t/server/request_json.h'}
 POLICY = {'.github/workflows/host-checks.yml', '.github/workflows/change-checks.yml',
           'tools/ci/check_change.py', 'tools/ci/check_phase.py', 'tools/ci/test_check_change.py',
           'tools/ci/selected_unit.py', 'tools/ci/video_clients.py'}
 CRITICAL = ('src/', 'include/', 'cmake/', 'dataflow-engine/', 'third_party/', 'deploy/',
-            'tools/serve_recovery/', 'tools/serve_service/', 'tools/serve_soak/', 'tools/evalscope/')
+            'tools/serve_recovery/', 'tools/serve_service/', 'tools/project_tasks/')
+DEVICE_CONTROL = {'tools/evalscope/gpu_exclusive.py', 'tools/evalscope/nvml_process_query.py',
+                  'tools/evalscope/isolated_service.py', 'tools/evalscope/monitored_stage.py',
+                  'tools/serve_soak/native_stage.py'}
 LINK = re.compile(r'\]\((?:<([^>]+)>|([^\s()]+))\)')
 
 
@@ -38,9 +46,10 @@ def unit_for(path):
 
 
 def level_for(path):
-    if path in LOCAL_CPP:
+    if path in LOCAL_CPP or path in PARSER_PATHS:
         return 1
-    if path == 'CMakeLists.txt' or path.startswith(CRITICAL) or path.endswith(('.cu', '.cuh', '.cpp', '.h')):
+    if (path == 'CMakeLists.txt' or path in DEVICE_CONTROL or path in SERVICE_SOURCES
+            or path.startswith(CRITICAL) or path.endswith(('.cu', '.cuh'))):
         return 2
     return 1
 
@@ -55,6 +64,9 @@ def select(paths, root=ROOT):
             continue
         if name in POLICY:
             jobs.add(POLICY_TEST)
+            continue
+        if name in PARSER_PATHS:
+            jobs.add(PARSER_CONTRACT)
             continue
         if p.suffix == '.md' or name == 'LICENSE':
             continue

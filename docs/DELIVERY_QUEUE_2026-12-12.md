@@ -44,7 +44,7 @@ CI 与发行期间可并行完成源码修复、依赖比对、合同回归与�
 * **L2 关键变更。** 推理、内存和调度、持久状态、进程恢复、安装与安全接入变更，验证相应实机业务及边界组合。纯主机持久化故障可以用真实 Thor 文件系统；GPU 工作走项目独占租约。只在容量或包身份确实改变时增加相应组合。性能优化继续遵循既有性能评估规范。
 * **L3 阶段发行。** 候选只使用一个固定源码提交；手工运行 Phase host contracts，或推送显式 `q4t-rc-*` 标签。同一候选复用已经成功的完整运行。发行保留可回退包和设备身份；仅实际受影响的业务重做实机测试。完整主机 CI 与双包登记集中在这一步。
 
-工作分支以 PR 的 `host-contracts` 为合并检查，合并时核对受检 head。普通推送不触发第二次全量 CI。以下两条命令分别列出和执行本次检查。
+工作分支以 PR 的 `host-contracts` 为合并检查。合入前核对受检 head；若基线又改动相关依赖，更新候选并重验受影响合同。普通推送不触发第二次全量 CI。以下两条命令分别列出和执行本次检查。
 
 ```sh
 python3 -IB tools/ci/check_change.py --base origin/main --head HEAD --plan
@@ -53,7 +53,7 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 
 阶段发行时使用 `python3 -IB tools/ci/check_phase.py <完整候选提交>` 核验
 该提交的最新完整运行及实际执行的构建、合同步骤，并将输出绑定到本次封包记录。
-本地字段解析代码可在同一 PR 中登记为 L1 并指定直接合同，无需修改设备登记。
+Chat 输出解析器会直接编译生产解析代码和已有的 19 个 JSON、SSE、工具与拒绝回包合同。其他局部字段可在同一 PR 登记 L1 及对应合同。服务包中的控制、状态和网关模块按实际随包源码清单识别。
 
 已映射的单元自动运行。未映射的局部变更可以在 PR 正文写一行
 `Q4T-Test: tools/examples/test_chat_client.py=tools/examples/chat_client.py`；

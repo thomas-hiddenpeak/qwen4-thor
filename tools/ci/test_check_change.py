@@ -27,8 +27,9 @@ class ImpactTests(unittest.TestCase):
         jobs, _, needs = gate.select(paths, self.root)
         self.assertEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py')])
         self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
-        self.assertEqual(gate.select(['src/server/chat_response_parser.cpp'])[2],
-                         {'src/server/chat_response_parser.cpp': 1})
+        self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
+                         ([gate.PARSER_CONTRACT], set(), {}))
+        self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
 
     def test_state_and_recovery_need_device_even_when_unit_exists(self):
         self.write('tools/serve_recovery/test_ledger.py', '')
@@ -36,6 +37,12 @@ class ImpactTests(unittest.TestCase):
         self.assertTrue(jobs)
         self.assertEqual(needs, {'tools/serve_recovery/ledger.py': 2})
         self.assertFalse(gate.select(['tools/serve_recovery/test_ledger.py'], self.root)[2])
+        for name in ('tools/serve_service/nvml_policy.py', 'tools/serve_gateway/client_policy.py',
+                     'tools/project_tasks/store.py', 'tools/evalscope/gpu_exclusive.py',
+                     'tools/serve_soak/native_stage.py'):
+            self.assertEqual(gate.level_for(name), 2)
+        for name in ('tools/serve_startup_memory/config_check.py', 'tools/evalscope/performance_decision.py'):
+            self.assertEqual(gate.level_for(name), 1)
 
     def test_unknown_file_cannot_get_documentation_only_pass(self):
         self.assertIn('implementation.new', gate.select(['docs/STATUS.md', 'implementation.new'])[2])
@@ -132,7 +139,8 @@ class ImpactTests(unittest.TestCase):
         self.assertIn('workflow_dispatch:', header)
         self.assertIn('ctest --test-dir build/public-host --no-tests=error', jobs)
         normal = (gate.ROOT / '.github/workflows/change-checks.yml').read_text()
-        self.assertIn('on: pull_request', normal)
+        self.assertIn('  pull_request:', normal)
+        self.assertIn('synchronize, edited', normal)
         self.assertIn('  host-contracts:', normal)
         self.assertIn('persist-credentials: false', normal)
         self.assertNotIn('continue-on-error', normal)

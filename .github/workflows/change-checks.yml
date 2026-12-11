@@ -1,6 +1,12 @@
 name: Change verification
 
-on: pull_request
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+concurrency:
+  group: affected-contracts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
