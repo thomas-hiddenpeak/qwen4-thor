@@ -1,0 +1,256 @@
+"""Select focused PR contracts from the complete diff of the proposed merge."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
+
+VIDEO = 'docs/evidence/serve-video-software-codecs-20261211/'
+POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
+PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
+PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
+                'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
+LOCAL_CPP = {'src/server/input_contract.cpp', 'include/q4t/server/input_contract.h',
+             'include/q4t/server/request_json.h'}
+POLICY = {'.github/workflows/host-checks.yml', '.github/workflows/change-checks.yml',
+          'tools/ci/check_change.py', 'tools/ci/check_phase.py', 'tools/ci/test_check_change.py',
+          'tools/ci/selected_unit.py', 'tools/ci/video_clients.py'}
+CRITICAL = ('src/', 'include/', 'cmake/', 'dataflow-engine/', 'third_party/', 'deploy/',
+            'tools/serve_recovery/', 'tools/serve_service/', 'tools/project_tasks/')
+DEVICE_CONTROL = {'tools/evalscope/gpu_exclusive.py', 'tools/evalscope/nvml_process_query.py',
+                  'tools/evalscope/isolated_service.py', 'tools/evalscope/monitored_stage.py',
+                  'tools/serve_soak/native_stage.py'}
+LINK = re.compile(r'\]\((?:<([^>]+)>|([^\s()]+))\)')
+
+
+def git(*args, root=ROOT):
+    return subprocess.check_output(['git', *args], cwd=root)
+
+
+def changed(base, head, root=ROOT):
+    # Both sides of a rename are inputs for impact selection.
+    data = git('diff', '--no-renames', '--name-only', '-z', base, head, '--', root=root)
+    return [os.fsdecode(name) for name in data.split(b'\0') if name]
+
+
+def unit_for(path):
+    return ('python3', '-IB', 'tools/ci/selected_unit.py', path)
+
+
+def level_for(path):
+    if path in LOCAL_CPP or path in PARSER_PATHS:
+        return 1
+    if (path == 'CMakeLists.txt' or path in DEVICE_CONTROL or path in SERVICE_SOURCES
+            or path.startswith(CRITICAL) or path.endswith(('.cu', '.cuh'))):
+        return 2
+    return 1
+
+
+def select(paths, root=ROOT):
+    jobs, receipts, needs = set(), set(), {}
+    for name in paths:
+        p = Path(name)
+        if name.endswith('/change-validation.json') and name.startswith('docs/evidence/'):
+            if (root / p).is_file():
+                receipts.add(name)
+            continue
+        if name in POLICY:
+            jobs.add(POLICY_TEST)
+            continue
+        if name in PARSER_PATHS:
+            jobs.add(PARSER_CONTRACT)
+            continue
+        if p.suffix == '.md' or name == 'LICENSE':
+            continue
+        if name.startswith(VIDEO):
+            video_checks = {
+                'device.json': ('verify_device.py',), 'device.http.json.gz': ('verify_device.py',),
+                'managed.json': ('verify_managed.py',), 'managed.http.json.gz': ('verify_managed.py',),
+                'packages.json': ('verify_packages.py',), 'verify_packages.py': ('verify_packages.py',),
+                'verify_device.py': ('verify_device.py', 'verify_managed.py'),
+                'verify_managed.py': ('verify_managed.py',),
+            }
+            if p.name in {'python-sdk.json', 'verify_python.py'}:
+                jobs.add(('python3', '-IB', 'tools/ci/video_clients.py'))
+                continue
+            if p.name in video_checks:
+                jobs.update(('python3', '-IB', VIDEO + s) for s in video_checks[p.name])
+                if p.name in ('device.http.json.gz', 'managed.http.json.gz', 'verify_device.py', 'verify_managed.py'):
+                    if (root / VIDEO / 'python-sdk.json').is_file():
+                        jobs.add(('python3', '-IB', 'tools/ci/video_clients.py'))
+                continue
+        if name == 'docs/serve-master-goals-v2.json':
+            continue
+        if name.startswith('tools/') and p.suffix in ('.py', '.mjs'):
+            if p.name.startswith('test_') or p.name.endswith('.test.mjs'):
+                if (root / p).is_file():
+                    jobs.add(unit_for(name))
+                else:
+                    needs[name] = level_for(name)
+                continue
+            siblings = [p.with_name('test_' + p.name)]
+            if p.suffix == '.mjs':
+                siblings.append(p.with_suffix('.test.mjs'))
+            tests = [q for q in siblings if (root / q).is_file()]
+            jobs.update(unit_for(str(q)) for q in tests)
+            if tests and level_for(name) == 1:
+                continue
+        needs[name] = level_for(name)
+    return sorted(jobs), receipts, needs
+
+
+def links(content):
+    return {unquote(urlsplit(a or b).path) for a, b in LINK.findall(content)
+            if not urlsplit(a or b).scheme and not urlsplit(a or b).netloc and urlsplit(a or b).path}
+
+
+def check_documents(paths, base, head, root=ROOT):
+    for name in paths:
+        path = root / name
+        if not path.is_file():
+            continue
+        if name.endswith('.json') and name.startswith('docs/'):
+            value = json.loads(path.read_bytes())
+            if name == 'docs/serve-master-goals-v2.json':
+                ids = [row['id'] for row in value['tasks']]
+                required = ['G00'] + [f'{prefix}{n:02}' for prefix, count in [('A',12),('N',7),('R',10),('Q',3)]
+                                      for n in range(1, count + 1)]
+                if sorted(ids) != sorted(required):
+                    raise ValueError('The Serve task ledger lost or duplicated a required task')
+        if name.endswith('.py') and name.startswith('docs/evidence/'):
+            compile(path.read_bytes(), name, 'exec')
+        if not name.endswith('.md'):
+            continue
+        previous = subprocess.run(['git', 'show', f'{base}:{name}'], cwd=root, capture_output=True)
+        for target in links(path.read_text()) - links(previous.stdout.decode()):
+            absolute = (path.parent / target).resolve()
+            if not absolute.is_relative_to(root):
+                raise ValueError(f'New link in {name} leaves the repository: {target}')
+            relative = absolute.relative_to(root).as_posix()
+            if subprocess.run(['git', 'cat-file', '-e', f'{head}:{relative}'], cwd=root,
+                              stderr=subprocess.DEVNULL).returncode:
+                raise ValueError(f'New link in {name} has no target: {target}')
+
+
+def safe_path(name):
+    if not isinstance(name, str) or not name or '\\' in name:
+        raise ValueError('Expected a repository-relative path')
+    p = PurePosixPath(name)
+    if p.is_absolute() or '..' in p.parts or p.as_posix() != name:
+        raise ValueError(f'Invalid repository path: {name}')
+    return name
+
+
+def file_digest(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def verify_receipt(root, name):
+    """Check source identities, original observations and their executable verifier."""
+    safe_path(name)
+    if not name.startswith('docs/evidence/') or not name.endswith('/change-validation.json'):
+        raise ValueError('Use a reviewed change-validation.json in docs/evidence')
+    receipt = root / name
+    if receipt.is_symlink() or not receipt.resolve().is_relative_to(root):
+        raise ValueError('Receipt must be a repository file')
+    row = json.loads(receipt.read_bytes())
+    level = row['level']
+    if type(level) is not int or level not in (1, 2) or not row['inputs'] or len(row['artifacts']) < 2:
+        raise ValueError('Expected inputs, a verifier and its original result')
+    for path, digest in [*row['inputs'].items(), *row['artifacts'].items()]:
+        target = root / safe_path(path)
+        if not target.resolve().is_relative_to(root) or target.is_symlink():
+            raise ValueError(f'Evidence path changed identity: {path}')
+        if digest == 'deleted' and path in row['inputs'] and not os.path.lexists(target):
+            continue
+        if not re.fullmatch(r'[0-9a-f]{64}', digest) or file_digest(target) != digest:
+            raise ValueError(f'Stale input or result: {path}')
+    verifier = row['verify']
+    if verifier not in row['artifacts'] or not verifier.endswith('.py'):
+        raise ValueError('The result verifier must be bound to the receipt')
+    if level == 2:
+        device = row['device']
+        observation = device['record']
+        if observation not in row['artifacts'] or observation == verifier or len(row['artifacts']) < 3:
+            raise ValueError('A device observation and a separate behavior result are required')
+        observed = json.loads((root / observation).read_bytes())
+        if device['kind'] == 'gpu-lease':
+            nvml = observed.get('nvml_session') or {}
+            if (observed.get('status') != 'COMPLETED' or type(observed.get('child_returncode')) is not int
+                    or observed['child_returncode'] != 0 or observed.get('compute_backend') != 'nvml'
+                    or nvml.get('status') != 'OK' or nvml.get('worker_reaped') is not True
+                    or nvml.get('completed_queries', 0) <= 0):
+                raise ValueError('Device lease did not complete successfully')
+        elif device['kind'] == 'thor-host':
+            if observed.get('arch') != 'aarch64' or 'Thor' not in observed.get('model', ''):
+                raise ValueError('Missing native Thor host observation')
+        else:
+            raise ValueError('Unrecognized device observation')
+    subprocess.run(['python3', '-IB', verifier], cwd=root, check=True)
+    reviewed = set(row['inputs']) | {p for p in row['artifacts'] if p.startswith('docs/evidence/')}
+    return level, reviewed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--base', required=True)
+    parser.add_argument('--head', default='HEAD')
+    parser.add_argument('--plan', action='store_true')
+    parser.add_argument('--evidence', action='append', default=[])
+    parser.add_argument('--test', action='append', default=[], metavar='TEST=SOURCE')
+    args = parser.parse_args()
+    paths = changed(args.base, args.head)
+    if not paths:
+        raise SystemExit('No changed paths to qualify')
+    jobs, receipts, needs = select(paths)
+    receipts.update(args.evidence)
+    explicit = list(args.test)
+    event = os.environ.get('GITHUB_EVENT_PATH')
+    if event:
+        body = json.loads(Path(event).read_bytes()).get('pull_request', {}).get('body') or ''
+        receipts.update(re.findall(r'^Q4T-Evidence: (docs/evidence/[^\s]+/change-validation\.json)\s*$', body, re.M))
+        explicit += re.findall(r'^Q4T-Test: (\S+=\S+)\s*$', body, re.M)
+    for item in explicit:
+        test, sep, source = item.partition('=')
+        path = Path(safe_path(test))
+        if (not sep or source not in paths or not (ROOT / path).is_file()
+                or (ROOT / path).is_symlink() or not (ROOT / path).resolve().is_relative_to(ROOT)
+                or path.suffix not in ('.py', '.mjs')
+                or not (path.name.startswith('test_') or path.name.endswith('.test.mjs'))):
+            raise ValueError(f'Expected a tracked unit test and a changed source: {item}')
+        git('ls-files', '--error-unmatch', '--', test)
+        jobs.append(unit_for(test))
+        if needs.get(source) == 1:
+            del needs[source]
+    jobs = sorted(set(jobs))
+    print(json.dumps(dict(paths=paths, commands=jobs, evidence=sorted(receipts), requires=needs),
+                     ensure_ascii=False, indent=2), flush=True)
+    if args.plan:
+        return
+    if git('rev-parse', args.head).strip() != git('rev-parse', 'HEAD').strip():
+        raise SystemExit('Check out the proposed head to execute its contracts')
+    subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=ROOT, check=True)
+    check_documents(paths, args.base, args.head)
+    covered = {}
+    for name in sorted(receipts):
+        level, verified = verify_receipt(ROOT, name)
+        for path in verified:
+            covered[path] = max(level, covered.get(path, 0))
+    missing = [f'L{level} {p}' for p, level in needs.items() if covered.get(p, 0) < level]
+    if missing:
+        raise SystemExit('Add a focused test mapping or a matching validation receipt for: ' + ', '.join(missing))
+    for command in jobs:
+        subprocess.run(command, cwd=ROOT, check=True)
+
+
+if __name__ == '__main__':
+    main()

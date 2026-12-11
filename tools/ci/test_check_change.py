@@ -1,0 +1,168 @@
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from tools.ci import check_change as gate
+from tools.ci import check_phase
+
+
+class ImpactTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+
+    def write(self, path, data):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(data)
+
+    def test_docs_schedule_no_build(self):
+        commands, _, needs = gate.select(['docs/STATUS.md', 'docs/serve-master-goals-v2.json'])
+        self.assertEqual((commands, needs), ([], {}))
+
+    def test_actual_client_and_mixed_critical_diff(self):
+        self.write('tools/examples/test_chat_client.py', '')
+        paths = ['tools/examples/chat_client.py', 'src/runtime/scheduler.cpp']
+        jobs, _, needs = gate.select(paths, self.root)
+        self.assertEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py')])
+        self.assertEqual(needs, {'src/runtime/scheduler.cpp': 2})
+        self.assertEqual(gate.select(['src/server/chat_response_parser.cpp']),
+                         ([gate.PARSER_CONTRACT], set(), {}))
+        self.assertEqual(gate.level_for('tests/server_http_response_test.cpp'), 1)
+
+    def test_state_and_recovery_need_device_even_when_unit_exists(self):
+        self.write('tools/serve_recovery/test_ledger.py', '')
+        jobs, _, needs = gate.select(['tools/serve_recovery/ledger.py'], self.root)
+        self.assertTrue(jobs)
+        self.assertEqual(needs, {'tools/serve_recovery/ledger.py': 2})
+        self.assertFalse(gate.select(['tools/serve_recovery/test_ledger.py'], self.root)[2])
+        for name in ('tools/serve_service/nvml_policy.py', 'tools/serve_gateway/client_policy.py',
+                     'tools/project_tasks/store.py', 'tools/evalscope/gpu_exclusive.py',
+                     'tools/serve_soak/native_stage.py'):
+            self.assertEqual(gate.level_for(name), 2)
+        for name in ('tools/serve_startup_memory/config_check.py', 'tools/evalscope/performance_decision.py'):
+            self.assertEqual(gate.level_for(name), 1)
+
+    def test_unknown_file_cannot_get_documentation_only_pass(self):
+        self.assertIn('implementation.new', gate.select(['docs/STATUS.md', 'implementation.new'])[2])
+        self.assertIn('tools/serve_service/test_removed.py',
+                      gate.select(['tools/serve_service/test_removed.py'], self.root)[2])
+
+    def test_video_reader_runs_the_sdk_contract(self):
+        jobs, _, needs = gate.select([gate.VIDEO + 'verify_python.py'])
+        self.assertEqual(jobs, [('python3', '-IB', 'tools/ci/video_clients.py')])
+        self.assertFalse(needs)
+
+    def test_rename_preserves_old_risk_and_new_link_must_exist(self):
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=self.root).decode().strip()
+        git('init', '-q')
+        git('config', 'user.name', 'Fixture')
+        git('config', 'user.email', 'fixture@example.invalid')
+        self.write('src/runtime/a.cpp', 'code')
+        self.write('docs/notes.md', '# notes\n')
+        git('add', '.')
+        git('commit', '-qm', 'base')
+        base = git('rev-parse', 'HEAD')
+        git('mv', 'src/runtime/a.cpp', 'docs/new.md')
+        self.write('docs/notes.md', '[missing](absent.md)\n')
+        git('commit', '-qam', 'rename')
+        paths = gate.changed(base, 'HEAD', self.root)
+        self.assertEqual(set(paths), {'src/runtime/a.cpp', 'docs/new.md', 'docs/notes.md'})
+        self.assertEqual(gate.select(paths, self.root)[2], {'src/runtime/a.cpp': 2})
+        with self.assertRaisesRegex(ValueError, 'no target'):
+            gate.check_documents(paths, base, 'HEAD', self.root)
+
+    def fixture(self):
+        area = 'docs/evidence/case/'
+        source = 'src/runtime/a.cpp'
+        self.write(source, 'source')
+        self.write(area + 'verify.py', "from pathlib import Path\n"
+                   "if Path(__file__).with_name('result').read_text() != '42': raise SystemExit(1)\n")
+        self.write(area + 'result', '42')
+        self.write(area + 'lease.json', json.dumps(dict(status='COMPLETED', child_returncode=0,
+                   compute_backend='nvml', nvml_session=dict(completed_queries=2, worker_reaped=True, status='OK'))))
+        hashes = lambda paths: {k: gate.file_digest(self.root / k) for k in paths}
+        row = dict(level=2, inputs=hashes([source]), verify=area + 'verify.py',
+                   device=dict(kind='gpu-lease', record=area + 'lease.json'),
+                   artifacts=hashes([area + n for n in ('verify.py', 'result', 'lease.json')]))
+        name = area + 'change-validation.json'
+        self.write(name, json.dumps(row))
+        return row, name
+
+    def test_reusable_evidence_binds_inputs_and_observed_result(self):
+        row, name = self.fixture()
+        self.write('docs/unrelated.md', 'new')
+        level, covered = gate.verify_receipt(self.root, name)
+        self.assertEqual(level, 2)
+        self.assertIn('src/runtime/a.cpp', covered)
+        self.write('src/runtime/a.cpp', 'changed')
+        with self.assertRaisesRegex(ValueError, 'Stale'):
+            gate.verify_receipt(self.root, name)
+        self.write('src/runtime/a.cpp', 'source')
+        path = 'docs/evidence/case/result'
+        self.write(path, 'wrong')
+        row['artifacts'][path] = gate.file_digest(self.root / path)
+        self.write(name, json.dumps(row))
+        with self.assertRaises(subprocess.CalledProcessError):
+            gate.verify_receipt(self.root, name)
+
+    def test_failed_lease_and_missing_observations_are_rejected(self):
+        row, name = self.fixture()
+        path = row['device']['record']
+        self.write(path, json.dumps({'status': 'ENV_ABORT', 'child_returncode': 0}))
+        row['artifacts'][path] = gate.file_digest(self.root / path)
+        self.write(name, json.dumps(row))
+        with self.assertRaisesRegex(ValueError, 'lease'):
+            gate.verify_receipt(self.root, name)
+
+        del row['artifacts'][path]
+        self.write(name, json.dumps(row))
+        with self.assertRaisesRegex(ValueError, 'separate behavior result'):
+            gate.verify_receipt(self.root, name)
+
+    def test_selected_python_suite_requires_an_executed_test(self):
+        test = 'test_selection.py'
+        for source in ('', 'import unittest\n@unittest.skip("unavailable")\n'
+                       'class T(unittest.TestCase):\n def test_one(self): pass\n'):
+            self.write(test, source)
+            result = subprocess.run(['python3', '-IB', gate.ROOT / 'tools/ci/selected_unit.py', test],
+                                    cwd=self.root, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_execution_modes_preserve_phase_checks(self):
+        full = (gate.ROOT / '.github/workflows/host-checks.yml').read_text()
+        header, jobs = full.split('\njobs:', 1)
+        self.assertNotIn('pull_request:', header)
+        self.assertIn('q4t-rc-*', header)
+        self.assertIn('workflow_dispatch:', header)
+        self.assertIn('ctest --test-dir build/public-host --no-tests=error', jobs)
+        normal = (gate.ROOT / '.github/workflows/change-checks.yml').read_text()
+        self.assertIn('  pull_request:', normal)
+        self.assertIn('synchronize, edited', normal)
+        self.assertIn('  host-contracts:', normal)
+        self.assertIn('persist-credentials: false', normal)
+        self.assertNotIn('continue-on-error', normal)
+        self.assertIn('rev-parse HEAD^2', normal)
+        self.assertIn('check_change.py --base', normal)
+
+    def test_phase_binds_exact_head_and_rejects_stale_or_skipped_gates(self):
+        row = dict(id=1, head_sha='head', name='Phase host contracts', path=check_phase.WORKFLOW,
+                   event='push', head_branch='q4t-rc-first', status='completed', conclusion='success')
+        self.assertIs(check_phase.select([row], 'head'), row)
+        for bad in [dict(row, head_sha='other'), dict(row, head_branch='main'),
+                    dict(row, event='pull_request'), dict(row, status='in_progress', id=2)]:
+            with self.assertRaises(ValueError):
+                check_phase.select([row, bad] if bad['id'] == 2 else [bad], 'head')
+        job = dict(name='phase-host-contracts', conclusion='success', steps=[
+            dict(name='Build with warnings as errors', conclusion='success'),
+            dict(name='Run all public host contracts', conclusion='success')])
+        check_phase.verify_job([job])
+        job['steps'][1]['conclusion'] = 'skipped'
+        with self.assertRaises(ValueError):
+            check_phase.verify_job([job])
+
+
+if __name__ == '__main__':
+    unittest.main()

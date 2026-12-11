@@ -1,15 +1,15 @@
-name: Public host contracts
+name: Phase host contracts
 
 on:
   push:
-  pull_request:
+    tags: ['q4t-rc-*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  host-contracts:
+  phase-host-contracts:
     runs-on: ubuntu-24.04
     # Cold codec/document setup installs about 300 packages. Allow its bounded
     # download window plus the clean build and unchanged contract checks.

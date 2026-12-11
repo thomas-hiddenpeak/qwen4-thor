@@ -1,5 +1,11 @@
 # 当前状态（2026-12-12）
 
+rev760→视频候选的首次停服登记在写入意图前被拒绝。两份真实封包均显示 MOV、HEVC、AV1 的声明扩展没有被显式迁移器接纳。修复及停服组合验证进入队列 0，之前的原生 HTTP 和双包业务证据继续保留；冻结部署范围须等设备交接完成。
+
+Chat 输出解析器的 19 个既有合同已可独立编译、运行。实测包的控制与恢复源码按随包清单识别，局部客户端及验证准备可独立合入。
+
+研发已切换为[风险分级与有限交付队列](DELIVERY_QUEUE_2026-12-12.md)。常规协议按影响选测，关键运行时按组合实测，完整主机 CI 与双包登记集中在综合发行。
+
 四版官方 Python SDK 已用主包和回退包的 36 份实机视频回包完成 144 次本机 HTTP 回放，共读取 408 个 SSE 事件。四版均读到 HEVC 与 AV1 相反的首尾颜色、匹配的输入计数，以及截断视频的结构化 400 错误。原生 TLS 和受管入口的模型业务由两版 Node SDK 实测。 [Python 客户端回执](evidence/serve-video-software-codecs-20261211/python-sdk.json)
 
 HEVC Main 与 AV1 候选已通过四组原生 TLS 配置及两份封装服务的真实 Responses 验收。共启动模型 6 次，40 次公开 HTTP 请求包含 12 次生成。每组都读对了先红后蓝的 HEVC 和先蓝后红的 AV1，输入预计数和实际用量均为 975 个 token。截断视频均返回 400，两份受管服务正常停止，20 份受保护文件核对一致。主包和回退包已封装，设备当前登记 rev760。 [实测视频与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [双包身份](evidence/serve-video-software-codecs-20261211/packages.json)
