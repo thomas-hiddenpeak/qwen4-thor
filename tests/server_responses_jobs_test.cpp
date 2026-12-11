@@ -16,6 +16,7 @@
 #include <format>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <mutex>
 #include <thread>
 
@@ -2566,6 +2567,7 @@ Q4T_TEST(responses_foreground_unknown_checkpoint_preserves_partial_output) {
   ResetForegroundWorker reset;
   ObjectWorkerEntryForTesting("--q4t-object-worker-second-put-lost-ack");
   Fixture f;
+  f.options.io_timeout_ms = 5000;
   ObjectStore objects(f.options);
   ResponsesJobs jobs(objects, {}, [](auto&) {
     throw std::runtime_error("unexpected execution");
@@ -2575,9 +2577,21 @@ Q4T_TEST(responses_foreground_unknown_checkpoint_preserves_partial_output) {
   std::string wire;
   Q4T_CHECK(Ok(run.Begin(&wire)) &&
             run.Append(ForegroundText(), "null", &wire));
-  run.BindCancellation(Clock::now() + 100ms, {});
+  const auto record = std::filesystem::path(f.options.directory) /
+                      (object_detail::Digest(Access().scope) + ".response." +
+                       run.Id() + ".json");
+  const auto partial = ForegroundText().text;
+  bool published = false;
+  // The first put has no text. Cancel after the checkpoint installs the
+  // second record, while the test worker is withholding its receipt.
+  run.BindCancellation(Clock::now() + 5s, [&] {
+    std::ifstream input(record);
+    const std::string contents((std::istreambuf_iterator<char>(input)), {});
+    published = contents.find(partial) != std::string::npos;
+    return published;
+  });
   const auto checkpoint = run.Checkpoint();
-  Q4T_CHECK(!checkpoint.ok() && checkpoint.commit_unknown);
+  Q4T_CHECK(published && !checkpoint.ok() && checkpoint.commit_unknown);
   run.BindCancellation(Clock::now() + 5s, {});
   Q4T_CHECK(Ok(run.CloseUnfinished()));
   Q4T_CHECK(Wait([&] { return jobs.Health().foreground_owned == 0; }));

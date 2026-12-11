@@ -139,6 +139,24 @@ class ClientContracts(unittest.TestCase):
             with self.subTest(field=field, changes=changes), self.assertRaises(client.ProtocolError):
                 read({**usage, field: changes})
 
+    def test_preparation_and_thinking_usage_in_json_and_sse(self):
+        fixture = Path(__file__).resolve().parents[2] / "tests/fixtures/chat_usage_accounting.json"
+        cases = json.loads(fixture.read_bytes())
+        response = whole(dict(role="assistant", content="ok"), "stop")
+        events = [chunk(dict(role="assistant", content="ok")), chunk({}, "stop")]
+        def read_json(usage):
+            return client.read_json(io.BytesIO(json.dumps(dict(response, usage=usage)).encode()))
+        def read_sse(usage):
+            end = dict(events[-1], choices=[], usage=usage)
+            return client.read_sse(io.BytesIO(b"".join(frame(e) for e in [*events, end])
+                                              + b"data: [DONE]\n\n"))
+        for read in (read_json, read_sse):
+            self.assertEqual(read(cases["usage"]).usage, cases["usage"])
+            for group in ("invalid_shape", "inconsistent_counts"):
+                for name, patch in cases[group].items():
+                    with self.subTest(reader=read.__name__, case=name), self.assertRaises(client.ProtocolError):
+                        read({**cases["usage"], **patch})
+
     def test_stream_obfuscation_preserves_tools_usage_and_request_options(self):
         events = [chunk(dict(role="assistant", content=""))]
         events.extend(chunk(delta) for delta in tool_deltas())

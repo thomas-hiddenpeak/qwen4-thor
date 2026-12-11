@@ -101,6 +101,22 @@ test('audio-only usage preserves counts and rejects inconsistent synthesis detai
   ]) assert.throws(() => read({ ...counts, ...change }), ProtocolError);
 });
 
+test('preparation and thinking usage in JSON and SSE', () => {
+  const fixture = new URL('../../../tests/fixtures/chat_usage_accounting.json', import.meta.url);
+  const cases = JSON.parse(readFileSync(fixture, 'utf8'));
+  const readJson = usage => parseJsonWire(Buffer.from(JSON.stringify({ ...jsonResponse(), usage }))).result;
+  const readSse = usage => {
+    const frames = streamEvents();
+    frames.at(-1).usage = usage;
+    return parseSseWire(encode(frames)).result;
+  };
+  for (const read of [readJson, readSse]) {
+    assert.deepEqual(read(cases.usage).usage, cases.usage);
+    for (const [name, patch] of Object.entries({ ...cases.invalid_shape, ...cases.inconsistent_counts }))
+      assert.throws(() => read({ ...cases.usage, ...patch }), ProtocolError, name);
+  }
+});
+
 function client(bytes, { status = 200, stream = false, timeoutMs = 5000, apiKey } = {}) {
   const requests = [];
   return { requests, api: new ChatClient(OpenAI, { timeoutMs, apiKey,

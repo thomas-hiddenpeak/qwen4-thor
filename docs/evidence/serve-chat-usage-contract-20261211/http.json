@@ -1,0 +1,216 @@
+{
+  "http_records": {
+    "original/wav": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "4addeccd7f8ec820d27d5018a448b132a76b58db0f2ddeec8d5f23cdc0b18068"
+    },
+    "original/mp3": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "c9075898df6dbe3e2c4eca2052e3b90324056a600192c2643a603e127576c6ff"
+    },
+    "original/replay": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "6fc42e74d7e8bdf0f1b0800b272ddbf8b7fc9f7144af618ffdff53a30798b1bb"
+    },
+    "original/count": {
+      "method": "post",
+      "path": "/v1/responses/input_tokens",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "3d6abaf9f486a3e045b425660d3ec3dd084cab40d535cffca6d3dd6dc8a8cc45"
+    },
+    "original/malformed": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 502,
+      "media": "application/json",
+      "sha256": "39559d32f67ef0e4c55f8a7877bee6e4f17913961a3bfc7c45d06d7ffd2ea7b3"
+    },
+    "original/independent_chat": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "56dd8f93e3496319856ca1d20aae3f03e5b96f30b47da830ff1af1fc944ffa9f"
+    },
+    "catalog/primary/local_exit": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 503,
+      "media": "application/json",
+      "sha256": "bc852a91f3689f711e51b20fa9420f87e6940cce6a1c1752374eb61a11603c55"
+    },
+    "catalog/primary/rpc_error": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 502,
+      "media": "application/json",
+      "sha256": "0a7a568060ae21668cbcc169b5394dc3a603f0142b2b292b3691744ed0ef88d8"
+    },
+    "catalog/primary/healthy_missing": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 400,
+      "media": "application/json",
+      "sha256": "475bd8793ac9152c9e4c55b9e899d757883951cfb01cfef2c8a964527348e9ad"
+    },
+    "catalog/primary/wav": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "d560af2f81247f5d444a31f5fe8501911b4cb6b01f0df111eeddc59a68cdff58"
+    },
+    "catalog/primary/replay": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "60589b2276a04edabbe45413d807fddbbfda84cbe0fde5cf0dde0c8cba3913d3"
+    },
+    "catalog/primary/independent-chat": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "e82ec68881ebd4112984a856154094259dc9e9357aa74890eb4161c20548f520"
+    },
+    "catalog/fallback/local_exit": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 503,
+      "media": "application/json",
+      "sha256": "bc852a91f3689f711e51b20fa9420f87e6940cce6a1c1752374eb61a11603c55"
+    },
+    "catalog/fallback/mp3": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "69aed3ba450489795456ff0f4b05b4519824bf0ee3c6cc77f46688ccbeb1d0b8"
+    },
+    "catalog/fallback/independent-chat": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "35a847d2f4e05529eef96fc64cfd3fd6c4f1b5bfb4d209e7c46652274ef88ace"
+    },
+    "initial harness failure": {
+      "method": "post",
+      "path": "/v1/responses",
+      "status": 502,
+      "media": "application/json",
+      "sha256": "3ac3e4ba73751ba239e5be730a17b5d9cfdded7813462fb3028417a1d29e0ec1"
+    },
+    "managed/fallback/request_tool": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "c0b1324d6a451d6dbd9242090fcb9e344c8aac66b8473c7a889c3ff0fb47dc3b"
+    },
+    "managed/fallback/audio_answer": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "82829d93569781f61cda1848c3067e40d28d627001ad133b921dd168a6b8ac24"
+    },
+    "managed/fallback/peer_models": {
+      "method": "get",
+      "path": "/v1/models",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "7cfb41d757199726c689333ea078deadb00f1e45406b0765a3303eb5ec691f5d"
+    },
+    "managed/primary/request_tool": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "8fe4a1414e9730b1d8f41646e802629463b4561c45aa193a507fd1f861dec819"
+    },
+    "managed/primary/audio_answer": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "4c34abc31251c2f52a89fa8600a7782cd82cb1b0571bda2f27ed653931ffa2c6"
+    },
+    "managed/primary/peer_models": {
+      "method": "get",
+      "path": "/v1/models",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "ddcf9295af91c7fc5af69369be252614b4d3a28849af11852521049740566bb8"
+    },
+    "budget/zero": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "af920c472001f90cf04b9111b4df4d5caadcc1e7535c37af6eb4c9d70d63b3b8"
+    },
+    "budget/sixteen": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "cd34b1a0bb5d705ac34926b16241c2528d1f2330bdef31a17d98e82e4f37c4cd"
+    },
+    "budget/one-hidden": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "text/event-stream",
+      "sha256": "c411c2aaf099189912a17afa6f6b0f914ee7e154f58f801eb083410d088e9a84"
+    },
+    "budget/natural": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "text/event-stream",
+      "sha256": "b00ec240568ab8dfb7275562c00764c1f6e39e012ca701b6a7a8274a3ec62d8d"
+    },
+    "budget/unbudgeted": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "9ce9f9d204d12b44a2038fda1d281d213209d2c53e38b4691a333949aad84742"
+    },
+    "budget/null-budget": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "b46d11d8cc957bf37a220d929c2ebe2ac83f09f636c75501480bb613e2a2d925"
+    },
+    "speech/python-zh": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "9745903fce2bab3e874d9e4d998fcde5e6fbcfccda628db5aa3a4d92b34f0798"
+    },
+    "speech/silence": {
+      "method": "post",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "media": "application/json",
+      "sha256": "f47bb2d3273423413d6756a82f4018d3035fb033ae46a986fbac83e22cc15b35"
+    }
+  },
+  "chat_replies_per_reader": 15,
+  "sse_replies": 2
+}
