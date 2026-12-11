@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Thor 在 rev748 登记配额包时，显式迁移因策略版本列表增长而被拒绝，原事务未写入意图。容量验收与发行现在共用同一份配额扩展校验。主包和回退包的真实记录均允许显式升级，均拒绝隐式升级、自动跨版及回退到缺少这组能力的旧包。两份新包之间的自动回退许可摘要与原件一致。已通过 87 项 CPU 检查，设备登记在独立回执中核对。[迁移回放](evidence/serve-quota-profile-migration-20261211/migration.json)
+
 六版官方 SDK 均通过本机 HTTP 读出真实 Chat 回包中的转写用量和流式思考预算，共 12 次回放。PR #428 的 push 检查在前台 Responses 检查点用例失败。用例现在等到第二次写入包含部分输出才中断回执。Thor 上 4 个相关用例连续 3 轮通过，设备发行仍待验。[回放结果](evidence/serve-chat-usage-contract-20261211/official-usage.json) · [CI 失败和复验](evidence/serve-chat-usage-contract-20261211/checkpoint-ci.json)
 
 Chat 的转写用量和思考预算已加入 JSON、SSE 与已存储 Chat 的公开声明。Python 和 JavaScript 客户端均校验音频明细、转写与合成的合计，以及多选项的思考预算。30 份历史 HTTP 回包通过对应路由校验，其中 15 份 Chat 由两套客户端逐份复读。141 项针对性测试通过。随包登记另行核验。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
