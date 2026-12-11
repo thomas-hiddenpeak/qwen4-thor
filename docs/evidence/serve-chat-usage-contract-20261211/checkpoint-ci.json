@@ -1,0 +1,30 @@
+{
+  "source": "c4aed2ce4018a0f83309415a7bac65f4f1e2225713dee179f3df1fd4d6d5dd06",
+  "model_starts": 0,
+  "tests": 4,
+  "runs": 3,
+  "strict_samples": 4,
+  "reaped": true,
+  "failed_push_job": "https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48692543354/job/149671373714",
+  "failed_case": "responses_foreground_unknown_checkpoint_preserves_partial_output",
+  "failed_observation": "Expected failed response with the checkpoint text after a 100 ms timeout.",
+  "changed_wait": "Cancellation observes the second object write with the checkpoint text; independent timeout 5 s.",
+  "cases": [
+    "responses_foreground_unknown_begin_is_closed_without_model_execution",
+    "responses_foreground_unknown_success_preserves_committed_result",
+    "responses_foreground_unknown_checkpoint_preserves_partial_output",
+    "responses_foreground_close_failure_transfers_only_after_cleanup"
+  ],
+  "pass_logs_sha256": [
+    "e4331099a63030eb94bc8024daa2adae02f98222e635c5d4ed14d9deb61c4a59",
+    "e4331099a63030eb94bc8024daa2adae02f98222e635c5d4ed14d9deb61c4a59",
+    "e4331099a63030eb94bc8024daa2adae02f98222e635c5d4ed14d9deb61c4a59"
+  ],
+  "lease_exit_sha256": "253641c22cf6e743b325051bceb8179c87e6a9c440a30345a47424566534f8d3",
+  "build": {
+    "source": "c4aed2ce4018a0f83309415a7bac65f4f1e2225713dee179f3df1fd4d6d5dd06",
+    "previous": "a2a0710b40f8f6114d88cfa2a537e6a1484753fa136268c35afb2c913449ae15",
+    "compiled": "1b9a85904c0a544d45695d68cbcaf656f5e21dc2817801f382842d55efae1b78",
+    "unchanged_native_inputs": true
+  }
+}

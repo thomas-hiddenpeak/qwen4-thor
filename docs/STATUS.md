@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+六版官方 SDK 均通过本机 HTTP 读出真实 Chat 回包中的转写用量和流式思考预算，共 12 次回放。PR #428 的 push 检查在前台 Responses 检查点用例失败。用例现在等到第二次写入包含部分输出才中断回执。Thor 上 4 个相关用例连续 3 轮通过，设备发行仍待验。[回放结果](evidence/serve-chat-usage-contract-20261211/official-usage.json) · [CI 失败和复验](evidence/serve-chat-usage-contract-20261211/checkpoint-ci.json)
+
 Chat 的转写用量和思考预算已加入 JSON、SSE 与已存储 Chat 的公开声明。Python 和 JavaScript 客户端均校验音频明细、转写与合成的合计，以及多选项的思考预算。30 份历史 HTTP 回包通过对应路由校验，其中 15 份 Chat 由两套客户端逐份复读。141 项针对性测试通过。随包登记另行核验。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
 
 两份 MCP 音频发行包已通过受管服务短验。Node 6.34 和 7.47 各从原生网关请求一次项目工具，读取 134,570 字节的授权录音，并携原调用 ID 回填。两个模型均从录音答出“交易”，各计 355 token，其中 55 个为音频 token。第二个客户都能查询模型列表，停服后进程与端口已释放。设备登记仍为 rev748。[六份原始回包与包身份](evidence/serve-mcp-audio-results-20261211/managed.json)

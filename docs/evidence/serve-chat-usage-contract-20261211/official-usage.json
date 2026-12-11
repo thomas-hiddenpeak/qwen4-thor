@@ -1,0 +1,61 @@
+{
+  "records": {
+    "python-2.8.1": [
+      "chat.completions.create",
+      "chat.completions.stream/final completion"
+    ],
+    "python-2.33.0": [
+      "chat.completions.create",
+      "chat.completions.stream/final completion"
+    ],
+    "python-3.42.1": [
+      "chat.completions.create",
+      "chat.completions.stream/final completion"
+    ],
+    "python-3.55.1": [
+      "chat.completions.create",
+      "chat.completions.stream/final completion"
+    ],
+    "node-6.34.0": [
+      "chat.completions.create",
+      "chat.completions.stream/final completion"
+    ],
+    "node-7.47.0": [
+      "chat.completions.create",
+      "chat.completions.stream/final completion"
+    ]
+  },
+  "requests": 12,
+  "model_starts": 0,
+  "audio_wire_sha256": "4c34abc31251c2f52a89fa8600a7782cd82cb1b0571bda2f27ed653931ffa2c6",
+  "thinking_wire_sha256": "c411c2aaf099189912a17afa6f6b0f914ee7e154f58f801eb083410d088e9a84",
+  "observed_usage": {
+    "audio": {
+      "prompt_tokens": 342,
+      "completion_tokens": 13,
+      "total_tokens": 355,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 55
+      },
+      "q4t_audio_preparation": {
+        "input_tokens": 70,
+        "output_tokens": 11,
+        "audio_tokens": 55
+      }
+    },
+    "thinking": {
+      "prompt_tokens": 55,
+      "completion_tokens": 11,
+      "total_tokens": 66,
+      "completion_tokens_details": {
+        "reasoning_tokens": 4
+      },
+      "q4t_thinking_budget": {
+        "limit": 1,
+        "consumed": 1,
+        "forced_closure_tokens": 3
+      }
+    }
+  }
+}
