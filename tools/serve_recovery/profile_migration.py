@@ -615,6 +615,18 @@ def explicit_extension(previous, target):
         previous = dict(previous, chatkit=new_browser)
     old_video = old_file.get('native_video', {})
     new_video = new_file.get('native_video', {})
+    # The stopped upgrade adds exactly the containers and codecs exercised by
+    # the video qualification. All other decoder and admission fields stay bound.
+    containers = ['mp4', 'webm']
+    codecs = ['h264', 'vp8', 'vp9', 'quicktime-raw-argb']
+    if (old_video.get('profile') == 'q4t-native-video-input-v1'
+            and old_video.get('input_type') == 'input_file'
+            and old_video.get('containers') == containers and old_video.get('codecs') == codecs
+            and new_video.get('codecs') == [*codecs, 'hevc', 'av1']):
+        upgraded = dict(old_video, containers=[*containers, 'mov'], codecs=[*codecs, 'hevc', 'av1'])
+        if not package.same_json(dict(old_file, native_video=upgraded), new_file):
+            return False
+        previous = dict(previous, file_inputs=new_file)
     if ('graphics_modes' in new_video.get('active_track_composition', {})
             and 'graphics_modes' not in old_video.get('active_track_composition', {})):
         if 'active_track_composition' not in old_video or 'codecs' not in old_video:

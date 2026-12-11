@@ -47,6 +47,29 @@ class OutboundSipHistoryTests(unittest.TestCase):
                 live.format_for(dict(live=fields), evidence)
 
 
+class NativeVideoCodecMigrationTests(unittest.TestCase):
+    def test_native_video_codec_extension_preserves_the_qualified_file_policy(self):
+        base = dict(profile='q4t-native-video-input-v1', input_type='input_file',
+                    codecs=['h264', 'vp8', 'vp9', 'quicktime-raw-argb'],
+                    containers=['mp4', 'webm'], decoder_compiled=True,
+                    core_readiness_dependency=False)
+        updated = dict(base, codecs=[*base['codecs'], 'hevc', 'av1'],
+                       containers=[*base['containers'], 'mov'])
+        def contract(video, budget=12):
+            return dict(file_inputs=dict(native_video=video, frame_budget=budget))
+        old, new = contract(base), contract(updated)
+        self.assertTrue(migration.explicit_extension(old, new))
+        self.assertFalse(migration.explicit_extension(new, old))
+        for delta in ({'codecs': updated['codecs'][:-1]}, {'codecs': [*updated['codecs'], 'other']},
+                      {'codecs': list(reversed(updated['codecs']))}, {'containers': ['webm', 'mov']},
+                      {'containers': [*updated['containers'], 'mkv']}, {'decoder_compiled': 1},
+                      {'core_readiness_dependency': True}, {'input_type': 'url'}):
+            with self.subTest(delta=delta):
+                self.assertFalse(migration.explicit_extension(old, contract(dict(updated, **delta))))
+        self.assertFalse(migration.explicit_extension(old, contract(updated, budget=13)))
+        self.assertFalse(migration.explicit_extension(contract(dict(base, profile='other')), new))
+
+
 class MigrationTests(unittest.TestCase):
     def test_client_rate_headers_require_complete_explicit_policy_extension(self):
         from tools.serve_recovery import profile_live_reuse as live
