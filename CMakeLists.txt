@@ -658,6 +658,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/native_responses_stream.cpp
   src/server/responses_websocket.cpp
   src/server/responses_websocket_session.cpp
+  src/server/responses_websocket_steering.cpp
   src/server/chat_response_parser.cpp
   src/server/thinking_budget.cpp
   src/server/text_stop.cpp
@@ -1191,6 +1192,7 @@ if(Q4T_BUILD_TESTS)
   src/server/native_responses_stream.cpp
   src/server/responses_websocket.cpp
   src/server/responses_websocket_session.cpp
+  src/server/responses_websocket_steering.cpp
     tests/server_http_response_test.cpp
     src/server/http_request.cpp
     src/server/websocket.cpp

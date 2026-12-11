@@ -30,7 +30,8 @@ void ChatServer::HandleResponsesWebSocket(int fd,
   limits.message_bytes = limit(client);
   limits.idle = limits.session;
   HttpBodyLease memory(realtime_host_budget_);
-  if (!memory.Acquire(kWebSocketOutputMaximumBytes + (64ULL << 20) +
+  // Reserve the connection history and the bounded backlog of control frames.
+  if (!memory.Acquire(kWebSocketOutputMaximumBytes + (96ULL << 20) +
                       limits.message_bytes)) {
     detail::SendError(fd, 503, "WebSocket memory unavailable", {},
                       "memory_pressure");

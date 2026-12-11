@@ -29,35 +29,79 @@ class ResponsesWebSocketSession {
   bool Message(WebSocketOpcode opcode, std::string_view message);
   bool Tick();
   bool Ready() const {
-    return deferred_error_.empty() && !stopped_ && !expiring_;
+    return notices_.empty() && !incoming_ && !stopped_ && !expiring_;
   }
   void Expire();
-  bool Expired() const { return expiry_reported_ && deferred_error_.empty(); }
+  bool Expired() const { return expiry_reported_ && notices_.empty(); }
   void Stop();
 
  private:
+  struct Submission {
+    Submission(HttpBodyBudget& inputs, HttpBodyBudget& local)
+        : global(inputs), bytes(local) {}
+    HttpBodyLease global, bytes;
+    ResponsesSteerInput value;
+  };
+  struct Target : std::enable_shared_from_this<Target> {
+    Target(HttpBodyBudget& global, HttpBodyBudget& local)
+        : required_global(global), required_bytes(local) {}
+    enum class Phase { kStarting, kRunning, kAuto, kTools, kClosed };
+    std::mutex mutex;
+    std::string id, lane;
+    int64_t sequence = 0;
+    bool steerable = false;
+    Phase phase = Phase::kStarting;
+    HttpBodyLease required_global, required_bytes;
+    io::Json required;
+    std::vector<std::shared_ptr<Submission>> owned;
+  };
   struct Pending {
     Pending(HttpBodyBudget& inputs, HttpBodyBudget& local)
         : bytes(inputs), local_bytes(local) {}
     HttpBodyLease bytes, local_bytes;
     std::string body, lane, previous;
+    std::shared_ptr<Target> parent;
+    std::vector<std::shared_ptr<Submission>> inherited;
   };
   struct Active {
     std::shared_ptr<RequestControl> control;
+    std::shared_ptr<Pending> work;
+    std::shared_ptr<Target> target;
     std::future<ObjectReply> finished;
   };
+  bool Notice(io::Json event);
   bool Reject(const ObjectReply& reply, std::string_view lane);
+  ObjectReply MakeWork(std::string lane, const io::Json& request,
+                       std::shared_ptr<Pending>* result);
+  bool SubmitSteer();
+  bool ApplySteers(Pending& work, const std::shared_ptr<Target>& target,
+                   io::Json request);
+  bool Finish(Active& task, const ObjectReply& reply);
+  bool ReturnOwned(Target& target,
+                   std::vector<std::shared_ptr<Submission>>& owned);
+  bool Deliver(Target& target, io::Json event, RequestControl* control);
+  ObjectReply NativeEvent(Pending& work, Target& target, const io::Json& event,
+                          ResponsesWebSocketHistory& history,
+                          RequestControl& control);
   void CancelPending();
-  ObjectReply Execute(const Pending&, const std::shared_ptr<RequestControl>&,
+  ObjectReply Execute(Pending&, Target&, const std::shared_ptr<RequestControl>&,
                       ResponsesWebSocketHistory history);
   WebSocketOutput& output_;
   HttpBodyBudget& inputs_;
   ResponsesWebSocketBackend backend_;
   HttpBodyBudget queued_bytes_{32ULL << 20};
+  HttpBodyBudget steer_bytes_{8ULL << 20};
   std::set<std::string> lanes_;
-  std::deque<std::unique_ptr<Pending>> pending_;
+  std::deque<std::shared_ptr<Pending>> pending_;
   std::map<std::string, Active> active_;
-  std::string deferred_error_;
+  std::deque<std::string> notices_;
+  size_t notice_bytes_ = 0;
+  std::shared_ptr<Submission> incoming_;
+  bool incoming_valid_ = false, incoming_capacity_ = false;
+  int64_t unknown_sequence_ = 0;
+  std::mutex index_mutex_;
+  std::map<std::string, std::weak_ptr<Target>> index_;
+  std::map<std::string, std::shared_ptr<Target>> latest_;
   bool stopped_ = false, expiring_ = false, expiry_reported_ = false;
   HttpBodyBudget cache_budget_{64ULL << 20};
   std::mutex cache_mutex_;

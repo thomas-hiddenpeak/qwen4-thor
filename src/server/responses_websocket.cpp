@@ -25,14 +25,19 @@ void Tag(Json* event, std::string_view lane) {
 }
 }  // namespace
 
-ObjectReply ParseResponsesWebSocketCreate(std::string_view message,
-                                          ResponsesWebSocketCreate* create) {
+ObjectReply ParseResponsesWebSocketCommand(std::string_view message,
+                                           ResponsesWebSocketCommand* create) {
   *create = {};
   Json body;
   if (!io::ParseJson(std::string(message), &body, true,
                      kApplicationJsonLimits) ||
       !body.IsObject())
     return Invalid("invalid_json", "event", "Expected a JSON event object");
+  if (body.GetString("type") == "response.steer") {
+    if (!ParseResponsesSteer(std::move(body), &create->steer.emplace()))
+      return Invalid("invalid_input", "input", "Invalid steering event");
+    return {};
+  }
   if (const auto* lane = body.Find("stream_id")) {
     if (!ValidLane(*lane))
       return Invalid("invalid_stream_id", "stream_id",
@@ -40,7 +45,8 @@ ObjectReply ParseResponsesWebSocketCreate(std::string_view message,
     create->lane = lane->str;
   }
   if (body.GetString("type") != "response.create")
-    return Invalid("invalid_request", "type", "Expected response.create");
+    return Invalid("invalid_request", "type",
+                   "Expected response.create or response.steer");
   for (const auto* field : {"stream", "background"})
     if (body.Has(field))
       return Invalid("invalid_request", field,

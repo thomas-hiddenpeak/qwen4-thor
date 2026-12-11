@@ -1,0 +1,54 @@
+{
+  "status": "targeted_CPU_PASS",
+  "source_base": "2db32da138241cec678e7d19f4aca99be58ba476",
+  "build": {
+    "program": "7bf2c4b29830aab8264e32a19f706e529e35de5609e7d0c7fc7974324d999e99",
+    "native_ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "host_test": "f0203586e7cc2866ed6b1b005d9ec7af714ca3f2e0da9bab4b405ddad5d61800",
+    "source_manifest": "52d78efe568248be0b8c42edb37dea6e5420609ed388444e463f0d541b84c268",
+    "inputs": 1131
+  },
+  "host_platform": "Jetson AGX Thor",
+  "cases": [
+    "responses_state_stateless_path_does_not_touch_storage",
+    "responses_websocket_stateless_lineage_is_scoped_and_connection_local",
+    "native_responses_actual_output_uses_no_socket_and_waits_for_seal",
+    "native_responses_finite_errors_keep_status_without_fake_events",
+    "live_responses_execution_uses_online_admission_and_real_stream_once",
+    "live_responses_execution_protects_owner_body_quota_and_known_errors",
+    "live_responses_execution_partial_drain_and_output_loss_never_replay",
+    "websocket_handshake_rfc_example_and_canonical_keys",
+    "websocket_handshake_rejects_transport_ambiguity",
+    "responses_websocket_steer_preserves_user_input_and_rejections",
+    "responses_websocket_steer_requires_real_client_results",
+    "responses_websocket_steer_commits_automatic_successor",
+    "responses_websocket_steer_waits_for_explicit_tool_results",
+    "responses_websocket_steer_refused_successor_returns_original_input",
+    "responses_websocket_steer_returns_waiting_input_before_expiry",
+    "responses_websocket_steer_keeps_slow_socket_drainable",
+    "responses_websocket_create_preserves_native_contract_and_warmup",
+    "responses_websocket_orders_lanes_and_scopes_recoverable_errors",
+    "responses_websocket_bounds_names_and_reports_expiry_after_cancellation"
+  ],
+  "passed": 19,
+  "test_log_sha256": "ef081976d056967674090dab8689ff3651c3c635e59e1afe7060d67f8d87f0c1",
+  "original_regression": {
+    "passed": 17,
+    "failed": 1,
+    "case": "responses_websocket_orders_lanes_and_scopes_recoverable_errors",
+    "observed": "Native non-steering event sequence 4 was overwritten",
+    "retained_log_sha256": "858f929a4e637792337ec1b4fd4899cfa57e86ae78bf936b7cc238c98cdb0e96"
+  },
+  "real_model_qualified": false,
+  "inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 248,
+    "native_routes": 410,
+    "reviewed_source_anchors": 1433,
+    "mutation_checks": 41,
+    "errors": []
+  }
+}

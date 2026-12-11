@@ -746,6 +746,7 @@ set(protocol_inputs
   include/q4t/server/live_responses_execution.h
   include/q4t/server/responses_websocket.h
   include/q4t/server/responses_websocket_session.h
+  include/q4t/server/responses_websocket_steering.h
   include/q4t/server/live_responses_delegate.h
   include/q4t/server/live_decision_items.h
   include/q4t/server/live_decision_execution.h
@@ -950,6 +951,7 @@ set(protocol_inputs
   src/server/native_responses_stream.cpp
   src/server/responses_websocket.cpp
   src/server/responses_websocket_session.cpp
+  src/server/responses_websocket_steering.cpp
   include/q4t/server/http_request.h
   include/q4t/server/websocket.h
   include/q4t/server/websocket_protocol.h

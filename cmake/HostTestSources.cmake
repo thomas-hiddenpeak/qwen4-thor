@@ -595,6 +595,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/native_responses_stream.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_websocket.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_websocket_session.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_websocket_steering.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_native_responses_stream_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_chat_contract_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_chat_message_profile_test.cpp

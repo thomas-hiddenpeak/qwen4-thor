@@ -28887,7 +28887,7 @@
       "A12",
       "N01"
     ],
-    "state": "native_create_device_qualified_pending_steering_and_release",
+    "state": "native_create_device_qualified_and_steering_CPU_verified",
     "endpoint": "GET /v1/responses (WebSocket upgrade)",
     "ordinary_http_method_count_change": 0,
     "qualified": [
@@ -28898,15 +28898,17 @@
       "generated route contract and optional nginx configuration",
       "official sync and async Python 3.55.1 and Node 7.47.0 over native TLS",
       "store=false warmup, same-connection tool output on a fork, isolation on reconnect",
-      "native and optional nginx bidirectional frames with simultaneous HTTP POST"
+      "native and optional nginx bidirectional frames with simultaneous HTTP POST",
+      "CPU steering acceptance, automatic and explicit successor commit, pending tool results, uncommitted return, expiry and slow peer"
     ],
     "remaining": [
-      "response.steer acceptance, pending, successor and return of uncommitted input",
+      "true native TLS SDK steering with an automatic successor and a saved external tool result",
       "independent packaged rollback and operator handoff"
     ],
     "evidence": [
       "docs/evidence/serve-responses-websocket-20261211/cpu.json",
-      "docs/evidence/serve-responses-websocket-20261211/native-tls-sdk.json"
+      "docs/evidence/serve-responses-websocket-20261211/native-tls-sdk.json",
+      "docs/evidence/serve-responses-websocket-20261211/steering-cpu.json"
     ],
     "reference": "https://developers.openai.com/api/docs/guides/websocket-mode"
   }

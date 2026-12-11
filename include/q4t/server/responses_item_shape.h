@@ -8,6 +8,9 @@
 
 namespace q4t::server {
 enum class ResponsesItemShape { kInput, kOutput, kConversation };
+// Returns the client result type for a call that requires an external answer.
+// Hosted calls and ordinary message output have no client result.
+std::string ResponsesClientResultType(const io::Json& call);
 enum class MultiAgentShape {
   kConfiguration, kInputCall, kInputResult, kOutputCall, kOutputResult, kOutputMessage
 };
