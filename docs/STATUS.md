@@ -1,12 +1,10 @@
 # 当前状态（2026-12-12）
 
-签封后的只读检查现可核对冻结源码与两份实际封包。原实测包各报告同一份过期消息声明，最终两包各通过 11 份声明的比对。 [设备包对照](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
+Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手混合正文与拒答、存储读回及工具回填。受管服务的 JSON 和 SSE 均答出验收时的发行号 762。消息声明修正后复核了 14 个原请求及 28 个畸形输入；登记保留停止意图和 13 份客户与恢复状态。 [设备回执](evidence/serve-chat-uploads-release-20261212/issued.json) · [业务实测与封包修正](evidence/serve-chat-uploads-release-20261212/README.md) · [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439)
 
-两份受管服务已通过 24 个请求与 6 次生成。阶段预检发现旧的独立消息声明仍误拒合法的助手混合历史，现已修正两份候选包。14 个真实请求与 28 个畸形反例验证了声明，最终包均通过停止态管理检查。设备登记仍为 rev762。 [实测清单与最终清单的对应](evidence/serve-chat-uploads-release-20261212/schema-correction.json)
+两套程序各有两档容量资格。四组容量与两个受管服务合计 6 次成功启动、14 次生成、64 个公开请求；首次 NVML 超时中止单列记录。发布预检可在模型启动前指出哪一份随包声明偏离冻结源码。 [容量与业务](evidence/serve-chat-uploads-release-20261212/README.md) · [签封校验](evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json)
 
-Chat 历史与分块上传综合候选已通过双包的四组 Thor 容量业务，8 次生成、40 个公开请求。各自的恢复记录绑定实测程序、模板和原有前驱；设备登记仍为 rev762。下一步核对正式服务入口、阶段 CI 和停止态登记。 [业务范围与原始回包](evidence/serve-chat-uploads-release-20261212/README.md)
-
-已冻结单 Thor 常规部署基线 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，从 rev760 重做这次升级须使用随本次交接保留的独立管理入口。下一次运行时综合发行可独立排期。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
+上一版单 Thor 常规部署基线为 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，已交接的独立管理入口曾完成 rev760 到 rev762 的实际事务。rev764 随包管理器也已核对这条显式迁移。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
 
 Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持通过 Responses 提交 HEVC Main 和 AV1。实机共 6 次模型启动，12 次生成均读对了首尾颜色。登记时服务意图为停止，13 份客户与恢复状态核对一致。 [登记与操作入口](evidence/serve-video-software-codecs-20261211/issued.json) · [实测输入与复核](evidence/serve-video-software-codecs-20261211/README.md) · [随包业务](evidence/serve-video-software-codecs-20261211/managed.json)
 
@@ -2863,13 +2861,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev762**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev762 发行回执](evidence/serve-video-software-codecs-20261211/issued.json)
+本机登记的发行版本为 **rev764**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev764 发行回执](evidence/serve-chat-uploads-release-20261212/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3` |
-| 回退服务包清单 | `621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a` |
-| 默认引擎 | `9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe` |
+| 主服务包清单 | `fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c` |
+| 回退服务包清单 | `b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf` |
+| 默认引擎 | `64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 

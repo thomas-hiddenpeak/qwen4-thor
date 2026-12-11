@@ -1,7 +1,7 @@
 {
   "level": 2,
-  "scope": "Sealed native operator, exact program reuse across a standalone message schema repair, stopped init/check/status, and registration preflight.",
-  "verify": "docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py",
+  "scope": "Grouped stopped registration, paired managed programs, corrected schema, preserved state and operator handoff.",
+  "verify": "docs/evidence/serve-chat-uploads-release-20261212/registration/verify.py",
   "inputs": {
     "tools/serve_recovery/profile_live_reuse.py": "38ec12dd8880d6ef886d485f6ba7b0fbcc15a3679e822cc7cb0f6740fee9662b",
     "tools/serve_recovery/profile_acceptance.py": "2565c55060bd6107fd3604224c78ab60f05dc8ee04552d76425a2c55a7eea2ac",
@@ -31,10 +31,14 @@
     "docs/evidence/serve-chat-uploads-release-20261212/preflight.json": "91f8370ef3234d7f559f9edc2fc74032180f25fdaba72744714175911e97f08a",
     "docs/evidence/serve-chat-uploads-release-20261212/capacity.http.json.gz": "85c5372f5e56e5ff90591f38b8eacee4a488481fe3b2817e88507c5532a8ccc7",
     "docs/evidence/serve-chat-uploads-release-20261212/lease.json": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a",
-    "docs/evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json": "5ccc76b83b76379657e523ac5b5d54b855fb01d8865abe440e8976d27d80631b"
+    "docs/evidence/serve-chat-uploads-release-20261212/registration/seal-preflight.json": "5ccc76b83b76379657e523ac5b5d54b855fb01d8865abe440e8976d27d80631b",
+    "docs/evidence/serve-chat-uploads-release-20261212/issued.json": "b4b47997fd0e15212c6dd88425670e77f7ec63b9b6b12ccf588a8f3d9aa31c48",
+    "docs/evidence/serve-chat-uploads-release-20261212/registration/verify.py": "99bbff156234d602503284451617888a4562ade6708c1f98e175c6990b738a0c",
+    "docs/evidence/serve-chat-uploads-release-20261212/registration/lease.json": "6495509088326c7bfaddd0c11f88355dd9816bf862fa386640e38d34564ec543",
+    "docs/evidence/serve-chat-uploads-release-20261212/registration/retention-profile.json": "b82bee7f6bc5bb0d78bc9c4deb36589889659b40b4d6df56a9ae441f052b00c2"
   },
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/serve-chat-uploads-release-20261212/managed-lease.json"
+    "record": "docs/evidence/serve-chat-uploads-release-20261212/registration/lease.json"
   }
 }

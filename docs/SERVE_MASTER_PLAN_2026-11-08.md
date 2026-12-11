@@ -1,6 +1,8 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
-已冻结单 Thor 常规部署基线 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，从 rev760 重做这次升级须使用随本次交接保留的独立管理入口。下一次运行时综合发行可独立排期。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
+Thor 已登记 rev764。主包、独立回退包均提供分块上传、助手混合正文与拒答、存储读回及工具回填。受管服务的 JSON 和 SSE 均答出验收时的发行号 762。消息声明修正后复核了 14 个原请求及 28 个畸形输入；登记保留停止意图和 13 份客户与恢复状态。 [设备回执](evidence/serve-chat-uploads-release-20261212/issued.json) · [业务实测与封包修正](evidence/serve-chat-uploads-release-20261212/README.md) · [完整 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48885749439)
+
+上一版单 Thor 常规部署基线为 rev762。已修复阻塞 rev760 升级的视频声明迁移问题，已核对原生 TLS、Chat 与 Responses 的 JSON/SSE、工具回填、停止和独立回退资格。此部署范围当前没有已知阻塞。主线按变更风险合入，已交接的独立管理入口曾完成 rev760 到 rev762 的实际事务。rev764 随包管理器也已核对这条显式迁移。 [有限队列](DELIVERY_QUEUE_2026-12-12.md) · [实际登记](evidence/serve-video-software-codecs-20261211/issued.json)
 
 Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持通过 Responses 提交 HEVC Main 和 AV1。实机共 6 次模型启动，12 次生成均读对了首尾颜色。登记时服务意图为停止，13 份客户与恢复状态核对一致。 [登记与操作入口](evidence/serve-video-software-codecs-20261211/issued.json) · [实测输入与复核](evidence/serve-video-software-codecs-20261211/README.md) · [随包业务](evidence/serve-video-software-codecs-20261211/managed.json)
 

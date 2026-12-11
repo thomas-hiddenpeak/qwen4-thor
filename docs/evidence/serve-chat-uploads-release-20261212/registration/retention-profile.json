@@ -1,0 +1,123 @@
+{
+  "inventory": {
+    "retention_status_sha256": "41ae1986b5f962fdf8ac531b55374905db715a6128700dfff57fc7b7dd946cb9",
+    "versions": 18,
+    "root_is_primary": 18,
+    "distinct_primary_fallback_manifests": 36,
+    "plan_window_seconds": 572,
+    "apply_window_seconds": 592,
+    "capacity_members": 72,
+    "distinct_capacity_files": 44,
+    "per_inventory_bytes": 425961835,
+    "unique_bytes": 260739803,
+    "digest_list_sha256": "59cd24c780c688b5628edd6528cac6574596a1d61a08512eb641f0f6c2bb8956"
+  },
+  "sample": {
+    "cycle": "3c2a6a05-fc7d-49ca-bd56-cdc502e0b614",
+    "archive_sha256": "0c532ef5d7ad96a51334f31832065bac75e4a84468cb0a45df65f39f3d49ffa0",
+    "source_version_contract": "edb39f72f5bc282e3c505f56801e4c10dcd547ceecadb0f64aca34f790fd7d4f",
+    "mode": "one archived version registration, in-process deterministic CPU profiler",
+    "elapsed_seconds": 47.299,
+    "bundle_calls": [
+      {
+        "manifest": "8715eec139d7f4d496bb9e3caf37f6a00d06391e49396732de9f571e6a6cf8f7",
+        "seconds": 40.184
+      },
+      {
+        "manifest": "1715741b94eee6ebc65ccf4f226fec486a7ef11fce669a7e1536d968e5b00f29",
+        "seconds": 3.999
+      },
+      {
+        "manifest": "1715741b94eee6ebc65ccf4f226fec486a7ef11fce669a7e1536d968e5b00f29",
+        "seconds": 1.096
+      }
+    ],
+    "top_publication_functions": [
+      {
+        "module": "tools/serve_recovery/version_registration.py",
+        "function": "intent",
+        "calls": 1,
+        "own_seconds": 0.004,
+        "inclusive_seconds": 47.299
+      },
+      {
+        "module": "tools/serve_recovery/version_registration.py",
+        "function": "qualified_intent",
+        "calls": 1,
+        "own_seconds": 0.0,
+        "inclusive_seconds": 47.294
+      },
+      {
+        "module": "tools/serve_recovery/version_contract.py",
+        "function": "verified_qualification",
+        "calls": 1,
+        "own_seconds": 0.0,
+        "inclusive_seconds": 47.294
+      },
+      {
+        "module": "tools/serve_recovery/version_contract.py",
+        "function": "qualify",
+        "calls": 1,
+        "own_seconds": 0.0,
+        "inclusive_seconds": 47.292
+      },
+      {
+        "module": "tools/serve_recovery/version_contract.py",
+        "function": "payload",
+        "calls": 3,
+        "own_seconds": 0.001,
+        "inclusive_seconds": 46.089
+      },
+      {
+        "module": "tools/serve_recovery/model_content.py",
+        "function": "verify",
+        "calls": 3,
+        "own_seconds": 0.0,
+        "inclusive_seconds": 45.279
+      },
+      {
+        "module": "tools/serve_recovery/bundle.py",
+        "function": "_verify",
+        "calls": 3,
+        "own_seconds": 0.003,
+        "inclusive_seconds": 45.274
+      },
+      {
+        "module": "tools/serve_recovery/bundle.py",
+        "function": "verify",
+        "calls": 3,
+        "own_seconds": 0.0,
+        "inclusive_seconds": 45.274
+      },
+      {
+        "module": "tools/serve_recovery/profile_evidence.py",
+        "function": "validate",
+        "calls": 10,
+        "own_seconds": 0.002,
+        "inclusive_seconds": 44.479
+      },
+      {
+        "module": "tools/serve_recovery/profile_bundle.py",
+        "function": "verify",
+        "calls": 3,
+        "own_seconds": 0.004,
+        "inclusive_seconds": 43.65
+      },
+      {
+        "module": "tools/serve_recovery/profile_bundle.py",
+        "function": "verify_record",
+        "calls": 6,
+        "own_seconds": 0.001,
+        "inclusive_seconds": 43.599
+      },
+      {
+        "module": "tools/serve_recovery/profile_evidence.py",
+        "function": "_validate_live_record",
+        "calls": 10,
+        "own_seconds": 0.001,
+        "inclusive_seconds": 42.114
+      }
+    ],
+    "model_starts": 0
+  }
+}

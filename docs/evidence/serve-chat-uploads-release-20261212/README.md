@@ -19,3 +19,9 @@
 随新包交付的管理器已在两条谱系上验证 rev760 到 rev762 的视频升级。当前登记前驱到候选的显式升级允许保留原容量状态，主包到独立回退包有单独的自动选择资格。执行 `python3 -IB docs/evidence/serve-chat-uploads-release-20261212/verify_delivery.py` 可复核公开回包、受管服务、两包身份和声明修正。 [管理器迁移对照](migrations.json)
 
 通用 `verify-seal` 入口在实际旧主、回退包均识别出遗漏的 `schemas/message.json`，再逐份核对修正包内的 11 份声明。 [实际命令结果](registration/seal-preflight.json)
+
+## 设备登记与交接
+
+rev764 已登记主包和独立回退包。生产状态保留 `STOPPED`，13 份客户与恢复状态相同，停止态登记租约已经释放。复核入口为 `python3 -IB docs/evidence/serve-chat-uploads-release-20261212/registration/verify.py`。24 小时运行入口和冷启动维护计划均通过预检。 [正式登记及操作入口](issued.json) · [停止态租约](registration/lease.json)
+
+只读采样在一个独立 CPU 进程中执行，对象是本次已归档的一份真实版本登记。分析器记录 47.30 秒，其中 42.11 秒在容量资格历史校验内。18 条登记的 72 个容量引用对应 44 份不同文件内容。各函数的包含时间存在重叠。 [归档样本、文件数与调用记录](registration/retention-profile.json)

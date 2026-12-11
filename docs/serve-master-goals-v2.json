@@ -60,6 +60,7 @@
       "acceptance": "官方参考→本地schema→解析→响应逐项可追踪；合法请求实际执行，拒绝不计功能通过",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
@@ -6236,6 +6237,7 @@
         "N05"
       ],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-version-prepare-history-20261205/issued.json",
         "evidence/serve-batch-admission-read-pins-20261205/business.json",
         "evidence/serve-batch-admission-read-pins-20261205/cpu.json",
@@ -10799,6 +10801,7 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/python-sdk.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
@@ -15236,6 +15239,7 @@
         "R03"
       ],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-responses-stream-recovery-20261210/issued.json",
         "evidence/serve-chat-sse-framing-20261208/host-maintenance.json",
         "evidence/serve-chatkit-attachment-projection-20261205/issued.json",
@@ -15346,10 +15350,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 762,
-        "receipt": "evidence/serve-video-software-codecs-20261211/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-video-software-codecs-release-20261211/software-video-operator/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "334b75d4e10d301c3dd625fa1a4687f05d92f353f52b5e8d337bb6e6f9305c71",
+        "revision": 764,
+        "receipt": "evidence/serve-chat-uploads-release-20261212/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "cf6a19b0ae393dfdc0d3d358dbbb7a46cb4db9ae3652a9654ca73b2447b452a2",
         "model_starts": 0,
         "executed": false
       },
@@ -16321,6 +16325,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-stored-tool-wire-20261212/summary.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
@@ -18392,13 +18397,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev762_delivered_remaining_deliveries",
+      "state": "rev764_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-responses-websocket-20261211/issued.json",
@@ -18543,13 +18549,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 762,
+        "revision": 764,
         "state": "STOPPED",
-        "primary_manifest_sha256": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
-        "fallback_manifest_sha256": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
-        "binary_sha256": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+        "primary_manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c",
+        "fallback_manifest_sha256": "b9f1da901b62656e45c036f030596719ff8c77a6ddab722b6ccd367059e6c7bf",
+        "binary_sha256": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-video-software-codecs-20261211/issued.json"
+        "evidence": "evidence/serve-chat-uploads-release-20261212/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21149,6 +21155,15 @@
         "binary_sha256": "95483a97ead7b6a97b63816c6b0b7a72da29cec7a428d359ff06d5bb35edc4a6",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chatkit-feedback-visibility-20261211/issued.json"
+      },
+      "release_revision_762": {
+        "revision": 762,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+        "fallback_manifest_sha256": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+        "binary_sha256": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-video-software-codecs-20261211/issued.json"
       }
     },
     {
@@ -21161,6 +21176,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-chat-uploads-release-20261212/issued.json",
         "evidence/serve-video-software-codecs-20261211/issued.json",
         "evidence/serve-chatkit-feedback-visibility-20261211/issued.json",
         "evidence/serve-responses-websocket-20261211/issued.json",
@@ -21356,27 +21372,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-video-software-codecs-release-20261211/software-video-operator/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "d9148a0b038161740865dada805b5f004f405562cc954a9725896a2bc6ee3e3b",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-video-software-codecs-release-20261211/software-video-operator/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "9c45a0f62b134f2ff9131a17f00219e49845d7e2834efa4adc1b5bbaf6f95fad",
-        "checked_at": "2026-12-11T16:49:28.509417+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "5f2414317ada64f51ae74e31407862617c542302a83db2f108d5af75df8d7ab0",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "dbd9949aaadebb023056565d800696591f62e5af75c6bccf700e8bad2372034f",
+        "checked_at": "2026-12-11T22:33:35.855182+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 762,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-video-software-codecs-release-20261211/software-video-operator/source",
+        "revision": 764,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/chat-uploads-operator/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-video-software-codecs-release-20261211/paired/primary/bundle",
-          "manifest_sha256": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-chat-uploads-release-20261212/schema-qualified/paired/primary/bundle",
+          "manifest_sha256": "fd8b3424b9edb58f44398b8108ce5a4cd1154088a3409432954b82aaa500286c"
         },
-        "source_commit": "c6eb58b853a46e14e233d271cef06fcd9f9ee5f1",
-        "handoff_sha256": "86e8a4e23a41c14e826dd04d4de5044cccbb067305eef7c0c96d014f9c5824a1",
+        "source_commit": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+        "handoff_sha256": "5acd587b53a3418efa2d495c68ca85927f42fea1c62b524fe0ee6814ead48427",
         "source_files": 756,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 43909238784
+          "observed_free_bytes": 35158671360
         }
       },
       "video_affine_detail_20261117": {
@@ -21785,9 +21801,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 762,
-        "receipt": "evidence/serve-video-software-codecs-20261211/issued.json",
-        "plan_sha256": "d9148a0b038161740865dada805b5f004f405562cc954a9725896a2bc6ee3e3b",
+        "revision": 764,
+        "receipt": "evidence/serve-chat-uploads-release-20261212/issued.json",
+        "plan_sha256": "5f2414317ada64f51ae74e31407862617c542302a83db2f108d5af75df8d7ab0",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -21795,7 +21811,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 43909238784
+          "observed_free_bytes": 35158671360
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -22124,7 +22140,7 @@
       "client_quota_migration_20261211": "evidence/serve-quota-profile-migration-20261211/migration.json"
     }
   ],
-  "next_task": "Develop independent changes against registered rev762 using scoped contracts. Escalate a reproducible deployment blocker to targeted device qualification. Consolidate runtime changes in the next integrated release.",
+  "next_task": "Prototype read-only reuse of identical historical capacity evidence on the retained registrations. Local client work can proceed independently on main. Keep the media, pressure, cold-start and user-run stability items open under their actual prerequisites.",
   "next": "以已登记 rev762 并行推进独立源码与局部合同。常规部署回归经复现后进行定向实机验证，下一组需上设备的运行时差异集中发行。其余 Serve 缺口保留在原任务条目。",
   "mcp_audio_result_20261211": {
     "tasks": [
@@ -29123,10 +29139,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 762,
-    "registration": "evidence/serve-video-software-codecs-20261211/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/438",
-    "handoff": "evidence/serve-video-software-codecs-20261211/issued.json",
+    "registered_baseline": 764,
+    "registration": "evidence/serve-chat-uploads-release-20261212/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/450",
+    "handoff": "evidence/serve-chat-uploads-release-20261212/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -29134,6 +29150,9 @@
     },
     "normal_deployment_blockers_observed": [],
     "scope_evidence": [
+      "evidence/serve-chat-uploads-release-20261212/schema-correction.json",
+      "evidence/serve-chat-uploads-release-20261212/managed.json",
+      "evidence/serve-chat-uploads-release-20261212/issued.json",
       "evidence/serve-video-software-codecs-20261211/device.json",
       "evidence/serve-video-software-codecs-20261211/managed.json",
       "evidence/serve-video-software-codecs-20261211/packages.json",
@@ -29158,7 +29177,23 @@
       "capacity_runs": 4,
       "model_requests": 8,
       "http_requests": 40,
-      "stage": "capacity_business_passed_pending_sealed_service_phase_ci_and_registration"
+      "stage": "issued_stopped",
+      "registered_revision": 764,
+      "qualified_source": "f80ccb708f667b6b0faa0ae96d4c127b7880ea79",
+      "managed_record": "evidence/serve-chat-uploads-release-20261212/managed.json",
+      "final_package_correction": "evidence/serve-chat-uploads-release-20261212/schema-correction.json"
+    },
+    "bounded_next": {
+      "scope": "Prototype reuse of the pure historical validation for identical bytes within one read-only registration check; verify changed evidence, program and configuration",
+      "level": "L1 isolated CPU prototype and counterexamples",
+      "evidence": "evidence/serve-chat-uploads-release-20261212/registration/retention-profile.json",
+      "depends_on": [
+        "retained historical registrations",
+        "matching manager source"
+      ],
+      "estimated_engineer_days": 0.5,
+      "blocks_normal_development": false,
+      "device_or_state_change_level": "L2"
     }
   }
 }
