@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+rev752 的两份程序都在 MCP 子进程失效时返回 503，主程序也验明远端目录故障 502 和工具不存在 400。两版 Node SDK 在受管服务完成项目录音工具闭环。四版 Python 与两版 Node SDK 均读到原生 SSE 的真实终态。Python 的 Responses 请求用 `extra_body={"seed": 7}` 发送 q4t 种子，Chat 的 `chat_template_kwargs` 也经 `extra_body` 传入。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
+
 rev750 的主包和回退包都经过原生 TLS 配额短验。六版 SDK 读取 200、429 响应中的身份隔离余量，托管入口复核了真实流式用量结算。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json)
 
 rev748 主包和回退包已实测 ChatKit 浏览器大页和 Node 6.34、7.47 管理读取。浏览器以原始游标续页。管理接口接收的页长上限为 100。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json)
@@ -97,7 +99,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## 按 Responses 事件查客户端行为
 
-逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。49 个标签已有可追溯记录，其中 44 个有原始 SSE 回包。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[当前逐事件 CSV](evidence/serve-responses-interpreter-visibility-20261209/events/combined.csv) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
+逐事件表列出 59 个标准标签在六版 SDK 中的 354 个组合。49 个标签已有可追溯记录，其中 45 个有原始 SSE 回包。损坏录音触发的 `response.failed` 已取得设备原始回包。六版 SDK 通过 24 次本机 HTTP 回放读取 4 条设备流，各自收到 81 帧，所有传输字段相符。每一行列出原始 SSE、已保存的 SDK 事件或持久化日志的来源。尚缺回包的标签保留空证据列。应用按事件类型分派时，可查看旧 Python SDK 的压缩进度类型及 Node 错误处理差异。[当前逐事件 CSV](evidence/serve-mcp-audio-results-20261211/stream-events.csv) · [六版回放凭据](evidence/serve-mcp-audio-results-20261211/stream-events.json) · [工具事件读取示例](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放)
 
 ## 按方法查真实业务回包
 

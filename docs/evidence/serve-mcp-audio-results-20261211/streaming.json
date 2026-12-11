@@ -1,0 +1,320 @@
+{
+  "all_monitors_reaped": true,
+  "cases": {
+    "fallback/continuation": {
+      "bytes": 6987,
+      "http": {
+        "media": "text/event-stream",
+        "method": "POST",
+        "path": "/v1/responses",
+        "status": 200
+      },
+      "operation": "stream",
+      "peer_tool_calls": 0,
+      "projection": {
+        "events": 15,
+        "terminal_id": "resp_dec1362f81fdf1f773f641e2cce14330",
+        "terminal_status": "completed"
+      },
+      "sdk": "python-3.42.1",
+      "typed": {
+        "calls": [],
+        "error": null,
+        "error_type": null,
+        "id": "resp_dec1362f81fdf1f773f641e2cce14330",
+        "previous": "resp_55e18b1b4b33304f7a942bf499dbdc21",
+        "status": "completed",
+        "text": "甚至出现交易几乎停滞的情况。",
+        "usage": 392
+      },
+      "wire_sha256": "59ebb7b175512870840daa4b7abdb3d2a3947b7e242b7ce40ba30d16d587ce47"
+    },
+    "fallback/recording": {
+      "bytes": 77061,
+      "http": {
+        "media": "text/event-stream",
+        "method": "POST",
+        "path": "/v1/responses",
+        "status": 200
+      },
+      "operation": "helper",
+      "peer_tool_calls": 1,
+      "projection": {
+        "events": 26,
+        "terminal_id": "resp_55e18b1b4b33304f7a942bf499dbdc21",
+        "terminal_status": "completed"
+      },
+      "sdk": "python-2.8.1",
+      "typed": {
+        "calls": [
+          {
+            "id": "mcp_fdb1715266a1d92099f83df2b6b3924a",
+            "mime": "audio/mpeg",
+            "name": "read_project_recording",
+            "sha256": "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83",
+            "size": 24696,
+            "status": "completed"
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "id": "resp_55e18b1b4b33304f7a942bf499dbdc21",
+        "previous": null,
+        "status": "completed",
+        "text": "甚至出现交易几乎停滞的情况。",
+        "usage": 945
+      },
+      "wire_sha256": "f4e54b02885d834db71637b609c904c3ae7b13a607176b5f19f21e8199ca8d48"
+    },
+    "fallback/stored": {
+      "bytes": 34968,
+      "http": {
+        "media": "application/json",
+        "method": "GET",
+        "path": "/v1/responses/resp_55e18b1b4b33304f7a942bf499dbdc21",
+        "status": 200
+      },
+      "operation": "retrieve",
+      "peer_tool_calls": 0,
+      "projection": {
+        "terminal_id": "resp_55e18b1b4b33304f7a942bf499dbdc21",
+        "terminal_status": "completed"
+      },
+      "sdk": "node-6.34.0",
+      "typed": {
+        "calls": [
+          {
+            "id": "mcp_fdb1715266a1d92099f83df2b6b3924a",
+            "mime": "audio/mpeg",
+            "name": "read_project_recording",
+            "sha256": "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83",
+            "size": 24696,
+            "status": "completed"
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "id": "resp_55e18b1b4b33304f7a942bf499dbdc21",
+        "previous": null,
+        "status": "completed",
+        "text": "甚至出现交易几乎停滞的情况。",
+        "usage": 945
+      },
+      "wire_sha256": "15c44c809d6404b3530e50edc45d7c60fc5fa595aaaaa344761a29a94cfc0cc2"
+    },
+    "primary/independent-chat": {
+      "bytes": 335,
+      "http": {
+        "media": "application/json",
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "status": 200
+      },
+      "operation": "chat",
+      "peer_tool_calls": 0,
+      "projection": {
+        "answer": "42",
+        "model_generation_unchanged": true
+      },
+      "sdk": "python-3.55.1",
+      "typed": null,
+      "wire_sha256": "3847495458be1cecae51af52b682b6b34f42d2831a82127616d4a4d27aa7bdfd"
+    },
+    "primary/malformed": {
+      "bytes": 7192,
+      "http": {
+        "media": "text/event-stream",
+        "method": "POST",
+        "path": "/v1/responses",
+        "status": 200
+      },
+      "operation": "stream",
+      "peer_tool_calls": 1,
+      "projection": {
+        "events": 14,
+        "terminal_id": "resp_9d6c940c03a086219dbcb8396a0fd9bc",
+        "terminal_status": "failed"
+      },
+      "sdk": "python-2.33.0",
+      "typed": {
+        "calls": [
+          {
+            "id": "mcp_cabe950955c362b436ca8854d222a818",
+            "mime": "audio/wav",
+            "name": "read_project_recording",
+            "sha256": "a40ff3d5900fb7698b8c865041347cb49eccedc8f93945f89629ad104aaecce4",
+            "size": 4,
+            "status": "completed"
+          }
+        ],
+        "error": "server_error",
+        "error_type": "mcp_audio_invalid",
+        "id": "resp_9d6c940c03a086219dbcb8396a0fd9bc",
+        "previous": null,
+        "status": "failed",
+        "text": "",
+        "usage": 505
+      },
+      "wire_sha256": "1392a12a0e341b5fc6ad870a0c75e82b321ec9d1e2057616535601b02d6ac117"
+    },
+    "primary/recording": {
+      "bytes": 369947,
+      "http": {
+        "media": "text/event-stream",
+        "method": "POST",
+        "path": "/v1/responses",
+        "status": 200
+      },
+      "operation": "helper",
+      "peer_tool_calls": 1,
+      "projection": {
+        "events": 26,
+        "terminal_id": "resp_6c607dc6b2118e398e6c6025749defbd",
+        "terminal_status": "completed"
+      },
+      "sdk": "node-7.47.0",
+      "typed": {
+        "calls": [
+          {
+            "id": "mcp_1b22394eb79c436062336c57272a95f6",
+            "mime": "audio/wav",
+            "name": "read_project_recording",
+            "sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+            "size": 134570,
+            "status": "completed"
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "id": "resp_6c607dc6b2118e398e6c6025749defbd",
+        "previous": null,
+        "status": "completed",
+        "text": "甚至出现交易几乎停滞的情况。",
+        "usage": 946
+      },
+      "wire_sha256": "971154af9019338f1f72f82f63a437416ba67091f587f6941e2c623f5d0396b7"
+    },
+    "primary/stored": {
+      "bytes": 181467,
+      "http": {
+        "media": "application/json",
+        "method": "GET",
+        "path": "/v1/responses/resp_6c607dc6b2118e398e6c6025749defbd",
+        "status": 200
+      },
+      "operation": "retrieve",
+      "peer_tool_calls": 0,
+      "projection": {
+        "terminal_id": "resp_6c607dc6b2118e398e6c6025749defbd",
+        "terminal_status": "completed"
+      },
+      "sdk": "python-3.55.1",
+      "typed": {
+        "calls": [
+          {
+            "id": "mcp_1b22394eb79c436062336c57272a95f6",
+            "mime": "audio/wav",
+            "name": "read_project_recording",
+            "sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+            "size": 134570,
+            "status": "completed"
+          }
+        ],
+        "error": null,
+        "error_type": null,
+        "id": "resp_6c607dc6b2118e398e6c6025749defbd",
+        "previous": null,
+        "status": "completed",
+        "text": "甚至出现交易几乎停滞的情况。",
+        "usage": 946
+      },
+      "wire_sha256": "08d0179fe19c89915e027e19d35c4adc1b1436f7bc32c341bf43fa2fc46d2381"
+    },
+    "primary/stored-failure": {
+      "bytes": 1912,
+      "http": {
+        "media": "application/json",
+        "method": "GET",
+        "path": "/v1/responses/resp_9d6c940c03a086219dbcb8396a0fd9bc",
+        "status": 200
+      },
+      "operation": "retrieve",
+      "peer_tool_calls": 0,
+      "projection": {
+        "terminal_id": "resp_9d6c940c03a086219dbcb8396a0fd9bc",
+        "terminal_status": "failed"
+      },
+      "sdk": "node-7.47.0",
+      "typed": {
+        "calls": [
+          {
+            "id": "mcp_cabe950955c362b436ca8854d222a818",
+            "mime": "audio/wav",
+            "name": "read_project_recording",
+            "sha256": "a40ff3d5900fb7698b8c865041347cb49eccedc8f93945f89629ad104aaecce4",
+            "size": 4,
+            "status": "completed"
+          }
+        ],
+        "error": "server_error",
+        "error_type": "mcp_audio_invalid",
+        "id": "resp_9d6c940c03a086219dbcb8396a0fd9bc",
+        "previous": null,
+        "status": "failed",
+        "text": "",
+        "usage": 505
+      },
+      "wire_sha256": "6b876e00c2a6ce3ab2481a7f5c45dc0763715baf6cf2c64fd0d45dde2c9bf813"
+    }
+  },
+  "final_gpu_pids": [],
+  "model_requests": 5,
+  "model_starts": 3,
+  "original_attempts": [
+    {
+      "directory": "attempt-01/primary",
+      "failure": "Python Responses rejected seed before issuing HTTP",
+      "lease": "lease-01",
+      "lease_sha256": "99e667ccdbf4cfec891a2307707117333de1439d3bce9c686bfbaebbec2a7abe",
+      "lease_status": "COMMAND_FAILED",
+      "report_sha256": "8796ba01b5d4385e9a578239aab32f1c841bfd3a6a938fefc3f2cdfb0a853a0b",
+      "verified_http": 2
+    },
+    {
+      "directory": "attempt-02/fallback",
+      "failure": "Fallback per-role test guard still allowed only its original three requests; all three were verified.",
+      "lease": "lease-02",
+      "lease_sha256": "3939c575f540354a3c011c23585ee713f1b03aba93fe6a4165acfa879450a4df",
+      "lease_status": "COMMAND_FAILED",
+      "report_sha256": "b5466ebee821c8f40676686646dba0f158ba82f463085a043132c75045bfc125",
+      "verified_http": 3
+    },
+    {
+      "directory": "attempt-03/primary",
+      "lease": "lease-03",
+      "lease_sha256": "d512c61acd1fec8fbf7f349ce1072a64fa6b4a0b62e8fd61a37675a4ccf0345a",
+      "lease_status": "COMPLETED",
+      "report_sha256": "9d81d72e28461dd925d610d60ac54dbfb76197fe8a207702ba50459b0507e427",
+      "verified_http": 3
+    }
+  ],
+  "original_qualification_sha256": "869aa86f25a192518566b8a420aba0feba814829513c181056f89bce9e958391",
+  "original_start_estimate": 2,
+  "protected_files": 13,
+  "public_requests": 8,
+  "registered_revision": 748,
+  "registration_sha256": "854058950a76988dab8cd8487b8e117beb8f0efb9d78c7a57191186332d8448e",
+  "roles": {
+    "fallback": {
+      "engine": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "package": "602fe97973b54bfe771435c0430eb139286a24659a3f18f166634fe9bbcb5f7c"
+    },
+    "primary": {
+      "engine": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "package": "6bc51a6fe803e0f7cf966404e276452b27fc58559f37c5230ae64f8e3d75efda"
+    }
+  },
+  "status": "PASS",
+  "strict_samples": 143,
+  "wire_archive_sha256": "c3b1cdb62040a4a1ba5a2c6bbce54fbecae482a9d0c0f0bce127485003e2c58f"
+}
