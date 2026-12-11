@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+rev750 的主包和回退包都经过原生 TLS 配额短验。六版 SDK 读取 200、429 响应中的身份隔离余量，托管入口复核了真实流式用量结算。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json)
+
 rev748 主包和回退包已实测 ChatKit 浏览器大页和 Node 6.34、7.47 管理读取。浏览器以原始游标续页。管理接口接收的页长上限为 100。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json)
 
 启用 RPM 或 TPM 后，候选程序在 HTTP 响应头给出相应的 `x-ratelimit-limit-*`、`x-ratelimit-remaining-*` 和以毫秒表示的 `x-ratelimit-reset-*`。维度为 `requests` 或 `tokens`。token 余量已扣除在途预留。这时恢复完整容量的时刻取决于请求何时结算，因此省略 token reset。Python 可从 `with_raw_response`、Node 可从 `asResponse()` 读头，429 可从 SDK 异常读头。原生网关独立产生的入口限流使用自己的重试提示。 [原生 TLS 的两个客户](evidence/serve-client-rate-headers-20261211/native-tls.json) · [六版 SDK 的 CPU 回包](evidence/serve-client-rate-headers-20261211/sdk-http.json) · [官方字段说明](https://developers.openai.com/api/docs/guides/rate-limits#rate-limits-in-headers)

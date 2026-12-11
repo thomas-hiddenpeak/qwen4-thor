@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Thor 已登记 rev750。主包和独立回退包均原生返回当前客户的 RPM、TPM 限额与余量。两份程序各自完成真实项目工具回填，核对当时的发行号 746。每份程序都在流结束时退回 88 token；一名客户触发 429 后，另一名客户仍能使用自己的额度。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。 设备原先拒绝了这次策略版本扩展。已用原申请和独立管理入口提交，旧包到新包的自动跨版仍被拒绝。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json) [回退源码还原记录](evidence/serve-client-rate-headers-20261211/native-fallback-restore.json)
+
 Thor 在 rev748 登记配额包时，显式迁移因策略版本列表增长而被拒绝，原事务未写入意图。容量验收与发行现在共用同一份配额扩展校验。主包和回退包的真实记录均允许显式升级，均拒绝隐式升级、自动跨版及回退到缺少这组能力的旧包。两份新包之间的自动回退许可摘要与原件一致。已通过 87 项 CPU 检查，设备登记在独立回执中核对。[迁移回放](evidence/serve-quota-profile-migration-20261211/migration.json)
 
 六版官方 SDK 均通过本机 HTTP 读出真实 Chat 回包中的转写用量和流式思考预算，共 12 次回放。PR #428 的 push 检查在前台 Responses 检查点用例失败。用例现在等到第二次写入包含部分输出才中断回执。Thor 上 4 个相关用例连续 3 轮通过，设备发行仍待验。[回放结果](evidence/serve-chat-usage-contract-20261211/official-usage.json) · [CI 失败和复验](evidence/serve-chat-usage-contract-20261211/checkpoint-ci.json)
@@ -28,11 +30,11 @@ Thor 已登记 rev748。主包和独立回退包都支持 ChatKit 浏览器历�
 
 PR #425 的丢回执用例已改用事务日志精确触发取消。原检查的普通检索也受 250 毫秒超时影响。Thor 上 4 项针对性用例通过，确认原响应已提交、回执仍记为未知，回收旧子进程后可读回原终态。发行运行代码沿用已验收的双包。[失败现场与复验](evidence/serve-client-rate-headers-20261211/lost-receipt-ci.json)
 
-主包与独立回退包都通过了随包配额与工具调用验收。每份程序经正常服务入口实际执行一次 `read_release`，回填后给出当时的发行号 746。限流客户的流式请求完成后按实际 207 token 结算，再次生成返回 429，另一客户仍可查询模型。两包共 22 个 HTTP 请求、6 次生成，结束时子进程、端口及 GPU 均已释放。设备登记待主线检查。 [托管请求与回包](evidence/serve-client-rate-headers-20261211/managed.json) · [首轮探针错误及清理](evidence/serve-client-rate-headers-20261211/managed-harness.json)
+主包与独立回退包都通过了随包配额与工具调用验收。每份程序经正常服务入口实际执行一次 `read_release`，回填后给出当时的发行号 746。限流客户的流式请求完成后按实际 207 token 结算，再次生成返回 429，另一客户仍可查询模型。两包共 22 个 HTTP 请求、6 次生成，结束时子进程、端口及 GPU 均已释放。 [托管请求与回包](evidence/serve-client-rate-headers-20261211/managed.json) · [首轮探针错误及清理](evidence/serve-client-rate-headers-20261211/managed-harness.json)
 
-配额候选的主包与独立回退包均已封装。两份程序各实测默认和轻量容量，四份记录都能还原前驱。两份随包网关从保留的 86 个宿主源码文件重建，只更新了响应转发文件，二进制与实际 TLS 验证一致。两种轻量配置各完成一次真实生成。设备发行登记仍待完成。 [容量与回退](evidence/serve-client-rate-headers-20261211/packages.json) · [四组实测](evidence/serve-client-rate-headers-20261211/native-capacity.json)
+配额候选的主包与独立回退包均已封装。两份程序各实测默认和轻量容量，四份记录都能还原前驱。两份随包网关从保留的 86 个宿主源码文件重建，只更新了响应转发文件，二进制与实际 TLS 验证一致。两种轻量配置各完成一次真实生成。 [容量与回退](evidence/serve-client-rate-headers-20261211/packages.json) · [四组实测](evidence/serve-client-rate-headers-20261211/native-capacity.json)
 
-客户端 RPM、TPM 反馈已通过 Thor 上两份原生程序的 TLS 实测。客户 alpha 开始流式生成时余量为 3,799 token，结算后升至 3,887。其下一次推理收到 429，客户 beta 仍有自己的 6,000 token，并成功生成。两次模型启动共 12 次公开请求、4 次生成，设备保持 rev746。候选尚待随包发行。 [逐请求记录](evidence/serve-client-rate-headers-20261211/native-tls.json)
+客户端 RPM、TPM 反馈已通过 Thor 上两份原生程序的 TLS 实测。客户 alpha 开始流式生成时余量为 3,799 token，结算后升至 3,887。其下一次推理收到 429，客户 beta 仍有自己的 6,000 token，并成功生成。两次模型启动共 12 次公开请求、4 次生成，设备保持 rev746。 [逐请求记录](evidence/serve-client-rate-headers-20261211/native-tls.json)
 
 已在 Thor 的 CPU 上验证客户端分钟配额响应头。固定长度响应返回结算后的余量，SSE 响应头计入在途预留。四版 Python SDK、两版 Node SDK 在旧版和候选上各发 18 次 HTTP 请求，均读到预期的模型列表和 429；只有候选给出了该客户的额度。8 项服务检查与 15 项原生网关检查通过。 [HTTP 对照](evidence/serve-client-rate-headers-20261211/sdk-http.json) · [CPU 验证](evidence/serve-client-rate-headers-20261211/cpu.json)
 
@@ -2793,13 +2795,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev748**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev748 发行回执](evidence/serve-chatkit-history-pages-20261211/issued.json)
+本机登记的发行版本为 **rev750**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev750 发行回执](evidence/serve-client-rate-headers-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08` |
-| 回退服务包清单 | `c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713` |
-| 默认引擎 | `01f8de8f895965a7532485f0f1ab1456c6ade0cd4ad8ff617aad904cf2d1deab` |
+| 主服务包清单 | `e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da` |
+| 回退服务包清单 | `0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51` |
+| 默认引擎 | `1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
