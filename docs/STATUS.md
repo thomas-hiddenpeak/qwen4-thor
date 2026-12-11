@@ -1,14 +1,16 @@
 # 当前状态（2026-12-11）
 
+Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
+
 Thor 已登记 rev752。主包和独立回退包都能转写 MCP 工具返回的真实录音，并保留历史关联。实际终止测试服务的 MCP 子进程后，SDK 收到 503，同一模型随后继续服务。两份包各通过一次真实客户端工具回填，从录音答出“交易”。六版 SDK 实发 8 次请求，WAV 和 MP3 均复原原句。损坏录音返回 response.failed 并可回读，同进程随后答出 42。此组累计启动 3 次，原估计为 2 次。六版 SDK 分别回放了 4 条设备原始流。59 种标准事件中已有 45 种保留原始 SSE。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
 
 Thor 已登记 rev750。主包和独立回退包均原生返回当前客户的 RPM、TPM 限额与余量。两份程序各自完成真实项目工具回填，核对当时的发行号 746。每份程序都在流结束时退回 88 token；一名客户触发 429 后，另一名客户仍能使用自己的额度。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。 设备原先拒绝了这次策略版本扩展。已用原申请和独立管理入口提交，旧包到新包的自动跨版仍被拒绝。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json) [回退源码还原记录](evidence/serve-client-rate-headers-20261211/native-fallback-restore.json)
 
 Thor 在 rev748 登记配额包时，显式迁移因策略版本列表增长而被拒绝，原事务未写入意图。容量验收与发行现在共用同一份配额扩展校验。主包和回退包的真实记录均允许显式升级，均拒绝隐式升级、自动跨版及回退到缺少这组能力的旧包。两份新包之间的自动回退许可摘要与原件一致。已通过 87 项 CPU 检查，设备登记在独立回执中核对。[迁移回放](evidence/serve-quota-profile-migration-20261211/migration.json)
 
-六版官方 SDK 均通过本机 HTTP 读出真实 Chat 回包中的转写用量和流式思考预算，共 12 次回放。PR #428 的 push 检查在前台 Responses 检查点用例失败。用例现在等到第二次写入包含部分输出才中断回执。Thor 上 4 个相关用例连续 3 轮通过，设备发行仍待验。[回放结果](evidence/serve-chat-usage-contract-20261211/official-usage.json) · [CI 失败和复验](evidence/serve-chat-usage-contract-20261211/checkpoint-ci.json)
+六版官方 SDK 均通过本机 HTTP 读出真实 Chat 回包中的转写用量和流式思考预算，共 12 次回放。PR #428 的首次 push 检查在前台 Responses 检查点用例失败。用例现在等到第二次写入包含部分输出才中断回执。Thor 上 4 个相关用例连续 3 轮通过，修复后的两项 CI 通过。[回放结果](evidence/serve-chat-usage-contract-20261211/official-usage.json) · [CI 失败和复验](evidence/serve-chat-usage-contract-20261211/checkpoint-ci.json)
 
-Chat 的转写用量和思考预算已加入 JSON、SSE 与已存储 Chat 的公开声明。Python 和 JavaScript 客户端均校验音频明细、转写与合成的合计，以及多选项的思考预算。30 份历史 HTTP 回包通过对应路由校验，其中 15 份 Chat 由两套客户端逐份复读。141 项针对性测试通过。随包登记另行核验。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
+Chat 的转写用量和思考预算已加入 JSON、SSE 与已存储 Chat 的公开声明。Python 和 JavaScript 客户端均校验音频明细、转写与合成的合计，以及多选项的思考预算。30 份历史 HTTP 回包通过对应路由校验，其中 15 份 Chat 由两套客户端逐份复读。141 项针对性测试通过。[实机回包及反例](evidence/serve-chat-usage-contract-20261211/verification.json)
 
 两份 MCP 音频发行包已通过受管服务短验。Node 6.34 和 7.47 各从原生网关请求一次项目工具，读取 134,570 字节的授权录音，并携原调用 ID 回填。两个模型均从录音答出“交易”，各计 355 token，其中 55 个为音频 token。第二个客户都能查询模型列表，停服后进程与端口已释放。短验时的设备登记号为 rev748。[六份原始回包与包身份](evidence/serve-mcp-audio-results-20261211/managed.json)
 
@@ -2797,12 +2799,12 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev752**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev752 发行回执](evidence/serve-mcp-audio-results-20261211/issued.json)
+本机登记的发行版本为 **rev754**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev754 发行回执](evidence/serve-chat-usage-contract-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `6bc51a6fe803e0f7cf966404e276452b27fc58559f37c5230ae64f8e3d75efda` |
-| 回退服务包清单 | `602fe97973b54bfe771435c0430eb139286a24659a3f18f166634fe9bbcb5f7c` |
+| 主服务包清单 | `4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528` |
+| 回退服务包清单 | `d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a` |
 | 默认引擎 | `e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
