@@ -1702,6 +1702,41 @@ AGENT_REVIEWED = {
     'primary': 'fa7353fa12ef7aef3514e25cb97ecff0bffa49e260267296ceb4ff6ee179cbad',
     'light': 'de3a519c4411138d02a6d863704d1c8142a5bb0334257ad35b0a99e81f692f06',
 }
+# Each integrated profile is bound to its measured parent, capacity and ingress.
+CHAT_UPLOADS_PROFILES = {
+    'q4t-profile-business-v196': {
+        'parent': 'q4t-profile-business-v194',
+        'format': 'q4t-chat-uploads-fallback-v1',
+        'label': 'ACCEPT_CHAT_UPLOADS_RETAINED_TLS_PRIMARY_LIGHT',
+        'receipt': 'chat-uploads-fallback.json',
+        'acceptance': '32d934e881b65a2b3e206d0c7e2a5b07acb2b60daeaf9d7f39c0cc9fe053bb2b',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': 'b16ba60bfe0d72fb0976fe5c7806fb013cfb33f03f433bbc95c674d445840ce3',
+            'light': '2fd6efb634b3d62c48aac904c914a37c3e2abd2acb63ffecaaf983f1256172fa',
+        },
+        'reviewed': {
+            'primary': 'e7952a59184b7fb11f42f53066a552e2c3fb6caeec5c43350c7ee47705d307a6',
+            'light': '6af746fa7c26d14030ef793b94118d1755309e1943be1f28d7ce62ed37837158',
+        },
+    },
+    'q4t-profile-business-v197': {
+        'parent': 'q4t-profile-business-v195',
+        'format': 'q4t-chat-uploads-primary-v1',
+        'label': 'ACCEPT_CHAT_UPLOADS_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'chat-uploads-primary.json',
+        'acceptance': 'de1ec3f286cc5a40bdc8085cbcd25be783a2b3eae44257ee6bb0b67fecd193a0',
+        'ingress': 'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
+        'witnesses': {
+            'primary': '6157399a3ba2b36b1e96531b89be4778ed665ef6216f0e979a41be46c9d3d488',
+            'light': '3d334325827ec3b3935d1c0d6d1c3931ecab6e14c7899c8cd98cc643c708e8db',
+        },
+        'reviewed': {
+            'primary': 'bd4855679c2de6eab82cf10e56c96899fde63defd0daa3d7ba522284755be95d',
+            'light': 'ca7028b5c37c946356a8224206fe18d814fbd0655a36c3983f85f1e7e9a3e5f2',
+        },
+    },
+}
 REUSE_FORMAT = {RECORD_FORMAT: FORMAT, BETA_RECORD_FORMAT: BETA_FORMAT,
                 AGENT_RECORD_FORMAT: AGENT_FORMAT, REGISTRATION_RECORD: REGISTRATION_FORMAT,
                 SESSION_RECORD: SESSION_FORMAT, VAULT_RECORD: VAULT_FORMAT,
@@ -2030,6 +2065,9 @@ ACCEPTANCE_LABELS = {
     CHATKIT_RECORD: 'ACCEPT_CHATKIT_PRIMARY_LIGHT',
 }
 
+REUSE_FORMAT.update({key: row['format'] for key, row in CHAT_UPLOADS_PROFILES.items()})
+ACCEPTANCE_LABELS.update({key: row['label'] for key, row in CHAT_UPLOADS_PROFILES.items()})
+
 # The registration migration packed the original duplex transcript. All
 # successors inherit it while the first three Live formats retained raw text.
 PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
@@ -2038,6 +2076,7 @@ PACKED_DUPLEX_RECORDS = REUSE_FORMAT.keys() - {
 # These formats keep the compressed predecessor history in a separate field.
 # Encoding and reconstruction must always select the same envelope.
 SEPARATE_HISTORY_RECORDS = (
+    *CHAT_UPLOADS_PROFILES,
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD,
     CHATKIT_FEEDBACK_VISIBILITY_RETAINED_RECORD,
     RESPONSES_WEBSOCKET_RETAINED_RECORD,
@@ -2136,6 +2175,7 @@ REVIEWED = {
 # The SDK ran through this native ingress. The acceptance hash is carried in
 # both reviewed profile records. An engine capability cannot qualify a gateway.
 ACCEPTED_INGRESS = {
+    **{row['acceptance']: row['ingress'] for row in CHAT_UPLOADS_PROFILES.values()},
     VIDEO_SOFTWARE_CODECS_RETAINED_ACCEPTANCE:
         'a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe',
     CHATKIT_FEEDBACK_VISIBILITY_RETAINED_ACCEPTANCE:
@@ -3049,7 +3089,13 @@ VIDEO_SOFTWARE_CODECS_PREDECESSORS = {
 }
 
 
-SCOPED_BUSINESS_PREDECESSORS = (VIDEO_SOFTWARE_CODECS_PREDECESSORS |
+CHAT_UPLOADS_PREDECESSORS = {
+    key: (row['receipt'], row['witnesses'], row['acceptance'], row['parent'],
+          *VIDEO_SOFTWARE_CODECS_PREDECESSORS[row['parent']][:2])
+    for key, row in CHAT_UPLOADS_PROFILES.items()
+}
+SCOPED_BUSINESS_PREDECESSORS = (CHAT_UPLOADS_PREDECESSORS |
+                                VIDEO_SOFTWARE_CODECS_PREDECESSORS |
                                 CHATKIT_FEEDBACK_VISIBILITY_PREDECESSORS |
                                 RESPONSES_WEBSOCKET_PREDECESSORS |
                                 MCP_AUDIO_RESULTS_PREDECESSORS |
@@ -3071,6 +3117,7 @@ SCOPED_BUSINESS_PREDECESSORS = (VIDEO_SOFTWARE_CODECS_PREDECESSORS |
 
 
 SCOPED_PROFILE_DIGESTS = {
+    **{key: row['reviewed'] for key, row in CHAT_UPLOADS_PROFILES.items()},
     VIDEO_SOFTWARE_CODECS_RETAINED_RECORD: VIDEO_SOFTWARE_CODECS_RETAINED_REVIEWED,
     CHATKIT_FEEDBACK_VISIBILITY_RETAINED_RECORD: CHATKIT_FEEDBACK_VISIBILITY_RETAINED_REVIEWED,
     RESPONSES_WEBSOCKET_RETAINED_RECORD: RESPONSES_WEBSOCKET_RETAINED_REVIEWED,
@@ -4363,6 +4410,12 @@ def _reuse_envelope(value, prior, prior_digest):
                            ledger.canonical(dict(previous_responses, web_search=expected_search)) ==
                            ledger.canonical(after['responses']),
                            'unexpected Responses web image capability change')
+        if value['format'] in CHAT_UPLOADS_PROFILES:
+            changed.add('template')
+            renderer = 'd79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d'
+            ledger.require(ledger.canonical(after['template']) == ledger.canonical(
+                dict(before['template'], renderer_source_sha256=renderer)),
+                'mixed Chat history template differs from the measured renderer')
         if value['format'] in VIDEO_SOFTWARE_CODECS_PREDECESSORS:
             changed.add('file_inputs')
             ledger.require(ledger.canonical(after['file_inputs']) ==

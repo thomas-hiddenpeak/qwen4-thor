@@ -1,0 +1,96 @@
+{
+  "previous": 762,
+  "lease_sha256": "28776733baecc190a4dd705a4e2449ad8dbdd76ac6dbb2cf631121bca59bc48a",
+  "strict_samples": 159,
+  "source_sha256": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+  "actor_sha256": "7d45adf377df8b3b4eb38f57ed6ec42864de2facf2102bd6e3afc98121d66deb",
+  "protected": {
+    "build/service-native-state/client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "build/service-native-state/client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "build/service-native-state/ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "build/service-native-state/outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "build/service-native-state/client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "build/service-native-state/client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "build/service-native-state/client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "build/service-native-state/client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "build/service-native-state/client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "build/service-native-state/client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "build/service-native-state/client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "build/service-native-state/outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "build/service-native-state/outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa",
+    "build/q4t": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+    "build/q4t.release.json": "916c4fa94492a0c9a8d6fb68f4164e595cfbc90e1a8cb9f0b86c97e4aba23d9e",
+    "build/service.release.json": "2a3d6912f3a3cc9d4c8dd97a0bb3b919d7f124a3bfa24d557f81069fb7e9906f",
+    "build/service/manifest.json": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+    "build/service-native-state/service-publication/policy.json": "cb014b8fb26769ad8edf1c27f3606c6e0324666cffe849eab46caebe938946d9",
+    "build/service-native-state/version-selection/policy.json": "1a75caf3c2133b98b0ee6d9db3574d4538d97183648548f0a9a1fdd85d8a31bf",
+    "build/service-native-state/profile-selection/policy.json": "ebc7099943bbd2db7ec52e27dc6dc103b1abd76e0c8aed71d9b6d15a7c31f6d6"
+  },
+  "programs": {
+    "primary": {
+      "source": "b124e03d941c65a518d437af9b06d40525eef425",
+      "engine": "64109e86066973a10f595ad1cc5e716c2823d5449dceb694cc7daa7dfd65cb4b",
+      "protocol": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "parent": "246ff7844cead90996afeb35e570cd21aba24e65",
+      "parent_manifest": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+      "material_sha256": "de1ec3f286cc5a40bdc8085cbcd25be783a2b3eae44257ee6bb0b67fecd193a0",
+      "profiles": {
+        "primary": {
+          "official": "7.47.0",
+          "requests": 13,
+          "generations": 3,
+          "file_bytes": 9103,
+          "model_exit": 0,
+          "ports_free": true,
+          "sdk_sha256": "ae55f6380bf18e08563303ae6cb156608b21b53559252e331851ec95803ba81a",
+          "http_sha256": "1975f2fe80d1a09e841ff91c7e96952b1c6869bc8ba22c059618d4cb60280dbe"
+        },
+        "light": {
+          "official": "7.47.0",
+          "requests": 7,
+          "generations": 1,
+          "file_bytes": 9103,
+          "model_exit": 0,
+          "ports_free": true,
+          "sdk_sha256": "96f6a3b0c93ad0926349630fc9b8d282bd09c55ebe3b98d9619bf8030039a91c",
+          "http_sha256": "073696bd6557a37ab58396a63b470cd3b515c753c493b65a4d861af401af8c04"
+        }
+      }
+    },
+    "fallback": {
+      "source": "1e8f65073716d9edf0545af29eb10e164988f43b",
+      "engine": "da35a9a763f0cab26d1a23a670400c9cb964a17510ab1db0bd342bbe55928a78",
+      "protocol": "92a1257bb303371813d894cd06fe8b0be13329ecc2b350f72c5a6c8d692d5372",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "parent": "ec83f5a995401dbd9188fa3fa8cc31ce0c2d0cd5",
+      "parent_manifest": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+      "material_sha256": "32d934e881b65a2b3e206d0c7e2a5b07acb2b60daeaf9d7f39c0cc9fe053bb2b",
+      "profiles": {
+        "primary": {
+          "official": "6.34.0",
+          "requests": 13,
+          "generations": 3,
+          "file_bytes": 9103,
+          "model_exit": 0,
+          "ports_free": true,
+          "sdk_sha256": "828f885c52aafd9da89bd42bb60d688c28640017901082737e69dc0bc7eae45f",
+          "http_sha256": "58c4be0f219b8e3a1ac9a4d3bc4ecc03fb5d0705cf5ae2afa722b84292311590"
+        },
+        "light": {
+          "official": "6.34.0",
+          "requests": 7,
+          "generations": 1,
+          "file_bytes": 9103,
+          "model_exit": 0,
+          "ports_free": true,
+          "sdk_sha256": "88ff9d3e8aeea42fc90cbf34956a5fb4f4bd15091249daa01ea7ed541f213210",
+          "http_sha256": "3dabaeb11c1c89ded5996cf5497aba552427072d15a0291d134467847e6a1b43"
+        }
+      }
+    }
+  },
+  "starts": 4,
+  "model_requests": 8,
+  "public_requests": 40
+}
