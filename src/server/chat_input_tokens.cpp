@@ -6,6 +6,7 @@
 #include "q4t/server/output_schema.h"
 #include "q4t/server/request_admission.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/request_diagnostics.h"
 #include "q4t/server/responses_tokens.h"
 
 namespace q4t::server {
@@ -70,7 +71,7 @@ void ChatServer::HandleResponsesTokenCount(int fd, const std::string& body) {
   ResponsesGenerationPlan generation;
   uint64_t preparation_budget = 0, preparation_steps = 0;
   std::optional<ModelPreparation> preparation;
-  const auto prepare_files = [&](FileExpansion& files) -> ObjectReply {
+  const auto prepare_owner = [&]() -> ObjectReply {
     if (!preparation_control) {
       preparation_control = requests_.Register(
           detail::NewRequestId("count-auto-"), "", access.deadline, client.Id());
@@ -84,6 +85,27 @@ void ChatServer::HandleResponsesTokenCount(int fd, const std::string& body) {
       preparation.emplace(clients_, client, preparation_rate, 0, 0,
                            preparation_budget);
     }
+    return {};
+  };
+  const auto prepare_audio = [&](const ChatAudioInput& input,
+                                 const McpAudioBudget& budget,
+                                 McpAudioTranscript* out) {
+    auto result = prepare_owner();
+    if (!result.ok()) return result;
+    RequestDiagnostics diagnostic(stderr, http->TraceId());
+    const auto before = preparation->InputTokens();
+    ScopeExit report([&] {
+      if (preparation->InputTokens() > before) ++preparation_steps;
+      http->SetPreparationUsage({preparation->InputTokens(),
+                                 preparation->OutputTokens(),
+                                 preparation_steps});
+    });
+    return TranscribeMcpClip(fd, input, preparation_control, diagnostic,
+                             *preparation, budget, out);
+  };
+  const auto prepare_files = [&](FileExpansion& files) -> ObjectReply {
+    auto acquired = prepare_owner();
+    if (!acquired.ok()) return acquired;
     ScopeExit report([&] {
       http->SetPreparationUsage({preparation->InputTokens(),
                                  preparation->OutputTokens(), preparation_steps});
@@ -114,10 +136,9 @@ void ChatServer::HandleResponsesTokenCount(int fd, const std::string& body) {
     }
     return {};
   };
-  auto prepared =
-      PrepareResponsesTokenCount(request, config, *objects_, access, &envelope,
-                                 &generation, prepare_files, nullptr,
-                                 background_.Get(), true, &preparation_budget);
+  auto prepared = PrepareResponsesTokenCount(
+      request, config, *objects_, access, &envelope, &generation, prepare_files,
+      nullptr, background_.Get(), true, &preparation_budget, prepare_audio);
   if (!prepared.ok()) {
     send(prepared);
     return;

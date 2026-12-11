@@ -1402,6 +1402,79 @@ Q4T_TEST(responses_mcp_execution_media_reaches_model_and_frozen_continuation) {
   return true;
 }
 
+Q4T_TEST(responses_mcp_audio_reuses_transcript_in_continuation_and_count) {
+  Server server;
+  // A real one-sample PCM16 container. This CPU case injects only ASR output.
+  const std::string wave =
+      "UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAADSBA==";
+  server.handler = [&](const Request& r, int fd, std::stop_token) {
+    if (r.rpc.GetString("method") != "tools/call") return false;
+    ++server.calls;
+    const auto part = Object({{"type", String("audio")},
+                              {"mimeType", String("audio/wav")},
+                              {"data", String(wave)}});
+    Send(fd,
+         Http(200, OutputJson(Rpc(r, Object({{"content", Array({part})}})))));
+    return true;
+  };
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  ResponsesExecution run(objects);
+  Q4T_CHECK(ExecutionOk(
+      run.Prepare(ExecutionRequest(server), config, ExecutionAccess(), 42)));
+  std::string wire;
+  bool waiting = true;
+  Q4T_CHECK(ExecutionOk(run.Begin(&wire)) && ModelCall(&run, false, &wire));
+  Q4T_CHECK(ExecutionOk(run.RunMcp(1, &waiting, {})) && !waiting);
+  Q4T_CHECK(ExecutionOk(run.PrepareToolMedia(config)) && run.PendingMcpAudio());
+  Q4T_CHECK(run.PrepareMcpAudio(config, {}).code ==
+            "mcp_media_backend_unavailable");
+  int clips = 0;
+  bool correct = false;
+  Q4T_CHECK(ExecutionOk(run.PrepareMcpAudio(
+      config, [&](const ChatAudioInput& input, const McpAudioBudget& budget,
+                  McpAudioTranscript* output) {
+        ++clips;
+        correct = input.format == "wav" && input.source.bytes.size() == 46 &&
+                  input.source.bytes.substr(0, 4) == "RIFF" &&
+                  !budget.used_samples && !budget.used_output &&
+                  budget.remaining_output == 8192;
+        *output = {"Fixture transcript for native tool input", 1, 24, 8};
+        return ObjectReply{};
+      })));
+  Q4T_CHECK(clips == 1 && correct && !run.PendingModelPreparation() &&
+            run.FileUsage()->model_input_tokens == 24 &&
+            run.FileUsage()->model_output_tokens == 8);
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(ExecutionOk(run.ContinueFileSearch(8, config, {}, &next)));
+  const auto prompt = OutputJson(next.input.messages);
+  Q4T_CHECK(prompt.find("Fixture transcript") != prompt.npos &&
+            prompt.find(wave) == prompt.npos);
+  Q4T_CHECK(OutputJson(run.PublicResponse()).find(wave) != std::string::npos &&
+            FinishExecution(&run));
+  const auto before = server.Requests().size();
+  const auto request = Object({{"previous_response_id", String(run.Id())},
+                               {"input", String("Use the recording again")}});
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(
+      ExecutionOk(resumed.Prepare(request, config, ExecutionAccess(), 43)));
+  Q4T_CHECK(!resumed.PendingModelPreparation() &&
+            !resumed.FileUsage()->model_steps);
+  auto count = config;
+  count.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan counted;
+  Q4T_CHECK(ExecutionOk(PrepareResponsesTokenCount(
+      request, count, objects, ExecutionAccess(), &envelope, &counted)));
+  Q4T_CHECK(OutputJson(counted.input.messages) ==
+                OutputJson(resumed.Generation().input.messages) &&
+            OutputJson(counted.input.messages).find("Fixture transcript") !=
+                std::string::npos &&
+            server.calls == 1 && server.Requests().size() == before);
+  return true;
+}
+
 Q4T_TEST(responses_mcp_execution_csv_uses_owned_steps_and_frozen_receipts) {
   Server server;
   server.handler = [&](const Request& r, int fd, std::stop_token) {
@@ -3615,6 +3688,98 @@ Q4T_TEST(responses_mcp_policy_refresh_does_not_approve_original_call) {
   return true;
 }
 
+Q4T_TEST(responses_mcp_selected_catalog_reports_dependency_and_invalid_name) {
+  Server server;
+  std::atomic<bool> failed{true};
+  server.handler = [&](const Request& request, int fd, std::stop_token) {
+    if (!failed || request.rpc.GetString("method") != "tools/list")
+      return false;
+    auto rpc =
+        Object({{"jsonrpc", String("2.0")},
+                {"id", *request.rpc.Find("id")},
+                {"error", Object({{"code", Number(-32603)},
+                                  {"message", String("private detail")}})}});
+    Send(fd, Http(200, OutputJson(rpc)));
+    return true;
+  };
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  auto request = *McpPrompt(server).Find("request");
+  ResponsesExecution direct(objects);
+  const auto remote = direct.Prepare(request, config, ExecutionAccess(), 42);
+  Q4T_CHECK(remote.http_status == 502 &&
+            remote.code == "mcp_catalog_unavailable" &&
+            remote.value.GetString("param") == "tool_choice" &&
+            remote.message.find("private detail") == std::string::npos);
+  const auto selector = *request.Find("tool_choice");
+  Set(&request, "tool_choice",
+      Object({{"type", String("allowed_tools")},
+              {"mode", String("required")},
+              {"tools", Array({selector})}}));
+  ResponsesExecution nested(objects);
+  const auto member = nested.Prepare(request, config, ExecutionAccess(), 43);
+  Q4T_CHECK(member.http_status == 502 && member.code == remote.code &&
+            member.value.GetString("param") == "tool_choice.tools[0]");
+  Set(&Field(request, "tools").array.front(), "allowed_tools",
+      Array({String("another_tool")}));
+  ResponsesExecution filtered(objects);
+  const auto policy = filtered.Prepare(request, config, ExecutionAccess(), 44);
+  Q4T_CHECK(policy.http_status == 400 && policy.code == "invalid_mcp_binding");
+  failed = false;
+  request = *McpPrompt(server, "missing").Find("request");
+  ResponsesExecution unknown(objects);
+  const auto absent = unknown.Prepare(request, config, ExecutionAccess(), 45);
+  Q4T_CHECK(absent.http_status == 400 && absent.code == "invalid_mcp_binding");
+  request = *McpPrompt(server).Find("request");
+  ResponsesExecution healthy(objects);
+  Q4T_CHECK(
+      ExecutionOk(healthy.Prepare(request, config, ExecutionAccess(), 46)));
+  Q4T_CHECK(healthy.HasMcp() && server.calls == 0);
+  return true;
+}
+
+Q4T_TEST(responses_mcp_selected_catalog_preserves_local_worker_capacity) {
+  Server server;
+  ExecutionFixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto config = ExecutionConfig(server);
+  const auto request = *McpPrompt(server).Find("request");
+  CloseMcpSessions();
+  GrammarControl control;
+  control.domain = IsolatedWorkerDomain::kMcp;
+  std::unique_ptr<detail::GrammarProcess> worker;
+  Q4T_CHECK(detail::GrammarProcess::Start("--cache-fixture-descriptors",
+                                          control, &worker));
+  ResponsesExecution selected(objects);
+  const auto failure = selected.Prepare(request, config, ExecutionAccess(), 42);
+  Q4T_CHECK(failure.http_status == 503 &&
+            failure.code == "mcp_worker_capacity" &&
+            failure.value.GetString("param") == "tool_choice");
+  ResponsesExecution optional(objects);
+  auto unrestricted = ExecutionRequest(server, "never", false);
+  Q4T_CHECK(ExecutionOk(
+      optional.Prepare(unrestricted, config, ExecutionAccess(), 43)));
+  Json frozen;
+  Q4T_CHECK(ExecutionOk(optional.FreezeInputs(&frozen)));
+  const auto* catalogs = frozen.GetArray("mcp_catalogs");
+  Q4T_CHECK(catalogs && catalogs->array.size() == 1);
+  Q4T_CHECK(!catalogs->array.front().Has("listing_failure"));
+  ResponsesMcpDefinition definition;
+  ChatPlanError error;
+  Q4T_CHECK(PlanResponsesMcpDefinition(
+      unrestricted.GetArray("tools")->array.front(), &definition, &error));
+  auto opened =
+      ResponsesMcpState(objects, config)
+          .OpenCatalog(catalogs->array.front(), definition, ExecutionAccess());
+  Q4T_CHECK(ExecutionOk(opened));
+  const auto* cause = opened.value.Find("listing_failure");
+  Q4T_CHECK(cause && cause->GetInt("status") == 503 &&
+            cause->GetString("code") == "mcp_worker_capacity");
+  Q4T_CHECK(server.Requests().empty() && server.calls == 0);
+  return true;
+}
+
 Q4T_TEST(
     responses_mcp_failed_catalog_recovers_on_new_request_not_frozen_replay) {
   Server server;
@@ -4116,6 +4281,29 @@ struct LegacyStatefulMcp {
   }
 };
 }  // namespace
+
+Q4T_TEST(mcp_session_legacy_survives_request_thread_exit_without_replay) {
+  LegacyStatefulMcp remote;
+  McpSession session;
+  ObjectReply listed, called, resource;
+  std::thread first([&] {
+    McpTransportReceipt receipt;
+    listed = remote.Invoke(session, receipt);
+    if (listed.ok()) called = remote.Invoke(session, receipt, "tools/call");
+  });
+  first.join();
+  Q4T_CHECK(ExecutionOk(listed) && ExecutionOk(called) &&
+            remote.initialized == 1 && remote.dispatched == 1);
+  session.allow_new = false;
+  McpTransportReceipt read;
+  std::thread second([&] {
+    resource = remote.Invoke(session, read, "resources/read");
+  });
+  second.join();
+  Q4T_CHECK(ExecutionOk(resource) && read.legacy_sse && remote.read == 1);
+  Q4T_CHECK(remote.initialized == 1 && remote.dispatched == 1);
+  return true;
+}
 
 Q4T_TEST(mcp_session_legacy_reuses_stream_with_each_operation_deadline) {
   LegacyStatefulMcp remote;

@@ -1,0 +1,8 @@
+{
+  "error": {
+    "message": "Could not load the selected MCP tool catalog",
+    "type": "server_error",
+    "code": "mcp_fetch_framing_invalid",
+    "param": "tool_choice"
+  }
+}

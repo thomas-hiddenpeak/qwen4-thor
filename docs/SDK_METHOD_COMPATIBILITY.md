@@ -177,6 +177,18 @@ Agent 回合发布的产物可按会话列出、读取元数据、下载和删�
 
 复核版本时，Python 使用已安装目标 SDK 的解释器运行 `-m tools.serve_audit.sdk_method_matrix <challenges.json>`。Node 使用 `node tools/serve_audit/sdk_method_matrix.mjs <openai 包目录> <challenges.json>`。将每个输出按 `python-版本.json` 或 `node-版本.json` 放入同一目录，再运行 `python3 -m tools.serve_audit.render_sdk_matrix <challenges.json> <客户端输出目录> <矩阵输出目录>`。
 
+## Responses 工具返回音频
+
+MCP 工具可在一次调用中返回带 MIME 类型的音频。启用原生 ASR 的候选程序会把转写提供给模型，并在公开的 `mcp_call.output` 中保留原始音频。实际 WAV 和 MP3 都得到录音原句，使用 `previous_response_id` 续聊复用了转写。损坏音频由该请求返回 502 和 `mcp_audio_invalid`。在项目根目录运行下列命令可复核六份已保存的 JSON 回包和音频摘要。[设备记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
+
+```sh
+python3 -IB docs/evidence/serve-mcp-audio-results-20261211/verify_replies.py
+```
+
+Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 分别通过 SDK 发起六条 HTTP 请求。它们都保留相同的音频字节、调用 ID、模型答案与用量。输入计数为 381，损坏音频的公开错误码为 `mcp_audio_invalid`。在已安装这些 SDK 的环境，可向 `verify_sdk.py --sdk-plan` 提供本机路径清单进行回放。[六版实测](evidence/serve-mcp-audio-results-20261211/sdk-audio.json) · [回放脚本](evidence/serve-mcp-audio-results-20261211/verify_sdk.py)
+
+当调用方显式选定 MCP 工具时，Python 3.55.1 在工作进程中断后收到 503 和 `mcp_worker_failed`。Node 7.47.0 从嵌套选择读到远端 JSON-RPC 故障的 502 和参数位置 `tool_choice.tools[0]`。Python 2.8.1 从正常列出的目录选择未知工具，收到 400 和 `invalid_mcp_binding`。可给上面的回包校验命令加 `--catalog`，核对这三个错误及故障后的录音与 Chat 回答。[SDK 与服务回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json)
+
 ## Responses 代码解释器运行日志
 
 创建响应时，`code_interpreter_call` 保留调用 ID、代码和状态，默认返回 `outputs: null`。需要读取标准输出或 Python 异常时，在创建请求传入 `"include": ["code_interpreter_call.outputs"]`。JSON 响应、流式输出项和流终态遵循相同选择。

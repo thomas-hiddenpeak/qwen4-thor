@@ -21872,6 +21872,45 @@
   ],
   "next_task": "Complete remaining ChatKit browser behavior, media, provenance and resource recovery.",
   "next": "继续 ChatKit 浏览器、媒体生成、来源验证和资源恢复验收。",
+  "mcp_audio_result_20261211": {
+    "tasks": [
+      "A07",
+      "A10",
+      "A11",
+      "A12",
+      "Q01"
+    ],
+    "state": "paired_capacity_qualified_and_sealed",
+    "evidence": "evidence/serve-mcp-audio-results-20261211/acceptance.json",
+    "decoded_replies": "evidence/serve-mcp-audio-results-20261211/audio-replies.json.gz",
+    "offline_verifier": "evidence/serve-mcp-audio-results-20261211/verify_replies.py",
+    "sdk_replay": "evidence/serve-mcp-audio-results-20261211/sdk-audio.json",
+    "cpu_passed": 26,
+    "formats": [
+      "audio/wav",
+      "audio/mpeg"
+    ],
+    "replay_redispatches": 0,
+    "pending": [
+      "managed project recording tool and audio Chat",
+      "registered release and fallback"
+    ],
+    "catalog_business": "evidence/serve-mcp-audio-results-20261211/catalog-worker.json",
+    "catalog_replies": "evidence/serve-mcp-audio-results-20261211/catalog-replies.json.gz",
+    "catalog_cpu_passed": 13,
+    "catalog_accepted": {
+      "model_starts": 2,
+      "requests": 9,
+      "strict_nvml_samples": 107
+    },
+    "catalog_initial_fixture": {
+      "model_starts": 1,
+      "requests": 1,
+      "status": "fault_not_injected"
+    },
+    "capacity": "evidence/serve-mcp-audio-results-20261211/native-capacity.json",
+    "packages": "evidence/serve-mcp-audio-results-20261211/packages.json"
+  },
   "media_state_business_review_20261117": {
     "status": "PARTIAL_ACCEPTANCE_ORIGINAL_DRIVER_FAILED",
     "evidence": "evidence/serve-media-state-cache-business-review-20261117/README.md",

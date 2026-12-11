@@ -23,8 +23,8 @@ ResponsesMediaBudget ResponsesExecution::OtherMcpMediaBudget() const {
 uint64_t ResponsesExecution::FileOutputBudget() const {
   uint64_t pending = files_ ? files_->PendingOutputBudget() : 0;
   if (mcp_media_) pending += mcp_media_->PendingOutputBudget();
-  if (HasMcp() && !envelope_.cache.prewarm &&
-      !cipher_config_.count_input_only) {
+  if (PendingMcpAudio() || (HasMcp() && !envelope_.cache.prewarm &&
+                            !cipher_config_.count_input_only)) {
     const auto limit = static_cast<uint64_t>(
         program_file_options_.total_summary_output_tokens);
     const auto used = FileUsage()->model_output_tokens;
@@ -141,9 +141,29 @@ ObjectReply ResponsesExecution::PrepareMcpMedia(const ChatPlanConfig& config,
   result = mcp_media_->Persist(*mcp_state_, access_);
   if (!result.ok() || result.commit_unknown)
     return BindMutationResult(std::move(result));
-  if (!mcp_media_->PendingSheets())
+  if (!mcp_media_->PendingSheets() && !mcp_media_->PendingAudio())
     return mcp_media_->Render(&envelope_.mcp_content);
   (void)config;
+  return {};
+}
+
+ObjectReply ResponsesExecution::PrepareMcpAudio(
+    const ChatPlanConfig& config, const McpTranscribe& transcribe) {
+  if (!prepared_ || plan_.finished || commit_unknown_ || !PendingMcpAudio())
+    return Error(500, "mcp_preparation_invalid",
+                 "Missing audio preparation owner");
+  auto result = mcp_media_->PrepareAudio(*mcp_state_, access_, transcribe);
+  if (!result.ok() || result.commit_unknown)
+    return BindMutationResult(std::move(result));
+  result = mcp_media_->Persist(*mcp_state_, access_);
+  if (!result.ok() || result.commit_unknown)
+    return BindMutationResult(std::move(result));
+  if (!mcp_media_->PendingSheets()) {
+    result = mcp_media_->Render(&envelope_.mcp_content);
+    if (!result.ok()) return result;
+  }
+  if (!PendingModelPreparation() && !generation_ready_)
+    return BuildPreparedGeneration(config);
   return {};
 }
 

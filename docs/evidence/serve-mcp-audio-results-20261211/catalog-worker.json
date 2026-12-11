@@ -1,0 +1,218 @@
+{
+  "source": "ff2acce9b5864d876e86e7734295dc9a0c0b17ad",
+  "scope": "Required MCP catalog dependency classification, persistence of the process across request threads, and a real authorized recording on two source-qualified candidates.",
+  "earlier_observation": "The isolated call in the original uninstrumented audio run retained mcp_worker_failed but had no child exit status. The historical cause remains unconfirmed.",
+  "kernel_control": [
+    {
+      "creator_retained": false,
+      "child_alive_after_request": false,
+      "exit_signal": 9
+    },
+    {
+      "creator_retained": true,
+      "child_alive_after_request": true,
+      "exit_signal": 9
+    }
+  ],
+  "cpu": {
+    "before_engine": "ba8fdf091416231c93436ff81aff0b8c7218d5d24ea10f3d353a725458de21af",
+    "old_log_sha256": "e86b67b4fbc2e645acc8a6b67cd61e99bf8e32a48f23e6cb9e993b77fd0a388d",
+    "old_case": "mcp_session_legacy_survives_request_thread_exit_without_replay",
+    "old_result": "FAILED",
+    "old_diagnostic": [
+      "MCP execution: mcp_worker_failed: MCP worker unavailable ()"
+    ],
+    "after_engine": "30bafa2ca560096b92190cad67f966267b4c5a74bf44b764bb94376bfec20313",
+    "cases": [
+      "responses_mcp_selected_catalog_reports_dependency_and_invalid_name",
+      "responses_mcp_selected_catalog_preserves_local_worker_capacity",
+      "responses_mcp_failed_catalog_recovers_on_new_request_not_frozen_replay",
+      "responses_mcp_prompt_checks_choices_without_inventing_catalogs",
+      "mcp_transport_unreaped_slot_isolated_from_file_and_grammar",
+      "responses_mcp_count_new_catalog_is_metadata_only_and_scope_bound",
+      "responses_mcp_audio_reuses_transcript_in_continuation_and_count",
+      "responses_mcp_audio_receipt_binds_scope_source_and_order",
+      "mcp_session_legacy_survives_request_thread_exit_without_replay",
+      "mcp_session_legacy_reuses_stream_with_each_operation_deadline",
+      "mcp_session_legacy_loss_rejects_old_resources_but_allows_new_call",
+      "mcp_session_stateful_list_call_resource_and_private_checkpoint",
+      "mcp_session_busy_exchange_does_not_queue_or_block_other_domains"
+    ],
+    "passes": 13,
+    "log_sha256": "a39df89c0e291680c9b07489e16225dae18db42fdfed587e1f524275a6d8c67c",
+    "origin": "Initial strict lease before the first device request; same test binaries and list reused for the HTTP-only retry."
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "strict_backend": "nvml",
+    "samples": 107,
+    "log_sha256": "8060ab4db470df3d93297a10845495281d976caa86421fa0a76a162fc635af61",
+    "receipt_sha256": "c329702403dbc4c2a7e5d496f7f0268484acadae28d0ef70db3bb373cb74e0af",
+    "model_starts": 2,
+    "business_requests": 9,
+    "observed_model_processes": 2,
+    "final_gpu_pids": [],
+    "normal_model_stops": 2
+  },
+  "roles": {
+    "primary": {
+      "source": "76a0f4b29eb525dd3af99f3d9d90ee0ce01883be",
+      "parent": "7b5f30823eef590b9deee6ae06e9bffb89664242",
+      "program": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "parent_engine": "1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f",
+      "source_manifest": "2b62e14be1c2221775a8699e22b94afd919a34f2ef42e226eed57fd783091cf2",
+      "source_count": 1124,
+      "changed_inputs": 21,
+      "inherited_gateway": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "build_options": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "seconds": 56.999,
+      "model_same_pid": true,
+      "ports_closed": true,
+      "remote_tool_calls": [
+        "wav"
+      ],
+      "worker_by_listing": [
+        {
+          "mode": "local_exit",
+          "child": 3611061
+        },
+        {
+          "mode": "rpc_error",
+          "child": 3611075
+        },
+        {
+          "mode": "healthy_missing",
+          "child": 3611075
+        },
+        {
+          "mode": "normal",
+          "child": 3611075
+        }
+      ],
+      "terminated_owned_worker": 3611061,
+      "responses": {
+        "local_exit": {
+          "http": 503,
+          "sha256": "bc852a91f3689f711e51b20fa9420f87e6940cce6a1c1752374eb61a11603c55",
+          "code": "mcp_worker_failed",
+          "param": "tool_choice",
+          "sdk": "python-3.55.1",
+          "exception": "InternalServerError"
+        },
+        "rpc_error": {
+          "http": 502,
+          "sha256": "0a7a568060ae21668cbcc169b5394dc3a603f0142b2b292b3691744ed0ef88d8",
+          "code": "mcp_catalog_unavailable",
+          "param": "tool_choice.tools[0]",
+          "sdk": "node-7.47.0",
+          "exception": "InternalServerError"
+        },
+        "healthy_missing": {
+          "http": 400,
+          "sha256": "475bd8793ac9152c9e4c55b9e899d757883951cfb01cfef2c8a964527348e9ad",
+          "code": "invalid_mcp_binding",
+          "param": "tool_choice",
+          "sdk": "python-2.8.1",
+          "exception": "BadRequestError"
+        },
+        "wav": {
+          "http": 200,
+          "sha256": "d560af2f81247f5d444a31f5fe8501911b4cb6b01f0df111eeddc59a68cdff58",
+          "spoken_content": "甚至出现交易几乎停滞的情况。",
+          "tool": "read_project_recording",
+          "public_media": "audio/wav"
+        },
+        "replay": {
+          "http": 200,
+          "sha256": "60589b2276a04edabbe45413d807fddbbfda84cbe0fde5cf0dde0c8cba3913d3",
+          "spoken_content": "甚至出现交易几乎停滞的情况。"
+        },
+        "independent-chat": {
+          "http": 200,
+          "sha256": "e82ec68881ebd4112984a856154094259dc9e9357aa74890eb4161c20548f520",
+          "answer": "42"
+        }
+      }
+    },
+    "fallback": {
+      "source": "1ed7e77f81bdf123f7925238feca58df14dfa28f",
+      "parent": "c627047b9e8ae2ea10544dc8347462f94c8f9232",
+      "program": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "parent_engine": "4ea7e42bb854e6081fd05d256f2bbeef2e331a1423fab0947df810202c447955",
+      "source_manifest": "7bf383f74143ee107cb5728d845f54211fe8344f60bb36596d1df832600ff153",
+      "source_count": 1124,
+      "changed_inputs": 21,
+      "inherited_gateway": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "build_options": "b082560570393bf799478c0914a92819ff13d662d448413c415c1a60c79d03e6",
+      "seconds": 50.582,
+      "model_same_pid": true,
+      "ports_closed": true,
+      "remote_tool_calls": [
+        "mp3"
+      ],
+      "worker_by_listing": [
+        {
+          "mode": "local_exit",
+          "child": 3611890
+        },
+        {
+          "mode": "normal",
+          "child": 3611896
+        }
+      ],
+      "terminated_owned_worker": 3611890,
+      "responses": {
+        "local_exit": {
+          "http": 503,
+          "sha256": "bc852a91f3689f711e51b20fa9420f87e6940cce6a1c1752374eb61a11603c55",
+          "code": "mcp_worker_failed",
+          "param": "tool_choice",
+          "sdk": "python-3.55.1",
+          "exception": "InternalServerError"
+        },
+        "mp3": {
+          "http": 200,
+          "sha256": "69aed3ba450489795456ff0f4b05b4519824bf0ee3c6cc77f46688ccbeb1d0b8",
+          "spoken_content": "甚至出现交易几乎停滞的情况。",
+          "tool": "read_project_recording",
+          "public_media": "audio/mpeg"
+        },
+        "independent-chat": {
+          "http": 200,
+          "sha256": "35a847d2f4e05529eef96fc64cfd3fd6c4f1b5bfb4d209e7c46652274ef88ace",
+          "answer": "42"
+        }
+      }
+    }
+  },
+  "prior_harness_failure": {
+    "scope": "Before and after CPU tests passed their expected outcomes. Failed fault injection due to unavailable task/children on this host.",
+    "old_case": "e86b67b4fbc2e645acc8a6b67cd61e99bf8e32a48f23e6cb9e993b77fd0a388d",
+    "cpu": "a39df89c0e291680c9b07489e16225dae18db42fdfed587e1f524275a6d8c67c",
+    "host": "30bafa2ca560096b92190cad67f966267b4c5a74bf44b764bb94376bfec20313",
+    "lease_status": "COMMAND_FAILED",
+    "strict_samples": 42,
+    "role": "primary",
+    "model_starts": 1,
+    "business_requests": 1,
+    "received": {
+      "http": 502,
+      "id": null,
+      "usage": null,
+      "code": "mcp_fetch_framing_invalid",
+      "sdk": "python-3.55.1",
+      "exception": "InternalServerError"
+    },
+    "no_worker_killed": true,
+    "normal_stop": true,
+    "ports_free": true,
+    "final_gpu_pids": [],
+    "public_response_sha256": "3ac3e4ba73751ba239e5be730a17b5d9cfdded7813462fb3028417a1d29e0ec1",
+    "harness_raised": "No unique MCP child of the measured model process"
+  },
+  "total_including_initial_harness": {
+    "model_starts": 3,
+    "business_requests": 10
+  },
+  "delivery": "Two source-qualified candidates. Managed package registration is a separate receipt."
+}

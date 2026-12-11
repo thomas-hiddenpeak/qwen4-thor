@@ -26,11 +26,12 @@ ObjectReply ChatServer::RunNativeAsr(
     ActualUsageCounter& usage, AsrTranscript* transcript,
     std::string_view leading_text,
     const std::function<bool(const AsrTextDelta&)>& emit_delta,
-    AsrStreamPass* captured_pass) {
+    AsrStreamPass* captured_pass, const ActualUsage* rate_base) {
   auto* http = detail::HttpResponseContext::Current(fd);
   const auto previous = usage.Total();
   if (!previous || !http || !transcript)
     return Error(500, "asr_usage_invalid", "ASR prior usage unavailable");
+  const auto billed = rate_base ? *rate_base : *previous;
   if (captured_pass &&
       (request.segment_timestamps || !captured_pass->Begin(prompt)))
     return Error(500, "asr_stream_state_invalid",
@@ -66,8 +67,8 @@ ObjectReply ChatServer::RunNativeAsr(
   ScopeExit accounting([&] {
     usage.Observe({committed, generated});
     usage.EndStep();
-    rate.StartPrompt(previous->input + committed);
-    rate.Completion(previous->output + generated);
+    rate.StartPrompt(billed.input + committed);
+    rate.Completion(billed.output + generated);
     metrics_.prompt_tokens_total.fetch_add(committed);
     metrics_.generation_tokens_total.fetch_add(generated);
     FreeSeqId(slot);
@@ -193,7 +194,7 @@ ObjectReply ChatServer::RunNativeAsr(
     // has its trained rounded output, not an invented full 13-token chunk.
     committed = std::min<size_t>(prompt.audio_tokens, size_t(i + 1) * 13);
     usage.Observe({committed, generated});
-    rate.StartPrompt(previous->input + committed);
+    rate.StartPrompt(billed.input + committed);
   }
   for (int i = 0; i < C::kEncoderLayers; ++i) {
     reply =
@@ -219,7 +220,7 @@ ObjectReply ChatServer::RunNativeAsr(
     });
     if (!result.ok()) return result;
     committed = input_total;
-    rate.StartPrompt(previous->input + committed);
+    rate.StartPrompt(billed.input + committed);
     usage.Observe({committed, generated});
     for (int layer = 0; layer < C::kDecoderLayers; ++layer) {
       result =
@@ -312,7 +313,7 @@ ObjectReply ChatServer::RunNativeAsr(
         return failed(AsrFailure::kCompute, "ASR token selection failed");
       temperature.Observe(token.raw_logprob);
       ++generated;
-      rate.Completion(previous->output + generated);
+      rate.Completion(billed.output + generated);
       usage.Observe({committed, generated});
       if (token.token == C::kEos || token.token == C::kImEnd) {
         if (captured_pass) {
@@ -354,7 +355,7 @@ ObjectReply ChatServer::RunNativeAsr(
     // original RPM admission, output ceiling and request deadline.
     if (const auto* limits = http->Client().Limits();
         limits && (prompt.tokens.size() > limits->max_prompt_tokens ||
-                   previous->input + committed >
+                   billed.input + committed >
                        limits->max_prompt_tokens - prompt.tokens.size()))
       return Error(400, "client_prompt_limit_exceeded",
                    "ASR confidence retry exceeds client input limit");

@@ -2,6 +2,7 @@
 
 #include "q4t/server/responses_state.h"
 #include "q4t/server/file_expansion.h"
+#include "q4t/server/responses_mcp_media.h"
 
 namespace q4t::server {
 class IResponsesCleanup;
@@ -19,7 +20,8 @@ ObjectReply PrepareResponsesTokenCount(
     const ResponsesFilePreparation& prepare = {},
     FileExpansionUsage* file_usage = nullptr,
     IResponsesCleanup* cleanup = nullptr, bool require_cleanup = false,
-    uint64_t* preparation_output_budget = nullptr);
+    uint64_t* preparation_output_budget = nullptr,
+    const McpTranscribe& transcribe = {});
 
 // Enforces the request deadline even when no storage read is necessary.
 ObjectReply CheckResponsesTokenCountActive(const StateAccess& access);

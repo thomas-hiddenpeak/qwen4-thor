@@ -1,0 +1,196 @@
+{
+  "scope": "Two qualified programs started with each real recovery capacity. For both light capacities a signed tenant sent the actual project recording and requested two answers.",
+  "registered_revision": 748,
+  "model_starts": 4,
+  "public_requests": 6,
+  "light_audio_requests": 2,
+  "strict_nvml_samples": 142,
+  "lease_sha256": "a838919e9946e777807c8f85e29025831b4fe2ca6bad10f8980dee7814734ce1",
+  "final_gpu_pids": [],
+  "roles": {
+    "primary": {
+      "engine": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "protocol": "14bd0943245b1ca735c16cf249489cbb1ca6344282849d2b96ccb86808fa84e1",
+      "parent_engine": "1a92cbf304e220659d532497f9f79ab2cca7355f5c1abe958505d62ede3b0e1f",
+      "source": "76a0f4b29eb525dd3af99f3d9d90ee0ce01883be",
+      "reader": "6ea53e0d161556d6e2d62850294cd0b187b82dc109db12416c24e069855d42c6",
+      "qualification_sha256": "c0edf4b746e731f425b9e9b9793d41006a6c98fb7cbf97cecd779c657090dffa",
+      "negative_controls": [
+        "primary/model_pid",
+        "primary/engine",
+        "primary/protocol",
+        "primary/lease_sha256",
+        "primary/retained_profile_sha256",
+        "primary/capabilities_sha256",
+        "primary/configuration_sha256",
+        "primary/sdk_sha256",
+        "primary/normalized_arguments",
+        "primary/lease_cleanup",
+        "primary/customer/revision",
+        "primary/customer/requests",
+        "primary/customer/audio_outputs",
+        "primary/customer/source_format",
+        "primary/customer/answer",
+        "primary/customer/source_receipt_sha256",
+        "primary/other-profile",
+        "primary/other-ingress",
+        "primary/absent-evidence",
+        "light/model_pid",
+        "light/engine",
+        "light/protocol",
+        "light/lease_sha256",
+        "light/retained_profile_sha256",
+        "light/capabilities_sha256",
+        "light/configuration_sha256",
+        "light/sdk_sha256",
+        "light/normalized_arguments",
+        "light/lease_cleanup",
+        "light/customer/revision",
+        "light/customer/requests",
+        "light/customer/audio_outputs",
+        "light/customer/source_format",
+        "light/customer/answer",
+        "light/customer/source_receipt_sha256",
+        "light/other-profile",
+        "light/other-ingress",
+        "light/absent-evidence"
+      ],
+      "profiles": {
+        "primary": {
+          "profile_sha256": "d9b33e0e6017e31a7b9419836715f1273d8be759072be878fbb73cd288b316cd",
+          "parent_profile_sha256": "425d46de58e43e13568da07b1287bb3baf8d15a20d65b0012a60dac338b07f05",
+          "admitted_bytes": 120783008684,
+          "mtp_enabled": true,
+          "capabilities_sha256": "0f6f5781823940e83c29f9127b00e8fa700f9a14f531696b54ba2accdf54af31",
+          "settings_sha256": "2deaaf6eaa775314f45e60be2514fe751a41498c0ba65cf0a9b1c60517cf95cf",
+          "command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+          "model_exit": 0,
+          "ports_released": true
+        },
+        "light": {
+          "profile_sha256": "02ab204c81ad5ccde2a3678bb9f024c586041fa8228e92e618d6a92d539cb8d7",
+          "parent_profile_sha256": "dc3696b53e31b000f1f64741a9d6649f8bec4b0edf56b19c2c8f585a8954d5e5",
+          "admitted_bytes": 114234016052,
+          "mtp_enabled": false,
+          "capabilities_sha256": "d30dbf59c567673b82330d835448750d42ff8f19d9cadacb4f9c6c40df747aa9",
+          "settings_sha256": "0330047f3309000992198c5e6a5b0e4fb305a1e78324682946677cae3339e8a0",
+          "command_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+          "model_exit": 0,
+          "ports_released": true,
+          "answers": [
+            "交易",
+            "交易"
+          ],
+          "usage": {
+            "prompt_tokens": 212,
+            "completion_tokens": 15,
+            "total_tokens": 227,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 55
+            },
+            "q4t_audio_preparation": {
+              "input_tokens": 70,
+              "output_tokens": 11,
+              "audio_tokens": 55
+            }
+          },
+          "token_remaining": 3869,
+          "response_sha256": "dcd7fcac170c6965af61e41395b330300a801923789b478a8267480781320e64"
+        }
+      }
+    },
+    "fallback": {
+      "engine": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "protocol": "54a784f36b7651b93892e1dc36ef6b62a958ce00e1321035ad52bad712ddac72",
+      "parent_engine": "4ea7e42bb854e6081fd05d256f2bbeef2e331a1423fab0947df810202c447955",
+      "source": "1ed7e77f81bdf123f7925238feca58df14dfa28f",
+      "reader": "6ea53e0d161556d6e2d62850294cd0b187b82dc109db12416c24e069855d42c6",
+      "qualification_sha256": "ad3481805d06ed89499609023b5ab104ea4be455628bfc8ae67b54adb4788967",
+      "negative_controls": [
+        "primary/model_pid",
+        "primary/engine",
+        "primary/protocol",
+        "primary/lease_sha256",
+        "primary/retained_profile_sha256",
+        "primary/capabilities_sha256",
+        "primary/configuration_sha256",
+        "primary/sdk_sha256",
+        "primary/normalized_arguments",
+        "primary/lease_cleanup",
+        "primary/customer/revision",
+        "primary/customer/requests",
+        "primary/customer/audio_outputs",
+        "primary/customer/source_format",
+        "primary/customer/answer",
+        "primary/customer/source_receipt_sha256",
+        "primary/other-profile",
+        "primary/other-ingress",
+        "primary/absent-evidence",
+        "light/model_pid",
+        "light/engine",
+        "light/protocol",
+        "light/lease_sha256",
+        "light/retained_profile_sha256",
+        "light/capabilities_sha256",
+        "light/configuration_sha256",
+        "light/sdk_sha256",
+        "light/normalized_arguments",
+        "light/lease_cleanup",
+        "light/customer/revision",
+        "light/customer/requests",
+        "light/customer/audio_outputs",
+        "light/customer/source_format",
+        "light/customer/answer",
+        "light/customer/source_receipt_sha256",
+        "light/other-profile",
+        "light/other-ingress",
+        "light/absent-evidence"
+      ],
+      "profiles": {
+        "primary": {
+          "profile_sha256": "8d2e59d66ee4bfc734b69b186dcd52cf4017a80e1c328e6c012b3a9454479ca9",
+          "parent_profile_sha256": "c904881e7f0da04b897fdf11e169617db9d59016057234afb790e7affbdc1d04",
+          "admitted_bytes": 120783008684,
+          "mtp_enabled": true,
+          "capabilities_sha256": "6dac0e33b4c0dd8beca334f3b8e304552b1526f7661c30b1902669e41632237d",
+          "settings_sha256": "2f3ac3ed81badbb28a9225c2b086340eb14ed5d68d6504211add8a9b30b12b36",
+          "command_sha256": "bc11e149fed46decb3321db98599d1f3fb100309a9e9aa3ba7406f07e4bf3eb3",
+          "model_exit": 0,
+          "ports_released": true
+        },
+        "light": {
+          "profile_sha256": "b1b70c4bc8e71412e13b2420110f7edfcd032bbfbdee0c7fd28154635911ee1d",
+          "parent_profile_sha256": "8a56bb71e4b4cd82045ce31ee028cd32b34a39327d369aa8b10c97dd8b9650ca",
+          "admitted_bytes": 114234016052,
+          "mtp_enabled": false,
+          "capabilities_sha256": "17ac82894ca1bb4b7d41a769e10af8b9a20c0bde9ebe51af675a8cad6e8d2935",
+          "settings_sha256": "f6f053df24e4f3b179a58d43ed4b46f76826109590e5563679a2c23b05968c06",
+          "command_sha256": "0cc499b70691e720a8d119e639816fddf5a60066bd09e6dc0d23194c3e103316",
+          "model_exit": 0,
+          "ports_released": true,
+          "answers": [
+            "交易",
+            "交易"
+          ],
+          "usage": {
+            "prompt_tokens": 212,
+            "completion_tokens": 15,
+            "total_tokens": 227,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 55
+            },
+            "q4t_audio_preparation": {
+              "input_tokens": 70,
+              "output_tokens": 11,
+              "audio_tokens": 55
+            }
+          },
+          "token_remaining": 3869,
+          "response_sha256": "ab2133edc563ef7d190fece1d1e861c1f8d4c6b424b2d6075ae2a659662d9a9b"
+        }
+      }
+    }
+  }
+}

@@ -69,6 +69,20 @@ bool ModelPreparation::StartStep() noexcept {
   started_ = true;
   return true;
 }
+bool ModelPreparation::FinishMeasuredStep(const ActualUsage& actual) noexcept {
+  if (!pending_ || started_ || !ValidActualUsage(actual) ||
+      actual.input > pending_input_ ||
+      actual.output > preparation_output_ - output_)
+    return false;
+  input_ += actual.input;
+  output_ += actual.output;
+  if (actual.input || actual.output) {
+    rate_.StartPrompt(prior_input_ + input_);
+    rate_.Completion(prior_output_ + output_);
+  }
+  CloseStep();
+  return true;
+}
 void ModelPreparation::ObserveOutput(uint64_t tokens) noexcept {
   if (!started_) return;
   step_output_ = std::max(step_output_, tokens);

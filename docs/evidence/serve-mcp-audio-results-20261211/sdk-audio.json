@@ -1,0 +1,122 @@
+{
+  "scope": "Official SDK calls over loopback HTTP replay of six captured, decoded Thor replies per client.",
+  "live_model_starts": 0,
+  "requests": 36,
+  "source_sha256": "c03480b63401d541e97be05fc651f721edc19675055da4f6b316f8484a71f78a",
+  "clients": {
+    "python-2.8.1": {
+      "paths": 6,
+      "media_bytes": [
+        134570,
+        24696
+      ],
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "audio_hashes": [
+        "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+        "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+      ],
+      "input_token_count": 381,
+      "error": {
+        "status": 502,
+        "code": "mcp_audio_invalid",
+        "exception": "InternalServerError"
+      },
+      "independent_chat": "42"
+    },
+    "python-2.33.0": {
+      "paths": 6,
+      "media_bytes": [
+        134570,
+        24696
+      ],
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "audio_hashes": [
+        "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+        "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+      ],
+      "input_token_count": 381,
+      "error": {
+        "status": 502,
+        "code": "mcp_audio_invalid",
+        "exception": "InternalServerError"
+      },
+      "independent_chat": "42"
+    },
+    "python-3.42.1": {
+      "paths": 6,
+      "media_bytes": [
+        134570,
+        24696
+      ],
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "audio_hashes": [
+        "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+        "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+      ],
+      "input_token_count": 381,
+      "error": {
+        "status": 502,
+        "code": "mcp_audio_invalid",
+        "exception": "InternalServerError"
+      },
+      "independent_chat": "42"
+    },
+    "python-3.55.1": {
+      "paths": 6,
+      "media_bytes": [
+        134570,
+        24696
+      ],
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "audio_hashes": [
+        "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+        "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+      ],
+      "input_token_count": 381,
+      "error": {
+        "status": 502,
+        "code": "mcp_audio_invalid",
+        "exception": "InternalServerError"
+      },
+      "independent_chat": "42"
+    },
+    "node-6.34.0": {
+      "paths": 6,
+      "media_bytes": [
+        134570,
+        24696
+      ],
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "audio_hashes": [
+        "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+        "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+      ],
+      "input_token_count": 381,
+      "error": {
+        "status": 502,
+        "code": "mcp_audio_invalid",
+        "exception": "InternalServerError"
+      },
+      "independent_chat": "42"
+    },
+    "node-7.47.0": {
+      "paths": 6,
+      "media_bytes": [
+        134570,
+        24696
+      ],
+      "previous_response_id": "resp_15bc797129a5a55857a3cf7f056f3714",
+      "audio_hashes": [
+        "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+        "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+      ],
+      "input_token_count": 381,
+      "error": {
+        "status": 502,
+        "code": "mcp_audio_invalid",
+        "exception": "InternalServerError"
+      },
+      "independent_chat": "42"
+    }
+  }
+}

@@ -1945,6 +1945,45 @@ Q4T_TEST(model_preparation_late_tool_reuses_original_rpm_and_cumulative_usage) {
   return true;
 }
 
+Q4T_TEST(model_preparation_measured_audio_charges_partial_work_once) {
+  ClientAdmission admission;
+  Q4T_CHECK(admission.Configure(DynamicPolicy(1, 200)));
+  const auto client = admission.Authenticate("alpha", kSecret);
+  ClientRateLease rate;
+  Q4T_CHECK(rate.Reserve(admission, client, 20, 16, ClientClock::now(), 0,
+                         40) == ClientRateResult::kAllowed);
+  rate.StartPrompt(20);
+  rate.Completion(5);
+  ModelPreparation late(admission, client, rate, 16, 0, 40);
+  Q4T_CHECK(late.ContinueReservation(20, 5) && late.ReservePrompt(15).ok());
+  Q4T_CHECK(!late.FinishMeasuredStep({16, 1}));
+  Q4T_CHECK(late.FinishMeasuredStep({6, 0}) &&
+            !late.FinishMeasuredStep({6, 0}));
+  Q4T_CHECK(late.RateBase().input == 26 && late.RateBase().output == 5);
+  Q4T_CHECK(late.ReservePrompt(10).ok() && late.FinishMeasuredStep({10, 3}));
+  Q4T_CHECK(late.InputTokens() == 16 && late.OutputTokens() == 3);
+  rate.Settle();
+  const auto usage = admission.RateUsage(0);
+  Q4T_CHECK(usage.requests == 1 && usage.tokens == 44 && !usage.reserved);
+  return true;
+}
+
+Q4T_TEST(model_preparation_anonymous_tool_audio_extends_the_primary_lease) {
+  ClientAdmission admission;
+  const auto client = admission.Authenticate("", "");
+  Q4T_CHECK(client.Allowed() && !client.Scoped());
+  ClientRateLease rate;
+  Q4T_CHECK(rate.Reserve(admission, client, 20, 16, ClientClock::now(), 0,
+                         40) == ClientRateResult::kAllowed);
+  rate.StartPrompt(20);
+  rate.Completion(5);
+  ModelPreparation late(admission, client, rate, 16, 0, 40);
+  Q4T_CHECK(late.ContinueReservation(20, 5) && late.ReservePrompt(12).ok());
+  Q4T_CHECK(late.FinishMeasuredStep({12, 3}));
+  Q4T_CHECK(late.RateBase().input == 32 && late.RateBase().output == 8);
+  return true;
+}
+
 Q4T_TEST(model_preparation_late_cancel_retains_prior_work_and_prompt_limit) {
   for (const bool started : {false, true}) {
     ClientAdmission admission;

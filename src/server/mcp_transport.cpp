@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <cstring>
 #include <mutex>
+#include <semaphore>
+#include <thread>
 
 #include "file_fetch_internal.h"
 #include "mcp_transport_internal.h"
@@ -59,6 +61,51 @@ struct Owner {
   std::unique_ptr<detail::GrammarProcess> worker;
   uint64_t address_space_bytes = 0;
   mcp_detail::TunnelSessions tunnels;
+
+  bool Start(const GrammarControl& control, bool persistent,
+             GrammarFailure* failure) {
+    const auto spawn = [&] {
+      return detail::GrammarProcess::Start("--mcp-worker", control, &worker,
+                                           failure).ok();
+    };
+    if (!persistent) return spawn();
+    // Linux ties PDEATHSIG to the spawning thread. An HTTP connection can
+    // close while a later request still owns the same remote MCP session.
+    bool ok = false;
+    try {
+      parent_ = std::thread([&] {
+        try {
+          ok = spawn();
+        } catch (...) {
+          *failure = GrammarFailure::kWorker;
+        }
+        started_.release();
+        stopped_.acquire();
+      });
+    } catch (const std::system_error&) {
+      *failure = GrammarFailure::kUnavailable;
+      return false;
+    } catch (const std::bad_alloc&) {
+      *failure = GrammarFailure::kUnavailable;
+      return false;
+    }
+    started_.acquire();
+    if (!ok) Reset();
+    return ok;
+  }
+
+  void Reset() {
+    worker.reset();
+    if (parent_.joinable()) {
+      stopped_.release();
+      parent_.join();
+    }
+  }
+
+ private:
+  std::thread parent_;
+  std::binary_semaphore started_{0};
+  std::binary_semaphore stopped_{0};
 };
 Owner& SessionOwner() {
   // Shutdown must not race a request still draining. The exec child's parent
@@ -135,7 +182,7 @@ void PollMcpSessions() {
   const std::unique_lock lock(owner.mutex, std::try_to_lock);
   if (lock.owns_lock()) {
     owner.tunnels.Collect();
-    if (owner.worker && owner.worker->Exited()) owner.worker.reset();
+    if (owner.worker && owner.worker->Exited()) owner.Reset();
   }
 }
 
@@ -162,7 +209,7 @@ bool CloseMcpSessions(bool release_remote) {
     bytes.assign(frame.bytes, '\0');
     owner.worker->Transfer(bytes.data(), bytes.size(), false, deadline);
   }
-  owner.worker.reset();
+  owner.Reset();
   owner.tunnels.Clear(release_remote);
   return true;
 }
@@ -219,12 +266,12 @@ ObjectReply InvokeMcp(const BinaryAccess& access, const McpEndpoint& endpoint,
         tunnel_broker, method, params, session, &tunnel);
     if (!started.ok()) return started;
   }
-  if (owner.worker && owner.worker->Exited()) owner.worker.reset();
+  if (owner.worker && owner.worker->Exited()) owner.Reset();
   if (owner.worker && control.address_space_bytes < owner.address_space_bytes)
     return Failed(GrammarFailure::kUnavailable);
   bool keep = owner.worker != nullptr;
   ScopeExit close([&] {
-    if (!keep) owner.worker.reset();
+    if (!keep) owner.Reset();
   });
   auto headers = Object();
   for (const auto& [key, value] : endpoint.headers)
@@ -266,8 +313,7 @@ ObjectReply InvokeMcp(const BinaryAccess& access, const McpEndpoint& endpoint,
       lifetime.worker_finished = {};
     }
     GrammarFailure failure;
-    if (!detail::GrammarProcess::Start("--mcp-worker", lifetime, &owner.worker,
-                                       &failure))
+    if (!owner.Start(lifetime, session != nullptr, &failure))
       return Failed(failure);
     owner.address_space_bytes = control.address_space_bytes;
     if (session && control.worker_started) control.worker_started();

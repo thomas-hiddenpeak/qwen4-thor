@@ -16,6 +16,34 @@ ObjectReply PlanError(const Status& status, const ChatPlanError& error) {
   result.value = Object({{"param", String(error.param)}});
   return result;
 }
+ObjectReply SelectedCatalogFailure(const Json* choice, const Json& definitions,
+                                   const std::string& label, int status,
+                                   std::string code) {
+  if (!choice) return {};
+  const auto matches = [&](const Json& selector) {
+    return selector.GetString("type") == "mcp" &&
+           selector.GetString("server_label") == label;
+  };
+  std::string path = "tool_choice";
+  if (!matches(*choice)) {
+    const auto* tools = choice->GetArray("tools");
+    if (choice->GetString("type") != "allowed_tools" || !tools) return {};
+    const auto i =
+        std::find_if(tools->array.begin(), tools->array.end(), matches);
+    if (i == tools->array.end()) return {};
+    path += ".tools[" + std::to_string(i - tools->array.begin()) + ']';
+  }
+  // A local declaration/caller error can be decided without a remote list.
+  Json mapped;
+  ChatPlanError error;
+  auto valid =
+      MapResponsesMcpChoice(*choice, {}, &mapped, &error, &definitions);
+  if (!valid) return PlanError(valid, error);
+  auto result = Error(status, std::move(code),
+                      "Could not load the selected MCP tool catalog");
+  result.value = Object({{"param", String(std::move(path))}});
+  return result;
+}
 bool SamePolicy(const Json& previous, const Json& current) {
   const auto policy = [](const Json& definition) {
     auto result = Object();
@@ -158,6 +186,8 @@ ObjectReply ResponsesExecution::PrepareMcp(const ChatPlanConfig& config,
       input.array.push_back(item);
   }
   std::set<std::string> labels;
+  const auto* choice =
+      continuation ? nullptr : envelope_.request.Find("tool_choice");
   for (auto& definition : mcp_definitions_) {
     const auto label = definition.declaration.GetString("server_label");
     if (!labels.insert(label).second)
@@ -197,9 +227,18 @@ ObjectReply ResponsesExecution::PrepareMcp(const ChatPlanConfig& config,
       // proposals keep their own authority; a failed listing cannot poison
       // all later requests, and new policy must match new model bindings.
       if (refresh && (!require_frozen_inputs_ || continuation)) break;
-      if (definition.required && Nonnull(*i, "error"))
-        return Error(502, "agent_mcp_initialization_failed",
-                     "Required MCP server could not initialize");
+      if (Nonnull(*i, "error")) {
+        if (definition.required)
+          return Error(502, "agent_mcp_initialization_failed",
+                       "Required MCP server could not initialize");
+        // Older sealed catalogs have only a public diagnostic string.
+        const auto* failure = opened.value.Find("listing_failure");
+        auto selected = SelectedCatalogFailure(
+            choice, definitions, label,
+            failure ? failure->GetInt("status") : 502,
+            failure ? failure->GetString("code") : "mcp_catalog_unavailable");
+        if (!selected.ok()) return selected;
+      }
       available = true;
       break;
     }
@@ -229,9 +268,12 @@ ObjectReply ResponsesExecution::PrepareMcp(const ChatPlanConfig& config,
     const auto failure = success        ? ""
                          : !listed.ok() ? listed.code + ": " + listed.message
                                         : "MCP tools/list failed";
+    if (!success && listed.ok())
+      listed = Error(502, "mcp_catalog_unavailable", "MCP tools/list failed");
     auto catalog = mcp_state_->Catalog(
         definition, success ? *tools : Array(), access_, 30 * 24 * 3600, "",
-        failure, session.state.Has("protocol") ? &session.state : nullptr);
+        failure, session.state.Has("protocol") ? &session.state : nullptr,
+        success ? nullptr : &listed);
     if (!catalog.ok() || catalog.commit_unknown)
       return BindMutationResult(std::move(catalog));
     if (plan_.mcp_catalogs.array.size() >= 128)
@@ -241,6 +283,11 @@ ObjectReply ResponsesExecution::PrepareMcp(const ChatPlanConfig& config,
       return Error(503, "mcp_catalog_capacity",
                    "Catalog byte budget exhausted");
     input.array.push_back(std::move(catalog.value));
+    if (!success) {
+      auto selected = SelectedCatalogFailure(choice, definitions, label,
+                                             listed.http_status, listed.code);
+      if (!selected.ok()) return selected;
+    }
   }
   if (input.array.size() > 4096)
     return Error(400, "input_limit_exceeded", "MCP history exceeds item limit");
