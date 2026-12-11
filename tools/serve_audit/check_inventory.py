@@ -605,9 +605,19 @@ def current_surface(root):
                 r'(?:Input)?Fields\(\s*([^,]+),\s*\{([^}]+)\}', source)):
             nested[f"{file}:{index}:{item[1]}"] = re.findall(
                 r'"([a-z_]+)"', item[2])
+    return {"fields": sorted(fields), "completion_fields": sorted(completion_fields),
+            "routes": sorted(f"{method} {path}" for path, method in routes),
+            "native_routes": sorted(f"{method} {path}" for method, path, _ in native_routes),
+            "whitelists": nested,
+            "sources_sha256": {str(p.relative_to(root)):
+                               hashlib.sha256(p.read_bytes()).hexdigest()
+                               for p in reviewed_sources(root)}}
+
+
+def reviewed_sources(root):
     # These anchors intentionally cover more than the wire protocol identity:
     # reader, cancellation, scheduling, configuration, and tokenizer matter too.
-    paths = sorted(set(root.glob("src/server/**/*.*")) |
+    return sorted(set(root.glob("src/server/**/*.*")) |
                    set(root.glob("include/q4t/server/**/*.*")) |
                    set(root.glob("src/text/**/*.cpp")) |
                    set(root.glob("include/q4t/text/**/*.h")) |
@@ -713,13 +723,6 @@ def current_surface(root):
                        root / "cmake/RustRegex.cmake",
                        root / "cmake/regex-syntax-0.8.8.sha256",
                        root / "src/server/regex_syntax/lib.rs"})
-    return {"fields": sorted(fields), "completion_fields": sorted(completion_fields),
-            "routes": sorted(f"{method} {path}" for path, method in routes),
-            "native_routes": sorted(f"{method} {path}" for method, path, _ in native_routes),
-            "whitelists": nested,
-            "sources_sha256": {str(p.relative_to(root)):
-                               hashlib.sha256(p.read_bytes()).hexdigest()
-                               for p in paths}}
 
 
 def check(inventory, actual, root=ROOT):
