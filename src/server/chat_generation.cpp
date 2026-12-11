@@ -118,7 +118,8 @@ void ChatServer::HandleChat(int fd, const std::string& body, GenerationApi api,
                             const io::Json* frozen_inputs,
                             const BatchResponseLink* batch_parent,
                             NativeChatGeneration* native,
-                            const ConversationCompaction* conversation) {
+                            const ConversationCompaction* conversation,
+                            ResponsesWebSocketHistory* socket) {
   ScopeExit seal_native([&] {
     if (native) native->Seal();
   });
@@ -170,7 +171,8 @@ void ChatServer::HandleChat(int fd, const std::string& body, GenerationApi api,
         return;
       }
       responses = std::make_unique<ResponsesExecution>(
-          *objects_, background_.Get(), true, api == GenerationApi::kCompact);
+          *objects_, background_.Get(), true, api == GenerationApi::kCompact,
+          socket);
       context->SetUsageObserver(&ResponsesExecution::ObserveUsage,
                                 responses.get());
       if (frozen_inputs) {

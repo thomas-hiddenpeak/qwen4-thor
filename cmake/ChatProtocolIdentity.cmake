@@ -744,6 +744,8 @@ set(protocol_inputs
   include/q4t/server/live_responses_turn.h
   include/q4t/server/local_shell_history.h
   include/q4t/server/live_responses_execution.h
+  include/q4t/server/responses_websocket.h
+  include/q4t/server/responses_websocket_session.h
   include/q4t/server/live_responses_delegate.h
   include/q4t/server/live_decision_items.h
   include/q4t/server/live_decision_execution.h
@@ -946,6 +948,8 @@ set(protocol_inputs
   include/q4t/server/finite_response.h
   include/q4t/server/native_responses_stream.h
   src/server/native_responses_stream.cpp
+  src/server/responses_websocket.cpp
+  src/server/responses_websocket_session.cpp
   include/q4t/server/http_request.h
   include/q4t/server/websocket.h
   include/q4t/server/websocket_protocol.h
@@ -1068,6 +1072,7 @@ set(protocol_inputs
   src/server/chat_realtime_translation.cpp
   src/server/chat_realtime_conversation.cpp
   src/server/chat_live.cpp
+  src/server/chat_responses_websocket.cpp
   src/server/chat_live_media.cpp
   src/server/chat_live_sideband.cpp
   src/server/realtime_noise_input.cpp

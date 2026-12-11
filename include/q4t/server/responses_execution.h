@@ -51,9 +51,10 @@ class ResponsesExecution {
   explicit ResponsesExecution(ObjectStore& objects,
                               IResponsesCleanup* cleanup = nullptr,
                               bool require_cleanup = false,
-                              bool standalone_compaction = false)
+                              bool standalone_compaction = false,
+                              ResponsesWebSocketHistory* socket = nullptr)
       : objects_(objects),
-        state_(objects),
+        state_(objects, socket),
         cipher_(objects),
         prompts_(objects),
         cleanup_(cleanup),

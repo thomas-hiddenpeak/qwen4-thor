@@ -1,4 +1,6 @@
 #include "q4t/server/responses_state.h"
+#include "q4t/server/request_json.h"
+#include "q4t/server/responses_websocket.h"
 
 #include "agent_artifact_internal.h"
 #include "agent_session_internal.h"
@@ -570,10 +572,27 @@ ObjectReply ResponsesState::Resolve(const ResponsesEnvelope& envelope,
   if (!resolved.ok()) return resolved;
   plan->own_input = std::move(resolved.value);
   if (!envelope.previous_response_id.empty()) {
-    auto previous =
-        Get(ObjectKind::kResponse, envelope.previous_response_id, access);
-    if (!previous.ok()) return previous;
-    const auto* data = previous.value.Find("data");
+    ObjectReply previous;
+    const Json* data = nullptr;
+    const auto* cached = socket_ ? socket_->previous.get() : nullptr;
+    if (cached && cached->scope == access.scope &&
+        cached->id == envelope.previous_response_id) {
+      auto limits = kApplicationJsonLimits;
+      // A validated lineage can contain several individual request bodies.
+      limits.max_values = 1024 * 1024;
+      if (!io::ParseJson(cached->data, &previous.value, true, limits))
+        return StateError("Invalid connection-local response history");
+      data = &previous.value;
+    } else {
+      previous = Get(ObjectKind::kResponse, envelope.previous_response_id, access);
+      if (socket_ && previous.http_status == 404) {
+        previous = Error(400, "previous_response_not_found",
+                         "Previous response is unavailable");
+        previous.value = Object({{"param", String("previous_response_id")}});
+      }
+      if (!previous.ok()) return previous;
+      data = previous.value.Find("data");
+    }
     const auto* history = data ? data->GetArray("history") : nullptr;
     const auto* response = data ? data->Find("response") : nullptr;
     if (!history || !response || !response->GetArray("output") ||
@@ -1145,6 +1164,27 @@ ObjectReply ResponsesState::Finish(const Json& snapshot, const Json& events,
   if (!bindings.ok()) return bindings;
   bindings = BindGeneratedContracts(snapshot, plan);
   if (!bindings.ok()) return bindings;
+  if (socket_ && !plan->store &&
+      (snapshot.GetString("status") == "completed" ||
+       snapshot.GetString("status") == "incomplete")) {
+    // Keep only the private fields consumed by Resolve. In particular, the
+    // request's credentials, instructions and event log are never cached.
+    auto parent = std::make_shared<ResponsesWebSocketParent>(socket_->budget);
+    parent->scope = plan->scope;
+    parent->id = plan->id;
+    parent->data = OutputJson(Object({
+        {"response", Object({{"id", String(plan->id)},
+                             {"status", *snapshot.Find("status")},
+                             {"output", *snapshot.GetArray("output")}})},
+        {"history", plan->history}, {"input_snapshots", plan->input_snapshots},
+        {"tool_contracts", plan->tool_contracts},
+        {"web_content", plan->web_content}}));
+    if (!parent->bytes.Acquire(parent->data.capacity()))
+      return Error(413, "websocket_history_capacity",
+                   "Connection-local response history exceeds capacity");
+    // The socket owner publishes this only with its actual terminal event.
+    socket_->next = std::move(parent);
+  }
   if (!plan->store && plan->conversation_id.empty()) {
     plan->finished = true;
     return {};

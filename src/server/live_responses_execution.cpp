@@ -44,6 +44,27 @@ LiveResponsesResult ExecuteLiveResponses(
   if (!input.Acquire(body.size()))
     return fail(503, "body_capacity_exhausted",
                 "Aggregate request body capacity exhausted");
+  return ExecuteOwnedResponses(body, client, permit, control, std::move(sink),
+                               execute);
+}
+
+LiveResponsesResult ExecuteOwnedResponses(
+    const std::string& body, const ClientIdentity& client, ClientLease& permit,
+    const std::shared_ptr<RequestControl>& control, NativeResponsesStream::Sink sink,
+    const std::function<void(const std::string&)>& execute,
+    const ResponsesSdkProfile* profile, bool multi_agent) {
+  using namespace object_detail;
+  LiveResponsesResult result;
+  const auto fail = [&](int status, std::string code, std::string message) {
+    result.reply = Error(status, std::move(code), std::move(message));
+    return result;
+  };
+  if (!client.Allowed() || !permit.Holds(client, ClientLane::kData) ||
+      !control || !control->OwnedBy(client.Id()) || !sink || !execute)
+    return fail(500, "live_response_owner_invalid",
+                "Responses invocation owner is invalid");
+  if (control->Cancelled())
+    return fail(409, control->Reason(), "Response cancelled before execution");
   if (!control->ClaimInvocation())
     return fail(409, "response_already_invoked",
                 "Delegated work cannot be replayed");
@@ -51,6 +72,8 @@ LiveResponsesResult ExecuteLiveResponses(
   detail::HttpResponseContext context(
       detail::HttpResponseContext::Detached{-1, nullptr, &capture});
   context.SetClient(client, &permit);
+  if (profile) context.SetResponsesView(profile->view, profile->stream_output_text);
+  context.SetResponsesMultiAgent(multi_agent);
   if (!context.SetTraceId(control->id()))
     return fail(500, "live_response_owner_invalid",
                 "Invalid Responses trace identity");

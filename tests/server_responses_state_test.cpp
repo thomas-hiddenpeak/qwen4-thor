@@ -1,4 +1,5 @@
 #include "q4t/server/responses_state.h"
+#include "q4t/server/responses_websocket.h"
 
 #include <sys/stat.h>
 
@@ -117,6 +118,40 @@ Q4T_TEST(responses_state_stateless_path_does_not_touch_storage) {
                              Access(), &plan)));
   Q4T_CHECK(objects.Health().workers_started == 0 && plan.finished);
   Q4T_CHECK(plan.own_input.array[0].GetArray("content") != nullptr);
+  return true;
+}
+
+Q4T_TEST(responses_websocket_stateless_lineage_is_scoped_and_connection_local) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  HttpBodyBudget budget(4U << 20);
+  ResponsesWebSocketHistory first{budget, {}, {}};
+  ResponsesState origin(objects, &first);
+  ResponseStatePlan parent;
+  Q4T_CHECK(Ok(origin.Resolve(
+      Envelope(R"({"input":"hello","store":false,"instructions":"private turn instruction"})"),
+      Access(), &parent)));
+  Q4T_CHECK(Ok(origin.Begin(Snapshot(parent, "in_progress"), Access(), &parent)));
+  Q4T_CHECK(Ok(origin.Finish(Snapshot(parent, "completed", Answer()),
+                             Parse("[]"), Access(), &parent)));
+  Q4T_CHECK(first.next && budget.Used() > 0);
+  Q4T_CHECK(first.next->data.find("private turn instruction") == std::string::npos);
+  Q4T_CHECK(origin.Retrieve(parent.id, Access()).http_status == 404);
+  auto request = Envelope(R"({"input":"follow up","store":false})");
+  request.previous_response_id = parent.id;
+  ResponsesWebSocketHistory next{budget, first.next, {}};
+  ResponsesState fork(objects, &next);
+  ResponseStatePlan child;
+  Q4T_CHECK(Ok(fork.Resolve(request, Access(), &child)));
+  Q4T_CHECK(child.history.array.size() == 3);
+  Q4T_CHECK(child.history.array[1].GetString("id") == "msg_answer");
+  Q4T_CHECK(fork.Resolve(request, Access("client:b"), &child).code ==
+            "previous_response_not_found");
+  next.previous.reset();
+  first.next.reset();
+  Q4T_CHECK(budget.Used() == 0);
+  Q4T_CHECK(fork.Resolve(request, Access(), &child).code ==
+            "previous_response_not_found");
   return true;
 }
 

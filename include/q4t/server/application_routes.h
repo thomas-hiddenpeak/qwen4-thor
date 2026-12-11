@@ -98,6 +98,13 @@ inline bool IsRealtimeUpgrade(std::string_view method,
                               std::string_view target) {
   return method == "GET" && IsRealtimeTarget(target);
 }
+inline bool IsResponsesUpgrade(std::string_view method,
+                               std::string_view target) {
+  return method == "GET" && target == "/v1/responses";
+}
+inline bool IsWebSocketTarget(std::string_view method, std::string_view target) {
+  return IsRealtimeUpgrade(method, target) || IsResponsesUpgrade(method, target);
+}
 
 inline bool IsLiveMediaCreate(std::string_view method, std::string_view target) {
   return method == "POST" &&

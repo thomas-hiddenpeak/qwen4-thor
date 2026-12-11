@@ -12,6 +12,7 @@
 #include "q4t/server/responses_plan.h"
 
 namespace q4t::server {
+struct ResponsesWebSocketHistory;
 namespace environment_detail { class WorkspaceCopies; }
 namespace chatkit_detail { struct RetryHistory; }
 
@@ -97,7 +98,9 @@ ObjectReply CompareStoredItem(const io::Json& stored, const io::Json& incoming,
 // still must run the full Responses planner after resolving history/media.
 class ResponsesState {
  public:
-  explicit ResponsesState(ObjectStore& objects) : objects_(objects) {}
+  explicit ResponsesState(ObjectStore& objects,
+                          ResponsesWebSocketHistory* socket = nullptr)
+      : objects_(objects), socket_(socket) {}
   // Shape-check all input before any storage access, resolve owned references,
   // and populate canonical item metadata. No tool execution or generation.
   ObjectReply ResolveItems(const io::Json& input, const StateAccess& access,
@@ -152,6 +155,7 @@ class ResponsesState {
   ObjectReply Get(ObjectKind kind, const std::string& id,
                   const StateAccess& access);
   ObjectStore& objects_;
+  ResponsesWebSocketHistory* socket_;
 };
 
 }  // namespace q4t::server

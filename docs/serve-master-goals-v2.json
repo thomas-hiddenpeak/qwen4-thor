@@ -4833,6 +4833,10 @@
         ],
         "checked_matrix": "evidence/serve-mcp-audio-results-20261211/stream-events.csv",
         "evidence": "evidence/serve-mcp-audio-results-20261211/stream-events.json"
+      },
+      "responses_websocket_20261211": {
+        "delivery": "development",
+        "evidence": "docs/evidence/serve-responses-websocket-20261211/cpu.json"
       }
     },
     {
@@ -13541,6 +13545,10 @@
         ],
         "checked_matrix": "evidence/serve-mcp-audio-results-20261211/stream-events.csv",
         "evidence": "evidence/serve-mcp-audio-results-20261211/stream-events.json"
+      },
+      "responses_websocket_20261211": {
+        "delivery": "development",
+        "evidence": "docs/evidence/serve-responses-websocket-20261211/cpu.json"
       }
     },
     {
@@ -13611,6 +13619,10 @@
         "coverage": "Original Vault and credential IDs and normalized names survive model restart and primary gateway takeover; tenant isolation, invalid writes, deletion and independent Chat verified",
         "managed_source_sha256": "e852228a50ac2f23e65ea96c45888a7ee9e039498871599e610e8e658ceaf0ac",
         "main_pull_request": 236
+      },
+      "responses_websocket_20261211": {
+        "delivery": "development",
+        "evidence": "docs/evidence/serve-responses-websocket-20261211/cpu.json"
       }
     },
     {
@@ -28865,5 +28877,31 @@
     "registered_revision": 750,
     "management_source": "b066c0e66ec2b3d11e4b0c810bacd92b998accec",
     "management_manifest": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca"
+  },
+  "responses_websocket_20261211": {
+    "scope": [
+      "A07",
+      "A12",
+      "N01"
+    ],
+    "state": "native_create_development_CPU_verified",
+    "endpoint": "GET /v1/responses (WebSocket upgrade)",
+    "ordinary_http_method_count_change": 0,
+    "qualified": [
+      "strict create envelope and error scope",
+      "native state for store=false and cross-lane parent",
+      "FIFO, connection expiry and bounded simultaneous lanes",
+      "ordinary online executor and usage ownership",
+      "generated route contract and optional nginx configuration"
+    ],
+    "remaining": [
+      "real native TLS, official SDK create, warmup and function call result closure",
+      "response.steer acceptance, pending, successor and return of uncommitted input",
+      "independent packaged rollback and operator handoff"
+    ],
+    "evidence": [
+      "docs/evidence/serve-responses-websocket-20261211/cpu.json"
+    ],
+    "reference": "https://developers.openai.com/api/docs/guides/websocket-mode"
   }
 }

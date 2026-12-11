@@ -38,6 +38,7 @@ EVAL_ROUTES = (
 )
 
 APPLICATION_ROUTES = [
+    ('GET', '/v1/responses', 'realtime'),
     ('POST', '/v1/audio/transcriptions', 'data'),
     ('POST', '/v1/audio/translations', 'data'),
     ('POST', '/v1/audio/speech', 'data'),
@@ -327,6 +328,9 @@ def route_map():
     # Keep this before the general Realtime primary rule (first regex wins).
     rows.append('    "~^GET:/v1/realtime[?]call_id=rtc_[A-Za-z0-9_-]{1,124}$" sideband;')
     for method, path, lane in APPLICATION_ROUTES:
+        if (method, path) == ('GET', '/v1/responses'):
+            rows.append('    "~^GET:/v1/responses$" realtime;')
+            continue
         if path == '/v1/chatkit/attachments/{session_id}/{file_id}/preview':
             rows.append(f'    "~^{CHATKIT_PREVIEW}$" {lane};')
             continue
@@ -378,7 +382,7 @@ def retry_maps():
 
 
 def websocket_maps():
-    # Only the two authenticated upgrade routes can carry WebSocket headers.
+    # Only authenticated upgrade routes can carry WebSocket headers.
     # Validate the client's upgrade tokens before creating an upstream tunnel.
     return r'''  map $q4t_lane $q4t_ws_client { default ""; realtime $q4t_client; }
   map $q4t_lane $q4t_ws_all { default ""; realtime all; }
