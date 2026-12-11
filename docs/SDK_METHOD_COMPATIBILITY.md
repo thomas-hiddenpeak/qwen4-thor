@@ -325,3 +325,14 @@ Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 P
 四版 Python 与两版 Node 的容器及文件资源方法均支持创建、列表、查询、文件下载和删除。对文件分页使用 Python 的 `get_next_page()` 或 Node 的 `getNextPage()`。Thor CPU 验证使用原生 TLS、生产 C++ 处理器和持久对象存储。每版实际下载同一份 5,960 字节的项目发行回执，另一客户端访问容器及其文件内容均得到 404。 [逐请求记录](evidence/serve-container-sdk-lifecycle-20261128/requests.json)
 
 相同流程在 rev604 已发行引擎和网关上完成，66 次成功、24 次预期 404。 [发行包业务回执](evidence/serve-container-sdk-issued-20261128/business.json)
+
+## Responses WebSocket
+
+| 官方客户端 | 已验证的接入方式 |
+|---|---|
+| Python 2.8.1 | 常规 Responses HTTP。该版本没有 `responses.connect`。 |
+| Python 2.33.0 | `client.responses.connect()` 建立连接，用 `connection.send({...})` 提交带 `stream_id` 的创建命令和 `response.steer`。 |
+| Python 3.42.1、3.55.1 | `connection.response.steer(previous_response_id=..., input=...)`。等待 `response.steer.pending` 后，按 `required_input` 中的原始调用 ID 回填。 |
+| Node 6.34.0、7.47.0 | `ResponsesWS.stream()` 产生 `open` 事件后再调用 `send()`。Node 6.34.0 在连接建立前发送会抛出错误。 |
+
+两包的原始受管服务事件在五个有 WebSocket 入口的版本中均能完成工具回填并读到 756，预热输出均为 0 token。原生 TLS 实机运行使用 Python 3.55.1 和 Node 7.47.0。[版本记录与复核方法](evidence/serve-responses-websocket-20261211/README.md)

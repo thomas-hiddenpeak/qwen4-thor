@@ -2683,6 +2683,7 @@
         "A04"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
         "evidence/serve-mcp-audio-results-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/stream-events.json",
@@ -10746,6 +10747,8 @@
         "N03"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
+        "evidence/serve-responses-websocket-20261211/sdk-matrix.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -13569,6 +13572,7 @@
       "acceptance": "不安装/不启动nginx也能从客户端用TLS完整调用；绑定、证书名及来源限制真实生效",
       "depends_on": [],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-vault-name-bounds-20261130/delivery.json",
         "evidence/serve-vault-create-metadata-20261130/delivery.json",
         "evidence/serve-metadata-filters-20261130/delivery.json",
@@ -14794,6 +14798,7 @@
         "R05"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-client-rate-headers-20261211/issued.json",
         "evidence/serve-distinct-version-fallback-20261204/business.json",
@@ -15282,10 +15287,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 756,
-        "receipt": "evidence/serve-quota-profile-migration-20261211/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "960d184b5dff19afb4d81e7696201987715f06f2d8331a92af4145f4329a781d",
+        "revision": 758,
+        "receipt": "evidence/serve-responses-websocket-20261211/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-websocket-release-20261211/responses-websocket-operator/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "f8e2cf7527a01540d9edfaffb3e27c4b9c03cd5bbe6dd408771a0328c2468ec4",
         "model_starts": 0,
         "executed": false
       },
@@ -16257,6 +16262,7 @@
         "R10"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
@@ -18323,13 +18329,14 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev756_delivered_remaining_deliveries",
+      "state": "rev758_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
         "Q01"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
@@ -18469,13 +18476,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 756,
+        "revision": 758,
         "state": "STOPPED",
-        "primary_manifest_sha256": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c",
-        "fallback_manifest_sha256": "ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf",
-        "binary_sha256": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+        "primary_manifest_sha256": "eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2",
+        "fallback_manifest_sha256": "58e979843a749bbbb35d2c2713cc7964515d58e5655f34321909080a6649c1fe",
+        "binary_sha256": "d8355e7ced95b4fe08250c0e1f4a6282d0ed236beefba01c012812e3b1aab21e",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-quota-profile-migration-20261211/issued.json"
+        "evidence": "evidence/serve-responses-websocket-20261211/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -21048,6 +21055,15 @@
         "binary_sha256": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-chat-usage-contract-20261211/issued.json"
+      },
+      "release_revision_756": {
+        "revision": 756,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c",
+        "fallback_manifest_sha256": "ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf",
+        "binary_sha256": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-quota-profile-migration-20261211/issued.json"
       }
     },
     {
@@ -21060,6 +21076,7 @@
         "Q02"
       ],
       "evidence": [
+        "evidence/serve-responses-websocket-20261211/issued.json",
         "evidence/serve-quota-profile-migration-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/issued.json",
         "evidence/serve-chat-usage-contract-20261211/managed.json",
@@ -21252,27 +21269,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "c23457926610913367f7622477222a2195add8da5bafbc1e0ffc96bbc0fa3df5",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "961f5bacdc51cfa8f9a717909336beae6ccdc0abaef061cbf0437c189183064b",
-        "checked_at": "2026-12-11T07:42:45.097089+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-websocket-release-20261211/responses-websocket-operator/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "3bd0bde9923880a194f8c4b718066f5be7da9890ab45bdc70d83ac3dfdd99801",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-websocket-release-20261211/responses-websocket-operator/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "14ee734fd7e3a173a1811f0546d8f9714584ae9360b06f2878eea84fc3c5e54d",
+        "checked_at": "2026-12-11T09:53:34.838316+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 756,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/manager-operator-qualification/source",
+        "revision": 758,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-websocket-release-20261211/responses-websocket-operator/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/quota-profile-manager-distribution-20261211/paired/primary/bundle",
-          "manifest_sha256": "3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/responses-websocket-release-20261211/paired/primary/bundle",
+          "manifest_sha256": "eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2"
         },
-        "source_commit": "92957517cbf9b631a16263218499a73e02bb566d",
-        "handoff_sha256": "cdaac516bf46c053870ecc952d43902b24f2bed593e35b73563b4ce1a4b98bba",
-        "source_files": 755,
+        "source_commit": "5566133fc667dedacf2b5db1ee721be64b03b334",
+        "handoff_sha256": "5bf22fd7aee40aa01692634af50918097c57a63f0adcacbb60b3792c5f2000d3",
+        "source_files": 756,
         "checked": true,
         "disk_preflight": {
-          "observed_free_bytes": 48512708608,
           "ready": true,
-          "required_free_bytes": 12884901888
+          "required_free_bytes": 12884901888,
+          "observed_free_bytes": 47484919808
         }
       },
       "video_affine_detail_20261117": {
@@ -21681,17 +21698,17 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 756,
-        "receipt": "evidence/serve-quota-profile-migration-20261211/issued.json",
-        "plan_sha256": "c23457926610913367f7622477222a2195add8da5bafbc1e0ffc96bbc0fa3df5",
+        "revision": 758,
+        "receipt": "evidence/serve-responses-websocket-20261211/issued.json",
+        "plan_sha256": "3bd0bde9923880a194f8c4b718066f5be7da9890ab45bdc70d83ac3dfdd99801",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
         "checked": true,
         "disk_preflight": {
-          "observed_free_bytes": 48512708608,
           "ready": true,
-          "required_free_bytes": 12884901888
+          "required_free_bytes": 12884901888,
+          "observed_free_bytes": 47484919808
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -28937,7 +28954,7 @@
       "A12",
       "N01"
     ],
-    "state": "independently_packaged_and_managed_business_qualified_pending_registration",
+    "state": "registered_independent_packages_and_operator_handoff",
     "endpoint": "GET /v1/responses (WebSocket upgrade)",
     "ordinary_http_method_count_change": 0,
     "qualified": [
@@ -28951,11 +28968,10 @@
       "native and optional nginx bidirectional frames with simultaneous HTTP POST",
       "CPU steering acceptance, automatic and explicit successor commit, pending tool results, uncommitted return, expiry and slow peer",
       "real Python SDK automatic successor, tool wait, filled required-input stub, lost target returning original input, preserved sequence and ownership",
-      "Independent native source restoration, both primary and light capacities on each engine, managed package tool continuation and Node prewarm on both services"
+      "Independent native source restoration, both primary and light capacities on each engine, managed package tool continuation and Node prewarm on both services",
+      "Six-client WebSocket transport inventory and both service traces replayed on all five SDK versions with this transport (10 connections, 40 commands, 240 frames); Node 6/7 prewarm waits for open."
     ],
-    "remaining": [
-      "reversible physical registration, operator handoff and mainline issuance record"
-    ],
+    "remaining": [],
     "evidence": [
       "docs/evidence/serve-responses-websocket-20261211/cpu.json",
       "docs/evidence/serve-responses-websocket-20261211/native-tls-sdk.json",
@@ -28963,9 +28979,12 @@
       "docs/evidence/serve-responses-websocket-20261211/steering-native-tls.json",
       "docs/evidence/serve-responses-websocket-20261211/native-pair.json",
       "docs/evidence/serve-responses-websocket-20261211/managed-pair.json",
-      "docs/evidence/serve-responses-websocket-20261211/README.md"
+      "docs/evidence/serve-responses-websocket-20261211/README.md",
+      "docs/evidence/serve-responses-websocket-20261211/sdk-matrix.json",
+      "docs/evidence/serve-responses-websocket-20261211/issued.json"
     ],
-    "reference": "https://developers.openai.com/api/docs/guides/websocket-mode"
+    "reference": "https://developers.openai.com/api/docs/guides/websocket-mode",
+    "publication_revision": 758
   },
   "chatkit_feedback_visibility_20261211": {
     "tasks": [

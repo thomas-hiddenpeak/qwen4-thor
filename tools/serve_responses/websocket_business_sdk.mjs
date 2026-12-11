@@ -20,13 +20,18 @@ const timer = setTimeout(() => {
 
 try {
   const stream = socket.stream();
-  socket.send({
-    type: 'response.create', stream_id: 'node', model: 'qwen3.8-flash-next',
-    generate: false, store: false, input: 'Warm the q4t project lookup context.',
-  });
+  let sent = false;
   for await (const frame of stream) {
     if (frame.type === 'error') throw frame.error;
     if (frame.type === 'close') throw Error('Socket closed before the terminal response');
+    if (frame.type === 'open' && !sent) {
+      sent = true;
+      socket.send({
+        type: 'response.create', stream_id: 'node', model: 'qwen3.8-flash-next',
+        generate: false, store: false, input: 'Warm the q4t project lookup context.',
+      });
+      continue;
+    }
     if (frame.type !== 'message') continue;
     const event = frame.message;
     events.push(event);
