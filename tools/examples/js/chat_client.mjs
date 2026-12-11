@@ -689,6 +689,32 @@ function sdkStreamEventMatches(wire, decoded) {
   return isDeepStrictEqual({ ...wire, choices }, decoded);
 }
 
+async function untilAborted(signal, operation) {
+  signal.throwIfAborted();
+  let onAbort;
+  const interrupted = new Promise(resolve => { onAbort = resolve; });
+  signal.addEventListener('abort', onAbort, { once: true });
+  try {
+    const value = await Promise.race([operation(), interrupted]);
+    signal.throwIfAborted();
+    return value;
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
+}
+
+async function writeCapture(sink, bytes, signal) {
+  // A sink may retain, transfer or modify its buffer after it returns.
+  const copy = Buffer.alloc(bytes.length);
+  bytes.copy(copy);
+  try {
+    await untilAborted(signal, () => sink(copy));
+  } catch (cause) {
+    signal.throwIfAborted();
+    throw new Error('response capture sink failed', { cause });
+  }
+}
+
 export class ChatClient {
   #apiKey;
   constructor(OpenAI, { baseURL = 'http://127.0.0.1:8080/v1', model = 'qwen3.8-flash-next',
@@ -712,31 +738,47 @@ export class ChatClient {
 
   async transaction(action, { signal, sink } = {}) {
     const controller = new AbortController(), records = [];
-    const stop = (reason = new Error('transaction deadline/abort')) => {
+    const stop = (reason = new Error('transaction deadline exceeded')) => {
       controller.abort(reason);
       for (const r of records) r.reader?.cancel(controller.signal.reason).catch(() => {});
     };
     const timer = setTimeout(stop, this.timeoutMs);
-    const abort = () => stop();
+    const abort = () => stop(new Error('transaction aborted', { cause: signal.reason }));
     signal?.addEventListener('abort', abort, { once: true });
-    if (signal?.aborted) stop();
+    if (signal?.aborted) abort();
     const captureFetch = async (url, init) => {
+      controller.signal.throwIfAborted();
       requireValue(records.length === 0, 'automatic retry or multiple requests forbidden');
       const record = { chunks: [], bytes: 0, complete: false }; records.push(record);
       const response = await this.fetchImpl(url, { ...init, redirect: 'error', signal: AbortSignal.any([controller.signal, ...(init.signal ? [init.signal] : [])]) });
+      if (controller.signal.aborted) {
+        // An injected transport can still hand over a body after cancellation.
+        response.body?.cancel(controller.signal.reason).catch(() => {});
+        controller.signal.throwIfAborted();
+      }
       record.status = response.status; record.headers = Object.fromEntries(response.headers);
       requireValue(response.body, 'missing response body');
-      const [sdkBody, capture] = response.body.tee(); record.reader = capture.getReader();
+      // Enforce the limit before either consumer can read ahead of the other.
+      const bounded = response.body.pipeThrough(new TransformStream({
+        transform(value, stream) {
+          record.bytes += value.byteLength;
+          if (record.bytes > MAX_RESPONSE_BYTES) {
+            const error = new ProtocolError('response byte limit');
+            stop(error);
+            throw error;
+          }
+          stream.enqueue(value);
+        },
+      }), { signal: controller.signal });
+      const [sdkBody, capture] = bounded.tee(); record.reader = capture.getReader();
       record.finished = (async () => {
         try {
           while (true) {
             const { done, value } = await record.reader.read();
             requireValue(!controller.signal.aborted, 'response aborted before complete EOF');
             if (done) { record.complete = true; break; }
-            record.bytes += value.byteLength;
-            requireValue(record.bytes <= MAX_RESPONSE_BYTES, 'response byte limit');
             const bytes = Buffer.from(value); record.chunks.push(bytes);
-            if (sink) await sink(bytes);
+            if (sink) await writeCapture(sink, bytes, controller.signal);
           }
         } catch (error) { controller.abort(error); throw error; }
         finally { record.reader.releaseLock(); record.reader = null; }
@@ -744,16 +786,20 @@ export class ChatClient {
       record.finished.catch(() => {});
       return new Response(sdkBody, { status: response.status, statusText: response.statusText, headers: response.headers });
     };
-    const sdk = new this.OpenAI({ baseURL: this.baseURL, apiKey: this.#apiKey,
-      maxRetries: 0, timeout: this.timeoutMs, fetch: captureFetch });
     try {
-      const value = await action(sdk, controller.signal);
+      controller.signal.throwIfAborted();
+      const sdk = new this.OpenAI({ baseURL: this.baseURL, apiKey: this.#apiKey,
+        maxRetries: 0, timeout: this.timeoutMs, fetch: captureFetch });
+      const value = await untilAborted(controller.signal, () => action(sdk, controller.signal));
       requireValue(records.length === 1, 'request was not captured');
       await records[0].finished;
+      controller.signal.throwIfAborted();
       const record = records[0];
       requireValue(record.complete, 'incomplete response');
       return { value, raw: Buffer.concat(record.chunks), status: record.status, headers: record.headers };
-    } catch (error) {
+    } catch (caught) {
+      const reason = controller.signal.aborted ? controller.signal.reason : caught;
+      const error = reason instanceof Error ? reason : new Error('Chat transaction failed', { cause: reason });
       stop(error);
       await Promise.allSettled(records.map(r => r.finished));
       error.capture = records.map(r => ({ raw: Buffer.concat(r.chunks), status: r.status,

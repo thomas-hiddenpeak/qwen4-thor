@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+**Node Chat 原始回包与取消。** 7.47.0 和 6.34.0 均已用真实工具 JSON 和 SSE 做 HTTP 回放。选择保存回包时，应用可持有自己的字节副本。写入等待、取消、迟到的响应和超限在源码客户端中已有定向合同。已登记 rev762 随包客户端的版本可在下一次综合发行更新。 [使用方法及证据](AGENT_TOOL_CLIENT_2026-11-02.md#node-客户端保存-chat-原始响应)
+
 **Responses 视频输入。** Python 2.8.1、2.33.0、3.42.1、3.55.1 均可用命名接口上传 HEVC 文件、按文件 ID 预计输入 token、创建 JSON 响应，并流式消费内联 AV1 的结果。四版从 36 份 Thor 回包读出的输入计数均为 975，截断文件均得到 `BadRequestError`、`invalid_file_video` 和参数位置 `/content/0`。两版 Node SDK 的原生实机调用覆盖主程序、回退程序及两份受管服务。 [客户端用法与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [Python 回放结果](evidence/serve-video-software-codecs-20261211/python-sdk.json)
 
 Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
