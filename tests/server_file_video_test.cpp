@@ -52,7 +52,7 @@ bool Clean(const GrammarControl& control, uint64_t expected = 1) {
   return control.counters->started == expected &&
          control.counters->reaped == expected && control.counters->active == 0;
 }
-bool Actual(const char* filename) {
+bool Actual(const char* filename, std::string_view codec_module = {}) {
   const auto bytes = Bytes(filename);
   auto control = Control();
   FileVideoPixels output;
@@ -91,6 +91,10 @@ bool Actual(const char* filename) {
             output.conversion.GetString("source_sha256") == Digest(bytes));
   const auto* modules = output.conversion.GetArray("modules");
   Q4T_CHECK(modules && modules->array.size() >= 7);
+  if (!codec_module.empty())
+    Q4T_CHECK(std::ranges::any_of(modules->array, [&](const auto& module) {
+      return module.GetString("name") == codec_module;
+    }));
   return true;
 }
 bool Display(const char* filename, uint32_t width, uint32_t height,
@@ -201,6 +205,35 @@ Q4T_TEST(file_video_actual_vp8_webm_preserves_colors_order_and_pts) {
 }
 Q4T_TEST(file_video_actual_vp9_webm_preserves_colors_order_and_pts) {
   return Actual("vp9.webm");
+}
+Q4T_TEST(file_video_actual_hevc_hvc1_mp4_preserves_colors_order_and_pts) {
+  return Actual("hevc-hvc1.mp4", "de265");
+}
+Q4T_TEST(file_video_actual_hevc_hev1_mov_preserves_colors_order_and_pts) {
+  return Actual("hevc-hev1.mov", "de265");
+}
+Q4T_TEST(file_video_hevc_profile_negotiation_is_request_local) {
+  const auto source = Bytes("hevc-main-intra.mp4");
+  auto control = Control();
+  FileVideoPixels output;
+  const auto reply =
+      DecodeVideoContainer(source, {}, Access(), &output, control);
+  Q4T_CHECK(Clean(control));
+  if (reply.ok()) {
+    Q4T_CHECK(output.scanned_frames == 6 &&
+              Ok(ValidateVideoPixels(source, {}, output)));
+  } else {
+    Q4T_CHECK(reply.http_status == 503 &&
+              reply.code == "file_video_dependency_unavailable" &&
+              output.frames.empty());
+  }
+  return Actual("hevc-hvc1.mp4", "de265");
+}
+Q4T_TEST(file_video_actual_av1_webm_preserves_colors_order_and_pts) {
+  return Actual("av1.webm", "aom");
+}
+Q4T_TEST(file_video_actual_av1_mp4_preserves_colors_order_and_pts) {
+  return Actual("av1.mp4", "aom");
 }
 Q4T_TEST(file_video_actual_track_rotations_and_reflections_transform_pixels) {
   return Display("rotate-90.mp4", 64, 128, {2, 0, 3, 1}) &&
@@ -548,8 +581,22 @@ Q4T_TEST(file_video_actual_limits_reject_without_publishing_partial_frames) {
   }
   return true;
 }
+Q4T_TEST(file_video_modern_codecs_enforce_aggregate_pixel_budget) {
+  FileVideoLimits limits;
+  limits.max_decoded_pixels = 96 * 64 * 6 - 1;
+  for (const auto* name : {"hevc-hvc1.mp4", "av1.webm"}) {
+    auto control = Control();
+    FileVideoPixels output;
+    const auto result =
+        DecodeVideoContainer(Bytes(name), limits, Access(), &output, control);
+    Q4T_CHECK(result.http_status == 413 && output.frames.empty() &&
+              Clean(control));
+  }
+  return true;
+}
 Q4T_TEST(file_video_corrupt_container_is_request_local_and_reaped) {
-  for (const auto* name : {"vp8.webm", "h264.mp4"}) {
+  for (const auto* name :
+       {"vp8.webm", "h264.mp4", "hevc-hvc1.mp4", "av1.webm"}) {
     auto source = Bytes(name);
     source.resize(16);
     auto control = Control();

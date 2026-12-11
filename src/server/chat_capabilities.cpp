@@ -510,7 +510,8 @@ std::string ChatCapabilitiesJson(const std::string& model, bool allow_media,
          R"("input_tokens":true,"preflight":true,"frozen_replay":true,)"
          R"("core_readiness_dependency":false,"native_video":{)"
          R"("profile":"q4t-native-video-input-v1","input_type":"input_file",)"
-         R"("containers":["mp4","webm"],"codecs":["h264","vp8","vp9","quicktime-raw-argb"],)"
+         R"("containers":["mp4","webm","mov"],)"
+         R"("codecs":["h264","vp8","vp9","quicktime-raw-argb","hevc","av1"],)"
          R"("decoder_compiled":)" +
          (video_decoder ? "true" : "false") + R"(,"model_media_enabled":)" +
          (allow_media ? "true" : "false") +

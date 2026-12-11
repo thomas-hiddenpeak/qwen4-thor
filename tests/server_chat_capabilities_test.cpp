@@ -270,10 +270,15 @@ Q4T_TEST(chat_capabilities_native_video_separates_model_and_codec_readiness) {
             "external_program_required", "core_readiness_dependency"})
         Q4T_CHECK(!video->GetBool(key, true));
       Q4T_CHECK(video->GetString("input_type") == "input_file");
-      Q4T_CHECK(video->GetArray("containers")->array.size() == 2 &&
-                video->GetArray("codecs")->array.size() == 4 &&
-                video->GetArray("codecs")->array.back().str ==
-                    "quicktime-raw-argb");
+      const auto* containers = video->GetArray("containers");
+      const auto* codecs = video->GetArray("codecs");
+      constexpr std::string_view expected[] = {
+          "h264", "vp8", "vp9", "quicktime-raw-argb", "hevc", "av1"};
+      constexpr std::string_view formats[] = {"mp4", "webm", "mov"};
+      Q4T_CHECK(containers && std::ranges::equal(containers->array, formats, {},
+                                                 &q4t::io::Json::str));
+      Q4T_CHECK(codecs && std::ranges::equal(codecs->array, expected, {},
+                                             &q4t::io::Json::str));
 #ifdef Q4T_HAVE_GSTREAMER_HEADERS
       Q4T_CHECK(video->GetBool("decoder_compiled"));
 #else

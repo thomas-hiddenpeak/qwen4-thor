@@ -1,0 +1,278 @@
+{
+  "format": "q4t-native-video-codec-cpu-v1",
+  "host": "Jetson AGX Thor aarch64",
+  "baseline": "2adb2c17276e8cd778271e34e7d704d5f1fb2f77",
+  "comparison": {
+    "video_decode_sources_identical_to_baseline": true,
+    "reused_host_commit": "8d55d9d28345f1f2e43b68b73b255db6c518d19d",
+    "host_test_binary_sha256": "a556c52c32706420dfc65954eb058b6e86a4a882334e57b576b4df9305b19fc5",
+    "results": [
+      {
+        "fixture": "hevc-hvc1.mp4",
+        "http": 503,
+        "code": "file_video_dependency_unavailable",
+        "frames": 0,
+        "workers_reaped": 1
+      },
+      {
+        "fixture": "hevc-hev1.mov",
+        "http": 503,
+        "code": "file_video_dependency_unavailable",
+        "frames": 0,
+        "workers_reaped": 1
+      },
+      {
+        "fixture": "av1.webm",
+        "http": 503,
+        "code": "file_video_dependency_unavailable",
+        "frames": 0,
+        "workers_reaped": 1
+      },
+      {
+        "fixture": "av1.mp4",
+        "http": 503,
+        "code": "file_video_dependency_unavailable",
+        "frames": 0,
+        "workers_reaped": 1
+      },
+      {
+        "fixture": "h264.mp4",
+        "http": 200,
+        "code": "",
+        "frames": 6,
+        "workers_reaped": 1
+      }
+    ]
+  },
+  "candidate_sources": {
+    "src/server/chat_capabilities.cpp": "9658bb42559b0299c45454c5db2adb349127a46272be570d5270b0767cf69281",
+    "src/server/file_video_worker.cpp": "0e4824b9491fc230a90ca8955b0a4654427d1e2bcad72d4600d6f0f8fa01553e",
+    "src/server/media_codec_runtime.h": "c738cfbbb3d7d4aba0ebd865ece560d0ac4d27cd34555e493b7f0b6e82ff5138"
+  },
+  "host_test_binary_sha256": "72967024f595d9afbc401ca083f709685da3d5a099dc06fed78bbcd16e66b895",
+  "compile_flags": [
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "software_plugins": {
+    "de265": "072b541e6647aee232a8580178321cf345bce28e2e7d77cd6e3b9d30342e5553",
+    "aom": "5ccb33af620517e63ecd40f067b79ad6741bfd709a1ac4d85b0dec60b7d0cc6a",
+    "videoparsersbad": "6b8523110912868c168e1c5b85be2883fbafd925c4996bc1069b65915e1d7cf2"
+  },
+  "isolated_worker": {
+    "cases": [
+      "file_video_actual_h264_mp4_preserves_colors_order_and_pts",
+      "file_video_actual_vp8_webm_preserves_colors_order_and_pts",
+      "file_video_actual_vp9_webm_preserves_colors_order_and_pts",
+      "file_video_actual_hevc_hvc1_mp4_preserves_colors_order_and_pts",
+      "file_video_actual_hevc_hev1_mov_preserves_colors_order_and_pts",
+      "file_video_hevc_profile_negotiation_is_request_local",
+      "file_video_actual_av1_webm_preserves_colors_order_and_pts",
+      "file_video_actual_av1_mp4_preserves_colors_order_and_pts",
+      "file_video_tall_pixels_frozen_v3_keeps_original_grid",
+      "file_video_sandbox_permits_threads_without_external_capabilities",
+      "file_video_actual_limits_reject_without_publishing_partial_frames",
+      "file_video_modern_codecs_enforce_aggregate_pixel_budget",
+      "file_video_corrupt_container_is_request_local_and_reaped",
+      "file_video_missing_codec_keeps_native_text_and_worker_slots_healthy",
+      "file_video_frozen_metadata_rejects_source_pts_and_frame_tampering",
+      "video_detail_file_expansion_and_frozen_history_preserve_selection",
+      "file_snapshot_hevc_and_av1_replay_without_original_or_decoder",
+      "file_snapshot_raw_argb_alpha_replays_without_original_or_decoder",
+      "chat_capabilities_native_video_separates_model_and_codec_readiness"
+    ],
+    "passed": 19,
+    "skipped": 0,
+    "failed": 0
+  },
+  "fixture_reference": {
+    "source_rgb_sha256": "6a56a92dcb97a7bbf70f9dce26ef8300e859bed20208e8062da96be82d403c47",
+    "software_pipeline": [
+      {
+        "fixture": "av1.mp4",
+        "stream_id": "av01",
+        "sha256": "17e1f9b09b6833d3b60ffaaee3d6d5c83142fd724a072c286c4a98e16a8a8901",
+        "frames": 6,
+        "rgb_max_channel_error_by_frame": [
+          3,
+          6,
+          5,
+          5,
+          6,
+          5
+        ],
+        "raw_sha256": "b0041e2cf7bd05f27bce4adc48db513809f1ea8692a05cf21dcf1fd61819c49d",
+        "decoder": "av1dec"
+      },
+      {
+        "fixture": "av1.webm",
+        "stream_id": "V_AV1",
+        "sha256": "95a17b7f1f6300cdc61fe867b603456397b9a80e9ebdabdec71f414281362a3b",
+        "frames": 6,
+        "rgb_max_channel_error_by_frame": [
+          3,
+          6,
+          5,
+          5,
+          6,
+          5
+        ],
+        "raw_sha256": "b0041e2cf7bd05f27bce4adc48db513809f1ea8692a05cf21dcf1fd61819c49d",
+        "decoder": "av1dec"
+      },
+      {
+        "fixture": "hevc-hev1.mov",
+        "stream_id": "hev1",
+        "sha256": "777b1f5f6bdbbef81fcbdae20891c4756344aaeba2052968e8378d1e298f0b24",
+        "frames": 6,
+        "rgb_max_channel_error_by_frame": [
+          3,
+          6,
+          5,
+          5,
+          6,
+          5
+        ],
+        "raw_sha256": "b0041e2cf7bd05f27bce4adc48db513809f1ea8692a05cf21dcf1fd61819c49d",
+        "decoder": "libde265dec"
+      },
+      {
+        "fixture": "hevc-hvc1.mp4",
+        "stream_id": "hvc1",
+        "sha256": "115a650a6d92f7574c1e013123f85f110c0c959e9cfb6693390fa39d31e4e43d",
+        "frames": 6,
+        "rgb_max_channel_error_by_frame": [
+          3,
+          6,
+          5,
+          5,
+          6,
+          5
+        ],
+        "raw_sha256": "b0041e2cf7bd05f27bce4adc48db513809f1ea8692a05cf21dcf1fd61819c49d",
+        "decoder": "libde265dec"
+      }
+    ]
+  },
+  "input_contract": {
+    "frames_per_file": 6,
+    "source_indices": [
+      0,
+      2,
+      4,
+      5
+    ],
+    "frame_duration_ns": 500000000,
+    "stream_duration_ns": 3000000000,
+    "grid": [
+      96,
+      64
+    ],
+    "native_normalized_pixel_tolerance": 0.07
+  },
+  "optional_plugin_absence": {
+    "test_method": "same worker sources with private trusted library root; removed only one symlink to the system plugin per run",
+    "requests": {
+      "av1": [
+        {
+          "fixture": "av1.mp4",
+          "http": 503,
+          "code": "file_video_dependency_unavailable",
+          "frames": 0,
+          "workers_reaped": 1
+        },
+        {
+          "fixture": "av1.webm",
+          "http": 503,
+          "code": "file_video_dependency_unavailable",
+          "frames": 0,
+          "workers_reaped": 1
+        },
+        {
+          "fixture": "hevc-hvc1.mp4",
+          "http": 200,
+          "code": "",
+          "frames": 6,
+          "workers_reaped": 1
+        },
+        {
+          "fixture": "h264.mp4",
+          "http": 200,
+          "code": "",
+          "frames": 6,
+          "workers_reaped": 1
+        }
+      ],
+      "hevc": [
+        {
+          "fixture": "hevc-hvc1.mp4",
+          "http": 503,
+          "code": "file_video_dependency_unavailable",
+          "frames": 0,
+          "workers_reaped": 1
+        },
+        {
+          "fixture": "hevc-hev1.mov",
+          "http": 503,
+          "code": "file_video_dependency_unavailable",
+          "frames": 0,
+          "workers_reaped": 1
+        },
+        {
+          "fixture": "av1.webm",
+          "http": 200,
+          "code": "",
+          "frames": 6,
+          "workers_reaped": 1
+        },
+        {
+          "fixture": "h264.mp4",
+          "http": 200,
+          "code": "",
+          "frames": 6,
+          "workers_reaped": 1
+        }
+      ]
+    }
+  },
+  "profile_boundary": {
+    "control": "HEVC Main Intra encoded as a valid hvc1 stream",
+    "before_http": 400,
+    "thor_decoder_sink_profiles": [
+      "main"
+    ],
+    "after_http": 503,
+    "after_code": "file_video_dependency_unavailable",
+    "post_control_main_http": 200,
+    "control_worker_reaped": true,
+    "first_attempt": {
+      "original_checks": 18,
+      "passed": 14,
+      "failed": 4,
+      "sha256": "258c059c1952721c6db92eae3cfb96ed126b6e966eb3d617b9b5695345053967"
+    },
+    "fixture": "hevc-main-intra.mp4",
+    "fixture_sha256": "d9bb00dd8f2c07570ec831b1502d010c116a3d687493d92705a917ef4325e98a"
+  },
+  "replay": {
+    "new_inputs": [
+      "hevc-hev1.mov",
+      "av1.webm"
+    ],
+    "disabled_decoder": true,
+    "png_source_indices_pts_and_duration_preserved": true,
+    "legacy_cases": [
+      "file_video_tall_pixels_frozen_v3_keeps_original_grid",
+      "file_snapshot_raw_argb_alpha_replays_without_original_or_decoder"
+    ]
+  },
+  "business_verification": "pending",
+  "models_started": 0,
+  "hardware_decode": false,
+  "shared_audio_runtime_regression": [
+    "file_audio_actual_source_decode_and_output_budgets",
+    "speech_encode_opus_real_roundtrip",
+    "speech_encode_flac_lossless_roundtrip"
+  ]
+}

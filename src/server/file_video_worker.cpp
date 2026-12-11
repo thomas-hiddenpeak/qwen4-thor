@@ -6,6 +6,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstring>
 #include <functional>
@@ -412,20 +414,29 @@ struct Pipeline {
         type == "video/x-raw" &&
         api.gst_video_info_from_caps_fn(&raw_info, caps) &&
         GST_VIDEO_INFO_FORMAT(&raw_info) == GST_VIDEO_FORMAT_ARGB;
-    const char* decoder = raw_argb                 ? "identity"
-                          : type == "video/x-h264" ? "openh264dec"
-                          : type == "video/x-vp8"  ? "vp8dec"
-                          : type == "video/x-vp9"  ? "vp9dec"
-                                                   : nullptr;
-    if (!decoder) {
+    struct Codec {
+      std::string_view media_type;
+      const char* decoder;
+      const char* parser;
+    };
+    static constexpr Codec codecs[] = {
+        {"video/x-h264", "openh264dec", "h264parse"},
+        {"video/x-h265", "libde265dec", "h265parse"},
+        {"video/x-vp8", "vp8dec", nullptr},
+        {"video/x-vp9", "vp9dec", nullptr},
+        {"video/x-av1", "av1dec", "av1parse"},
+        {"video/x-raw", "identity", nullptr},
+    };
+    const auto* codec = std::ranges::find(codecs, type, &Codec::media_type);
+    if (codec == std::end(codecs) || (type == "video/x-raw" && !raw_argb)) {
       failure = Failure::kDependency;
       return;
     }
-    auto* decode = api.gst_element_factory_make_fn(decoder, nullptr);
-    auto* parser = type == "video/x-h264"
-                       ? api.gst_element_factory_make_fn("h264parse", nullptr)
+    auto* decode = api.gst_element_factory_make_fn(codec->decoder, nullptr);
+    auto* parser = codec->parser
+                       ? api.gst_element_factory_make_fn(codec->parser, nullptr)
                        : nullptr;
-    if (!decode || (type == "video/x-h264" && !parser)) {
+    if (!decode || (codec->parser && !parser)) {
       if (decode) api.gst_object_unref_fn(decode);
       if (parser) api.gst_object_unref_fn(parser);
       failure = Failure::kDependency;
@@ -433,6 +444,8 @@ struct Pipeline {
     }
     if (type == "video/x-vp8" || type == "video/x-vp9")
       api.g_object_set_fn(decode, "threads", guint{1}, nullptr);
+    if (type == "video/x-h265")
+      api.g_object_set_fn(decode, "max-threads", gint{1}, nullptr);
     auto* raw = api.gst_element_get_static_pad_fn(decode, "src");
     const auto probe =
         raw ? api.gst_pad_add_probe_fn(raw, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
@@ -461,6 +474,10 @@ struct Pipeline {
     }
     const auto linked = api.gst_pad_link_fn(pad, sink);
     api.gst_object_unref_fn(sink);
+    if (linked == GST_PAD_LINK_NOFORMAT) {
+      failure = Failure::kDependency;
+      return;
+    }
     if (linked != GST_PAD_LINK_OK ||
         !api.gst_element_sync_state_with_parent_fn(decode) ||
         (parser && !api.gst_element_sync_state_with_parent_fn(parser)))

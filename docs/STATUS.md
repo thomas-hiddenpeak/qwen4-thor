@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+视频输入候选已接通 HEVC Main（MP4 `hvc1`、MOV `hev1`）及 AV1（WebM、MP4）。旧程序对四个文件均返回 503。Thor 上 19 项 CPU 用例核对了帧颜色、时间戳、快照回放和容量边界；单独移除任一插件时，另一种编码与 H.264 均可继续解码。本机 Main Intra 会返回对应请求的 503。候选待真实 Responses 与双包验收。[CPU 记录](evidence/serve-video-software-codecs-20261211/cpu.json)
+
 ChatKit 在主程序和回退程序的标准、轻量配置上均完成真实工具回填。四次读取的设备登记都是 758，其中 4/4 个模型回答给出了原值。两份封装服务使用各自的正式入口运行，另有 2/2 个回答给出原值。每次测试均在浏览器可见的助手消息上投票，重复投票和包含不存在条目的批次都保留了已提交的记录。内部游标的 404 行为由原生 HTTP 和持久化 CPU 夹具验证。 当前等待设备发行登记。 [原生双包](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [回退包](evidence/serve-chatkit-feedback-visibility-20261211/packages.json)
 
 Thor 已登记 Responses WebSocket 主包及独立回退包 rev758。两份受管服务在验收时通过原工具 ID 读回版本 756。登记期间服务意图为停止，13 份受保护状态通过核对。长稳和故障冷启动均已准备对应本版的操作入口。[实际登记与操作入口](evidence/serve-responses-websocket-20261211/issued.json) · [受管服务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [官方 SDK](evidence/serve-responses-websocket-20261211/sdk-matrix.json)

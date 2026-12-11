@@ -206,7 +206,7 @@ struct Runtime {
     const std::initializer_list<const char*> video_plugins = {
         "coreelements",    "app",      "isomp4", "matroska",
         "videoparsersbad", "openh264", "vpx",    "videoconvertscale",
-        "videofilter",     "png"};
+        "videofilter",     "png",      "de265",  "aom"};
     const std::initializer_list<const char*> audio_plugins = {
         "coreelements", "app",     "audioconvert", "audioresample", "wavparse",
         "audioparsers", "flac",    "ogg",          "opus",          "vorbis",

@@ -6585,6 +6585,7 @@
         "A07"
       ],
       "evidence": [
+        "evidence/serve-video-software-codecs-20261211/cpu.json",
         "evidence/serve-mcp-audio-results-20261211/issued.json",
         "evidence/serve-mcp-audio-results-20261211/managed.json",
         "evidence/serve-chat-audio-history-parts-20261205/issued.json",
@@ -6707,6 +6708,11 @@
         "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/native-embedding-20261111/release-01/candidate/bundle",
         "service_acceptance_sha256": "fe6a69ecdfb2443f13b7b2b175946dd6f1a07fac5617fd2d8375a513dc9f5bcc",
         "service_release_sha256": "03227770d91578ba4cba85f4232380d04f1e401c0d09e63b0bdbf4f4d01dc89d"
+      },
+      "hevc_av1_software_input": {
+        "state": "cpu_verified_device_business_pending",
+        "formats": ["HEVC Main / hvc1 MP4", "HEVC Main / hev1 MOV", "AV1 / WebM", "AV1 / MP4"],
+        "evidence": "evidence/serve-video-software-codecs-20261211/cpu.json"
       },
       "native_video_preparation": {
         "state": "delivered_rev150_geometry_accepted_remaining_formats_open",

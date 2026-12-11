@@ -6,6 +6,13 @@ using fixed software GStreamer OpenH264/VP8/VP9 encoders. No GPU is used.
 These tiny checked-in files are test inputs, not generated build outputs.
 The creation commands, original colors and SHA256 values are in identity.json.
 
+With `--modern`, the same generator encodes the six RGB frames as H.265 in
+MP4 (`hvc1`) and QuickTime (`hev1`), and as AV1 in WebM and MP4. The files
+exercise the software parsers, decoded colors and presentation timestamps.
+`software-codecs-identity.json` records the RGB source hash, encoder commands
+and hashes of the checked-in containers. The HEVC Main Intra clip exercises
+profile negotiation on installations where the decoder accepts only Main.
+
 OpenH264 prints `cmInitParaError` during encoder flushing on this host while
 returning success. This original diagnostic is preserved. Actual native decode
 checks all six source frames, four selected frames, color values, and PTS;
