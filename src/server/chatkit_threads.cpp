@@ -194,9 +194,10 @@ ObjectReply RecordFeedback(ObjectStore& objects, const StateAccess& access,
     auto row = ReadThread(objects, access, thread->str, &grant);
     if (!row.ok()) return row;
     auto& data = Field(row.value, "data");
-    std::unordered_set<std::string> items;
-    for (const auto& item : data.GetArray("items")->array)
-      items.insert(item.GetString("id"));
+    std::unordered_set<std::string> visible_items;
+    for (const auto& item : data.GetArray("items")->array) {
+      if (!IsHiddenItem(item)) visible_items.insert(item.GetString("id"));
+    }
     std::map<std::string, std::string> votes;
     if (const auto* prior = data.Find("feedback")) {
       if (!prior->IsObject())
@@ -211,7 +212,7 @@ ObjectReply RecordFeedback(ObjectStore& objects, const StateAccess& access,
     }
     bool changed = false;
     for (const auto& target : targets->array) {
-      if (!items.contains(target.str))
+      if (!visible_items.contains(target.str))
         return Error(404, "object_not_found", "Thread item not found");
       auto& vote = votes[target.str];
       if (vote != kind) {

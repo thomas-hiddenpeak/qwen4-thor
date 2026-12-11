@@ -1,0 +1,49 @@
+{
+  "registered_predecessor": {
+    "revision": 758,
+    "desired": "STOPPED",
+    "primary": "eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2",
+    "fallback": "58e979843a749bbbb35d2c2713cc7964515d58e5655f34321909080a6649c1fe",
+    "receipt_sha256": "4241fabf773f2a6241c065dcccc5e3601f240dc7ce017d47740e593d9f5bf93a"
+  },
+  "programs": {
+    "primary": {
+      "binary": "95483a97ead7b6a97b63816c6b0b7a72da29cec7a428d359ff06d5bb35edc4a6",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "protocol": "05098bbb2551280c782c169e30b22c00fa8543a01155c903e56a8c08aadb01c6",
+      "source": "ffc87bd11599758e64c40aeabde64e66a0cb0a8d",
+      "parent_manifest": "eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2"
+    },
+    "fallback": {
+      "binary": "c0ab70f0e60edb1c55961fcd0ef081f5c2e20fcb64ca9ba99771098744345a55",
+      "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+      "protocol": "165db3784449d96bf170cdb366177628f46378274a4b430a6d5b9cdfcc156e13",
+      "source": "42707b6e8d86b1663174ff847d5346388c68ab5b",
+      "parent_manifest": "58e979843a749bbbb35d2c2713cc7964515d58e5655f34321909080a6649c1fe"
+    }
+  },
+  "model_starts": 4,
+  "model_turns": 8,
+  "https_requests": 44,
+  "tool_executions": 4,
+  "answer_matched": {
+    "primary": {
+      "primary": true,
+      "light": true
+    },
+    "fallback": {
+      "primary": true,
+      "light": true
+    }
+  },
+  "strict_samples": 142,
+  "cpu_sha256": "5ea529664dbf14c4896c35eb03d40fa88a2a385f50df15f45c4caa972c5a0518",
+  "capture_sha256": "96ed9023d93b0cce26123bc216d0941412982c45898e3d267d5952e61a4e17b7",
+  "lease_receipt_sha256": "997234576e4a6128743366271f671ddde8edda169feb5c3ae6b4b061da82deba",
+  "sdk_versions": [
+    "6.34.0",
+    "7.47.0"
+  ],
+  "hidden_cursor_verification": "native CPU HTTP and persisted object-store fixtures",
+  "device_feedback": "real visible answer, duplicate vote, mixed batch and user isolation"
+}

@@ -1422,6 +1422,73 @@ Q4T_TEST(chatkit_http_delegates_from_signed_workflow_and_rewinds_child) {
   return true;
 }
 
+Q4T_TEST(chatkit_http_feedback_uses_visible_items_after_paging) {
+  BrowserFixture browser;
+  const auto create = Parse(R"({"type":"threads.create","params":{"input":{
+      "content":[{"type":"input_text","text":"Show the project record."}],
+      "attachments":[],"inference_options":{}}}})");
+  Q4T_CHECK(
+      browser.Send(create, browser.secret).contains("actual worker output"));
+  const auto threads = HandleChatKit(browser.objects, Access(), "GET",
+                                     "/v1/chatkit/threads", "");
+  const auto* rows = threads.value.GetArray("data");
+  Q4T_CHECK(Ok(threads) && rows && rows->array.size() == 1);
+  ObjectRequest read;
+  read.kind = ObjectKind::kChatKitThread;
+  read.scope = Access().scope;
+  read.id = rows->array.front().GetString("id");
+  const auto stored = browser.objects.Execute(read, Access().deadline);
+  Q4T_CHECK(Ok(stored));
+  auto write = read;
+  write.operation = ObjectOperation::kPut;
+  write.expected_revision = stored.value.GetInt("revision");
+  write.expires_at = stored.value.GetInt("expires_at");
+  write.data = *stored.value.Find("data");
+  auto& items = Field(&write.data, "items")->array;
+  auto hidden = Parse(R"({"type":"sdk_hidden_context","id":"ci_clock",
+      "content":"private workflow state"})");
+  Set(&hidden, "thread_id", object_detail::String(read.id));
+  Set(&hidden, "created_at", *rows->array.front().Find("created_at"));
+  items.insert(items.begin(), hidden);
+  Q4T_CHECK(Ok(browser.objects.Execute(write, Access().deadline)));
+
+  const auto send = [&](std::string_view type, Json params) {
+    Set(&params, "thread_id", object_detail::String(read.id));
+    auto request = object_detail::Object(
+        {{"type", object_detail::String(std::string(type))},
+         {"params", std::move(params)}});
+    return browser.Send(request, browser.secret);
+  };
+  auto page = Parse(R"({"order":"asc","limit":1})");
+  const auto first = send("items.list", page);
+  Q4T_CHECK(first.starts_with("HTTP/1.1 200"));
+  const auto first_page = Parse(first.substr(first.find("\r\n\r\n") + 4));
+  Q4T_CHECK(first_page.GetBool("has_more") && first_page.GetArray("data") &&
+            first_page.GetArray("data")->array.empty() &&
+            first_page.GetString("after") == hidden.GetString("id"));
+  Set(&page, "after", *first_page.Find("after"));
+  const auto next = send("items.list", page);
+  Q4T_CHECK(next.starts_with("HTTP/1.1 200"));
+  const auto next_page = Parse(next.substr(next.find("\r\n\r\n") + 4));
+  const auto* visible = next_page.GetArray("data");
+  Q4T_CHECK(visible && visible->array.size() == 1);
+  const auto* id = visible->array.front().Find("id");
+  Q4T_CHECK(id && id->IsString());
+  auto vote = Parse(R"({"item_ids":[],"kind":"positive"})");
+  Set(&vote, "item_ids", object_detail::Array({*id}));
+  const auto accepted = send("items.feedback", vote);
+  Q4T_CHECK(accepted.starts_with("HTTP/1.1 200") && accepted.ends_with("{}"));
+  Set(&vote, "item_ids", object_detail::Array({*first_page.Find("after")}));
+  const auto denied = send("items.feedback", vote);
+  if (!denied.starts_with("HTTP/1.1 404"))
+    std::fprintf(stderr, "Feedback on the history cursor returned %s\n",
+                 denied.substr(0, denied.find("\r\n")).c_str());
+  Q4T_CHECK(denied.starts_with("HTTP/1.1 404") &&
+            denied.contains("\"object_not_found\"") &&
+            !denied.contains("private workflow state"));
+  return true;
+}
+
 Q4T_TEST(chatkit_http_rejects_malformed_requests_before_thread_mutation) {
   BrowserFixture f;
   const auto create = Parse(R"({"type":"threads.create","params":{"input":{
