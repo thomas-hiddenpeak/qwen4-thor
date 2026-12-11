@@ -1,0 +1,92 @@
+{
+  "compiler": "Version 5.9.3",
+  "compiler_sha256": "e8f349eabd48486bdb2bf9dc1a00c89d58297270c54b745838879e2859194419",
+  "reader_sha256": "7cd10a17d2dbe8b35d333477af62c7c7abdd3e44486ad331b928acee5ae4ee09",
+  "wire_sha256": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+  "sdks": {
+    "node-6.34.0": {
+      "sdk_types_sha256": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187",
+      "previous_missing": true,
+      "strict_compiled": true,
+      "observed": {
+        "frames": 111,
+        "progress": [
+          {
+            "item_id": "cmp_d414842dc19079fb502618d02ec6036a",
+            "output_index": 0,
+            "sequence_number": 3
+          }
+        ],
+        "terminal": "resp_42a9820aa0f9c88f62a1a72409aca39d"
+      }
+    },
+    "node-7.47.0": {
+      "sdk_types_sha256": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b",
+      "previous_missing": false,
+      "strict_compiled": true,
+      "observed": {
+        "frames": 111,
+        "progress": [
+          {
+            "item_id": "cmp_d414842dc19079fb502618d02ec6036a",
+            "output_index": 0,
+            "sequence_number": 3
+          }
+        ],
+        "terminal": "resp_42a9820aa0f9c88f62a1a72409aca39d"
+      }
+    }
+  },
+  "checked_discriminants": [
+    "error",
+    "response.code_interpreter_call.completed",
+    "response.code_interpreter_call.in_progress",
+    "response.code_interpreter_call.interpreting",
+    "response.code_interpreter_call_code.delta",
+    "response.code_interpreter_call_code.done",
+    "response.compaction.compacting",
+    "response.completed",
+    "response.content_part.added",
+    "response.content_part.done",
+    "response.created",
+    "response.custom_tool_call_input.delta",
+    "response.custom_tool_call_input.done",
+    "response.failed",
+    "response.file_search_call.completed",
+    "response.file_search_call.in_progress",
+    "response.file_search_call.searching",
+    "response.function_call_arguments.delta",
+    "response.function_call_arguments.done",
+    "response.in_progress",
+    "response.incomplete",
+    "response.mcp_call.completed",
+    "response.mcp_call.failed",
+    "response.mcp_call.in_progress",
+    "response.mcp_call_arguments.delta",
+    "response.mcp_call_arguments.done",
+    "response.mcp_list_tools.completed",
+    "response.mcp_list_tools.failed",
+    "response.mcp_list_tools.in_progress",
+    "response.output_item.added",
+    "response.output_item.done",
+    "response.output_text.annotation.added",
+    "response.output_text.delta",
+    "response.output_text.done",
+    "response.queued",
+    "response.reasoning_summary_part.added",
+    "response.reasoning_summary_part.done",
+    "response.reasoning_summary_text.delta",
+    "response.reasoning_summary_text.done",
+    "response.reasoning_text.delta",
+    "response.reasoning_text.done",
+    "response.refusal.delta",
+    "response.refusal.done",
+    "response.shell_call_command.added",
+    "response.shell_call_command.delta",
+    "response.shell_call_command.done",
+    "response.web_search_call.completed",
+    "response.web_search_call.in_progress",
+    "response.web_search_call.searching"
+  ],
+  "http_replays": 2
+}

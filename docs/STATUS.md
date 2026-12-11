@@ -10,6 +10,8 @@ Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持�
 
 ## 阶段记录（时间倒序）
 
+Node 6.34 的 TypeScript 客户端现在可以按类型读取 Responses 的上下文压缩进度。两个官方版本分别用源码读取器回放同一份真实 Thor 流，111 帧的压缩项 ID、序号和终态一致。变更按 L1 验收，可独立用于客户端开发。 [兼容说明](SDK_STREAM_COMPATIBILITY.md#工具事件与跨版本历史回放) · [回放](evidence/serve-node-compaction-type-20261212/node.json)
+
 下一次综合发行的源码范围已按 rev762 实际封包核对。两包需纳入 8 个共同的原生文件、2 个客户端文件及 1 个管理器文件。独立回退包有 3 个评分源码与主包不同，须从各自登记的源码构建。已冻结逐文件摘要，双包资格、相关业务与设备登记留给同一发行窗口。 [双包源码对照](evidence/serve-upload-media-parameters-20261212/release-scope.json)
 
 分块上传现在接受带参数的媒体类型，例如 `text/plain; charset=utf-8`。此前相同的助手资料只在省略参数时能够创建。Thor 上的官方 Node 和 Python SDK 共发出 12 个原生 HTTPS 请求，从两块还原 9,103 字节的真实发行记录，重新打开存储副本后可按原 ID 完成重试并下载，另一客户读取返回 404。11 项原生合同通过。此次文件服务验证启动模型 0 次，设备登记仍为 rev762。 [SDK 接入说明](SDK_METHOD_COMPATIBILITY.md#分块上传的媒体类型) · [实测回执](evidence/serve-upload-media-parameters-20261212/thor.json)
