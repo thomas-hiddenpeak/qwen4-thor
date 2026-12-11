@@ -4,11 +4,11 @@
 
 Thor 已登记可回退的视频输入发行 rev762。两份发行包均支持通过 Responses 提交 HEVC Main 和 AV1。实机共 6 次模型启动，12 次生成均读对了首尾颜色。登记时服务意图为停止，13 份客户与恢复状态核对一致。 [登记与操作入口](evidence/serve-video-software-codecs-20261211/issued.json) · [实测输入与复核](evidence/serve-video-software-codecs-20261211/README.md) · [随包业务](evidence/serve-video-software-codecs-20261211/managed.json)
 
-rev762 已在 Thor 停止态完成主包和独立回退包登记。阶段 CI 的构建和公开主机合同通过，随后发现服务源码清单保留了迁移器修复前的摘要。已按合入的迁移器源码和实机证据更新这一项。今后受影响的普通 PR 会直接执行清单检查，同时保留原有业务合同与实机要求。接下来核验完整阶段 CI 并交接。 [阶段首次运行](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48844996600) · [迁移验收](evidence/serve-video-profile-upgrade-20261212/measured.json)
+首次登记在写入意图前被拒绝。两套封包都复现了旧管理器拒绝 MOV、HEVC 和 AV1 声明的行为。修复后的管理器通过 57 项 CPU 合同，也在两份真实封包上通过显式正向升级，拒绝自动、隐式和反向升级。设备最终用原事务完成登记。 [迁移验收](evidence/serve-video-profile-upgrade-20261212/measured.json) · [设备事务](evidence/serve-video-profile-upgrade-20261212/registration/transfer.json)
 
-两套实测封包的旧管理器均拒绝 rev760 到 MOV、HEVC、AV1 的显式升级。已修复原生视频容量配置迁移，并用可发行的独立管理工具读取两包的主、轻配置；正向显式升级通过，自动、隐式和反向均拒绝。57 项相关 CPU 合同通过。设备仍登记 rev760，接下来用原事务与原双包完成停服登记。 [原始观测及反例](evidence/serve-video-profile-upgrade-20261212/measured.json)
+首次阶段 CI 查出服务清单的迁移器摘要过期。清单修正后，完整阶段 CI 通过。受影响的 PR 已在合并前执行此检查。 [首次失败](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48844996600) · [完成的阶段验收](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48851955645)
 
-rev760→视频候选的首次停服登记在写入意图前被拒绝。两份真实封包均显示 MOV、HEVC、AV1 的声明扩展没有被显式迁移器接纳。修复及停服组合验证进入队列 0，之前的原生 HTTP 和双包业务证据继续保留；冻结部署范围须等设备交接完成。
+## 阶段记录（时间倒序）
 
 Chat 输出解析器的 19 个既有合同已可独立编译、运行。实测包的控制与恢复源码按随包清单识别，局部客户端及验证准备可独立合入。
 

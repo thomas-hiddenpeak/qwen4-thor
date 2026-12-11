@@ -14,7 +14,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 原管理器在 rev760 显式升级时拒绝了这次已验的视频声明。修复后，同一原生 `q4t service` 管理入口使用源码已合入的独立工具快照完成原事务，SHA-256 为 `6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101`。阶段 CI 与设备登记并行。首次运行通过构建和公开主机合同，随后查出源码清单仍引用旧迁移器。修正清单和 PR 检查后，综合 CI 已完整通过。修订只涉及 6 个审计、合并检查和文档文件，已逐项核对安装的 294 个管理器文件。 [首次失败](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48844996600) · [完成的阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48851955645) · [清单修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/443)
 
-两份已签封包内的旧管理器仍会拒绝从 rev760 发起这次升级。需要重做该升级时使用保留的 `.q4t-work/serve-video-profile-upgrade-20261212/entry/q4t service publish`，按原命令传入状态目录、期望版本、发行及包身份。两份包各自的启动、业务就绪及正常停止已在登记前实测。登记后用默认包自身的入口检查了停止状态、服务配置以及主包和独立回退包的登记。本次登记新增模型启动和接管均为 0 次。下次运行时综合发行时，在新双包中核对随包管理器已包含此修复。已交接的独立管理程序与相邻的 `service-tools/current` 必须一起保留，`--package` 只选择操作目标。 [入口选择](../README.md#核对实际执行的服务管理代码) · [管理器修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/442) · [真实登记及原拒绝](evidence/serve-video-profile-upgrade-20261212/registration/transfer.json)
+两份已签封包内的旧管理器仍会拒绝从 rev760 发起这次升级。需要重做该升级时使用保留的 `.q4t-work/serve-video-profile-upgrade-20261212/entry/q4t service publish`，按原命令传入状态目录、期望版本、发行及包身份。两份包各自的启动、业务就绪及正常停止已在登记前实测。登记后用默认包自身的入口检查了停止状态、服务配置以及主包和独立回退包的登记。本次登记新增模型启动和接管均为 0 次。下一次运行时综合发行将核对随新双包交付的管理器已包含此修复。已交接的独立管理程序与相邻的 `service-tools/current` 必须一起保留，`--package` 只选择操作目标。 [入口选择](../README.md#核对实际执行的服务管理代码) · [管理器修复](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/442) · [真实登记及原拒绝](evidence/serve-video-profile-upgrade-20261212/registration/transfer.json)
 
 ## 有限队列
 
