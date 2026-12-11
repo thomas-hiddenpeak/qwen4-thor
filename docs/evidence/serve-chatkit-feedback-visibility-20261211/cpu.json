@@ -1,0 +1,107 @@
+{
+  "base": "ff0dc546299a28012278f330b8091e22007b0937",
+  "scope": "Thor CPU build of the native ChatKit handler, object-worker journal and browser HTTP serializer. HTTP uses a local socket pair, a signed test session and synthetic generation for one visible turn.",
+  "compiler": "g++-14, C++23, -Wall -Wextra -Werror",
+  "model_starts": 0,
+  "device_issued": false,
+  "before": {
+    "source": {
+      "tests/server_chatkit_test.cpp": "1de2b02da8b0e2da195e89930ca0b69fe0a616638d117fb9a8a3d3d044d4a45f",
+      "tests/server_responses_jobs_test.cpp": "15dcd3286e04037057966bd1cf58e3984ed0b914a3df4f972b53b9b21b912974",
+      "src/server/chatkit_threads.cpp": "399851b8c609246d4026774582e7d8b88e20a9f8109aeb6d3577c1f7c3fddcd2"
+    },
+    "binary": "ee587caab898ca3c96cd6086502bad66072abfb74a6fd0be2a348188b083d80c",
+    "link_inputs": 781,
+    "compile_warnings": 0,
+    "cases": [
+      "chatkit_feedback_is_atomic_tenant_scoped_and_durable",
+      "chatkit_http_feedback_uses_visible_items_after_paging"
+    ],
+    "exit_code": 1,
+    "runner_output": [
+      "Feedback on the history cursor returned HTTP/1.1 200 OK",
+      "  CHECK failed: denied.starts_with(\"HTTP/1.1 404\") && denied.contains(\"\\\"object_not_found\\\"\") && !denied.contains(\"private workflow state\") (line 1486)",
+      "[FAIL] chatkit_http_feedback_uses_visible_items_after_paging",
+      "  CHECK failed: hidden.http_status == 404 && hidden.code == \"object_not_found\" (line 1189)",
+      "[FAIL] chatkit_feedback_is_atomic_tenant_scoped_and_durable",
+      "2 tests, 0 passed, 2 failed, 0 skipped"
+    ]
+  },
+  "after": {
+    "source": {
+      "tests/server_chatkit_test.cpp": "1de2b02da8b0e2da195e89930ca0b69fe0a616638d117fb9a8a3d3d044d4a45f",
+      "tests/server_responses_jobs_test.cpp": "15dcd3286e04037057966bd1cf58e3984ed0b914a3df4f972b53b9b21b912974",
+      "src/server/chatkit_threads.cpp": "95554896eff8f054f92956c30120203d21ca1d9a8c7c3d245e2a765fb6444f2d"
+    },
+    "binary": "b8c4012c7a24ca8bc44fde58df6bb79c6ba13160374f272c684cb551b8163e5e",
+    "link_inputs": 781,
+    "compile_warnings": 0,
+    "cases": [
+      "chatkit_feedback_is_atomic_tenant_scoped_and_durable",
+      "chatkit_history_pages_match_browser_store_cursors",
+      "chatkit_history_record_errors_follow_user_and_thread_visibility",
+      "chatkit_browser_request_shapes_cover_every_operation",
+      "chatkit_http_feedback_uses_visible_items_after_paging"
+    ],
+    "exit_code": 0,
+    "runner_output": [
+      "[q4t][http] trace_id=req-68ede769f049ffab870c526d4411acbb status=404 error=object_not_found",
+      "[PASS] chatkit_http_feedback_uses_visible_items_after_paging",
+      "[PASS] chatkit_browser_request_shapes_cover_every_operation",
+      "[PASS] chatkit_history_pages_match_browser_store_cursors",
+      "[PASS] chatkit_history_record_errors_follow_user_and_thread_visibility",
+      "[PASS] chatkit_feedback_is_atomic_tenant_scoped_and_durable",
+      "5 tests, 5 passed, 0 failed, 0 skipped"
+    ]
+  },
+  "wire": {
+    "first_page_visible_ids": [],
+    "first_page_has_more": true,
+    "first_page_after": "ci_clock",
+    "resume": "returned the next visible message",
+    "feedback_on_visible_message": {
+      "status": 200,
+      "body": {}
+    },
+    "feedback_on_cursor": {
+      "before": 200,
+      "after": 404,
+      "code": "object_not_found"
+    }
+  },
+  "store": {
+    "hidden_types": [
+      "hidden_context_item",
+      "chatkit.hidden_context_item",
+      "sdk_hidden_context",
+      "chatkit.sdk_hidden_context"
+    ],
+    "single_and_mixed_rejections": 8,
+    "journal_revision_unchanged_on_rejection": true,
+    "votes_after_reopen": {
+      "msg_a": "negative",
+      "msg_b": "positive"
+    }
+  },
+  "source_inventory": {
+    "reviewed_anchors": 1433,
+    "mutation_checks": 41
+  },
+  "history_issuance_verification": {
+    "receipt": "../serve-chatkit-history-pages-20261211/issued.json",
+    "revision": 748,
+    "predecessor": 746,
+    "matched": [
+      "primary manifest",
+      "fallback manifest",
+      "primary binary"
+    ],
+    "qualified_evidence_files_sha256": 6,
+    "replayed": [
+      "verify.py",
+      "verify_device.py",
+      "verify_managed.py",
+      "verify_packages.py"
+    ]
+  }
+}

@@ -1152,6 +1152,19 @@ Q4T_TEST(chatkit_feedback_is_atomic_tenant_scoped_and_durable) {
                   {"type", String("chatkit.assistant_message")},
                   {"content", Array()}}));
     }
+    auto hidden_ids = Array();
+    for (const char* type :
+         {"hidden_context_item", "chatkit.hidden_context_item",
+          "sdk_hidden_context", "chatkit.sdk_hidden_context"}) {
+      auto hidden_id =
+          String("ci_internal_" + std::to_string(hidden_ids.array.size()));
+      items.array.push_back(Object({{"id", hidden_id},
+                                    {"thread_id", String(id)},
+                                    {"created_at", *thread.Find("created_at")},
+                                    {"type", String(type)},
+                                    {"content", String("workflow context")}}));
+      hidden_ids.array.push_back(std::move(hidden_id));
+    }
     write.data =
         Object({{"thread", thread},
                 {"items", items},
@@ -1170,6 +1183,14 @@ Q4T_TEST(chatkit_feedback_is_atomic_tenant_scoped_and_durable) {
     Q4T_CHECK(vote(objects, access, grant,
                    Array({String("msg_a"), String("msg_missing")}), "negative")
                   .http_status == 404);
+    for (const auto& hidden_id : hidden_ids.array) {
+      const auto hidden =
+          vote(objects, access, grant, Array({hidden_id}), "negative");
+      Q4T_CHECK(hidden.http_status == 404 && hidden.code == "object_not_found");
+      const auto mixed = vote(objects, access, grant,
+                              Array({String("msg_a"), hidden_id}), "negative");
+      Q4T_CHECK(mixed.http_status == 404 && mixed.code == hidden.code);
+    }
     auto wrong = grant;
     Set(&Field(wrong.data, "session"), "user", String("second"));
     Q4T_CHECK(vote(objects, access, wrong, ids, "negative").http_status == 404);

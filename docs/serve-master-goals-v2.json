@@ -28839,7 +28839,7 @@
       "A08",
       "A12"
     ],
-    "state": "both_sealed_services_verified_real_project_tools_and_history_model_refusals_retained_unissued",
+    "state": "issued_with_recorded_light_profile_model_refusals",
     "official_reference": "dacc133c280b39b9334d06ea73f0f1c199e59927",
     "official_browser_reads": 9,
     "native_history_checks": 5,
@@ -28861,7 +28861,9 @@
     "managed_model_starts": 2,
     "managed_model_requests": 4,
     "managed_public_requests": 14,
-    "registered": false
+    "registered": true,
+    "registered_revision": 748,
+    "issued_receipt": "evidence/serve-chatkit-history-pages-20261211/issued.json"
   },
   "client_minute_quota_headers_20261211": {
     "tasks": [
@@ -28960,5 +28962,16 @@
       "docs/evidence/serve-responses-websocket-20261211/steering-native-tls.json"
     ],
     "reference": "https://developers.openai.com/api/docs/guides/websocket-mode"
+  },
+  "chatkit_feedback_visibility_20261211": {
+    "tasks": [
+      "A01",
+      "A08",
+      "A12"
+    ],
+    "state": "source_and_native_host_http_verified",
+    "evidence": "evidence/serve-chatkit-feedback-visibility-20261211/cpu.json",
+    "model_starts": 0,
+    "registered": false
   }
 }

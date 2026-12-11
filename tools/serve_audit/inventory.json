@@ -3111,7 +3111,7 @@
     },
     "POST /v1/chatkit": {
       "semantics": "浏览器使用获授权的会话对话、读取可见历史，并可按注册服务标签选择工作流的 HTTP MCP 工具。服务端执行 tools/list 和 tools/call。",
-      "boundary": "会话的用户、工作流和历史策略限定可见范围。工具沿用签发时的部署和允许列表，排队恢复及执行核对原会话；命名 Vault 凭据限定项目和 TLS 目的地址。 历史查询先选取存储页，再过滤内部记录，游标保留原始页末 ID。",
+      "boundary": "会话的用户、工作流和历史策略限定可见范围。工具沿用签发时的部署和允许列表，排队恢复及执行核对原会话；命名 Vault 凭据限定项目和 TLS 目的地址。 历史查询先选取存储页，再过滤内部记录，游标保留原始页末 ID。 反馈只接受当前线程的可见条目。批次含有不可见条目时整批返回 404。",
       "evidence": [
         "src/server/chatkit_client.cpp",
         "src/server/chatkit_threads.cpp",
@@ -3119,7 +3119,9 @@
         "src/server/agent_session_mcp.cpp",
         "tests/server_mcp_transport_test.cpp",
         "docs/evidence/serve-chatkit-registered-mcp-20261202/cpu.json",
-        "docs/evidence/serve-chatkit-history-pages-20261211/receipt.json"
+        "docs/evidence/serve-chatkit-history-pages-20261211/receipt.json",
+        "tests/server_responses_jobs_test.cpp",
+        "docs/evidence/serve-chatkit-feedback-visibility-20261211/cpu.json"
       ]
     },
     "POST /v1/chatkit/sessions": {
@@ -4640,7 +4642,7 @@
     "src/server/chatkit_structured.h": "e760610b96560c1de2090750cf5f6ee45c9616c97202939ae1cac3b6abb62fc5",
     "src/server/chatkit_thread_state.cpp": "23c96240d5da307c78e79f24bc40b726ecf1e64e164e9b3ab9ea5e1391b97ce4",
     "src/server/chatkit_thread_state.h": "b55461eca90f1d902d3a9ccc831be01506e6f69430fa98af2f953bf82f6b0a5b",
-    "src/server/chatkit_threads.cpp": "399851b8c609246d4026774582e7d8b88e20a9f8109aeb6d3577c1f7c3fddcd2",
+    "src/server/chatkit_threads.cpp": "95554896eff8f054f92956c30120203d21ca1d9a8c7c3d245e2a765fb6444f2d",
     "src/server/chatkit_transcription.cpp": "2865c9ef84e699d0385be8dbe90ea922bee92794eab0f82e30108690c2c4e36c",
     "src/server/chatkit_widget_stream.cpp": "3a610b932cd067cbcf0a6bf2c13e6b17848d54b11d289b1e09f8958a43f24fd6",
     "src/server/chatkit_widget_stream.h": "f88895a690d41332c3e87f76bd511530457daa14160518abba04600f57e808fd",
@@ -9663,11 +9665,13 @@
     },
     "POST /v1/chatkit": {
       "semantics": "使用授权给当前用户的会话进行模型对话并访问可见历史。",
-      "boundary": "浏览器使用绑定签发身份的短期凭据，按用户、工作流与历史策略检查权限。",
+      "boundary": "浏览器使用绑定签发身份的短期凭据，按用户、工作流与历史策略检查权限。 反馈只接受当前线程的可见条目。批次含有不可见条目时整批返回 404。",
       "evidence": [
         "src/server/chatkit_client.cpp",
         "src/server/chatkit_threads.cpp",
-        "tests/server_chatkit_test.cpp"
+        "tests/server_chatkit_test.cpp",
+        "tests/server_responses_jobs_test.cpp",
+        "docs/evidence/serve-chatkit-feedback-visibility-20261211/cpu.json"
       ]
     },
     "POST /v1/chatkit/sessions": {

@@ -42,6 +42,8 @@ Responses 显式选择 MCP 工具时，候选会保留目录读取的故障类�
 
 Responses 已用原生 ASR 转写 MCP 返回的 WAV 和 MP3。Thor 上两种格式与续聊均返回录音原句，续聊和输入计数共新增 0 次远端调用。损坏音频返回 502，同一进程随后回答 42。26 项 CPU 检查通过。候选等待发行。实机还发现工作进程故障被显示为工具选择错误，已留存原始失败。[实机与 CPU 记录](evidence/serve-mcp-audio-results-20261211/acceptance.json)
 
+ChatKit 反馈接口已在 Thor 的 CPU 构建中按浏览器历史的可见范围筛选条目。客户端可用内部条目的游标继续翻页，并给下一页的可见消息提交反馈。以该游标投票时返回 HTTP 404，包含不可见条目的批次整批撤销。设备发行待完成。 [针对性验证](evidence/serve-chatkit-feedback-visibility-20261211/cpu.json)
+
 Thor 已登记 rev748。主包和独立回退包都支持 ChatKit 浏览器历史大页。两份包都通过受管服务发起 read_release，回填后准确回答当时的登记号 746。浏览器用 101 条页长读回原来的三条记录，管理 SDK 得到相同 ID，跨客户查询返回 404。登记保持停止意图，复核了 13 份客户与恢复状态，模型启动 0 次。从公开主线祖先还原的独立回退源码，其 1,124 个输入与已验收二进制记录逐项一致。 [发行与操作入口](evidence/serve-chatkit-history-pages-20261211/issued.json) [实际工具回包](evidence/serve-chatkit-history-pages-20261211/managed.json) [回退源码还原记录](evidence/serve-chatkit-history-pages-20261211/fallback-source.json)
 
 PR #425 的丢回执用例已改用事务日志精确触发取消。原检查的普通检索也受 250 毫秒超时影响。Thor 上 4 项针对性用例通过，确认原响应已提交、回执仍记为未知，回收旧子进程后可读回原终态。发行运行代码沿用已验收的双包。[失败现场与复验](evidence/serve-client-rate-headers-20261211/lost-receipt-ci.json)
