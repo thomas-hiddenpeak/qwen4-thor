@@ -582,8 +582,6 @@ Q4T_TEST(chat_message_profile_refusal_round_trip) {
   for (const auto& [parts, suffix] :
        {std::pair{R"([{"type":"refusal","refusal":null}])", ".refusal"},
         {R"([{"type":"refusal","refusal":"no","text":"lost"}])", ".text"},
-        {R"([{"type":"refusal","refusal":"no"},{"type":"text","text":"x"}])",
-         ""},
         {R"([{"refusal":"no"}])", ".type"}}) {
     Json request;
     Q4T_CHECK(
@@ -593,6 +591,53 @@ Q4T_TEST(chat_message_profile_refusal_round_trip) {
     Q4T_CHECK(!ValidateChatContract(request, "m", false, &param));
     Q4T_CHECK(param == std::string("messages[0].content[0]") + suffix);
   }
+  return true;
+}
+
+Q4T_TEST(chat_mixed_refusal_history_preserves_order_and_part_offsets) {
+  Json request;
+  Q4T_CHECK(Read(R"([{"role":"assistant","content":[
+    {"type":"text","text":"项目"},
+    {"type":"refusal","refusal":"只"},
+    {"type":"text","text":" A "},
+    {"type":"refusal","refusal":"读"}],"refusal":"只读",
+    "annotations":[{"type":"url_citation","url_citation":{
+      "start_index":2,"end_index":7,"title":"notes",
+      "url":"https://example.invalid/project"}}]}])",
+                 &request));
+  const auto original = q4t::server::OutputJson(request);
+  std::string prompt, param;
+  std::vector<q4t::server::VisionItem> media;
+  q4t::server::ChatPromptLayout layout;
+  Q4T_CHECK(ValidateChatContract(request, "m", false, &param));
+  Q4T_CHECK(q4t::server::PrepareChatPrompt(request, {}, &prompt, &media, &param,
+                                           nullptr, &layout));
+  const std::string content = "项目只 A 读";
+  const auto& span = layout.messages.front();
+  Q4T_CHECK(prompt.substr(span.prompt_begin, span.source_size) == content);
+  Q4T_CHECK(layout.part_ends.front() == std::vector<size_t>({6, 9, 12, 15}));
+  Q4T_CHECK(prompt.find("只读") == prompt.npos);
+  Q4T_CHECK(q4t::server::OutputJson(request) == original);
+  Q4T_CHECK(Read(R"([{"role":"assistant","content":[
+    {"type":"refusal","refusal":"一"},{"type":"refusal","refusal":"二"}],
+    "refusal":"另述"}])",
+                 &request));
+  Q4T_CHECK(
+      q4t::server::PrepareChatPrompt(request, {}, &prompt, &media, &param));
+  Q4T_CHECK(prompt.find("一二\n\n另述") != prompt.npos);
+  for (const auto* role : {"user", "system", "developer", "tool"}) {
+    Q4T_CHECK(Read(std::string(R"([{"role":")") + role +
+                       R"(","content":[{"type":"text","text":"x"},
+                       {"type":"refusal","refusal":"y"}]}])",
+                   &request));
+    Q4T_CHECK(!ValidateChatContract(request, "m", false, &param));
+    Q4T_CHECK(param == "messages[0].content[1]");
+  }
+  Q4T_CHECK(Read(R"([{"role":"assistant","content":[{"type":"text","text":"x"},
+    {"type":"refusal","refusal":false}]}])",
+                 &request));
+  Q4T_CHECK(!ValidateChatContract(request, "m", false, &param));
+  Q4T_CHECK(param == "messages[0].content[1].refusal");
   return true;
 }
 

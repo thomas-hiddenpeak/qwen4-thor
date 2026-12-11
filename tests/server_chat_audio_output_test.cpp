@@ -428,6 +428,40 @@ Q4T_TEST(chat_audio_history_distinct_text_parts_keep_the_scalar_boundary) {
   return true;
 }
 
+Q4T_TEST(chat_audio_mixed_history_speaks_each_utterance_once) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto parts = Parse(R"([{"type":"text","text":"T1"},
+    {"type":"refusal","refusal":"R1"},{"type":"text","text":"T2"},
+    {"type":"refusal","refusal":"R2"}])");
+  for (const std::string spoken : {"T1R1T2R2", "T1T2", "R1R2", "separate"}) {
+    const auto id = NewObjectId(ObjectKind::kAudio);
+    Q4T_CHECK(PublishChatAudioHistory(objects, Access(), id, std::time(nullptr),
+                                      spoken, SpeechFormat::kWav, Receipt())
+                  .ok());
+    auto request = History(id);
+    auto& message = Field(request, "messages").array.front();
+    Set(&message, "content", parts);
+    const auto original = OutputJson(request);
+    Json resolved;
+    Q4T_CHECK(
+        ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+    const auto& result = resolved.GetArray("messages")->array.front();
+    const auto& output = *result.GetArray("content");
+    Q4T_CHECK(!result.Has("audio") && OutputJson(request) == original);
+    const bool extra = spoken == "separate";
+    Q4T_CHECK(output.array.size() == parts.array.size() + extra);
+    for (size_t i = 0; i < parts.array.size(); ++i)
+      Q4T_CHECK(OutputJson(output.array[i]) == OutputJson(parts.array[i]));
+    std::string prompt, param;
+    std::vector<VisionItem> media;
+    Q4T_CHECK(PrepareChatPrompt(resolved, {}, &prompt, &media, &param));
+    const std::string expected = extra ? "T1R1T2R2\nseparate" : "T1R1T2R2";
+    Q4T_CHECK(prompt.find(expected + "<|im_end|>") != prompt.npos);
+  }
+  return true;
+}
+
 Q4T_TEST(chat_audio_history_refusal_parts_remain_renderable) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

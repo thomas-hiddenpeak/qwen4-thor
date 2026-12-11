@@ -316,7 +316,8 @@ def cases():
         ("missing", dict(role="assistant", refusal=None), False),
         ("wrong-role", dict(role="user", content="q", refusal=None), False),
         ("wrong-part-role", dict(role="user", content=[dict(type="refusal", refusal="no")]), False),
-        ("mixed-parts", dict(role="assistant", content=[dict(type="refusal", refusal="no"), dict(type="text", text="q")]), False),
+        ("mixed-parts", dict(role="assistant", content=[dict(type="refusal", refusal="no"), dict(type="text", text="q")]), True),
+        ("multiple-parts", dict(role="assistant", content=[dict(type="refusal", refusal="只"), dict(type="refusal", refusal="读")]), True),
         ("bad-part-type", dict(role="assistant", content=[dict(type="refusal", refusal=7)]), False),
         ("unknown-part-field", dict(role="assistant", content=[dict(type="refusal", refusal="no", ignored=True)]), False)):
         add("message-refusal-"+label, dict(messages=[message]), accepted)

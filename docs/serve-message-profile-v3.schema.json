@@ -590,31 +590,6 @@
         {
           "if": {
             "required": [
-              "content"
-            ],
-            "properties": {
-              "content": {
-                "type": "array",
-                "contains": {
-                  "$ref": "#/$defs/refusalPart"
-                }
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "content": {
-                "maxItems": 1,
-                "items": {
-                  "$ref": "#/$defs/refusalPart"
-                }
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
               "role"
             ],
             "properties": {

@@ -398,6 +398,54 @@ Q4T_TEST(chat_storage_reopens_original_refusals_and_pages_without_mutation) {
   return true;
 }
 
+Q4T_TEST(chat_storage_mixed_refusals_project_without_rewriting_history) {
+  Fixture fixture;
+  const auto messages = Parse(R"([
+    {"role":"assistant","content":[{"text":"甲"},{"type":"refusal","refusal":"一"},
+      {"type":"text","text":"乙"},{"type":"refusal","refusal":"二"}]},
+    {"role":"assistant","refusal":"explicit","content":[
+      {"type":"refusal","refusal":"A"},{"type":"refusal","refusal":"B"}]},
+    {"role":"assistant","content":[{"type":"refusal","refusal":""}]}
+  ])");
+  std::string original;
+  {
+    ObjectStore objects(fixture.options);
+    auto input = Input();
+    Set(&input, "messages", messages);
+    Q4T_CHECK(Ok(StoredChats(objects).Save(input, Output(), Access())));
+    original = OutputJson(ReadRecord(objects, "chatcmpl_test").value);
+  }
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  const auto first = chats.Messages("chatcmpl_test", {}, Access());
+  Q4T_CHECK(Ok(first));
+  const auto& rows = first.value.GetArray("data")->array;
+  Q4T_CHECK(rows.size() == 3);
+  const auto& mixed = rows.front();
+  Q4T_CHECK(mixed.GetString("content") == "甲乙" &&
+            mixed.GetString("refusal") == "一二");
+  const auto* parts = mixed.GetArray("content_parts");
+  Q4T_CHECK(parts && parts->array.size() == 2);
+  Q4T_CHECK(parts->array[0].GetString("type") == "text" &&
+            parts->array[0].GetString("text") == "甲" &&
+            parts->array[1].GetString("text") == "乙");
+  Q4T_CHECK(rows[1].GetString("refusal") == "explicit");
+  Q4T_CHECK(rows[2].Find("refusal")->IsString() &&
+            rows[2].GetString("refusal").empty());
+  for (size_t i = 0; i < rows.size(); ++i) {
+    Q4T_CHECK(OutputJson(*rows[i].Find("original_content_parts")) ==
+              OutputJson(*messages.array[i].Find("content")));
+    if (i)
+      Q4T_CHECK(rows[i].Find("content_parts")->IsNull() &&
+                rows[i].Find("content")->IsNull());
+  }
+  Q4T_CHECK(
+      chats.Messages("chatcmpl_test", {}, Access("client:b")).http_status ==
+      404);
+  Q4T_CHECK(OutputJson(ReadRecord(objects, "chatcmpl_test").value) == original);
+  return true;
+}
+
 Q4T_TEST(chat_storage_incomplete_or_quota_refusal_never_publishes) {
   Fixture f;
   f.options.max_client_objects = 1;

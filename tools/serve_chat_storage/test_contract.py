@@ -39,8 +39,16 @@ class StoredChatContract(unittest.TestCase):
                    content=None, content_parts=None, original_content_parts=[part])
         self.assertFalse(errors(msg, 'stored_chat_message'))
         self.assertFalse(errors(dict(msg, name=None), 'stored_chat_message'))
+        text = dict(type='text', text='说明')
+        self.assertFalse(errors(dict(msg, original_content_parts=[part, part]),
+                                'stored_chat_message'))
+        self.assertFalse(errors(dict(msg, content='说明', content_parts=[text],
+                                     original_content_parts=[part, text, part]),
+                                'stored_chat_message'))
         for invalid in (dict(msg, content_parts=[part]),
-                        dict(msg, original_content_parts=[part, part]),
+                        dict(msg, role='user', original_content_parts=[part, text]),
+                        dict(msg, original_content_parts=[part, dict(
+                            type='image_url', image_url={'url': 'https://example.invalid/image'})]),
                         {k: v for k, v in msg.items() if k != 'content_parts'}):
             self.assertTrue(errors(invalid, 'stored_chat_message'))
 
@@ -84,8 +92,15 @@ class StoredChatContract(unittest.TestCase):
 
     def test_actual_sdk_http_resources_match_declared_shapes(self):
         checked = {}
-        paths = sorted(path for root in os.environ['Q4T_CHAT_STORAGE_WIRE'].split(os.pathsep)
-                       for path in Path(root).rglob('requests.jsonl'))
+        override = os.environ.get('Q4T_CHAT_STORAGE_WIRE')
+        if override:
+            paths = sorted(path for root in override.split(os.pathsep)
+                           for path in Path(root).rglob('requests.jsonl'))
+        else:
+            archived = ROOT / 'docs/evidence/serve-chat-storage-20261109'
+            paths = [archived / case / 'requests.jsonl' for case in (
+                'sdk-01/native/durable', 'sdk-01/native/errors',
+                'sdk-01/native/stream', 'sdk-03/native/pagination')]
         self.assertEqual(len(paths), 4)
         for path in paths:
             for line in path.read_text().splitlines():
@@ -105,9 +120,10 @@ class StoredChatContract(unittest.TestCase):
         self.assertGreater(checked['stored_chat_messages'], 4)
         self.assertGreater(checked['stored_chat_list'], 4)
         self.assertEqual(checked['stored_chat_deleted'], 1)
-        out = Path(os.environ['Q4T_TEST_OUTPUT_DIR'])
-        out.mkdir(parents=True, exist_ok=True)
-        (out/'wire-shape-counts.json').write_text(json.dumps(checked, indent=2)+'\n')
+        if destination := os.environ.get('Q4T_TEST_OUTPUT_DIR'):
+            out = Path(destination)
+            out.mkdir(parents=True, exist_ok=True)
+            (out/'wire-shape-counts.json').write_text(json.dumps(checked, indent=2)+'\n')
 
     def test_optional_nginx_and_formal_application_routes_are_complete(self):
         spec = protocol.openapi()

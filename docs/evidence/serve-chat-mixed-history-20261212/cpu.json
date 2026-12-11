@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "binary_sha256": "f957948aafd74d7ad58ed4e1b93d2ff3d4e082f0dfbf438649bdd6b63cf97f89",
+    "required": [
+      "chat_mixed_refusal_history_preserves_order_and_part_offsets",
+      "chat_audio_mixed_history_speaks_each_utterance_once",
+      "chat_storage_mixed_refusals_project_without_rewriting_history"
+    ],
+    "returncode": 1,
+    "output": "  CHECK failed: output.array.size() == parts.array.size() + extra (line 453)\n[FAIL] chat_audio_mixed_history_speaks_each_utterance_once\n  CHECK failed: mixed.GetString(\"content\") == \"甲乙\" && mixed.GetString(\"refusal\") == \"一二\" (line 425)\n[FAIL] chat_storage_mixed_refusals_project_without_rewriting_history\n  CHECK failed: ValidateChatContract(request, \"m\", false, &param) (line 612)\n[FAIL] chat_mixed_refusal_history_preserves_order_and_part_offsets\n3 tests, 0 passed, 3 failed, 0 skipped\n"
+  },
+  "candidate": {
+    "binary_sha256": "89b39830783a115d9eee8d525867a44018d73b08bc2f2c9a3badc577d408c96f",
+    "required": [
+      "chat_mixed_refusal_history_preserves_order_and_part_offsets",
+      "chat_audio_mixed_history_speaks_each_utterance_once",
+      "chat_storage_mixed_refusals_project_without_rewriting_history",
+      "chat_annotations_unicode_offsets_and_original_content_spans",
+      "chat_annotations_text_parts_and_refusal_keep_original_offsets",
+      "chat_message_profile_refusal_round_trip",
+      "chat_audio_history_split_text_is_the_same_utterance",
+      "chat_audio_history_distinct_text_parts_keep_the_scalar_boundary",
+      "chat_audio_history_refusal_parts_remain_renderable",
+      "chat_audio_output_attachment_preserves_tool_refusal_and_schema_text",
+      "chat_storage_reopens_original_refusals_and_pages_without_mutation",
+      "chat_storage_projects_native_parts_without_losing_media_or_text"
+    ],
+    "returncode": 0,
+    "output": "[PASS] chat_audio_output_attachment_preserves_tool_refusal_and_schema_text\n[PASS] chat_audio_history_split_text_is_the_same_utterance\n[PASS] chat_audio_history_distinct_text_parts_keep_the_scalar_boundary\n[PASS] chat_audio_mixed_history_speaks_each_utterance_once\n[PASS] chat_audio_history_refusal_parts_remain_renderable\n[PASS] chat_storage_projects_native_parts_without_losing_media_or_text\n[PASS] chat_storage_reopens_original_refusals_and_pages_without_mutation\n[PASS] chat_storage_mixed_refusals_project_without_rewriting_history\n[PASS] chat_annotations_unicode_offsets_and_original_content_spans\n[PASS] chat_annotations_text_parts_and_refusal_keep_original_offsets\n[PASS] chat_message_profile_refusal_round_trip\n[PASS] chat_mixed_refusal_history_preserves_order_and_part_offsets\n12 tests, 12 passed, 0 failed, 0 skipped\n"
+  }
+}

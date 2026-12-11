@@ -7,6 +7,7 @@
 
 #include "object_protocol.h"
 #include "q4t/server/chat_audio_output.h"
+#include "q4t/server/chat_template.h"
 #include "q4t/server/http_response.h"
 
 namespace q4t::server {
@@ -22,21 +23,6 @@ ObjectReply Invalid(const std::string& param, const std::string& message) {
   return reply;
 }
 
-// The prompt renderer joins adjacent text parts without a separator. Compare
-// the whole utterance while retaining the original parts and cache markers.
-bool SameText(const Json& content, std::string_view text) {
-  if (content.IsString()) return content.str == text;
-  if (!content.IsArray()) return false;
-  for (const auto& part : content.array) {
-    const auto* segment = part.Find("text");
-    if (part.GetString("type") != "text" || !segment || !segment->IsString() ||
-        !text.starts_with(segment->str))
-      return false;
-    text.remove_prefix(segment->str.size());
-  }
-  return text.empty();
-}
-
 ObjectReply MergeTranscript(Json& message, const std::string& transcript,
                             const std::string& message_path) {
   auto& content = Field(message, "content");
@@ -46,7 +32,10 @@ ObjectReply MergeTranscript(Json& message, const std::string& transcript,
   if (refusal && !refusal->IsString() && !refusal->IsNull())
     return Invalid(message_path + ".refusal", "Invalid assistant refusal");
   if ((refusal && refusal->IsString() && refusal->str == transcript) ||
-      SameText(content, transcript))
+      ChatContentMatches(content, transcript) ||
+      (content.IsArray() &&
+       (ChatContentMatches(content, transcript, "text") ||
+        ChatContentMatches(content, transcript, "refusal"))))
     return {};
 
   if (content.IsArray() && content.array.size() == 1) {
@@ -54,9 +43,7 @@ ObjectReply MergeTranscript(Json& message, const std::string& transcript,
     const auto* text = part.Find("refusal");
     if (part.GetString("type") == "refusal" && part.object.size() == 2 &&
         text && text->IsString()) {
-      if (text->str == transcript) return {};
-      // A refusal part must stand alone. Keep the refusal in its other
-      // standard representation when the audio supplies separate text.
+      // Preserve the existing single-refusal audio history representation.
       auto combined = text->str;
       if (refusal && refusal->IsString() && !refusal->str.empty() &&
           refusal->str != combined) {
@@ -70,7 +57,8 @@ ObjectReply MergeTranscript(Json& message, const std::string& transcript,
   }
   // The template already emits identical content and refusal once. Keep
   // that behavior in the rendered copy when appending a different utterance.
-  if (refusal && refusal->IsString() && SameText(content, refusal->str))
+  if (refusal && refusal->IsString() &&
+      ChatContentMatches(content, refusal->str))
     Field(message, "refusal") = {};
   if (content.IsNull()) {
     content = String(transcript);
@@ -78,7 +66,8 @@ ObjectReply MergeTranscript(Json& message, const std::string& transcript,
     if (!content.str.empty()) content.str += '\n';
     content.str += transcript;
   } else {
-    auto suffix = SameText(content, "") ? transcript : "\n" + transcript;
+    auto suffix =
+        ChatContentMatches(content, "") ? transcript : "\n" + transcript;
     content.array.push_back(Object(
         {{"type", String("text")}, {"text", String(std::move(suffix))}}));
   }
