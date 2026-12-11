@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+Chat 存储的丢回执用例现先确认工作进程已就绪，故障后等待控制器完成回收，再按原 ID 取回已提交的对象。三组定向 CPU 验证均通过，记录修订数始终为 1。WebSocket 源码检查原先同时观察到超时和清理尚未完成。[原 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48752166094)
+
 Thor 已登记 rev756。主包和回退包各自携带通过原配额迁移验收的管理代码。两份随包程序分别在独立停止态服务上完成旧版本到新版本的显式升级；其中一次先用旧管理程序复现拒绝，再沿用同一申请完成切换。每包更新两个管理文件，内层引擎、13 份客户端文件和 223 项模型资产身份均已核对。真实 Chat 录音工具验收沿用对应的原引擎记录。设备登记和本轮管理验收启动模型均为 0 次。 [随包升级与回退](evidence/serve-quota-profile-migration-20261211/installed-managers.json) · [设备与预检](evidence/serve-quota-profile-migration-20261211/issued.json)
 
 Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
