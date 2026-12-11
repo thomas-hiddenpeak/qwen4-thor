@@ -117,11 +117,64 @@ def verify_catalog(actual):
     print('Verified nine more SDK and server replies across the two source-qualified programs.')
 
 
+def verify_managed():
+    record = read(HERE/'managed.json')
+    programs = read(HERE/'packages.json')['programs']
+    archive = HERE/'managed.http.json.gz'
+    check(sha(archive.read_bytes()) == record['replies_sha256'], 'managed HTTP bodies')
+    check(sha((HERE/'managed_audio.mjs').read_bytes()) == record['actor_sha256'], 'client source')
+    audio = (PROJECT/'tests/fixtures/asr/asr_zh.wav').read_bytes()
+    check(len(audio) == record['recording_bytes'] and sha(audio) == record['recording_sha256'], 'recording')
+    replies = bundle(archive)
+    check(set(replies) == set(programs) == set(record['cases']) == {'primary', 'fallback'}, 'managed pair')
+    check((record['model_starts'], record['http_requests'], record['model_requests'],
+           record['tool_executions']) == (2, 6, 4, 2), 'observed service operations')
+    check(record['strict_samples'] > 0 and record['final_gpu_pids'] == [], 'lease cleanup')
+    requests = [('request_tool', '/v1/chat/completions'), ('audio_answer', '/v1/chat/completions'),
+                ('peer_models', '/v1/models')]
+    for role, case in record['cases'].items():
+        pkg = programs[role]
+        check((case['package'], case['binary'], case['ingress']) ==
+              (pkg['package_manifest'], pkg['program'], pkg['ingress']), 'sealed service '+role)
+        check(case['sdk'] == {'primary':'6.34.0', 'fallback':'7.47.0'}[role], 'observed SDK')
+        check(set(replies[role]) == {name for name, _ in requests}, 'three retained bodies')
+        check([(e['label'], e['path']) for e in case['exchanges']] == requests, 'observed routes')
+        values = []
+        for item in case['exchanges']:
+            name = item['label']
+            raw = replies[role][name].encode()
+            check(len(raw) == item['bytes'] and item['status'] == 200, name+' response')
+            values.append(reply(replies[role], name, item['sha256']))
+        first, answer, peer = values
+        choice, = first['choices']
+        call, = choice['message']['tool_calls']
+        check(choice['finish_reason'] == 'tool_calls' and call['id'] == case['call'], 'function call ID')
+        check(call['type'] == 'function' and json.loads(call['function']['arguments']) == {}, 'function invocation')
+        check(call['function']['name'] == case['tool'] == 'read_project_audio' and case['tool_executions'] == 1,
+              'client project tool')
+        choice, = answer['choices']
+        check(choice['finish_reason'] == 'stop' and choice['message']['content'] == case['answer'] == '交易',
+              'recording content')
+        usage = answer['usage']
+        check(usage == case['usage'] and usage['total_tokens'] == usage['prompt_tokens'] + usage['completion_tokens'],
+              'audio Chat accounting')
+        check(usage['q4t_audio_preparation'] == {'input_tokens':70, 'output_tokens':11, 'audio_tokens':55}
+              and usage['prompt_tokens_details']['audio_tokens'] == 55, 'native ASR usage')
+        check(peer['object'] == 'list' and first['model'] == answer['model'] == 'qwen3.8-flash-next'
+              and first['model'] in {m['id'] for m in peer['data']}, 'independent client model listing')
+        check(case['model_generation'] == 1 and all(case[k] for k in ('owned_pids_gone', 'ports_free', 'normal_stop')),
+              'stopped service '+role)
+    print('Verified six managed response bodies, two client tools, audio accounting and two clean stops.')
+
+
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--catalog', action='store_true', help='also check the subsequent catalog and worker run')
+    parser.add_argument('--managed', action='store_true', help='also check the client tool on both sealed packages')
     args = parser.parse_args()
     measured = main()
     if args.catalog:
         verify_catalog(measured)
+    if args.managed:
+        verify_managed()

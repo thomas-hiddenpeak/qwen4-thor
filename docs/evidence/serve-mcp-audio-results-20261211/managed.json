@@ -1,0 +1,130 @@
+{
+  "scope": "Two sealed services. The SDK selected a function, the client read the project recording, supplied its call ID, metadata and WAV, and a second client listed the models.",
+  "revision": 748,
+  "registered_predecessor_sha256": "854058950a76988dab8cd8487b8e117beb8f0efb9d78c7a57191186332d8448e",
+  "model_starts": 2,
+  "http_requests": 6,
+  "model_requests": 4,
+  "tool_executions": 2,
+  "protected_files": 20,
+  "strict_samples": 328,
+  "final_gpu_pids": [],
+  "recording_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "recording_bytes": 134570,
+  "actor_sha256": "3fa06c8e22809beaa8538b21522c11b17667a6fd2d96d8a28a628bf80550198a",
+  "replies_sha256": "98062a3bb614f5b45cb10241f4dbce045db12796713c3e2e5f8145d5e12f2251",
+  "original_result_sha256": "81c679670d9120950306b9a571ce0ca672242571d6cbff6516fc75fcace0d17e",
+  "lease_sha256": "619edf371cd1fbf18c1326f9dfd9663642779e4ae164f49dbbcd58cb811642b8",
+  "cases": {
+    "fallback": {
+      "package": "602fe97973b54bfe771435c0430eb139286a24659a3f18f166634fe9bbcb5f7c",
+      "binary": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "sdk": "7.47.0",
+      "call": "call_chatcmpl-auto-3e3e971d7c52b607710f19ef20b1e216_0",
+      "tool": "read_project_audio",
+      "tool_executions": 1,
+      "answer": "交易",
+      "usage": {
+        "prompt_tokens": 342,
+        "completion_tokens": 13,
+        "total_tokens": 355,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "exchanges": [
+        {
+          "label": "request_tool",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "bytes": 498,
+          "sha256": "c0b1324d6a451d6dbd9242090fcb9e344c8aac66b8473c7a889c3ff0fb47dc3b"
+        },
+        {
+          "label": "audio_answer",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "bytes": 485,
+          "sha256": "82829d93569781f61cda1848c3067e40d28d627001ad133b921dd168a6b8ac24"
+        },
+        {
+          "label": "peer_models",
+          "path": "/v1/models",
+          "status": 200,
+          "bytes": 554,
+          "sha256": "7cfb41d757199726c689333ea078deadb00f1e45406b0765a3303eb5ec691f5d"
+        }
+      ],
+      "model_generation": 1,
+      "model_pid": 3616333,
+      "observed_sha256": "431bac39b8dc83396a6825d00545fb9199650bb04752c9c9bd904b034190be9f",
+      "client_sha256": "f2261084cbb509dda325d94fc844b1370c17883e8a653d79adc3ad39f20be094",
+      "cleanup_sha256": "4a2a00faa74ccdde58c527abda544e5f38de6189af596b3232a389b435a3f2f1",
+      "owned_pids_gone": true,
+      "ports_free": true,
+      "normal_stop": true
+    },
+    "primary": {
+      "package": "6bc51a6fe803e0f7cf966404e276452b27fc58559f37c5230ae64f8e3d75efda",
+      "binary": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "ingress": "86e062d8dc13213ef1ecbd3d392725e2c9f0a2c09344b4576e55a5af2714f31d",
+      "sdk": "6.34.0",
+      "call": "call_chatcmpl-auto-e6d5ece844a42f85efc6c360672efd59_0",
+      "tool": "read_project_audio",
+      "tool_executions": 1,
+      "answer": "交易",
+      "usage": {
+        "prompt_tokens": 342,
+        "completion_tokens": 13,
+        "total_tokens": 355,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "audio_tokens": 55
+        },
+        "q4t_audio_preparation": {
+          "input_tokens": 70,
+          "output_tokens": 11,
+          "audio_tokens": 55
+        }
+      },
+      "exchanges": [
+        {
+          "label": "request_tool",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "bytes": 498,
+          "sha256": "8fe4a1414e9730b1d8f41646e802629463b4561c45aa193a507fd1f861dec819"
+        },
+        {
+          "label": "audio_answer",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "bytes": 485,
+          "sha256": "4c34abc31251c2f52a89fa8600a7782cd82cb1b0571bda2f27ed653931ffa2c6"
+        },
+        {
+          "label": "peer_models",
+          "path": "/v1/models",
+          "status": 200,
+          "bytes": 554,
+          "sha256": "ddcf9295af91c7fc5af69369be252614b4d3a28849af11852521049740566bb8"
+        }
+      ],
+      "model_generation": 1,
+      "model_pid": 3617588,
+      "observed_sha256": "778c26a7857c7a3921c9a0ed9be396c89c8f07ab905cc8c567a04d9eb8e8e24c",
+      "client_sha256": "50bf85a7bff2b3a6a134851ca035df6f4bf0050f11e013cbbaf536b8d73704a2",
+      "cleanup_sha256": "938c2f4ecf6e3179ad32e3eb30819eae31a602a4d3db9686c0aa95986f47d168",
+      "owned_pids_gone": true,
+      "ports_free": true,
+      "normal_stop": true
+    }
+  }
+}
