@@ -14,3 +14,16 @@ python3 -B docs/evidence/serve-responses-websocket-20261211/verify_pair.py
 |---|---|---|
 | 主包 | `7b5f30823eef590b9deee6ae06e9bffb89664242` | [primary-source.bundle](primary-source.bundle) |
 | 独立回退包 | `7dd9d484d358f75d251c769958a6dd642389551e` | [fallback-source.bundle](fallback-source.bundle) |
+
+## 六版客户端的离线复核
+
+使用两包的真实工具转向与预热事件，逐客户端复核事件类型、顺序、调用 ID、函数参数增量、后继回答和 token 计数。Python 2.33.0 使用官方连接的通用发送方法，3.42.1 和 3.55.1 支持类型化的转向方法。Node 6.34.0 与 7.47.0 均在连接进入 open 状态后发送。Python 2.8.1 的官方客户端提供常规 Responses HTTP 入口，该版没有 Responses WebSocket 连接方法。五个有连接入口的版本共回放 240 帧。[逐版本与逐包记录](sdk-matrix.json)
+
+在本机 SDK 安装映射里以 `node` 指定 Node 可执行文件，以 `sdks` 对象指定六个版本的绝对路径。Python 版本的值是解释器路径，Node 版本的值是 openai 包目录。复核程序使用测试环境的 websockets 15。运行后可在新输出目录查看各客户端解码的完整事件和错误日志。
+
+```sh
+python3 -B docs/evidence/serve-responses-websocket-20261211/replay_sdks.py \
+  --sdk-plan /path/to/sdk-plan.json --output build/websocket-sdk-replay
+```
+
+如果连接库在独立目录，使用 `--python-extras /path/to/site-packages`。回放监听本机回环地址，运行期间模型启动数为 0。

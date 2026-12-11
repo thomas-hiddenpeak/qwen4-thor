@@ -1,8 +1,12 @@
 # 当前状态（2026-12-11）
 
+Thor 已登记 Responses WebSocket 主包及独立回退包 rev758。两份受管服务在验收时通过原工具 ID 读回版本 756。登记期间服务意图为停止，13 份受保护状态通过核对。长稳和故障冷启动均已准备对应本版的操作入口。[实际登记与操作入口](evidence/serve-responses-websocket-20261211/issued.json) · [受管服务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [官方 SDK](evidence/serve-responses-websocket-20261211/sdk-matrix.json)
+
 Serve 源码审计清单现登记两份已经封装的 WebSocket 包实际使用的容量读取器。每包的主、轻配置均绑定独立实机观察，各通过 42 个拒绝用例。[随包记录](evidence/serve-responses-websocket-20261211/native-pair.json)
 
-Responses WebSocket 的主包与独立回退包均已通过 Thor 实际服务入口。两包分别基于自己的原生源码构建，各验证了主配置和轻量配置。官方 Python SDK 按原始调用 ID 回填真实项目登记，两包均答出当时的版本号 756；Node SDK 的预热均产生 0 个输出 token。设备当前登记为 rev756，WebSocket 双包还待正式登记。可从两个公开 Git 祖先还原构建源码，离线核对八份原始 SDK 事件。[双包业务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [配置与原生 TLS](evidence/serve-responses-websocket-20261211/native-pair.json) · [复核方法](evidence/serve-responses-websocket-20261211/README.md)
+六版官方 SDK 的 Responses WebSocket 接入边界已核实。五版使用真实连接回放主包、独立回退包的 240 帧，工具调用 ID、续轮回答及预热计数均一致。Node 示例现等待连接打开，6.34.0 与 7.47.0 各复核两次。Python 2.8.1 使用常规 Responses HTTP。[兼容表](SDK_METHOD_COMPATIBILITY.md#responses-websocket)
+
+Responses WebSocket 的主包与独立回退包均已通过 Thor 实际服务入口。两包分别基于自己的原生源码构建，各验证了主配置和轻量配置。官方 Python SDK 按原始调用 ID 回填真实项目登记，两包均答出当时的版本号 756；Node SDK 的预热均产生 0 个输出 token。这两份包现登记为 rev758。可从两个公开 Git 祖先还原构建源码，离线核对八份原始 SDK 事件。[双包业务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [配置与原生 TLS](evidence/serve-responses-websocket-20261211/native-pair.json) · [复核方法](evidence/serve-responses-websocket-20261211/README.md)
 
 Chat 存储的丢回执用例现先确认工作进程已就绪，故障后等待控制器完成回收，再按原 ID 取回已提交的对象。三组定向 CPU 验证均通过，记录修订数始终为 1。WebSocket 源码检查原先同时观察到超时和清理尚未完成。[原 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48752166094)
 
@@ -2815,13 +2819,13 @@ PR #55合入前发现5项旧音频断言与来源标记表示不一致，已修�
 
 ## 当前实际默认
 
-本机登记的发行版本为 **rev756**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev756 发行回执](evidence/serve-quota-profile-migration-20261211/issued.json)
+本机登记的发行版本为 **rev758**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev758 发行回执](evidence/serve-responses-websocket-20261211/issued.json)
 
 | 已登记产物 | SHA-256 |
 |---|---|
-| 主服务包清单 | `3f854e269af0b47dd60a5755944786c425ff5ec88cf3592e2d02b2dc16ea984c` |
-| 回退服务包清单 | `ba1cc6d6e516a2ced5d110f73f1e38bd090e97dd62a1489dd862f60bf1cc70bf` |
-| 默认引擎 | `e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe` |
+| 主服务包清单 | `eb75c2e0e2e09248020d6a42480033fa86a8d1be4364a7485b5439bf574b5ba2` |
+| 回退服务包清单 | `58e979843a749bbbb35d2c2713cc7964515d58e5655f34321909080a6649c1fe` |
+| 默认引擎 | `d8355e7ced95b4fe08250c0e1f4a6282d0ed236beefba01c012812e3b1aab21e` |
 
 发行包为范围内 231 个方法中的 219 个声明了预期成功状态。各方法的实际业务验收、剩余媒体后端、客户端与恢复组合见[逐项任务表](serve-master-goals-v2.json)。真实 24 小时运行由用户安排。
 
