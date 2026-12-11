@@ -4,6 +4,8 @@ Chat 输出解析器的 19 个既有合同已可独立编译、运行。实测�
 
 研发已切换为[风险分级与有限交付队列](DELIVERY_QUEUE_2026-12-12.md)。常规协议按影响选测，关键运行时按组合实测，完整主机 CI 与双包登记集中在综合发行。
 
+四版官方 Python SDK 已用主包和回退包的 36 份实机视频回包完成 144 次本机 HTTP 回放，共读取 408 个 SSE 事件。四版均读到 HEVC 与 AV1 相反的首尾颜色、匹配的输入计数，以及截断视频的结构化 400 错误。原生 TLS 和受管入口的模型业务由两版 Node SDK 实测。 [Python 客户端回执](evidence/serve-video-software-codecs-20261211/python-sdk.json)
+
 HEVC Main 与 AV1 候选已通过四组原生 TLS 配置及两份封装服务的真实 Responses 验收。共启动模型 6 次，40 次公开 HTTP 请求包含 12 次生成。每组都读对了先红后蓝的 HEVC 和先蓝后红的 AV1，输入预计数和实际用量均为 975 个 token。截断视频均返回 400，两份受管服务正常停止，20 份受保护文件核对一致。主包和回退包已封装，设备当前登记 rev760。 [实测视频与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [受管服务](evidence/serve-video-software-codecs-20261211/managed.json) · [双包身份](evidence/serve-video-software-codecs-20261211/packages.json)
 
 Thor 已登记支持 ChatKit 可见条目反馈的主包和独立回退包 rev760。两份受管服务在验收时都读到了原登记 758，可见消息的投票各提交一次。重复请求和被拒绝的混合批次均保留了原记录的字节。登记时服务保持停止，已核对 13 份受保护状态。 官方 ChatKit 逐项复核了 6 次实机会话的 102 个流事件、6 页历史和 12 份反馈回执。 [登记与操作入口](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) · [原生工具回填](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [官方协议复核](evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json)

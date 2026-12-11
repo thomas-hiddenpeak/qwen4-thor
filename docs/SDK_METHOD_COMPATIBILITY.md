@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+**Responses 视频输入。** Python 2.8.1、2.33.0、3.42.1、3.55.1 均可用命名接口上传 HEVC 文件、按文件 ID 预计输入 token、创建 JSON 响应，并流式消费内联 AV1 的结果。四版从 36 份 Thor 回包读出的输入计数均为 975，截断文件均得到 `BadRequestError`、`invalid_file_video` 和参数位置 `/content/0`。两版 Node SDK 的原生实机调用覆盖主程序、回退程序及两份受管服务。 [客户端用法与复核命令](evidence/serve-video-software-codecs-20261211/README.md) · [Python 回放结果](evidence/serve-video-software-codecs-20261211/python-sdk.json)
+
 Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
 
 rev752 的两份程序都在 MCP 子进程失效时返回 503，主程序也验明远端目录故障 502 和工具不存在 400。两版 Node SDK 在受管服务完成项目录音工具闭环。四版 Python 与两版 Node SDK 均读到原生 SSE 的真实终态。Python 的 Responses 请求用 `extra_body={"seed": 7}` 发送 q4t 种子，Chat 的 `chat_template_kwargs` 也经 `extra_body` 传入。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
