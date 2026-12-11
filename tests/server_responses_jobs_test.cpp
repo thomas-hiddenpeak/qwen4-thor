@@ -2313,12 +2313,15 @@ Q4T_TEST(responses_batch_recovery_wait_reacquires_data_without_spending_rpm) {
 
 Q4T_TEST(responses_batch_recovery_unknown_start_refunds_and_never_replays) {
   Fixture f(true);
-  f.options.io_timeout_ms = 250;
   std::string id;
   {
     ObjectStore original(f.options);
     id = InterruptedBatch(original);
+    const auto queued = ResponsesState(original).Retrieve(id, Access());
+    Q4T_CHECK(Ok(queued) && queued.value.GetString("status") == "queued");
   }
+  // The worker commits the recovered start and then withholds its receipt.
+  // Setup and replacement-worker reads use the normal storage deadline.
   ObjectWorkerEntryForTesting("--q4t-object-worker-lost-ack");
   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
   ObjectStore objects(f.options);
@@ -2330,12 +2333,15 @@ Q4T_TEST(responses_batch_recovery_unknown_start_refunds_and_never_replays) {
   }));
   const auto reply = ResponsesState(objects).Retrieve(id, Access());
   Q4T_CHECK(Ok(reply) && calls == 0 &&
+            reply.value.GetString("id") == id &&
             reply.value.GetString("status") == "failed");
   Q4T_CHECK(reply.value.Find("error")->GetString("code") ==
             "background_execution_interrupted");
   Q4T_CHECK(BatchUsage(f).admitted == 1 && BatchUsage(f).reserved == 0 &&
             BatchUsage(f).settled_tokens == 0 && !jobs.Health().failed &&
             f.clients.Usage(0).data_active == 0);
+  const auto health = objects.Health();
+  Q4T_CHECK(health.workers_started >= 2 && health.workers_reaped >= 1);
   return true;
 }
 

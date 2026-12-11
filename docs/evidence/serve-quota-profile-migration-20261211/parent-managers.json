@@ -1,0 +1,68 @@
+{
+  "reproduced_on": "2026-12-11",
+  "product_source": "92957517cbf9b631a16263218499a73e02bb566d",
+  "separate_accepted_manager_manifest": "5413d020a3894cbde61feef0ebd146f70d1a6bf8b2745974d53488900852a8ca",
+  "scope": "Both previously sealed Chat usage packages still ship the two earlier manager sources. Their physical deployment and inference qualifications are recorded separately.",
+  "original_748_to_750": "646280ef-7f1f-4829-a515-c7f5bf2344cf",
+  "roles": {
+    "fallback": {
+      "package": "d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a",
+      "native": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "inner_manifest": "43010bfb7a5efd9f496ca3d5f0b7295be0f97358a599058c8cc19a0fc45502ca",
+      "full_manager_source_inventory": 170,
+      "differing_sources": {
+        "source/tools/serve_recovery/profile_live_reuse.py": {
+          "packaged": "6ea53e0d161556d6e2d62850294cd0b187b82dc109db12416c24e069855d42c6",
+          "reviewed": "c4703cb350c8e75f61858cbe32e82d2840c4fdef0e797d6139304899fb04a6f6"
+        },
+        "source/tools/serve_recovery/profile_migration.py": {
+          "packaged": "d86a95235d2227c9b8f8d4080ef1da4b5c43cab51a1b429e0238adce9cdc3ce7",
+          "reviewed": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf"
+        }
+      },
+      "historical_packages": {
+        "new": [
+          "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+          "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51"
+        ],
+        "old": [
+          "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+          "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713"
+        ]
+      },
+      "original_explicit_change_refused": true,
+      "same_capability_fallback_sha256": "c623c9f121fc7c42a206e2840ab289dbd9f3ed0b7102ded6dbf8a32aa3fb4f0a",
+      "invalid_manager_arguments_rejected": 3
+    },
+    "primary": {
+      "package": "4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528",
+      "native": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "inner_manifest": "798ec259c7e79cf5e02a9c04e3602a5b4bfe32c123e5f50743151c4b257e3695",
+      "full_manager_source_inventory": 170,
+      "differing_sources": {
+        "source/tools/serve_recovery/profile_live_reuse.py": {
+          "packaged": "6ea53e0d161556d6e2d62850294cd0b187b82dc109db12416c24e069855d42c6",
+          "reviewed": "c4703cb350c8e75f61858cbe32e82d2840c4fdef0e797d6139304899fb04a6f6"
+        },
+        "source/tools/serve_recovery/profile_migration.py": {
+          "packaged": "d86a95235d2227c9b8f8d4080ef1da4b5c43cab51a1b429e0238adce9cdc3ce7",
+          "reviewed": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf"
+        }
+      },
+      "historical_packages": {
+        "new": [
+          "e1a4c548751a44fe9a4b57bf7ad85d5e1174d7da6d127d4aad1ddcd8872ad7da",
+          "0039d0651a769967e73ef5aae26b27568dab1398d57d747c7673ef0ffc60bf51"
+        ],
+        "old": [
+          "cdac849e7ea8a4d2b97accadd182c6020ad569b0bbad2c24532a960f2a91ee08",
+          "c60ce427455d317d676d506507f35013e93bc02c6655240729b78010674f3713"
+        ]
+      },
+      "original_explicit_change_refused": true,
+      "same_capability_fallback_sha256": "c623c9f121fc7c42a206e2840ab289dbd9f3ed0b7102ded6dbf8a32aa3fb4f0a",
+      "invalid_manager_arguments_rejected": 3
+    }
+  },
+  "model_starts": 0
+}
