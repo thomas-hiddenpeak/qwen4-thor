@@ -1,6 +1,10 @@
-# messages 工具客户端开发
+# Chat 工具客户端
 
-当前默认a3fd64a3/49c7c631，已交付[SRV-05a字段/隐藏](SERVE_STAGE_B2A_RESULT_2026-11-03.md)
+Thor 在 rev754 的主包和独立回退包中都验证了 Chat 工具回填。客户端从助手消息的 `tool_calls` 取得调用 ID 和参数，执行已注册的工具，随后把助手原消息和带同一 `tool_call_id` 的 `role: "tool"` 结果放进下一次请求。流式调用应等到完整终态和 EOF 再执行工具。两份发行包均实际调用项目录音工具，从回填的录音答出“交易”。两次独立的限预算流式请求也收到了完整终态。[发行与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [真实请求与用量](evidence/serve-chat-usage-contract-20261211/managed.json) · [各版 SDK 接入说明](SDK_METHOD_COMPATIBILITY.md)
+
+## 2026 年 11 月 2 至 3 日的开发与验收记录
+
+当时默认 a3fd64a3/49c7c631，已交付[SRV-05a字段/隐藏](SERVE_STAGE_B2A_RESULT_2026-11-03.md)
 和[SRV-05b真实预算](SERVE_THINKING_HTTP_RESULT_2026-11-03.md)。项目客户端
 `make_request(..., thinking_token_budget=16)`设置预算，None省略；OpenAI
 Python SDK通过`extra_body={"thinking_token_budget": 16}`传入。JSON直连
