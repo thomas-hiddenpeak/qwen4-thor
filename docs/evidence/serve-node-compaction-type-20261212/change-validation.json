@@ -1,0 +1,21 @@
+{
+  "level": 1,
+  "scope": "Strict Node cross-version declarations for a real Responses compaction SSE. Both consumers recompile and replay the same original HTTP stream. The discriminant check covers the 49 directly captured tags.",
+  "verify": "docs/evidence/serve-node-compaction-type-20261212/verify.py",
+  "inputs": {
+    "docs/evidence/serve-compaction-business-20261109/automatic.wire": "0ef76bae000cb0001fa81de9a66ddaf156120d322df87ace59e3f101c0452288",
+    "docs/evidence/serve-responses-event-coverage-20261209/sources.json": "59e45cd7a3a91e298a6ec822914c10dddcaff182ce9ec8dd95523e21f901ff5b",
+    "docs/evidence/serve-stored-tool-wire-20261212/matrix.csv": "7ee22d648481375f80fbd6c0c6be75c97b41f4da2d59a5857924c4d2051305ec",
+    "docs/evidence/serve-stored-tool-wire-20261212/typescript.json": "aebc42755da565e13935aa79efd0ad70b1b27ae70b892e8bfb644ca477afd6d3",
+    "tools/serve_audit/replay_response_events.py": "1724d8b6af1370453c5e8c19da474b8ae644d7203b2a13d05a13bf5ae7616013",
+    "tools/serve_audit/response_event_matrix.py": "f21574239d5a903dd416fef7eb56ae8430bfbe5b46b444f2b2c909629276ede7",
+    "tools/serve_audit/sdk_error_evidence.py": "b203ce95de6a1e32fc537550eff643966890d1cc752bc12ca7f02dd20da36ebc",
+    "tools/serve_audit/speech_pressure_matrix.py": "1821b4311961a5c8ce6d07b2a3e821d1897192bdda08ccff2602758f69c789d6",
+    "tools/serve_responses/stream_client.d.mts": "7cd10a17d2dbe8b35d333477af62c7c7abdd3e44486ad331b928acee5ae4ee09"
+  },
+  "artifacts": {
+    "docs/evidence/serve-node-compaction-type-20261212/consumer.mts": "1f8ccc2184d41d96865f90f32e6078804d8e4e651e546ebcdda5c2c15d6d1afb",
+    "docs/evidence/serve-node-compaction-type-20261212/node.json": "978b3dc2cd18335f1d1ac2bd10659e7ef92c362417ae72ad177f8ace674c3516",
+    "docs/evidence/serve-node-compaction-type-20261212/verify.py": "0527c30670ac618e85385ab95561e714f0b1118b3007c4247fcce774a8fe30f8"
+  }
+}

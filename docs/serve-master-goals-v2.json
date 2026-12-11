@@ -11015,6 +11015,7 @@
         "evidence/serve-chatkit-history-pages-20261211/managed.json",
         "evidence/serve-chat-mixed-history-20261212/device.json",
         "evidence/serve-upload-media-parameters-20261212/thor.json",
+        "evidence/serve-node-compaction-type-20261212/node.json",
         "evidence/serve-chat-uploads-release-20261212/README.md"
       ],
       "release": null,
@@ -29140,6 +29141,7 @@
       "evidence/serve-chat-usage-contract-20261211/verify_actual_wire.py",
       "evidence/serve-video-software-codecs-20261211/python-sdk.json"
     ],
+    "frozen_source_commit": "b68b54ad01c626ee84781cd6f04e54091603edc5",
     "frozen_source_comparison": "evidence/serve-upload-media-parameters-20261212/release-scope.json",
     "next_integrated_release": "Only when a frozen deployment candidate changes installed runtime or payloads.",
     "deferred": [

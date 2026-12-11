@@ -33,6 +33,18 @@ type ShellCommandEvent = ShellCommandPosition & (
 export type ResponseStreamEventWithShellCommands<E extends { type: string }> =
   E | Exclude<ShellCommandEvent, { type: E['type'] }>;
 
+interface CompactionProgressEvent {
+  type: 'response.compaction.compacting';
+  item_id: string;
+  output_index: number;
+  sequence_number: number;
+}
+
+/** Preserve the SDK's event types and supply missing native stream variants. */
+export type CompatibleResponseStreamEvent<E extends { type: string }> =
+  ResponseStreamEventWithShellCommands<E> |
+  Exclude<CompactionProgressEvent, { type: E['type'] }>;
+
 export class ResponseStreamError extends Error {
   constructor(event: ErrorEvent, responseId?: string);
   readonly event: ErrorEvent;
