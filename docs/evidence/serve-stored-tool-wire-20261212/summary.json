@@ -1,0 +1,30 @@
+{
+  "previous_wire_types": 45,
+  "wire_types": 49,
+  "declared_types": 59,
+  "missing_types": [
+    "response.audio.delta",
+    "response.audio.done",
+    "response.audio.transcript.delta",
+    "response.audio.transcript.done",
+    "response.image_generation_call.completed",
+    "response.image_generation_call.generating",
+    "response.image_generation_call.in_progress",
+    "response.image_generation_call.partial_image",
+    "response.shell_call_output_content.delta",
+    "response.shell_call_output_content.done"
+  ],
+  "sdk_rows": 354,
+  "new_direct_wire_types": [
+    "response.mcp_call.failed",
+    "response.shell_call_command.added",
+    "response.shell_call_command.delta",
+    "response.shell_call_command.done"
+  ],
+  "native_gets": 10,
+  "stock_sdk_frames": 666,
+  "compatible_sdk_frames": 444,
+  "stock_sdk_replays": 18,
+  "compatible_sdk_replays": 12,
+  "compiled_consumer_replays": 2
+}

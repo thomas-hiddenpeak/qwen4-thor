@@ -1,0 +1,53 @@
+{
+  "level": 1,
+  "scope": "A07/A11/A12/Q01. Source-only TypeScript contract and original stored Responses retrieval across native TLS. The isolated device run measured the registered rev762 primary.",
+  "verify": "docs/evidence/serve-stored-tool-wire-20261212/verify.py",
+  "inputs": {
+    "docs/evidence/serve-mcp-audio-results-20261211/stream-events.csv": "c531d4e6c088e8a5485a83494156982349437c9b6c89883baeb5200e40b03f94",
+    "docs/evidence/serve-mcp-audio-results-20261211/stream-events.json": "ca8638a02f153d8fffe563c0ab2e11164d850c64217d9f1c288259cb53df27b6",
+    "docs/evidence/serve-mcp-error-sdk-20261127/business.json": "da3ea0771688ef54024799086f059b11363f9684265baa2476e14d7e44560b73",
+    "docs/evidence/serve-response-tool-event-readers-20261209/local_command.json.gz": "181eb1f128142afdeb530a5a5f0cac2187c922eb52551d5046297c94a568f5fb",
+    "docs/evidence/serve-response-tool-event-readers-20261209/mcp_failure.json.gz": "2dad4506f51f2943847fe5fc39fc50db94e3141a1a3f6e06639793372b99dba0",
+    "docs/evidence/serve-response-tool-event-readers-20261209/sources.json": "6bbbc0cd19e1250ec2df320de3f3d797962c0c205072bc9047f65ffc3c40215c",
+    "docs/evidence/serve-shell-history-20261126/business.json": "4cccad1bd055f6bbe5289698cb8583e86bbc56959b5e543d2ccbf603e8cd1342",
+    "docs/evidence/serve-video-software-codecs-20261211/issued.json": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+    "docs/evidence/serve-video-software-codecs-20261211/packages.json": "897e791e2f5a99f0ec1f33786cb343fc851cfe570efe0148dcba890f24b86dd8",
+    "tools/evalscope/gpu_exclusive.py": "f89a857c4053b88d6cd1debfc2f0d68de8849bbd349bd01e064d2e7babe4d701",
+    "tools/release/release.py": "0ec48519479f4ffc92346255309af0353d7e495cbc61d6915cddbc0ecf6d27ab",
+    "tools/serve_audit/replay_response_events.py": "1724d8b6af1370453c5e8c19da474b8ae644d7203b2a13d05a13bf5ae7616013",
+    "tools/serve_audit/response_event_matrix.py": "f21574239d5a903dd416fef7eb56ae8430bfbe5b46b444f2b2c909629276ede7",
+    "tools/serve_audit/response_event_reader.mjs": "b48f6e3121fb5359ed390e27df335f9d36843a89bede78b784592dc2641eae5d",
+    "tools/serve_audit/response_event_reader.py": "e28a4a72432c3ea172973003b22d739e01d1ea68688cd4e484759ab52e8985d9",
+    "tools/serve_audit/sdk_error_evidence.py": "b203ce95de6a1e32fc537550eff643966890d1cc752bc12ca7f02dd20da36ebc",
+    "tools/serve_audit/speech_pressure_matrix.py": "1821b4311961a5c8ce6d07b2a3e821d1897192bdda08ccff2602758f69c789d6",
+    "tools/serve_audit/tool_event_evidence.py": "3f77e2125e0175b5578c5bda43ce62ee93cf85d3ae9f2dc4b2ab532dcb708180",
+    "tools/serve_grammar_reap/acceptance.py": "0e9331c56a920511c9e03ead31e919552f3d6aeb2d178fb18eab6169c95c2bc2",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_recovery/child.py": "2e2f579ec0df2497892532e71a9d585eefb5a92323ac3d7697bd4ff9919e3fda",
+    "tools/serve_recovery/journal.py": "e3558909f26202d9867899132dc397776e1579a3c88ced6535dd5851619f92b8",
+    "tools/serve_recovery/profile_record.py": "9ddeab350ec4805b0f26f4768dc98aa7dfdfdd3ad62cdd1e187d2e8fc5f3e9b5",
+    "tools/serve_recovery/quota_control.py": "5c1852d88c00af0de630c0fefaf9f161b96bc724d8e09b6f96efee226b7bb0df",
+    "tools/serve_recovery/usage_control.py": "a6b31714fe67974473911f6bddab33f6687c7a0e4ccf920d3409fe6962994fbc",
+    "tools/serve_responses/compact_client.py": "07f32ca8c7040a2d333bb43cc04e8906d0956054d6f31b2f8f5b94e6db89b539",
+    "tools/serve_responses/stream_client.d.mts": "2c7684baf0c8d724d6ab328b3bac0b1ae27b6aa27712283778a92cc361100081",
+    "tools/serve_service/package.py": "54dada263aa76777e2993418a4fee276005d73b7c36f7c28700fc1e233cee835"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stored-tool-wire-20261212/capture.py": "48bf17e2c9fc9179e6361d5a9bf3f2e5c970e26183487869c322eeb26d6553f4",
+    "docs/evidence/serve-stored-tool-wire-20261212/commands.mts": "1bbee6392de96ae4e9587a11ae8dab8bc72f7cf6a1dccf493bc55d577b109f93",
+    "docs/evidence/serve-stored-tool-wire-20261212/device.json": "9127b6894e613870716128ba7f2ccd141bd89517e5abc1b0f3049a676b80580f",
+    "docs/evidence/serve-stored-tool-wire-20261212/gpu-lease.json": "e3da8a925cb3746d56fa997464e61c46d7b679debedeef109ae7f7f2bc915a1b",
+    "docs/evidence/serve-stored-tool-wire-20261212/http.json.gz": "5049a38d9ff1ca2f17823eb894d00bee52644370cccada16d85e01081fd3b762",
+    "docs/evidence/serve-stored-tool-wire-20261212/matrix.csv": "7ee22d648481375f80fbd6c0c6be75c97b41f4da2d59a5857924c4d2051305ec",
+    "docs/evidence/serve-stored-tool-wire-20261212/sdk-events.json.xz": "725a181de6aa0d95bfa510cea709e72925cde56de9affd2230b2a02179cdf3fa",
+    "docs/evidence/serve-stored-tool-wire-20261212/setup-attempts.json": "514c5afb6e0e754cc04507dbd0b5270baa07e2695f9b2db0588aa5a922b19ede",
+    "docs/evidence/serve-stored-tool-wire-20261212/summary.json": "ce64f9e1d07911f0dbbe53929ad391fd401058e5e9bc9456454b9374e21db902",
+    "docs/evidence/serve-stored-tool-wire-20261212/typescript.json": "aebc42755da565e13935aa79efd0ad70b1b27ae70b892e8bfb644ca477afd6d3",
+    "docs/evidence/serve-stored-tool-wire-20261212/verify.py": "be87fc2ed0f6d9be096828adf71cc56808c3ff452ac45d014c7a0ea13337f454",
+    "docs/evidence/serve-stored-tool-wire-20261212/verify_types.py": "540e6cd517a8d6d1b2074cf04c55f221849bfdb24573be85cf596e8f22bba370"
+  },
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-stored-tool-wire-20261212/gpu-lease.json"
+  }
+}

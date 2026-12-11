@@ -1,0 +1,69 @@
+{
+  "compiler": "Version 5.9.3",
+  "compiler_sha256": "e8f349eabd48486bdb2bf9dc1a00c89d58297270c54b745838879e2859194419",
+  "consumer_sha256": "1bbee6392de96ae4e9587a11ae8dab8bc72f7cf6a1dccf493bc55d577b109f93",
+  "reader_sha256": "2c7684baf0c8d724d6ab328b3bac0b1ae27b6aa27712283778a92cc361100081",
+  "http_requests": 2,
+  "sdks": {
+    "node-6.34.0": {
+      "stock_missing": [
+        "response.shell_call_command.added",
+        "response.shell_call_command.delta",
+        "response.shell_call_command.done"
+      ],
+      "strict_pass": true,
+      "sdk_types_sha256": "439503817bc285724c05de4e837861c48ea8b879cc7a78f3e95d75b5a9f79187",
+      "command_events": [
+        [
+          "response.shell_call_command.added",
+          24,
+          2,
+          0,
+          ""
+        ],
+        [
+          "response.shell_call_command.delta",
+          25,
+          2,
+          0,
+          "head -n 1 docs/MODEL.md"
+        ],
+        [
+          "response.shell_call_command.done",
+          32,
+          2,
+          0,
+          "head -n 1 docs/MODEL.md"
+        ]
+      ]
+    },
+    "node-7.47.0": {
+      "stock_missing": [],
+      "strict_pass": true,
+      "sdk_types_sha256": "5b15a817ff1a09ae093e95c82d2bbf5e58a3f1d80686ce4fe5b6fb901f1ede8b",
+      "command_events": [
+        [
+          "response.shell_call_command.added",
+          24,
+          2,
+          0,
+          ""
+        ],
+        [
+          "response.shell_call_command.delta",
+          25,
+          2,
+          0,
+          "head -n 1 docs/MODEL.md"
+        ],
+        [
+          "response.shell_call_command.done",
+          32,
+          2,
+          0,
+          "head -n 1 docs/MODEL.md"
+        ]
+      ]
+    }
+  }
+}
