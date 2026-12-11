@@ -13,6 +13,12 @@ struct LiveResponsesResult {
   io::Json terminal;
   std::optional<ActualUsage> usage;
 };
+// The caller retains the body byte reservation until this invocation drains.
+LiveResponsesResult ExecuteOwnedResponses(
+    const std::string& body, const ClientIdentity& client, ClientLease& permit,
+    const std::shared_ptr<RequestControl>& control, NativeResponsesStream::Sink sink,
+    const std::function<void(const std::string&)>& execute,
+    const ResponsesSdkProfile* profile = nullptr, bool multi_agent = false);
 LiveResponsesResult ExecuteLiveResponses(
     const io::Json& settings, io::Json history, const ClientIdentity& client,
     ClientLease& permit, const std::shared_ptr<RequestControl>& control,

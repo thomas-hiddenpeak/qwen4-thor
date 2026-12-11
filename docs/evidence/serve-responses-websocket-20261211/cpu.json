@@ -1,0 +1,57 @@
+{
+  "status": "targeted_CPU_PASS",
+  "platform": "Jetson AGX Thor (aarch64)",
+  "compiler": "GCC 14.2.0",
+  "checkout_base": "9d3b526fe427630d2fae0b4960eb59976f910b85",
+  "entry": "q4t_host_tests --required-list <cases>",
+  "cases": [
+    "responses_state_stateless_path_does_not_touch_storage",
+    "responses_websocket_stateless_lineage_is_scoped_and_connection_local",
+    "native_responses_actual_output_uses_no_socket_and_waits_for_seal",
+    "native_responses_finite_errors_keep_status_without_fake_events",
+    "live_responses_execution_uses_online_admission_and_real_stream_once",
+    "live_responses_execution_protects_owner_body_quota_and_known_errors",
+    "live_responses_execution_partial_drain_and_output_loss_never_replay",
+    "websocket_handshake_rfc_example_and_canonical_keys",
+    "websocket_handshake_rejects_transport_ambiguity",
+    "responses_websocket_create_preserves_native_contract_and_warmup",
+    "responses_websocket_orders_lanes_and_scopes_recoverable_errors",
+    "responses_websocket_bounds_names_and_reports_expiry_after_cancellation"
+  ],
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "standalone_host_sha256": "1be5ff818e2d8af754250e3788e0b0a84fa16e3290dc4ce48a4d826ea81fda91",
+  "gateway": [
+    "test_protocol_contract_has_separate_bounded_capacity",
+    "test_responses_websocket_uses_exact_get_and_separate_post_lane",
+    "test_real_nginx_parse_and_private_package_verification",
+    "test_control_and_data_have_separate_complete_bounds"
+  ],
+  "schema_source": "tools/serve_protocol/build_contract.py --check",
+  "source_inventory": {
+    "inventory_current": true,
+    "semantics_certified": false,
+    "fields": 53,
+    "completion_fields": 21,
+    "routes": 248,
+    "native_routes": 410,
+    "reviewed_source_anchors": 1431,
+    "mutation_checks": 41,
+    "errors": []
+  },
+  "release_build": {
+    "engine": "1862d0a24881826cc47fabb4a485f5b43bc90cc4a26bf1ac7986298f55b13b16",
+    "native_ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "protocol_manifest": "3a78198fbb6bac364e97c2887fc0f6bd0809d1fc48ba757029b20f402a2c58dc",
+    "verified_inputs": 1129
+  },
+  "scope": [
+    "transport envelope, actual native stream receiver and per-client lease",
+    "FIFO and simultaneous lanes, error isolation, default and 32 named lanes, 16 executing",
+    "warmup mapping, scoped non-stored history and limits, disconnect or expiry cancellation",
+    "OpenAPI route inventory, optional nginx syntax and separated GET/POST capacity"
+  ],
+  "device_business_qualified": false,
+  "counts_as_additional_sdk_HTTP_method": false
+}

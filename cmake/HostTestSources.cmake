@@ -593,6 +593,9 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/http_response.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/finite_response.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/native_responses_stream.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_websocket.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_websocket_session.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../src/server/responses_websocket_steering.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_native_responses_stream_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_chat_contract_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_chat_message_profile_test.cpp
@@ -626,6 +629,7 @@ set(Q4T_HOST_TEST_SOURCES
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/http_request.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/websocket.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_websocket_test.cpp
+  ${CMAKE_CURRENT_LIST_DIR}/../tests/server_responses_websocket_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/realtime_duplex_input.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../tests/server_realtime_duplex_input_test.cpp
   ${CMAKE_CURRENT_LIST_DIR}/../src/server/realtime_conversation_input.cpp

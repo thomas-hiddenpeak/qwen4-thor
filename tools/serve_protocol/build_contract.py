@@ -1,5 +1,6 @@
 """Publish reviewed request shapes; production semantics remain authoritative."""
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -895,6 +896,15 @@ def openapi():
     add_openapi(paths, response, error)
     from tools.serve_protocol.voice_contract import add_voice_routes
     add_voice_routes(paths, response, error)
+    paths["/v1/responses"]["get"] = dict(
+        operationId="v1_responses_websocket",
+        description=("Persistent Responses WebSocket. Each response.create uses the native "
+                     "Responses executor. response.steer queues user input for a successor. "
+                     "A client tool or approval produces response.steer.pending with the "
+                     "required results. The successor's response.created commits the input."),
+        security=[{"ProjectKey": []}],
+        responses={"101": copy.deepcopy(paths["/v1/realtime"]["get"]["responses"]["101"]),
+                   "default": response(error, "Native API error")})
     public_error = external("serve-transport-v1.schema.json", "#/$defs/http_error")
     for path, operations in paths.items():
         if path.startswith("/v1/"):

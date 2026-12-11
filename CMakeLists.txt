@@ -399,6 +399,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/chat_realtime_translation.cpp
   src/server/chat_realtime_conversation.cpp
   src/server/chat_live.cpp
+  src/server/chat_responses_websocket.cpp
   src/server/chat_live_media.cpp
   src/server/chat_live_sideband.cpp
   src/server/chat_realtime_stream.cpp
@@ -655,6 +656,9 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
   src/server/http_response.cpp
   src/server/finite_response.cpp
   src/server/native_responses_stream.cpp
+  src/server/responses_websocket.cpp
+  src/server/responses_websocket_session.cpp
+  src/server/responses_websocket_steering.cpp
   src/server/chat_response_parser.cpp
   src/server/thinking_budget.cpp
   src/server/text_stop.cpp
@@ -1012,6 +1016,7 @@ if(Q4T_BUILD_TESTS)
     tests/server_http_request_test.cpp
     tests/server_http_upgrade_test.cpp
     tests/server_websocket_test.cpp
+    tests/server_responses_websocket_test.cpp
     tests/server_realtime_duplex_input_test.cpp
     tests/server_realtime_conversation_input_test.cpp
     tests/server_realtime_audio_export_test.cpp
@@ -1185,6 +1190,9 @@ if(Q4T_BUILD_TESTS)
     src/server/http_response.cpp
   src/server/finite_response.cpp
   src/server/native_responses_stream.cpp
+  src/server/responses_websocket.cpp
+  src/server/responses_websocket_session.cpp
+  src/server/responses_websocket_steering.cpp
     tests/server_http_response_test.cpp
     src/server/http_request.cpp
     src/server/websocket.cpp

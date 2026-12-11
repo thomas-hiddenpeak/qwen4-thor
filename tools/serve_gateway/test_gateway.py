@@ -82,6 +82,20 @@ class GatewayTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'size limit'):
                 g.validate_routes()
 
+    def test_responses_websocket_uses_exact_get_and_separate_post_lane(self):
+        import re
+        rules = re.findall(r'^\s*"~(.*?)" ([a-z_]+);$', g.route_map(), re.M)
+        def lane(target):
+            return next((value for pattern, value in rules
+                         if re.fullmatch(pattern, target)), None)
+        self.assertEqual(lane('GET:/v1/responses'), 'realtime')
+        self.assertEqual(lane('POST:/v1/responses'), 'data')
+        self.assertEqual(lane('GET:/v1/responses/resp_sample'), 'control')
+        self.assertIsNone(lane('GET:/v1/responses?access_token=example'))
+        self.assertIsNone(lane('PUT:/v1/responses'))
+        self.assertIn('"realtime:1:websocket" websocket', g.websocket_maps())
+        self.assertNotIn('"data:1:websocket"', g.websocket_maps())
+
     def test_policy_rejects_remote_wildcard_and_unbounded_limits(self):
         cases=[('listen_host','0.0.0.0'),('listen_host','8.8.8.8'),
             ('listen_host','localhost'),('listen_host','::1'),('listen_host',167772161),

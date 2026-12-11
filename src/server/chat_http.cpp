@@ -436,7 +436,8 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
       if (method == "POST" && IsRealtimeCredentialTarget(path))
         headers.body_limit = std::min<uint64_t>(headers.body_limit,
                                                 kWebSocketMessageLimit);
-      if (IsRealtimeTarget(path) && !IsLiveMediaCreate(method, path)) {
+      if (IsResponsesUpgrade(method, path) ||
+          (IsRealtimeTarget(path) && !IsLiveMediaCreate(method, path))) {
         if (!headers.origin.empty()) {
           // The optional ingress validates browser origins before forwarding.
           // Direct backend access has no configured browser-origin policy.
@@ -680,6 +681,8 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
                             IsTranslationCall(path));
     } else if (IsLiveMediaCreate(method, path))
       HandleLiveMediaCreate(fd, LiveForkId(path), body, admission);
+    else if (IsResponsesUpgrade(method, path))
+      HandleResponsesWebSocket(fd, headers, state->pending, websocket_accept);
     else if (IsRealtimeTarget(path))
       HandleRealtime(fd, path, headers, state->pending, websocket_accept);
     else if (file_request)

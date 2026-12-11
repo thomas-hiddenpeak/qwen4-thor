@@ -380,6 +380,7 @@ struct RouteSpec {
   bool control;
 };
 constexpr RouteSpec kRoutes[] = {
+    {"GET", "/v1/responses", false},
     {"GET", "/v1/realtime", false},
     {"GET", "/v1/realtime/translations", false},
     {"POST", "/v1/realtime/translations/client_secrets", false},
@@ -663,7 +664,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
       return reject(400, "cors_invalid_preflight");
     lease.sideband = (method == "GET" && server::IsCallSideband(path)) ||
                      server::IsAgentEventStream(method, path);
-    lease.websocket = server::IsRealtimeUpgrade(method, path);
+    lease.websocket = server::IsWebSocketTarget(method, path);
     // WebSocket browsers do not enforce CORS response headers. An Origin
     // therefore needs explicit server-side permission even with CORS off.
     if (lease.websocket && !headers.origin.empty() && !config.cors.Enabled())

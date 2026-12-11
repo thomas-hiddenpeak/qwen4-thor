@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
+#include <thread>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -11,6 +12,7 @@
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_choices.h"
 #include "q4t/server/chat_moderation.h"
+#include "q4t/server/grammar_process.h"
 #include "q4t/server/chat_response_parser.h"
 #include "q4t/server/token_logprobs.h"
 #include "q4t/server/lifetime.h"
@@ -417,11 +419,11 @@ Q4T_TEST(chat_storage_incomplete_or_quota_refusal_never_publishes) {
 
 Q4T_TEST(chat_storage_lost_final_receipt_is_retrievable_without_replay) {
   Fixture f;
-  f.options.io_timeout_ms = 200;
   ObjectWorkerEntryForTesting("--q4t-object-worker-lost-ack");
   ScopeExit clear([] { ObjectWorkerEntryForTesting({}); });
   ObjectStore objects(f.options);
   StoredChats chats(objects);
+  Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
   const auto result = chats.Save(Input(), Output(), Access());
   Q4T_CHECK(!result.ok() && result.commit_unknown);
   Q4T_CHECK(result.ClientCode() == "object_commit_unknown");
@@ -433,6 +435,14 @@ Q4T_TEST(chat_storage_lost_final_receipt_is_retrievable_without_replay) {
   Q4T_CHECK(stream.find("data: [DONE]") != stream.npos);
   Q4T_CHECK(stream.find("finish_reason") == stream.npos &&
             stream.find("usage") == stream.npos);
+  // The client may see the missing receipt before the controller reaps the
+  // old worker. Retrieval must use a new owner after that handoff.
+  const auto deadline = Access().deadline;
+  while (objects.Health().pending ||
+         detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects)) {
+    Q4T_CHECK(Clock::now() < deadline);
+    std::this_thread::sleep_for(1ms);
+  }
   auto restored = chats.Retrieve("chatcmpl_test", Access());
   Q4T_CHECK(Ok(restored) && restored.value.GetString("id") == "chatcmpl_test");
   Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").value.GetInt("revision") == 1);

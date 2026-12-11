@@ -1,8 +1,14 @@
 # 当前状态（2026-12-11）
 
+Chat 存储的丢回执用例现先确认工作进程已就绪，故障后等待控制器完成回收，再按原 ID 取回已提交的对象。三组定向 CPU 验证均通过，记录修订数始终为 1。WebSocket 源码检查原先同时观察到超时和清理尚未完成。[原 CI 记录](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48752166094)
+
 Thor 已登记 rev756。主包和回退包各自携带通过原配额迁移验收的管理代码。两份随包程序分别在独立停止态服务上完成旧版本到新版本的显式升级；其中一次先用旧管理程序复现拒绝，再沿用同一申请完成切换。每包更新两个管理文件，内层引擎、13 份客户端文件和 223 项模型资产身份均已核对。真实 Chat 录音工具验收沿用对应的原引擎记录。设备登记和本轮管理验收启动模型均为 0 次。 [随包升级与回退](evidence/serve-quota-profile-migration-20261211/installed-managers.json) · [设备与预检](evidence/serve-quota-profile-migration-20261211/issued.json)
 
 Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
+
+Responses WebSocket 的 `response.steer` 已通过 Thor 原生 TLS 实机短验。应用服务矩阵已计入同一路径上的 `GET` 升级，当前公开合同共有 167 条路径、247 个方法。官方 Python SDK 收到 `response.steer.pending` 后，按服务返回的工具模板填入真实项目登记，后继答出 `754`。另一条输入自动产生后继并答出 `42`，重连提交则取回原始未提交输入。25 项 CPU 用例涵盖模型提示顺序、工具结果归属和慢连接。此候选尚待主包、独立回退包及设备登记。[实机记录](evidence/serve-responses-websocket-20261211/steering-native-tls.json)
+
+Responses WebSocket 候选已在 Thor 原生 TLS 入口通过官方 Python 3.55.1 同步、异步客户端及 Node 7.47.0 短验。一次模型加载完成 6 次提交。Python 预热后请求工具，工具读取真实设备登记，跨流回填后模型答出 `754`。重新连接无法读取上一连接的 `store:false` 历史。原生入口和可选 nginx 均实测了同一路径上 WebSocket 与 HTTP POST 的并用。创建与预热记录覆盖 Python 同步、异步客户端及 Node 客户端。[实机记录](evidence/serve-responses-websocket-20261211/native-tls-sdk.json) · [CPU 记录](evidence/serve-responses-websocket-20261211/cpu.json)
 
 Thor 已登记 rev752。主包和独立回退包都能转写 MCP 工具返回的真实录音，并保留历史关联。实际终止测试服务的 MCP 子进程后，SDK 收到 503，同一模型随后继续服务。两份包各通过一次真实客户端工具回填，从录音答出“交易”。六版 SDK 实发 8 次请求，WAV 和 MP3 均复原原句。损坏录音返回 response.failed 并可回读，同进程随后答出 42。此组累计启动 3 次，原估计为 2 次。六版 SDK 分别回放了 4 条设备原始流。59 种标准事件中已有 45 种保留原始 SSE。登记时服务意图为停止，模型启动 0 次，复核了 13 份客户与恢复状态。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
 

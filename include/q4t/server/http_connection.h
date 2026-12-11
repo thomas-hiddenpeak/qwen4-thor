@@ -38,7 +38,8 @@ inline HttpConnectionClass ClassifyHttpConnection(std::string_view method,
   if ((method == "GET" && IsCallSideband(path)) || IsAgentEventStream(method, path))
     return HttpConnectionClass::kSideband;
   if (IsAgentEventSubmission(method, path)) return HttpConnectionClass::kControl;
-  if (IsRealtimeUpgrade(method, path) || IsLiveMediaCreate(method, path)) return HttpConnectionClass::kRealtime;
+  if (IsWebSocketTarget(method, path) || IsLiveMediaCreate(method, path))
+    return HttpConnectionClass::kRealtime;
   if (IsMcpTunnelPoll(method, path)) return HttpConnectionClass::kTunnelPoll;
   if (IsMcpTunnelResponse(method, path))
     return HttpConnectionClass::kTunnelResponse;

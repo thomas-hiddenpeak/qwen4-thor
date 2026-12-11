@@ -103,7 +103,7 @@ class NativeUpgrade(unittest.TestCase):
         handler = self.stack.servers[0].RequestHandlerClass
         original = handler.do_GET
         def get(peer):
-            if peer.path.split('?', 1)[0] not in ('/v1/realtime', '/v1/live/sessions',
+            if peer.path.split('?', 1)[0] not in ('/v1/responses', '/v1/realtime', '/v1/live/sessions',
                                                   '/v1/live/sessions/live_cpu/attach', '/v1/live/sessions/live_cpu/fork'):
                 return original(peer)
             owner.rows.append(dict(path=peer.path, headers=dict(peer.headers)))
@@ -225,6 +225,26 @@ class NativeUpgrade(unittest.TestCase):
                 self.assertEqual(headers['sec-websocket-version'], '13')
             client.sock.close()
         self.assertEqual(self.rows, [])
+
+    def test_responses_socket_and_post_share_path_and_preserve_owner(self):
+        self.ready()
+        path = '/v1/responses'
+        client, status, headers = self.connect(path=path)
+        self.assertEqual(status, 101)
+        self.assertNotIn('sec-websocket-protocol', headers)
+        self.assertEqual(read_frame(client.read), (1, b'cpu-ready'))
+        request = b'{"type":"response.create","input":"hello"}'
+        client.sock.sendall(frame(request, masked=True))
+        self.assertEqual(read_frame(client.read), (1, request))
+        self.assertEqual([row['path'] for row in self.rows], [path])
+        upstream = {key.lower(): value for key, value in self.rows[0]['headers'].items()}
+        self.assertEqual(upstream['x-q4t-client-id'], 'alpha')
+        self.assertEqual(upstream['x-q4t-gateway-token'], self.stack.token)
+        self.assertNotIn('authorization', upstream)
+        status, _, _ = self.stack.request({'input': 'parallel HTTP'}, path=path)
+        self.assertEqual(status, 200)
+        client.sock.sendall(frame(bytes([3, 232]), opcode=8, masked=True))
+        self.assertEqual(read_frame(client.read), (8, bytes([3, 232])))
 
     def test_browser_subprotocol_auth_keeps_case_and_never_echoes_key(self):
         self.stack.close()
@@ -395,6 +415,8 @@ class OptionalNginxUpgrade(unittest.TestCase):
     install_peer = NativeUpgrade.install_peer
 
     close_session = NativeUpgrade.close_session
+    test_responses_socket_and_post_share_path_and_preserve_owner = (
+        NativeUpgrade.test_responses_socket_and_post_share_path_and_preserve_owner)
     test_realtime_call_observers_do_not_consume_primary_capacity = (
         NativeUpgrade.test_realtime_call_observers_do_not_consume_primary_capacity)
 

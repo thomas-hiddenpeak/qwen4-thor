@@ -1,0 +1,159 @@
+{
+  "status": "bounded_native_TLS_SDK_PASS",
+  "platform": "Jetson AGX Thor",
+  "source_base": "40a4e2742",
+  "candidate": {
+    "program": "99dec1c42158ea73c2ca4f25149f39f94b4ebfce1ebe3ceb8542dd72b5bcabf1",
+    "ingress": "a39c8c267e2076721a8c0a94ea1bf59e8ce0cc8fb332ffea232538f0bf88e1fe",
+    "manifest": "9edd3e93bcba66215ed92bcd73353b9e3b8a2564d66004714222be9dc8ad74e8",
+    "verified_source_inputs": 1131
+  },
+  "cpu": {
+    "tests": [
+      "responses_async_history_definitions_survive_none_without_dispatch",
+      "responses_async_reasoning_steps_preserve_pending_history_policy",
+      "responses_state_stateless_path_does_not_touch_storage",
+      "responses_websocket_stateless_lineage_is_scoped_and_connection_local",
+      "native_responses_actual_output_uses_no_socket_and_waits_for_seal",
+      "native_responses_finite_errors_keep_status_without_fake_events",
+      "live_responses_execution_uses_online_admission_and_real_stream_once",
+      "live_responses_execution_protects_owner_body_quota_and_known_errors",
+      "live_responses_execution_partial_drain_and_output_loss_never_replay",
+      "websocket_handshake_rfc_example_and_canonical_keys",
+      "websocket_handshake_rejects_transport_ambiguity",
+      "responses_websocket_steer_preserves_user_input_and_rejections",
+      "responses_websocket_steer_requires_real_client_results",
+      "responses_websocket_steer_commits_automatic_successor",
+      "responses_websocket_steer_waits_for_explicit_tool_results",
+      "responses_websocket_steer_refused_successor_returns_original_input",
+      "responses_websocket_steer_returns_waiting_input_before_expiry",
+      "responses_websocket_steer_keeps_slow_socket_drainable",
+      "responses_websocket_create_preserves_native_contract_and_warmup",
+      "responses_websocket_orders_lanes_and_scopes_recoverable_errors",
+      "responses_websocket_bounds_names_and_reports_expiry_after_cancellation",
+      "responses_consecutive_synchronous_tool_rounds_keep_call_boundaries",
+      "responses_namespace_history_maps_without_current_declarations",
+      "responses_steered_user_input_preserves_saved_call_and_canonical_order",
+      "responses_discovery_loaded_async_function_and_custom_continue_once"
+    ],
+    "passed": 25,
+    "binary": "033c72699c9becc7fe342d5cd19dff76b2ac7459dc9f0577628ac9fba1a9c8aa",
+    "test_log": "06de3b98de19792ed26c69c6be87b87d41056cd0b6df520f950469b03ac3e9c5",
+    "original_projection_failure": "0212727dc87f6e9ade8d162a3c22eb899bc3e29f0caa8d0f04320f9e260cd8b5",
+    "fixture_output_directory_failure": "cc0e92a7682b31c31887b52241a5738e747f0233b39d3f71b8c0b7d47db97a8e",
+    "inventory": {
+      "inventory_current": true,
+      "semantics_certified": false,
+      "fields": 53,
+      "completion_fields": 21,
+      "routes": 248,
+      "native_routes": 410,
+      "reviewed_source_anchors": 1433,
+      "mutation_checks": 41,
+      "errors": []
+    }
+  },
+  "lease": {
+    "status": "COMPLETED",
+    "samples": 44,
+    "samples_with_model": 38,
+    "model_starts": 1,
+    "model_exited": true,
+    "ports_closed": true,
+    "protected_files_unchanged": 13,
+    "sha256": "4366bd29de54145df1b3b1439a9e3d7767946e675c63bacdbcd080a0c5e4b0c7"
+  },
+  "python": {
+    "sdk": "3.55.1",
+    "client_creates": 3,
+    "client_steers": 3,
+    "automatic_creates": 1,
+    "events": 104,
+    "lanes": {
+      "release-tool": {
+        "parent": "resp_77bcfab2d376ced151ba6329dde735b2",
+        "steer_id": "steer_82fe3d2d48674a61e70ddc48869bdbf0",
+        "successor": "resp_b0bf33d1421a66a6101fecc57e83218f",
+        "call_id": "call_resp_77bcfab2d376ced151ba6329dde735b2_0",
+        "actual_tool_reads": 1,
+        "record_sha256": "da03a8877c4a783b8ba9299cddfa468e3f8e75b7f2c19d3ea16ddb9529511710",
+        "answer": "754",
+        "lifecycle": [
+          {
+            "type": "response.created",
+            "sequence": 0
+          },
+          {
+            "type": "response.steer.accepted",
+            "sequence": 2
+          },
+          {
+            "type": "response.completed",
+            "sequence": 8
+          },
+          {
+            "type": "response.steer.pending",
+            "sequence": 9
+          },
+          {
+            "type": "response.created",
+            "sequence": 0
+          },
+          {
+            "type": "response.completed",
+            "sequence": 10
+          }
+        ]
+      },
+      "followup": {
+        "parent": "resp_e8103850b08f130c9ddfd9ffbd3c32e3",
+        "steer_id": "steer_78448d7a21d78f456f963d7623d9cef4",
+        "successor": "resp_ef9b85895985d84c739ba30973b7543f",
+        "call_id": null,
+        "actual_tool_reads": 0,
+        "record_sha256": null,
+        "answer": "42",
+        "lifecycle": [
+          {
+            "type": "response.created",
+            "sequence": 0
+          },
+          {
+            "type": "response.steer.accepted",
+            "sequence": 2
+          },
+          {
+            "type": "response.completed",
+            "sequence": 71
+          },
+          {
+            "type": "response.created",
+            "sequence": 0
+          },
+          {
+            "type": "response.completed",
+            "sequence": 9
+          }
+        ]
+      }
+    },
+    "unknown_target": {
+      "code": "response_not_found",
+      "input_returned": "Keep this uncommitted user instruction.",
+      "assigned_id": false
+    },
+    "actor_sha256": "61ae41e1ee0aeefc3a83ef48f7f448ecec630580e886c6cd674c3591c558cfb9",
+    "transcript_sha256": "b8f09269c6b2e61fee998954e415f2e3c11671f93242e3354db4d30133d9bd56"
+  },
+  "node": {
+    "sdk": "7.47.0",
+    "warm_creates": 1,
+    "output_tokens": 0,
+    "events": 3,
+    "transcript_sha256": "04f376df7f831e80f8deac5c4888551b562f72feb0ef3fe2a018c8628c703610"
+  },
+  "operator_registration_changed": false,
+  "remaining": [
+    "independent package qualification and reversible on-device registration"
+  ]
+}

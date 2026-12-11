@@ -375,6 +375,9 @@ class ChatServer {
   void HandleRealtime(int fd, std::string_view path,
                        const HttpRequestHeaders& headers,
                        std::string_view initial, std::string_view accept);
+  void HandleResponsesWebSocket(int fd, const HttpRequestHeaders& headers,
+                                std::string_view initial,
+                                std::string_view accept);
   RealtimeTranslationNative MakeRealtimeTranslationNative(
       const ClientIdentity& client);
   RealtimeConversationCallbacks MakeRealtimeCallbacks(
@@ -474,7 +477,8 @@ class ChatServer {
                   const io::Json* frozen_inputs = nullptr,
                   const BatchResponseLink* batch_parent = nullptr,
                   class NativeChatGeneration* native = nullptr,
-                  const ConversationCompaction* conversation = nullptr);
+                  const ConversationCompaction* conversation = nullptr,
+                  struct ResponsesWebSocketHistory* socket = nullptr);
   void HandleChatImpl(int fd, const std::string& body,
                       detail::ResponseState* response_state, bool completion,
                       class ResponsesExecution* responses,

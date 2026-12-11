@@ -39,7 +39,7 @@ bool AdmitClientRequest(std::string_view method, std::string_view path,
     return fail(413, "client_body_limit_exceeded");
   const auto lane =
       ((method == "GET" && IsCallSideband(path)) || IsAgentEventStream(method, path)) ? ClientLane::kSideband :
-      (IsRealtimeUpgrade(method, path) || IsLiveMediaCreate(method, path)) ? ClientLane::kRealtime
+      (IsWebSocketTarget(method, path) || IsLiveMediaCreate(method, path)) ? ClientLane::kRealtime
       : IsMcpTunnelPoll(method, path)       ? ClientLane::kTunnelPoll
       : IsMcpTunnelResponse(method, path)   ? ClientLane::kTunnelResponse
       : IsCancellationRequest(method, path) ? ClientLane::kCancel

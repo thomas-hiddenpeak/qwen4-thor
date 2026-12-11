@@ -567,6 +567,22 @@ Status ParseResponseIncludes(const Json& values,
   return {};
 }
 
+std::string ResponsesClientResultType(const Json& call) {
+  const auto type = call.GetString("type");
+  if (type == "mcp_approval_request") return "mcp_approval_response";
+  if (type == "tool_search_call")
+    return call.GetString("execution") == "client" ? "tool_search_output" : "";
+  if (type == "shell_call") {
+    const auto* env = call.Find("environment");
+    if (!env || env->GetString("type") != "local") return {};
+  } else if (type != "function_call" && type != "custom_tool_call" &&
+             type != "computer_call" && type != "local_shell_call" &&
+             type != "apply_patch_call") {
+    return {};
+  }
+  return type + "_output";
+}
+
 Status ValidateResponsesItemShape(const Json& item, ResponsesItemShape shape,
                                   ChatPlanError* error, std::string_view path,
                                   bool multi_agent) {

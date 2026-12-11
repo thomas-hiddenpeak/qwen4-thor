@@ -24,21 +24,6 @@ ObjectReply Full() {
   return Error(429, "live_response_capacity",
                "Delegated response capacity exhausted");
 }
-std::string Expected(const Json& item) {
-  const auto type = item.GetString("type");
-  if (type == "mcp_approval_request") return "mcp_approval_response";
-  if (type == "tool_search_call")
-    return item.GetString("execution") == "client" ? "tool_search_output" : "";
-  if (type == "shell_call") {
-    const auto* env = item.Find("environment");
-    if (!env || env->GetString("type") != "local") return {};
-  } else if (type != "function_call" && type != "custom_tool_call" &&
-             type != "computer_call" && type != "local_shell_call" &&
-             type != "apply_patch_call") {
-    return {};
-  }
-  return type + "_output";
-}
 std::string Owner(const Json& item, bool result) {
   const auto type = item.GetString("type");
   if (type == "mcp_approval_request") return item.GetString("id");
@@ -110,7 +95,7 @@ ObjectReply LiveResponsesTurn::Register(const Json& item, size_t index) {
   if (!ValidateResponsesItemShape(item, ResponsesItemShape::kOutput, &error,
                                   "item"))
     return Broken();
-  const auto expected = Expected(item);
+  const auto expected = ResponsesClientResultType(item);
   if (!expected.empty() &&
       item.GetString("status", "completed") == "completed") {
     const auto id = Owner(item, false);

@@ -86,6 +86,13 @@ def current_surface(root):
             'HandleModel(fd, method, path)' not in dispatch:
         raise ValueError("review dynamic model backend route extractor")
     routes.extend(("/v1/models/{model}", method) for method in ("GET", "DELETE"))
+    if 'HandleResponsesWebSocket(fd, headers, state->pending, websocket_accept)' in dispatch:
+        socket = (root / 'src/server/chat_responses_websocket.cpp').read_text()
+        if ('IsResponsesUpgrade(method, path)' not in dispatch or
+                'GenerationApi::kResponse' not in socket or
+                'ClientLane::kData' not in socket):
+            raise ValueError('review Responses WebSocket upgrade, execution and admission')
+        routes.append(("/v1/responses", "GET"))
     if 'HandleRealtime(fd, path, headers, state->pending, websocket_accept)' in dispatch:
         realtime = (root / 'src/server/chat_realtime.cpp').read_text()
         if 'IsRealtimeTarget(path)' not in dispatch or 'CheckWebSocketUpgrade(' not in dispatch or \
