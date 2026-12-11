@@ -107,6 +107,31 @@ def verify_http(record, schemas=False):
     return len(rows)
 
 
+def verify_release_scope(build, packages):
+    scope = read(HERE / 'release-scope.json')
+    chat = read(HERE.parent / 'serve-chat-mixed-history-20261212/build.json')
+    shared = set(build['changed_native_sources']) | set(chat['changed_runtime_source'])
+    grading = {'src/server/eval_model_grading.cpp', 'src/server/eval_model_grading.h', 'src/server/eval_runs.cpp'}
+    require(set(scope['programs']) == set(packages) == {'primary', 'fallback'} and
+            scope['protocol_sha256'] == build['embedded_protocol'] and set(scope['both_packages']) == shared
+            and set(scope['fallback_only']) == grading, 'Wrong native release scope')
+    for role, row in scope['programs'].items():
+        require(all(row[k] == packages[role][k] for k in ('manifest', 'source_inventory', 'engine_manifest')),
+                'Wrong installed sources for release comparison')
+        groups = {'native': (1131, shared if role == 'primary' else shared | grading),
+                  'clients': (13, {'tools/examples/js/chat_client.mjs', 'tools/serve_responses/stream_client.d.mts'}),
+                  'service_tools': (170, {'tools/serve_recovery/profile_migration.py'}), 'engine_tools': (20, set())}
+        for name, (count, changed) in groups.items():
+            actual = row[name]['differences']
+            require(row[name]['compared'] == count and set(actual) == changed, 'Wrong change set for ' + name)
+            for path, identity in actual.items():
+                require(identity['registered'] != identity['source'] == sha((ROOT / path).read_bytes()),
+                        'Source differs from proposed scope: ' + path)
+    for path in shared:
+        old = [scope['programs'][role]['native']['differences'][path]['registered'] for role in packages]
+        require(old[0] == old[1], 'Incompatible registered sources for shared change: ' + path)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--schemas', action='store_true')
@@ -114,6 +139,7 @@ if __name__ == '__main__':
     build = verify_native()
     record = read(HERE / 'thor.json')
     packages = read(HERE.parent / 'serve-video-software-codecs-20261211/packages.json')
+    verify_release_scope(build, packages['programs'])
     for role, identities in build['issued_sources'].items():
         program = packages['programs'][role]
         require(identities == {k:program[k] for k in ('source_inventory', 'manifest')},

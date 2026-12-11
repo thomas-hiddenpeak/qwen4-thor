@@ -35,6 +35,8 @@ Responses 的 Node 命令事件声明也已按 L1 通过两版严格编译。补
 
 Uploads 的媒体类型参数在源码中已修复。L1 对照原请求及公开 schema，L2 在 Thor 的真实文件存储上验证两个 SDK、重开存储后的完成重试和跨租户读取，GPU 使用次数为零。依赖带参数上传的设备部署与上述 Chat 修复共用队列 3 的综合发行窗口。 [适用版本与验收](SDK_METHOD_COMPATIBILITY.md#分块上传的媒体类型)
 
+队列 3 已对照两份已登记包冻结源码范围。主包的 1,131 个原生协议构建输入中有 8 个变化，分别属于 Chat 历史（5）和 Uploads（3）。独立回退包与主线另有 3 个原有 Evals 评分源码差异，发行时应在各自来源应用相同的 8 项修复。每包另有 13 个 SDK 文件中的 2 个变化（Node Chat 客户端、Responses 流事件类型）和 170 个服务管理文件中的 1 个变化（显式配置迁移器）。引擎随附的 20 个工具文件均一致。打包前按此清单复核，综合 CI、双包资格、业务及回退后再登记。 [逐文件摘要](evidence/serve-upload-media-parameters-20261212/release-scope.json) · [从封包复核](evidence/serve-upload-media-parameters-20261212/scope.py)
+
 上一个纯客户端交接在旧工作流中分别占用 49 分 30 秒和 38 分 45 秒的 runner。在新的普通 PR 上，生产 Chat 输出解析及分级规则的检查已在 41 秒内完成。两个读数来自不同提交，用于说明实际执行范围与排队成本。 [旧客户端检查](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/440/checks) · [新定向检查](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/48834395820/job/150157087355)
 
 ## 部署阻塞与后续工作

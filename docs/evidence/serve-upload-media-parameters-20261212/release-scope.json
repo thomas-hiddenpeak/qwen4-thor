@@ -1,0 +1,168 @@
+{
+  "protocol_sha256": "728e9ff33b1e5ce83d5a8b578cb3c7681ebaa71c77fcd2b8d820c7f30e5fd1ff",
+  "programs": {
+    "primary": {
+      "manifest": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+      "engine_manifest": "7567aa63b54f1066087f0fe085bc02149a25ee3fa3f50b570831f9b08679f19f",
+      "source_inventory": "58889d9c06b42d327b4348330094a487fac42e967a2a4ee68185226be887ce8d",
+      "native": {
+        "compared": 1131,
+        "differences": {
+          "include/q4t/server/chat_template.h": {
+            "registered": "f40c73d841fe76c09c8e6d75b5098c33291c3e53532ce8a4ed83d8d4e32ec79c",
+            "source": "8a7a252f308cea7382451718b141f1e5136e6c628d6a064176a292f62a159bf7"
+          },
+          "include/q4t/server/multipart.h": {
+            "registered": "d5561b82cb3517424c922165fffce518046ec1e45436a2d66c7946c870f8c33f",
+            "source": "aafab0db4ef2045eb717247a7eb6ba9f89df84ffb9322cc7a35ad6f620519ca6"
+          },
+          "src/server/chat_audio_history.cpp": {
+            "registered": "edd2f5b22daa71378bb4de664a21e123f00fa33b27d814d1b9eb51751acb24f5",
+            "source": "c15587499dcca709eb07638bdb9357512954355a66ea22a3898eafd9e7ebd33b"
+          },
+          "src/server/chat_contract.cpp": {
+            "registered": "6f21320d82691c82d54818276c04296f3196b8033b5ff91d32782feab287703e",
+            "source": "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175"
+          },
+          "src/server/chat_storage.cpp": {
+            "registered": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e",
+            "source": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a"
+          },
+          "src/server/chat_template.cpp": {
+            "registered": "fc8eddbd0d150839ba8a96ae7c66328d96aec0db9030b04d7a94c3956d3afb90",
+            "source": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+          },
+          "src/server/multipart.cpp": {
+            "registered": "dbca4c49b4f25a062f5e8ecd578cd533b3847141c0ad36579e8a5519bdefe6d0",
+            "source": "1b788b8a24a447f85dedb2b864e9daf482afba6cfef79581305f1b61454920c5"
+          },
+          "src/server/uploads.cpp": {
+            "registered": "fb613555a81eefbeea0a7b0151208ee516e08eee27483b70c59df0619b6477f9",
+            "source": "7c74b1ae7982f673596c0ad5c06b9d45a04fcc583f636cd188a90c98bda51f95"
+          }
+        }
+      },
+      "clients": {
+        "compared": 13,
+        "differences": {
+          "tools/examples/js/chat_client.mjs": {
+            "registered": "46d2a245654dab2639987cfc2a7b2c6a11d8cdffe32e42bc897764ef9a502195",
+            "source": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b"
+          },
+          "tools/serve_responses/stream_client.d.mts": {
+            "registered": "4996252ec0a5c47f1a738352ba2ab3ff9f2308da022332d1445c30a970b0be9c",
+            "source": "2c7684baf0c8d724d6ab328b3bac0b1ae27b6aa27712283778a92cc361100081"
+          }
+        }
+      },
+      "service_tools": {
+        "compared": 170,
+        "differences": {
+          "tools/serve_recovery/profile_migration.py": {
+            "registered": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf",
+            "source": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef"
+          }
+        }
+      },
+      "engine_tools": {
+        "compared": 20,
+        "differences": {}
+      }
+    },
+    "fallback": {
+      "manifest": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+      "engine_manifest": "24a963d86c8f3691061473484bb2729fd14b156447b2ce2b3fae0fb1936454aa",
+      "source_inventory": "8e70b7f5320eaade0de14f60ae92bbdfd4ee6878ee065710a13604ea6e4eba0f",
+      "native": {
+        "compared": 1131,
+        "differences": {
+          "include/q4t/server/chat_template.h": {
+            "registered": "f40c73d841fe76c09c8e6d75b5098c33291c3e53532ce8a4ed83d8d4e32ec79c",
+            "source": "8a7a252f308cea7382451718b141f1e5136e6c628d6a064176a292f62a159bf7"
+          },
+          "include/q4t/server/multipart.h": {
+            "registered": "d5561b82cb3517424c922165fffce518046ec1e45436a2d66c7946c870f8c33f",
+            "source": "aafab0db4ef2045eb717247a7eb6ba9f89df84ffb9322cc7a35ad6f620519ca6"
+          },
+          "src/server/chat_audio_history.cpp": {
+            "registered": "edd2f5b22daa71378bb4de664a21e123f00fa33b27d814d1b9eb51751acb24f5",
+            "source": "c15587499dcca709eb07638bdb9357512954355a66ea22a3898eafd9e7ebd33b"
+          },
+          "src/server/chat_contract.cpp": {
+            "registered": "6f21320d82691c82d54818276c04296f3196b8033b5ff91d32782feab287703e",
+            "source": "b5d16ba8089eb5f1168f7747610ca51aa50d132003c70d3eb5cace5b66651175"
+          },
+          "src/server/chat_storage.cpp": {
+            "registered": "3ec810882e5e5917d7d64d6386a269fd794cbd83f9184279dc72c8e48de53e8e",
+            "source": "1ff15c60229d4f884e88edf8803bd5b3243dac6d2478f515a5a7117ab11a3c3a"
+          },
+          "src/server/chat_template.cpp": {
+            "registered": "fc8eddbd0d150839ba8a96ae7c66328d96aec0db9030b04d7a94c3956d3afb90",
+            "source": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d"
+          },
+          "src/server/eval_model_grading.cpp": {
+            "registered": "e3d9ea12312253e006e8cccc2e35505c29f5687feda4d37ba025dfebd3718afd",
+            "source": "62c9061680c18d07595e756c2c4e3c48862329858528401d437323a818a91924"
+          },
+          "src/server/eval_model_grading.h": {
+            "registered": "9ecf3dd6de098367057f436dae20abd43eacf9ae01c301c1ac9bd23aa8d71fb1",
+            "source": "2dbb7b7191bb62f232836edb461bc4f39c345cfc39efdda232edff6096fa6945"
+          },
+          "src/server/eval_runs.cpp": {
+            "registered": "81fe602dbdda23afe19e89a65224d730c2fff79329cd7a15ae18a011ee722e68",
+            "source": "b5208ac1105b43fcd40ed312a0da45be7452427657e7b0fdbf75f331c83d03bf"
+          },
+          "src/server/multipart.cpp": {
+            "registered": "dbca4c49b4f25a062f5e8ecd578cd533b3847141c0ad36579e8a5519bdefe6d0",
+            "source": "1b788b8a24a447f85dedb2b864e9daf482afba6cfef79581305f1b61454920c5"
+          },
+          "src/server/uploads.cpp": {
+            "registered": "fb613555a81eefbeea0a7b0151208ee516e08eee27483b70c59df0619b6477f9",
+            "source": "7c74b1ae7982f673596c0ad5c06b9d45a04fcc583f636cd188a90c98bda51f95"
+          }
+        }
+      },
+      "clients": {
+        "compared": 13,
+        "differences": {
+          "tools/examples/js/chat_client.mjs": {
+            "registered": "46d2a245654dab2639987cfc2a7b2c6a11d8cdffe32e42bc897764ef9a502195",
+            "source": "7c52f524ada27a2725c09b3ef1d9de05e9f653bddc30271bcd2e0c2050f43b1b"
+          },
+          "tools/serve_responses/stream_client.d.mts": {
+            "registered": "4996252ec0a5c47f1a738352ba2ab3ff9f2308da022332d1445c30a970b0be9c",
+            "source": "2c7684baf0c8d724d6ab328b3bac0b1ae27b6aa27712283778a92cc361100081"
+          }
+        }
+      },
+      "service_tools": {
+        "compared": 170,
+        "differences": {
+          "tools/serve_recovery/profile_migration.py": {
+            "registered": "ff68c12f98b26f828aca3779acb64e6fd19243fa4118b38dfb66843ce98925bf",
+            "source": "7990cf63030be7c6d6b2f05abb54f919ae32e050bfec0e0c4039ccf5cae5b1ef"
+          }
+        }
+      },
+      "engine_tools": {
+        "compared": 20,
+        "differences": {}
+      }
+    }
+  },
+  "both_packages": [
+    "include/q4t/server/chat_template.h",
+    "include/q4t/server/multipart.h",
+    "src/server/chat_audio_history.cpp",
+    "src/server/chat_contract.cpp",
+    "src/server/chat_storage.cpp",
+    "src/server/chat_template.cpp",
+    "src/server/multipart.cpp",
+    "src/server/uploads.cpp"
+  ],
+  "fallback_only": [
+    "src/server/eval_model_grading.cpp",
+    "src/server/eval_model_grading.h",
+    "src/server/eval_runs.cpp"
+  ]
+}
