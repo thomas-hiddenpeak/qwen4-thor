@@ -73,6 +73,13 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(jobs, [('python3', '-IB', 'tools/ci/video_clients.py')])
         self.assertFalse(needs)
 
+    def test_chat_replay_is_selected_when_its_sdk_or_wire_changes(self):
+        for source in gate.CHAT_JS_INPUTS:
+            with self.subTest(source=source):
+                jobs, _, needs = gate.select([source], self.root)
+                self.assertIn(gate.unit_for(gate.CHAT_JS_TEST), jobs)
+                self.assertIn(source, needs)
+
     def test_rename_preserves_old_risk_and_new_link_must_exist(self):
         def git(*args):
             return subprocess.check_output(['git', *args], cwd=self.root).decode().strip()

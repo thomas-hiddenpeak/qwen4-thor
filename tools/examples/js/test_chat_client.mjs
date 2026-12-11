@@ -1,15 +1,19 @@
-// Actual pinned SDK over in-memory Fetch responses; no HTTP/model execution.
+// Pinned SDK contracts using Fetch fixtures and recorded replies over loopback.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
 import { validateRead } from './project_profile.mjs';
-import { ChatClient, MAX_EVENT_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
+import { ChatClient, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES, ProtocolError, parseJson, parseJsonWire, parseSseWire,
   prepareToolCalls, appendToolResults, appendFinal, makeRequest, validateCapabilities,
   ExactJsonNumber, stringifyJson, withJsonSchema } from './chat_client.mjs';
 
-const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR);
+const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR, process.env.Q4T_NODE_SDK_VERSION);
 const MODEL = 'qwen3.8-flash-next', ID = 'js-unit', HEX = 'a'.repeat(64);
 const COUNTS = { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 };
 const request = stream => makeRequest([{ role: 'user', content: 'q' }], {
@@ -482,6 +486,191 @@ test('an open stream respects the total deadline and cannot complete or dispatch
   } });
   await assert.rejects(api.chat(request(true)));
   assert.equal(submissions, 1);
+});
+
+function registeredChatWires() {
+  const dir = new URL('../../../docs/evidence/serve-chat-usage-contract-20261211/', import.meta.url);
+  const capture = readFileSync(new URL('managed.http.json.gz', dir));
+  const receipt = JSON.parse(readFileSync(new URL('managed.json', dir)));
+  assert.equal(createHash('sha256').update(capture).digest('hex'), receipt.wire_archive_sha256);
+  return JSON.parse(gunzipSync(capture));
+}
+
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+
+async function replayChat(t, wires, timeoutMs = 2000) {
+  const requests = [];
+  const server = createServer((req, res) => {
+    req.resume();
+    req.once('end', () => {
+      const wire = wires[requests.length];
+      requests.push([req.method, req.url]);
+      if (wire === undefined) { res.writeHead(500); res.end(); return; }
+      res.writeHead(200, { 'content-type': wire.startsWith('data:') ? 'text/event-stream' : 'application/json' });
+      res.end(wire);
+    });
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
+  return { requests, api: new ChatClient(OpenAI, { timeoutMs,
+    baseURL: 'http://127.0.0.1:' + server.address().port + '/v1' }) };
+}
+
+const capturedRequest = stream => ({ model: MODEL, messages: [{ role: 'user', content: '项目查询' }],
+  stream, ...(stream ? { stream_options: { include_usage: true } } : {}) });
+
+test('capture writes cannot change the recorded tool call, SSE answer or returned bytes', async t => {
+  const records = registeredChatWires();
+  for (const [role, row] of Object.entries(records)) {
+    const wires = [row.request_tool, role === 'primary' ? row.budget_answer : row.audio_answer];
+    const { api, requests } = await replayChat(t, wires);
+    const retained = [];
+    const sink = async bytes => {
+      assert.ok(Buffer.isBuffer(bytes));
+      assert.equal(bytes.buffer.byteLength, bytes.byteLength);
+      const writable = role === 'primary' ? bytes : Buffer.from(structuredClone(bytes.buffer, { transfer: [bytes.buffer] }));
+      retained.push(writable); writable.fill(0);
+    };
+    const calls = await api.chat(capturedRequest(false), { sink });
+    const [call] = prepareToolCalls(calls, { read_project_audio: args => assert.deepEqual(args, {}) });
+    assert.equal(call.name, 'read_project_audio');
+    const answer = await api.chat(capturedRequest(true), { sink });
+    assert.equal(answer.message.content.trim(), role === 'primary' ? '710003' : '交易');
+    for (const bytes of retained) bytes.fill(1);
+    assert.deepEqual(calls.raw, Buffer.from(wires[0]));
+    assert.deepEqual(answer.raw, Buffer.from(wires[1]));
+    assert.deepEqual(requests, Array(2).fill(['POST', '/v1/chat/completions']));
+  }
+});
+
+for (const mode of ['deadline', 'caller abort']) {
+  test('a stalled capture sink releases the Chat transaction on ' + mode, async t => {
+    const row = registeredChatWires().primary;
+    const stream = mode === 'caller abort';
+    const { api, requests } = await replayChat(t, [stream ? row.budget_answer : row.request_tool, row.request_tool],
+      stream ? 5000 : 300);
+    const entered = deferred(), held = deferred();
+    const cancel = new AbortController(), reason = Object.freeze(new Error('caller stopped recording'));
+    let writes = 0, forcedRelease = false;
+    const rescue = setTimeout(() => { forcedRelease = true; held.resolve(); }, 2500);
+    try {
+      const failed = assert.rejects(api.chat(capturedRequest(stream), { signal: cancel.signal,
+        sink() { writes++; entered.resolve(); return held.promise; } }), error => {
+        assert.match(error.message, stream ? /transaction aborted/ : /deadline/);
+        if (stream) assert.equal(error.cause, reason);
+        assert.equal(error.capture.length, 1);
+        assert.equal(error.capture[0].status, 200);
+        assert.ok(error.capture[0].raw.length > 0);
+        assert.equal(error.capture[0].transport_eof, false);
+        assert.equal(error.capture[0].automatic_retry, false);
+        return true;
+      });
+      await Promise.race([entered.promise, failed]);
+      if (stream) cancel.abort(reason);
+      await failed;
+      assert.equal(forcedRelease, false);
+      const recovered = await api.chat(capturedRequest(false));
+      assert.equal(recovered.finish_reason, 'tool_calls');
+      assert.deepEqual(requests, Array(2).fill(['POST', '/v1/chat/completions']));
+      assert.equal(writes, 1);
+    } finally {
+      clearTimeout(rescue);
+      if (writes) held.reject(new Error('late capture write')); else held.resolve();
+    }
+  });
+}
+
+test('a slow capture cannot defer the total response byte limit while the SDK reads ahead', async () => {
+  const entered = deferred(), held = deferred();
+  const api = new ChatClient(OpenAI, { timeoutMs: 2000, fetchImpl: async () =>
+    new Response(new ReadableStream({ start(output) {
+      output.enqueue(Buffer.from(' '));
+      entered.promise.then(() => { output.enqueue(Buffer.alloc(MAX_RESPONSE_BYTES, 32)); output.close(); });
+    } }), { headers: { 'content-type': 'application/json' } }) });
+  let forcedRelease = false;
+  const rescue = setTimeout(() => { forcedRelease = true; held.resolve(); }, 2500);
+  try {
+    await assert.rejects(api.chat(capturedRequest(false), { sink() { entered.resolve(); return held.promise; } }),
+      error => error instanceof ProtocolError && error.message === 'response byte limit' &&
+        error.capture.length === 1 && error.capture[0].raw.toString() === ' ' && !error.capture[0].transport_eof);
+    assert.equal(forcedRelease, false);
+  } finally { clearTimeout(rescue); held.resolve(); }
+});
+
+test('a capture write failure preserves its cause and the original wire prefix', async () => {
+  const wire = Buffer.from(JSON.stringify(jsonResponse()));
+  const run = client(wire);
+  const reason = Object.freeze(new Error('recording unavailable'));
+  await assert.rejects(run.api.chat(request(false), { sink(bytes) { bytes.fill(0); throw reason; } }),
+    error => error.cause === reason && error.capture[0].raw.equals(wire.subarray(0, 1)) &&
+      !error.capture[0].transport_eof && !error.capture[0].automatic_retry);
+  assert.equal(run.requests.length, 1);
+});
+
+test('a structured HTTP error cancels a pending capture with the SDK status intact', async () => {
+  const raw = Buffer.from(JSON.stringify({ error: { message: 'wrong field', code: 'invalid_request',
+    type: 'invalid_request_error', param: 'unknown' } }));
+  const run = client(raw, { status: 400 });
+  const held = deferred();
+  let forcedRelease = false;
+  const rescue = setTimeout(() => { forcedRelease = true; held.resolve(); }, 1500);
+  try {
+    await assert.rejects(run.api.chat(request(false), { sink() { return held.promise; } }), error =>
+      error instanceof OpenAI.APIError && error.status === 400 && error.param === 'unknown' &&
+      !error.capture[0].transport_eof && !error.capture[0].automatic_retry);
+    assert.equal(forcedRelease, false);
+  } finally { clearTimeout(rescue); held.resolve(); }
+  assert.equal(run.requests.length, 1);
+});
+
+test('a cancelled custom Fetch discards and closes a late response', { timeout: 5000 }, async () => {
+  const entered = deferred(), transport = deferred(), closed = deferred();
+  const late = new Response(new ReadableStream({ cancel: closed.resolve }));
+  const cancel = new AbortController(), reason = Object.freeze(new Error('stop'));
+  let writes = 0, attempts = 0, forcedRelease = false;
+  const api = new ChatClient(OpenAI, { fetchImpl() { attempts++; entered.resolve(); return transport.promise; } });
+  const rescue = setTimeout(() => { forcedRelease = true; transport.resolve(late); }, 1500);
+  try {
+    const failed = assert.rejects(api.chat(request(false), { signal: cancel.signal, sink() { writes++; } }), error =>
+      error.cause === reason && error.capture.length === 1 && error.capture[0].raw.length === 0 &&
+      error.capture[0].status === undefined && !error.capture[0].transport_eof && !error.capture[0].automatic_retry);
+    await Promise.race([entered.promise, failed]);
+    cancel.abort(reason);
+    await failed;
+    assert.equal(forcedRelease, false);
+    clearTimeout(rescue);
+    transport.resolve(late);
+    assert.equal((await closed.promise).cause, reason);
+    assert.equal(attempts, 1);
+    assert.equal(writes, 0);
+  } finally { clearTimeout(rescue); transport.resolve(late); }
+});
+
+test('a cancelled SDK action cannot return success after reading the complete response', async () => {
+  const wire = Buffer.from(JSON.stringify(jsonResponse()));
+  const { api, requests } = client(wire);
+  const entered = deferred(), action = deferred(), cancel = new AbortController();
+  let forcedRelease = false;
+  const rescue = setTimeout(() => { forcedRelease = true; action.resolve(); }, 1500);
+  try {
+    const failed = assert.rejects(api.transaction(async (sdk, signal) => {
+      const value = await sdk.chat.completions.create(request(false), { signal });
+      entered.resolve();
+      await action.promise;
+      return value;
+    }, { signal: cancel.signal }), error => /transaction aborted/.test(error.message) &&
+      error.capture[0].transport_eof && error.capture[0].raw.equals(wire));
+    await Promise.race([entered.promise, failed]);
+    cancel.abort();
+    await failed;
+    assert.equal(forcedRelease, false);
+    assert.equal(requests.length, 1);
+  } finally { clearTimeout(rescue); action.resolve(); }
 });
 
 test('reasoning and cached usage are checked independently of visible content', () => {

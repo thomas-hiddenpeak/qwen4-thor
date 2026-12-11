@@ -2,6 +2,14 @@
 
 Thor 在 rev754 的主包和独立回退包中都验证了 Chat 工具回填。客户端从助手消息的 `tool_calls` 取得调用 ID 和参数，执行已注册的工具，随后把助手原消息和带同一 `tool_call_id` 的 `role: "tool"` 结果放进下一次请求。流式调用应等到完整终态和 EOF 再执行工具。两份发行包均实际调用项目录音工具，从回填的录音答出“交易”。两次独立的限预算流式请求也收到了完整终态。[发行与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [真实请求与用量](evidence/serve-chat-usage-contract-20261211/managed.json) · [各版 SDK 接入说明](SDK_METHOD_COMPATIBILITY.md)
 
+## Node 客户端保存 Chat 原始响应
+
+源码客户端的 `api.chat(request, { signal, sink })` 会按接收顺序把字节交给可选的 `sink`。每次调用收到独立的 `Buffer`，可以保存、修改或转移其所有权。客户端核对 SDK 解析结果、工具参数和 SSE 终态时使用原始字节。完整响应上限为 8 MiB，异步写入变慢时同一上限仍覆盖 SDK 读取。 [客户端实现](../tools/examples/js/chat_client.mjs)
+
+调用方取消或达到 `timeoutMs` 时，本次调用会拒绝，即使 `sink` 或自定义 Fetch 仍在等待。异常的 `capture` 保留已经读取的原始前缀和 `transport_eof`，客户端不会重试生成。回调自身已发起的文件或网络写入由应用收尾。只从成功返回的完整响应提取和执行工具。 [合同与失败反例](../tools/examples/js/test_chat_client.mjs)
+
+Node SDK 7.47.0 与 6.34.0 各通过 8 项定向合同。每版经本机 HTTP 回放 8 次，使用 rev754 两个受管服务已经保存的工具 JSON 与 SSE 原文，逐字核对 `read_project_audio` 调用及回答。源码客户端可单独使用。已登记 rev762 中的客户端会随下次综合封包更新。 [原始回包与摘要](evidence/serve-chat-usage-contract-20261211/managed.json)
+
 ## 2026 年 11 月 2 至 3 日的开发与验收记录
 
 当时默认 a3fd64a3/49c7c631，已交付[SRV-05a字段/隐藏](SERVE_STAGE_B2A_RESULT_2026-11-03.md)

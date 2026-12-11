@@ -10762,6 +10762,17 @@
       "state": "implementation_in_progress",
       "implementation": "官方Python/JS SDK、现有客户端与持久任务迁移",
       "acceptance": "对新能力做真实调用及错误/流式短验；升级合同与回退路径明确，逐项解除需固定旧包的限制",
+      "node_chat_capture_20261212": {
+        "delivery": "source_client_qualified_L1",
+        "guide": "AGENT_TOOL_CLIENT_2026-11-02.md",
+        "contract": "tools/examples/js/test_chat_client.mjs",
+        "original_http": "evidence/serve-chat-usage-contract-20261211/managed.http.json.gz",
+        "sdk_contracts_passed": {"7.47.0": 74, "6.34.0": 8},
+        "http_replays_per_sdk_for_this_change": 8,
+        "new_model_starts": 0,
+        "installed_revision": 762,
+        "distribution": "Include the source reader in the next integrated package."
+      },
       "depends_on": [
         "A03",
         "A04",

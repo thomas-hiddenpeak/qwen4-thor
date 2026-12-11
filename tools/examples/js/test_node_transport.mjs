@@ -1,12 +1,19 @@
 // File/configuration checks only; no HTTP listener or connection.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, symlinkSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+import { rootCertificates } from 'node:tls';
+import { fileURLToPath } from 'node:url';
 import { nodeFetch, readCa } from './node_transport.mjs';
 
-const directory = mkdtempSync(join(process.env.Q4T_CLIENT_TEST_DIR, 'node-ca-'));
-const pem = readFileSync(process.env.Q4T_CLIENT_TEST_CA);
+const suppliedDir = process.env.Q4T_CLIENT_TEST_DIR;
+const parent = suppliedDir ?? fileURLToPath(new URL('../../../build/', import.meta.url));
+if (suppliedDir === undefined) mkdirSync(parent, { recursive: true });
+const directory = mkdtempSync(join(parent, 'node-ca-'));
+if (suppliedDir === undefined) after(() => rmSync(directory, { recursive: true, force: true }));
+const pem = process.env.Q4T_CLIENT_TEST_CA === undefined
+  ? Buffer.from(rootCertificates[0], 'ascii') : readFileSync(process.env.Q4T_CLIENT_TEST_CA);
 function file(name, value) {
   const path = join(directory, name); writeFileSync(path, value); return path;
 }

@@ -11,10 +11,19 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.ci.selected_unit import CHAT_JS_TEST
 from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
 
 VIDEO = 'docs/evidence/serve-video-software-codecs-20261211/'
+CHAT_JS_INPUTS = {
+    'tools/examples/js/node_transport.mjs', 'tools/examples/js/project_profile.mjs',
+    'tools/serve_protocol/sdk.mjs', 'tools/serve_protocol/package.json',
+    'tools/serve_protocol/package-lock.json', 'tests/fixtures/chat_usage_accounting.json',
+    'docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json',
+    'docs/evidence/serve-chat-usage-contract-20261211/managed.json',
+    'docs/evidence/serve-chat-usage-contract-20261211/managed.http.json.gz',
+}
 POLICY_TEST = ('python3', '-B', '-m', 'unittest', 'tools.ci.test_check_change')
 INVENTORY = 'tools/serve_audit/inventory.json'
 INVENTORY_CHECK = 'tools/serve_audit/check_inventory.py'
@@ -76,6 +85,8 @@ def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
     if affects_inventory(set(paths), root):
         jobs.add(INVENTORY_CONTRACT)
+    if CHAT_JS_INPUTS.intersection(paths):
+        jobs.add(unit_for(CHAT_JS_TEST))
     for name in paths:
         p = Path(name)
         if name in (INVENTORY, INVENTORY_CHECK):
