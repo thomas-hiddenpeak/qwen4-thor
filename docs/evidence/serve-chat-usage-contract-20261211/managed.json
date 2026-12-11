@@ -1,0 +1,175 @@
+{
+  "status": "PASS",
+  "registered_revision_during_business": 748,
+  "model_starts": 2,
+  "http_requests": 6,
+  "model_requests": 6,
+  "real_tool_reads": 2,
+  "protected_files": 13,
+  "strict_samples": 330,
+  "lease_sha256": "971849e0688d7a798dfa129ce9b988f097162908f44d3562ee1198f43ba6e33c",
+  "final_gpu_pids": [],
+  "roles": {
+    "primary": {
+      "manifest": "4c70c521293139f75e7863a94d12142299a11e0bc1d844b4a6f495d2582c2528",
+      "program": "e7b00d483a4345126b7319ba5914e3a92fb919ef1e5734508d080617c5a5e0fe",
+      "model_starts": 1,
+      "sdk": "6.34.0",
+      "real_tool_id": "call_chatcmpl-auto-570814450f7c821921a23f890ffa7418_0",
+      "audio_answer": "交易",
+      "budget_answer": "\n\n710003",
+      "recording_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "usage": {
+        "request_tool": {
+          "prompt_tokens": 343,
+          "completion_tokens": 19,
+          "total_tokens": 362
+        },
+        "audio_answer": {
+          "prompt_tokens": 342,
+          "completion_tokens": 13,
+          "total_tokens": 355,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 55
+          },
+          "q4t_audio_preparation": {
+            "input_tokens": 70,
+            "output_tokens": 11,
+            "audio_tokens": 55
+          }
+        },
+        "budget_answer": {
+          "prompt_tokens": 119,
+          "completion_tokens": 10,
+          "total_tokens": 129,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3
+          },
+          "q4t_thinking_budget": {
+            "limit": 0,
+            "consumed": 0,
+            "forced_closure_tokens": 3
+          }
+        }
+      },
+      "exchanges": [
+        {
+          "operation": "request_tool",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "mime": "application/json",
+          "bytes": 498,
+          "sha256": "7f1939c6b1b33e84c25829cc5f56d375a016a32cc7d0dd6ea1a4030532cf5060"
+        },
+        {
+          "operation": "audio_answer",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "mime": "application/json",
+          "bytes": 485,
+          "sha256": "877766eee26533262318179ef75da9a61f398b9fedefe15d156af0e5dc1e3b02"
+        },
+        {
+          "operation": "budget_answer",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "mime": "text/event-stream",
+          "bytes": 4456,
+          "sha256": "d23453ab229aebd4d102df90b9a521ebc1489e40a90840ab687eb4404bf8059e"
+        }
+      ],
+      "validation": {
+        "verified_frames": 12,
+        "installed_python_reader": true,
+        "installed_javascript_reader": true,
+        "contacts": 3,
+        "observations_sha256": "7cc56e9b7c98bbf81febcbffab78c50ae26960ea0e21a4b3aba775dee747e353"
+      },
+      "normal_stop": true,
+      "owned_processes_reaped": true,
+      "ports_released": true
+    },
+    "fallback": {
+      "manifest": "d3a275f824d85a623bb4e946896f390b883ee2bf0f20588e4d2556f202c7681a",
+      "program": "0b83bee982931140e7a14e6b6f378c05e96b91576f988f263dc6c41041049d3b",
+      "model_starts": 1,
+      "sdk": "7.47.0",
+      "real_tool_id": "call_chatcmpl-auto-eca1de67c08ec213b598faba91fc89a1_0",
+      "audio_answer": "交易",
+      "budget_answer": "\n\n710003",
+      "recording_sha256": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+      "usage": {
+        "request_tool": {
+          "prompt_tokens": 343,
+          "completion_tokens": 19,
+          "total_tokens": 362
+        },
+        "audio_answer": {
+          "prompt_tokens": 342,
+          "completion_tokens": 13,
+          "total_tokens": 355,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 55
+          },
+          "q4t_audio_preparation": {
+            "input_tokens": 70,
+            "output_tokens": 11,
+            "audio_tokens": 55
+          }
+        },
+        "budget_answer": {
+          "prompt_tokens": 119,
+          "completion_tokens": 10,
+          "total_tokens": 129,
+          "completion_tokens_details": {
+            "reasoning_tokens": 3
+          },
+          "q4t_thinking_budget": {
+            "limit": 0,
+            "consumed": 0,
+            "forced_closure_tokens": 3
+          }
+        }
+      },
+      "exchanges": [
+        {
+          "operation": "request_tool",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "mime": "application/json",
+          "bytes": 498,
+          "sha256": "40e289b325a64c20f7fa8cd640976827577a89c146f57fa36aa2514bb7a25cc9"
+        },
+        {
+          "operation": "audio_answer",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "mime": "text/event-stream",
+          "bytes": 1727,
+          "sha256": "ee1a511494319affd1ec052f438dfef33e737ef343323c3c1ddb9f75c7d8aa87"
+        },
+        {
+          "operation": "budget_answer",
+          "path": "/v1/chat/completions",
+          "status": 200,
+          "mime": "application/json",
+          "bytes": 487,
+          "sha256": "edce674c9e5b86c374fd38f3937ab8313051ed51c9eae573b4a3d22ccc301684"
+        }
+      ],
+      "validation": {
+        "verified_frames": 6,
+        "installed_python_reader": true,
+        "installed_javascript_reader": true,
+        "contacts": 3,
+        "observations_sha256": "d34f607995b8c3a6ef265fb4762b6ecc7b02bf37083da59d3a076f78c0ba96fd"
+      },
+      "normal_stop": true,
+      "owned_processes_reaped": true,
+      "ports_released": true
+    }
+  },
+  "wire_archive_sha256": "2f03a67412c2fc0e96ae5ed954eba7c67c11bcff46e5bcc652001ceb457858bd"
+}

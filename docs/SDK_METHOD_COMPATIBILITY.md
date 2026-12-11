@@ -1,5 +1,7 @@
 # 官方 Python 与 Node SDK 的方法兼容性
 
+Thor 的 rev754 主包和独立回退包均已登记。两个受管服务各通过真实工具回填从项目录音答出“交易”，第二个客户端均答出 710003。六条 Chat 覆盖 JSON 与 SSE，两种随包读取器均保留了转写计数和思考预算。登记时服务意图为停止，复核了 13 份受保护状态。[登记与回退](evidence/serve-chat-usage-contract-20261211/issued.json) · [双包业务回执](evidence/serve-chat-usage-contract-20261211/managed.json) · [六版 SDK 回放](evidence/serve-chat-usage-contract-20261211/official-usage.json)
+
 rev752 的两份程序都在 MCP 子进程失效时返回 503，主程序也验明远端目录故障 502 和工具不存在 400。两版 Node SDK 在受管服务完成项目录音工具闭环。四版 Python 与两版 Node SDK 均读到原生 SSE 的真实终态。Python 的 Responses 请求用 `extra_body={"seed": 7}` 发送 q4t 种子，Chat 的 `chat_template_kwargs` 也经 `extra_body` 传入。[登记与操作入口](evidence/serve-mcp-audio-results-20261211/issued.json) · [受管业务回包](evidence/serve-mcp-audio-results-20261211/managed.json) · [工具故障回包](evidence/serve-mcp-audio-results-20261211/catalog-worker.json) · [六版 SDK 音频流及失败终态](evidence/serve-mcp-audio-results-20261211/streaming.json) · [逐事件兼容矩阵](evidence/serve-mcp-audio-results-20261211/stream-events.csv)
 
 rev750 的主包和回退包都经过原生 TLS 配额短验。六版 SDK 读取 200、429 响应中的身份隔离余量，托管入口复核了真实流式用量结算。 [发行与操作入口](evidence/serve-client-rate-headers-20261211/issued.json) [实际工具回包](evidence/serve-client-rate-headers-20261211/managed.json)
