@@ -1,0 +1,173 @@
+{
+  "status": "PASS",
+  "model_starts": 2,
+  "model_requests": 4,
+  "http_requests": 12,
+  "physical_revision": 760,
+  "strict_samples": 328,
+  "lease_sha256": "32dcee8dc2cd400e7f5093e426fcc1ebaf852f3f6623558b9c4cb927a2e495b5",
+  "plan_sha256": "dfb4782f314f309736c33e43fa17a71e9cf384c4072e867ef0bf1b5fd0c47db2",
+  "protected_files": 20,
+  "packages": {
+    "fallback": {
+      "role": "fallback",
+      "binary": "038a3cec7f69dc90f4c3f899bd195f7c93276af345ae8c06965e1591d8a5dcee",
+      "package": "621840da494f8454266c77c0b8f0aee8af55b057cdf3ff4590ac93a17f94b31a",
+      "observed": {
+        "guardian_pid": 3875037,
+        "controller_pid": 3875043,
+        "gateway_pid": 3875040,
+        "model_pid": 3875125,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "038a3cec7f69dc90f4c3f899bd195f7c93276af345ae8c06965e1591d8a5dcee",
+        "model_start_ticks": 519452939
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 6,
+        "answer_matched": true,
+        "answers": {
+          "hevc": {
+            "start": "red",
+            "end": "blue"
+          },
+          "av1": {
+            "start": "blue",
+            "end": "red"
+          }
+        },
+        "input_tokens": 975,
+        "final_event": "response.completed",
+        "sdk_capture_sha256": "7d24d287118f326e642d1940aae950585018430010089b55a7454eee706ad6f9",
+        "official_node": "7.47.0"
+      },
+      "client_sha256": "5e5ce2fc753ec21ed2ac61ba294c4e04cb6f90cd988492a7f6793e4b2f61360d",
+      "cleanup_sha256": "e8c5f3ff19e8ca15514f259788984c18f5256565a2e9f99f8ee93fd4b50c98cd",
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3875125,
+            519452939
+          ]
+        ],
+        "service_id": "37bdeda8-4c82-48cc-9ecb-e1e22354c8b2"
+      }
+    },
+    "primary": {
+      "role": "primary",
+      "binary": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+      "package": "9ca21825bb578ff5957dd1c140c797824e9f64f3509fbe9ec5bb08a8d9ef6ac3",
+      "observed": {
+        "guardian_pid": 3876246,
+        "controller_pid": 3876252,
+        "gateway_pid": 3876249,
+        "model_pid": 3876331,
+        "model_generation": 1,
+        "business_ready": true,
+        "engine_sha256": "9256a44f5155a2bcec3c2a8504d84a51208d9f5fe79b025437b8bb2f538741fe",
+        "model_start_ticks": 519469481
+      },
+      "metrics": {
+        "status": "PASS",
+        "model_requests": 2,
+        "http_requests": 6,
+        "answer_matched": true,
+        "answers": {
+          "hevc": {
+            "start": "red",
+            "end": "blue"
+          },
+          "av1": {
+            "start": "blue",
+            "end": "red"
+          }
+        },
+        "input_tokens": 975,
+        "final_event": "response.completed",
+        "sdk_capture_sha256": "bdc03502c3e1f8d7c7945803fbdae7db3d2f6a1758c5c44dc6d9cd65e24bf7af",
+        "official_node": "6.34.0"
+      },
+      "client_sha256": "657752f026e37ab59fc504d727ba59b7a19903462f5a823425049bdba277bb9d",
+      "cleanup_sha256": "64f49ef67325eb18f1eef9a26535d21e1c79f0dd63016a601f7adbf8cff334eb",
+      "cleanup": {
+        "normal_stop": true,
+        "owned_processes_gone": true,
+        "ports_free": true,
+        "models": [
+          [
+            3876331,
+            519469481
+          ]
+        ],
+        "service_id": "06848866-1dd1-4e7c-b328-911ea1ccfc2e"
+      }
+    }
+  },
+  "capture_sha256": "63a0275b5a1edd2441b869fb9ccdd25be3a7235a4ebaeab581dacddde416635e",
+  "clips": {
+    "one.mp4": {
+      "bytes": 3723,
+      "sha256": "ce51712c00bb324590c5b2ee6dcb3bed04e43dbb5de755f0501efd2adaa3ae58",
+      "input_rgb_sha256": "cfd2287f5d6096e8584ca4521a20e36210c5c6d56a735aa4b0bbe2ea4c085c86",
+      "decoded_rgb_sha256": "08c8bb7c9bdfebd1ae48c9fc1e681870d665eb58ef757395e955be1b8af30cdd",
+      "colors": [
+        [
+          255,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          255
+        ]
+      ],
+      "frames": 12,
+      "width": 96,
+      "height": 64,
+      "fps": 4,
+      "duration_ns": 3000000000,
+      "max_channel_error": 5,
+      "decoder": [
+        "h265parse",
+        "!",
+        "libde265dec",
+        "max-threads=1"
+      ]
+    },
+    "two.webm": {
+      "bytes": 1048,
+      "sha256": "b36aa4d5a6f5089df3112e83e56bcf3a92aaf7c15d80046322788d4655c666e9",
+      "input_rgb_sha256": "db02eb3cb1463c7f324a4cfbbea2f8b65c5d0dd44211e1e5fab634870f48c636",
+      "decoded_rgb_sha256": "2de737d45aa6dee5222d2d8fee993589cfd7ec518cac54c5a141f1588d6c106c",
+      "colors": [
+        [
+          0,
+          0,
+          255
+        ],
+        [
+          255,
+          0,
+          0
+        ]
+      ],
+      "frames": 12,
+      "width": 96,
+      "height": 64,
+      "fps": 4,
+      "duration_ns": 3000000000,
+      "max_channel_error": 5,
+      "decoder": [
+        "av1parse",
+        "!",
+        "av1dec"
+      ]
+    }
+  }
+}

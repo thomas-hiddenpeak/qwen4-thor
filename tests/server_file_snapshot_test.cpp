@@ -87,6 +87,39 @@ std::string Upload(ObjectStore& objects, std::string_view bytes) {
   return result.value.GetString("id");
 }
 
+bool CheckOfflineVideoReplay(Fixture& f, FileInputSnapshot& source) {
+  const auto& original = source.document.videos.at(0).pixels;
+  ObjectStore objects(f.options);
+  InputSnapshotStore store(objects);
+  InputSnapshotRef reference;
+  InputSnapshotHold hold;
+  Q4T_CHECK(Ok(Save(store, f, source, &reference, &hold)));
+  const auto started = f.control.counters->started.load();
+  source.source.content.bytes.clear();
+  detail::SetVideoWorkerEntryForTesting("--file-video-missing-worker");
+  ScopeExit reset([] { detail::SetVideoWorkerEntryForTesting(""); });
+  FileInputSnapshot replay;
+  const auto work = original.Work();
+  f.extraction.video.max_scanned_frames = work.scanned_frames;
+  f.extraction.video.max_decoded_pixels = work.decoded_pixels;
+  Q4T_CHECK(Ok(Read(store, f, reference, &replay)));
+  const auto& restored = replay.document.videos.at(0).pixels;
+  Q4T_CHECK(OutputJson(restored.conversion) ==
+                OutputJson(original.conversion) &&
+            restored.frames.size() == original.frames.size());
+  for (size_t i = 0; i < restored.frames.size(); ++i)
+    Q4T_CHECK(
+        restored.frames[i].png == original.frames[i].png &&
+        restored.frames[i].source_index == original.frames[i].source_index &&
+        restored.frames[i].timestamp_ns == original.frames[i].timestamp_ns &&
+        restored.frames[i].duration_ns == original.frames[i].duration_ns);
+  --f.extraction.video.max_decoded_pixels;
+  FileInputSnapshot rejected;
+  Q4T_CHECK(Read(store, f, reference, &rejected).http_status == 413 &&
+            Empty(rejected) && f.control.counters->started == started);
+  return true;
+}
+
 enum class LayerFixture { kCopy, kBlend, kAlpha };
 
 bool CheckComposedVideoReplay(LayerFixture fixture) {
@@ -117,37 +150,18 @@ bool CheckComposedVideoReplay(LayerFixture fixture) {
   Q4T_CHECK(original.conversion.GetString("format") ==
             (fixture == LayerFixture::kCopy ? "q4t.cpu_video_png.v9"
                                             : kVideoGraphicsFormat));
-  ObjectStore objects(f.options);
-  InputSnapshotStore store(objects);
-  InputSnapshotRef reference;
-  InputSnapshotHold hold;
-  Q4T_CHECK(Ok(Save(store, f, source, &reference, &hold)));
-  const auto started = f.control.counters->started.load();
-  content.bytes.clear();
-  detail::SetVideoWorkerEntryForTesting("--file-video-missing-worker");
-  ScopeExit reset([] { detail::SetVideoWorkerEntryForTesting(""); });
-  FileInputSnapshot replay;
-  const auto work = original.Work();
-  f.extraction.video.max_scanned_frames = work.scanned_frames;
-  f.extraction.video.max_decoded_pixels = work.decoded_pixels;
-  Q4T_CHECK(Ok(Read(store, f, reference, &replay)));
-  const auto& restored = replay.document.videos.at(0).pixels;
-  Q4T_CHECK(OutputJson(restored.conversion) ==
-                OutputJson(original.conversion) &&
-            restored.frames.size() == original.frames.size());
-  for (size_t i = 0; i < restored.frames.size(); ++i)
-    Q4T_CHECK(restored.frames[i].png == original.frames[i].png &&
-              restored.frames[i].timestamp_ns ==
-                  original.frames[i].timestamp_ns &&
-              restored.frames[i].duration_ns == original.frames[i].duration_ns);
-  --f.extraction.video.max_decoded_pixels;
-  FileInputSnapshot rejected;
-  Q4T_CHECK(Read(store, f, reference, &rejected).http_status == 413 &&
-            Empty(rejected) && f.control.counters->started == started);
-  return true;
+  return CheckOfflineVideoReplay(f, source);
 }
 }  // namespace
 
+Q4T_TEST(file_snapshot_hevc_and_av1_replay_without_original_or_decoder) {
+  for (const auto* name : {"hevc-hev1.mov", "av1.webm"}) {
+    Fixture f;
+    auto source = f.Extract("file_video", name);
+    Q4T_CHECK(CheckOfflineVideoReplay(f, source));
+  }
+  return true;
+}
 Q4T_TEST(file_snapshot_video_composed_layers_offline_replay_and_work_limits) {
   return CheckComposedVideoReplay(LayerFixture::kCopy);
 }
