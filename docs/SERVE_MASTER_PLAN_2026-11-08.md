@@ -1,5 +1,7 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+Thor 已登记支持 ChatKit 可见条目反馈的主包和独立回退包 rev760。两份受管服务在验收时都读到了原登记 758，可见消息的投票各提交一次。重复请求和被拒绝的混合批次均保留了原记录的字节。登记时服务保持停止，已核对 13 份受保护状态。 官方 ChatKit 逐项复核了 6 次实机会话的 102 个流事件、6 页历史和 12 份反馈回执。 [登记与操作入口](evidence/serve-chatkit-feedback-visibility-20261211/issued.json) · [原生工具回填](evidence/serve-chatkit-feedback-visibility-20261211/device.json) · [受管业务](evidence/serve-chatkit-feedback-visibility-20261211/managed.json) · [官方协议复核](evidence/serve-chatkit-feedback-visibility-20261211/browser-reference.json)
+
 Thor 已登记 Responses WebSocket 主包及独立回退包 rev758。两份受管服务在验收时通过原工具 ID 读回版本 756。登记期间服务意图为停止，13 份受保护状态通过核对。长稳和故障冷启动均已准备对应本版的操作入口。[实际登记与操作入口](evidence/serve-responses-websocket-20261211/issued.json) · [受管服务](evidence/serve-responses-websocket-20261211/managed-pair.json) · [官方 SDK](evidence/serve-responses-websocket-20261211/sdk-matrix.json)
 
 Thor 已登记 rev756。主包和回退包各自携带通过原配额迁移验收的管理代码。两份随包程序分别在独立停止态服务上完成旧版本到新版本的显式升级；其中一次先用旧管理程序复现拒绝，再沿用同一申请完成切换。每包更新两个管理文件，内层引擎、13 份客户端文件和 223 项模型资产身份均已核对。真实 Chat 录音工具验收沿用对应的原引擎记录。设备登记和本轮管理验收启动模型均为 0 次。 [随包升级与回退](evidence/serve-quota-profile-migration-20261211/installed-managers.json) · [设备与预检](evidence/serve-quota-profile-migration-20261211/issued.json)
