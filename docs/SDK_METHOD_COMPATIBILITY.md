@@ -183,6 +183,8 @@ MCP 工具可在一次调用中返回带 MIME 类型的音频。启用原生 ASR
 python3 -IB docs/evidence/serve-mcp-audio-results-20261211/verify_replies.py
 ```
 
+Python 2.8.1、2.33.0、3.42.1、3.55.1 和 Node 6.34.0、7.47.0 分别通过 SDK 发起六条 HTTP 请求。它们都保留相同的音频字节、调用 ID、模型答案与用量。输入计数为 381，损坏音频的公开错误码为 `mcp_audio_invalid`。在已安装这些 SDK 的环境，可向 `verify_sdk.py --sdk-plan` 提供本机路径清单进行回放。[六版实测](evidence/serve-mcp-audio-results-20261211/sdk-audio.json) · [回放脚本](evidence/serve-mcp-audio-results-20261211/verify_sdk.py)
+
 ## Responses 代码解释器运行日志
 
 创建响应时，`code_interpreter_call` 保留调用 ID、代码和状态，默认返回 `outputs: null`。需要读取标准输出或 Python 异常时，在创建请求传入 `"include": ["code_interpreter_call.outputs"]`。JSON 响应、流式输出项和流终态遵循相同选择。

@@ -1,5 +1,7 @@
 # 当前状态（2026-12-11）
 
+四版 Python SDK 和两版 Node SDK 已通过 MCP 音频回放。六版均能从两次工具结果还原原始音频，保留续聊关联并读取输入计数 381。损坏音频返回 502，后续普通 Chat 仍返回 42。共 36 次本机 HTTP 请求。[逐版本记录](evidence/serve-mcp-audio-results-20261211/sdk-audio.json)
+
 MCP 音频的六份实机 JSON 回包已可离线复核。校验程序从公开工具结果解出 WAV 和 MP3，逐项核对音频摘要、续聊关联、输入计数、损坏音频错误及故障后的 Chat 回答。[回包校验](evidence/serve-mcp-audio-results-20261211/verify_replies.py)
 
 MCP 会话修复已分别应用到通过配额验收的主程序与独立回退源码。回退源码从公开祖先和 69,635 字节的增量独立还原，全部 1,124 个构建输入逐文件匹配。两份候选均已构建，设备短验仍在等待发行租约。 [回退源码核验](evidence/serve-mcp-audio-results-20261211/worker-fallback.json)
